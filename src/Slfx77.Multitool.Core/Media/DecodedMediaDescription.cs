@@ -5,5 +5,8 @@ namespace Slfx77.Multitool.Core.Media;
 /// <param name="TimelineOrigin">Timestamp corresponding to elapsed playback position zero.</param>
 /// <param name="Duration">Known presentation length, or null when unknown.</param>
 /// <param name="SeekKind">Implemented coordinated seek capability.</param>
-public sealed record DecodedMediaDescription(IReadOnlyList<DecodedMediaTrack> Tracks,
-    TimeSpan TimelineOrigin, TimeSpan? Duration, DecodedMediaSeekKind SeekKind);
+public sealed record DecodedMediaDescription(
+    IReadOnlyList<DecodedMediaTrack> Tracks,
+    TimeSpan TimelineOrigin,
+    TimeSpan? Duration,
+    DecodedMediaSeekKind SeekKind);

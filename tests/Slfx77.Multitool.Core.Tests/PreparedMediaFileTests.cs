@@ -18,9 +18,10 @@ public sealed class PreparedMediaFileTests
     {
         var bytes = new byte[3 * 65536 + 19];
         new Random(913).NextBytes(bytes);
-        using var source = new OriginalExportTestStream(bytes, maximumRead: 4093);
+        using var source = new OriginalExportTestStream(bytes, 4093);
         var hash = verifyHash ? Convert.ToHexString(SHA256.HashData(bytes)) : null;
-        var prepared = await PreparedMediaFile.CreateAsync(source, ".wav", bytes.Length, hash, TestContext.Current.CancellationToken);
+        var prepared = await PreparedMediaFile.CreateAsync(source, ".wav", bytes.Length, hash,
+            TestContext.Current.CancellationToken);
         var path = prepared.FilePath;
         try
         {
@@ -30,7 +31,11 @@ public sealed class PreparedMediaFileTests
             Assert.Equal(0, source.Disposals);
             Assert.Single(Directory.GetFiles(Path.GetDirectoryName(path)!));
         }
-        finally { await prepared.DisposeAsync(); }
+        finally
+        {
+            await prepared.DisposeAsync();
+        }
+
         Assert.False(File.Exists(path));
         Assert.False(Directory.Exists(Path.GetDirectoryName(path)));
         Assert.True(source.CanRead);
@@ -47,13 +52,15 @@ public sealed class PreparedMediaFileTests
     [InlineData("read")]
     public async Task FailedStreamPreparationCleansItsDirectory(string failureKind)
     {
-        await using var sentinel = await PreparedMediaFile.CreateAsync(new byte[] { 9, 8, 7 }, ".wav", TestContext.Current.CancellationToken);
+        await using var sentinel =
+            await PreparedMediaFile.CreateAsync(new byte[] { 9, 8, 7 }, ".wav", TestContext.Current.CancellationToken);
         var directories = MediaDirectories();
-        using var source = new OriginalExportTestStream([1, 2, 3, 4], maximumRead: 2,
-            failAfterBytes: failureKind == "read" ? 2 : null);
+        using var source = new OriginalExportTestStream([1, 2, 3, 4], 2,
+            failureKind == "read" ? 2 : null);
         var length = failureKind switch { "short" => 5, "excess" => 3, _ => 4 };
         var hash = failureKind == "hash" ? Convert.ToHexString(SHA256.HashData(new byte[] { 1, 9, 3, 4 })) : null;
-        var pending = PreparedMediaFile.CreateAsync(source, ".ogg", length, hash, TestContext.Current.CancellationToken);
+        var pending =
+            PreparedMediaFile.CreateAsync(source, ".ogg", length, hash, TestContext.Current.CancellationToken);
 
         if (failureKind == "short") await Assert.ThrowsAsync<EndOfStreamException>(() => pending);
         else if (failureKind == "read")
@@ -71,14 +78,21 @@ public sealed class PreparedMediaFileTests
     [Fact]
     public async Task CancellationDuringStreamReadCleansOwnedStorage()
     {
-        await using var sentinel = await PreparedMediaFile.CreateAsync(new byte[] { 7 }, ".wav", TestContext.Current.CancellationToken);
+        await using var sentinel =
+            await PreparedMediaFile.CreateAsync(new byte[] { 7 }, ".wav", TestContext.Current.CancellationToken);
         var directories = MediaDirectories();
         var readGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var source = new OriginalExportTestStream([1, 2, 3], readGate: readGate.Task);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var pending = PreparedMediaFile.CreateAsync(source, ".wav", 3, cancellationToken: cancellation.Token);
-        try { await source.ReadStarted.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken); }
-        finally { cancellation.Cancel(); }
+        try
+        {
+            await source.ReadStarted.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        }
+        finally
+        {
+            cancellation.Cancel();
+        }
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
 
@@ -97,9 +111,12 @@ public sealed class PreparedMediaFileTests
         using var source = new OriginalExportTestStream([1]);
         var token = TestContext.Current.CancellationToken;
 
-        await Assert.ThrowsAsync<ArgumentException>(() => PreparedMediaFile.CreateAsync(source, ".wav", 1, "invalid", token));
-        await Assert.ThrowsAsync<ArgumentException>(() => PreparedMediaFile.CreateAsync(source, ".wav/other", 1, cancellationToken: token));
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => PreparedMediaFile.CreateAsync(source, ".wav", -1, cancellationToken: token));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            PreparedMediaFile.CreateAsync(source, ".wav", 1, "invalid", token));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            PreparedMediaFile.CreateAsync(source, ".wav/other", 1, cancellationToken: token));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            PreparedMediaFile.CreateAsync(source, ".wav", -1, cancellationToken: token));
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => PreparedMediaFile.CreateAsync(source, ".wav", 1,
@@ -127,7 +144,12 @@ public sealed class PreparedMediaFileTests
             Assert.True(File.Exists(second.FilePath));
             Assert.Equal(bytes, await File.ReadAllBytesAsync(second.FilePath, TestContext.Current.CancellationToken));
         }
-        finally { await first.DisposeAsync(); await second.DisposeAsync(); }
+        finally
+        {
+            await first.DisposeAsync();
+            await second.DisposeAsync();
+        }
+
         Assert.False(Directory.Exists(Path.GetDirectoryName(second.FilePath)));
     }
 
@@ -135,11 +157,15 @@ public sealed class PreparedMediaFileTests
     [Fact]
     public async Task ChangedPayloadCannotReuseEarlierFileBytes()
     {
-        await using var first = await PreparedMediaFile.CreateAsync(new byte[] { 1, 2, 3 }, ".mp3", TestContext.Current.CancellationToken);
-        await using var second = await PreparedMediaFile.CreateAsync(new byte[] { 1, 9, 3 }, ".mp3", TestContext.Current.CancellationToken);
+        await using var first =
+            await PreparedMediaFile.CreateAsync(new byte[] { 1, 2, 3 }, ".mp3", TestContext.Current.CancellationToken);
+        await using var second =
+            await PreparedMediaFile.CreateAsync(new byte[] { 1, 9, 3 }, ".mp3", TestContext.Current.CancellationToken);
         Assert.NotEqual(first.FilePath, second.FilePath);
-        Assert.Equal(new byte[] { 1, 2, 3 }, await File.ReadAllBytesAsync(first.FilePath, TestContext.Current.CancellationToken));
-        Assert.Equal(new byte[] { 1, 9, 3 }, await File.ReadAllBytesAsync(second.FilePath, TestContext.Current.CancellationToken));
+        Assert.Equal(new byte[] { 1, 2, 3 },
+            await File.ReadAllBytesAsync(first.FilePath, TestContext.Current.CancellationToken));
+        Assert.Equal(new byte[] { 1, 9, 3 },
+            await File.ReadAllBytesAsync(second.FilePath, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Path-like extensions cannot choose a directory or overwrite another owned file.</summary>
@@ -149,8 +175,11 @@ public sealed class PreparedMediaFileTests
     [InlineData(".wav\\other")]
     [InlineData("wav")]
     [InlineData(".")]
-    public async Task RejectsUnsafeExtensions(string extension) =>
-        await Assert.ThrowsAsync<ArgumentException>(() => PreparedMediaFile.CreateAsync(new byte[] { 1 }, extension, TestContext.Current.CancellationToken));
+    public async Task RejectsUnsafeExtensions(string extension)
+    {
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            PreparedMediaFile.CreateAsync(new byte[] { 1 }, extension, TestContext.Current.CancellationToken));
+    }
 
     /// <summary>Pre-canceled preparation does not begin file creation.</summary>
     [Fact]
@@ -158,7 +187,8 @@ public sealed class PreparedMediaFileTests
     {
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => PreparedMediaFile.CreateAsync(new byte[] { 1 }, ".wav", cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            PreparedMediaFile.CreateAsync(new byte[] { 1 }, ".wav", cancellation.Token));
     }
 
     /// <summary>A canceled selection releases a real completed file even when its preparation returns after cancellation.</summary>
@@ -169,12 +199,13 @@ public sealed class PreparedMediaFileTests
         var ready = new TaskCompletionSource<PreparedMediaFile>(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var pending = jobs.RunAsync(async token =>
-        {
-            var file = await PreparedMediaFile.CreateAsync(new byte[65537], ".wav", token);
-            ready.SetResult(file);
-            await release.Task;
-            return file;
-        }, _ => throw new InvalidOperationException("Canceled file must not be adopted."), TestContext.Current.CancellationToken);
+            {
+                var file = await PreparedMediaFile.CreateAsync(new byte[65537], ".wav", token);
+                ready.SetResult(file);
+                await release.Task;
+                return file;
+            }, _ => throw new InvalidOperationException("Canceled file must not be adopted."),
+            TestContext.Current.CancellationToken);
         PreparedMediaFile file;
         try
         {
@@ -182,7 +213,11 @@ public sealed class PreparedMediaFileTests
             Assert.True(File.Exists(file.FilePath));
             jobs.Cancel();
         }
-        finally { release.TrySetResult(); }
+        finally
+        {
+            release.TrySetResult();
+        }
+
         Assert.False(await pending);
         Assert.False(File.Exists(file.FilePath));
         Assert.False(Directory.Exists(Path.GetDirectoryName(file.FilePath)));

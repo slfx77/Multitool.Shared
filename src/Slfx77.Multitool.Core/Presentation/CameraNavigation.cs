@@ -3,19 +3,30 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Presentation;
 
 /// <summary>Immutable orbit, screen-space pan and lens-specific dolly operations in explicit document coordinates.</summary>
-/// <remarks>Every operation has constant cost and creates only fixed-size result objects. Input bindings,
-/// wheel gains, angular constraints, named views, game axes and collision rules remain caller policies.</remarks>
+/// <remarks>
+///     Every operation has constant cost and creates only fixed-size result objects. Input bindings,
+///     wheel gains, angular constraints, named views, game axes and collision rules remain caller policies.
+/// </remarks>
 public static class CameraNavigation
 {
     /// <summary>Moves the pivot and eye together without changing the viewing basis, lens or navigation limits.</summary>
     /// <param name="state">Required immutable source state.</param>
     /// <param name="pivot">Finite destination pivot in the same document coordinates.</param>
     /// <returns>A translated state, or the original state when its pivot is unchanged.</returns>
-    /// <exception cref="ArgumentException">The destination is invalid or rounded endpoints no longer preserve the viewing direction.</exception>
-    /// <exception cref="ArithmeticException">Translated coordinates or an eye satisfying the existing distance limits are unrepresentable.</exception>
-    /// <remarks>Eye-to-pivot displacement is accumulated in double precision and rounded only at the
-    /// destination. The same bounded neighbor admission as pan and dolly handles exact distance limits.
-    /// Forward, right, up, projection extent and clipping planes remain unchanged; no framing or terrain policy is applied.</remarks>
+    /// <exception cref="ArgumentException">
+    ///     The destination is invalid or rounded endpoints no longer preserve the viewing
+    ///     direction.
+    /// </exception>
+    /// <exception cref="ArithmeticException">
+    ///     Translated coordinates or an eye satisfying the existing distance limits are
+    ///     unrepresentable.
+    /// </exception>
+    /// <remarks>
+    ///     Eye-to-pivot displacement is accumulated in double precision and rounded only at the
+    ///     destination. The same bounded neighbor admission as pan and dolly handles exact distance limits.
+    ///     Forward, right, up, projection extent and clipping planes remain unchanged; no framing or terrain policy is
+    ///     applied.
+    /// </remarks>
     public static CameraNavigationState Recenter(CameraNavigationState state, Vector3 pivot)
     {
         ArgumentNullException.ThrowIfNull(state);
@@ -33,8 +44,10 @@ public static class CameraNavigation
     /// <returns>A new target-facing state, or the same state for an identity rotation.</returns>
     /// <exception cref="ArgumentException">An input, rotated basis or actual rounded distance is invalid.</exception>
     /// <exception cref="ArithmeticException">A rotated coordinate cannot be represented in Float32.</exception>
-    public static CameraNavigationState Orbit(CameraNavigationState state, Quaternion rotation) =>
-        OrbitCore(state, rotation, null);
+    public static CameraNavigationState Orbit(CameraNavigationState state, Quaternion rotation)
+    {
+        return OrbitCore(state, rotation, null);
+    }
 
     /// <summary>Rotates around the pivot while deriving roll from a caller-selected fixed world-up hint.</summary>
     /// <param name="state">Required valid source state.</param>
@@ -43,10 +56,15 @@ public static class CameraNavigation
     /// <returns>A new target-facing state, or the same state for identity rotation after validating the hint.</returns>
     /// <exception cref="ArgumentException">An input, pole orientation or actual rounded distance is invalid.</exception>
     /// <exception cref="ArithmeticException">A rotated coordinate cannot be represented in Float32.</exception>
-    /// <remarks>No pole epsilon, elevation clamp or replacement up axis is inferred. Identity rotation
-    /// does not change existing roll; callers construct an explicit new state to change roll alone.</remarks>
-    public static CameraNavigationState OrbitWithUpHint(CameraNavigationState state, Quaternion rotation, Vector3 upHint) =>
-        OrbitCore(state, rotation, upHint);
+    /// <remarks>
+    ///     No pole epsilon, elevation clamp or replacement up axis is inferred. Identity rotation
+    ///     does not change existing roll; callers construct an explicit new state to change roll alone.
+    /// </remarks>
+    public static CameraNavigationState OrbitWithUpHint(CameraNavigationState state, Quaternion rotation,
+        Vector3 upHint)
+    {
+        return OrbitCore(state, rotation, upHint);
+    }
 
     /// <summary>Translates eye and pivot so geometry on the pivot plane moves by the supplied viewport delta.</summary>
     /// <param name="state">Required valid source state.</param>
@@ -56,8 +74,10 @@ public static class CameraNavigation
     /// <returns>A new state validated with that viewport, or the same state for a zero delta.</returns>
     /// <exception cref="ArgumentException">An input, translated basis or rounded distance is invalid.</exception>
     /// <exception cref="ArithmeticException">The translation or viewport frame is unrepresentable.</exception>
-    /// <remarks>Perspective motion uses pivot depth and the actual frame's rounded projection scales;
-    /// orthographic motion is depth-independent. This screen-space operation does not pan along a ground plane.</remarks>
+    /// <remarks>
+    ///     Perspective motion uses pivot depth and the actual frame's rounded projection scales;
+    ///     orthographic motion is depth-independent. This screen-space operation does not pan along a ground plane.
+    /// </remarks>
     public static CameraNavigationState Pan(CameraNavigationState state, Vector2 viewportDelta,
         float viewportWidth, float viewportHeight)
     {
@@ -70,7 +90,8 @@ public static class CameraNavigation
         var depth = state.Lens.IsPerspective
             ? ((double)state.Pivot.X - state.Pose.Position.X) * forward.X +
               ((double)state.Pivot.Y - state.Pose.Position.Y) * forward.Y +
-              ((double)state.Pivot.Z - state.Pose.Position.Z) * forward.Z : 1;
+              ((double)state.Pivot.Z - state.Pose.Position.Z) * forward.Z
+            : 1;
         var right = -2d * viewportDelta.X / viewportWidth * depth / frame.Projection.M11;
         var up = 2d * viewportDelta.Y / viewportHeight * depth / frame.Projection.M22;
         var x = state.Pose.Right.X * right + state.Pose.Up.X * up;
@@ -90,10 +111,12 @@ public static class CameraNavigation
     /// <returns>A new state, or the same state when the clamped quantity is unchanged.</returns>
     /// <exception cref="ArgumentException">The factor or actual rounded result is invalid.</exception>
     /// <exception cref="ArithmeticException">A resulting eye coordinate is unrepresentable.</exception>
-    /// <remarks>Near/far clipping and perspective field of view are preserved exactly. Factor multiplication
-    /// may saturate at the caller's bounds. At a rounding boundary, a bounded finite-precision error ranking
-    /// selects an admissible immediate Float32 neighbor without widening the limits; absence means explicit failure.
-    /// The pivot is unchanged. Framed bounds may leave the preserved clipping interval.</remarks>
+    /// <remarks>
+    ///     Near/far clipping and perspective field of view are preserved exactly. Factor multiplication
+    ///     may saturate at the caller's bounds. At a rounding boundary, a bounded finite-precision error ranking
+    ///     selects an admissible immediate Float32 neighbor without widening the limits; absence means explicit failure.
+    ///     The pivot is unchanged. Framed bounds may leave the preserved clipping interval.
+    /// </remarks>
     public static CameraNavigationState Dolly(CameraNavigationState state, double factor)
     {
         ArgumentNullException.ThrowIfNull(state);
@@ -107,6 +130,7 @@ public static class CameraNavigation
             var lens = CameraLens.Orthographic(height, state.Lens.Near, state.Lens.Far);
             return new CameraNavigationState(state.Pose.Position, state.Pivot, state.Pose.Up, lens, state.Limits);
         }
+
         var distance = Math.Clamp(state.Distance * factor, state.Limits.MinimumDistance, state.Limits.MaximumDistance);
         if (distance == state.Distance) return state;
         var scale = distance / state.Distance;
@@ -132,6 +156,7 @@ public static class CameraNavigation
             if (upHint.HasValue) _ = CameraPose.LookAt(eye, state.Pivot, upHint.Value);
             return state;
         }
+
         var offset = Rotate((double)eye.X - state.Pivot.X, (double)eye.Y - state.Pivot.Y,
             (double)eye.Z - state.Pivot.Z, unit);
         var moved = RepresentEye(state.Pivot.X + offset.X, state.Pivot.Y + offset.Y,
@@ -146,7 +171,8 @@ public static class CameraNavigation
     /// <returns>Double-precision unit components, retaining the quaternion's original sign.</returns>
     private static (double X, double Y, double Z, double W) Normalize(Quaternion value)
     {
-        if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z) || !float.IsFinite(value.W))
+        if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z) ||
+            !float.IsFinite(value.W))
             throw new ArgumentOutOfRangeException(nameof(value));
         var scale = Math.Max(Math.Max(Math.Abs((double)value.X), Math.Abs((double)value.Y)),
             Math.Max(Math.Abs((double)value.Z), Math.Abs((double)value.W)));
@@ -176,13 +202,19 @@ public static class CameraNavigation
             z + q.W * crossZ + q.X * crossY - q.Y * crossX);
     }
 
-    /// <summary>Rounds an ideal eye, selecting only an immediate Float32 neighbor if nearest rounding crosses an exact distance bound.</summary>
+    /// <summary>
+    ///     Rounds an ideal eye, selecting only an immediate Float32 neighbor if nearest rounding crosses an exact
+    ///     distance bound.
+    /// </summary>
     /// <param name="x">Ideal first eye coordinate in double precision.</param>
     /// <param name="y">Ideal second eye coordinate.</param>
     /// <param name="z">Ideal third eye coordinate.</param>
     /// <param name="pivot">Exact retained or translated Float32 pivot.</param>
     /// <param name="limits">Inclusive distance bounds that are never widened.</param>
-    /// <returns>The nearest rounded point, or an admissible neighbor ranked by computed squared error, then sorted absolute component errors.</returns>
+    /// <returns>
+    ///     The nearest rounded point, or an admissible neighbor ranked by computed squared error, then sorted absolute
+    ///     component errors.
+    /// </returns>
     /// <exception cref="ArithmeticException">The ideal coordinate or its bounded admissible neighborhood is unrepresentable.</exception>
     private static Vector3 RepresentEye(double x, double y, double z, Vector3 pivot, CameraNavigationLimits limits)
     {
@@ -208,7 +240,10 @@ public static class CameraNavigation
             bestError = error;
             bestComponents = components;
         }
-        return best ?? throw new ArithmeticException("No immediate Float32 eye neighbor satisfies the exact navigation distance bounds.");
+
+        return best ??
+               throw new ArithmeticException(
+                   "No immediate Float32 eye neighbor satisfies the exact navigation distance bounds.");
     }
 
     /// <summary>Retains each absolute error when a squared sum loses a small coordinate term beside a larger one.</summary>
@@ -242,12 +277,15 @@ public static class CameraNavigation
     /// <param name="value">Nearest rounded coordinate.</param>
     /// <param name="direction">Minus one, zero or one for the lower, original or upper coordinate.</param>
     /// <returns>The requested immediate Float32 neighbor, possibly infinite at an exponent boundary.</returns>
-    private static float Neighbor(float value, int direction) => direction switch
+    private static float Neighbor(float value, int direction)
     {
-        -1 => float.BitDecrement(value),
-        1 => float.BitIncrement(value),
-        _ => value
-    };
+        return direction switch
+        {
+            -1 => float.BitDecrement(value),
+            1 => float.BitIncrement(value),
+            _ => value
+        };
+    }
 
     /// <summary>Adds an unrounded displacement and rejects coordinates outside the finite Float32 domain.</summary>
     /// <param name="origin">Finite source point.</param>
@@ -255,6 +293,9 @@ public static class CameraNavigation
     /// <param name="y">Second displacement component.</param>
     /// <param name="z">Third displacement component.</param>
     /// <returns>A finite rounded point.</returns>
-    private static Vector3 Translate(Vector3 origin, double x, double y, double z) =>
-        new(CameraMath.Scalar(origin.X + x), CameraMath.Scalar(origin.Y + y), CameraMath.Scalar(origin.Z + z));
+    private static Vector3 Translate(Vector3 origin, double x, double y, double z)
+    {
+        return new Vector3(CameraMath.Scalar(origin.X + x), CameraMath.Scalar(origin.Y + y),
+            CameraMath.Scalar(origin.Z + z));
+    }
 }

@@ -1,21 +1,24 @@
+using System.ComponentModel;
 using System.Diagnostics;
 
 namespace Slfx77.Multitool.Media.Processing.Tools;
 
 /// <summary>Reads external executable version metadata without starting a process.</summary>
 /// <remarks>
-/// The per-instance least-recently-used cache is bounded and keys entries by path, size, modification time,
-/// reader profile, and any adjacent directory dependencies. Metadata observations are not runtime verification.
+///     The per-instance least-recently-used cache is bounded and keys entries by path, size, modification time,
+///     reader profile, and any adjacent directory dependencies. Metadata observations are not runtime verification.
 /// </remarks>
 public sealed class ExternalToolVersionProbe
 {
     private const int MaximumScannedDirectories = 1024;
     private const int MaximumVersionDirectories = 32;
-    private readonly int _capacity;
-    private readonly object _sync = new();
+
     private readonly Dictionary<ExternalToolVersionCacheKey,
         LinkedListNode<KeyValuePair<ExternalToolVersionCacheKey, ExternalToolVersionResult>>> _cache = [];
+
+    private readonly int _capacity;
     private readonly LinkedList<KeyValuePair<ExternalToolVersionCacheKey, ExternalToolVersionResult>> _recent = [];
+    private readonly object _sync = new();
 
     /// <summary>Creates a metadata reader with a bounded cache owned by the caller.</summary>
     /// <param name="cacheCapacity">Maximum cached observations, between 1 and 4096; defaults to 128.</param>
@@ -38,7 +41,8 @@ public sealed class ExternalToolVersionProbe
             throw new ArgumentException("The executable path must be fully qualified.", nameof(executablePath));
         if (!Enum.IsDefined(profile)) throw new ArgumentOutOfRangeException(nameof(profile));
         if (profile == ExternalToolVersionReaderProfile.None)
-            return new ExternalToolVersionResult(null, ExternalToolVersionEvidence.None, "No version metadata was requested.");
+            return new ExternalToolVersionResult(null, ExternalToolVersionEvidence.None,
+                "No version metadata was requested.");
 
         var evidence = UsesDirectory(profile)
             ? ExternalToolVersionEvidence.AdjacentVersionDirectory
@@ -58,7 +62,7 @@ public sealed class ExternalToolVersionProbe
             return result;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or
-                                      System.ComponentModel.Win32Exception or NotSupportedException)
+                                          Win32Exception or NotSupportedException)
         {
             return new ExternalToolVersionResult(null, evidence,
                 $"Could not read version metadata for {executablePath}: {error.Message}");
@@ -66,9 +70,12 @@ public sealed class ExternalToolVersionProbe
     }
 
     /// <summary>Chooses the platform-specific metadata source without a fallback from failed Windows resources.</summary>
-    private static bool UsesDirectory(ExternalToolVersionReaderProfile profile) =>
-        profile == ExternalToolVersionReaderProfile.AdjacentVersionDirectory ||
-        profile == ExternalToolVersionReaderProfile.FileVersionOrAdjacentVersionDirectory && !OperatingSystem.IsWindows();
+    private static bool UsesDirectory(ExternalToolVersionReaderProfile profile)
+    {
+        return profile == ExternalToolVersionReaderProfile.AdjacentVersionDirectory ||
+               (profile == ExternalToolVersionReaderProfile.FileVersionOrAdjacentVersionDirectory &&
+                !OperatingSystem.IsWindows());
+    }
 
     /// <summary>Reads fixed numeric PE resource components, retaining the original resource text as evidence.</summary>
     private static ExternalToolVersionResult ReadFileVersion(string path)
@@ -104,7 +111,7 @@ public sealed class ExternalToolVersionProbe
     private static ExternalToolVersionDirectorySnapshot ReadDirectories(string path)
     {
         var file = new FileInfo(path);
-        var resolved = file.LinkTarget is null ? path : file.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? path;
+        var resolved = file.LinkTarget is null ? path : file.ResolveLinkTarget(true)?.FullName ?? path;
         var parent = Path.GetDirectoryName(resolved)!;
         List<string> roots = [parent];
         if (string.Equals(Path.GetFileName(parent), "MacOS", StringComparison.Ordinal) &&
@@ -113,6 +120,7 @@ public sealed class ExternalToolVersionProbe
             var resources = Path.Combine(Path.GetDirectoryName(parent)!, "Resources");
             if (Directory.Exists(resources)) roots.Add(resources);
         }
+
         List<string> directories = [];
         var scanned = 0;
         foreach (var root in roots)
@@ -131,6 +139,7 @@ public sealed class ExternalToolVersionProbe
                         $"Ambiguous version metadata beside {resolved}: more than {MaximumVersionDirectories} version directories.");
             }
         }
+
         directories.Sort(StringComparer.Ordinal);
         return new ExternalToolVersionDirectorySnapshot(directories.AsReadOnly(),
             resolved + "\n" + string.Join("\n", directories), null);
@@ -157,6 +166,7 @@ public sealed class ExternalToolVersionProbe
                 result = null;
                 return false;
             }
+
             _recent.Remove(node);
             _recent.AddFirst(node);
             result = node.Value.Value;
@@ -170,7 +180,8 @@ public sealed class ExternalToolVersionProbe
         lock (_sync)
         {
             if (_cache.Remove(key, out var existing)) _recent.Remove(existing);
-            var node = _recent.AddFirst(new KeyValuePair<ExternalToolVersionCacheKey, ExternalToolVersionResult>(key, result));
+            var node = _recent.AddFirst(
+                new KeyValuePair<ExternalToolVersionCacheKey, ExternalToolVersionResult>(key, result));
             _cache.Add(key, node);
             if (_cache.Count <= _capacity) return;
             var oldest = _recent.Last!;

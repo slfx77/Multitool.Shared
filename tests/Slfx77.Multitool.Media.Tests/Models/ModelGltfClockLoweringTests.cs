@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json.Nodes;
 using SharpGLTF.Animations;
@@ -10,31 +11,44 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
-/// <summary>Checks clip and track clock lowering against Shared's own clock and pose evaluation, through published GLB files.</summary>
-/// <remarks>The oracle is independent of the lowering: <see cref="ScenePoseEvaluator"/> samples the source through
-/// <see cref="SceneAnimationClock.Map"/>, and SharpGLTF's own curve samplers read the written GLB back. Three controls
-/// show the comparison discriminates: a lowering with the phase dropped, one that plays Reverse as Loop, and one that
-/// ignores the track clock under a clip clock must all fail it.</remarks>
+/// <summary>
+///     Checks clip and track clock lowering against Shared's own clock and pose evaluation, through published GLB
+///     files.
+/// </summary>
+/// <remarks>
+///     The oracle is independent of the lowering: <see cref="ScenePoseEvaluator" /> samples the source through
+///     <see cref="SceneAnimationClock.Map" />, and SharpGLTF's own curve samplers read the written GLB back. Three
+///     controls
+///     show the comparison discriminates: a lowering with the phase dropped, one that plays Reverse as Loop, and one that
+///     ignores the track clock under a clip clock must all fail it.
+/// </remarks>
 public sealed class ModelGltfClockLoweringTests
 {
     private static readonly float[] Times = [0, 0.4f, 1.1f, 1.5f, 2];
 
-    /// <summary>Every clock shape the enumeration must reproduce: all cycles, signed and zero frequencies, phases and intervals.</summary>
+    /// <summary>
+    ///     Every clock shape the enumeration must reproduce: all cycles, signed and zero frequencies, phases and
+    ///     intervals.
+    /// </summary>
     public static TheoryData<float, float, float, float, SceneAnimationCycle> Clocks()
     {
         var data = new TheoryData<float, float, float, float, SceneAnimationCycle>();
         foreach (var cycle in Enum.GetValues<SceneAnimationCycle>())
-            foreach (var frequency in new[] { 1f, 0.5f, 2f, -1f, -0.75f, 0f })
-                foreach (var phase in new[] { 0f, 0.3f, -1.7f })
-                    foreach (var (start, stop) in new[] { (0f, 2f), (-1f, 1.5f), (0.5f, 0.5f) })
-                        data.Add(frequency, phase, start, stop, cycle);
+        foreach (var frequency in new[] { 1f, 0.5f, 2f, -1f, -0.75f, 0f })
+        foreach (var phase in new[] { 0f, 0.3f, -1.7f })
+        foreach (var (start, stop) in new[] { (0f, 2f), (-1f, 1.5f), (0.5f, 0.5f) })
+            data.Add(frequency, phase, start, stop, cycle);
         return data;
     }
 
-    /// <summary>The affine pieces cover the window contiguously and reproduce <see cref="SceneAnimationClock.Map"/> away from wraps.</summary>
+    /// <summary>
+    ///     The affine pieces cover the window contiguously and reproduce <see cref="SceneAnimationClock.Map" /> away from
+    ///     wraps.
+    /// </summary>
     [Theory]
     [MemberData(nameof(Clocks))]
-    public void PiecesReproduceTheClockMap(float frequency, float phase, float start, float stop, SceneAnimationCycle cycle)
+    public void PiecesReproduceTheClockMap(float frequency, float phase, float start, float stop,
+        SceneAnimationCycle cycle)
     {
         var clock = new SceneAnimationClock(frequency, phase, start, stop, cycle);
         var pieces = ModelGltfClockMap.Enumerate(null, clock, 7.25, 1_000_000, TestContext.Current.CancellationToken);
@@ -42,7 +56,10 @@ public sealed class ModelGltfClockLoweringTests
         CompareWithMap(pieces, 7.25, seconds => clock.Map(seconds));
     }
 
-    /// <summary>A track clock composed after a clip clock reproduces the nested maps, including a clip clock that runs backwards.</summary>
+    /// <summary>
+    ///     A track clock composed after a clip clock reproduces the nested maps, including a clip clock that runs
+    ///     backwards.
+    /// </summary>
     /// <param name="index">The composed pair to check.</param>
     [Theory]
     [InlineData(0)]
@@ -53,10 +70,14 @@ public sealed class ModelGltfClockLoweringTests
     {
         (SceneAnimationClock Clip, SceneAnimationClock Track)[] pairs =
         [
-            (new(1, 0, 0, 2, SceneAnimationCycle.Loop), new(2, 0, 0.5f, 1.5f, SceneAnimationCycle.Reverse)),
-            (new(-1.5f, 0.25f, -1, 1, SceneAnimationCycle.Reverse), new(1, 0.3f, 0.2f, 1.2f, SceneAnimationCycle.Clamp)),
-            (new(1, 0.5f, 0, 3, SceneAnimationCycle.Clamp), new(-2, 0, 0, 1, SceneAnimationCycle.Loop)),
-            (new(0.5f, 0, 0, 1, SceneAnimationCycle.Loop), new(0, 0.7f, 0, 1, SceneAnimationCycle.Loop))
+            (new SceneAnimationClock(1, 0, 0, 2, SceneAnimationCycle.Loop),
+                new SceneAnimationClock(2, 0, 0.5f, 1.5f, SceneAnimationCycle.Reverse)),
+            (new SceneAnimationClock(-1.5f, 0.25f, -1, 1, SceneAnimationCycle.Reverse),
+                new SceneAnimationClock(1, 0.3f, 0.2f, 1.2f, SceneAnimationCycle.Clamp)),
+            (new SceneAnimationClock(1, 0.5f, 0, 3, SceneAnimationCycle.Clamp),
+                new SceneAnimationClock(-2, 0, 0, 1, SceneAnimationCycle.Loop)),
+            (new SceneAnimationClock(0.5f, 0, 0, 1, SceneAnimationCycle.Loop),
+                new SceneAnimationClock(0, 0.7f, 0, 1, SceneAnimationCycle.Loop))
         ];
         var (clip, track) = pairs[index];
         var pieces = ModelGltfClockMap.Enumerate(clip, track, 6.5, 1_000_000, TestContext.Current.CancellationToken);
@@ -91,13 +112,18 @@ public sealed class ModelGltfClockLoweringTests
         try
         {
             var path = Path.Combine(directory, "clock.glb");
-            await writer.WriteAsync(new(plan, path), TestContext.Current.CancellationToken);
+            await writer.WriteAsync(new ModelWriteRequest(plan, path), TestContext.Current.CancellationToken);
             var graph = ModelRoot.Load(path);
-            var metadata = Assert.Single(JsonNode.Parse(graph.GetJsonPreview())!["extras"]!["multitoolAnimationMetadata"]!["clips"]!.AsArray())!;
+            var metadata =
+                Assert.Single(
+                    JsonNode.Parse(graph.GetJsonPreview())!["extras"]!["multitoolAnimationMetadata"]!["clips"]!
+                        .AsArray())!;
             var window = metadata["outputWindowSeconds"]!.GetValue<double>();
             AssertMetadata(clip, metadata);
-            var repeats = clip.Clock is { } clock ? ModelGltfClockMap.Repeats(clock)
-                : clip.TransformTracks.Any(track => track.Clock is { } trackClock && ModelGltfClockMap.Repeats(trackClock));
+            var repeats = clip.Clock is { } clock
+                ? ModelGltfClockMap.Repeats(clock)
+                : clip.TransformTracks.Any(track =>
+                    track.Clock is { } trackClock && ModelGltfClockMap.Repeats(trackClock));
             var errors = Compare(source, graph, window, repeats);
             Assert.True(errors.Translation <= 2e-4, "translation " + errors.Worst);
             Assert.True(errors.Scale <= 2e-4, "scale " + errors.Worst);
@@ -106,7 +132,11 @@ public sealed class ModelGltfClockLoweringTests
             Assert.True(errors.GamebryoDegrees <= 0.1001, "Gamebryo rotation " + errors.Worst);
             Assert.True(errors.Samples > 256, "The comparison must sample the window densely.");
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+
         Assert.Same(clip, source.Animations[0]);
     }
 
@@ -127,11 +157,16 @@ public sealed class ModelGltfClockLoweringTests
         var clip = source.Animations[0];
         var wrong = control switch
         {
-            "phase dropped" => WithClip(source, new SceneAnimation(clip.Name, clip.MorphTracks, transformTracks: clip.TransformTracks,
-                clock: new(clip.Clock!.Frequency, 0, clip.Clock.StartSeconds, clip.Clock.StopSeconds, clip.Clock.Cycle))),
-            "reverse as loop" => WithClip(source, new SceneAnimation(clip.Name, clip.MorphTracks, transformTracks: clip.TransformTracks,
-                clock: new(clip.Clock!.Frequency, clip.Clock.PhaseSeconds, clip.Clock.StartSeconds, clip.Clock.StopSeconds, SceneAnimationCycle.Loop))),
-            _ => WithClip(source, new SceneAnimation(clip.Name, clip.MorphTracks.Select(ModelGltfClockLowering.WithoutClock),
+            "phase dropped" => WithClip(source, new SceneAnimation(clip.Name, clip.MorphTracks,
+                transformTracks: clip.TransformTracks,
+                clock: new SceneAnimationClock(clip.Clock!.Frequency, 0, clip.Clock.StartSeconds,
+                    clip.Clock.StopSeconds, clip.Clock.Cycle))),
+            "reverse as loop" => WithClip(source, new SceneAnimation(clip.Name, clip.MorphTracks,
+                transformTracks: clip.TransformTracks,
+                clock: new SceneAnimationClock(clip.Clock!.Frequency, clip.Clock.PhaseSeconds, clip.Clock.StartSeconds,
+                    clip.Clock.StopSeconds, SceneAnimationCycle.Loop))),
+            _ => WithClip(source, new SceneAnimation(clip.Name,
+                clip.MorphTracks.Select(ModelGltfClockLowering.WithoutClock),
                 transformTracks: clip.TransformTracks.Select(ModelGltfClockLowering.WithoutClock), clock: clip.Clock))
         };
         var writer = new ModelGlbWriter();
@@ -141,7 +176,7 @@ public sealed class ModelGltfClockLoweringTests
         try
         {
             var path = Path.Combine(directory, "control.glb");
-            await writer.WriteAsync(new(plan, path), TestContext.Current.CancellationToken);
+            await writer.WriteAsync(new ModelWriteRequest(plan, path), TestContext.Current.CancellationToken);
             var graph = ModelRoot.Load(path);
             // Compare over the source's own window: a Reverse played as Loop agrees with the source for the first half.
             var window = ModelGltfClockLowering.Window(clip, TestContext.Current.CancellationToken).Seconds;
@@ -149,7 +184,10 @@ public sealed class ModelGltfClockLoweringTests
             Assert.True(errors.Translation > 0.05 || errors.SlerpDegrees > 1,
                 $"The control must fail the comparison: translation {errors.Translation}, rotation {errors.SlerpDegrees} degrees.");
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 
     /// <summary>A clocked clip with a competing authored duration refuses instead of choosing an interval.</summary>
@@ -173,7 +211,8 @@ public sealed class ModelGltfClockLoweringTests
     public async Task SignedSplineNeedsAClock(bool clocked)
     {
         var spline = new SceneBSplineCurve(2, 3, -1, 1, [0, 0, 0, 1, 2, 0, 0.5f, -1, 1, 2, 1, 0, 0, 0, 3]);
-        var track = new SceneTransformTrack(0, SceneTransformProperty.Translation, [], [], SceneInterpolation.BSpline, spline: spline);
+        var track = new SceneTransformTrack(0, SceneTransformProperty.Translation, [], [], SceneInterpolation.BSpline,
+            spline: spline);
         var clip = new SceneAnimation("spline", [], transformTracks: [track],
             clock: clocked ? new SceneAnimationClock(1, -1, -1, 1, SceneAnimationCycle.Clamp) : null);
         var source = Document(clip);
@@ -186,24 +225,29 @@ public sealed class ModelGltfClockLoweringTests
             Assert.Equal("animation.bspline-unrepresentable", row.ReasonCode);
             return;
         }
+
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
         var directory = Directory.CreateTempSubdirectory("multitool-clock-spline-").FullName;
         try
         {
             var path = Path.Combine(directory, "spline.glb");
-            await writer.WriteAsync(new(plan, path), TestContext.Current.CancellationToken);
+            await writer.WriteAsync(new ModelWriteRequest(plan, path), TestContext.Current.CancellationToken);
             var graph = ModelRoot.Load(path);
-            var curve = VectorCurve(Assert.Single(graph.LogicalAnimations).FindTranslationChannel(graph.LogicalNodes[0]).GetTranslationSampler());
+            var curve = VectorCurve(Assert.Single(graph.LogicalAnimations).FindTranslationChannel(graph.LogicalNodes[0])
+                .GetTranslationSampler());
             var evaluator = new ScenePoseEvaluator(Legacy(source), TestContext.Current.CancellationToken);
-            var pose = evaluator.CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
+            var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
             for (var index = 0; index <= 512; index++)
             {
                 var time = (float)(2.5 * index / 512);
-                evaluator.EvaluateClip(pose, 0, time, cancellationToken: TestContext.Current.CancellationToken);
+                evaluator.EvaluateClip(pose, 0, time, TestContext.Current.CancellationToken);
                 Assert.InRange(Vector3.Distance(pose.LocalMatrices.Span[0].Translation, curve(time)), 0, 5e-4f);
             }
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 
     /// <summary>A window that needs more pieces than the derived-key budget refuses with the budget reason.</summary>
@@ -265,7 +309,10 @@ public sealed class ModelGltfClockLoweringTests
         }
     }
 
-    /// <summary>Compares each piece's affine position with the reference map, away from boundaries where a wrap may round either way.</summary>
+    /// <summary>
+    ///     Compares each piece's affine position with the reference map, away from boundaries where a wrap may round
+    ///     either way.
+    /// </summary>
     private static void CompareWithMap(List<ModelGltfClockPiece> pieces, double window, Func<float, float> map)
     {
         var compared = 0;
@@ -281,14 +328,18 @@ public sealed class ModelGltfClockLoweringTests
                 compared++;
             }
         }
+
         Assert.True(compared > 0);
     }
 
-    /// <summary>Checks the fixture's fidelity rows: Exact for the identity, Converted within the ulp bound otherwise, and cycle metadata.</summary>
+    /// <summary>
+    ///     Checks the fixture's fidelity rows: Exact for the identity, Converted within the ulp bound otherwise, and
+    ///     cycle metadata.
+    /// </summary>
     private static void AssertRows(string fixture, ModelGlbPlan plan)
     {
         var clockRows = plan.Fidelity.Rows.Where(row => row.FeatureId.EndsWith("/clock", StringComparison.Ordinal) ||
-            row.FeatureId == "animation/clock").ToArray();
+                                                        row.FeatureId == "animation/clock").ToArray();
         Assert.NotEmpty(clockRows);
         foreach (var row in clockRows)
         {
@@ -298,7 +349,9 @@ public sealed class ModelGltfClockLoweringTests
                 Assert.Equal("animation.clock-identity", row.ReasonCode);
                 continue;
             }
-            Assert.Contains(row.Outcome, new ModelFidelityOutcome?[] { ModelFidelityOutcome.Exact, ModelFidelityOutcome.Converted });
+
+            Assert.Contains(row.Outcome,
+                new ModelFidelityOutcome?[] { ModelFidelityOutcome.Exact, ModelFidelityOutcome.Converted });
             if (row.Outcome == ModelFidelityOutcome.Converted)
             {
                 Assert.Equal("animation.clock-retimed", row.ReasonCode);
@@ -308,6 +361,7 @@ public sealed class ModelGltfClockLoweringTests
                 Assert.True(row.Bounds.IsWithinLimit);
             }
         }
+
         var cycle = plan.Fidelity.Rows.SingleOrDefault(row => row.FeatureId == "animation/cycle");
         var repeating = fixture is "clip loop phase" or "clip loop fast" or "clip loop backwards" or "clip reverse"
             or "clip reverse signed" or "tracks commensurate" or "tracks incommensurate" or "composed";
@@ -315,7 +369,8 @@ public sealed class ModelGltfClockLoweringTests
         if (cycle is null) return;
         Assert.Equal(ModelFidelityOutcome.Metadata, cycle.Outcome);
         Assert.Equal("animation.cycle-metadata", cycle.ReasonCode);
-        Assert.Equal(fixture == "tracks incommensurate", cycle.Description.Contains("no common multiple", StringComparison.Ordinal));
+        Assert.Equal(fixture == "tracks incommensurate",
+            cycle.Description.Contains("no common multiple", StringComparison.Ordinal));
     }
 
     /// <summary>Checks that the root carrier keeps every clock field exactly.</summary>
@@ -343,43 +398,54 @@ public sealed class ModelGltfClockLoweringTests
     }
 
     /// <summary>Samples the source pose and the published channels together and returns the largest differences.</summary>
-    /// <remarks>Samples next to a source discontinuity (a Loop wrap or a STEP change) are skipped: there the emitted key
-    /// times may round to either side, which the ulp bound on the fidelity row covers. The sample itself is compared
-    /// with both neighbours, so an isolated source instant also counts: a STEP channel played backwards shows the
-    /// turnaround key's value only at the turnaround instant, a difference the stage documents.</remarks>
-    private static (double Translation, double Scale, double Morph, double SlerpDegrees, double GamebryoDegrees, int Samples, string Worst) Compare(
-        ModelDocument source, ModelRoot graph, double window, bool repeats)
+    /// <remarks>
+    ///     Samples next to a source discontinuity (a Loop wrap or a STEP change) are skipped: there the emitted key
+    ///     times may round to either side, which the ulp bound on the fidelity row covers. The sample itself is compared
+    ///     with both neighbours, so an isolated source instant also counts: a STEP channel played backwards shows the
+    ///     turnaround key's value only at the turnaround instant, a difference the stage documents.
+    /// </remarks>
+    private static (double Translation, double Scale, double Morph, double SlerpDegrees, double GamebryoDegrees, int
+        Samples, string Worst) Compare(
+            ModelDocument source, ModelRoot graph, double window, bool repeats)
     {
         var token = TestContext.Current.CancellationToken;
         var animation = Assert.Single(graph.LogicalAnimations);
         var evaluator = new ScenePoseEvaluator(Legacy(source), token);
-        var pose = evaluator.CreateWorkspace(0, cancellationToken: token);
-        var before = evaluator.CreateWorkspace(0, cancellationToken: token);
-        var after = evaluator.CreateWorkspace(0, cancellationToken: token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        var before = evaluator.CreateWorkspace(0, token);
+        var after = evaluator.CreateWorkspace(0, token);
         var translations = new Dictionary<int, Func<float, Vector3>>();
         var scales = new Dictionary<int, Func<float, Vector3>>();
         var rotations = new Dictionary<int, ICurveSampler<Quaternion>>();
         Func<float, float[]>? morph = null;
         for (var node = 0; node < graph.LogicalNodes.Count; node++)
         {
-            if (animation.FindTranslationChannel(graph.LogicalNodes[node]) is { } t) translations[node] = VectorCurve(t.GetTranslationSampler());
-            if (animation.FindScaleChannel(graph.LogicalNodes[node]) is { } s) scales[node] = VectorCurve(s.GetScaleSampler());
+            if (animation.FindTranslationChannel(graph.LogicalNodes[node]) is { } t)
+                translations[node] = VectorCurve(t.GetTranslationSampler());
+            if (animation.FindScaleChannel(graph.LogicalNodes[node]) is { } s)
+                scales[node] = VectorCurve(s.GetScaleSampler());
             if (animation.FindRotationChannel(graph.LogicalNodes[node]) is { } r)
             {
                 Assert.NotEqual(AnimationInterpolationMode.CUBICSPLINE, r.GetRotationSampler().InterpolationMode);
                 rotations[node] = r.GetRotationSampler().CreateCurveSampler();
             }
+
             if (animation.FindMorphChannel(graph.LogicalNodes[node]) is { } m) morph = WeightCurve(m.GetMorphSampler());
         }
+
         double translation = 0, scale = 0, weights = 0, slerp = 0, gamebryo = 0;
         var samples = 0;
         var worst = new Dictionary<string, string>();
-        void Note(string channel, ref double maximum, double error, int node, float time, object expected, object actual)
+
+        void Note(string channel, ref double maximum, double error, int node, float time, object expected,
+            object actual)
         {
             if (error <= maximum) return;
             maximum = error;
-            worst[channel] = System.FormattableString.Invariant($"{channel} node {node} at {time:R} s: expected {expected}, actual {actual}, error {error:R}");
+            worst[channel] = FormattableString.Invariant(
+                $"{channel} node {node} at {time:R} s: expected {expected}, actual {actual}, error {error:R}");
         }
+
         var end = repeats ? window : window + 1;
         if (end == 0) end = 1;
         const double delta = 2e-5;
@@ -387,24 +453,29 @@ public sealed class ModelGltfClockLoweringTests
         {
             var time = (float)(end * (index + 0.318) / 2048.636);
             if (time < delta || time > end) continue;
-            evaluator.EvaluateClip(pose, 0, time, cancellationToken: token);
-            evaluator.EvaluateClip(before, 0, (float)(time - delta), cancellationToken: token);
-            evaluator.EvaluateClip(after, 0, (float)(time + delta), cancellationToken: token);
+            evaluator.EvaluateClip(pose, 0, time, token);
+            evaluator.EvaluateClip(before, 0, (float)(time - delta), token);
+            evaluator.EvaluateClip(after, 0, (float)(time + delta), token);
             if (Jumps(before, pose) || Jumps(pose, after)) continue;
             samples++;
             for (var node = 0; node < 3; node++)
             {
-                Matrix4x4.Decompose(pose.LocalMatrices.Span[node], out var expectedScale, out var expectedRotation, out var expectedTranslation);
+                Matrix4x4.Decompose(pose.LocalMatrices.Span[node], out var expectedScale, out var expectedRotation,
+                    out var expectedTranslation);
                 if (translations.TryGetValue(node, out var t))
                 {
                     var actual = t(time);
-                    Note("translation", ref translation, Vector3.Distance(expectedTranslation, actual), node, time, expectedTranslation, actual);
+                    Note("translation", ref translation, Vector3.Distance(expectedTranslation, actual), node, time,
+                        expectedTranslation, actual);
                 }
+
                 if (scales.TryGetValue(node, out var s))
                 {
                     var actual = s(time);
-                    Note("scale", ref scale, Vector3.Distance(expectedScale, actual), node, time, expectedScale, actual);
+                    Note("scale", ref scale, Vector3.Distance(expectedScale, actual), node, time, expectedScale,
+                        actual);
                 }
+
                 if (rotations.TryGetValue(node, out var r))
                 {
                     var actual = r.GetPoint(time);
@@ -413,39 +484,48 @@ public sealed class ModelGltfClockLoweringTests
                     else Note("slerp", ref slerp, angle, node, time, expectedRotation, actual);
                 }
             }
+
             if (morph is not null)
             {
                 var actual = morph(time);
                 var expected = pose.GetMorphWeights(0).Span;
                 for (var target = 0; target < expected.Length; target++)
-                    Note("morph", ref weights, Math.Abs(expected[target] - actual[target]), 0, time, expected[target], actual[target]);
+                    Note("morph", ref weights, Math.Abs(expected[target] - actual[target]), 0, time, expected[target],
+                        actual[target]);
             }
         }
+
         return (translation, scale, weights, slerp, gamebryo, samples, string.Join(" | ", worst.Values));
     }
 
-    /// <summary>Samples a vector channel as a glTF player does. SharpGLTF's own CUBICSPLINE curve sampler does not
-    /// scale tangents by the key interval, so cubic channels are evaluated here from the stored keys, as
-    /// ModelGlbSourceCurveTests does; LINEAR and STEP use SharpGLTF's sampler.</summary>
+    /// <summary>
+    ///     Samples a vector channel as a glTF player does. SharpGLTF's own CUBICSPLINE curve sampler does not
+    ///     scale tangents by the key interval, so cubic channels are evaluated here from the stored keys, as
+    ///     ModelGlbSourceCurveTests does; LINEAR and STEP use SharpGLTF's sampler.
+    /// </summary>
     private static Func<float, Vector3> VectorCurve(IAnimationSampler<Vector3> sampler)
     {
-        if (sampler.InterpolationMode != AnimationInterpolationMode.CUBICSPLINE) return sampler.CreateCurveSampler().GetPoint;
+        if (sampler.InterpolationMode != AnimationInterpolationMode.CUBICSPLINE)
+            return sampler.CreateCurveSampler().GetPoint;
         var keys = sampler.GetCubicKeys().ToArray();
-        return time => new Vector3((float)Cubic(keys, time, value => value.X), (float)Cubic(keys, time, value => value.Y),
+        return time => new Vector3((float)Cubic(keys, time, value => value.X),
+            (float)Cubic(keys, time, value => value.Y),
             (float)Cubic(keys, time, value => value.Z));
     }
 
     /// <summary>Samples a morph-weight channel as a glTF player does, with the same cubic handling.</summary>
     private static Func<float, float[]> WeightCurve(IAnimationSampler<float[]> sampler)
     {
-        if (sampler.InterpolationMode != AnimationInterpolationMode.CUBICSPLINE) return sampler.CreateCurveSampler().GetPoint;
+        if (sampler.InterpolationMode != AnimationInterpolationMode.CUBICSPLINE)
+            return sampler.CreateCurveSampler().GetPoint;
         var keys = sampler.GetCubicKeys().ToArray();
         return time => Enumerable.Range(0, keys[0].Value.Value.Length)
             .Select(target => (float)Cubic(keys, time, value => value[target])).ToArray();
     }
 
     /// <summary>The glTF CUBICSPLINE formula: per-second tangents scaled by the key interval, holds outside the keys.</summary>
-    private static double Cubic<T>(IReadOnlyList<(float Key, (T TangentIn, T Value, T TangentOut) Value)> keys, float time, Func<T, double> component)
+    private static double Cubic<T>(IReadOnlyList<(float Key, (T TangentIn, T Value, T TangentOut) Value)> keys,
+        float time, Func<T, double> component)
     {
         if (time <= keys[0].Key) return component(keys[0].Value.Value);
         for (var index = 1; index < keys.Count; index++)
@@ -458,10 +538,11 @@ public sealed class ModelGltfClockLoweringTests
             var u2 = u * u;
             var u3 = u2 * u;
             return (2 * u3 - 3 * u2 + 1) * component(previous.Value.Value) +
-                (u3 - 2 * u2 + u) * duration * component(previous.Value.TangentOut) +
-                (-2 * u3 + 3 * u2) * component(next.Value.Value) +
-                (u3 - u2) * duration * component(next.Value.TangentIn);
+                   (u3 - 2 * u2 + u) * duration * component(previous.Value.TangentOut) +
+                   (-2 * u3 + 3 * u2) * component(next.Value.Value) +
+                   (u3 - u2) * duration * component(next.Value.TangentIn);
         }
+
         return component(keys[^1].Value.Value);
     }
 
@@ -474,16 +555,20 @@ public sealed class ModelGltfClockLoweringTests
             Matrix4x4.Decompose(after.LocalMatrices.Span[node], out var s1, out var r1, out var t1);
             if (Vector3.Distance(t0, t1) > 0.01 || Vector3.Distance(s0, s1) > 0.01 || Angle(r0, r1) > 0.5) return true;
         }
+
         var w0 = before.GetMorphWeights(0).Span;
         var w1 = after.GetMorphWeights(0).Span;
         for (var target = 0; target < w0.Length; target++)
-            if (Math.Abs(w0[target] - w1[target]) > 0.01) return true;
+            if (Math.Abs(w0[target] - w1[target]) > 0.01)
+                return true;
         return false;
     }
 
     /// <summary>The sign-insensitive angle between two rotations, in degrees.</summary>
-    /// <remarks>Computed as 2 atan2(|v|, |w|) of the relative rotation in double. The common 2 acos(|dot|) turns a
-    /// Float32 dot product's rounding into about 0.05 degrees near identity, which would mask a real error.</remarks>
+    /// <remarks>
+    ///     Computed as 2 atan2(|v|, |w|) of the relative rotation in double. The common 2 acos(|dot|) turns a
+    ///     Float32 dot product's rounding into about 0.05 degrees near identity, which would mask a real error.
+    /// </remarks>
     private static double Angle(Quaternion expected, Quaternion actual)
     {
         double ax = expected.X, ay = expected.Y, az = expected.Z, aw = expected.W;
@@ -502,52 +587,59 @@ public sealed class ModelGltfClockLoweringTests
         var shift = fixture == "clip reverse signed" ? -1f : 0f;
         SceneAnimationClock? clipClock = fixture switch
         {
-            "clip clamp identity" => new(1, 0, 0, 2, SceneAnimationCycle.Clamp),
-            "clip clamp cut" => new(1, 0.5f, 0.5f, 1.5f, SceneAnimationCycle.Clamp),
-            "clip loop phase" => new(1, 0.7f, 0, 2, SceneAnimationCycle.Loop),
-            "clip loop fast" => new(2.5f, 0, 0, 2, SceneAnimationCycle.Loop),
-            "clip loop backwards" => new(-1, 0.3f, 0, 2, SceneAnimationCycle.Loop),
-            "clip reverse" => new(1, 0, 0, 2, SceneAnimationCycle.Reverse),
-            "clip reverse signed" => new(-1.5f, 0.25f, -1, 1, SceneAnimationCycle.Reverse),
-            "clip hold zero length" => new(1, 0, 1.1f, 1.1f, SceneAnimationCycle.Clamp),
-            "clip hold zero frequency" => new(0, 1.25f, 0, 2, SceneAnimationCycle.Loop),
-            "composed" => new(1, 0, 0, 2, SceneAnimationCycle.Loop),
+            "clip clamp identity" => new SceneAnimationClock(1, 0, 0, 2, SceneAnimationCycle.Clamp),
+            "clip clamp cut" => new SceneAnimationClock(1, 0.5f, 0.5f, 1.5f, SceneAnimationCycle.Clamp),
+            "clip loop phase" => new SceneAnimationClock(1, 0.7f, 0, 2, SceneAnimationCycle.Loop),
+            "clip loop fast" => new SceneAnimationClock(2.5f, 0, 0, 2, SceneAnimationCycle.Loop),
+            "clip loop backwards" => new SceneAnimationClock(-1, 0.3f, 0, 2, SceneAnimationCycle.Loop),
+            "clip reverse" => new SceneAnimationClock(1, 0, 0, 2, SceneAnimationCycle.Reverse),
+            "clip reverse signed" => new SceneAnimationClock(-1.5f, 0.25f, -1, 1, SceneAnimationCycle.Reverse),
+            "clip hold zero length" => new SceneAnimationClock(1, 0, 1.1f, 1.1f, SceneAnimationCycle.Clamp),
+            "clip hold zero frequency" => new SceneAnimationClock(0, 1.25f, 0, 2, SceneAnimationCycle.Loop),
+            "composed" => new SceneAnimationClock(1, 0, 0, 2, SceneAnimationCycle.Loop),
             _ => null
         };
-        SceneAnimationClock? Track(int index) => fixture switch
+
+        SceneAnimationClock? Track(int index)
         {
-            "tracks commensurate" => index switch
+            return fixture switch
             {
-                0 => new(1, 0, 0, 2, SceneAnimationCycle.Loop),
-                1 => new(2, 0, 0, 2, SceneAnimationCycle.Loop),
-                2 => new(1, 0, 0, 2, SceneAnimationCycle.Clamp),
-                3 => new(1, 0, 0, 1, SceneAnimationCycle.Reverse),
+                "tracks commensurate" => index switch
+                {
+                    0 => new SceneAnimationClock(1, 0, 0, 2, SceneAnimationCycle.Loop),
+                    1 => new SceneAnimationClock(2, 0, 0, 2, SceneAnimationCycle.Loop),
+                    2 => new SceneAnimationClock(1, 0, 0, 2, SceneAnimationCycle.Clamp),
+                    3 => new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Reverse),
+                    _ => null
+                },
+                "tracks incommensurate" => index switch
+                {
+                    0 => new SceneAnimationClock(1, 0, 0, 2, SceneAnimationCycle.Loop),
+                    1 => new SceneAnimationClock(1, 0, 0, 1.236068f, SceneAnimationCycle.Loop),
+                    _ => null
+                },
+                "composed" => index switch
+                {
+                    0 => new SceneAnimationClock(2, 0, 0.5f, 1.5f, SceneAnimationCycle.Reverse),
+                    1 => new SceneAnimationClock(1, 0.3f, 0.2f, 1.2f, SceneAnimationCycle.Clamp),
+                    _ => null
+                },
                 _ => null
-            },
-            "tracks incommensurate" => index switch
-            {
-                0 => new(1, 0, 0, 2, SceneAnimationCycle.Loop),
-                1 => new(1, 0, 0, 1.236068f, SceneAnimationCycle.Loop),
-                _ => null
-            },
-            "composed" => index switch
-            {
-                0 => new(2, 0, 0.5f, 1.5f, SceneAnimationCycle.Reverse),
-                1 => new(1, 0.3f, 0.2f, 1.2f, SceneAnimationCycle.Clamp),
-                _ => null
-            },
-            _ => null
-        };
+            };
+        }
+
         var times = Times.Select(time => time + shift).ToArray();
         var tracks = new List<SceneTransformTrack>
         {
-            new(0, SceneTransformProperty.Translation, times, [0, 0, 0, 1, 0.5f, 0, 0.2f, 1.5f, -1, 2, 1, 0.5f, 0, 0, 1], clock: Track(0)),
+            new(0, SceneTransformProperty.Translation, times,
+                [0, 0, 0, 1, 0.5f, 0, 0.2f, 1.5f, -1, 2, 1, 0.5f, 0, 0, 1], clock: Track(0)),
             new(0, SceneTransformProperty.Rotation, times, Rotations(false), clock: Track(1)),
             new(0, SceneTransformProperty.Scale, times, [1, 1, 1, 2, 1, 1, 1, 3, 1, 0.5f, 0.5f, 0.5f, 1, 2, 3],
-                SceneInterpolation.Step, clock: Track(2)),
-            new(1, SceneTransformProperty.Translation, times, Cubic(), SceneInterpolation.CubicSpline, clock: Track(3)),
-            new(1, SceneTransformProperty.Rotation, times, Rotations(true), SceneInterpolation.GamebryoCounterWarpedNlerp, clock: Track(4)),
-            new(2, SceneTransformProperty.Translation, times, Cubic(), SceneInterpolation.Hermite, clock: Track(5))
+                SceneInterpolation.Step, Track(2)),
+            new(1, SceneTransformProperty.Translation, times, Cubic(), SceneInterpolation.CubicSpline, Track(3)),
+            new(1, SceneTransformProperty.Rotation, times, Rotations(true),
+                SceneInterpolation.GamebryoCounterWarpedNlerp, Track(4)),
+            new(2, SceneTransformProperty.Translation, times, Cubic(), SceneInterpolation.Hermite, Track(5))
         };
         var morph = new SceneMorphTrack(0, 1, times, [0, 0.8f, 0.3f, 1, 0], clock: Track(6));
         return Document(new SceneAnimation(fixture, [morph], transformTracks: tracks, clock: clipClock));
@@ -560,51 +652,74 @@ public sealed class ModelGltfClockLoweringTests
         [
             Quaternion.Identity,
             Quaternion.CreateFromAxisAngle(Vector3.UnitZ, 0.7f),
-            Quaternion.CreateFromAxisAngle(Vector3.Normalize(new(1, 1, 0)), 1.75f),
+            Quaternion.CreateFromAxisAngle(Vector3.Normalize(new Vector3(1, 1, 0)), 1.75f),
             Quaternion.CreateFromAxisAngle(Vector3.UnitY, 1.05f),
-            Quaternion.CreateFromAxisAngle(Vector3.Normalize(new(0, 1, 1)), 2.9f)
+            Quaternion.CreateFromAxisAngle(Vector3.Normalize(new Vector3(0, 1, 1)), 2.9f)
         ];
         if (gamebryo) keys[3] = -keys[3];
         return keys.SelectMany(key => new[] { key.X, key.Y, key.Z, key.W }).ToArray();
     }
 
     /// <summary>Incoming, value and outgoing vectors per key, with different incoming and outgoing tangents.</summary>
-    private static float[] Cubic() =>
-    [
-        0, 0, 0, 0, 0, 0, 1, 0, 0,
-        1, 0.5f, 0, 1, 0.5f, 0, 0, 1, 0,
-        0, -1, 0, 0.2f, 1.5f, -1, 0.5f, 0, 1,
-        1, 1, 1, 2, 1, 0.5f, -1, 0, 0,
-        0, 0, 2, 0, 0, 1, 0, 0, 0
-    ];
+    private static float[] Cubic()
+    {
+        return
+        [
+            0, 0, 0, 0, 0, 0, 1, 0, 0,
+            1, 0.5f, 0, 1, 0.5f, 0, 0, 1, 0,
+            0, -1, 0, 0.2f, 1.5f, -1, 0.5f, 0, 1,
+            1, 1, 1, 2, 1, 0.5f, -1, 0, 0,
+            0, 0, 2, 0, 0, 1, 0, 0, 0
+        ];
+    }
 
     /// <summary>A plain LINEAR translation on one node.</summary>
-    private static SceneTransformTrack Linear(int node) =>
-        new(node, SceneTransformProperty.Translation, Times, [0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1]);
+    private static SceneTransformTrack Linear(int node)
+    {
+        return new SceneTransformTrack(node, SceneTransformProperty.Translation, Times,
+            [0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1]);
+    }
 
-    /// <summary>The same document without declared units and basis, which the pose evaluator's legacy validation
-    /// requires. The fixture declares one-unit meters and glTF's own Y-up, -Z-forward basis, so the writer's
-    /// coordinate conversion is the identity and the two documents describe the same scene.</summary>
-    private static ModelDocument Legacy(ModelDocument source) =>
-        new(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes, source.Materials, source.Images,
-            source.Samplers, source.Animations, defaultSceneIndex: source.DefaultSceneIndex);
+    /// <summary>
+    ///     The same document without declared units and basis, which the pose evaluator's legacy validation
+    ///     requires. The fixture declares one-unit meters and glTF's own Y-up, -Z-forward basis, so the writer's
+    ///     coordinate conversion is the identity and the two documents describe the same scene.
+    /// </summary>
+    private static ModelDocument Legacy(ModelDocument source)
+    {
+        return new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes,
+            source.Materials,
+            source.Images,
+            source.Samplers, source.Animations, source.DefaultSceneIndex);
+    }
 
     /// <summary>Replaces the only clip of a fixture document.</summary>
-    private static ModelDocument WithClip(ModelDocument source, SceneAnimation clip) =>
-        new(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes, source.Materials, source.Images,
+    private static ModelDocument WithClip(ModelDocument source, SceneAnimation clip)
+    {
+        return new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes,
+            source.Materials,
+            source.Images,
             source.Samplers, [clip], units: source.Units, sourceBasis: source.SourceBasis);
+    }
 
     /// <summary>Three sibling nodes under one scene; the first draws a one-target morph mesh.</summary>
     private static ModelDocument Document(SceneAnimation clip)
     {
-        SceneVertex[] vertices = [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+        SceneVertex[] vertices =
+        [
+            new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)];
+            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+        ];
         var trs = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
         return new ModelDocument("synthetic", "clock lowering", [new SceneDefinition("scene", [0, 1, 2])],
             [new SceneNode("zero", trs, meshIndex: 0), new SceneNode("one", trs), new SceneNode("two", trs)],
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle", vertices, [0, 1, 2],
-                morphTargets: [new SceneMorphTarget("shape", [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ])])], morphWeights: [0])],
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle", vertices, [0, 1, 2],
+                        morphTargets: [new SceneMorphTarget("shape", [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ])])
+                ], morphWeights: [0])
+            ],
             [], [], [], [clip], units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored));
@@ -613,7 +728,9 @@ public sealed class ModelGltfClockLoweringTests
     /// <summary>Plans a GLB write with the default options.</summary>
     private static async Task<ModelGlbPlan> Plan(ModelGlbWriter writer, ModelDocument source)
     {
-        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
-        return Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), TestContext.Current.CancellationToken));
+        var environment =
+            await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
+        return Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(),
+            TestContext.Current.CancellationToken));
     }
 }

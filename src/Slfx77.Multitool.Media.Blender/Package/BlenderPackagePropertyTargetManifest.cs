@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>Identifies an animated material, texture-layer occurrence or node visibility property without name lookup.</summary>

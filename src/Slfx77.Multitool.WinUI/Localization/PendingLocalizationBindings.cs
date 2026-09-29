@@ -5,21 +5,26 @@ namespace Slfx77.Multitool.WinUI.Localization;
 
 /// <summary>Retains not-yet-owned declarations on one target until the existing controller can adopt them.</summary>
 /// <remarks>
-/// This UI-thread state only coordinates registration. It stores no controller or language, renders
-/// nothing, and holds its target weakly. The target's attached value and event subscriptions retain
-/// this state without a global registry. Each adopted or superseded property releases its observer;
-/// the last release detaches Loaded and clears the attached state.
+///     This UI-thread state only coordinates registration. It stores no controller or language, renders
+///     nothing, and holds its target weakly. The target's attached value and event subscriptions retain
+///     this state without a global registry. Each adopted or superseded property releases its observer;
+///     the last release detaches Loaded and clears the attached state.
 /// </remarks>
 internal sealed class PendingLocalizationBindings
 {
+    private readonly Dictionary<DependencyProperty, (Func<IStringCatalog, string> Render, long Callback)> _pending =
+        new();
+
     private readonly WeakReference<DependencyObject> _target;
-    private readonly Dictionary<DependencyProperty, (Func<IStringCatalog, string> Render, long Callback)> _pending = new();
-    private bool _loadedHooked;
     private bool _applying;
+    private bool _loadedHooked;
 
     /// <summary>Creates target-local registration state without borrowing a future window owner.</summary>
     /// <param name="target">The unattached or not-yet-owned display target.</param>
-    internal PendingLocalizationBindings(DependencyObject target) => _target = new(target);
+    internal PendingLocalizationBindings(DependencyObject target)
+    {
+        _target = new WeakReference<DependencyObject>(target);
+    }
 
     /// <summary>Replaces one pending formatter and observes subsequent raw property changes.</summary>
     /// <param name="property">The display property whose previous declaration is superseded.</param>
@@ -38,7 +43,11 @@ internal sealed class PendingLocalizationBindings
                 _loadedHooked = true;
             }
         }
-        finally { ReleaseIfEmpty(target); }
+        finally
+        {
+            ReleaseIfEmpty(target);
+        }
+
         Apply();
     }
 
@@ -53,10 +62,10 @@ internal sealed class PendingLocalizationBindings
 
     /// <summary>Transfers remaining declarations one at a time without replaying superseded snapshots.</summary>
     /// <remarks>
-    /// Each entry and its raw-value observer are removed before controller binding. Reentrant direct
-    /// binds or raw assignments can therefore cancel later entries. Only keys are snapshotted;
-    /// each formatter is read from the live dictionary immediately before adoption. Recursive drain
-    /// requests return to this same loop, which resolves the current owner for every property.
+    ///     Each entry and its raw-value observer are removed before controller binding. Reentrant direct
+    ///     binds or raw assignments can therefore cancel later entries. Only keys are snapshotted;
+    ///     each formatter is read from the live dictionary immediately before adoption. Recursive drain
+    ///     requests return to this same loop, which resolves the current owner for every property.
     /// </remarks>
     internal void Apply()
     {
@@ -101,17 +110,24 @@ internal sealed class PendingLocalizationBindings
             element.Loaded -= OnLoaded;
             _loadedHooked = false;
         }
+
         Localization.ReleasePending(target, this);
     }
 
     /// <summary>Uses normal loading to discover the owner assigned to a visual ancestor.</summary>
     /// <param name="sender">The target entering its visual tree.</param>
     /// <param name="args">The ordinary framework loading notification.</param>
-    private void OnLoaded(object sender, RoutedEventArgs args) => Apply();
+    private void OnLoaded(object sender, RoutedEventArgs args)
+    {
+        Apply();
+    }
 
     /// <summary>Honors a direct changed raw value before any deferred formatter has displayed text.</summary>
     /// <param name="sender">The target whose display property changed.</param>
     /// <param name="property">The changed property whose declaration is superseded.</param>
     /// <remarks>Equal-value raw writes must use Localization.SetRaw or LocalizationController.SetRaw explicitly.</remarks>
-    private void OnPropertyChanged(DependencyObject sender, DependencyProperty property) => Remove(property);
+    private void OnPropertyChanged(DependencyObject sender, DependencyProperty property)
+    {
+        Remove(property);
+    }
 }

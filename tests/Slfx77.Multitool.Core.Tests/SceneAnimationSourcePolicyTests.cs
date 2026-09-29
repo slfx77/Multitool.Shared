@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Composition;
@@ -9,7 +10,10 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks original animation policy retention without substituting game rules for runtime layer choices.</summary>
 public sealed class SceneAnimationSourcePolicyTests
 {
-    /// <summary>Source weights and priorities remain declarations while explicitly selected runtime weights control the existing mixer.</summary>
+    /// <summary>
+    ///     Source weights and priorities remain declarations while explicitly selected runtime weights control the
+    ///     existing mixer.
+    /// </summary>
     [Fact]
     public void AuthoredPolicyDoesNotReplaceRuntimeLayerWeights()
     {
@@ -17,17 +21,23 @@ public sealed class SceneAnimationSourcePolicyTests
         var firstPolicy = new SceneAnimationSourcePolicy(9, root, SceneValueProvenance.Authored, "first source weight");
         var secondPolicy = new SceneAnimationSourcePolicy(-3, provenance: SceneValueProvenance.Authored);
         var first = new SceneAnimation("same", [], transformTracks:
-            [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0], [20, 0, 0],
-                sourcePolicy: new SceneAnimationTrackSourcePolicy(-50))], sourcePolicy: firstPolicy);
+        [
+            new SceneTransformTrack(1, SceneTransformProperty.Translation, [0], [20, 0, 0],
+                sourcePolicy: new SceneAnimationTrackSourcePolicy(-50))
+        ], sourcePolicy: firstPolicy);
         var second = new SceneAnimation("same", [], transformTracks:
-            [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0], [40, 0, 0],
-                sourcePolicy: new SceneAnimationTrackSourcePolicy(100))], sourcePolicy: secondPolicy);
+        [
+            new SceneTransformTrack(1, SceneTransformProperty.Translation, [0], [40, 0, 0],
+                sourcePolicy: new SceneAnimationTrackSourcePolicy(100))
+        ], sourcePolicy: secondPolicy);
         var source = Document([first, second]);
         var evaluator = new ScenePoseEvaluator(source, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
-        evaluator.EvaluateLayers(pose, [new(0, 0, .25f), new(1, 0, .75f)], 0, TestContext.Current.CancellationToken);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0, .25f), new SceneAnimationLayer(1, 0, .75f)], 0,
+            TestContext.Current.CancellationToken);
         Assert.Equal(35, pose.LocalMatrices.Span[1].M41);
-        evaluator.EvaluateLayers(pose, [new(0, 0, .75f), new(1, 0, .25f)], 0, TestContext.Current.CancellationToken);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0, .75f), new SceneAnimationLayer(1, 0, .25f)], 0,
+            TestContext.Current.CancellationToken);
         Assert.Equal(25, pose.LocalMatrices.Span[1].M41);
         evaluator.EvaluateClip(pose, 0, 0, TestContext.Current.CancellationToken);
         Assert.Equal(20, pose.LocalMatrices.Span[1].M41);
@@ -37,7 +47,10 @@ public sealed class SceneAnimationSourcePolicyTests
         Assert.Equal(-3f, secondPolicy.Weight);
     }
 
-    /// <summary>All track kinds share immutable priority declarations when retargeted, including values outside NIF's observed range.</summary>
+    /// <summary>
+    ///     All track kinds share immutable priority declarations when retargeted, including values outside NIF's observed
+    ///     range.
+    /// </summary>
     [Fact]
     public void RetargetingPreservesEveryTrackPriorityAndPayload()
     {
@@ -71,8 +84,10 @@ public sealed class SceneAnimationSourcePolicyTests
         var clip = Clip(policy);
         var source = Document([clip]);
         var composed = ModelSceneComposer.Compose("placements",
-            [new ModelScenePlacement("first", source, Matrix4x4.Identity),
-                new ModelScenePlacement("second", source, Matrix4x4.CreateTranslation(10, 0, 0))],
+            [
+                new ModelScenePlacement("first", source, Matrix4x4.Identity),
+                new ModelScenePlacement("second", source, Matrix4x4.CreateTranslation(10, 0, 0))
+            ],
             SceneUnits.Unknown, cancellationToken: TestContext.Current.CancellationToken);
         foreach (var placement in composed.Placements)
         {
@@ -93,6 +108,7 @@ public sealed class SceneAnimationSourcePolicyTests
             Assert.Same(clip.TransformTracks[0].SourcePolicy, actual.TransformTracks[0].SourcePolicy);
             Assert.Same(clip.MatrixTracks[0].SourcePolicy, actual.MatrixTracks[0].SourcePolicy);
         }
+
         Assert.Equal(2, root.NodeIndex);
         Assert.Equal(0, clip.MorphTracks[0].NodeIndex);
         Assert.Equal(1, clip.TransformTracks[0].NodeIndex);
@@ -113,8 +129,10 @@ public sealed class SceneAnimationSourcePolicyTests
         var source = Document([Clip(policy)]);
         SceneValidation.ValidateStructure(source, TestContext.Current.CancellationToken);
         var composed = ModelSceneComposer.Compose("placements",
-            [new ModelScenePlacement("first", source, Matrix4x4.Identity),
-                new ModelScenePlacement("second", source, Matrix4x4.Identity)],
+            [
+                new ModelScenePlacement("first", source, Matrix4x4.Identity),
+                new ModelScenePlacement("second", source, Matrix4x4.Identity)
+            ],
             SceneUnits.Unknown, cancellationToken: TestContext.Current.CancellationToken);
         foreach (var clip in composed.Document.Animations)
         {
@@ -128,9 +146,13 @@ public sealed class SceneAnimationSourcePolicyTests
     [Fact]
     public void InvalidResolvedRootRefusesDocumentAdmission()
     {
-        var source = Document([Clip(new SceneAnimationSourcePolicy(accumulationRoot: new(3, "same")))]);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(source, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(source, TestContext.Current.CancellationToken));
+        var source = Document([
+            Clip(new SceneAnimationSourcePolicy(accumulationRoot: new SceneAnimationAccumulationRoot(3, "same")))
+        ]);
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.ValidateStructure(source, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(source, TestContext.Current.CancellationToken));
         Assert.Throws<InvalidDataException>(() => ModelSceneComposer.Compose("invalid",
             [new ModelScenePlacement("first", source, Matrix4x4.Identity)], SceneUnits.Unknown,
             cancellationToken: TestContext.Current.CancellationToken));
@@ -144,8 +166,10 @@ public sealed class SceneAnimationSourcePolicyTests
     [InlineData(float.NaN)]
     [InlineData(float.PositiveInfinity)]
     [InlineData(float.NegativeInfinity)]
-    public void NonfiniteSourceWeightsRefuse(float weight) =>
+    public void NonfiniteSourceWeightsRefuse(float weight)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationSourcePolicy(weight));
+    }
 
     /// <summary>Absent declarations remain absent and undefined evidence categories cannot masquerade as source facts.</summary>
     [Fact]
@@ -157,21 +181,38 @@ public sealed class SceneAnimationSourcePolicyTests
         Assert.Null(clip.TransformTracks[0].SourcePolicy);
         Assert.Null(new SceneAnimationSourcePolicy().Weight);
         Assert.Null(new SceneAnimationTrackSourcePolicy().Priority);
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationSourcePolicy(provenance: (SceneValueProvenance)99));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationTrackSourcePolicy(provenance: (SceneValueProvenance)99));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationAccumulationRoot(0, provenance: (SceneValueProvenance)99));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneAnimationSourcePolicy(provenance: (SceneValueProvenance)99));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneAnimationTrackSourcePolicy(provenance: (SceneValueProvenance)99));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneAnimationAccumulationRoot(0, provenance: (SceneValueProvenance)99));
     }
 
     /// <summary>Creates one valid clip spanning the three existing channel families with distinct authored priorities.</summary>
     /// <param name="policy">The clip declaration being preserved or validated.</param>
     /// <returns>A clip whose exact nodes are morph zero, component one and matrix two.</returns>
-    private static SceneAnimation Clip(SceneAnimationSourcePolicy policy) => new("same",
-        [new SceneMorphTrack(0, 1, [0, 1], [0, 1], sourcePolicy: new SceneAnimationTrackSourcePolicy(int.MinValue))],
-        transformTracks: [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 2, 3],
-            sourcePolicy: new SceneAnimationTrackSourcePolicy(141, SceneValueProvenance.ReverseEngineered, " priority\r\n"))],
-        matrixTracks: [new SceneMatrixTrack(2, [0, 1], [Matrix4x4.Identity, Matrix4x4.CreateTranslation(4, 0, 0)],
-            SceneMatrixInterpolation.LinearClamped, sourcePolicy: new SceneAnimationTrackSourcePolicy(int.MaxValue))],
-        sourcePolicy: policy);
+    private static SceneAnimation Clip(SceneAnimationSourcePolicy policy)
+    {
+        return new SceneAnimation("same",
+            [
+                new SceneMorphTrack(0, 1, [0, 1], [0, 1],
+                    sourcePolicy: new SceneAnimationTrackSourcePolicy(int.MinValue))
+            ],
+            transformTracks:
+            [
+                new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 2, 3],
+                    sourcePolicy: new SceneAnimationTrackSourcePolicy(141, SceneValueProvenance.ReverseEngineered,
+                        " priority\r\n"))
+            ],
+            matrixTracks:
+            [
+                new SceneMatrixTrack(2, [0, 1], [Matrix4x4.Identity, Matrix4x4.CreateTranslation(4, 0, 0)],
+                    SceneMatrixInterpolation.LinearClamped,
+                    sourcePolicy: new SceneAnimationTrackSourcePolicy(int.MaxValue))
+            ],
+            sourcePolicy: policy);
+    }
 
     /// <summary>Creates exact indexed domains with duplicate root labels and one ordinary morph-capable triangle.</summary>
     /// <param name="clips">The independently constructed source clips.</param>
@@ -184,11 +225,15 @@ public sealed class SceneAnimationSourcePolicyTests
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         ];
-        var mesh = new SceneMesh("morph", [new ScenePrimitive("triangle", vertices, [0, 1, 2],
-            morphTargets: [new SceneMorphTarget("target", [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ])])]);
+        var mesh = new SceneMesh("morph", [
+            new ScenePrimitive("triangle", vertices, [0, 1, 2],
+                morphTargets: [new SceneMorphTarget("target", [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ])])
+        ]);
         return new ModelDocument("policy.fixture", "source", [new SceneDefinition("scene", [0, 1, 2])],
-            [new SceneNode("morph", Matrix4x4.Identity, meshIndex: 0),
-                new SceneNode("same", new SceneTrs(new Vector3(10, 0, 0), Quaternion.Identity, Vector3.One)),
-                new SceneNode("same", Matrix4x4.Identity)], [mesh], animations: clips);
+        [
+            new SceneNode("morph", Matrix4x4.Identity, meshIndex: 0),
+            new SceneNode("same", new SceneTrs(new Vector3(10, 0, 0), Quaternion.Identity, Vector3.One)),
+            new SceneNode("same", Matrix4x4.Identity)
+        ], [mesh], animations: clips);
     }
 }

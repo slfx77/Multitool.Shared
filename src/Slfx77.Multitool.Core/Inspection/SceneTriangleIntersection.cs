@@ -4,8 +4,10 @@ using Slfx77.Multitool.Core.Presentation;
 namespace Slfx77.Multitool.Core.Inspection;
 
 /// <summary>Binary64 scalar adaptation of the attributed Bethesda Möller–Trumbore intersection flow.</summary>
-/// <remarks>Uses closed computed barycentric/clip comparisons and no donor-unit epsilon. Computed
-/// zero determinant is a miss, not an exact-predicate or watertight rasterizer guarantee.</remarks>
+/// <remarks>
+///     Uses closed computed barycentric/clip comparisons and no donor-unit epsilon. Computed
+///     zero determinant is a miss, not an exact-predicate or watertight rasterizer guarantee.
+/// </remarks>
 internal static class SceneTriangleIntersection
 {
     /// <summary>Tests one ordered posed triangle without normalizing the retained ray direction.</summary>
@@ -53,7 +55,14 @@ internal static class SceneTriangleIntersection
         var t = e2x * qx + e2y * qy + e2z * qz;
         if (!double.IsFinite(u) || !double.IsFinite(v) || !double.IsFinite(t))
             throw new ArithmeticException("Triangle numerators are not finite.");
-        if (determinant < 0) { determinant = -determinant; u = -u; v = -v; t = -t; }
+        if (determinant < 0)
+        {
+            determinant = -determinant;
+            u = -u;
+            v = -v;
+            t = -t;
+        }
+
         if (u < 0 || v < 0 || u + v > determinant) return false;
         var hit = t / determinant;
         if (!double.IsFinite(hit)) throw new ArithmeticException("Triangle distance is not finite.");

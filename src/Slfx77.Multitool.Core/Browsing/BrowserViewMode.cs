@@ -5,6 +5,7 @@ public enum BrowserViewMode
 {
     /// <summary>One metadata row per item.</summary>
     List,
+
     /// <summary>Virtualized cached artwork with a label and concise metadata.</summary>
     Thumbnails
 }

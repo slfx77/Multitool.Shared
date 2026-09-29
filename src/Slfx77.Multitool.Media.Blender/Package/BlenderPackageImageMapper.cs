@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: 0BSD
+
+using System.Collections.ObjectModel;
 using System.Security.Cryptography;
 using Slfx77.Multitool.Core.Models;
 using static Slfx77.Multitool.Media.Blender.Package.BlenderPackageValues;
@@ -6,8 +8,10 @@ using static Slfx77.Multitool.Media.Blender.Package.BlenderPackageValues;
 namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>Maps images to manifest rows and plans one archive entry per distinct stored payload, keyed by SHA-256.</summary>
-/// <remarks>The selected payload is checked against the image before any byte is written; the writer never decodes
-/// pixels, never re-encodes and hashes only a legacy PNG image, whose payload carries no digest of its own.</remarks>
+/// <remarks>
+///     The selected payload is checked against the image before any byte is written; the writer never decodes
+///     pixels, never re-encodes and hashes only a legacy PNG image, whose payload carries no digest of its own.
+/// </remarks>
 internal static class BlenderPackageImageMapper
 {
     /// <summary>Maps every image in index order and registers the distinct payload entries.</summary>
@@ -31,9 +35,12 @@ internal static class BlenderPackageImageMapper
             var image = document.Images[index];
             var colorSpace = colorBound.Contains(index)
                 ? dataBound.Contains(index) ? "Mixed" : "sRGB"
-                : dataBound.Contains(index) ? "Non-Color" : null;
+                : dataBound.Contains(index)
+                    ? "Non-Color"
+                    : null;
             images.Add(MapImage(image, index, packing[index], colorSpace, entries));
         }
+
         return images.AsReadOnly();
     }
 
@@ -51,18 +58,22 @@ internal static class BlenderPackageImageMapper
         var source = image.Source;
         if (packing == BlenderPackageImagePacking.LegacyPng)
         {
-            if (source is not null) Fail("The " + label + " carries a source form and cannot be packed as a legacy PNG.");
+            if (source is not null)
+                Fail("The " + label + " carries a source form and cannot be packed as a legacy PNG.");
             if (image.ByteLength == 0) Fail("The " + label + " has no legacy PNG bytes.");
             var bytes = image.CopyContent();
             if (!HasPngSignature(bytes)) Fail("The " + label + " legacy bytes are not a PNG.");
             var sha256 = Convert.ToHexStringLower(SHA256.HashData(bytes));
             var path = Register(entries, sha256, "png", (stream, token) => stream.WriteAsync(bytes, token));
-            return new BlenderPackageImageManifest(image.Name, Name(packing), path, sha256, bytes.Length, "png", null, colorSpace,
+            return new BlenderPackageImageManifest(image.Name, Name(packing), path, sha256, bytes.Length, "png", null,
+                colorSpace,
                 null, null, null, null, null, null, null, null, Array.Empty<BlenderPackageDisplayTransformManifest>(),
                 image.MipLevels.Count, image.ExtrasJson);
         }
+
         if (source is null)
-            throw new InvalidDataException("The " + label + " has no source form; only the legacy PNG packing applies.");
+            throw new InvalidDataException("The " + label +
+                                           " has no source form; only the legacy PNG packing applies.");
         var descriptor = MapDescriptor(source.Descriptor);
         var location = MapLocation(source.Location);
         var derivation = MapDerivation(source.Derivation);
@@ -70,11 +81,15 @@ internal static class BlenderPackageImageMapper
         var origin = Name(source.Origin);
         if (packing == BlenderPackageImagePacking.Missing)
         {
-            if (source.Original is not null) Fail("The " + label + " has original content and cannot be packed as missing.");
+            if (source.Original is not null)
+                Fail("The " + label + " has original content and cannot be packed as missing.");
             var reason = source.MissingReason ?? "no original content";
-            return new BlenderPackageImageManifest(image.Name, Name(packing), null, null, null, null, reason, colorSpace,
-                source.Container, descriptor, null, origin, location, null, null, derivation, transforms, 0, image.ExtrasJson);
+            return new BlenderPackageImageManifest(image.Name, Name(packing), null, null, null, null, reason,
+                colorSpace,
+                source.Container, descriptor, null, origin, location, null, null, derivation, transforms, 0,
+                image.ExtrasJson);
         }
+
         SceneImagePayload payload;
         BlenderPackageTextureDescriptorManifest? payloadDescriptor = null;
         string? note = null;
@@ -100,10 +115,12 @@ internal static class BlenderPackageImageMapper
             default:
                 throw new InvalidDataException("The " + label + " has an undefined packing decision.");
         }
+
         var extension = Extension(payload.Container);
         var stored = Register(entries, payload.Sha256, extension, payload.WriteToAsync);
         return new BlenderPackageImageManifest(image.Name, Name(packing), stored, payload.Sha256, payload.ByteLength,
-            payload.Container, null, colorSpace, source.Container, descriptor, payloadDescriptor, origin, location, note,
+            payload.Container, null, colorSpace, source.Container, descriptor, payloadDescriptor, origin, location,
+            note,
             evidence, derivation, transforms, 0, image.ExtrasJson);
     }
 
@@ -113,7 +130,8 @@ internal static class BlenderPackageImageMapper
     /// <param name="extension">The sanitized container extension.</param>
     /// <param name="write">The deferred write of the bytes.</param>
     /// <returns>The entry path.</returns>
-    private static string Register(SortedDictionary<string, BlenderPackageEntry> entries, string sha256, string extension,
+    private static string Register(SortedDictionary<string, BlenderPackageEntry> entries, string sha256,
+        string extension,
         Func<Stream, CancellationToken, ValueTask> write)
     {
         var path = "images/" + sha256 + "." + extension;
@@ -131,6 +149,7 @@ internal static class BlenderPackageImageMapper
         {
             if (char.IsAsciiLetterOrDigit(character)) characters.Add(char.ToLowerInvariant(character));
         }
+
         if (characters.Count == 0 || characters.Count > 16) return "bin";
         return new string(characters.ToArray());
     }
@@ -178,16 +197,20 @@ internal static class BlenderPackageImageMapper
     /// <param name="role">The declared role.</param>
     /// <returns>True for a color role.</returns>
     /// <exception cref="InvalidDataException">The role is not one of the fourteen declared roles.</exception>
-    private static bool IsColorRole(SceneTextureLayerRole role) => role switch
+    private static bool IsColorRole(SceneTextureLayerRole role)
     {
-        SceneTextureLayerRole.BaseColor or SceneTextureLayerRole.Glow or SceneTextureLayerRole.Detail or
-            SceneTextureLayerRole.Dark or SceneTextureLayerRole.Decal or SceneTextureLayerRole.LightMap or
-            SceneTextureLayerRole.SpecularColor or SceneTextureLayerRole.Environment => true,
-        SceneTextureLayerRole.Normal or SceneTextureLayerRole.Specular or SceneTextureLayerRole.Parallax or
-            SceneTextureLayerRole.EnvironmentMask or SceneTextureLayerRole.Occlusion or
-            SceneTextureLayerRole.MetallicRoughness or SceneTextureLayerRole.Transmission => false,
-        _ => throw new InvalidDataException("The texture layer role " + role + " has no color-space classification.")
-    };
+        return role switch
+        {
+            SceneTextureLayerRole.BaseColor or SceneTextureLayerRole.Glow or SceneTextureLayerRole.Detail or
+                SceneTextureLayerRole.Dark or SceneTextureLayerRole.Decal or SceneTextureLayerRole.LightMap or
+                SceneTextureLayerRole.SpecularColor or SceneTextureLayerRole.Environment => true,
+            SceneTextureLayerRole.Normal or SceneTextureLayerRole.Specular or SceneTextureLayerRole.Parallax or
+                SceneTextureLayerRole.EnvironmentMask or SceneTextureLayerRole.Occlusion or
+                SceneTextureLayerRole.MetallicRoughness or SceneTextureLayerRole.Transmission => false,
+            _ => throw new InvalidDataException(
+                "The texture layer role " + role + " has no color-space classification.")
+        };
+    }
 
     /// <summary>Maps a texture descriptor and its mip declarations.</summary>
     /// <param name="descriptor">The immutable descriptor.</param>
@@ -196,32 +219,44 @@ internal static class BlenderPackageImageMapper
     {
         var mips = new List<BlenderPackageTextureMipManifest>(descriptor.MipLevels.Count);
         foreach (var mip in descriptor.MipLevels)
-            mips.Add(new BlenderPackageTextureMipManifest(mip.Level, Name(mip.Presence), mip.Width, mip.Height, mip.Depth));
+            mips.Add(new BlenderPackageTextureMipManifest(mip.Level, Name(mip.Presence), mip.Width, mip.Height,
+                mip.Depth));
         return new BlenderPackageTextureDescriptorManifest(descriptor.Width, descriptor.Height, descriptor.Depth,
-            descriptor.ArrayLayers, descriptor.IsCube, mips.AsReadOnly(), descriptor.PixelFormatNamespace, descriptor.PixelFormatCode,
+            descriptor.ArrayLayers, descriptor.IsCube, mips.AsReadOnly(), descriptor.PixelFormatNamespace,
+            descriptor.PixelFormatCode,
             descriptor.BitsPerPixel, Name(descriptor.Channels), descriptor.Compression, Name(descriptor.ColorSpace),
-            Name(descriptor.ColorSpaceProvenance), descriptor.ColorSpaceEvidence, Name(descriptor.AlphaMeaning), descriptor.Layout);
+            Name(descriptor.ColorSpaceProvenance), descriptor.ColorSpaceEvidence, Name(descriptor.AlphaMeaning),
+            descriptor.Layout);
     }
 
     /// <summary>Maps an optional source location without its asset reference.</summary>
     /// <param name="location">The optional provenance.</param>
     /// <returns>The location row, or null.</returns>
-    internal static BlenderPackageSourceLocationManifest? MapLocation(SceneSourceLocation? location) =>
-        location is null ? null
-            : new BlenderPackageSourceLocationManifest(location.SourceIdentity, location.ElementIdentity, location.ByteOffset, location.ByteLength);
+    internal static BlenderPackageSourceLocationManifest? MapLocation(SceneSourceLocation? location)
+    {
+        return location is null
+            ? null
+            : new BlenderPackageSourceLocationManifest(location.SourceIdentity, location.ElementIdentity,
+                location.ByteOffset, location.ByteLength);
+    }
 
     /// <summary>Maps an optional derivation record.</summary>
     /// <param name="derivation">The optional provenance.</param>
     /// <returns>The derivation row, or null.</returns>
-    private static BlenderPackageImageDerivationManifest? MapDerivation(SceneImageDerivation? derivation) =>
-        derivation is null ? null
-            : new BlenderPackageImageDerivationManifest(derivation.Recipe, derivation.InputImageIndices, derivation.DetailsJson,
+    private static BlenderPackageImageDerivationManifest? MapDerivation(SceneImageDerivation? derivation)
+    {
+        return derivation is null
+            ? null
+            : new BlenderPackageImageDerivationManifest(derivation.Recipe, derivation.InputImageIndices,
+                derivation.DetailsJson,
                 derivation.Reason, derivation.Descriptor is { } descriptor ? MapDescriptor(descriptor) : null);
+    }
 
     /// <summary>Maps the ordered display transforms, naming each shared implementation.</summary>
     /// <param name="transforms">The image's display rules.</param>
     /// <returns>The transform rows.</returns>
-    private static System.Collections.ObjectModel.ReadOnlyCollection<BlenderPackageDisplayTransformManifest> MapDisplayTransforms(IReadOnlyList<SceneImageDisplayTransform> transforms)
+    private static ReadOnlyCollection<BlenderPackageDisplayTransformManifest> MapDisplayTransforms(
+        IReadOnlyList<SceneImageDisplayTransform> transforms)
     {
         var rows = new List<BlenderPackageDisplayTransformManifest>(transforms.Count);
         foreach (var transform in transforms)
@@ -230,6 +265,7 @@ internal static class BlenderPackageImageMapper
             rows.Add(new BlenderPackageDisplayTransformManifest(transform.GetType().Name, Name(transform.Provenance),
                 transform.Evidence, reconstruction?.InputSigned, reconstruction?.PositiveZ));
         }
+
         return rows.AsReadOnly();
     }
 }

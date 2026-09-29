@@ -46,41 +46,56 @@ internal readonly struct SceneGpuVertex
     /// <param name="sampledWorld">The exact sample's local-to-world transform; only its linear part affects the basis.</param>
     /// <param name="textureCoordinates">Optional coordinates selected independently of the unchanged authored basis.</param>
     /// <returns>A vertex with independently transformed tangent and bitangent, without normalization or orthogonalization.</returns>
-    /// <remarks>This factory does not evaluate skinning or morphs. Callers admit only rigid bases; the shader
-    /// safely normalizes each direction and handles double-sided orientation.</remarks>
+    /// <remarks>
+    ///     This factory does not evaluate skinning or morphs. Callers admit only rigid bases; the shader
+    ///     safely normalizes each direction and handles double-sided orientation.
+    /// </remarks>
     internal static SceneGpuVertex FromRigidBasis(in SceneVertex source, Vector3 position, Vector3 normal,
         Vector4 authoredTangent, in Matrix4x4 sampledWorld, SceneGpuTextureCoordinates? textureCoordinates = null)
     {
         var tangent = new Vector3(authoredTangent.X, authoredTangent.Y, authoredTangent.Z);
         var bitangent = Vector3.Cross(source.Normal, tangent) * authoredTangent.W;
         return new SceneGpuVertex(position, normal, source.Color, source.TexCoord,
-            Vector3.TransformNormal(tangent, sampledWorld), Vector3.TransformNormal(bitangent, sampledWorld), textureCoordinates);
+            Vector3.TransformNormal(tangent, sampledWorld), Vector3.TransformNormal(bitangent, sampledWorld),
+            textureCoordinates);
     }
 
     /// <summary>World position at byte offset zero.</summary>
     internal readonly Vector3 Position;
+
     /// <summary>World normal at byte offset twelve.</summary>
     internal readonly Vector3 Normal;
+
     /// <summary>Linear RGBA at byte offset twenty-four.</summary>
     internal readonly Vector4 Color;
+
     /// <summary>Base-color coordinates at byte offset forty.</summary>
     internal readonly Vector2 TexCoord;
+
     /// <summary>Authored world tangent at byte offset forty-eight; zero when no authored basis is staged.</summary>
     internal readonly Vector3 Tangent;
+
     /// <summary>Authored world bitangent at byte offset sixty; zero when no authored basis is staged.</summary>
     internal readonly Vector3 Bitangent;
+
     /// <summary>Normal-map coordinates at byte offset seventy-two.</summary>
     internal readonly Vector2 NormalTexCoord;
+
     /// <summary>Occlusion coordinates at byte offset eighty.</summary>
     internal readonly Vector2 OcclusionTexCoord;
+
     /// <summary>Metallic-roughness coordinates at byte offset eighty-eight.</summary>
     internal readonly Vector2 MetallicRoughnessTexCoord;
+
     /// <summary>Specular-strength coordinates at byte offset ninety-six.</summary>
     internal readonly Vector2 SpecularTexCoord;
+
     /// <summary>Emissive coordinates at byte offset one hundred four.</summary>
     internal readonly Vector2 EmissiveTexCoord;
+
     /// <summary>Specular-color coordinates at byte offset one hundred twelve.</summary>
     internal readonly Vector2 SpecularColorTexCoord;
+
     /// <summary>Transmission coordinates at byte offset one hundred twenty.</summary>
     internal readonly Vector2 TransmissionTexCoord;
 }

@@ -48,14 +48,15 @@ public sealed class SceneSourceAdmissionTests
     {
         var skinned = feature is "joint-local" or "authored-weights";
         var material = feature == "material-source"
-            ? SceneMaterial.FromSource("surface", new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert))
+            ? SceneMaterial.FromSource("surface",
+                new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert))
             : new SceneMaterial("surface", Vector4.One, alphaMode: SceneAlphaMode.Additive)
-        {
-            LightingModel = feature == "source-lighting" ? SceneLightingModel.Phong : SceneLightingModel.Lambert,
-            RenderState = feature == "render-state"
-                ? new SceneRenderState(depth: new SceneDepthState(test: false, write: true, SceneCompareFunction.Always))
-                : null
-        };
+            {
+                LightingModel = feature == "source-lighting" ? SceneLightingModel.Phong : SceneLightingModel.Lambert,
+                RenderState = feature == "render-state"
+                    ? new SceneRenderState(depth: new SceneDepthState(false, true, SceneCompareFunction.Always))
+                    : null
+            };
         var node = new SceneNode("placement", Matrix4x4.Identity, meshIndex: 0, skinIndex: skinned ? 0 : null)
         {
             Role = feature == "collision-node" ? SceneNodeRole.Collision : SceneNodeRole.Transform
@@ -68,11 +69,20 @@ public sealed class SceneSourceAdmissionTests
         ];
         var weight = feature == "authored-weights" ? .5f : 1f;
         var influences = skinned ? new SceneSkinInfluences(1, [0, 0, 0], [weight, weight, weight]) : null;
-        var mesh = new SceneMesh("triangle", [new ScenePrimitive("part", vertices, [0, 1, 2],
-            materialIndex: 0, skinInfluences: influences)]);
+        var mesh = new SceneMesh("triangle", [
+            new ScenePrimitive("part", vertices, [0, 1, 2],
+                0, skinInfluences: influences)
+        ]);
         var skins = skinned
-            ? new[] { new SceneSkin("palette", [1], [Matrix4x4.Identity])
-                { BindMode = feature == "joint-local" ? SceneSkinBindMode.JointLocalIdentity : SceneSkinBindMode.InverseBind } }
+            ? new[]
+            {
+                new SceneSkin("palette", [1], [Matrix4x4.Identity])
+                {
+                    BindMode = feature == "joint-local"
+                        ? SceneSkinBindMode.JointLocalIdentity
+                        : SceneSkinBindMode.InverseBind
+                }
+            }
             : [];
         var layers = feature == "layer-set"
             ? new[] { new SceneLayerSet("hidden", "Hidden alternative", [0], false, "fixture.hidden") }

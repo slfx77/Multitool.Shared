@@ -2,9 +2,9 @@ namespace Slfx77.Multitool.Core.Playback;
 
 /// <summary>Exposes one backend's playback without introducing platform or presentation dependencies.</summary>
 /// <remarks>
-/// The source owner creates and disposes sessions. Controls only borrow them. Implementations publish immutable
-/// snapshots, honor cancellation before changing playback, and report only commands the active source supports.
-/// Commands run on the caller's context; native adapters may require their owning dispatcher thread.
+///     The source owner creates and disposes sessions. Controls only borrow them. Implementations publish immutable
+///     snapshots, honor cancellation before changing playback, and report only commands the active source supports.
+///     Commands run on the caller's context; native adapters may require their owning dispatcher thread.
 /// </remarks>
 public interface IPlaybackSession
 {

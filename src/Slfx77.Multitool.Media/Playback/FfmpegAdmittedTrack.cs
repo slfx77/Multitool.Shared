@@ -5,5 +5,8 @@ namespace Slfx77.Multitool.Media.Playback;
 /// <param name="Header">Verified output format, or null when the decoder explicitly reports unsupported content.</param>
 /// <param name="FirstTimestamp">Actual first packet time, or null for an empty or unsupported occurrence.</param>
 /// <param name="UnsupportedReason">The explicit unsupported diagnostic, or null for verified content.</param>
-internal sealed record FfmpegAdmittedTrack(FfmpegMediaProbeTrack Source, FfmpegFrameHashHeader? Header,
-    TimeSpan? FirstTimestamp, string? UnsupportedReason);
+internal sealed record FfmpegAdmittedTrack(
+    FfmpegMediaProbeTrack Source,
+    FfmpegFrameHashHeader? Header,
+    TimeSpan? FirstTimestamp,
+    string? UnsupportedReason);

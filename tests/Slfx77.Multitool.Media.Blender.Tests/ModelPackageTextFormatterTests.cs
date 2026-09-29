@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -10,7 +11,10 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Checks that package text remains line-safe, borrowed and explicit about unverified Blender output.</summary>
 public sealed class ModelPackageTextFormatterTests
 {
-    /// <summary>Published bytes, pending plan rows and cleanup failures remain independent, without claiming rendered fidelity.</summary>
+    /// <summary>
+    ///     Published bytes, pending plan rows and cleanup failures remain independent, without claiming rendered
+    ///     fidelity.
+    /// </summary>
     [Fact]
     public async Task TextReportsPackageEvidenceAndEscapesCleanupWhileLeavingOutputOpen()
     {
@@ -18,10 +22,13 @@ public sealed class ModelPackageTextFormatterTests
         await using var source = new ModelPackageTestSource();
         var input = ModelInputItem.File(source.Add(), Path.Combine(tree.Root, "input.nif"));
         var fidelity = new ModelFidelityReport(
-            [new(new(SceneElementKind.Document), "fixture/import", null, "import-pending", "Blender import remains unverified.")],
+            [
+                new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "fixture/import", null,
+                    "import-pending", "Blender import remains unverified.")
+            ],
             TestContext.Current.CancellationToken);
         var result = new ModelPackageResult(input, ModelItemOutcome.Converted, Path.Combine(tree.Root, "output.zip"),
-            bytesWritten: 123, plannedFidelity: fidelity, cleanupFailure: "retirement failed\ninjected: value");
+            123, fidelity, cleanupFailure: "retirement failed\ninjected: value");
         using var output = new StringWriter(CultureInfo.InvariantCulture);
 
         ModelPackageTextFormatter.Write(output, result, TestContext.Current.CancellationToken);

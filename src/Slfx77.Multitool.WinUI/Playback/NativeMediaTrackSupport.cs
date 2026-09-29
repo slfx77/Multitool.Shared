@@ -6,15 +6,17 @@ using Windows.Media.Playback;
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Observes bounded native track support before opening and reports failures for the currently selected tracks.</summary>
-/// <remarks>This observer does not own the playback item or change selections. Attach before assigning the item
-/// to a player and activate after MediaOpened. Callbacks may arrive on native threads; the owner must reject
-/// callbacks from retired sources and dispose this observer before disposing the player's source.</remarks>
+/// <remarks>
+///     This observer does not own the playback item or change selections. Attach before assigning the item
+///     to a player and activate after MediaOpened. Callbacks may arrive on native threads; the owner must reject
+///     callbacks from retired sources and dispose this observer before disposing the player's source.
+/// </remarks>
 public sealed class NativeMediaTrackSupport : IDisposable
 {
+    private readonly Dictionary<AudioTrack, Exception?> _audio = [];
     private readonly object _gate = new();
     private readonly MediaPlaybackItem _item;
     private readonly Action<Exception> _reportFailure;
-    private readonly Dictionary<AudioTrack, Exception?> _audio = [];
     private readonly Dictionary<VideoTrack, Exception?> _video = [];
     private bool _active;
     private bool _disposed;
@@ -44,13 +46,43 @@ public sealed class NativeMediaTrackSupport : IDisposable
         }
     }
 
+    /// <summary>Rejects late callbacks and removes every subscription without disposing the borrowed playback item.</summary>
+    public void Dispose()
+    {
+        AudioTrack[] audio;
+        VideoTrack[] video;
+        lock (_gate)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            _active = false;
+            audio = [.. _audio.Keys];
+            video = [.. _video.Keys];
+            _audio.Clear();
+            _video.Clear();
+        }
+
+        Exception? failure = null;
+        Release(() => _item.AudioTracksChanged -= OnTracksChanged, ref failure);
+        Release(() => _item.VideoTracksChanged -= OnTracksChanged, ref failure);
+        Release(() => _item.AudioTracks.SelectedIndexChanged -= OnSelectionChanged, ref failure);
+        Release(() => _item.VideoTracks.SelectedIndexChanged -= OnSelectionChanged, ref failure);
+        foreach (var track in audio) Release(() => track.OpenFailed -= OnAudioOpenFailed, ref failure);
+        foreach (var track in video) Release(() => track.OpenFailed -= OnVideoOpenFailed, ref failure);
+        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
     /// <summary>Checks native opening results immediately and enables observation of later selection or track failures.</summary>
-    /// <remarks>On the first call only, an unselected kind with exclusively unsupported detected tracks fails admission.
-    /// Later minus-one selections are intentional deselection and do not trigger fallback. A supported or degraded
-    /// alternative within the documented decoder profile prevents the initial inference. Unknown native status alone
-    /// never proves decoder unavailability; a separately established profile constraint retains its own evidence.</remarks>
-    /// <exception cref="NativeMediaUnsupportedException">A selected track, or every initially unselected track of a kind,
-    /// has explicit unsupported status or falls outside an established native decoder profile.</exception>
+    /// <remarks>
+    ///     On the first call only, an unselected kind with exclusively unsupported detected tracks fails admission.
+    ///     Later minus-one selections are intentional deselection and do not trigger fallback. A supported or degraded
+    ///     alternative within the documented decoder profile prevents the initial inference. Unknown native status alone
+    ///     never proves decoder unavailability; a separately established profile constraint retains its own evidence.
+    /// </remarks>
+    /// <exception cref="NativeMediaUnsupportedException">
+    ///     A selected track, or every initially unselected track of a kind,
+    ///     has explicit unsupported status or falls outside an established native decoder profile.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">The observer has retired.</exception>
     public void Activate()
     {
@@ -58,7 +90,7 @@ public sealed class NativeMediaTrackSupport : IDisposable
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             RefreshTracks();
-            var failure = Inspect(initialAdmission: !_active);
+            var failure = Inspect(!_active);
             _active = true;
             if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
         }
@@ -80,12 +112,14 @@ public sealed class NativeMediaTrackSupport : IDisposable
             _audio.Add(track, null);
             track.OpenFailed += OnAudioOpenFailed;
         }
+
         foreach (var track in _audio.Keys.ToArray())
         {
             if (currentAudio.Contains(track)) continue;
             track.OpenFailed -= OnAudioOpenFailed;
             _audio.Remove(track);
         }
+
         var currentVideo = new HashSet<VideoTrack>();
         for (var index = 0; index < videoCount; index++)
         {
@@ -95,6 +129,7 @@ public sealed class NativeMediaTrackSupport : IDisposable
             _video.Add(track, null);
             track.OpenFailed += OnVideoOpenFailed;
         }
+
         foreach (var track in _video.Keys.ToArray())
         {
             if (currentVideo.Contains(track)) continue;
@@ -119,7 +154,9 @@ public sealed class NativeMediaTrackSupport : IDisposable
             _audio.TryGetValue(track, out var error);
             audio[index] = new NativeMediaTrackSupportState((int)track.SupportInfo.DecoderStatus, error);
         }
-        var failure = NativeMediaTrackSupportPolicy.Inspect(audio, _item.AudioTracks.SelectedIndex, initialAdmission, "audio");
+
+        var failure =
+            NativeMediaTrackSupportPolicy.Inspect(audio, _item.AudioTracks.SelectedIndex, initialAdmission, "audio");
         if (failure is not null) return failure;
         var video = new NativeMediaTrackSupportState[videoCount];
         for (var index = 0; index < video.Length; index++)
@@ -131,24 +168,44 @@ public sealed class NativeMediaTrackSupport : IDisposable
                 encoding?.Subtype, encoding?.Width ?? 0, encoding?.Height ?? 0);
             video[index] = new NativeMediaTrackSupportState((int)track.SupportInfo.DecoderStatus, error, profileReason);
         }
+
         return NativeMediaTrackSupportPolicy.Inspect(video, _item.VideoTracks.SelectedIndex, initialAdmission, "video");
     }
 
     /// <summary>Installs handlers for inserted tracks before examining their selected support status.</summary>
-    private void OnTracksChanged(MediaPlaybackItem sender, IVectorChangedEventArgs args) => Changed();
+    private void OnTracksChanged(MediaPlaybackItem sender, IVectorChangedEventArgs args)
+    {
+        Changed();
+    }
 
     /// <summary>Checks only the new explicit selection without inferring fallback from later deselection.</summary>
-    private void OnSelectionChanged(ISingleSelectMediaTrackList sender, object args) => Changed();
+    private void OnSelectionChanged(ISingleSelectMediaTrackList sender, object args)
+    {
+        Changed();
+    }
 
-    /// <summary>Captures an original audio opening failure without interpreting an unselected alternate as a whole-file failure.</summary>
-    private void OnAudioOpenFailed(AudioTrack sender, AudioTrackOpenFailedEventArgs args) => Changed(sender, args.ExtendedError);
+    /// <summary>
+    ///     Captures an original audio opening failure without interpreting an unselected alternate as a whole-file
+    ///     failure.
+    /// </summary>
+    private void OnAudioOpenFailed(AudioTrack sender, AudioTrackOpenFailedEventArgs args)
+    {
+        Changed(sender, args.ExtendedError);
+    }
 
-    /// <summary>Captures an original video opening failure without interpreting an unselected alternate as a whole-file failure.</summary>
-    private void OnVideoOpenFailed(VideoTrack sender, VideoTrackOpenFailedEventArgs args) => Changed(videoTrack: sender, error: args.ExtendedError);
+    /// <summary>
+    ///     Captures an original video opening failure without interpreting an unselected alternate as a whole-file
+    ///     failure.
+    /// </summary>
+    private void OnVideoOpenFailed(VideoTrack sender, VideoTrackOpenFailedEventArgs args)
+    {
+        Changed(videoTrack: sender, error: args.ExtendedError);
+    }
 
     /// <summary>Serializes native callbacks and reports established failures only after releasing the observation lock.</summary>
     /// <param name="audioTrack">The failing audio track, when supplied.</param>
-    /// <param name="error">The original opening error.</param><param name="videoTrack">The failing video track, when supplied.</param>
+    /// <param name="error">The original opening error.</param>
+    /// <param name="videoTrack">The failing video track, when supplied.</param>
     private void Changed(AudioTrack? audioTrack = null, Exception? error = null, VideoTrack? videoTrack = null)
     {
         Exception? failure = null;
@@ -160,43 +217,29 @@ public sealed class NativeMediaTrackSupport : IDisposable
                 RefreshTracks();
                 if (audioTrack is not null && _audio.ContainsKey(audioTrack)) _audio[audioTrack] = error;
                 if (videoTrack is not null && _video.ContainsKey(videoTrack)) _video[videoTrack] = error;
-                if (_active) failure = Inspect(initialAdmission: false);
+                if (_active) failure = Inspect(false);
             }
-            catch (Exception caught) { failure = caught; }
+            catch (Exception caught)
+            {
+                failure = caught;
+            }
         }
+
         if (failure is not null) _reportFailure(failure);
     }
 
-    /// <summary>Rejects late callbacks and removes every subscription without disposing the borrowed playback item.</summary>
-    public void Dispose()
-    {
-        AudioTrack[] audio;
-        VideoTrack[] video;
-        lock (_gate)
-        {
-            if (_disposed) return;
-            _disposed = true;
-            _active = false;
-            audio = [.. _audio.Keys];
-            video = [.. _video.Keys];
-            _audio.Clear();
-            _video.Clear();
-        }
-        Exception? failure = null;
-        Release(() => _item.AudioTracksChanged -= OnTracksChanged, ref failure);
-        Release(() => _item.VideoTracksChanged -= OnTracksChanged, ref failure);
-        Release(() => _item.AudioTracks.SelectedIndexChanged -= OnSelectionChanged, ref failure);
-        Release(() => _item.VideoTracks.SelectedIndexChanged -= OnSelectionChanged, ref failure);
-        foreach (var track in audio) Release(() => track.OpenFailed -= OnAudioOpenFailed, ref failure);
-        foreach (var track in video) Release(() => track.OpenFailed -= OnVideoOpenFailed, ref failure);
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
-    }
-
     /// <summary>Attempts each independent handler removal while retaining the first cleanup failure.</summary>
-    /// <param name="release">One unsubscription action.</param><param name="failure">The retained first error.</param>
+    /// <param name="release">One unsubscription action.</param>
+    /// <param name="failure">The retained first error.</param>
     private static void Release(Action release, ref Exception? failure)
     {
-        try { release(); }
-        catch (Exception error) { failure ??= error; }
+        try
+        {
+            release();
+        }
+        catch (Exception error)
+        {
+            failure ??= error;
+        }
     }
 }

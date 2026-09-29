@@ -5,13 +5,16 @@ namespace Slfx77.Multitool.Core.Settings;
 /// <summary>Stores each browser's last explicitly selected layout in the existing workflow settings file.</summary>
 public sealed class BrowserViewSettings
 {
-    private readonly WorkflowSettingsStore _store;
     private readonly string _key;
+    private readonly WorkflowSettingsStore _store;
 
     /// <summary>Creates a browser-scoped setting without touching disk.</summary>
     /// <param name="store">The application's workflow store, separate from theme and language.</param>
     /// <param name="browserId">An invariant browser identifier; display labels must not be used.</param>
-    /// <exception cref="ArgumentException">The identifier is empty or contains anything except ASCII letters, digits, dots, hyphens or underscores.</exception>
+    /// <exception cref="ArgumentException">
+    ///     The identifier is empty or contains anything except ASCII letters, digits, dots,
+    ///     hyphens or underscores.
+    /// </exception>
     public BrowserViewSettings(WorkflowSettingsStore store, string browserId)
     {
         ArgumentNullException.ThrowIfNull(store);
@@ -32,12 +35,14 @@ public sealed class BrowserViewSettings
     public Task<BrowserViewMode> LoadAsync(BrowserViewMode defaultMode)
     {
         Validate(defaultMode);
-        return Task.Run(() => _store.Load().TryGetValue(_key, out var value) ? value switch
-        {
-            "list" => BrowserViewMode.List,
-            "thumbnails" => BrowserViewMode.Thumbnails,
-            _ => defaultMode
-        } : defaultMode);
+        return Task.Run(() => _store.Load().TryGetValue(_key, out var value)
+            ? value switch
+            {
+                "list" => BrowserViewMode.List,
+                "thumbnails" => BrowserViewMode.Thumbnails,
+                _ => defaultMode
+            }
+            : defaultMode);
     }
 
     /// <summary>Writes an explicit user choice off the calling thread, retaining other workflow options.</summary>

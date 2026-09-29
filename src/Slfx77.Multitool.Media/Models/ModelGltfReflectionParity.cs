@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models;
@@ -10,6 +11,8 @@ internal static class ModelGltfReflectionParity
     /// <param name="document">The structurally validated derived document after transform lowering.</param>
     /// <param name="token">Cancels hierarchy and curve traversal.</param>
     /// <returns>Positive or negative one per node, or zero when orientation is singular or unproved.</returns>
-    internal static int[] Evaluate(ModelDocument document, CancellationToken token) =>
-        SceneTransformOrientation.Evaluate(document, token: token);
+    internal static int[] Evaluate(ModelDocument document, CancellationToken token)
+    {
+        return SceneTransformOrientation.Evaluate(document, token: token);
+    }
 }

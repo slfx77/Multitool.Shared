@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -18,7 +19,8 @@ internal static class BlendCameraProjection
     /// <param name="rootScale">The output meters-per-source-unit conversion.</param>
     /// <param name="unsupported">The failed carrier condition, empty for a supported recipe.</param>
     /// <returns>Native parameters whose intentional limits are classified separately from source metadata.</returns>
-    internal static BlenderPackageNativeCameraManifest? Create(SceneCamera camera, double rootScale, out string unsupported)
+    internal static BlenderPackageNativeCameraManifest? Create(SceneCamera camera, double rootScale,
+        out string unsupported)
     {
         unsupported = "";
         var perspective = camera.Perspective;
@@ -27,39 +29,54 @@ internal static class BlendCameraProjection
         if (perspective is not null)
         {
             lens = 12 / Math.Tan(perspective.VerticalFieldOfViewRadians / 2);
-            if (perspective.VerticalFieldOfViewRadians >= Math.PI || !double.IsFinite(lens.Value) || lens < 1 || lens > 5000)
-                unsupported = "The source angle cannot use this importer's 24 mm vertical sensor with focal length in [1, 5000] mm. Its full angle is retained; no substitute lens or finite image-error bound is claimed.";
+            if (perspective.VerticalFieldOfViewRadians >= Math.PI || !double.IsFinite(lens.Value) || lens < 1 ||
+                lens > 5000)
+                unsupported =
+                    "The source angle cannot use this importer's 24 mm vertical sensor with focal length in [1, 5000] mm. Its full angle is retained; no substitute lens or finite image-error bound is claimed.";
         }
         else if (orthographic is not null)
         {
             orthographicScale = 2 * orthographic.YMagnitude * rootScale;
             if (orthographic.XMagnitude < 0 || orthographic.YMagnitude < 0)
-                unsupported = "The signed orthographic magnitudes require a reflected projection that this native camera carrier does not implement. Both signed extents are retained; no finite image-error bound is claimed.";
-            else if (!double.IsFinite(orthographicScale.Value) || orthographicScale < MinimumDistance || orthographicScale > MaximumDistance)
-                unsupported = "The full vertical orthographic extent is outside this importer's [1e-6, 1e30] meter carrier. The exact source extents are retained; no finite image-error bound is claimed.";
+                unsupported =
+                    "The signed orthographic magnitudes require a reflected projection that this native camera carrier does not implement. Both signed extents are retained; no finite image-error bound is claimed.";
+            else if (!double.IsFinite(orthographicScale.Value) || orthographicScale < MinimumDistance ||
+                     orthographicScale > MaximumDistance)
+                unsupported =
+                    "The full vertical orthographic extent is outside this importer's [1e-6, 1e30] meter carrier. The exact source extents are retained; no finite image-error bound is claimed.";
         }
+
         if (unsupported.Length != 0) return null;
         var near = (perspective?.NearPlane ?? orthographic!.NearPlane) * rootScale;
         var far = (perspective is not null ? perspective.FarPlane : orthographic!.FarPlane) * rootScale;
-        if (!double.IsFinite(near) || far is { } finiteFar && !double.IsFinite(finiteFar))
+        if (!double.IsFinite(near) || (far is { } finiteFar && !double.IsFinite(finiteFar)))
         {
-            unsupported = "The source clipping distances overflow after unit conversion; exact source distances remain metadata and no finite output-distance bound exists.";
+            unsupported =
+                "The source clipping distances overflow after unit conversion; exact source distances remain metadata and no finite output-distance bound exists.";
             return null;
         }
+
         var nativeNear = Math.Clamp(near, MinimumDistance, MaximumDistance);
         var nativeFar = Math.Clamp(far ?? MaximumDistance, MinimumDistance, MaximumDistance);
         if ((float)nativeFar <= (float)nativeNear)
         {
-            unsupported = "The clip interval collapses in the finite Float32 native carrier; the exact source interval is retained without claiming a usable replacement camera.";
+            unsupported =
+                "The clip interval collapses in the finite Float32 native carrier; the exact source interval is retained without claiming a usable replacement camera.";
             return null;
         }
-        var aspect = perspective is not null ? perspective.AspectRatio : orthographic!.XMagnitude / orthographic.YMagnitude;
+
+        var aspect = perspective is not null
+            ? perspective.AspectRatio
+            : orthographic!.XMagnitude / orthographic.YMagnitude;
         if (aspect is { } ratio && (!double.IsFinite(ratio) || ratio <= 0))
         {
-            unsupported = "The orthographic width/height ratio is not representable as a finite positive native scalar; exact source extents remain metadata.";
+            unsupported =
+                "The orthographic width/height ratio is not representable as a finite positive native scalar; exact source extents remain metadata.";
             return null;
         }
-        return new(perspective is null ? "ORTHO" : "PERSP", lens, orthographicScale, nativeNear, nativeFar, aspect);
+
+        return new BlenderPackageNativeCameraManifest(perspective is null ? "ORTHO" : "PERSP", lens, orthographicScale,
+            nativeNear, nativeFar, aspect);
     }
 
     /// <summary>Classifies declarations, native lenses, clipping limitations and scene-global aspect separately.</summary>
@@ -76,28 +93,35 @@ internal static class BlendCameraProjection
             cancellationToken.ThrowIfCancellationRequested();
             var camera = document.Cameras[index];
             var target = new SceneElementRef(SceneElementKind.Camera, index);
-            rows.Add(new(target, "declaration", ModelFidelityOutcome.Metadata, "camera-declaration",
+            rows.Add(new ModelFidelityRow(target, "declaration", ModelFidelityOutcome.Metadata, "camera-declaration",
                 "The original camera index, name, lens doubles, nullable far/aspect, camera extras and lens extras remain exact package and mt_camera metadata, including unused declarations. Node camera indices retain instancing identity."));
             var native = Create(camera, rootScale, out var unsupported);
             if (native is null)
             {
-                rows.Add(new(target, "projection", ModelFidelityOutcome.Degraded, "camera-projection-unsupported", unsupported));
+                rows.Add(new ModelFidelityRow(target, "projection", ModelFidelityOutcome.Degraded,
+                    "camera-projection-unsupported", unsupported));
                 continue;
             }
-            rows.Add(new(target, "projection", ModelFidelityOutcome.Converted, "camera-native-projection",
+
+            rows.Add(new ModelFidelityRow(target, "projection", ModelFidelityOutcome.Converted,
+                "camera-native-projection",
                 "A native camera data block is instanced below each original node controller, looking along local -Z with +Y up. Perspective uses a 24 mm vertical sensor and lens 12/tan(yfov/2); orthographic scale is the full vertical source extent in output meters. Native scalar storage is checked against the actual Blender RNA carrier with relative error at most 2^-22; clamping outside that bound fails conversion rather than changing the projection silently."));
             if (native.AspectRatio is not null)
-                rows.Add(new(target, "aspect", ModelFidelityOutcome.Degraded, "camera-render-aspect",
-                    FormattableString.Invariant($"The authored width/height ratio {native.AspectRatio:R} is retained in mt_camera_aspect_ratio. Blender render aspect is scene-global, so selecting this camera also requires applying that ratio to render dimensions/pixel aspect. The importer does not invent a source active camera or alter other cameras; until the ratio is applied no finite image-space error bound is claimed.")));
+                rows.Add(new ModelFidelityRow(target, "aspect", ModelFidelityOutcome.Degraded, "camera-render-aspect",
+                    FormattableString.Invariant(
+                        $"The authored width/height ratio {native.AspectRatio:R} is retained in mt_camera_aspect_ratio. Blender render aspect is scene-global, so selecting this camera also requires applying that ratio to render dimensions/pixel aspect. The importer does not invent a source active camera or alter other cameras; until the ratio is applied no finite image-space error bound is claimed.")));
             var sourceNear = (camera.Perspective?.NearPlane ?? camera.Orthographic!.NearPlane) * rootScale;
-            var sourceFar = (camera.Perspective is { } perspective ? perspective.FarPlane : camera.Orthographic!.FarPlane) * rootScale;
+            var sourceFar =
+                (camera.Perspective is { } perspective ? perspective.FarPlane : camera.Orthographic!.FarPlane) *
+                rootScale;
             if (sourceFar is null)
-                rows.Add(new(target, "farClip", ModelFidelityOutcome.Degraded, "camera-infinite-far",
+                rows.Add(new ModelFidelityRow(target, "farClip", ModelFidelityOutcome.Degraded, "camera-infinite-far",
                     "The source infinite far plane remains explicit metadata; Blender's native camera clips at 1e30 output meters. Geometry beyond that distance may disappear and there is no finite scene-visibility error bound."));
             else if (sourceFar != native.FarPlane)
                 AddClipRow(target, "farClip", sourceFar.Value, native.FarPlane, rows);
             if (sourceNear != native.NearPlane) AddClipRow(target, "nearClip", sourceNear, native.NearPlane, rows);
         }
+
         AddTransformQualifications(document, rows, cancellationToken);
     }
 
@@ -113,15 +137,19 @@ internal static class BlendCameraProjection
             uncertain[index] = !Rigid(document.Nodes[index].LocalTransform);
             foreach (var child in document.Nodes[index].Children) parents[child] = index;
         }
+
         foreach (var animation in document.Animations)
         {
             cancellationToken.ThrowIfCancellationRequested();
             foreach (var track in animation.TransformTracks)
-                if (track.Property == SceneTransformProperty.Scale) uncertain[track.NodeIndex] = true;
+                if (track.Property == SceneTransformProperty.Scale)
+                    uncertain[track.NodeIndex] = true;
             foreach (var track in animation.MatrixTracks) uncertain[track.NodeIndex] = true;
             foreach (var basis in animation.TransformBases)
-                if (!Rigid(basis.PostTransform)) uncertain[basis.NodeIndex] = true;
+                if (!Rigid(basis.PostTransform))
+                    uncertain[basis.NodeIndex] = true;
         }
+
         for (var index = 0; index < document.Nodes.Count; index++)
         {
             if (document.Nodes[index].CameraIndex is null) continue;
@@ -129,7 +157,8 @@ internal static class BlendCameraProjection
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (!uncertain[ancestor]) continue;
-                rows.Add(new(new(SceneElementKind.Node, index), "camera/transform", ModelFidelityOutcome.Degraded,
+                rows.Add(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "camera/transform",
+                    ModelFidelityOutcome.Degraded,
                     "camera-nonrigid-transform",
                     "The camera instance retains its exact node hierarchy and animation, including source scale, reflection and shear metadata. Native camera-ray behavior under its nonrigid rest ancestry or scale/matrix animation has not been certified; no finite image-space error bound is claimed."));
                 break;
@@ -144,9 +173,9 @@ internal static class BlendCameraProjection
         var y = new Vector3(matrix.M21, matrix.M22, matrix.M23);
         var z = new Vector3(matrix.M31, matrix.M32, matrix.M33);
         return Math.Abs(x.LengthSquared() - 1) <= 1e-6 && Math.Abs(y.LengthSquared() - 1) <= 1e-6 &&
-            Math.Abs(z.LengthSquared() - 1) <= 1e-6 && Math.Abs(Vector3.Dot(x, y)) <= 1e-6 &&
-            Math.Abs(Vector3.Dot(x, z)) <= 1e-6 && Math.Abs(Vector3.Dot(y, z)) <= 1e-6 &&
-            Vector3.Dot(Vector3.Cross(x, y), z) > 0;
+               Math.Abs(z.LengthSquared() - 1) <= 1e-6 && Math.Abs(Vector3.Dot(x, y)) <= 1e-6 &&
+               Math.Abs(Vector3.Dot(x, z)) <= 1e-6 && Math.Abs(Vector3.Dot(y, z)) <= 1e-6 &&
+               Vector3.Dot(Vector3.Cross(x, y), z) > 0;
     }
 
     /// <summary>Reports the exact intentional clip-plane displacement separately from native Float32 storage.</summary>
@@ -154,8 +183,9 @@ internal static class BlendCameraProjection
         List<ModelFidelityRow> rows)
     {
         var difference = Math.Abs(output - source);
-        rows.Add(new(target, feature, ModelFidelityOutcome.Degraded, "camera-finite-clip-limit",
-            FormattableString.Invariant($"The source clip plane at {source:R} output meters uses {output:R} meters in this importer's finite carrier. Visibility may differ in the depth interval between those planes; the intentional plane displacement is {difference:R} meters, before the separately checked native Float32 storage error."),
+        rows.Add(new ModelFidelityRow(target, feature, ModelFidelityOutcome.Degraded, "camera-finite-clip-limit",
+            FormattableString.Invariant(
+                $"The source clip plane at {source:R} output meters uses {output:R} meters in this importer's finite carrier. Visibility may differ in the depth interval between those planes; the intentional plane displacement is {difference:R} meters, before the separately checked native Float32 storage error."),
             new ModelFidelityBounds("intentional camera clip-plane displacement", "meters", difference, difference)));
     }
 }

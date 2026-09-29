@@ -1,5 +1,5 @@
-using Microsoft.Win32.SafeHandles;
 using System.Runtime.ExceptionServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace Slfx77.Multitool.Core.Tests;
 
@@ -7,8 +7,8 @@ namespace Slfx77.Multitool.Core.Tests;
 internal sealed class ReadOnlyFileRangeFixture : IDisposable
 {
     private readonly string _directory;
-    private readonly string _path;
     private readonly FileStream _owner;
+    private readonly string _path;
 
     /// <summary>Writes deterministic bytes through the same handle later borrowed by the tested streams.</summary>
     /// <param name="length">The small fixture length; byte values repeat after 251 positions.</param>
@@ -36,6 +36,7 @@ internal sealed class ReadOnlyFileRangeFixture : IDisposable
             {
                 failure.Data["ReadOnlyFileRangeFixture.CleanupFailure"] = cleanupFailure;
             }
+
             throw;
         }
     }
@@ -49,12 +50,18 @@ internal sealed class ReadOnlyFileRangeFixture : IDisposable
     /// <summary>Gets the owner stream position to detect accidental shared-cursor mutation.</summary>
     internal long OwnerPosition => _owner.Position;
 
+    /// <summary>Closes the exact owned handle and removes only this fixture's file and empty directory.</summary>
+    public void Dispose()
+    {
+        Cleanup(_owner, _path, _directory);
+    }
+
     /// <summary>Truncates the actual file after a range has captured its original length.</summary>
     /// <param name="length">The new file length used to exercise premature end-of-file handling.</param>
-    internal void Truncate(long length) => _owner.SetLength(length);
-
-    /// <summary>Closes the exact owned handle and removes only this fixture's file and empty directory.</summary>
-    public void Dispose() => Cleanup(_owner, _path, _directory);
+    internal void Truncate(long length)
+    {
+        _owner.SetLength(length);
+    }
 
     /// <summary>Attempts every owned cleanup step, retaining the first failure after handle, file and directory cleanup.</summary>
     /// <param name="owner">The successfully opened handle, or null when opening failed.</param>
@@ -89,7 +96,7 @@ internal sealed class ReadOnlyFileRangeFixture : IDisposable
             {
                 try
                 {
-                    Directory.Delete(directory, recursive: false);
+                    Directory.Delete(directory, false);
                 }
                 catch (Exception error)
                 {
@@ -97,6 +104,7 @@ internal sealed class ReadOnlyFileRangeFixture : IDisposable
                 }
             }
         }
+
         if (failure is not null)
         {
             ExceptionDispatchInfo.Capture(failure).Throw();

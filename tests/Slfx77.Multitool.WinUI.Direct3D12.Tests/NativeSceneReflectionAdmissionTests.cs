@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -10,7 +11,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 public sealed class NativeSceneReflectionAdmissionTests
 {
     /// <summary>Source and prepared-pose entry points still reject single-sided authored-front skins before pixel decoding.</summary>
-    /// <param name="explicitMaterial">Whether the primitive selects a single-sided material or uses the missing-material default.</param>
+    /// <param name="explicitMaterial">
+    ///     Whether the primitive selects a single-sided material or uses the missing-material
+    ///     default.
+    /// </param>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -20,7 +24,8 @@ public sealed class NativeSceneReflectionAdmissionTests
         var document = explicitMaterial
             ? Document(SceneReflectedFaceRule.AuthoredFront, [new SceneMaterial("single-sided", Vector4.One)], [0])
             : Document(SceneReflectedFaceRule.AuthoredFront);
-        var failure = Assert.Throws<NotSupportedException>(() => NativeSceneMaterialAdmission.Validate(document, 1, token));
+        var failure =
+            Assert.Throws<NotSupportedException>(() => NativeSceneMaterialAdmission.Validate(document, 1, token));
         Assert.Contains("node 1", failure.Message, StringComparison.Ordinal);
         Assert.Contains("Per-triangle orientation", failure.Message, StringComparison.Ordinal);
         var pose = new ScenePoseEvaluator(document, token).CreateWorkspace(1, token);
@@ -28,7 +33,10 @@ public sealed class NativeSceneReflectionAdmissionTests
         Assert.False(pose.HasPose);
     }
 
-    /// <summary>Both native admission paths accept two-sided authored-front skins without changing shading or normal interpretation.</summary>
+    /// <summary>
+    ///     Both native admission paths accept two-sided authored-front skins without changing shading or normal
+    ///     interpretation.
+    /// </summary>
     /// <param name="unlit">Whether the source material has baked lighting.</param>
     /// <param name="lighting">The supported native surface-lighting profile.</param>
     /// <param name="normals">Whether authored vertex normals or final triangle normals drive shading.</param>
@@ -66,8 +74,14 @@ public sealed class NativeSceneReflectionAdmissionTests
         Assert.Equal(SceneReflectedFaceRule.AuthoredFront, document.ReflectedFaces!.Rule);
     }
 
-    /// <summary>A two-sided neighbor cannot hide a selected primitive whose authored-front skin still requires per-face analysis.</summary>
-    /// <param name="missingMaterial">Whether the unsupported draw uses the implicit default instead of an explicit single-sided material.</param>
+    /// <summary>
+    ///     A two-sided neighbor cannot hide a selected primitive whose authored-front skin still requires per-face
+    ///     analysis.
+    /// </summary>
+    /// <param name="missingMaterial">
+    ///     Whether the unsupported draw uses the implicit default instead of an explicit
+    ///     single-sided material.
+    /// </param>
     /// <param name="unsupportedFirst">Whether the rejected primitive appears before its supported neighbor.</param>
     [Theory]
     [InlineData(false, false)]
@@ -77,14 +91,17 @@ public sealed class NativeSceneReflectionAdmissionTests
     public void MixedSelectedSkinPrimitivesRetainTheSingleSidedBoundary(bool missingMaterial, bool unsupportedFirst)
     {
         var token = TestContext.Current.CancellationToken;
-        SceneMaterial[] materials = [new("two-sided", Vector4.One, doubleSided: true), new("single-sided", Vector4.One)];
+        SceneMaterial[] materials =
+            [new("two-sided", Vector4.One, doubleSided: true), new("single-sided", Vector4.One)];
         int? unsupported = missingMaterial ? null : 1;
         int?[] selected = unsupportedFirst ? [unsupported, 0] : [0, unsupported];
         var document = Document(SceneReflectedFaceRule.AuthoredFront, materials, selected);
 
-        var sourceFailure = Assert.Throws<NotSupportedException>(() => NativeSceneMaterialAdmission.Validate(document, 1, token));
+        var sourceFailure =
+            Assert.Throws<NotSupportedException>(() => NativeSceneMaterialAdmission.Validate(document, 1, token));
         var pose = new ScenePoseEvaluator(document, token).CreateWorkspace(1, token);
-        var poseFailure = Assert.Throws<NotSupportedException>(() => NativeSceneMaterialAdmission.Validate(pose, token));
+        var poseFailure =
+            Assert.Throws<NotSupportedException>(() => NativeSceneMaterialAdmission.Validate(pose, token));
 
         Assert.Equal(2, pose.Instances.Count);
         Assert.Equal(sourceFailure.Message, poseFailure.Message);
@@ -99,7 +116,8 @@ public sealed class NativeSceneReflectionAdmissionTests
     {
         var token = TestContext.Current.CancellationToken;
         var document = Document(SceneReflectedFaceRule.AuthoredFront,
-            [new SceneMaterial("selected", Vector4.One, doubleSided: true), new SceneMaterial("unused", Vector4.One)], [0]);
+            [new SceneMaterial("selected", Vector4.One, doubleSided: true), new SceneMaterial("unused", Vector4.One)],
+            [0]);
 
         NativeSceneMaterialAdmission.Validate(document, 1, token);
         var pose = new ScenePoseEvaluator(document, token).CreateWorkspace(1, token);
@@ -145,15 +163,22 @@ public sealed class NativeSceneReflectionAdmissionTests
         var document = Document(SceneReflectedFaceRule.AuthoredFront);
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
-        Assert.Throws<OperationCanceledException>(() => NativeSceneMaterialAdmission.Validate(document, 1, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            NativeSceneMaterialAdmission.Validate(document, 1, canceled.Token));
         Assert.Equal(SceneReflectedFaceRule.AuthoredFront, document.ReflectedFaces!.Rule);
         NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Creates independent rigid and skinned scenes that share source geometry but retain distinct node/mesh identities.</summary>
+    /// <summary>
+    ///     Creates independent rigid and skinned scenes that share source geometry but retain distinct node/mesh
+    ///     identities.
+    /// </summary>
     /// <param name="rule">The optional document-wide reflection-culling rule.</param>
     /// <param name="materials">Optional surfaces; absent material references retain the native single-sided default.</param>
-    /// <param name="skinnedMaterials">One exact material index per selected skinned primitive, or null for one default primitive.</param>
+    /// <param name="skinnedMaterials">
+    ///     One exact material index per selected skinned primitive, or null for one default
+    ///     primitive.
+    /// </param>
     /// <param name="normalMode">The existing vertex or flat shading interpretation, retained without mutation.</param>
     /// <returns>A source fixture whose second scene alone contains skin-deformed geometry.</returns>
     private static ModelDocument Document(SceneReflectedFaceRule? rule, SceneMaterial[]? materials = null,
@@ -169,14 +194,19 @@ public sealed class NativeSceneReflectionAdmissionTests
         var skinned = (skinnedMaterials ?? [null]).Select((material, index) =>
             new ScenePrimitive($"skinned {index}", vertices, [0, 1, 2], material,
                 skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]), normalMode: normalMode));
-        return new ModelDocument("fixture", "native culling", [new SceneDefinition("rigid", [0]), new SceneDefinition("skinned", [1, 2])],
-            [new SceneNode("rigid", Matrix4x4.CreateScale(-1, 1, 1), meshIndex: 0),
-             new SceneNode("skinned", Matrix4x4.Identity, meshIndex: 1, skinIndex: 0),
-             new SceneNode("joint", Matrix4x4.Identity)],
-            [new SceneMesh("rigid", [rigid]), new SceneMesh("skinned", skinned)], materials: materials,
+        return new ModelDocument("fixture", "native culling",
+            [new SceneDefinition("rigid", [0]), new SceneDefinition("skinned", [1, 2])],
+            [
+                new SceneNode("rigid", Matrix4x4.CreateScale(-1, 1, 1), meshIndex: 0),
+                new SceneNode("skinned", Matrix4x4.Identity, meshIndex: 1, skinIndex: 0),
+                new SceneNode("joint", Matrix4x4.Identity)
+            ],
+            [new SceneMesh("rigid", [rigid]), new SceneMesh("skinned", skinned)], materials,
             skins: [new SceneSkin("skin", [2], [Matrix4x4.Identity])])
         {
-            ReflectedFaces = rule is { } declared ? new SceneReflectedFaces(declared, SceneValueProvenance.Authored, "fixture rule") : null
+            ReflectedFaces = rule is { } declared
+                ? new SceneReflectedFaces(declared, SceneValueProvenance.Authored, "fixture rule")
+                : null
         };
     }
 }

@@ -2,10 +2,10 @@ namespace Slfx77.Multitool.Core.Concurrency;
 
 /// <summary>Coordinates worker or context-bound preparation and publishes only the newest uncanceled result.</summary>
 /// <remarks>
-/// Preparation may ignore cancellation. Optional concurrency limits bound those active preparations;
-/// replaced requests waiting for a slot never start. Publication runs on the calling context.
-/// Results are borrowed values: preparation owns any resources that cannot be transferred or discarded
-/// normally. Use <see cref="Playback.OwnedPreparation{T}"/> for independently disposable results.
+///     Preparation may ignore cancellation. Optional concurrency limits bound those active preparations;
+///     replaced requests waiting for a slot never start. Publication runs on the calling context.
+///     Results are borrowed values: preparation owns any resources that cannot be transferred or discarded
+///     normally. Use <see cref="Playback.OwnedPreparation{T}" /> for independently disposable results.
 /// </remarks>
 public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
 {
@@ -13,8 +13,8 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     private readonly HashSet<Task> _pending = [];
     private readonly SemaphoreSlim? _slots;
     private CancellationTokenSource? _current;
-    private Task? _shutdown;
     private bool _disposed;
+    private Task? _shutdown;
 
     /// <summary>Creates a latest-result coordinator, optionally bounding simultaneous preparation.</summary>
     /// <param name="maximumConcurrency">Positive preparation limit, or null to preserve unrestricted overlap.</param>
@@ -29,14 +29,26 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
         }
     }
 
-    /// <summary>Starts cancellation and cleanup without blocking a context needed by unfinished preparation.</summary>
-    /// <remarks>Await <see cref="DisposeAsync"/> before releasing borrowed input owners; it also reports cancellation-callback failures.</remarks>
-    public void Dispose() => _ = StartShutdown();
-
     /// <summary>Prevents further work and drains every admitted request, including superseded preparations.</summary>
     /// <returns>The same shutdown task on repeated calls; completion includes token and worker-slot cleanup.</returns>
-    /// <remarks>Current preparation/publication failures belong to their returned request tasks. Cancellation-callback failures reach shutdown.</remarks>
-    public ValueTask DisposeAsync() => new(StartShutdown());
+    /// <remarks>
+    ///     Current preparation/publication failures belong to their returned request tasks. Cancellation-callback
+    ///     failures reach shutdown.
+    /// </remarks>
+    public ValueTask DisposeAsync()
+    {
+        return new ValueTask(StartShutdown());
+    }
+
+    /// <summary>Starts cancellation and cleanup without blocking a context needed by unfinished preparation.</summary>
+    /// <remarks>
+    ///     Await <see cref="DisposeAsync" /> before releasing borrowed input owners; it also reports
+    ///     cancellation-callback failures.
+    /// </remarks>
+    public void Dispose()
+    {
+        _ = StartShutdown();
+    }
 
     /// <summary>Prepares a result on a worker and applies it on the captured context while the request remains current.</summary>
     /// <typeparam name="T">The prepared result type.</typeparam>
@@ -44,8 +56,10 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     /// <param name="apply">Publication callback for the current result.</param>
     /// <returns>Completion after preparation and conditional publication; cancellation and obsolete failures are suppressed.</returns>
     /// <exception cref="ArgumentNullException">A callback is null.</exception>
-    public Task RunAsync<T>(Func<CancellationToken, T> work, Action<T> apply) =>
-        RunAsync(work, apply, CancellationToken.None);
+    public Task RunAsync<T>(Func<CancellationToken, T> work, Action<T> apply)
+    {
+        return RunAsync(work, apply, CancellationToken.None);
+    }
 
     /// <summary>Runs worker-thread preparation linked to an owning source lifetime.</summary>
     /// <typeparam name="T">The prepared result type.</typeparam>
@@ -68,9 +82,15 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
     /// <param name="cancellationToken">Optional owning source lifetime.</param>
     /// <returns>Completion after cleanup; current preparation/publication failures propagate to this task.</returns>
     /// <exception cref="ArgumentNullException">A callback is null.</exception>
-    /// <remarks>Preparation chooses its own context after awaiting. Requests after shutdown complete without invoking either callback.</remarks>
+    /// <remarks>
+    ///     Preparation chooses its own context after awaiting. Requests after shutdown complete without invoking either
+    ///     callback.
+    /// </remarks>
     public Task RunOnContextAsync<T>(Func<CancellationToken, Task<T>> prepare, Action<T> apply,
-        CancellationToken cancellationToken = default) => RunCoreAsync(prepare, apply, cancellationToken);
+        CancellationToken cancellationToken = default)
+    {
+        return RunCoreAsync(prepare, apply, cancellationToken);
+    }
 
     /// <summary>Invalidates the current request without preventing a subsequent request.</summary>
     /// <remarks>Cancellation-callback failures may propagate after publication rights have been removed.</remarks>
@@ -169,8 +189,15 @@ public sealed class LatestOnlyJob : IDisposable, IAsyncDisposable
             var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _shutdown = completion.Task;
             Exception? failure = null;
-            try { Cancel(); }
-            catch (Exception exception) { failure = exception; }
+            try
+            {
+                Cancel();
+            }
+            catch (Exception exception)
+            {
+                failure = exception;
+            }
+
             _ = DrainAsync([.. _pending], failure, completion);
             return _shutdown;
         }

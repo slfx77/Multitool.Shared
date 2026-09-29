@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Slfx77.Multitool.Core.Models;
@@ -49,7 +50,8 @@ public sealed class SceneMissingNormalRepairTests
         var normals = Assert.IsType<Vector3[]>(SceneVertexNormals.ReconstructMissing(vertices, indices,
             false, TestContext.Current.CancellationToken));
         var repaired = vertices.ToArray();
-        Assert.Equal(2, SceneVertexNormals.NormalizeAndRepair(repaired, indices, TestContext.Current.CancellationToken));
+        Assert.Equal(2,
+            SceneVertexNormals.NormalizeAndRepair(repaired, indices, TestContext.Current.CancellationToken));
         Assert.Equal(repaired[0].Normal, normals[0]);
         Assert.Equal(repaired[5].Normal, normals[5]);
         Assert.InRange(Vector3.Distance(Vector3.Normalize(new Vector3(0, 1, 4)), normals[0]), 0, .000001f);
@@ -89,7 +91,10 @@ public sealed class SceneMissingNormalRepairTests
     public void UnresolvedGeometryReturnsNoReconstruction(string kind)
     {
         SceneVertex[] vertices =
-            [Vertex(Vector3.Zero, Vector3.Zero), Vertex(Vector3.UnitX, Vector3.UnitZ), Vertex(Vector3.UnitY, Vector3.UnitZ)];
+        [
+            Vertex(Vector3.Zero, Vector3.Zero), Vertex(Vector3.UnitX, Vector3.UnitZ),
+            Vertex(Vector3.UnitY, Vector3.UnitZ)
+        ];
         int[] indices = kind switch
         {
             "opposing" => [0, 1, 2, 0, 2, 1],
@@ -97,7 +102,8 @@ public sealed class SceneMissingNormalRepairTests
             _ => []
         };
         var before = Bytes(vertices);
-        Assert.Null(SceneVertexNormals.ReconstructMissing(vertices, indices, false, TestContext.Current.CancellationToken));
+        Assert.Null(SceneVertexNormals.ReconstructMissing(vertices, indices, false,
+            TestContext.Current.CancellationToken));
         Assert.Equal(before, Bytes(vertices));
     }
 
@@ -136,7 +142,10 @@ public sealed class SceneMissingNormalRepairTests
     public void CancellationLeavesSourceBytesUnchanged()
     {
         SceneVertex[] vertices =
-            [Vertex(Vector3.Zero, Vector3.Zero), Vertex(Vector3.UnitX, Vector3.UnitZ), Vertex(Vector3.UnitY, Vector3.UnitZ)];
+        [
+            Vertex(Vector3.Zero, Vector3.Zero), Vertex(Vector3.UnitX, Vector3.UnitZ),
+            Vertex(Vector3.UnitY, Vector3.UnitZ)
+        ];
         var before = Bytes(vertices);
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
@@ -147,12 +156,19 @@ public sealed class SceneMissingNormalRepairTests
     }
 
     /// <summary>Creates source vertices with non-normal fields that detect any unintended replacement.</summary>
-    /// <param name="position">Source position.</param><param name="normal">Exact authored normal.</param>
+    /// <param name="position">Source position.</param>
+    /// <param name="normal">Exact authored normal.</param>
     /// <returns>The source vertex.</returns>
-    private static SceneVertex Vertex(Vector3 position, Vector3 normal) =>
-        new(position, normal, new Vector4(.1f, .2f, .3f, .4f), new Vector2(.25f, .75f));
+    private static SceneVertex Vertex(Vector3 position, Vector3 normal)
+    {
+        return new SceneVertex(position, normal, new Vector4(.1f, .2f, .3f, .4f), new Vector2(.25f, .75f));
+    }
 
     /// <summary>Captures complete source bits, including signed zero and unchanged auxiliary values.</summary>
-    /// <param name="vertices">The caller-owned source array.</param><returns>A complete byte snapshot.</returns>
-    private static byte[] Bytes(SceneVertex[] vertices) => MemoryMarshal.AsBytes(vertices.AsSpan()).ToArray();
+    /// <param name="vertices">The caller-owned source array.</param>
+    /// <returns>A complete byte snapshot.</returns>
+    private static byte[] Bytes(SceneVertex[] vertices)
+    {
+        return MemoryMarshal.AsBytes(vertices.AsSpan()).ToArray();
+    }
 }

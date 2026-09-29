@@ -20,6 +20,7 @@ public sealed class SceneTextureCoordinates
             if ((copy.Count & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
             copy.Add(value);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         Values = copy.AsReadOnly();
     }

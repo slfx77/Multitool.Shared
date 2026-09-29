@@ -4,6 +4,7 @@ namespace Slfx77.Multitool.Core.Models.Export;
 public sealed class ModelFidelitySummary
 {
     private readonly int[] _counts;
+
     /// <summary>Copies established classifications without retaining feature rows.</summary>
     /// <param name="report">The per-item writer report.</param>
     public ModelFidelitySummary(ModelFidelityReport report)
@@ -13,10 +14,13 @@ public sealed class ModelFidelitySummary
         Total = report.Rows.Count;
         Pending = report.PendingCount;
     }
+
     /// <summary>The total number of feature instances.</summary>
     public int Total { get; }
+
     /// <summary>The unresolved feature count, never classified as exact.</summary>
     public int Pending { get; }
+
     /// <summary>Gets the fixed-size count for one valid fidelity classification.</summary>
     /// <param name="outcome">The established classification.</param>
     /// <returns>The number of matching features.</returns>

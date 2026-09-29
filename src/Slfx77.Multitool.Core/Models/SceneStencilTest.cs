@@ -1,9 +1,11 @@
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains stencil-test enablement, reference, masks and outcome-specific updates.</summary>
-/// <remarks>The comparison's left operand is Reference &amp; ReadMask and its right operand is the stored
-/// stencil value &amp; ReadMask. Only bits selected by WriteMask may change. Values are retained as unsigned
-/// 32-bit declarations, without assuming an eight-bit backend surface or truncating high bits.</remarks>
+/// <remarks>
+///     The comparison's left operand is Reference &amp; ReadMask and its right operand is the stored
+///     stencil value &amp; ReadMask. Only bits selected by WriteMask may change. Values are retained as unsigned
+///     32-bit declarations, without assuming an eight-bit backend surface or truncating high bits.
+/// </remarks>
 public sealed class SceneStencilTest
 {
     /// <summary>Creates immutable stencil state without selecting a stencil surface or mapping source enum identifiers.</summary>
@@ -37,18 +39,25 @@ public sealed class SceneStencilTest
 
     /// <summary>The comparison between masked reference and masked stored stencil.</summary>
     public SceneCompareFunction Compare { get; }
+
     /// <summary>The exact source reference, without truncation to the current backend surface.</summary>
     public uint Reference { get; }
+
     /// <summary>The mask selecting reference and stored bits used by the comparison.</summary>
     public uint ReadMask { get; }
+
     /// <summary>The mask selecting stored bits that may be changed by an operation.</summary>
     public uint WriteMask { get; }
+
     /// <summary>The operation when the stencil comparison fails.</summary>
     public SceneStencilOperation FailOperation { get; }
+
     /// <summary>The operation when stencil passes and an enabled depth comparison fails.</summary>
     public SceneStencilOperation DepthFailOperation { get; }
+
     /// <summary>The operation when stencil passes and depth passes or is disabled.</summary>
     public SceneStencilOperation PassOperation { get; }
+
     /// <summary>Whether stencil testing is enabled; disabled state retains all authored parameters.</summary>
     public bool Enabled { get; }
 }

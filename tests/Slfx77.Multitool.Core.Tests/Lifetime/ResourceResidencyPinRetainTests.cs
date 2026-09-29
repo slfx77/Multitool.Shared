@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Lifetime;
 using Xunit;
 
@@ -125,7 +126,11 @@ public sealed class ResourceResidencyPinRetainTests
             Assert.Same(resource, descendant.Resource);
             Assert.Equal(20, cache.PinnedBytes);
         }
-        finally { rejectComparisons = false; }
+        finally
+        {
+            rejectComparisons = false;
+        }
+
         Assert.Equal(0, resource.Attempts);
         Assert.Equal(1, entry.PinCount);
     }
@@ -203,7 +208,11 @@ public sealed class ResourceResidencyPinRetainTests
             Assert.Same(resource, source.Resource);
             Assert.Equal(0, resource.Attempts);
         }
-        finally { entry.PinCount = 1; }
+        finally
+        {
+            entry.PinCount = 1;
+        }
+
         using var retained = source.Retain();
         Assert.Equal(2, entry.PinCount);
     }

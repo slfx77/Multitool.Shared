@@ -16,8 +16,10 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 public sealed class NativeScenePreparationOptionsTests
 {
     private static NativeScenePreparationOptions Options(
-        long sampleBytes = 1024, int encodedImageBytes = 512, long pixelBytes = 2048) =>
-        new(sampleBytes, encodedImageBytes, pixelBytes);
+        long sampleBytes = 1024, int encodedImageBytes = 512, long pixelBytes = 2048)
+    {
+        return new NativeScenePreparationOptions(sampleBytes, encodedImageBytes, pixelBytes);
+    }
 
     [Fact]
     public void EachBudgetReachesItsOwnProperty()
@@ -36,7 +38,7 @@ public sealed class NativeScenePreparationOptionsTests
     {
         // The asymmetry is the point of this case. Zero sample or pixel bytes says "retain nothing",
         // which is a policy; zero per-image bytes says "no PNG is ever small enough", which is not.
-        Assert.Equal(0L, Options(sampleBytes: 0).MaximumSampleBytes);
+        Assert.Equal(0L, Options(0).MaximumSampleBytes);
         Assert.Equal(0L, Options(pixelBytes: 0).MaximumPixelBytes);
         Assert.Throws<ArgumentOutOfRangeException>(() => Options(encodedImageBytes: 0));
     }
@@ -46,7 +48,7 @@ public sealed class NativeScenePreparationOptionsTests
     [InlineData(long.MinValue)]
     public void ANegativeSampleOrPixelBudgetIsRefused(long bytes)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => Options(sampleBytes: bytes));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Options(bytes));
         Assert.Throws<ArgumentOutOfRangeException>(() => Options(pixelBytes: bytes));
     }
 

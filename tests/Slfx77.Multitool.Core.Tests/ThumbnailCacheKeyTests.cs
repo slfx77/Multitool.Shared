@@ -25,7 +25,8 @@ public sealed class ThumbnailCacheKeyTests
     public void IdentityRepresentationIsBounded()
     {
         Assert.Throws<ArgumentException>(() => new ThumbnailCacheKey([]));
-        Assert.Throws<ArgumentException>(() => new ThumbnailCacheKey(new byte[ThumbnailCacheKey.MaximumIdentityBytes + 1]));
+        Assert.Throws<ArgumentException>(() =>
+            new ThumbnailCacheKey(new byte[ThumbnailCacheKey.MaximumIdentityBytes + 1]));
         Assert.NotNull(new ThumbnailCacheKey(new byte[ThumbnailCacheKey.MaximumIdentityBytes]));
     }
 
@@ -35,7 +36,7 @@ public sealed class ThumbnailCacheKeyTests
     {
         var key = new ThumbnailCacheKey("SOURCE-I/duplicate-01"u8);
         Assert.Equal("723f4988ebd2366e8cb724724e4271d4a48b39a7fc294b6364d6b42ddd8e2e2d", key.Digest);
-        Assert.False(key.Equals((object?)"SOURCE-I/duplicate-01"));
-        Assert.False(key.Equals((ThumbnailCacheKey?)null));
+        Assert.False(key.Equals("SOURCE-I/duplicate-01"));
+        Assert.False(key.Equals(null));
     }
 }

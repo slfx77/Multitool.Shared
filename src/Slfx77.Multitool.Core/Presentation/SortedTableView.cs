@@ -6,18 +6,22 @@ using System.Diagnostics.CodeAnalysis;
 namespace Slfx77.Multitool.Core.Presentation;
 
 /// <summary>Maintains a grouped, sortable and filterable table projection without mutating its source.</summary>
-/// <remarks>Call on one presentation thread. The scheduler must enqueue callbacks on that same thread; selected rows retain identity Move notifications.</remarks>
+/// <remarks>
+///     Call on one presentation thread. The scheduler must enqueue callbacks on that same thread; selected rows
+///     retain identity Move notifications.
+/// </remarks>
 [SuppressMessage("Design", "CA1010:Generic interface should also be implemented",
-    Justification = "WinUI item controls bind this non-generic IList with INotifyCollectionChanged; adding a generic list interface would change the projected collection contract.")]
+    Justification =
+        "WinUI item controls bind this non-generic IList with INotifyCollectionChanged; adding a generic list interface would change the projected collection contract.")]
 public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposable
 {
-    private readonly Func<Action, bool> _tryEnqueue;
     private readonly Func<object?> _getSelectedItem;
 
     private readonly HashSet<INotifyPropertyChanged> _observedItems =
         new(ReferenceEqualityComparer.Instance);
 
     private readonly IList _source;
+    private readonly Func<Action, bool> _tryEnqueue;
     private bool _ascending = true;
     private bool _disposed;
     private Predicate<object?>? _filter;
@@ -26,11 +30,20 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
     private bool _rebuildQueued;
     private int _updating;
 
-    /// <summary>Borrows a source and presentation-thread scheduler, observes its changes and constructs the initial projection.</summary>
+    /// <summary>
+    ///     Borrows a source and presentation-thread scheduler, observes its changes and constructs the initial
+    ///     projection.
+    /// </summary>
     /// <param name="source">The borrowed source collection or native event source.</param>
-    /// <param name="tryEnqueue">Queues a callback on the serialized presentation thread; false reports refusal without running it.</param>
+    /// <param name="tryEnqueue">
+    ///     Queues a callback on the serialized presentation thread; false reports refusal without running
+    ///     it.
+    /// </param>
     /// <param name="getSelectedItem">Returns the current preview-focused row, or null.</param>
-    /// <remarks>The scheduler must defer callbacks rather than invoke them reentrantly. The view owns subscriptions, not source items.</remarks>
+    /// <remarks>
+    ///     The scheduler must defer callbacks rather than invoke them reentrantly. The view owns subscriptions, not
+    ///     source items.
+    /// </remarks>
     public SortedTableView(
         IList source,
         Func<Action, bool> tryEnqueue,
@@ -44,105 +57,15 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
             observable.CollectionChanged += Source_CollectionChanged;
         }
 
-        Rebuild(raiseChanged: false, preserveByMoves: false);
+        Rebuild(false, false);
     }
-
-    /// <summary>The number of rows in the current displayed projection.</summary>
-    public int Count => _items.Count;
-    /// <summary>Indicates that callers cannot mutate source or projection through this IList.</summary>
-    public bool IsReadOnly => true;
-    /// <summary>Indicates that IList mutation is unsupported even when the borrowed source later changes.</summary>
-    public bool IsFixedSize => true;
-    /// <summary>Indicates that callers must serialize access on their presentation thread.</summary>
-    public bool IsSynchronized => false;
-    /// <summary>The retained compatibility synchronization token; this view does not perform external locking.</summary>
-    public object SyncRoot { get; } = new();
-
-    /// <summary>Reads the current projected row at an index; assigning through IList is unsupported.</summary>
-    /// <param name="index">The zero-based destination or projected row index.</param>
-    /// <exception cref="NotSupportedException">The caller requests mutation through this read-only view.</exception>
-    public object? this[int index]
-    {
-        get => _items[index];
-        set => throw new NotSupportedException();
-    }
-
-    /// <summary>Raised on the presentation thread for a projection reset, identity move, insertion or removal.</summary>
-    public event NotifyCollectionChangedEventHandler? CollectionChanged;
 
     /// <summary>Whether projection preparation or collection notifications are in progress on the presentation thread.</summary>
-    /// <remarks>A native selection change during this interval can be a consequence of filtering or sorting,
-    /// rather than a deliberate preview-selection change. The source and logical selection remain caller-owned.</remarks>
+    /// <remarks>
+    ///     A native selection change during this interval can be a consequence of filtering or sorting,
+    ///     rather than a deliberate preview-selection change. The source and logical selection remain caller-owned.
+    /// </remarks>
     public bool IsUpdating => _updating != 0;
-
-    /// <summary>Raised after a successful notifying rebuild, once collection notifications finish and IsUpdating is false.</summary>
-    /// <remarks>Allows an owner to restore a retained logical selection when a filter reveals it again.
-    /// Construction, silent rebuilds, failed rebuilds and disposal do not raise this event.</remarks>
-    public event EventHandler? ProjectionChanged;
-
-    /// <summary>Changes the invariant sort path and uses identity moves when an existing selection survives.</summary>
-    /// <param name="property">The invariant public-property path or changed dependency property.</param>
-    /// <param name="ascending">Whether comparison order is ascending.</param>
-    /// <param name="raiseChanged">Whether this pass publishes collection notifications.</param>
-    public void SetSort(string property, bool ascending, bool raiseChanged = true)
-    {
-        _property = property;
-        _ascending = ascending;
-        // A Reset transiently clears ListView selection and triggers
-        // tab preview teardown before TableState can restore it. Keep
-        // a selected row alive with identity Move notifications; when
-        // no row is selected Rebuild still uses one efficient Reset.
-        Rebuild(raiseChanged, preserveByMoves: true);
-    }
-
-    /// <summary>Filters the displayed projection by whole parent groups without mutating source or export scope.</summary>
-    /// <param name="filter">The parent-row predicate, or null to include every source group.</param>
-    public void SetRowFilter(Predicate<object?>? filter)
-    {
-        _filter = filter;
-        Rebuild(raiseChanged: true, preserveByMoves: true);
-    }
-
-    /// <summary>Checks projected membership using the original list equality semantics.</summary>
-    /// <param name="value">The existing row reference or display text.</param>
-    public bool Contains(object? value) => _items.Contains(value);
-
-    /// <summary>Finds a projected row using the original list equality semantics.</summary>
-    /// <param name="value">The existing row reference or display text.</param>
-    public int IndexOf(object? value) => _items.IndexOf(value);
-
-    /// <summary>Copies projected references into the caller array without cloning source rows.</summary>
-    /// <param name="array">The caller-owned target array.</param>
-    /// <param name="index">The zero-based destination or projected row index.</param>
-    public void CopyTo(Array array, int index) => ((ICollection)_items).CopyTo(array, index);
-
-    /// <summary>Enumerates the current projected reference list without exposing mutation.</summary>
-    public IEnumerator GetEnumerator() => _items.GetEnumerator();
-
-    /// <summary>Rejects insertion through this read-only projection.</summary>
-    /// <param name="value">The existing row reference or display text.</param>
-    /// <exception cref="NotSupportedException">The caller requests mutation through this read-only view.</exception>
-    public int Add(object? value) => throw new NotSupportedException();
-
-    /// <summary>Rejects clearing through this read-only projection.</summary>
-    /// <exception cref="NotSupportedException">The caller requests mutation through this read-only view.</exception>
-    public void Clear() => throw new NotSupportedException();
-
-    /// <summary>Rejects indexed insertion through this read-only projection.</summary>
-    /// <param name="index">The zero-based destination or projected row index.</param>
-    /// <param name="value">The existing row reference or display text.</param>
-    /// <exception cref="NotSupportedException">The caller requests mutation through this read-only view.</exception>
-    public void Insert(int index, object? value) => throw new NotSupportedException();
-
-    /// <summary>Rejects removal through this read-only projection.</summary>
-    /// <param name="value">The existing row reference or display text.</param>
-    /// <exception cref="NotSupportedException">The caller requests mutation through this read-only view.</exception>
-    public void Remove(object? value) => throw new NotSupportedException();
-
-    /// <summary>Rejects indexed removal through this read-only projection.</summary>
-    /// <param name="index">The zero-based destination or projected row index.</param>
-    /// <exception cref="NotSupportedException">The caller requests mutation through this read-only view.</exception>
-    public void RemoveAt(int index) => throw new NotSupportedException();
 
     /// <summary>Releases owned subscriptions; borrowed source rows remain caller-owned.</summary>
     public void Dispose()
@@ -164,6 +87,131 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
         }
 
         _observedItems.Clear();
+    }
+
+    /// <summary>The number of rows in the current displayed projection.</summary>
+    public int Count => _items.Count;
+
+    /// <summary>Indicates that callers cannot mutate source or projection through this IList.</summary>
+    public bool IsReadOnly => true;
+
+    /// <summary>Indicates that IList mutation is unsupported even when the borrowed source later changes.</summary>
+    public bool IsFixedSize => true;
+
+    /// <summary>Indicates that callers must serialize access on their presentation thread.</summary>
+    public bool IsSynchronized => false;
+
+    /// <summary>The retained compatibility synchronization token; this view does not perform external locking.</summary>
+    public object SyncRoot { get; } = new();
+
+    /// <summary>Reads the current projected row at an index; assigning through IList is unsupported.</summary>
+    /// <param name="index">The zero-based destination or projected row index.</param>
+    /// <exception cref="NotSupportedException">The caller requests mutation through this read-only view.</exception>
+    public object? this[int index]
+    {
+        get => _items[index];
+        set => throw new NotSupportedException();
+    }
+
+    /// <summary>Checks projected membership using the original list equality semantics.</summary>
+    /// <param name="value">The existing row reference or display text.</param>
+    public bool Contains(object? value)
+    {
+        return _items.Contains(value);
+    }
+
+    /// <summary>Finds a projected row using the original list equality semantics.</summary>
+    /// <param name="value">The existing row reference or display text.</param>
+    public int IndexOf(object? value)
+    {
+        return _items.IndexOf(value);
+    }
+
+    /// <summary>Copies projected references into the caller array without cloning source rows.</summary>
+    /// <param name="array">The caller-owned target array.</param>
+    /// <param name="index">The zero-based destination or projected row index.</param>
+    public void CopyTo(Array array, int index)
+    {
+        ((ICollection)_items).CopyTo(array, index);
+    }
+
+    /// <summary>Enumerates the current projected reference list without exposing mutation.</summary>
+    public IEnumerator GetEnumerator()
+    {
+        return _items.GetEnumerator();
+    }
+
+    /// <summary>Rejects insertion through this read-only projection.</summary>
+    /// <param name="value">The existing row reference or display text.</param>
+    /// <exception cref="NotSupportedException">The caller requests mutation through this read-only view.</exception>
+    public int Add(object? value)
+    {
+        throw new NotSupportedException();
+    }
+
+    /// <summary>Rejects clearing through this read-only projection.</summary>
+    /// <exception cref="NotSupportedException">The caller requests mutation through this read-only view.</exception>
+    public void Clear()
+    {
+        throw new NotSupportedException();
+    }
+
+    /// <summary>Rejects indexed insertion through this read-only projection.</summary>
+    /// <param name="index">The zero-based destination or projected row index.</param>
+    /// <param name="value">The existing row reference or display text.</param>
+    /// <exception cref="NotSupportedException">The caller requests mutation through this read-only view.</exception>
+    public void Insert(int index, object? value)
+    {
+        throw new NotSupportedException();
+    }
+
+    /// <summary>Rejects removal through this read-only projection.</summary>
+    /// <param name="value">The existing row reference or display text.</param>
+    /// <exception cref="NotSupportedException">The caller requests mutation through this read-only view.</exception>
+    public void Remove(object? value)
+    {
+        throw new NotSupportedException();
+    }
+
+    /// <summary>Rejects indexed removal through this read-only projection.</summary>
+    /// <param name="index">The zero-based destination or projected row index.</param>
+    /// <exception cref="NotSupportedException">The caller requests mutation through this read-only view.</exception>
+    public void RemoveAt(int index)
+    {
+        throw new NotSupportedException();
+    }
+
+    /// <summary>Raised on the presentation thread for a projection reset, identity move, insertion or removal.</summary>
+    public event NotifyCollectionChangedEventHandler? CollectionChanged;
+
+    /// <summary>Raised after a successful notifying rebuild, once collection notifications finish and IsUpdating is false.</summary>
+    /// <remarks>
+    ///     Allows an owner to restore a retained logical selection when a filter reveals it again.
+    ///     Construction, silent rebuilds, failed rebuilds and disposal do not raise this event.
+    /// </remarks>
+    public event EventHandler? ProjectionChanged;
+
+    /// <summary>Changes the invariant sort path and uses identity moves when an existing selection survives.</summary>
+    /// <param name="property">The invariant public-property path or changed dependency property.</param>
+    /// <param name="ascending">Whether comparison order is ascending.</param>
+    /// <param name="raiseChanged">Whether this pass publishes collection notifications.</param>
+    public void SetSort(string property, bool ascending, bool raiseChanged = true)
+    {
+        _property = property;
+        _ascending = ascending;
+        // A Reset transiently clears ListView selection and triggers
+        // tab preview teardown before TableState can restore it. Keep
+        // a selected row alive with identity Move notifications; when
+        // no row is selected Rebuild still uses one efficient Reset.
+        Rebuild(raiseChanged, true);
+    }
+
+    /// <summary>Filters the displayed projection by whole parent groups without mutating source or export scope.</summary>
+    /// <param name="filter">The parent-row predicate, or null to include every source group.</param>
+    public void SetRowFilter(Predicate<object?>? filter)
+    {
+        _filter = filter;
+        Rebuild(true, true);
     }
 
     /// <summary>Coalesces a source collection change onto the supplied presentation scheduler.</summary>
@@ -211,14 +259,17 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
                 }
 
                 _rebuildQueued = false;
-                Rebuild(raiseChanged: true, preserveByMoves: true);
+                Rebuild(true, true);
             }))
         {
             _rebuildQueued = false;
         }
     }
 
-    /// <summary>Builds source groups, filters and stably sorts them, then publishes identity moves or one reset as in the donor.</summary>
+    /// <summary>
+    ///     Builds source groups, filters and stably sorts them, then publishes identity moves or one reset as in the
+    ///     donor.
+    /// </summary>
     /// <param name="raiseChanged">Whether this pass publishes collection notifications.</param>
     /// <param name="preserveByMoves">Whether a surviving selected object should receive identity moves instead of a reset.</param>
     private void Rebuild(bool raiseChanged, bool preserveByMoves)
@@ -237,6 +288,7 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
         {
             _updating--;
         }
+
         if (raiseChanged && !_disposed && !IsUpdating) ProjectionChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -245,7 +297,6 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
     /// <param name="preserveByMoves">Whether a surviving selected reference uses moves instead of a reset.</param>
     private void RebuildProjection(bool raiseChanged, bool preserveByMoves)
     {
-
         RefreshItemSubscriptions();
         var groups = BuildSortGroups(_source.Cast<object?>().ToList());
         // Filter whole groups on their parent row so children always
@@ -310,7 +361,10 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
         }
     }
 
-    /// <summary>Removes absent occurrences and moves or inserts retained references to reproduce the desired order and multiplicity.</summary>
+    /// <summary>
+    ///     Removes absent occurrences and moves or inserts retained references to reproduce the desired order and
+    ///     multiplicity.
+    /// </summary>
     /// <param name="desired">The complete desired sequence, retaining source object identities and repeated occurrences.</param>
     private void ReconcileItems(List<object?> desired)
     {
@@ -439,13 +493,15 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
             .OfType<INotifyPropertyChanged>()
             .ToHashSet<INotifyPropertyChanged>(ReferenceEqualityComparer.Instance);
 
-        foreach (var removed in _observedItems.Except<INotifyPropertyChanged>(current, ReferenceEqualityComparer.Instance).ToList())
+        foreach (var removed in _observedItems
+                     .Except<INotifyPropertyChanged>(current, ReferenceEqualityComparer.Instance).ToList())
         {
             removed.PropertyChanged -= Item_PropertyChanged;
             _observedItems.Remove(removed);
         }
 
-        foreach (var added in current.Except<INotifyPropertyChanged>(_observedItems, ReferenceEqualityComparer.Instance))
+        foreach (var added in
+                 current.Except<INotifyPropertyChanged>(_observedItems, ReferenceEqualityComparer.Instance))
         {
             added.PropertyChanged += Item_PropertyChanged;
             _observedItems.Add(added);

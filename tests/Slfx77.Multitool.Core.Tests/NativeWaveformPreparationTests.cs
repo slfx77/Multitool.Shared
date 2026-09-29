@@ -14,11 +14,12 @@ public sealed class NativeWaveformPreparationTests
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var source = new SyntheticWaveformSource(100000, (_, _) => .5f);
         var published = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        await using var work = new NativeWaveformPreparation(_ => ValueTask.FromResult<IAudioSource>(source), async (_, token) =>
-        {
-            published.TrySetResult();
-            await Task.Delay(Timeout.Infinite, token);
-        }, lifetime.Token);
+        await using var work = new NativeWaveformPreparation(_ => ValueTask.FromResult<IAudioSource>(source),
+            async (_, token) =>
+            {
+                published.TrySetResult();
+                await Task.Delay(Timeout.Infinite, token);
+            }, lifetime.Token);
         await published.Task.WaitAsync(TestContext.Current.CancellationToken);
         lifetime.Cancel();
         await work.Completion.WaitAsync(TestContext.Current.CancellationToken);
@@ -64,11 +65,12 @@ public sealed class NativeWaveformPreparationTests
     {
         var source = new SyntheticWaveformSource(100000, (_, _) => .5f);
         var published = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        await using var work = new NativeWaveformPreparation(_ => ValueTask.FromResult<IAudioSource>(source), async (_, token) =>
-        {
-            published.TrySetResult();
-            await Task.Delay(Timeout.Infinite, token);
-        }, TestContext.Current.CancellationToken);
+        await using var work = new NativeWaveformPreparation(_ => ValueTask.FromResult<IAudioSource>(source),
+            async (_, token) =>
+            {
+                published.TrySetResult();
+                await Task.Delay(Timeout.Infinite, token);
+            }, TestContext.Current.CancellationToken);
         await published.Task.WaitAsync(TestContext.Current.CancellationToken);
         Assert.Equal(1, source.ReadCalls);
         await work.DisposeAsync();
@@ -90,7 +92,11 @@ public sealed class NativeWaveformPreparationTests
             entered.TrySetResult();
             await release.Task.WaitAsync(TestContext.Current.CancellationToken);
             return source;
-        }, (_, _) => { publications++; return ValueTask.CompletedTask; }, TestContext.Current.CancellationToken);
+        }, (_, _) =>
+        {
+            publications++;
+            return ValueTask.CompletedTask;
+        }, TestContext.Current.CancellationToken);
         await entered.Task.WaitAsync(TestContext.Current.CancellationToken);
         var retirement = work.DisposeAsync().AsTask();
         Assert.False(retirement.IsCompleted);
@@ -122,7 +128,11 @@ public sealed class NativeWaveformPreparationTests
         var source = new SyntheticWaveformSource(20, (_, _) => .25f, channels: 2) { MalformedReadResult = 3 };
         var publications = 0;
         await using var work = new NativeWaveformPreparation(_ => ValueTask.FromResult<IAudioSource>(source),
-            (_, _) => { publications++; return ValueTask.CompletedTask; }, TestContext.Current.CancellationToken);
+            (_, _) =>
+            {
+                publications++;
+                return ValueTask.CompletedTask;
+            }, TestContext.Current.CancellationToken);
         await work.Completion.WaitAsync(TestContext.Current.CancellationToken);
         Assert.IsType<InvalidDataException>(work.Failure);
         Assert.Equal(0, publications);
@@ -163,8 +173,13 @@ public sealed class NativeWaveformPreparationTests
         finally
         {
             registration.Dispose();
-            try { await work.DisposeAsync(); }
-            catch (AggregateException) { }
+            try
+            {
+                await work.DisposeAsync();
+            }
+            catch (AggregateException)
+            {
+            }
         }
     }
 }

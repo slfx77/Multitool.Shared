@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
@@ -33,38 +34,53 @@ public sealed class ModelDocumentJsonWriterTests
         Assert.Equal("same", document.GetProperty("name").GetString());
         Assert.Equal(" archive:7 / same ", document.GetProperty("sourceIdentity").GetString());
         Assert.Equal(extras, document.GetProperty("extrasJson").GetString());
-        Assert.Equal("folder/source.mesh", document.GetProperty("sourceProvenance").GetProperty("relativePath").GetString());
+        Assert.Equal("folder/source.mesh",
+            document.GetProperty("sourceProvenance").GetProperty("relativePath").GetString());
         Assert.Equal(new string('a', 64), document.GetProperty("sourceProvenance").GetProperty("sha256").GetString());
         Assert.Equal(double.Epsilon, document.GetProperty("units").GetProperty("metersPerUnit").GetDouble());
         Assert.Equal(" header unit ", document.GetProperty("units").GetProperty("evidence").GetString());
         Assert.Equal(JsonValueKind.Null, document.GetProperty("sourceBasis").ValueKind);
         Assert.Equal(0, document.GetProperty("defaultSceneIndex").GetInt32());
-        foreach (var name in new[] { "materials", "images", "samplers", "animations", "skins", "diagnostics", "nativeStates", "layerSets" })
+        foreach (var name in new[]
+                 {
+                     "materials", "images", "samplers", "animations", "skins", "diagnostics", "nativeStates",
+                     "layerSets"
+                 })
             Assert.Empty(document.GetProperty(name).EnumerateArray());
         int[] expectedRootNodeIndices = [0];
-        Assert.Equal(expectedRootNodeIndices, Integers(document.GetProperty("scenes")[0].GetProperty("rootNodeIndices")));
+        Assert.Equal(expectedRootNodeIndices,
+            Integers(document.GetProperty("scenes")[0].GetProperty("rootNodeIndices")));
         Assert.Single(document.GetProperty("nodes").EnumerateArray());
         Assert.Single(document.GetProperty("meshes").EnumerateArray());
     }
 
-    /// <summary>Opaque attributes retain NaN payloads, signed zero, wide integers and every padding byte alongside source topology.</summary>
+    /// <summary>
+    ///     Opaque attributes retain NaN payloads, signed zero, wide integers and every padding byte alongside source
+    ///     topology.
+    /// </summary>
     [Fact]
     public void WritesExactAttributeStorageAndSourceTopology()
     {
-        byte[] floats = [0x45, 0x23, 0xa1, 0x7f, 0xaa, 0x55, 0x01, 0xfe,
+        byte[] floats =
+        [
+            0x45, 0x23, 0xa1, 0x7f, 0xaa, 0x55, 0x01, 0xfe,
             0, 0, 0, 0x80, 0x11, 0x22, 0x33, 0x44,
-            0, 0, 0x80, 0x7f, 0xcc, 0xdd, 0xee, 0xff];
-        byte[] integers = [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
-            1, 0, 0, 0, 0, 0, 0, 0x80];
+            0, 0, 0x80, 0x7f, 0xcc, 0xdd, 0xee, 0xff
+        ];
+        byte[] integers =
+        [
+            0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+            1, 0, 0, 0, 0, 0, 0, 0x80
+        ];
         byte[] doubles = [1, 0, 0, 0, 0, 0, 0xf0, 0x7f, 0, 0, 0, 0, 0, 0, 0, 0x80];
         var attributes = new[]
         {
             new SceneAttributeStream(" same ", " Native.Float ", SceneAttributeDomain.Vertex,
                 SceneAttributeComponentType.Float32, 1, 3, floats, byteStride: 8),
             new SceneAttributeStream(" same ", " Native.Id ", SceneAttributeDomain.Face,
-                SceneAttributeComponentType.UInt64, 1, 2, integers, normalized: true,
-                colorSpace: SceneColorSpace.Linear, colorSpaceProvenance: SceneValueProvenance.Authored,
-                colorSpaceEvidence: " source flag 0x20 "),
+                SceneAttributeComponentType.UInt64, 1, 2, integers, true,
+                SceneColorSpace.Linear, SceneValueProvenance.Authored,
+                " source flag 0x20 "),
             new SceneAttributeStream("double", " Native.Double ", SceneAttributeDomain.Face,
                 SceneAttributeComponentType.Float64, 1, 2, doubles)
         };
@@ -107,6 +123,7 @@ public sealed class ModelDocumentJsonWriterTests
             Assert.Equal(expected.ColorSpaceEvidence, actual.GetProperty("colorSpaceEvidence").GetString());
             Assert.Equal(expected.CopyContent(), actual.GetProperty("data").GetBytesFromBase64());
         }
+
         Assert.Equal(floats, streams[0].GetProperty("data").GetBytesFromBase64());
         Assert.Equal(integers, streams[1].GetProperty("data").GetBytesFromBase64());
         Assert.Equal(doubles, streams[2].GetProperty("data").GetBytesFromBase64());
@@ -122,15 +139,17 @@ public sealed class ModelDocumentJsonWriterTests
             new Vector4(2, -1, .5f, 3), new Vector2(minusZero, 8.5f));
         int[] joints = [4, 1, 4, 0, 2, 3];
         float[] weights = [2, -1, .125f, minusZero, .25f, .5f];
-        var target = new SceneMorphTarget("same", [], normalDeltas: [Vector3.One, Vector3.Zero, Vector3.UnitY],
-            tangentDeltas: [Vector3.UnitX, Vector3.Zero, Vector3.UnitZ],
-            absolutePositions: [new Vector3(4, 5, 6), Vector3.UnitX, Vector3.UnitY]);
+        var target = new SceneMorphTarget("same", [], [Vector3.One, Vector3.Zero, Vector3.UnitY],
+            [Vector3.UnitX, Vector3.Zero, Vector3.UnitZ],
+            [new Vector3(4, 5, 6), Vector3.UnitX, Vector3.UnitY]);
         var primitive = new ScenePrimitive("same", vertices, [0, 1, 2], morphTargets: [target],
             skinInfluences: ScenePoseTestScenes.Influences(joints, weights),
             tangents: new SceneTangents([new Vector4(2, 3, 4, .5f), Vector4.UnitX, Vector4.UnitY]),
-            additionalTextureCoordinates: [new SceneTextureCoordinates([new Vector2(2, -3), Vector2.UnitY, Vector2.One])]);
+            additionalTextureCoordinates:
+            [new SceneTextureCoordinates([new Vector2(2, -3), Vector2.UnitY, Vector2.One])]);
         var matrix = new Matrix4x4(1, 2, 3, 0, 4, 5, 6, 0, 7, 8, 9, 0, 10, 11, 12, 1);
-        var trs = new SceneTrs(new Vector3(minusZero, 2, 3), new Quaternion(minusZero, .6f, 0, .8f), new Vector3(-2, 0, 4));
+        var trs = new SceneTrs(new Vector3(minusZero, 2, 3), new Quaternion(minusZero, .6f, 0, .8f),
+            new Vector3(-2, 0, 4));
         var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [0, 1])],
             [new SceneNode("same", matrix, meshIndex: 0), new SceneNode("same", trs)],
             [new SceneMesh("same", [primitive], morphWeights: [minusZero])],
@@ -156,7 +175,8 @@ public sealed class ModelDocumentJsonWriterTests
         Singles(expectedMatrix, document.GetProperty("nodes")[0].GetProperty("localTransform"));
         Assert.Equal(JsonValueKind.Null, document.GetProperty("nodes")[0].GetProperty("localTrs").ValueKind);
         Singles([minusZero, 2, 3], document.GetProperty("nodes")[1].GetProperty("localTrs").GetProperty("translation"));
-        Singles([minusZero, .6f, 0, .8f], document.GetProperty("nodes")[1].GetProperty("localTrs").GetProperty("rotation"));
+        Singles([minusZero, .6f, 0, .8f],
+            document.GetProperty("nodes")[1].GetProperty("localTrs").GetProperty("rotation"));
         Singles([-2, 0, 4], document.GetProperty("nodes")[1].GetProperty("localTrs").GetProperty("scale"));
         Singles(expectedMatrix, document.GetProperty("skins")[0].GetProperty("inverseBindMatrices")[0]);
         Singles([minusZero], document.GetProperty("meshes")[0].GetProperty("morphWeights"));
@@ -168,13 +188,20 @@ public sealed class ModelDocumentJsonWriterTests
     {
         float[] times = [.125f, 2.75f];
         float[] morphWeights = [-1, .25f, 2, 3, .5f, -4];
-        float[] transforms = Enumerable.Range(0, 18).Select(value => value * .125f - 1).ToArray();
+        var transforms = Enumerable.Range(0, 18).Select(value => value * .125f - 1).ToArray();
         var matrix = Matrix4x4.Identity with { M12 = .375f, M31 = -.625f, M41 = 19 };
-        var clip = new SceneAnimation(" same ", [new SceneMorphTrack(0, 1, times, morphWeights, SceneInterpolation.CubicSpline)],
-            extrasJson: "{ \"rate\": 17.50 }",
-            transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation, times, transforms, SceneInterpolation.CubicSpline)],
-            matrixTracks: [new SceneMatrixTrack(1, [-1, -1, 3], [matrix, Matrix4x4.Identity, matrix], SceneMatrixInterpolation.NextKey)],
-            durationSeconds: 1.125f, transformBases: [new SceneTransformBasis(0, matrix)]);
+        var clip = new SceneAnimation(" same ",
+            [new SceneMorphTrack(0, 1, times, morphWeights, SceneInterpolation.CubicSpline)],
+            "{ \"rate\": 17.50 }",
+            [
+                new SceneTransformTrack(0, SceneTransformProperty.Translation, times, transforms,
+                    SceneInterpolation.CubicSpline)
+            ],
+            [
+                new SceneMatrixTrack(1, [-1, -1, 3], [matrix, Matrix4x4.Identity, matrix],
+                    SceneMatrixInterpolation.NextKey)
+            ],
+            1.125f, [new SceneTransformBasis(0, matrix)]);
         using var json = Dump(ScenePoseTestScenes.Single([clip]));
         var actual = json.RootElement.GetProperty("document").GetProperty("animations")[0];
         Assert.Equal(" same ", actual.GetProperty("name").GetString());

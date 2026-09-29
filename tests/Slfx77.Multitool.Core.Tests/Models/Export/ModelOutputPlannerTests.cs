@@ -1,3 +1,4 @@
+using System.Text;
 using Slfx77.Multitool.Core.Browsing;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Models.Sources;
@@ -19,7 +20,7 @@ public sealed class ModelOutputPlannerTests : IDisposable
         Assert.StartsWith("multitool-model-output-", relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
+        if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
     }
 
     /// <summary>Distinct output filenames cannot also be parent directories of another item in the same batch.</summary>
@@ -33,7 +34,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
             ModelInputItem.DirectoryFile(source.Add("foo.glb/bar.nif"), At("input"), "foo.glb/bar.nif")
         };
         var writer = new ModelWriterContractTestWriter();
-        var plan = await Planner(new(), writer).PlanAsync(new(inputs, At("output")), TestContext.Current.CancellationToken);
+        var plan = await Planner(new ModelOutputTestReader(), writer)
+            .PlanAsync(new ModelOutputRequest(inputs, At("output")), TestContext.Current.CancellationToken);
 
         Assert.False(plan.CanExecute);
         Assert.Contains(plan.Errors, issue => issue.Code == "output-parent-collision");
@@ -51,7 +53,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
         var writer = new ModelWriterContractTestWriter();
         var request = new ModelOutputRequest([input], At("output"),
             reportPath: At("report.json") + Path.DirectorySeparatorChar);
-        var plan = await Planner(new(), writer).PlanAsync(request, TestContext.Current.CancellationToken);
+        var plan = await Planner(new ModelOutputTestReader(), writer)
+            .PlanAsync(request, TestContext.Current.CancellationToken);
 
         Assert.True(request.ReportIsDirectoryHint);
         Assert.False(plan.CanExecute);
@@ -70,10 +73,12 @@ public sealed class ModelOutputPlannerTests : IDisposable
         var input = ModelInputItem.File(source.Add("source.glb"), At("out/source.glb"));
 
         var request = new ModelOutputRequest([input], At("out./source.glb"), new ModelConvertOptions(overwrite: true));
-        var plan = await Planner(new(), new()).PlanAsync(request, TestContext.Current.CancellationToken);
+        var plan = await Planner(new ModelOutputTestReader(), new ModelWriterContractTestWriter())
+            .PlanAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(input.PhysicalInputPath, request.OutputPath);
-        Assert.Equal(input.PhysicalInputPath, ModelInputItem.File(input.Source, At("out./source.glb")).PhysicalInputPath);
+        Assert.Equal(input.PhysicalInputPath,
+            ModelInputItem.File(input.Source, At("out./source.glb")).PhysicalInputPath);
         Assert.False(plan.CanExecute);
         Assert.Contains(plan.Errors, issue => issue.Code == "output-is-input");
         Assert.Empty(source.Opened);
@@ -89,7 +94,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
         var reader = new ModelOutputTestReader();
         var writer = new ModelWriterContractTestWriter();
         var output = At("missing-parent/renamed.glb");
-        var plan = await Planner(reader, writer).PlanAsync(new([input], output), TestContext.Current.CancellationToken);
+        var plan = await Planner(reader, writer)
+            .PlanAsync(new ModelOutputRequest([input], output), TestContext.Current.CancellationToken);
 
         Assert.True(plan.CanExecute);
         var item = Assert.Single(plan.Items);
@@ -115,7 +121,7 @@ public sealed class ModelOutputPlannerTests : IDisposable
         var input = ModelInputItem.File(source.Add("model.nif"), At("input/model.nif"));
         var reader = new ModelOutputTestReader();
         var writer = new ModelWriterContractTestWriter();
-        var plan = await Planner(reader, writer).PlanAsync(new([input], At("wrong.blend")),
+        var plan = await Planner(reader, writer).PlanAsync(new ModelOutputRequest([input], At("wrong.blend")),
             TestContext.Current.CancellationToken);
 
         Assert.False(plan.CanExecute);
@@ -131,7 +137,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
     {
         await using var source = new ModelOutputTestSource();
         var input = ModelInputItem.File(source.Add("unrelated/metadata.bin"), At("input/body.part.nif"));
-        var plan = await Planner(new(), new()).PlanAsync(new([input], At("output")), TestContext.Current.CancellationToken);
+        var plan = await Planner(new ModelOutputTestReader(), new ModelWriterContractTestWriter())
+            .PlanAsync(new ModelOutputRequest([input], At("output")), TestContext.Current.CancellationToken);
 
         Assert.True(plan.CanExecute);
         Assert.Equal(At("output/body.part.glb"), Assert.Single(plan.Items).OutputPath);
@@ -146,7 +153,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
         var input = ModelInputItem.File(source.Add("model.nif"), At("input/model.nif"));
         var output = At("assets.blend");
         Directory.CreateDirectory(output);
-        var plan = await Planner(new(), new()).PlanAsync(new([input], output), TestContext.Current.CancellationToken);
+        var plan = await Planner(new ModelOutputTestReader(), new ModelWriterContractTestWriter())
+            .PlanAsync(new ModelOutputRequest([input], output), TestContext.Current.CancellationToken);
 
         Assert.True(plan.CanExecute);
         Assert.Equal(Path.Combine(output, "model.glb"), Assert.Single(plan.Items).OutputPath);
@@ -160,7 +168,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
         await using var source = new ModelOutputTestSource();
         var input = ModelInputItem.File(source.Add("model.nif"), At("input/model.nif"));
         var output = At("assets.blend") + Path.DirectorySeparatorChar;
-        var plan = await Planner(new(), new()).PlanAsync(new([input], output), TestContext.Current.CancellationToken);
+        var plan = await Planner(new ModelOutputTestReader(), new ModelWriterContractTestWriter())
+            .PlanAsync(new ModelOutputRequest([input], output), TestContext.Current.CancellationToken);
 
         Assert.True(plan.CanExecute);
         Assert.Equal(At("assets.blend/model.glb"), Assert.Single(plan.Items).OutputPath);
@@ -175,7 +184,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
         var root = At("input");
         var last = ModelInputItem.DirectoryFile(source.Add("other-last"), root, "z/body.part.nif");
         var first = ModelInputItem.DirectoryFile(source.Add("other-first"), root, "A/model.nif");
-        var plan = await Planner(new(), new()).PlanAsync(new([last, first], At("output")),
+        var plan = await Planner(new ModelOutputTestReader(), new ModelWriterContractTestWriter()).PlanAsync(
+            new ModelOutputRequest([last, first], At("output")),
             TestContext.Current.CancellationToken);
 
         Assert.True(plan.CanExecute);
@@ -194,7 +204,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
         var root = At("input");
         var retained = ModelInputItem.DirectoryFile(source.Add("retained"), root, "out-other/body.nif");
         var excluded = ModelInputItem.DirectoryFile(source.Add("excluded"), root, "out/old.nif");
-        var plan = await Planner(new(), new()).PlanAsync(new([excluded, retained], At("input/out")),
+        var plan = await Planner(new ModelOutputTestReader(), new ModelWriterContractTestWriter()).PlanAsync(
+            new ModelOutputRequest([excluded, retained], At("input/out")),
             TestContext.Current.CancellationToken);
 
         Assert.True(plan.CanExecute);
@@ -211,7 +222,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
         await using var source = new ModelOutputTestSource();
         var native = source.Add("stored/not-output", occurrence: "entry:7;language=1041");
         var input = ModelInputItem.ContainerEntry(native, At("archives/characters.main.bsa"), "actors/body.part.nif");
-        var plan = await Planner(new(), new()).PlanAsync(new([input], At("output")), TestContext.Current.CancellationToken);
+        var plan = await Planner(new ModelOutputTestReader(), new ModelWriterContractTestWriter())
+            .PlanAsync(new ModelOutputRequest([input], At("output")), TestContext.Current.CancellationToken);
 
         Assert.True(plan.CanExecute);
         Assert.Equal(At("output/characters.main/actors/body.part.nif.glb"), Assert.Single(plan.Items).OutputPath);
@@ -229,7 +241,7 @@ public sealed class ModelOutputPlannerTests : IDisposable
         var first = ModelInputItem.ContainerEntry(source.Add("same.nif", occurrence: "entry:1"), At("archive.bsa"));
         var reader = new ModelOutputTestReader();
         var writer = new ModelWriterContractTestWriter();
-        var plan = await Planner(reader, writer).PlanAsync(new([second, first], At("output")),
+        var plan = await Planner(reader, writer).PlanAsync(new ModelOutputRequest([second, first], At("output")),
             TestContext.Current.CancellationToken);
 
         Assert.False(plan.CanExecute);
@@ -251,7 +263,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
         Directory.CreateDirectory(At("output"));
         var output = At("output/same.glb");
         await File.WriteAllTextAsync(output, "existing", TestContext.Current.CancellationToken);
-        var plan = await Planner(new(), new()).PlanAsync(new([first, second], At("output")),
+        var plan = await Planner(new ModelOutputTestReader(), new ModelWriterContractTestWriter()).PlanAsync(
+            new ModelOutputRequest([first, second], At("output")),
             TestContext.Current.CancellationToken);
 
         Assert.False(plan.CanExecute);
@@ -270,8 +283,9 @@ public sealed class ModelOutputPlannerTests : IDisposable
         var path = At("model.glb");
         await File.WriteAllTextAsync(path, "original", TestContext.Current.CancellationToken);
         var input = ModelInputItem.File(source.Add("model.glb"), path);
-        var plan = await Planner(new(), new()).PlanAsync(new([input], At("unused/../model.glb"),
-            new ModelConvertOptions(overwrite: true)), TestContext.Current.CancellationToken);
+        var plan = await Planner(new ModelOutputTestReader(), new ModelWriterContractTestWriter()).PlanAsync(
+            new ModelOutputRequest([input], At("unused/../model.glb"),
+                new ModelConvertOptions(overwrite: true)), TestContext.Current.CancellationToken);
 
         Assert.False(plan.CanExecute);
         Assert.NotEmpty(plan.Errors);
@@ -293,7 +307,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
         await File.WriteAllTextAsync(output, "existing", TestContext.Current.CancellationToken);
         var reader = new ModelOutputTestReader();
         var writer = new ModelWriterContractTestWriter();
-        var plan = await Planner(reader, writer).PlanAsync(new([input], output, new(overwrite: overwrite)),
+        var plan = await Planner(reader, writer).PlanAsync(
+            new ModelOutputRequest([input], output, new ModelConvertOptions(overwrite: overwrite)),
             TestContext.Current.CancellationToken);
 
         Assert.True(plan.CanExecute);
@@ -314,7 +329,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
         var blocked = ModelInputItem.DirectoryFile(source.Add("blocked"), At("input"), "blocked.nif");
         var ready = ModelInputItem.DirectoryFile(source.Add("ready"), At("input"), "ready.nif");
         Directory.CreateDirectory(At("output/blocked.glb"));
-        var plan = await Planner(new(), new()).PlanAsync(new([blocked, ready], At("output")),
+        var plan = await Planner(new ModelOutputTestReader(), new ModelWriterContractTestWriter()).PlanAsync(
+            new ModelOutputRequest([blocked, ready], At("output")),
             TestContext.Current.CancellationToken);
 
         Assert.True(plan.CanExecute);
@@ -336,7 +352,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows filename rules require a Windows host.");
         await using var source = new ModelOutputTestSource();
         var input = ModelInputItem.ContainerEntry(source.Add("stored.nif"), At("archive.bsa"), entry);
-        var plan = await Planner(new(), new()).PlanAsync(new([input], At("output")), TestContext.Current.CancellationToken);
+        var plan = await Planner(new ModelOutputTestReader(), new ModelWriterContractTestWriter())
+            .PlanAsync(new ModelOutputRequest([input], At("output")), TestContext.Current.CancellationToken);
 
         Assert.True(plan.CanExecute);
         Assert.Equal(ModelItemOutcome.Failed, Assert.Single(plan.Items).Outcome);
@@ -356,11 +373,12 @@ public sealed class ModelOutputPlannerTests : IDisposable
         ModelSourceSelectionKind selection)
     {
         await using var source = new ModelOutputTestSource();
-        var input = ModelInputItem.File(source.Add("model.nif", System.Text.Encoding.ASCII.GetBytes(signature)),
+        var input = ModelInputItem.File(source.Add("model.nif", Encoding.ASCII.GetBytes(signature)),
             At("input/model.nif"));
         var reader = new ModelOutputTestReader();
         var writer = new ModelWriterContractTestWriter();
-        var plan = await Planner(reader, writer).PlanAsync(new([input], At("output")), TestContext.Current.CancellationToken);
+        var plan = await Planner(reader, writer).PlanAsync(new ModelOutputRequest([input], At("output")),
+            TestContext.Current.CancellationToken);
 
         Assert.True(plan.CanExecute);
         var item = Assert.Single(plan.Items);
@@ -374,7 +392,10 @@ public sealed class ModelOutputPlannerTests : IDisposable
         AssertPlanningOnly(reader, writer);
     }
 
-    /// <summary>Two supported recognizers preserve every match and prohibit conversion rather than breaking ties by registry order.</summary>
+    /// <summary>
+    ///     Two supported recognizers preserve every match and prohibit conversion rather than breaking ties by registry
+    ///     order.
+    /// </summary>
     [Fact]
     public async Task AmbiguousProbePreservesBothMatchesAndRejectsThePlan()
     {
@@ -383,8 +404,10 @@ public sealed class ModelOutputPlannerTests : IDisposable
         var first = new ModelOutputTestReader("fixture.first");
         var second = new ModelOutputTestReader("fixture.second");
         var writer = new ModelWriterContractTestWriter();
-        var planner = new ModelOutputPlanner(new([first, second]), new([writer]));
-        var plan = await planner.PlanAsync(new([input], At("output")), TestContext.Current.CancellationToken);
+        var planner =
+            new ModelOutputPlanner(new ModelSourceRegistry([first, second]), new ModelWriterRegistry([writer]));
+        var plan = await planner.PlanAsync(new ModelOutputRequest([input], At("output")),
+            TestContext.Current.CancellationToken);
 
         Assert.False(plan.CanExecute);
         Assert.Contains(plan.Errors, issue => issue.Code == "ambiguous-reader");
@@ -411,7 +434,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
             source.OnRead = null;
             throw new IOException("Damaged candidate payload.");
         };
-        var plan = await Planner(new(), new()).PlanAsync(new([broken, good], At("output")),
+        var plan = await Planner(new ModelOutputTestReader(), new ModelWriterContractTestWriter()).PlanAsync(
+            new ModelOutputRequest([broken, good], At("output")),
             TestContext.Current.CancellationToken);
 
         Assert.True(plan.CanExecute);
@@ -423,7 +447,10 @@ public sealed class ModelOutputPlannerTests : IDisposable
         Assert.Equal(0, source.SourceDisposals);
     }
 
-    /// <summary>Missing writer dependencies reject all conversion while retaining the diagnostic rather than selecting another writer.</summary>
+    /// <summary>
+    ///     Missing writer dependencies reject all conversion while retaining the diagnostic rather than selecting another
+    ///     writer.
+    /// </summary>
     [Fact]
     public async Task WriterPreflightFailureIsAGlobalPlanError()
     {
@@ -431,10 +458,12 @@ public sealed class ModelOutputPlannerTests : IDisposable
         var input = ModelInputItem.File(source.Add("model.nif"), At("input/model.nif"));
         var writer = new ModelWriterContractTestWriter("blend")
         {
-            OnPreflight = (_, _) => ValueTask.FromException<ModelWriterEnvironment>(new FileNotFoundException("Blender is missing."))
+            OnPreflight = (_, _) =>
+                ValueTask.FromException<ModelWriterEnvironment>(new FileNotFoundException("Blender is missing."))
         };
         var reader = new ModelOutputTestReader();
-        var plan = await Planner(reader, writer).PlanAsync(new([input], At("output"), new("blend")),
+        var plan = await Planner(reader, writer).PlanAsync(
+            new ModelOutputRequest([input], At("output"), new ModelConvertOptions("blend")),
             TestContext.Current.CancellationToken);
 
         Assert.False(plan.CanExecute);
@@ -464,7 +493,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
             OnPreflight = (_, _) => ValueTask.FromResult<ModelWriterEnvironment>(environment)
         };
 
-        var plan = await Planner(reader, writer).PlanAsync(new([input], At("output"), new("blend")),
+        var plan = await Planner(reader, writer).PlanAsync(
+            new ModelOutputRequest([input], At("output"), new ModelConvertOptions("blend")),
             TestContext.Current.CancellationToken);
 
         Assert.Same(environment, plan.Environment);
@@ -477,6 +507,7 @@ public sealed class ModelOutputPlannerTests : IDisposable
             Assert.Contains("blend", issue.Message, StringComparison.Ordinal);
         }
         else Assert.Empty(plan.Errors);
+
         AssertPlanningOnly(reader, writer);
         Assert.False(Directory.Exists(_directory));
     }
@@ -493,7 +524,7 @@ public sealed class ModelOutputPlannerTests : IDisposable
         cancellation.Cancel();
 
         var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            Planner(new(), writer).PlanAsync(request, cancellation.Token));
+            Planner(new ModelOutputTestReader(), writer).PlanAsync(request, cancellation.Token));
 
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Empty(source.Opened);
@@ -517,7 +548,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
         var input = ModelInputItem.File(native, At("input/model.nif"));
 
         var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            Planner(new(), new()).PlanAsync(new([input], At("output")), cancellation.Token));
+            Planner(new ModelOutputTestReader(), new ModelWriterContractTestWriter())
+                .PlanAsync(new ModelOutputRequest([input], At("output")), cancellation.Token));
 
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Same(lease.Snapshot.Source, input.Source.Source);
@@ -530,7 +562,10 @@ public sealed class ModelOutputPlannerTests : IDisposable
         Assert.False(Directory.Exists(_directory));
     }
 
-    /// <summary>Stage discovery warns only about exact file matches and never deletes them during planning, even with overwrite.</summary>
+    /// <summary>
+    ///     Stage discovery warns only about exact file matches and never deletes them during planning, even with
+    ///     overwrite.
+    /// </summary>
     /// <param name="overwrite">The later model publication policy.</param>
     [Theory]
     [InlineData(false)]
@@ -542,13 +577,17 @@ public sealed class ModelOutputPlannerTests : IDisposable
         var output = At("output/model.glb");
         Directory.CreateDirectory(At("output"));
         var exact = At("output/.model.glb.0123456789abcdef0123456789abcdef.tmp");
-        string[] ignored = [At("output/.model.glb.not-a-guid.tmp"), At("output/.other.glb.0123456789abcdef0123456789abcdef.tmp"),
-            At("output/.model.glb.0123456789abcdef0123456789abcdef.tmp.bak")];
+        string[] ignored =
+        [
+            At("output/.model.glb.not-a-guid.tmp"), At("output/.other.glb.0123456789abcdef0123456789abcdef.tmp"),
+            At("output/.model.glb.0123456789abcdef0123456789abcdef.tmp.bak")
+        ];
         foreach (var path in ignored.Append(exact))
             await File.WriteAllTextAsync(path, "retained", TestContext.Current.CancellationToken);
         var stageDirectory = At("output/.model.glb.ffffffffffffffffffffffffffffffff.tmp");
         Directory.CreateDirectory(stageDirectory);
-        var plan = await Planner(new(), new()).PlanAsync(new([input], output, new(overwrite: overwrite)),
+        var plan = await Planner(new ModelOutputTestReader(), new ModelWriterContractTestWriter()).PlanAsync(
+            new ModelOutputRequest([input], output, new ModelConvertOptions(overwrite: overwrite)),
             TestContext.Current.CancellationToken);
 
         Assert.True(plan.CanExecute);
@@ -571,8 +610,10 @@ public sealed class ModelOutputPlannerTests : IDisposable
         var report = At("report.json");
         await File.WriteAllTextAsync(report, "old report", TestContext.Current.CancellationToken);
         var clock = new ModelReportTimeProvider(new DateTimeOffset(2026, 9, 23, 20, 4, 5, TimeSpan.Zero));
-        var planner = new ModelOutputPlanner(new([new ModelOutputTestReader()]), new([new ModelWriterContractTestWriter()]), clock);
-        var plan = await planner.PlanAsync(new([input], At("output"), new(overwrite: true), report),
+        var planner = new ModelOutputPlanner(new ModelSourceRegistry([new ModelOutputTestReader()]),
+            new ModelWriterRegistry([new ModelWriterContractTestWriter()]), clock);
+        var plan = await planner.PlanAsync(
+            new ModelOutputRequest([input], At("output"), new ModelConvertOptions(overwrite: true), report),
             TestContext.Current.CancellationToken);
 
         Assert.True(plan.CanExecute);
@@ -589,7 +630,8 @@ public sealed class ModelOutputPlannerTests : IDisposable
         await using var source = new ModelOutputTestSource();
         var physical = At("input/model.json");
         var input = ModelInputItem.File(source.Add("model.nif"), physical);
-        var plan = await Planner(new(), new()).PlanAsync(new([input], At("output"), reportPath: physical),
+        var plan = await Planner(new ModelOutputTestReader(), new ModelWriterContractTestWriter()).PlanAsync(
+            new ModelOutputRequest([input], At("output"), reportPath: physical),
             TestContext.Current.CancellationToken);
 
         Assert.False(plan.CanExecute);
@@ -601,14 +643,19 @@ public sealed class ModelOutputPlannerTests : IDisposable
     /// <summary>Constructs paths beneath this test's exclusive directory with host-native separators.</summary>
     /// <param name="relative">A fixture-relative path.</param>
     /// <returns>A full path without creating its parent.</returns>
-    private string At(string relative) => Path.Combine(_directory, relative.Replace('/', Path.DirectorySeparatorChar));
+    private string At(string relative)
+    {
+        return Path.Combine(_directory, relative.Replace('/', Path.DirectorySeparatorChar));
+    }
 
     /// <summary>Builds the production planner with one explicit reader and writer registration.</summary>
     /// <param name="reader">The observable content reader.</param>
     /// <param name="writer">The observable writer.</param>
     /// <returns>A planner without application singleton or discovery dependencies.</returns>
-    private static ModelOutputPlanner Planner(ModelOutputTestReader reader, ModelWriterContractTestWriter writer) =>
-        new(new ModelSourceRegistry([reader]), new ModelWriterRegistry([writer]));
+    private static ModelOutputPlanner Planner(ModelOutputTestReader reader, ModelWriterContractTestWriter writer)
+    {
+        return new ModelOutputPlanner(new ModelSourceRegistry([reader]), new ModelWriterRegistry([writer]));
+    }
 
     /// <summary>Asserts that planning did not parse a document, perform writer admission or write output.</summary>
     /// <param name="reader">The observed content reader.</param>

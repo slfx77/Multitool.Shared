@@ -5,6 +5,7 @@ public sealed class ModelMemoryEstimate
 {
     /// <summary>The minimum available physical memory before admitting a model.</summary>
     public const long MinimumAvailableBytes = 4L * 1024 * 1024 * 1024;
+
     /// <summary>The reserve included in a model's estimated working requirement and monitored during execution.</summary>
     public const long ExecutionReserveBytes = 2L * 1024 * 1024 * 1024;
 
@@ -30,10 +31,13 @@ public sealed class ModelMemoryEstimate
 
     /// <summary>The known or explicitly estimated source length.</summary>
     public long SourceBytes { get; }
+
     /// <summary>The additional decoded companion allowance.</summary>
     public long CompanionBytes { get; }
+
     /// <summary>The assumptions supporting this estimate.</summary>
     public string Evidence { get; }
+
     /// <summary>The available physical bytes required before executing this item.</summary>
     public long RequiredAvailableBytes { get; }
 }

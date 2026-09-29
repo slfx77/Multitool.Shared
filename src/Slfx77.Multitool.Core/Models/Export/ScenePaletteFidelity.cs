@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Reports original palette data omitted by interchange writers that carry image appearance separately.</summary>
@@ -8,8 +9,10 @@ public static class ScenePaletteFidelity
     /// <param name="document">The original structurally validated palette domain.</param>
     /// <param name="cancellationToken">Cancels before and between rows.</param>
     /// <returns>Source-indexed loss rows for palette bytes, entries, rules, transparency declarations and auxiliary tables.</returns>
-    /// <remarks>The caller uses these rows only when its output omits those values. Image conversion and rendering
-    /// fidelity remain separate; a palette declaration does not implement a display transformation.</remarks>
+    /// <remarks>
+    ///     The caller uses these rows only when its output omits those values. Image conversion and rendering
+    ///     fidelity remain separate; a palette declaration does not implement a display transformation.
+    /// </remarks>
     public static IEnumerable<ModelFidelityRow> CreateOmissionRows(ModelDocument document,
         CancellationToken cancellationToken = default)
     {
@@ -18,7 +21,8 @@ public static class ScenePaletteFidelity
         for (var index = 0; index < document.Palettes.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            yield return new(new(SceneElementKind.Palette, index), "source/palette", ModelFidelityOutcome.Dropped,
+            yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Palette, index), "source/palette",
+                ModelFidelityOutcome.Dropped,
                 "source.palette-provenance-omitted",
                 "The typed palette declaration (original bytes, expanded entries, interpretation/transparency rules " +
                 "and auxiliary tables) remains in the source document and dump; this output has no palette representation. " +

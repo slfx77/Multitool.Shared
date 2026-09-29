@@ -3,19 +3,24 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.WinUI.Localization;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Controls;
 
 /// <summary>A persistent workspace whose views appear in the application's Explore navigation group.</summary>
 /// <remarks>The partial declaration permits C#/WinRT to generate this control's WinRT interface metadata.</remarks>
-[WinRT.GeneratedWinRTExposedType]
+[GeneratedWinRTExposedType]
 public sealed partial class ExploreShell : UserControl
 {
     private const int MaximumPresentationNotifications = 32;
+    private readonly Dictionary<string, string> _defaultRoutes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, NavigationViewItem> _navigation = new(StringComparer.Ordinal);
-    private readonly IReadOnlyList<NavigationViewItem> _navigationItems;
+    private readonly Dictionary<string, ExplorePaneState> _panes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ContentPresenter> _presenters = new(StringComparer.Ordinal);
     private readonly Grid _root = new();
+    private readonly Dictionary<string, NavigationViewItem> _routeItems = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ExploreRouteRegistration> _routes = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _selectedRoutes = new(StringComparer.Ordinal);
     private readonly ContentPresenter _source = new();
     private readonly Grid _views = new();
 
@@ -26,25 +31,20 @@ public sealed partial class ExploreShell : UserControl
         Visibility = Visibility.Collapsed
     };
 
-    private string _selectedView = "data";
-    private readonly Dictionary<string, ExplorePaneState> _panes = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, ExploreRouteRegistration> _routes = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, NavigationViewItem> _routeItems = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, string> _selectedRoutes = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, string> _defaultRoutes = new(StringComparer.Ordinal);
-    private HashSet<string> _unavailableViews = new(StringComparer.Ordinal);
-    private HashSet<string> _unavailableRoutes = new(StringComparer.Ordinal);
-    private Dictionary<string, ExplorePresentation> _viewOverrides = new(StringComparer.Ordinal);
-    private bool _hostActive = true;
-    private bool _registering;
-    private bool _reconciling;
-    private bool _reconcilePending;
-    private int _policyDepth;
-    private long _policyRevision;
-    private string? _policyPreviousView;
     private ExplorePresentation? _effectivePresentation;
     private ExplorePresentation? _notifiedPresentation;
     private bool _notifyingPresentation;
+    private int _policyDepth;
+    private string? _policyPreviousView;
+    private long _policyRevision;
+    private bool _reconcilePending;
+    private bool _reconciling;
+    private bool _registering;
+
+    private string _selectedView = "data";
+    private HashSet<string> _unavailableRoutes = new(StringComparer.Ordinal);
+    private HashSet<string> _unavailableViews = new(StringComparer.Ordinal);
+    private Dictionary<string, ExplorePresentation> _viewOverrides = new(StringComparer.Ordinal);
 
     /// <summary>Creates a workspace using the shared localized labels.</summary>
     public ExploreShell() : this(SharedStrings.Create())
@@ -60,7 +60,10 @@ public sealed partial class ExploreShell : UserControl
         _root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         _root.Children.Add(_source);
         foreach (var (id, key, glyph) in new[]
-                     { ("data", "Explore.Data", "\uE8A5"), ("maps", "Explore.Maps", "\uE707"), ("assets", "Explore.Assets", "\uE8B7") })
+                 {
+                     ("data", "Explore.Data", "\uE8A5"), ("maps", "Explore.Maps", "\uE707"),
+                     ("assets", "Explore.Assets", "\uE8B7")
+                 })
         {
             var item = new NavigationViewItem
             {
@@ -77,7 +80,7 @@ public sealed partial class ExploreShell : UserControl
             _views.Children.Add(presenter);
         }
 
-        _navigationItems = Array.AsReadOnly(_navigation.Values.ToArray());
+        NavigationItems = Array.AsReadOnly(_navigation.Values.ToArray());
         Grid.SetRow(_views, 1);
         _root.Children.Add(_views);
         Grid.SetRow(_workspace, 1);
@@ -87,38 +90,12 @@ public sealed partial class ExploreShell : UserControl
     }
 
     /// <summary>Persistent view items to mount once under Explore in the application's left navigation.</summary>
-    /// <remarks>The host owns global selection and routes these items through <see cref="TrySelectView"/>.</remarks>
-    public IReadOnlyList<NavigationViewItem> NavigationItems => _navigationItems;
-
-    /// <summary>Refreshes visible navigation text in place without replacing views or changing selection.</summary>
-    /// <param name="strings">The new display catalog; invariant view tags and automation identifiers are retained.</param>
-    /// <remarks>The host calls this on the control's dispatcher thread after applying its display language.</remarks>
-    public void RefreshLocalization(IStringCatalog strings)
-    {
-        ArgumentNullException.ThrowIfNull(strings);
-        var data = strings.GetString("Explore.Data");
-        var maps = strings.GetString("Explore.Maps");
-        var assets = strings.GetString("Explore.Assets");
-        _navigation["data"].Content = data;
-        _navigation["maps"].Content = maps;
-        _navigation["assets"].Content = assets;
-    }
+    /// <remarks>The host owns global selection and routes these items through <see cref="TrySelectView" />.</remarks>
+    public IReadOnlyList<NavigationViewItem> NavigationItems { get; }
 
     /// <summary>The navigation item matching the current view, for synchronizing an active Explore host.</summary>
     /// <remarks>Hosts must not change global navigation for background updates while another workspace is active.</remarks>
     public NavigationViewItem SelectedNavigationItem => _navigation[_selectedView];
-
-    /// <summary>Selects an available item belonging to this workspace without handling another tool's navigation.</summary>
-    /// <param name="item">The application's newly selected navigation item.</param>
-    /// <returns>True when the item belongs to an available Explore view; otherwise false.</returns>
-    public bool TrySelectView(object? item)
-    {
-        if (item is not NavigationViewItem { Tag: string view, Visibility: Visibility.Visible } navigationItem ||
-            !_navigation.TryGetValue(view, out var registered) || !ReferenceEquals(navigationItem, registered) ||
-            !IsViewAvailable(view)) return false;
-        SelectedView = view;
-        return true;
-    }
 
     /// <summary>The source-selection controls owned by the application.</summary>
     public object? SourceHeader
@@ -168,7 +145,12 @@ public sealed partial class ExploreShell : UserControl
         {
             VerifyMutation();
             if (!_presenters.ContainsKey(value)) throw new ArgumentException("Unknown Explore view.", nameof(value));
-            if (_selectedView == value) { ReconcilePresentation(); return; }
+            if (_selectedView == value)
+            {
+                ReconcilePresentation();
+                return;
+            }
+
             var previousView = _selectedView;
             _selectedView = value;
             ReconcilePresentation();
@@ -176,97 +158,181 @@ public sealed partial class ExploreShell : UserControl
         }
     }
 
-    /// <summary>Raised after the selected workspace view changes.</summary>
-    public event EventHandler<string>? SelectedViewChanged;
-
-    /// <summary>Raised after registered navigation changes; the application synchronizes global selection only while Explore is active.</summary>
-    public event EventHandler? NavigationSelectionChanged;
-
-    /// <summary>Raised after the successfully applied pane and variant settle, including loss of presentation.</summary>
-    /// <remarks>Read <see cref="EffectivePresentation"/> in the callback; no requested or stale event snapshot is supplied.
-    /// Synchronous observers may navigate. Remaining observers then receive the newer settled state instead of the superseded one.
-    /// Observer failures do not roll back presentation or prevent other observers; they propagate together after notification.
-    /// At most 32 changed-state notifications run per dispatch to reject observers that continually change presentation.
-    /// No-op requests and localization alone do not notify. Observers retain ownership of their asynchronous work.</remarks>
-    public event EventHandler? EffectivePresentationChanged;
-
-    /// <summary>Gets the selected visible child item, or the existing parent when no child represents the current presentation.</summary>
+    /// <summary>
+    ///     Gets the selected visible child item, or the existing parent when no child represents the current
+    ///     presentation.
+    /// </summary>
     public NavigationViewItem SelectedRouteNavigationItem
     {
         get
         {
             var route = ResolveRoute(_selectedView);
-            return !_viewOverrides.ContainsKey(_selectedView) && route is not null && _routeItems.TryGetValue(route.Id, out var item)
-                && item.Visibility == Visibility.Visible ? item : SelectedNavigationItem;
+            return !_viewOverrides.ContainsKey(_selectedView) && route is not null &&
+                   _routeItems.TryGetValue(route.Id, out var item)
+                   && item.Visibility == Visibility.Visible
+                ? item
+                : SelectedNavigationItem;
         }
     }
 
-    /// <summary>Gets the requested pane and variant, including source-specific overrides, independently of successful presentation or host activity.</summary>
+    /// <summary>
+    ///     Gets the requested pane and variant, including source-specific overrides, independently of successful
+    ///     presentation or host activity.
+    /// </summary>
     public ExplorePresentation? SelectedPresentation => ResolvePresentation();
 
     /// <summary>Gets the last settled, successfully active and visible registered pane with its successfully applied variant.</summary>
-    /// <remarks>Null while reconciling, applying policy, inactive, or unable to establish an unambiguous successful presentation.
-    /// This UI-thread observation borrows existing pane state; it does not select a route, acquire a source or own a pane lifetime.
-    /// Applications must continue mounting registered panes in WorkspaceContent and reporting host activity through SetHostActive.</remarks>
-    public ExplorePresentation? EffectivePresentation => _reconciling || _policyDepth != 0 ? null : _effectivePresentation;
+    /// <remarks>
+    ///     Null while reconciling, applying policy, inactive, or unable to establish an unambiguous successful presentation.
+    ///     This UI-thread observation borrows existing pane state; it does not select a route, acquire a source or own a pane
+    ///     lifetime.
+    ///     Applications must continue mounting registered panes in WorkspaceContent and reporting host activity through
+    ///     SetHostActive.
+    /// </remarks>
+    public ExplorePresentation? EffectivePresentation =>
+        _reconciling || _policyDepth != 0 ? null : _effectivePresentation;
 
     /// <summary>Gets whether the application currently presents Explore instead of another global workflow.</summary>
-    public bool IsHostActive => _hostActive;
+    public bool IsHostActive { get; private set; } = true;
 
-    /// <summary>Evaluates a pane factory once and borrows its retained result without mounting it or transferring disposal ownership.</summary>
+    /// <summary>Refreshes visible navigation text in place without replacing views or changing selection.</summary>
+    /// <param name="strings">The new display catalog; invariant view tags and automation identifiers are retained.</param>
+    /// <remarks>The host calls this on the control's dispatcher thread after applying its display language.</remarks>
+    public void RefreshLocalization(IStringCatalog strings)
+    {
+        ArgumentNullException.ThrowIfNull(strings);
+        var data = strings.GetString("Explore.Data");
+        var maps = strings.GetString("Explore.Maps");
+        var assets = strings.GetString("Explore.Assets");
+        _navigation["data"].Content = data;
+        _navigation["maps"].Content = maps;
+        _navigation["assets"].Content = assets;
+    }
+
+    /// <summary>Selects an available item belonging to this workspace without handling another tool's navigation.</summary>
+    /// <param name="item">The application's newly selected navigation item.</param>
+    /// <returns>True when the item belongs to an available Explore view; otherwise false.</returns>
+    public bool TrySelectView(object? item)
+    {
+        if (item is not NavigationViewItem { Tag: string view, Visibility: Visibility.Visible } navigationItem ||
+            !_navigation.TryGetValue(view, out var registered) || !ReferenceEquals(navigationItem, registered) ||
+            !IsViewAvailable(view)) return false;
+        SelectedView = view;
+        return true;
+    }
+
+    /// <summary>Raised after the selected workspace view changes.</summary>
+    public event EventHandler<string>? SelectedViewChanged;
+
+    /// <summary>
+    ///     Raised after registered navigation changes; the application synchronizes global selection only while Explore
+    ///     is active.
+    /// </summary>
+    public event EventHandler? NavigationSelectionChanged;
+
+    /// <summary>Raised after the successfully applied pane and variant settle, including loss of presentation.</summary>
+    /// <remarks>
+    ///     Read <see cref="EffectivePresentation" /> in the callback; no requested or stale event snapshot is supplied.
+    ///     Synchronous observers may navigate. Remaining observers then receive the newer settled state instead of the
+    ///     superseded one.
+    ///     Observer failures do not roll back presentation or prevent other observers; they propagate together after
+    ///     notification.
+    ///     At most 32 changed-state notifications run per dispatch to reject observers that continually change presentation.
+    ///     No-op requests and localization alone do not notify. Observers retain ownership of their asynchronous work.
+    /// </remarks>
+    public event EventHandler? EffectivePresentationChanged;
+
+    /// <summary>
+    ///     Evaluates a pane factory once and borrows its retained result without mounting it or transferring disposal
+    ///     ownership.
+    /// </summary>
     /// <param name="registration">Unique pane identity, factory and optional synchronous presentation commands.</param>
-    /// <exception cref="ArgumentException">The identity is blank or duplicate, or the factory returns an already registered element.</exception>
+    /// <exception cref="ArgumentException">
+    ///     The identity is blank or duplicate, or the factory returns an already registered
+    ///     element.
+    /// </exception>
     /// <exception cref="InvalidOperationException">The factory returns null or attempts a reentrant shell mutation.</exception>
-    /// <remarks>A throwing factory leaves this registration absent. Factory side effects belong to its application owner.
-    /// The application must retain the returned element in WorkspaceContent before presentation begins.</remarks>
+    /// <remarks>
+    ///     A throwing factory leaves this registration absent. Factory side effects belong to its application owner.
+    ///     The application must retain the returned element in WorkspaceContent before presentation begins.
+    /// </remarks>
     public void RegisterPane(ExplorePaneRegistration registration)
     {
         VerifyMutation();
-        if (_reconciling || _policyDepth != 0) throw new InvalidOperationException("Explore registration must finish before presentation callbacks or policy publication.");
+        if (_reconciling || _policyDepth != 0)
+            throw new InvalidOperationException(
+                "Explore registration must finish before presentation callbacks or policy publication.");
         ArgumentNullException.ThrowIfNull(registration);
         ArgumentException.ThrowIfNullOrWhiteSpace(registration.Id);
         ArgumentNullException.ThrowIfNull(registration.Factory);
-        if (_panes.ContainsKey(registration.Id)) throw new ArgumentException("The Explore pane is already registered.", nameof(registration));
+        if (_panes.ContainsKey(registration.Id))
+            throw new ArgumentException("The Explore pane is already registered.", nameof(registration));
         FrameworkElement content;
         _registering = true;
-        try { content = registration.Factory() ?? throw new InvalidOperationException("The Explore pane factory returned null."); }
-        finally { _registering = false; }
+        try
+        {
+            content = registration.Factory() ??
+                      throw new InvalidOperationException("The Explore pane factory returned null.");
+        }
+        finally
+        {
+            _registering = false;
+        }
+
         if (_panes.Values.Any(pane => ReferenceEquals(pane.Content, content)))
-            throw new ArgumentException("The native pane is already registered under another identity.", nameof(registration));
+            throw new ArgumentException("The native pane is already registered under another identity.",
+                nameof(registration));
         _panes.Add(registration.Id, new ExplorePaneState(registration, content));
     }
 
-    /// <summary>Registers a persistent route and optionally creates one localized native child item beneath its existing parent.</summary>
+    /// <summary>
+    ///     Registers a persistent route and optionally creates one localized native child item beneath its existing
+    ///     parent.
+    /// </summary>
     /// <param name="registration">The invariant route, registered pane, optional variant and application caption key.</param>
     /// <param name="localization">The borrowed window controller, required for child captions; never disposed by the shell.</param>
-    /// <exception cref="ArgumentException">A route, parent, pane, caption, automation identity or explicit default is invalid or duplicate.</exception>
-    /// <remarks>This method does not activate panes. Call SelectRoute, SetHostActive or ApplyAvailability after composing registrations.</remarks>
+    /// <exception cref="ArgumentException">
+    ///     A route, parent, pane, caption, automation identity or explicit default is invalid
+    ///     or duplicate.
+    /// </exception>
+    /// <remarks>
+    ///     This method does not activate panes. Call SelectRoute, SetHostActive or ApplyAvailability after composing
+    ///     registrations.
+    /// </remarks>
     public void RegisterRoute(ExploreRouteRegistration registration, LocalizationController? localization = null)
     {
         VerifyMutation();
-        if (_reconciling || _policyDepth != 0) throw new InvalidOperationException("Explore registration must finish before presentation callbacks or policy publication.");
+        if (_reconciling || _policyDepth != 0)
+            throw new InvalidOperationException(
+                "Explore registration must finish before presentation callbacks or policy publication.");
         ArgumentNullException.ThrowIfNull(registration);
         ArgumentException.ThrowIfNullOrWhiteSpace(registration.Id);
         ValidateView(registration.View);
         ValidatePresentation(registration.Presentation);
-        if (_routes.ContainsKey(registration.Id)) throw new ArgumentException("The Explore route is already registered.", nameof(registration));
+        if (_routes.ContainsKey(registration.Id))
+            throw new ArgumentException("The Explore route is already registered.", nameof(registration));
         if (registration.IsDefault && _defaultRoutes.ContainsKey(registration.View))
-            throw new ArgumentException("The Explore parent already has an explicit default route.", nameof(registration));
+            throw new ArgumentException("The Explore parent already has an explicit default route.",
+                nameof(registration));
         NavigationViewItem? item = null;
         if (registration.LabelKey is { } key)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(key);
             ArgumentException.ThrowIfNullOrWhiteSpace(registration.AutomationId);
             ArgumentNullException.ThrowIfNull(localization);
-            if (_routeItems.Values.Concat(_navigation.Values).Any(existing => AutomationProperties.GetAutomationId(existing) == registration.AutomationId))
-                throw new ArgumentException("The Explore automation identity is already registered.", nameof(registration));
+            if (_routeItems.Values.Concat(_navigation.Values).Any(existing =>
+                    AutomationProperties.GetAutomationId(existing) == registration.AutomationId))
+                throw new ArgumentException("The Explore automation identity is already registered.",
+                    nameof(registration));
             item = new NavigationViewItem { Tag = registration.Id };
             localization.Bind(item, ContentControl.ContentProperty, key);
             AutomationProperties.SetAutomationId(item, registration.AutomationId);
             _navigation[registration.View].MenuItems.Add(item);
         }
         else if (registration.AutomationId is not null)
-            throw new ArgumentException("A parent-only route cannot supply a child automation identity.", nameof(registration));
+            throw new ArgumentException("A parent-only route cannot supply a child automation identity.",
+                nameof(registration));
+
         _routes.Add(registration.Id, registration);
         if (item is not null) _routeItems.Add(registration.Id, item);
         if (registration.IsDefault) _defaultRoutes.Add(registration.View, registration.Id);
@@ -275,14 +341,19 @@ public sealed partial class ExploreShell : UserControl
     /// <summary>Selects an available registered workflow while retaining its parent and all pane instances.</summary>
     /// <param name="routeId">The invariant route registered in this shell.</param>
     /// <exception cref="ArgumentException">The route is unknown or unavailable under the current source policy.</exception>
-    /// <remarks>Activity callbacks run synchronously on the UI thread. Their failures propagate; failed commands are retried by a later reconciliation.</remarks>
+    /// <remarks>
+    ///     Activity callbacks run synchronously on the UI thread. Their failures propagate; failed commands are retried
+    ///     by a later reconciliation.
+    /// </remarks>
     public void SelectRoute(string routeId)
     {
         VerifyMutation();
-        if (!_routes.TryGetValue(routeId, out var route) || !IsRouteAvailable(route) || _viewOverrides.ContainsKey(route.View))
+        if (!_routes.TryGetValue(routeId, out var route) || !IsRouteAvailable(route) ||
+            _viewOverrides.ContainsKey(route.View))
             throw new ArgumentException("The Explore route is unknown or unavailable.", nameof(routeId));
         var oldView = _selectedView;
-        var changed = oldView != route.View || !_selectedRoutes.TryGetValue(route.View, out var prior) || prior != route.Id;
+        var changed = oldView != route.View || !_selectedRoutes.TryGetValue(route.View, out var prior) ||
+                      prior != route.Id;
         _selectedRoutes[route.View] = route.Id;
         _selectedView = route.View;
         ReconcilePresentation();
@@ -297,36 +368,46 @@ public sealed partial class ExploreShell : UserControl
         VerifyMutation();
         if (item is NavigationViewItem { Tag: string id, Visibility: Visibility.Visible } child &&
             _routeItems.TryGetValue(id, out var registered) && ReferenceEquals(child, registered) &&
-            _routes.TryGetValue(id, out var route) && IsRouteAvailable(route) && !_viewOverrides.ContainsKey(route.View))
+            _routes.TryGetValue(id, out var route) && IsRouteAvailable(route) &&
+            !_viewOverrides.ContainsKey(route.View))
         {
             SelectRoute(id);
             return true;
         }
+
         return TrySelectView(item);
     }
 
     /// <summary>Tests whether global navigation already identifies the current available parent or exact selected child.</summary>
     /// <param name="item">The global selection, which can belong to Settings or another tool.</param>
     /// <returns>True only for a visible item owned by this shell that represents its effective current selection.</returns>
-    public bool IsCurrentNavigationItem(object? item) =>
-        item is NavigationViewItem { Visibility: Visibility.Visible } &&
-        (ReferenceEquals(item, SelectedNavigationItem) || ReferenceEquals(item, SelectedRouteNavigationItem));
+    public bool IsCurrentNavigationItem(object? item)
+    {
+        return item is NavigationViewItem { Visibility: Visibility.Visible } &&
+               (ReferenceEquals(item, SelectedNavigationItem) || ReferenceEquals(item, SelectedRouteNavigationItem));
+    }
 
     /// <summary>Changes effective presentation without selecting a global destination or changing source ownership.</summary>
     /// <param name="active">Whether the application is presenting Explore.</param>
-    /// <remarks>Repeated commands preserve visibility and successful callback state. Async work started by callbacks remains application-owned.</remarks>
+    /// <remarks>
+    ///     Repeated commands preserve visibility and successful callback state. Async work started by callbacks remains
+    ///     application-owned.
+    /// </remarks>
     public void SetHostActive(bool active)
     {
         VerifyMutation();
-        _hostActive = active;
+        IsHostActive = active;
         ReconcilePresentation();
     }
 
     /// <summary>Validates and copies one complete source-policy snapshot before changing routes, overrides or presentation.</summary>
     /// <param name="availability">Application-resolved hidden parents/routes and optional parent presentation overrides.</param>
     /// <exception cref="ArgumentException">Any referenced view, route or pane is not registered.</exception>
-    /// <remarks>Validation failure leaves existing policy unchanged. Remembered child choices survive temporary unavailability.
-    /// Native or callback failures propagate after attempting independent pane deactivation; ownership remains with the application.</remarks>
+    /// <remarks>
+    ///     Validation failure leaves existing policy unchanged. Remembered child choices survive temporary unavailability.
+    ///     Native or callback failures propagate after attempting independent pane deactivation; ownership remains with the
+    ///     application.
+    /// </remarks>
     public void ApplyAvailability(ExploreAvailability availability)
     {
         VerifyMutation();
@@ -338,7 +419,8 @@ public sealed partial class ExploreShell : UserControl
         foreach (var view in views) ValidateView(view);
         var routes = new HashSet<string>(availability.UnavailableRoutes, StringComparer.Ordinal);
         foreach (var route in routes)
-            if (route is null || !_routes.ContainsKey(route)) throw new ArgumentException("Unknown Explore route in availability.", nameof(availability));
+            if (route is null || !_routes.ContainsKey(route))
+                throw new ArgumentException("Unknown Explore route in availability.", nameof(availability));
         var overrides = new Dictionary<string, ExplorePresentation>(StringComparer.Ordinal);
         foreach (var (view, presentation) in availability.ViewOverrides)
         {
@@ -346,6 +428,7 @@ public sealed partial class ExploreShell : UserControl
             ValidatePresentation(presentation);
             overrides.Add(view, presentation);
         }
+
         if (_policyDepth++ == 0) _policyPreviousView = _selectedView;
         try
         {
@@ -359,11 +442,13 @@ public sealed partial class ExploreShell : UserControl
                 if (revision != _policyRevision) break;
                 item.Visibility = IsViewAvailable(view) ? Visibility.Visible : Visibility.Collapsed;
             }
+
             foreach (var (id, item) in _routeItems)
             {
                 if (revision != _policyRevision) break;
                 item.Visibility = IsRouteAvailable(_routes[id]) && !_viewOverrides.ContainsKey(_routes[id].View)
-                    ? Visibility.Visible : Visibility.Collapsed;
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
             }
         }
         finally
@@ -379,18 +464,21 @@ public sealed partial class ExploreShell : UserControl
     }
 
     /// <summary>Shows or hides one existing parent while preserving registered source overrides and other availability.</summary>
-    /// <param name="view">The invariant parent identifier.</param><param name="available">Whether the application implements this view.</param>
+    /// <param name="view">The invariant parent identifier.</param>
+    /// <param name="available">Whether the application implements this view.</param>
     public void SetViewAvailable(string view, bool available)
     {
         VerifyMutation();
         ValidateView(view);
         var views = new HashSet<string>(_unavailableViews, StringComparer.Ordinal);
-        if (available) views.Remove(view); else views.Add(view);
+        if (available) views.Remove(view);
+        else views.Add(view);
         ApplyAvailability(new ExploreAvailability(views, _unavailableRoutes, _viewOverrides));
     }
 
     /// <summary>Defers navigation notifications during native policy publication and reports only its final parent selection.</summary>
-    /// <param name="previousView">The parent selected before the completed mutation.</param><param name="changed">Whether navigation requires synchronization.</param>
+    /// <param name="previousView">The parent selected before the completed mutation.</param>
+    /// <param name="changed">Whether navigation requires synchronization.</param>
     private void NotifyNavigationChanged(string previousView, bool changed)
     {
         if (_policyDepth != 0) return;
@@ -407,11 +495,14 @@ public sealed partial class ExploreShell : UserControl
     }
 
     /// <summary>Resolves the remembered child, explicit default or first available route for one parent.</summary>
-    /// <param name="view">The known parent identity.</param><returns>An available route, or null when none applies.</returns>
+    /// <param name="view">The known parent identity.</param>
+    /// <returns>An available route, or null when none applies.</returns>
     private ExploreRouteRegistration? ResolveRoute(string view)
     {
-        if (_selectedRoutes.TryGetValue(view, out var selected) && IsRouteAvailable(_routes[selected])) return _routes[selected];
-        if (_defaultRoutes.TryGetValue(view, out var fallback) && IsRouteAvailable(_routes[fallback])) return _routes[fallback];
+        if (_selectedRoutes.TryGetValue(view, out var selected) && IsRouteAvailable(_routes[selected]))
+            return _routes[selected];
+        if (_defaultRoutes.TryGetValue(view, out var fallback) && IsRouteAvailable(_routes[fallback]))
+            return _routes[fallback];
         return _routes.Values.FirstOrDefault(route => route.View == view && IsRouteAvailable(route));
     }
 
@@ -420,21 +511,34 @@ public sealed partial class ExploreShell : UserControl
     private ExplorePresentation? ResolvePresentation()
     {
         if (!IsViewAvailable(_selectedView)) return null;
-        return _viewOverrides.TryGetValue(_selectedView, out var presentation) ? presentation : ResolveRoute(_selectedView)?.Presentation;
+        return _viewOverrides.TryGetValue(_selectedView, out var presentation)
+            ? presentation
+            : ResolveRoute(_selectedView)?.Presentation;
     }
 
     /// <summary>Checks the copied route policy and actual parent availability.</summary>
-    /// <param name="route">An existing registered route.</param><returns>Whether the route can represent its parent.</returns>
-    private bool IsRouteAvailable(ExploreRouteRegistration route) =>
-        !_unavailableRoutes.Contains(route.Id) && IsViewAvailable(route.View);
+    /// <param name="route">An existing registered route.</param>
+    /// <returns>Whether the route can represent its parent.</returns>
+    private bool IsRouteAvailable(ExploreRouteRegistration route)
+    {
+        return !_unavailableRoutes.Contains(route.Id) && IsViewAvailable(route.View);
+    }
 
     /// <summary>Reads the complete copied parent policy independently of native item setters still being published.</summary>
-    /// <param name="view">The known parent identity.</param><returns>Whether the complete policy permits this parent.</returns>
-    private bool IsViewAvailable(string view) => !_unavailableViews.Contains(view);
+    /// <param name="view">The known parent identity.</param>
+    /// <returns>Whether the complete policy permits this parent.</returns>
+    private bool IsViewAvailable(string view)
+    {
+        return !_unavailableViews.Contains(view);
+    }
 
     /// <summary>Applies only real final presentation changes, allowing callback reentrancy without applying stale later steps.</summary>
-    /// <remarks>No callback task, source or disposal lifetime is owned here. Failed commands retain unknown state for a later retry.
-    /// Reentrant commands are reconciled after the current callback; application callbacks must eventually stop changing selection.</remarks>
+    /// <remarks>
+    ///     No callback task, source or disposal lifetime is owned here. Failed commands retain unknown state for a later
+    ///     retry.
+    ///     Reentrant commands are reconciled after the current callback; application callbacks must eventually stop changing
+    ///     selection.
+    /// </remarks>
     private void ReconcilePresentation()
     {
         _reconcilePending = true;
@@ -446,7 +550,7 @@ public sealed partial class ExploreShell : UserControl
             while (_reconcilePending)
             {
                 _reconcilePending = false;
-                var presentation = _hostActive ? ResolvePresentation() : null;
+                var presentation = IsHostActive ? ResolvePresentation() : null;
                 var target = presentation is null ? null : _panes[presentation.PaneId];
                 var failureStart = failures.Count;
                 foreach (var pane in _panes.Values)
@@ -454,6 +558,7 @@ public sealed partial class ExploreShell : UserControl
                     if (!ReferenceEquals(pane, target)) ApplyActivity(pane, false, failures);
                     if (_reconcilePending) break;
                 }
+
                 if (_reconcilePending) continue;
                 var ready = failures.Count == failureStart;
                 if (ready && target is not null && (!target.HasVariant || target.Variant != presentation!.Variant))
@@ -470,8 +575,14 @@ public sealed partial class ExploreShell : UserControl
                             target.HasVariant = true;
                         }
                     }
-                    catch (Exception exception) { target.HasVariant = false; ready = false; failures.Add(exception); }
+                    catch (Exception exception)
+                    {
+                        target.HasVariant = false;
+                        ready = false;
+                        failures.Add(exception);
+                    }
                 }
+
                 if (_reconcilePending) continue;
                 foreach (var pane in _panes.Values)
                 {
@@ -479,17 +590,32 @@ public sealed partial class ExploreShell : UserControl
                     if (pane.Content.Visibility != visibility) pane.Content.Visibility = visibility;
                     if (_reconcilePending) break;
                 }
+
                 if (_reconcilePending) continue;
                 UpdateVisibility();
                 if (_reconcilePending) continue;
                 if (target is not null && ready) ApplyActivity(target, true, failures);
             }
         }
-        catch (Exception exception) { failures.Add(exception); }
-        finally { _reconciling = false; }
+        catch (Exception exception)
+        {
+            failures.Add(exception);
+        }
+        finally
+        {
+            _reconciling = false;
+        }
+
         _effectivePresentation = null;
-        try { _effectivePresentation = ReadEffectivePresentation(); }
-        catch (Exception exception) { failures.Add(exception); }
+        try
+        {
+            _effectivePresentation = ReadEffectivePresentation();
+        }
+        catch (Exception exception)
+        {
+            failures.Add(exception);
+        }
+
         NotifyEffectivePresentationChanged(failures);
         if (failures.Count > 0) throw new AggregateException("Explore presentation or notification failed.", failures);
     }
@@ -498,7 +624,8 @@ public sealed partial class ExploreShell : UserControl
     /// <returns>The sole established presentation, or null when hidden, uncertain or inconsistent.</returns>
     private ExplorePresentation? ReadEffectivePresentation()
     {
-        if (!_hostActive || _reconcilePending || _workspace.Content is null || _workspace.Visibility != Visibility.Visible) return null;
+        if (!IsHostActive || _reconcilePending || _workspace.Content is null ||
+            _workspace.Visibility != Visibility.Visible) return null;
         ExplorePaneState? active = null;
         foreach (var pane in _panes.Values)
         {
@@ -508,9 +635,11 @@ public sealed partial class ExploreShell : UserControl
                 if (pane.Content.Visibility != Visibility.Collapsed) return null;
                 continue;
             }
+
             if (active is not null || !pane.HasVariant || pane.Content.Visibility != Visibility.Visible) return null;
             active = pane;
         }
+
         return active is null ? null : new ExplorePresentation(active.Registration.Id, active.Variant);
     }
 
@@ -527,26 +656,40 @@ public sealed partial class ExploreShell : UserControl
             {
                 if (notifications++ == MaximumPresentationNotifications)
                 {
-                    failures.Add(new InvalidOperationException("Explore presentation observers did not settle within 32 notifications."));
+                    failures.Add(
+                        new InvalidOperationException(
+                            "Explore presentation observers did not settle within 32 notifications."));
                     break;
                 }
+
                 var notified = _effectivePresentation;
                 _notifiedPresentation = notified;
                 var observers = EffectivePresentationChanged?.GetInvocationList();
                 if (observers is null) continue;
                 foreach (EventHandler observer in observers)
                 {
-                    try { observer(this, EventArgs.Empty); }
-                    catch (Exception exception) { failures.Add(exception); }
+                    try
+                    {
+                        observer(this, EventArgs.Empty);
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add(exception);
+                    }
+
                     if (notified != _effectivePresentation) break;
                 }
             }
         }
-        finally { _notifyingPresentation = false; }
+        finally
+        {
+            _notifyingPresentation = false;
+        }
     }
 
     /// <summary>Attempts one changed activity command and retains unknown state if the application rejects it.</summary>
-    /// <param name="pane">The borrowed pane.</param><param name="active">Its requested activity.</param>
+    /// <param name="pane">The borrowed pane.</param>
+    /// <param name="active">Its requested activity.</param>
     /// <param name="failures">Receives callback failures so independent pane deactivations still run.</param>
     private static void ApplyActivity(ExplorePaneState pane, bool active, List<Exception> failures)
     {
@@ -556,14 +699,19 @@ public sealed partial class ExploreShell : UserControl
             pane.Registration.SetPresentationActive?.Invoke(active);
             pane.Active = active;
         }
-        catch (Exception exception) { pane.Active = null; failures.Add(exception); }
+        catch (Exception exception)
+        {
+            pane.Active = null;
+            failures.Add(exception);
+        }
     }
 
     /// <summary>Rejects an unknown parent before a policy or route mutation.</summary>
     /// <param name="view">The requested existing parent identity.</param>
     private void ValidateView(string view)
     {
-        if (view is null || !_navigation.ContainsKey(view)) throw new ArgumentException("Unknown Explore view.", nameof(view));
+        if (view is null || !_navigation.ContainsKey(view))
+            throw new ArgumentException("Unknown Explore view.", nameof(view));
     }
 
     /// <summary>Rejects a missing pane before publishing a route or source override.</summary>
@@ -578,16 +726,18 @@ public sealed partial class ExploreShell : UserControl
     /// <summary>Rejects cross-thread use and factory-time mutation before touching retained native state.</summary>
     private void VerifyMutation()
     {
-        if (!DispatcherQueue.HasThreadAccess) throw new InvalidOperationException("Explore mutations require the owning UI thread.");
-        if (_registering) throw new InvalidOperationException("Explore factories cannot mutate their registering shell.");
+        if (!DispatcherQueue.HasThreadAccess)
+            throw new InvalidOperationException("Explore mutations require the owning UI thread.");
+        if (_registering)
+            throw new InvalidOperationException("Explore factories cannot mutate their registering shell.");
     }
 
     /// <summary>Toggles parent containers while retaining every content instance in the visual tree.</summary>
     private void UpdateVisibility()
     {
-        var available = _hostActive && IsViewAvailable(_selectedView);
+        var available = IsHostActive && IsViewAvailable(_selectedView);
         _workspace.Visibility = _workspace.Content is not null && available ? Visibility.Visible : Visibility.Collapsed;
-        _views.Visibility = _workspace.Content is null && _hostActive ? Visibility.Visible : Visibility.Collapsed;
+        _views.Visibility = _workspace.Content is null && IsHostActive ? Visibility.Visible : Visibility.Collapsed;
         foreach (var (id, presenter) in _presenters)
         {
             presenter.Visibility = id == _selectedView && available ? Visibility.Visible : Visibility.Collapsed;

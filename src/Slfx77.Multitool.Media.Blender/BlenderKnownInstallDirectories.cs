@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Enumerates the platform's conventional Blender installation directories as concrete fully qualified paths.</summary>
-/// <remarks>The locator expands no globs and skips a directory without an executable with evidence, so a leftover
-/// version data folder is never misreported as an installation. No application-local bundled directory is added.</remarks>
+/// <remarks>
+///     The locator expands no globs and skips a directory without an executable with evidence, so a leftover
+///     version data folder is never misreported as an installation. No application-local bundled directory is added.
+/// </remarks>
 public static class BlenderKnownInstallDirectories
 {
     /// <summary>The largest list the locator accepts.</summary>
@@ -11,10 +14,12 @@ public static class BlenderKnownInstallDirectories
 
     /// <summary>Lists candidate installation directories for the current platform in a deterministic order.</summary>
     /// <returns>Fully qualified directories, newest versioned installation first, bounded to 256 entries.</returns>
-    /// <remarks>Windows: every <c>Blender*</c> subdirectory of <c>%ProgramFiles%\Blender Foundation</c> and
-    /// <c>%LocalAppData%\Programs\Blender Foundation</c> ordered by parsed version descending, then the Steam
-    /// <c>steamapps\common\Blender</c> directory. macOS: the application bundle's <c>Contents/MacOS</c>.
-    /// Other platforms: <c>/usr/bin</c>, <c>/usr/local/bin</c> and <c>/snap/bin</c>.</remarks>
+    /// <remarks>
+    ///     Windows: every <c>Blender*</c> subdirectory of <c>%ProgramFiles%\Blender Foundation</c> and
+    ///     <c>%LocalAppData%\Programs\Blender Foundation</c> ordered by parsed version descending, then the Steam
+    ///     <c>steamapps\common\Blender</c> directory. macOS: the application bundle's <c>Contents/MacOS</c>.
+    ///     Other platforms: <c>/usr/bin</c>, <c>/usr/local/bin</c> and <c>/snap/bin</c>.
+    /// </remarks>
     public static IReadOnlyList<string> Enumerate()
     {
         var result = new List<string>();
@@ -37,6 +42,7 @@ public static class BlenderKnownInstallDirectories
             Add(result, "/usr/local/bin");
             Add(result, "/snap/bin");
         }
+
         return result.AsReadOnly();
     }
 
@@ -57,6 +63,7 @@ public static class BlenderKnownInstallDirectories
         {
             return;
         }
+
         var ordered = directories
             .Select(directory => (Directory: directory, Version: ParseSuffix(directory)))
             .OrderByDescending(entry => entry.Version)

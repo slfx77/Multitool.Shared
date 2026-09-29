@@ -16,15 +16,18 @@ public sealed class SceneSourceGeometryTests
     {
         var face = new SceneFaceList([3, 3], [0, 1, 2, 2, 1, 0]);
         var points = new ScenePointIndices(5, SparsePointIndices);
-        SceneAttributeStream[] streams = [Attribute(SceneAttributeDomain.Vertex, 3), Attribute(SceneAttributeDomain.Point, 5),
-            Attribute(SceneAttributeDomain.Face, 2), Attribute(SceneAttributeDomain.FaceCorner, 6)];
+        SceneAttributeStream[] streams =
+        [
+            Attribute(SceneAttributeDomain.Vertex, 3), Attribute(SceneAttributeDomain.Point, 5),
+            Attribute(SceneAttributeDomain.Face, 2), Attribute(SceneAttributeDomain.FaceCorner, 6)
+        ];
         var original = streams[0];
         var primitive = new ScenePrimitive("source", Vertices(), TriangleIndices)
         {
             Faces = face,
             PointIndices = points,
             Attributes = streams,
-            NormalProvenance = new(SceneNormalProvenanceKind.Authored)
+            NormalProvenance = new SceneNormalProvenance(SceneNormalProvenanceKind.Authored)
         };
         streams[0] = Attribute(SceneAttributeDomain.Vertex, 1);
         Assert.Same(original, primitive.Attributes[0]);
@@ -52,12 +55,16 @@ public sealed class SceneSourceGeometryTests
             PointIndices = field == "points" ? new ScenePointIndices(3, TriangleIndices) : null,
             Attributes = field == "attributes" ? [Attribute(SceneAttributeDomain.Vertex, 3)] : [],
             Purpose = field == "purpose" ? ScenePrimitivePurpose.Collision : ScenePrimitivePurpose.Render,
-            NormalProvenance = field == "normal-provenance" ? new(SceneNormalProvenanceKind.Authored) : null
+            NormalProvenance = field == "normal-provenance"
+                ? new SceneNormalProvenance(SceneNormalProvenanceKind.Authored)
+                : null
         };
         var document = Document(primitive);
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new ScenePoseEvaluator(document, TestContext.Current.CancellationToken));
     }
 
     /// <summary>A stream cannot infer missing domains or conceal mismatched tuple counts.</summary>
@@ -69,15 +76,18 @@ public sealed class SceneSourceGeometryTests
     [InlineData(SceneAttributeDomain.FaceCorner)]
     public void AttributeCountsRequireAnExplicitMatchingDomain(SceneAttributeDomain domain)
     {
-        var missing = new ScenePrimitive("missing", Vertices(), TriangleIndices) { Attributes = [Attribute(domain, 2)] };
-        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(Document(missing), TestContext.Current.CancellationToken));
+        var missing = new ScenePrimitive("missing", Vertices(), TriangleIndices)
+            { Attributes = [Attribute(domain, 2)] };
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.ValidateStructure(Document(missing), TestContext.Current.CancellationToken));
         var mismatch = new ScenePrimitive("mismatch", Vertices(), TriangleIndices)
         {
-            Faces = new([3], TriangleIndices),
-            PointIndices = new(3, TriangleIndices),
+            Faces = new SceneFaceList([3], TriangleIndices),
+            PointIndices = new ScenePointIndices(3, TriangleIndices),
             Attributes = [Attribute(domain, 2)]
         };
-        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(Document(mismatch), TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.ValidateStructure(Document(mismatch), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Face indices, parallel point mappings and aliased point positions are checked without rewriting them.</summary>
@@ -86,14 +96,16 @@ public sealed class SceneSourceGeometryTests
     {
         ScenePrimitive[] invalid =
         [
-            new("face", Vertices(), TriangleIndices) { Faces = new([3], [0, 1, 3]) },
-            new("points", Vertices(), TriangleIndices) { PointIndices = new(3, [0, 1]) },
-            new("alias", Vertices(), TriangleIndices) { PointIndices = new(3, [0, 0, 1]) },
+            new("face", Vertices(), TriangleIndices) { Faces = new SceneFaceList([3], [0, 1, 3]) },
+            new("points", Vertices(), TriangleIndices) { PointIndices = new ScenePointIndices(3, [0, 1]) },
+            new("alias", Vertices(), TriangleIndices) { PointIndices = new ScenePointIndices(3, [0, 0, 1]) },
             new("purpose", Vertices(), TriangleIndices) { Purpose = (ScenePrimitivePurpose)int.MaxValue },
-            new("normal", Vertices(), TriangleIndices) { NormalProvenance = new(SceneNormalProvenanceKind.Flat) }
+            new("normal", Vertices(), TriangleIndices)
+                { NormalProvenance = new SceneNormalProvenance(SceneNormalProvenanceKind.Flat) }
         ];
         foreach (var primitive in invalid)
-            Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(Document(primitive), TestContext.Current.CancellationToken));
+            Assert.Throws<InvalidDataException>(() =>
+                SceneValidation.ValidateStructure(Document(primitive), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Point storage owns caller values and retains sparse identities without allocating the point domain.</summary>
@@ -101,17 +113,18 @@ public sealed class SceneSourceGeometryTests
     public void PointIdentityIsBoundedAndDoesNotWeldCoincidentVertices()
     {
         int[] ids = [1, 3, int.MaxValue - 1];
-        var points = new ScenePointIndices(int.MaxValue, ids, maximumVertices: 3);
+        var points = new ScenePointIndices(int.MaxValue, ids, 3);
         ids[0] = 0;
         Assert.Equal(1, points.Values[0]);
         Assert.Equal(int.MaxValue, points.PointCount);
         Assert.Throws<NotSupportedException>(() => ((IList<int>)points.Values)[0] = 0);
         Assert.Throws<ArgumentOutOfRangeException>(() => new ScenePointIndices(3, [-1]));
         Assert.Throws<ArgumentOutOfRangeException>(() => new ScenePointIndices(3, [3]));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ScenePointIndices(3, TriangleIndices, maximumVertices: 2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ScenePointIndices(3, TriangleIndices, 2));
         var vertices = Vertices();
         vertices[1] = vertices[0] with { TexCoord = Vector2.One };
-        var primitive = new ScenePrimitive("seam", vertices, TriangleIndices) { PointIndices = new(2, [0, 0, 1]) };
+        var primitive = new ScenePrimitive("seam", vertices, TriangleIndices)
+            { PointIndices = new ScenePointIndices(2, [0, 0, 1]) };
         SceneValidation.ValidateStructure(Document(primitive), TestContext.Current.CancellationToken);
         Assert.Equal(3, primitive.Vertices.Count);
         Assert.NotEqual(primitive.Vertices[0].TexCoord, primitive.Vertices[1].TexCoord);
@@ -124,13 +137,14 @@ public sealed class SceneSourceGeometryTests
         var pointDisposed = false;
         var pointReads = 0;
         Assert.Throws<ArgumentOutOfRangeException>(() => new ScenePointIndices(1,
-            RepeatedPoints(() => pointReads++, () => pointDisposed = true), maximumVertices: 2));
+            RepeatedPoints(() => pointReads++, () => pointDisposed = true), 2));
         Assert.Equal(3, pointReads);
         Assert.True(pointDisposed);
         var stream = Attribute(SceneAttributeDomain.Vertex, 3);
         Assert.Throws<ArgumentOutOfRangeException>(() => new ScenePrimitive("too many", Vertices(), TriangleIndices)
             { Attributes = Enumerable.Repeat(stream, 257).ToArray() });
-        Assert.Throws<ArgumentException>(() => new ScenePrimitive("null", Vertices(), TriangleIndices) { Attributes = [null!] });
+        Assert.Throws<ArgumentException>(() => new ScenePrimitive("null", Vertices(), TriangleIndices)
+            { Attributes = [null!] });
     }
 
     /// <summary>Source colors, lengths and tangent values remain exact while legacy range checks stay in force.</summary>
@@ -154,8 +168,10 @@ public sealed class SceneSourceGeometryTests
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
         Assert.Equal(vertices[0], primitive.Vertices[0]);
         Assert.Same(tangents, primitive.Tangents);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new ScenePoseEvaluator(document, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Structural validation still rejects nonfinite vertex values and observes cancellation before traversal.</summary>
@@ -163,12 +179,15 @@ public sealed class SceneSourceGeometryTests
     public void SourceNumericFinitenessAndCancellationRemainRequired()
     {
         var vertices = Vertices();
-        vertices[0] = vertices[0] with { Color = new(float.NaN, 0, 0, 1) };
-        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(Document(new("bad", vertices, TriangleIndices)),
+        vertices[0] = vertices[0] with { Color = new Vector4(float.NaN, 0, 0, 1) };
+        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(
+            Document(new ScenePrimitive("bad", vertices, TriangleIndices)),
             TestContext.Current.CancellationToken));
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
-        Assert.Throws<OperationCanceledException>(() => SceneValidation.ValidateStructure(Document(new("valid", Vertices(), TriangleIndices)), canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            SceneValidation.ValidateStructure(Document(new ScenePrimitive("valid", Vertices(), TriangleIndices)),
+                canceled.Token));
     }
 
     /// <summary>Typed float components must be finite even though storage preserves exact NaN payloads and padding.</summary>
@@ -179,13 +198,14 @@ public sealed class SceneSourceGeometryTests
         var padded = new SceneAttributeStream("opaque padding", "source.scalar", SceneAttributeDomain.Face,
             SceneAttributeComponentType.Float32, 1, 1, bytes, byteStride: 8);
         var valid = new ScenePrimitive("valid", Vertices(), TriangleIndices)
-            { Faces = new([3], TriangleIndices), Attributes = [padded] };
+            { Faces = new SceneFaceList([3], TriangleIndices), Attributes = [padded] };
         SceneValidation.ValidateStructure(Document(valid), TestContext.Current.CancellationToken);
         var nan = new SceneAttributeStream("nan", "source.scalar", SceneAttributeDomain.Face,
             SceneAttributeComponentType.Float32, 1, 1, bytes.AsSpan(4));
         var invalid = new ScenePrimitive("invalid", Vertices(), TriangleIndices)
-            { Faces = new([3], TriangleIndices), Attributes = [nan] };
-        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(Document(invalid), TestContext.Current.CancellationToken));
+            { Faces = new SceneFaceList([3], TriangleIndices), Attributes = [nan] };
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.ValidateStructure(Document(invalid), TestContext.Current.CancellationToken));
         Assert.Equal(bytes.AsSpan(4).ToArray(), nan.CopyContent());
     }
 
@@ -201,7 +221,7 @@ public sealed class SceneSourceGeometryTests
         SceneValidation.ValidateStructure(Document(primitive), TestContext.Current.CancellationToken);
         Assert.Equal("newell", primitive.NormalProvenance.RuleId);
         var flat = new ScenePrimitive("flat", Vertices(), TriangleIndices, normalMode: SceneNormalMode.Flat)
-            { NormalProvenance = new(SceneNormalProvenanceKind.Flat) };
+            { NormalProvenance = new SceneNormalProvenance(SceneNormalProvenanceKind.Flat) };
         SceneValidation.ValidateStructure(Document(flat), TestContext.Current.CancellationToken);
     }
 
@@ -211,13 +231,14 @@ public sealed class SceneSourceGeometryTests
     {
         var shorter = new ScenePrimitive("short", Vertices(), TriangleIndices)
         {
-            Faces = new([3], TriangleIndices), PointIndices = new(3, TriangleIndices),
+            Faces = new SceneFaceList([3], TriangleIndices), PointIndices = new ScenePointIndices(3, TriangleIndices),
             Attributes = [Attribute(SceneAttributeDomain.Vertex, 3)], Purpose = ScenePrimitivePurpose.Helper,
-            NormalProvenance = new(SceneNormalProvenanceKind.Authored)
+            NormalProvenance = new SceneNormalProvenance(SceneNormalProvenanceKind.Authored)
         };
         var full = new ScenePrimitive("full", Vertices(), TriangleIndices,
-            morphTargets: [new("target", Enumerable.Repeat(Vector3.Zero, 3))]);
-        var completed = SceneMorphDomains.CompleteTrailingTargets(new SceneMesh("mesh", [shorter, full]), TestContext.Current.CancellationToken);
+            morphTargets: [new SceneMorphTarget("target", Enumerable.Repeat(Vector3.Zero, 3))]);
+        var completed = SceneMorphDomains.CompleteTrailingTargets(new SceneMesh("mesh", [shorter, full]),
+            TestContext.Current.CancellationToken);
         var copied = completed.Primitives[0];
         Assert.Same(shorter.Faces, copied.Faces);
         Assert.Same(shorter.PointIndices, copied.PointIndices);
@@ -245,8 +266,11 @@ public sealed class SceneSourceGeometryTests
     /// <param name="domain">The element domain checked by primitive validation.</param>
     /// <param name="count">The explicit tuple count.</param>
     /// <returns>An owned stream with exactly one byte per element.</returns>
-    private static SceneAttributeStream Attribute(SceneAttributeDomain domain, int count) =>
-        new("same label", "source.value", domain, SceneAttributeComponentType.UInt8, 1, count, new byte[count]);
+    private static SceneAttributeStream Attribute(SceneAttributeDomain domain, int count)
+    {
+        return new SceneAttributeStream("same label", "source.value", domain, SceneAttributeComponentType.UInt8, 1,
+            count, new byte[count]);
+    }
 
     /// <summary>Produces an unbounded point sequence while observing every read and final iterator disposal.</summary>
     /// <param name="onRead">Records each requested point.</param>
@@ -254,23 +278,39 @@ public sealed class SceneSourceGeometryTests
     /// <returns>A lazy stream of valid zero point indices.</returns>
     private static IEnumerable<int> RepeatedPoints(Action onRead, Action onDispose)
     {
-        try { while (true) { onRead(); yield return 0; } }
-        finally { onDispose(); }
+        try
+        {
+            while (true)
+            {
+                onRead();
+                yield return 0;
+            }
+        }
+        finally
+        {
+            onDispose();
+        }
     }
 
     /// <summary>Creates a complete finite triangle with portable default colors and normals.</summary>
     /// <returns>Three independent source-ordered vertices.</returns>
-    private static SceneVertex[] Vertices() =>
-    [
-        new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-        new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-        new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
-    ];
+    private static SceneVertex[] Vertices()
+    {
+        return
+        [
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+        ];
+    }
 
     /// <summary>Places one primitive in an otherwise empty valid document.</summary>
     /// <param name="primitive">The source geometry to validate.</param>
     /// <returns>A complete indexed model with no material or image interpretation.</returns>
-    private static ModelDocument Document(ScenePrimitive primitive) =>
-        new("fixture", "source", [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
+    private static ModelDocument Document(ScenePrimitive primitive)
+    {
+        return new ModelDocument("fixture", "source", [new SceneDefinition("scene", [0])],
+            [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", [primitive])], [], [], []);
+    }
 }

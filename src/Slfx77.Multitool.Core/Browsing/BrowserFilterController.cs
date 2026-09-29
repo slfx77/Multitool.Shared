@@ -4,22 +4,22 @@ namespace Slfx77.Multitool.Core.Browsing;
 
 /// <summary>Projects borrowed browser items into a retained, read-only collection without owning selection.</summary>
 /// <remarks>
-/// Use on the presentation's owning thread. Search fields and predicates must finish synchronously and
-/// must not mutate this controller. Each replacement copies the source sequence once; it neither clones
-/// nor disposes its items. Source generations, preview focus, export checks and source leases remain with
-/// the caller. Evaluation failures preserve the last committed source, query, predicate and visible items.
-/// Notification failures propagate after state is committed and can interrupt later notifications.
+///     Use on the presentation's owning thread. Search fields and predicates must finish synchronously and
+///     must not mutate this controller. Each replacement copies the source sequence once; it neither clones
+///     nor disposes its items. Source generations, preview focus, export checks and source leases remain with
+///     the caller. Evaluation failures preserve the last committed source, query, predicate and visible items.
+///     Notification failures propagate after state is committed and can interrupt later notifications.
 /// </remarks>
 /// <typeparam name="TItem">An existing adapter item whose identity is its object reference.</typeparam>
 public sealed class BrowserFilterController<TItem> : IDisposable where TItem : class
 {
     private readonly BrowserFilterCollection<TItem> _visible = new();
-    private Func<TItem, IEnumerable<string?>>? _searchFields;
     private Func<TItem, IReadOnlyList<TItem>>? _children;
-    private Predicate<TItem>? _isExpanded;
-    private TItem[] _source = [];
-    private Predicate<TItem>? _predicate;
     private bool _disposed;
+    private Predicate<TItem>? _isExpanded;
+    private Predicate<TItem>? _predicate;
+    private Func<TItem, IEnumerable<string?>>? _searchFields;
+    private TItem[] _source = [];
 
     /// <summary>Creates an empty projection without enumerating fields or acquiring a source.</summary>
     /// <param name="searchFields">Finite searchable fields supplied by the adapter; individual null fields are ignored.</param>
@@ -37,14 +37,14 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
     /// <param name="isExpanded">Reads whether this occurrence's children may be rendered.</param>
     /// <exception cref="ArgumentNullException">A required adapter callback is null.</exception>
     /// <remarks>
-    /// Empty queries visit expanded branches only. Other queries examine cached descendants even below
-    /// collapsed ancestors, retaining their context without expanding them. A matching parent's text
-    /// includes its eligible descendants; a descendant-only match excludes unrelated siblings. Ancestors
-    /// remain as context for eligible matches even when the predicate excludes those ancestors themselves.
-    /// Shared nodes and repeated roots retain every occurrence; an ancestor cycle in a visited branch is
-    /// invalid. Adapters must supply stable finite collections during evaluation. Evaluation uses O(N + F)
-    /// time and O(N) temporary space for N visited occurrences and F examined search-field characters,
-    /// excluding adapter callback costs. It neither owns children nor mutates their metadata or expansion.
+    ///     Empty queries visit expanded branches only. Other queries examine cached descendants even below
+    ///     collapsed ancestors, retaining their context without expanding them. A matching parent's text
+    ///     includes its eligible descendants; a descendant-only match excludes unrelated siblings. Ancestors
+    ///     remain as context for eligible matches even when the predicate excludes those ancestors themselves.
+    ///     Shared nodes and repeated roots retain every occurrence; an ancestor cycle in a visited branch is
+    ///     invalid. Adapters must supply stable finite collections during evaluation. Evaluation uses O(N + F)
+    ///     time and O(N) temporary space for N visited occurrences and F examined search-field characters,
+    ///     excluding adapter callback costs. It neither owns children nor mutates their metadata or expansion.
     /// </remarks>
     public BrowserFilterController(Func<TItem, IEnumerable<string?>> searchFields,
         Func<TItem, IReadOnlyList<TItem>> children, Predicate<TItem> isExpanded) : this(searchFields)
@@ -67,12 +67,39 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
     /// <summary>Whether evaluation or publication is underway, allowing native selection callbacks to ignore a reset.</summary>
     public bool IsUpdating { get; private set; }
 
+    /// <summary>Releases item and callback references without disposing borrowed assets or source owners.</summary>
+    /// <remarks>Repeated disposal is harmless. A notification failure propagates after disposal has committed.</remarks>
+    /// <exception cref="InvalidOperationException">Disposal was requested during evaluation or notification.</exception>
+    public void Dispose()
+    {
+        if (IsUpdating) throw new InvalidOperationException("Browser filtering cannot be disposed during an update.");
+        if (_disposed) return;
+        IsUpdating = true;
+        try
+        {
+            _disposed = true;
+            _source = [];
+            _predicate = null;
+            _searchFields = null;
+            _children = null;
+            _isExpanded = null;
+            Query = string.Empty;
+            Publish(Array.Empty<TItem>());
+        }
+        finally
+        {
+            IsUpdating = false;
+        }
+    }
+
     /// <summary>Copies a source sequence and evaluates the current filter before adopting the replacement.</summary>
     /// <param name="items">Borrowed source items in display order; distinct or repeated object references are preserved.</param>
     /// <exception cref="ArgumentNullException">The sequence is null.</exception>
     /// <exception cref="ArgumentException">The sequence contains a null item.</exception>
-    /// <exception cref="InvalidOperationException">A mutation is running, an adapter returns null fields or children,
-    /// or the visited hierarchy contains a null child or an ancestor cycle.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     A mutation is running, an adapter returns null fields or children,
+    ///     or the visited hierarchy contains a null child or an ancestor cycle.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">The controller has been disposed.</exception>
     public void ReplaceItems(IEnumerable<TItem> items)
     {
@@ -87,24 +114,31 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
             _source = replacement;
             Publish(visible);
         }
-        finally { IsUpdating = false; }
+        finally
+        {
+            IsUpdating = false;
+        }
     }
 
     /// <summary>Evaluates and commits a query and optional adapter filter together.</summary>
     /// <remarks>
-    /// Empty or whitespace-only queries skip field enumeration. Other queries use ordinal case-insensitive
-    /// substring matching without trimming or tokenization. At least one field must match; the predicate
-    /// then decides eligibility. A null predicate removes the previous adapter filter. Repeating a filter
-    /// reevaluates current item metadata but does not reset identical reference-ordered results.
-    /// Hierarchical projections also retain ancestors of eligible matches and include eligible descendants
-    /// of matching ancestors, rendering only paths whose ancestors are expanded.
+    ///     Empty or whitespace-only queries skip field enumeration. Other queries use ordinal case-insensitive
+    ///     substring matching without trimming or tokenization. At least one field must match; the predicate
+    ///     then decides eligibility. A null predicate removes the previous adapter filter. Repeating a filter
+    ///     reevaluates current item metadata but does not reset identical reference-ordered results.
+    ///     Hierarchical projections also retain ancestors of eligible matches and include eligible descendants
+    ///     of matching ancestors, rendering only paths whose ancestors are expanded.
     /// </remarks>
     /// <param name="query">The complete user query.</param>
-    /// <param name="predicate">Additional eligibility evaluated for own or inherited search matches, or null to accept all.
-    /// Hierarchical ancestors may still be retained as context for eligible descendants.</param>
+    /// <param name="predicate">
+    ///     Additional eligibility evaluated for own or inherited search matches, or null to accept all.
+    ///     Hierarchical ancestors may still be retained as context for eligible descendants.
+    /// </param>
     /// <exception cref="ArgumentNullException">The query is null.</exception>
-    /// <exception cref="InvalidOperationException">A mutation is running, an adapter returns null fields or children,
-    /// or the visited hierarchy contains a null child or an ancestor cycle.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     A mutation is running, an adapter returns null fields or children,
+    ///     or the visited hierarchy contains a null child or an ancestor cycle.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">The controller has been disposed.</exception>
     public void SetFilter(string query, Predicate<TItem>? predicate = null)
     {
@@ -117,7 +151,10 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
             _predicate = predicate;
             Publish(visible);
         }
-        finally { IsUpdating = false; }
+        finally
+        {
+            IsUpdating = false;
+        }
     }
 
     /// <summary>Builds a complete reference-ordered result without mutating committed presentation state.</summary>
@@ -142,8 +179,10 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
     /// <param name="query">The literal query; whitespace skips fields and collapsed children.</param>
     /// <param name="predicate">Optional eligibility for own or inherited matches.</param>
     /// <returns>Original references in preorder, limited to expanded paths and retained match context.</returns>
-    /// <exception cref="InvalidOperationException">An adapter returns null fields or children, a child is null,
-    /// or a visited branch contains an ancestor cycle.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     An adapter returns null fields or children, a child is null,
+    ///     or a visited branch contains an ancestor cycle.
+    /// </exception>
     private List<TItem> EvaluateHierarchy(TItem[] source, string query, Predicate<TItem>? predicate)
     {
         var searchAll = string.IsNullOrWhiteSpace(query);
@@ -155,7 +194,12 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
 
         while (pending.TryPop(out var frame))
         {
-            if (frame.Exit) { path.Remove(frame.Item); continue; }
+            if (frame.Exit)
+            {
+                path.Remove(frame.Item);
+                continue;
+            }
+
             if (frame.Item is null)
                 throw new InvalidOperationException("The browser child provider returned a null item.");
             if (!path.Add(frame.Item))
@@ -170,7 +214,8 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
             var expanded = _isExpanded!(frame.Item);
             if (searchAll && !expanded) continue;
             var children = _children!(frame.Item)
-                ?? throw new InvalidOperationException("The browser child provider returned a null collection.");
+                           ?? throw new InvalidOperationException(
+                               "The browser child provider returned a null collection.");
             for (var index = children.Count - 1; index >= 0; index--)
                 pending.Push((children[index], nodeIndex, frame.Visible && expanded, matches, false));
         }
@@ -186,7 +231,8 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
 
         var results = new List<TItem>();
         foreach (var node in nodes)
-            if (node.Visible && node.Retained) results.Add(node.Item);
+            if (node.Visible && node.Retained)
+                results.Add(node.Item);
         return results;
     }
 
@@ -198,9 +244,10 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
     private bool MatchesSearch(TItem item, string query)
     {
         var fields = _searchFields!(item)
-            ?? throw new InvalidOperationException("The browser search field provider returned null.");
+                     ?? throw new InvalidOperationException("The browser search field provider returned null.");
         foreach (var field in fields)
-            if (field?.Contains(query, StringComparison.OrdinalIgnoreCase) == true) return true;
+            if (field?.Contains(query, StringComparison.OrdinalIgnoreCase) == true)
+                return true;
         return false;
     }
 
@@ -212,9 +259,15 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
         {
             var identical = true;
             for (var index = 0; index < items.Count; index++)
-                if (!ReferenceEquals(_visible[index], items[index])) { identical = false; break; }
+                if (!ReferenceEquals(_visible[index], items[index]))
+                {
+                    identical = false;
+                    break;
+                }
+
             if (identical) return;
         }
+
         _visible.ReplaceContents(items);
     }
 
@@ -226,27 +279,5 @@ public sealed class BrowserFilterController<TItem> : IDisposable where TItem : c
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (IsUpdating) throw new InvalidOperationException("Browser filtering cannot be changed during an update.");
         IsUpdating = true;
-    }
-
-    /// <summary>Releases item and callback references without disposing borrowed assets or source owners.</summary>
-    /// <remarks>Repeated disposal is harmless. A notification failure propagates after disposal has committed.</remarks>
-    /// <exception cref="InvalidOperationException">Disposal was requested during evaluation or notification.</exception>
-    public void Dispose()
-    {
-        if (IsUpdating) throw new InvalidOperationException("Browser filtering cannot be disposed during an update.");
-        if (_disposed) return;
-        IsUpdating = true;
-        try
-        {
-            _disposed = true;
-            _source = [];
-            _predicate = null;
-            _searchFields = null;
-            _children = null;
-            _isExpanded = null;
-            Query = string.Empty;
-            Publish(Array.Empty<TItem>());
-        }
-        finally { IsUpdating = false; }
     }
 }

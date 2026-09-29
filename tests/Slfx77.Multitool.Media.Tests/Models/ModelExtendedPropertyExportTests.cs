@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
@@ -13,6 +14,7 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 public sealed class ModelExtendedPropertyExportTests
 {
     private static readonly Vector4 Rest = new(.25f, .375f, .5f, .625f);
+
     private static readonly byte[] Png = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==");
 
@@ -34,7 +36,7 @@ public sealed class ModelExtendedPropertyExportTests
         var curve = scalar ? new SceneCurve(1, [0, 2], [1, 9])
             : specular ? new SceneCurve(3, [0, 2], [.5f, 1.25f, 2, 4, 3, 5])
             : new SceneCurve(3, [0, 2], [.125f, .25f, .375f, .625f, .5f, .25f]);
-        var source = Document(material, new("lighting", [], propertyTracks: [Track(kind, curve)]));
+        var source = Document(material, new SceneAnimation("lighting", [], propertyTracks: [Track(kind, curve)]));
         var graph = await Export(source);
         var sampler = Sampler(graph, Pointer(kind));
         var json = JsonNode.Parse(graph.GetJsonPreview())!;
@@ -55,9 +57,10 @@ public sealed class ModelExtendedPropertyExportTests
                 : specular ? [.5 + 1.75 * time, 1.25 + .875 * time, 2 + 1.5 * time]
                 : [.125 + .25 * time, .25 + .125 * time, .375 - .0625 * time]);
         }
-        Assert.Equal(defaults ? Vector3.Zero : new(.125f, .25f, .375f), material.EmissiveFactor);
+
+        Assert.Equal(defaults ? Vector3.Zero : new Vector3(.125f, .25f, .375f), material.EmissiveFactor);
         Assert.Equal(defaults ? 1 : 3, material.EmissiveStrength);
-        Assert.Equal(defaults ? Vector3.One : new(.5f, .625f, .75f), material.SpecularColorFactor);
+        Assert.Equal(defaults ? Vector3.One : new Vector3(.5f, .625f, .75f), material.SpecularColorFactor);
         Assert.Same(material, source.Materials[0]);
         Assert.Equal(scalar ? 1 : 3, curve.ComponentCount);
     }
@@ -69,10 +72,14 @@ public sealed class ModelExtendedPropertyExportTests
     [InlineData(true)]
     public async Task DefaultOnlyLightingExtensionRemainsAddressable(bool strength)
     {
-        var material = new SceneMaterial("default lit", Rest, unlit: false) { LightingModel = SceneLightingModel.MetallicRoughness };
+        var material = new SceneMaterial("default lit", Rest, unlit: false)
+            { LightingModel = SceneLightingModel.MetallicRoughness };
         var kind = strength ? ScenePropertyKind.MaterialEmissiveStrength : ScenePropertyKind.MaterialSpecularColor;
-        var curve = strength ? new SceneCurve(1, [0, 2], [1, 5]) : new SceneCurve(3, [0, 2], [1, 1, 1, .25f, .5f, .75f]);
-        var graph = await Export(Document(material, new("default extension", [], propertyTracks: [Track(kind, curve)])));
+        var curve = strength
+            ? new SceneCurve(1, [0, 2], [1, 5])
+            : new SceneCurve(3, [0, 2], [1, 1, 1, .25f, .5f, .75f]);
+        var graph = await Export(Document(material,
+            new SceneAnimation("default extension", [], propertyTracks: [Track(kind, curve)])));
         var sampler = Sampler(graph, Pointer(kind));
         var output = JsonNode.Parse(graph.GetJsonPreview())!["materials"]![0]!;
         var extension = output["extensions"]![strength ? "KHR_materials_emissive_strength" : "KHR_materials_specular"];
@@ -81,9 +88,11 @@ public sealed class ModelExtendedPropertyExportTests
         else
         {
             var value = extension["specularColorFactor"]?.AsArray();
-            AssertClose([1, 1, 1], value is null ? [1, 1, 1] : value.Select(node => (double)node!.GetValue<float>()).ToArray());
+            AssertClose([1, 1, 1],
+                value is null ? [1, 1, 1] : value.Select(node => (double)node!.GetValue<float>()).ToArray());
             Assert.Null(extension["specularColorTexture"]);
         }
+
         Assert.Null(output["emissiveTexture"]);
         AssertSample(graph, sampler, 1, strength ? [3] : [.625, .75, .875]);
     }
@@ -97,10 +106,15 @@ public sealed class ModelExtendedPropertyExportTests
             SceneInterpolation.CubicSpline);
         var strength = new SceneCurve(1, [0, 1, 2], [1, 5, 3], SceneInterpolation.Step);
         var specular = new SceneCurve(3, [0, .5f, 2], [.25f, .5f, .75f, .75f, .25f, .5f, .5f, .75f, .25f]);
-        var clip = new SceneAnimation("clocked lighting", [], clock: new(1, 0, 0, 2, SceneAnimationCycle.Reverse),
-            propertyTracks: [Track(ScenePropertyKind.MaterialEmissiveColor, color),
-                Track(ScenePropertyKind.MaterialEmissiveStrength, strength), Track(ScenePropertyKind.MaterialSpecularColor, specular,
-                    new(-1, 2, 0, 2, SceneAnimationCycle.Clamp))]);
+        var clip = new SceneAnimation("clocked lighting", [],
+            clock: new SceneAnimationClock(1, 0, 0, 2, SceneAnimationCycle.Reverse),
+            propertyTracks:
+            [
+                Track(ScenePropertyKind.MaterialEmissiveColor, color),
+                Track(ScenePropertyKind.MaterialEmissiveStrength, strength), Track(
+                    ScenePropertyKind.MaterialSpecularColor, specular,
+                    new SceneAnimationClock(-1, 2, 0, 2, SceneAnimationCycle.Clamp))
+            ]);
         var source = Document(LitMaterial(false), clip);
         var graph = await Export(source);
         Assert.Equal(3, Assert.Single(graph.LogicalAnimations).Channels.Count);
@@ -116,10 +130,13 @@ public sealed class ModelExtendedPropertyExportTests
             var time = index / 32f;
             evaluator.EvaluateClip(pose, 0, time, TestContext.Current.CancellationToken);
             var value = pose.GetMaterial(0);
-            AssertSample(graph, colorSampler, time, [value.EmissiveColor.X, value.EmissiveColor.Y, value.EmissiveColor.Z]);
+            AssertSample(graph, colorSampler, time,
+                [value.EmissiveColor.X, value.EmissiveColor.Y, value.EmissiveColor.Z]);
             AssertSample(graph, strengthSampler, time, [value.EmissiveStrength]);
-            AssertSample(graph, specularSampler, time, [value.SpecularColor.X, value.SpecularColor.Y, value.SpecularColor.Z]);
+            AssertSample(graph, specularSampler, time,
+                [value.SpecularColor.X, value.SpecularColor.Y, value.SpecularColor.Z]);
         }
+
         Assert.Equal(4, graph.LogicalAnimations[0].Duration);
         Assert.Equal(SceneInterpolation.CubicSpline, color.Interpolation);
         Assert.Equal(SceneInterpolation.Step, strength.Interpolation);
@@ -132,11 +149,12 @@ public sealed class ModelExtendedPropertyExportTests
     [InlineData(true)]
     public async Task SourceLayerProjectionPreservesAnimatedRgbAndAlpha(bool replace)
     {
-        var layer = Layer(SceneTextureLayerRole.BaseColor, new(0, 0), replace, new(.5f, .25f, .75f, .5f));
+        var layer = Layer(SceneTextureLayerRole.BaseColor, new SceneTextureBinding(0, 0), replace,
+            new Vector4(.5f, .25f, .75f, .5f));
         var material = SourceMaterial([layer]);
         var color = new SceneCurve(3, [0, 2], [.25f, .5f, .75f, 1.5f, .25f, .5f]);
         var alpha = new SceneCurve(1, [0, 1, 2], [.25f, .75f, .5f]);
-        var source = Document(material, new("source factors", [], propertyTracks:
+        var source = Document(material, new SceneAnimation("source factors", [], propertyTracks:
             [Track(ScenePropertyKind.MaterialBaseColor, color), Track(ScenePropertyKind.MaterialAlpha, alpha)]));
         var graph = await Export(source);
         var sampler = Sampler(graph, "/materials/0/pbrMetallicRoughness/baseColorFactor");
@@ -159,29 +177,36 @@ public sealed class ModelExtendedPropertyExportTests
                     [texture.X * factor[0], texture.Y * factor[1], texture.Z * factor[2], texture.W * factor[3]]);
             }
         }
+
         Assert.Same(layer, source.Materials[0].Source!.Layers[0]);
         Assert.Equal(Rest, material.Source!.BaseColor);
     }
 
-    /// <summary>Independent source UV components retain their grids, signed scales and rotation through standard texture transforms.</summary>
+    /// <summary>
+    ///     Independent source UV components retain their grids, signed scales and rotation through standard texture
+    ///     transforms.
+    /// </summary>
     [Fact]
     public async Task TextureTransformComponentsRetainIndependentSamples()
     {
-        var layer = Layer(SceneTextureLayerRole.BaseColor, new(0, 0));
-        var source = Document(SourceMaterial([layer]), new("UV components", [], propertyTracks:
-            [Track(ScenePropertyKind.LayerOffsetU, new(1, [0, 2], [1, -1]), layer: 0),
-             Track(ScenePropertyKind.LayerOffsetV, new(1, [0, 1, 2], [.5f, .25f, -.5f]), layer: 0),
-             Track(ScenePropertyKind.LayerScaleU, new(1, [0, 2], [1, -2]), layer: 0),
-             Track(ScenePropertyKind.LayerScaleV, new(1, [0, .5f, 2], [1, 0, .5f]), layer: 0),
-             Track(ScenePropertyKind.LayerRotation, new(1, [0, 2], [0, -1]), layer: 0)]));
+        var layer = Layer(SceneTextureLayerRole.BaseColor, new SceneTextureBinding(0, 0));
+        var source = Document(SourceMaterial([layer]), new SceneAnimation("UV components", [], propertyTracks:
+        [
+            Track(ScenePropertyKind.LayerOffsetU, new SceneCurve(1, [0, 2], [1, -1]), layer: 0),
+            Track(ScenePropertyKind.LayerOffsetV, new SceneCurve(1, [0, 1, 2], [.5f, .25f, -.5f]), layer: 0),
+            Track(ScenePropertyKind.LayerScaleU, new SceneCurve(1, [0, 2], [1, -2]), layer: 0),
+            Track(ScenePropertyKind.LayerScaleV, new SceneCurve(1, [0, .5f, 2], [1, 0, .5f]), layer: 0),
+            Track(ScenePropertyKind.LayerRotation, new SceneCurve(1, [0, 2], [0, -1]), layer: 0)
+        ]));
         var graph = await Export(source);
         const string path = "/materials/0/pbrMetallicRoughness/baseColorTexture/extensions/KHR_texture_transform/";
         var offset = Sampler(graph, path + "offset");
         var scale = Sampler(graph, path + "scale");
         var rotation = Sampler(graph, path + "rotation");
         Assert.Equal(3, Assert.Single(graph.LogicalAnimations).Channels.Count);
-        var transform = JsonNode.Parse(graph.GetJsonPreview())!["materials"]![0]!["pbrMetallicRoughness"]!["baseColorTexture"]!
-            ["extensions"]!["KHR_texture_transform"];
+        var transform =
+            JsonNode.Parse(graph.GetJsonPreview())!["materials"]![0]!["pbrMetallicRoughness"]!["baseColorTexture"]!
+                ["extensions"]!["KHR_texture_transform"];
         Assert.NotNull(transform);
         var evaluator = new ScenePoseEvaluator(source, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
@@ -194,27 +219,35 @@ public sealed class ModelExtendedPropertyExportTests
             AssertSample(graph, scale, time, [value.Scale.X, value.Scale.Y]);
             AssertSample(graph, rotation, time, [value.Rotation]);
         }
+
         Assert.Null(layer.Binding.Transform);
         Assert.Equal(5, source.Animations[0].PropertyTracks.Count);
     }
 
-    /// <summary>A partially animated transform retains its other component and authored scale, rotation and coordinate selection.</summary>
+    /// <summary>
+    ///     A partially animated transform retains its other component and authored scale, rotation and coordinate
+    ///     selection.
+    /// </summary>
     [Fact]
     public async Task PartialTextureTransformRetainsRestComponents()
     {
-        var rest = new SceneTextureTransform(new(1, -2), new(-.5f, 2), .25f) { TextureCoordinateOverride = 1 };
+        var rest = new SceneTextureTransform(new Vector2(1, -2), new Vector2(-.5f, 2), .25f)
+            { TextureCoordinateOverride = 1 };
         var binding = new SceneTextureBinding(0, 0) { Transform = rest };
         var source = Document(SourceMaterial([Layer(SceneTextureLayerRole.BaseColor, binding)]),
-            new("one UV component", [], propertyTracks: [Track(ScenePropertyKind.LayerOffsetU, new(1, [0, 2], [-1, 3]), layer: 0)]));
+            new SceneAnimation("one UV component", [],
+                propertyTracks: [Track(ScenePropertyKind.LayerOffsetU, new SceneCurve(1, [0, 2], [-1, 3]), layer: 0)]));
         var graph = await Export(source);
-        var sampler = Sampler(graph, "/materials/0/pbrMetallicRoughness/baseColorTexture/extensions/KHR_texture_transform/offset");
-        var transform = JsonNode.Parse(graph.GetJsonPreview())!["materials"]![0]!["pbrMetallicRoughness"]!["baseColorTexture"]!
-            ["extensions"]!["KHR_texture_transform"]!;
+        var sampler = Sampler(graph,
+            "/materials/0/pbrMetallicRoughness/baseColorTexture/extensions/KHR_texture_transform/offset");
+        var transform =
+            JsonNode.Parse(graph.GetJsonPreview())!["materials"]![0]!["pbrMetallicRoughness"]!["baseColorTexture"]!
+                ["extensions"]!["KHR_texture_transform"]!;
         Assert.Equal(-.5f, transform["scale"]![0]!.GetValue<float>());
         Assert.Equal(2, transform["scale"]![1]!.GetValue<float>());
         Assert.Equal(.25f, transform["rotation"]!.GetValue<float>());
         Assert.Equal(1, transform["texCoord"]!.GetValue<int>());
-        foreach (var time in new float[] { 0, .5f, 1, 1.5f, 2 }) AssertSample(graph, sampler, time, [-1 + 2d * time, -2]);
+        foreach (var time in new[] { 0, .5f, 1, 1.5f, 2 }) AssertSample(graph, sampler, time, [-1 + 2d * time, -2]);
         Assert.Equal(rest, source.Materials[0].Layers[0].Binding.Transform);
     }
 
@@ -223,43 +256,58 @@ public sealed class ModelExtendedPropertyExportTests
     public async Task EqualBindingsAcrossDifferentRolesRetainOccurrenceIdentity()
     {
         SceneTextureBinding binding = new(0, 0);
-        SceneTextureLayer[] layers = [Layer(SceneTextureLayerRole.BaseColor, binding), Layer(SceneTextureLayerRole.Glow, binding),
-            Layer(SceneTextureLayerRole.SpecularColor, binding), Layer(SceneTextureLayerRole.Transmission, binding)];
-        var material = SceneMaterial.FromSource("equal bindings", new(Rest, false, SceneLightingModel.MetallicRoughness, layers,
-            emissiveColor: new(.25f, .5f, .75f), specularColor: new(.5f, .625f, .75f), transmissionFactor: .625f), SourceMaterial([]).RenderState);
-        var source = Document(material, new("occurrences", [], propertyTracks:
-            [Track(ScenePropertyKind.LayerOffsetU, new(1, [0, 2], [0, 2]), layer: 0),
-             Track(ScenePropertyKind.LayerOffsetU, new(1, [0, 2], [2, -2]), layer: 1),
-             Track(ScenePropertyKind.LayerOffsetU, new(1, [0, 2], [-1, 1]), layer: 2),
-             Track(ScenePropertyKind.LayerOffsetV, new(1, [0, 2], [.25f, -.75f]), layer: 3)]));
+        SceneTextureLayer[] layers =
+        [
+            Layer(SceneTextureLayerRole.BaseColor, binding), Layer(SceneTextureLayerRole.Glow, binding),
+            Layer(SceneTextureLayerRole.SpecularColor, binding), Layer(SceneTextureLayerRole.Transmission, binding)
+        ];
+        var material = SceneMaterial.FromSource("equal bindings", new SceneMaterialSource(Rest, false,
+            SceneLightingModel.MetallicRoughness, layers,
+            emissiveColor: new Vector3(.25f, .5f, .75f), specularColor: new Vector3(.5f, .625f, .75f),
+            transmissionFactor: .625f), SourceMaterial([]).RenderState);
+        var source = Document(material, new SceneAnimation("occurrences", [], propertyTracks:
+        [
+            Track(ScenePropertyKind.LayerOffsetU, new SceneCurve(1, [0, 2], [0, 2]), layer: 0),
+            Track(ScenePropertyKind.LayerOffsetU, new SceneCurve(1, [0, 2], [2, -2]), layer: 1),
+            Track(ScenePropertyKind.LayerOffsetU, new SceneCurve(1, [0, 2], [-1, 1]), layer: 2),
+            Track(ScenePropertyKind.LayerOffsetV, new SceneCurve(1, [0, 2], [.25f, -.75f]), layer: 3)
+        ]));
         var graph = await Export(source);
-        var baseColor = Sampler(graph, "/materials/0/pbrMetallicRoughness/baseColorTexture/extensions/KHR_texture_transform/offset");
+        var baseColor = Sampler(graph,
+            "/materials/0/pbrMetallicRoughness/baseColorTexture/extensions/KHR_texture_transform/offset");
         var emission = Sampler(graph, "/materials/0/emissiveTexture/extensions/KHR_texture_transform/offset");
-        var specular = Sampler(graph, "/materials/0/extensions/KHR_materials_specular/specularColorTexture/extensions/KHR_texture_transform/offset");
-        var transmission = Sampler(graph, "/materials/0/extensions/KHR_materials_transmission/transmissionTexture/extensions/KHR_texture_transform/offset");
+        var specular = Sampler(graph,
+            "/materials/0/extensions/KHR_materials_specular/specularColorTexture/extensions/KHR_texture_transform/offset");
+        var transmission = Sampler(graph,
+            "/materials/0/extensions/KHR_materials_transmission/transmissionTexture/extensions/KHR_texture_transform/offset");
         Assert.Equal(4, Assert.Single(graph.LogicalAnimations).Channels.Count);
-        var transmissionRest = JsonNode.Parse(graph.GetJsonPreview())!["materials"]![0]!["extensions"]!["KHR_materials_transmission"]!;
+        var transmissionRest =
+            JsonNode.Parse(graph.GetJsonPreview())!["materials"]![0]!["extensions"]!["KHR_materials_transmission"]!;
         Assert.Equal(.625f, transmissionRest["transmissionFactor"]!.GetValue<float>());
         Assert.NotNull(transmissionRest["transmissionTexture"]);
-        foreach (var time in new float[] { 0, .5f, 1, 1.5f, 2 })
+        foreach (var time in new[] { 0, .5f, 1, 1.5f, 2 })
         {
             AssertSample(graph, baseColor, time, [time, 0]);
             AssertSample(graph, emission, time, [2 - 2d * time, 0]);
             AssertSample(graph, specular, time, [-1 + time, 0]);
             AssertSample(graph, transmission, time, [0, .25 - .5 * time]);
         }
+
         Assert.All(source.Materials[0].Layers, layer => Assert.Equal(binding, layer.Binding));
         Assert.Equal([0, 1, 2, 3], source.Animations[0].PropertyTracks.Select(track => track.Target.LayerIndex));
         Assert.Equal(.625f, source.Materials[0].Source!.TransmissionFactor);
     }
 
-    /// <summary>Ambiguous repeated source roles cannot select one equal binding by coincidence and silently animate a different occurrence.</summary>
+    /// <summary>
+    ///     Ambiguous repeated source roles cannot select one equal binding by coincidence and silently animate a
+    ///     different occurrence.
+    /// </summary>
     [Fact]
     public async Task DuplicateSourceRoleRefusesCompleteWrite()
     {
-        var layer = Layer(SceneTextureLayerRole.BaseColor, new(0, 0));
-        var source = Document(SourceMaterial([layer, layer]), new("duplicate role", [], propertyTracks:
-            [Track(ScenePropertyKind.LayerOffsetU, new(1, [0, 2], [0, 1]), layer: 1)]));
+        var layer = Layer(SceneTextureLayerRole.BaseColor, new SceneTextureBinding(0, 0));
+        var source = Document(SourceMaterial([layer, layer]), new SceneAnimation("duplicate role", [], propertyTracks:
+            [Track(ScenePropertyKind.LayerOffsetU, new SceneCurve(1, [0, 2], [0, 1]), layer: 1)]));
         await AssertRefused(source);
         Assert.Equal(2, source.Materials[0].Layers.Count);
         Assert.Equal(1, source.Animations[0].PropertyTracks[0].Target.LayerIndex);
@@ -269,38 +317,46 @@ public sealed class ModelExtendedPropertyExportTests
     [Fact]
     public async Task UnaryNormalPreparationRetainsAnimatedSampling()
     {
-        var material = SceneMaterial.FromSource("normal", new(Rest, false, SceneLightingModel.MetallicRoughness,
-            [Layer(SceneTextureLayerRole.Normal, new(0, 0))], normalGreen: new(SceneNormalGreen.Down, SceneValueProvenance.Authored)),
+        var material = SceneMaterial.FromSource("normal", new SceneMaterialSource(Rest, false,
+                SceneLightingModel.MetallicRoughness,
+                [Layer(SceneTextureLayerRole.Normal, new SceneTextureBinding(0, 0))],
+                normalGreen: new SceneNormalGreenConvention(SceneNormalGreen.Down, SceneValueProvenance.Authored)),
             SourceMaterial([]).RenderState);
-        var source = Document(material, new("normal UV", [], propertyTracks:
-            [Track(ScenePropertyKind.LayerOffsetU, new(1, [0, 2], [-1, 1]), layer: 0)]));
+        var source = Document(material, new SceneAnimation("normal UV", [], propertyTracks:
+            [Track(ScenePropertyKind.LayerOffsetU, new SceneCurve(1, [0, 2], [-1, 1]), layer: 0)]));
         var materialPlan = ModelGltfMaterials.Plan(source, 0, TestContext.Current.CancellationToken);
         Assert.True(materialPlan.IsSupported);
         Assert.True(materialPlan.NormalMapPlan!.RequiresPixelChanges);
         Assert.Null(materialPlan.NormalMapPlan.Specular);
         var graph = await Export(source);
         var sampler = Sampler(graph, "/materials/0/normalTexture/extensions/KHR_texture_transform/offset");
-        foreach (var time in new float[] { 0, .5f, 1, 1.5f, 2 }) AssertSample(graph, sampler, time, [-1 + time, 0]);
+        foreach (var time in new[] { 0, .5f, 1, 1.5f, 2 }) AssertSample(graph, sampler, time, [-1 + time, 0]);
         Assert.Equal(Png, source.Images[0].CopyContent());
         Assert.Equal(SceneNormalGreen.Down, material.NormalGreen!.Green);
     }
 
-    /// <summary>Normal/specular image packing cannot keep two independently animated source sampling domains in one derived image.</summary>
+    /// <summary>
+    ///     Normal/specular image packing cannot keep two independently animated source sampling domains in one derived
+    ///     image.
+    /// </summary>
     /// <param name="layerIndex">The normal or specular source occurrence being independently animated.</param>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
     public async Task CoupledNormalSpecularPreparationRefusesAnimatedSampling(int layerIndex)
     {
-        var ordinary = Layer(SceneTextureLayerRole.Specular, new(0, 0));
+        var ordinary = Layer(SceneTextureLayerRole.Specular, new SceneTextureBinding(0, 0));
         var scalar = new SceneTextureLayer(SceneTextureLayerRole.Specular, ordinary.Binding,
-            new(SceneTextureChannel.Red, SceneTextureChannel.Green, SceneTextureChannel.Blue, SceneTextureChannel.Red),
+            new SceneTextureSwizzle(SceneTextureChannel.Red, SceneTextureChannel.Green, SceneTextureChannel.Blue,
+                SceneTextureChannel.Red),
             ordinary.ColorOp, ordinary.AlphaOp, Vector4.One, Vector4.One);
-        var material = SceneMaterial.FromSource("packed maps", new(Rest, false, SceneLightingModel.MetallicRoughness,
-            [Layer(SceneTextureLayerRole.Normal, new(0, 0)), scalar], specularFactor: .25f,
-            normalGreen: new(SceneNormalGreen.Down, SceneValueProvenance.Authored)), SourceMaterial([]).RenderState);
-        var source = Document(material, new("packed UV", [], propertyTracks:
-            [Track(ScenePropertyKind.LayerOffsetU, new(1, [0, 2], [0, 1]), layer: layerIndex)]));
+        var material = SceneMaterial.FromSource("packed maps", new SceneMaterialSource(Rest, false,
+                SceneLightingModel.MetallicRoughness,
+                [Layer(SceneTextureLayerRole.Normal, new SceneTextureBinding(0, 0)), scalar], specularFactor: .25f,
+                normalGreen: new SceneNormalGreenConvention(SceneNormalGreen.Down, SceneValueProvenance.Authored)),
+            SourceMaterial([]).RenderState);
+        var source = Document(material, new SceneAnimation("packed UV", [], propertyTracks:
+            [Track(ScenePropertyKind.LayerOffsetU, new SceneCurve(1, [0, 2], [0, 1]), layer: layerIndex)]));
         var materialPlan = ModelGltfMaterials.Plan(source, 0, TestContext.Current.CancellationToken);
         Assert.True(materialPlan.IsSupported);
         Assert.NotNull(materialPlan.NormalMapPlan!.Specular);
@@ -315,11 +371,17 @@ public sealed class ModelExtendedPropertyExportTests
     [InlineData(true)]
     public async Task CoupledHdrEmissionNormalizationRefusesIndependentAnimation(bool strength)
     {
-        var material = SceneMaterial.FromSource("HDR source", new(Rest, false, SceneLightingModel.MetallicRoughness,
-            emissiveColor: new(2, 1, .5f), emissiveMultiplier: 3), SourceMaterial([]).RenderState);
-        var curve = strength ? new SceneCurve(1, [0, 2], [1, 5]) : new SceneCurve(3, [0, 2], [1, .5f, .25f, .5f, .25f, .125f]);
-        var source = Document(material, new("coupled emission", [], propertyTracks:
-            [Track(strength ? ScenePropertyKind.MaterialEmissiveStrength : ScenePropertyKind.MaterialEmissiveColor, curve)]));
+        var material = SceneMaterial.FromSource("HDR source", new SceneMaterialSource(Rest, false,
+            SceneLightingModel.MetallicRoughness,
+            emissiveColor: new Vector3(2, 1, .5f), emissiveMultiplier: 3), SourceMaterial([]).RenderState);
+        var curve = strength
+            ? new SceneCurve(1, [0, 2], [1, 5])
+            : new SceneCurve(3, [0, 2], [1, .5f, .25f, .5f, .25f, .125f]);
+        var source = Document(material, new SceneAnimation("coupled emission", [], propertyTracks:
+        [
+            Track(strength ? ScenePropertyKind.MaterialEmissiveStrength : ScenePropertyKind.MaterialEmissiveColor,
+                curve)
+        ]));
         // The current static writer already refuses this normalization; adding animation must not bypass that decision.
         Assert.False(ModelGltfMaterials.Plan(source, 0, TestContext.Current.CancellationToken).IsSupported);
         await AssertRefused(source);
@@ -327,7 +389,10 @@ public sealed class ModelExtendedPropertyExportTests
         Assert.Equal(3, material.Source.EmissiveMultiplier);
     }
 
-    /// <summary>Invalid lighting domains and incompatible unlit interpretation refuse complete publication rather than clamping values.</summary>
+    /// <summary>
+    ///     Invalid lighting domains and incompatible unlit interpretation refuse complete publication rather than
+    ///     clamping values.
+    /// </summary>
     /// <param name="failure">The invalid range or material interpretation.</param>
     [Theory]
     [InlineData("negative emission")]
@@ -339,7 +404,8 @@ public sealed class ModelExtendedPropertyExportTests
     public async Task UnsupportedLightingBehaviorRefusesBeforePublishing(string failure)
     {
         var kind = failure.Contains("strength", StringComparison.Ordinal) ? ScenePropertyKind.MaterialEmissiveStrength
-            : failure == "negative specular" ? ScenePropertyKind.MaterialSpecularColor : ScenePropertyKind.MaterialEmissiveColor;
+            : failure == "negative specular" ? ScenePropertyKind.MaterialSpecularColor
+            : ScenePropertyKind.MaterialEmissiveColor;
         var curve = failure switch
         {
             "negative strength" => new SceneCurve(1, [0, 2], [1, -.1f]),
@@ -349,7 +415,8 @@ public sealed class ModelExtendedPropertyExportTests
             _ => new SceneCurve(3, [0, 2], [.2f, .3f, .4f, -.1f, .3f, .4f])
         };
         var material = failure == "unlit emission" ? new SceneMaterial("unlit", Rest) : LitMaterial(false);
-        var source = Document(material, new("refused lighting", [], propertyTracks: [Track(kind, curve)]));
+        var source = Document(material,
+            new SceneAnimation("refused lighting", [], propertyTracks: [Track(kind, curve)]));
         await AssertRefused(source);
         Assert.Same(curve, source.Animations[0].PropertyTracks[0].Curve);
     }
@@ -360,7 +427,9 @@ public sealed class ModelExtendedPropertyExportTests
     {
         var material = LitMaterial(false);
         var curve = new SceneCurve(1, [0, 2], [1, 9]);
-        var source = Document(material, new("cancel", [], propertyTracks: [Track(ScenePropertyKind.MaterialEmissiveStrength, curve)]));
+        var source = Document(material,
+            new SceneAnimation("cancel", [],
+                propertyTracks: [Track(ScenePropertyKind.MaterialEmissiveStrength, curve)]));
         var writer = new ModelGlbWriter();
         var plan = await Plan(writer, source);
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
@@ -369,70 +438,108 @@ public sealed class ModelExtendedPropertyExportTests
         var directory = Directory.CreateTempSubdirectory("multitool-lighting-cancel-").FullName;
         try
         {
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => writer.WriteAsync(new(plan, Path.Combine(directory, "cancel.glb")), cancellation.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                writer.WriteAsync(new ModelWriteRequest(plan, Path.Combine(directory, "cancel.glb")),
+                    cancellation.Token));
             Assert.Empty(Directory.GetFiles(directory));
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+
         Assert.Equal([1f, 9], curve.Values);
         Assert.Same(material, source.Materials[0]);
     }
 
     /// <summary>Creates an ordinary lit surface with independent maps and optional default-valued lighting factors.</summary>
-    private static SceneMaterial LitMaterial(bool defaults) => new("lit", Rest, alphaMode: SceneAlphaMode.Blend, unlit: false)
+    private static SceneMaterial LitMaterial(bool defaults)
     {
-        LightingModel = SceneLightingModel.MetallicRoughness, MetallicFactor = .25f, RoughnessFactor = .625f,
-        EmissiveFactor = defaults ? Vector3.Zero : new(.125f, .25f, .375f), EmissiveStrength = defaults ? 1 : 3,
-        SpecularColorFactor = defaults ? Vector3.One : new(.5f, .625f, .75f),
-        EmissiveTexture = new(0, 0), SpecularColorTexture = new(0, 0)
-    };
+        return new SceneMaterial("lit", Rest, alphaMode: SceneAlphaMode.Blend, unlit: false)
+        {
+            LightingModel = SceneLightingModel.MetallicRoughness, MetallicFactor = .25f, RoughnessFactor = .625f,
+            EmissiveFactor = defaults ? Vector3.Zero : new Vector3(.125f, .25f, .375f),
+            EmissiveStrength = defaults ? 1 : 3,
+            SpecularColorFactor = defaults ? Vector3.One : new Vector3(.5f, .625f, .75f),
+            EmissiveTexture = new SceneTextureBinding(0, 0), SpecularColorTexture = new SceneTextureBinding(0, 0)
+        };
+    }
 
     /// <summary>Creates exact source factors and declared mask state without inventing engine defaults.</summary>
-    private static SceneMaterial SourceMaterial(IEnumerable<SceneTextureLayer> layers) => SceneMaterial.FromSource("source",
-        new(Rest, false, SceneLightingModel.MetallicRoughness, layers),
-        new(new SceneBlendState(new(SceneBlendTerm.One, SceneBlendTerm.Zero), new(SceneBlendTerm.One, SceneBlendTerm.Zero), false),
-            new SceneAlphaTest(SceneCompareFunction.GreaterEqual, .375)));
+    private static SceneMaterial SourceMaterial(IEnumerable<SceneTextureLayer> layers)
+    {
+        return SceneMaterial.FromSource("source",
+            new SceneMaterialSource(Rest, false, SceneLightingModel.MetallicRoughness, layers),
+            new SceneRenderState(
+                new SceneBlendState(new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero),
+                    new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero), false),
+                new SceneAlphaTest(SceneCompareFunction.GreaterEqual, .375)));
+    }
 
     /// <summary>Creates exact sample-times-prior or replacement algebra with an explicit constant tint.</summary>
-    private static SceneTextureLayer Layer(SceneTextureLayerRole role, SceneTextureBinding binding, bool replace = false, Vector4? tint = null)
+    private static SceneTextureLayer Layer(SceneTextureLayerRole role, SceneTextureBinding binding,
+        bool replace = false, Vector4? tint = null)
     {
-        var equation = new SceneBlendEquation(replace ? SceneBlendTerm.One : new(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
+        var equation = new SceneBlendEquation(
+            replace
+                ? SceneBlendTerm.One
+                : new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
             SceneBlendTerm.Zero, clamp: false);
-        return new(role, binding, SceneTextureSwizzle.Identity, equation, equation, Vector4.One, tint ?? Vector4.One);
+        return new SceneTextureLayer(role, binding, SceneTextureSwizzle.Identity, equation, equation, Vector4.One,
+            tint ?? Vector4.One);
     }
 
     /// <summary>Creates a property track retaining its independent controller clock.</summary>
-    private static ScenePropertyTrack Track(ScenePropertyKind kind, SceneCurve curve, SceneAnimationClock? clock = null, int layer = -1) =>
-        new(new(kind, 0, layer), curve, clock);
+    private static ScenePropertyTrack Track(ScenePropertyKind kind, SceneCurve curve, SceneAnimationClock? clock = null,
+        int layer = -1)
+    {
+        return new ScenePropertyTrack(new ScenePropertyTarget(kind, 0, layer), curve, clock);
+    }
 
     /// <summary>Creates a drawable document with a valid owned PNG and authored coordinate interpretation.</summary>
     private static ModelDocument Document(SceneMaterial material, SceneAnimation clip)
     {
         var primitive = new ScenePrimitive("triangle",
-            [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero), new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], materialIndex: 0,
-            additionalTextureCoordinates: [new SceneTextureCoordinates([new(.125f, .25f), new(.5f, .25f), new(.125f, .75f)])]);
-        return new("fixture", "extended properties", [new("scene", [0])],
+            [
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+            ], [0, 1, 2], 0,
+            additionalTextureCoordinates:
+            [
+                new SceneTextureCoordinates(
+                    [new Vector2(.125f, .25f), new Vector2(.5f, .25f), new Vector2(.125f, .75f)])
+            ]);
+        return new ModelDocument("fixture", "extended properties", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
-            [new("mesh", [primitive])], [material], [new("image", Png)],
-            [new(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)], [clip],
-            units: new(1, SceneValueProvenance.Authored), sourceBasis: new(Vector3.UnitY, Vector3.UnitZ,
+            [new SceneMesh("mesh", [primitive])], [material], [new SceneImage("image", Png)],
+            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)], [clip],
+            units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: new SceneSourceBasis(Vector3.UnitY,
+                Vector3.UnitZ,
                 SceneHandedness.RightHanded, provenance: SceneValueProvenance.Authored));
     }
 
     /// <summary>Maps each tested ordinary factor to its standard material animation pointer.</summary>
-    private static string Pointer(ScenePropertyKind kind) => kind switch
+    private static string Pointer(ScenePropertyKind kind)
     {
-        ScenePropertyKind.MaterialEmissiveColor => "/materials/0/emissiveFactor",
-        ScenePropertyKind.MaterialEmissiveStrength => "/materials/0/extensions/KHR_materials_emissive_strength/emissiveStrength",
-        ScenePropertyKind.MaterialSpecularColor => "/materials/0/extensions/KHR_materials_specular/specularColorFactor",
-        _ => throw new ArgumentOutOfRangeException(nameof(kind))
-    };
+        return kind switch
+        {
+            ScenePropertyKind.MaterialEmissiveColor => "/materials/0/emissiveFactor",
+            ScenePropertyKind.MaterialEmissiveStrength =>
+                "/materials/0/extensions/KHR_materials_emissive_strength/emissiveStrength",
+            ScenePropertyKind.MaterialSpecularColor =>
+                "/materials/0/extensions/KHR_materials_specular/specularColorFactor",
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+    }
 
     /// <summary>Obtains an ordinary writer plan with its matching environment.</summary>
     private static async Task<ModelGlbPlan> Plan(ModelGlbWriter writer, ModelDocument source)
     {
-        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
-        return Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), TestContext.Current.CancellationToken));
+        var environment =
+            await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
+        return Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(),
+            TestContext.Current.CancellationToken));
     }
 
     /// <summary>Writes and reloads one actual GLB while cleaning only its uniquely owned temporary directory.</summary>
@@ -445,10 +552,15 @@ public sealed class ModelExtendedPropertyExportTests
         try
         {
             var path = Path.Combine(directory, "properties.glb");
-            Assert.Equal(ModelItemOutcome.Converted, (await writer.WriteAsync(new(plan, path), TestContext.Current.CancellationToken)).Outcome);
+            Assert.Equal(ModelItemOutcome.Converted,
+                (await writer.WriteAsync(new ModelWriteRequest(plan, path), TestContext.Current.CancellationToken))
+                .Outcome);
             return ModelRoot.Load(path);
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 
     /// <summary>Checks that unsupported behavior prevents any partial model file from being created.</summary>
@@ -461,11 +573,15 @@ public sealed class ModelExtendedPropertyExportTests
         var directory = Directory.CreateTempSubdirectory("multitool-extended-refusal-").FullName;
         try
         {
-            await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new(plan, Path.Combine(directory, "refused.glb")),
+            await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(
+                new ModelWriteRequest(plan, Path.Combine(directory, "refused.glb")),
                 TestContext.Current.CancellationToken));
             Assert.Empty(Directory.GetFiles(directory));
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 
     /// <summary>Resolves exactly one serialized pointer to its animation sampler without using writer internals.</summary>
@@ -478,8 +594,10 @@ public sealed class ModelExtendedPropertyExportTests
     }
 
     /// <summary>Compares sampled accessor values with independently computed expected components.</summary>
-    private static void AssertSample(ModelRoot graph, JsonNode sampler, float time, double[] expected) =>
+    private static void AssertSample(ModelRoot graph, JsonNode sampler, float time, double[] expected)
+    {
         AssertClose(expected, Sample(graph, sampler, time));
+    }
 
     /// <summary>Checks a complete vector with the property lowering's bounded numeric allowance.</summary>
     private static void AssertClose(double[] expected, double[] actual)
@@ -497,12 +615,13 @@ public sealed class ModelExtendedPropertyExportTests
         var accessorIndex = sampler["output"]!.GetValue<int>();
         var type = JsonNode.Parse(graph.GetJsonPreview())!["accessors"]![accessorIndex]!["type"]!.GetValue<string>();
         var accessor = graph.LogicalAccessors[accessorIndex];
-        double[][] values = type switch
+        var values = type switch
         {
             "SCALAR" => accessor.AsScalarArray().Select(value => new double[] { value }).ToArray(),
             "VEC2" => accessor.AsVector2Array().Select(value => new double[] { value.X, value.Y }).ToArray(),
             "VEC3" => accessor.AsVector3Array().Select(value => new double[] { value.X, value.Y, value.Z }).ToArray(),
-            "VEC4" => accessor.AsVector4Array().Select(value => new double[] { value.X, value.Y, value.Z, value.W }).ToArray(),
+            "VEC4" => accessor.AsVector4Array().Select(value => new double[] { value.X, value.Y, value.Z, value.W })
+                .ToArray(),
             _ => throw new InvalidDataException("Unexpected property accessor width.")
         };
         var mode = sampler["interpolation"]?.GetValue<string>() ?? "LINEAR";
@@ -516,7 +635,10 @@ public sealed class ModelExtendedPropertyExportTests
         var b = values[cubic ? (left + 1) * 3 + 1 : left + 1];
         if (!cubic) return Enumerable.Range(0, a.Length).Select(index => a[index] * (1 - u) + b[index] * u).ToArray();
         return Enumerable.Range(0, a.Length).Select(index =>
-            (2 * u * u * u - 3 * u * u + 1) * a[index] + (u * u * u - 2 * u * u + u) * values[left * 3 + 2][index] * duration +
-            (-2 * u * u * u + 3 * u * u) * b[index] + (u * u * u - u * u) * values[(left + 1) * 3][index] * duration).ToArray();
+                (2 * u * u * u - 3 * u * u + 1) * a[index] +
+                (u * u * u - 2 * u * u + u) * values[left * 3 + 2][index] * duration +
+                (-2 * u * u * u + 3 * u * u) * b[index] +
+                (u * u * u - u * u) * values[(left + 1) * 3][index] * duration)
+            .ToArray();
     }
 }

@@ -8,13 +8,20 @@ using Slfx77.Multitool.Media.Images;
 using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.Media.Models.Import;
 using Xunit;
+using Image = SixLabors.ImageSharp.Image;
 
 namespace Slfx77.Multitool.Media.Tests;
 
-/// <summary>Checks actual GLB DDS alternatives, independent bindings and preservation of deliberately nonfiltered authored levels.</summary>
+/// <summary>
+///     Checks actual GLB DDS alternatives, independent bindings and preservation of deliberately nonfiltered authored
+///     levels.
+/// </summary>
 public sealed class SceneGltfAuthoredMipTests
 {
-    /// <summary>The model-writer profile preserves encoded base images and independent bindings without exporting DDS alternatives.</summary>
+    /// <summary>
+    ///     The model-writer profile preserves encoded base images and independent bindings without exporting DDS
+    ///     alternatives.
+    /// </summary>
     /// <param name="partial">Whether the original source contains only part of its lower mip chain.</param>
     [Theory]
     [InlineData(false)]
@@ -52,7 +59,7 @@ public sealed class SceneGltfAuthoredMipTests
     [Fact]
     public void ModelWriterProfileDoesNotChangeOrdinaryPngBytes()
     {
-        var source = Document(false, includeMips: false);
+        var source = Document(false, false);
         var token = TestContext.Current.CancellationToken;
         Assert.Equal(GlbImportFixture.Encode(source), GltfExporter.Encode(
             SceneGltfBuilder.BuildForModelWriter(source, GltfExportIntent.Interchange, token), token));
@@ -80,7 +87,8 @@ public sealed class SceneGltfAuthoredMipTests
         Assert.Equal(1, color.TextureCoordinate);
         Assert.Equal(TextureMipMapFilter.LINEAR_MIPMAP_LINEAR, color.TextureSampler!.MinFilter);
         Assert.Equal(TextureWrapMode.CLAMP_TO_EDGE, color.TextureSampler.WrapS);
-        var restored = SceneGlbImporter.Read(encoded, "first", cancellationToken: TestContext.Current.CancellationToken);
+        var restored =
+            SceneGlbImporter.Read(encoded, "first", cancellationToken: TestContext.Current.CancellationToken);
         AssertAuthored(restored, partial);
         var second = SceneGlbImporter.Read(GlbImportFixture.Encode(restored), "second",
             cancellationToken: TestContext.Current.CancellationToken);
@@ -91,14 +99,15 @@ public sealed class SceneGltfAuthoredMipTests
     [Fact]
     public void OrdinaryPngExportDoesNotIntroduceDds()
     {
-        var original = Document(false, includeMips: false);
+        var original = Document(false, false);
         var encoded = GlbImportFixture.Encode(original);
         var graph = ModelRoot.ParseGLB(encoded);
         Assert.DoesNotContain("MSFT_texture_dds", graph.ExtensionsUsed);
         Assert.Equal(2, graph.LogicalImages.Count);
         for (var index = 0; index < original.Images.Count; index++)
             Assert.Equal(original.Images[index].CopyContent(), graph.LogicalImages[index].Content.Content.ToArray());
-        var restored = SceneGlbImporter.Read(encoded, "ordinary", cancellationToken: TestContext.Current.CancellationToken);
+        var restored =
+            SceneGlbImporter.Read(encoded, "ordinary", cancellationToken: TestContext.Current.CancellationToken);
         Assert.All(restored.Images, image => Assert.Empty(image.MipLevels));
     }
 
@@ -117,12 +126,15 @@ public sealed class SceneGltfAuthoredMipTests
                     { ["MSFT_texture_dds"] = new JsonObject { ["source"] = 2 } };
             else
                 foreach (var texture in root["textures"]!.AsArray())
-                    if (texture!["extensions"]?["MSFT_texture_dds"] is { } extension) extension["source"] = 0;
+                    if (texture!["extensions"]?["MSFT_texture_dds"] is { } extension)
+                        extension["source"] = 0;
         });
-        if (wrongScope) Assert.Throws<NotSupportedException>(() => SceneGlbImporter.Read(encoded, "scope",
-            cancellationToken: TestContext.Current.CancellationToken));
-        else Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(encoded, "binding",
-            cancellationToken: TestContext.Current.CancellationToken));
+        if (wrongScope)
+            Assert.Throws<NotSupportedException>(() => SceneGlbImporter.Read(encoded, "scope",
+                cancellationToken: TestContext.Current.CancellationToken));
+        else
+            Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(encoded, "binding",
+                cancellationToken: TestContext.Current.CancellationToken));
     }
 
     /// <summary>Checks selected DDS pixels and their independent PNG emission binding after each import.</summary>
@@ -142,12 +154,17 @@ public sealed class SceneGltfAuthoredMipTests
         AssertPixels(scene.Images[emission.ImageIndex].CopyContent(), 1, [83, 109, 157, 255]);
     }
 
-    /// <summary>Reads PNG pixels independently; no generated downsampling could turn the red base into the expected green or blue levels.</summary>
+    /// <summary>
+    ///     Reads PNG pixels independently; no generated downsampling could turn the red base into the expected green or
+    ///     blue levels.
+    /// </summary>
     private static void AssertPixels(byte[] png, int size, byte[] expected)
     {
-        using var image = SixLabors.ImageSharp.Image.Load<Rgba32>(png);
-        Assert.Equal(size, image.Width); Assert.Equal(size, image.Height);
-        var pixels = new byte[size * size * 4]; image.CopyPixelDataTo(pixels);
+        using var image = Image.Load<Rgba32>(png);
+        Assert.Equal(size, image.Width);
+        Assert.Equal(size, image.Height);
+        var pixels = new byte[size * size * 4];
+        image.CopyPixelDataTo(pixels);
         for (var index = 0; index < size * size; index++) Assert.Equal(expected, pixels.AsSpan(index * 4, 4).ToArray());
     }
 
@@ -160,6 +177,7 @@ public sealed class SceneGltfAuthoredMipTests
             mips.Add(new SceneImageMipLevel(2, 2, Png(2, [7, 211, 83, 61])));
             if (!partial) mips.Add(new SceneImageMipLevel(1, 1, Png(1, [19, 41, 229, 0])));
         }
+
         var material = new SceneMaterial("surface", Vector4.One,
             new SceneTextureBinding(1, 1) { TextureCoordinateSet = 1 }, unlit: false)
         {
@@ -168,16 +186,29 @@ public sealed class SceneGltfAuthoredMipTests
         };
         return new ModelDocument("mips", "fixture", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle",
-                [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                 new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                 new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], 0,
-                additionalTextureCoordinates: [new SceneTextureCoordinates([Vector2.One, Vector2.UnitY, Vector2.UnitX],
-                    TestContext.Current.CancellationToken)])])], [material],
-            [new SceneImage("same", Png(1, [83, 109, 157, 255])),
-             new SceneImage("same", Png(4, [241, 13, 37, 127]), mipLevels: mips)],
-            [new SceneSampler(), new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat,
-                SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Nearest)]);
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle",
+                        [
+                            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                        ], [0, 1, 2], 0,
+                        additionalTextureCoordinates:
+                        [
+                            new SceneTextureCoordinates([Vector2.One, Vector2.UnitY, Vector2.UnitX],
+                                TestContext.Current.CancellationToken)
+                        ])
+                ])
+            ], [material],
+            [
+                new SceneImage("same", Png(1, [83, 109, 157, 255])),
+                new SceneImage("same", Png(4, [241, 13, 37, 127]), mipLevels: mips)
+            ],
+            [
+                new SceneSampler(), new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat,
+                    SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Nearest)
+            ]);
     }
 
     /// <summary>Encodes one known solid straight-alpha RGBA image through the maintained PNG exporter.</summary>

@@ -28,12 +28,16 @@ public sealed class ModelMemoryUsage
 
     /// <summary>The estimate used by this attempt.</summary>
     public ModelMemoryEstimate Estimate { get; }
+
     /// <summary>The sampled peak private bytes; sampling does not establish an absolute allocation bound.</summary>
     public long? PeakPrivateBytes { get; }
+
     /// <summary>The sampled peak resident bytes.</summary>
     public long? PeakWorkingSetBytes { get; }
+
     /// <summary>The minimum observed physical availability, or null when observation failed before producing a sample.</summary>
     public long? MinimumAvailableBytes { get; }
+
     /// <summary>Elapsed monotonic time before admission or before the unsuccessful attempt ended.</summary>
     public TimeSpan AdmissionWait { get; }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using static Slfx77.Multitool.Core.Models.SceneValidation;
 
 namespace Slfx77.Multitool.Core.Models;
@@ -16,7 +17,7 @@ internal static class SceneTransformChannelValidation
         cancellationToken.ThrowIfCancellationRequested();
         if (!Enum.IsDefined(track.State)) Fail("Unknown animation channel state.");
         if (!Enum.IsDefined(track.Interpolation)) Fail("Unsupported transform interpolation.");
-        if (track.Interpolation is (SceneInterpolation.GamebryoCounterWarpedNlerp or SceneInterpolation.GamebryoSquad) &&
+        if (track.Interpolation is SceneInterpolation.GamebryoCounterWarpedNlerp or SceneInterpolation.GamebryoSquad &&
             (track.Property != SceneTransformProperty.Rotation || track.State != SceneAnimationChannelState.Keyed))
             Fail("Gamebryo rotation interpolation requires a keyed quaternion rotation channel.");
         if (track.Interpolation == SceneInterpolation.GamebryoSquad)
@@ -26,6 +27,7 @@ internal static class SceneTransformChannelValidation
         }
         else if (track.GamebryoSquadPolicy is not null)
             Fail("A Gamebryo Squad normalization policy cannot be attached to another interpolation.");
+
         var width = track.Property == SceneTransformProperty.Rotation ? 4 : 3;
         if (track.StaticValue is { } value) ValidateStatic(value, width);
         if (track.State != SceneAnimationChannelState.Keyed)
@@ -39,16 +41,20 @@ internal static class SceneTransformChannelValidation
                 Fail("A constant transform channel requires its complete static value.");
             return;
         }
+
         SceneTbcTrackValidation.Validate(track.Interpolation, track.Times.Count, width,
             track.TbcParameters, track.TbcEndpoints, cancellationToken);
         if (track.Interpolation == SceneInterpolation.Tbc && track.Property == SceneTransformProperty.Rotation)
-            Fail("TBC quaternion rotation requires a quaternion-specific curve; component TBC is not a Squad approximation.");
+            Fail(
+                "TBC quaternion rotation requires a quaternion-specific curve; component TBC is not a Squad approximation.");
         if (track.Interpolation == SceneInterpolation.BSpline)
         {
-            if (track.Spline is null || track.Spline.ComponentCount != width || track.Times.Count != 0 || track.Values.Count != 0)
+            if (track.Spline is null || track.Spline.ComponentCount != width || track.Times.Count != 0 ||
+                track.Values.Count != 0)
                 Fail("A keyed B-spline transform requires an exact-width source curve and no expanded key arrays.");
             return;
         }
+
         if (track.Spline is not null) Fail("Only keyed B-spline interpolation can carry B-spline controls.");
         // Its ordinary key-major layout is shared with linear keys, but its quaternion sampling policy is not.
         var componentLayout = track.Interpolation switch
@@ -75,6 +81,7 @@ internal static class SceneTransformChannelValidation
             if (!float.IsFinite(value)) Fail("Static transform values must be finite.");
             squared += (double)value * value;
         }
+
         if (width == 4 && squared == 0) Fail("A static rotation cannot be a zero quaternion.");
     }
 }

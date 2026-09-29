@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -22,7 +23,9 @@ internal static class ModelGltfSourceTangentBounds
     internal static bool TryError(IReadOnlyList<float> times, IReadOnlyList<float> values, int width,
         SceneInterpolation interpolation, IReadOnlyList<SceneTbcParameters>? parameters,
         SceneTbcEndpointTangents? endpoints, bool rotation,
-        out double componentError, out double angularError, CancellationToken token) =>
-        SceneSourceTangentBounds.TryError(times, values, width, interpolation, parameters, endpoints,
+        out double componentError, out double angularError, CancellationToken token)
+    {
+        return SceneSourceTangentBounds.TryError(times, values, width, interpolation, parameters, endpoints,
             rotation, out componentError, out angularError, token);
+    }
 }

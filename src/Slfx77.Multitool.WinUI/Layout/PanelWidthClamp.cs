@@ -1,3 +1,4 @@
+using Windows.Foundation;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -20,13 +21,13 @@ public sealed class PanelWidthClamp : IDisposable
     private readonly ColumnDefinition _left;
     private readonly ColumnDefinition _middle;
     private readonly ColumnDefinition? _right;
-    private bool _updating;
     private bool _disposed;
+    private bool _updating;
 
     /// <summary>
-    /// Keeps a pixel-sized left panel and a star-sized preview inside their allocated layout slots.
-    /// The left column only shrinks, down to its declared minimum; widening remains a splitter action.
-    /// The caller must choose column minima whose sum fits the smallest supported content area.
+    ///     Keeps a pixel-sized left panel and a star-sized preview inside their allocated layout slots.
+    ///     The left column only shrinks, down to its declared minimum; widening remains a splitter action.
+    ///     The caller must choose column minima whose sum fits the smallest supported content area.
     /// </summary>
     /// <param name="grid">The two-pane grid, including any splitter columns.</param>
     /// <param name="left">The pixel-sized column that yields width when space is constrained.</param>
@@ -69,20 +70,20 @@ public sealed class PanelWidthClamp : IDisposable
         grid.LayoutUpdated += OnLayoutUpdated;
     }
 
-    /// <summary>Applies the existing width calculation after native layout while this owner remains active.</summary>
-    /// <param name="sender">The native layout-event sender.</param>
-    /// <param name="args">The framework layout notification.</param>
-    private void OnLayoutUpdated(object? sender, object args)
-    {
-        if (!_disposed) Apply();
-    }
-
     /// <summary>Detaches the one native layout subscription without restoring or otherwise changing column widths.</summary>
     public void Dispose()
     {
         if (_disposed) return;
         _disposed = true;
         _grid.LayoutUpdated -= OnLayoutUpdated;
+    }
+
+    /// <summary>Applies the existing width calculation after native layout while this owner remains active.</summary>
+    /// <param name="sender">The native layout-event sender.</param>
+    /// <param name="args">The framework layout notification.</param>
+    private void OnLayoutUpdated(object? sender, object args)
+    {
+        if (!_disposed) Apply();
     }
 
     /// <summary>Shrinks side columns toward their minima when the available window width decreases.</summary>
@@ -132,9 +133,9 @@ public sealed class PanelWidthClamp : IDisposable
     }
 
     /// <summary>
-    /// Finds the visible column allocation without trusting an inflated DesiredSize or ActualWidth.
-    /// Each ancestor's parent-assigned slot constrains the right edge independently, so shell margins
-    /// and content padding remain respected even when a child minimum overflows its own slot.
+    ///     Finds the visible column allocation without trusting an inflated DesiredSize or ActualWidth.
+    ///     Each ancestor's parent-assigned slot constrains the right edge independently, so shell margins
+    ///     and content padding remain respected even when a child minimum overflows its own slot.
     /// </summary>
     /// <returns>The finite width available for columns, excluding this grid's padding and border.</returns>
     private double AvailableColumnWidth()
@@ -148,10 +149,11 @@ public sealed class PanelWidthClamp : IDisposable
             if (slot.Width <= 0 || !double.IsFinite(slot.Width)) continue;
             var inset = RightContentInset(element);
             var edge = parent.TransformToVisual(null).TransformPoint(
-                new Windows.Foundation.Point(slot.Right - element.Margin.Right - inset, slot.Top)).X;
+                new Point(slot.Right - element.Margin.Right - inset, slot.Top)).X;
             right = Math.Min(right, edge);
         }
-        var left = _grid.TransformToVisual(null).TransformPoint(new Windows.Foundation.Point(
+
+        var left = _grid.TransformToVisual(null).TransformPoint(new Point(
             _grid.Padding.Left + _grid.BorderThickness.Left, 0)).X;
         return right - left;
     }
@@ -159,12 +161,15 @@ public sealed class PanelWidthClamp : IDisposable
     /// <summary>Reads public content insets without inspecting or replacing native control templates.</summary>
     /// <param name="element">An ancestor that may reserve space inside its arranged bounds.</param>
     /// <returns>The right padding and border that precede the ancestor's content edge.</returns>
-    private static double RightContentInset(FrameworkElement element) => element switch
+    private static double RightContentInset(FrameworkElement element)
     {
-        Grid grid => grid.Padding.Right + grid.BorderThickness.Right,
-        Border border => border.Padding.Right + border.BorderThickness.Right,
-        Control control => control.Padding.Right + control.BorderThickness.Right,
-        ContentPresenter presenter => presenter.Padding.Right + presenter.BorderThickness.Right,
-        _ => 0
-    };
+        return element switch
+        {
+            Grid grid => grid.Padding.Right + grid.BorderThickness.Right,
+            Border border => border.Padding.Right + border.BorderThickness.Right,
+            Control control => control.Padding.Right + control.BorderThickness.Right,
+            ContentPresenter presenter => presenter.Padding.Right + presenter.BorderThickness.Right,
+            _ => 0
+        };
+    }
 }

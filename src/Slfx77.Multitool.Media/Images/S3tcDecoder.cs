@@ -4,9 +4,13 @@ using Slfx77.Multitool.Core.Media;
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Decodes one bounded S3TC image into independently owned straight-alpha RGBA8 pixels.</summary>
-/// <remarks>Blocks are stored left to right, then top to bottom, including complete blocks at partial image edges.
-/// RGB565 expansion and color or alpha interpolation use integer arithmetic without color-space conversion or premultiplication.
-/// The compressed source is borrowed only until the call returns; the resulting image retains its newly allocated pixel array.</remarks>
+/// <remarks>
+///     Blocks are stored left to right, then top to bottom, including complete blocks at partial image edges.
+///     RGB565 expansion and color or alpha interpolation use integer arithmetic without color-space conversion or
+///     premultiplication.
+///     The compressed source is borrowed only until the call returns; the resulting image retains its newly allocated
+///     pixel array.
+/// </remarks>
 public static class S3tcDecoder
 {
     private const int ComponentCount = 4;
@@ -32,10 +36,16 @@ public static class S3tcDecoder
     /// <param name="height">The positive decoded image height.</param>
     /// <param name="format">The explicit supported block layout and color policy.</param>
     /// <param name="maximumDecodedBytes">The positive inclusive byte budget for the newly allocated RGBA8 pixels.</param>
-    /// <param name="cancellationToken">Cancellation checked before admission, on each block row, every 256 blocks and before returning.</param>
+    /// <param name="cancellationToken">
+    ///     Cancellation checked before admission, on each block row, every 256 blocks and before
+    ///     returning.
+    /// </param>
     /// <returns>A top-left-origin image backed by newly allocated pixels that do not retain the compressed source.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A dimension or budget is not positive, or the format is unknown.</exception>
-    /// <exception cref="InvalidDataException">The encoded extent is not exact, or decoded pixels exceed the budget or managed array limit.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     The encoded extent is not exact, or decoded pixels exceed the budget or managed
+    ///     array limit.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Decoding was canceled; no partial image is returned.</exception>
     public static DecodedImage Decode(ReadOnlySpan<byte> pixels, int width, int height, S3tcFormat format,
         long maximumDecodedBytes = 256L * 1024 * 1024, CancellationToken cancellationToken = default)
@@ -50,7 +60,8 @@ public static class S3tcDecoder
         if (decodedLength > maximumDecodedBytes)
             throw new InvalidDataException("The decoded S3TC image exceeds the decoded-pixel budget.");
         if (pixels.Length != encodedLength)
-            throw new InvalidDataException($"The S3TC image has {pixels.Length} encoded bytes, expected {encodedLength}.");
+            throw new InvalidDataException(
+                $"The S3TC image has {pixels.Length} encoded bytes, expected {encodedLength}.");
 
         cancellationToken.ThrowIfCancellationRequested();
         var rgba = new byte[decodedLength];
@@ -112,12 +123,15 @@ public static class S3tcDecoder
     /// <param name="format">The explicit block layout.</param>
     /// <returns>Eight bytes for BC1 or sixteen bytes for BC2 and BC3.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The format value is unknown.</exception>
-    private static int GetBlockBytes(S3tcFormat format) => format switch
+    private static int GetBlockBytes(S3tcFormat format)
     {
-        S3tcFormat.Bc1FourColor or S3tcFormat.Bc1PunchThroughAlpha => 8,
-        S3tcFormat.Bc2 or S3tcFormat.Bc3 => 16,
-        _ => throw new ArgumentOutOfRangeException(nameof(format), format, "The S3TC format is unknown.")
-    };
+        return format switch
+        {
+            S3tcFormat.Bc1FourColor or S3tcFormat.Bc1PunchThroughAlpha => 8,
+            S3tcFormat.Bc2 or S3tcFormat.Bc3 => 16,
+            _ => throw new ArgumentOutOfRangeException(nameof(format), format, "The S3TC format is unknown.")
+        };
+    }
 
     /// <summary>Expands RGB565 endpoints and constructs the exact integer color palette for one block.</summary>
     /// <param name="block">The eight-byte color block, excluding any separate alpha data.</param>
@@ -183,6 +197,7 @@ public static class S3tcDecoder
                          ((second >> shift) & 0xff) * (uint)secondWeight) / (uint)divisor;
             result |= value << shift;
         }
+
         return result;
     }
 }

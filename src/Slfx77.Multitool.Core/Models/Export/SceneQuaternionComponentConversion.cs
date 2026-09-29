@@ -1,23 +1,24 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Converts ordinary quaternion sampling to normalized component STEP or LINEAR interpolation.</summary>
 /// <remarks>
-/// This is an angular approximation of Core's ordinary .NET 10 Quaternion.Slerp followed by normalization,
-/// not a change to the source keys. LINEAR retains authored quaternion amplitudes; normalizing its endpoints
-/// first would change the source curve. A destination must interpolate all four components at the same time
-/// and normalize the resulting quaternion. Components are XYZW; destination-specific reordering is external.
-/// The continuous certificate assumes IEEE Float32 arithmetic, .NET 10 Slerp's dot/sign/near-coincident branch,
-/// and MathF.Sin with at most four ulps of error on [0, pi/2 + 0.001]. It uses the actual Float32 Acos result,
-/// not an assumed exact transcendental angle. The source and destination interpolation fractions must differ
-/// from their exact fractions by at most four Float32 unit roundoffs. This includes Core's double-time quotient
-/// rounded to float and ordinary Float32 component interpolation at the same representable input time.
-/// Key times are exact retained Float32 values; inserted keys are sampled at their actual rounded times.
-/// Any frame mapping or playback-input quantization is the destination writer's separate responsibility.
-/// Signed source seconds are accepted by this numeric helper. Document validation separately requires an
-/// explicit clock for signed ordinary source tracks; numeric conversion does not relax that structural rule.
+///     This is an angular approximation of Core's ordinary .NET 10 Quaternion.Slerp followed by normalization,
+///     not a change to the source keys. LINEAR retains authored quaternion amplitudes; normalizing its endpoints
+///     first would change the source curve. A destination must interpolate all four components at the same time
+///     and normalize the resulting quaternion. Components are XYZW; destination-specific reordering is external.
+///     The continuous certificate assumes IEEE Float32 arithmetic, .NET 10 Slerp's dot/sign/near-coincident branch,
+///     and MathF.Sin with at most four ulps of error on [0, pi/2 + 0.001]. It uses the actual Float32 Acos result,
+///     not an assumed exact transcendental angle. The source and destination interpolation fractions must differ
+///     from their exact fractions by at most four Float32 unit roundoffs. This includes Core's double-time quotient
+///     rounded to float and ordinary Float32 component interpolation at the same representable input time.
+///     Key times are exact retained Float32 values; inserted keys are sampled at their actual rounded times.
+///     Any frame mapping or playback-input quantization is the destination writer's separate responsibility.
+///     Signed source seconds are accepted by this numeric helper. Document validation separately requires an
+///     explicit clock for signed ordinary source tracks; numeric conversion does not relax that structural rule.
 /// </remarks>
 public static class SceneQuaternionComponentConversion
 {
@@ -37,14 +38,20 @@ public static class SceneQuaternionComponentConversion
     /// <param name="values">Immutable key-major XYZW components, with four finite components per nonzero quaternion.</param>
     /// <param name="interpolation">Ordinary STEP or shortest-path LINEAR quaternion interpolation.</param>
     /// <param name="cancellationToken">Cancels validation and every bounded proof traversal step.</param>
-    /// <returns>The conservative maximum admitted-leaf angular error in degrees, bounded by 0.1 under the class's
-    /// runtime premises. STEP and singleton curves return zero. No output-sized key arrays are allocated.</returns>
+    /// <returns>
+    ///     The conservative maximum admitted-leaf angular error in degrees, bounded by 0.1 under the class's
+    ///     runtime premises. STEP and singleton curves return zero. No output-sized key arrays are allocated.
+    /// </returns>
     /// <exception cref="ArgumentNullException">A required input is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Interpolation is outside STEP and LINEAR.</exception>
     /// <exception cref="ArgumentException">Key shape, times or finite nonzero quaternion values are invalid.</exception>
-    /// <exception cref="NotSupportedException">The same source, output-key, work, runtime or Float32-time bounds as Lower cannot be met.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     The same source, output-key, work, runtime or Float32-time bounds as Lower
+    ///     cannot be met.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Analysis was canceled; no partial certificate is returned.</exception>
-    public static double Analyze(IReadOnlyList<float> times, IReadOnlyList<float> values, SceneInterpolation interpolation,
+    public static double Analyze(IReadOnlyList<float> times, IReadOnlyList<float> values,
+        SceneInterpolation interpolation,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -60,20 +67,29 @@ public static class SceneQuaternionComponentConversion
     }
 
     /// <summary>Creates independent component keys with a conservative analytic angular certificate.</summary>
-    /// <param name="times">Immutable finite, strictly increasing Float32 source seconds, including signed times; at least one key.</param>
+    /// <param name="times">
+    ///     Immutable finite, strictly increasing Float32 source seconds, including signed times; at least one
+    ///     key.
+    /// </param>
     /// <param name="values">Immutable key-major XYZW components, with four finite components per nonzero quaternion.</param>
     /// <param name="interpolation">Ordinary STEP or shortest-path LINEAR quaternion interpolation.</param>
     /// <param name="cancellationToken">Cancels validation, proof traversal and publication.</param>
-    /// <returns>Independent times and components; singleton and STEP values are safely normalized and preserve signs.
-    /// Multi-key LINEAR retains amplitudes, chooses continuous equivalent signs and may insert keys.</returns>
+    /// <returns>
+    ///     Independent times and components; singleton and STEP values are safely normalized and preserve signs.
+    ///     Multi-key LINEAR retains amplitudes, chooses continuous equivalent signs and may insert keys.
+    /// </returns>
     /// <exception cref="ArgumentNullException">A required input is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Interpolation is outside STEP and LINEAR.</exception>
     /// <exception cref="ArgumentException">Key shape, times or finite nonzero quaternion values are invalid.</exception>
-    /// <exception cref="NotSupportedException">A multi-key LINEAR quaternion length is outside [0.5,2], runtime
-    /// arithmetic leaves the proved domain, keys exceed 65,536, or Float32 time precision cannot prove the bound.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     A multi-key LINEAR quaternion length is outside [0.5,2], runtime
+    ///     arithmetic leaves the proved domain, keys exceed 65,536, or Float32 time precision cannot prove the bound.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Conversion was canceled; no partial result is returned.</exception>
-    /// <remarks>Proof visits at most 131,072 subdivision nodes per pass, with depth at most 32. A counting pass
-    /// precedes allocation; returned numeric storage is at most 1.25 MiB. No dense sampling establishes admission.</remarks>
+    /// <remarks>
+    ///     Proof visits at most 131,072 subdivision nodes per pass, with depth at most 32. A counting pass
+    ///     precedes allocation; returned numeric storage is at most 1.25 MiB. No dense sampling establishes admission.
+    /// </remarks>
     public static (float[] Times, float[] Values, SceneInterpolation Interpolation) Lower(
         IReadOnlyList<float> times, IReadOnlyList<float> values, SceneInterpolation interpolation,
         CancellationToken cancellationToken = default)
@@ -103,19 +119,21 @@ public static class SceneQuaternionComponentConversion
         if (interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear))
             throw new ArgumentOutOfRangeException(nameof(interpolation));
         if (times.Count == 0 || (long)times.Count * 4 != values.Count)
-            throw new ArgumentException("Quaternion times and XYZW values require complete nonempty keys.", nameof(values));
+            throw new ArgumentException("Quaternion times and XYZW values require complete nonempty keys.",
+                nameof(values));
         if (times.Count > MaximumKeys) throw KeyLimit();
         for (var key = 0; key < times.Count; key++)
         {
             token.ThrowIfCancellationRequested();
-            if (!float.IsFinite(times[key]) || key > 0 && times[key] <= times[key - 1])
+            if (!float.IsFinite(times[key]) || (key > 0 && times[key] <= times[key - 1]))
                 throw new ArgumentException("Quaternion times must be finite and strictly increasing.", nameof(times));
             var value = Read(values, key);
             var norm = Length(value);
             if (!Finite(value) || !(norm > 0))
                 throw new ArgumentException("Quaternion values must be finite and nonzero.", nameof(values));
             if (times.Count > 1 && interpolation == SceneInterpolation.Linear && (norm < .5 || norm > 2))
-                throw new NotSupportedException("Certified component LINEAR conversion requires quaternion lengths in [0.5,2]; authored amplitudes are not discarded.");
+                throw new NotSupportedException(
+                    "Certified component LINEAR conversion requires quaternion lengths in [0.5,2]; authored amplitudes are not discarded.");
         }
     }
 
@@ -145,6 +163,7 @@ public static class SceneQuaternionComponentConversion
                 var span = new SourceSpan(times[key - 1], times[key], first, last);
                 Emit(span, span.Start, span.Stop, last, 0, output, ref work, token);
             }
+
             first = last;
             originalFirst = originalLast;
         }
@@ -172,42 +191,58 @@ public static class SceneQuaternionComponentConversion
             output.Add(stop, endpoint, error);
             return;
         }
+
         var middle = (float)(((double)start + stop) / 2);
         if (depth >= MaximumDepth || !(middle > start && middle < stop))
-            throw new NotSupportedException("Float32 quaternion key times cannot certify the continuous 0.1-degree component interpolation bound.");
+            throw new NotSupportedException(
+                "Float32 quaternion key times cannot certify the continuous 0.1-degree component interpolation bound.");
         var amount = (float)(((double)middle - source.Start) / ((double)source.Stop - source.Start));
         var value = Quaternion.Slerp(source.First, source.Last, amount);
         if (!Finite(value) || !(Length(value) >= source.NormFloor))
-            throw new NotSupportedException("Quaternion Slerp evaluation left the certified finite nonzero runtime domain.");
+            throw new NotSupportedException(
+                "Quaternion Slerp evaluation left the certified finite nonzero runtime domain.");
         Emit(source, start, middle, value, depth + 1, output, ref work, token);
         Emit(source, middle, stop, endpoint, depth + 1, output, ref work, token);
     }
 
     /// <summary>Reads an authored quaternion without changing its magnitude or sign.</summary>
-    private static Quaternion Read(IReadOnlyList<float> values, int key) =>
-        new(values[key * 4], values[key * 4 + 1], values[key * 4 + 2], values[key * 4 + 3]);
+    private static Quaternion Read(IReadOnlyList<float> values, int key)
+    {
+        return new Quaternion(values[key * 4], values[key * 4 + 1], values[key * 4 + 2], values[key * 4 + 3]);
+    }
 
     /// <summary>Checks component finiteness without Float32 squared-length overflow.</summary>
-    private static bool Finite(Quaternion value) =>
-        float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z) && float.IsFinite(value.W);
+    private static bool Finite(Quaternion value)
+    {
+        return float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z) && float.IsFinite(value.W);
+    }
 
     /// <summary>Computes a safe double norm for every finite Float32 vector, including subnormal keys.</summary>
-    private static double Length(Quaternion value) => Math.Sqrt((double)value.X * value.X + (double)value.Y * value.Y +
-        (double)value.Z * value.Z + (double)value.W * value.W);
+    private static double Length(Quaternion value)
+    {
+        return Math.Sqrt((double)value.X * value.X + (double)value.Y * value.Y +
+                         (double)value.Z * value.Z + (double)value.W * value.W);
+    }
 
     /// <summary>Matches Core's double-length normalization for held quaternion values.</summary>
     private static Quaternion Normalize(Quaternion value)
     {
         var norm = Length(value);
-        return new((float)(value.X / norm), (float)(value.Y / norm), (float)(value.Z / norm), (float)(value.W / norm));
+        return new Quaternion((float)(value.X / norm), (float)(value.Y / norm), (float)(value.Z / norm),
+            (float)(value.W / norm));
     }
 
     /// <summary>Rounds a nonnegative certificate operation outward.</summary>
-    private static double Up(double value) => Math.BitIncrement(value);
+    private static double Up(double value)
+    {
+        return Math.BitIncrement(value);
+    }
 
     /// <summary>Reports the shared source/output bound without returning truncated keys.</summary>
-    private static NotSupportedException KeyLimit() =>
-        new("Quaternion component conversion exceeds 65,536 source or output keys.");
+    private static NotSupportedException KeyLimit()
+    {
+        return new NotSupportedException("Quaternion component conversion exceeds 65,536 source or output keys.");
+    }
 
     /// <summary>Retains an original source segment and conservative continuous arithmetic bounds.</summary>
     private readonly struct SourceSpan
@@ -215,7 +250,10 @@ public static class SceneQuaternionComponentConversion
         /// <summary>Derives analytic curvature, positive normalization floor and Float32 error allowance.</summary>
         internal SourceSpan(float start, float stop, Quaternion first, Quaternion last)
         {
-            Start = start; Stop = stop; First = first; Last = last;
+            Start = start;
+            Stop = stop;
+            First = first;
+            Last = last;
             var firstNorm = Length(first);
             var lastNorm = Length(last);
             // The 1e-12 margin dominates the bounded double norm evaluation error.
@@ -230,10 +268,12 @@ public static class SceneQuaternionComponentConversion
                 var endpointScale = Math.Sin(omega) * inverseSine;
                 if (!float.IsFinite(omega) || omega <= 0 || omega > Math.PI / 2 + .001 ||
                     !float.IsFinite(inverseSine) || endpointScale < .99999 || endpointScale > 1.00001)
-                    throw new NotSupportedException("Quaternion Slerp coefficients leave the certified trigonometric domain.");
+                    throw new NotSupportedException(
+                        "Quaternion Slerp coefficients leave the certified trigonometric domain.");
                 // Positive sine weights sum to less than 2, so |r| <= 2*maximum and |r''| <= omega^2*2*maximum.
                 SecondDerivative = Up(Up((double)omega * omega) * Up(2 * maximum));
             }
+
             // Each source evaluation (including time/argument/trig/product rounding) has vector radius <=128u*M.
             // Rounded endpoints cost another 128u*M; destination Float32 lerp costs <=64u*M. Four-ulp sine
             // error is relative (with subnormal absolute rounding), and omega/sin(omega)<1.572 in this domain.
@@ -245,16 +285,22 @@ public static class SceneQuaternionComponentConversion
 
         /// <summary>The unchanged Float32 source start.</summary>
         internal float Start { get; }
+
         /// <summary>The unchanged Float32 source stop.</summary>
         internal float Stop { get; }
+
         /// <summary>The original first quaternion with the running equivalent sign.</summary>
         internal Quaternion First { get; }
+
         /// <summary>The original last quaternion with the source-selected equivalent sign.</summary>
         internal Quaternion Last { get; }
+
         /// <summary>A lower bound on the common projection throughout normalized comparison.</summary>
         internal double NormFloor { get; }
+
         /// <summary>An upper bound on the raw reference's second derivative in original segment units.</summary>
         internal double SecondDerivative { get; }
+
         /// <summary>A raw-vector radius for source evaluation, emitted endpoints and destination evaluation.</summary>
         internal double RoundingRadius { get; }
     }
@@ -262,11 +308,13 @@ public static class SceneQuaternionComponentConversion
     /// <summary>Counts or publishes complete keys with identical allocation and ordering guards.</summary>
     private sealed class Output(float[]? times, float[]? values)
     {
+        private float _lastTime;
+
         /// <summary>The completed key count.</summary>
         internal int Count { get; private set; }
+
         /// <summary>The maximum bound of the admitted predecessor intervals, zero for held keys.</summary>
         internal double MaximumErrorRadians { get; private set; }
-        private float _lastTime;
 
         /// <summary>Adds one complete key only after its continuous predecessor has been admitted.</summary>
         internal void Add(float time, Quaternion value, double errorRadians = 0)
@@ -279,9 +327,12 @@ public static class SceneQuaternionComponentConversion
                 if (Count >= times.Length)
                     throw new InvalidOperationException("Quaternion conversion inputs changed during traversal.");
                 times[Count] = time;
-                values[4 * Count] = value.X; values[4 * Count + 1] = value.Y;
-                values[4 * Count + 2] = value.Z; values[4 * Count + 3] = value.W;
+                values[4 * Count] = value.X;
+                values[4 * Count + 1] = value.Y;
+                values[4 * Count + 2] = value.Z;
+                values[4 * Count + 3] = value.W;
             }
+
             Count++;
             _lastTime = time;
             MaximumErrorRadians = Math.Max(MaximumErrorRadians, errorRadians);

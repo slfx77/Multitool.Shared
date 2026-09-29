@@ -1,23 +1,25 @@
 namespace Slfx77.Multitool.Core.Lifetime;
 
 /// <summary>Owns bounded contiguous ranges until their exact leases are returned on the creating thread.</summary>
-/// <remarks>No execution or completion proof is inferred. A lease used by submitted work must remain
-/// owned until the caller proves retirement, for example through SubmissionResourceRetirement.
-/// Metadata grows with peak concurrent allocations and free intervals, remains bounded by capacity,
-/// and does not grow with the total number of historical allocations.
-/// With F free intervals, first-fit lookup is O(log F) for one unit and O(F + log F) for larger ranges;
-/// returning a range coalesces adjacent intervals in O(log F), with amortized hash-table growth.</remarks>
+/// <remarks>
+///     No execution or completion proof is inferred. A lease used by submitted work must remain
+///     owned until the caller proves retirement, for example through SubmissionResourceRetirement.
+///     Metadata grows with peak concurrent allocations and free intervals, remains bounded by capacity,
+///     and does not grow with the total number of historical allocations.
+///     With F free intervals, first-fit lookup is O(log F) for one unit and O(F + log F) for larger ranges;
+///     returning a range coalesces adjacent intervals in O(log F), with amortized hash-table growth.
+/// </remarks>
 public sealed class ResourceRangePool : IDisposable
 {
-    private readonly int _threadId = Environment.CurrentManagedThreadId;
-    private readonly int _capacity;
-    private readonly SortedDictionary<int, int> _freeRanges = [];
-    private readonly Dictionary<int, int> _freeEnds = [];
     private readonly HashSet<ResourceRangeLease> _allocations = new(ReferenceEqualityComparer.Instance);
+    private readonly int _capacity;
+    private readonly Dictionary<int, int> _freeEnds = [];
+    private readonly SortedDictionary<int, int> _freeRanges = [];
+    private readonly int _threadId = Environment.CurrentManagedThreadId;
     private int _allocatedCount;
-    private int _peakAllocatedCount;
-    private long _generation;
     private bool _disposed;
+    private long _generation;
+    private int _peakAllocatedCount;
 
     /// <summary>Creates an initially free range pool on the current managed thread.</summary>
     /// <param name="capacity">Positive number of addressable units, indexed from zero.</param>
@@ -32,35 +34,88 @@ public sealed class ResourceRangePool : IDisposable
 
     /// <summary>Gets the fixed number of addressable units, including after the pool closes.</summary>
     /// <exception cref="InvalidOperationException">Access is outside the creating thread.</exception>
-    public int Capacity { get { VerifyAccess(); return _capacity; } }
+    public int Capacity
+    {
+        get
+        {
+            VerifyAccess();
+            return _capacity;
+        }
+    }
 
     /// <summary>Gets the number of units held by live leases; closing the pool resets this count to zero.</summary>
     /// <exception cref="InvalidOperationException">Access is outside the creating thread.</exception>
-    public int AllocatedCount { get { VerifyAccess(); return _allocatedCount; } }
+    public int AllocatedCount
+    {
+        get
+        {
+            VerifyAccess();
+            return _allocatedCount;
+        }
+    }
 
     /// <summary>Gets the number of live leases; closing the pool resets this count to zero.</summary>
     /// <exception cref="InvalidOperationException">Access is outside the creating thread.</exception>
-    public int AllocationCount { get { VerifyAccess(); return _allocations.Count; } }
+    public int AllocationCount
+    {
+        get
+        {
+            VerifyAccess();
+            return _allocations.Count;
+        }
+    }
 
     /// <summary>Gets the highest simultaneously allocated unit count, retained after the pool closes.</summary>
     /// <exception cref="InvalidOperationException">Access is outside the creating thread.</exception>
-    public int PeakAllocatedCount { get { VerifyAccess(); return _peakAllocatedCount; } }
+    public int PeakAllocatedCount
+    {
+        get
+        {
+            VerifyAccess();
+            return _peakAllocatedCount;
+        }
+    }
+
+    /// <summary>Closes the pool and invalidates every outstanding lease without establishing execution retirement.</summary>
+    /// <exception cref="InvalidOperationException">Access is outside the creating thread.</exception>
+    /// <remarks>
+    ///     The caller must first retire all work that can use these ranges. Same-thread disposal
+    ///     is idempotent. Returned or outstanding leases may subsequently be disposed harmlessly, but their
+    ///     range properties are invalid. Capacity and peak statistics remain readable.
+    /// </remarks>
+    public void Dispose()
+    {
+        VerifyAccess();
+        if (_disposed) return;
+        _disposed = true;
+        _allocations.Clear();
+        _freeRanges.Clear();
+        _freeEnds.Clear();
+        _allocatedCount = 0;
+    }
 
     /// <summary>Owns the first contiguous free interval large enough for the requested number of units.</summary>
     /// <param name="count">Positive unit count no greater than Capacity.</param>
     /// <returns>A new, exact-identity lease with a monotonically increasing generation.</returns>
     /// <exception cref="ArgumentOutOfRangeException">Count is not positive or exceeds capacity.</exception>
-    /// <exception cref="InvalidOperationException">Access is on another thread, no contiguous interval fits, or generation identities are exhausted.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Access is on another thread, no contiguous interval fits, or generation
+    ///     identities are exhausted.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">The pool is closed.</exception>
-    /// <remarks>Rejected requests do not change allocation counts, generations, or live leases. No range
-    /// is evicted to satisfy a request. Single-unit allocation takes the first free interval; larger
-    /// requests scan free intervals in ascending start order, not individual addressable units.</remarks>
+    /// <remarks>
+    ///     Rejected requests do not change allocation counts, generations, or live leases. No range
+    ///     is evicted to satisfy a request. Single-unit allocation takes the first free interval; larger
+    ///     requests scan free intervals in ascending start order, not individual addressable units.
+    /// </remarks>
     public ResourceRangeLease Allocate(int count)
     {
         VerifyOpen();
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
-        if (count > _capacity) throw new ArgumentOutOfRangeException(nameof(count), "A range cannot exceed pool capacity.");
-        if (_generation == long.MaxValue) throw new InvalidOperationException("Range allocation generations are exhausted.");
+        if (count > _capacity)
+            throw new ArgumentOutOfRangeException(nameof(count), "A range cannot exceed pool capacity.");
+        if (_generation == long.MaxValue)
+            throw new InvalidOperationException("Range allocation generations are exhausted.");
         if (count > _capacity - _allocatedCount)
             throw new InvalidOperationException("The pool does not have enough free units.");
 
@@ -81,6 +136,7 @@ public sealed class ResourceRangePool : IDisposable
         {
             _freeEnds.Remove(end);
         }
+
         _freeRanges.Remove(range.Key);
         _allocations.Add(lease);
         _generation = generation;
@@ -99,24 +155,10 @@ public sealed class ResourceRangePool : IDisposable
     {
         VerifyOpen();
         ArgumentNullException.ThrowIfNull(lease);
-        if (!lease.BelongsTo(this)) throw new ArgumentException("The range lease belongs to another pool.", nameof(lease));
-        if (!_allocations.Contains(lease)) throw new ObjectDisposedException(nameof(ResourceRangeLease), "The range lease has been returned.");
-    }
-
-    /// <summary>Closes the pool and invalidates every outstanding lease without establishing execution retirement.</summary>
-    /// <exception cref="InvalidOperationException">Access is outside the creating thread.</exception>
-    /// <remarks>The caller must first retire all work that can use these ranges. Same-thread disposal
-    /// is idempotent. Returned or outstanding leases may subsequently be disposed harmlessly, but their
-    /// range properties are invalid. Capacity and peak statistics remain readable.</remarks>
-    public void Dispose()
-    {
-        VerifyAccess();
-        if (_disposed) return;
-        _disposed = true;
-        _allocations.Clear();
-        _freeRanges.Clear();
-        _freeEnds.Clear();
-        _allocatedCount = 0;
+        if (!lease.BelongsTo(this))
+            throw new ArgumentException("The range lease belongs to another pool.", nameof(lease));
+        if (!_allocations.Contains(lease))
+            throw new ObjectDisposedException(nameof(ResourceRangeLease), "The range lease has been returned.");
     }
 
     /// <summary>Returns this pool's exact live lease and coalesces only its immediately adjacent free intervals.</summary>
@@ -126,7 +168,8 @@ public sealed class ResourceRangePool : IDisposable
     internal void Return(ResourceRangeLease lease)
     {
         VerifyAccess();
-        if (!lease.BelongsTo(this)) throw new ArgumentException("The range lease belongs to another pool.", nameof(lease));
+        if (!lease.BelongsTo(this))
+            throw new ArgumentException("The range lease belongs to another pool.", nameof(lease));
         if (_disposed || !_allocations.Contains(lease)) return;
         var start = lease.Start;
         var count = lease.Count;
@@ -155,7 +198,8 @@ public sealed class ResourceRangePool : IDisposable
     private KeyValuePair<int, int> FindRange(int count)
     {
         foreach (var range in _freeRanges)
-            if (range.Value >= count) return range;
+            if (range.Value >= count)
+                return range;
         throw new InvalidOperationException("No contiguous free range is large enough for the request.");
     }
 

@@ -1,8 +1,14 @@
 namespace Slfx77.Multitool.Core.Media;
 
 /// <summary>Host preferences for presenting one decoded video session natively.</summary>
-/// <param name="MaximumBufferedSamples">Positive number of decoded video samples the native bridge may hold ahead of the clock.</param>
-/// <param name="MaximumScaledFrameBytes">Positive ceiling on one enlarged frame; the whole scale is lowered until the frame fits.</param>
+/// <param name="MaximumBufferedSamples">
+///     Positive number of decoded video samples the native bridge may hold ahead of the
+///     clock.
+/// </param>
+/// <param name="MaximumScaledFrameBytes">
+///     Positive ceiling on one enlarged frame; the whole scale is lowered until the
+///     frame fits.
+/// </param>
 /// <param name="Loop">Whether the player restarts the movie when it ends.</param>
 public sealed record VideoPresentationOptions(
     int MaximumBufferedSamples = 2,

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
@@ -9,12 +10,24 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
-/// <summary>Checks exact extended-facing GLB carriers and explicit static-pose/culling limitations through the published writer.</summary>
+/// <summary>
+///     Checks exact extended-facing GLB carriers and explicit static-pose/culling limitations through the published
+///     writer.
+/// </summary>
 public sealed class ModelGltfExtendedBillboardTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("mt-glb-extended-billboards-").FullName;
 
-    /// <summary>Published GLB retains source-indexed declarations and exposes both losses without pretending to execute the source renderer.</summary>
+    /// <summary>Removes only this fixture's generated temporary files.</summary>
+    public void Dispose()
+    {
+        Directory.Delete(_directory, true);
+    }
+
+    /// <summary>
+    ///     Published GLB retains source-indexed declarations and exposes both losses without pretending to execute the
+    ///     source renderer.
+    /// </summary>
     [Fact]
     public async Task PublishedCarriersRetainExtendedFacingAndExplicitLosses()
     {
@@ -22,13 +35,14 @@ public sealed class ModelGltfExtendedBillboardTests : IDisposable
         const string schedule = "\tanimated locals → facing → descendants\n";
         const string culling = " draw state\r\nreflection evidence ";
         var billboard = new SceneBillboard(SceneBillboardAim.CameraPosition, null, true,
-            new(1, 2, 3), new(4, 5, 6), ulong.MaxValue, 2 * Vector3.UnitZ, 3 * Vector3.UnitY,
+            new Vector3(1, 2, 3), new Vector3(4, 5, 6), ulong.MaxValue, 2 * Vector3.UnitZ, 3 * Vector3.UnitY,
             SceneBillboardRoll.CameraSwung, null, -7 * Vector3.UnitX, .75, .03125, Math.Acos(.75),
             SceneValueProvenance.ReverseEngineered, facing, SceneValueProvenance.Authored, schedule);
         var locked = new SceneBillboard(SceneBillboardAim.CameraPosition, 5 * Vector3.UnitY, false,
             Vector3.Zero, Vector3.Zero, null, Vector3.UnitZ, Vector3.UnitY, null, SceneBillboardAxisFrame.Node);
         var source = Document([locked, billboard],
-            new(SceneReflectedFaceRule.DrawnWinding, SceneValueProvenance.ReverseEngineered, culling));
+            new SceneReflectedFaces(SceneReflectedFaceRule.DrawnWinding, SceneValueProvenance.ReverseEngineered,
+                culling));
         var writer = new ModelGlbWriter();
         var options = new ModelConvertOptions();
         var environment = await writer.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
@@ -38,7 +52,8 @@ public sealed class ModelGltfExtendedBillboardTests : IDisposable
         Assert.Equal("reflected-face-declaration-retained", reflectionRow.ReasonCode);
         Assert.Null(reflectionRow.Bounds);
         var output = Path.Combine(_directory, "extended.glb");
-        var result = await writer.WriteAsync(new(plan, output), TestContext.Current.CancellationToken);
+        var result =
+            await writer.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         var extras = JsonNode.Parse(ModelRoot.Load(output).GetJsonPreview())!["extras"]!;
         var nodes = extras["multitoolBillboard"]!["nodes"]!.AsArray();
@@ -51,8 +66,8 @@ public sealed class ModelGltfExtendedBillboardTests : IDisposable
         Assert.Equal("SourceDeclaration", stored["coordinateScope"]!.GetValue<string>());
         Assert.Equal(ulong.MaxValue, stored["rawMode"]!.GetValue<ulong>());
         Assert.Equal("CameraSwung", stored["roll"]!.GetValue<string>());
-        AssertVector(new(1, 2, 3), stored["pivot"]!);
-        AssertVector(new(4, 5, 6), stored["anchor"]!);
+        AssertVector(new Vector3(1, 2, 3), stored["pivot"]!);
+        AssertVector(new Vector3(4, 5, 6), stored["anchor"]!);
         AssertVector(2 * Vector3.UnitZ, stored["front"]!);
         AssertVector(3 * Vector3.UnitY, stored["up"]!);
         AssertVector(-7 * Vector3.UnitX, stored["reflection"]!);
@@ -71,7 +86,8 @@ public sealed class ModelGltfExtendedBillboardTests : IDisposable
         var reflected = Assert.Single(writtenRows, row => row!["featureId"]!.GetValue<string>() == "reflectedFaces")!;
         Assert.Equal("Metadata", reflected["outcome"]!.GetValue<string>());
         Assert.Equal("reflected-face-declaration-retained", reflected["reasonCode"]!.GetValue<string>());
-        var visibility = result.Fidelity.Rows.Where(row => row.FeatureId.EndsWith("/visibility", StringComparison.Ordinal)).ToArray();
+        var visibility = result.Fidelity.Rows
+            .Where(row => row.FeatureId.EndsWith("/visibility", StringComparison.Ordinal)).ToArray();
         Assert.Equal(2, visibility.Length);
         Assert.All(visibility, row =>
         {
@@ -87,41 +103,58 @@ public sealed class ModelGltfExtendedBillboardTests : IDisposable
         Assert.Equal(Matrix4x4.Identity, source.Nodes[1].LocalTransform);
     }
 
-    /// <summary>Legacy carriers do not grow inferred new fields, and absent source culling creates neither a carrier nor an admission row.</summary>
+    /// <summary>
+    ///     Legacy carriers do not grow inferred new fields, and absent source culling creates neither a carrier nor an
+    ///     admission row.
+    /// </summary>
     [Fact]
     public void ExistingCarrierDoesNotInventNewSourceRules()
     {
-        var source = Document([new(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
-            front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.Camera)]);
+        var source = Document([
+            new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
+                front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.Camera)
+        ]);
         var graph = ModelRoot.CreateModel();
         var rows = ModelGltfCarriers.Plan(source, TestContext.Current.CancellationToken);
         ModelGltfCarriers.Apply(graph, source, rows, TestContext.Current.CancellationToken);
         Assert.DoesNotContain(rows, row => row.FeatureId == "reflectedFaces");
         Assert.Null(graph.Extras!["multitoolReflectedFaces"]);
         var stored = graph.Extras["multitoolBillboard"]!["nodes"]![0]!["source"]!.AsObject();
-        foreach (var name in new[] { "lockedAxisFrame", "reflection", "planeFallbackCosine", "unfacedDistanceSquared",
-            "planeFallbackEdge", "facingProvenance", "facingEvidence", "scheduleProvenance", "scheduleEvidence" })
+        foreach (var name in new[]
+                 {
+                     "lockedAxisFrame", "reflection", "planeFallbackCosine", "unfacedDistanceSquared",
+                     "planeFallbackEdge", "facingProvenance", "facingEvidence", "scheduleProvenance", "scheduleEvidence"
+                 })
             Assert.False(stored.ContainsKey(name), name);
     }
 
-    /// <summary>Removes only this fixture's generated temporary files.</summary>
-    public void Dispose() => Directory.Delete(_directory, recursive: true);
-
     /// <summary>Builds indexed duplicate-label billboard placements over a single unchanged triangle.</summary>
-    /// <param name="billboards">The ordered source facing declarations.</param><param name="faces">Optional renderer-wide culling evidence.</param>
+    /// <param name="billboards">The ordered source facing declarations.</param>
+    /// <param name="faces">Optional renderer-wide culling evidence.</param>
     /// <returns>The portable document supplied to the actual writer.</returns>
-    private static ModelDocument Document(SceneBillboard[] billboards, SceneReflectedFaces? faces = null) =>
-        new("fixture", "extended billboards", [new SceneDefinition("scene", Enumerable.Range(0, billboards.Length))],
-            billboards.Select(billboard => new SceneNode("same", Matrix4x4.Identity, meshIndex: 0) { Billboard = billboard }),
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle", [
-                new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2])])],
-            units: new(1, SceneValueProvenance.Authored),
-            sourceBasis: new(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded)) { ReflectedFaces = faces };
+    private static ModelDocument Document(SceneBillboard[] billboards, SceneReflectedFaces? faces = null)
+    {
+        return new ModelDocument("fixture", "extended billboards",
+                [new SceneDefinition("scene", Enumerable.Range(0, billboards.Length))],
+                billboards.Select(billboard => new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)
+                    { Billboard = billboard }),
+                [
+                    new SceneMesh("mesh", [
+                        new ScenePrimitive("triangle", [
+                            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                        ], [0, 1, 2])
+                    ])
+                ],
+                units: new SceneUnits(1, SceneValueProvenance.Authored),
+                sourceBasis: new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded))
+            { ReflectedFaces = faces };
+    }
 
     /// <summary>Checks exact source vector components independently of any writer basis or root conversion.</summary>
-    /// <param name="expected">The reader-supplied vector.</param><param name="actual">The source-coordinate JSON array.</param>
+    /// <param name="expected">The reader-supplied vector.</param>
+    /// <param name="actual">The source-coordinate JSON array.</param>
     private static void AssertVector(Vector3 expected, JsonNode actual)
     {
         Assert.Equal(3, actual.AsArray().Count);

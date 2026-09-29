@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json.Serialization;
 using Slfx77.Multitool.Core.Assets;
@@ -7,13 +8,16 @@ using Slfx77.Multitool.Core.Documents;
 namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 
 /// <summary>Declares the entire model graph and closed converter set without runtime serialization discovery.</summary>
-/// <remarks>The source-generator partial declaration is the only partial type in the dump writer.
-/// List elements and manually traversed children are explicit roots because their converters intentionally
-/// hide implementation storage from ordinary property discovery.</remarks>
+/// <remarks>
+///     The source-generator partial declaration is the only partial type in the dump writer.
+///     List elements and manually traversed children are explicit roots because their converters intentionally
+///     hide implementation storage from ordinary property discovery.
+/// </remarks>
 [JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata,
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UseStringEnumConverter = true,
     DefaultIgnoreCondition = JsonIgnoreCondition.Never, MaxDepth = 128,
-    Converters = new[] {
+    Converters = new[]
+    {
         typeof(ModelDumpStringJsonConverter),
         typeof(ModelDumpImageJsonConverter),
         typeof(ModelDumpImageMipJsonConverter),

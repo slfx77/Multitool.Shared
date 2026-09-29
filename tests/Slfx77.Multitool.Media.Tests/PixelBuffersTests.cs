@@ -25,7 +25,7 @@ public sealed class PixelBuffersTests
     public void SemiTransparentPixelsUsePremultipliedBgra(int alpha, int blue, int green, int red)
     {
         byte[] rgba = [255, 64, 0, (byte)alpha];
-        Assert.Equal<byte>([(byte)blue, (byte)green, (byte)red, (byte)alpha], PixelBuffers.PremultiplyRgba(rgba));
+        Assert.Equal([(byte)blue, (byte)green, (byte)red, (byte)alpha], PixelBuffers.PremultiplyRgba(rgba));
     }
 
     /// <summary>Adjacent opaque and translucent pixels keep their original order and independent alpha.</summary>

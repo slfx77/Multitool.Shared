@@ -20,8 +20,6 @@ namespace Slfx77.Multitool.DevTools.Tests;
 /// </remarks>
 public sealed class LayeringChecksTests
 {
-    private static readonly Lazy<Task<SourceInventory>> Analyzed = new(AnalyzeFixtureAsync);
-
     private const string MediaPixels = "src/Fixture/Media/Pixels.cs";
     private const string MediaInverted = "src/Fixture/Media/Inverted.cs";
     private const string MediaHolder = "src/Fixture/Media/Holder.cs";
@@ -33,6 +31,7 @@ public sealed class LayeringChecksTests
     private const string FormatHeaderPart1 = "src/Fixture/Formats/Dds/DdsHeader.cs";
     private const string FormatHeaderPart2 = "src/Fixture/Formats/Dds/DdsHeader.Extra.cs";
     private const string Loose = "src/Fixture/Unsorted/Loose.cs";
+    private static readonly Lazy<Task<SourceInventory>> Analyzed = new(AnalyzeFixtureAsync);
 
     /// <summary>Analyzes the shared fixture repository once for every case in this class.</summary>
     private static async Task<SourceInventory> AnalyzeFixtureAsync()
@@ -280,7 +279,7 @@ public sealed class LayeringChecksTests
         Assert.DoesNotContain(Crossings(LayeringChecks.Check(inventory, Policy())),
             crossing => crossing.StartsWith("peer-isolation", StringComparison.Ordinal));
         Assert.Contains($"peer-isolation {GameOblivion} -> {GameFallout}",
-            Crossings(LayeringChecks.Check(inventory, Policy(isolatePeers: true))));
+            Crossings(LayeringChecks.Check(inventory, Policy(true))));
     }
 
     [Fact]
@@ -288,7 +287,7 @@ public sealed class LayeringChecksTests
     {
         // Both format readers sit in the format layer but under different patterns, and neither depends on the
         // other; enabling peer isolation must not invent a crossing where the source has none.
-        var crossings = Crossings(LayeringChecks.Check(await Analyzed.Value, Policy(isolatePeers: true)));
+        var crossings = Crossings(LayeringChecks.Check(await Analyzed.Value, Policy(true)));
 
         Assert.DoesNotContain(crossings,
             crossing => crossing.Contains("Formats/Nif", StringComparison.Ordinal)

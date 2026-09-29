@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Fits straight-alpha RGBA artwork using integer enlargement and alpha-weighted box reduction.</summary>
-/// <remarks>Small images enlarge only by a whole factor. Larger images use disjoint integer source boxes,
-/// weighting encoded RGB values by alpha to prevent hidden key colors from bleeding into visible pixels.
-/// This policy does not linearize colors, premultiply the result or change the caller's pixels.</remarks>
+/// <remarks>
+///     Small images enlarge only by a whole factor. Larger images use disjoint integer source boxes,
+///     weighting encoded RGB values by alpha to prevent hidden key colors from bleeding into visible pixels.
+///     This policy does not linearize colors, premultiply the result or change the caller's pixels.
+/// </remarks>
 public static class ImageThumbnailFitter
 {
     /// <summary>Fits an image inside a square while preserving the gallery's pixel-art scaling policy.</summary>
@@ -18,9 +21,11 @@ public static class ImageThumbnailFitter
     /// <exception cref="ArgumentOutOfRangeException">The requested cell edge is not positive.</exception>
     /// <exception cref="OverflowException">The output byte count cannot fit a managed pixel buffer.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested before completion.</exception>
-    /// <remarks>Reduction dimensions use round-to-even with a minimum of one pixel. Box channel quotients
-    /// truncate toward zero; fully transparent boxes produce zero in all four channels. A no-resize result
-    /// retains the original memory ownership, so callers must retain that input for as long as they use it.</remarks>
+    /// <remarks>
+    ///     Reduction dimensions use round-to-even with a minimum of one pixel. Box channel quotients
+    ///     truncate toward zero; fully transparent boxes produce zero in all four channels. A no-resize result
+    ///     retains the original memory ownership, so callers must retain that input for as long as they use it.
+    /// </remarks>
     public static DecodedImage Fit(DecodedImage image, int cellPixels, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(image);
@@ -36,6 +41,7 @@ public static class ImageThumbnailFitter
                 cancellationToken.ThrowIfCancellationRequested();
                 return image;
             }
+
             return Enlarge(image, factor, cancellationToken);
         }
 
@@ -58,7 +64,7 @@ public static class ImageThumbnailFitter
         cancellationToken.ThrowIfCancellationRequested();
         var pixels = new byte[length];
         NearestNeighborUpscaler.Upscale(image.Pixels.Span, image.Width, image.Height, factor, pixels,
-            swapRedBlue: false, cancellationToken);
+            false, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return new DecodedImage(width, height, pixels);
     }
@@ -94,6 +100,7 @@ public static class ImageThumbnailFitter
                 pixels[target + 3] = (byte)(alpha / count);
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new DecodedImage(width, height, pixels);
     }
@@ -121,6 +128,7 @@ public static class ImageThumbnailFitter
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                 }
+
                 var offset = row + x * NearestNeighborUpscaler.BytesPerPixel;
                 var value = pixels[offset + 3];
                 red += pixels[offset] * value;
@@ -129,6 +137,7 @@ public static class ImageThumbnailFitter
                 alpha += value;
             }
         }
+
         return (red, green, blue, alpha);
     }
 }

@@ -3,8 +3,10 @@ using System.Globalization;
 namespace Slfx77.Multitool.Core.Documents;
 
 /// <summary>Selects an actor's display label without constructing or changing its source identity.</summary>
-/// <remarks>Captions are not unique identities and must not be used as cache keys, record references or source hashes.
-/// Adapters determine whether a supplied native identifier is valid for their format.</remarks>
+/// <remarks>
+///     Captions are not unique identities and must not be used as cache keys, record references or source hashes.
+///     Adapters determine whether a supplied native identifier is valid for their format.
+/// </remarks>
 public static class CharacterLabel
 {
     /// <summary>Selects the first nonblank source label, then an invariant dump offset, then a localized unnamed label.</summary>

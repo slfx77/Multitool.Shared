@@ -14,7 +14,7 @@ public sealed class SourceReadObservationTests
     {
         using var fingerprint = new SourceReadFingerprint();
         using (var source = new FingerprintSourceTestStream { Position = 2 })
-        using (var observer = fingerprint.ObserveReads("source", source, leaveOpen: true))
+        using (var observer = fingerprint.ObserveReads("source", source, true))
         {
             Assert.Equal(8, observer.Length);
             Assert.Equal(2, observer.Position);
@@ -28,7 +28,7 @@ public sealed class SourceReadObservationTests
         }
 
         using var observed = new MemoryStream();
-        using (var writer = new BinaryWriter(observed, Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(observed, Encoding.UTF8, true))
         {
             writer.Write(Encoding.UTF8.GetBytes("Multitool.SourceReadObservation.v1\0"));
             writer.Write(8L);
@@ -40,8 +40,9 @@ public sealed class SourceReadObservationTests
             WriteRead(writer, 7, [7]);
             WriteRead(writer, 8, []);
         }
+
         using var transcript = new MemoryStream();
-        using (var writer = new BinaryWriter(transcript, Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(transcript, Encoding.UTF8, true))
         {
             writer.Write(Encoding.UTF8.GetBytes("Multitool.SourceReadFingerprint.v1\0"));
             writer.Write(uint.MaxValue);
@@ -49,6 +50,7 @@ public sealed class SourceReadObservationTests
             writer.Write(Encoding.UTF8.GetBytes("source"));
             writer.Write(SHA256.HashData(observed.ToArray()));
         }
+
         Assert.Equal(SHA256.HashData(transcript.ToArray()), fingerprint.Complete());
         Assert.Equal(1, fingerprint.Count);
     }
@@ -70,6 +72,7 @@ public sealed class SourceReadObservationTests
             source.Adjustment = 100;
             destination.AsSpan().Fill(200);
         }
+
         var reference = new FingerprintSourceTestStream { DeclaredLength = 2 };
         using (var observer = expected.ObserveReads("source", reference))
         {
@@ -78,6 +81,7 @@ public sealed class SourceReadObservationTests
             observer.Position = 0;
             observer.ReadExactly(new byte[2]);
         }
+
         Assert.Equal(expected.Complete(), actual.Complete());
         Assert.Equal(2, source.Reads);
         Assert.Equal(4, source.BytesRead);
@@ -98,6 +102,7 @@ public sealed class SourceReadObservationTests
             observer.Seek(extent - 1, SeekOrigin.Begin);
             Assert.Equal((extent - 1) % 251, observer.ReadByte());
         }
+
         Assert.Equal(2, source.Reads);
         Assert.Equal(2, source.BytesRead);
         Assert.NotNull(fingerprint.Complete());
@@ -147,13 +152,17 @@ public sealed class SourceReadObservationTests
         const int length = 2 * 65536 + 17;
         using var asynchronous = new SourceReadFingerprint();
         using var synchronous = new SourceReadFingerprint();
-        await using (var observer = asynchronous.ObserveReads("source", new FingerprintSourceTestStream { DeclaredLength = length }))
+        await using (var observer =
+                     asynchronous.ObserveReads("source", new FingerprintSourceTestStream { DeclaredLength = length }))
         {
 #pragma warning disable CA1835 // Exercises the array overload's delegation to the observed memory read.
-            Assert.Equal(length, await observer.ReadAsync(new byte[length], 0, length, TestContext.Current.CancellationToken));
+            Assert.Equal(length,
+                await observer.ReadAsync(new byte[length], 0, length, TestContext.Current.CancellationToken));
 #pragma warning restore CA1835
         }
-        using (var observer = synchronous.ObserveReads("source", new FingerprintSourceTestStream { DeclaredLength = length }))
+
+        using (var observer =
+               synchronous.ObserveReads("source", new FingerprintSourceTestStream { DeclaredLength = length }))
             Assert.Equal(length, observer.Read(new byte[length]));
         Assert.Equal(synchronous.Complete(), asynchronous.Complete());
     }
@@ -192,6 +201,7 @@ public sealed class SourceReadObservationTests
                     break;
             }
         }
+
         Assert.Null(fingerprint.Complete());
         Assert.Equal(1, source.Disposals);
     }
@@ -208,6 +218,7 @@ public sealed class SourceReadObservationTests
             await Assert.ThrowsAsync<OperationCanceledException>(async () =>
                 Assert.Equal(8, await observer.ReadAsync(new byte[8].AsMemory(), cancellation.Token)));
         }
+
         Assert.Equal(8, source.BytesRead);
         Assert.Equal(1, source.Disposals);
         Assert.Null(fingerprint.Complete());
@@ -347,6 +358,7 @@ public sealed class SourceReadObservationTests
             Assert.Equal(0, observer.ReadByte());
             Assert.Throws<InvalidOperationException>(() => fingerprint.Complete());
         }
+
         Assert.Equal(1, source.Disposals);
         Assert.Null(fingerprint.Complete());
     }
@@ -361,6 +373,7 @@ public sealed class SourceReadObservationTests
             for (var index = 1; index < SourceReadFingerprint.MaximumReads; index++) admitted.Record("entry", []);
             observer.ReadByte();
         }
+
         Assert.Equal(SourceReadFingerprint.MaximumReads, admitted.Count);
         Assert.NotNull(admitted.Complete());
         using var exceeded = new SourceReadFingerprint();
@@ -369,6 +382,7 @@ public sealed class SourceReadObservationTests
             for (var index = 0; index < SourceReadFingerprint.MaximumReads; index++) exceeded.Record("entry", []);
             observer.ReadByte();
         }
+
         Assert.Null(exceeded.Complete());
     }
 
@@ -379,11 +393,13 @@ public sealed class SourceReadObservationTests
     private static byte[] ReadFragmented(int fragment, bool observeEof)
     {
         using var fingerprint = new SourceReadFingerprint();
-        using (var observer = fingerprint.ObserveReads("source", new FingerprintSourceTestStream { FragmentBytes = fragment }))
+        using (var observer =
+               fingerprint.ObserveReads("source", new FingerprintSourceTestStream { FragmentBytes = fragment }))
         {
             observer.ReadExactly(new byte[8]);
             if (observeEof) Assert.Equal(-1, observer.ReadByte());
         }
+
         return Assert.IsType<byte[]>(fingerprint.Complete());
     }
 
@@ -394,7 +410,8 @@ public sealed class SourceReadObservationTests
     private static byte[] ObserveWithoutReading(long length, long position)
     {
         using var fingerprint = new SourceReadFingerprint();
-        fingerprint.ObserveReads("source", new FingerprintSourceTestStream { DeclaredLength = length, Position = position }).Dispose();
+        fingerprint.ObserveReads("source",
+            new FingerprintSourceTestStream { DeclaredLength = length, Position = position }).Dispose();
         return Assert.IsType<byte[]>(fingerprint.Complete());
     }
 
@@ -404,12 +421,13 @@ public sealed class SourceReadObservationTests
     private static byte[] ReadSparseBytes(byte[] bytes)
     {
         using var fingerprint = new SourceReadFingerprint();
-        using (var observer = fingerprint.ObserveReads("source", new MemoryStream(bytes, writable: false)))
+        using (var observer = fingerprint.ObserveReads("source", new MemoryStream(bytes, false)))
         {
             observer.ReadByte();
             observer.Seek(-1, SeekOrigin.End);
             observer.ReadByte();
         }
+
         return Assert.IsType<byte[]>(fingerprint.Complete());
     }
 

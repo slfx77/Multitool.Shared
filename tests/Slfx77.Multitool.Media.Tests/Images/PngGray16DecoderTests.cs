@@ -11,7 +11,10 @@ public sealed class PngGray16DecoderTests
     private static readonly byte[] BoundarySamples = [0, 0, 0, 128, 1, 128, 255, 255];
     private static readonly byte[] PngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
 
-    /// <summary>Every possible grayscale sample survives the pinned decoder, including transparent values and adjacent low bits.</summary>
+    /// <summary>
+    ///     Every possible grayscale sample survives the pinned decoder, including transparent values and adjacent low
+    ///     bits.
+    /// </summary>
     /// <param name="transparency">Whether the original sample 32768 is declared transparent.</param>
     [Theory]
     [InlineData(false)]
@@ -19,7 +22,7 @@ public sealed class PngGray16DecoderTests
     public void AllSixteenBitValuesSurviveWithoutColorConversion(bool transparency)
     {
         var values = Enumerable.Range(0, 65536).Select(static value => (ushort)value).ToArray();
-        var encoded = Encode(256, values, transparency ? (ushort)32768 : null);
+        var encoded = Encode(256, values, transparency ? 32768 : null);
         var original = encoded.ToArray();
         var decoded = PngGray16Decoder.Decode(encoded, 256, 256, TestContext.Current.CancellationToken);
         Assert.Equal(65536 * 2, decoded.Length);
@@ -71,14 +74,15 @@ public sealed class PngGray16DecoderTests
         Assert.Throws<ArgumentOutOfRangeException>(() => PngGray16Decoder.GetPixelByteCount(1, -1));
         Assert.Throws<InvalidDataException>(() => PngGray16Decoder.GetPixelByteCount(int.MaxValue, int.MaxValue));
         Assert.Throws<InvalidDataException>(() => PngGray16Decoder.GetPixelByteCount(Array.MaxLength / 2 + 1, 1));
-        Assert.Throws<ArgumentNullException>(() => PngGray16Decoder.Decode(null!, 1, 1, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentNullException>(() =>
+            PngGray16Decoder.Decode(null!, 1, 1, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Cancellation precedes image inspection and output allocation while preserving the caller's token.</summary>
     [Fact]
     public void CancellationPrecedesHeaderValidation()
     {
-        var token = new CancellationToken(canceled: true);
+        var token = new CancellationToken(true);
         var failure = Assert.Throws<OperationCanceledException>(() => PngGray16Decoder.Decode([], 1, 1, token));
         Assert.Equal(token, failure.CancellationToken);
     }
@@ -94,7 +98,8 @@ public sealed class PngGray16DecoderTests
         var rowBytes = width * 2 + 1;
         var filtered = new byte[rowBytes * height];
         for (var index = 0; index < values.Length; index++)
-            BinaryPrimitives.WriteUInt16BigEndian(filtered.AsSpan(index / width * rowBytes + 1 + index % width * 2, 2), values[index]);
+            BinaryPrimitives.WriteUInt16BigEndian(filtered.AsSpan(index / width * rowBytes + 1 + index % width * 2, 2),
+                values[index]);
         using var output = new MemoryStream();
         output.Write(PngSignature);
         Span<byte> header = stackalloc byte[13];
@@ -109,8 +114,9 @@ public sealed class PngGray16DecoderTests
             BinaryPrimitives.WriteUInt16BigEndian(value, marker);
             Chunk(output, "tRNS"u8, value);
         }
+
         using var compressed = new MemoryStream();
-        using (var compressor = new ZLibStream(compressed, CompressionLevel.Optimal, leaveOpen: true))
+        using (var compressor = new ZLibStream(compressed, CompressionLevel.Optimal, true))
             compressor.Write(filtered);
         Chunk(output, "IDAT"u8, compressed.ToArray());
         Chunk(output, "IEND"u8, []);

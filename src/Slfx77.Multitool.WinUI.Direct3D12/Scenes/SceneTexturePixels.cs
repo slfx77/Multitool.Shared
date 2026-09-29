@@ -1,27 +1,33 @@
 using System.Collections.ObjectModel;
-using System.Runtime.InteropServices.WindowsRuntime;
+using Windows.Graphics.Imaging;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Images;
-using Windows.Graphics.Imaging;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Owned straight RGBA8 or linear float32 pixels for the exact images referenced by one selected scene.</summary>
-/// <remarks>PNG metadata does not alter texture colors or orientation. RGB bytes are interpreted as
-/// sRGB for base color/emission and linear UNORM for normal/occlusion/metallic-roughness/specular/transmission maps; alpha remains linear.
-/// Each selected image identity is decoded once even when several map roles reference it. The first
-/// PNG frame retains its original dimensions. Explicit mip samplers retain authored lower levels exactly,
-/// including partial chains. Eight-bit chains retain their existing RGBA8 storage and share level zero.
-/// A chain containing any sixteen-bit level uses float32 linear color/data interpretations throughout,
-/// with distinct level-zero buffers when both roles are selected. Absent lower levels are area-filtered.</remarks>
+/// <remarks>
+///     PNG metadata does not alter texture colors or orientation. RGB bytes are interpreted as
+///     sRGB for base color/emission and linear UNORM for normal/occlusion/metallic-roughness/specular/transmission maps;
+///     alpha remains linear.
+///     Each selected image identity is decoded once even when several map roles reference it. The first
+///     PNG frame retains its original dimensions. Explicit mip samplers retain authored lower levels exactly,
+///     including partial chains. Eight-bit chains retain their existing RGBA8 storage and share level zero.
+///     A chain containing any sixteen-bit level uses float32 linear color/data interpretations throughout,
+///     with distinct level-zero buffers when both roles are selected. Absent lower levels are area-filtered.
+/// </remarks>
 internal sealed class SceneTexturePixels
 {
     private readonly Dictionary<(int ImageIndex, bool Linear), IReadOnlyList<SceneTextureLevel>> _mipChains;
+
     /// <summary>Retains only privately produced images and their exact document identity.</summary>
     /// <param name="pose">The validated pose workspace defining the selected material/image domain.</param>
     /// <param name="images">Private images indexed by original source image index.</param>
-    /// <param name="pixelBytes">Checked retained upload-pixel payload bytes, excluding object headers and native decoder storage.</param>
+    /// <param name="pixelBytes">
+    ///     Checked retained upload-pixel payload bytes, excluding object headers and native decoder
+    ///     storage.
+    /// </param>
     /// <param name="mipChains">Private requested color/data chains, each borrowing its already owned level zero.</param>
     private SceneTexturePixels(ScenePoseWorkspace pose, Dictionary<int, SceneTextureLevel> images, long pixelBytes,
         Dictionary<(int ImageIndex, bool Linear), IReadOnlyList<SceneTextureLevel>> mipChains)
@@ -34,38 +40,57 @@ internal sealed class SceneTexturePixels
 
     /// <summary>Gets the exact selected pose domain used to prepare these immutable image bindings.</summary>
     internal ScenePoseWorkspace Pose { get; }
+
     /// <summary>Gets owned pixel buffers by exact source image index; unreferenced images were not decoded.</summary>
     internal IReadOnlyDictionary<int, SceneTextureLevel> Images { get; }
+
     /// <summary>Gets retained decoded pixel payload, excluding headers, borrowed document images and decoder intermediates.</summary>
     internal long PixelBytes { get; }
 
-    /// <summary>Returns the exact prepared interpretation, or the representative base for an unused role or an RGBA8 nonmip role.</summary>
+    /// <summary>
+    ///     Returns the exact prepared interpretation, or the representative base for an unused role or an RGBA8 nonmip
+    ///     role.
+    /// </summary>
     /// <param name="imageIndex">A selected original image identity.</param>
     /// <param name="linear">True for data channels; false for sRGB color and emission.</param>
     /// <returns>Borrowed immutable level descriptions in descending size, including original level zero.</returns>
     /// <exception cref="KeyNotFoundException">The image was not selected for preparation.</exception>
-    internal IReadOnlyList<SceneTextureLevel> GetMipLevels(int imageIndex, bool linear) =>
-        _mipChains.TryGetValue((imageIndex, linear), out var levels) ? levels : [Images[imageIndex]];
+    internal IReadOnlyList<SceneTextureLevel> GetMipLevels(int imageIndex, bool linear)
+    {
+        return _mipChains.TryGetValue((imageIndex, linear), out var levels) ? levels : [Images[imageIndex]];
+    }
 
     /// <summary>Admits selected native materials and referenced PNG data before Windows reconstructs image pixels.</summary>
     /// <param name="pose">An already validated scene/instance domain; sampling an animation is not required.</param>
-    /// <param name="maximumEncodedImageBytes">Positive aggregate encoded PNG limit per image, including requested authored lower levels.</param>
+    /// <param name="maximumEncodedImageBytes">
+    ///     Positive aggregate encoded PNG limit per image, including requested authored
+    ///     lower levels.
+    /// </param>
     /// <param name="maximumPixelBytes">Nonnegative total retained upload-pixel payload limit across referenced images.</param>
-    /// <param name="cancellationToken">Cancellation observed during enumeration and after each native decode operation completes.</param>
+    /// <param name="cancellationToken">
+    ///     Cancellation observed during enumeration and after each native decode operation
+    ///     completes.
+    /// </param>
     /// <returns>A complete private image set; no partial result escapes on failure.</returns>
     /// <exception cref="ArgumentNullException">The pose is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A budget is invalid.</exception>
-    /// <exception cref="InvalidDataException">An image exceeds a limit, fails bounded PNG admission, or native dimensions disagree.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     An image exceeds a limit, fails bounded PNG admission, or native dimensions
+    ///     disagree.
+    /// </exception>
     /// <exception cref="NotSupportedException">A selected material or unknown critical chunk needs another native capability.</exception>
     /// <exception cref="OverflowException">A source dimension exceeds a checked managed buffer domain.</exception>
     /// <exception cref="OperationCanceledException">Preparation is canceled.</exception>
-    /// <remarks>Encoded copies and retained pixels are bounded separately. High-precision conversion also
-    /// temporarily retains one integer decode buffer, at most eight bytes per pixel, beside the admitted
-    /// float32 output. Requested color/data variants both count toward retained storage. Windows codec working memory
-    /// and operation latency are external costs. Chunk checksums and a bounded zlib pass reject incomplete
-    /// default-image data; ancillary payload semantics remain outside that admission. Native operations are awaited without canceling the
-    /// managed wait, keeping streams owned until Windows actually completes. Cancellation prevents
-    /// subsequent decoding and publication but does not interrupt the current native operation.</remarks>
+    /// <remarks>
+    ///     Encoded copies and retained pixels are bounded separately. High-precision conversion also
+    ///     temporarily retains one integer decode buffer, at most eight bytes per pixel, beside the admitted
+    ///     float32 output. Requested color/data variants both count toward retained storage. Windows codec working memory
+    ///     and operation latency are external costs. Chunk checksums and a bounded zlib pass reject incomplete
+    ///     default-image data; ancillary payload semantics remain outside that admission. Native operations are awaited
+    ///     without canceling the
+    ///     managed wait, keeping streams owned until Windows actually completes. Cancellation prevents
+    ///     subsequent decoding and publication but does not interrupt the current native operation.
+    /// </remarks>
     internal static async Task<SceneTexturePixels> PrepareAsync(ScenePoseWorkspace pose,
         int maximumEncodedImageBytes, long maximumPixelBytes, CancellationToken cancellationToken)
     {
@@ -91,6 +116,7 @@ internal sealed class SceneTexturePixels
             AddImage(pose.Document, selected, material.SpecularColorTexture, SceneTextureMipUsage.Color);
             AddImage(pose.Document, selected, material.TransmissionTexture, SceneTextureMipUsage.Data);
         }
+
         var images = new Dictionary<int, SceneTextureLevel>();
         var chains = new Dictionary<(int ImageIndex, bool Linear), IReadOnlyList<SceneTextureLevel>>();
         long pixelBytes = 0;
@@ -101,30 +127,37 @@ internal sealed class SceneTexturePixels
             if (image.ByteLength > maximumEncodedImageBytes)
                 throw new InvalidDataException($"Scene image {imageIndex} exceeds the encoded-image limit.");
             var encoded = image.CopyContent();
-            var (expectedWidth, expectedHeight, bytes) = ScenePngAdmission.Validate(encoded, maximumPixelBytes - pixelBytes, cancellationToken);
+            var (expectedWidth, expectedHeight, bytes) =
+                ScenePngAdmission.Validate(encoded, maximumPixelBytes - pixelBytes, cancellationToken);
             IReadOnlyList<SceneEncodedMipLevel>? authored = null;
             if ((mipUsage & (SceneTextureMipUsage.Color | SceneTextureMipUsage.Data)) != 0 && image.MipLevels.Count > 0)
                 authored = SceneAuthoredMipAdmission.Prepare(image, expectedWidth, expectedHeight,
                     maximumEncodedImageBytes, maximumPixelBytes - pixelBytes - bytes, cancellationToken);
             var precise = encoded[24] == 16 || authored?.Any(static mip => mip.Encoded[24] == 16) == true;
             if (precise && checked((long)expectedWidth * expectedHeight * 16) > Array.MaxLength)
-                throw new InvalidDataException($"Scene image {imageIndex} exceeds the managed float-pixel buffer limit.");
+                throw new InvalidDataException(
+                    $"Scene image {imageIndex} exceeds the managed float-pixel buffer limit.");
             var color = (mipUsage & SceneTextureMipUsage.ColorImage) != 0;
             var data = (mipUsage & SceneTextureMipUsage.DataImage) != 0;
             var colorMips = (mipUsage & SceneTextureMipUsage.Color) != 0;
             var dataMips = (mipUsage & SceneTextureMipUsage.Data) != 0;
-            var extraBytes = RgbaMipChain.GetAdditionalByteCount(checked((int)expectedWidth), checked((int)expectedHeight));
+            var extraBytes =
+                RgbaMipChain.GetAdditionalByteCount(checked((int)expectedWidth), checked((int)expectedHeight));
             var variants = (colorMips ? 1 : 0) + (dataMips ? 1 : 0);
             var retainedBytes = precise
                 ? checked((long)expectedWidth * expectedHeight * 16 * ((color ? 1 : 0) + (data ? 1 : 0)) +
-                    (authored is not null
-                        ? authored.Sum(static mip => (long)mip.Width * mip.Height * 16) * variants
-                        : extraBytes * 4 * variants))
-                : checked(bytes + (authored is not null ? authored.Sum(static mip => mip.PixelBytes) : extraBytes * variants));
+                          (authored is not null
+                              ? authored.Sum(static mip => (long)mip.Width * mip.Height * 16) * variants
+                              : extraBytes * 4 * variants))
+                : checked(bytes + (authored is not null
+                    ? authored.Sum(static mip => mip.PixelBytes)
+                    : extraBytes * variants));
             if (retainedBytes > maximumPixelBytes - pixelBytes)
-                throw new InvalidDataException($"Scene image {imageIndex} and its required mip chains exceed the decoded-pixel limit.");
-            var decoded = await DecodeAsync(encoded, expectedWidth, expectedHeight, bytes, imageIndex, cancellationToken)
-                .ConfigureAwait(false);
+                throw new InvalidDataException(
+                    $"Scene image {imageIndex} and its required mip chains exceed the decoded-pixel limit.");
+            var decoded =
+                await DecodeAsync(encoded, expectedWidth, expectedHeight, bytes, imageIndex, cancellationToken)
+                    .ConfigureAwait(false);
             if (precise)
             {
                 var prepared = await PrepareLinearAsync(decoded, encoded[24] == 16, expectedWidth, expectedHeight,
@@ -147,8 +180,11 @@ internal sealed class SceneTexturePixels
                         var mip = authored[index];
                         var raw = await DecodeAsync(mip.Encoded, mip.Width, mip.Height,
                             mip.PixelBytes, imageIndex, cancellationToken).ConfigureAwait(false);
-                        levels[index + 1] = new SceneTextureLevel(new DecodedImage(checked((int)mip.Width), checked((int)mip.Height), raw));
+                        levels[index + 1] =
+                            new SceneTextureLevel(new DecodedImage(checked((int)mip.Width), checked((int)mip.Height),
+                                raw));
                     }
+
                     // Eight-bit color/data views share the original authored bytes.
                     var ownedLevels = Array.AsReadOnly(levels);
                     if (colorMips) chains.Add((imageIndex, false), ownedLevels);
@@ -156,14 +192,18 @@ internal sealed class SceneTexturePixels
                 }
                 else
                 {
-                    if (colorMips) chains.Add((imageIndex, false), WrapOrdinaryLevels(baseLevel,
-                        RgbaMipChain.Create(ordinary, srgb: true, extraBytes, cancellationToken)));
-                    if (dataMips) chains.Add((imageIndex, true), WrapOrdinaryLevels(baseLevel,
-                        RgbaMipChain.Create(ordinary, srgb: false, extraBytes, cancellationToken)));
+                    if (colorMips)
+                        chains.Add((imageIndex, false), WrapOrdinaryLevels(baseLevel,
+                            RgbaMipChain.Create(ordinary, true, extraBytes, cancellationToken)));
+                    if (dataMips)
+                        chains.Add((imageIndex, true), WrapOrdinaryLevels(baseLevel,
+                            RgbaMipChain.Create(ordinary, false, extraBytes, cancellationToken)));
                 }
             }
+
             pixelBytes = checked(pixelBytes + retainedBytes);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneTexturePixels(pose, images, pixelBytes, chains);
     }
@@ -186,8 +226,8 @@ internal sealed class SceneTexturePixels
             IReadOnlyList<SceneEncodedMipLevel>? authored, bool color, bool data, bool colorMips, bool dataMips,
             int imageIndex, CancellationToken token)
     {
-        var colorBase = color ? ConvertLinear(basePixels, sixteenBit, width, height, srgb: true, token) : null;
-        var dataBase = data ? ConvertLinear(basePixels, sixteenBit, width, height, srgb: false, token) : null;
+        var colorBase = color ? ConvertLinear(basePixels, sixteenBit, width, height, true, token) : null;
+        var dataBase = data ? ConvertLinear(basePixels, sixteenBit, width, height, false, token) : null;
         if (authored is null)
             return (colorBase is null ? null : LinearLevels(colorBase, colorMips, token),
                 dataBase is null ? null : LinearLevels(dataBase, dataMips, token));
@@ -198,9 +238,14 @@ internal sealed class SceneTexturePixels
         {
             var raw = await DecodeAsync(mip.Encoded, mip.Width, mip.Height, mip.PixelBytes, imageIndex, token)
                 .ConfigureAwait(false);
-            if (colorMips) colorLevels!.Add(new(ConvertLinear(raw, mip.Encoded[24] == 16, mip.Width, mip.Height, srgb: true, token)));
-            if (dataMips) dataLevels!.Add(new(ConvertLinear(raw, mip.Encoded[24] == 16, mip.Width, mip.Height, srgb: false, token)));
+            if (colorMips)
+                colorLevels!.Add(new SceneTextureLevel(ConvertLinear(raw, mip.Encoded[24] == 16, mip.Width, mip.Height,
+                    true, token)));
+            if (dataMips)
+                dataLevels!.Add(new SceneTextureLevel(ConvertLinear(raw, mip.Encoded[24] == 16, mip.Width, mip.Height,
+                    false, token)));
         }
+
         return (colorLevels?.AsReadOnly(), dataLevels?.AsReadOnly());
     }
 
@@ -213,19 +258,27 @@ internal sealed class SceneTexturePixels
     /// <param name="token">Cancels bounded conversion work.</param>
     /// <returns>A privately owned linear float32 level in little-endian channel order.</returns>
     private static LinearRgbaImage ConvertLinear(byte[] pixels, bool sixteenBit, uint width, uint height,
-        bool srgb, CancellationToken token) => sixteenBit
-        ? LinearRgbaMipChain.FromRgba16(checked((int)width), checked((int)height), pixels, srgb, checked((long)width * height * 16), token)
-        : LinearRgbaMipChain.FromRgba8(checked((int)width), checked((int)height), pixels, srgb, checked((long)width * height * 16), token);
+        bool srgb, CancellationToken token)
+    {
+        return sixteenBit
+            ? LinearRgbaMipChain.FromRgba16(checked((int)width), checked((int)height), pixels, srgb,
+                checked((long)width * height * 16), token)
+            : LinearRgbaMipChain.FromRgba8(checked((int)width), checked((int)height), pixels, srgb,
+                checked((long)width * height * 16), token);
+    }
 
     /// <summary>Wraps a requested float chain without copying its already owned pixel arrays.</summary>
     /// <param name="source">The already interpreted level zero.</param>
     /// <param name="mips">Whether the selected role requires generated lower levels.</param>
     /// <param name="token">Cancels filtering before a complete chain is published.</param>
     /// <returns>One level or the complete area-filtered chain under its previously admitted budget.</returns>
-    private static ReadOnlyCollection<SceneTextureLevel> LinearLevels(LinearRgbaImage source, bool mips, CancellationToken token)
+    private static ReadOnlyCollection<SceneTextureLevel> LinearLevels(LinearRgbaImage source, bool mips,
+        CancellationToken token)
     {
-        var levels = mips ? LinearRgbaMipChain.Create(source,
-            LinearRgbaMipChain.GetAdditionalByteCount(source.Width, source.Height), token) : [source];
+        var levels = mips
+            ? LinearRgbaMipChain.Create(source,
+                LinearRgbaMipChain.GetAdditionalByteCount(source.Width, source.Height), token)
+            : [source];
         return Array.AsReadOnly(levels.Select(static level => new SceneTextureLevel(level)).ToArray());
     }
 
@@ -233,7 +286,8 @@ internal sealed class SceneTexturePixels
     /// <param name="source">The already owned original wrapper.</param>
     /// <param name="levels">The existing RGBA8 filtering result, including the same source pixels.</param>
     /// <returns>Borrowed pixel wrappers with the exact original base object.</returns>
-    private static ReadOnlyCollection<SceneTextureLevel> WrapOrdinaryLevels(SceneTextureLevel source, IReadOnlyList<DecodedImage> levels)
+    private static ReadOnlyCollection<SceneTextureLevel> WrapOrdinaryLevels(SceneTextureLevel source,
+        IReadOnlyList<DecodedImage> levels)
     {
         var result = new SceneTextureLevel[levels.Count];
         result[0] = source;
@@ -241,7 +295,10 @@ internal sealed class SceneTexturePixels
         return Array.AsReadOnly(result);
     }
 
-    /// <summary>Awaits one native decode while its copied PNG and stream remain owned, then verifies the exact admitted dimensions.</summary>
+    /// <summary>
+    ///     Awaits one native decode while its copied PNG and stream remain owned, then verifies the exact admitted
+    ///     dimensions.
+    /// </summary>
     /// <param name="encoded">A completely admitted private PNG copy.</param>
     /// <param name="expectedWidth">Width admitted before native decoding.</param>
     /// <param name="expectedHeight">Height admitted before native decoding.</param>
@@ -259,9 +316,10 @@ internal sealed class SceneTexturePixels
         // all other admitted layouts keep Windows decoding. No source lease is abandoned.
         if (encoded[24] == 16 && encoded[25] == 0)
             return await Task.Run(() => SceneGray16Pixels.Expand(
-                PngGray16Decoder.Decode(encoded, checked((int)expectedWidth), checked((int)expectedHeight), cancellationToken),
+                PngGray16Decoder.Decode(encoded, checked((int)expectedWidth), checked((int)expectedHeight),
+                    cancellationToken),
                 encoded, cancellationToken), cancellationToken).ConfigureAwait(false);
-        using var stream = new MemoryStream(encoded, writable: false);
+        using var stream = new MemoryStream(encoded, false);
         using var nativeStream = stream.AsRandomAccessStream();
         var decoder = await BitmapDecoder.CreateAsync(BitmapDecoder.PngDecoderId, nativeStream)
             .AsTask().ConfigureAwait(false);
@@ -270,7 +328,7 @@ internal sealed class SceneTexturePixels
             throw new InvalidDataException($"Scene image {imageIndex} disagrees with its admitted PNG header.");
         var format = encoded[24] == 16 ? BitmapPixelFormat.Rgba16 : BitmapPixelFormat.Rgba8;
         var pixels = await decoder.GetPixelDataAsync(format, BitmapAlphaMode.Straight,
-            new BitmapTransform(), ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage)
+                new BitmapTransform(), ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage)
             .AsTask().ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         var rgba = pixels.DetachPixelData();
@@ -290,7 +348,11 @@ internal sealed class SceneTexturePixels
         if (binding is not { } source) return;
         selected.TryGetValue(source.ImageIndex, out var previous);
         selected[source.ImageIndex] = previous |
-            (role == SceneTextureMipUsage.Color ? SceneTextureMipUsage.ColorImage : SceneTextureMipUsage.DataImage) |
-            (document.Samplers[source.SamplerIndex].UsesMipmaps ? role : SceneTextureMipUsage.None);
+                                      (role == SceneTextureMipUsage.Color
+                                          ? SceneTextureMipUsage.ColorImage
+                                          : SceneTextureMipUsage.DataImage) |
+                                      (document.Samplers[source.SamplerIndex].UsesMipmaps
+                                          ? role
+                                          : SceneTextureMipUsage.None);
     }
 }

@@ -11,8 +11,9 @@ namespace Slfx77.Multitool.Media.Tests;
 public sealed class SceneGltfPresentationTests
 {
     private const string SourceExtras = "{\"source\":{\"id\":37,\"labels\":[\"sky\",\"billboard\"]}}";
+
     private static readonly Matrix4x4 AuthoredTransform = Matrix4x4.CreateRotationY(0.4f) *
-        Matrix4x4.CreateTranslation(12, 34, 56);
+                                                          Matrix4x4.CreateTranslation(12, 34, 56);
 
     /// <summary>Both export intents retain each supported effect without baking a view or changing shared mesh identity.</summary>
     /// <param name="intent">The existing graph export policy.</param>
@@ -45,7 +46,8 @@ public sealed class SceneGltfPresentationTests
         Assert.Same(first.Mesh, second.Mesh);
         Assert.Null(second.Extras);
         Assert.Equal(SourceExtras, document.Nodes[0].ExtrasJson);
-        Assert.Equal("fixture:placement-effects", restored.Extras!["multitoolSceneSource"]!["identity"]!.GetValue<string>());
+        Assert.Equal("fixture:placement-effects",
+            restored.Extras!["multitoolSceneSource"]!["identity"]!.GetValue<string>());
     }
 
     /// <summary>Any existing value at the reserved key causes a visible failure instead of source metadata loss.</summary>
@@ -56,7 +58,7 @@ public sealed class SceneGltfPresentationTests
     [InlineData("{\"multitoolNodePresentation\":{\"version\":1,\"isSky\":true,\"billboard\":\"none\"}}")]
     public void AuthoredEffectsRejectReservedKeyCollisions(string extras)
     {
-        var document = Document(new SceneNodePresentation(isSky: true), extras);
+        var document = Document(new SceneNodePresentation(true), extras);
         var exception = Assert.Throws<InvalidDataException>(() => SceneGltfBuilder.Build(document,
             GltfExportIntent.Interchange, TestContext.Current.CancellationToken));
         Assert.Contains("multitoolNodePresentation", exception.Message, StringComparison.Ordinal);
@@ -122,7 +124,10 @@ public sealed class SceneGltfPresentationTests
         Assert.Equal(extras, document.Nodes[0].ExtrasJson);
     }
 
-    /// <summary>Presentation clocks retain explicit intervals and duplicate-name source identities without empty standard animations.</summary>
+    /// <summary>
+    ///     Presentation clocks retain explicit intervals and duplicate-name source identities without empty standard
+    ///     animations.
+    /// </summary>
     /// <param name="intent">The existing glTF export policy.</param>
     [Theory]
     [InlineData(GltfExportIntent.Interchange)]
@@ -134,8 +139,10 @@ public sealed class SceneGltfPresentationTests
         var source = FlipbookDocument(false, SourceExtras, duration);
         var document = new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
             source.Meshes, animations:
-            [new SceneAnimation("presentation", [], clipExtras, durationSeconds: duration),
-             new SceneAnimation("presentation", [], durationSeconds: duration)], extrasJson: SourceExtras);
+            [
+                new SceneAnimation("presentation", [], clipExtras, durationSeconds: duration),
+                new SceneAnimation("presentation", [], durationSeconds: duration)
+            ], extrasJson: SourceExtras);
         var restored = RoundTrip(document, intent);
         Assert.Empty(restored.LogicalAnimations);
         var metadata = restored.Extras!["multitoolPresentationAnimations"]!;
@@ -148,10 +155,11 @@ public sealed class SceneGltfPresentationTests
             Assert.Equal("presentation", clips[index]!["name"]!.GetValue<string>());
             Assert.Equal(duration, clips[index]!["duration"]!.GetValue<float>());
         }
+
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(clipExtras), clips[0]!["extras"]));
         Assert.Null(clips[1]!["extras"]);
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(SourceExtras)!["source"], restored.Extras["source"]));
-        Assert.Equal((double)duration, restored.LogicalNodes[0].Extras!["multitoolNodePresentation"]!
+        Assert.Equal(duration, restored.LogicalNodes[0].Extras!["multitoolNodePresentation"]!
             ["flipbook"]!["periodSeconds"]!.GetValue<double>());
         Assert.Equal(clipExtras, document.Animations[0].ExtrasJson);
     }
@@ -203,14 +211,24 @@ public sealed class SceneGltfPresentationTests
     /// <param name="presentation">The first placement's optional rendering semantics.</param>
     /// <param name="extras">The first placement's immutable source metadata.</param>
     /// <returns>A tiny portable triangle scene with exact source and placement identities.</returns>
-    private static ModelDocument Document(SceneNodePresentation? presentation, string extras) =>
-        new("fixture", "node-presentation", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("duplicate", AuthoredTransform, meshIndex: 0, extrasJson: extras,
-                 presentation: presentation),
-             new SceneNode("duplicate", Matrix4x4.Identity, meshIndex: 0)],
-            [new SceneMesh("shared", [new ScenePrimitive("triangle",
-                [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                 new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                 new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2])])],
+    private static ModelDocument Document(SceneNodePresentation? presentation, string extras)
+    {
+        return new ModelDocument("fixture", "node-presentation", [new SceneDefinition("scene", [0, 1])],
+            [
+                new SceneNode("duplicate", AuthoredTransform, meshIndex: 0, extrasJson: extras,
+                    presentation: presentation),
+                new SceneNode("duplicate", Matrix4x4.Identity, meshIndex: 0)
+            ],
+            [
+                new SceneMesh("shared", [
+                    new ScenePrimitive("triangle",
+                    [
+                        new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                        new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                        new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                    ], [0, 1, 2])
+                ])
+            ],
             sourceIdentity: "fixture:placement-effects");
+    }
 }

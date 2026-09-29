@@ -8,7 +8,10 @@ internal sealed class GlbImportBudget
 
     /// <summary>Creates an independent counter for the validated caller limit.</summary>
     /// <param name="maximum">The positive admitted payload ceiling.</param>
-    internal GlbImportBudget(long maximum) => _maximum = maximum;
+    internal GlbImportBudget(long maximum)
+    {
+        _maximum = maximum;
+    }
 
     /// <summary>Admits a payload before allocation; retained buffers and temporary copies are both charged.</summary>
     /// <param name="bytes">Nonnegative additional bytes, calculated with checked arithmetic by the caller.</param>

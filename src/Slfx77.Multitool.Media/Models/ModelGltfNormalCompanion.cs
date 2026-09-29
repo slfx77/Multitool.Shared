@@ -1,17 +1,28 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Admits an explicit scalar channel through the existing normal-alpha conversion without relaxing source summaries.</summary>
-/// <remarks>Only a unique specular layer with ordinary scalar-times-sample algebra and an independently projectable normal
-/// binding is considered. Core remains strict: its unchanged source summary cannot express a non-alpha scalar selector.
-/// The writer-local candidate substitutes alpha only after retaining the original channel for required pixel preparation.</remarks>
+/// <summary>
+///     Admits an explicit scalar channel through the existing normal-alpha conversion without relaxing source
+///     summaries.
+/// </summary>
+/// <remarks>
+///     Only a unique specular layer with ordinary scalar-times-sample algebra and an independently projectable normal
+///     binding is considered. Core remains strict: its unchanged source summary cannot express a non-alpha scalar
+///     selector.
+///     The writer-local candidate substitutes alpha only after retaining the original channel for required pixel
+///     preparation.
+/// </remarks>
 internal static class ModelGltfNormalCompanion
 {
     /// <summary>Derives ordinary factors while preserving the declared companion channel as an executable pixel requirement.</summary>
     /// <param name="original">The original material, whose source layers and metadata remain unchanged.</param>
-    /// <param name="packedLayer">The exact specular layer occurrence needing packing, or null for ordinary or unsupported programs.</param>
+    /// <param name="packedLayer">
+    ///     The exact specular layer occurrence needing packing, or null for ordinary or unsupported
+    ///     programs.
+    /// </param>
     /// <param name="channel">The original scalar selector; meaningful only when a packed layer is returned.</param>
     /// <param name="token">Cancels bounded source-layer traversal and publication.</param>
     /// <returns>A strict original summary or an explicit writer-local scalar candidate; null without source form.</returns>
@@ -33,16 +44,20 @@ internal static class ModelGltfNormalCompanion
             if (selected >= 0) return summary;
             selected = index;
         }
+
         if (selected < 0 || source.Layers[selected].Swizzle.Alpha == SceneTextureChannel.Alpha) return summary;
 
         var layer = source.Layers[selected];
         var layers = source.Layers.ToArray();
         layers[selected] = new SceneTextureLayer(layer.Role, layer.Binding,
-            new SceneTextureSwizzle(layer.Swizzle.Red, layer.Swizzle.Green, layer.Swizzle.Blue, SceneTextureChannel.Alpha),
+            new SceneTextureSwizzle(layer.Swizzle.Red, layer.Swizzle.Green, layer.Swizzle.Blue,
+                SceneTextureChannel.Alpha),
             layer.ColorOp, layer.AlphaOp, layer.ResultScale, layer.Constant, layer.ClampResult);
-        var candidate = SceneMaterialSummary.Derive(original.Name, CopyWithLayers(source, layers), original.RenderState);
+        var candidate =
+            SceneMaterialSummary.Derive(original.Name, CopyWithLayers(source, layers), original.RenderState);
         var feature = "layers/" + selected;
-        if (candidate.Material.SpecularTexture != layer.Binding || candidate.Issues.Any(issue => issue.Feature == feature))
+        if (candidate.Material.SpecularTexture != layer.Binding ||
+            candidate.Issues.Any(issue => issue.Feature == feature))
             return summary;
         token.ThrowIfCancellationRequested();
         packedLayer = selected;
@@ -54,9 +69,13 @@ internal static class ModelGltfNormalCompanion
     /// <param name="source">The unchanged original source values.</param>
     /// <param name="layers">The writer-local sequence with one consumed scalar selector routed to alpha.</param>
     /// <returns>A separate source value used only to reuse Core's existing exact scalar algebra.</returns>
-    private static SceneMaterialSource CopyWithLayers(SceneMaterialSource source, IReadOnlyList<SceneTextureLayer> layers) =>
-        new(source.BaseColor, source.Unlit, source.LightingModel, layers, source.AmbientColor,
+    private static SceneMaterialSource CopyWithLayers(SceneMaterialSource source,
+        IReadOnlyList<SceneTextureLayer> layers)
+    {
+        return new SceneMaterialSource(source.BaseColor, source.Unlit, source.LightingModel, layers,
+            source.AmbientColor,
             source.SpecularColor, source.Glossiness, source.EmissiveColor, source.EmissiveMultiplier,
             source.IndexOfRefraction, source.MetallicFactor, source.RoughnessFactor, source.SpecularFactor,
             source.NormalScale, source.OcclusionStrength, source.NormalGreen, source.RequiredPreparation);
+    }
 }

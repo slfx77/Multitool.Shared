@@ -5,6 +5,7 @@ public sealed class ModelWriterRegistry
 {
     /// <summary>The inclusive maximum number of explicitly registered writers.</summary>
     public const int MaximumWriters = 256;
+
     private readonly Dictionary<string, IModelWriter> _byFormat = new(StringComparer.Ordinal);
 
     /// <summary>Snapshots a bounded writer set, rejecting duplicate or malformed invariant format IDs.</summary>
@@ -24,6 +25,7 @@ public sealed class ModelWriterRegistry
                 throw new ArgumentException("A model writer format is registered more than once.", nameof(writers));
             copy.Add(writer);
         }
+
         Writers = copy.AsReadOnly();
     }
 
@@ -55,7 +57,8 @@ public sealed class ModelWriterRegistry
     {
         ArgumentNullException.ThrowIfNull(options);
         cancellationToken.ThrowIfCancellationRequested();
-        var environment = await GetRequired(options.Format).PreflightAsync(options.WriterOptions, cancellationToken).ConfigureAwait(false);
+        var environment = await GetRequired(options.Format).PreflightAsync(options.WriterOptions, cancellationToken)
+            .ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         if (environment is null || !StringComparer.Ordinal.Equals(environment.Format, options.Format))
             throw new InvalidDataException("The writer returned an environment for a different format.");
@@ -83,7 +86,8 @@ public sealed class ModelWriterRegistry
         cancellationToken.ThrowIfCancellationRequested();
         if (plan is null || !ReferenceEquals(plan.Document, document) ||
             !ReferenceEquals(plan.Environment, environment) || !ReferenceEquals(plan.Options, options))
-            throw new InvalidDataException("The writer plan does not retain its exact analyzed document, environment and options.");
+            throw new InvalidDataException(
+                "The writer plan does not retain its exact analyzed document, environment and options.");
         return plan;
     }
 
@@ -94,8 +98,10 @@ public sealed class ModelWriterRegistry
     /// <exception cref="ArgumentException">The plan's environment and options select different formats.</exception>
     /// <exception cref="NotSupportedException">The selected writer is absent or does not implement fidelity resolution.</exception>
     /// <exception cref="InvalidDataException">The writer returns no report, leaves pending work or changes the feature census.</exception>
-    /// <remarks>Resolution may decode pixels but must finish its work before returning. Unlike committed output,
-    /// a report has no publication boundary that supersedes caller cancellation.</remarks>
+    /// <remarks>
+    ///     Resolution may decode pixels but must finish its work before returning. Unlike committed output,
+    ///     a report has no publication boundary that supersedes caller cancellation.
+    /// </remarks>
     public ModelFidelityReport ResolveFidelity(ModelWritePlan plan, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -103,7 +109,8 @@ public sealed class ModelWriterRegistry
             throw new ArgumentException("The environment selects a different model writer.", nameof(plan));
         cancellationToken.ThrowIfCancellationRequested();
         if (GetRequired(plan.Options.Format) is not IModelFidelityResolver resolver)
-            throw new NotSupportedException($"The model writer '{plan.Options.Format}' does not support fidelity resolution.");
+            throw new NotSupportedException(
+                $"The model writer '{plan.Options.Format}' does not support fidelity resolution.");
         var report = resolver.ResolveFidelity(plan, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         if (report is null || report.PendingCount != 0)
@@ -118,13 +125,17 @@ public sealed class ModelWriterRegistry
     /// <param name="cancellationToken">Cancels writer work before publication; a committed result wins later cancellation.</param>
     /// <returns>The writer's committed or skipped result with every planned feature still accounted for.</returns>
     /// <exception cref="InvalidDataException">The writer substitutes the destination or loses/adds feature identities.</exception>
-    /// <remarks>The writer owns its commit boundary. Do not check cancellation after it returns: output already
-    /// published successfully remains Converted when cancellation races with completion.</remarks>
-    public async Task<ModelWriteResult> WriteAsync(ModelWriteRequest request, CancellationToken cancellationToken = default)
+    /// <remarks>
+    ///     The writer owns its commit boundary. Do not check cancellation after it returns: output already
+    ///     published successfully remains Converted when cancellation races with completion.
+    /// </remarks>
+    public async Task<ModelWriteResult> WriteAsync(ModelWriteRequest request,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
-        var result = await GetRequired(request.Plan.Options.Format).WriteAsync(request, cancellationToken).ConfigureAwait(false);
+        var result = await GetRequired(request.Plan.Options.Format).WriteAsync(request, cancellationToken)
+            .ConfigureAwait(false);
         if (result is null || !StringComparer.Ordinal.Equals(result.OutputPath, request.OutputPath))
             throw new InvalidDataException("The model writer returned a result for a different destination.");
         ValidateFeatureIdentities(request.Plan.Fidelity, result.Fidelity, CancellationToken.None);
@@ -141,13 +152,15 @@ public sealed class ModelWriterRegistry
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (resolved.Rows.Count != planned.Rows.Count)
-            throw new InvalidDataException("The model writer's final report does not account for every planned feature.");
+            throw new InvalidDataException(
+                "The model writer's final report does not account for every planned feature.");
         var identities = new HashSet<(SceneElementRef, string)>();
         foreach (var row in planned.Rows)
         {
             cancellationToken.ThrowIfCancellationRequested();
             identities.Add((row.Target, row.FeatureId));
         }
+
         foreach (var row in resolved.Rows)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -163,7 +176,8 @@ public sealed class ModelWriterRegistry
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(format);
         if (format.Length > 32 || format[0] is < 'a' or > 'z')
-            throw new ArgumentException("A model writer format must start with a lowercase ASCII letter.", nameof(format));
+            throw new ArgumentException("A model writer format must start with a lowercase ASCII letter.",
+                nameof(format));
         foreach (var value in format)
             if (!(value is >= 'a' and <= 'z' or >= '0' and <= '9'))
                 throw new ArgumentException("A model writer format contains an unsupported character.", nameof(format));

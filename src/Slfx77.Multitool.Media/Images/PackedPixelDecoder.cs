@@ -4,10 +4,10 @@ namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Decodes little-endian packed component fields into independently owned straight-alpha RGBA8 pixels.</summary>
 /// <remarks>
-/// The first four component descriptors specify red, green, blue and alpha. Absent color fields become zero;
-/// absent alpha becomes opaque. Integer normalization rounds to the nearest byte without premultiplication
-/// or color-space conversion. Row padding is consumed but never interpreted as pixels.
-/// Owned AWE adaptation under the root 0BSD license; source provenance is recorded in NOTICE.md.
+///     The first four component descriptors specify red, green, blue and alpha. Absent color fields become zero;
+///     absent alpha becomes opaque. Integer normalization rounds to the nearest byte without premultiplication
+///     or color-space conversion. Row padding is consumed but never interpreted as pixels.
+///     Owned AWE adaptation under the root 0BSD license; source provenance is recorded in NOTICE.md.
 /// </remarks>
 public static class PackedPixelDecoder
 {
@@ -22,11 +22,17 @@ public static class PackedPixelDecoder
     /// <param name="shifts">At least four least-significant-bit offsets; later entries are ignored.</param>
     /// <param name="bits">At least four contiguous field widths, each zero through 32; later entries are ignored.</param>
     /// <param name="maximumDecodedBytes">The positive inclusive RGBA allocation budget.</param>
-    /// <param name="cancellationToken">Checked before admission/allocation, on every row, every 1024 pixels and before returning.</param>
+    /// <param name="cancellationToken">
+    ///     Checked before admission/allocation, on every row, every 1024 pixels and before
+    ///     returning.
+    /// </param>
     /// <returns>A top-left-origin image backed by a new pixel array independent of the borrowed source.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A dimension or the decoded budget is not positive.</exception>
     /// <exception cref="ArgumentException">Fewer than four shifts or field widths are supplied.</exception>
-    /// <exception cref="InvalidDataException">The layout, stride, payload extent, decoded budget or managed array size is invalid.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     The layout, stride, payload extent, decoded budget or managed array size is
+    ///     invalid.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Preparation was canceled; no partial image is returned.</exception>
     public static DecodedImage Decode(ReadOnlySpan<byte> pixels, int width, int height, int stride,
         int bytesPerPixel, ReadOnlySpan<int> shifts, ReadOnlySpan<int> bits,
@@ -70,6 +76,7 @@ public static class PackedPixelDecoder
                         component == 3 ? byte.MaxValue : (byte)0);
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new DecodedImage(width, height, rgba);
     }

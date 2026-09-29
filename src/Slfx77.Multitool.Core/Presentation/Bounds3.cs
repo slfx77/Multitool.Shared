@@ -28,10 +28,13 @@ public sealed class Bounds3
 
     /// <summary>Gets the inclusive lower coordinates.</summary>
     public Vector3 Minimum { get; }
+
     /// <summary>Gets the inclusive upper coordinates.</summary>
     public Vector3 Maximum { get; }
+
     /// <summary>Gets the midpoint rounded once to document Float32 coordinates.</summary>
     public Vector3 Center { get; }
+
     /// <summary>Gets the sphere radius around Center, including endpoint rounding, in document units.</summary>
     public double Radius { get; }
 }

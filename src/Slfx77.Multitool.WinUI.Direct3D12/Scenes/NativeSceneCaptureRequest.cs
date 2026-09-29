@@ -1,31 +1,36 @@
-using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Presentation;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>One immutable offscreen capture: output size, camera policy, lighting, sampled time and budgets.</summary>
-/// <remarks>Validation is portable; no native resource is created here. Coordinates, units and camera
-/// conventions are the caller's. The same request type serves command-line captures, cached thumbnails
-/// and portraits; none of those policies is built in.</remarks>
+/// <remarks>
+///     Validation is portable; no native resource is created here. Coordinates, units and camera
+///     conventions are the caller's. The same request type serves command-line captures, cached thumbnails
+///     and portraits; none of those policies is built in.
+/// </remarks>
 public sealed class NativeSceneCaptureRequest
 {
     /// <summary>The largest supported width or height, matching the Direct3D 12 2D texture limit.</summary>
     public const int MaximumDimension = SceneCaptureState.MaximumDimension;
 
     private const long Mebibyte = 1024L * 1024;
-    private float _backgroundAlpha = 1;
-    private int? _clipIndex;
-    private IReadOnlyList<SceneAnimationLayer>? _animationLayers;
-    private double _timeSeconds;
-    private NativeScenePreparationOptions _preparation = new(256 * Mebibyte, 16 * (int)Mebibyte, 256 * Mebibyte);
-    private NativeSceneLimits _limits = new(256UL * 1024 * 1024, 512UL * 1024 * 1024, 256UL * 1024 * 1024);
-    private long _maximumTargetBytes = 256 * Mebibyte;
-    private long _maximumReadbackBytes = 512 * Mebibyte;
+    private readonly IReadOnlyList<SceneAnimationLayer>? _animationLayers;
+    private readonly float _backgroundAlpha = 1;
+    private readonly int? _clipIndex;
+    private readonly NativeSceneLimits _limits = new(256UL * 1024 * 1024, 512UL * 1024 * 1024, 256UL * 1024 * 1024);
+    private readonly long _maximumReadbackBytes = 512 * Mebibyte;
+    private readonly long _maximumTargetBytes = 256 * Mebibyte;
+
+    private readonly NativeScenePreparationOptions _preparation = new(256 * Mebibyte, 16 * (int)Mebibyte,
+        256 * Mebibyte);
+
+    private readonly double _timeSeconds;
 
     /// <summary>Validates the output size and the lighting/background profile.</summary>
-    /// <param name="width">Positive pixel width, at most <see cref="MaximumDimension"/>.</param>
-    /// <param name="height">Positive pixel height, at most <see cref="MaximumDimension"/>.</param>
-    /// <param name="appearance">Lighting and background; its camera is used unless <see cref="FrameCamera"/> is supplied.</param>
+    /// <param name="width">Positive pixel width, at most <see cref="MaximumDimension" />.</param>
+    /// <param name="height">Positive pixel height, at most <see cref="MaximumDimension" />.</param>
+    /// <param name="appearance">Lighting and background; its camera is used unless <see cref="FrameCamera" /> is supplied.</param>
     /// <exception cref="ArgumentOutOfRangeException">A dimension is outside the supported range.</exception>
     /// <exception cref="ArgumentNullException">The appearance is null.</exception>
     public NativeSceneCaptureRequest(int width, int height, NativeSceneAppearance appearance)
@@ -38,31 +43,15 @@ public sealed class NativeSceneCaptureRequest
         Appearance = appearance;
     }
 
-    /// <summary>Reproduces portable render state using explicit local clip time and an independent scene-effect clock.</summary>
-    /// <param name="state">The validated camera, physical dimensions, appearance and source indices.</param>
-    /// <returns>A native request with fixed camera, opaque background, no implicit wrapping and exact selected layers or authored rest.</returns>
-    /// <exception cref="ArgumentNullException">The state is null.</exception>
-    /// <remarks>The caller must acquire the correct source and select <see cref="SceneCaptureState.SceneIndex"/>
-    /// on its input. Native allocation limits and source clip identity remain independently validated.
-    /// Inspector selection overlays are excluded; live image saving captures those display-only overlays separately.</remarks>
-    public static NativeSceneCaptureRequest FromState(SceneCaptureState state)
-    {
-        ArgumentNullException.ThrowIfNull(state);
-        return new NativeSceneCaptureRequest(state.Width, state.Height, NativeSceneAppearance.FromCaptureState(state))
-        {
-            AnimationLayers = state.AnimationLayers ?? (state.ClipIndex is { } clip ? [new SceneAnimationLayer(clip, state.ClipTimeSeconds)] : []),
-            TimeSeconds = state.PresentationTimeSeconds,
-            LoopClip = false,
-            IgnoreOutputAlpha = true
-        };
-    }
-
     /// <summary>Gets the output pixel width.</summary>
     public int Width { get; }
+
     /// <summary>Gets the output pixel height.</summary>
     public int Height { get; }
+
     /// <summary>Gets width divided by height, the aspect used for every camera frame.</summary>
     public float AspectRatio => Width / (float)Height;
+
     /// <summary>Gets the lighting, background and default camera.</summary>
     public NativeSceneAppearance Appearance { get; }
 
@@ -72,13 +61,16 @@ public sealed class NativeSceneCaptureRequest
     {
         get => _backgroundAlpha;
         init => _backgroundAlpha = float.IsFinite(value) && value is >= 0 and <= 1
-            ? value : throw new ArgumentOutOfRangeException(nameof(BackgroundAlpha));
+            ? value
+            : throw new ArgumentOutOfRangeException(nameof(BackgroundAlpha));
     }
 
     /// <summary>Whether output preserves displayed RGB and forces alpha opaque, matching a native viewport's AlphaMode.Ignore.</summary>
-    /// <remarks>False retains ordinary offscreen straight-alpha output, including transparent backgrounds.
-    /// Copied viewport state sets this true because antialiased line coverage can alter target alpha
-    /// even when RGB was written without blending; unpremultiplying would change the displayed colors.</remarks>
+    /// <remarks>
+    ///     False retains ordinary offscreen straight-alpha output, including transparent backgrounds.
+    ///     Copied viewport state sets this true because antialiased line coverage can alter target alpha
+    ///     even when RGB was written without blending; unpremultiplying would change the displayed colors.
+    /// </remarks>
     public bool IgnoreOutputAlpha { get; init; }
 
     /// <summary>Gets the original document clip to sample, or null for the rest pose.</summary>
@@ -96,9 +88,11 @@ public sealed class NativeSceneCaptureRequest
     }
 
     /// <summary>Gets optional independently timed and weighted animation layers, copied when assigned.</summary>
-    /// <remarks>Null uses ClipIndex; an empty list samples rest with TimeSeconds as the effect clock.
-    /// Layer times are explicit and are not changed by LoopClip. Source-dependent validation occurs
-    /// during sampling, before any draw. The source workspace bounds the number of simultaneous layers.</remarks>
+    /// <remarks>
+    ///     Null uses ClipIndex; an empty list samples rest with TimeSeconds as the effect clock.
+    ///     Layer times are explicit and are not changed by LoopClip. Source-dependent validation occurs
+    ///     during sampling, before any draw. The source workspace bounds the number of simultaneous layers.
+    /// </remarks>
     /// <exception cref="ArgumentException">A single clip is already selected.</exception>
     public IReadOnlyList<SceneAnimationLayer>? AnimationLayers
     {
@@ -117,7 +111,8 @@ public sealed class NativeSceneCaptureRequest
     {
         get => _timeSeconds;
         init => _timeSeconds = double.IsFinite(value) && value >= 0 && value <= float.MaxValue
-            ? value : throw new ArgumentOutOfRangeException(nameof(TimeSeconds));
+            ? value
+            : throw new ArgumentOutOfRangeException(nameof(TimeSeconds));
     }
 
     /// <summary>Gets whether clip-local time wraps at the clip's positive authored duration.</summary>
@@ -125,20 +120,26 @@ public sealed class NativeSceneCaptureRequest
     public bool LoopClip { get; init; } = true;
 
     /// <summary>Gets an optional camera policy evaluated at the requested framing pose.</summary>
-    /// <remarks>By default it receives ordinary posed geometry bounds, or conservative standalone effect
-    /// bounds when only non-sky billboards/flipbooks exist, and the output aspect.
-    /// MeasureBounds and FrameFromRestPose override those defaults.
-    /// When null, the appearance camera is used.</remarks>
+    /// <remarks>
+    ///     By default it receives ordinary posed geometry bounds, or conservative standalone effect
+    ///     bounds when only non-sky billboards/flipbooks exist, and the output aspect.
+    ///     MeasureBounds and FrameFromRestPose override those defaults.
+    ///     When null, the appearance camera is used.
+    /// </remarks>
     public Func<Bounds3?, float, CameraFrame>? FrameCamera { get; init; }
 
     /// <summary>Gets an optional bounds policy for the exact published pose, such as a portrait region.</summary>
-    /// <remarks>Invoked only when FrameCamera is set. The pose is borrowed for this synchronous callback;
-    /// do not retain or mutate it. Null uses the ordinary native viewer's framing bounds.</remarks>
+    /// <remarks>
+    ///     Invoked only when FrameCamera is set. The pose is borrowed for this synchronous callback;
+    ///     do not retain or mutate it. Null uses the ordinary native viewer's framing bounds.
+    /// </remarks>
     public Func<ScenePoseWorkspace, CancellationToken, Bounds3?>? MeasureBounds { get; init; }
 
     /// <summary>Gets whether camera framing uses the rest pose before sampling the capture's animation.</summary>
-    /// <remarks>False frames the sampled pose. True preserves fixed camera clipping based on the rest
-    /// geometry while still rendering the requested animation time.</remarks>
+    /// <remarks>
+    ///     False frames the sampled pose. True preserves fixed camera clipping based on the rest
+    ///     geometry while still rendering the requested animation time.
+    /// </remarks>
     public bool FrameFromRestPose { get; init; }
 
     /// <summary>Gets CPU sample and image preparation budgets.</summary>
@@ -162,7 +163,8 @@ public sealed class NativeSceneCaptureRequest
     public long MaximumTargetBytes
     {
         get => _maximumTargetBytes;
-        init => _maximumTargetBytes = value > 0 ? value : throw new ArgumentOutOfRangeException(nameof(MaximumTargetBytes));
+        init => _maximumTargetBytes =
+            value > 0 ? value : throw new ArgumentOutOfRangeException(nameof(MaximumTargetBytes));
     }
 
     /// <summary>Gets the combined readback-heap and returned-pixel limit.</summary>
@@ -170,14 +172,44 @@ public sealed class NativeSceneCaptureRequest
     public long MaximumReadbackBytes
     {
         get => _maximumReadbackBytes;
-        init => _maximumReadbackBytes = value > 0 ? value : throw new ArgumentOutOfRangeException(nameof(MaximumReadbackBytes));
+        init => _maximumReadbackBytes =
+            value > 0 ? value : throw new ArgumentOutOfRangeException(nameof(MaximumReadbackBytes));
+    }
+
+    /// <summary>Reproduces portable render state using explicit local clip time and an independent scene-effect clock.</summary>
+    /// <param name="state">The validated camera, physical dimensions, appearance and source indices.</param>
+    /// <returns>
+    ///     A native request with fixed camera, opaque background, no implicit wrapping and exact selected layers or
+    ///     authored rest.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">The state is null.</exception>
+    /// <remarks>
+    ///     The caller must acquire the correct source and select <see cref="SceneCaptureState.SceneIndex" />
+    ///     on its input. Native allocation limits and source clip identity remain independently validated.
+    ///     Inspector selection overlays are excluded; live image saving captures those display-only overlays separately.
+    /// </remarks>
+    public static NativeSceneCaptureRequest FromState(SceneCaptureState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        return new NativeSceneCaptureRequest(state.Width, state.Height, NativeSceneAppearance.FromCaptureState(state))
+        {
+            AnimationLayers = state.AnimationLayers ??
+                              (state.ClipIndex is { } clip
+                                  ? [new SceneAnimationLayer(clip, state.ClipTimeSeconds)]
+                                  : []),
+            TimeSeconds = state.PresentationTimeSeconds,
+            LoopClip = false,
+            IgnoreOutputAlpha = true
+        };
     }
 
     /// <summary>Converts absolute time to the clip-local time sampled for a clip with the given authored duration.</summary>
     /// <param name="durationSeconds">The clip's authored duration, when known.</param>
     /// <returns>Wrapped time for a looping clip with a positive duration; otherwise the absolute time.</returns>
-    internal float ClipSeconds(float? durationSeconds) =>
-        LoopClip && durationSeconds is { } duration && float.IsFinite(duration) && duration > 0
+    internal float ClipSeconds(float? durationSeconds)
+    {
+        return LoopClip && durationSeconds is { } duration && float.IsFinite(duration) && duration > 0
             ? (float)(TimeSeconds % duration)
             : (float)TimeSeconds;
+    }
 }

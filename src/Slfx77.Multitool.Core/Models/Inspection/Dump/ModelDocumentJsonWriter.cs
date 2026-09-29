@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json;
 
 namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
@@ -10,11 +11,13 @@ public static class ModelDocumentJsonWriter
     /// <param name="output">Writable destination; it remains open after success, cancellation or failure.</param>
     /// <param name="document">Owned immutable source-domain model, including all retained native state.</param>
     /// <param name="cancellationToken">Cancels between values and bounded string or byte segments.</param>
-    /// <remarks>Vectors and quaternions use component arrays in X,Y,Z,W order; matrices use sixteen row-major
-    /// components. Encoded content uses base64. JSON-valued source metadata remains its exact stored string.
-    /// Invalid UTF-16 strings use an object with encoding "utf16le" and base64 codeUnits, preserving isolated
-    /// surrogates. Numeric model values use round-trip JSON numbers; diagnostic scalars carry explicit types.
-    /// Output is incremental and cannot be rolled back. The caller stages files when atomic publication is needed.</remarks>
+    /// <remarks>
+    ///     Vectors and quaternions use component arrays in X,Y,Z,W order; matrices use sixteen row-major
+    ///     components. Encoded content uses base64. JSON-valued source metadata remains its exact stored string.
+    ///     Invalid UTF-16 strings use an object with encoding "utf16le" and base64 codeUnits, preserving isolated
+    ///     surrogates. Numeric model values use round-trip JSON numbers; diagnostic scalars carry explicit types.
+    ///     Output is incremental and cannot be rolled back. The caller stages files when atomic publication is needed.
+    /// </remarks>
     /// <exception cref="ArgumentException">The destination is not writable.</exception>
     /// <exception cref="OperationCanceledException">The caller canceled writing; partial output may remain.</exception>
     /// <exception cref="NotSupportedException">A retained type lacks an explicit exact serialization contract.</exception>
@@ -22,7 +25,8 @@ public static class ModelDocumentJsonWriter
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(document);
-        if (!output.CanWrite) throw new ArgumentException("The model dump destination must be writable.", nameof(output));
+        if (!output.CanWrite)
+            throw new ArgumentException("The model dump destination must be writable.", nameof(output));
         cancellationToken.ThrowIfCancellationRequested();
         using var session = new ModelDumpJsonSession(cancellationToken);
         using var buffered = new ModelDumpBufferedStream(output, cancellationToken);

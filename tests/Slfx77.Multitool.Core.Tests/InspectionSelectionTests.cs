@@ -19,12 +19,15 @@ public sealed class InspectionSelectionTests
         InspectionResult[] results = [far, near, collision];
         foreach (var expected in new[] { far, near, collision, far })
         {
-            Assert.True(selection.TryApply(selection.BeginQuery(), results, InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+            Assert.True(selection.TryApply(selection.BeginQuery(), results, InspectionMissBehavior.RetainSelection,
+                TestContext.Current.CancellationToken));
             Assert.Same(expected, selection.CurrentResult);
             Assert.Equal(expected.Target, selection.SelectedTarget);
         }
+
         selection.Select(new InspectionTarget(domain, 3));
-        Assert.True(selection.TryApply(selection.BeginQuery(), results, InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(selection.BeginQuery(), results, InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         Assert.Equal(2, selection.SelectedTarget!.OccurrenceIndex);
     }
 
@@ -37,12 +40,15 @@ public sealed class InspectionSelectionTests
         var target = new InspectionTarget(domain, 0);
         selection.Select(target);
         var retain = selection.BeginQuery();
-        Assert.True(selection.TryApply(retain, [], InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(retain, [], InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         Assert.Same(target, selection.SelectedTarget);
         Assert.Null(selection.CurrentResult);
         Assert.Equal(0, selection.HistoryCount);
-        Assert.False(selection.TryApply(retain, NeverRead(), InspectionMissBehavior.ClearSelection, TestContext.Current.CancellationToken));
-        Assert.True(selection.TryApply(selection.BeginQuery(), [], InspectionMissBehavior.ClearSelection, TestContext.Current.CancellationToken));
+        Assert.False(selection.TryApply(retain, NeverRead(), InspectionMissBehavior.ClearSelection,
+            TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(selection.BeginQuery(), [], InspectionMissBehavior.ClearSelection,
+            TestContext.Current.CancellationToken));
         Assert.Null(selection.SelectedTarget);
         Assert.Equal(1, selection.HistoryCount);
         Assert.True(selection.Back());
@@ -73,6 +79,7 @@ public sealed class InspectionSelectionTests
             Assert.Equal(total - index - 2, selection.SelectedTarget!.OccurrenceIndex);
             Assert.Equal(capacity - index - 1, selection.HistoryCount);
         }
+
         Assert.False(selection.Back());
     }
 
@@ -104,14 +111,16 @@ public sealed class InspectionSelectionTests
         var selection = Bound(domain);
         selection.Select(new InspectionTarget(domain, 0));
         var hit = Hit(domain, 1);
-        Assert.True(selection.TryApply(selection.BeginQuery(), [hit], InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(selection.BeginQuery(), [hit], InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         Assert.Same(hit, selection.CurrentResult);
         var pending = selection.BeginQuery();
         selection.InvalidateQueries();
         Assert.Null(selection.CurrentResult);
         Assert.Equal(1, selection.SelectedTarget!.OccurrenceIndex);
         Assert.Equal(1, selection.HistoryCount);
-        Assert.False(selection.TryApply(pending, NeverRead(), InspectionMissBehavior.ClearSelection, TestContext.Current.CancellationToken));
+        Assert.False(selection.TryApply(pending, NeverRead(), InspectionMissBehavior.ClearSelection,
+            TestContext.Current.CancellationToken));
         Assert.True(selection.Back());
         Assert.Equal(0, selection.SelectedTarget!.OccurrenceIndex);
     }
@@ -130,11 +139,14 @@ public sealed class InspectionSelectionTests
         selection.Bind(replacement);
         Assert.Null(selection.SelectedTarget);
         Assert.Equal(0, selection.HistoryCount);
-        Assert.False(selection.TryApply(oldQuery, NeverRead(), InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.False(selection.TryApply(oldQuery, NeverRead(), InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         var current = selection.BeginQuery();
         Assert.Throws<ArgumentException>(() => selection.Select(new InspectionTarget(domain, 0)));
-        Assert.Throws<ArgumentException>(() => selection.TryApply(current, [Hit(domain, 0)], InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
-        Assert.True(selection.TryApply(current, [Hit(replacement, 0)], InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => selection.TryApply(current, [Hit(domain, 0)],
+            InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(current, [Hit(replacement, 0)], InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         Assert.Same(replacement, selection.SelectedTarget!.Domain);
         Assert.NotEqual(new InspectionTarget(domain, 0), selection.SelectedTarget);
     }
@@ -147,13 +159,15 @@ public sealed class InspectionSelectionTests
         var selection = Bound(domain);
         selection.Select(new InspectionTarget(domain, 0));
         var hit = Hit(domain, 1);
-        Assert.True(selection.TryApply(selection.BeginQuery(), [hit], InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(selection.BeginQuery(), [hit], InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         selection.Bind(domain);
         Assert.Same(hit, selection.CurrentResult);
         Assert.Equal(1, selection.HistoryCount);
         var pending = selection.BeginQuery();
         selection.Bind(domain);
-        Assert.True(selection.TryApply(pending, [Hit(domain, 2)], InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(pending, [Hit(domain, 2)], InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         Assert.Equal(2, selection.SelectedTarget!.OccurrenceIndex);
     }
 
@@ -170,7 +184,9 @@ public sealed class InspectionSelectionTests
         var query = selection.BeginQuery();
         if (kind == "foreign") query = Bound(domain).BeginQuery();
         else if (kind == "replaced") _ = selection.BeginQuery();
-        else Assert.True(selection.TryApply(query, [Hit(domain, 0)], InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        else
+            Assert.True(selection.TryApply(query, [Hit(domain, 0)], InspectionMissBehavior.RetainSelection,
+                TestContext.Current.CancellationToken));
         Assert.False(selection.TryApply(query, NeverRead(), (InspectionMissBehavior)99, new CancellationToken(true)));
     }
 
@@ -189,7 +205,8 @@ public sealed class InspectionSelectionTests
         if (command == "select") selection.Select(new InspectionTarget(domain, 0));
         else if (command == "back") Assert.False(selection.Back());
         else selection.Clear();
-        Assert.False(selection.TryApply(query, NeverRead(), InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.False(selection.TryApply(query, NeverRead(), InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         Assert.Null(selection.CurrentResult);
     }
 
@@ -213,11 +230,13 @@ public sealed class InspectionSelectionTests
         if (defect == "foreign") results[1] = Hit(Domain(3), 0);
         if (defect == "null-result") results[1] = null!;
         var policy = defect == "miss-policy" ? (InspectionMissBehavior)99 : InspectionMissBehavior.RetainSelection;
-        Assert.ThrowsAny<ArgumentException>(() => selection.TryApply(query, defect == "null-list" ? null! : results, policy, TestContext.Current.CancellationToken));
+        Assert.ThrowsAny<ArgumentException>(() => selection.TryApply(query, defect == "null-list" ? null! : results,
+            policy, TestContext.Current.CancellationToken));
         Assert.Equal(1, selection.SelectedTarget!.OccurrenceIndex);
         Assert.Equal(1, selection.HistoryCount);
         Assert.Null(selection.CurrentResult);
-        Assert.True(selection.TryApply(query, [Hit(domain, 2)], InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(query, [Hit(domain, 2)], InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         Assert.Equal(2, selection.SelectedTarget!.OccurrenceIndex);
     }
 
@@ -234,11 +253,17 @@ public sealed class InspectionSelectionTests
         selection.Select(new InspectionTarget(domain, 0));
         var query = selection.BeginQuery();
         var reads = 0;
-        var list = new InspectionTestList(() => reportedCount, _ => { reads++; return Hit(domain, 1); });
-        Assert.Throws<ArgumentException>(() => selection.TryApply(query, list, InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        var list = new InspectionTestList(() => reportedCount, _ =>
+        {
+            reads++;
+            return Hit(domain, 1);
+        });
+        Assert.Throws<ArgumentException>(() => selection.TryApply(query, list, InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         Assert.Equal(0, reads);
         Assert.Equal(0, selection.SelectedTarget!.OccurrenceIndex);
-        Assert.True(selection.TryApply(query, [Hit(domain, 1)], InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(query, [Hit(domain, 1)], InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
     }
 
     /// <summary>A current canceled query throws before Count access and retains its query for an uncanceled retry.</summary>
@@ -252,7 +277,8 @@ public sealed class InspectionSelectionTests
         Assert.Throws<OperationCanceledException>(() => selection.TryApply(query, NeverRead(),
             InspectionMissBehavior.RetainSelection, new CancellationToken(true)));
         Assert.Equal(0, selection.SelectedTarget!.OccurrenceIndex);
-        Assert.True(selection.TryApply(query, [Hit(domain, 1)], InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(query, [Hit(domain, 1)], InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
     }
 
     /// <summary>Cancellation after materialization begins prevents publication of any selected target or history change.</summary>
@@ -273,7 +299,8 @@ public sealed class InspectionSelectionTests
             InspectionMissBehavior.RetainSelection, cancellation.Token));
         Assert.Equal(0, selection.SelectedTarget!.OccurrenceIndex);
         Assert.Equal(0, selection.HistoryCount);
-        Assert.True(selection.TryApply(query, [Hit(domain, 2)], InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(query, [Hit(domain, 2)], InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
     }
 
     /// <summary>Throwing later list access cannot publish the earlier valid item or strand mutation admission.</summary>
@@ -284,11 +311,14 @@ public sealed class InspectionSelectionTests
         var selection = Bound(domain);
         selection.Select(new InspectionTarget(domain, 0));
         var query = selection.BeginQuery();
-        var list = new InspectionTestList(() => 2, index => index == 0 ? Hit(domain, 1) : throw new FormatException("Provider failed."));
-        Assert.Throws<FormatException>(() => selection.TryApply(query, list, InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        var list = new InspectionTestList(() => 2,
+            index => index == 0 ? Hit(domain, 1) : throw new FormatException("Provider failed."));
+        Assert.Throws<FormatException>(() => selection.TryApply(query, list, InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         Assert.Equal(0, selection.SelectedTarget!.OccurrenceIndex);
         Assert.Equal(0, selection.HistoryCount);
-        Assert.True(selection.TryApply(query, [Hit(domain, 2)], InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(query, [Hit(domain, 2)], InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
     }
 
     /// <summary>Reads one bounded count and each item once, retaining immutable evidence after the provider changes its list.</summary>
@@ -308,7 +338,8 @@ public sealed class InspectionSelectionTests
             if (index == 1) items[0] = Hit(domain, 2);
             return captured;
         });
-        Assert.True(selection.TryApply(selection.BeginQuery(), list, InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(selection.BeginQuery(), list, InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         Assert.Equal(1, counts);
         Assert.Collection(reads, first => Assert.Equal(1, first), second => Assert.Equal(1, second));
         Assert.Same(first, selection.CurrentResult);
@@ -327,17 +358,23 @@ public sealed class InspectionSelectionTests
         var query = selection.BeginQuery();
         var items = new List<InspectionResult> { Hit(domain, 1), Hit(domain, 2) };
         var counts = 0;
-        var list = new InspectionTestList(() => { counts++; return items.Count; }, index =>
+        var list = new InspectionTestList(() =>
+        {
+            counts++;
+            return items.Count;
+        }, index =>
         {
             var item = items[index];
             if (index == 0) items.RemoveAt(1);
             return item;
         });
-        Assert.Throws<ArgumentOutOfRangeException>(() => selection.TryApply(query, list, InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() => selection.TryApply(query, list,
+            InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
         Assert.Equal(1, counts);
         Assert.Equal(0, selection.SelectedTarget!.OccurrenceIndex);
         Assert.Equal(0, selection.HistoryCount);
-        Assert.True(selection.TryApply(query, [Hit(domain, 2)], InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(query, [Hit(domain, 2)], InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
     }
 
     /// <summary>An empty catalog can accept an empty query but cannot construct any selectable occurrence.</summary>
@@ -349,10 +386,12 @@ public sealed class InspectionSelectionTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new InspectionTarget(domain, 0));
         Assert.Throws<ArgumentNullException>(() => new InspectionTarget(null!, 0));
         var query = selection.BeginQuery();
-        Assert.True(selection.TryApply(query, [], InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(query, [], InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         Assert.Null(selection.SelectedTarget);
         Assert.Equal(0, selection.HistoryCount);
-        Assert.False(selection.TryApply(query, NeverRead(), InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.False(selection.TryApply(query, NeverRead(), InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
     }
 
     /// <summary>Every mutator rejects reentry before action, even when the provider catches that rejection and continues.</summary>
@@ -380,7 +419,8 @@ public sealed class InspectionSelectionTests
             Assert.Equal(0, selection.SelectedTarget!.OccurrenceIndex);
             return 1;
         }, _ => Hit(domain, 1));
-        Assert.True(selection.TryApply(query, list, InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(query, list, InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         Assert.Equal(1, attempts);
         Assert.Equal(1, selection.SelectedTarget!.OccurrenceIndex);
         Assert.Equal(1, selection.HistoryCount);
@@ -394,10 +434,16 @@ public sealed class InspectionSelectionTests
         var selection = Bound(domain);
         selection.Select(new InspectionTarget(domain, 0));
         var query = selection.BeginQuery();
-        var list = new InspectionTestList(() => { selection.Clear(); return 1; }, _ => Hit(domain, 1));
-        Assert.Throws<InvalidOperationException>(() => selection.TryApply(query, list, InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        var list = new InspectionTestList(() =>
+        {
+            selection.Clear();
+            return 1;
+        }, _ => Hit(domain, 1));
+        Assert.Throws<InvalidOperationException>(() => selection.TryApply(query, list,
+            InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
         Assert.Equal(0, selection.SelectedTarget!.OccurrenceIndex);
-        Assert.True(selection.TryApply(query, [Hit(domain, 1)], InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(query, [Hit(domain, 1)], InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
     }
 
     /// <summary>Null targets cannot be wrapped as results, and explicit unbinding removes domain/history/query retention.</summary>
@@ -413,7 +459,8 @@ public sealed class InspectionSelectionTests
         Assert.Null(selection.Domain);
         Assert.Null(selection.SelectedTarget);
         Assert.Equal(0, selection.HistoryCount);
-        Assert.False(selection.TryApply(query, NeverRead(), InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.False(selection.TryApply(query, NeverRead(), InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         Assert.Throws<InvalidOperationException>(() => selection.BeginQuery());
         Assert.Throws<ArgumentException>(() => selection.Select(new InspectionTarget(domain, 0)));
         Assert.Throws<ArgumentNullException>(() => new InspectionResult(null!, InspectionHitKind.Bounds));
@@ -424,7 +471,10 @@ public sealed class InspectionSelectionTests
     /// <summary>Creates a distinct source/catalog/provider/granularity domain for a fixed occurrence mapping.</summary>
     /// <param name="count">Number of selectable occurrences.</param>
     /// <returns>A fresh exact domain with no source resource ownership.</returns>
-    private static InspectionDomain Domain(int count) => new(new object(), 0, new object(), new object(), new object(), count);
+    private static InspectionDomain Domain(int count)
+    {
+        return new InspectionDomain(new object(), 0, new object(), new object(), new object(), count);
+    }
 
     /// <summary>Binds a new controller with explicit fixture budgets.</summary>
     /// <param name="domain">Stable fixture mapping.</param>
@@ -442,14 +492,21 @@ public sealed class InspectionSelectionTests
     /// <param name="domain">Exact result source domain.</param>
     /// <param name="index">Selectable occurrence ordinal.</param>
     /// <returns>Immutable hit evidence independent of any renderer.</returns>
-    private static InspectionResult Hit(InspectionDomain domain, int index) =>
-        new(new InspectionTarget(domain, index), InspectionHitKind.PosedTriangle, index + 1, Vector3.UnitZ, 0, index);
+    private static InspectionResult Hit(InspectionDomain domain, int index)
+    {
+        return new InspectionResult(new InspectionTarget(domain, index), InspectionHitKind.PosedTriangle, index + 1,
+            Vector3.UnitZ, 0,
+            index);
+    }
 
     /// <summary>Creates an adversarial list whose every access fails, proving stale-result early rejection.</summary>
     /// <returns>A list that cannot be read or enumerated.</returns>
-    private static InspectionTestList NeverRead() => new(
-        () => throw new InvalidOperationException("Stale Count accessed."),
-        _ => throw new InvalidOperationException("Stale index accessed."));
+    private static InspectionTestList NeverRead()
+    {
+        return new InspectionTestList(
+            () => throw new InvalidOperationException("Stale Count accessed."),
+            _ => throw new InvalidOperationException("Stale index accessed."));
+    }
 
     /// <summary>Attempts a selected public mutation from a provider callback.</summary>
     /// <param name="selection">Controller already materializing its current result list.</param>
@@ -462,7 +519,9 @@ public sealed class InspectionSelectionTests
             case "bind": selection.Bind(Domain(2)); break;
             case "query": _ = selection.BeginQuery(); break;
             case "invalidate": selection.InvalidateQueries(); break;
-            case "apply": _ = selection.TryApply(query, [], InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken); break;
+            case "apply":
+                _ = selection.TryApply(query, [], InspectionMissBehavior.RetainSelection,
+                    TestContext.Current.CancellationToken); break;
             case "select": selection.Select(null); break;
             case "back": _ = selection.Back(); break;
             case "clear": selection.Clear(); break;

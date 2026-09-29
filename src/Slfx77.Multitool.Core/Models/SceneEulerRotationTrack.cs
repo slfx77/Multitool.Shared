@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Drives one node's local rotation from three scalar curves with independent keys and interpolation.</summary>
@@ -29,6 +30,27 @@ public sealed class SceneEulerRotationTrack
         SourcePolicy = sourcePolicy;
     }
 
+    /// <summary>The exact target node; display names are not identities.</summary>
+    public int NodeIndex { get; }
+
+    /// <summary>The declared composition order, independent of each axis curve's interpolation.</summary>
+    public SceneEulerOrder Order { get; }
+
+    /// <summary>The immutable scalar X-axis angle curve in radians.</summary>
+    public SceneCurve X { get; }
+
+    /// <summary>The immutable scalar Y-axis angle curve in radians.</summary>
+    public SceneCurve Y { get; }
+
+    /// <summary>The immutable scalar Z-axis angle curve in radians.</summary>
+    public SceneCurve Z { get; }
+
+    /// <summary>The optional controller clock applied after the containing clip clock.</summary>
+    public SceneAnimationClock? Clock { get; }
+
+    /// <summary>The original track policy, separate from runtime layer weights.</summary>
+    public SceneAnimationTrackSourcePolicy? SourcePolicy { get; }
+
     /// <summary>Retargets the rotation while sharing all immutable curves and source declarations.</summary>
     /// <param name="nodeIndex">The nonnegative exact target node in the composed document.</param>
     /// <returns>A track with the supplied node and unchanged axis curves, order, clock and source policy.</returns>
@@ -38,19 +60,4 @@ public sealed class SceneEulerRotationTrack
         ArgumentOutOfRangeException.ThrowIfNegative(nodeIndex);
         return new SceneEulerRotationTrack(nodeIndex, Order, X, Y, Z, Clock, SourcePolicy);
     }
-
-    /// <summary>The exact target node; display names are not identities.</summary>
-    public int NodeIndex { get; }
-    /// <summary>The declared composition order, independent of each axis curve's interpolation.</summary>
-    public SceneEulerOrder Order { get; }
-    /// <summary>The immutable scalar X-axis angle curve in radians.</summary>
-    public SceneCurve X { get; }
-    /// <summary>The immutable scalar Y-axis angle curve in radians.</summary>
-    public SceneCurve Y { get; }
-    /// <summary>The immutable scalar Z-axis angle curve in radians.</summary>
-    public SceneCurve Z { get; }
-    /// <summary>The optional controller clock applied after the containing clip clock.</summary>
-    public SceneAnimationClock? Clock { get; }
-    /// <summary>The original track policy, separate from runtime layer weights.</summary>
-    public SceneAnimationTrackSourcePolicy? SourcePolicy { get; }
 }

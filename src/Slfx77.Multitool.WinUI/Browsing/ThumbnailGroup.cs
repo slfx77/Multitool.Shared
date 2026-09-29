@@ -2,25 +2,26 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Slfx77.Multitool.WinUI.Images;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Browsing;
 
 /// <summary>Supplies a native gallery header and a borrowed, observable projection of its existing leaf tiles.</summary>
 /// <remarks>
-/// The application owns expansion, loading, filtering and source lifetime on the UI thread. Object references
-/// identify groups and leaves; labels are not keys. The partial declaration supports generated WinRT exposure.
+///     The application owns expansion, loading, filtering and source lifetime on the UI thread. Object references
+///     identify groups and leaves; labels are not keys. The partial declaration supports generated WinRT exposure.
 /// </remarks>
-[WinRT.GeneratedWinRTExposedType]
-public sealed partial class ThumbnailGroup : INotifyPropertyChanged
+[GeneratedWinRTExposedType]
+public sealed class ThumbnailGroup : INotifyPropertyChanged
 {
-    private string _displayName = string.Empty;
-    private string _summary = string.Empty;
-    private string _metadata = string.Empty;
-    private bool _isExpanded;
-    private bool _canExpand = true;
     private bool _canCheck;
+    private bool _canExpand = true;
+    private string _displayName = string.Empty;
     private bool? _isChecked = false;
+    private bool _isExpanded;
+    private string _metadata = string.Empty;
     private Func<bool?>? _readExportCheck;
+    private string _summary = string.Empty;
     private Action<bool>? _writeExportCheck;
 
     /// <summary>Borrows the exact leaf projection without wrapping, enumerating or copying its items.</summary>
@@ -98,9 +99,9 @@ public sealed partial class ThumbnailGroup : INotifyPropertyChanged
 
     /// <summary>The application's aggregate export selection: checked, unchecked or mixed when null.</summary>
     /// <remarks>
-    /// Unbound groups retain this value and notify their adapter. Bound groups read the existing selection owner
-    /// and forward explicit true or false writes to it; null is display-only and cannot change a bound owner.
-    /// Neither mode enumerates leaves, changes expansion or selects a preview.
+    ///     Unbound groups retain this value and notify their adapter. Bound groups read the existing selection owner
+    ///     and forward explicit true or false writes to it; null is display-only and cannot change a bound owner.
+    ///     Neither mode enumerates leaves, changes expansion or selects a preview.
     /// </remarks>
     public bool? IsChecked
     {
@@ -114,6 +115,7 @@ public sealed partial class ThumbnailGroup : INotifyPropertyChanged
                 write(requested);
             }
             else _isChecked = value;
+
             RefreshExportCheck();
         }
     }
@@ -135,8 +137,8 @@ public sealed partial class ThumbnailGroup : INotifyPropertyChanged
     /// <param name="write">Applies an explicit check or clear command after validating the group and source generation.</param>
     /// <exception cref="ArgumentNullException">Either callback is null.</exception>
     /// <remarks>
-    /// Call on the owning UI thread. Callbacks run synchronously and remain retained until replaced or cleared.
-    /// The application continues to control <see cref="CanCheck"/> independently of this binding.
+    ///     Call on the owning UI thread. Callbacks run synchronously and remain retained until replaced or cleared.
+    ///     The application continues to control <see cref="CanCheck" /> independently of this binding.
     /// </remarks>
     public void BindExportGroupCheck(Func<bool?> read, Action<bool> write)
     {
@@ -149,12 +151,15 @@ public sealed partial class ThumbnailGroup : INotifyPropertyChanged
 
     /// <summary>Refreshes the native aggregate check after its existing selection owner changes.</summary>
     /// <remarks>Call on the owning UI thread. This only notifies bindings; it never writes checks or enumerates leaves.</remarks>
-    public void RefreshExportCheck() => OnPropertyChanged(nameof(IsChecked));
+    public void RefreshExportCheck()
+    {
+        OnPropertyChanged(nameof(IsChecked));
+    }
 
     /// <summary>Releases both selection callbacks and resets standalone check state when a group retires.</summary>
     /// <remarks>
-    /// Call on the owning UI thread before releasing the selection owner. Later check events cannot invoke retired
-    /// callbacks. The application retains control of <see cref="CanCheck"/>, expansion and the borrowed leaf projection.
+    ///     Call on the owning UI thread before releasing the selection owner. Later check events cannot invoke retired
+    ///     callbacks. The application retains control of <see cref="CanCheck" />, expansion and the borrowed leaf projection.
     /// </remarks>
     public void ClearExportCheck()
     {
@@ -178,6 +183,8 @@ public sealed partial class ThumbnailGroup : INotifyPropertyChanged
 
     /// <summary>Notifies display subscribers; subscriber failures propagate after the value changes.</summary>
     /// <param name="property">The property whose current value changed.</param>
-    private void OnPropertyChanged([CallerMemberName] string? property = null) =>
+    private void OnPropertyChanged([CallerMemberName] string? property = null)
+    {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
+    }
 }

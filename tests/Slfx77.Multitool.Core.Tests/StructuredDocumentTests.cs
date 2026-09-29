@@ -23,7 +23,10 @@ public sealed class StructuredDocumentTests
         var text = DocumentText.Raw("return { field: 1 };\r\n");
         var document = new StructuredDocument(domain, DocumentText.Raw("Example"), target,
             DocumentText.Raw("Caption"), facts, links, incoming, properties, text, DocumentText.Resource("note"));
-        facts.Clear(); properties.Clear(); links.Clear(); incoming.Clear();
+        facts.Clear();
+        properties.Clear();
+        links.Clear();
+        incoming.Clear();
         Assert.Same(domain, document.Domain);
         Assert.Same(target, document.Target);
         Assert.Same(fact, Assert.Single(document.Facts));
@@ -46,10 +49,13 @@ public sealed class StructuredDocumentTests
         var foreign = new InspectionTarget(equalFields, 0);
         var reference = new DocumentReference(DocumentText.Raw("foreign"), foreign);
         Assert.Throws<ArgumentException>(() => new StructuredDocument(domain, DocumentText.Raw("title"), foreign));
-        Assert.Throws<ArgumentException>(() => new StructuredDocument(domain, DocumentText.Raw("title"), links: [reference]));
-        Assert.Throws<ArgumentException>(() => new StructuredDocument(domain, DocumentText.Raw("title"), incoming: [reference]));
+        Assert.Throws<ArgumentException>(() =>
+            new StructuredDocument(domain, DocumentText.Raw("title"), links: [reference]));
+        Assert.Throws<ArgumentException>(() =>
+            new StructuredDocument(domain, DocumentText.Raw("title"), incoming: [reference]));
         var local = new DocumentReference(DocumentText.Raw("local"), new InspectionTarget(domain, 1));
-        Assert.Same(local, Assert.Single(new StructuredDocument(domain, DocumentText.Raw("title"), links: [local]).Links));
+        Assert.Same(local,
+            Assert.Single(new StructuredDocument(domain, DocumentText.Raw("title"), links: [local]).Links));
     }
 
     /// <summary>Optional row groups become empty snapshots and invalid required content fails admission.</summary>
@@ -58,12 +64,20 @@ public sealed class StructuredDocumentTests
     {
         var domain = Domain();
         var document = new StructuredDocument(domain, DocumentText.Raw("title"));
-        Assert.Empty(document.Facts); Assert.Empty(document.Links); Assert.Empty(document.Incoming); Assert.Empty(document.Properties);
-        Assert.Null(document.Target); Assert.Null(document.Caption); Assert.Null(document.Text); Assert.Null(document.Note);
+        Assert.Empty(document.Facts);
+        Assert.Empty(document.Links);
+        Assert.Empty(document.Incoming);
+        Assert.Empty(document.Properties);
+        Assert.Null(document.Target);
+        Assert.Null(document.Caption);
+        Assert.Null(document.Text);
+        Assert.Null(document.Note);
         Assert.Throws<ArgumentNullException>(() => new StructuredDocument(null!, DocumentText.Raw("title")));
         Assert.Throws<ArgumentNullException>(() => new StructuredDocument(domain, null!));
-        Assert.Throws<ArgumentException>(() => new StructuredDocument(domain, DocumentText.Raw("title"), facts: [null!]));
-        Assert.Throws<ArgumentException>(() => new StructuredDocument(domain, DocumentText.Raw("title"), links: [null!]));
+        Assert.Throws<ArgumentException>(() =>
+            new StructuredDocument(domain, DocumentText.Raw("title"), facts: [null!]));
+        Assert.Throws<ArgumentException>(() =>
+            new StructuredDocument(domain, DocumentText.Raw("title"), links: [null!]));
         Assert.Throws<ArgumentNullException>(() => new DocumentProperty(null!, DocumentText.Raw("value")));
         Assert.Throws<ArgumentNullException>(() => new DocumentReference(null!));
     }
@@ -96,7 +110,10 @@ public sealed class StructuredDocumentTests
         Assert.True(disposed);
     }
 
-    /// <summary>Produces rows indefinitely while exposing how far the bounded consumer reads and whether it releases enumeration.</summary>
+    /// <summary>
+    ///     Produces rows indefinitely while exposing how far the bounded consumer reads and whether it releases
+    ///     enumeration.
+    /// </summary>
     /// <param name="row">The immutable repeated row.</param>
     /// <param name="yielded">Records one produced row.</param>
     /// <param name="disposed">Records deterministic iterator disposal after budget failure.</param>
@@ -111,9 +128,15 @@ public sealed class StructuredDocumentTests
                 yield return row;
             }
         }
-        finally { disposed(); }
+        finally
+        {
+            disposed();
+        }
     }
 
     /// <summary>Creates a fresh source binding with two selectable occurrences.</summary>
-    private static InspectionDomain Domain() => new(new object(), 1, new object(), new object(), new object(), 2);
+    private static InspectionDomain Domain()
+    {
+        return new InspectionDomain(new object(), 1, new object(), new object(), new object(), 2);
+    }
 }

@@ -19,7 +19,7 @@ public sealed class FolderAssetSourceTests : IDisposable
     /// <summary>Removes only this test's isolated temporary directory after streams have closed.</summary>
     public void Dispose()
     {
-        Directory.Delete(_root, recursive: true);
+        Directory.Delete(_root, true);
     }
 
     /// <summary>Verifies recursive source-relative enumeration retains duplicate basenames.</summary>

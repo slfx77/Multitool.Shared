@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Collections;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
@@ -48,7 +49,8 @@ public sealed class SceneQuaternionComponentAnalysisTests
         var positiveError = Analyze(positive, OrthogonalValues, SceneInterpolation.Linear);
         var signedOutput = SceneQuaternionComponentConversion.Lower(signed, OrthogonalValues, SceneInterpolation.Linear,
             TestContext.Current.CancellationToken);
-        var positiveOutput = SceneQuaternionComponentConversion.Lower(positive, OrthogonalValues, SceneInterpolation.Linear,
+        var positiveOutput = SceneQuaternionComponentConversion.Lower(positive, OrthogonalValues,
+            SceneInterpolation.Linear,
             TestContext.Current.CancellationToken);
         Assert.Equal(positiveError, signedError);
         Assert.Equal(positiveOutput.Values, signedOutput.Values);
@@ -95,8 +97,10 @@ public sealed class SceneQuaternionComponentAnalysisTests
         Assert.Throws<ArgumentException>(() => Analyze([float.NaN], [0, 0, 0, 1], SceneInterpolation.Step));
         Assert.Throws<ArgumentException>(() => Analyze([-1, -1], OrthogonalValues, SceneInterpolation.Linear));
         Assert.Throws<ArgumentException>(() => Analyze([-1], [0, 0, 0, 0], SceneInterpolation.Step));
-        Assert.Throws<ArgumentOutOfRangeException>(() => Analyze(UnitTimes, OrthogonalValues, SceneInterpolation.Hermite));
-        Assert.Throws<OperationCanceledException>(() => SceneQuaternionComponentConversion.Analyze(UnitTimes, OrthogonalValues,
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Analyze(UnitTimes, OrthogonalValues, SceneInterpolation.Hermite));
+        Assert.Throws<OperationCanceledException>(() => SceneQuaternionComponentConversion.Analyze(UnitTimes,
+            OrthogonalValues,
             SceneInterpolation.Linear, new CancellationToken(true)));
         using var during = new CancellationTokenSource();
         var values = new CancelingValues(OrthogonalValues, during);
@@ -116,10 +120,14 @@ public sealed class SceneQuaternionComponentAnalysisTests
             times[key] = key - 512;
             values[key * 4 + (key % 2 == 0 ? 3 : 0)] = 1;
         }
+
         Assert.Throws<NotSupportedException>(() => Analyze(times, values, SceneInterpolation.Linear));
     }
 
-    /// <summary>Repeated analysis and conversion preserve all original input fields and deterministically return the same proof.</summary>
+    /// <summary>
+    ///     Repeated analysis and conversion preserve all original input fields and deterministically return the same
+    ///     proof.
+    /// </summary>
     [Fact]
     public void AnalysisDoesNotChangeSourceOrLoweredOutput()
     {
@@ -139,11 +147,16 @@ public sealed class SceneQuaternionComponentAnalysisTests
         Assert.Equal(originalValues, values);
     }
 
-    private static double Analyze(IReadOnlyList<float> times, IReadOnlyList<float> values, SceneInterpolation interpolation) =>
-        SceneQuaternionComponentConversion.Analyze(times, values, interpolation, TestContext.Current.CancellationToken);
+    private static double Analyze(IReadOnlyList<float> times, IReadOnlyList<float> values,
+        SceneInterpolation interpolation)
+    {
+        return SceneQuaternionComponentConversion.Analyze(times, values, interpolation,
+            TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Evaluates the emitted raw component line independently and normalizes only for orientation comparison.</summary>
-    private static Quaternion Component((float[] Times, float[] Values, SceneInterpolation Interpolation) curve, float seconds)
+    private static Quaternion Component((float[] Times, float[] Values, SceneInterpolation Interpolation) curve,
+        float seconds)
     {
         var upper = Array.FindIndex(curve.Times, time => time > seconds);
         var lower = upper < 0 ? curve.Times.Length - 1 : Math.Max(0, upper - 1);
@@ -151,9 +164,12 @@ public sealed class SceneQuaternionComponentAnalysisTests
         var first = new Quaternion(curve.Values[at], curve.Values[at + 1], curve.Values[at + 2], curve.Values[at + 3]);
         if (upper <= 0) return first;
         var last = upper * 4;
-        var amount = (float)(((double)seconds - curve.Times[lower]) / ((double)curve.Times[upper] - curve.Times[lower]));
-        return new(first.X + amount * (curve.Values[last] - first.X), first.Y + amount * (curve.Values[last + 1] - first.Y),
-            first.Z + amount * (curve.Values[last + 2] - first.Z), first.W + amount * (curve.Values[last + 3] - first.W));
+        var amount = (float)(((double)seconds - curve.Times[lower]) /
+                             ((double)curve.Times[upper] - curve.Times[lower]));
+        return new Quaternion(first.X + amount * (curve.Values[last] - first.X),
+            first.Y + amount * (curve.Values[last + 1] - first.Y),
+            first.Z + amount * (curve.Values[last + 2] - first.Z),
+            first.W + amount * (curve.Values[last + 3] - first.W));
     }
 
     /// <summary>Measures a small SO(3) difference through the shorter normalized quaternion chord.</summary>
@@ -172,14 +188,16 @@ public sealed class SceneQuaternionComponentAnalysisTests
             difference += (x - y) * (x - y);
             sum += (x + y) * (x + y);
         }
+
         return 4 * Math.Asin(Math.Min(1, Math.Sqrt(Math.Min(difference, sum)) / 2)) * 180 / Math.PI;
     }
 
     /// <summary>Cancels the count-only traversal immediately after complete source validation.</summary>
     private sealed class CancelingValues(float[] values, CancellationTokenSource cancellation) : IReadOnlyList<float>
     {
-        public int Count => values.Length;
         internal int Reads { get; private set; }
+        public int Count => values.Length;
+
         public float this[int index]
         {
             get
@@ -188,7 +206,15 @@ public sealed class SceneQuaternionComponentAnalysisTests
                 return values[index];
             }
         }
-        public IEnumerator<float> GetEnumerator() => ((IEnumerable<float>)values).GetEnumerator();
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+        public IEnumerator<float> GetEnumerator()
+        {
+            return ((IEnumerable<float>)values).GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
     }
 }

@@ -8,6 +8,7 @@ namespace Slfx77.Multitool.Core.Tests;
 public sealed class SceneNativeMatrixTimingTests
 {
     private static readonly float[] NativeTimes = [-2, 0, 0, 2];
+
     /// <summary>Negative and repeated knots keep the next-knot selector's strict equality and endpoint behavior.</summary>
     /// <param name="policy">Explicit native matrix interpolation.</param>
     /// <param name="time">Absolute sample time, including pre-roll and final extrapolation.</param>
@@ -79,10 +80,15 @@ public sealed class SceneNativeMatrixTimingTests
     [InlineData(SceneMatrixInterpolation.QuadraticGranny2)]
     public void NativeKnotAdmissionStillRejectsUndefinedDomains(SceneMatrixInterpolation policy)
     {
-        Assert.Throws<InvalidDataException>(() => new SceneMatrixCurve(Track([], [], policy), TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => new SceneMatrixCurve(Track([0, -1], [10, 20], policy), TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => new SceneMatrixCurve(Track([0, float.NaN], [10, 20], policy), TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => new SceneMatrixCurve(Track([0, float.PositiveInfinity], [10, 20], policy), TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new SceneMatrixCurve(Track([], [], policy), TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new SceneMatrixCurve(Track([0, -1], [10, 20], policy), TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new SceneMatrixCurve(Track([0, float.NaN], [10, 20], policy), TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new SceneMatrixCurve(Track([0, float.PositiveInfinity], [10, 20], policy),
+                TestContext.Current.CancellationToken));
     }
 
     /// <summary>Non-native matrix policies retain their strict time domain.</summary>
@@ -92,8 +98,10 @@ public sealed class SceneNativeMatrixTimingTests
     [InlineData(SceneMatrixInterpolation.LinearClamped)]
     public void OrdinaryMatrixPoliciesRemainStrict(SceneMatrixInterpolation policy)
     {
-        Assert.Throws<InvalidDataException>(() => new SceneMatrixCurve(Track([-1, 1], [10, 20], policy), TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => new SceneMatrixCurve(Track([1, 1], [10, 20], policy), TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new SceneMatrixCurve(Track([-1, 1], [10, 20], policy), TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new SceneMatrixCurve(Track([1, 1], [10, 20], policy), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Creates authored translations whose selected origin is an independent timing oracle.</summary>
@@ -101,6 +109,9 @@ public sealed class SceneNativeMatrixTimingTests
     /// <param name="translations">Translation X parallel to the knots.</param>
     /// <param name="policy">Explicit source sampling convention.</param>
     /// <returns>An owned matrix channel, validated by its actual consumer.</returns>
-    private static SceneMatrixTrack Track(float[] times, float[] translations, SceneMatrixInterpolation policy) =>
-        new(0, times, translations.Select(static value => Matrix4x4.CreateTranslation(value, 0, 0)), policy);
+    private static SceneMatrixTrack Track(float[] times, float[] translations, SceneMatrixInterpolation policy)
+    {
+        return new SceneMatrixTrack(0, times,
+            translations.Select(static value => Matrix4x4.CreateTranslation(value, 0, 0)), policy);
+    }
 }

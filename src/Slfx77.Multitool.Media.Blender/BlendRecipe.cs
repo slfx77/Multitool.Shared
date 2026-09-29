@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Media.Blender.Package;
 
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>The typed root, image, material and bounded bind decisions made for one document.</summary>
-/// <remarks>The recipe owns projection matrices and references source payloads by index;
-/// it holds no decoded pixels, process or parser handles.</remarks>
+/// <remarks>
+///     The recipe owns projection matrices and references source payloads by index;
+///     it holds no decoded pixels, process or parser handles.
+/// </remarks>
 internal sealed class BlendRecipe
 {
     /// <summary>Snapshots the recipe lists.</summary>
@@ -16,7 +19,10 @@ internal sealed class BlendRecipe
     /// <param name="rootRotationRadians">The rotation angle about the axis.</param>
     /// <param name="imagePacking">One packing decision per document image.</param>
     /// <param name="materials">One compiled blend recipe per document material, or null for an opaque or undeclared blend.</param>
-    /// <param name="bindProjections">Optional static bind projections in skin order; null entries retain the existing bind handling.</param>
+    /// <param name="bindProjections">
+    ///     Optional static bind projections in skin order; null entries retain the existing bind
+    ///     handling.
+    /// </param>
     /// <exception cref="ArgumentNullException">A list is null.</exception>
     public BlendRecipe(Matrix4x4 rootMatrix, double rootScale, Vector3 rootRotationAxis, double rootRotationRadians,
         IEnumerable<BlenderPackageImagePacking> imagePacking, IEnumerable<BlendMaterialRecipe?> materials,

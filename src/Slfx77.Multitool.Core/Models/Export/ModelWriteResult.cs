@@ -18,9 +18,10 @@ public sealed class ModelWriteResult
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
         if (!Path.IsPathFullyQualified(outputPath) ||
             outcome is not (ModelItemOutcome.Converted or ModelItemOutcome.Skipped) ||
-            outcome == ModelItemOutcome.Converted && (bytesWritten <= 0 || fidelity.PendingCount != 0) ||
-            outcome == ModelItemOutcome.Skipped && (bytesWritten != 0 || string.IsNullOrWhiteSpace(reason)))
-            throw new ArgumentException("The writer result has an inconsistent output, outcome, byte count or fidelity.", nameof(outcome));
+            (outcome == ModelItemOutcome.Converted && (bytesWritten <= 0 || fidelity.PendingCount != 0)) ||
+            (outcome == ModelItemOutcome.Skipped && (bytesWritten != 0 || string.IsNullOrWhiteSpace(reason))))
+            throw new ArgumentException(
+                "The writer result has an inconsistent output, outcome, byte count or fidelity.", nameof(outcome));
         Outcome = outcome;
         OutputPath = Path.GetFullPath(outputPath);
         BytesWritten = bytesWritten;
@@ -31,14 +32,19 @@ public sealed class ModelWriteResult
 
     /// <summary>Whether output was committed or skipped.</summary>
     public ModelItemOutcome Outcome { get; }
+
     /// <summary>The normalized absolute planned destination.</summary>
     public string OutputPath { get; }
+
     /// <summary>The committed output length; zero for a skip.</summary>
     public long BytesWritten { get; }
+
     /// <summary>The final report, with no pending rows for committed output.</summary>
     public ModelFidelityReport Fidelity { get; }
+
     /// <summary>The required skip reason or optional conversion explanation.</summary>
     public string? Reason { get; }
+
     /// <summary>External writer observations, or null when no external invocation supplied them.</summary>
     public ModelWriterMemoryUsage? WriterMemory { get; }
 }

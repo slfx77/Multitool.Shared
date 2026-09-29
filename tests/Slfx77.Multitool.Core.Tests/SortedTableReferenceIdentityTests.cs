@@ -20,7 +20,7 @@ public sealed class SortedTableReferenceIdentityTests
 
         Assert.Equal(1, first.ObserverCount);
         Assert.Equal(1, second.ObserverCount);
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Name), true);
         Assert.Equal(2, view.Count);
         Assert.Same(second, view[0]);
         Assert.Same(first, view[1]);
@@ -58,7 +58,7 @@ public sealed class SortedTableReferenceIdentityTests
         var source = new ObservableCollection<object?> { removed, retained };
         var queue = new SortedTableTestQueue();
         using var view = new SortedTableView(source, queue.TryEnqueue, static () => null);
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Name), true);
         Assert.Equal(1, removed.ObserverCount);
         Assert.Equal(0, replacement.ObserverCount);
 

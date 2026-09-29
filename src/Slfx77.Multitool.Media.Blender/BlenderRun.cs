@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Diagnostics;
 using System.Text;
 using Slfx77.Multitool.Media.Processes;
@@ -6,10 +7,14 @@ using Slfx77.Multitool.Media.Processes;
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Runs one background Blender process over the import script through the shared bounded process runner.</summary>
-/// <remarks>The runner owns admission, the whole-run deadline, the Windows job and the memory watchdog;
-/// <see cref="TimeoutException"/>, <see cref="ProcessMemoryLimitException"/> and <see cref="OperationCanceledException"/>
-/// propagate unchanged. Only a nonzero exit code becomes an <see cref="InvalidDataException"/> carrying the stderr tail.
-/// One process per file, serially.</remarks>
+/// <remarks>
+///     The runner owns admission, the whole-run deadline, the Windows job and the memory watchdog;
+///     <see cref="TimeoutException" />, <see cref="ProcessMemoryLimitException" /> and
+///     <see cref="OperationCanceledException" />
+///     propagate unchanged. Only a nonzero exit code becomes an <see cref="InvalidDataException" /> carrying the stderr
+///     tail.
+///     One process per file, serially.
+/// </remarks>
 internal static class BlenderRun
 {
     /// <summary>The import script's path relative to the application base directory.</summary>
@@ -40,11 +45,14 @@ internal static class BlenderRun
     /// <param name="packagePath">The package zip passed by path.</param>
     /// <param name="stagedOutputPath">The staged .blend the script saves.</param>
     /// <returns>The literal arguments in order.</returns>
-    public static IReadOnlyList<string> BuildArguments(string scriptPath, string packagePath, string stagedOutputPath) =>
-    [
-        "--background", "--factory-startup", "--python-exit-code", "1", "--python", scriptPath,
-        "--", "--package", packagePath, "--output", stagedOutputPath
-    ];
+    public static IReadOnlyList<string> BuildArguments(string scriptPath, string packagePath, string stagedOutputPath)
+    {
+        return
+        [
+            "--background", "--factory-startup", "--python-exit-code", "1", "--python", scriptPath,
+            "--", "--package", packagePath, "--output", stagedOutputPath
+        ];
+    }
 
     /// <summary>Runs Blender under the environment's execution limits and returns its diagnostics on a zero exit.</summary>
     /// <param name="environment">The preflight result with a located executable and its limits.</param>
@@ -65,7 +73,8 @@ internal static class BlenderRun
         ArgumentException.ThrowIfNullOrWhiteSpace(packagePath);
         ArgumentException.ThrowIfNullOrWhiteSpace(stagedOutputPath);
         if (environment.ExecutablePath is not { } executable)
-            throw new InvalidOperationException("Blender was not located; run with --blender or save its path in the shared external-tools settings.");
+            throw new InvalidOperationException(
+                "Blender was not located; run with --blender or save its path in the shared external-tools settings.");
         cancellationToken.ThrowIfCancellationRequested();
         var script = ResolveScriptPath();
         var startInfo = new ProcessStartInfo(executable)
@@ -77,7 +86,7 @@ internal static class BlenderRun
         };
         foreach (var argument in BuildArguments(script, packagePath, stagedOutputPath))
             startInfo.ArgumentList.Add(argument);
-        var options = new MediaProcessOptions(maximumStandardOutputBytes: MaximumStandardOutputBytes, diagnosticName: DiagnosticName)
+        var options = new MediaProcessOptions(MaximumStandardOutputBytes, diagnosticName: DiagnosticName)
         {
             ExecutionLimits = environment.ExecutionLimits
         };
@@ -85,7 +94,8 @@ internal static class BlenderRun
         if (result.ExitCode != 0)
             throw new InvalidDataException(FormattableString.Invariant(
                 $"Blender exited with code {result.ExitCode}. {Tail(result.StandardError)}"));
-        return new BlenderRunResult(result.StandardError, Encoding.UTF8.GetString(result.StandardOutput.Span), result.MemoryUsage);
+        return new BlenderRunResult(result.StandardError, Encoding.UTF8.GetString(result.StandardOutput.Span),
+            result.MemoryUsage);
     }
 
     /// <summary>Returns the trailing characters of retained diagnostics.</summary>

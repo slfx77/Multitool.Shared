@@ -3,8 +3,10 @@ using System.Diagnostics;
 namespace Slfx77.Multitool.Media.Processes;
 
 /// <summary>One observation of OS availability and the exact owned process's private and resident bytes.</summary>
-/// <remarks>The counters are collected consecutively, not atomically. They never represent process-tree totals.
-/// Private bytes are explicitly unavailable on macOS, whose .NET 10 process API does not report that counter.</remarks>
+/// <remarks>
+///     The counters are collected consecutively, not atomically. They never represent process-tree totals.
+///     Private bytes are explicitly unavailable on macOS, whose .NET 10 process API does not report that counter.
+/// </remarks>
 public readonly record struct ProcessMemorySnapshot
 {
     /// <summary>Creates an observation, rejecting unknown or negative process measurements.</summary>

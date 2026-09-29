@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Factors a static affine matrix into two ordinary TRS nodes without dropping shear.</summary>
-/// <remarks>The bounded double-precision SVD uses at most 32 sweeps over three column pairs.
-/// It requires a smallest-to-largest singular-value ratio of at least 1e-8. This is numerical
-/// admission, not a position, normal or animation fidelity bound; consumers measure those separately.</remarks>
+/// <remarks>
+///     The bounded double-precision SVD uses at most 32 sweeps over three column pairs.
+///     It requires a smallest-to-largest singular-value ratio of at least 1e-8. This is numerical
+///     admission, not a position, normal or animation fidelity bound; consumers measure those separately.
+/// </remarks>
 internal static class ModelGltfAffineFactorization
 {
     private const int MaximumSweeps = 32;
@@ -20,13 +23,19 @@ internal static class ModelGltfAffineFactorization
     /// <param name="matrix">The original finite, exactly affine row-vector matrix.</param>
     /// <param name="child">On success, the proper U rotation with unit scale and zero translation.</param>
     /// <param name="parent">On success, signed singular values, proper V-transpose rotation and original translation.</param>
-    /// <param name="maximumElementError">The greatest absolute error over all sixteen matrix elements, multiplying
-    /// the actual float32 child and parent ToMatrix results using double accumulation. Positive infinity on failure.</param>
-    /// <returns>False for nonfinite, projective, singular, ill-conditioned, nonconvergent or unrepresentable factors.
-    /// On success, child.ToMatrix() times parent.ToMatrix() reconstructs the source within the reported element error.</returns>
-    /// <remarks>Outputs are assigned only after validation. No matrices, geometry or source owners are retained.
-    /// Reflections use signed parent scale; quaternion normalization and float32 storage are included in the measurement.
-    /// This result does not establish a bound on transformed geometry or descendants.</remarks>
+    /// <param name="maximumElementError">
+    ///     The greatest absolute error over all sixteen matrix elements, multiplying
+    ///     the actual float32 child and parent ToMatrix results using double accumulation. Positive infinity on failure.
+    /// </param>
+    /// <returns>
+    ///     False for nonfinite, projective, singular, ill-conditioned, nonconvergent or unrepresentable factors.
+    ///     On success, child.ToMatrix() times parent.ToMatrix() reconstructs the source within the reported element error.
+    /// </returns>
+    /// <remarks>
+    ///     Outputs are assigned only after validation. No matrices, geometry or source owners are retained.
+    ///     Reflections use signed parent scale; quaternion normalization and float32 storage are included in the measurement.
+    ///     This result does not establish a bound on transformed geometry or descendants.
+    /// </remarks>
     internal static bool TryFactor(Matrix4x4 matrix, out SceneTrs child, out SceneTrs parent,
         out double maximumElementError)
     {
@@ -59,9 +68,10 @@ internal static class ModelGltfAffineFactorization
         {
             for (var column = 0; column < 3; column++) left[row * 3 + column] /= singular[column];
         }
+
         if (!MakeProperRotation(left, singular) || !MakeProperRotation(right, singular)) return false;
-        if (!TryQuaternion(left, transpose: false, out var childRotation) ||
-            !TryQuaternion(right, transpose: true, out var parentRotation)) return false;
+        if (!TryQuaternion(left, false, out var childRotation) ||
+            !TryQuaternion(right, true, out var parentRotation)) return false;
 
         var scale = new Vector3((float)(singular[0] * magnitude),
             (float)(singular[1] * magnitude), (float)(singular[2] * magnitude));
@@ -94,6 +104,7 @@ internal static class ModelGltfAffineFactorization
             changed |= RotatePair(matrix, right, 1, 2);
             if (!changed) return true;
         }
+
         return ColumnsAreOrthogonal(matrix, ColumnCorrelationTolerance);
     }
 
@@ -144,8 +155,11 @@ internal static class ModelGltfAffineFactorization
     /// <param name="first">The first column.</param>
     /// <param name="second">The second column.</param>
     /// <returns>The double-precision column dot product.</returns>
-    private static double ColumnDot(ReadOnlySpan<double> matrix, int first, int second) =>
-        matrix[first] * matrix[second] + matrix[3 + first] * matrix[3 + second] + matrix[6 + first] * matrix[6 + second];
+    private static double ColumnDot(ReadOnlySpan<double> matrix, int first, int second)
+    {
+        return matrix[first] * matrix[second] + matrix[3 + first] * matrix[3 + second] +
+               matrix[6 + first] * matrix[6 + second];
+    }
 
     /// <summary>Checks all three column pairs against their relative dot-product limit.</summary>
     /// <param name="matrix">Nine row-major components, with no required column length.</param>
@@ -158,10 +172,12 @@ internal static class ModelGltfAffineFactorization
             for (var second = first + 1; second < 3; second++)
             {
                 var cross = Math.Abs(ColumnDot(matrix, first, second));
-                var limit = tolerance * Math.Sqrt(ColumnDot(matrix, first, first)) * Math.Sqrt(ColumnDot(matrix, second, second));
+                var limit = tolerance * Math.Sqrt(ColumnDot(matrix, first, first)) *
+                            Math.Sqrt(ColumnDot(matrix, second, second));
                 if (!double.IsFinite(cross) || !double.IsFinite(limit) || cross > limit) return false;
             }
         }
+
         return true;
     }
 
@@ -175,7 +191,8 @@ internal static class ModelGltfAffineFactorization
         {
             var largest = first;
             for (var second = first + 1; second < 3; second++)
-                if (singular[second] > singular[largest]) largest = second;
+                if (singular[second] > singular[largest])
+                    largest = second;
             if (largest == first) continue;
             (singular[first], singular[largest]) = (singular[largest], singular[first]);
             for (var row = 0; row < 3; row++)
@@ -196,7 +213,8 @@ internal static class ModelGltfAffineFactorization
     {
         if (!ColumnsAreOrthogonal(matrix, RotationOrthogonalityTolerance)) return false;
         for (var column = 0; column < 3; column++)
-            if (Math.Abs(ColumnDot(matrix, column, column) - 1) > RotationOrthogonalityTolerance) return false;
+            if (Math.Abs(ColumnDot(matrix, column, column) - 1) > RotationOrthogonalityTolerance)
+                return false;
         var determinant = Determinant(matrix);
         if (!double.IsFinite(determinant) || Math.Abs(Math.Abs(determinant) - 1) > 4 * RotationOrthogonalityTolerance)
             return false;
@@ -205,16 +223,19 @@ internal static class ModelGltfAffineFactorization
             for (var row = 0; row < 3; row++) matrix[row * 3 + 2] = -matrix[row * 3 + 2];
             singular[2] = -singular[2];
         }
+
         return true;
     }
 
     /// <summary>Evaluates a three-by-three determinant entirely in double precision.</summary>
     /// <param name="matrix">Nine row-major components.</param>
     /// <returns>The signed determinant.</returns>
-    private static double Determinant(ReadOnlySpan<double> matrix) =>
-        matrix[0] * (matrix[4] * matrix[8] - matrix[5] * matrix[7]) -
-        matrix[1] * (matrix[3] * matrix[8] - matrix[5] * matrix[6]) +
-        matrix[2] * (matrix[3] * matrix[7] - matrix[4] * matrix[6]);
+    private static double Determinant(ReadOnlySpan<double> matrix)
+    {
+        return matrix[0] * (matrix[4] * matrix[8] - matrix[5] * matrix[7]) -
+               matrix[1] * (matrix[3] * matrix[8] - matrix[5] * matrix[6]) +
+               matrix[2] * (matrix[3] * matrix[7] - matrix[4] * matrix[6]);
+    }
 
     /// <summary>Converts an admitted proper matrix to a finite, normalized float32 quaternion with a stable sign.</summary>
     /// <param name="matrix">Nine row-major rotation components.</param>
@@ -232,10 +253,13 @@ internal static class ModelGltfAffineFactorization
         double x = candidate.X, y = candidate.Y, z = candidate.Z, w = candidate.W;
         var length = Math.Sqrt(x * x + y * y + z * z + w * w);
         if (!double.IsFinite(length) || length == 0) return false;
-        var sign = w < 0 || w == 0 && (x < 0 || x == 0 && (y < 0 || y == 0 && z < 0)) ? -1 : 1;
+        var sign = w < 0 || (w == 0 && (x < 0 || (x == 0 && (y < 0 || (y == 0 && z < 0))))) ? -1 : 1;
         candidate = new Quaternion((float)(sign * x / length), (float)(sign * y / length),
             (float)(sign * z / length), (float)(sign * w / length));
-        x = candidate.X; y = candidate.Y; z = candidate.Z; w = candidate.W;
+        x = candidate.X;
+        y = candidate.Y;
+        z = candidate.Z;
+        w = candidate.W;
         var squaredLength = x * x + y * y + z * z + w * w;
         if (!double.IsFinite(squaredLength) || Math.Abs(squaredLength - 1) > QuaternionLengthTolerance) return false;
         rotation = candidate;
@@ -278,6 +302,7 @@ internal static class ModelGltfAffineFactorization
                 maximum = Math.Max(maximum, Math.Abs(actual - expected[row * 4 + column]));
             }
         }
+
         return maximum;
     }
 
@@ -286,9 +311,21 @@ internal static class ModelGltfAffineFactorization
     /// <param name="destination">Sixteen destination components.</param>
     private static void CopyMatrix(Matrix4x4 matrix, Span<double> destination)
     {
-        destination[0] = matrix.M11; destination[1] = matrix.M12; destination[2] = matrix.M13; destination[3] = matrix.M14;
-        destination[4] = matrix.M21; destination[5] = matrix.M22; destination[6] = matrix.M23; destination[7] = matrix.M24;
-        destination[8] = matrix.M31; destination[9] = matrix.M32; destination[10] = matrix.M33; destination[11] = matrix.M34;
-        destination[12] = matrix.M41; destination[13] = matrix.M42; destination[14] = matrix.M43; destination[15] = matrix.M44;
+        destination[0] = matrix.M11;
+        destination[1] = matrix.M12;
+        destination[2] = matrix.M13;
+        destination[3] = matrix.M14;
+        destination[4] = matrix.M21;
+        destination[5] = matrix.M22;
+        destination[6] = matrix.M23;
+        destination[7] = matrix.M24;
+        destination[8] = matrix.M31;
+        destination[9] = matrix.M32;
+        destination[10] = matrix.M33;
+        destination[11] = matrix.M34;
+        destination[12] = matrix.M41;
+        destination[13] = matrix.M42;
+        destination[14] = matrix.M43;
+        destination[15] = matrix.M44;
     }
 }

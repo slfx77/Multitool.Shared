@@ -5,8 +5,10 @@ internal sealed class ModelReportTestStream : MemoryStream
 {
     /// <summary>The greatest individual flushed byte count.</summary>
     internal int MaximumWriteBytes { get; private set; }
+
     /// <summary>The number of completed output writes.</summary>
     internal int WriteCount { get; private set; }
+
     /// <summary>Whether subsequent output writes fail with the fixture storage error.</summary>
     internal bool FailWrites { get; set; }
 

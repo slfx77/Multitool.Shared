@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -27,13 +28,19 @@ internal sealed class ModelDumpJsonSession : IDisposable
     /// <summary>The generated type graph; unknown types never fall back to reflection discovery.</summary>
     internal ModelDumpJsonContext Context { get; }
 
-    /// <summary>Finds the active write associated with generated converter options, or fails closed.</summary>
-    internal static ModelDumpJsonSession Get(JsonSerializerOptions options) =>
-        Sessions.TryGetValue(options, out var session) ? session :
-        throw new InvalidOperationException("Model dump converters require an active model dump write.");
-
     /// <summary>Removes this write's converter association after all generated serialization has stopped.</summary>
-    public void Dispose() => Sessions.Remove(Context.Options);
+    public void Dispose()
+    {
+        Sessions.Remove(Context.Options);
+    }
+
+    /// <summary>Finds the active write associated with generated converter options, or fails closed.</summary>
+    internal static ModelDumpJsonSession Get(JsonSerializerOptions options)
+    {
+        return Sessions.TryGetValue(options, out var session)
+            ? session
+            : throw new InvalidOperationException("Model dump converters require an active model dump write.");
+    }
 
     /// <summary>Checks cancellation and drains approximately 64 KiB of pending bytes without replacing the destination.</summary>
     internal void Check(Utf8JsonWriter writer)
@@ -47,7 +54,8 @@ internal sealed class ModelDumpJsonSession : IDisposable
     {
         Check(writer);
         var metadata = Context.GetTypeInfo(typeof(T)) as JsonTypeInfo<T> ??
-            throw new NotSupportedException($"No exact model dump contract exists for {typeof(T).FullName}.");
+                       throw new NotSupportedException(
+                           $"No exact model dump contract exists for {typeof(T).FullName}.");
         JsonSerializer.Serialize(writer, value, metadata);
         Check(writer);
     }
@@ -70,9 +78,24 @@ internal sealed class ModelDumpJsonSession : IDisposable
     internal void WriteString(Utf8JsonWriter writer, string? value)
     {
         Check(writer);
-        if (value is null) { writer.WriteNullValue(); return; }
-        if (!HasValidUtf16(value)) { WriteUtf16(writer, value); return; }
-        if (value.Length == 0) { writer.WriteStringValue(string.Empty); return; }
+        if (value is null)
+        {
+            writer.WriteNullValue();
+            return;
+        }
+
+        if (!HasValidUtf16(value))
+        {
+            WriteUtf16(writer, value);
+            return;
+        }
+
+        if (value.Length == 0)
+        {
+            writer.WriteStringValue(string.Empty);
+            return;
+        }
+
         for (var offset = 0; offset < value.Length;)
         {
             Check(writer);
@@ -81,6 +104,7 @@ internal sealed class ModelDumpJsonSession : IDisposable
             writer.WriteStringValueSegment(value.AsSpan(offset, count), offset + count == value.Length);
             offset += count;
         }
+
         Check(writer);
     }
 
@@ -97,6 +121,7 @@ internal sealed class ModelDumpJsonSession : IDisposable
             }
             else if (char.IsLowSurrogate(current)) return false;
         }
+
         return true;
     }
 
@@ -116,6 +141,7 @@ internal sealed class ModelDumpJsonSession : IDisposable
             writer.WriteBase64StringSegment(bytes[..(count * 2)], offset + count == value.Length);
             offset += count;
         }
+
         writer.WriteEndObject();
         Check(writer);
     }
@@ -124,7 +150,12 @@ internal sealed class ModelDumpJsonSession : IDisposable
     internal void WriteBytes(Utf8JsonWriter writer, ReadOnlySpan<byte> content)
     {
         Check(writer);
-        if (content.IsEmpty) { writer.WriteStringValue(string.Empty); return; }
+        if (content.IsEmpty)
+        {
+            writer.WriteStringValue(string.Empty);
+            return;
+        }
+
         for (var offset = 0; offset < content.Length;)
         {
             Check(writer);
@@ -132,6 +163,7 @@ internal sealed class ModelDumpJsonSession : IDisposable
             writer.WriteBase64StringSegment(content.Slice(offset, count), offset + count == content.Length);
             offset += count;
         }
+
         Check(writer);
     }
 }

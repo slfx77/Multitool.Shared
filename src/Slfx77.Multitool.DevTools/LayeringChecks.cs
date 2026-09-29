@@ -60,10 +60,10 @@ public static class LayeringChecks
     /// <summary>Holds one judgement's accumulating state so no counter is threaded through an argument list.</summary>
     private sealed class Judgement
     {
-        private readonly Dictionary<string, LayerAssignment> _assignments = new(StringComparer.Ordinal);
-        private readonly Dictionary<string, int> _census = new(StringComparer.Ordinal);
         private readonly LayerAllowance[] _allowances;
         private readonly int[] _allowanceUse;
+        private readonly Dictionary<string, LayerAssignment> _assignments = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, int> _census = new(StringComparer.Ordinal);
         private readonly SourceInventory _inventory;
         private readonly List<string> _issues = [];
         private readonly Dictionary<string, string> _methodFiles = new(StringComparer.Ordinal);
@@ -194,23 +194,23 @@ public static class LayeringChecks
             (string Layer, string Pattern, int Rank, int Depth)? best = null;
             var ambiguous = false;
             for (var rank = 0; rank < _policy.Layers.Length; rank++)
-            foreach (var pattern in _policy.Layers[rank].Paths)
-            {
-                if (!PathGlob.IsMatch(pattern, file)) continue;
+                foreach (var pattern in _policy.Layers[rank].Paths)
+                {
+                    if (!PathGlob.IsMatch(pattern, file)) continue;
 
-                // The more of a path a pattern spells out literally, the more specifically it claims that file,
-                // so a format directory beats the media category it sits inside without either being reordered.
-                var depth = PathGlob.LiteralDepth(pattern);
-                if (best is null || depth > best.Value.Depth)
-                {
-                    best = (_policy.Layers[rank].Name, pattern, rank, depth);
-                    ambiguous = false;
+                    // The more of a path a pattern spells out literally, the more specifically it claims that file,
+                    // so a format directory beats the media category it sits inside without either being reordered.
+                    var depth = PathGlob.LiteralDepth(pattern);
+                    if (best is null || depth > best.Value.Depth)
+                    {
+                        best = (_policy.Layers[rank].Name, pattern, rank, depth);
+                        ambiguous = false;
+                    }
+                    else if (depth == best.Value.Depth && rank != best.Value.Rank)
+                    {
+                        ambiguous = true;
+                    }
                 }
-                else if (depth == best.Value.Depth && rank != best.Value.Rank)
-                {
-                    ambiguous = true;
-                }
-            }
 
             if (best is null) return null;
 

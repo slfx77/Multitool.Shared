@@ -18,10 +18,13 @@ public sealed class FfmpegVideoProbeResult
 
     /// <summary>The absolute stream index; it is not an ordinal within the selected-video subset.</summary>
     public int StreamIndex { get; }
+
     /// <summary>The coded width. FFmpeg retains responsibility for sample aspect and display transforms.</summary>
     public int Width { get; }
+
     /// <summary>The coded height before sample-aspect normalization and automatic display transformation.</summary>
     public int Height { get; }
+
     /// <summary>The known duration; an unavailable duration remains null rather than a fabricated zero.</summary>
     public TimeSpan? Duration { get; }
 }

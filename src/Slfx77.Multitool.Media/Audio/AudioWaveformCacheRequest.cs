@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text;
 using Slfx77.Multitool.Core.Assets;
 using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Media;
@@ -6,12 +7,14 @@ using Slfx77.Multitool.Core.Media;
 namespace Slfx77.Multitool.Media.Audio;
 
 /// <summary>Resolves optional waveform persistence on the background scan, independently of playback admission.</summary>
-/// <remarks>Input identity must describe actual retained decoding inputs, including companions, track selection,
-/// synthesis settings and sound banks. Session generations, temporary paths and localized names are not identities.</remarks>
+/// <remarks>
+///     Input identity must describe actual retained decoding inputs, including companions, track selection,
+///     synthesis settings and sound banks. Session generations, temporary paths and localized names are not identities.
+/// </remarks>
 public sealed class AudioWaveformCacheRequest
 {
-    private readonly string _directory;
     private readonly string _decoderRecipe;
+    private readonly string _directory;
     private readonly Func<CancellationToken, ValueTask<AudioWaveformCacheKey>> _inputIdentity;
 
     /// <summary>Retains a deferred identity resolver without opening storage or decoding media.</summary>
@@ -44,8 +47,10 @@ public sealed class AudioWaveformCacheRequest
     /// <param name="decoderRecipe">The PCM decoder revision and any interpretation not baked into these bytes.</param>
     /// <param name="options">Envelope resolution and bounded read limits.</param>
     /// <returns>A deferred request; construction performs no file access.</returns>
-    /// <remarks>Rendered loops and synthesized MIDI must use their final prepared file. A cache miss makes a
-    /// bounded hash pass before progressive PCM scanning; neither pass delays native playback.</remarks>
+    /// <remarks>
+    ///     Rendered loops and synthesized MIDI must use their final prepared file. A cache miss makes a
+    ///     bounded hash pass before progressive PCM scanning; neither pass delays native playback.
+    /// </remarks>
     public static AudioWaveformCacheRequest FromPreparedFile(string directory, string preparedPath,
         string decoderRecipe, AudioWaveformOptions? options = null)
     {
@@ -56,22 +61,37 @@ public sealed class AudioWaveformCacheRequest
             token => HashPreparedFileAsync(preparedPath, token), options);
     }
 
-    /// <summary>Identifies self-contained compressed media, one selected audio occurrence and the exact decoder interpretation.</summary>
+    /// <summary>
+    ///     Identifies self-contained compressed media, one selected audio occurrence and the exact decoder
+    ///     interpretation.
+    /// </summary>
     /// <param name="directory">Dedicated persistent waveform storage.</param>
     /// <param name="preparedPath">Immutable prepared bytes retained throughout deferred hashing and waveform decoding.</param>
     /// <param name="selectedAudio">The exact supported selected occurrence from description.</param>
-    /// <param name="description">Original source timing and the complete occurrence catalog; relevant metadata is copied immediately.</param>
+    /// <param name="description">
+    ///     Original source timing and the complete occurrence catalog; relevant metadata is copied
+    ///     immediately.
+    /// </param>
     /// <param name="decoderRecipe">Explicit decoder implementation/runtime revision and interpretation choices.</param>
-    /// <param name="additionalInputIdentity">Optional deferred complete companion, runtime or interpretation fingerprint, resolved on the waveform worker.</param>
+    /// <param name="additionalInputIdentity">
+    ///     Optional deferred complete companion, runtime or interpretation fingerprint,
+    ///     resolved on the waveform worker.
+    /// </param>
     /// <param name="options">Envelope resolution and bounded read limits.</param>
-    /// <param name="sourceReference">Optional original stable source/path/occurrence identity; never a prepared-file path or session generation.</param>
+    /// <param name="sourceReference">
+    ///     Optional original stable source/path/occurrence identity; never a prepared-file path or
+    ///     session generation.
+    /// </param>
     /// <returns>A deferred bounded content-hash request; construction performs no file or cache access.</returns>
-    /// <remarks>Calling without additionalInputIdentity asserts that the prepared file and decoderRecipe completely
-    /// determine decoded audio. Adapters with incomplete companion, sound-bank or synthesis identity must remain uncached.
-    /// NativeId and NativeIndex identify the original occurrence. Without NativeId, Id must be a stable adapter identity;
-    /// volatile native-item IDs and absolute filesystem paths are rejected. Localized labels and temporary paths are never hashed.
-    /// A dependency resolver may throw NotSupportedException when its complete identity is unavailable; OpenAsync then
-    /// disables persistence without disabling waveform generation.</remarks>
+    /// <remarks>
+    ///     Calling without additionalInputIdentity asserts that the prepared file and decoderRecipe completely
+    ///     determine decoded audio. Adapters with incomplete companion, sound-bank or synthesis identity must remain uncached.
+    ///     NativeId and NativeIndex identify the original occurrence. Without NativeId, Id must be a stable adapter identity;
+    ///     volatile native-item IDs and absolute filesystem paths are rejected. Localized labels and temporary paths are never
+    ///     hashed.
+    ///     A dependency resolver may throw NotSupportedException when its complete identity is unavailable; OpenAsync then
+    ///     disables persistence without disabling waveform generation.
+    /// </remarks>
     public static AudioWaveformCacheRequest FromPreparedMediaFile(string directory, string preparedPath,
         DecodedMediaTrack selectedAudio, DecodedMediaDescription description, string decoderRecipe,
         Func<CancellationToken, ValueTask<AudioWaveformCacheKey>>? additionalInputIdentity = null,
@@ -99,7 +119,7 @@ public sealed class AudioWaveformCacheRequest
             ArgumentNullException.ThrowIfNull(input);
             cancellationToken.ThrowIfCancellationRequested();
             using var bytes = new MemoryStream();
-            using (var writer = new BinaryWriter(bytes, System.Text.Encoding.UTF8, leaveOpen: true))
+            using (var writer = new BinaryWriter(bytes, Encoding.UTF8, true))
             {
                 writer.Write("Multitool.Waveform.Identity.v1");
                 writer.Write(input.Digest);
@@ -108,9 +128,11 @@ public sealed class AudioWaveformCacheRequest
                 writer.Write(Options.MaximumBins);
                 writer.Write(Options.ReadBufferFrames);
             }
+
             return new AudioWaveformCacheEntry(cache, new AudioWaveformCacheKey(bytes.ToArray()));
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or NotSupportedException)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException
+                                          or NotSupportedException)
         {
             cancellationToken.ThrowIfCancellationRequested();
             LastError = error.Message;
@@ -137,12 +159,12 @@ public sealed class AudioWaveformCacheRequest
         AudioWaveformCacheKey? additional = null;
         if (additionalInput is not null)
             additional = await additionalInput(token).ConfigureAwait(false) ??
-                throw new NotSupportedException("The complete waveform dependency identity is unavailable.");
+                         throw new NotSupportedException("The complete waveform dependency identity is unavailable.");
         token.ThrowIfCancellationRequested();
         var content = await HashPreparedFileAsync(path, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         using var bytes = new MemoryStream();
-        using (var writer = new BinaryWriter(bytes, System.Text.Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(bytes, Encoding.UTF8, true))
         {
             writer.Write("Multitool.Waveform.PreparedMedia.v1");
             writer.Write(content.Digest);
@@ -150,6 +172,7 @@ public sealed class AudioWaveformCacheRequest
             writer.Write(additional is not null);
             if (additional is not null) writer.Write(additional.Digest);
         }
+
         return new AudioWaveformCacheKey(bytes.ToArray());
     }
 }

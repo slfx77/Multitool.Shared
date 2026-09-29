@@ -12,6 +12,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 public sealed class SceneFacingSkinRenderingTests
 {
     private static readonly int[] ExpectedDrawOrder = [1, 0];
+
     /// <summary>Facing moves a mixed-joint surface in front of an ordinary transparent surface.</summary>
     [Fact]
     public void TransparentOrderUsesPresentedSkinPositions()
@@ -25,7 +26,8 @@ public sealed class SceneFacingSkinRenderingTests
         var presentation = new ScenePresentationWorkspace(document, 0, token);
         presentation.Update(pose, camera, token);
         var order = new SceneDrawOrder(pose, presentation);
-        order.Update(new SceneRenderParameters(camera, Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero), presentation, cancellationToken: TestContext.Current.CancellationToken);
+        order.Update(new SceneRenderParameters(camera, Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero), presentation,
+            TestContext.Current.CancellationToken);
         Assert.Equal(ExpectedDrawOrder, order.Indices.ToArray());
     }
 
@@ -73,16 +75,23 @@ public sealed class SceneFacingSkinRenderingTests
         var facing = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
             null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.Camera, null);
         return new ModelDocument("fixture", "facing skin", [new SceneDefinition("scene", [0, 1, 4])],
-            [new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0),
-             new SceneNode("rigid", Matrix4x4.CreateTranslation(0, 0, -0.2f), meshIndex: 1),
-             new SceneNode("faced joint", new Matrix4x4(0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1)) { Billboard = facing },
-             new SceneNode("ordinary joint", Matrix4x4.Identity), new SceneNode("skeleton", Matrix4x4.Identity, [2, 3])],
+            [
+                new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0),
+                new SceneNode("rigid", Matrix4x4.CreateTranslation(0, 0, -0.2f), meshIndex: 1),
+                new SceneNode("faced joint", new Matrix4x4(0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1))
+                    { Billboard = facing },
+                new SceneNode("ordinary joint", Matrix4x4.Identity),
+                new SceneNode("skeleton", Matrix4x4.Identity, [2, 3])
+            ],
             [new SceneMesh("skin", [skin]), new SceneMesh("rigid", [rigid])],
             [new SceneMaterial("blend", Vector4.One, alphaMode: SceneAlphaMode.Blend, unlit: false)],
             skins: [new SceneSkin("palette", [2, 3], [Matrix4x4.Identity, Matrix4x4.Identity])]);
     }
 
     /// <summary>Returns a fixed camera-plane basis matching the source XY plane.</summary>
-    private static CameraFrame Camera() => new(new CameraPose(new Vector3(0, 0, 4), -Vector3.UnitZ, Vector3.UnitY),
-        CameraLens.Orthographic(4, 0.1f, 10), 1);
+    private static CameraFrame Camera()
+    {
+        return new CameraFrame(new CameraPose(new Vector3(0, 0, 4), -Vector3.UnitZ, Vector3.UnitY),
+            CameraLens.Orthographic(4, 0.1f, 10), 1);
+    }
 }

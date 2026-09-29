@@ -8,6 +8,7 @@ internal static class Iso9660DirectoryReader
 {
     /// <summary>The number of filesystem bytes in each logical sector.</summary>
     private const int UserDataSize = 2048;
+
     /// <summary>The maximum number of directory levels below the root.</summary>
     private const int MaxDirectoryDepth = 32;
 
@@ -59,6 +60,7 @@ internal static class Iso9660DirectoryReader
                         entries.Add(new Iso9660Entry(name, path, childLength, childExtent));
                     }
                 }
+
                 position += recordLength;
             }
         }

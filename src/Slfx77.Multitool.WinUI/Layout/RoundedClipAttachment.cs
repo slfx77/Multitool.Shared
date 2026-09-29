@@ -8,9 +8,9 @@ namespace Slfx77.Multitool.WinUI.Layout;
 /// <summary>Owns one resize subscription and composition clip without owning the target element.</summary>
 internal sealed class RoundedClipAttachment : IDisposable
 {
+    private readonly RectangleClip _clip;
     private readonly FrameworkElement _element;
     private readonly Visual _visual;
-    private readonly RectangleClip _clip;
     private bool _disposed;
 
     /// <summary>Attaches an equally rounded rectangle using NMT's existing composition behavior.</summary>
@@ -48,7 +48,10 @@ internal sealed class RoundedClipAttachment : IDisposable
     }
 
     /// <summary>Tracks the final arranged bounds without changing element measurement.</summary>
-    private void OnSizeChanged(object sender, SizeChangedEventArgs args) => Resize();
+    private void OnSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        Resize();
+    }
 
     /// <summary>Updates the rectangle extent while preserving its corner radii.</summary>
     private void Resize()

@@ -14,7 +14,7 @@ public sealed class WaveLoopExporterTests
         var format = new PcmWaveFormat(2, 48000, 288000, 6, 24);
         var plan = new PcmWaveLoopPlan(format, 3, 24, 1, 3, 2);
         var payload = Convert.FromHexString("AABBCC" + "0000017FFFFF" + "FFFFFF000080" +
-            "214365EFCDAB" + "999999666666" + "EE");
+                                            "214365EFCDAB" + "999999666666" + "EE");
         var original = payload.ToArray();
         var expected = Convert.FromHexString(
             "524946464E00000057415645666D7420100000000100020080BB00000065040006001800646174612A000000" +
@@ -56,7 +56,7 @@ public sealed class WaveLoopExporterTests
         Assert.Equal(48, plan.FileByteLength);
         Assert.Equal(expected, WaveExporter.RenderLoop(plan, payload));
 
-        using var source = new MemoryStream(payload, writable: false);
+        using var source = new MemoryStream(payload, false);
         using var output = new WaveLoopOutputTestStream();
         await WaveExporter.WriteLoopAsync(plan, source, output, TestContext.Current.CancellationToken);
         Assert.Equal(expected, output.ToArray());
@@ -235,7 +235,7 @@ public sealed class WaveLoopExporterTests
             WaveExporter.WriteLoopAsync(plan, sequentialInput, output, TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<ArgumentException>(() =>
             WaveExporter.WriteLoopAsync(plan, unreadableInput, output, TestContext.Current.CancellationToken));
-        using var readOnlyOutput = new MemoryStream(bytes, writable: false);
+        using var readOnlyOutput = new MemoryStream(bytes, false);
         await Assert.ThrowsAsync<ArgumentException>(() =>
             WaveExporter.WriteLoopAsync(plan, alias, readOnlyOutput, TestContext.Current.CancellationToken));
         Assert.Equal(0, sequentialInput.ReadCalls);

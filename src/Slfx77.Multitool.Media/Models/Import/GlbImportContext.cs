@@ -1,5 +1,5 @@
-using SharpGLTF.Schema2;
 using System.Text.Json;
+using SharpGLTF.Schema2;
 
 namespace Slfx77.Multitool.Media.Models.Import;
 
@@ -10,7 +10,11 @@ internal sealed class GlbImportContext
     internal GlbImportContext(ModelRoot model, JsonElement root, SceneGlbImportLimits limits,
         GlbImportBudget budget, CancellationToken cancellationToken)
     {
-        Model = model; Root = root; Limits = limits; Budget = budget; CancellationToken = cancellationToken;
+        Model = model;
+        Root = root;
+        Limits = limits;
+        Budget = budget;
+        CancellationToken = cancellationToken;
     }
 
     internal ModelRoot Model { get; }

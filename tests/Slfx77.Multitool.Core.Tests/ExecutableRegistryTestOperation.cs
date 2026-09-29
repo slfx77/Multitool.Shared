@@ -9,6 +9,7 @@ internal sealed class ExecutableRegistryTestOperation(Func<object, CancellationT
 {
     /// <summary>The number of executions through the primary contract.</summary>
     internal int Calls { get; private set; }
+
     /// <summary>The number of executions through the unregistered alternate contract.</summary>
     internal int AlternateCalls { get; private set; }
 

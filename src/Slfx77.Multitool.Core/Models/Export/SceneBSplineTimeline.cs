@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Maps implicit rational B-spline boundaries to Float32 seconds with exact displacement evidence.</summary>
-/// <remarks>Signed source domains remain valid. A destination is responsible for its playback-clock and nonnegative-time policy.</remarks>
+/// <remarks>
+///     Signed source domains remain valid. A destination is responsible for its playback-clock and nonnegative-time
+///     policy.
+/// </remarks>
 public static class SceneBSplineTimeline
 {
     /// <summary>Requires a finite increasing source domain without imposing a destination time origin.</summary>
@@ -28,7 +32,8 @@ public static class SceneBSplineTimeline
     public static float Time(SceneBSplineCurve curve, int numerator, int denominator)
     {
         RequireBoundary(curve, numerator, denominator);
-        return numerator == 0 ? curve.StartSeconds : numerator == denominator ? curve.StopSeconds
+        return numerator == 0 ? curve.StartSeconds
+            : numerator == denominator ? curve.StopSeconds
             : (float)(curve.StartSeconds + ((double)curve.StopSeconds - curve.StartSeconds) * numerator / denominator);
     }
 
@@ -81,8 +86,11 @@ public static class SceneBSplineTimeline
     /// <param name="numerator">The source boundary ordinal.</param>
     /// <param name="denominator">The positive interval count.</param>
     /// <returns>An exact signed numerator whose denominator is denominator times 2^149.</returns>
-    private static BigInteger Difference(SceneBSplineCurve curve, float time, int numerator, int denominator) =>
-        Units(time) * denominator - Units(curve.StartSeconds) * (denominator - numerator) - Units(curve.StopSeconds) * numerator;
+    private static BigInteger Difference(SceneBSplineCurve curve, float time, int numerator, int denominator)
+    {
+        return Units(time) * denominator - Units(curve.StartSeconds) * (denominator - numerator) -
+               Units(curve.StopSeconds) * numerator;
+    }
 
     /// <summary>Expands a finite binary32 value to an integer multiple of 2^-149 without decimal conversion.</summary>
     /// <param name="value">The finite source value or rounded boundary.</param>
@@ -92,7 +100,7 @@ public static class SceneBSplineTimeline
         var bits = BitConverter.SingleToUInt32Bits(value);
         var exponent = (int)((bits >> 23) & 255);
         var significand = bits & 0x7fffff;
-        BigInteger result = exponent == 0 ? significand : new BigInteger(significand | 0x800000) << (exponent - 1);
+        var result = exponent == 0 ? significand : new BigInteger(significand | 0x800000) << (exponent - 1);
         return (bits & 0x80000000) == 0 ? result : -result;
     }
 }

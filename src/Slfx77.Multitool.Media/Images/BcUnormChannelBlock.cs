@@ -6,9 +6,11 @@ internal static class BcUnormChannelBlock
     /// <summary>Builds the endpoint-ordered byte palette and unpacks sixteen little-endian three-bit selectors.</summary>
     /// <param name="block">At least eight borrowed bytes: two unsigned endpoints followed by six selector bytes.</param>
     /// <param name="values">At least sixteen output bytes receiving one top-left, row-major channel block.</param>
-    /// <remarks>Interpolation uses integer division without rounding. Descending endpoints provide six interpolated
-    /// entries; increasing or equal endpoints provide four interpolated entries followed by zero and 255.
-    /// Callers admit source and destination extents before invoking this allocation-free block primitive.</remarks>
+    /// <remarks>
+    ///     Interpolation uses integer division without rounding. Descending endpoints provide six interpolated
+    ///     entries; increasing or equal endpoints provide four interpolated entries followed by zero and 255.
+    ///     Callers admit source and destination extents before invoking this allocation-free block primitive.
+    /// </remarks>
     internal static void Decode(ReadOnlySpan<byte> block, Span<byte> values)
     {
         Span<byte> palette = stackalloc byte[8];

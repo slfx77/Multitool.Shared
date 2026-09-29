@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: 0BSD
+
+using System.Collections.ObjectModel;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using static Slfx77.Multitool.Media.Blender.Package.BlenderPackageValues;
@@ -6,17 +8,24 @@ using static Slfx77.Multitool.Media.Blender.Package.BlenderPackageValues;
 namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>Builds the complete package layout from a request, validating the document and failing before any byte exists.</summary>
-/// <remarks>The build is pure: it reads the document, plans every entry and returns the manifest. Nothing is written,
-/// decoded or launched. Structural validation runs first so every parallel domain the mappers rely on holds.</remarks>
+/// <remarks>
+///     The build is pure: it reads the document, plans every entry and returns the manifest. Nothing is written,
+///     decoded or launched. Structural validation runs first so every parallel domain the mappers rely on holds.
+/// </remarks>
 internal static class BlenderPackageManifestBuilder
 {
     /// <summary>Validates the document and plans the manifest, streams and images.</summary>
     /// <param name="request">The bound document, options, report and packing decisions.</param>
     /// <param name="cancellationToken">Cancellation checked throughout the traversal.</param>
     /// <returns>The complete layout.</returns>
-    /// <exception cref="InvalidDataException">The document is structurally invalid, a selected layer or feature target is absent, or a packing decision does not fit its image.</exception>
-    /// <exception cref="NotSupportedException">A source material still requires reader preparation or a typed
-    /// animation collection has no implemented importer representation.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     The document is structurally invalid, a selected layer or feature target is
+    ///     absent, or a packing decision does not fit its image.
+    /// </exception>
+    /// <exception cref="NotSupportedException">
+    ///     A source material still requires reader preparation or a typed
+    ///     animation collection has no implemented importer representation.
+    /// </exception>
     internal static BlenderPackageLayout Build(BlenderPackageRequest request, CancellationToken cancellationToken)
     {
         var document = request.Document;
@@ -31,7 +40,8 @@ internal static class BlenderPackageManifestBuilder
         var images = new SortedDictionary<string, BlenderPackageEntry>(StringComparer.Ordinal);
 
         var units = document.Units is { } declaredUnits
-            ? new BlenderPackageUnitsManifest(declaredUnits.MetersPerUnit, Name(declaredUnits.Provenance), declaredUnits.Evidence, true)
+            ? new BlenderPackageUnitsManifest(declaredUnits.MetersPerUnit, Name(declaredUnits.Provenance),
+                declaredUnits.Evidence, true)
             : new BlenderPackageUnitsManifest(1, Name(SceneValueProvenance.Unknown), null, false);
         var basis = document.SourceBasis is { } declaredBasis
             ? new BlenderPackageBasisManifest(ToOptionalArray(declaredBasis.Up), ToOptionalArray(declaredBasis.Forward),
@@ -40,7 +50,8 @@ internal static class BlenderPackageManifestBuilder
             : new BlenderPackageBasisManifest(null, null, null, Name(SceneHandedness.Unknown), false,
                 Name(SceneValueProvenance.Unknown), null, false);
         var root = BlenderPackageRootManifest.FromDocument(document, request.Options.Scale);
-        var layerSelection = new BlenderPackageLayerSelectionManifest(Name(request.Options.Layers.Mode), request.Options.Layers.Ids);
+        var layerSelection =
+            new BlenderPackageLayerSelectionManifest(Name(request.Options.Layers.Mode), request.Options.Layers.Ids);
 
         var scenes = new List<BlenderPackageSceneManifest>(document.Scenes.Count);
         foreach (var scene in document.Scenes)
@@ -58,7 +69,8 @@ internal static class BlenderPackageManifestBuilder
         foreach (var sampler in document.Samplers)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            samplers.Add(new BlenderPackageSamplerManifest(Name(sampler.WrapU), Name(sampler.WrapV), Name(sampler.MinFilter),
+            samplers.Add(new BlenderPackageSamplerManifest(Name(sampler.WrapU), Name(sampler.WrapV),
+                Name(sampler.MinFilter),
                 Name(sampler.MagFilter), sampler.UsesMipmaps));
         }
 
@@ -69,7 +81,8 @@ internal static class BlenderPackageManifestBuilder
             var skin = document.Skins[skinIndex];
             var binds = new List<IReadOnlyList<float>>(skin.InverseBindMatrices.Count);
             foreach (var matrix in skin.InverseBindMatrices) binds.Add(ToArray(matrix));
-            skins.Add(new BlenderPackageSkinManifest(skin.Name, skin.JointNodeIndices, binds.AsReadOnly(), Name(skin.BindMode),
+            skins.Add(new BlenderPackageSkinManifest(skin.Name, skin.JointNodeIndices, binds.AsReadOnly(),
+                Name(skin.BindMode),
                 skin.SkeletonRootNodeIndex, skin.ExtrasJson, request.BindProjections[skinIndex]));
         }
 
@@ -85,28 +98,35 @@ internal static class BlenderPackageManifestBuilder
         foreach (var state in document.NativeStates)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            nativeStates.Add(new BlenderPackageNativeStateManifest(MapTarget(document, state.Target), state.Kind, state.Version,
-                state.PayloadJson, BlenderPackageImageMapper.MapLocation(state.SourceLocation), state.HasRawContent, state.RawByteLength));
+            nativeStates.Add(new BlenderPackageNativeStateManifest(MapTarget(document, state.Target), state.Kind,
+                state.Version,
+                state.PayloadJson, BlenderPackageImageMapper.MapLocation(state.SourceLocation), state.HasRawContent,
+                state.RawByteLength));
         }
 
         var fidelity = new List<BlenderPackageFidelityManifest>(request.Fidelity.Rows.Count);
         foreach (var row in request.Fidelity.Rows)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            fidelity.Add(new BlenderPackageFidelityManifest(MapTarget(document, row.Target), row.FeatureId, row.IsPending,
+            fidelity.Add(new BlenderPackageFidelityManifest(MapTarget(document, row.Target), row.FeatureId,
+                row.IsPending,
                 OptionalName(row.Outcome), row.ReasonCode, row.Description, row.Bounds?.Domain, row.Bounds?.Unit,
                 row.Bounds?.MaximumError, row.Bounds?.ObservedError));
         }
 
         var animations = BlenderPackageAnimationMapper.Map(document, streams, cancellationToken);
-        var evaluationVersion = animations.Count != 0 ? BlenderPackageManifest.AnimationPackageVersion
+        var evaluationVersion = animations.Count != 0
+            ? BlenderPackageManifest.AnimationPackageVersion
             : request.BindProjections.Any(static projection => projection is not null)
-            ? BlenderPackageManifest.BindProjectionPackageVersion : BlenderPackageManifest.CurrentPackageVersion;
+                ? BlenderPackageManifest.BindProjectionPackageVersion
+                : BlenderPackageManifest.CurrentPackageVersion;
         var extendedFacing = document.ReflectedFaces is not null || document.Nodes.Any(static node =>
             node.Billboard is { } billboard && BlendBillboardConstraints.RequiresFacingLowering(billboard));
         var typedFacing = document.Nodes.Any(static node => node.Billboard is { } billboard &&
-            BlendBillboardConstraints.ExtendedKind(billboard) != BlendTypedBillboardKind.None);
-        var paletteNativeStates = document.NativeStates.Any(static state => state.Target.Kind == SceneElementKind.Palette);
+                                                            BlendBillboardConstraints.ExtendedKind(billboard) !=
+                                                            BlendTypedBillboardKind.None);
+        var paletteNativeStates =
+            document.NativeStates.Any(static state => state.Target.Kind == SceneElementKind.Palette);
         var hiddenRest = document.Nodes.Any(static node => !node.Visible);
         var cameras = MapCameras(document, root.Scale, cancellationToken);
         var sourceTransmission = document.Materials.Any(BlendTransmission.HasSourceDeclaration);
@@ -118,14 +138,23 @@ internal static class BlenderPackageManifestBuilder
             : typedFacing ? BlenderPackageManifest.TypedFacingPackageVersion
             : extendedFacing ? BlenderPackageManifest.FacingDeclarationPackageVersion : evaluationVersion;
         var manifest = new BlenderPackageManifest(version, document.Name, document.SourceFormat,
-            document.SourceIdentity, units, basis, root, layerSelection, document.DefaultSceneIndex, scenes.AsReadOnly(), nodes,
-            meshes, materials, imageRows, samplers.AsReadOnly(), skins.AsReadOnly(), layerSets.AsReadOnly(), nativeStates.AsReadOnly(),
-            document.Animations.Count, fidelity.AsReadOnly(), document.ExtrasJson, animations.Count == 0 ? null : animations)
+            document.SourceIdentity, units, basis, root, layerSelection, document.DefaultSceneIndex,
+            scenes.AsReadOnly(), nodes,
+            meshes, materials, imageRows, samplers.AsReadOnly(), skins.AsReadOnly(), layerSets.AsReadOnly(),
+            nativeStates.AsReadOnly(),
+            document.Animations.Count, fidelity.AsReadOnly(), document.ExtrasJson,
+            animations.Count == 0 ? null : animations)
         {
             Cameras = cameras.Count == 0 ? null : cameras,
-            EvaluationVersion = sourceTransmission || cameras.Count != 0 || hiddenRest || paletteNativeStates || typedFacing || extendedFacing ? evaluationVersion : null,
+            EvaluationVersion =
+                sourceTransmission || cameras.Count != 0 || hiddenRest || paletteNativeStates || typedFacing ||
+                extendedFacing
+                    ? evaluationVersion
+                    : null,
             ReflectedFaces = document.ReflectedFaces is { } reflected
-                ? new BlenderPackageReflectedFacesManifest(Name(reflected.Rule), Name(reflected.Provenance), reflected.Evidence) : null
+                ? new BlenderPackageReflectedFacesManifest(Name(reflected.Rule), Name(reflected.Provenance),
+                    reflected.Evidence)
+                : null
         };
         var imageEntries = new List<BlenderPackageEntry>(images.Count);
         foreach (var entry in images.Values) imageEntries.Add(entry);
@@ -137,7 +166,8 @@ internal static class BlenderPackageManifestBuilder
     /// <param name="cancellationToken">Cancellation checked per node.</param>
     /// <returns>Node manifests in index order.</returns>
     /// <exception cref="InvalidDataException">A child index is out of range or a node is claimed by two parents.</exception>
-    private static System.Collections.ObjectModel.ReadOnlyCollection<BlenderPackageNodeManifest> MapNodes(ModelDocument document, CancellationToken cancellationToken)
+    private static ReadOnlyCollection<BlenderPackageNodeManifest> MapNodes(ModelDocument document,
+        CancellationToken cancellationToken)
     {
         var parents = new int?[document.Nodes.Count];
         for (var index = 0; index < document.Nodes.Count; index++)
@@ -152,60 +182,81 @@ internal static class BlenderPackageManifestBuilder
                 parents[child] = index;
             }
         }
+
         var nodes = new List<BlenderPackageNodeManifest>(document.Nodes.Count);
         for (var index = 0; index < document.Nodes.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var node = document.Nodes[index];
             var trs = node.LocalTrs is { } components
-                ? new BlenderPackageTrsManifest(ToArray(components.Translation), ToArray(components.Rotation), ToArray(components.Scale))
+                ? new BlenderPackageTrsManifest(ToArray(components.Translation), ToArray(components.Rotation),
+                    ToArray(components.Scale))
                 : null;
             var billboard = node.Billboard is { } source
-                ? new BlenderPackageBillboardManifest(OptionalName(source.Aim), ToOptionalArray(source.LockedAxis), source.Rigid,
+                ? new BlenderPackageBillboardManifest(OptionalName(source.Aim), ToOptionalArray(source.LockedAxis),
+                    source.Rigid,
                     ToArray(source.Pivot), ToArray(source.Anchor), source.RawMode, ToOptionalArray(source.Front),
                     ToOptionalArray(source.Up), OptionalName(source.Roll))
                 {
-                    LockedAxisFrame = OptionalName(source.LockedAxisFrame), Reflection = ToOptionalArray(source.Reflection),
-                    PlaneFallbackCosine = source.PlaneFallbackCosine, UnfacedDistanceSquared = source.UnfacedDistanceSquared,
+                    LockedAxisFrame = OptionalName(source.LockedAxisFrame),
+                    Reflection = ToOptionalArray(source.Reflection),
+                    PlaneFallbackCosine = source.PlaneFallbackCosine,
+                    UnfacedDistanceSquared = source.UnfacedDistanceSquared,
                     PlaneFallbackEdge = source.PlaneFallbackEdge,
-                    FacingProvenance = source.FacingProvenance == SceneValueProvenance.Unknown ? null : Name(source.FacingProvenance),
+                    FacingProvenance = source.FacingProvenance == SceneValueProvenance.Unknown
+                        ? null
+                        : Name(source.FacingProvenance),
                     FacingEvidence = source.FacingEvidence,
-                    ScheduleProvenance = source.ScheduleProvenance == SceneValueProvenance.Unknown ? null : Name(source.ScheduleProvenance),
+                    ScheduleProvenance = source.ScheduleProvenance == SceneValueProvenance.Unknown
+                        ? null
+                        : Name(source.ScheduleProvenance),
                     ScheduleEvidence = source.ScheduleEvidence,
                     SourceScale = source.SourceScale is { } scale
-                        ? new(scale.RestWorldScale, Name(scale.Provenance), scale.Evidence) : null
+                        ? new BlenderPackageBillboardSourceScaleManifest(scale.RestWorldScale, Name(scale.Provenance),
+                            scale.Evidence)
+                        : null
                 }
                 : null;
             BlenderPackagePresentationManifest? presentation = null;
             if (node.Presentation is { } rules)
             {
                 var flipbook = rules.Flipbook is { } frame
-                    ? new BlenderPackageFlipbookManifest(frame.GroupIdentity, frame.FrameIndex, frame.FrameCount, frame.PeriodSeconds)
+                    ? new BlenderPackageFlipbookManifest(frame.GroupIdentity, frame.FrameIndex, frame.FrameCount,
+                        frame.PeriodSeconds)
                     : null;
                 presentation = new BlenderPackagePresentationManifest(rules.IsSky, Name(rules.Billboard), flipbook);
             }
-            nodes.Add(new BlenderPackageNodeManifest(node.Name, parents[index], node.Children, ToArray(node.LocalTransform), trs,
-                node.MeshIndex, node.SkinIndex, OptionalName(node.Role), node.MorphWeights?.ToArray(), billboard, presentation,
+
+            nodes.Add(new BlenderPackageNodeManifest(node.Name, parents[index], node.Children,
+                ToArray(node.LocalTransform), trs,
+                node.MeshIndex, node.SkinIndex, OptionalName(node.Role), node.MorphWeights?.ToArray(), billboard,
+                presentation,
                 node.ExtrasJson) { Visible = node.Visible ? null : false, Camera = node.CameraIndex });
         }
+
         return nodes.AsReadOnly();
     }
 
     /// <summary>Retains exact lens declarations and the same qualified native recipe used by admission.</summary>
-    private static System.Collections.ObjectModel.ReadOnlyCollection<BlenderPackageCameraManifest> MapCameras(ModelDocument document, double rootScale,
+    private static ReadOnlyCollection<BlenderPackageCameraManifest> MapCameras(ModelDocument document, double rootScale,
         CancellationToken cancellationToken)
     {
         var cameras = new List<BlenderPackageCameraManifest>(document.Cameras.Count);
         foreach (var camera in document.Cameras)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var perspective = camera.Perspective is { } p ? new BlenderPackagePerspectiveCameraManifest(
-                p.VerticalFieldOfViewRadians, p.NearPlane, p.FarPlane, p.AspectRatio, p.ExtrasJson) : null;
-            var orthographic = camera.Orthographic is { } o ? new BlenderPackageOrthographicCameraManifest(
-                o.XMagnitude, o.YMagnitude, o.NearPlane, o.FarPlane, o.ExtrasJson) : null;
-            cameras.Add(new(camera.Name, perspective, orthographic,
+            var perspective = camera.Perspective is { } p
+                ? new BlenderPackagePerspectiveCameraManifest(
+                    p.VerticalFieldOfViewRadians, p.NearPlane, p.FarPlane, p.AspectRatio, p.ExtrasJson)
+                : null;
+            var orthographic = camera.Orthographic is { } o
+                ? new BlenderPackageOrthographicCameraManifest(
+                    o.XMagnitude, o.YMagnitude, o.NearPlane, o.FarPlane, o.ExtrasJson)
+                : null;
+            cameras.Add(new BlenderPackageCameraManifest(camera.Name, perspective, orthographic,
                 BlendCameraProjection.Create(camera, rootScale, out _), camera.ExtrasJson));
         }
+
         return cameras.AsReadOnly();
     }
 
@@ -222,7 +273,8 @@ internal static class BlenderPackageManifestBuilder
             {
                 SceneElementKind.Scene => document.Scenes.Count,
                 SceneElementKind.Node => document.Nodes.Count,
-                SceneElementKind.Mesh or SceneElementKind.Primitive or SceneElementKind.MorphTarget => document.Meshes.Count,
+                SceneElementKind.Mesh or SceneElementKind.Primitive or SceneElementKind.MorphTarget => document.Meshes
+                    .Count,
                 SceneElementKind.Material => document.Materials.Count,
                 SceneElementKind.Image => document.Images.Count,
                 SceneElementKind.Sampler => document.Samplers.Count,
@@ -237,13 +289,16 @@ internal static class BlenderPackageManifestBuilder
             if (target.PrimitiveIndex is { } primitiveIndex)
             {
                 var mesh = document.Meshes[index];
-                if ((uint)primitiveIndex >= (uint)mesh.Primitives.Count) Fail("An element reference names an absent primitive.");
+                if ((uint)primitiveIndex >= (uint)mesh.Primitives.Count)
+                    Fail("An element reference names an absent primitive.");
                 if (target.MorphTargetIndex is { } morphIndex &&
                     (uint)morphIndex >= (uint)mesh.Primitives[primitiveIndex].MorphTargets.Count)
                     Fail("An element reference names an absent morph target.");
             }
         }
-        return new BlenderPackageTargetManifest(Name(target.Kind), target.Index, target.PrimitiveIndex, target.MorphTargetIndex);
+
+        return new BlenderPackageTargetManifest(Name(target.Kind), target.Index, target.PrimitiveIndex,
+            target.MorphTargetIndex);
     }
 
     /// <summary>Rejects an explicit layer selection naming a set the document does not declare.</summary>
@@ -251,7 +306,8 @@ internal static class BlenderPackageManifestBuilder
     /// <param name="selection">The conversion's layer policy.</param>
     /// <param name="cancellationToken">Cancellation checked per identity.</param>
     /// <exception cref="InvalidDataException">A selected identity is absent.</exception>
-    private static void ValidateLayerSelection(ModelDocument document, ModelLayerSelection selection, CancellationToken cancellationToken)
+    private static void ValidateLayerSelection(ModelDocument document, ModelLayerSelection selection,
+        CancellationToken cancellationToken)
     {
         if (selection.Mode != ModelLayerSelectionMode.Explicit) return;
         var available = new HashSet<string>(StringComparer.Ordinal);
@@ -260,6 +316,7 @@ internal static class BlenderPackageManifestBuilder
             cancellationToken.ThrowIfCancellationRequested();
             available.Add(layer.Id);
         }
+
         foreach (var id in selection.Ids)
         {
             cancellationToken.ThrowIfCancellationRequested();

@@ -16,14 +16,19 @@ public sealed class ModelCoverageSummary
         Dropped = coverage.DroppedCount;
         Evidence = coverage.CensusEvidence;
     }
+
     /// <summary>The complete independent denominator.</summary>
     public int Total { get; }
+
     /// <summary>The number represented by typed state.</summary>
     public int Typed { get; }
+
     /// <summary>The number retained only as native state.</summary>
     public int NativeOnly { get; }
+
     /// <summary>The number explicitly omitted with reasons.</summary>
     public int Dropped { get; }
+
     /// <summary>The bounded description of the independent census source.</summary>
     public string Evidence { get; }
 }

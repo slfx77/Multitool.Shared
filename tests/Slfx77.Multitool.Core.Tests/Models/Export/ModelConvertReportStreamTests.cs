@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Slfx77.Multitool.Core.Browsing;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Models.Sources;
@@ -24,10 +24,13 @@ public sealed class ModelConvertReportStreamTests : IDisposable
         Assert.StartsWith("multitool-model-report-stream-", relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
+        if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
     }
 
-    /// <summary>Each item's complete report reaches the borrowed stream before the next full read, without requiring a report pathname.</summary>
+    /// <summary>
+    ///     Each item's complete report reaches the borrowed stream before the next full read, without requiring a report
+    ///     pathname.
+    /// </summary>
     [Fact]
     public async Task StreamOnlyWritesDetailedItemsProgressivelyAndStaysOpen()
     {
@@ -45,9 +48,13 @@ public sealed class ModelConvertReportStreamTests : IDisposable
                     var partial = Encoding.UTF8.GetString(report.ToArray());
                     Assert.Contains("Exact source occurrence retained.", partial, StringComparison.Ordinal);
                     Assert.Contains("block:2", partial, StringComparison.Ordinal);
-                    Assert.ThrowsAny<JsonException>(() => { using var unfinished = JsonDocument.Parse(partial); });
+                    Assert.ThrowsAny<JsonException>(() =>
+                    {
+                        using var unfinished = JsonDocument.Parse(partial);
+                    });
                     observedFirstItem = true;
                 }
+
                 return ModelConversionTestReader.ReadModel(item, context, token);
             }
         };
@@ -73,7 +80,10 @@ public sealed class ModelConvertReportStreamTests : IDisposable
         report.WriteByte((byte)' ');
     }
 
-    /// <summary>File and stream destinations receive the same detailed JSON schema and values, apart from final elapsed observations.</summary>
+    /// <summary>
+    ///     File and stream destinations receive the same detailed JSON schema and values, apart from final elapsed
+    ///     observations.
+    /// </summary>
     [Fact]
     public async Task FileAndStreamReportsHaveEquivalentDetailedContent()
     {
@@ -81,7 +91,8 @@ public sealed class ModelConvertReportStreamTests : IDisposable
         var inputs = new[] { Input(source, "a.nif"), Input(source, "b.nif") };
         using var report = new ModelReportTestStream();
         var path = At("reports/conversion.json");
-        var result = await Operation(new(), Writer()).ExecuteAsync(Request(inputs, report, path), TestContext.Current.CancellationToken);
+        var result = await Operation(new ModelConversionTestReader(), Writer())
+            .ExecuteAsync(Request(inputs, report, path), TestContext.Current.CancellationToken);
 
         Assert.Equal(0, result.ExitCode);
         Assert.Null(result.ReportFailure);
@@ -96,7 +107,10 @@ public sealed class ModelConvertReportStreamTests : IDisposable
         Assert.True(JsonNode.DeepEquals(WithoutElapsed(fileBytes), WithoutElapsed(report.ToArray())));
     }
 
-    /// <summary>A stream failure during the second item preserves both converted files and the independently completed file report.</summary>
+    /// <summary>
+    ///     A stream failure during the second item preserves both converted files and the independently completed file
+    ///     report.
+    /// </summary>
     [Fact]
     public async Task FailedStreamDoesNotStopConversionOrHealthyFileReport()
     {
@@ -112,7 +126,8 @@ public sealed class ModelConvertReportStreamTests : IDisposable
             return converted;
         };
         var path = At("reports/conversion.json");
-        var result = await Operation(new(), writer).ExecuteAsync(Request(inputs, report, path), TestContext.Current.CancellationToken);
+        var result = await Operation(new ModelConversionTestReader(), writer)
+            .ExecuteAsync(Request(inputs, report, path), TestContext.Current.CancellationToken);
 
         Assert.Equal(1, result.ExitCode);
         Assert.Contains("The report destination failed.", result.ReportFailure, StringComparison.Ordinal);
@@ -123,7 +138,8 @@ public sealed class ModelConvertReportStreamTests : IDisposable
         using var json = JsonDocument.Parse(await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
         AssertDetailedItems(json.RootElement, 2);
         Assert.Equal(1, json.RootElement.GetProperty("exitCode").GetInt32());
-        Assert.Contains("The report destination failed.", json.RootElement.GetProperty("reportFailure").GetString(), StringComparison.Ordinal);
+        Assert.Contains("The report destination failed.", json.RootElement.GetProperty("reportFailure").GetString(),
+            StringComparison.Ordinal);
         report.FailWrites = false;
         report.WriteByte((byte)' ');
     }
@@ -143,7 +159,8 @@ public sealed class ModelConvertReportStreamTests : IDisposable
             return new ModelWriterContractTestEnvironment("glb", options);
         };
         using var report = new ModelReportTestStream();
-        var result = await Operation(new(), writer).ExecuteAsync(Request(inputs, report, At("reports/conversion.json")),
+        var result = await Operation(new ModelConversionTestReader(), writer).ExecuteAsync(
+            Request(inputs, report, At("reports/conversion.json")),
             TestContext.Current.CancellationToken);
 
         Assert.Equal(1, result.ExitCode);
@@ -155,10 +172,14 @@ public sealed class ModelConvertReportStreamTests : IDisposable
         AssertDetailedItems(json.RootElement, 2);
         Assert.Equal(1, json.RootElement.GetProperty("exitCode").GetInt32());
         Assert.False(string.IsNullOrEmpty(json.RootElement.GetProperty("reportFailure").GetString()));
-        Assert.Equal("Parent is a file.", await File.ReadAllTextAsync(At("reports"), TestContext.Current.CancellationToken));
+        Assert.Equal("Parent is a file.",
+            await File.ReadAllTextAsync(At("reports"), TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Post-commit cancellation finalizes valid detailed JSON with converted and canceled terminal items using an independent report lifetime.</summary>
+    /// <summary>
+    ///     Post-commit cancellation finalizes valid detailed JSON with converted and canceled terminal items using an
+    ///     independent report lifetime.
+    /// </summary>
     [Fact]
     public async Task CancellationPreservesPartialSuccessAndFinalizesBorrowedStream()
     {
@@ -212,9 +233,10 @@ public sealed class ModelConvertReportStreamTests : IDisposable
     {
         await using var source = new ModelOutputTestSource();
         var input = Input(source, "a.nif");
-        using var report = new MemoryStream(new byte[1], writable: false);
+        using var report = new MemoryStream(new byte[1], false);
         var path = At("reports/conversion.json");
-        var result = await Operation(new(), Writer()).ExecuteAsync(Request([input], report, path), TestContext.Current.CancellationToken);
+        var result = await Operation(new ModelConversionTestReader(), Writer())
+            .ExecuteAsync(Request([input], report, path), TestContext.Current.CancellationToken);
         Assert.Equal(1, result.ExitCode);
         Assert.NotNull(result.ReportFailure);
         Assert.Equal(path, result.ReportPath);
@@ -243,8 +265,10 @@ public sealed class ModelConvertReportStreamTests : IDisposable
             Assert.Equal(3, coverage.GetProperty("total").GetInt32());
             Assert.Equal(["block:0", "block:1", "block:2"], coverage.GetProperty("elements").EnumerateArray()
                 .Select(static element => element.GetProperty("identity").GetString()));
-            Assert.Equal("Opaque extension retained verbatim.", coverage.GetProperty("classifications")[1].GetProperty("reason").GetString());
-            Assert.Equal("The source record is malformed.", coverage.GetProperty("classifications")[2].GetProperty("reason").GetString());
+            Assert.Equal("Opaque extension retained verbatim.",
+                coverage.GetProperty("classifications")[1].GetProperty("reason").GetString());
+            Assert.Equal("The source record is malformed.",
+                coverage.GetProperty("classifications")[2].GetProperty("reason").GetString());
             var feature = Assert.Single(item.GetProperty("fidelity").GetProperty("rows").EnumerateArray());
             Assert.Equal("source.identity", feature.GetProperty("featureId").GetString());
             Assert.Equal("Exact", feature.GetProperty("outcome").GetString());
@@ -281,46 +305,67 @@ public sealed class ModelConvertReportStreamTests : IDisposable
     /// <param name="source">The caller-owned source, retained until the operation returns.</param>
     /// <param name="name">The selected relative filename.</param>
     /// <returns>The explicitly named model input.</returns>
-    private ModelInputItem Input(ModelOutputTestSource source, string name) => ModelInputItem.File(source.Add(name), At("input/" + name));
+    private ModelInputItem Input(ModelOutputTestSource source, string name)
+    {
+        return ModelInputItem.File(source.Add(name), At("input/" + name));
+    }
 
     /// <summary>Combines a borrowed stream and optional report path with fresh per-item cache scopes.</summary>
     /// <param name="inputs">The captured serial input order.</param>
     /// <param name="report">The caller-owned report destination.</param>
     /// <param name="path">An independent optional file publication destination.</param>
     /// <returns>The operation request using an explicit small source estimate.</returns>
-    private ModelConvertRequest Request(IEnumerable<ModelInputItem> inputs, Stream report, string? path = null) =>
-        new(new(inputs, At("output"), reportPath: path), item => new ModelConversionTestCache(item.RelativePath, []),
-            static item => new ModelMemoryEstimate(item.Source.Entry.Length!.Value, 0, "Known fixture length; no companions."), reportStream: report);
+    private ModelConvertRequest Request(IEnumerable<ModelInputItem> inputs, Stream report, string? path = null)
+    {
+        return new ModelConvertRequest(new ModelOutputRequest(inputs, At("output"), reportPath: path),
+            item => new ModelConversionTestCache(item.RelativePath, []),
+            static item =>
+                new ModelMemoryEstimate(item.Source.Entry.Length!.Value, 0, "Known fixture length; no companions."),
+            reportStream: report);
+    }
 
     /// <summary>Creates an executor using the existing reader/writer fixtures and a synthetic ample memory observation.</summary>
     /// <param name="reader">The source reader that records full reads and complete coverage.</param>
     /// <param name="writer">The fixture writer publishing actual small files.</param>
     /// <returns>A shared operation whose tests do not depend on the host's current memory pressure.</returns>
-    private static ModelConvertOperation Operation(ModelConversionTestReader reader, ModelWriterContractTestWriter writer)
+    private static ModelConvertOperation Operation(ModelConversionTestReader reader,
+        ModelWriterContractTestWriter writer)
     {
         var writers = new ModelWriterRegistry([writer]);
-        return new(new(new ModelSourceRegistry([reader]), writers), writers,
-            new ModelMemoryGate(static () => new ModelMemorySample(128L * 1024 * 1024 * 1024, 32L * 1024 * 1024, 64L * 1024 * 1024)));
+        return new ModelConvertOperation(new ModelOutputPlanner(new ModelSourceRegistry([reader]), writers), writers,
+            new ModelMemoryGate(static () =>
+                new ModelMemorySample(128L * 1024 * 1024 * 1024, 32L * 1024 * 1024, 64L * 1024 * 1024)));
     }
 
     /// <summary>Publishes real fixture bytes and one complete source-identity fidelity row through the existing writer helper.</summary>
     /// <returns>An independent registered glb fixture writer, with no external process or codec.</returns>
-    private static ModelWriterContractTestWriter Writer() => new()
+    private static ModelWriterContractTestWriter Writer()
     {
-        OnPlan = static (document, environment, options, token) => new ModelWriterContractTestPlan(document, environment, options,
-            new ModelFidelityReport([new(new(SceneElementKind.Document), "source.identity", ModelFidelityOutcome.Exact,
-                "retained", "Exact source occurrence retained.")], token), token),
-        OnWrite = static async (request, token) =>
+        return new ModelWriterContractTestWriter
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(request.OutputPath)!);
-            var bytes = "converted report fixture"u8.ToArray();
-            await File.WriteAllBytesAsync(request.OutputPath, bytes, token);
-            return new(ModelItemOutcome.Converted, request.OutputPath, bytes.Length, request.Plan.Fidelity);
-        }
-    };
+            OnPlan = static (document, environment, options, token) => new ModelWriterContractTestPlan(document,
+                environment, options,
+                new ModelFidelityReport([
+                    new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "source.identity",
+                        ModelFidelityOutcome.Exact,
+                        "retained", "Exact source occurrence retained.")
+                ], token), token),
+            OnWrite = static async (request, token) =>
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(request.OutputPath)!);
+                var bytes = "converted report fixture"u8.ToArray();
+                await File.WriteAllBytesAsync(request.OutputPath, bytes, token);
+                return new ModelWriteResult(ModelItemOutcome.Converted, request.OutputPath, bytes.Length,
+                    request.Plan.Fidelity);
+            }
+        };
+    }
 
     /// <summary>Maps a fixture-relative filename beneath the unique test-owned directory.</summary>
     /// <param name="relative">The test-controlled relative path.</param>
     /// <returns>The absolute fixture path.</returns>
-    private string At(string relative) => Path.GetFullPath(Path.Combine(_directory, relative.Replace('/', Path.DirectorySeparatorChar)));
+    private string At(string relative)
+    {
+        return Path.GetFullPath(Path.Combine(_directory, relative.Replace('/', Path.DirectorySeparatorChar)));
+    }
 }

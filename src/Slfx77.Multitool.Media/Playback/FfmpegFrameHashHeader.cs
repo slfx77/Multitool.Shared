@@ -11,6 +11,14 @@ namespace Slfx77.Multitool.Media.Playback;
 /// <param name="ChannelLayout">The authored FFmpeg layout text; this is not an inferred channel count.</param>
 /// <param name="SampleAspectNumerator">Optional video sample-aspect numerator, including zero when unspecified.</param>
 /// <param name="SampleAspectDenominator">Optional positive video sample-aspect denominator.</param>
-internal sealed record FfmpegFrameHashHeader(int TimeBaseNumerator, int TimeBaseDenominator,
-    string MediaType, string CodecId, int? Width, int? Height, int? SampleRate, string? ChannelLayout,
-    int? SampleAspectNumerator, int? SampleAspectDenominator);
+internal sealed record FfmpegFrameHashHeader(
+    int TimeBaseNumerator,
+    int TimeBaseDenominator,
+    string MediaType,
+    string CodecId,
+    int? Width,
+    int? Height,
+    int? SampleRate,
+    string? ChannelLayout,
+    int? SampleAspectNumerator,
+    int? SampleAspectDenominator);

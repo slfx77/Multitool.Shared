@@ -10,12 +10,18 @@ namespace Slfx77.Multitool.Media.Tests.Images;
 /// <summary>Checks exact PNG16 words, borrowed ownership, malformed descriptions and cancellation boundaries.</summary>
 public sealed class Rgba16PngExporterTests
 {
-    /// <summary>Encoding preserves low bits, byte order, row order and nonzero color at zero alpha in a sliced borrowed buffer.</summary>
+    /// <summary>
+    ///     Encoding preserves low bits, byte order, row order and nonzero color at zero alpha in a sliced borrowed
+    ///     buffer.
+    /// </summary>
     [Fact]
     public void EncodeRetainsExactWordsAndTransparentRgb()
     {
-        ushort[] values = [0x1234, 0x5678, 0x9abc, 0, 0x8000, 0x4000, 0xffff, 0x8000,
-            0x8001, 0x4001, 0xfffe, 0x8001, 1, 0x0100, 0xff00, 0xffff];
+        ushort[] values =
+        [
+            0x1234, 0x5678, 0x9abc, 0, 0x8000, 0x4000, 0xffff, 0x8000,
+            0x8001, 0x4001, 0xfffe, 0x8001, 1, 0x0100, 0xff00, 0xffff
+        ];
         var pixels = new byte[3 + values.Length * 2 + 5];
         pixels.AsSpan().Fill(0xcd);
         for (var index = 0; index < values.Length; index++)
@@ -25,7 +31,7 @@ public sealed class Rgba16PngExporterTests
         var image = new Rgba16Image(2, 2, borrowed);
         Assert.Equal(2, image.Width);
         Assert.Equal(2, image.Height);
-        Assert.True(image.Pixels.Equals((ReadOnlyMemory<byte>)borrowed));
+        Assert.True(image.Pixels.Equals(borrowed));
 
         var encoded = PngExporter.Encode(image, TestContext.Current.CancellationToken);
 
@@ -43,14 +49,17 @@ public sealed class Rgba16PngExporterTests
     }
 
     /// <summary>Nonpositive dimensions cannot describe an image, independently of buffer length.</summary>
-    /// <param name="width">Invalid or positive width.</param><param name="height">Invalid or positive height.</param>
+    /// <param name="width">Invalid or positive width.</param>
+    /// <param name="height">Invalid or positive height.</param>
     [Theory]
     [InlineData(0, 1)]
     [InlineData(-1, 1)]
     [InlineData(1, 0)]
     [InlineData(1, -1)]
-    public void RejectsNonpositiveDimensions(int width, int height) =>
+    public void RejectsNonpositiveDimensions(int width, int height)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() => new Rgba16Image(width, height, new byte[8]));
+    }
 
     /// <summary>The borrowed buffer must describe exactly one complete pixel without trailing or missing bytes.</summary>
     /// <param name="length">Invalid byte count for a one-pixel image.</param>
@@ -59,8 +68,10 @@ public sealed class Rgba16PngExporterTests
     [InlineData(7)]
     [InlineData(9)]
     [InlineData(16)]
-    public void RejectsMismatchedPixelLength(int length) =>
+    public void RejectsMismatchedPixelLength(int length)
+    {
         Assert.Throws<ArgumentException>(() => new Rgba16Image(1, 1, new byte[length]));
+    }
 
     /// <summary>Large declared dimensions cannot wrap the payload count or appear to match an empty buffer.</summary>
     [Fact]
@@ -100,11 +111,12 @@ public sealed class Rgba16PngExporterTests
         using var memory = new RgbaMipChainTestMemory(new byte[8]);
         var image = new Rgba16Image(1, 1, memory.Memory);
         var reads = memory.ReadCount;
-        using var unwritable = new MemoryStream(new byte[8], writable: false);
+        using var unwritable = new MemoryStream(new byte[8], false);
         await Assert.ThrowsAsync<ArgumentException>(() => PngExporter.WriteAsync(image, unwritable, token));
         await Assert.ThrowsAsync<ArgumentNullException>(() => PngExporter.WriteAsync(image, null!, token));
         using var writable = new MemoryStream();
-        await Assert.ThrowsAsync<ArgumentNullException>(() => PngExporter.WriteAsync((Rgba16Image)null!, writable, token));
+        await Assert.ThrowsAsync<ArgumentNullException>(() =>
+            PngExporter.WriteAsync((Rgba16Image)null!, writable, token));
         Assert.Equal(reads, memory.ReadCount);
         Assert.False(memory.IsDisposed);
         Assert.True(writable.CanWrite);
@@ -123,14 +135,18 @@ public sealed class Rgba16PngExporterTests
         await cancellation.CancelAsync();
         using var destination = new MemoryStream();
         Assert.ThrowsAny<OperationCanceledException>(() => PngExporter.Encode(image, cancellation.Token));
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => PngExporter.WriteAsync(image, destination, cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            PngExporter.WriteAsync(image, destination, cancellation.Token));
         Assert.Equal(reads, memory.ReadCount);
         Assert.False(memory.IsDisposed);
         Assert.True(destination.CanWrite);
         Assert.Equal(0, destination.Length);
     }
 
-    /// <summary>Cancellation during real encoder writes retains source ownership and leaves only the documented partial destination.</summary>
+    /// <summary>
+    ///     Cancellation during real encoder writes retains source ownership and leaves only the documented partial
+    ///     destination.
+    /// </summary>
     /// <returns>Completion after cancellation propagates from an actual physical write.</returns>
     [Fact]
     public async Task CancellationDuringWritingPreservesCallerOwnership()
@@ -148,7 +164,10 @@ public sealed class Rgba16PngExporterTests
         Assert.Equal(original, source);
     }
 
-    /// <summary>Source access failures and cancellation during the sample copy cannot escape as a completed PNG or dispose the source.</summary>
+    /// <summary>
+    ///     Source access failures and cancellation during the sample copy cannot escape as a completed PNG or dispose the
+    ///     source.
+    /// </summary>
     /// <param name="cancel">Whether the borrowed memory access cancels rather than throwing its own exception.</param>
     /// <returns>Completion after the original failure is observed.</returns>
     [Theory]
@@ -167,7 +186,8 @@ public sealed class Rgba16PngExporterTests
             cancellation.Cancel();
         };
         if (cancel)
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => PngExporter.WriteAsync(image, destination, cancellation.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                PngExporter.WriteAsync(image, destination, cancellation.Token));
         else
             Assert.Same(failure, await Assert.ThrowsAsync<InvalidOperationException>(() =>
                 PngExporter.WriteAsync(image, destination, cancellation.Token)));

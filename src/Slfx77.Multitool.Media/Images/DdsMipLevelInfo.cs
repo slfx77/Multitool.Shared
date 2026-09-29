@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Describes one validated authored DDS level without retaining encoded or decoded pixels.</summary>
@@ -23,14 +24,19 @@ public sealed class DdsMipLevelInfo
 
     /// <summary>The original zero-based level; zero is the largest authored image.</summary>
     public int Level { get; }
+
     /// <summary>The positive texel width, floor-halved from its predecessor with a minimum of one.</summary>
     public int Width { get; }
+
     /// <summary>The positive texel height, floor-halved from its predecessor with a minimum of one.</summary>
     public int Height { get; }
+
     /// <summary>Bytes per packed row or row of compressed blocks, including admitted padding.</summary>
     public long RowPitch { get; }
+
     /// <summary>Byte offset relative to the incoming DDS start, independent of its containing file's position.</summary>
     public long EncodedOffset { get; }
+
     /// <summary>The complete validated storage extent; no missing levels or texels are synthesized.</summary>
     public long EncodedLength { get; }
 }

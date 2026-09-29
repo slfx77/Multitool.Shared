@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Media.Images;
 using Xunit;
 
@@ -18,7 +19,7 @@ public sealed class ImageFramePrefixStreamTests
     public void MaskIsStableAcrossReadBoundaries(int readSize)
     {
         byte[] bytes = [90, 91, 92, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-        using var input = new MemoryStream(bytes, writable: false);
+        using var input = new MemoryStream(bytes, false);
         using (var view = new ImageFramePrefixStream(input, 3, 2, TestContext.Current.CancellationToken))
         {
             Assert.Equal(0, view.Position);
@@ -31,6 +32,7 @@ public sealed class ImageFramePrefixStreamTests
             Assert.Equal(10, view.Position);
             Assert.Equal(-1, view.ReadByte());
         }
+
         Assert.True(input.CanRead);
         Assert.Equal(bytes, input.ToArray());
     }

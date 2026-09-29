@@ -9,8 +9,10 @@ public sealed class ThumbnailContent
 {
     /// <summary>The maximum diagnostic messages admitted for one thumbnail.</summary>
     public const int MaximumDiagnostics = 4096;
+
     /// <summary>The maximum retained UTF-16 code units across all diagnostic expressions.</summary>
     public const int MaximumDiagnosticCharacters = 32 * 1024;
+
     /// <summary>The maximum expression nodes across all diagnostic messages, including repeated occurrences.</summary>
     public const int MaximumDiagnosticTextNodes = 4096;
 
@@ -32,27 +34,37 @@ public sealed class ThumbnailContent
             foreach (var message in diagnostics)
             {
                 if (message is null || messages.Count == MaximumDiagnostics)
-                    throw new ArgumentException("Thumbnail diagnostics contain null or exceed the message limit.", nameof(diagnostics));
+                    throw new ArgumentException("Thumbnail diagnostics contain null or exceed the message limit.",
+                        nameof(diagnostics));
                 characters += message.RetainedCharacterCount;
                 nodes += message.TextNodeCount;
                 if (characters > MaximumDiagnosticCharacters || nodes > MaximumDiagnosticTextNodes)
-                    throw new ArgumentException("Thumbnail diagnostics exceed the retained-text or expression limit.", nameof(diagnostics));
+                    throw new ArgumentException("Thumbnail diagnostics exceed the retained-text or expression limit.",
+                        nameof(diagnostics));
                 messages.Add(message);
             }
         }
+
         Diagnostics = messages.AsReadOnly();
         // Image-only adapters keep their exact existing pixel-byte charge. The additional conservative
         // bound includes node objects, argument arrays, boxed scalar values, and retained UTF-16 text.
         EstimatedCacheBytes = (image?.Pixels.Length ?? 0L) + 2 * characters +
-            (long)nodes * (128 + DocumentText.MaximumFormatArguments * 32) + (mediaMetadata is null ? 0 : 128);
+                              (long)nodes * (128 + DocumentText.MaximumFormatArguments * 32) +
+                              (mediaMetadata is null ? 0 : 128);
     }
 
     /// <summary>Gets the source-owned fitted RGBA image, or null when no artwork was produced.</summary>
     public DecodedImage? Image { get; }
+
     /// <summary>Gets immutable inspected metadata, including for successful audio without embedded artwork.</summary>
     public MediaFileMetadata? MediaMetadata { get; }
+
     /// <summary>Gets the immutable bounded diagnostic sequence, independent of UI language.</summary>
     public IReadOnlyList<DocumentText> Diagnostics { get; }
-    /// <summary>Gets the cache charge for pixels and conservative retained diagnostic storage, before the cache's minimum charge.</summary>
+
+    /// <summary>
+    ///     Gets the cache charge for pixels and conservative retained diagnostic storage, before the cache's minimum
+    ///     charge.
+    /// </summary>
     public long EstimatedCacheBytes { get; }
 }

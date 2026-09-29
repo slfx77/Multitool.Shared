@@ -62,7 +62,8 @@ public sealed class MapFocusCameraTests
         Assert.Equal(origin + new Vector3(0, 2, 10), moved.Pivot);
         var normal = new Vector3(0, -1, 1);
         Assert.Equal(Vector3.Dot(camera.Pivot - origin, normal), Vector3.Dot(moved.Pivot - origin, normal));
-        Assert.Equal(Vector3.Dot(camera.Pose.Position - origin, normal), Vector3.Dot(moved.Pose.Position - origin, normal));
+        Assert.Equal(Vector3.Dot(camera.Pose.Position - origin, normal),
+            Vector3.Dot(moved.Pose.Position - origin, normal));
         Assert.Equal(camera.Pose.Position - camera.Pivot, moved.Pose.Position - moved.Pivot);
         Assert.True(MapFocus.TryCreate(domain, coordinates, moved, null, out var recaptured));
         Assert.Equal(destination.Point, recaptured.Point);
@@ -91,7 +92,8 @@ public sealed class MapFocusCameraTests
         var domain = Domain();
         var duplicate = new InspectionDomain(domain.SourceIdentity, domain.SourceGeneration, domain.CatalogIdentity,
             domain.ProviderIdentity, domain.GranularityIdentity, domain.TargetCount);
-        var replacement = new InspectionDomain(domain.SourceIdentity, domain.SourceGeneration + 1, domain.CatalogIdentity,
+        var replacement = new InspectionDomain(domain.SourceIdentity, domain.SourceGeneration + 1,
+            domain.CatalogIdentity,
             domain.ProviderIdentity, domain.GranularityIdentity, domain.TargetCount);
         var coordinates = Coordinates();
         var camera = Camera(Vector3.Zero);
@@ -101,9 +103,11 @@ public sealed class MapFocusCameraTests
             Assert.False(focus.IsCompatibleWith(stale, coordinates));
             Assert.False(focus.TryApplyToCamera(stale, coordinates, camera, out var rejected));
             Assert.Same(camera, rejected);
-            Assert.False(MapFocus.TryCreate(domain, coordinates, camera, new InspectionTarget(stale, 0), out var captured));
+            Assert.False(MapFocus.TryCreate(domain, coordinates, camera, new InspectionTarget(stale, 0),
+                out var captured));
             Assert.Null(captured);
         }
+
         Assert.True(focus.IsCompatibleWith(domain, Coordinates()));
     }
 
@@ -139,13 +143,16 @@ public sealed class MapFocusCameraTests
         var pixels = new MapCoordinateSpace("scene", null, "pixels");
         Assert.False(MapFocus.TryCreate(domain, pixels, camera, null, out var captured));
         Assert.Null(captured);
-        Assert.False(new MapFocus(domain, pixels, new MapPoint(2, 3)).TryApplyToCamera(domain, pixels, camera, out var unmapped));
+        Assert.False(
+            new MapFocus(domain, pixels, new MapPoint(2, 3)).TryApplyToCamera(domain, pixels, camera,
+                out var unmapped));
         Assert.Same(camera, unmapped);
         var coordinates = Coordinates();
         Assert.False(new MapFocus(domain, coordinates, new MapPoint(double.MaxValue, 3))
             .TryApplyToCamera(domain, coordinates, camera, out var overflow));
         Assert.Same(camera, overflow);
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MapFocus(domain, coordinates, new MapPoint(double.NaN, 0)));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MapFocus(domain, coordinates, new MapPoint(double.NaN, 0)));
     }
 
     /// <summary>Even a representable pivot is rejected if the existing bounded camera cannot accompany it.</summary>
@@ -162,14 +169,22 @@ public sealed class MapFocusCameraTests
     }
 
     /// <summary>Creates a rolled camera above an explicit pivot with retained perspective or orthographic clipping.</summary>
-    private static CameraNavigationState Camera(Vector3 pivot, bool perspective = false) =>
-        new(pivot + new Vector3(0, -4, 6), pivot, new Vector3(1, 2, 3),
+    private static CameraNavigationState Camera(Vector3 pivot, bool perspective = false)
+    {
+        return new CameraNavigationState(pivot + new Vector3(0, -4, 6), pivot, new Vector3(1, 2, 3),
             perspective ? CameraLens.Perspective(1.1f, .25f, 1000) : CameraLens.Orthographic(17, .25f, 1000),
             new CameraNavigationLimits(1, 100, 1, 100));
+    }
 
     /// <summary>Creates the same explicit frame values without conflating separate source-domain objects.</summary>
-    private static MapCoordinateSpace Coordinates() => new("world", "cell", "units", Vector3.Zero, Vector3.UnitX, Vector3.UnitY);
+    private static MapCoordinateSpace Coordinates()
+    {
+        return new MapCoordinateSpace("world", "cell", "units", Vector3.Zero, Vector3.UnitX, Vector3.UnitY);
+    }
 
     /// <summary>Creates a source binding containing distinct selectable occurrences for identity tests.</summary>
-    private static InspectionDomain Domain() => new(new object(), 7, new object(), new object(), new object(), 2);
+    private static InspectionDomain Domain()
+    {
+        return new InspectionDomain(new object(), 7, new object(), new object(), new object(), 2);
+    }
 }

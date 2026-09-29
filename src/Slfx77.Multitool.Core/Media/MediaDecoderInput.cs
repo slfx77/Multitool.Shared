@@ -3,8 +3,10 @@ using Slfx77.Multitool.Core.Assets;
 namespace Slfx77.Multitool.Core.Media;
 
 /// <summary>Describes one borrowed immutable prepared file without transferring its source or file ownership.</summary>
-/// <remarks>The caller retains the prepared file and any source lease until the returned decoder has drained.
-/// The original name is display/detection context, never a substitute for the exact asset occurrence identity.</remarks>
+/// <remarks>
+///     The caller retains the prepared file and any source lease until the returned decoder has drained.
+///     The original name is display/detection context, never a substitute for the exact asset occurrence identity.
+/// </remarks>
 public sealed class MediaDecoderInput
 {
     /// <summary>Validates portable input context without opening the file or performing format detection.</summary>
@@ -16,10 +18,12 @@ public sealed class MediaDecoderInput
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(preparedPath);
         if (!Path.IsPathFullyQualified(preparedPath))
-            throw new ArgumentException("Prepared media requires an absolute immutable file path.", nameof(preparedPath));
+            throw new ArgumentException("Prepared media requires an absolute immutable file path.",
+                nameof(preparedPath));
         ArgumentException.ThrowIfNullOrWhiteSpace(originalFileName);
         if (originalFileName is "." or ".." || originalFileName.IndexOfAny(['/', '\\', '\0']) >= 0)
-            throw new ArgumentException("The original media filename must be a basename without directory separators.", nameof(originalFileName));
+            throw new ArgumentException("The original media filename must be a basename without directory separators.",
+                nameof(originalFileName));
         PreparedPath = Path.GetFullPath(preparedPath);
         OriginalFileName = originalFileName;
         AssetReference = assetReference;
@@ -27,8 +31,10 @@ public sealed class MediaDecoderInput
 
     /// <summary>The absolute caller-retained immutable file path.</summary>
     public string PreparedPath { get; }
+
     /// <summary>The original basename used for source context without replacing byte-based detection.</summary>
     public string OriginalFileName { get; }
+
     /// <summary>The exact source/occurrence identity when supplied; no new identity is synthesized.</summary>
     public AssetReference? AssetReference { get; }
 }

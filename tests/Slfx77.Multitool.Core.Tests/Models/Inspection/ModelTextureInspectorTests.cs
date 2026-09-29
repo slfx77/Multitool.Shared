@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using Slfx77.Multitool.Core.Models;
@@ -15,8 +16,11 @@ public sealed class ModelTextureInspectorTests
     public void SourceMetadataRemainsIndependentOfStandardPayload()
     {
         var original = new SceneImagePayload("DDX", [1, 2, 3]);
-        SceneTextureMip[] mips = [new(0, SceneTextureMipPresence.Authored, 8, 4),
-            new(2, SceneTextureMipPresence.Missing, 2, 1)];
+        SceneTextureMip[] mips =
+        [
+            new(0, SceneTextureMipPresence.Authored, 8, 4),
+            new(2, SceneTextureMipPresence.Missing, 2, 1)
+        ];
         var descriptor = new SceneTextureDescriptor(8, 4, mipLevels: mips, bitsPerPixel: 8,
             channels: SceneTextureChannels.Rg, compression: "BC5", colorSpace: SceneColorSpace.Linear,
             colorSpaceProvenance: SceneValueProvenance.Authored, colorSpaceEvidence: "linear channel declaration",
@@ -184,7 +188,7 @@ public sealed class ModelTextureInspectorTests
     [Fact]
     public void LegacyMipDeclarationsRemainSeparateFromBase()
     {
-        var image = new SceneImage("mipped.png", PngHeader(8, 6), mipLevels: [new(1, 2, [1])]);
+        var image = new SceneImage("mipped.png", PngHeader(8, 6), mipLevels: [new SceneImageMipLevel(1, 2, [1])]);
         var info = ModelTextureInspector.Inspect(image, 0, TestContext.Current.CancellationToken);
 
         Assert.Equal(2, info.MipLevels.Count);
@@ -197,7 +201,8 @@ public sealed class ModelTextureInspectorTests
     [Fact]
     public void IncreasingLegacyMipDimensionsRemainUnknown()
     {
-        var image = new SceneImage("invalid-chain.png", PngHeader(8, 6), mipLevels: [new(4, 2, [1])]);
+        var image = new SceneImage("invalid-chain.png", PngHeader(8, 6),
+            mipLevels: [new SceneImageMipLevel(4, 2, [1])]);
         var info = ModelTextureInspector.Inspect(image, 0, TestContext.Current.CancellationToken);
 
         Assert.Null(info.Width);

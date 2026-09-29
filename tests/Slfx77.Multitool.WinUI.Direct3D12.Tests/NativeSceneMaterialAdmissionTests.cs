@@ -2,6 +2,7 @@ using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Xunit;
+using SceneDrawOrder = Slfx77.Multitool.Core.Models.SceneDrawOrder;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
@@ -10,7 +11,10 @@ public sealed class NativeSceneMaterialAdmissionTests
 {
     /// <summary>Prepared UV occurrences retain their exact native sidedness under ordinary glTF raster declarations.</summary>
     /// <param name="cull">The retained portable culling declaration, or no source declaration.</param>
-    /// <param name="frontFace">The canonical front orientation, or unspecified where no orientation-specific culling is declared.</param>
+    /// <param name="frontFace">
+    ///     The canonical front orientation, or unspecified where no orientation-specific culling is
+    ///     declared.
+    /// </param>
     [Theory]
     [InlineData(null, null)]
     [InlineData(null, SceneFaceWinding.CounterClockwise)]
@@ -24,7 +28,8 @@ public sealed class NativeSceneMaterialAdmissionTests
         var source = material.Source;
         NativeSceneMaterialAdmission.Validate(Document(material), 0, TestContext.Current.CancellationToken);
         Assert.Equal(cull == SceneCullMode.None, material.DoubleSided);
-        Assert.Equal(0, SceneAnimatedMaterialSource.ResolveLayer(material, material.Texture, SceneTextureLayerRole.BaseColor));
+        Assert.Equal(0,
+            SceneAnimatedMaterialSource.ResolveLayer(material, material.Texture, SceneTextureLayerRole.BaseColor));
         Assert.Same(state, material.RenderState);
         Assert.Same(source, material.Source);
     }
@@ -54,7 +59,10 @@ public sealed class NativeSceneMaterialAdmissionTests
         Assert.NotNull(material.RenderState);
     }
 
-    /// <summary>Selected unresolved source interpretation reports its exact material and requirement before legacy pose construction.</summary>
+    /// <summary>
+    ///     Selected unresolved source interpretation reports its exact material and requirement before legacy pose
+    ///     construction.
+    /// </summary>
     /// <param name="sceneIndex">The selected scene and corresponding material identity in the fixture.</param>
     [Theory]
     [InlineData(0)]
@@ -63,7 +71,9 @@ public sealed class NativeSceneMaterialAdmissionTests
     {
         var material = RequiringSourcePreparation();
         var requirement = material.Source!.RequiredPreparation!;
-        var document = sceneIndex == 0 ? Document(material) : Document(new SceneMaterial("ready", Vector4.One), material);
+        var document = sceneIndex == 0
+            ? Document(material)
+            : Document(new SceneMaterial("ready", Vector4.One), material);
         var vertices = document.Meshes[sceneIndex].Primitives[0].Vertices;
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
 
@@ -87,7 +97,9 @@ public sealed class NativeSceneMaterialAdmissionTests
     {
         var material = RequiringSourcePreparation();
         var requirement = material.Source!.RequiredPreparation;
-        var document = unreferenced ? Document(material, omitMaterial: true) : Document(new SceneMaterial("ready", Vector4.One), material);
+        var document = unreferenced
+            ? Document(material, omitMaterial: true)
+            : Document(new SceneMaterial("ready", Vector4.One), material);
 
         NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken);
 
@@ -148,8 +160,11 @@ public sealed class NativeSceneMaterialAdmissionTests
 
     /// <summary>Missing source ownership is rejected explicitly by the document overload.</summary>
     [Fact]
-    public void DocumentAdmissionRejectsNullDocument() =>
-        Assert.Throws<ArgumentNullException>(() => NativeSceneMaterialAdmission.Validate(null!, 0, TestContext.Current.CancellationToken));
+    public void DocumentAdmissionRejectsNullDocument()
+    {
+        Assert.Throws<ArgumentNullException>(() =>
+            NativeSceneMaterialAdmission.Validate(null!, 0, TestContext.Current.CancellationToken));
+    }
 
     /// <summary>Admits explicit PBR factors and all shared lighting-map channels without evaluating a pose.</summary>
     [Fact]
@@ -291,10 +306,16 @@ public sealed class NativeSceneMaterialAdmissionTests
             TransmissionTexture = new SceneTextureBinding(0, 0)
         });
         SceneNode[] nodes = inherited
-            ? [original.Nodes[0], new SceneNode("sky parent", Matrix4x4.Identity, [0],
-                presentation: new SceneNodePresentation(isSky: true))]
-            : [new SceneNode("sky mesh", Matrix4x4.Identity, meshIndex: 0,
-                presentation: new SceneNodePresentation(isSky: true))];
+            ?
+            [
+                original.Nodes[0], new SceneNode("sky parent", Matrix4x4.Identity, [0],
+                    presentation: new SceneNodePresentation(true))
+            ]
+            :
+            [
+                new SceneNode("sky mesh", Matrix4x4.Identity, meshIndex: 0,
+                    presentation: new SceneNodePresentation(true))
+            ];
         var document = new ModelDocument(original.SourceFormat, original.Name,
             [new SceneDefinition("sky", [inherited ? 1 : 0])], nodes, original.Meshes,
             original.Materials, original.Images, original.Samplers);
@@ -314,6 +335,7 @@ public sealed class NativeSceneMaterialAdmissionTests
             Assert.Equal(documentFailure.Message, poseFailure.Message);
             Assert.Contains("sky node 0", documentFailure.Message, StringComparison.Ordinal);
         }
+
         Assert.False(pose.HasPose);
     }
 
@@ -332,7 +354,7 @@ public sealed class NativeSceneMaterialAdmissionTests
     public void DiffuseProfilesRemainAdmitted(bool unlit, SceneAlphaMode alpha)
     {
         var material = new SceneMaterial("diffuse", new Vector4(0.25f, 0.5f, 0.75f, 0.5f),
-            new SceneTextureBinding(0, 0), alpha, 0.25f, doubleSided: true, unlit: unlit);
+            new SceneTextureBinding(0, 0), alpha, 0.25f, true, unlit);
         var pose = Workspace(Document(material));
 
         NativeSceneMaterialAdmission.Validate(pose, TestContext.Current.CancellationToken);
@@ -447,7 +469,11 @@ public sealed class NativeSceneMaterialAdmissionTests
             skinInfluences: skinned ? new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]) : null,
             tangents: original.Tangents);
         var nodes = skinned
-            ? new[] { new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0), new SceneNode("joint", Matrix4x4.Identity) }
+            ? new[]
+            {
+                new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0),
+                new SceneNode("joint", Matrix4x4.Identity)
+            }
             : new[] { new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0) };
         var scenes = new[] { new SceneDefinition("selected", skinned ? [0, 1] : [0]) };
         var skins = skinned ? new[] { new SceneSkin("skin", [1], [Matrix4x4.Identity]) } : null;
@@ -474,13 +500,15 @@ public sealed class NativeSceneMaterialAdmissionTests
             "MetallicFactor" => new SceneMaterial("metal", Vector4.One, unlit: false) { MetallicFactor = 0.5f },
             "RoughnessFactor" => new SceneMaterial("smooth", Vector4.One, unlit: false) { RoughnessFactor = 0.5f },
             "SpecularFactor" => new SceneMaterial("specular", Vector4.One, unlit: false) { SpecularFactor = 0.5f },
-            "SpecularColorFactor" => new SceneMaterial("colored", Vector4.One, unlit: false) { SpecularColorFactor = new Vector3(1, 0, 0) },
+            "SpecularColorFactor" => new SceneMaterial("colored", Vector4.One, unlit: false)
+                { SpecularColorFactor = new Vector3(1, 0, 0) },
             "IndexOfRefraction" => new SceneMaterial("refractive", Vector4.One, unlit: false) { IndexOfRefraction = 0 },
             _ => throw new ArgumentOutOfRangeException(nameof(factor))
         };
 
         var failure = Assert.Throws<NotSupportedException>(() =>
-            NativeSceneMaterialAdmission.Validate(Workspace(Document(material)), TestContext.Current.CancellationToken));
+            NativeSceneMaterialAdmission.Validate(Workspace(Document(material)),
+                TestContext.Current.CancellationToken));
 
         Assert.Contains(factor, failure.Message, StringComparison.Ordinal);
     }
@@ -654,7 +682,8 @@ public sealed class NativeSceneMaterialAdmissionTests
         foreach (var wrapU in Enum.GetValues<SceneTextureWrap>())
         foreach (var wrapV in Enum.GetValues<SceneTextureWrap>())
         foreach (var min in Enum.GetValues<SceneTextureFilter>())
-        foreach (var mag in new[] { SceneTextureFilter.Automatic, SceneTextureFilter.Nearest, SceneTextureFilter.Linear })
+        foreach (var mag in new[]
+                     { SceneTextureFilter.Automatic, SceneTextureFilter.Nearest, SceneTextureFilter.Linear })
         {
             var sampler = new SceneSampler(wrapU, wrapV, min, mag);
             NativeSceneMaterialAdmission.Validate(Workspace(Document(material, sampler: sampler)),
@@ -670,7 +699,8 @@ public sealed class NativeSceneMaterialAdmissionTests
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 
-        Assert.Throws<OperationCanceledException>(() => NativeSceneMaterialAdmission.Validate(pose, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            NativeSceneMaterialAdmission.Validate(pose, cancellation.Token));
         Assert.Throws<NotSupportedException>(() =>
             NativeSceneMaterialAdmission.Validate(pose, TestContext.Current.CancellationToken));
         Assert.False(pose.HasPose);
@@ -686,10 +716,13 @@ public sealed class NativeSceneMaterialAdmissionTests
 
     /// <summary>Derives a consistent source summary while retaining the reader's unresolved texture and alpha interpretation.</summary>
     /// <returns>An immutable source material whose required preparation must remain explicit.</returns>
-    private static SceneMaterial RequiringSourcePreparation() => SceneMaterial.FromSource("pending appearance",
-        new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert,
-            requiredPreparation: new SceneMaterialPreparationRequirement("fixture.texture-interpretation-required",
-                "Texture selection and alpha classification require source-reader preparation.")));
+    private static SceneMaterial RequiringSourcePreparation()
+    {
+        return SceneMaterial.FromSource("pending appearance",
+            new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert,
+                requiredPreparation: new SceneMaterialPreparationRequirement("fixture.texture-interpretation-required",
+                    "Texture selection and alpha classification require source-reader preparation.")));
+    }
 
     /// <summary>Builds an exact prepared modulation occurrence with independently declared alpha and raster state.</summary>
     /// <param name="cull">Source face exclusion, including deliberate unsupported test values.</param>
@@ -704,12 +737,12 @@ public sealed class NativeSceneMaterialAdmissionTests
             SceneBlendInput.DestinationColor), SceneBlendTerm.Zero, clamp: false);
         var layer = new SceneTextureLayer(SceneTextureLayerRole.BaseColor, new SceneTextureBinding(0, 0),
             SceneTextureSwizzle.Identity, multiply, multiply, Vector4.One, Vector4.One);
-        var state = new SceneRenderState(new SceneBlendState(replace, replace, enabled: false),
+        var state = new SceneRenderState(new SceneBlendState(replace, replace, false),
             new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false),
-            depth: difference == "depth" ? new SceneDepthState(false, false, SceneCompareFunction.Always) : null,
-            stencil: difference == "stencil" ? new SceneStencilState(SceneStencilDrawMode.Both) : null,
-            cull: cull, frontFace: frontFace,
-            drawOrder: difference == "ordering" ? new Slfx77.Multitool.Core.Models.SceneDrawOrder(1) : null);
+            difference == "depth" ? new SceneDepthState(false, false, SceneCompareFunction.Always) : null,
+            difference == "stencil" ? new SceneStencilState(SceneStencilDrawMode.Both) : null,
+            cull, frontFace,
+            difference == "ordering" ? new SceneDrawOrder(1) : null);
         return SceneMaterial.FromSource("animated portable raster", new SceneMaterialSource(Vector4.One,
             true, SceneLightingModel.Lambert, [layer]), state);
     }
@@ -723,9 +756,11 @@ public sealed class NativeSceneMaterialAdmissionTests
         return channel switch
         {
             "normal" => new SceneMaterial("mapped", Vector4.One, unlit: false) { NormalTexture = binding },
-            "metallic-roughness" => new SceneMaterial("mapped", Vector4.One, unlit: false) { MetallicRoughnessTexture = binding },
+            "metallic-roughness" => new SceneMaterial("mapped", Vector4.One, unlit: false)
+                { MetallicRoughnessTexture = binding },
             "specular" => new SceneMaterial("mapped", Vector4.One, unlit: false) { SpecularTexture = binding },
-            "specular-color" => new SceneMaterial("mapped", Vector4.One, unlit: false) { SpecularColorTexture = binding },
+            "specular-color" => new SceneMaterial("mapped", Vector4.One, unlit: false)
+                { SpecularColorTexture = binding },
             "occlusion" => new SceneMaterial("mapped", Vector4.One, unlit: false) { OcclusionTexture = binding },
             _ => throw new ArgumentOutOfRangeException(nameof(channel))
         };
@@ -749,8 +784,12 @@ public sealed class NativeSceneMaterialAdmissionTests
         ];
         var meshes = new List<SceneMesh>
         {
-            new("selected", [new ScenePrimitive("triangle", vertices, [0, 1, 2], omitMaterial ? null : 0,
-                tangents: authoredTangents ? new SceneTangents(Enumerable.Repeat(new Vector4(1, 0, 0, 1), 3)) : null)])
+            new("selected", [
+                new ScenePrimitive("triangle", vertices, [0, 1, 2], omitMaterial ? null : 0,
+                    tangents: authoredTangents
+                        ? new SceneTangents(Enumerable.Repeat(new Vector4(1, 0, 0, 1), 3))
+                        : null)
+            ])
         };
         var nodes = new List<SceneNode> { new("selected", Matrix4x4.Identity, meshIndex: 0) };
         var scenes = new List<SceneDefinition> { new("selected", [0]) };
@@ -762,10 +801,12 @@ public sealed class NativeSceneMaterialAdmissionTests
             nodes.Add(new SceneNode("other", Matrix4x4.Identity, meshIndex: 1));
             scenes.Add(new SceneDefinition("other", [1]));
         }
+
         var png = Convert.FromBase64String(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==");
         return new ModelDocument("test", "native-material-admission", scenes, nodes, meshes, materials,
-            [new SceneImage("pixel", png)], [sampler ?? new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)]);
+            [new SceneImage("pixel", png)],
+            [sampler ?? new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)]);
     }
 
     /// <summary>Uses the actual evaluator's validated selected-instance domain without requiring pose publication.</summary>

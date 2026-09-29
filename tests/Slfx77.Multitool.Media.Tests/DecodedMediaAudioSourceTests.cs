@@ -12,11 +12,12 @@ public sealed class DecodedMediaAudioSourceTests
     public async Task StereoTimelineRetainsGapsAndTrimsPrerollAndOverlap()
     {
         var origin = TimeSpan.FromSeconds(7);
-        var session = new DecodedMediaAudioTestSession(channels: 2, origin: origin, duration: TimeSpan.FromSeconds(0.9));
+        var session =
+            new DecodedMediaAudioTestSession(channels: 2, origin: origin, duration: TimeSpan.FromSeconds(0.9));
         session.Enqueue(origin - TimeSpan.FromSeconds(0.2), [-2, -20, -1, -10, 1, 10, 2, 20]);
         session.Enqueue(origin + TimeSpan.FromSeconds(0.1), [99, 990, 3, 30, 4, 40]);
         session.Enqueue(origin + TimeSpan.FromSeconds(0.6), [7, 70, 8, 80]);
-        await using var source = new DecodedMediaAudioSource(session, maximumReadFrames: 4);
+        await using var source = new DecodedMediaAudioSource(session, 4);
         Assert.Equal(9, source.FrameCount);
         Assert.Equal(origin, source.TimelineOrigin);
         Assert.Equal("audio:0", source.AudioTrackId);
@@ -31,6 +32,7 @@ public sealed class DecodedMediaAudioSourceTests
             Assert.InRange(count, 2, 8);
             result.AddRange(rest.AsSpan(0, count).ToArray());
         }
+
         Assert.Equal<float>([1, 10, 2, 20, 3, 30, 4, 40, 0, 0, 0, 0, 7, 70, 8, 80, 0, 0], result);
         Assert.Equal(1, session.MaximumLiveSamples);
         Assert.Equal(4, session.MaximumRequestedFrames);
@@ -46,7 +48,7 @@ public sealed class DecodedMediaAudioSourceTests
         var samples = new float[10];
         Assert.Null(source.FrameCount);
         Assert.Equal(3, await source.ReadAsync(samples, TestContext.Current.CancellationToken));
-        Assert.Equal<float>([0, 0, 7], samples[..3]);
+        Assert.Equal([0, 0, 7], samples[..3]);
         Assert.Equal(0, await source.ReadAsync(samples, TestContext.Current.CancellationToken));
         Assert.Null(source.FrameCount);
     }
@@ -64,7 +66,7 @@ public sealed class DecodedMediaAudioSourceTests
         var samples = new float[3];
         Assert.Equal(3, source.FrameCount);
         Assert.Equal(3, await source.ReadAsync(samples, TestContext.Current.CancellationToken));
-        Assert.Equal<float>([1, 2, 3], samples);
+        Assert.Equal([1, 2, 3], samples);
     }
 
     /// <summary>Signed timestamp differences larger than TimeSpan remain bounded silence without allocating the gap.</summary>
@@ -73,11 +75,11 @@ public sealed class DecodedMediaAudioSourceTests
     {
         var session = new DecodedMediaAudioTestSession(48000, origin: TimeSpan.MinValue);
         session.Enqueue(TimeSpan.MaxValue, [1]);
-        var source = new DecodedMediaAudioSource(session, maximumReadFrames: 2);
+        var source = new DecodedMediaAudioSource(session, 2);
         var samples = new float[100];
         Array.Fill(samples, 9);
         Assert.Equal(2, await source.ReadAsync(samples, TestContext.Current.CancellationToken));
-        Assert.Equal<float>([0, 0, 9], samples[..3]);
+        Assert.Equal([0, 0, 9], samples[..3]);
         Assert.Equal(2, await source.ReadAsync(samples, TestContext.Current.CancellationToken));
         Assert.Equal(1, session.ReadCalls);
         Assert.Equal(1, session.LiveSamples);
@@ -95,17 +97,19 @@ public sealed class DecodedMediaAudioSourceTests
         {
             var session = new DecodedMediaAudioTestSession();
             session.Enqueue(TimeSpan.Zero, invalid == 4 ? [1, 2, 3] : [1],
-                generation: invalid == 2 ? 99 : null, sampleRate: invalid == 3 ? 48000 : null);
-            var source = new DecodedMediaAudioSource(session, maximumReadFrames: 2);
-            if (invalid == 0) session.Selection = new(null, "foreign");
+                invalid == 2 ? 99 : null, invalid == 3 ? 48000 : null);
+            var source = new DecodedMediaAudioSource(session, 2);
+            if (invalid == 0) session.Selection = new DecodedMediaTrackSelection(null, "foreign");
             if (invalid == 1) session.Generation++;
-            await Assert.ThrowsAsync<InvalidDataException>(() => source.ReadAsync(new float[2], TestContext.Current.CancellationToken).AsTask());
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                source.ReadAsync(new float[2], TestContext.Current.CancellationToken).AsTask());
             await source.DisposeAsync();
             Assert.Equal(0, session.LiveSamples);
             Assert.Equal(1, session.DisposeCalls);
             Assert.False(session.DisposedBeforeReaders);
         }
-        var unselected = new DecodedMediaAudioTestSession { Selection = new(null, null) };
+
+        var unselected = new DecodedMediaAudioTestSession { Selection = new DecodedMediaTrackSelection(null, null) };
         Assert.Throws<ArgumentException>(() => new DecodedMediaAudioSource(unselected));
         Assert.Equal(0, unselected.DisposeCalls);
         await unselected.DisposeAsync();
@@ -124,14 +128,16 @@ public sealed class DecodedMediaAudioSourceTests
             return null;
         };
         var source = new DecodedMediaAudioSource(session);
-        await Assert.ThrowsAsync<ArgumentException>(() => source.ReadAsync(new float[3], TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            source.ReadAsync(new float[3], TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(0, session.ReadCalls);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var read = source.ReadAsync(new float[2], cancellation.Token).AsTask();
         await entered.Task.WaitAsync(TestContext.Current.CancellationToken);
         cancellation.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => read);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => source.ReadAsync(new float[2], TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            source.ReadAsync(new float[2], TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(0, session.DisposeCalls);
         await source.DisposeAsync();
         Assert.Equal(1, session.DisposeCalls);

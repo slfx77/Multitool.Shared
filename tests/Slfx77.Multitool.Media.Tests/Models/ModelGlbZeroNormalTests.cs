@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using SharpGLTF.Schema2;
 using Slfx77.Multitool.Core.Models;
@@ -14,7 +15,22 @@ public sealed class ModelGlbZeroNormalTests : IDisposable
     private static readonly SceneElementRef Target = new(SceneElementKind.Primitive, 0, 0);
     private readonly string _directory = Directory.CreateTempSubdirectory("mt-model-glb-zero-normal-").FullName;
 
-    /// <summary>Unused zero-normal slots stay in the vertex domain with disclosed format-only values, without borrowing coincident normals.</summary>
+    /// <summary>Deletes only this test's uniquely created directory after checking its resolved temporary-root boundary.</summary>
+    public void Dispose()
+    {
+        var resolved = Path.GetFullPath(_directory);
+        var root = Path.GetFullPath(Path.GetTempPath())
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
+            !Path.GetFileName(resolved).StartsWith("mt-model-glb-zero-normal-", StringComparison.Ordinal))
+            throw new InvalidOperationException("Refusing to remove a directory outside this test's ownership.");
+        Directory.Delete(resolved, true);
+    }
+
+    /// <summary>
+    ///     Unused zero-normal slots stay in the vertex domain with disclosed format-only values, without borrowing
+    ///     coincident normals.
+    /// </summary>
     /// <param name="reconstructReferenced">Whether a drawn corner also needs genuine incident-area reconstruction.</param>
     [Theory]
     [InlineData(false)]
@@ -26,11 +42,11 @@ public sealed class ModelGlbZeroNormalTests : IDisposable
             new(Vector3.Zero, reconstructReferenced ? Vector3.Zero : Vector3.UnitZ, Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY),
-            new(Vector3.Zero, new(-0f, 0, -0f), Vector4.One, new Vector2(4, 7))
+            new(Vector3.Zero, new Vector3(-0f, 0, -0f), Vector4.One, new Vector2(4, 7))
         ];
         Vector3[] deltas = [Vector3.Zero, Vector3.UnitX, Vector3.Zero, Vector3.UnitZ];
         var morph = new SceneMorphTarget("normal offsets", Enumerable.Repeat(Vector3.Zero, 4), deltas);
-        var source = new ScenePrimitive("unused duplicate", vertices, [0, 1, 2], materialIndex: 0, morphTargets: [morph]);
+        var source = new ScenePrimitive("unused duplicate", vertices, [0, 1, 2], 0, morphTargets: [morph]);
         var token = TestContext.Current.CancellationToken;
         var planned = ModelGltfPrimitives.PlanDetailed(source, Target, 1, token);
         var applied = ModelGltfPrimitives.Apply(source, Target, 1, token);
@@ -41,7 +57,9 @@ public sealed class ModelGlbZeroNormalTests : IDisposable
         Assert.Equal(planned.Fidelity, applied.Fidelity);
         var row = NormalRow(result.Fidelity.Rows);
         Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
-        Assert.Equal(reconstructReferenced ? "geometry.zero-normals-reconstructed" : "geometry.unreferenced-normals-filled", row.ReasonCode);
+        Assert.Equal(
+            reconstructReferenced ? "geometry.zero-normals-reconstructed" : "geometry.unreferenced-normals-filled",
+            row.ReasonCode);
         Assert.Null(row.Bounds);
         Assert.Equal(NormalRow(plan.Fidelity.Rows), row);
         var placeholder = Assert.Single(result.Fidelity.Rows,
@@ -54,7 +72,8 @@ public sealed class ModelGlbZeroNormalTests : IDisposable
         var output = Assert.Single(Assert.Single(graph.LogicalMeshes).Primitives);
         Assert.Equal(4, output.GetVertexAccessor("POSITION").Count);
         Assert.Equal(vertices.Select(vertex => vertex.Position), output.GetVertexAccessor("POSITION").AsVector3Array());
-        Assert.Equal(vertices.Select(vertex => vertex.TexCoord), output.GetVertexAccessor("TEXCOORD_0").AsVector2Array());
+        Assert.Equal(vertices.Select(vertex => vertex.TexCoord),
+            output.GetVertexAccessor("TEXCOORD_0").AsVector2Array());
         Vector3[] normals = [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitY];
         Assert.Equal(normals, output.GetVertexAccessor("NORMAL").AsVector3Array());
         uint[] indices = [0, 1, 2];
@@ -65,11 +84,15 @@ public sealed class ModelGlbZeroNormalTests : IDisposable
         Assert.Equal(BitConverter.SingleToInt32Bits(-0f), BitConverter.SingleToInt32Bits(source.Vertices[3].Normal.X));
         // The native policy still refuses this same input rather than inheriting the interchange exception.
         var nativeVertices = vertices.ToArray();
-        Assert.Throws<InvalidDataException>(() => SceneVertexNormals.NormalizeAndRepair(nativeVertices, [0, 1, 2], token));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneVertexNormals.NormalizeAndRepair(nativeVertices, [0, 1, 2], token));
         Assert.Equal(vertices, nativeVertices);
     }
 
-    /// <summary>Missing directions are reconstructed while authored unit normals, source bits and normal morph deltas remain intact.</summary>
+    /// <summary>
+    ///     Missing directions are reconstructed while authored unit normals, source bits and normal morph deltas remain
+    ///     intact.
+    /// </summary>
     [Fact]
     public async Task MixedZeroAndUnitNormalsPublishDegradedEvidenceWithoutAnInventedDirectionBound()
     {
@@ -93,11 +116,14 @@ public sealed class ModelGlbZeroNormalTests : IDisposable
         Vector3[] expectedNormals = [Vector3.UnitZ, Vector3.UnitY, Vector3.UnitZ];
         Assert.Equal(expectedNormals, applied.Primitive.Vertices.Select(vertex => vertex.Normal));
         Assert.Equal(expectedNormals, output.GetVertexAccessor("NORMAL").AsVector3Array());
-        Assert.Equal(primitive.Vertices.Select(vertex => vertex.Position), output.GetVertexAccessor("POSITION").AsVector3Array());
-        Assert.Equal(primitive.Vertices.Select(vertex => vertex.TexCoord), output.GetVertexAccessor("TEXCOORD_0").AsVector2Array());
+        Assert.Equal(primitive.Vertices.Select(vertex => vertex.Position),
+            output.GetVertexAccessor("POSITION").AsVector3Array());
+        Assert.Equal(primitive.Vertices.Select(vertex => vertex.TexCoord),
+            output.GetVertexAccessor("TEXCOORD_0").AsVector2Array());
         uint[] expectedIndices = [0, 1, 2];
         Assert.Equal(expectedIndices, output.GetIndices());
-        Assert.Equal(primitive.MorphTargets[0].NormalDeltas, output.GetMorphTargetAccessors(0)["NORMAL"].AsVector3Array());
+        Assert.Equal(primitive.MorphTargets[0].NormalDeltas,
+            output.GetMorphTargetAccessors(0)["NORMAL"].AsVector3Array());
         var morph = Assert.Single(result.Fidelity.Rows, row => row.FeatureId == "geometry/morph-normal-deformation");
         Assert.Equal(ModelFidelityOutcome.Degraded, morph.Outcome);
         Assert.Null(morph.Bounds);
@@ -109,15 +135,20 @@ public sealed class ModelGlbZeroNormalTests : IDisposable
         Assert.Equal("geometry.zero-normals-reconstructed", retained["reasonCode"]!.GetValue<string>());
         Assert.Null(retained["bounds"]);
         Assert.Equal(originalVertices, primitive.Vertices);
-        Assert.Equal(BitConverter.SingleToInt32Bits(-0f), BitConverter.SingleToInt32Bits(primitive.Vertices[0].Normal.X));
-        Assert.Equal(BitConverter.SingleToInt32Bits(-0f), BitConverter.SingleToInt32Bits(primitive.Vertices[0].Normal.Z));
+        Assert.Equal(BitConverter.SingleToInt32Bits(-0f),
+            BitConverter.SingleToInt32Bits(primitive.Vertices[0].Normal.X));
+        Assert.Equal(BitConverter.SingleToInt32Bits(-0f),
+            BitConverter.SingleToInt32Bits(primitive.Vertices[0].Normal.Z));
     }
 
-    /// <summary>Reconstructed directions follow the material's final counterclockwise faces while authored directions stay exact.</summary>
+    /// <summary>
+    ///     Reconstructed directions follow the material's final counterclockwise faces while authored directions stay
+    ///     exact.
+    /// </summary>
     [Fact]
     public async Task ClockwiseMaterialReversalAlsoReversesOnlyTheReconstructedNormalDirections()
     {
-        var primitive = MixedPrimitive(clockwise: true);
+        var primitive = MixedPrimitive(true);
         var originalVertices = primitive.Vertices.ToArray();
         var originalIndices = primitive.Indices.ToArray();
         var token = TestContext.Current.CancellationToken;
@@ -125,7 +156,7 @@ public sealed class ModelGlbZeroNormalTests : IDisposable
         var applied = ModelGltfPrimitives.Apply(primitive, Target, 1, true, token);
         var unreversed = ModelGltfPrimitives.Apply(primitive, Target, 1, token);
 
-        var (plan, result, graph) = await WriteAsync(Document(primitive, clockwise: true));
+        var (plan, result, graph) = await WriteAsync(Document(primitive, true));
 
         Assert.True(planned.IsSupported);
         Assert.Equal(planned.Fidelity, applied.Fidelity);
@@ -138,7 +169,8 @@ public sealed class ModelGlbZeroNormalTests : IDisposable
         Assert.Equal(expectedIndices, output.GetIndices());
         Assert.Equal(expectedNormals, output.GetVertexAccessor("NORMAL").AsVector3Array());
         var positions = output.GetVertexAccessor("POSITION").AsVector3Array();
-        Assert.Equal(Vector3.UnitZ, Vector3.Normalize(Vector3.Cross(positions[1] - positions[0], positions[2] - positions[0])));
+        Assert.Equal(Vector3.UnitZ,
+            Vector3.Normalize(Vector3.Cross(positions[1] - positions[0], positions[2] - positions[0])));
         Assert.Equal(NormalRow(planned.Fidelity), NormalRow(plan.Fidelity.Rows));
         Assert.Equal(NormalRow(planned.Fidelity), NormalRow(result.Fidelity.Rows));
         var triangles = Assert.Single(result.Fidelity.Rows,
@@ -151,26 +183,36 @@ public sealed class ModelGlbZeroNormalTests : IDisposable
         Assert.Equal(originalIndices, primitive.Indices);
     }
 
-    /// <summary>Coincident split vertices use their own indexed incident faces instead of being welded into a common smooth direction.</summary>
+    /// <summary>
+    ///     Coincident split vertices use their own indexed incident faces instead of being welded into a common smooth
+    ///     direction.
+    /// </summary>
     [Fact]
     public async Task CoincidentSplitVerticesRetainSeparateNormalsAndExactVertexOrder()
     {
-        Vector3[] positions = [Vector3.Zero, Vector3.UnitX, Vector3.UnitY,
-            Vector3.Zero, Vector3.UnitY, Vector3.UnitZ];
+        Vector3[] positions =
+        [
+            Vector3.Zero, Vector3.UnitX, Vector3.UnitY,
+            Vector3.Zero, Vector3.UnitY, Vector3.UnitZ
+        ];
         var vertices = positions.Select((point, index) =>
             new SceneVertex(point, Vector3.Zero, Vector4.One, new Vector2(index, -index))).ToArray();
-        var primitive = new ScenePrimitive("split faces", vertices, [0, 1, 2, 3, 4, 5], materialIndex: 0);
+        var primitive = new ScenePrimitive("split faces", vertices, [0, 1, 2, 3, 4, 5], 0);
 
         var (plan, result, graph) = await WriteAsync(Document(primitive));
 
         var output = Assert.Single(Assert.Single(graph.LogicalMeshes).Primitives);
-        Vector3[] expectedNormals = [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ,
-            Vector3.UnitX, Vector3.UnitX, Vector3.UnitX];
+        Vector3[] expectedNormals =
+        [
+            Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ,
+            Vector3.UnitX, Vector3.UnitX, Vector3.UnitX
+        ];
         Assert.Equal(positions, output.GetVertexAccessor("POSITION").AsVector3Array());
         Assert.Equal(expectedNormals, output.GetVertexAccessor("NORMAL").AsVector3Array());
         uint[] expectedIndices = [0, 1, 2, 3, 4, 5];
         Assert.Equal(expectedIndices, output.GetIndices());
-        Assert.Equal(vertices.Select(vertex => vertex.TexCoord), output.GetVertexAccessor("TEXCOORD_0").AsVector2Array());
+        Assert.Equal(vertices.Select(vertex => vertex.TexCoord),
+            output.GetVertexAccessor("TEXCOORD_0").AsVector2Array());
         Assert.Equal(NormalRow(plan.Fidelity.Rows), NormalRow(result.Fidelity.Rows));
         Assert.Equal(ModelFidelityOutcome.Degraded, NormalRow(result.Fidelity.Rows).Outcome);
         Assert.Null(NormalRow(result.Fidelity.Rows).Bounds);
@@ -191,7 +233,7 @@ public sealed class ModelGlbZeroNormalTests : IDisposable
         Assert.True(plan.IsSupported);
         var output = Path.Combine(_directory, "reconstructed.glb");
 
-        var result = await registry.WriteAsync(new(plan, output), token);
+        var result = await registry.WriteAsync(new ModelWriteRequest(plan, output), token);
 
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         Assert.Equal(0, result.Fidelity.PendingCount);
@@ -200,18 +242,24 @@ public sealed class ModelGlbZeroNormalTests : IDisposable
         return (plan, result, ModelRoot.Load(output));
     }
 
-    /// <summary>Builds zero, authored unit and zero normal slots over one exact triangle without changing any other vertex channels.</summary>
+    /// <summary>
+    ///     Builds zero, authored unit and zero normal slots over one exact triangle without changing any other vertex
+    ///     channels.
+    /// </summary>
     /// <param name="clockwise">Whether the source triangle uses clockwise index order.</param>
     /// <param name="withMorph">Whether to retain authored normal deltas over the changed base domain.</param>
     /// <returns>A primitive whose reconstructed front points along positive Z after optional winding conversion.</returns>
     private static ScenePrimitive MixedPrimitive(bool clockwise = false, bool withMorph = false)
     {
-        SceneVertex[] vertices = [new(Vector3.Zero, new(-0f, 0, -0f), Vector4.One, Vector2.Zero),
+        SceneVertex[] vertices =
+        [
+            new(Vector3.Zero, new Vector3(-0f, 0, -0f), Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.UnitY, Vector4.One, Vector2.UnitX),
-            new(Vector3.UnitY, Vector3.Zero, Vector4.One, Vector2.UnitY)];
+            new(Vector3.UnitY, Vector3.Zero, Vector4.One, Vector2.UnitY)
+        ];
         var morph = new SceneMorphTarget("normal deformation", [Vector3.Zero, Vector3.Zero, Vector3.Zero],
             [Vector3.UnitX, Vector3.Zero, -Vector3.UnitX]);
-        return new ScenePrimitive("mixed normals", vertices, clockwise ? [0, 2, 1] : [0, 1, 2], materialIndex: 0,
+        return new ScenePrimitive("mixed normals", vertices, clockwise ? [0, 2, 1] : [0, 1, 2], 0,
             morphTargets: withMorph ? [morph] : null);
     }
 
@@ -219,32 +267,27 @@ public sealed class ModelGlbZeroNormalTests : IDisposable
     /// <param name="primitive">The original source primitive, retained without normal or index changes.</param>
     /// <param name="clockwise">Whether the material explicitly declares clockwise source fronts.</param>
     /// <returns>A fully indexed source scene requiring no external data or image decoding.</returns>
-    private static ModelDocument Document(ScenePrimitive primitive, bool clockwise = false) =>
-        new("fixture", "zero normals", [new("scene", [0])],
-            [new("node", Matrix4x4.Identity, meshIndex: 0)], [new("mesh", [primitive])],
-            [new SceneMaterial("surface", Vector4.One)
-            {
-                RenderState = new SceneRenderState(cull: SceneCullMode.Back,
-                    frontFace: clockwise ? SceneFaceWinding.Clockwise : SceneFaceWinding.CounterClockwise)
-            }],
+    private static ModelDocument Document(ScenePrimitive primitive, bool clockwise = false)
+    {
+        return new ModelDocument("fixture", "zero normals", [new SceneDefinition("scene", [0])],
+            [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [primitive])],
+            [
+                new SceneMaterial("surface", Vector4.One)
+                {
+                    RenderState = new SceneRenderState(cull: SceneCullMode.Back,
+                        frontFace: clockwise ? SceneFaceWinding.Clockwise : SceneFaceWinding.CounterClockwise)
+                }
+            ],
             units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored));
+    }
 
     /// <summary>Selects the unique source-indexed normal evidence for the fixture's one primitive.</summary>
     /// <param name="rows">The planned or completed fidelity rows.</param>
     /// <returns>The primitive's normal reconstruction or preservation evidence.</returns>
-    private static ModelFidelityRow NormalRow(IReadOnlyList<ModelFidelityRow> rows) =>
-        Assert.Single(rows, row => row.Target == Target && row.FeatureId == "geometry/normals");
-
-    /// <summary>Deletes only this test's uniquely created directory after checking its resolved temporary-root boundary.</summary>
-    public void Dispose()
+    private static ModelFidelityRow NormalRow(IReadOnlyList<ModelFidelityRow> rows)
     {
-        var resolved = Path.GetFullPath(_directory);
-        var root = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
-        if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
-            !Path.GetFileName(resolved).StartsWith("mt-model-glb-zero-normal-", StringComparison.Ordinal))
-            throw new InvalidOperationException("Refusing to remove a directory outside this test's ownership.");
-        Directory.Delete(resolved, recursive: true);
+        return Assert.Single(rows, row => row.Target == Target && row.FeatureId == "geometry/normals");
     }
 }

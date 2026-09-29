@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using Slfx77.Multitool.WinUI.Direct3D12;
 using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
@@ -15,18 +14,6 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// </remarks>
 public sealed class Direct3D12TraceTests
 {
-    /// <summary>A sink that records what it was called with and can be made to throw.</summary>
-    private sealed class Sink(Exception? failure = null)
-    {
-        public List<(string Name, JsonObject? Details)> Calls { get; } = [];
-
-        public void Write(string name, JsonObject? details)
-        {
-            Calls.Add((name, details));
-            if (failure is not null) throw failure;
-        }
-    }
-
     [Fact]
     public void AThrowingSinkIsContainedAndCounted()
     {
@@ -140,5 +127,17 @@ public sealed class Direct3D12TraceTests
 
         Assert.Equal(1, trace.FailureCount);
         Assert.IsType<TimeoutException>(trace.LastFailure);
+    }
+
+    /// <summary>A sink that records what it was called with and can be made to throw.</summary>
+    private sealed class Sink(Exception? failure = null)
+    {
+        public List<(string Name, JsonObject? Details)> Calls { get; } = [];
+
+        public void Write(string name, JsonObject? details)
+        {
+            Calls.Add((name, details));
+            if (failure is not null) throw failure;
+        }
     }
 }

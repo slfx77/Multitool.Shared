@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains the source renderer's reflection-culling rule and the evidence supporting it.</summary>
-/// <remarks>This is a document-wide source declaration, not a billboard option or a writer capability.
-/// It neither changes winding nor establishes the handedness of animated or skinned geometry. A consumer
-/// must explicitly implement the declared rule and account for geometry it cannot classify.</remarks>
+/// <remarks>
+///     This is a document-wide source declaration, not a billboard option or a writer capability.
+///     It neither changes winding nor establishes the handedness of animated or skinned geometry. A consumer
+///     must explicitly implement the declared rule and account for geometry it cannot classify.
+/// </remarks>
 public sealed class SceneReflectedFaces
 {
     /// <summary>Retains a declared face rule without interpreting or rewriting its evidence.</summary>

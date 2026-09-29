@@ -14,7 +14,6 @@
                   AutoRefreshDragRegions="True"
                   AutomationProperties.AutomationId="Application.TitleBar">
             <TitleBar.Resources>
-                <HorizontalAlignment x:Key="TitleBarContentHorizontalAlignment">Left</HorizontalAlignment>
             </TitleBar.Resources>
         </TitleBar>
         <NavigationView x:Name="MainNavigation" Grid.Row="1"

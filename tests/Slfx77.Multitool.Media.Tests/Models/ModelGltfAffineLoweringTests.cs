@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
@@ -16,7 +17,30 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
     private readonly List<string> _phases = [];
     private CancellationTokenSource? _cancelAtStage;
 
-    /// <summary>Nested reflected shear keeps indexed instances and scene roots while recording original matrices and measured bounds.</summary>
+    /// <summary>Deletes only this test's temporary output tree after checking its resolved root and owned name.</summary>
+    public void Dispose()
+    {
+        var resolved = Path.GetFullPath(_directory);
+        var root = Path.GetFullPath(Path.GetTempPath())
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
+            !Path.GetFileName(resolved).StartsWith("mt-glb-affine-", StringComparison.Ordinal))
+            throw new InvalidOperationException("Refusing to remove a directory outside this affine test's ownership.");
+        Directory.Delete(resolved, true);
+    }
+
+    /// <summary>Records synchronous writer phases and cancels only at the publication boundary requested by the test.</summary>
+    /// <param name="value">The current invariant writer phase.</param>
+    void IProgress<ModelWriteProgress>.Report(ModelWriteProgress value)
+    {
+        _phases.Add(value.Phase);
+        if (value.Phase == "stage") _cancelAtStage?.Cancel();
+    }
+
+    /// <summary>
+    ///     Nested reflected shear keeps indexed instances and scene roots while recording original matrices and measured
+    ///     bounds.
+    /// </summary>
     [Fact]
     public async Task NestedReflectedInstancesRetainSceneMembershipAndMatrixEvidence()
     {
@@ -25,16 +49,18 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
         SceneNode[] nodes =
         [
             new("same", first, [1]),
-            new("same", reflected, [2], meshIndex: 0),
-            new("same", new SceneTrs(new(1, -2, 3), Quaternion.Identity, Vector3.One), meshIndex: 0),
-            new("same", new SceneTrs(new(-3, 4, 2), Quaternion.Identity, Vector3.One), meshIndex: 0)
+            new("same", reflected, [2], 0),
+            new("same", new SceneTrs(new Vector3(1, -2, 3), Quaternion.Identity, Vector3.One), meshIndex: 0),
+            new("same", new SceneTrs(new Vector3(-3, 4, 2), Quaternion.Identity, Vector3.One), meshIndex: 0)
         ];
-        var source = Document(nodes, [Triangle()], [new("both", [0, 3]), new("shared root", [0])], metersPerUnit: 0.01);
+        var source = Document(nodes, [Triangle()],
+            [new SceneDefinition("both", [0, 3]), new SceneDefinition("shared root", [0])], metersPerUnit: 0.01);
         var originalMatrices = source.Nodes.Select(node => node.LocalTransform).ToArray();
         var writer = new ModelGlbWriter();
         var options = new ModelConvertOptions(scale: 2, overwrite: true);
         var environment = await writer.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
-        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, TestContext.Current.CancellationToken));
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options,
+            TestContext.Current.CancellationToken));
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
         Assert.Equal(2, plan.AffineNodes.Count);
         Assert.Equal(4, plan.AffineNodes[0].HelperNodeIndex);
@@ -44,14 +70,16 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
         foreach (var index in plan.AffineNodes.Keys)
         {
             var row = Assert.Single(plan.Fidelity.Rows,
-                row => row.Target == new SceneElementRef(SceneElementKind.Node, index) && row.FeatureId == "transform/matrix");
+                row => row.Target == new SceneElementRef(SceneElementKind.Node, index) &&
+                       row.FeatureId == "transform/matrix");
             Assert.Equal(ModelFidelityOutcome.Approximated, row.Outcome);
             Assert.True(row.Bounds!.IsWithinLimit);
         }
 
         var resolved = ModelGlbWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken);
         var output = Path.Combine(_directory, "nested.GLB");
-        var result = await writer.WriteAsync(new(plan, output), TestContext.Current.CancellationToken);
+        var result =
+            await writer.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken);
         var graph = ModelRoot.Load(output);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         Assert.Equal(resolved.Rows, result.Fidelity.Rows);
@@ -84,7 +112,10 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
         Assert.Null(PositionRow(plan.Fidelity).Outcome);
     }
 
-    /// <summary>Joint and skeleton identities survive factoring, all authored inverse binds remain exact, and rigid children retain mesh ancestry.</summary>
+    /// <summary>
+    ///     Joint and skeleton identities survive factoring, all authored inverse binds remain exact, and rigid children
+    ///     retain mesh ancestry.
+    /// </summary>
     [Fact]
     public async Task ShearedSkinRootsPreservePalettesWeightedWorldPositionsAndRigidChildren()
     {
@@ -93,22 +124,25 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
         var jointTransform = Matrix4x4.CreateScale(-1, 1.5f, 1) * Shear();
         SceneNode[] nodes =
         [
-            new("same", meshTransform, [3], meshIndex: 0, skinIndex: 0),
+            new("same", meshTransform, [3], 0, skinIndex: 0),
             new("same", jointTransform, [2]) { Role = SceneNodeRole.Joint },
-            new("same", new SceneTrs(new(2, 1, -3), Quaternion.Identity, Vector3.One)) { Role = SceneNodeRole.Joint },
-            new("same", new SceneTrs(new(0, 2, 0), Quaternion.Identity, Vector3.One), meshIndex: 1)
+            new("same", new SceneTrs(new Vector3(2, 1, -3), Quaternion.Identity, Vector3.One))
+                { Role = SceneNodeRole.Joint },
+            new("same", new SceneTrs(new Vector3(0, 2, 0), Quaternion.Identity, Vector3.One), meshIndex: 1)
         ];
         var influences = new SceneSkinInfluences(2, [0, 1, 0, 1, 0, 1], [0.25f, 0.75f, 0.25f, 0.75f, 0.25f, 0.75f]);
         Matrix4x4[] binds = [Matrix4x4.CreateTranslation(-0.25f, 0.5f, 1), Matrix4x4.CreateScale(0.75f, 1, 1.25f)];
-        var source = Document(nodes, [Triangle(influences: influences), Triangle()],
-            [new("scene", [0, 1])], [new("same", [2, 1], binds, 1)]);
+        var source = Document(nodes, [Triangle(influences), Triangle()],
+            [new SceneDefinition("scene", [0, 1])], [new SceneSkin("same", [2, 1], binds, 1)]);
         var writer = new ModelGlbWriter();
         var options = new ModelConvertOptions(overwrite: true);
         var environment = await writer.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
-        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, TestContext.Current.CancellationToken));
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options,
+            TestContext.Current.CancellationToken));
         var output = Path.Combine(_directory, "skin.glb");
 
-        var result = await writer.WriteAsync(new(plan, output), TestContext.Current.CancellationToken);
+        var result =
+            await writer.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken);
         var graph = ModelRoot.Load(output);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         AssertMeasured(plan.Fidelity, result.Fidelity, options.Scale);
@@ -129,23 +163,28 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
             Assert.Equal(new Vector4(0.25f, 0.75f, 0, 0), weights[vertex]);
             var position = source.Meshes[0].Primitives[0].Vertices[vertex].Position;
             var expected = Vector3.Transform(position, binds[0] * nodes[2].LocalTransform * jointTransform) * 0.25f +
-                Vector3.Transform(position, binds[1] * jointTransform) * 0.75f;
+                           Vector3.Transform(position, binds[1] * jointTransform) * 0.75f;
             var actual = Vector3.Zero;
             for (var lane = 0; lane < 2; lane++)
             {
                 var joint = (int)joints[vertex][lane];
                 actual += Vector3.Transform(positions[vertex], skin.InverseBindMatrices[joint] *
-                    skin.Joints[joint].WorldMatrix) * weights[vertex][lane];
+                                                               skin.Joints[joint].WorldMatrix) * weights[vertex][lane];
             }
+
             AssertPosition(expected, actual, 0.0005);
         }
+
         AssertWorldVertices(source.Meshes[1], nodes[3].LocalTransform * meshTransform, graph.LogicalNodes[3], 0.0005);
         AssertCarriers(source, plan, graph);
         Assert.Equal(binds, source.Skins[0].InverseBindMatrices);
         Assert.Equal(meshTransform, source.Nodes[0].LocalTransform);
     }
 
-    /// <summary>Default morph displacement is measured and standard weight channels continue targeting the original mesh instance.</summary>
+    /// <summary>
+    ///     Default morph displacement is measured and standard weight channels continue targeting the original mesh
+    ///     instance.
+    /// </summary>
     [Fact]
     public async Task MorphDefaultsAndChannelsStayOnTheOriginalNode()
     {
@@ -153,15 +192,17 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
         var target = new SceneMorphTarget("idle", [delta, delta, delta]);
         var mesh = Triangle(targets: [target], defaults: [0.25f]);
         var track = new SceneMorphTrack(0, 1, [0, 1], [0.1f, 0.8f]);
-        var source = Document([new("actor", Shear(), meshIndex: 0, morphWeights: [0.6f])], [mesh],
-            animations: [new("expression", [track])]);
+        var source = Document([new SceneNode("actor", Shear(), meshIndex: 0, morphWeights: [0.6f])], [mesh],
+            animations: [new SceneAnimation("expression", [track])]);
         var writer = new ModelGlbWriter();
         var options = new ModelConvertOptions(overwrite: true);
         var environment = await writer.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
-        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, TestContext.Current.CancellationToken));
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options,
+            TestContext.Current.CancellationToken));
         var output = Path.Combine(_directory, "morph.glb");
 
-        var result = await writer.WriteAsync(new(plan, output), TestContext.Current.CancellationToken);
+        var result =
+            await writer.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken);
         var graph = ModelRoot.Load(output);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         AssertMeasured(plan.Fidelity, result.Fidelity, options.Scale);
@@ -181,12 +222,16 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
         var deltas = primitive.GetMorphTargetAccessors(0)["POSITION"].AsVector3Array();
         for (var vertex = 0; vertex < positions.Count; vertex++)
             AssertPosition(Vector3.Transform(mesh.Primitives[0].Vertices[vertex].Position + delta * 0.6f, Shear()),
-                Vector3.Transform(positions[vertex] + deltas[vertex] * 0.6f, graph.LogicalNodes[0].WorldMatrix), 0.0005);
+                Vector3.Transform(positions[vertex] + deltas[vertex] * 0.6f, graph.LogicalNodes[0].WorldMatrix),
+                0.0005);
         Assert.Equal(0, source.Animations[0].MorphTracks[0].NodeIndex);
         AssertCarriers(source, plan, graph);
     }
 
-    /// <summary>Unsupported singular matrices and full matrix animation leave a previous output untouched rather than publishing partial geometry.</summary>
+    /// <summary>
+    ///     Unsupported singular matrices and full matrix animation leave a previous output untouched rather than
+    ///     publishing partial geometry.
+    /// </summary>
     /// <param name="matrixAnimation">Selects unsupported animated matrices instead of a singular static transform.</param>
     [Theory]
     [InlineData(false)]
@@ -194,41 +239,60 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
     public async Task UnsupportedTransformsPreserveThePreviousOutput(bool matrixAnimation)
     {
         var matrix = Shear();
-        if (!matrixAnimation) { matrix.M11 = 0; matrix.M12 = 0; matrix.M13 = 0; }
+        if (!matrixAnimation)
+        {
+            matrix.M11 = 0;
+            matrix.M12 = 0;
+            matrix.M13 = 0;
+        }
+
         var animations = matrixAnimation
-            ? new[] { new SceneAnimation("matrix", [], matrixTracks:
-                [new SceneMatrixTrack(0, [0, 1], [matrix, matrix * Matrix4x4.CreateTranslation(1, 0, 0)],
-                    SceneMatrixInterpolation.LinearClamped)]) }
+            ? new[]
+            {
+                new SceneAnimation("matrix", [], matrixTracks:
+                [
+                    new SceneMatrixTrack(0, [0, 1], [matrix, matrix * Matrix4x4.CreateTranslation(1, 0, 0)],
+                        SceneMatrixInterpolation.LinearClamped)
+                ])
+            }
             : [];
-        var source = Document([new("mesh", matrix, meshIndex: 0)], [Triangle()], animations: animations);
+        var source = Document([new SceneNode("mesh", matrix, meshIndex: 0)], [Triangle()], animations: animations);
         var writer = new ModelGlbWriter();
         var options = new ModelConvertOptions(overwrite: true);
         var environment = await writer.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
-        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, TestContext.Current.CancellationToken));
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options,
+            TestContext.Current.CancellationToken));
         Assert.False(plan.IsSupported);
         Assert.Contains(plan.Fidelity.Rows, row => row.ReasonCode == (matrixAnimation
-            ? "animation.extension-unsupported" : "transform.affine-factorization-unsupported"));
+            ? "animation.extension-unsupported"
+            : "transform.affine-factorization-unsupported"));
         var output = Path.Combine(_directory, "previous.glb");
         byte[] previous = [7, 19, 31, 43];
         await File.WriteAllBytesAsync(output, previous, TestContext.Current.CancellationToken);
 
-        Assert.Throws<NotSupportedException>(() => ModelGlbWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new(plan, output), TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGlbWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            writer.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken));
 
         Assert.Equal(previous, await File.ReadAllBytesAsync(output, TestContext.Current.CancellationToken));
         Assert.Equal(output, Assert.Single(Directory.GetFiles(_directory, "*", SearchOption.AllDirectories)));
         Assert.Equal(matrix, source.Nodes[0].LocalTransform);
     }
 
-    /// <summary>A small mesh with very large coordinates exposes accumulated float32 error and cannot pass with only a local matrix bound.</summary>
+    /// <summary>
+    ///     A small mesh with very large coordinates exposes accumulated float32 error and cannot pass with only a local
+    ///     matrix bound.
+    /// </summary>
     [Fact]
     public async Task ExcessiveStaticPositionErrorFailsResolutionAndPreservesOutput()
     {
-        var source = Document([new("large", Shear(), meshIndex: 0)], [Triangle(largeCoordinates: true)]);
+        var source = Document([new SceneNode("large", Shear(), meshIndex: 0)], [Triangle(largeCoordinates: true)]);
         var writer = new ModelGlbWriter();
         var options = new ModelConvertOptions(overwrite: true);
         var environment = await writer.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
-        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, TestContext.Current.CancellationToken));
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options,
+            TestContext.Current.CancellationToken));
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
         Assert.True(plan.AffineNodes[0].MaximumElementError > 0);
         var output = Path.Combine(_directory, "previous.glb");
@@ -238,7 +302,8 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
         var resolutionError = Assert.Throws<InvalidDataException>(() =>
             ModelGlbWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken));
         Assert.Contains("static output-position budget", resolutionError.Message, StringComparison.Ordinal);
-        await Assert.ThrowsAsync<InvalidDataException>(() => writer.WriteAsync(new(plan, output), TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            writer.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken));
 
         Assert.Null(PositionRow(plan.Fidelity).Outcome);
         Assert.Null(PositionRow(plan.Fidelity).Bounds!.ObservedError);
@@ -246,11 +311,14 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
         Assert.Equal(output, Assert.Single(Directory.GetFiles(_directory, "*", SearchOption.AllDirectories)));
     }
 
-    /// <summary>Cancellation before work creates no destination and cancellation after lowering preserves an existing output and reusable plan.</summary>
+    /// <summary>
+    ///     Cancellation before work creates no destination and cancellation after lowering preserves an existing output
+    ///     and reusable plan.
+    /// </summary>
     [Fact]
     public async Task CanceledResolutionAndPublicationPreserveSourceAndDestination()
     {
-        var source = Document([new("mesh", Shear(), meshIndex: 0)], [Triangle()]);
+        var source = Document([new SceneNode("mesh", Shear(), meshIndex: 0)], [Triangle()]);
         var writer = new ModelGlbWriter();
         var options = new ModelConvertOptions(overwrite: true);
         var environment = await writer.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
@@ -260,7 +328,8 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
         Assert.Throws<OperationCanceledException>(() => writer.Plan(source, environment, options, canceled.Token));
         Assert.Throws<OperationCanceledException>(() => ModelGlbWriter.ResolvePlan(plan, environment, canceled.Token));
         var untouched = Path.Combine(_directory, "uncreated", "canceled.glb");
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => writer.WriteAsync(new(plan, untouched), canceled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            writer.WriteAsync(new ModelWriteRequest(plan, untouched), canceled.Token));
         Assert.False(Directory.Exists(Path.GetDirectoryName(untouched)));
         var output = Path.Combine(_directory, "previous.glb");
         byte[] previous = [1, 3, 5, 7];
@@ -268,33 +337,16 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
         using var atStage = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         _cancelAtStage = atStage;
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => writer.WriteAsync(new(plan, output, this), atStage.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            writer.WriteAsync(new ModelWriteRequest(plan, output, this), atStage.Token));
 
         string[] expectedPhases = ["lower", "stage"];
         Assert.Equal(expectedPhases, _phases);
         Assert.Equal(previous, await File.ReadAllBytesAsync(output, TestContext.Current.CancellationToken));
         Assert.Equal(output, Assert.Single(Directory.GetFiles(_directory, "*", SearchOption.AllDirectories)));
         Assert.Equal(Shear(), source.Nodes[0].LocalTransform);
-        AssertMeasured(plan.Fidelity, ModelGlbWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken), options.Scale);
-    }
-
-    /// <summary>Records synchronous writer phases and cancels only at the publication boundary requested by the test.</summary>
-    /// <param name="value">The current invariant writer phase.</param>
-    void IProgress<ModelWriteProgress>.Report(ModelWriteProgress value)
-    {
-        _phases.Add(value.Phase);
-        if (value.Phase == "stage") _cancelAtStage?.Cancel();
-    }
-
-    /// <summary>Deletes only this test's temporary output tree after checking its resolved root and owned name.</summary>
-    public void Dispose()
-    {
-        var resolved = Path.GetFullPath(_directory);
-        var root = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
-        if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
-            !Path.GetFileName(resolved).StartsWith("mt-glb-affine-", StringComparison.Ordinal))
-            throw new InvalidOperationException("Refusing to remove a directory outside this affine test's ownership.");
-        Directory.Delete(resolved, recursive: true);
+        AssertMeasured(plan.Fidelity,
+            ModelGlbWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken), options.Scale);
     }
 
     /// <summary>Creates one immutable, declared-coordinate document without image payloads or external prerequisites.</summary>
@@ -307,40 +359,56 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
     /// <returns>An owned source with deterministic provenance and an ordinary unlit material.</returns>
     private static ModelDocument Document(IEnumerable<SceneNode> nodes, IEnumerable<SceneMesh> meshes,
         IEnumerable<SceneDefinition>? scenes = null, IEnumerable<SceneSkin>? skins = null,
-        IEnumerable<SceneAnimation>? animations = null, double metersPerUnit = 1) =>
-        new("fixture", "affine", scenes ?? [new("scene", [0])], nodes, meshes,
-            [new SceneMaterial("unlit", Vector4.One)], animations: animations, skins: skins,
-            units: new SceneUnits(metersPerUnit, SceneValueProvenance.Authored),
-            sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
-                provenance: SceneValueProvenance.Authored))
-        { SourceProvenance = new("models/affine.fixture", new string('a', 64)) };
+        IEnumerable<SceneAnimation>? animations = null, double metersPerUnit = 1)
+    {
+        return new ModelDocument("fixture", "affine", scenes ?? [new SceneDefinition("scene", [0])], nodes, meshes,
+                [new SceneMaterial("unlit", Vector4.One)], animations: animations, skins: skins,
+                units: new SceneUnits(metersPerUnit, SceneValueProvenance.Authored),
+                sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
+                    provenance: SceneValueProvenance.Authored))
+            { SourceProvenance = new SceneSourceProvenance("models/affine.fixture", new string('a', 64)) };
+    }
 
-    /// <summary>Builds a bounded triangle with optional influences, morph targets, or large coordinates without increasing allocation size.</summary>
+    /// <summary>
+    ///     Builds a bounded triangle with optional influences, morph targets, or large coordinates without increasing
+    ///     allocation size.
+    /// </summary>
     /// <param name="influences">Optional complete two-joint vertex influences.</param>
     /// <param name="targets">Optional relative morph targets.</param>
     /// <param name="defaults">Optional mesh default weights.</param>
     /// <param name="largeCoordinates">Uses independent large axis positions to reveal matrix rounding.</param>
     /// <returns>One reusable mesh with exact original vertex and index order.</returns>
-    private static SceneMesh Triangle(SceneSkinInfluences? influences = null, IEnumerable<SceneMorphTarget>? targets = null,
+    private static SceneMesh Triangle(SceneSkinInfluences? influences = null,
+        IEnumerable<SceneMorphTarget>? targets = null,
         IEnumerable<float>? defaults = null, bool largeCoordinates = false)
     {
         Vector3[] positions = largeCoordinates
-            ? [new(1e10f, 0, 0), new(0, 1e10f, 0), new(0, 0, 1e10f)]
+            ? [new Vector3(1e10f, 0, 0), new Vector3(0, 1e10f, 0), new Vector3(0, 0, 1e10f)]
             : [Vector3.Zero, Vector3.UnitX, Vector3.UnitY];
-        var vertices = positions.Select(position => new SceneVertex(position, Vector3.UnitZ, Vector4.One, Vector2.Zero));
-        return new("triangle", [new ScenePrimitive("triangle", vertices, [0, 1, 2], materialIndex: 0,
-            morphTargets: targets, skinInfluences: influences)], morphWeights: defaults);
+        var vertices =
+            positions.Select(position => new SceneVertex(position, Vector3.UnitZ, Vector4.One, Vector2.Zero));
+        return new SceneMesh("triangle", [
+            new ScenePrimitive("triangle", vertices, [0, 1, 2], 0,
+                morphTargets: targets, skinInfluences: influences)
+        ], morphWeights: defaults);
     }
 
     /// <summary>Returns a finite invertible affine matrix with multiple coupled shear axes and translation.</summary>
     /// <returns>A non-TRS matrix whose float32 two-TRS reconstruction requires measured rounding.</returns>
-    private static Matrix4x4 Shear() => new(1, 0.35f, 0, 0, 0, 1, -0.2f, 0, 0.1f, 0, 1, 0, 2, -3, 4, 1);
+    private static Matrix4x4 Shear()
+    {
+        return new Matrix4x4(1, 0.35f, 0, 0, 0, 1, -0.2f, 0, 0.1f, 0, 1, 0, 2, -3, 4, 1);
+    }
 
     /// <summary>Finds the unique document-level static position evidence without relying on report row order.</summary>
     /// <param name="report">The original or resolved fixed-key report.</param>
     /// <returns>The exact affine static-position row.</returns>
-    private static ModelFidelityRow PositionRow(ModelFidelityReport report) => Assert.Single(report.Rows,
-        row => row.Target == new SceneElementRef(SceneElementKind.Document) && row.FeatureId == "transform/static-world-positions");
+    private static ModelFidelityRow PositionRow(ModelFidelityReport report)
+    {
+        return Assert.Single(report.Rows,
+            row => row.Target == new SceneElementRef(SceneElementKind.Document) &&
+                   row.FeatureId == "transform/static-world-positions");
+    }
 
     /// <summary>Requires actual finite static evidence, preserved feature identities and an unchanged pending plan.</summary>
     /// <param name="planned">The metadata-only report retained by the request.</param>
@@ -348,7 +416,8 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
     /// <param name="scale">The caller's output multiplier used in the admitted bound.</param>
     private static void AssertMeasured(ModelFidelityReport planned, ModelFidelityReport resolved, double scale)
     {
-        Assert.Equal(planned.Rows.Select(row => (row.Target, row.FeatureId)), resolved.Rows.Select(row => (row.Target, row.FeatureId)));
+        Assert.Equal(planned.Rows.Select(row => (row.Target, row.FeatureId)),
+            resolved.Rows.Select(row => (row.Target, row.FeatureId)));
         Assert.Null(PositionRow(planned).Outcome);
         Assert.Equal(0, resolved.PendingCount);
         var row = PositionRow(resolved);
@@ -404,12 +473,14 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
             Assert.Equal(values, translation.AsArray().Select(value => value!.GetValue<float>()));
         }
         else Assert.Equal(Vector3.Zero, expected.Translation);
+
         if (node["rotation"] is { } rotation)
         {
             float[] values = [expected.Rotation.X, expected.Rotation.Y, expected.Rotation.Z, expected.Rotation.W];
             Assert.Equal(values, rotation.AsArray().Select(value => value!.GetValue<float>()));
         }
         else Assert.Equal(Quaternion.Identity, expected.Rotation);
+
         if (node["scale"] is { } scale)
         {
             float[] values = [expected.Scale.X, expected.Scale.Y, expected.Scale.Z];
@@ -421,14 +492,22 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
     /// <summary>Reads integer scene membership from the actual serialized JSON array.</summary>
     /// <param name="node">The array containing root indices.</param>
     /// <returns>Ordered decoded source-independent root indices.</returns>
-    private static IEnumerable<int> Integers(JsonNode node) => node.AsArray().Select(value => value!.GetValue<int>());
+    private static IEnumerable<int> Integers(JsonNode node)
+    {
+        return node.AsArray().Select(value => value!.GetValue<int>());
+    }
 
     /// <summary>Lists a matrix's exact float32 row-major coefficients for provenance comparison.</summary>
     /// <param name="matrix">The original source matrix.</param>
     /// <returns>Sixteen coefficients in declared carrier order.</returns>
-    private static float[] Components(Matrix4x4 matrix) =>
-        [matrix.M11, matrix.M12, matrix.M13, matrix.M14, matrix.M21, matrix.M22, matrix.M23, matrix.M24,
-         matrix.M31, matrix.M32, matrix.M33, matrix.M34, matrix.M41, matrix.M42, matrix.M43, matrix.M44];
+    private static float[] Components(Matrix4x4 matrix)
+    {
+        return
+        [
+            matrix.M11, matrix.M12, matrix.M13, matrix.M14, matrix.M21, matrix.M22, matrix.M23, matrix.M24,
+            matrix.M31, matrix.M32, matrix.M33, matrix.M34, matrix.M41, matrix.M42, matrix.M43, matrix.M44
+        ];
+    }
 
     /// <summary>Compares source positions and order with decoded GLB vertices under independently composed world matrices.</summary>
     /// <param name="source">The original rigid mesh.</param>
@@ -440,7 +519,8 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
         var primitive = node.Mesh!.Primitives[0];
         var positions = primitive.GetVertexAccessor("POSITION").AsVector3Array();
         Assert.Equal(source.Primitives[0].Vertices.Select(vertex => vertex.Position), positions);
-        Assert.Equal(source.Primitives[0].Indices, primitive.GetIndexAccessor().AsIndicesArray().Select(index => checked((int)index)));
+        Assert.Equal(source.Primitives[0].Indices,
+            primitive.GetIndexAccessor().AsIndicesArray().Select(index => checked((int)index)));
         for (var vertex = 0; vertex < positions.Count; vertex++)
             AssertPosition(Vector3.Transform(source.Primitives[0].Vertices[vertex].Position, expectedWorld),
                 Vector3.Transform(positions[vertex], node.WorldMatrix), maximumError);
@@ -454,6 +534,6 @@ public sealed class ModelGltfAffineLoweringTests : IDisposable, IProgress<ModelW
     {
         var error = Vector3.Distance(expected, actual);
         Assert.True(float.IsFinite(error));
-        Assert.InRange((double)error, 0, maximumError);
+        Assert.InRange(error, 0, maximumError);
     }
 }

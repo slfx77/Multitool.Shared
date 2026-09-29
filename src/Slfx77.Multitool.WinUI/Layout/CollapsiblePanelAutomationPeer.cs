@@ -7,13 +7,21 @@ internal sealed class CollapsiblePanelAutomationPeer : FrameworkElementAutomatio
 {
     /// <summary>Associates the accessible group with its existing panel owner.</summary>
     /// <param name="owner">The retained native panel whose properties supply its name and identity.</param>
-    public CollapsiblePanelAutomationPeer(CollapsiblePanel owner) : base(owner) { }
+    public CollapsiblePanelAutomationPeer(CollapsiblePanel owner) : base(owner)
+    {
+    }
 
     /// <summary>Identifies the shared native control independently from a localized panel title.</summary>
     /// <returns>The invariant shared control class name.</returns>
-    protected override string GetClassNameCore() => nameof(CollapsiblePanel);
+    protected override string GetClassNameCore()
+    {
+        return nameof(CollapsiblePanel);
+    }
 
     /// <summary>Groups the current native panel content and disclosure commands.</summary>
     /// <returns>The standard accessible group role.</returns>
-    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+    protected override AutomationControlType GetAutomationControlTypeCore()
+    {
+        return AutomationControlType.Group;
+    }
 }

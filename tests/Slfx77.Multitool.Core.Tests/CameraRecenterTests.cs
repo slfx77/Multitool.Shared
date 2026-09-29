@@ -75,6 +75,9 @@ public sealed class CameraRecenterTests
     }
 
     /// <summary>Creates a finite translated camera with an explicit authored pivot.</summary>
-    private static CameraNavigationState State() => new(new Vector3(3, 4, 12), new Vector3(3, 4, 4),
-        Vector3.UnitY, CameraLens.Perspective(1, .1f, 100), new CameraNavigationLimits(1, 100, 1, 100));
+    private static CameraNavigationState State()
+    {
+        return new CameraNavigationState(new Vector3(3, 4, 12), new Vector3(3, 4, 4),
+            Vector3.UnitY, CameraLens.Perspective(1, .1f, 100), new CameraNavigationLimits(1, 100, 1, 100));
+    }
 }

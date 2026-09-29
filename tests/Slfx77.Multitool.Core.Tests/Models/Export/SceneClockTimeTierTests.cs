@@ -1,27 +1,41 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests.Models.Export;
 
-/// <summary>Checks the visual time tier: inexact clock spans within the tier become one smooth affine retime instead of
-/// exact held steps, with their time error and induced value error reported, while perceptible staircases, exact-only
-/// policies and channels that bisection certifies within the allowance keep today's behavior.</summary>
-/// <remarks>Expected verdicts, piece counts and bounds were first predicted with the read-only Python port of this
-/// change (TestOutput/owner-rulings-20260927/clock-partb/validation: citadel_phase.txt and test_cases.txt).</remarks>
+/// <summary>
+///     Checks the visual time tier: inexact clock spans within the tier become one smooth affine retime instead of
+///     exact held steps, with their time error and induced value error reported, while perceptible staircases, exact-only
+///     policies and channels that bisection certifies within the allowance keep today's behavior.
+/// </summary>
+/// <remarks>
+///     Expected verdicts, piece counts and bounds were first predicted with the read-only Python port of this
+///     change (TestOutput/owner-rulings-20260927/clock-partb/validation: citadel_phase.txt and test_cases.txt).
+/// </remarks>
 public sealed class SceneClockTimeTierTests
 {
+    /// <summary>
+    ///     The largest whole-segment derivative hull of morph target 4, 2.3543 per second (segment [5.93, 7.27]),
+    ///     rounded up: every clock-induced value bound of that channel is at most this speed times its time error.
+    /// </summary>
+    private const double TargetFourHull = 2.36;
+
     /// <summary>citadelflag01.nif (gate sample 0049), clip Idle, morph target 4: fourteen Hermite key times.</summary>
     private static readonly float[] TargetFourTimes =
-        [0, .53333336f, 1, 1.5f, 2.6333334f, 3.1666667f, 3.8333335f, 4.5333333f, 5.2333336f, 5.9333334f, 7.266667f, 7.9333334f, 8.433333f, 9];
+    [
+        0, .53333336f, 1, 1.5f, 2.6333334f, 3.1666667f, 3.8333335f, 4.5333333f, 5.2333336f, 5.9333334f, 7.266667f,
+        7.9333334f, 8.433333f, 9
+    ];
 
     /// <summary>The same target's Hermite incoming, value and outgoing triples, as the dump stores them.</summary>
     private static readonly float[] TargetFourHermite =
     [
         0, 0, .72857153f, -.04857144f, .34f, -.042500004f, -.17586204f, 0, -.18842363f, .06212485f, 0, .14081635f,
         -.5175001f, .45999998f, -.24352932f, -.25555545f, 0, -.31944445f, 0, 0, 0, .32f, 0, .32000017f, 0, .64f, 0,
-        -.3039998f, 0, -.5790476f, -.64000005f, .64f, -.32000002f, -.2742857f, 0, -.20571429f, .20571429f, 0, 0, 0, 0, 0,
+        -.3039998f, 0, -.5790476f, -.64000005f, .64f, -.32000002f, -.2742857f, 0, -.20571429f, .20571429f, 0, 0, 0, 0, 0
     ];
 
     /// <summary>citadelflag01.nif morph target 1: eight Hermite key times.</summary>
@@ -30,13 +44,11 @@ public sealed class SceneClockTimeTierTests
     /// <summary>Morph target 1's Hermite triples.</summary>
     private static readonly float[] TargetOneHermite =
     [
-        0, 0, -.8666667f, .8666667f, 0, .43333334f, .1953125f, .65f, .20833331f, -.3062288f, .341f, -.3445075f, -.25916007f,
-        0, -.8206732f, .9719229f, 0, .3580771f, .39973703f, .48999998f, 2.1509647f, -3.0761104f, .027427267f, -.027222581f,
+        0, 0, -.8666667f, .8666667f, 0, .43333334f, .1953125f, .65f, .20833331f, -.3062288f, .341f, -.3445075f,
+        -.25916007f,
+        0, -.8206732f, .9719229f, 0, .3580771f, .39973703f, .48999998f, 2.1509647f, -3.0761104f, .027427267f,
+        -.027222581f
     ];
-
-    /// <summary>The largest whole-segment derivative hull of morph target 4, 2.3543 per second (segment [5.93, 7.27]),
-    /// rounded up: every clock-induced value bound of that channel is at most this speed times its time error.</summary>
-    private const double TargetFourHull = 2.36;
 
     /// <summary>The tier is the owner's 2^-11 s, and a policy with it keeps every value field of the policy without it.</summary>
     [Fact]
@@ -46,23 +58,28 @@ public sealed class SceneClockTimeTierTests
         var policy = new SceneClockPrecision(.5, "domain", "unit", 3, true, false, .25);
         var tiered = policy.WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds);
         Assert.Null(policy.VisualTimeSeconds);
-        Assert.Equal<double?>(SceneClockPrecision.ImperceptibleTimeSeconds, tiered.VisualTimeSeconds);
+        Assert.Equal(SceneClockPrecision.ImperceptibleTimeSeconds, tiered.VisualTimeSeconds);
         Assert.NotSame(policy, tiered);
-        Assert.Equal((policy.Maximum, policy.Domain, policy.Unit, policy.Factor, policy.Normalized, policy.RequireExact, policy.PriorError),
-            (tiered.Maximum, tiered.Domain, tiered.Unit, tiered.Factor, tiered.Normalized, tiered.RequireExact, tiered.PriorError));
-        Assert.Equal<double?>(0, policy.WithVisualTime(0).VisualTimeSeconds);
+        Assert.Equal(
+            (policy.Maximum, policy.Domain, policy.Unit, policy.Factor, policy.Normalized, policy.RequireExact,
+                policy.PriorError),
+            (tiered.Maximum, tiered.Domain, tiered.Unit, tiered.Factor, tiered.Normalized, tiered.RequireExact,
+                tiered.PriorError));
+        Assert.Equal(0, policy.WithVisualTime(0).VisualTimeSeconds);
         foreach (var invalid in new[] { -double.Epsilon, double.NaN, double.PositiveInfinity })
             Assert.Throws<ArgumentOutOfRangeException>(() => policy.WithVisualTime(invalid));
     }
 
     /// <summary>The design's phase 0.1 case: citadelflag01's target 4 under an inexact <c>Loop(1, 0.1, 0, 9)</c>.</summary>
-    /// <remarks>Part A cannot certify this clock, and on the segments near 5-8 s the derivative hull times one Float32
-    /// spacing exceeds the 1e-6 allowance, so exact reproduction needs millions of held steps and refuses (as it does
-    /// without a tier and with a tier of zero, the control). With the 2^-11 s tier the channel is drawn as affine spans
-    /// only (the port predicts 76 pieces, 50 of them tier spans), every tier span lies in [4, 8) s where one Float32
-    /// spacing is 2^-21 s, and the reported value error is that time error times the hull. The dense comparison
-    /// against the source sampled at the engine's rounded clock must stay within the reported bound plus key placement
-    /// and storage; the same comparison against the clock with its phase dropped must fail, so it can discriminate.</remarks>
+    /// <remarks>
+    ///     Part A cannot certify this clock, and on the segments near 5-8 s the derivative hull times one Float32
+    ///     spacing exceeds the 1e-6 allowance, so exact reproduction needs millions of held steps and refuses (as it does
+    ///     without a tier and with a tier of zero, the control). With the 2^-11 s tier the channel is drawn as affine spans
+    ///     only (the port predicts 76 pieces, 50 of them tier spans), every tier span lies in [4, 8) s where one Float32
+    ///     spacing is 2^-21 s, and the reported value error is that time error times the hull. The dense comparison
+    ///     against the source sampled at the engine's rounded clock must stay within the reported bound plus key placement
+    ///     and storage; the same comparison against the clock with its phase dropped must fail, so it can discriminate.
+    /// </remarks>
     [Fact]
     public void InexactPhaseLoopIsDrawnAsAffineSpansWithinTheTier()
     {
@@ -70,10 +87,12 @@ public sealed class SceneClockTimeTierTests
         var clock = new SceneAnimationClock(1, .1f, 0, 9, SceneAnimationCycle.Loop);
         var refused = Assert.Throws<NotSupportedException>(() => Retime(times, values, clock, precision));
         Assert.Equal(SceneClockMap.RoundingBudgetMessage, refused.Message);
-        var zero = Assert.Throws<NotSupportedException>(() => Retime(times, values, clock, precision.WithVisualTime(0)));
+        var zero = Assert.Throws<NotSupportedException>(() =>
+            Retime(times, values, clock, precision.WithVisualTime(0)));
         Assert.Equal(SceneClockMap.RoundingBudgetMessage, zero.Message);
 
-        var result = Retime(times, values, clock, precision.WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds));
+        var result = Retime(times, values, clock,
+            precision.WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds));
         var tier = result.TimeTier;
         Assert.True(tier.Used);
         Assert.InRange(tier.Spans, 1, 200);
@@ -100,21 +119,25 @@ public sealed class SceneClockTimeTierTests
             Assert.InRange(Math.Abs(actual - Sample(source, clock.Map(time))), 0, reported + slack);
             dropped = Math.Max(dropped, Math.Abs(actual - Sample(source, phaseDropped.Map(time))) / (reported + slack));
         }
+
         Assert.True(dropped > 1000, "the comparison must fail for a clock without its phase");
     }
 
     /// <summary>A channel that bisection certifies within the allowance is never replaced by the coarser tier.</summary>
-    /// <remarks>Target 1 of the same file under the same inexact clock needs a few narrower spans (the port gives 4) to
-    /// meet the 1e-6 allowance, with a value error of about 9.7e-7. A tier consulted before bisection would admit the
-    /// first wide span instead at about 2.5e-6 and report a time approximation; this pins that it does not: the keys,
-    /// the value error and the empty tier are identical with and without it.</remarks>
+    /// <remarks>
+    ///     Target 1 of the same file under the same inexact clock needs a few narrower spans (the port gives 4) to
+    ///     meet the 1e-6 allowance, with a value error of about 9.7e-7. A tier consulted before bisection would admit the
+    ///     first wide span instead at about 2.5e-6 and report a time approximation; this pins that it does not: the keys,
+    ///     the value error and the empty tier are identical with and without it.
+    /// </remarks>
     [Fact]
     public void ChannelCertifiedWithinTheAllowanceIsNotReplacedByTheTier()
     {
         var (times, values, precision) = Lowered(TargetOneTimes, TargetOneHermite);
         var clock = new SceneAnimationClock(1, .1f, 0, 9, SceneAnimationCycle.Loop);
         var plain = Retime(times, values, clock, precision);
-        var tiered = Retime(times, values, clock, precision.WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds));
+        var tiered = Retime(times, values, clock,
+            precision.WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds));
         Assert.False(plain.TimeTier.Used);
         Assert.False(tiered.TimeTier.Used);
         Assert.Equal(0, tiered.TimeTier.TimeErrorSeconds);
@@ -125,11 +148,13 @@ public sealed class SceneClockTimeTierTests
     }
 
     /// <summary>Held steps that fit the key budget are replaced too, and a zero tier reproduces them bit for bit.</summary>
-    /// <remarks>A LINEAR x = 1000 s ramp under clip <c>Loop(1, 0.1, 0, 1)</c> over 1e-4 s: the clip rounds its output to
-    /// the 2^-27 s spacing of [0.0625, 0.125), which at 1000 per second is 7.45e-6 against a 1e-6 allowance. Without a
-    /// tier (and with a zero tier, the control) every distinct Float32 clip value becomes a held step: about 13,700, well
-    /// inside the budget. The 2^-11 s tier keeps the whole window as one affine span, because it lies in one source-key
-    /// segment and one Float32 spacing, so no narrower span could meet the allowance either.</remarks>
+    /// <remarks>
+    ///     A LINEAR x = 1000 s ramp under clip <c>Loop(1, 0.1, 0, 1)</c> over 1e-4 s: the clip rounds its output to
+    ///     the 2^-27 s spacing of [0.0625, 0.125), which at 1000 per second is 7.45e-6 against a 1e-6 allowance. Without a
+    ///     tier (and with a zero tier, the control) every distinct Float32 clip value becomes a held step: about 13,700, well
+    ///     inside the budget. The 2^-11 s tier keeps the whole window as one affine span, because it lies in one source-key
+    ///     segment and one Float32 spacing, so no narrower span could meet the allowance either.
+    /// </remarks>
     [Fact]
     public void HeldStepsThatFitTheBudgetAreReplacedByOneAffineSpan()
     {
@@ -178,10 +203,13 @@ public sealed class SceneClockTimeTierTests
     }
 
     /// <summary>A perceptible staircase keeps its exact held steps; only the tier's time bound keeps it.</summary>
-    /// <remarks>The foundation's instants (`74dbe96`): clip <c>Clamp(1, 2^24, 2^24, 2^24 + 4)</c> feeding track
-    /// <c>Clamp(1, -2^24, 0, 4)</c> make x = 0 at t = 0.5 and x = 2 at t = 1.5, steps of two seconds whose certified time
-    /// error is about 1 s. With the 2^-11 s tier the keys are the same as without it. Control: a tier of 4 s, far beyond
-    /// perception, would admit the staircase as a smooth line and lose those steps, so it is the time bound that keeps them.</remarks>
+    /// <remarks>
+    ///     The foundation's instants (`74dbe96`): clip <c>Clamp(1, 2^24, 2^24, 2^24 + 4)</c> feeding track
+    ///     <c>Clamp(1, -2^24, 0, 4)</c> make x = 0 at t = 0.5 and x = 2 at t = 1.5, steps of two seconds whose certified time
+    ///     error is about 1 s. With the 2^-11 s tier the keys are the same as without it. Control: a tier of 4 s, far beyond
+    ///     perception, would admit the staircase as a smooth line and lose those steps, so it is the time bound that keeps
+    ///     them.
+    /// </remarks>
     [Fact]
     public void PerceptibleStaircaseKeepsItsExactHeldSteps()
     {
@@ -189,10 +217,15 @@ public sealed class SceneClockTimeTierTests
         var inner = new SceneAnimationClock(1, -16777216, 0, 4, SceneAnimationCycle.Clamp);
         var precision = new SceneClockPrecision(.000001, "clock component", "ratio", 1, false, false);
         var token = TestContext.Current.CancellationToken;
+
         (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
-            SceneClockTimeTier TimeTier) Staircase(SceneClockPrecision policy) =>
-            SceneClockConversion.RetimeKeysWithEvidence([0, 4], [0, 4], 1, SceneInterpolation.Linear, false, false, false,
+            SceneClockTimeTier TimeTier) Staircase(SceneClockPrecision policy)
+        {
+            return SceneClockConversion.RetimeKeysWithEvidence([0, 4], [0, 4], 1, SceneInterpolation.Linear, false,
+                false, false,
                 outer, inner, (4, false, true), policy, token);
+        }
+
         var plain = Staircase(precision);
         var tiered = Staircase(precision.WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds));
         Assert.False(tiered.TimeTier.Used);
@@ -210,9 +243,11 @@ public sealed class SceneClockTimeTierTests
     }
 
     /// <summary>A shallow nonconstant curve retains perceptible clock steps even when their value error fits the allowance.</summary>
-    /// <remarks>The clock near 32768 s rounds to 1/256 s source steps, whose half-step exceeds the 2^-11 s tier. The
-    /// ramp moves only 1e-6 units per source second, so ordinary value-only admission permits a smooth result. That
-    /// untiered result is a discriminating control; a zero tier preserves it while the positive tier preserves the steps.</remarks>
+    /// <remarks>
+    ///     The clock near 32768 s rounds to 1/256 s source steps, whose half-step exceeds the 2^-11 s tier. The
+    ///     ramp moves only 1e-6 units per source second, so ordinary value-only admission permits a smooth result. That
+    ///     untiered result is a discriminating control; a zero tier preserves it while the positive tier preserves the steps.
+    /// </remarks>
     [Fact]
     public void AboveThresholdShallowRampRetainsClockSteps()
     {
@@ -222,12 +257,12 @@ public sealed class SceneClockTimeTierTests
         var precision = new SceneClockPrecision(.000001, "clock component", "component", 1, false, false);
         var token = TestContext.Current.CancellationToken;
         var plain = SceneClockConversion.RetimeKeysWithEvidence(times, values, 1, SceneInterpolation.Linear,
-            false, false, false, clock, null, (4, false, true), precision, token, maximumKeys: 8192);
+            false, false, false, clock, null, (4, false, true), precision, token, 8192);
         var zero = SceneClockConversion.RetimeKeysWithEvidence(times, values, 1, SceneInterpolation.Linear,
-            false, false, false, clock, null, (4, false, true), precision.WithVisualTime(0), token, maximumKeys: 8192);
+            false, false, false, clock, null, (4, false, true), precision.WithVisualTime(0), token, 8192);
         var tiered = SceneClockConversion.RetimeKeysWithEvidence(times, values, 1, SceneInterpolation.Linear,
             false, false, false, clock, null, (4, false, true),
-            precision.WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds), token, maximumKeys: 8192);
+            precision.WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds), token, 8192);
 
         Assert.Equal(plain.Times, zero.Times);
         Assert.Equal(plain.Values, zero.Values);
@@ -255,7 +290,7 @@ public sealed class SceneClockTimeTierTests
             .WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds);
         var result = SceneClockConversion.RetimeKeysWithEvidence([32768, 32772], values, 1, interpolation,
             false, false, false, clock, null, (4, false, true), precision, TestContext.Current.CancellationToken,
-            maximumKeys: 4);
+            4);
 
         Assert.False(result.TimeTier.Used);
         Assert.InRange(result.Times.Length, 1, 3);
@@ -275,14 +310,15 @@ public sealed class SceneClockTimeTierTests
         var token = TestContext.Current.CancellationToken;
         Assert.Throws<NotSupportedException>(() => SceneClockConversion.RetimeKeysWithEvidence(times, values, 1,
             SceneInterpolation.Linear, false, false, false, clock, null, (1e-4, false, true), precision, token,
-            maximumKeys: 2));
+            2));
         Assert.Throws<NotSupportedException>(() => SceneClockConversion.RetimeKeysWithEvidence(times, values, 1,
             SceneInterpolation.Linear, false, false, false, clock, null, (1e-4, false, true), precision, token,
             maximumNumericBytes: 8));
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
         Assert.Throws<OperationCanceledException>(() => SceneClockConversion.RetimeKeysWithEvidence(times, values, 1,
-            SceneInterpolation.Linear, false, false, false, clock, null, (1e-4, false, true), precision, canceled.Token));
+            SceneInterpolation.Linear, false, false, false, clock, null, (1e-4, false, true), precision,
+            canceled.Token));
         Assert.Equal([0f, 1], times);
         Assert.Equal([0f, 1000], values);
     }
@@ -299,11 +335,10 @@ public sealed class SceneClockTimeTierTests
         var token = TestContext.Current.CancellationToken;
         var evidence = Ramp(times, values, clock, precision);
         Assert.True(evidence.TimeTier.Used);
-        (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError) legacy =
+        var legacy =
             SceneClockConversion.RetimeKeys(times, values, 1, SceneInterpolation.Linear, false, false, false,
                 clock, null, (1e-4, false, true), precision, token);
-        (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
-            SceneInterpolation[]? SegmentInterpolations) segmented =
+        var segmented =
             SceneClockConversion.RetimeSegments(times, values, 1, SceneInterpolation.Linear, null, false, false, false,
                 clock, null, (1e-4, false, true), precision, token);
         Assert.Equal(evidence.Times, legacy.Times);
@@ -318,10 +353,12 @@ public sealed class SceneClockTimeTierTests
     }
 
     /// <summary>At the held-step floor the second callback replaces exact held steps with the certified affine span.</summary>
-    /// <remarks>Clip <c>Loop(1, 0.1, 0, 1)</c> over 1e-4 s with an admission that accepts only zero error: every span
-    /// bisects to the floor. Without the floor callback, and with one that refuses (the control), the window becomes the
-    /// same held steps (the port gives 13,678). With one that accepts, every piece is affine (the port gives 256), each
-    /// came through the floor callback, and every time error it saw is one Float32 spacing of the clip output.</remarks>
+    /// <remarks>
+    ///     Clip <c>Loop(1, 0.1, 0, 1)</c> over 1e-4 s with an admission that accepts only zero error: every span
+    ///     bisects to the floor. Without the floor callback, and with one that refuses (the control), the window becomes the
+    ///     same held steps (the port gives 13,678). With one that accepts, every piece is affine (the port gives 256), each
+    ///     came through the floor callback, and every time error it saw is one Float32 spacing of the clip output.
+    /// </remarks>
     [Fact]
     public void FloorCallbackReplacesHeldStepsWithTheCertifiedSpan()
     {
@@ -330,16 +367,16 @@ public sealed class SceneClockTimeTierTests
         const double window = 1e-4;
         Func<double, double, double, bool> exactOnly = (_, _, error) => error <= 0;
         var held = SceneClockMap.Enumerate(clock, null, window, 65_536, token, exactOnly);
-        var refused = SceneClockMap.Enumerate(clock, null, window, 65_536, exactOnly, sampleFinalClock: false,
-            admitAtFloor: (_, _, _) => false, token: token);
+        var refused = SceneClockMap.Enumerate(clock, null, window, 65_536, exactOnly, false,
+            (_, _, _) => false, token);
         var calls = 0;
         var largest = 0d;
-        var affine = SceneClockMap.Enumerate(clock, null, window, 65_536, exactOnly, sampleFinalClock: false, admitAtFloor: (_, _, error) =>
+        var affine = SceneClockMap.Enumerate(clock, null, window, 65_536, exactOnly, false, (_, _, error) =>
         {
             calls++;
             largest = Math.Max(largest, error);
             return true;
-        }, token: token);
+        }, token);
 
         Assert.Contains(held, piece => piece.Slope <= 0);
         Assert.True(held.Count > 10_000);
@@ -350,34 +387,48 @@ public sealed class SceneClockTimeTierTests
         Assert.InRange(largest, Math.ScaleB(1, -27), Math.ScaleB(1, -27) * (1 + 1e-6));
         Assert.Equal(0, affine[0].OutputStart);
         Assert.Equal(window, affine[^1].OutputStop);
-        for (var index = 1; index < affine.Count; index++) Assert.Equal(affine[index - 1].OutputStop, affine[index].OutputStart);
+        for (var index = 1; index < affine.Count; index++)
+            Assert.Equal(affine[index - 1].OutputStop, affine[index].OutputStart);
     }
 
-    /// <summary>Lowers raw Hermite keys to per-second cubic tuples with the Blender writer's precision policy: a 1e-6
-    /// ratio over max(1, key magnitude) and the certified tangent conversion as its prior.</summary>
-    private static (float[] Times, float[] Values, SceneClockPrecision Precision) Lowered(float[] times, float[] hermite)
+    /// <summary>
+    ///     Lowers raw Hermite keys to per-second cubic tuples with the Blender writer's precision policy: a 1e-6
+    ///     ratio over max(1, key magnitude) and the certified tangent conversion as its prior.
+    /// </summary>
+    private static (float[] Times, float[] Values, SceneClockPrecision Precision) Lowered(float[] times,
+        float[] hermite)
     {
         var token = TestContext.Current.CancellationToken;
-        var lowered = SceneSourceCurveConversion.Lower(times, hermite, 1, SceneInterpolation.Hermite, null, null, token);
+        var lowered =
+            SceneSourceCurveConversion.Lower(times, hermite, 1, SceneInterpolation.Hermite, null, null, token);
         Assert.True(SceneSourceTangentBounds.TryError(times, hermite, 1, SceneInterpolation.Hermite, null, null, false,
             out var error, out _, token));
         // Every key value lies within [-1, 1], so the denominator max(1, |value|) is 1.
         var factor = Math.BitIncrement(1.0);
         var prior = error > 0 ? Math.BitIncrement(error * factor) : 0;
-        return (times, lowered.Values, new SceneClockPrecision(.000001, "morph weight", "ratio", factor, false, false, prior));
+        return (times, lowered.Values,
+            new SceneClockPrecision(.000001, "morph weight", "ratio", factor, false, false, prior));
     }
 
     /// <summary>Retimes one cubic scalar over the 9 s window within a 16,384-key budget, which the held steps exceed.</summary>
     private static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
-        SceneClockTimeTier TimeTier) Retime(float[] times, float[] values, SceneAnimationClock clock, SceneClockPrecision precision) =>
-        SceneClockConversion.RetimeKeysWithEvidence(times, values, 1, SceneInterpolation.CubicSpline, false, false, false, clock, null,
-            (9, true, true), precision, TestContext.Current.CancellationToken, maximumKeys: 16_384);
+        SceneClockTimeTier TimeTier) Retime(float[] times, float[] values, SceneAnimationClock clock,
+            SceneClockPrecision precision)
+    {
+        return SceneClockConversion.RetimeKeysWithEvidence(times, values, 1, SceneInterpolation.CubicSpline, false,
+            false, false, clock, null,
+            (9, true, true), precision, TestContext.Current.CancellationToken, 16_384);
+    }
 
     /// <summary>Retimes the LINEAR ramp over 1e-4 s under the clip clock.</summary>
     private static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
-        SceneClockTimeTier TimeTier) Ramp(float[] times, float[] values, SceneAnimationClock clock, SceneClockPrecision precision) =>
-        SceneClockConversion.RetimeKeysWithEvidence(times, values, 1, SceneInterpolation.Linear, false, false, false, clock, null,
+        SceneClockTimeTier TimeTier) Ramp(float[] times, float[] values, SceneAnimationClock clock,
+            SceneClockPrecision precision)
+    {
+        return SceneClockConversion.RetimeKeysWithEvidence(times, values, 1, SceneInterpolation.Linear, false, false,
+            false, clock, null,
             (1e-4, false, true), precision, TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Every 1/256 s instant of [0, end) with its nonnegative Float32 neighbours.</summary>
     private static IEnumerable<float> Instants(int end)

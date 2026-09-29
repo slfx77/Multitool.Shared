@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Security.Cryptography;
 
 namespace Slfx77.Multitool.Core.Models;
@@ -45,7 +46,10 @@ public sealed class SceneImagePayload
 
     /// <summary>Returns an independent copy of the encoded bytes without exposing owned storage.</summary>
     /// <returns>The exact retained content in a caller-owned array.</returns>
-    public byte[] CopyContent() => (byte[])_content.Clone();
+    public byte[] CopyContent()
+    {
+        return (byte[])_content.Clone();
+    }
 
     /// <summary>Writes the owned bytes without cloning them or closing the caller's destination.</summary>
     /// <param name="destination">The borrowed writable stream, which remains owned by the caller.</param>

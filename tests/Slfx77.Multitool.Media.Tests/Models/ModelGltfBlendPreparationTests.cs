@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using SharpGLTF.Schema2;
-using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
-using Image = SixLabors.ImageSharp.Image;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Media.Images;
 using Slfx77.Multitool.Media.Models;
 using Xunit;
+using Image = SixLabors.ImageSharp.Image;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
@@ -64,7 +64,8 @@ public sealed class ModelGltfBlendPreparationTests
         Assert.Equal(BaseFactor, source.Materials[0].BaseColor);
         Assert.Equal(inputVertices, source.Meshes[0].Primitives[0].Vertices);
         Assert.Equal(inputIndices, source.Meshes[0].Primitives[0].Indices);
-        Assert.Equal(inputVertices.Select(vertex => vertex.Position), primitive.Vertices.Select(vertex => vertex.Position));
+        Assert.Equal(inputVertices.Select(vertex => vertex.Position),
+            primitive.Vertices.Select(vertex => vertex.Position));
         Assert.Equal(inputIndices, primitive.Indices);
     }
 
@@ -114,15 +115,18 @@ public sealed class ModelGltfBlendPreparationTests
         Assert.Equal(secondColor, source.Meshes[0].Primitives[1].Vertices[0].Color);
     }
 
-    /// <summary>Varying emission or lit source color uses the declared brightness-to-alpha approximation instead of false RGB fidelity.</summary>
+    /// <summary>
+    ///     Varying emission or lit source color uses the declared brightness-to-alpha approximation instead of false RGB
+    ///     fidelity.
+    /// </summary>
     /// <param name="lit">Whether source illumination, rather than varying vertex RGB, prevents constant emission.</param>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task UnrepresentableEmissionUsesExplicitDegradedBrightnessFallback(bool lit)
     {
-        var material = SourceMaterial("one-one", unlit: !lit, textured: true);
-        var primitive = Primitive("fallback", UniformColor, varying: !lit);
+        var material = SourceMaterial("one-one", !lit, true);
+        var primitive = Primitive("fallback", UniformColor, !lit);
         var imageBytes = PngExporter.WritePngToMemory(1, 1, [31, 127, 223, 41]);
         var source = Document(material, [primitive], imageBytes);
         var plan = Plan(source);
@@ -139,7 +143,7 @@ public sealed class ModelGltfBlendPreparationTests
         Assert.Equal(ModelFidelityOutcome.Degraded, alpha.Outcome);
         Assert.Contains("brightness", alpha.Description, StringComparison.OrdinalIgnoreCase);
         var texture = Assert.IsType<SceneTextureBinding>(output.Texture);
-        using var stream = new MemoryStream(result.Document.Images[texture.ImageIndex].CopyContent(), writable: false);
+        using var stream = new MemoryStream(result.Document.Images[texture.ImageIndex].CopyContent(), false);
         using var decoded = await Image.LoadAsync<Rgba32>(stream, TestContext.Current.CancellationToken);
         Assert.Equal(new Rgba32(31, 127, 223, 223), decoded[0, 0]);
         Assert.Equal(imageBytes, source.Images[0].CopyContent());
@@ -178,14 +182,19 @@ public sealed class ModelGltfBlendPreparationTests
     [InlineData("source-color-one", 1, 60, 195)]
     [InlineData("source-alpha-one", 7, 52, 97)]
     [InlineData("zero-one-minus-alpha", 250, 250, 250)]
-    public async Task TexturedBlendDerivationPreservesSamplingAndCompactsOriginal(string family, byte red, byte green, byte blue)
+    public async Task TexturedBlendDerivationPreservesSamplingAndCompactsOriginal(string family, byte red, byte green,
+        byte blue)
     {
         var inverseAlpha = family == "zero-one-minus-alpha";
         var binding = TransformedBinding();
         var material = SourceMaterial(family, textured: true, textureBinding: binding);
         var original = PngExporter.WritePngToMemory(1, 1, [31, 127, 223, 41]);
-        SceneSampler[] samplers = [new(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
-            new(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.ClampToEdge, SceneTextureFilter.Nearest, SceneTextureFilter.Linear)];
+        SceneSampler[] samplers =
+        [
+            new(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
+            new(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.ClampToEdge, SceneTextureFilter.Nearest,
+                SceneTextureFilter.Linear)
+        ];
         var source = Document(material, [Primitive("textured", UniformColor)], original, samplers);
         var plan = Plan(source);
 
@@ -205,8 +214,11 @@ public sealed class ModelGltfBlendPreparationTests
         Assert.Equal(0, output.SpecularFactor);
         Assert.Null(output.TransmissionTexture);
         var sampled = BaseFactor * UniformColor;
-        var expectedEmission = inverseAlpha ? Vector3.Zero : family == "source-color-one"
-            ? Rgb(sampled) * Rgb(sampled) : Rgb(sampled) * sampled.W;
+        var expectedEmission = inverseAlpha
+            ? Vector3.Zero
+            : family == "source-color-one"
+                ? Rgb(sampled) * Rgb(sampled)
+                : Rgb(sampled) * sampled.W;
         Assert.Equal(expectedEmission, output.EmissiveFactor * output.EmissiveStrength);
         if (inverseAlpha) Assert.Null(output.EmissiveTexture);
         else Assert.Null(output.Texture);
@@ -223,8 +235,9 @@ public sealed class ModelGltfBlendPreparationTests
         Assert.Equal(binding.Transform!.Value.Offset, encodedBinding.TextureTransform.Offset);
         Assert.Equal(binding.Transform.Value.Scale, encodedBinding.TextureTransform.Scale);
         Assert.Equal(binding.Transform.Value.Rotation, encodedBinding.TextureTransform.Rotation);
-        Assert.Equal(binding.Transform.Value.TextureCoordinateOverride, encodedBinding.TextureTransform.TextureCoordinateOverride);
-        using var stream = new MemoryStream(encoded.LogicalImages[0].Content.Content.ToArray(), writable: false);
+        Assert.Equal(binding.Transform.Value.TextureCoordinateOverride,
+            encodedBinding.TextureTransform.TextureCoordinateOverride);
+        using var stream = new MemoryStream(encoded.LogicalImages[0].Content.Content.ToArray(), false);
         using var decoded = await Image.LoadAsync<Rgba32>(stream, TestContext.Current.CancellationToken);
         Assert.Equal(new Rgba32(red, green, blue, 255), decoded[0, 0]);
         var pixels = Assert.Single(result.Fidelity.Rows,
@@ -238,12 +251,16 @@ public sealed class ModelGltfBlendPreparationTests
         Assert.Equal(UniformColor, source.Meshes[0].Primitives[0].Vertices[0].Color);
     }
 
-    /// <summary>A zero/zero blend drops its unsampled pixels with a dropped-image row rather than claiming a replacement exists.</summary>
+    /// <summary>
+    ///     A zero/zero blend drops its unsampled pixels with a dropped-image row rather than claiming a replacement
+    ///     exists.
+    /// </summary>
     [Fact]
     public void ZeroBlendDropsImageWithoutClaimingDerivedPixels()
     {
         var original = PngExporter.WritePngToMemory(1, 1, [31, 127, 223, 41]);
-        var source = Document(SourceMaterial("zero-zero", textured: true), [Primitive("black", UniformColor)], original);
+        var source = Document(SourceMaterial("zero-zero", textured: true), [Primitive("black", UniformColor)],
+            original);
         var plan = Plan(source);
 
         var result = ModelGltfLowering.Apply(plan, ImageBudget, TestContext.Current.CancellationToken);
@@ -251,7 +268,8 @@ public sealed class ModelGltfBlendPreparationTests
         Assert.Empty(result.Document.Images);
         Assert.Empty(result.Document.Samplers);
         var primitive = Assert.Single(Assert.Single(result.Document.Meshes).Primitives);
-        AssertTransmission(result.Document.Materials[primitive.MaterialIndex!.Value], primitive, Vector3.Zero, Vector3.Zero);
+        AssertTransmission(result.Document.Materials[primitive.MaterialIndex!.Value], primitive, Vector3.Zero,
+            Vector3.Zero);
         var pixels = Assert.Single(result.Fidelity.Rows,
             row => row.Target == new SceneElementRef(SceneElementKind.Image, 0) && row.FeatureId == "pixels");
         Assert.Equal(ModelFidelityOutcome.Dropped, pixels.Outcome);
@@ -276,13 +294,15 @@ public sealed class ModelGltfBlendPreparationTests
 
         Assert.False(plan.IsSupported);
         Assert.False(AlphaRow(plan.Fidelity).IsPending);
-        Assert.Throws<NotSupportedException>(() => ModelGltfLowering.Apply(plan, ImageBudget, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfLowering.Apply(plan, ImageBudget, TestContext.Current.CancellationToken));
         Assert.True(tested.RenderState!.AlphaTest!.Enabled);
         Assert.Same(tested, source.Materials[0]);
     }
 
     /// <summary>Checks the independently observable emission and RGB tint used by ordinary glTF transmission.</summary>
-    private static void AssertTransmission(SceneMaterial material, ScenePrimitive primitive, Vector3 emission, Vector3 transmission)
+    private static void AssertTransmission(SceneMaterial material, ScenePrimitive primitive, Vector3 emission,
+        Vector3 transmission)
     {
         Assert.False(material.Unlit);
         Assert.Equal(SceneLightingModel.MetallicRoughness, material.LightingModel);
@@ -301,7 +321,8 @@ public sealed class ModelGltfBlendPreparationTests
     }
 
     /// <summary>Compares represented RGB against the source equation over multiple independent background colors.</summary>
-    private static void AssertRgbEquation(SceneBlendState blend, Vector4 sampled, SceneMaterial material, ScenePrimitive primitive)
+    private static void AssertRgbEquation(SceneBlendState blend, Vector4 sampled, SceneMaterial material,
+        ScenePrimitive primitive)
     {
         Vector4[] backgrounds = [Vector4.Zero, new(.25f, .5f, .75f, .125f), new(1, .125f, .5f, .75f)];
         var emission = material.EmissiveFactor * material.EmissiveStrength;
@@ -321,14 +342,18 @@ public sealed class ModelGltfBlendPreparationTests
         Assert.NotEqual(ModelFidelityOutcome.Exact, row.Outcome);
         var framebuffer = Assert.Single(result.Fidelity.Rows,
             value => value.Target == new SceneElementRef(SceneElementKind.Material, 0) &&
-                value.FeatureId == "render-state/framebuffer-alpha");
+                     value.FeatureId == "render-state/framebuffer-alpha");
         Assert.Equal(ModelFidelityOutcome.Degraded, framebuffer.Outcome);
         Assert.Contains("alpha", framebuffer.Description, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Finds the fixed original-material alpha row, independent of output variant indices.</summary>
-    private static ModelFidelityRow AlphaRow(ModelFidelityReport fidelity) => Assert.Single(fidelity.Rows,
-        row => row.Target == new SceneElementRef(SceneElementKind.Material, 0) && row.FeatureId == "material/alpha");
+    private static ModelFidelityRow AlphaRow(ModelFidelityReport fidelity)
+    {
+        return Assert.Single(fidelity.Rows,
+            row => row.Target == new SceneElementRef(SceneElementKind.Material, 0) &&
+                   row.FeatureId == "material/alpha");
+    }
 
     /// <summary>Admits the actual source-bound GLB writer plan without directly invoking its blend helper.</summary>
     private static ModelGlbPlan Plan(ModelDocument source)
@@ -361,39 +386,60 @@ public sealed class ModelGltfBlendPreparationTests
         var colorEquation = new SceneBlendEquation(source, destination, clamp: false);
         var state = new SceneRenderState(new SceneBlendState(colorEquation, colorEquation),
             new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false));
-        var multiply = new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero);
+        var multiply =
+            new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
+                SceneBlendTerm.Zero);
         SceneTextureLayer[] layers = textured
-            ? [new(SceneTextureLayerRole.BaseColor, textureBinding ?? new(0, 0), SceneTextureSwizzle.Identity, multiply, multiply, Vector4.One, Vector4.One)]
+            ?
+            [
+                new SceneTextureLayer(SceneTextureLayerRole.BaseColor, textureBinding ?? new SceneTextureBinding(0, 0),
+                    SceneTextureSwizzle.Identity, multiply, multiply, Vector4.One, Vector4.One)
+            ]
             : [];
         return SceneMaterial.FromSource("blend", new SceneMaterialSource(BaseFactor, unlit,
             SceneLightingModel.MetallicRoughness, layers), state);
     }
 
     /// <summary>Supplies a triangle with immutable linear floating-point colors and optional within-primitive variation.</summary>
-    private static ScenePrimitive Primitive(string name, Vector4 color, bool varying = false) => new(name,
-        [new(Vector3.Zero, Vector3.UnitZ, color, Vector2.Zero),
-         new(Vector3.UnitX, Vector3.UnitZ, varying ? new Vector4(1, .5f, .75f, .5f) : color, Vector2.UnitX),
-         new(Vector3.UnitY, Vector3.UnitZ, color, Vector2.UnitY)], [0, 1, 2], materialIndex: 0);
+    private static ScenePrimitive Primitive(string name, Vector4 color, bool varying = false)
+    {
+        return new ScenePrimitive(name,
+        [
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, color, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, varying ? new Vector4(1, .5f, .75f, .5f) : color,
+                Vector2.UnitX),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, color, Vector2.UnitY)
+        ], [0, 1, 2], 0);
+    }
 
     /// <summary>Creates a drawn source with explicit meter units and glTF basis so coordinate normalization is neutral.</summary>
-    private static ModelDocument Document(SceneMaterial material, IReadOnlyList<ScenePrimitive> primitives, byte[]? png = null,
+    private static ModelDocument Document(SceneMaterial material, IReadOnlyList<ScenePrimitive> primitives,
+        byte[]? png = null,
         SceneSampler[]? samplers = null)
-        => new("fixture", "blend preparation", [new SceneDefinition("scene", [0])],
+    {
+        return new ModelDocument("fixture", "blend preparation", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", primitives)], [material],
             png is null ? [] : [new SceneImage("base", png)],
             png is null ? [] : samplers ?? [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)],
             units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored));
+    }
 
     /// <summary>Extracts RGB without giving framebuffer alpha an implied transmission interpretation.</summary>
-    private static Vector3 Rgb(Vector4 value) => new(value.X, value.Y, value.Z);
+    private static Vector3 Rgb(Vector4 value)
+    {
+        return new Vector3(value.X, value.Y, value.Z);
+    }
 
     /// <summary>Names sampler one and preserves a nondefault outer UV index whose transform selects available UV0.</summary>
-    private static SceneTextureBinding TransformedBinding() => new(0, 1)
+    private static SceneTextureBinding TransformedBinding()
     {
-        TextureCoordinateSet = 17,
-        Transform = new SceneTextureTransform(new(.25f, -.5f), new(2, .5f), .125f)
-        { TextureCoordinateOverride = 0 }
-    };
+        return new SceneTextureBinding(0, 1)
+        {
+            TextureCoordinateSet = 17,
+            Transform = new SceneTextureTransform(new Vector2(.25f, -.5f), new Vector2(2, .5f), .125f)
+                { TextureCoordinateOverride = 0 }
+        };
+    }
 }

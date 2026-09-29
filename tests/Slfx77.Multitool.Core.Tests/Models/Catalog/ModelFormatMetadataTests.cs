@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Catalog;
@@ -17,7 +18,8 @@ public sealed class ModelFormatMetadataTests
         var first = new ModelStaticAdmissionRule("rule", "condition", "handling");
         var second = new ModelStaticAdmissionRule("Rule", "other condition", "other handling");
         var rules = new List<ModelStaticAdmissionRule> { first, second };
-        var source = new ModelSourceFormatMetadata("Source", variants, SceneUnits.Unknown, "Unknown source scale.", rules);
+        var source =
+            new ModelSourceFormatMetadata("Source", variants, SceneUnits.Unknown, "Unknown source scale.", rules);
         var writer = new ModelWriterFormatMetadata("Writer", rules);
         variants.Clear();
         rules.Clear();
@@ -40,7 +42,8 @@ public sealed class ModelFormatMetadataTests
     {
         var first = new ModelStaticAdmissionRule("same", "first condition", "first handling");
         var second = new ModelStaticAdmissionRule("same", "different condition", "different handling");
-        Assert.Throws<ArgumentException>(() => new ModelSourceFormatMetadata("Source", [], SceneUnits.Unknown, "Unknown.", [first, second]));
+        Assert.Throws<ArgumentException>(() =>
+            new ModelSourceFormatMetadata("Source", [], SceneUnits.Unknown, "Unknown.", [first, second]));
         Assert.Throws<ArgumentException>(() => new ModelWriterFormatMetadata("Writer", [first, second]));
     }
 
@@ -48,12 +51,16 @@ public sealed class ModelFormatMetadataTests
     [Fact]
     public void RejectsMissingAndBlankMetadata()
     {
-        Assert.Throws<ArgumentNullException>(() => new ModelSourceFormatMetadata("Source", null!, SceneUnits.Unknown, "Unknown.", []));
+        Assert.Throws<ArgumentNullException>(() =>
+            new ModelSourceFormatMetadata("Source", null!, SceneUnits.Unknown, "Unknown.", []));
         Assert.Throws<ArgumentNullException>(() => new ModelSourceFormatMetadata("Source", [], null!, "Unknown.", []));
         Assert.Throws<ArgumentNullException>(() => new ModelWriterFormatMetadata("Writer", null!));
-        Assert.Throws<ArgumentException>(() => new ModelSourceFormatMetadata(" ", [], SceneUnits.Unknown, "Unknown.", []));
-        Assert.Throws<ArgumentException>(() => new ModelSourceFormatMetadata("Source", [" "], SceneUnits.Unknown, "Unknown.", []));
-        Assert.Throws<ArgumentException>(() => new ModelSourceFormatMetadata("Source", [], SceneUnits.Unknown, " ", []));
+        Assert.Throws<ArgumentException>(() =>
+            new ModelSourceFormatMetadata(" ", [], SceneUnits.Unknown, "Unknown.", []));
+        Assert.Throws<ArgumentException>(() =>
+            new ModelSourceFormatMetadata("Source", [" "], SceneUnits.Unknown, "Unknown.", []));
+        Assert.Throws<ArgumentException>(() =>
+            new ModelSourceFormatMetadata("Source", [], SceneUnits.Unknown, " ", []));
         Assert.Throws<ArgumentException>(() => new ModelWriterFormatMetadata(" ", []));
         Assert.Throws<ArgumentException>(() => new ModelStaticAdmissionRule(" ", "Condition", "Handling"));
         Assert.Throws<ArgumentException>(() => new ModelStaticAdmissionRule("rule", " ", "Handling"));
@@ -83,8 +90,10 @@ public sealed class ModelFormatMetadataTests
     {
         Assert.Equal(64, ModelSourceFormatMetadata.MaximumVariants);
         var count = ModelSourceFormatMetadata.MaximumVariants;
-        var variants = Enumerable.Range(0, count + 2).Select(index => "revision " + index.ToString(CultureInfo.InvariantCulture));
-        var admitted = new ModelSourceFormatMetadata("Source", variants.Take(count), SceneUnits.Unknown, "Unknown.", []);
+        var variants = Enumerable.Range(0, count + 2)
+            .Select(index => "revision " + index.ToString(CultureInfo.InvariantCulture));
+        var admitted =
+            new ModelSourceFormatMetadata("Source", variants.Take(count), SceneUnits.Unknown, "Unknown.", []);
         Assert.Equal(count, admitted.SupportedVariants.Count);
         var observed = 0;
         var disposed = false;
@@ -106,14 +115,17 @@ public sealed class ModelFormatMetadataTests
         var count = ModelWriterFormatMetadata.MaximumRules;
         var rules = Enumerable.Range(0, count + 2).Select(index => new ModelStaticAdmissionRule(
             "rule/" + index.ToString(CultureInfo.InvariantCulture), "Condition", "Handling"));
-        Assert.Equal(count, new ModelSourceFormatMetadata("Source", [], SceneUnits.Unknown, "Unknown.", rules.Take(count)).AdmissionRules.Count);
+        Assert.Equal(count,
+            new ModelSourceFormatMetadata("Source", [], SceneUnits.Unknown, "Unknown.", rules.Take(count))
+                .AdmissionRules.Count);
         Assert.Equal(count, new ModelWriterFormatMetadata("Writer", rules.Take(count)).AdmissionRules.Count);
         var observed = 0;
         var disposed = false;
         var observedRules = Observe(rules, () => observed++, () => disposed = true);
         Assert.Throws<ArgumentOutOfRangeException>(() =>
         {
-            if (sourceMetadata) _ = new ModelSourceFormatMetadata("Source", [], SceneUnits.Unknown, "Unknown.", observedRules);
+            if (sourceMetadata)
+                _ = new ModelSourceFormatMetadata("Source", [], SceneUnits.Unknown, "Unknown.", observedRules);
             else _ = new ModelWriterFormatMetadata("Writer", observedRules);
         });
         Assert.Equal(count + 1, observed);

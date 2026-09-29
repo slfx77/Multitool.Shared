@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -18,6 +19,7 @@ internal sealed class ModelGltfGeometryResult
 
     /// <summary>The derived geometry; source vertex colors remain subject to the separate color lowerer.</summary>
     internal ScenePrimitive Primitive { get; }
+
     /// <summary>Measured conversion results and explicit source-only omissions.</summary>
     internal IReadOnlyList<ModelFidelityRow> Fidelity { get; }
 }

@@ -8,8 +8,11 @@ using Slfx77.Multitool.Core.Models.Export;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Writes bounded, typed metadata for the model-writer GLB profile without copying native source payloads.</summary>
-/// <remarks>Source indices identify the original document. An optional layer plan separately identifies actual output selection.
-/// This helper replaces root extras only; it neither changes graph extensions nor admits unsupported rendering.</remarks>
+/// <remarks>
+///     Source indices identify the original document. An optional layer plan separately identifies actual output
+///     selection.
+///     This helper replaces root extras only; it neither changes graph extensions nor admits unsupported rendering.
+/// </remarks>
 internal static class ModelGltfCarriers
 {
     /// <summary>The maximum conservative metadata reservation and serialized UTF-8 extent, in bytes.</summary>
@@ -24,20 +27,27 @@ internal static class ModelGltfCarriers
     /// <returns>One stable metadata row, or a degraded row identifying unknown provenance.</returns>
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
-    internal static IReadOnlyList<ModelFidelityRow> Plan(ModelDocument source, CancellationToken cancellationToken = default)
+    internal static IReadOnlyList<ModelFidelityRow> Plan(ModelDocument source,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(source);
         cancellationToken.ThrowIfCancellationRequested();
-        var rows = new List<ModelFidelityRow> { source.SourceProvenance is null
-            ? new ModelFidelityRow(new(SceneElementKind.Document), SourceProvenanceFeatureId,
-                ModelFidelityOutcome.Degraded, "carriers.source-provenance-unknown",
-                "Original relative path and SHA-256 are unknown. Opaque SourceIdentity is not parsed or used as a digest.")
-            : new ModelFidelityRow(new(SceneElementKind.Document), SourceProvenanceFeatureId,
-                ModelFidelityOutcome.Metadata, "carriers.source-provenance-retained",
-                "The reader-supplied relative path and original-payload SHA-256 are retained without filesystem lookup or inferred provenance.") };
+        var rows = new List<ModelFidelityRow>
+        {
+            source.SourceProvenance is null
+                ? new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), SourceProvenanceFeatureId,
+                    ModelFidelityOutcome.Degraded, "carriers.source-provenance-unknown",
+                    "Original relative path and SHA-256 are unknown. Opaque SourceIdentity is not parsed or used as a digest.")
+                : new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), SourceProvenanceFeatureId,
+                    ModelFidelityOutcome.Metadata, "carriers.source-provenance-retained",
+                    "The reader-supplied relative path and original-payload SHA-256 are retained without filesystem lookup or inferred provenance.")
+        };
         if (source.ReflectedFaces is { } reflected)
-            rows.Add(new(new(SceneElementKind.Document), "reflectedFaces", ModelFidelityOutcome.Metadata,
-                "reflected-face-declaration-retained", FormattableString.Invariant($"The declared {reflected.Rule} rule ({reflected.Provenance}) and exact evidence are retained in multitoolReflectedFaces. Per-placement visibility and shading rows separately report actual lowering and remaining limits.")));
+            rows.Add(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "reflectedFaces",
+                ModelFidelityOutcome.Metadata,
+                "reflected-face-declaration-retained",
+                FormattableString.Invariant(
+                    $"The declared {reflected.Rule} rule ({reflected.Provenance}) and exact evidence are retained in multitoolReflectedFaces. Per-placement visibility and shading rows separately report actual lowering and remaining limits.")));
         return rows.AsReadOnly();
     }
 
@@ -51,7 +61,10 @@ internal static class ModelGltfCarriers
     /// <exception cref="NotSupportedException">The conservative metadata reservation or serialized extent exceeds four MiB.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested before root extras are replaced.</exception>
     internal static void Apply(ModelRoot graph, ModelDocument source, IReadOnlyList<ModelFidelityRow> resolvedFidelity,
-        CancellationToken cancellationToken = default) => ApplyCore(graph, source, resolvedFidelity, null, null, cancellationToken);
+        CancellationToken cancellationToken = default)
+    {
+        ApplyCore(graph, source, resolvedFidelity, null, null, cancellationToken);
+    }
 
     /// <summary>Writes the approved carriers together with the actual layer selection and output-scene correspondence.</summary>
     /// <param name="graph">The prepared graph whose scene order matches the applied layer plan.</param>
@@ -60,7 +73,10 @@ internal static class ModelGltfCarriers
     /// <param name="layers">The supported layer plan already applied to the output graph.</param>
     /// <param name="cancellationToken">Cancellation observed during bounded preparation and before publication.</param>
     /// <exception cref="ArgumentNullException">A required argument is null.</exception>
-    /// <exception cref="ArgumentException">The layer plan belongs to another source, scene counts differ, or fidelity is invalid.</exception>
+    /// <exception cref="ArgumentException">
+    ///     The layer plan belongs to another source, scene counts differ, or fidelity is
+    ///     invalid.
+    /// </exception>
     /// <exception cref="NotSupportedException">Layer application is unsupported or the metadata budget is exceeded.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested before root extras are replaced.</exception>
     internal static void Apply(ModelRoot graph, ModelDocument source, IReadOnlyList<ModelFidelityRow> resolvedFidelity,
@@ -97,7 +113,8 @@ internal static class ModelGltfCarriers
     /// <exception cref="ArgumentException">The plan/source/graph correspondence or fidelity is invalid.</exception>
     /// <exception cref="NotSupportedException">The layer plan or bounded metadata is unsupported.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
-    private static void ApplyCore(ModelRoot graph, ModelDocument source, IReadOnlyList<ModelFidelityRow> resolvedFidelity,
+    private static void ApplyCore(ModelRoot graph, ModelDocument source,
+        IReadOnlyList<ModelFidelityRow> resolvedFidelity,
         ModelGltfLayerPlan? layers, IReadOnlyDictionary<int, ModelGltfAffineNode>? affineNodes,
         CancellationToken cancellationToken)
     {
@@ -111,8 +128,10 @@ internal static class ModelGltfCarriers
                 throw new ArgumentException("The layer plan belongs to a different original document.", nameof(layers));
             if (!layers.IsSupported) throw new NotSupportedException(layers.Limitation);
             if (graph.LogicalScenes.Count != layers.Scenes.Count)
-                throw new ArgumentException("The output scene count does not match the applied layer plan.", nameof(graph));
+                throw new ArgumentException("The output scene count does not match the applied layer plan.",
+                    nameof(graph));
         }
+
         var billboardEvidence = ModelGltfBillboardEvidence.Create(source, cancellationToken);
         var report = new ModelFidelityReport(resolvedFidelity, cancellationToken);
         foreach (var row in report.Rows)
@@ -120,6 +139,7 @@ internal static class ModelGltfCarriers
             cancellationToken.ThrowIfCancellationRequested();
             ValidateTarget(source, row.Target);
         }
+
         var rows = report.Rows.OrderBy(row => row.Target.Kind).ThenBy(row => row.Target.Index)
             .ThenBy(row => row.Target.PrimitiveIndex).ThenBy(row => row.Target.MorphTargetIndex)
             .ThenBy(row => row.FeatureId, StringComparer.Ordinal).ToArray();
@@ -133,8 +153,10 @@ internal static class ModelGltfCarriers
             summary = ModelGltfFidelitySummary.Create(rows, cancellationToken);
             if (summary.Groups.Count == 0) throw;
             // All other carriers undergo the same reservation again. Compaction changes only repeated fidelity.
-            ReserveMetadata(source, summary.Rows, layers, affineNodes, billboardEvidence, cancellationToken, summary.Groups);
+            ReserveMetadata(source, summary.Rows, layers, affineNodes, billboardEvidence, cancellationToken,
+                summary.Groups);
         }
+
         var extras = new JsonObject
         {
             ["multitoolUnits"] = Units(source.Units),
@@ -179,7 +201,8 @@ internal static class ModelGltfCarriers
     /// <exception cref="ArgumentException">A fidelity row is null or targets a missing element.</exception>
     /// <exception cref="NotSupportedException">The conservative reservation exceeds the carrier budget.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
-    private static void ReserveMetadata(ModelDocument source, IReadOnlyList<ModelFidelityRow> rows, ModelGltfLayerPlan? layers,
+    private static void ReserveMetadata(ModelDocument source, IReadOnlyList<ModelFidelityRow> rows,
+        ModelGltfLayerPlan? layers,
         IReadOnlyDictionary<int, ModelGltfAffineNode>? affineNodes, ModelGltfBillboardEvidence billboardEvidence,
         CancellationToken cancellationToken, IReadOnlyList<ModelGltfFidelityGroup>? groups = null)
     {
@@ -202,13 +225,15 @@ internal static class ModelGltfCarriers
             if (NormalProvenance(source, row) is { } normals)
                 ReserveText(ref reserved, normals.RuleId);
             if (row.Target.Kind == SceneElementKind.Material && row.Outcome == ModelFidelityOutcome.Degraded &&
-                degradedMaterials.Add(row.Target.Index!.Value) && source.Materials[row.Target.Index.Value].RenderState is { } state)
+                degradedMaterials.Add(row.Target.Index!.Value) &&
+                source.Materials[row.Target.Index.Value].RenderState is { } state)
             {
                 // All numeric fields, enum names and JSON structure fit this fixed reservation; evidence is separate.
                 Reserve(ref reserved, 8192);
                 ReserveText(ref reserved, state.ViewAngleOpacity?.Evidence);
             }
         }
+
         if (groups is not null)
         {
             foreach (var group in groups)
@@ -219,6 +244,7 @@ internal static class ModelGltfCarriers
                 Reserve(ref reserved, 512 + (long)group.Ranges.Count * 32);
             }
         }
+
         foreach (var node in source.Nodes)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -231,6 +257,7 @@ internal static class ModelGltfCarriers
                 Reserve(ref reserved, billboardEvidence.OccurrenceReservation(node.Billboard?.SourceScale?.Evidence));
             }
         }
+
         foreach (var layer in source.LayerSets)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -240,6 +267,7 @@ internal static class ModelGltfCarriers
             ReserveText(ref reserved, layer.SourceKind);
             ReserveText(ref reserved, layer.ExclusiveGroup);
         }
+
         if (layers is null) return;
         Reserve(ref reserved, 256);
         foreach (var id in layers.Selection.Ids)
@@ -247,6 +275,7 @@ internal static class ModelGltfCarriers
             cancellationToken.ThrowIfCancellationRequested();
             ReserveText(ref reserved, id);
         }
+
         foreach (var scene in layers.Scenes)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -304,6 +333,7 @@ internal static class ModelGltfCarriers
                 ["maximumElementError"] = recipe.MaximumElementError
             });
         }
+
         return new JsonObject { ["version"] = 1, ["convention"] = "row-vector row-major", ["nodes"] = nodes };
     }
 
@@ -311,7 +341,10 @@ internal static class ModelGltfCarriers
     /// <param name="reserved">The running conservative reservation.</param>
     /// <param name="value">Optional source text, whose contents are never interpreted as JSON.</param>
     /// <exception cref="NotSupportedException">The reservation exceeds the carrier budget.</exception>
-    private static void ReserveText(ref long reserved, string? value) => Reserve(ref reserved, 4 + (long)(value?.Length ?? 0) * 6);
+    private static void ReserveText(ref long reserved, string? value)
+    {
+        Reserve(ref reserved, 4 + (long)(value?.Length ?? 0) * 6);
+    }
 
     /// <summary>Adds a bounded metadata reservation without truncating any source field.</summary>
     /// <param name="reserved">The running reservation, bounded after every addition.</param>
@@ -345,46 +378,63 @@ internal static class ModelGltfCarriers
             SceneElementKind.Camera => source.Cameras.Count,
             _ => throw new ArgumentException("The fidelity target domain is unknown.", nameof(target))
         };
-        if (target.Index is { } index && index >= count ||
-            target.PrimitiveIndex is { } primitive && primitive >= source.Meshes[target.Index!.Value].Primitives.Count ||
-            target.MorphTargetIndex is { } morph && morph >= source.Meshes[target.Index!.Value].Primitives[target.PrimitiveIndex!.Value].MorphTargets.Count)
+        if ((target.Index is { } index && index >= count) ||
+            (target.PrimitiveIndex is { } primitive &&
+             primitive >= source.Meshes[target.Index!.Value].Primitives.Count) ||
+            (target.MorphTargetIndex is { } morph && morph >= source.Meshes[target.Index!.Value]
+                .Primitives[target.PrimitiveIndex!.Value].MorphTargets.Count))
             throw new ArgumentException("A fidelity target is outside the original document.", nameof(target));
     }
 
     /// <summary>Serializes source scale declarations without inventing meters for an undeclared source.</summary>
     /// <param name="units">Optional source units.</param>
     /// <returns>A small declaration object independent of output geometry scaling.</returns>
-    private static JsonObject Units(SceneUnits? units) => new()
+    private static JsonObject Units(SceneUnits? units)
     {
-        ["scope"] = "SourceDeclaration", ["metersPerUnit"] = units?.MetersPerUnit,
-        ["provenance"] = (units?.Provenance ?? SceneValueProvenance.Unknown).ToString(), ["evidence"] = units?.Evidence
-    };
+        return new JsonObject
+        {
+            ["scope"] = "SourceDeclaration", ["metersPerUnit"] = units?.MetersPerUnit,
+            ["provenance"] = (units?.Provenance ?? SceneValueProvenance.Unknown).ToString(),
+            ["evidence"] = units?.Evidence
+        };
+    }
 
     /// <summary>Serializes exact source directions without normalizing or inferring absent axes.</summary>
     /// <param name="basis">Optional source basis.</param>
     /// <returns>Source coordinate declarations and explicit unknown provenance where absent.</returns>
-    private static JsonObject Basis(SceneSourceBasis? basis) => new()
+    private static JsonObject Basis(SceneSourceBasis? basis)
     {
-        ["scope"] = "SourceDeclaration", ["up"] = Vector(basis?.Up), ["forward"] = Vector(basis?.Forward),
-        ["right"] = Vector(basis?.Right), ["handedness"] = (basis?.Handedness ?? SceneHandedness.Unknown).ToString(),
-        ["normalizedByReader"] = basis?.NormalizedByReader,
-        ["provenance"] = (basis?.Provenance ?? SceneValueProvenance.Unknown).ToString(), ["evidence"] = basis?.Evidence
-    };
+        return new JsonObject
+        {
+            ["scope"] = "SourceDeclaration", ["up"] = Vector(basis?.Up), ["forward"] = Vector(basis?.Forward),
+            ["right"] = Vector(basis?.Right),
+            ["handedness"] = (basis?.Handedness ?? SceneHandedness.Unknown).ToString(),
+            ["normalizedByReader"] = basis?.NormalizedByReader,
+            ["provenance"] = (basis?.Provenance ?? SceneValueProvenance.Unknown).ToString(),
+            ["evidence"] = basis?.Evidence
+        };
+    }
 
     /// <summary>Checks for a typed source billboard or a declared legacy presentation policy without guessing native kinds.</summary>
     /// <param name="node">The original indexed node.</param>
     /// <returns>Whether a billboard declaration needs a metadata carrier.</returns>
-    private static bool HasBillboard(SceneNode node) => node.Billboard is not null ||
-        node.Presentation?.Billboard is not (null or SceneBillboardMode.None);
+    private static bool HasBillboard(SceneNode node)
+    {
+        return node.Billboard is not null ||
+               node.Presentation?.Billboard is not (null or SceneBillboardMode.None);
+    }
 
     /// <summary>Retains exact billboard declarations separately from the static transforms drawn by generic GLB viewers.</summary>
     /// <param name="source">The original document defining node identities and source coordinates.</param>
     /// <param name="evidence">The deterministic exact-text interning decision.</param>
     /// <param name="cancellationToken">Cancellation observed for each node.</param>
     /// <returns>A source-indexed carrier, or null when no billboard is declared.</returns>
-    /// <remarks>Source pivots, directions and raw modes are not normalized, scaled or interpreted. Legacy
-    /// normalized presentation remains a distinct declaration and does not invent absent source state.</remarks>
-    private static JsonObject? Billboards(ModelDocument source, ModelGltfBillboardEvidence evidence, CancellationToken cancellationToken)
+    /// <remarks>
+    ///     Source pivots, directions and raw modes are not normalized, scaled or interpreted. Legacy
+    ///     normalized presentation remains a distinct declaration and does not invent absent source state.
+    /// </remarks>
+    private static JsonObject? Billboards(ModelDocument source, ModelGltfBillboardEvidence evidence,
+        CancellationToken cancellationToken)
     {
         JsonArray? nodes = null;
         for (var index = 0; index < source.Nodes.Count; index++)
@@ -397,13 +447,16 @@ internal static class ModelGltfCarriers
             {
                 ["sourceNodeIndex"] = index,
                 ["source"] = node.Billboard is { } billboard ? BillboardSource(billboard, evidence) : null,
-                ["presentation"] = node.Presentation is { } presentation ? new JsonObject
-                {
-                    ["coordinateConvention"] = "YUpZFront",
-                    ["billboard"] = presentation.Billboard.ToString(), ["isSky"] = presentation.IsSky
-                } : null
+                ["presentation"] = node.Presentation is { } presentation
+                    ? new JsonObject
+                    {
+                        ["coordinateConvention"] = "YUpZFront",
+                        ["billboard"] = presentation.Billboard.ToString(), ["isSky"] = presentation.IsSky
+                    }
+                    : null
             });
         }
+
         if (nodes is null) return null;
         var result = new JsonObject { ["scope"] = "SourceDeclarations", ["nodes"] = nodes };
         if (evidence.HasReferences)
@@ -411,6 +464,7 @@ internal static class ModelGltfCarriers
             result["schemaVersion"] = 2;
             result["evidence"] = evidence.ToJson(cancellationToken);
         }
+
         return result;
     }
 
@@ -450,6 +504,7 @@ internal static class ModelGltfCarriers
             evidence.Write(sourceScale, "evidence", scale.Evidence);
             result["sourceScale"] = sourceScale;
         }
+
         return result;
     }
 
@@ -460,7 +515,8 @@ internal static class ModelGltfCarriers
     /// <returns>Source-ordered declarations with explicitly source-relative node indices.</returns>
     /// <exception cref="ArgumentException">A layer member is outside the source node domain.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
-    private static JsonObject Layers(ModelDocument source, ModelGltfLayerPlan? plan, CancellationToken cancellationToken)
+    private static JsonObject Layers(ModelDocument source, ModelGltfLayerPlan? plan,
+        CancellationToken cancellationToken)
     {
         var layers = new JsonArray();
         for (var index = 0; index < source.LayerSets.Count; index++)
@@ -471,9 +527,11 @@ internal static class ModelGltfCarriers
             foreach (var member in layer.Members)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (member >= source.Nodes.Count) throw new ArgumentException("A layer member is outside the source document.", nameof(source));
+                if (member >= source.Nodes.Count)
+                    throw new ArgumentException("A layer member is outside the source document.", nameof(source));
                 members.Add(JsonValue.Create(member));
             }
+
             layers.Add(new JsonObject
             {
                 ["sourceIndex"] = index, ["id"] = layer.Id, ["label"] = layer.Label,
@@ -481,6 +539,7 @@ internal static class ModelGltfCarriers
                 ["sourceKind"] = layer.SourceKind, ["exclusiveGroup"] = layer.ExclusiveGroup
             });
         }
+
         var result = new JsonObject { ["scope"] = "SourceDeclarations", ["layers"] = layers };
         if (plan is not null) result["outputSelection"] = LayerSelection(plan, cancellationToken);
         return result;
@@ -499,6 +558,7 @@ internal static class ModelGltfCarriers
             cancellationToken.ThrowIfCancellationRequested();
             ids.Add(JsonValue.Create(id));
         }
+
         var scenes = new JsonArray();
         for (var index = 0; index < plan.Scenes.Count; index++)
         {
@@ -510,18 +570,21 @@ internal static class ModelGltfCarriers
                 cancellationToken.ThrowIfCancellationRequested();
                 selected.Add(JsonValue.Create(id));
             }
+
             var roots = new JsonArray();
             foreach (var root in scene.RootNodeIndices)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 roots.Add(JsonValue.Create(root));
             }
+
             scenes.Add(new JsonObject
             {
                 ["outputSceneIndex"] = index, ["sourceSceneIndex"] = scene.SourceSceneIndex,
                 ["layerId"] = scene.LayerId, ["selectedLayerIds"] = selected, ["sourceRootNodeIndices"] = roots
             });
         }
+
         return new JsonObject { ["mode"] = plan.Selection.Mode.ToString(), ["ids"] = ids, ["scenes"] = scenes };
     }
 
@@ -531,7 +594,8 @@ internal static class ModelGltfCarriers
     /// <param name="cancellationToken">Cancellation checked for each candidate.</param>
     /// <returns>A material-index-ordered array, without native states or material extras.</returns>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
-    private static JsonArray RenderStates(ModelDocument source, IReadOnlyList<ModelFidelityRow> rows, CancellationToken cancellationToken)
+    private static JsonArray RenderStates(ModelDocument source, IReadOnlyList<ModelFidelityRow> rows,
+        CancellationToken cancellationToken)
     {
         var result = new JsonArray();
         var emitted = new HashSet<int>();
@@ -541,76 +605,111 @@ internal static class ModelGltfCarriers
             if (row.Target.Kind != SceneElementKind.Material || row.Outcome != ModelFidelityOutcome.Degraded) continue;
             var index = row.Target.Index!.Value;
             if (!emitted.Add(index) || source.Materials[index].RenderState is not { } state) continue;
-            result.Add(new JsonObject { ["target"] = Target(row.Target), ["scope"] = "SourceDeclaration", ["state"] = RenderState(state) });
+            result.Add(new JsonObject
+                { ["target"] = Target(row.Target), ["scope"] = "SourceDeclaration", ["state"] = RenderState(state) });
         }
+
         return result;
     }
 
     /// <summary>Serializes a fixed typed render-state schema; future source metadata is not automatically admitted.</summary>
     /// <param name="state">The immutable source raster/shader declarations.</param>
     /// <returns>Explicit fields, retaining null declarations independently from disabled state.</returns>
-    private static JsonObject RenderState(SceneRenderState state) => new()
+    private static JsonObject RenderState(SceneRenderState state)
     {
-        ["blend"] = state.Blend is { } blend ? new JsonObject
+        return new JsonObject
         {
-            ["enabled"] = blend.Enabled, ["colorEquation"] = Equation(blend.ColorEquation), ["alphaEquation"] = Equation(blend.AlphaEquation)
-        } : null,
-        ["alphaTest"] = state.AlphaTest is { } alpha ? new JsonObject
-        {
-            ["enabled"] = alpha.Enabled, ["compare"] = alpha.Compare.ToString(), ["reference"] = alpha.Reference, ["rawReference"] = alpha.RawReference
-        } : null,
-        ["depth"] = state.Depth is { } depth ? new JsonObject
-        {
-            ["test"] = depth.Test, ["write"] = depth.Write, ["compare"] = depth.Compare.ToString(),
-            ["constantBias"] = depth.ConstantBias, ["slopeBias"] = depth.SlopeBias
-        } : null,
-        ["stencil"] = state.Stencil is { } stencil ? new JsonObject
-        {
-            ["drawMode"] = stencil.DrawMode.ToString(), ["test"] = StencilTest(stencil.Test)
-        } : null,
-        ["cull"] = state.Cull?.ToString(), ["frontFace"] = state.FrontFace?.ToString(),
-        ["drawOrder"] = state.DrawOrder is { } order ? new JsonObject { ["priority"] = order.Priority, ["sort"] = order.Sort.ToString() } : null,
-        ["vertexColorUse"] = state.VertexColorUse is { } color ? new JsonObject
-        {
-            ["source"] = color.Source.ToString(), ["lighting"] = color.Lighting.ToString(),
-            ["neutralScale"] = Vector(color.NeutralScale), ["useAlphaForOpacity"] = color.UseAlphaForOpacity
-        } : null,
-        ["viewAngleOpacity"] = state.ViewAngleOpacity is { } opacity ? new JsonObject
-        {
-            ["startCosine"] = opacity.StartCosine, ["stopCosine"] = opacity.StopCosine,
-            ["startOpacity"] = opacity.StartOpacity, ["stopOpacity"] = opacity.StopOpacity,
-            ["absoluteDot"] = opacity.AbsoluteDot, ["enabled"] = opacity.Enabled,
-            ["degenerateSpanTolerance"] = opacity.DegenerateSpanTolerance, ["degenerateWeight"] = opacity.DegenerateWeight,
-            ["provenance"] = opacity.Provenance.ToString(), ["evidence"] = opacity.Evidence
-        } : null
-    };
+            ["blend"] = state.Blend is { } blend
+                ? new JsonObject
+                {
+                    ["enabled"] = blend.Enabled, ["colorEquation"] = Equation(blend.ColorEquation),
+                    ["alphaEquation"] = Equation(blend.AlphaEquation)
+                }
+                : null,
+            ["alphaTest"] = state.AlphaTest is { } alpha
+                ? new JsonObject
+                {
+                    ["enabled"] = alpha.Enabled, ["compare"] = alpha.Compare.ToString(),
+                    ["reference"] = alpha.Reference, ["rawReference"] = alpha.RawReference
+                }
+                : null,
+            ["depth"] = state.Depth is { } depth
+                ? new JsonObject
+                {
+                    ["test"] = depth.Test, ["write"] = depth.Write, ["compare"] = depth.Compare.ToString(),
+                    ["constantBias"] = depth.ConstantBias, ["slopeBias"] = depth.SlopeBias
+                }
+                : null,
+            ["stencil"] = state.Stencil is { } stencil
+                ? new JsonObject
+                {
+                    ["drawMode"] = stencil.DrawMode.ToString(), ["test"] = StencilTest(stencil.Test)
+                }
+                : null,
+            ["cull"] = state.Cull?.ToString(), ["frontFace"] = state.FrontFace?.ToString(),
+            ["drawOrder"] = state.DrawOrder is { } order
+                ? new JsonObject { ["priority"] = order.Priority, ["sort"] = order.Sort.ToString() }
+                : null,
+            ["vertexColorUse"] = state.VertexColorUse is { } color
+                ? new JsonObject
+                {
+                    ["source"] = color.Source.ToString(), ["lighting"] = color.Lighting.ToString(),
+                    ["neutralScale"] = Vector(color.NeutralScale), ["useAlphaForOpacity"] = color.UseAlphaForOpacity
+                }
+                : null,
+            ["viewAngleOpacity"] = state.ViewAngleOpacity is { } opacity
+                ? new JsonObject
+                {
+                    ["startCosine"] = opacity.StartCosine, ["stopCosine"] = opacity.StopCosine,
+                    ["startOpacity"] = opacity.StartOpacity, ["stopOpacity"] = opacity.StopOpacity,
+                    ["absoluteDot"] = opacity.AbsoluteDot, ["enabled"] = opacity.Enabled,
+                    ["degenerateSpanTolerance"] = opacity.DegenerateSpanTolerance,
+                    ["degenerateWeight"] = opacity.DegenerateWeight,
+                    ["provenance"] = opacity.Provenance.ToString(), ["evidence"] = opacity.Evidence
+                }
+                : null
+        };
+    }
 
     /// <summary>Serializes both affine terms of a blend equation without reducing it to a named blend mode.</summary>
     /// <param name="equation">The exact typed equation.</param>
     /// <returns>The factors, operation and final clamping declaration.</returns>
-    private static JsonObject Equation(SceneBlendEquation equation) => new()
+    private static JsonObject Equation(SceneBlendEquation equation)
     {
-        ["sourceFactor"] = Term(equation.SourceFactor), ["destinationFactor"] = Term(equation.DestinationFactor),
-        ["operation"] = equation.Operation.ToString(), ["clamp"] = equation.Clamp
-    };
+        return new JsonObject
+        {
+            ["sourceFactor"] = Term(equation.SourceFactor), ["destinationFactor"] = Term(equation.DestinationFactor),
+            ["operation"] = equation.Operation.ToString(), ["clamp"] = equation.Clamp
+        };
+    }
 
     /// <summary>Retains a blend factor's signed constants, scale and input expression.</summary>
     /// <param name="term">The immutable affine factor.</param>
     /// <returns>The exact component values and typed input selector.</returns>
-    private static JsonObject Term(SceneBlendTerm term) => new()
+    private static JsonObject Term(SceneBlendTerm term)
     {
-        ["constant"] = Vector(term.Constant), ["scale"] = Vector(term.Scale), ["input"] = term.Input.ToString()
-    };
+        return new JsonObject
+        {
+            ["constant"] = Vector(term.Constant), ["scale"] = Vector(term.Scale), ["input"] = term.Input.ToString()
+        };
+    }
 
     /// <summary>Retains stencil masks and operations without narrowing their unsigned source width.</summary>
     /// <param name="test">The optional source test.</param>
     /// <returns>The typed state, or null when undeclared.</returns>
-    private static JsonObject? StencilTest(SceneStencilTest? test) => test is null ? null : new JsonObject
+    private static JsonObject? StencilTest(SceneStencilTest? test)
     {
-        ["enabled"] = test.Enabled, ["compare"] = test.Compare.ToString(), ["reference"] = test.Reference,
-        ["readMask"] = test.ReadMask, ["writeMask"] = test.WriteMask, ["failOperation"] = test.FailOperation.ToString(),
-        ["depthFailOperation"] = test.DepthFailOperation.ToString(), ["passOperation"] = test.PassOperation.ToString()
-    };
+        return test is null
+            ? null
+            : new JsonObject
+            {
+                ["enabled"] = test.Enabled, ["compare"] = test.Compare.ToString(), ["reference"] = test.Reference,
+                ["readMask"] = test.ReadMask, ["writeMask"] = test.WriteMask,
+                ["failOperation"] = test.FailOperation.ToString(),
+                ["depthFailOperation"] = test.DepthFailOperation.ToString(),
+                ["passOperation"] = test.PassOperation.ToString()
+            };
+    }
 
     /// <summary>Serializes canonically ordered feature rows with exact source targets and explicit pending outcomes.</summary>
     /// <param name="source">The document establishing whether original-input provenance was supplied.</param>
@@ -634,6 +733,7 @@ internal static class ModelGltfCarriers
                 };
             features.Add(feature);
         }
+
         var result = new JsonObject
         {
             ["sourceProvenance"] = source.SourceProvenance is null ? "Unknown" : "ReaderSupplied", ["rows"] = features
@@ -652,6 +752,7 @@ internal static class ModelGltfCarriers
                 cancellationToken.ThrowIfCancellationRequested();
                 ranges.Add(new JsonArray(first, last));
             }
+
             var feature = FidelityRow(group.Row);
             feature.Remove("target");
             feature["targets"] = new JsonObject
@@ -662,6 +763,7 @@ internal static class ModelGltfCarriers
             };
             groups.Add(feature);
         }
+
         result["groups"] = groups;
         return result;
     }
@@ -669,42 +771,59 @@ internal static class ModelGltfCarriers
     /// <summary>Serializes the declaration shared by a singleton or an explicitly grouped target set.</summary>
     /// <param name="row">The exact declaration, whose observed bound is a maximum only for a summarized group.</param>
     /// <returns>Fresh row JSON; grouped serialization replaces its representative target with an explicit target set.</returns>
-    private static JsonObject FidelityRow(ModelFidelityRow row) => new()
+    private static JsonObject FidelityRow(ModelFidelityRow row)
     {
-        ["target"] = Target(row.Target), ["featureId"] = row.FeatureId, ["outcome"] = row.Outcome?.ToString() ?? "Pending",
-        ["reasonCode"] = row.ReasonCode, ["description"] = row.Description,
-        ["bounds"] = row.Bounds is { } bounds ? new JsonObject
+        return new JsonObject
         {
-            ["domain"] = bounds.Domain, ["unit"] = bounds.Unit, ["maximumError"] = bounds.MaximumError,
-            ["observedError"] = bounds.ObservedError
-        } : null
-    };
+            ["target"] = Target(row.Target), ["featureId"] = row.FeatureId,
+            ["outcome"] = row.Outcome?.ToString() ?? "Pending",
+            ["reasonCode"] = row.ReasonCode, ["description"] = row.Description,
+            ["bounds"] = row.Bounds is { } bounds
+                ? new JsonObject
+                {
+                    ["domain"] = bounds.Domain, ["unit"] = bounds.Unit, ["maximumError"] = bounds.MaximumError,
+                    ["observedError"] = bounds.ObservedError
+                }
+                : null
+        };
+    }
 
     /// <summary>Resolves only the fixed normal-provenance feature to its exact original primitive declaration.</summary>
     /// <param name="source">The original source defining validated primitive targets.</param>
     /// <param name="row">A source-indexed fidelity row already checked by the metadata reservation.</param>
     /// <returns>The small typed provenance record, or null for any other feature.</returns>
-    private static SceneNormalProvenance? NormalProvenance(ModelDocument source, ModelFidelityRow row) =>
-        row.Target.Kind == SceneElementKind.Primitive && row.FeatureId == "geometry/source-normal-provenance"
+    private static SceneNormalProvenance? NormalProvenance(ModelDocument source, ModelFidelityRow row)
+    {
+        return row.Target.Kind == SceneElementKind.Primitive && row.FeatureId == "geometry/source-normal-provenance"
             ? source.Meshes[row.Target.Index!.Value].Primitives[row.Target.PrimitiveIndex!.Value].NormalProvenance
             : null;
+    }
 
     /// <summary>Serializes an original document target without substituting names for its nested identity.</summary>
     /// <param name="target">The validated source target.</param>
     /// <returns>A fixed-key identity object with null inapplicable indices.</returns>
-    private static JsonObject Target(SceneElementRef target) => new()
+    private static JsonObject Target(SceneElementRef target)
     {
-        ["kind"] = target.Kind.ToString(), ["index"] = target.Index,
-        ["primitiveIndex"] = target.PrimitiveIndex, ["morphTargetIndex"] = target.MorphTargetIndex
-    };
+        return new JsonObject
+        {
+            ["kind"] = target.Kind.ToString(), ["index"] = target.Index,
+            ["primitiveIndex"] = target.PrimitiveIndex, ["morphTargetIndex"] = target.MorphTargetIndex
+        };
+    }
 
     /// <summary>Serializes an optional direction in explicit XYZ order.</summary>
     /// <param name="value">A source direction, or an unknown direction.</param>
     /// <returns>Three unchanged components, or null.</returns>
-    private static JsonArray? Vector(Vector3? value) => value is { } actual ? new JsonArray(actual.X, actual.Y, actual.Z) : null;
+    private static JsonArray? Vector(Vector3? value)
+    {
+        return value is { } actual ? new JsonArray(actual.X, actual.Y, actual.Z) : null;
+    }
 
     /// <summary>Serializes a source coefficient in explicit RGBA order.</summary>
     /// <param name="value">The exact finite component coefficients.</param>
     /// <returns>Four unchanged components.</returns>
-    private static JsonArray Vector(Vector4 value) => new(value.X, value.Y, value.Z, value.W);
+    private static JsonArray Vector(Vector4 value)
+    {
+        return new JsonArray(value.X, value.Y, value.Z, value.W);
+    }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -13,9 +14,12 @@ public static class ModelPackageTextFormatter
     /// <param name="result">The completed operation result; no source or package is reopened.</param>
     /// <param name="cancellationToken">Cancels between fields and during bounded escaped text output.</param>
     /// <exception cref="OperationCanceledException">Formatting was canceled; previously written text remains.</exception>
-    /// <remarks>Source names and diagnostic controls are escaped. A published zip only establishes package creation;
-    /// its planned Blender rows are not proof of a successful import, encoded .blend file or rendered parity.</remarks>
-    public static void Write(TextWriter output, ModelPackageResult result, CancellationToken cancellationToken = default)
+    /// <remarks>
+    ///     Source names and diagnostic controls are escaped. A published zip only establishes package creation;
+    ///     its planned Blender rows are not proof of a successful import, encoded .blend file or rendered parity.
+    /// </remarks>
+    public static void Write(TextWriter output, ModelPackageResult result,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(result);
@@ -28,13 +32,17 @@ public static class ModelPackageTextFormatter
         if (result.PlannedFidelity is { } fidelity)
         {
             var counts = Enum.GetValues<ModelFidelityOutcome>().Select(outcome =>
-                outcome.ToString().ToLowerInvariant() + " " + fidelity.Count(outcome).ToString(CultureInfo.InvariantCulture));
+                outcome.ToString().ToLowerInvariant() + " " +
+                fidelity.Count(outcome).ToString(CultureInfo.InvariantCulture));
             Line(output, "plannedFidelity", string.Join(", ", counts) + ", pending " +
-                fidelity.PendingCount.ToString(CultureInfo.InvariantCulture), cancellationToken);
+                                            fidelity.PendingCount.ToString(CultureInfo.InvariantCulture),
+                cancellationToken);
         }
+
         if (result.Reason is not null) Line(output, "reason", result.Reason, cancellationToken);
         if (result.CleanupFailure is not null) Line(output, "cleanupFailure", result.CleanupFailure, cancellationToken);
-        if (result.ExitCode != 0) Line(output, "exitCode", result.ExitCode.ToString(CultureInfo.InvariantCulture), cancellationToken);
+        if (result.ExitCode != 0)
+            Line(output, "exitCode", result.ExitCode.ToString(CultureInfo.InvariantCulture), cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
     }
 

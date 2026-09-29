@@ -1,8 +1,10 @@
 namespace Slfx77.Multitool.Core.Inspection;
 
 /// <summary>Constant-scratch analytic cylinder-footprint tests adapted from Bethesda's horizontal walk collision.</summary>
-/// <remarks>All positions are binary64 and relative to the eye. Degeneracy uses exact zero; the entering test has
-/// only a dimensionless rounding allowance, never a fixed document-unit length threshold.</remarks>
+/// <remarks>
+///     All positions are binary64 and relative to the eye. Degeneracy uses exact zero; the entering test has
+///     only a dimensionless rounding allowance, never a fixed document-unit length threshold.
+/// </remarks>
 internal static class SceneWalkGeometry
 {
     /// <summary>Admits floor faces at most sixty degrees from horizontal, including the shared wall/ground overlap.</summary>
@@ -29,7 +31,8 @@ internal static class SceneWalkGeometry
         double minimumHeight, double maximumHeight, SceneWalkVector start, SceneWalkVector move, double radius,
         out double time, out SceneWalkVector normal)
     {
-        time = double.PositiveInfinity; normal = default;
+        time = double.PositiveInfinity;
+        normal = default;
         var face = SceneWalkVector.Cross(b - a, c - a);
         var lengthSquared = face.LengthSquared;
         if (lengthSquared == 0 || 2 * face.Z * face.Z >= lengthSquared ||
@@ -37,7 +40,9 @@ internal static class SceneWalkGeometry
             return false;
         Span<SceneWalkVector> first = stackalloc SceneWalkVector[6];
         Span<SceneWalkVector> second = stackalloc SceneWalkVector[6];
-        first[0] = a; first[1] = b; first[2] = c;
+        first[0] = a;
+        first[1] = b;
+        first[2] = c;
         var count = Clip(first[..3], second, minimumHeight, true);
         if (count < 2) return false;
         count = Clip(second[..count], first, maximumHeight, false);
@@ -46,10 +51,13 @@ internal static class SceneWalkGeometry
         {
             var point = first[index];
             var next = first[(index + 1) % count];
-            if (!TrySegment(start, move, radius, new(point.X, point.Y, 0), new(next.X, next.Y, 0),
+            if (!TrySegment(start, move, radius, new SceneWalkVector(point.X, point.Y, 0),
+                    new SceneWalkVector(next.X, next.Y, 0),
                     out var candidate, out var candidateNormal) || candidate >= time) continue;
-            time = candidate; normal = candidateNormal;
+            time = candidate;
+            normal = candidateNormal;
         }
+
         return double.IsFinite(time);
     }
 
@@ -66,11 +74,14 @@ internal static class SceneWalkGeometry
             {
                 var fraction = Math.Clamp((plane - previous.Z) / (current.Z - previous.Z), 0, 1);
                 var point = previous + (current - previous) * fraction;
-                output[count++] = new(point.X, point.Y, plane);
+                output[count++] = new SceneWalkVector(point.X, point.Y, plane);
             }
+
             if (inside) output[count++] = current;
-            previous = current; previousInside = inside;
+            previous = current;
+            previousInside = inside;
         }
+
         return count;
     }
 
@@ -78,7 +89,8 @@ internal static class SceneWalkGeometry
     private static bool TrySegment(SceneWalkVector start, SceneWalkVector move, double radius,
         SceneWalkVector a, SceneWalkVector b, out double time, out SceneWalkVector normal)
     {
-        time = double.PositiveInfinity; normal = default;
+        time = double.PositiveInfinity;
+        normal = default;
         var edge = b - a;
         var squared = edge.LengthSquared;
         if (squared == 0)
@@ -86,6 +98,7 @@ internal static class SceneWalkGeometry
             TestEndpoint(start, move, radius, a, ref time, ref normal);
             return double.IsFinite(time);
         }
+
         var length = Math.Sqrt(squared);
         var tangent = edge * (1 / length);
         var side = new SceneWalkVector(-tangent.Y, tangent.X, 0);
@@ -95,23 +108,33 @@ internal static class SceneWalkGeometry
         if (initial.LengthSquared <= radius * radius)
         {
             var initialNormal = initial.LengthSquared > 0 ? initial.Normalized() : side;
-            if (initial.LengthSquared == 0 && SceneWalkVector.Dot(move, initialNormal) > 0) initialNormal = initialNormal * -1;
-            if (Entering(move, initialNormal)) { time = 0; normal = initialNormal; }
+            if (initial.LengthSquared == 0 && SceneWalkVector.Dot(move, initialNormal) > 0)
+                initialNormal = initialNormal * -1;
+            if (Entering(move, initialNormal))
+            {
+                time = 0;
+                normal = initialNormal;
+            }
         }
+
         var signedDistance = SceneWalkVector.Dot(relative, side);
         var signedVelocity = SceneWalkVector.Dot(move, side);
         if (signedVelocity != 0)
         {
-            TestSide(start, move, a, tangent, length, side, radius, signedDistance, signedVelocity, ref time, ref normal);
-            TestSide(start, move, a, tangent, length, side * -1, -radius, signedDistance, signedVelocity, ref time, ref normal);
+            TestSide(start, move, a, tangent, length, side, radius, signedDistance, signedVelocity, ref time,
+                ref normal);
+            TestSide(start, move, a, tangent, length, side * -1, -radius, signedDistance, signedVelocity, ref time,
+                ref normal);
         }
+
         TestEndpoint(start, move, radius, a, ref time, ref normal);
         TestEndpoint(start, move, radius, b, ref time, ref normal);
         return double.IsFinite(time);
     }
 
     /// <summary>Checks entry through one offset side line only where its point projects onto the original segment.</summary>
-    private static void TestSide(SceneWalkVector start, SceneWalkVector move, SceneWalkVector a, SceneWalkVector tangent,
+    private static void TestSide(SceneWalkVector start, SceneWalkVector move, SceneWalkVector a,
+        SceneWalkVector tangent,
         double length, SceneWalkVector normal, double target, double distance, double velocity,
         ref double bestTime, ref SceneWalkVector bestNormal)
     {
@@ -119,11 +142,16 @@ internal static class SceneWalkGeometry
         if (time < 0 || time > 1 || time >= bestTime || !Entering(move, normal)) return;
         var along = SceneWalkVector.Dot(start - a + move * time, tangent);
         if (along < 0 || along > length) return;
-        bestTime = time; bestNormal = normal;
+        bestTime = time;
+        bestNormal = normal;
     }
 
-    /// <summary>Solves endpoint entry using perpendicular distance, avoiding cancellation in a long sweep's quadratic discriminant.</summary>
-    private static void TestEndpoint(SceneWalkVector start, SceneWalkVector move, double radius, SceneWalkVector endpoint,
+    /// <summary>
+    ///     Solves endpoint entry using perpendicular distance, avoiding cancellation in a long sweep's quadratic
+    ///     discriminant.
+    /// </summary>
+    private static void TestEndpoint(SceneWalkVector start, SceneWalkVector move, double radius,
+        SceneWalkVector endpoint,
         ref double bestTime, ref SceneWalkVector bestNormal)
     {
         var length = Math.Sqrt(move.LengthSquared);
@@ -134,9 +162,15 @@ internal static class SceneWalkGeometry
         if (initialSquared <= radius * radius)
         {
             var initialNormal = initialSquared > 0 ? relative.Normalized() : direction * -1;
-            if (Entering(move, initialNormal) && bestTime > 0) { bestTime = 0; bestNormal = initialNormal; }
+            if (Entering(move, initialNormal) && bestTime > 0)
+            {
+                bestTime = 0;
+                bestNormal = initialNormal;
+            }
+
             return;
         }
+
         var along = SceneWalkVector.Dot(relative, direction);
         var perpendicular = relative.X * direction.Y - relative.Y * direction.X;
         var discriminant = radius * radius - perpendicular * perpendicular;
@@ -147,12 +181,15 @@ internal static class SceneWalkGeometry
         var time = distance / length;
         if (time >= bestTime) return;
         var normal = (new SceneWalkVector(direction.Y * perpendicular, -direction.X * perpendicular, 0) -
-            direction * halfChord).Normalized();
+                      direction * halfChord).Normalized();
         if (!Entering(move, normal)) return;
-        bestTime = time; bestNormal = normal;
+        bestTime = time;
+        bestNormal = normal;
     }
 
     /// <summary>Ignores only angular rounding noise at tangency; the allowance scales with the requested movement length.</summary>
-    private static bool Entering(SceneWalkVector move, SceneWalkVector normal) =>
-        SceneWalkVector.Dot(move, normal) < -Math.Sqrt(move.LengthSquared) * 1e-14;
+    private static bool Entering(SceneWalkVector move, SceneWalkVector normal)
+    {
+        return SceneWalkVector.Dot(move, normal) < -Math.Sqrt(move.LengthSquared) * 1e-14;
+    }
 }

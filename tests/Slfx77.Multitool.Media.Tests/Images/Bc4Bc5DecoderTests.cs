@@ -28,7 +28,10 @@ public sealed class Bc4Bc5DecoderTests
         Assert.Equal(original, source);
     }
 
-    /// <summary>Red and green use distinct endpoint palettes and independently packed selector words without exchanging channels.</summary>
+    /// <summary>
+    ///     Red and green use distinct endpoint palettes and independently packed selector words without exchanging
+    ///     channels.
+    /// </summary>
     [Fact]
     public void Bc5KeepsIndependentRedAndGreenPaletteAndSelectorState()
     {
@@ -76,7 +79,7 @@ public sealed class Bc4Bc5DecoderTests
         source.AddRange(Convert.FromHexString("0404000000000000"));
         if (format == Bc4Bc5Format.Bc5Unorm) source.AddRange(Convert.FromHexString("0E0E000000000000"));
         byte[] red = [1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 3, 3, 3, 3, 4];
-        byte[] green = format == Bc4Bc5Format.Bc5Unorm
+        var green = format == Bc4Bc5Format.Bc5Unorm
             ? [11, 11, 11, 11, 12, 11, 11, 11, 11, 12, 11, 11, 11, 11, 12, 11, 11, 11, 11, 12, 13, 13, 13, 13, 14]
             : new byte[25];
 
@@ -86,7 +89,10 @@ public sealed class Bc4Bc5DecoderTests
         AssertRawChannels(image, 5, 5, red, green);
     }
 
-    /// <summary>A partial image keeps the first three entries of each stored four-texel row instead of compacting selector bits.</summary>
+    /// <summary>
+    ///     A partial image keeps the first three entries of each stored four-texel row instead of compacting selector
+    ///     bits.
+    /// </summary>
     [Fact]
     public void CroppedBlockKeepsSelectorRowStride()
     {
@@ -98,7 +104,10 @@ public sealed class Bc4Bc5DecoderTests
         AssertRawChannels(image, 3, 3, [231, 14, 200, 138, 107, 76, 231, 14, 200], new byte[9]);
     }
 
-    /// <summary>Encoded length includes complete edge blocks and remains a checked long calculation for huge positive dimensions.</summary>
+    /// <summary>
+    ///     Encoded length includes complete edge blocks and remains a checked long calculation for huge positive
+    ///     dimensions.
+    /// </summary>
     /// <param name="width">The positive image width.</param>
     /// <param name="height">The positive image height.</param>
     /// <param name="format">The explicit block format.</param>
@@ -143,7 +152,8 @@ public sealed class Bc4Bc5DecoderTests
     [InlineData(1, -1)]
     public void NonpositiveDimensionsCannotReachAllocation(int width, int height)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => Bc4Bc5Decoder.GetEncodedLength(width, height, Bc4Bc5Format.Bc4Unorm));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Bc4Bc5Decoder.GetEncodedLength(width, height, Bc4Bc5Format.Bc4Unorm));
         Assert.Throws<ArgumentOutOfRangeException>(() => Bc4Bc5Decoder.Decode([], width, height, Bc4Bc5Format.Bc4Unorm,
             cancellationToken: TestContext.Current.CancellationToken));
     }
@@ -210,7 +220,10 @@ public sealed class Bc4Bc5DecoderTests
         AssertRawChannels(second, 1, 1, [128], [18]);
     }
 
-    /// <summary>Cancellation preserves its original token and prevents allocation or argument admission from publishing pixels.</summary>
+    /// <summary>
+    ///     Cancellation preserves its original token and prevents allocation or argument admission from publishing
+    ///     pixels.
+    /// </summary>
     [Fact]
     public void PreCanceledDecodePublishesNoImageAndLeavesSourceUnchanged()
     {
@@ -246,6 +259,7 @@ public sealed class Bc4Bc5DecoderTests
             expected[pixel * 4 + 1] = green[pixel];
             expected[pixel * 4 + 3] = byte.MaxValue;
         }
+
         Assert.Equal(expected, image.Pixels.ToArray());
     }
 }

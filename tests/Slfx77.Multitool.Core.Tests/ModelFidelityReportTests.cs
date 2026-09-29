@@ -27,8 +27,10 @@ public sealed class ModelFidelityReportTests
     [InlineData(0.125)]
     public void EstablishedApproximationIncludesExactBoundary(double observedError)
     {
-        var report = new ModelFidelityReport([Row(0, ModelFidelityOutcome.Approximated,
-            new ModelFidelityBounds("output position", "meters", 0.125, observedError))]);
+        var report = new ModelFidelityReport([
+            Row(0, ModelFidelityOutcome.Approximated,
+                new ModelFidelityBounds("output position", "meters", 0.125, observedError))
+        ]);
         Assert.Equal(1, report.Count(ModelFidelityOutcome.Approximated));
         Assert.Equal(0, report.PendingCount);
     }
@@ -80,8 +82,9 @@ public sealed class ModelFidelityReportTests
     {
         var target = new SceneElementRef(SceneElementKind.Material, 0);
         var report = new ModelFidelityReport([
-            new(target, "layer", ModelFidelityOutcome.Exact, "retained", "First feature."),
-            new(target, "Layer", ModelFidelityOutcome.Metadata, "metadata", "Second feature.")]);
+            new ModelFidelityRow(target, "layer", ModelFidelityOutcome.Exact, "retained", "First feature."),
+            new ModelFidelityRow(target, "Layer", ModelFidelityOutcome.Metadata, "metadata", "Second feature.")
+        ]);
 
         Assert.Equal(["layer", "Layer"], report.Rows.Select(row => row.FeatureId));
         Assert.Equal(1, report.Count(ModelFidelityOutcome.Exact));
@@ -94,6 +97,7 @@ public sealed class ModelFidelityReportTests
     {
         var produced = 0;
         var disposed = false;
+
         IEnumerable<ModelFidelityRow> Produce()
         {
             try
@@ -104,7 +108,10 @@ public sealed class ModelFidelityReportTests
                     yield return Row(produced, ModelFidelityOutcome.Exact);
                 }
             }
-            finally { disposed = true; }
+            finally
+            {
+                disposed = true;
+            }
         }
 
         Assert.Throws<ArgumentException>(() => new ModelFidelityReport(Produce()));
@@ -119,6 +126,7 @@ public sealed class ModelFidelityReportTests
         var description = new string('x', 8192);
         var produced = 0;
         var disposed = false;
+
         IEnumerable<ModelFidelityRow> Produce()
         {
             try
@@ -130,11 +138,14 @@ public sealed class ModelFidelityReportTests
                         "f", ModelFidelityOutcome.Exact, "r", description);
                 }
             }
-            finally { disposed = true; }
+            finally
+            {
+                disposed = true;
+            }
         }
 
         Assert.Throws<ArgumentException>(() => new ModelFidelityReport(Produce()));
-        Assert.Equal((32 * 1024 * 1024 / (description.Length + 2)) + 1, produced);
+        Assert.Equal(32 * 1024 * 1024 / (description.Length + 2) + 1, produced);
         Assert.True(disposed);
     }
 
@@ -148,6 +159,7 @@ public sealed class ModelFidelityReportTests
         using var cancellation = new CancellationTokenSource();
         var produced = 0;
         var disposed = false;
+
         IEnumerable<ModelFidelityRow> Produce()
         {
             try
@@ -159,11 +171,16 @@ public sealed class ModelFidelityReportTests
                     yield return Row(produced, ModelFidelityOutcome.Exact);
                 }
             }
-            finally { disposed = true; }
+            finally
+            {
+                disposed = true;
+            }
         }
+
         if (cancelAfter == 0) cancellation.Cancel();
 
-        var error = Assert.ThrowsAny<OperationCanceledException>(() => new ModelFidelityReport(Produce(), cancellation.Token));
+        var error = Assert.ThrowsAny<OperationCanceledException>(() =>
+            new ModelFidelityReport(Produce(), cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Equal(cancelAfter, produced);
         Assert.Equal(cancelAfter != 0, disposed);
@@ -175,6 +192,7 @@ public sealed class ModelFidelityReportTests
     {
         using var cancellation = new CancellationTokenSource();
         var disposed = false;
+
         IEnumerable<ModelFidelityRow> Produce()
         {
             try
@@ -182,18 +200,26 @@ public sealed class ModelFidelityReportTests
                 yield return Row(0, ModelFidelityOutcome.Exact);
                 cancellation.Cancel();
             }
-            finally { disposed = true; }
+            finally
+            {
+                disposed = true;
+            }
         }
 
-        var error = Assert.ThrowsAny<OperationCanceledException>(() => new ModelFidelityReport(Produce(), cancellation.Token));
+        var error = Assert.ThrowsAny<OperationCanceledException>(() =>
+            new ModelFidelityReport(Produce(), cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.True(disposed);
     }
 
     /// <summary>Creates a small uniquely indexed feature with explicit retained or pending reasoning.</summary>
-    /// <param name="index">The exact target node index.</param><param name="outcome">The established outcome or pending state.</param>
-    /// <param name="bounds">Any applicable measured evidence.</param><returns>A valid small fixture row.</returns>
-    private static ModelFidelityRow Row(int index, ModelFidelityOutcome? outcome, ModelFidelityBounds? bounds = null) =>
-        new(new SceneElementRef(SceneElementKind.Node, index), "appearance", outcome, "fixture",
+    /// <param name="index">The exact target node index.</param>
+    /// <param name="outcome">The established outcome or pending state.</param>
+    /// <param name="bounds">Any applicable measured evidence.</param>
+    /// <returns>A valid small fixture row.</returns>
+    private static ModelFidelityRow Row(int index, ModelFidelityOutcome? outcome, ModelFidelityBounds? bounds = null)
+    {
+        return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "appearance", outcome, "fixture",
             outcome is null ? "Awaiting measured evidence." : "Measured fixture handling.", bounds);
+    }
 }

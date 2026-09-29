@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
@@ -21,7 +22,7 @@ public sealed class BlendMatrixNativePrecisionTests
         source[49] = -3;
         source[80] = -123;
         var output = (float[])source.Clone();
-        var precision = Precision(prior: 2E-07);
+        var precision = Precision(2E-07);
         Assert.Throws<NotSupportedException>(() => Validate(times, source));
 
         var error = BlendAnimationMatrixNativePrecision.Apply(times, output, SceneInterpolation.CubicSpline,
@@ -56,11 +57,12 @@ public sealed class BlendMatrixNativePrecisionTests
         var values = CubicValues(2, 1);
         values[32] = 3E-08f;
         var original = (float[])values.Clone();
-        var precision = Precision(prior: 9.8E-07);
+        var precision = Precision(9.8E-07);
         Assert.True(precision.Admits(1.5E-08));
 
         var error = Assert.Throws<NotSupportedException>(() => BlendAnimationMatrixNativePrecision.Apply(
-            times, values, SceneInterpolation.CubicSpline, null, precision, 1.5E-08, TestContext.Current.CancellationToken));
+            times, values, SceneInterpolation.CubicSpline, null, precision, 1.5E-08,
+            TestContext.Current.CancellationToken));
 
         Assert.Contains("aggregate", error.Message, StringComparison.Ordinal);
         Assert.Equal(original, values);
@@ -169,8 +171,11 @@ public sealed class BlendMatrixNativePrecisionTests
     }
 
     /// <summary>Creates an explicit fixed-domain policy without embedding source conversion in the returned clock charge.</summary>
-    private static SceneClockPrecision Precision(double prior = 0) =>
-        new(1E-06, "local matrix components / fixed magnitude", "ratio", 1, false, false, prior);
+    private static SceneClockPrecision Precision(double prior = 0)
+    {
+        return new SceneClockPrecision(1E-06, "local matrix components / fixed magnitude", "ratio", 1, false, false,
+            prior);
+    }
 
     /// <summary>Creates key values with zero incoming and outgoing derivatives.</summary>
     private static float[] CubicValues(int count, float value)

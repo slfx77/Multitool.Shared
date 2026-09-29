@@ -4,8 +4,10 @@ using Slfx77.Multitool.Core.Inspection;
 namespace Slfx77.Multitool.WinUI.Documents;
 
 /// <summary>Retains a native row identity with copied presentation values and exact reference authorization.</summary>
-/// <remarks>The owning UI thread may replace immutable presentation values for the same admitted row topology.
-/// The native row, ordinal and visual role remain stable; this does not make source documents mutable.</remarks>
+/// <remarks>
+///     The owning UI thread may replace immutable presentation values for the same admitted row topology.
+///     The native row, ordinal and visual role remain stable; this does not make source documents mutable.
+/// </remarks>
 internal sealed class StructuredDetailRow
 {
     /// <summary>Creates a row without resolving game objects or acquiring a source owner.</summary>
@@ -21,8 +23,14 @@ internal sealed class StructuredDetailRow
         StructuredDetailRowKind kind, DocumentText text, int index, DocumentText? value = null,
         InspectionTarget? target = null, bool sharedText = false)
     {
-        Owner = owner; Document = document; Kind = kind; Text = text; Index = index;
-        Value = value; Target = target; SharedText = sharedText;
+        Owner = owner;
+        Document = document;
+        Kind = kind;
+        Text = text;
+        Index = index;
+        Value = value;
+        Target = target;
+        SharedText = sharedText;
     }
 
     internal StructuredDetailsView Owner { get; }
@@ -42,7 +50,8 @@ internal sealed class StructuredDetailRow
         ArgumentNullException.ThrowIfNull(replacement);
         if (!ReferenceEquals(Owner, replacement.Owner) || Index != replacement.Index || Kind != replacement.Kind ||
             !Equals(Target, replacement.Target))
-            throw new ArgumentException("Retained detail rows require unchanged presentation topology.", nameof(replacement));
+            throw new ArgumentException("Retained detail rows require unchanged presentation topology.",
+                nameof(replacement));
         Document = replacement.Document;
         Text = replacement.Text;
         Value = replacement.Value;

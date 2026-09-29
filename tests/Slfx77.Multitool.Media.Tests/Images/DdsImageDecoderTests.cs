@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using System.Text;
 using Slfx77.Multitool.Core.Models;
@@ -25,7 +26,7 @@ public sealed class DdsImageDecoderTests
         var bytes = LegacyBlocks(code, 3, 2, Block(compression));
         var original = bytes.ToArray();
 
-        var info = DdsImageDecoder.Inspect(bytes, cancellationToken: TestContext.Current.CancellationToken);
+        var info = DdsImageDecoder.Inspect(bytes, TestContext.Current.CancellationToken);
         var image = DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(3, info.Width);
@@ -59,14 +60,15 @@ public sealed class DdsImageDecoderTests
     {
         var bytes = Dx10(format, 4, 4, Block(compression));
 
-        var info = DdsImageDecoder.Inspect(bytes, cancellationToken: TestContext.Current.CancellationToken);
+        var info = DdsImageDecoder.Inspect(bytes, TestContext.Current.CancellationToken);
         var image = DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(formatId, info.FormatId);
         Assert.Equal(148, info.EncodedOffset);
         Assert.Equal(compression, info.Compression);
         Assert.Equal(srgb ? SceneColorSpace.Srgb : SceneColorSpace.Unknown, info.ColorSpace);
-        Assert.Equal(new byte[] { 255, compression == "BC5" ? (byte)128 : (byte)0, 0, 255 }, image.Pixels[..4].ToArray());
+        Assert.Equal(new byte[] { 255, compression == "BC5" ? (byte)128 : (byte)0, 0, 255 },
+            image.Pixels[..4].ToArray());
     }
 
     /// <summary>Only in-bounds selectors in level zero contribute to BC1 alpha classification.</summary>
@@ -75,23 +77,26 @@ public sealed class DdsImageDecoderTests
     {
         byte[] level = [0, 0, 0, 0, 0xFC, 0xFF, 0xFF, 0xFF];
         var bytes = LegacyBlocks("DXT1", 1, 1, level);
-        Assert.Equal("RGB", DdsImageDecoder.Inspect(bytes, cancellationToken: TestContext.Current.CancellationToken).StoredChannels);
-        Assert.Equal(new byte[] { 0, 0, 0, 255 }, DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray());
+        Assert.Equal("RGB", DdsImageDecoder.Inspect(bytes, TestContext.Current.CancellationToken).StoredChannels);
+        Assert.Equal(new byte[] { 0, 0, 0, 255 },
+            DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray());
         bytes[132] = 0xFF;
-        Assert.Equal("RGBA", DdsImageDecoder.Inspect(bytes, cancellationToken: TestContext.Current.CancellationToken).StoredChannels);
-        Assert.Equal(new byte[] { 0, 0, 0, 0 }, DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray());
+        Assert.Equal("RGBA", DdsImageDecoder.Inspect(bytes, TestContext.Current.CancellationToken).StoredChannels);
+        Assert.Equal(new byte[] { 0, 0, 0, 0 },
+            DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray());
 
         var baseLevel = Block("BC1");
         var lowerLevel = new byte[8];
         lowerLevel[4] = 3;
         var chain = LegacyBlocks("DXT1", 4, 4, [.. baseLevel, .. lowerLevel]);
         Write(chain, 28, 3); // Declares two lower levels, but only one is present.
-        var chainInfo = DdsImageDecoder.Inspect(chain, cancellationToken: TestContext.Current.CancellationToken);
+        var chainInfo = DdsImageDecoder.Inspect(chain, TestContext.Current.CancellationToken);
         Assert.Equal(3u, chainInfo.DeclaredMipCount);
         Assert.False(chainInfo.HasMipCountFlag);
         Assert.Equal(8, chainInfo.EncodedLength);
         Assert.Equal("RGB", chainInfo.StoredChannels);
-        Assert.Equal(64, DdsImageDecoder.Decode(chain, cancellationToken: TestContext.Current.CancellationToken).Pixels.Length);
+        Assert.Equal(64,
+            DdsImageDecoder.Decode(chain, cancellationToken: TestContext.Current.CancellationToken).Pixels.Length);
     }
 
     /// <summary>Packed masks support compact source channels, alpha and byte orders through the shared packed decoder.</summary>
@@ -107,12 +112,13 @@ public sealed class DdsImageDecoderTests
     {
         var bytes = Packed(1, 1, bits, 0x40u | (alpha == 0 ? 0u : 1u), red, green, blue, alpha, Pixel(pixel, bits / 8));
 
-        var info = DdsImageDecoder.Inspect(bytes, cancellationToken: TestContext.Current.CancellationToken);
+        var info = DdsImageDecoder.Inspect(bytes, TestContext.Current.CancellationToken);
         var image = DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(DdsImageFormatIds.RgbMasks, info.FormatId);
         Assert.Equal(alpha == 0 ? "RGB" : "RGBA", info.StoredChannels);
-        Assert.Equal(new byte[] { (byte)expectedRed, (byte)expectedGreen, (byte)expectedBlue, (byte)expectedAlpha }, image.Pixels.ToArray());
+        Assert.Equal(new[] { (byte)expectedRed, (byte)expectedGreen, (byte)expectedBlue, (byte)expectedAlpha },
+            image.Pixels.ToArray());
     }
 
     /// <summary>Luminance replicates into RGB while alpha-only data supplies zero color and its original alpha.</summary>
@@ -126,28 +132,33 @@ public sealed class DdsImageDecoderTests
     {
         var bytes = Packed(1, 1, bits, flags, luminance, 0, 0, alpha, Pixel(pixel, bits / 8));
 
-        Assert.Equal(channels, DdsImageDecoder.Inspect(bytes, cancellationToken: TestContext.Current.CancellationToken).StoredChannels);
-        Assert.Equal(new byte[] { (byte)expectedColor, (byte)expectedColor, (byte)expectedColor, (byte)expectedAlpha },
+        Assert.Equal(channels, DdsImageDecoder.Inspect(bytes, TestContext.Current.CancellationToken).StoredChannels);
+        Assert.Equal(new[] { (byte)expectedColor, (byte)expectedColor, (byte)expectedColor, (byte)expectedAlpha },
             DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray());
     }
 
-    /// <summary>Explicit packed row padding is consumed without affecting neighboring pixels or requiring omitted legacy flags.</summary>
+    /// <summary>
+    ///     Explicit packed row padding is consumed without affecting neighboring pixels or requiring omitted legacy
+    ///     flags.
+    /// </summary>
     [Fact]
     public void RowPitchAndMinimalHeaderFlagsRemainSupported()
     {
         var bytes = Packed(1, 2, 24, 0x40, 0xFF0000, 0xFF00, 0xFF, 0, [3, 2, 1, 0xEE, 6, 5, 4, 0xFF]);
         Write(bytes, 8, 8); // Only DDSD_PITCH; common caps/pixel-format flags are intentionally absent.
         Write(bytes, 20, 4);
-        var info = DdsImageDecoder.Inspect(bytes, cancellationToken: TestContext.Current.CancellationToken);
+        var info = DdsImageDecoder.Inspect(bytes, TestContext.Current.CancellationToken);
         Assert.Equal(4, info.RowPitch);
         Assert.Equal(8, info.EncodedLength);
-        Assert.Equal(new byte[] { 1, 2, 3, 255, 4, 5, 6, 255 }, DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray());
+        Assert.Equal(new byte[] { 1, 2, 3, 255, 4, 5, 6, 255 },
+            DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray());
 
         var compressed = LegacyBlocks("DXT1", 4, 4, Block("BC1"));
         Write(compressed, 8, 0x80000);
         Write(compressed, 20, uint.MaxValue); // An unreliable compressed linear-size field does not define block rows.
-        Assert.Equal(8, DdsImageDecoder.Inspect(compressed, cancellationToken: TestContext.Current.CancellationToken).RowPitch);
-        Assert.Equal(64, DdsImageDecoder.Decode(compressed, cancellationToken: TestContext.Current.CancellationToken).Pixels.Length);
+        Assert.Equal(8, DdsImageDecoder.Inspect(compressed, TestContext.Current.CancellationToken).RowPitch);
+        Assert.Equal(64,
+            DdsImageDecoder.Decode(compressed, cancellationToken: TestContext.Current.CancellationToken).Pixels.Length);
     }
 
     /// <summary>DX10 byte channels preserve UNORM/UINT bytes, BGRA ordering and explicitly absent X-channel alpha.</summary>
@@ -168,10 +179,11 @@ public sealed class DdsImageDecoderTests
         int red, int green, int blue, int alpha)
     {
         var bytes = Dx10(format, 1, 1, new byte[] { 1, 2, 3, 4 }.AsSpan(0, byteCount).ToArray());
-        var info = DdsImageDecoder.Inspect(bytes, cancellationToken: TestContext.Current.CancellationToken);
+        var info = DdsImageDecoder.Inspect(bytes, TestContext.Current.CancellationToken);
         Assert.Equal(channels, info.StoredChannels);
         Assert.Equal(channels.Contains('A'), info.HasAlphaChannel);
-        Assert.Equal(new byte[] { (byte)red, (byte)green, (byte)blue, (byte)alpha }, DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray());
+        Assert.Equal(new[] { (byte)red, (byte)green, (byte)blue, (byte)alpha },
+            DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray());
         Assert.Equal(format is 29 or 91 or 93 ? SceneColorSpace.Srgb : SceneColorSpace.Unknown, info.ColorSpace);
     }
 
@@ -183,7 +195,8 @@ public sealed class DdsImageDecoderTests
     public void Dx10PackedLayoutsPreserveBitfields(uint format, uint pixel, int red, int green, int blue, int alpha)
     {
         var bytes = Dx10(format, 1, 1, Pixel(pixel, 2));
-        Assert.Equal(new byte[] { (byte)red, (byte)green, (byte)blue, (byte)alpha }, DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray());
+        Assert.Equal(new[] { (byte)red, (byte)green, (byte)blue, (byte)alpha },
+            DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray());
     }
 
     /// <summary>Declared alpha meaning remains independent of channel presence and never silently changes stored samples.</summary>
@@ -193,15 +206,21 @@ public sealed class DdsImageDecoderTests
     [InlineData(2u, SceneAlphaMeaning.Premultiplied)]
     [InlineData(3u, SceneAlphaMeaning.Opaque)]
     [InlineData(4u, SceneAlphaMeaning.Auxiliary)]
-    public void Dx10AlphaMeaningIsExplicitAndPremultipliedOrCustomDecodeIsUnsupported(uint alphaMode, SceneAlphaMeaning expected)
+    public void Dx10AlphaMeaningIsExplicitAndPremultipliedOrCustomDecodeIsUnsupported(uint alphaMode,
+        SceneAlphaMeaning expected)
     {
         var bytes = Dx10(28, 1, 1, [1, 2, 3, 4]);
         Write(bytes, 144, alphaMode);
-        var info = DdsImageDecoder.Inspect(bytes, cancellationToken: TestContext.Current.CancellationToken);
+        var info = DdsImageDecoder.Inspect(bytes, TestContext.Current.CancellationToken);
         Assert.Equal(expected, info.AlphaMode);
         Assert.True(info.HasAlphaChannel);
-        if (alphaMode is 2 or 4) Assert.Throws<NotSupportedException>(() => DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken));
-        else Assert.Equal(new byte[] { 1, 2, 3, 4 }, DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray());
+        if (alphaMode is 2 or 4)
+            Assert.Throws<NotSupportedException>(() =>
+                DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken));
+        else
+            Assert.Equal(new byte[] { 1, 2, 3, 4 },
+                DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels
+                    .ToArray());
     }
 
     /// <summary>Typeless, signed, floating-point, BC6 and unknown DXGI storage never fall through to UNORM decoding.</summary>
@@ -221,11 +240,16 @@ public sealed class DdsImageDecoderTests
     public void UnsupportedDxgiLayoutsAreNotReinterpreted(uint format)
     {
         var bytes = Dx10(format, 4, 4, new byte[64]);
-        Assert.Throws<NotSupportedException>(() => DdsImageDecoder.Inspect(bytes, cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Throws<NotSupportedException>(() => DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            DdsImageDecoder.Inspect(bytes, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Unsupported legacy signed and premultiplied forms remain explicit rather than selecting a similar block layout.</summary>
+    /// <summary>
+    ///     Unsupported legacy signed and premultiplied forms remain explicit rather than selecting a similar block
+    ///     layout.
+    /// </summary>
     [Theory]
     [InlineData("BC4S")]
     [InlineData("BC5S")]
@@ -234,7 +258,8 @@ public sealed class DdsImageDecoderTests
     public void UnsupportedLegacyBlocksFailExplicitly(string code)
     {
         var bytes = LegacyBlocks(code, 4, 4, new byte[16]);
-        Assert.Throws<NotSupportedException>(() => DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken));
     }
 
     /// <summary>Cube faces, volume flags and DX10 arrays or dimensions cannot be mistaken for a single 2D surface.</summary>
@@ -252,7 +277,8 @@ public sealed class DdsImageDecoderTests
     {
         var bytes = Dx10(28, 1, 1, [1, 2, 3, 4]);
         Write(bytes, offset, value);
-        Assert.Throws<NotSupportedException>(() => DdsImageDecoder.Inspect(bytes, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            DdsImageDecoder.Inspect(bytes, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Malformed structural fields and insufficient encoded data fail before a decoded array can be allocated.</summary>
@@ -269,10 +295,14 @@ public sealed class DdsImageDecoderTests
     {
         var bytes = Dx10(28, 1, 1, [1, 2, 3, 4]);
         Write(bytes, offset, value);
-        Assert.Throws<InvalidDataException>(() => DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Overlapping, discontiguous, out-of-storage and contradictory-alpha masks are rejected without pixel allocation.</summary>
+    /// <summary>
+    ///     Overlapping, discontiguous, out-of-storage and contradictory-alpha masks are rejected without pixel
+    ///     allocation.
+    /// </summary>
     [Theory]
     [InlineData(96, 0xF800u)]
     [InlineData(92, 0xA800u)]
@@ -282,7 +312,8 @@ public sealed class DdsImageDecoderTests
     {
         var bytes = Packed(1, 1, 16, 0x40, 0xF800, 0x7E0, 0x1F, 0, [0, 0]);
         Write(bytes, offset, value);
-        Assert.Throws<InvalidDataException>(() => DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken));
     }
 
     /// <summary>Inspection retains valid high-precision storage without silently narrowing its samples to RGBA8.</summary>
@@ -290,11 +321,12 @@ public sealed class DdsImageDecoderTests
     public void Luminance16RemainsInspectableWithoutLossyDecode()
     {
         var bytes = Packed(1, 1, 16, 0x20000, 0xFFFF, 0, 0, 0, [0x34, 0x12]);
-        var info = DdsImageDecoder.Inspect(bytes, cancellationToken: TestContext.Current.CancellationToken);
+        var info = DdsImageDecoder.Inspect(bytes, TestContext.Current.CancellationToken);
         Assert.Equal(16, info.BitsPerPixel);
         Assert.Equal("L", info.StoredChannels);
         Assert.Equal(2, info.EncodedLength);
-        Assert.Throws<NotSupportedException>(() => DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken));
     }
 
     /// <summary>Truncation, undersized pitch, invalid budgets and canceled work return no partial image.</summary>
@@ -302,20 +334,27 @@ public sealed class DdsImageDecoderTests
     public void ExtentsBudgetsAndCancellationAreChecked()
     {
         var bytes = LegacyBlocks("DXT1", 4, 4, Block("BC1"));
-        Assert.Throws<InvalidDataException>(() => DdsImageDecoder.Decode(bytes.AsSpan(0, 127), cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => DdsImageDecoder.Decode(bytes.AsSpan(0, bytes.Length - 1), cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => DdsImageDecoder.Decode(bytes, maximumDecodedBytes: 63, cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => DdsImageDecoder.Decode(bytes, maximumDecodedBytes: 0, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsImageDecoder.Decode(bytes.AsSpan(0, 127), cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() => DdsImageDecoder.Decode(bytes.AsSpan(0, bytes.Length - 1),
+            cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsImageDecoder.Decode(bytes, 63, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            DdsImageDecoder.Decode(bytes, 0, TestContext.Current.CancellationToken));
         var dx10 = Dx10(28, 1, 1, [1, 2, 3, 4]);
-        Assert.Throws<InvalidDataException>(() => DdsImageDecoder.Inspect(dx10.AsSpan(0, 147), cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsImageDecoder.Inspect(dx10.AsSpan(0, 147), TestContext.Current.CancellationToken));
         var packed = Packed(2, 1, 24, 0x40, 0xFF0000, 0xFF00, 0xFF, 0, new byte[6]);
         Write(packed, 8, 8);
         Write(packed, 20, 5);
-        Assert.Throws<InvalidDataException>(() => DdsImageDecoder.Decode(packed, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsImageDecoder.Decode(packed, cancellationToken: TestContext.Current.CancellationToken));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
         Assert.Throws<OperationCanceledException>(() => DdsImageDecoder.Inspect(bytes, cancellation.Token));
-        Assert.Throws<OperationCanceledException>(() => DdsImageDecoder.Decode(bytes, cancellationToken: cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            DdsImageDecoder.Decode(bytes, cancellationToken: cancellation.Token));
     }
 
     /// <summary>Builds minimal legacy block headers without relying on application DDS writers.</summary>
@@ -382,6 +421,7 @@ public sealed class DdsImageDecoderTests
             if (compression == "BC2") bytes.AsSpan(0, 8).Fill(255);
             if (compression == "BC3") bytes[0] = 255;
         }
+
         return bytes;
     }
 
@@ -394,5 +434,8 @@ public sealed class DdsImageDecoderTests
     }
 
     /// <summary>Writes one documented little-endian header field into a test-owned container.</summary>
-    private static void Write(byte[] bytes, int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(offset), value);
+    private static void Write(byte[] bytes, int offset, uint value)
+    {
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(offset), value);
+    }
 }

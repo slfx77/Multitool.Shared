@@ -6,22 +6,30 @@ internal sealed class DiscImageEntryStream : Stream
 {
     /// <summary>The number of file bytes carried by a CD filesystem sector.</summary>
     private const int UserDataSize = 2048;
-    /// <summary>The shared reader whose underlying image remains owned by the archive source.</summary>
-    private readonly DiscSectorReader _reader;
+
     /// <summary>The first logical block belonging to the entry.</summary>
     private readonly long _firstSector;
+
     /// <summary>The exact declared payload length, excluding final-sector padding.</summary>
     private readonly long _length;
-    /// <summary>The cancellation token retained throughout this entry's lifetime.</summary>
-    private readonly CancellationToken _sourceCancellation;
+
+    /// <summary>The shared reader whose underlying image remains owned by the archive source.</summary>
+    private readonly DiscSectorReader _reader;
+
     /// <summary>The sole reusable buffer for the current sector's payload.</summary>
     private readonly byte[] _sector = new byte[UserDataSize];
+
+    /// <summary>The cancellation token retained throughout this entry's lifetime.</summary>
+    private readonly CancellationToken _sourceCancellation;
+
     /// <summary>The entry-relative sector currently cached, or minus one before the first read.</summary>
     private long _cachedSector = -1;
-    /// <summary>The independent payload-relative cursor.</summary>
-    private long _position;
+
     /// <summary>Whether this view has been disposed without releasing the archive source.</summary>
     private bool _disposed;
+
+    /// <summary>The independent payload-relative cursor.</summary>
+    private long _position;
 
     /// <summary>Validates the entire declared extent before borrowing its sector reader.</summary>
     /// <param name="reader">The image reader owned by the surrounding source.</param>
@@ -47,16 +55,31 @@ internal sealed class DiscImageEntryStream : Stream
 
     /// <summary>Gets whether this entry view remains readable.</summary>
     public override bool CanRead => !_disposed;
+
     /// <summary>Gets whether this entry's independent cursor remains seekable.</summary>
     public override bool CanSeek => !_disposed;
+
     /// <summary>Gets false because disc payloads cannot be modified.</summary>
     public override bool CanWrite => false;
+
     /// <summary>Gets the declared byte length without reading the payload.</summary>
-    public override long Length { get { ThrowIfDisposed(); return _length; } }
+    public override long Length
+    {
+        get
+        {
+            ThrowIfDisposed();
+            return _length;
+        }
+    }
+
     /// <summary>Gets or sets the independent cursor within the declared payload.</summary>
     public override long Position
     {
-        get { ThrowIfDisposed(); return _position; }
+        get
+        {
+            ThrowIfDisposed();
+            return _position;
+        }
         set
         {
             CheckRead(default);
@@ -74,7 +97,10 @@ internal sealed class DiscImageEntryStream : Stream
     }
 
     /// <summary>Reads payload bytes through the reusable sector cache without returning sector padding.</summary>
-    public override int Read(Span<byte> buffer) => ReadCore(buffer, default);
+    public override int Read(Span<byte> buffer)
+    {
+        return ReadCore(buffer, default);
+    }
 
     /// <summary>Reads one byte without allocating a temporary array.</summary>
     public override int ReadByte()
@@ -123,6 +149,7 @@ internal sealed class DiscImageEntryStream : Stream
                 _reader.Read(_firstSector + sectorIndex, _sector, _sourceCancellation);
                 _cachedSector = sectorIndex;
             }
+
             CheckRead(cancellationToken);
             var sectorOffset = (int)(_position % UserDataSize);
             var take = Math.Min(requested - read, UserDataSize - sectorOffset);
@@ -130,6 +157,7 @@ internal sealed class DiscImageEntryStream : Stream
             _position += take;
             read += take;
         }
+
         CheckRead(cancellationToken);
         return read;
     }
@@ -146,8 +174,15 @@ internal sealed class DiscImageEntryStream : Stream
             _ => throw new ArgumentOutOfRangeException(nameof(origin), origin, "Unknown seek origin.")
         };
         long position;
-        try { position = checked(basis + offset); }
-        catch (OverflowException exception) { throw new IOException("The seek position exceeds the supported range.", exception); }
+        try
+        {
+            position = checked(basis + offset);
+        }
+        catch (OverflowException exception)
+        {
+            throw new IOException("The seek position exceeds the supported range.", exception);
+        }
+
         if (position < 0 || position > _length)
             throw new IOException("The seek position lies outside the entry.");
         _position = position;
@@ -155,21 +190,46 @@ internal sealed class DiscImageEntryStream : Stream
     }
 
     /// <summary>Performs no I/O because this read-only view has no output buffer.</summary>
-    public override void Flush() => ThrowIfDisposed();
+    public override void Flush()
+    {
+        ThrowIfDisposed();
+    }
+
     /// <summary>Rejects changes to the declared payload length.</summary>
-    public override void SetLength(long value) => throw new NotSupportedException("Disc image entry streams are read-only.");
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException("Disc image entry streams are read-only.");
+    }
+
     /// <summary>Rejects modifications through an array segment.</summary>
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException("Disc image entry streams are read-only.");
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException("Disc image entry streams are read-only.");
+    }
+
     /// <summary>Rejects modifications through a span without allocating a fallback buffer.</summary>
-    public override void Write(ReadOnlySpan<byte> buffer) => throw new NotSupportedException("Disc image entry streams are read-only.");
+    public override void Write(ReadOnlySpan<byte> buffer)
+    {
+        throw new NotSupportedException("Disc image entry streams are read-only.");
+    }
+
     /// <summary>Rejects modifications of a single byte.</summary>
-    public override void WriteByte(byte value) => throw new NotSupportedException("Disc image entry streams are read-only.");
+    public override void WriteByte(byte value)
+    {
+        throw new NotSupportedException("Disc image entry streams are read-only.");
+    }
+
     /// <summary>Rejects asynchronous modifications through an array segment.</summary>
-    public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
+    public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+    {
         throw new NotSupportedException("Disc image entry streams are read-only.");
+    }
+
     /// <summary>Rejects asynchronous modifications through memory.</summary>
-    public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default) =>
+    public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+    {
         throw new NotSupportedException("Disc image entry streams are read-only.");
+    }
 
     /// <summary>Retires this cursor without closing or draining the borrowed image.</summary>
     protected override void Dispose(bool disposing)
@@ -187,5 +247,8 @@ internal sealed class DiscImageEntryStream : Stream
     }
 
     /// <summary>Rejects operations after this entry view has been retired.</summary>
-    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
+    private void ThrowIfDisposed()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+    }
 }

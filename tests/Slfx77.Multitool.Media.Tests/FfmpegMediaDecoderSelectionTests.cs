@@ -7,7 +7,10 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks real alternate-track admission and coordinated replay using a small independently authored source.</summary>
 public sealed class FfmpegMediaDecoderSelectionTests
 {
-    /// <summary>Verifies every occurrence, then switches sizes and PCM layouts without rebasing source timestamps or shortening final frames.</summary>
+    /// <summary>
+    ///     Verifies every occurrence, then switches sizes and PCM layouts without rebasing source timestamps or
+    ///     shortening final frames.
+    /// </summary>
     [Fact(Explicit = true)]
     public async Task AlternateSelectionsPreserveOffsetsFormatsAndFinalDurations()
     {
@@ -19,7 +22,8 @@ public sealed class FfmpegMediaDecoderSelectionTests
             {
                 Assert.Equal(new DecodedMediaTrackSelection("stream:2", "stream:3"), decoder.Selection);
                 Assert.Equal(4, decoder.Description.Tracks.Count);
-                Assert.All(decoder.Description.Tracks, track => Assert.True(track.IsSupported, track.UnsupportedReason));
+                Assert.All(decoder.Description.Tracks,
+                    track => Assert.True(track.IsSupported, track.UnsupportedReason));
                 Assert.Equal(TimeSpan.FromSeconds(2), decoder.Description.TimelineOrigin);
                 // This container reports 2.750 as duration although its actual extent is [2.000,2.750].
                 // Incomplete per-track extent metadata remains unknown instead of becoming a false playback span.
@@ -35,15 +39,18 @@ public sealed class FfmpegMediaDecoderSelectionTests
                 var initialAudio = await decoder.ReadAudioAsync(stereo, deadline.Token);
                 Assert.Equal(TimeSpan.FromMilliseconds(2500), initialAudio.Timestamp);
                 Assert.Equal(0, initialAudio.StartFrame);
-                Assert.Equal(new float[] { -0.5f, 0.5f }, stereo[..2]);
+                Assert.Equal(new[] { -0.5f, 0.5f }, stereo[..2]);
 
                 var alternate = new DecodedMediaTrackSelection("stream:0", "stream:1");
-                var switched = await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromMilliseconds(2300), alternate), deadline.Token);
+                var switched =
+                    await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromMilliseconds(2300), alternate),
+                        deadline.Token);
                 Assert.Equal(alternate, decoder.Selection);
                 Assert.Equal(alternate, switched.Selection);
                 Assert.Equal(TimeSpan.FromMilliseconds(2300), switched.Position);
                 Assert.Same(description, decoder.Description);
-                AssertFrame(Assert.IsType<VideoFrame>(await decoder.ReadVideoAsync(deadline.Token)), 4, 2250, 0, 255, 0);
+                AssertFrame(Assert.IsType<VideoFrame>(await decoder.ReadVideoAsync(deadline.Token)), 4, 2250, 0, 255,
+                    0);
                 Assert.Null(await decoder.ReadVideoAsync(deadline.Token));
                 var mono = new float[173];
                 long total = 1400;
@@ -52,28 +59,40 @@ public sealed class FfmpegMediaDecoderSelectionTests
                     var read = await decoder.ReadAudioAsync(mono, deadline.Token);
                     if (read.FrameCount == 0) break;
                     Assert.Equal(total, read.StartFrame);
-                    Assert.Equal(TimeSpan.FromMilliseconds(2125) + TimeSpan.FromTicks(total * TimeSpan.TicksPerSecond / 8000), read.Timestamp);
+                    Assert.Equal(
+                        TimeSpan.FromMilliseconds(2125) + TimeSpan.FromTicks(total * TimeSpan.TicksPerSecond / 8000),
+                        read.Timestamp);
                     Assert.All(mono[..read.FrameCount], sample => Assert.Equal(0.25f, sample));
                     total += read.FrameCount;
                 }
+
                 Assert.Equal(3000, total);
 
                 var defaults = new DecodedMediaTrackSelection("stream:2", "stream:3");
-                await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromMilliseconds(2600), defaults), deadline.Token);
-                AssertFrame(Assert.IsType<VideoFrame>(await decoder.ReadVideoAsync(deadline.Token)), 6, 2500, 255, 255, 0);
+                await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromMilliseconds(2600), defaults),
+                    deadline.Token);
+                AssertFrame(Assert.IsType<VideoFrame>(await decoder.ReadVideoAsync(deadline.Token)), 6, 2500, 255, 255,
+                    0);
                 Assert.Null(await decoder.ReadVideoAsync(deadline.Token));
                 var finalAudio = await decoder.ReadAudioAsync(stereo, deadline.Token);
                 Assert.Equal(TimeSpan.FromMilliseconds(2600), finalAudio.Timestamp);
                 Assert.Equal(800, finalAudio.StartFrame);
-                Assert.Equal(new float[] { -0.5f, 0.5f }, stereo[..2]);
+                Assert.Equal(new[] { -0.5f, 0.5f }, stereo[..2]);
                 Assert.Equal(TimeSpan.FromSeconds(2), decoder.Description.TimelineOrigin);
             }
+
             using var exclusive = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
         }
-        finally { File.Delete(path); }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
-    /// <summary>Rejects invalid kinds before mutation, retires a canceled selection, and recovers through an explicit successful seek.</summary>
+    /// <summary>
+    ///     Rejects invalid kinds before mutation, retires a canceled selection, and recovers through an explicit
+    ///     successful seek.
+    /// </summary>
     [Fact(Explicit = true)]
     public async Task CanceledSelectionRequiresRecoveryAndKindsCanBeDisabled()
     {
@@ -96,14 +115,22 @@ public sealed class FfmpegMediaDecoderSelectionTests
                 var audioOnly = new DecodedMediaTrackSelection(null, "stream:1");
                 var failure = await Assert.ThrowsAsync<OperationCanceledException>(async () =>
                 {
-                    _ = await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromMilliseconds(2300), audioOnly), canceled.Token);
+                    _ = await decoder.SeekAsync(
+                        new DecodedMediaSeekRequest(TimeSpan.FromMilliseconds(2300), audioOnly), canceled.Token);
                 });
                 Assert.Equal(canceled.Token, failure.CancellationToken);
                 Assert.Equal(initial, decoder.Selection);
-                await Assert.ThrowsAsync<InvalidOperationException>(async () => { _ = await decoder.ReadVideoAsync(deadline.Token); });
-                await Assert.ThrowsAsync<InvalidOperationException>(async () => { _ = await decoder.ReadAudioAsync(new float[16], deadline.Token); });
+                await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                {
+                    _ = await decoder.ReadVideoAsync(deadline.Token);
+                });
+                await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                {
+                    _ = await decoder.ReadAudioAsync(new float[16], deadline.Token);
+                });
 
-                await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromMilliseconds(2300), audioOnly), deadline.Token);
+                await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromMilliseconds(2300), audioOnly),
+                    deadline.Token);
                 Assert.Equal(audioOnly, decoder.Selection);
                 Assert.Null(await decoder.ReadVideoAsync(deadline.Token));
                 var audio = await decoder.ReadAudioAsync(new float[16], deadline.Token);
@@ -111,15 +138,21 @@ public sealed class FfmpegMediaDecoderSelectionTests
                 Assert.Equal(1400, audio.StartFrame);
 
                 var videoOnly = new DecodedMediaTrackSelection("stream:2", null);
-                await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromMilliseconds(2600), videoOnly), deadline.Token);
+                await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromMilliseconds(2600), videoOnly),
+                    deadline.Token);
                 Assert.Equal(videoOnly, decoder.Selection);
-                AssertFrame(Assert.IsType<VideoFrame>(await decoder.ReadVideoAsync(deadline.Token)), 6, 2500, 255, 255, 0);
+                AssertFrame(Assert.IsType<VideoFrame>(await decoder.ReadVideoAsync(deadline.Token)), 6, 2500, 255, 255,
+                    0);
                 Assert.Equal(0, (await decoder.ReadAudioAsync(new float[16], deadline.Token)).FrameCount);
                 Assert.Equal(TimeSpan.FromSeconds(2), decoder.Description.TimelineOrigin);
             }
+
             using var exclusive = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
         }
-        finally { File.Delete(path); }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     /// <summary>A recognized container with an unknown alternate codec retains that occurrence and rejects selecting it.</summary>
@@ -139,7 +172,8 @@ public sealed class FfmpegMediaDecoderSelectionTests
                 Assert.False(unsupported.IsSupported);
                 Assert.False(string.IsNullOrWhiteSpace(unsupported.UnsupportedReason));
                 Assert.Null(unsupported.Audio);
-                Assert.All(decoder.Description.Tracks.Where(track => track.Id != unsupported.Id), track => Assert.True(track.IsSupported));
+                Assert.All(decoder.Description.Tracks.Where(track => track.Id != unsupported.Id),
+                    track => Assert.True(track.IsSupported));
                 Assert.Equal("stream:3", decoder.Selection.AudioTrackId);
                 await Assert.ThrowsAsync<ArgumentException>(async () =>
                 {
@@ -148,12 +182,19 @@ public sealed class FfmpegMediaDecoderSelectionTests
                 });
                 Assert.NotNull(await decoder.ReadVideoAsync(deadline.Token));
             }
+
             using var exclusive = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
         }
-        finally { File.Delete(path); }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
-    /// <summary>An unavailable required default soundtrack permits application fallback instead of substituting another audio track.</summary>
+    /// <summary>
+    ///     An unavailable required default soundtrack permits application fallback instead of substituting another audio
+    ///     track.
+    /// </summary>
     [Fact(Explicit = true)]
     public async Task UnsupportedRequiredDefaultPermitsWholeSourceFallback()
     {
@@ -161,12 +202,16 @@ public sealed class FfmpegMediaDecoderSelectionTests
         var path = await CreateFileAsync(3, deadline.Token);
         try
         {
-            var decoder = await Provider().TryOpenAsync(new MediaDecoderInput(path, Path.GetFileName(path)), deadline.Token);
+            var decoder = await Provider()
+                .TryOpenAsync(new MediaDecoderInput(path, Path.GetFileName(path)), deadline.Token);
             if (decoder is not null) await decoder.DisposeAsync();
             Assert.Null(decoder);
             using var exclusive = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
         }
-        finally { File.Delete(path); }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     /// <summary>Writes only the independently authored bounded fixture to a unique temporary path.</summary>
@@ -175,28 +220,44 @@ public sealed class FfmpegMediaDecoderSelectionTests
     /// <returns>The owned file path that the test deletes after all decoders retire.</returns>
     private static async Task<string> CreateFileAsync(int? unsupportedAudioIndex, CancellationToken cancellationToken)
     {
-        var path = Path.Combine(Path.GetTempPath(), "multitool-ffmpeg-selection-" + Guid.NewGuid().ToString("N") + ".mkv");
+        var path = Path.Combine(Path.GetTempPath(),
+            "multitool-ffmpeg-selection-" + Guid.NewGuid().ToString("N") + ".mkv");
         await File.WriteAllBytesAsync(path, FfmpegMultitrackFixture.Create(unsupportedAudioIndex), cancellationToken);
         return path;
     }
 
     /// <summary>Requires actual admission by the explicit installed FFmpeg provider.</summary>
-    /// <param name="path">The retained fixture path.</param><param name="cancellationToken">The test deadline.</param>
+    /// <param name="path">The retained fixture path.</param>
+    /// <param name="cancellationToken">The test deadline.</param>
     /// <returns>The admitted owning decoder.</returns>
-    private static async Task<IDecodedMediaDecoder> OpenRequiredAsync(string path, CancellationToken cancellationToken) =>
-        await Provider().TryOpenAsync(new MediaDecoderInput(path, Path.GetFileName(path)), cancellationToken)
-        ?? throw new InvalidOperationException("FFmpeg did not admit the independently authored multitrack fixture.");
+    private static async Task<IDecodedMediaDecoder> OpenRequiredAsync(string path, CancellationToken cancellationToken)
+    {
+        return await Provider().TryOpenAsync(new MediaDecoderInput(path, Path.GetFileName(path)), cancellationToken)
+               ?? throw new InvalidOperationException(
+                   "FFmpeg did not admit the independently authored multitrack fixture.");
+    }
 
     /// <summary>Uses explicitly supplied tools so absent dependencies cannot count as passing native decoder checks.</summary>
     /// <returns>A provider for exactly the selected installed executables.</returns>
-    private static FfmpegDecoderProvider Provider() => new(
-        Environment.GetEnvironmentVariable("MULTITOOL_FFMPEG") ?? throw new InvalidOperationException("Set MULTITOOL_FFMPEG for explicit decoder checks."),
-        Environment.GetEnvironmentVariable("MULTITOOL_FFPROBE") ?? throw new InvalidOperationException("Set MULTITOOL_FFPROBE for explicit decoder checks."));
+    private static FfmpegDecoderProvider Provider()
+    {
+        return new FfmpegDecoderProvider(
+            Environment.GetEnvironmentVariable("MULTITOOL_FFMPEG") ??
+            throw new InvalidOperationException("Set MULTITOOL_FFMPEG for explicit decoder checks."),
+            Environment.GetEnvironmentVariable("MULTITOOL_FFPROBE") ??
+            throw new InvalidOperationException("Set MULTITOOL_FFPROBE for explicit decoder checks."));
+    }
 
-    /// <summary>Checks independently specified geometry, full opaque color and exact packet timestamps including the last frame.</summary>
-    /// <param name="frame">The actual decoded frame.</param><param name="width">Expected stored width.</param>
+    /// <summary>
+    ///     Checks independently specified geometry, full opaque color and exact packet timestamps including the last
+    ///     frame.
+    /// </summary>
+    /// <param name="frame">The actual decoded frame.</param>
+    /// <param name="width">Expected stored width.</param>
     /// <param name="milliseconds">Expected absolute presentation timestamp.</param>
-    /// <param name="red">Expected red channel.</param><param name="green">Expected green channel.</param><param name="blue">Expected blue channel.</param>
+    /// <param name="red">Expected red channel.</param>
+    /// <param name="green">Expected green channel.</param>
+    /// <param name="blue">Expected blue channel.</param>
     private static void AssertFrame(VideoFrame frame, int width, int milliseconds, byte red, byte green, byte blue)
     {
         Assert.Equal(width, frame.Image.Width);

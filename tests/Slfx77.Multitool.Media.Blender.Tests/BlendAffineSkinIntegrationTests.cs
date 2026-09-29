@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Diagnostics;
 using System.Numerics;
 using System.Text;
@@ -13,9 +14,52 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Qualifies saved native affine skin deformation against an independent full-influence double-precision oracle.</summary>
 public sealed class BlendAffineSkinIntegrationTests
 {
+    private const string ReadbackScript = """
+                                          import bpy
+                                          import json
+                                          import math
+                                          import sys
+
+                                          blend_path, receipt_path = sys.argv[sys.argv.index("--") + 1:]
+                                          bpy.ops.wm.open_mainfile(filepath=blend_path)
+                                          scene = bpy.context.scene
+                                          root = next(obj for obj in scene.objects if "mt_root_matrix" in obj)
+                                          meshes = [next(obj for obj in scene.objects if obj.get("mt_node_index") == node
+                                                         and obj.get("mt_primitive_index") == 0) for node in (7, 8)]
+                                          result = {
+                                              "background": bpy.app.background, "fps": scene.render.fps,
+                                              "independentShapeKeys": meshes[0].data.shape_keys != meshes[1].data.shape_keys,
+                                              "weightGroups": [len(obj.vertex_groups) for obj in meshes],
+                                              "armatureModifiers": sum(mod.type == "ARMATURE" for obj in meshes for mod in obj.modifiers),
+                                              "actions": sum("mt_animation_index" in action for action in bpy.data.actions), "samples": []
+                                          }
+                                          for seconds in (0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 0.5):
+                                              frame = seconds * 32
+                                              scene.frame_set(math.floor(frame), subframe=frame - math.floor(frame))
+                                              graph = bpy.context.evaluated_depsgraph_get()
+                                              graph.update()
+                                              undo_basis = root.evaluated_get(graph).matrix_world.inverted()
+                                              for node, obj in zip((7, 8), meshes):
+                                                  evaluated = obj.evaluated_get(graph)
+                                                  mesh = evaluated.to_mesh()
+                                                  try:
+                                                      source_world = undo_basis @ evaluated.matrix_world
+                                                      vertices = [list(source_world @ vertex.co) for vertex in mesh.vertices]
+                                                      result["samples"].append({"node": node, "time": seconds, "vertices": vertices})
+                                                  finally:
+                                                      evaluated.to_mesh_clear()
+                                          payload = json.dumps(result, separators=(",", ":"), allow_nan=False)
+                                          assert len(payload.encode("utf-8")) <= 65536, "Readback exceeded its bounded receipt"
+                                          with open(receipt_path, "w", encoding="utf-8") as stream:
+                                              stream.write(payload)
+                                          """;
+
     private static readonly float[] SampleTimes = [0, .25f, .5f, .75f, 1, 1.5f, 2, .5f];
 
-    /// <summary>Reopens an actual blend and checks shear, reflection, scale sign changes and rank loss through evaluated vertices.</summary>
+    /// <summary>
+    ///     Reopens an actual blend and checks shear, reflection, scale sign changes and rank loss through evaluated
+    ///     vertices.
+    /// </summary>
     /// <param name="singularBind">Includes a singular inverse bind in the six-joint palette.</param>
     /// <param name="zeroRest">Includes a zero rest scale component in the joint hierarchy.</param>
     [Theory(Explicit = true)]
@@ -25,7 +69,8 @@ public sealed class BlendAffineSkinIntegrationTests
     public async Task SavedAffineSkinMatchesFullSourceDeformation(bool singularBind, bool zeroRest)
     {
         var executable = Environment.GetEnvironmentVariable("MULTITOOL_BLENDER_PATH");
-        Assert.SkipWhen(string.IsNullOrWhiteSpace(executable), "Set MULTITOOL_BLENDER_PATH to opt into actual headless Blender integration.");
+        Assert.SkipWhen(string.IsNullOrWhiteSpace(executable),
+            "Set MULTITOOL_BLENDER_PATH to opt into actual headless Blender integration.");
         Assert.NotNull(executable);
         Assert.True(Path.IsPathFullyQualified(executable) && File.Exists(executable));
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
@@ -51,20 +96,28 @@ public sealed class BlendAffineSkinIntegrationTests
             UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true
         };
-        foreach (var argument in new[] { "--background", "--factory-startup", "--python-exit-code", "1", "--python", scriptPath, "--", blendPath, receiptPath })
+        foreach (var argument in new[]
+                 {
+                     "--background", "--factory-startup", "--python-exit-code", "1", "--python", scriptPath, "--",
+                     blendPath, receiptPath
+                 })
             start.ArgumentList.Add(argument);
-        var limits = new MediaProcessOptions(maximumStandardOutputBytes: 64 * 1024, diagnosticName: "Blender affine skin readback")
+        var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender affine skin readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
         };
         var result = await MediaProcessRunner.RunAsync(start, limits, token);
-        Assert.True(result.ExitCode == 0, $"Readback exited {result.ExitCode}: {result.StandardError}\n{Encoding.UTF8.GetString(result.StandardOutput.Span)}");
+        Assert.True(result.ExitCode == 0,
+            $"Readback exited {result.ExitCode}: {result.StandardError}\n{Encoding.UTF8.GetString(result.StandardOutput.Span)}");
         Assert.InRange(new FileInfo(receiptPath).Length, 1, 64 * 1024);
         using var receipt = JsonDocument.Parse(await File.ReadAllBytesAsync(receiptPath, token));
         AssertReceipt(source, receipt.RootElement);
     }
 
-    /// <summary>Checks every posed vertex, complete weight groups, independent morph owners and repeat sampling after zero crossings.</summary>
+    /// <summary>
+    ///     Checks every posed vertex, complete weight groups, independent morph owners and repeat sampling after zero
+    ///     crossings.
+    /// </summary>
     private static void AssertReceipt(ModelDocument source, JsonElement receipt)
     {
         Assert.True(receipt.GetProperty("background").GetBoolean());
@@ -95,16 +148,23 @@ public sealed class BlendAffineSkinIntegrationTests
         }
     }
 
-    /// <summary>Evaluates original TRS, shortest-arc quaternion motion, morphs and every source weight using double affine arithmetic.</summary>
+    /// <summary>
+    ///     Evaluates original TRS, shortest-arc quaternion motion, morphs and every source weight using double affine
+    ///     arithmetic.
+    /// </summary>
     /// <param name="source">The immutable fixture; no helper matrices or destination streams are consulted.</param>
     /// <param name="nodeIndex">The exact skinned mesh placement whose morph curve is selected.</param>
     /// <param name="time">The requested source time, without mutation or accumulated deformation.</param>
-    /// <returns>Document-space positions; the skinned mesh node's own placement is intentionally absent from the skin equation.</returns>
+    /// <returns>
+    ///     Document-space positions; the skinned mesh node's own placement is intentionally absent from the skin
+    ///     equation.
+    /// </returns>
     internal static double[][] ExpectedVertices(ModelDocument source, int nodeIndex, float time)
     {
         var parents = Enumerable.Repeat(-1, source.Nodes.Count).ToArray();
         for (var node = 0; node < source.Nodes.Count; node++)
-            foreach (var child in source.Nodes[node].Children) parents[child] = node;
+            foreach (var child in source.Nodes[node].Children)
+                parents[child] = node;
         var worlds = new double[source.Nodes.Count][];
         var clip = source.Animations[0];
         for (var node = 0; node < source.Nodes.Count; node++)
@@ -116,12 +176,15 @@ public sealed class BlendAffineSkinIntegrationTests
             foreach (var track in clip.TransformTracks.Where(track => track.NodeIndex == node))
             {
                 if (track.Property == SceneTransformProperty.Rotation) rotation = Slerp(track, time);
-                else if (track.Property == SceneTransformProperty.Scale) scale = Linear(track.Times, track.Values, 3, time);
+                else if (track.Property == SceneTransformProperty.Scale)
+                    scale = Linear(track.Times, track.Values, 3, time);
                 else translation = Linear(track.Times, track.Values, 3, time);
             }
+
             var local = Trs(translation, rotation, scale);
             worlds[node] = parents[node] < 0 ? local : Multiply(local, worlds[parents[node]]);
         }
+
         var placement = source.Nodes[nodeIndex];
         var primitive = source.Meshes[placement.MeshIndex!.Value].Primitives[0];
         var skin = source.Skins[placement.SkinIndex!.Value];
@@ -133,7 +196,8 @@ public sealed class BlendAffineSkinIntegrationTests
         {
             var position = primitive.Vertices[vertex].Position;
             var delta = primitive.MorphTargets[0].PositionDeltas[vertex];
-            double[] input = [position.X + amount * delta.X, position.Y + amount * delta.Y, position.Z + amount * delta.Z];
+            double[] input =
+                [position.X + amount * delta.X, position.Y + amount * delta.Y, position.Z + amount * delta.Z];
             var output = new double[3];
             for (var lane = 0; lane < influences.InfluencesPerVertex; lane++)
             {
@@ -141,10 +205,13 @@ public sealed class BlendAffineSkinIntegrationTests
                 var joint = influences.JointIndices[offset];
                 var local = Transform(input, Matrix(skin.InverseBindMatrices[joint]));
                 var posed = Transform(local, worlds[skin.JointNodeIndices[joint]]);
-                for (var component = 0; component < 3; component++) output[component] += influences.Weights[offset] * posed[component];
+                for (var component = 0; component < 3; component++)
+                    output[component] += influences.Weights[offset] * posed[component];
             }
+
             result[vertex] = output;
         }
+
         return result;
     }
 
@@ -170,13 +237,17 @@ public sealed class BlendAffineSkinIntegrationTests
         var angle = Math.Acos(Math.Clamp(Math.Abs(dot), 0, 1));
         var a = angle < .00001 ? 1 - u : Math.Sin((1 - u) * angle) / Math.Sin(angle);
         var b = angle < .00001 ? u : Math.Sin(u * angle) / Math.Sin(angle);
-        return Enumerable.Range(0, 4).Select(index => a * track.Values[index] + sign * b * track.Values[index + 4]).ToArray();
+        return Enumerable.Range(0, 4).Select(index => a * track.Values[index] + sign * b * track.Values[index + 4])
+            .ToArray();
     }
 
     /// <summary>Builds a row-vector scale/rotation/translation matrix directly from source components without decomposition.</summary>
     private static double[] Trs(double[] t, double[] q, double[] s)
     {
-        var x = q[0]; var y = q[1]; var z = q[2]; var w = q[3];
+        var x = q[0];
+        var y = q[1];
+        var z = q[2];
+        var w = q[3];
         return
         [
             s[0] * (1 - 2 * (y * y + z * z)), s[0] * 2 * (x * y + z * w), s[0] * 2 * (x * z - y * w), 0,
@@ -192,57 +263,29 @@ public sealed class BlendAffineSkinIntegrationTests
         var result = new double[16];
         for (var row = 0; row < 4; row++)
         for (var column = 0; column < 4; column++)
-        for (var inner = 0; inner < 4; inner++) result[row * 4 + column] += left[row * 4 + inner] * right[inner * 4 + column];
+        for (var inner = 0; inner < 4; inner++)
+            result[row * 4 + column] += left[row * 4 + inner] * right[inner * 4 + column];
         return result;
     }
 
     /// <summary>Applies one complete source affine map to a double point.</summary>
-    private static double[] Transform(double[] point, double[] m) =>
-        [point[0] * m[0] + point[1] * m[4] + point[2] * m[8] + m[12],
+    private static double[] Transform(double[] point, double[] m)
+    {
+        return
+        [
+            point[0] * m[0] + point[1] * m[4] + point[2] * m[8] + m[12],
             point[0] * m[1] + point[1] * m[5] + point[2] * m[9] + m[13],
-            point[0] * m[2] + point[1] * m[6] + point[2] * m[10] + m[14]];
+            point[0] * m[2] + point[1] * m[6] + point[2] * m[10] + m[14]
+        ];
+    }
 
     /// <summary>Copies exact original Float32 affine coefficients into a double row-major array.</summary>
-    private static double[] Matrix(Matrix4x4 m) =>
-        [m.M11, m.M12, m.M13, m.M14, m.M21, m.M22, m.M23, m.M24, m.M31, m.M32, m.M33, m.M34, m.M41, m.M42, m.M43, m.M44];
-
-    private const string ReadbackScript = """
-        import bpy
-        import json
-        import math
-        import sys
-
-        blend_path, receipt_path = sys.argv[sys.argv.index("--") + 1:]
-        bpy.ops.wm.open_mainfile(filepath=blend_path)
-        scene = bpy.context.scene
-        root = next(obj for obj in scene.objects if "mt_root_matrix" in obj)
-        meshes = [next(obj for obj in scene.objects if obj.get("mt_node_index") == node
-                       and obj.get("mt_primitive_index") == 0) for node in (7, 8)]
-        result = {
-            "background": bpy.app.background, "fps": scene.render.fps,
-            "independentShapeKeys": meshes[0].data.shape_keys != meshes[1].data.shape_keys,
-            "weightGroups": [len(obj.vertex_groups) for obj in meshes],
-            "armatureModifiers": sum(mod.type == "ARMATURE" for obj in meshes for mod in obj.modifiers),
-            "actions": sum("mt_animation_index" in action for action in bpy.data.actions), "samples": []
-        }
-        for seconds in (0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 0.5):
-            frame = seconds * 32
-            scene.frame_set(math.floor(frame), subframe=frame - math.floor(frame))
-            graph = bpy.context.evaluated_depsgraph_get()
-            graph.update()
-            undo_basis = root.evaluated_get(graph).matrix_world.inverted()
-            for node, obj in zip((7, 8), meshes):
-                evaluated = obj.evaluated_get(graph)
-                mesh = evaluated.to_mesh()
-                try:
-                    source_world = undo_basis @ evaluated.matrix_world
-                    vertices = [list(source_world @ vertex.co) for vertex in mesh.vertices]
-                    result["samples"].append({"node": node, "time": seconds, "vertices": vertices})
-                finally:
-                    evaluated.to_mesh_clear()
-        payload = json.dumps(result, separators=(",", ":"), allow_nan=False)
-        assert len(payload.encode("utf-8")) <= 65536, "Readback exceeded its bounded receipt"
-        with open(receipt_path, "w", encoding="utf-8") as stream:
-            stream.write(payload)
-        """;
+    private static double[] Matrix(Matrix4x4 m)
+    {
+        return
+        [
+            m.M11, m.M12, m.M13, m.M14, m.M21, m.M22, m.M23, m.M24, m.M31, m.M32, m.M33, m.M34, m.M41, m.M42, m.M43,
+            m.M44
+        ];
+    }
 }

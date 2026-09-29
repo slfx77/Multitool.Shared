@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models;
@@ -20,8 +21,10 @@ internal sealed class ModelGltfResourceResult
 
     /// <summary>The remapped ordinary materials, preserving material order and all non-resource fields.</summary>
     internal IReadOnlyList<SceneMaterial> Materials { get; }
+
     /// <summary>The used images in original index order; immutable payload objects are shared without copying bytes.</summary>
     internal IReadOnlyList<SceneImage> Images { get; }
+
     /// <summary>The used samplers in original index order, without collapsing distinct original identities.</summary>
     internal IReadOnlyList<SceneSampler> Samplers { get; }
 }

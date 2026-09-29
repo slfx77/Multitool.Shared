@@ -6,6 +6,24 @@ namespace Slfx77.Multitool.DevTools;
 /// <summary>Reads source and dependency inputs from MSBuild evaluation without restoring or building.</summary>
 internal static class MsBuildReader
 {
+    /// <summary>
+    ///     Properties a reference may set or clear purely to pin one target framework of a
+    ///     multi-targeted project.
+    /// </summary>
+    /// <remarks>
+    ///     Every one of these decides how the referenced project is <em>built or published</em>, not
+    ///     which source files it compiles: clearing <c>TargetFrameworks</c> only stops the
+    ///     multi-targeting fan-out that the accompanying <c>TargetFramework</c> already resolves, the
+    ///     runtime identifiers select publish assets, and the last two are publish switches. Source
+    ///     evaluation reads none of them, so a reference that touches only these can still be bound
+    ///     to a source compilation.
+    /// </remarks>
+    private static readonly HashSet<string> FrameworkPinningProperties = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "TargetFramework", "TargetFrameworks", "RuntimeIdentifier", "RuntimeIdentifiers",
+        "SelfContained", "PublishSingleFile"
+    };
+
     /// <summary>Evaluates every declared framework of a managed project.</summary>
     public static async Task<IReadOnlyList<EvaluatedProject>> ReadAsync(string path,
         CancellationToken cancellationToken)
@@ -23,7 +41,8 @@ internal static class MsBuildReader
             var root = evaluation.RootElement;
             var projectDirectory = Path.GetDirectoryName(path)!;
             var compile = Items(root, "Compile").Select(item => ItemPath(item, projectDirectory)).ToArray();
-            var references = Items(root, "ProjectReference").Select(item => ReadReference(item, projectDirectory)).ToArray();
+            var references = Items(root, "ProjectReference").Select(item => ReadReference(item, projectDirectory))
+                .ToArray();
             var central = Items(root, "PackageVersion")
                 .GroupBy(item => String(item, "Identity"), StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(group => group.Key, group => String(group.Last(), "Version"),
@@ -43,11 +62,14 @@ internal static class MsBuildReader
             var evaluated = root.GetProperty("Properties");
             var assetsFile = String(evaluated, "ProjectAssetsFile");
             result.Add(new EvaluatedProject(path, framework, compile, references, packages, constants,
-                implicitUsings is "enable" or "true", String(evaluated, "AssemblyName"), String(evaluated, "OutputType"),
-                String(evaluated, "TargetFrameworkIdentifier"), String(evaluated, "TargetFrameworkVersion"),
-                String(evaluated, "TargetPlatformIdentifier"),
-                string.Equals(String(evaluated, "DisableTransitiveProjectReferences"), "true", StringComparison.OrdinalIgnoreCase),
-                Path.GetFullPath(Path.Combine(projectDirectory, assetsFile.Length == 0 ? "obj/project.assets.json" : assetsFile)))
+                    implicitUsings is "enable" or "true", String(evaluated, "AssemblyName"),
+                    String(evaluated, "OutputType"),
+                    String(evaluated, "TargetFrameworkIdentifier"), String(evaluated, "TargetFrameworkVersion"),
+                    String(evaluated, "TargetPlatformIdentifier"),
+                    string.Equals(String(evaluated, "DisableTransitiveProjectReferences"), "true",
+                        StringComparison.OrdinalIgnoreCase),
+                    Path.GetFullPath(Path.Combine(projectDirectory,
+                        assetsFile.Length == 0 ? "obj/project.assets.json" : assetsFile)))
                 { AssemblyIdentity = ReadAssemblyIdentity(evaluated, projectDirectory) });
         }
 
@@ -69,7 +91,8 @@ internal static class MsBuildReader
         start.ArgumentList.Add("msbuild");
         start.ArgumentList.Add(path);
         start.ArgumentList.Add("-nologo");
-        start.ArgumentList.Add("-getProperty:TargetFramework,TargetFrameworks,DefineConstants,ImplicitUsings,AssemblyName,OutputType,TargetFrameworkIdentifier,TargetFrameworkVersion,TargetPlatformIdentifier,DisableTransitiveProjectReferences,ProjectAssetsFile,AssemblyVersion,Version,GenerateAssemblyInfo,GenerateAssemblyVersionAttribute,SignAssembly,PublicSign,DelaySign,AssemblyOriginatorKeyFile,KeyOriginatorFile,KeyContainerName");
+        start.ArgumentList.Add(
+            "-getProperty:TargetFramework,TargetFrameworks,DefineConstants,ImplicitUsings,AssemblyName,OutputType,TargetFrameworkIdentifier,TargetFrameworkVersion,TargetPlatformIdentifier,DisableTransitiveProjectReferences,ProjectAssetsFile,AssemblyVersion,Version,GenerateAssemblyInfo,GenerateAssemblyVersionAttribute,SignAssembly,PublicSign,DelaySign,AssemblyOriginatorKeyFile,KeyOriginatorFile,KeyContainerName");
         start.ArgumentList.Add("-getItem:Compile,ProjectReference,PackageReference,PackageVersion");
         if (framework is not null) start.ArgumentList.Add("-p:TargetFramework=" + framework);
 
@@ -115,18 +138,26 @@ internal static class MsBuildReader
         return element.TryGetProperty(name, out var value) ? value.GetString() ?? "" : "";
     }
 
-    /// <summary>Captures only explicit identity inputs and rejects unsupported flag/key ambiguity rather than guessing compiler settings.</summary>
+    /// <summary>
+    ///     Captures only explicit identity inputs and rejects unsupported flag/key ambiguity rather than guessing
+    ///     compiler settings.
+    /// </summary>
     /// <param name="properties">Framework-specific evaluated MSBuild properties.</param>
     /// <param name="directory">Absolute project directory for declared key paths.</param>
     /// <returns>The source assembly identity contract, including any unsupported configuration.</returns>
     private static EvaluatedAssemblyIdentity ReadAssemblyIdentity(JsonElement properties, string directory)
     {
         var unsupported = new List<string>();
-        foreach (var name in new[] { "GenerateAssemblyInfo", "GenerateAssemblyVersionAttribute", "SignAssembly", "PublicSign", "DelaySign" })
+        foreach (var name in new[]
+                 {
+                     "GenerateAssemblyInfo", "GenerateAssemblyVersionAttribute", "SignAssembly", "PublicSign",
+                     "DelaySign"
+                 })
         {
             var value = String(properties, name);
             if (value.Length > 0 && !bool.TryParse(value, out _)) unsupported.Add(name + " is not a boolean");
         }
+
         var sign = String(properties, "SignAssembly").Equals("true", StringComparison.OrdinalIgnoreCase);
         var originator = String(properties, "AssemblyOriginatorKeyFile");
         var compilerKey = String(properties, "KeyOriginatorFile");
@@ -137,7 +168,8 @@ internal static class MsBuildReader
             unsupported.Add("AssemblyOriginatorKeyFile and KeyOriginatorFile differ");
         return new EvaluatedAssemblyIdentity(String(properties, "AssemblyVersion"), String(properties, "Version"),
             String(properties, "GenerateAssemblyInfo").Equals("true", StringComparison.OrdinalIgnoreCase)
-                && String(properties, "GenerateAssemblyVersionAttribute").Equals("true", StringComparison.OrdinalIgnoreCase),
+            && String(properties, "GenerateAssemblyVersionAttribute")
+                .Equals("true", StringComparison.OrdinalIgnoreCase),
             sign, String(properties, "PublicSign").Equals("true", StringComparison.OrdinalIgnoreCase),
             bool.TryParse(String(properties, "DelaySign"), out var delay) ? delay : null,
             compilerKey.Length > 0 ? compilerKey : sign ? originator : "", String(properties, "KeyContainerName"),
@@ -150,24 +182,6 @@ internal static class MsBuildReader
         var path = String(item, "FullPath");
         return Path.GetFullPath(path.Length > 0 ? path : Path.Combine(directory, String(item, "Identity")));
     }
-
-    /// <summary>
-    ///     Properties a reference may set or clear purely to pin one target framework of a
-    ///     multi-targeted project.
-    /// </summary>
-    /// <remarks>
-    ///     Every one of these decides how the referenced project is <em>built or published</em>, not
-    ///     which source files it compiles: clearing <c>TargetFrameworks</c> only stops the
-    ///     multi-targeting fan-out that the accompanying <c>TargetFramework</c> already resolves, the
-    ///     runtime identifiers select publish assets, and the last two are publish switches. Source
-    ///     evaluation reads none of them, so a reference that touches only these can still be bound
-    ///     to a source compilation.
-    /// </remarks>
-    private static readonly HashSet<string> FrameworkPinningProperties = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "TargetFramework", "TargetFrameworks", "RuntimeIdentifier", "RuntimeIdentifiers",
-        "SelfContained", "PublishSingleFile"
-    };
 
     /// <summary>Recognizes an assignment that only pins a framework and cannot change compiled source.</summary>
     /// <param name="name">Property being assigned.</param>
@@ -197,7 +211,8 @@ internal static class MsBuildReader
         var unsupported = new List<string>();
         foreach (var name in new[] { "SetTargetFramework", "AdditionalProperties" })
         {
-            foreach (var assignment in String(item, name).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            foreach (var assignment in String(item, name)
+                         .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
                 var parts = assignment.Split('=', 2);
                 if (parts.Length == 2 && parts[0].Trim().Equals("TargetFramework", StringComparison.OrdinalIgnoreCase))
@@ -212,17 +227,24 @@ internal static class MsBuildReader
                 }
             }
         }
-        foreach (var name in new[] { "SetConfiguration", "SetPlatform", "Targets", "IncludeAssets", "ExcludeAssets", "PrivateAssets" })
-            if (String(item, name).Length > 0) unsupported.Add(name + "=" + String(item, name));
+
+        foreach (var name in new[]
+                 {
+                     "SetConfiguration", "SetPlatform", "Targets", "IncludeAssets", "ExcludeAssets", "PrivateAssets"
+                 })
+            if (String(item, name).Length > 0)
+                unsupported.Add(name + "=" + String(item, name));
         var removals = String(item, "GlobalPropertiesToRemove")
             .Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (removals.Any(name => !FrameworkPinningProperties.Contains(name)))
             unsupported.Add("GlobalPropertiesToRemove=" + String(item, "GlobalPropertiesToRemove"));
         if (string.Equals(String(item, "EmbedInteropTypes"), "true", StringComparison.OrdinalIgnoreCase))
             unsupported.Add("EmbedInteropTypes=true");
-        var aliases = String(item, "Aliases").Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var aliases = String(item, "Aliases")
+            .Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return new EvaluatedProjectReference(ItemPath(item, directory), framework,
-            !string.Equals(String(item, "ReferenceOutputAssembly"), "false", StringComparison.OrdinalIgnoreCase), aliases,
+            !string.Equals(String(item, "ReferenceOutputAssembly"), "false", StringComparison.OrdinalIgnoreCase),
+            aliases,
             unsupported.Count == 0 ? null : string.Join("; ", unsupported));
     }
 }

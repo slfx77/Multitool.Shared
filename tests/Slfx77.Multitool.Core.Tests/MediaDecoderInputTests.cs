@@ -30,11 +30,16 @@ public sealed class MediaDecoderInputTests
     [InlineData("a/b.vid")]
     [InlineData("a\\b.vid")]
     [InlineData("a\0.vid")]
-    public void OriginalNameRequiresABasename(string name) =>
-        Assert.ThrowsAny<ArgumentException>(() => new MediaDecoderInput(Path.Combine(Path.GetTempPath(), "prepared.bin"), name));
+    public void OriginalNameRequiresABasename(string name)
+    {
+        Assert.ThrowsAny<ArgumentException>(() =>
+            new MediaDecoderInput(Path.Combine(Path.GetTempPath(), "prepared.bin"), name));
+    }
 
     /// <summary>Relative prepared paths cannot depend on a changing process working directory.</summary>
     [Fact]
-    public void RelativePreparedPathIsRejected() =>
+    public void RelativePreparedPathIsRejected()
+    {
         Assert.Throws<ArgumentException>(() => new MediaDecoderInput("prepared.bin", "original.vid"));
+    }
 }

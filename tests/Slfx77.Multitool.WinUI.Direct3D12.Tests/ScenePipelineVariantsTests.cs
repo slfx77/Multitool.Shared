@@ -35,6 +35,7 @@ public sealed class ScenePipelineVariantsTests
             Assert.InRange(slot, 0, ScenePipelineVariants.Count - 1);
             Assert.True(slots.Add(slot), $"Duplicate native pipeline slot {slot}.");
         }
+
         Assert.Equal(ScenePipelineVariants.Count, slots.Count);
     }
 

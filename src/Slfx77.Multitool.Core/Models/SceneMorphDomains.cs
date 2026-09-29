@@ -10,18 +10,18 @@ public static class SceneMorphDomains
     /// <param name="cancellationToken">Cancellation checked between primitives, targets and every 1024 generated deltas.</param>
     /// <returns>The original mesh when counts already agree; otherwise a mesh preserving all authored data and order.</returns>
     /// <remarks>
-    /// Calling this method asserts that existing target ordinal N has the same identity on every primitive
-    /// that contains it. Only missing trailing targets are completed; sparse or reordered source identities
-    /// must first be resolved by the adapter. Labels are not identity: each appended target uses the label
-    /// from the first primitive containing that ordinal, while authored labels remain untouched.
-    /// Added targets contain one zero POSITION delta per vertex and no normal or tangent channel.
-    /// Authored targets, including malformed delta domains, are retained for <see cref="SceneValidation.Validate"/>
-    /// to check after adaptation. Geometry and owned attribute buffers are shared without mutation.
-    /// Work and added storage are O(P + T + R + Z + W + E), where P is the primitive count, T the largest
-    /// target count, R the completed target-list entries on changed primitives, Z the required zero deltas,
-    /// W the mesh weight count, and E its extras JSON length. Weight and extras snapshots are retained by
-    /// the new mesh; zero deltas are streamed directly into each target without whole-mesh temporary buffers.
-    /// Equal-count meshes take O(P) work and constant added storage.
+    ///     Calling this method asserts that existing target ordinal N has the same identity on every primitive
+    ///     that contains it. Only missing trailing targets are completed; sparse or reordered source identities
+    ///     must first be resolved by the adapter. Labels are not identity: each appended target uses the label
+    ///     from the first primitive containing that ordinal, while authored labels remain untouched.
+    ///     Added targets contain one zero POSITION delta per vertex and no normal or tangent channel.
+    ///     Authored targets, including malformed delta domains, are retained for <see cref="SceneValidation.Validate" />
+    ///     to check after adaptation. Geometry and owned attribute buffers are shared without mutation.
+    ///     Work and added storage are O(P + T + R + Z + W + E), where P is the primitive count, T the largest
+    ///     target count, R the completed target-list entries on changed primitives, Z the required zero deltas,
+    ///     W the mesh weight count, and E its extras JSON length. Weight and extras snapshots are retained by
+    ///     the new mesh; zero deltas are streamed directly into each target without whole-mesh temporary buffers.
+    ///     Equal-count meshes take O(P) work and constant added storage.
     /// </remarks>
     /// <exception cref="ArgumentNullException">The mesh is null.</exception>
     /// <exception cref="OperationCanceledException">Completion is canceled without changing the source mesh.</exception>
@@ -38,6 +38,7 @@ public static class SceneMorphDomains
             maximum = Math.Max(maximum, count);
             minimum = Math.Min(minimum, count);
         }
+
         if (maximum == 0 || minimum == maximum) return mesh;
 
         var names = new string[maximum];
@@ -70,8 +71,9 @@ public static class SceneMorphDomains
         foreach (var primitive in mesh.Primitives)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            yield return primitive.MorphTargets.Count == names.Length ? primitive :
-                primitive.WithMorphTargets(CompleteTargets(primitive, names, cancellationToken));
+            yield return primitive.MorphTargets.Count == names.Length
+                ? primitive
+                : primitive.WithMorphTargets(CompleteTargets(primitive, names, cancellationToken));
         }
     }
 
@@ -86,8 +88,9 @@ public static class SceneMorphDomains
         for (var index = 0; index < names.Length; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            yield return index < primitive.MorphTargets.Count ? primitive.MorphTargets[index] :
-                new SceneMorphTarget(names[index], ZeroDeltas(primitive.Vertices.Count, cancellationToken));
+            yield return index < primitive.MorphTargets.Count
+                ? primitive.MorphTargets[index]
+                : new SceneMorphTarget(names[index], ZeroDeltas(primitive.Vertices.Count, cancellationToken));
         }
     }
 
@@ -102,6 +105,7 @@ public static class SceneMorphDomains
             if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
             yield return Vector3.Zero;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 }

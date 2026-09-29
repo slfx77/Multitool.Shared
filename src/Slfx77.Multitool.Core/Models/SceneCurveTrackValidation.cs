@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using static Slfx77.Multitool.Core.Models.SceneValidation;
 
 namespace Slfx77.Multitool.Core.Models;
@@ -33,6 +34,7 @@ internal static class SceneCurveTrackValidation
             ValidateCurve(track.Z, 1, signed, cancellationToken);
             drivenNodes.Add(track.NodeIndex);
         }
+
         var targets = new HashSet<(int Node, int Target)>();
         foreach (var track in animation.MorphTargetTracks)
         {
@@ -43,17 +45,21 @@ internal static class SceneCurveTrackValidation
             else
                 RequireIndex(track.TargetIndex, targetCounts[mesh], "individual morph target");
             if (morphNodes.Contains(track.NodeIndex) || !targets.Add((track.NodeIndex, track.TargetIndex)))
-                Fail("A clip cannot repeat a morph target or combine complete and individual morph drivers on one node.");
+                Fail(
+                    "A clip cannot repeat a morph target or combine complete and individual morph drivers on one node.");
             ValidateCurve(track.Weight, 1, animation.Clock is not null || track.Clock is not null, cancellationToken);
         }
+
         var properties = new HashSet<ScenePropertyTarget>();
         foreach (var track in animation.PropertyTracks)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!properties.Add(track.Target)) Fail("A clip cannot repeat an exact property target.");
             var width = ValidatePropertyTarget(document, track.Target);
-            ValidateCurve(track.Curve, width, animation.Clock is not null || track.Clock is not null, cancellationToken);
-            if (track.Target.Kind == ScenePropertyKind.NodeVisibility) ValidateVisibility(track.Curve, cancellationToken);
+            ValidateCurve(track.Curve, width, animation.Clock is not null || track.Clock is not null,
+                cancellationToken);
+            if (track.Target.Kind == ScenePropertyKind.NodeVisibility)
+                ValidateVisibility(track.Curve, cancellationToken);
         }
     }
 
@@ -62,7 +68,8 @@ internal static class SceneCurveTrackValidation
     /// <param name="width">The exact component count required by its target.</param>
     /// <param name="allowSignedTimes">Whether a containing clip or track has an explicit source clock.</param>
     /// <param name="cancellationToken">Cancellation observed by payload validation.</param>
-    private static void ValidateCurve(SceneCurve curve, int width, bool allowSignedTimes, CancellationToken cancellationToken)
+    private static void ValidateCurve(SceneCurve curve, int width, bool allowSignedTimes,
+        CancellationToken cancellationToken)
     {
         if (curve.ComponentCount != width) Fail("A numeric curve must match its exact target component count.");
         SceneCurveValidation.Validate(curve, allowSignedTimes, cancellationToken);
@@ -84,10 +91,14 @@ internal static class SceneCurveTrackValidation
         {
             RequireIndex(target.Index, document.Materials.Count, "animation material");
             if (layer)
-                RequireIndex(target.LayerIndex, document.Materials[target.Index].Layers.Count, "animation texture-layer occurrence");
+                RequireIndex(target.LayerIndex, document.Materials[target.Index].Layers.Count,
+                    "animation texture-layer occurrence");
         }
+
         return target.Kind is ScenePropertyKind.MaterialBaseColor or ScenePropertyKind.MaterialSpecularColor or
-            ScenePropertyKind.MaterialAmbientColor or ScenePropertyKind.MaterialEmissiveColor ? 3 : 1;
+            ScenePropertyKind.MaterialAmbientColor or ScenePropertyKind.MaterialEmissiveColor
+            ? 3
+            : 1;
     }
 
     /// <summary>Requires discrete binary visibility, including any retained static fallback.</summary>
@@ -101,6 +112,7 @@ internal static class SceneCurveTrackValidation
             cancellationToken.ThrowIfCancellationRequested();
             if (value is not (0 or 1)) Fail("Visibility keys must be zero or one.");
         }
+
         if (curve.StaticValue is { } fallback && fallback[0] is not (0 or 1))
             Fail("Static visibility must be zero or one.");
     }

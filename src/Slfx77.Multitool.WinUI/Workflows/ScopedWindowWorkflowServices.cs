@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Workflows;
 using Slfx77.Multitool.WinUI.Localization;
 
@@ -6,16 +7,17 @@ namespace Slfx77.Multitool.WinUI.Workflows;
 
 /// <summary>Preserves borrowed native window services while routing status through one captured workflow authority.</summary>
 /// <remarks>
-/// This adapter owns no window, localization, picker, source, cancellation or job lifetime. Capture a new adapter for
-/// a new source/request rather than changing an in-flight adapter's authority. Diagnostics remain observable for inactive
-/// or expired requests; the separately supplied diagnostic callback must not overwrite the global status display.
+///     This adapter owns no window, localization, picker, source, cancellation or job lifetime. Capture a new adapter for
+///     a new source/request rather than changing an in-flight adapter's authority. Diagnostics remain observable for
+///     inactive
+///     or expired requests; the separately supplied diagnostic callback must not overwrite the global status display.
 /// </remarks>
 public sealed class ScopedWindowWorkflowServices : IWindowWorkflowServices
 {
-    private readonly IWindowWorkflowServices _window;
-    private readonly WorkflowStatusReporter _status;
-    private readonly Action<string, Exception> _reportDiagnostic;
     private readonly Func<Exception, WorkflowStatusMessage> _failureMessage;
+    private readonly Action<string, Exception> _reportDiagnostic;
+    private readonly WorkflowStatusReporter _status;
+    private readonly IWindowWorkflowServices _window;
 
     /// <summary>Captures existing native services and a source/request-scoped status reporter.</summary>
     /// <param name="window">Borrowed native picker and localization services.</param>
@@ -39,22 +41,20 @@ public sealed class ScopedWindowWorkflowServices : IWindowWorkflowServices
     /// <summary>Gets the same borrowed localization controller without transferring ownership.</summary>
     public LocalizationController Localization => _window.Localization;
 
-    /// <summary>Narrows existing source authority to an additional request while preserving every borrowed service and diagnostic callback.</summary>
-    /// <param name="isCurrent">The captured request-validity check, evaluated with the original authority on the serialized context.</param>
-    /// <param name="token">Optional cancellation for the additional retained-message lifetime, not merely job completion.</param>
-    /// <returns>A new immutable decorator with the same picker, localization, diagnostic and error-message providers.</returns>
-    /// <exception cref="ArgumentNullException">The additional predicate is null.</exception>
-    public ScopedWindowWorkflowServices WithStatusAuthority(Func<bool> isCurrent, CancellationToken token = default) =>
-        new(_window, _status.WithAuthority(isCurrent, token), _reportDiagnostic, _failureMessage);
-
     /// <summary>Delegates folder selection to the existing native window owner.</summary>
     /// <returns>The original picker task, retaining its dismissal and exception behavior.</returns>
-    public Task<string?> PickFolderAsync() => _window.PickFolderAsync();
+    public Task<string?> PickFolderAsync()
+    {
+        return _window.PickFolderAsync();
+    }
 
     /// <summary>Delegates file selection with the caller's unchanged native extension filters.</summary>
     /// <param name="extensions">The original nonempty filter list; the borrowed service validates it.</param>
     /// <returns>The original picker task without replacement or extra source opening.</returns>
-    public Task<string?> PickFileAsync(IReadOnlyList<string> extensions) => _window.PickFileAsync(extensions);
+    public Task<string?> PickFileAsync(IReadOnlyList<string> extensions)
+    {
+        return _window.PickFileAsync(extensions);
+    }
 
     /// <summary>Preserves the underlying window's actual save-picker capability.</summary>
     public bool SupportsSaveFilePicker => _window.SupportsSaveFilePicker;
@@ -66,19 +66,28 @@ public sealed class ScopedWindowWorkflowServices : IWindowWorkflowServices
     /// <param name="cancellationToken">The requesting workflow's lifetime.</param>
     /// <returns>The original picker task, with its cancellation and failure behavior.</returns>
     public Task<string?> PickSaveFileAsync(string suggestedName, string fileTypeDescription,
-        IReadOnlyList<string> extensions, CancellationToken cancellationToken = default) =>
-        _window.PickSaveFileAsync(suggestedName, fileTypeDescription, extensions, cancellationToken);
+        IReadOnlyList<string> extensions, CancellationToken cancellationToken = default)
+    {
+        return _window.PickSaveFileAsync(suggestedName, fileTypeDescription, extensions, cancellationToken);
+    }
 
     /// <summary>Captures raw text for this workflow instead of writing through the unrestricted window callback.</summary>
     /// <param name="text">The untranslated display value.</param>
     /// <exception cref="ArgumentNullException">The text is null.</exception>
-    public void SetStatus(string text) => _status.SetStatus(text);
+    public void SetStatus(string text)
+    {
+        _status.SetStatus(text);
+    }
 
     /// <summary>Captures the key and copied arguments for this workflow's live localized message.</summary>
-    /// <param name="key">The nonblank invariant resource key.</param><param name="arguments">Immutable display values.</param>
+    /// <param name="key">The nonblank invariant resource key.</param>
+    /// <param name="arguments">Immutable display values.</param>
     /// <exception cref="ArgumentNullException">The key or argument array is null.</exception>
     /// <exception cref="ArgumentException">The key is blank.</exception>
-    public void SetStatusResource(string key, params object?[] arguments) => _status.SetStatusResource(key, arguments);
+    public void SetStatusResource(string key, params object?[] arguments)
+    {
+        _status.SetStatusResource(key, arguments);
+    }
 
     /// <summary>Reports the original failure independently of activation, then schedules its authority-checked display.</summary>
     /// <param name="workflow">The existing nonblank diagnostic workflow identifier.</param>
@@ -92,5 +101,22 @@ public sealed class ScopedWindowWorkflowServices : IWindowWorkflowServices
         ArgumentNullException.ThrowIfNull(exception);
         _reportDiagnostic(workflow, exception);
         _status.SetMessage(_failureMessage(exception));
+    }
+
+    /// <summary>
+    ///     Narrows existing source authority to an additional request while preserving every borrowed service and
+    ///     diagnostic callback.
+    /// </summary>
+    /// <param name="isCurrent">
+    ///     The captured request-validity check, evaluated with the original authority on the serialized
+    ///     context.
+    /// </param>
+    /// <param name="token">Optional cancellation for the additional retained-message lifetime, not merely job completion.</param>
+    /// <returns>A new immutable decorator with the same picker, localization, diagnostic and error-message providers.</returns>
+    /// <exception cref="ArgumentNullException">The additional predicate is null.</exception>
+    public ScopedWindowWorkflowServices WithStatusAuthority(Func<bool> isCurrent, CancellationToken token = default)
+    {
+        return new ScopedWindowWorkflowServices(_window, _status.WithAuthority(isCurrent, token), _reportDiagnostic,
+            _failureMessage);
     }
 }

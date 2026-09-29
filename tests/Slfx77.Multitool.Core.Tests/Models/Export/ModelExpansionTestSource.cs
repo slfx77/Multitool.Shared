@@ -10,38 +10,37 @@ internal sealed class ModelExpansionTestSource : IAssetSource
 
     /// <summary>Creates a metadata fixture with the source's own virtual path comparison policy.</summary>
     /// <param name="comparer">The optional source path comparer; null uses ordinal comparison.</param>
-    internal ModelExpansionTestSource(StringComparer? comparer = null) => PathComparer = comparer ?? StringComparer.Ordinal;
+    internal ModelExpansionTestSource(StringComparer? comparer = null)
+    {
+        PathComparer = comparer ?? StringComparer.Ordinal;
+    }
 
-    /// <summary>The stable source identity used by every occurrence.</summary>
-    public string Id => "expansion-fixture";
-    /// <summary>A display label that does not participate in physical or virtual input mapping.</summary>
-    public string DisplayName => "Metadata only";
-    /// <summary>The source's virtual path identity policy.</summary>
-    public StringComparer PathComparer { get; }
     /// <summary>The number of attempted payload opens, which must stay zero during expansion.</summary>
     internal int OpenCalls { get; private set; }
+
     /// <summary>The number of started metadata enumerations.</summary>
     internal int EnumerationStarts { get; private set; }
+
     /// <summary>The number of completed or disposed metadata enumerations.</summary>
     internal int EnumerationDisposals { get; private set; }
+
     /// <summary>The number of explicit source disposals, independent of enumeration retirement.</summary>
     internal int SourceDisposals { get; private set; }
+
     /// <summary>The normalized prefix received from the expansion helper.</summary>
     internal string? LastPrefix { get; private set; }
+
     /// <summary>Allows one test to simulate a source returning entries outside the requested prefix.</summary>
     internal bool IgnorePrefix { get; init; }
 
-    /// <summary>Adds an immutable metadata occurrence without allocating payload bytes.</summary>
-    /// <param name="path">The original virtual path.</param>
-    /// <param name="occurrence">An optional opaque archive or resource-language identity.</param>
-    /// <param name="provenance">Optional original source metadata.</param>
-    /// <returns>The exact metadata object returned by enumeration.</returns>
-    internal AssetEntry Add(string path, string? occurrence = null, string? provenance = null)
-    {
-        var entry = new AssetEntry(new AssetReference(Id, path, occurrence), null, "model/test", provenance);
-        _entries.Add(entry);
-        return entry;
-    }
+    /// <summary>The stable source identity used by every occurrence.</summary>
+    public string Id => "expansion-fixture";
+
+    /// <summary>A display label that does not participate in physical or virtual input mapping.</summary>
+    public string DisplayName => "Metadata only";
+
+    /// <summary>The source's virtual path identity policy.</summary>
+    public StringComparer PathComparer { get; }
 
     /// <summary>Yields metadata beneath the requested virtual directory and records cleanup on every exit path.</summary>
     /// <param name="prefix">The optional source-relative directory boundary.</param>
@@ -60,6 +59,7 @@ internal sealed class ModelExpansionTestSource : IAssetSource
                 if (IgnorePrefix || AssetPath.IsWithin(entry.Reference.Path, prefix ?? string.Empty, PathComparer))
                     yield return entry;
             }
+
             await Task.CompletedTask;
         }
         finally
@@ -86,5 +86,17 @@ internal sealed class ModelExpansionTestSource : IAssetSource
     {
         SourceDisposals++;
         return ValueTask.CompletedTask;
+    }
+
+    /// <summary>Adds an immutable metadata occurrence without allocating payload bytes.</summary>
+    /// <param name="path">The original virtual path.</param>
+    /// <param name="occurrence">An optional opaque archive or resource-language identity.</param>
+    /// <param name="provenance">Optional original source metadata.</param>
+    /// <returns>The exact metadata object returned by enumeration.</returns>
+    internal AssetEntry Add(string path, string? occurrence = null, string? provenance = null)
+    {
+        var entry = new AssetEntry(new AssetReference(Id, path, occurrence), null, "model/test", provenance);
+        _entries.Add(entry);
+        return entry;
     }
 }

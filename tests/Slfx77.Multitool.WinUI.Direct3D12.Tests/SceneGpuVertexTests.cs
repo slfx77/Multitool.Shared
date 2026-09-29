@@ -18,19 +18,25 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 public sealed class SceneGpuVertexTests
 {
     /// <summary>Byte offset of a field from the start of the struct.</summary>
-    private static int OffsetOf(in SceneGpuVertex vertex, in Vector3 field) =>
-        (int)Unsafe.ByteOffset(ref Unsafe.AsRef(in Unsafe.As<SceneGpuVertex, byte>(ref Unsafe.AsRef(in vertex))),
+    private static int OffsetOf(in SceneGpuVertex vertex, in Vector3 field)
+    {
+        return (int)Unsafe.ByteOffset(ref Unsafe.AsRef(in Unsafe.As<SceneGpuVertex, byte>(ref Unsafe.AsRef(in vertex))),
             ref Unsafe.As<Vector3, byte>(ref Unsafe.AsRef(in field)));
+    }
 
     /// <summary>Byte offset of a four-component field from the start of the struct.</summary>
-    private static int OffsetOf(in SceneGpuVertex vertex, in Vector4 field) =>
-        (int)Unsafe.ByteOffset(ref Unsafe.AsRef(in Unsafe.As<SceneGpuVertex, byte>(ref Unsafe.AsRef(in vertex))),
+    private static int OffsetOf(in SceneGpuVertex vertex, in Vector4 field)
+    {
+        return (int)Unsafe.ByteOffset(ref Unsafe.AsRef(in Unsafe.As<SceneGpuVertex, byte>(ref Unsafe.AsRef(in vertex))),
             ref Unsafe.As<Vector4, byte>(ref Unsafe.AsRef(in field)));
+    }
 
     /// <summary>Byte offset of a two-component field from the start of the struct.</summary>
-    private static int OffsetOf(in SceneGpuVertex vertex, in Vector2 field) =>
-        (int)Unsafe.ByteOffset(ref Unsafe.AsRef(in Unsafe.As<SceneGpuVertex, byte>(ref Unsafe.AsRef(in vertex))),
+    private static int OffsetOf(in SceneGpuVertex vertex, in Vector2 field)
+    {
+        return (int)Unsafe.ByteOffset(ref Unsafe.AsRef(in Unsafe.As<SceneGpuVertex, byte>(ref Unsafe.AsRef(in vertex))),
             ref Unsafe.As<Vector2, byte>(ref Unsafe.AsRef(in field)));
+    }
 
     /// <summary>The declared native stride matches the exact managed upload size.</summary>
     [Fact]
@@ -71,7 +77,8 @@ public sealed class SceneGpuVertexTests
         // stride constant would have to change with it, and this is what says so.
         Assert.Equal(SceneGpuVertex.Stride,
             Unsafe.SizeOf<Vector3>() + Unsafe.SizeOf<Vector3>()
-            + Unsafe.SizeOf<Vector4>() + 8 * Unsafe.SizeOf<Vector2>() + 2 * Unsafe.SizeOf<Vector3>());
+                                     + Unsafe.SizeOf<Vector4>() + 8 * Unsafe.SizeOf<Vector2>() +
+                                     2 * Unsafe.SizeOf<Vector3>());
     }
 
     /// <summary>Appending a tangent basis does not quantize or normalize any stored source component.</summary>
@@ -176,6 +183,8 @@ public sealed class SceneGpuVertexTests
     /// <summary>Allows only ordinary Float32 multiply/add rounding in a three-component expected basis.</summary>
     /// <param name="expected">The independently calculated vector.</param>
     /// <param name="actual">The staged vector.</param>
-    private static void AssertNear(Vector3 expected, Vector3 actual) =>
+    private static void AssertNear(Vector3 expected, Vector3 actual)
+    {
         Assert.InRange(Vector3.Distance(expected, actual), 0f, 0.00001f);
+    }
 }

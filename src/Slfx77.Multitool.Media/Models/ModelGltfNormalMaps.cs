@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -6,9 +7,11 @@ using Slfx77.Multitool.Core.Models.Export;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Converts declared normal green direction and packs a compatible scalar companion into normal-map alpha.</summary>
-/// <remarks>Readers identify the normal and scalar channels. This implementation never recognizes a game,
-/// filename suffix or native-state kind. Pixel inputs already include any separately admitted Z reconstruction.
-/// Both inputs must be data samples, with no color transfer applied. The caller retains source ownership.</remarks>
+/// <remarks>
+///     Readers identify the normal and scalar channels. This implementation never recognizes a game,
+///     filename suffix or native-state kind. Pixel inputs already include any separately admitted Z reconstruction.
+///     Both inputs must be data samples, with no color transfer applied. The caller retains source ownership.
+/// </remarks>
 internal static class ModelGltfNormalMaps
 {
     /// <summary>Checks exact sampling compatibility without reading or decoding an image.</summary>
@@ -34,18 +37,26 @@ internal static class ModelGltfNormalMaps
         {
             Validate(scalar);
             if (!SameSampling(normal, scalar))
-                limitation = "Normal and scalar companion use different sampler identities, coordinate sets or transforms; one packed image cannot retain both bindings.";
+                limitation =
+                    "Normal and scalar companion use different sampler identities, coordinate sets or transforms; one packed image cannot retain both bindings.";
         }
+
         var rows = new List<ModelFidelityRow> { GreenRow(materialIndex, green) };
         if (specular is not null)
-            rows.Add(Row(materialIndex, "normal-map/specular-alpha", limitation is null ? null : ModelFidelityOutcome.Degraded,
+            rows.Add(Row(materialIndex, "normal-map/specular-alpha",
+                limitation is null ? null : ModelFidelityOutcome.Degraded,
                 limitation is null ? "normal-map.merge-pending" : "normal-map.incompatible-sampling",
-                limitation ?? "Sampling identities agree; equal decoded dimensions and exact scalar-to-alpha packing remain pending."));
+                limitation ??
+                "Sampling identities agree; equal decoded dimensions and exact scalar-to-alpha packing remain pending."));
         cancellationToken.ThrowIfCancellationRequested();
-        return new(materialIndex, normal, specular, channel, green, limitation, rows.AsReadOnly());
+        return new ModelGltfNormalMapPlan(materialIndex, normal, specular, channel, green, limitation,
+            rows.AsReadOnly());
     }
 
-    /// <summary>Preserves red and blue, optionally flips green, and replaces alpha only when a scalar companion was explicitly planned.</summary>
+    /// <summary>
+    ///     Preserves red and blue, optionally flips green, and replaces alpha only when a scalar companion was explicitly
+    ///     planned.
+    /// </summary>
     /// <param name="plan">The immutable sampling and interpretation decision.</param>
     /// <param name="normal">Stable prepared RGBA8 data samples matching the plan's normal occurrence.</param>
     /// <param name="specular">Stable data samples for the planned companion, or null when no merge was requested.</param>
@@ -56,8 +67,10 @@ internal static class ModelGltfNormalMaps
     /// <exception cref="ArgumentOutOfRangeException">The working byte budget is not positive.</exception>
     /// <exception cref="NotSupportedException">Sampling domains or decoded dimensions cannot share one image.</exception>
     /// <exception cref="InvalidDataException">The conservative simultaneous pixel allocation exceeds the budget.</exception>
-    /// <remarks>No resize, interpolation, normal renormalization or source-alpha multiplication occurs.
-    /// PNG encoding and its additional working memory belong to the enclosing image pipeline.</remarks>
+    /// <remarks>
+    ///     No resize, interpolation, normal renormalization or source-alpha multiplication occurs.
+    ///     PNG encoding and its additional working memory belong to the enclosing image pipeline.
+    /// </remarks>
     internal static ModelGltfNormalMapResult Apply(ModelGltfNormalMapPlan plan, DecodedImage normal,
         DecodedImage? specular = null, long maximumWorkingBytes = 512L * 1024 * 1024,
         CancellationToken cancellationToken = default)
@@ -67,16 +80,19 @@ internal static class ModelGltfNormalMaps
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumWorkingBytes);
         cancellationToken.ThrowIfCancellationRequested();
         if (!plan.IsSupported) throw new NotSupportedException(plan.Limitation);
-        if ((plan.Specular is not null) != (specular is not null))
-            throw new ArgumentException("The supplied scalar companion must match the plan's presence.", nameof(specular));
+        if (plan.Specular is not null != specular is not null)
+            throw new ArgumentException("The supplied scalar companion must match the plan's presence.",
+                nameof(specular));
         if (specular is not null && (normal.Width != specular.Width || normal.Height != specular.Height))
-            throw new NotSupportedException("Normal and scalar companion dimensions differ; packing would require an unapproved resampling step.");
+            throw new NotSupportedException(
+                "Normal and scalar companion dimensions differ; packing would require an unapproved resampling step.");
         var bytes = (long)normal.Pixels.Length * 2 + (specular?.Pixels.Length ?? 0);
         if (bytes > maximumWorkingBytes)
-            throw new InvalidDataException("Normal-map channel preparation exceeds its simultaneous pixel-byte budget.");
+            throw new InvalidDataException(
+                "Normal-map channel preparation exceeds its simultaneous pixel-byte budget.");
         var output = new byte[normal.Pixels.Length];
         var input = normal.Pixels.Span;
-        ReadOnlySpan<byte> scalar = specular is null ? [] : specular.Pixels.Span;
+        var scalar = specular is null ? [] : specular.Pixels.Span;
         var invert = plan.Green?.Green == SceneNormalGreen.Down;
         for (var offset = 0; offset < output.Length; offset += 4)
         {
@@ -86,12 +102,14 @@ internal static class ModelGltfNormalMaps
             output[offset + 2] = input[offset + 2];
             output[offset + 3] = specular is null ? input[offset + 3] : Select(scalar, offset, plan.Channel);
         }
+
         var rows = new List<ModelFidelityRow> { GreenRow(plan.MaterialIndex, plan.Green) };
         if (specular is not null)
             rows.Add(Row(plan.MaterialIndex, "normal-map/specular-alpha", ModelFidelityOutcome.Converted,
-                "normal-map.scalar-packed", "Equal-sized data samples share one sampling domain. The declared scalar channel is copied byte-for-byte into normal-map alpha; RGB retains only the declared green conversion."));
+                "normal-map.scalar-packed",
+                "Equal-sized data samples share one sampling domain. The declared scalar channel is copied byte-for-byte into normal-map alpha; RGB retains only the declared green conversion."));
         cancellationToken.ThrowIfCancellationRequested();
-        return new(new DecodedImage(normal.Width, normal.Height, output), rows.AsReadOnly());
+        return new ModelGltfNormalMapResult(new DecodedImage(normal.Width, normal.Height, output), rows.AsReadOnly());
     }
 
     /// <summary>Compares original sampler identity and exact UV operations without rounding distinct transforms together.</summary>
@@ -103,8 +121,8 @@ internal static class ModelGltfNormalMaps
         var a = first.Transform ?? SceneTextureTransform.Identity;
         var b = second.Transform ?? SceneTextureTransform.Identity;
         return first.SamplerIndex == second.SamplerIndex &&
-            first.EffectiveTextureCoordinateSet == second.EffectiveTextureCoordinateSet &&
-            a.Offset == b.Offset && a.Scale == b.Scale && a.Rotation == b.Rotation;
+               first.EffectiveTextureCoordinateSet == second.EffectiveTextureCoordinateSet &&
+               a.Offset == b.Offset && a.Scale == b.Scale && a.Rotation == b.Rotation;
     }
 
     /// <summary>Validates binding-local identities and transform fields without requiring an application document.</summary>
@@ -124,13 +142,16 @@ internal static class ModelGltfNormalMaps
     /// <param name="offset">The current pixel's first byte.</param>
     /// <param name="channel">The explicitly selected component or constant.</param>
     /// <returns>The exact output alpha byte.</returns>
-    private static byte Select(ReadOnlySpan<byte> pixels, int offset, SceneTextureChannel channel) => channel switch
+    private static byte Select(ReadOnlySpan<byte> pixels, int offset, SceneTextureChannel channel)
     {
-        SceneTextureChannel.Red => pixels[offset], SceneTextureChannel.Green => pixels[offset + 1],
-        SceneTextureChannel.Blue => pixels[offset + 2], SceneTextureChannel.Alpha => pixels[offset + 3],
-        SceneTextureChannel.Zero => 0, SceneTextureChannel.One => 255,
-        _ => throw new InvalidDataException("The scalar channel is not admitted.")
-    };
+        return channel switch
+        {
+            SceneTextureChannel.Red => pixels[offset], SceneTextureChannel.Green => pixels[offset + 1],
+            SceneTextureChannel.Blue => pixels[offset + 2], SceneTextureChannel.Alpha => pixels[offset + 3],
+            SceneTextureChannel.Zero => 0, SceneTextureChannel.One => 255,
+            _ => throw new InvalidDataException("The scalar channel is not admitted.")
+        };
+    }
 
     /// <summary>Classifies the declared channel conversion separately from whether its source interpretation is established.</summary>
     /// <param name="materialIndex">The original material identity.</param>
@@ -140,13 +161,17 @@ internal static class ModelGltfNormalMaps
     {
         var known = green is { Provenance: not SceneValueProvenance.Unknown };
         var invert = green?.Green == SceneNormalGreen.Down;
-        var description = invert ? "Green is inverted as 255 - G; red, blue and existing alpha remain unchanged before any companion packing."
+        var description = invert
+            ? "Green is inverted as 255 - G; red, blue and existing alpha remain unchanged before any companion packing."
             : "Prepared normal samples retain their green channel; the output uses glTF's increasing-green tangent Y convention.";
-        if (!known) description += " Source convention evidence is Unknown; the selected handling is not verified game interpretation.";
+        if (!known)
+            description +=
+                " Source convention evidence is Unknown; the selected handling is not verified game interpretation.";
         else description += " Source interpretation provenance: " + green!.Provenance + ".";
         return Row(materialIndex, "normal-map/green", !known ? ModelFidelityOutcome.Degraded :
             invert ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Exact,
-            !known ? "normal-map.green-unknown" : invert ? "normal-map.green-inverted" : "normal-map.green-preserved", description);
+            !known ? "normal-map.green-unknown" : invert ? "normal-map.green-inverted" : "normal-map.green-preserved",
+            description);
     }
 
     /// <summary>Creates a bounded result keyed to the original material rather than its display label.</summary>
@@ -157,6 +182,9 @@ internal static class ModelGltfNormalMaps
     /// <param name="description">The concrete behavior or limitation.</param>
     /// <returns>A source-material fidelity row.</returns>
     private static ModelFidelityRow Row(int materialIndex, string feature, ModelFidelityOutcome? outcome,
-        string reason, string description) => new(new SceneElementRef(SceneElementKind.Material, materialIndex),
+        string reason, string description)
+    {
+        return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Material, materialIndex),
             feature, outcome, reason, description);
+    }
 }

@@ -8,30 +8,33 @@ namespace Slfx77.Multitool.Media.Tests.Validation;
 public sealed class GltfValidationProcessTests
 {
     private const string CleanReport = """
-        {"uri":"asset.glb","validatorVersion":"2.0.0-dev.3.10","issues":{"numErrors":0,"numWarnings":0,"numInfos":0,
-        "numHints":0,"messages":[],"truncated":false}}
-        """;
+                                       {"uri":"asset.glb","validatorVersion":"2.0.0-dev.3.10","issues":{"numErrors":0,"numWarnings":0,"numInfos":0,
+                                       "numHints":0,"messages":[],"truncated":false}}
+                                       """;
 
     private const string ErrorReport = """
-        {"uri":"asset.glb","validatorVersion":"2.0.0-dev.3.10","issues":{"numErrors":1,"numWarnings":0,"numInfos":0,
-        "numHints":0,"messages":[{"code":"GLB_UNEXPECTED_END_OF_CHUNK_DATA","message":"Unexpected end of chunk data.",
-        "severity":0,"offset":40}],"truncated":false}}
-        """;
+                                       {"uri":"asset.glb","validatorVersion":"2.0.0-dev.3.10","issues":{"numErrors":1,"numWarnings":0,"numInfos":0,
+                                       "numHints":0,"messages":[{"code":"GLB_UNEXPECTED_END_OF_CHUNK_DATA","message":"Unexpected end of chunk data.",
+                                       "severity":0,"offset":40}],"truncated":false}}
+                                       """;
 
     /// <summary>The validator receives exactly -o and the full path as two literal arguments, with no quoting added.</summary>
     [Fact]
     public async Task ValidatorReceivesExactlyTheOutputFlagAndTheFullPath()
     {
         using var tree = new GltfValidatorTestTree();
-        var fake = await tree.CreateFakeAsync("validator", new GltfValidatorFakeBehavior(StandardOutput: CleanReport));
+        var fake = await tree.CreateFakeAsync("validator", new GltfValidatorFakeBehavior(CleanReport));
         // Windows forbids a double quote in a file name, so that case is covered by the next test's literal argument.
-        var name = OperatingSystem.IsWindows() ? "asset with spaces 'q' & %v% ^c;d.glb" : "asset with spaces \"q\" 'r' \\ $v & c;d.glb";
+        var name = OperatingSystem.IsWindows()
+            ? "asset with spaces 'q' & %v% ^c;d.glb"
+            : "asset with spaces \"q\" 'r' \\ $v & c;d.glb";
         var directory = Path.Combine(tree.Root, "assets dir");
         Directory.CreateDirectory(directory);
         var asset = Path.Combine(directory, name);
         await File.WriteAllBytesAsync(asset, new byte[] { 1, 2, 3 }, TestContext.Current.CancellationToken);
 
-        var report = await KhronosGltfValidator.ValidateFileAsync(Location(fake), asset, TestContext.Current.CancellationToken);
+        var report =
+            await KhronosGltfValidator.ValidateFileAsync(Location(fake), asset, TestContext.Current.CancellationToken);
         Assert.Equal(new[] { "-o", asset }, GltfValidatorTestTree.ReadArguments(fake));
         Assert.True(report.Passes(GltfValidationPolicy.ErrorsAndWarningsFail));
     }
@@ -41,7 +44,7 @@ public sealed class GltfValidationProcessTests
     public async Task ArgumentWithADoubleQuoteIsPassedLiterally()
     {
         using var tree = new GltfValidatorTestTree();
-        var fake = await tree.CreateFakeAsync("validator", new GltfValidatorFakeBehavior(StandardOutput: CleanReport));
+        var fake = await tree.CreateFakeAsync("validator", new GltfValidatorFakeBehavior(CleanReport));
         var argument = Path.Combine(tree.Root, "a \"quoted\" name\\\\ with \\\"escapes\\ .glb");
         await KhronosGltfValidator.RunAsync(Location(fake), argument, TestContext.Current.CancellationToken);
         Assert.Equal(new[] { "-o", argument }, GltfValidatorTestTree.ReadArguments(fake));
@@ -53,7 +56,7 @@ public sealed class GltfValidationProcessTests
     {
         using var tree = new GltfValidatorTestTree();
         var fake = await tree.CreateFakeAsync("validator", new GltfValidatorFakeBehavior(
-            StandardOutput: ErrorReport, StandardError: "Errors: 1, Warnings: 0", ExitCode: 1));
+            ErrorReport, "Errors: 1, Warnings: 0", 1));
         var report = await KhronosGltfValidator.ValidateBytesAsync(Location(fake), new byte[] { 1, 2, 3 },
             TestContext.Current.CancellationToken);
         Assert.Equal(1, report.ExitCode);
@@ -101,9 +104,10 @@ public sealed class GltfValidationProcessTests
     {
         using var tree = new GltfValidatorTestTree();
         var fake = await tree.CreateFakeAsync("validator", new GltfValidatorFakeBehavior(
-            StandardOutput: CleanReport, CaptureInput: true));
+            CleanReport, CaptureInput: true));
         var glb = Encoding.ASCII.GetBytes("glTF synthetic payload");
-        var report = await KhronosGltfValidator.ValidateBytesAsync(Location(fake), glb, TestContext.Current.CancellationToken);
+        var report =
+            await KhronosGltfValidator.ValidateBytesAsync(Location(fake), glb, TestContext.Current.CancellationToken);
         Assert.True(report.Passes(GltfValidationPolicy.ErrorsFail));
         var arguments = GltfValidatorTestTree.ReadArguments(fake);
         Assert.Equal("-o", arguments[0]);
@@ -120,7 +124,8 @@ public sealed class GltfValidationProcessTests
         using var tree = new GltfValidatorTestTree();
         var fake = await tree.CreateFakeAsync("validator", new GltfValidatorFakeBehavior(ExitCode: 2));
         await Assert.ThrowsAsync<InvalidDataException>(() =>
-            KhronosGltfValidator.ValidateBytesAsync(Location(fake), new byte[] { 1 }, TestContext.Current.CancellationToken));
+            KhronosGltfValidator.ValidateBytesAsync(Location(fake), new byte[] { 1 },
+                TestContext.Current.CancellationToken));
         AssertStagingRemoved(GltfValidatorTestTree.ReadArguments(fake)[1]);
     }
 
@@ -145,7 +150,7 @@ public sealed class GltfValidationProcessTests
     public async Task InvalidRequestsAreRejectedBeforeLaunch()
     {
         using var tree = new GltfValidatorTestTree();
-        var fake = await tree.CreateFakeAsync("validator", new GltfValidatorFakeBehavior(StandardOutput: CleanReport));
+        var fake = await tree.CreateFakeAsync("validator", new GltfValidatorFakeBehavior(CleanReport));
         var asset = Path.Combine(tree.Root, "asset.glb");
         await File.WriteAllBytesAsync(asset, new byte[] { 1 }, TestContext.Current.CancellationToken);
         var token = TestContext.Current.CancellationToken;
@@ -163,14 +168,18 @@ public sealed class GltfValidationProcessTests
     /// <summary>Wraps a fake as a located validator without a lookup.</summary>
     /// <param name="path">The fake's path.</param>
     /// <returns>A location the validation entry points accept.</returns>
-    private static GltfValidatorLocation Location(string path) =>
-        new(path, GltfValidatorSource.Explicit, "2.0.0-dev.3.10", new string('0', 64), true);
+    private static GltfValidatorLocation Location(string path)
+    {
+        return new GltfValidatorLocation(path, GltfValidatorSource.Explicit, "2.0.0-dev.3.10", new string('0', 64),
+            true);
+    }
 
     /// <summary>Asserts that a staged file and its private directory no longer exist.</summary>
     /// <param name="stagedPath">The path the fake received.</param>
     private static void AssertStagingRemoved(string stagedPath)
     {
         Assert.False(File.Exists(stagedPath), "The staged GLB was left behind.");
-        Assert.False(Directory.Exists(Path.GetDirectoryName(stagedPath)), "The private staging directory was left behind.");
+        Assert.False(Directory.Exists(Path.GetDirectoryName(stagedPath)),
+            "The private staging directory was left behind.");
     }
 }

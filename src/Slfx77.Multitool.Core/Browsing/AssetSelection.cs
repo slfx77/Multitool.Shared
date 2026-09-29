@@ -6,9 +6,9 @@ namespace Slfx77.Multitool.Core.Browsing;
 public sealed class AssetSelection
 {
     private readonly StringComparer _comparer;
-    private readonly Dictionary<string, bool> _rules;
-    private readonly AssetReferenceComparer _referenceComparer;
     private readonly Dictionary<AssetReference, bool> _occurrenceRules;
+    private readonly AssetReferenceComparer _referenceComparer;
+    private readonly Dictionary<string, bool> _rules;
 
     /// <summary>Creates an empty selection for one source.</summary>
     /// <param name="sourceId">The source to which selected assets belong.</param>
@@ -35,7 +35,8 @@ public sealed class AssetSelection
         var normalized = AssetPath.Normalize(path);
         foreach (var descendant in _rules.Keys.Where(key => AssetPath.IsWithin(key, normalized, _comparer)).ToArray())
             _rules.Remove(descendant);
-        foreach (var reference in _occurrenceRules.Keys.Where(key => AssetPath.IsWithin(key.Path, normalized, _comparer)).ToArray())
+        foreach (var reference in _occurrenceRules.Keys
+                     .Where(key => AssetPath.IsWithin(key.Path, normalized, _comparer)).ToArray())
             _occurrenceRules.Remove(reference);
 
         _rules[normalized] = selected;

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
@@ -27,9 +28,11 @@ public sealed class SceneClockContinuationTests
             .WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds);
         var token = TestContext.Current.CancellationToken;
         var result = segmented
-            ? SceneClockConversion.RetimeSegmentsWithEvidence(times, values, 1, interpolation, null, false, false, false,
+            ? SceneClockConversion.RetimeSegmentsWithEvidence(times, values, 1, interpolation, null, false, false,
+                false,
                 null, clock, (1, true, true), precision, token)
-            : AsSegments(SceneClockConversion.RetimeKeysWithEvidence(times, values, 1, interpolation, false, false, false,
+            : AsSegments(SceneClockConversion.RetimeKeysWithEvidence(times, values, 1, interpolation, false, false,
+                false,
                 null, clock, (1, true, true), precision, token));
         Assert.True(result.TimeTier.Used);
         Assert.InRange(result.TimeTier.TimeErrorSeconds, 0, Math.ScaleB(1, -24) * (1 + 1e-6));
@@ -57,6 +60,7 @@ public sealed class SceneClockContinuationTests
             output.Value(instant, false, actual);
             Assert.InRange(Math.Abs(expected[0] - actual[0]), 0, allowance);
         }
+
         source.Value(clock.Map(.95f), false, expected);
         output.Value(.95f, false, actual);
         Assert.Equal(expected[0], actual[0]);
@@ -65,7 +69,10 @@ public sealed class SceneClockContinuationTests
     /// <summary>Adds the absent segment-policy slot to the ordinary API's result for shared behavioral assertions.</summary>
     private static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
         SceneInterpolation[]? SegmentInterpolations, SceneClockTimeTier TimeTier) AsSegments(
-        (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
-        SceneClockTimeTier TimeTier) result) =>
-        (result.Times, result.Values, result.ErrorUlp, result.Interpolation, result.ValueError, null, result.TimeTier);
+            (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
+                SceneClockTimeTier TimeTier) result)
+    {
+        return (result.Times, result.Values, result.ErrorUlp, result.Interpolation, result.ValueError, null,
+            result.TimeTier);
+    }
 }

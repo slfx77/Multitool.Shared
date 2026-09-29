@@ -34,8 +34,11 @@ public sealed class NativeMediaUnsupportedTests
     [InlineData(0x80004004u)]
     [InlineData(0x8007000Eu)]
     [InlineData(0xC00D36B4u)]
-    public void OperationalFailuresDoNotAdmitFallback(uint code) =>
-        Assert.Null(NativeMediaUnsupportedException.TryCreate(4, new ExternalException("error", unchecked((int)code)), "display"));
+    public void OperationalFailuresDoNotAdmitFallback(uint code)
+    {
+        Assert.Null(NativeMediaUnsupportedException.TryCreate(4, new ExternalException("error", unchecked((int)code)),
+            "display"));
+    }
 
     /// <summary>The source-not-supported category can admit fallback while generic decoding and network errors cannot.</summary>
     [Fact]

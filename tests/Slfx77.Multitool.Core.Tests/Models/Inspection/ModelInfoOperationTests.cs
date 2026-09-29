@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Models.Inspection;
@@ -38,7 +39,7 @@ public sealed class ModelInfoOperationTests
             document = read.Document;
             return read;
         };
-        var first = new ModelWriterContractTestWriter("glb");
+        var first = new ModelWriterContractTestWriter();
         var second = new ModelWriterContractTestWriter("blend");
         foreach (var writer in new[] { first, second })
         {
@@ -51,6 +52,7 @@ public sealed class ModelInfoOperationTests
                 return new ModelWriterContractTestPlan(actual, environment, options, cancellationToken: token);
             };
         }
+
         var operation = Operation([reader], first, second);
         var request = new ModelInfoRequest(input, _ => cache, Estimate, nativeDetail: ModelNativeDetail.Full,
             appOptions: new Dictionary<string, string> { ["variant"] = "original" }, companionResolver: companions);
@@ -74,7 +76,11 @@ public sealed class ModelInfoOperationTests
         Assert.Equal(document!.Images[0].Source!.Original!.Sha256, texture.Sha256);
         Assert.Equal(input.Source.Reference, result.Coverage!.Source);
         Assert.Equal(2, result.Writers.Count);
-        Assert.All(result.Writers, writer => { Assert.NotNull(writer.Fidelity); Assert.Null(writer.Failure); });
+        Assert.All(result.Writers, writer =>
+        {
+            Assert.NotNull(writer.Fidelity);
+            Assert.Null(writer.Failure);
+        });
         Assert.All(new[] { first, second }, writer =>
         {
             Assert.Equal(1, writer.PreflightCalls);
@@ -105,7 +111,11 @@ public sealed class ModelInfoOperationTests
         {
             caches++;
             return new ModelConversionTestCache("unexpected", source.Events);
-        }, item => { estimates++; return Estimate(item); });
+        }, item =>
+        {
+            estimates++;
+            return Estimate(item);
+        });
 
         var result = await Operation([reader], writer).ExecuteAsync(request, TestContext.Current.CancellationToken);
 
@@ -127,10 +137,11 @@ public sealed class ModelInfoOperationTests
     [InlineData("NOPE", false, ModelInfoStatus.NotAModel, 1)]
     [InlineData("UNS1", false, ModelInfoStatus.Unsupported, 1)]
     [InlineData("MDL1", true, ModelInfoStatus.Ambiguous, 2)]
-    public async Task RecognitionFailuresRemainExplicit(string signature, bool ambiguous, ModelInfoStatus expected, int exitCode)
+    public async Task RecognitionFailuresRemainExplicit(string signature, bool ambiguous, ModelInfoStatus expected,
+        int exitCode)
     {
         await using var source = new ModelOutputTestSource();
-        var input = Input(source, System.Text.Encoding.ASCII.GetBytes(signature));
+        var input = Input(source, Encoding.ASCII.GetBytes(signature));
         var reader = Reader();
         var other = new ModelOutputTestReader("other.model");
         var writer = new ModelWriterContractTestWriter();
@@ -148,6 +159,7 @@ public sealed class ModelInfoOperationTests
             Assert.Contains("fixture.model", result.Reason, StringComparison.Ordinal);
             Assert.Contains("other.model", result.Reason, StringComparison.Ordinal);
         }
+
         Assert.Empty(reader.Reads);
         Assert.Equal(0, other.ReadCalls);
         Assert.Equal(0, writer.PreflightCalls);
@@ -195,10 +207,11 @@ public sealed class ModelInfoOperationTests
         var cache = new ModelConversionTestCache("scope", source.Events);
         var reader = Reader();
         reader.OnRead = (_, context, token) => substituteCoverage
-            ? ReadGeometry(other, context, token) : throw new IOException("Fixture parser failed.");
+            ? ReadGeometry(other, context, token)
+            : throw new IOException("Fixture parser failed.");
         var writer = new ModelWriterContractTestWriter();
 
-        var result = await Operation([reader], writer).ExecuteAsync(new(input, _ => cache, Estimate),
+        var result = await Operation([reader], writer).ExecuteAsync(new ModelInfoRequest(input, _ => cache, Estimate),
             TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelInfoStatus.Failed, result.Status);
@@ -221,10 +234,11 @@ public sealed class ModelInfoOperationTests
     {
         await using var source = new ModelOutputTestSource();
         var input = Input(source);
-        var cache = new ModelConversionTestCache("scope", source.Events) { DisposeFailure = new IOException("cache failed") };
+        var cache = new ModelConversionTestCache("scope", source.Events)
+            { DisposeFailure = new IOException("cache failed") };
         var writer = new ModelWriterContractTestWriter();
 
-        var result = await Operation([Reader()], writer).ExecuteAsync(new(input, _ => cache, Estimate),
+        var result = await Operation([Reader()], writer).ExecuteAsync(new ModelInfoRequest(input, _ => cache, Estimate),
             TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelInfoStatus.Completed, result.Status);
@@ -254,7 +268,8 @@ public sealed class ModelInfoOperationTests
         var request = new ModelInfoRequest(input,
             _ => throw new InvalidOperationException("Canceled inspection must not create a cache."), Estimate);
 
-        var error = await Assert.ThrowsAsync<OperationCanceledException>(() => operation.ExecuteAsync(request, cancellation.Token));
+        var error = await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            operation.ExecuteAsync(request, cancellation.Token));
 
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Empty(source.Opened);
@@ -271,7 +286,7 @@ public sealed class ModelInfoOperationTests
         var input = Input(source);
         var cache = new ModelConversionTestCache("scope", source.Events);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        var first = new ModelWriterContractTestWriter("glb");
+        var first = new ModelWriterContractTestWriter();
         first.OnPlan = (document, environment, options, token) =>
         {
             var plan = new ModelWriterContractTestPlan(document, environment, options, cancellationToken: token);
@@ -280,7 +295,8 @@ public sealed class ModelInfoOperationTests
         };
         var second = new ModelWriterContractTestWriter("blend");
 
-        var result = await Operation([Reader()], first, second).ExecuteAsync(new(input, _ => cache, Estimate), cancellation.Token);
+        var result = await Operation([Reader()], first, second)
+            .ExecuteAsync(new ModelInfoRequest(input, _ => cache, Estimate), cancellation.Token);
 
         Assert.Equal(ModelInfoStatus.Canceled, result.Status);
         Assert.Equal(130, result.ExitCode);
@@ -303,13 +319,14 @@ public sealed class ModelInfoOperationTests
     {
         await using var source = new ModelOutputTestSource();
         var input = Input(source);
-        var first = new ModelWriterContractTestWriter("glb")
+        var first = new ModelWriterContractTestWriter()
         {
             OnPlan = (_, _, _, _) => throw new NotSupportedException("Unsupported fixture material.")
         };
         var second = new ModelWriterContractTestWriter("blend");
 
-        var result = await Operation([Reader()], first, second).ExecuteAsync(Request(input), TestContext.Current.CancellationToken);
+        var result = await Operation([Reader()], first, second)
+            .ExecuteAsync(Request(input), TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelInfoStatus.Completed, result.Status);
         Assert.Equal(1, result.ExitCode);
@@ -349,7 +366,8 @@ public sealed class ModelInfoOperationTests
 
         var first = await operation.ExecuteAsync(request, TestContext.Current.CancellationToken);
         var second = await operation.ExecuteAsync(request, TestContext.Current.CancellationToken);
-        var reused = await operation.ExecuteAsync(new(input, _ => caches[0], Estimate), TestContext.Current.CancellationToken);
+        var reused = await operation.ExecuteAsync(new ModelInfoRequest(input, _ => caches[0], Estimate),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelInfoStatus.Completed, first.Status);
         Assert.Equal(ModelInfoStatus.Completed, second.Status);
@@ -392,7 +410,10 @@ public sealed class ModelInfoOperationTests
         try
         {
             await entered.Task.WaitAsync(TestContext.Current.CancellationToken);
-            Assert.Throws<InvalidOperationException>(() => { _ = operation.ExecuteAsync(request, TestContext.Current.CancellationToken); });
+            Assert.Throws<InvalidOperationException>(() =>
+            {
+                _ = operation.ExecuteAsync(request, TestContext.Current.CancellationToken);
+            });
             Assert.Single(reader.Reads);
             Assert.True(reader.Reads[0].Context.Input.CanRead);
         }
@@ -401,6 +422,7 @@ public sealed class ModelInfoOperationTests
             release.TrySetResult();
             result = await running;
         }
+
         Assert.Equal(ModelInfoStatus.Completed, result.Status);
         Assert.Equal(0, result.ExitCode);
         Assert.Equal(1, writer.PreflightCalls);
@@ -423,15 +445,18 @@ public sealed class ModelInfoOperationTests
         var environment = new ModelWriterContractTestEnvironment("blend", requiresExecutable: true);
         var fidelity = new ModelFidelityReport(
         [
-            new(new(SceneElementKind.Image, 0), "texture/storage", null, "pending-decode", "Texture pixels are not decoded during inspection.")
+            new ModelFidelityRow(new SceneElementRef(SceneElementKind.Image, 0), "texture/storage", null,
+                "pending-decode", "Texture pixels are not decoded during inspection.")
         ], TestContext.Current.CancellationToken);
         var writer = new ModelWriterContractTestWriter("blend")
         {
             OnPreflight = (_, _) => ValueTask.FromResult<ModelWriterEnvironment>(environment),
-            OnPlan = (document, actual, options, token) => new ModelWriterContractTestPlan(document, actual, options, fidelity, token)
+            OnPlan = (document, actual, options, token) =>
+                new ModelWriterContractTestPlan(document, actual, options, fidelity, token)
         };
 
-        var result = await Operation([reader], writer).ExecuteAsync(Request(input), TestContext.Current.CancellationToken);
+        var result = await Operation([reader], writer)
+            .ExecuteAsync(Request(input), TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelInfoStatus.Completed, result.Status);
         Assert.Equal(0, result.ExitCode);
@@ -452,32 +477,46 @@ public sealed class ModelInfoOperationTests
     }
 
     /// <summary>Creates one exact archive-occurrence mapping without creating filesystem content.</summary>
-    private static ModelInputItem Input(ModelOutputTestSource source, byte[]? payload = null, string? occurrence = null) =>
-        ModelInputItem.ContainerEntry(source.Add("nested/same.mesh", payload, occurrence),
+    private static ModelInputItem Input(ModelOutputTestSource source, byte[]? payload = null, string? occurrence = null)
+    {
+        return ModelInputItem.ContainerEntry(source.Add("nested/same.mesh", payload, occurrence),
             Path.Combine(Path.GetTempPath(), "multitool-info-fixture", "source.archive"), explicitlyNamed: true);
+    }
 
     /// <summary>Composes real registries with adequate deterministic observations rather than host memory pressure.</summary>
-    private static ModelInfoOperation Operation(IEnumerable<IModelSourceReader> readers, params IModelWriter[] writers) =>
-        new(new ModelSourceRegistry(readers), new ModelWriterRegistry(writers),
-            new ModelMemoryGate(() => new ModelMemorySample(8L * 1024 * 1024 * 1024, 64 * 1024 * 1024, 32 * 1024 * 1024)));
+    private static ModelInfoOperation Operation(IEnumerable<IModelSourceReader> readers, params IModelWriter[] writers)
+    {
+        return new ModelInfoOperation(new ModelSourceRegistry(readers), new ModelWriterRegistry(writers),
+            new ModelMemoryGate(() =>
+                new ModelMemorySample(8L * 1024 * 1024 * 1024, 64 * 1024 * 1024, 32 * 1024 * 1024)));
+    }
 
     /// <summary>Supplies a fresh, independently retired cache for each invocation.</summary>
-    private static ModelInfoRequest Request(ModelInputItem input) => new(input,
-        _ => new ModelConversionTestCache("scope", []), Estimate);
+    private static ModelInfoRequest Request(ModelInputItem input)
+    {
+        return new ModelInfoRequest(input,
+            _ => new ModelConversionTestCache("scope", []), Estimate);
+    }
 
     /// <summary>Reports exact fixture source bytes and the absence of external companion allocations.</summary>
-    private static ModelMemoryEstimate Estimate(ModelInputItem input) =>
-        new(input.Source.Length ?? 0, 0, "The fixture has no external companion payloads.");
+    private static ModelMemoryEstimate Estimate(ModelInputItem input)
+    {
+        return new ModelMemoryEstimate(input.Source.Length ?? 0, 0, "The fixture has no external companion payloads.");
+    }
 
     /// <summary>Opts the full fixture reader into inspection without adding a second parsing implementation.</summary>
-    private static ModelConversionTestReader Reader() => new()
+    private static ModelConversionTestReader Reader()
     {
-        SupportsInspectionWithoutPixelDecoding = true,
-        OnRead = ReadGeometry
-    };
+        return new ModelConversionTestReader
+        {
+            SupportsInspectionWithoutPixelDecoding = true,
+            OnRead = ReadGeometry
+        };
+    }
 
     /// <summary>Consumes the real signature and returns geometry with an opaque encoded texture that has no decoder.</summary>
-    private static ModelReadResult ReadGeometry(ModelSourceItem item, ModelReadContext context, CancellationToken cancellationToken)
+    private static ModelReadResult ReadGeometry(ModelSourceItem item, ModelReadContext context,
+        CancellationToken cancellationToken)
     {
         var read = ModelConversionTestReader.ReadModel(item, context, cancellationToken);
         SceneVertex[] vertices =
@@ -493,6 +532,6 @@ public sealed class ModelInfoOperationTests
             [new SceneDefinition("root", [0])], [new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("triangle", [new ScenePrimitive("surface", vertices, [0, 1, 2])])],
             images: [image], sourceIdentity: item.Reference.OccurrenceId);
-        return new(document, read.Coverage);
+        return new ModelReadResult(document, read.Coverage);
     }
 }

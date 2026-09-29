@@ -13,6 +13,7 @@ namespace Slfx77.Multitool.Media.Tests;
 public sealed class SceneGlbNativeAnimationTests
 {
     private static readonly string[] ProtocolNames = ["multitoolMatrixAnimations", "multitoolPresentationAnimations"];
+
     /// <summary>Equal names, standalone clocks, matrix-only clips and mixed channels retain source order and sampled geometry.</summary>
     /// <param name="intent">The explicit policy permitting embedded matrix animation.</param>
     [Theory]
@@ -20,9 +21,10 @@ public sealed class SceneGlbNativeAnimationTests
     [InlineData(GltfExportIntent.InterchangeWithMatrixSidecar)]
     public void InterleavedDuplicateNamesPreserveFullCurvesAndPosesAcrossTwoRoundTrips(GltfExportIntent intent)
     {
-        var source = Interleaved(portableRest: intent != GltfExportIntent.Viewer);
+        var source = Interleaved(intent != GltfExportIntent.Viewer);
         var bytes = Encode(source, intent);
-        var imported = SceneGlbImporter.Read(bytes, "imported", cancellationToken: TestContext.Current.CancellationToken);
+        var imported =
+            SceneGlbImporter.Read(bytes, "imported", cancellationToken: TestContext.Current.CancellationToken);
         Array.Fill(bytes, (byte)0);
         AssertClips(source, imported);
         AssertPoses(source, imported);
@@ -34,7 +36,8 @@ public sealed class SceneGlbNativeAnimationTests
         using var mixed = JsonDocument.Parse(imported.Animations[3].ExtrasJson!);
         Assert.Equal(1, mixed.RootElement.GetProperty("glTFIndex").GetInt32());
         Assert.Equal(3, mixed.RootElement.GetProperty("glTFExtras").GetProperty("sourceClip").GetInt32());
-        var again = SceneGlbImporter.Read(Encode(imported, intent), "again", cancellationToken: TestContext.Current.CancellationToken);
+        var again = SceneGlbImporter.Read(Encode(imported, intent), "again",
+            cancellationToken: TestContext.Current.CancellationToken);
         AssertClips(source, again);
         AssertPoses(source, again);
     }
@@ -49,10 +52,12 @@ public sealed class SceneGlbNativeAnimationTests
             foreach (var key in ProtocolNames)
             {
                 var clips = root["extras"]![key]!["clips"]!.AsArray();
-                root["extras"]![key]!["clips"] = new JsonArray(clips.Reverse().Select(static clip => clip!.DeepClone()).ToArray());
+                root["extras"]![key]!["clips"] =
+                    new JsonArray(clips.Reverse().Select(static clip => clip!.DeepClone()).ToArray());
             }
         });
-        var imported = SceneGlbImporter.Read(bytes, "shuffled", cancellationToken: TestContext.Current.CancellationToken);
+        var imported =
+            SceneGlbImporter.Read(bytes, "shuffled", cancellationToken: TestContext.Current.CancellationToken);
         AssertClips(source, imported);
         AssertPoses(source, imported);
     }
@@ -69,13 +74,15 @@ public sealed class SceneGlbNativeAnimationTests
     [InlineData(SceneMatrixInterpolation.NextKey, GltfExportIntent.InterchangeWithMatrixSidecar)]
     [InlineData(SceneMatrixInterpolation.LinearClamped, GltfExportIntent.InterchangeWithMatrixSidecar)]
     [InlineData(SceneMatrixInterpolation.LinearExtrapolatedEnd, GltfExportIntent.InterchangeWithMatrixSidecar)]
-    public void MatrixOnlyPoliciesPreserveAuthoredDurationAndOriginalKeys(SceneMatrixInterpolation policy, GltfExportIntent intent)
+    public void MatrixOnlyPoliciesPreserveAuthoredDurationAndOriginalKeys(SceneMatrixInterpolation policy,
+        GltfExportIntent intent)
     {
         var native = policy is SceneMatrixInterpolation.NextKey or SceneMatrixInterpolation.LinearExtrapolatedEnd;
         float[] times = native ? [-2, .5f, .5f, 3] : [.5f, 1, 2, 3];
         var track = new SceneMatrixTrack(0, times, [Shear(0), Shear(1), Shear(2), Shear(3)], policy);
-        var source = MatrixScene(track, 1.25f, portableRest: intent != GltfExportIntent.Viewer);
-        var imported = SceneGlbImporter.Read(Encode(source, intent), "matrix", cancellationToken: TestContext.Current.CancellationToken);
+        var source = MatrixScene(track, 1.25f, intent != GltfExportIntent.Viewer);
+        var imported = SceneGlbImporter.Read(Encode(source, intent), "matrix",
+            cancellationToken: TestContext.Current.CancellationToken);
         var clip = Assert.Single(imported.Animations);
         Assert.Equal(1.25f, clip.DurationSeconds);
         var restored = Assert.Single(clip.MatrixTracks);
@@ -181,7 +188,8 @@ public sealed class SceneGlbNativeAnimationTests
             limits: new SceneGlbImportLimits { MaximumDecodedBytes = keyCount * 68L + 50_000 },
             cancellationToken: TestContext.Current.CancellationToken));
         Assert.Contains("decoded-payload", error.Message);
-        var admitted = SceneGlbImporter.Read(bytes, "admitted", limits: new SceneGlbImportLimits { MaximumDecodedBytes = 2_000_000 },
+        var admitted = SceneGlbImporter.Read(bytes, "admitted",
+            limits: new SceneGlbImportLimits { MaximumDecodedBytes = 2_000_000 },
             cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(keyCount, Assert.Single(Assert.Single(admitted.Animations).MatrixTracks).Times.Count);
     }
@@ -192,15 +200,17 @@ public sealed class SceneGlbNativeAnimationTests
     {
         var bytes = Encode(Interleaved());
         var model = ModelRoot.ParseGLB(bytes);
-        using var stream = new MemoryStream(bytes, writable: false);
+        using var stream = new MemoryStream(bytes, false);
         using var json = JsonDocument.Parse(ReadContext.ReadJson(stream));
         using var canceled = new CancellationTokenSource();
         var limits = new SceneGlbImportLimits();
-        var context = new GlbImportContext(model, json.RootElement, limits, new GlbImportBudget(limits.MaximumDecodedBytes), canceled.Token);
+        var context = new GlbImportContext(model, json.RootElement, limits,
+            new GlbImportBudget(limits.MaximumDecodedBytes), canceled.Token);
         var standard = GlbAnimationReader.Read(context);
         canceled.Cancel();
         Assert.Throws<OperationCanceledException>(() => GlbNativeAnimationReader.Read(context, standard));
-        Assert.Throws<OperationCanceledException>(() => SceneGlbImporter.Read(bytes, "canceled", cancellationToken: canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            SceneGlbImporter.Read(bytes, "canceled", cancellationToken: canceled.Token));
     }
 
     /// <summary>Builds seven equal-name clips whose source identities differ from their three standard animation indices.</summary>
@@ -210,22 +220,29 @@ public sealed class SceneGlbNativeAnimationTests
     {
         var transform = new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 4], [2, 0, 0, 6, 0, 0]);
         var morph = new SceneMorphTrack(0, 2, [0, 2], [0, 0, 1, .5f]);
-        var next = new SceneMatrixTrack(0, [-1, .5f, .5f, 2.5f], [Shear(0), Shear(1), Shear(2), Shear(3)], SceneMatrixInterpolation.NextKey);
-        var extrapolated = new SceneMatrixTrack(0, [-.5f, 1, 1, 4], [Shear(1), Shear(2), Shear(3), Shear(4)], SceneMatrixInterpolation.LinearExtrapolatedEnd);
+        var next = new SceneMatrixTrack(0, [-1, .5f, .5f, 2.5f], [Shear(0), Shear(1), Shear(2), Shear(3)],
+            SceneMatrixInterpolation.NextKey);
+        var extrapolated = new SceneMatrixTrack(0, [-.5f, 1, 1, 4], [Shear(1), Shear(2), Shear(3), Shear(4)],
+            SceneMatrixInterpolation.LinearExtrapolatedEnd);
         var previous = new SceneMatrixTrack(0, [0, 2], [Shear(3), Shear(4)], SceneMatrixInterpolation.PreviousKey);
         var linear = new SceneMatrixTrack(0, [0, 2], [Shear(2), Shear(3)], SceneMatrixInterpolation.LinearClamped);
         return new ModelDocument("fixture", "native clips", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("same", portableRest ? Matrix4x4.CreateTranslation(7, -3, 2) : Shear(0), meshIndex: 0),
-             new SceneNode("same", new SceneTrs(new Vector3(2, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: 0,
-                 presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("group", 0, 1, 2.125)))],
-            [GlbImportFixture.Mesh()], materials: [new SceneMaterial("surface", Vector4.One)], animations:
-            [new SceneAnimation("same", [], "{\"sourceClip\":0}", durationSeconds: 3),
-             new SceneAnimation("same", [], "{\"sourceClip\":1}", transformTracks: [transform], durationSeconds: 9),
-             new SceneAnimation("same", [], "{\"sourceClip\":2}", matrixTracks: [next], durationSeconds: 1.25f),
-             new SceneAnimation("same", [morph], "{\"sourceClip\":3}", [transform], [extrapolated], 5),
-             new SceneAnimation("same", [], "{\"sourceClip\":4}", durationSeconds: 2),
-             new SceneAnimation("same", [], "{\"sourceClip\":5}", matrixTracks: [previous], durationSeconds: 3),
-             new SceneAnimation("same", [morph], "{\"sourceClip\":6}", [transform], [linear])]);
+            [
+                new SceneNode("same", portableRest ? Matrix4x4.CreateTranslation(7, -3, 2) : Shear(0), meshIndex: 0),
+                new SceneNode("same", new SceneTrs(new Vector3(2, 0, 0), Quaternion.Identity, Vector3.One),
+                    meshIndex: 0,
+                    presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("group", 0, 1, 2.125)))
+            ],
+            [GlbImportFixture.Mesh()], [new SceneMaterial("surface", Vector4.One)], animations:
+            [
+                new SceneAnimation("same", [], "{\"sourceClip\":0}", durationSeconds: 3),
+                new SceneAnimation("same", [], "{\"sourceClip\":1}", [transform], durationSeconds: 9),
+                new SceneAnimation("same", [], "{\"sourceClip\":2}", matrixTracks: [next], durationSeconds: 1.25f),
+                new SceneAnimation("same", [morph], "{\"sourceClip\":3}", [transform], [extrapolated], 5),
+                new SceneAnimation("same", [], "{\"sourceClip\":4}", durationSeconds: 2),
+                new SceneAnimation("same", [], "{\"sourceClip\":5}", matrixTracks: [previous], durationSeconds: 3),
+                new SceneAnimation("same", [morph], "{\"sourceClip\":6}", [transform], [linear])
+            ]);
     }
 
     /// <summary>Supplies a matrix-only source with an explicit bind pose and no lossy animation fallback.</summary>
@@ -233,22 +250,33 @@ public sealed class SceneGlbNativeAnimationTests
     /// <param name="duration">The authored duration, independent of the last key time.</param>
     /// <param name="portableRest">Whether the bind pose fits standard glTF for matrix-sidecar interchange.</param>
     /// <returns>A scene whose matrix channel is preserved through the embedded protocol.</returns>
-    private static ModelDocument MatrixScene(SceneMatrixTrack track, float duration, bool portableRest = false) => new("fixture", "matrix",
-        [new SceneDefinition("scene", [0])],
-        [new SceneNode("same", portableRest ? Matrix4x4.CreateTranslation(7, -3, 2) : Shear(0), meshIndex: 0)], [GlbImportFixture.Mesh()],
-        materials: [new SceneMaterial("surface", Vector4.One)],
-        animations: [new SceneAnimation("same", [], matrixTracks: [track], durationSeconds: duration)]);
+    private static ModelDocument MatrixScene(SceneMatrixTrack track, float duration, bool portableRest = false)
+    {
+        return new ModelDocument("fixture", "matrix",
+            [new SceneDefinition("scene", [0])],
+            [new SceneNode("same", portableRest ? Matrix4x4.CreateTranslation(7, -3, 2) : Shear(0), meshIndex: 0)],
+            [GlbImportFixture.Mesh()],
+            [new SceneMaterial("surface", Vector4.One)],
+            animations: [new SceneAnimation("same", [], matrixTracks: [track], durationSeconds: duration)]);
+    }
 
     /// <summary>Provides exact affine components including shear, negative scale and one singular key.</summary>
-    private static Matrix4x4 Shear(int key) => new(1 - key, 3 + key, 0, 0,
-        0, 1, 0, 0, 0, 0, -1, 0, 7 + key, key, 0, 1);
+    private static Matrix4x4 Shear(int key)
+    {
+        return new Matrix4x4(1 - key, 3 + key, 0, 0,
+            0, 1, 0, 0, 0, 0, -1, 0, 7 + key, key, 0, 1);
+    }
 
     /// <summary>Uses the real embedded protocol writer and binary exporter for every fixture.</summary>
     /// <param name="source">The authored source snapshot.</param>
     /// <param name="intent">The explicit matrix-capable policy; existing viewer fixtures retain their original behavior.</param>
     /// <returns>A complete GLB containing the versioned sidecar and its binary accessors.</returns>
-    private static byte[] Encode(ModelDocument source, GltfExportIntent intent = GltfExportIntent.Viewer) => GltfExporter.Encode(
-        SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken);
+    private static byte[] Encode(ModelDocument source, GltfExportIntent intent = GltfExportIntent.Viewer)
+    {
+        return GltfExporter.Encode(
+            SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken),
+            TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Compares exact channel order, target identities, durations and authored binary data.</summary>
     private static void AssertClips(ModelDocument source, ModelDocument imported)
@@ -256,7 +284,8 @@ public sealed class SceneGlbNativeAnimationTests
         Assert.Equal(source.Animations.Count, imported.Animations.Count);
         for (var index = 0; index < source.Animations.Count; index++)
         {
-            var expected = source.Animations[index]; var actual = imported.Animations[index];
+            var expected = source.Animations[index];
+            var actual = imported.Animations[index];
             Assert.Equal(expected.Name, actual.Name);
             Assert.Equal(expected.DurationSeconds ?? 4, actual.DurationSeconds);
             Assert.Equal(expected.TransformTracks.Count, actual.TransformTracks.Count);
@@ -269,12 +298,14 @@ public sealed class SceneGlbNativeAnimationTests
                 Assert.Equal(expected.MatrixTracks[track].Times, actual.MatrixTracks[track].Times);
                 Assert.Equal(expected.MatrixTracks[track].Matrices, actual.MatrixTracks[track].Matrices);
             }
+
             for (var track = 0; track < expected.TransformTracks.Count; track++)
             {
                 Assert.Equal(expected.TransformTracks[track].NodeIndex, actual.TransformTracks[track].NodeIndex);
                 Assert.Equal(expected.TransformTracks[track].Times, actual.TransformTracks[track].Times);
                 Assert.Equal(expected.TransformTracks[track].Values, actual.TransformTracks[track].Values);
             }
+
             for (var track = 0; track < expected.MorphTracks.Count; track++)
             {
                 Assert.Equal(expected.MorphTracks[track].NodeIndex, actual.MorphTracks[track].NodeIndex);

@@ -23,5 +23,8 @@ internal sealed class SourceReadTestFile : IDisposable
     public string Path { get; }
 
     /// <summary>Deletes only the temporary file owned by this fixture, tolerating an earlier deletion.</summary>
-    public void Dispose() => File.Delete(Path);
+    public void Dispose()
+    {
+        File.Delete(Path);
+    }
 }

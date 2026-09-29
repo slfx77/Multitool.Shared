@@ -1,10 +1,14 @@
 namespace Slfx77.Multitool.Core.Models.Export;
 
-/// <summary>Applies fixed per-item memory admission and cooperative execution monitoring without owning source or writer implementations.</summary>
+/// <summary>
+///     Applies fixed per-item memory admission and cooperative execution monitoring without owning source or writer
+///     implementations.
+/// </summary>
 /// <remarks>
-/// Runs are independent; callers serialize a batch and stop after memory pressure. Process counters are sampled evidence,
-/// not hard limits. The action must honor cancellation and must not return before its decoder/writer work retires.
-/// Item cancellation callbacks must not wait for the run's returned task, because retirement awaits those callbacks.
+///     Runs are independent; callers serialize a batch and stop after memory pressure. Process counters are sampled
+///     evidence,
+///     not hard limits. The action must honor cancellation and must not return before its decoder/writer work retires.
+///     Item cancellation callbacks must not wait for the run's returned task, because retirement awaits those callbacks.
 /// </remarks>
 public sealed class ModelMemoryGate
 {
@@ -24,7 +28,10 @@ public sealed class ModelMemoryGate
         _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
-    /// <summary>Waits up to one minute for the estimate, then runs and drains one cancellable action under the fixed reserve monitor.</summary>
+    /// <summary>
+    ///     Waits up to one minute for the estimate, then runs and drains one cancellable action under the fixed reserve
+    ///     monitor.
+    /// </summary>
     /// <param name="estimate">The explained per-item requirement, including the mandatory 4 GiB minimum.</param>
     /// <param name="execute">The operation receiving an owned item token; a returned value survives late stop requests.</param>
     /// <param name="cancellationToken">The caller's cancellation lifetime.</param>
@@ -57,22 +64,29 @@ public sealed class ModelMemoryGate
                     admitted = true;
                     break;
                 }
+
                 var elapsed = _timeProvider.GetElapsedTime(started);
                 if (elapsed >= MaximumAdmissionWait)
                 {
                     state.MemoryPressure = true;
                     break;
                 }
+
                 await Task.Delay(TimeSpan.FromTicks(Math.Min(PollInterval.Ticks,
                     (MaximumAdmissionWait - elapsed).Ticks)), _timeProvider, cancellationToken).ConfigureAwait(false);
             }
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
-        catch (Exception exception) when (!IsFatal(exception)) { state.Failure = exception; }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception) when (!IsFatal(exception))
+        {
+            state.Failure = exception;
+        }
 
         var admissionWait = _timeProvider.GetElapsedTime(started);
         if (!admitted)
-            return new(default, state.Failure, false, cancellationToken.IsCancellationRequested,
+            return new ModelMemoryRunResult<T>(default, state.Failure, false, cancellationToken.IsCancellationRequested,
                 state.MemoryPressure, state.Snapshot(estimate, admissionWait));
 
         using var itemCancellation = new CancellationTokenSource();
@@ -82,8 +96,10 @@ public sealed class ModelMemoryGate
         Task? callerCancellation = null;
         // CancelAsync changes the requested flag before it returns, while callbacks execute asynchronously.
         // The monitor may also request cancellation; whichever call wins retains and drains its callback task.
-        var callerRegistration = cancellationToken.UnsafeRegister(_ => callerCancellation = itemCancellation.CancelAsync(), null);
-        var monitor = MonitorAsync(state, itemCancellation, monitorReady, monitorStop.Token, monitorWait.Token, cancellationToken);
+        var callerRegistration =
+            cancellationToken.UnsafeRegister(_ => callerCancellation = itemCancellation.CancelAsync(), null);
+        var monitor = MonitorAsync(state, itemCancellation, monitorReady, monitorStop.Token, monitorWait.Token,
+            cancellationToken);
         T? result = default;
         Exception? actionFailure = null;
         try
@@ -93,8 +109,13 @@ public sealed class ModelMemoryGate
                 result = await execute(itemCancellation.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException exception) when
-            (itemCancellation.IsCancellationRequested && exception.CancellationToken == itemCancellation.Token) { }
-        catch (Exception exception) when (!IsFatal(exception)) { actionFailure = exception; }
+            (itemCancellation.IsCancellationRequested && exception.CancellationToken == itemCancellation.Token)
+        {
+        }
+        catch (Exception exception) when (!IsFatal(exception))
+        {
+            actionFailure = exception;
+        }
         finally
         {
             try
@@ -110,16 +131,25 @@ public sealed class ModelMemoryGate
                 {
                     if (callerCancellation is not null) await callerCancellation.ConfigureAwait(false);
                 }
-                catch (Exception exception) { state.Failure = Combine(state.Failure, exception); }
+                catch (Exception exception)
+                {
+                    state.Failure = Combine(state.Failure, exception);
+                }
             }
         }
-        return new(result, Combine(state.Failure, actionFailure), true, cancellationToken.IsCancellationRequested,
+
+        return new ModelMemoryRunResult<T>(result, Combine(state.Failure, actionFailure), true,
+            cancellationToken.IsCancellationRequested,
             state.MemoryPressure, state.Snapshot(estimate, admissionWait));
     }
 
-    /// <summary>Samples immediately and every five seconds, requesting and draining cancellation on pressure, observer failure or caller cancellation.</summary>
+    /// <summary>
+    ///     Samples immediately and every five seconds, requesting and draining cancellation on pressure, observer failure
+    ///     or caller cancellation.
+    /// </summary>
     private async Task MonitorAsync(ModelMemoryRunState state, CancellationTokenSource itemCancellation,
-        TaskCompletionSource ready, CancellationToken stopToken, CancellationToken waitToken, CancellationToken callerToken)
+        TaskCompletionSource ready, CancellationToken stopToken, CancellationToken waitToken,
+        CancellationToken callerToken)
     {
         try
         {
@@ -130,6 +160,7 @@ public sealed class ModelMemoryGate
                     await CancelItemAsync(itemCancellation, state).ConfigureAwait(false);
                     return;
                 }
+
                 // Custom timer providers may fire on their caller's thread; capture explicitly stays on the pool.
                 var sample = await Task.Run(() => Capture(state), stopToken).ConfigureAwait(false);
                 if (sample.AvailablePhysicalBytes < ModelMemoryEstimate.ExecutionReserveBytes)
@@ -138,25 +169,37 @@ public sealed class ModelMemoryGate
                     await CancelItemAsync(itemCancellation, state).ConfigureAwait(false);
                     return;
                 }
+
                 ready.TrySetResult();
-                try { await Task.Delay(PollInterval, _timeProvider, waitToken).ConfigureAwait(false); }
-                catch (OperationCanceledException) when (waitToken.IsCancellationRequested) { }
+                try
+                {
+                    await Task.Delay(PollInterval, _timeProvider, waitToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (waitToken.IsCancellationRequested)
+                {
+                }
             }
         }
-        catch (OperationCanceledException) when (stopToken.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (stopToken.IsCancellationRequested)
+        {
+        }
         catch (Exception exception)
         {
             state.Failure = exception;
             await CancelItemAsync(itemCancellation, state).ConfigureAwait(false);
             if (IsFatal(exception)) throw;
         }
-        finally { ready.TrySetResult(); }
+        finally
+        {
+            ready.TrySetResult();
+        }
     }
 
     /// <summary>Observes a mandatory physical counter and updates bounded sampling evidence.</summary>
     private ModelMemorySample Capture(ModelMemoryRunState state)
     {
-        var sample = _capture() ?? throw new InvalidOperationException("The memory observer returned no physical-memory sample.");
+        var sample = _capture() ??
+                     throw new InvalidOperationException("The memory observer returned no physical-memory sample.");
         state.Observe(sample);
         return sample;
     }
@@ -164,14 +207,25 @@ public sealed class ModelMemoryGate
     /// <summary>Awaits all asynchronously dispatched item callbacks and retains their failures.</summary>
     private static async Task CancelItemAsync(CancellationTokenSource cancellation, ModelMemoryRunState state)
     {
-        try { await cancellation.CancelAsync().ConfigureAwait(false); }
-        catch (Exception exception) { state.Failure = Combine(state.Failure, exception); }
+        try
+        {
+            await cancellation.CancelAsync().ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            state.Failure = Combine(state.Failure, exception);
+        }
     }
 
     /// <summary>Preserves independent monitor/callback and action failures without replacing the earlier cause.</summary>
-    private static Exception? Combine(Exception? first, Exception? second) =>
-        first is null ? second : second is null ? first : new AggregateException(first, second);
+    private static Exception? Combine(Exception? first, Exception? second)
+    {
+        return first is null ? second : second is null ? first : new AggregateException(first, second);
+    }
 
     /// <summary>Leaves exhausted-memory and process-corrupting faults outside ordinary item-result accounting.</summary>
-    private static bool IsFatal(Exception error) => error is OutOfMemoryException or StackOverflowException or AccessViolationException;
+    private static bool IsFatal(Exception error)
+    {
+        return error is OutOfMemoryException or StackOverflowException or AccessViolationException;
+    }
 }

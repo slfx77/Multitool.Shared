@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
@@ -12,8 +13,8 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks material animation pointers and their serialized numeric samples through the complete GLB writer.</summary>
 public sealed class ModelMaterialPropertyExportTests
 {
-    private static readonly Vector4 Rest = new(.125f, .25f, .375f, .625f);
     private const string BaseColorPointer = "/materials/0/pbrMetallicRoughness/baseColorFactor";
+    private static readonly Vector4 Rest = new(.125f, .25f, .375f, .625f);
 
     /// <summary>Independent RGB and alpha key grids become one vector sampler without changing either source curve.</summary>
     /// <param name="interpolation">The common varying interpolation policy.</param>
@@ -24,15 +25,21 @@ public sealed class ModelMaterialPropertyExportTests
     {
         var color = new SceneCurve(3, [0, 2, 4], [.1f, .2f, .3f, .5f, .4f, .7f, .9f, .6f, .2f], interpolation);
         var alpha = new SceneCurve(1, [0, 1, 3, 4], [.2f, .8f, .4f, .6f], interpolation);
-        var source = Document([new("same", [], propertyTracks: [Track(ScenePropertyKind.MaterialAlpha, alpha),
-            Track(ScenePropertyKind.MaterialBaseColor, color)])]);
+        var source = Document([
+            new SceneAnimation("same", [], propertyTracks:
+            [
+                Track(ScenePropertyKind.MaterialAlpha, alpha),
+                Track(ScenePropertyKind.MaterialBaseColor, color)
+            ])
+        ]);
         var originalColor = color.Values.ToArray();
         var originalAlpha = alpha.Values.ToArray();
         var graph = await Export(source);
         var declaration = PointerSampler(graph, 0, BaseColorPointer);
-        Assert.Equal(interpolation == SceneInterpolation.Step ? "STEP" : "LINEAR", declaration["interpolation"]?.GetValue<string>() ?? "LINEAR");
+        Assert.Equal(interpolation == SceneInterpolation.Step ? "STEP" : "LINEAR",
+            declaration["interpolation"]?.GetValue<string>() ?? "LINEAR");
         Assert.Equal(new float[] { 0, 1, 2, 3, 4 }, Times(graph, declaration));
-        foreach (var time in new float[] { 0, .25f, .999f, 1, 1.5f, 1.999f, 2, 2.75f, 3, 3.75f, 4 })
+        foreach (var time in new[] { 0, .25f, .999f, 1, 1.5f, 1.999f, 2, 2.75f, 3, 3.75f, 4 })
             AssertColor(graph, declaration, time,
                 [Keyed(color, 0, time), Keyed(color, 1, time), Keyed(color, 2, time), Keyed(alpha, 0, time)]);
         Assert.Equal(originalColor, color.Values);
@@ -52,20 +59,25 @@ public sealed class ModelMaterialPropertyExportTests
     public async Task UndrivenComponentsAndDefaultPropertyValueSurvive(bool alphaOnly, bool unitRest)
     {
         var rest = unitRest ? Vector4.One : Rest;
-        var curve = alphaOnly ? new SceneCurve(1, [0, 2], [.25f, .75f])
+        var curve = alphaOnly
+            ? new SceneCurve(1, [0, 2], [.25f, .75f])
             : new SceneCurve(3, [0, 2], [.25f, .5f, .75f, .75f, .25f, .5f]);
-        var graph = await Export(Document([new("one property", [], propertyTracks:
-            [Track(alphaOnly ? ScenePropertyKind.MaterialAlpha : ScenePropertyKind.MaterialBaseColor, curve)])],
+        var graph = await Export(Document([
+                new SceneAnimation("one property", [], propertyTracks:
+                    [Track(alphaOnly ? ScenePropertyKind.MaterialAlpha : ScenePropertyKind.MaterialBaseColor, curve)])
+            ],
             new SceneMaterial("same", rest, alphaMode: SceneAlphaMode.Blend)));
         var sampler = PointerSampler(graph, 0, BaseColorPointer);
         var properties = JsonNode.Parse(graph.GetJsonPreview())!["materials"]![0]!["pbrMetallicRoughness"];
         Assert.NotNull(properties);
         // KHR_animation_pointer permits an omitted final field with a defined default; its containing object must exist.
         var factor = properties["baseColorFactor"]?.AsArray();
-        var storedRest = factor is null ? Vector4.One : new Vector4(factor[0]!.GetValue<float>(),
-            factor[1]!.GetValue<float>(), factor[2]!.GetValue<float>(), factor[3]!.GetValue<float>());
+        var storedRest = factor is null
+            ? Vector4.One
+            : new Vector4(factor[0]!.GetValue<float>(),
+                factor[1]!.GetValue<float>(), factor[2]!.GetValue<float>(), factor[3]!.GetValue<float>());
         Assert.Equal(rest, storedRest);
-        foreach (var time in new float[] { 0, .5f, 1, 1.5f, 2 })
+        foreach (var time in new[] { 0, .5f, 1, 1.5f, 2 })
             AssertColor(graph, sampler, time, alphaOnly
                 ? [rest.X, rest.Y, rest.Z, .25 + .25 * time]
                 : [.25 + .25 * time, .5 - .125 * time, .75 - .125 * time, rest.W]);
@@ -79,14 +91,18 @@ public sealed class ModelMaterialPropertyExportTests
             [0, 0, 0, .2f, .3f, .4f, .1f, 0, -.1f, -.1f, 0, .1f, .6f, .3f, .2f, 0, 0, 0],
             SceneInterpolation.CubicSpline);
         var alpha = new SceneCurve(1, [.25f, .75f, 1.5f], [.25f, .75f, .5f]);
-        var graph = await Export(Document([new("polynomials", [], propertyTracks:
-            [Track(ScenePropertyKind.MaterialBaseColor, color), Track(ScenePropertyKind.MaterialAlpha, alpha)])]));
+        var graph = await Export(Document([
+            new SceneAnimation("polynomials", [], propertyTracks:
+                [Track(ScenePropertyKind.MaterialBaseColor, color), Track(ScenePropertyKind.MaterialAlpha, alpha)])
+        ]));
         var sampler = PointerSampler(graph, 0, BaseColorPointer);
         Assert.Equal("CUBICSPLINE", sampler["interpolation"]!.GetValue<string>());
-        Assert.Equal(new float[] { 0, .25f, .75f, 1.5f, 2 }, Times(graph, sampler));
+        Assert.Equal(new[] { 0, .25f, .75f, 1.5f, 2 }, Times(graph, sampler));
         foreach (var time in Enumerable.Range(0, 65).Select(index => index / 32f))
-            AssertColor(graph, sampler, time, [Hermite(.2, .6, .2, -.2, time / 2d), .3,
-                Hermite(.4, .2, -.2, .2, time / 2d), Keyed(alpha, 0, time)]);
+            AssertColor(graph, sampler, time, [
+                Hermite(.2, .6, .2, -.2, time / 2d), .3,
+                Hermite(.4, .2, -.2, .2, time / 2d), Keyed(alpha, 0, time)
+            ]);
     }
 
     /// <summary>Normalized Hermite and named TBC policies lower without altering source curves or the packed alpha domain.</summary>
@@ -97,10 +113,19 @@ public sealed class ModelMaterialPropertyExportTests
     public async Task SourceCubicPoliciesRetainActualSamples(SceneInterpolation interpolation)
     {
         var curve = new SceneCurve(1, [0, 2, 5], interpolation == SceneInterpolation.Hermite
-            ? [0, .2f, .1f, .15f, .5f, -.1f, -.2f, .3f, 0] : [.2f, .5f, .3f], interpolation,
-            tbcParameters: interpolation == SceneInterpolation.Tbc ? [new(0, 0, 0), new(.25f, .1f, -.2f), new(0, 0, 0)] : null,
-            tbcEndpoints: interpolation == SceneInterpolation.Tbc ? new([.1f], [-.2f]) : null);
-        var source = Document([new("source cubic", [], propertyTracks: [Track(ScenePropertyKind.MaterialAlpha, curve)])]);
+                ? [0, .2f, .1f, .15f, .5f, -.1f, -.2f, .3f, 0]
+                : [.2f, .5f, .3f], interpolation,
+            tbcParameters: interpolation == SceneInterpolation.Tbc
+                ?
+                [
+                    new SceneTbcParameters(0, 0, 0), new SceneTbcParameters(.25f, .1f, -.2f),
+                    new SceneTbcParameters(0, 0, 0)
+                ]
+                : null,
+            tbcEndpoints: interpolation == SceneInterpolation.Tbc ? new SceneTbcEndpointTangents([.1f], [-.2f]) : null);
+        var source = Document([
+            new SceneAnimation("source cubic", [], propertyTracks: [Track(ScenePropertyKind.MaterialAlpha, curve)])
+        ]);
         var graph = await Export(source);
         var sampler = PointerSampler(graph, 0, BaseColorPointer);
         Assert.Equal("CUBICSPLINE", sampler["interpolation"]!.GetValue<string>());
@@ -117,14 +142,20 @@ public sealed class ModelMaterialPropertyExportTests
     [InlineData(3)]
     public async Task NumericSplineColorPreservesItsComponents(int degree)
     {
-        float[] controls = [.125f, .25f, .375f, .5f, .625f, .75f, .25f, .5f, .75f, .75f, .25f, .5f,
-            .375f, .625f, .125f, .625f, .375f, .5f];
+        float[] controls =
+        [
+            .125f, .25f, .375f, .5f, .625f, .75f, .25f, .5f, .75f, .75f, .25f, .5f,
+            .375f, .625f, .125f, .625f, .375f, .5f
+        ];
         var spline = new SceneBSplineCurve(degree, 3, 0, 3, controls.Take((degree + 3) * 3));
         var curve = new SceneCurve(3, [], [], SceneInterpolation.BSpline, spline: spline);
-        var source = Document([new("spline", [], propertyTracks: [Track(ScenePropertyKind.MaterialBaseColor, curve)])]);
+        var source = Document([
+            new SceneAnimation("spline", [], propertyTracks: [Track(ScenePropertyKind.MaterialBaseColor, curve)])
+        ]);
         var graph = await Export(source);
         var sampler = PointerSampler(graph, 0, BaseColorPointer);
-        Assert.Equal(degree == 0 ? "STEP" : degree == 1 ? "LINEAR" : "CUBICSPLINE", sampler["interpolation"]?.GetValue<string>() ?? "LINEAR");
+        Assert.Equal(degree == 0 ? "STEP" : degree == 1 ? "LINEAR" : "CUBICSPLINE",
+            sampler["interpolation"]?.GetValue<string>() ?? "LINEAR");
         ComparePose(source, graph, sampler, 0, 0, 3);
         Assert.Same(spline, curve.Spline);
         Assert.Empty(curve.Times);
@@ -137,17 +168,23 @@ public sealed class ModelMaterialPropertyExportTests
     public async Task ConstantPropertiesRetainAuthoredDuration()
     {
         var curve = new SceneCurve(3, [], [], state: SceneAnimationChannelState.Constant, staticValue: [.2f, .4f, .6f]);
-        var source = Document([new("hold", [], durationSeconds: 4, propertyTracks: [Track(ScenePropertyKind.MaterialBaseColor, curve)])]);
+        var source = Document([
+            new SceneAnimation("hold", [], durationSeconds: 4,
+                propertyTracks: [Track(ScenePropertyKind.MaterialBaseColor, curve)])
+        ]);
         var graph = await Export(source);
         var sampler = PointerSampler(graph, 0, BaseColorPointer);
         Assert.Equal(new float[] { 0, 4 }, Times(graph, sampler));
-        foreach (var time in new float[] { 0, .5f, 2, 4 }) AssertColor(graph, sampler, time, [.2, .4, .6, Rest.W]);
+        foreach (var time in new[] { 0, .5f, 2, 4 }) AssertColor(graph, sampler, time, [.2, .4, .6, Rest.W]);
         Assert.Empty(curve.Times);
         Assert.Empty(curve.Values);
         Assert.Equal([.2f, .4f, .6f], curve.StaticValue);
     }
 
-    /// <summary>Clip reversal and a separately reversed alpha controller use the same playback time as the Core pose evaluator.</summary>
+    /// <summary>
+    ///     Clip reversal and a separately reversed alpha controller use the same playback time as the Core pose
+    ///     evaluator.
+    /// </summary>
     [Fact]
     public async Task IndependentComposedClocksRetainActualPlayback()
     {
@@ -155,8 +192,13 @@ public sealed class ModelMaterialPropertyExportTests
         var alphaClock = new SceneAnimationClock(-1, 2, 0, 2, SceneAnimationCycle.Clamp);
         var color = new SceneCurve(3, [0, 1, 2], [.2f, .3f, .4f, .4f, .5f, .6f, .6f, .7f, .8f]);
         var alpha = new SceneCurve(1, [0, .5f, 2], [.25f, .75f, .5f]);
-        var source = Document([new("clocks", [], clock: clipClock, propertyTracks:
-            [Track(ScenePropertyKind.MaterialBaseColor, color), Track(ScenePropertyKind.MaterialAlpha, alpha, clock: alphaClock)])]);
+        var source = Document([
+            new SceneAnimation("clocks", [], clock: clipClock, propertyTracks:
+            [
+                Track(ScenePropertyKind.MaterialBaseColor, color),
+                Track(ScenePropertyKind.MaterialAlpha, alpha, clock: alphaClock)
+            ])
+        ]);
         var graph = await Export(source);
         var sampler = PointerSampler(graph, 0, BaseColorPointer);
         Assert.Equal(4f, graph.LogicalAnimations[0].Duration);
@@ -165,21 +207,28 @@ public sealed class ModelMaterialPropertyExportTests
         Assert.Same(alphaClock, source.Animations[0].PropertyTracks[1].Clock);
     }
 
-    /// <summary>An alpha ramp under an inexact controller clock is drawn on the ideal affine time within the imperceptible
-    /// time tier; the pointer row widens its bound by exactly what the tier admits and playback stays within it.</summary>
-    /// <remarks>Alpha rises from 0 to 1 between 0.5 and 0.51 s (100 per second) under <c>Loop(1, 0.1, 0, 1)</c>. Near
-    /// 0.5 s one Float32 spacing of source time, 2^-24 s, moves alpha by about 6e-6, twelve times the 5e-7 property
-    /// allowance, and reproducing each step needs more held keys than the 65,536-key property budget, so this refused
-    /// before the ruling (the Part B port refuses it too and draws 34 affine pieces with the tier). Now the pointer row
-    /// is Approximated, its observed error exceeds the ordinary 1e-6 aggregate and stays within its declared bound, which
-    /// is the ramp's hull times the tier's 2^-11 s, and the property track carries a time row. The serialized sampler
-    /// matches the native pose evaluator, which plays the rounded clock, within that observed error and storage.</remarks>
+    /// <summary>
+    ///     An alpha ramp under an inexact controller clock is drawn on the ideal affine time within the imperceptible
+    ///     time tier; the pointer row widens its bound by exactly what the tier admits and playback stays within it.
+    /// </summary>
+    /// <remarks>
+    ///     Alpha rises from 0 to 1 between 0.5 and 0.51 s (100 per second) under <c>Loop(1, 0.1, 0, 1)</c>. Near
+    ///     0.5 s one Float32 spacing of source time, 2^-24 s, moves alpha by about 6e-6, twelve times the 5e-7 property
+    ///     allowance, and reproducing each step needs more held keys than the 65,536-key property budget, so this refused
+    ///     before the ruling (the Part B port refuses it too and draws 34 affine pieces with the tier). Now the pointer row
+    ///     is Approximated, its observed error exceeds the ordinary 1e-6 aggregate and stays within its declared bound, which
+    ///     is the ramp's hull times the tier's 2^-11 s, and the property track carries a time row. The serialized sampler
+    ///     matches the native pose evaluator, which plays the rounded clock, within that observed error and storage.
+    /// </remarks>
     [Fact]
     public async Task ImperceptibleClockTimeWidensThePointerBoundByWhatItAdmits()
     {
         var clock = new SceneAnimationClock(1, .1f, 0, 1, SceneAnimationCycle.Loop);
         var alpha = new SceneCurve(1, [0, .5f, .51f, 1], [0, 0, 1, 1]);
-        var source = Document([new("ramp", [], propertyTracks: [Track(ScenePropertyKind.MaterialAlpha, alpha, clock: clock)])]);
+        var source = Document([
+            new SceneAnimation("ramp", [],
+                propertyTracks: [Track(ScenePropertyKind.MaterialAlpha, alpha, clock: clock)])
+        ]);
         var writer = new ModelGlbWriter();
         var plan = await Plan(writer, source);
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
@@ -215,13 +264,19 @@ public sealed class ModelMaterialPropertyExportTests
         }
     }
 
-    /// <summary>Duplicate material labels do not alias, and removing an unused material rebases only the output pointer identity.</summary>
+    /// <summary>
+    ///     Duplicate material labels do not alias, and removing an unused material rebases only the output pointer
+    ///     identity.
+    /// </summary>
     [Fact]
     public async Task MaterialIdentitySurvivesCompactionAndDuplicateNames()
     {
         var curve = new SceneCurve(1, [0, 2], [.25f, .75f]);
-        var source = Document([new("same", [], propertyTracks: [Track(ScenePropertyKind.MaterialAlpha, curve, material: 2)])],
-            unusedPrefix: true, secondMaterial: new SceneMaterial("same", new(.6f, .5f, .4f, .3f), alphaMode: SceneAlphaMode.Blend));
+        var source = Document(
+            [new SceneAnimation("same", [], propertyTracks: [Track(ScenePropertyKind.MaterialAlpha, curve, 2)])],
+            unusedPrefix: true,
+            secondMaterial: new SceneMaterial("same", new Vector4(.6f, .5f, .4f, .3f),
+                alphaMode: SceneAlphaMode.Blend));
         var graph = await Export(source);
         Assert.Equal(2, graph.LogicalMaterials.Count);
         Assert.All(graph.LogicalMaterials, material => Assert.Equal("same", material.Name));
@@ -231,18 +286,27 @@ public sealed class ModelMaterialPropertyExportTests
         Assert.Equal(new Vector4(.6f, .5f, .4f, .3f), source.Materials[2].BaseColor);
     }
 
-    /// <summary>Mixed ordinary and pointer channels remain one clip after a metadata-only clip, without renumbering source identities.</summary>
+    /// <summary>
+    ///     Mixed ordinary and pointer channels remain one clip after a metadata-only clip, without renumbering source
+    ///     identities.
+    /// </summary>
     [Fact]
     public async Task MetadataOnlyPrefixAndMixedChannelsRetainClipIdentity()
     {
-        var policy = new SceneAnimationTrackSourcePolicy(-7, SceneValueProvenance.Authored, "original alpha controller");
+        var policy =
+            new SceneAnimationTrackSourcePolicy(-7, SceneValueProvenance.Authored, "original alpha controller");
         var curve = new SceneCurve(1, [0, 2], [.25f, .75f], staticValue: [.875f]);
-        var track = new ScenePropertyTrack(new(ScenePropertyKind.MaterialAlpha, 0), curve,
-            new(1, 0, 0, 2, SceneAnimationCycle.Clamp), policy);
-        var source = Document([new("same", [], events: [new(0, "metadata only")]),
-            new("same", [], transformTracks: [new(0, SceneTransformProperty.Translation, [0, 2], [0, 0, 0, 2, 0, 0])],
-                propertyTracks: [track]), new("same", [], propertyTracks:
-                    [Track(ScenePropertyKind.MaterialBaseColor, new(3, [0, 2], [.2f, .3f, .4f, .4f, .5f, .6f]))])]);
+        var track = new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialAlpha, 0), curve,
+            new SceneAnimationClock(1, 0, 0, 2, SceneAnimationCycle.Clamp), policy);
+        var source = Document([
+            new SceneAnimation("same", [], events: [new SceneAnimationEvent(0, "metadata only")]),
+            new SceneAnimation("same", [],
+                transformTracks:
+                [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 2], [0, 0, 0, 2, 0, 0])],
+                propertyTracks: [track]),
+            new SceneAnimation("same", [], propertyTracks:
+                [Track(ScenePropertyKind.MaterialBaseColor, new SceneCurve(3, [0, 2], [.2f, .3f, .4f, .4f, .5f, .6f]))])
+        ]);
         var graph = await Export(source);
         Assert.Equal(2, graph.LogicalAnimations.Count);
         Assert.Equal(2, graph.LogicalAnimations[0].Channels.Count);
@@ -250,7 +314,8 @@ public sealed class ModelMaterialPropertyExportTests
         Assert.Equal(Vector3.UnitX, graph.LogicalAnimations[0].FindTranslationChannel(graph.LogicalNodes[0])
             .GetTranslationSampler().CreateCurveSampler().GetPoint(1));
         AssertColor(graph, PointerSampler(graph, 1, BaseColorPointer), 1, [.3, .4, .5, Rest.W]);
-        var clips = JsonNode.Parse(graph.GetJsonPreview())!["extras"]!["multitoolAnimationMetadata"]!["clips"]!.AsArray();
+        var clips =
+            JsonNode.Parse(graph.GetJsonPreview())!["extras"]!["multitoolAnimationMetadata"]!["clips"]!.AsArray();
         Assert.Equal(3, clips.Count);
         Assert.Null(clips[0]!["outputAnimation"]);
         Assert.Equal(1, clips[1]!["sourceAnimation"]!.GetValue<int>());
@@ -278,11 +343,13 @@ public sealed class ModelMaterialPropertyExportTests
     {
         var color = new SceneCurve(3, [], [], state: SceneAnimationChannelState.Constant, staticValue: [.2f, .4f, .6f]);
         var alpha = new SceneCurve(1, [0, 1, 2], [.25f, .75f, .5f], SceneInterpolation.Step);
-        var graph = await Export(Document([new("held and stepped", [], propertyTracks:
-            [Track(ScenePropertyKind.MaterialBaseColor, color), Track(ScenePropertyKind.MaterialAlpha, alpha)])]));
+        var graph = await Export(Document([
+            new SceneAnimation("held and stepped", [], propertyTracks:
+                [Track(ScenePropertyKind.MaterialBaseColor, color), Track(ScenePropertyKind.MaterialAlpha, alpha)])
+        ]));
         var sampler = PointerSampler(graph, 0, BaseColorPointer);
         Assert.Equal("STEP", sampler["interpolation"]!.GetValue<string>());
-        foreach (var time in new float[] { 0, .5f, .999f, 1, 1.5f, 2 })
+        foreach (var time in new[] { 0, .5f, .999f, 1, 1.5f, 2 })
             AssertColor(graph, sampler, time, [.2, .4, .6, Keyed(alpha, 0, time)]);
     }
 
@@ -290,11 +357,14 @@ public sealed class ModelMaterialPropertyExportTests
     [Fact]
     public async Task CompetingDurationRefusesExplicitly()
     {
-        var source = Document([new("duration mismatch", [], durationSeconds: 3, propertyTracks:
-            [Track(ScenePropertyKind.MaterialAlpha, new(1, [0, 2], [.25f, .75f]))])]);
+        var source = Document([
+            new SceneAnimation("duration mismatch", [], durationSeconds: 3, propertyTracks:
+                [Track(ScenePropertyKind.MaterialAlpha, new SceneCurve(1, [0, 2], [.25f, .75f]))])
+        ]);
         var plan = await Plan(new ModelGlbWriter(), source);
         Assert.False(plan.IsSupported);
-        Assert.Contains(plan.Fidelity.Rows, row => row.FeatureId == "animation/duration" && row.Outcome == ModelFidelityOutcome.Degraded);
+        Assert.Contains(plan.Fidelity.Rows,
+            row => row.FeatureId == "animation/duration" && row.Outcome == ModelFidelityOutcome.Degraded);
         Assert.Equal(3, source.Animations[0].DurationSeconds);
     }
 
@@ -302,8 +372,10 @@ public sealed class ModelMaterialPropertyExportTests
     [Fact]
     public async Task UnusedMaterialTargetRefusesInsteadOfDroppingChannel()
     {
-        var source = Document([new("unused target", [], propertyTracks:
-            [Track(ScenePropertyKind.MaterialAlpha, new(1, [0, 2], [.25f, .75f]))])], unusedPrefix: true);
+        var source = Document([
+            new SceneAnimation("unused target", [], propertyTracks:
+                [Track(ScenePropertyKind.MaterialAlpha, new SceneCurve(1, [0, 2], [.25f, .75f]))])
+        ], unusedPrefix: true);
         var plan = await Plan(new ModelGlbWriter(), source);
         Assert.True(plan.Draw.HasDrawableGeometry);
         Assert.False(plan.IsSupported);
@@ -329,10 +401,13 @@ public sealed class ModelMaterialPropertyExportTests
             "cubic overshoot" => new SceneCurve(1, [0, 2], [0, .5f, 4, -4, .5f, 0], SceneInterpolation.CubicSpline),
             _ => new SceneCurve(1, [0, 2], [.25f, .75f])
         };
-        if (failure == "HDR color") color = new(3, [0, 2], [.2f, .3f, .4f, 1.1f, .5f, .6f]);
-        var tracks = new List<ScenePropertyTrack> { Track(ScenePropertyKind.MaterialBaseColor, color), Track(ScenePropertyKind.MaterialAlpha, alpha) };
-        if (failure == "ambient") tracks.Add(Track(ScenePropertyKind.MaterialAmbientColor, new(3, [0, 2], [.2f, .3f, .4f, .4f, .5f, .6f])));
-        var source = Document([new("unsupported", [], propertyTracks: tracks)]);
+        if (failure == "HDR color") color = new SceneCurve(3, [0, 2], [.2f, .3f, .4f, 1.1f, .5f, .6f]);
+        var tracks = new List<ScenePropertyTrack>
+            { Track(ScenePropertyKind.MaterialBaseColor, color), Track(ScenePropertyKind.MaterialAlpha, alpha) };
+        if (failure == "ambient")
+            tracks.Add(Track(ScenePropertyKind.MaterialAmbientColor,
+                new SceneCurve(3, [0, 2], [.2f, .3f, .4f, .4f, .5f, .6f])));
+        var source = Document([new SceneAnimation("unsupported", [], propertyTracks: tracks)]);
         SceneValidation.ValidateStructure(source, TestContext.Current.CancellationToken);
         var writer = new ModelGlbWriter();
         var plan = await Plan(writer, source);
@@ -341,11 +416,16 @@ public sealed class ModelMaterialPropertyExportTests
         var directory = Directory.CreateTempSubdirectory("multitool-property-refusal-").FullName;
         try
         {
-            await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new(plan, Path.Combine(directory, "refused.glb")),
+            await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(
+                new ModelWriteRequest(plan, Path.Combine(directory, "refused.glb")),
                 TestContext.Current.CancellationToken));
             Assert.Empty(Directory.GetFiles(directory));
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+
         Assert.Same(color, source.Animations[0].PropertyTracks[0].Curve);
         Assert.Same(alpha, source.Animations[0].PropertyTracks[1].Curve);
     }
@@ -355,54 +435,75 @@ public sealed class ModelMaterialPropertyExportTests
     public async Task CancellationPreservesSourceAndPublishesNothing()
     {
         var curve = new SceneCurve(1, [0, 2], [.25f, .75f]);
-        var source = Document([new("cancellation", [], propertyTracks: [Track(ScenePropertyKind.MaterialAlpha, curve)])]);
+        var source = Document([
+            new SceneAnimation("cancellation", [], propertyTracks: [Track(ScenePropertyKind.MaterialAlpha, curve)])
+        ]);
         var writer = new ModelGlbWriter();
-        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
-        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), TestContext.Current.CancellationToken));
+        var environment =
+            await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(),
+            TestContext.Current.CancellationToken));
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => writer.Plan(source, environment, new(), cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            writer.Plan(source, environment, new ModelConvertOptions(), cancellation.Token));
         var directory = Directory.CreateTempSubdirectory("multitool-property-cancel-").FullName;
         try
         {
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => writer.WriteAsync(new(plan, Path.Combine(directory, "cancel.glb")), cancellation.Token));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                writer.WriteAsync(new ModelWriteRequest(plan, Path.Combine(directory, "cancel.glb")),
+                    cancellation.Token));
             Assert.Empty(Directory.GetFiles(directory));
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+
         Assert.Equal(new float[] { 0, 2 }, curve.Times);
         Assert.Equal([.25f, .75f], curve.Values);
         Assert.Equal(Rest, source.Materials[0].BaseColor);
     }
 
     /// <summary>Creates a material target without using display names as identities.</summary>
-    private static ScenePropertyTrack Track(ScenePropertyKind kind, SceneCurve curve, int material = 0, SceneAnimationClock? clock = null) =>
-        new(new(kind, material), curve, clock);
+    private static ScenePropertyTrack Track(ScenePropertyKind kind, SceneCurve curve, int material = 0,
+        SceneAnimationClock? clock = null)
+    {
+        return new ScenePropertyTrack(new ScenePropertyTarget(kind, material), curve, clock);
+    }
 
     /// <summary>Creates a small drawable model with optional unused and duplicate-named material identities.</summary>
     private static ModelDocument Document(SceneAnimation[] animations, SceneMaterial? material = null,
         bool unusedPrefix = false, SceneMaterial? secondMaterial = null)
     {
         var materials = new List<SceneMaterial>();
-        if (unusedPrefix) materials.Add(new("unused", Vector4.One));
+        if (unusedPrefix) materials.Add(new SceneMaterial("unused", Vector4.One));
         var first = materials.Count;
-        materials.Add(material ?? new("same", Rest, alphaMode: SceneAlphaMode.Blend));
+        materials.Add(material ?? new SceneMaterial("same", Rest, alphaMode: SceneAlphaMode.Blend));
         if (secondMaterial is not null) materials.Add(secondMaterial);
-        var primitives = Enumerable.Range(first, secondMaterial is null ? 1 : 2).Select(index => new ScenePrimitive("same",
-            [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero), new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], materialIndex: index));
-        return new("fixture", "material properties", [new("scene", [0])],
+        var primitives = Enumerable.Range(first, secondMaterial is null ? 1 : 2).Select(index =>
+            new ScenePrimitive("same",
+            [
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+            ], [0, 1, 2], index));
+        return new ModelDocument("fixture", "material properties", [new SceneDefinition("scene", [0])],
             [new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
-            [new("same", primitives)], materials, animations: animations,
-            units: new(1, SceneValueProvenance.Authored), sourceBasis: new(Vector3.UnitY, Vector3.UnitZ,
+            [new SceneMesh("same", primitives)], materials, animations: animations,
+            units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: new SceneSourceBasis(Vector3.UnitY,
+                Vector3.UnitZ,
                 SceneHandedness.RightHanded, provenance: SceneValueProvenance.Authored));
     }
 
     /// <summary>Runs the production planner with the ordinary writer environment.</summary>
     private static async Task<ModelGlbPlan> Plan(ModelGlbWriter writer, ModelDocument source)
     {
-        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
-        return Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), TestContext.Current.CancellationToken));
+        var environment =
+            await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
+        return Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(),
+            TestContext.Current.CancellationToken));
     }
 
     /// <summary>Writes and reloads a real GLB, then removes its uniquely owned temporary output.</summary>
@@ -415,11 +516,15 @@ public sealed class ModelMaterialPropertyExportTests
         try
         {
             var path = Path.Combine(directory, "property.glb");
-            var result = await writer.WriteAsync(new(plan, path), TestContext.Current.CancellationToken);
+            var result =
+                await writer.WriteAsync(new ModelWriteRequest(plan, path), TestContext.Current.CancellationToken);
             Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
             return ModelRoot.Load(path);
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 
     /// <summary>Finds exactly one serialized material pointer and resolves its sampler using JSON indices.</summary>
@@ -436,8 +541,10 @@ public sealed class ModelMaterialPropertyExportTests
     }
 
     /// <summary>Reads original input accessor values from the reloaded binary file.</summary>
-    private static float[] Times(ModelRoot graph, JsonNode sampler) =>
-        graph.LogicalAccessors[sampler["input"]!.GetValue<int>()].AsScalarArray().ToArray();
+    private static float[] Times(ModelRoot graph, JsonNode sampler)
+    {
+        return graph.LogicalAccessors[sampler["input"]!.GetValue<int>()].AsScalarArray().ToArray();
+    }
 
     /// <summary>Compares independent serialized interpolation against all four expected factors.</summary>
     private static void AssertColor(ModelRoot graph, JsonNode sampler, float time, double[] expected)
@@ -471,7 +578,10 @@ public sealed class ModelMaterialPropertyExportTests
     }
 
     /// <summary>Converts a four-component accessor value to double precision for the independent interpolation oracle.</summary>
-    private static double[] Components(Vector4 value) => [value.X, value.Y, value.Z, value.W];
+    private static double[] Components(Vector4 value)
+    {
+        return [value.X, value.Y, value.Z, value.W];
+    }
 
     /// <summary>Samples an original STEP or LINEAR source component with endpoint holding.</summary>
     private static double Keyed(SceneCurve curve, int component, float time)
@@ -479,18 +589,22 @@ public sealed class ModelMaterialPropertyExportTests
         var left = 0;
         while (left + 1 < curve.Times.Count && time >= curve.Times[left + 1]) left++;
         var a = curve.Values[left * curve.ComponentCount + component];
-        if (time <= curve.Times[0] || left == curve.Times.Count - 1 || curve.Interpolation == SceneInterpolation.Step) return a;
+        if (time <= curve.Times[0] || left == curve.Times.Count - 1 ||
+            curve.Interpolation == SceneInterpolation.Step) return a;
         var u = ((double)time - curve.Times[left]) / (curve.Times[left + 1] - curve.Times[left]);
         return a * (1 - u) + curve.Values[(left + 1) * curve.ComponentCount + component] * u;
     }
 
     /// <summary>Evaluates an interval's Hermite polynomial with normalized-segment derivatives.</summary>
-    private static double Hermite(double a, double b, double outgoing, double incoming, double u) =>
-        (2 * u * u * u - 3 * u * u + 1) * a + (u * u * u - 2 * u * u + u) * outgoing +
-        (-2 * u * u * u + 3 * u * u) * b + (u * u * u - u * u) * incoming;
+    private static double Hermite(double a, double b, double outgoing, double incoming, double u)
+    {
+        return (2 * u * u * u - 3 * u * u + 1) * a + (u * u * u - 2 * u * u + u) * outgoing +
+               (-2 * u * u * u + 3 * u * u) * b + (u * u * u - u * u) * incoming;
+    }
 
     /// <summary>Checks emitted pointer samples against the independent native pose path over the complete playback window.</summary>
-    private static void ComparePose(ModelDocument source, ModelRoot graph, JsonNode sampler, int clip, int material, float duration)
+    private static void ComparePose(ModelDocument source, ModelRoot graph, JsonNode sampler, int clip, int material,
+        float duration)
     {
         var evaluator = new ScenePoseEvaluator(source, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);

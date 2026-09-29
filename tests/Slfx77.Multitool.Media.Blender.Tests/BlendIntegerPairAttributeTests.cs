@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
@@ -21,9 +22,10 @@ public sealed class BlendIntegerPairAttributeTests
     {
         // The same words mean (-32768, -1) when signed and (32768, 65535) when unsigned.
         var stream = new SceneAttributeStream("pair", "custom", SceneAttributeDomain.Face, componentType, 2, 1,
-            [0, 128, 255, 255], normalized: normalized);
+            [0, 128, 255, 255], normalized);
         using var tree = new BlendTestTree();
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Single(BlendTestScenes.Quad(attributes: [stream])));
+        var plan = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.Single(BlendTestScenes.Quad(attributes: [stream])));
 
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Primitive(), "attributes/0");
 
@@ -48,11 +50,13 @@ public sealed class BlendIntegerPairAttributeTests
         var stream = new SceneAttributeStream("control", "custom", SceneAttributeDomain.Face, componentType,
             components, 1, new byte[components * componentBytes]);
         using var tree = new BlendTestTree();
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Single(BlendTestScenes.Quad(attributes: [stream])));
+        var plan = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.Single(BlendTestScenes.Quad(attributes: [stream])));
 
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Primitive(), "attributes/0");
 
         BlendFidelityRows.Expect(row, outcome, outcome == ModelFidelityOutcome.Exact
-            ? BlendReasonCodes.AttributeNamed : BlendReasonCodes.AttributeUnrepresentable);
+            ? BlendReasonCodes.AttributeNamed
+            : BlendReasonCodes.AttributeUnrepresentable);
     }
 }

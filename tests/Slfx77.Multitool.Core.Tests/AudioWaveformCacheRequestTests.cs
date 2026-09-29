@@ -42,7 +42,9 @@ public sealed class AudioWaveformCacheRequestTests
         await File.WriteAllBytesAsync(path, [1, 2, 3, 4], TestContext.Current.CancellationToken);
         var originalRequest = AudioWaveformCacheRequest.FromPreparedFile(directory, path, "test-pcm-v1",
             new AudioWaveformOptions(32, 64));
-        var original = Assert.IsType<AudioWaveformCacheEntry>(await originalRequest.OpenAsync(TestContext.Current.CancellationToken));
+        var original =
+            Assert.IsType<AudioWaveformCacheEntry>(
+                await originalRequest.OpenAsync(TestContext.Current.CancellationToken));
         Assert.True(original.TryStore(CreateEnvelope(), TestContext.Current.CancellationToken));
 
         if (changedInput == "bytes")
@@ -51,7 +53,9 @@ public sealed class AudioWaveformCacheRequestTests
             changedInput == "decoder" ? "test-pcm-v2" : "test-pcm-v1",
             new AudioWaveformOptions(changedInput == "maximumBins" ? 64 : 32,
                 changedInput == "readBufferFrames" ? 32 : 64));
-        var changed = Assert.IsType<AudioWaveformCacheEntry>(await changedRequest.OpenAsync(TestContext.Current.CancellationToken));
+        var changed =
+            Assert.IsType<AudioWaveformCacheEntry>(
+                await changedRequest.OpenAsync(TestContext.Current.CancellationToken));
 
         Assert.Null(changed.TryRead(TestContext.Current.CancellationToken));
         Assert.NotNull(original.TryRead(TestContext.Current.CancellationToken));
@@ -86,6 +90,8 @@ public sealed class AudioWaveformCacheRequestTests
     }
 
     /// <summary>Creates a complete bounded envelope so these checks isolate identity rather than decoder behavior.</summary>
-    private static AudioWaveformEnvelope CreateEnvelope() =>
-        new(1000, 1, 1, 1, 1, true, 0, 0, [new AudioWaveformPeak(-.25f, .5f)]);
+    private static AudioWaveformEnvelope CreateEnvelope()
+    {
+        return new AudioWaveformEnvelope(1000, 1, 1, 1, 1, true, 0, 0, [new AudioWaveformPeak(-.25f, .5f)]);
+    }
 }

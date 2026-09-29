@@ -1,27 +1,45 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>The GLB writer's explicit lowering of signed skin lanes and the measurement of the skinned displacement it
-/// causes, under the glTF rules (every slot kept, weights nonnegative and normalized).</summary>
+/// <summary>
+///     The GLB writer's explicit lowering of signed skin lanes and the measurement of the skinned displacement it
+///     causes, under the glTF rules (every slot kept, weights nonnegative and normalized).
+/// </summary>
 /// <remarks>
-/// <para>A signed lane is a negative weight on a joint that none of its vertex's positive lanes uses.
-/// <see cref="SceneSkinInfluences"/> documents signed weights as valid source data (a console engine lane derived as one
-/// minus the stored weights is one), but a glTF WEIGHTS attribute holds none. The GLB keeps the lane's slot and joint with
-/// weight 0 and writes each positive lane w as <c>(float)(w / P)</c>, P being the binary64 sum of the vertex's positive
-/// lanes, so the written weights sum to one within Float32 rounding. A negative weight on a joint that also carries a
-/// positive lane stays unsupported (it would have to be clamped). The geometry row that measures every vertex's original
-/// sum reports the signed sum, signed lane included, as it reports any other sum.</para>
-/// <para>The displacement r (p_z - p) of a dropped weight r is measured by Core's <see cref="SceneSkinLaneDisplacement"/>
-/// through <see cref="ScenePoseEvaluator"/> joint matrices, with the written lanes applied as stored (a glTF skin does not
-/// divide): at the rest pose and, for every clip, at every channel key time and every 1/<see cref="SamplesPerSecond"/>
-/// second over the clip's window (its authored duration, else Core's <see cref="SceneClockConversion.PlaybackWindow"/>).
-/// glTF has no frame rate, so the measurement is a sampled bound, not certified between samples. The model's rest extent,
-/// against which the row's allowance is stated, frames only what the GLB draws in its default scene
-/// (<see cref="DefaultSceneDraws"/>). This is the GLB path's own schedule, framing and row; the Blender writer measures
-/// its own.</para>
+///     <para>
+///         A signed lane is a negative weight on a joint that none of its vertex's positive lanes uses.
+///         <see cref="SceneSkinInfluences" /> documents signed weights as valid source data (a console engine lane derived
+///         as one
+///         minus the stored weights is one), but a glTF WEIGHTS attribute holds none. The GLB keeps the lane's slot and
+///         joint with
+///         weight 0 and writes each positive lane w as <c>(float)(w / P)</c>, P being the binary64 sum of the vertex's
+///         positive
+///         lanes, so the written weights sum to one within Float32 rounding. A negative weight on a joint that also
+///         carries a
+///         positive lane stays unsupported (it would have to be clamped). The geometry row that measures every vertex's
+///         original
+///         sum reports the signed sum, signed lane included, as it reports any other sum.
+///     </para>
+///     <para>
+///         The displacement r (p_z - p) of a dropped weight r is measured by Core's
+///         <see cref="SceneSkinLaneDisplacement" />
+///         through <see cref="ScenePoseEvaluator" /> joint matrices, with the written lanes applied as stored (a glTF skin
+///         does not
+///         divide): at the rest pose and, for every clip, at every channel key time and every 1/
+///         <see cref="SamplesPerSecond" />
+///         second over the clip's window (its authored duration, else Core's
+///         <see cref="SceneClockConversion.PlaybackWindow" />).
+///         glTF has no frame rate, so the measurement is a sampled bound, not certified between samples. The model's rest
+///         extent,
+///         against which the row's allowance is stated, frames only what the GLB draws in its default scene
+///         (<see cref="DefaultSceneDraws" />). This is the GLB path's own schedule, framing and row; the Blender writer
+///         measures
+///         its own.
+///     </para>
 /// </remarks>
 internal static class ModelGltfSignedLanes
 {
@@ -38,10 +56,13 @@ internal static class ModelGltfSignedLanes
     /// <param name="skin">The source lanes.</param>
     /// <param name="vertex">The vertex.</param>
     /// <param name="positiveJoints">Scratch storage, cleared here.</param>
-    /// <returns>Whether the lanes can be written (finite, nonnegative joints, no joint with two positive lanes, no negative
-    /// lane on a joint with a positive lane, and a positive sum to divide by); whether the vertex carries a signed lane;
-    /// the sequential binary64 sum of all lanes; the sum of the positive lanes; and the total dropped signed weight.</returns>
-    internal static (bool Valid, bool Signed, double Sum, double PositiveSum, double Dropped) Classify(SceneSkinInfluences skin,
+    /// <returns>
+    ///     Whether the lanes can be written (finite, nonnegative joints, no joint with two positive lanes, no negative
+    ///     lane on a joint with a positive lane, and a positive sum to divide by); whether the vertex carries a signed lane;
+    ///     the sequential binary64 sum of all lanes; the sum of the positive lanes; and the total dropped signed weight.
+    /// </returns>
+    internal static (bool Valid, bool Signed, double Sum, double PositiveSum, double Dropped) Classify(
+        SceneSkinInfluences skin,
         int vertex, HashSet<int> positiveJoints)
     {
         positiveJoints.Clear();
@@ -61,13 +82,17 @@ internal static class ModelGltfSignedLanes
                 signed = true;
                 dropped -= weight;
             }
+
             sum += weight;
         }
+
         if (valid && signed)
         {
             for (var slot = 0; slot < stride; slot++)
-                if (skin.Weights[offset + slot] < 0 && positiveJoints.Contains(skin.JointIndices[offset + slot])) valid = false;
+                if (skin.Weights[offset + slot] < 0 && positiveJoints.Contains(skin.JointIndices[offset + slot]))
+                    valid = false;
         }
+
         valid &= double.IsFinite(sum) && (signed ? positiveSum > 0 : sum > 0);
         return (valid, signed, sum, positiveSum, dropped);
     }
@@ -76,8 +101,10 @@ internal static class ModelGltfSignedLanes
     /// <param name="weight">The source weight.</param>
     /// <param name="positiveSum">The binary64 sum of the vertex's positive lanes.</param>
     /// <returns>The written Float32 weight.</returns>
-    internal static float Lowered(float weight, double positiveSum) =>
-        weight < 0 ? 0f : weight > 0 ? (float)(weight / positiveSum) : weight;
+    internal static float Lowered(float weight, double positiveSum)
+    {
+        return weight < 0 ? 0f : weight > 0 ? (float)(weight / positiveSum) : weight;
+    }
 
     /// <summary>Measures the displacement of every drawn primitive that carries a writable signed vertex.</summary>
     /// <param name="source">The structurally validated source.</param>
@@ -112,14 +139,17 @@ internal static class ModelGltfSignedLanes
                         var offset = vertex * skin.InfluencesPerVertex + slot;
                         lowered[offset] = Lowered(skin.Weights[offset], positiveSum);
                     }
+
                     vertices.Add(vertex);
                 }
+
                 if (lowered is null) continue;
                 keys.Add((meshIndex, primitiveIndex));
                 replacements.Add(new SceneSkinLaneReplacement(meshIndex, primitiveIndex,
                     new SceneSkinInfluences(skin.InfluencesPerVertex, skin.JointIndices, lowered), vertices, false));
             }
         }
+
         var result = new Dictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence>();
         if (replacements.Count == 0) return result;
         var poses = Poses(source, token);
@@ -137,14 +167,20 @@ internal static class ModelGltfSignedLanes
     /// <param name="source">The structurally validated source.</param>
     /// <param name="draw">The draw selection, bound to its layer plan.</param>
     /// <param name="token">Cancels the traversal.</param>
-    /// <returns>Every (node, primitive) pair such that the node is reached from the default scene's retained roots through
-    /// the layer plan's retained children, the draw selection binds it a mesh (so it is reachable, keeps its mesh under the
-    /// layer selection and has an ordinary role), and the primitive is one the selection keeps in that mesh (a
-    /// render-purpose one).</returns>
-    /// <remarks>The written default scene is the layer plan's scene at the source's default index: the plan lists every
-    /// source scene's default selection first, in source order, and the applied document keeps the default index. A node
-    /// that only another source scene, or an All-mode layer alternative, reaches is drawn in a glTF scene a viewer does not
-    /// open with the default one, so it does not frame the model.</remarks>
+    /// <returns>
+    ///     Every (node, primitive) pair such that the node is reached from the default scene's retained roots through
+    ///     the layer plan's retained children, the draw selection binds it a mesh (so it is reachable, keeps its mesh under
+    ///     the
+    ///     layer selection and has an ordinary role), and the primitive is one the selection keeps in that mesh (a
+    ///     render-purpose one).
+    /// </returns>
+    /// <remarks>
+    ///     The written default scene is the layer plan's scene at the source's default index: the plan lists every
+    ///     source scene's default selection first, in source order, and the applied document keeps the default index. A node
+    ///     that only another source scene, or an All-mode layer alternative, reaches is drawn in a glTF scene a viewer does
+    ///     not
+    ///     open with the default one, so it does not frame the model.
+    /// </remarks>
     internal static HashSet<(int Node, int Primitive)> DefaultSceneDraws(ModelDocument source, ModelGltfDrawPlan draw,
         CancellationToken token)
     {
@@ -161,11 +197,13 @@ internal static class ModelGltfSignedLanes
             reached[root] = true;
             queue.Enqueue(root);
         }
+
         while (queue.TryDequeue(out var node))
         {
             token.ThrowIfCancellationRequested();
             if (draw.NodeMeshIndices[node] is not null && source.Nodes[node].MeshIndex is { } mesh)
-                foreach (var primitive in draw.KeptPrimitiveIndices[mesh]) drawn.Add((node, primitive));
+                foreach (var primitive in draw.KeptPrimitiveIndices[mesh])
+                    drawn.Add((node, primitive));
             foreach (var child in layers.Nodes[node].Children)
             {
                 if ((uint)child >= (uint)reached.Length || reached[child]) continue;
@@ -173,13 +211,14 @@ internal static class ModelGltfSignedLanes
                 queue.Enqueue(child);
             }
         }
+
         return drawn;
     }
 
-    /// <summary>The rest pose, then every clip's key times and 1/<see cref="SamplesPerSecond"/> s grid over its window.</summary>
+    /// <summary>The rest pose, then every clip's key times and 1/<see cref="SamplesPerSecond" /> s grid over its window.</summary>
     /// <param name="source">The source document.</param>
     /// <param name="token">Cancels the clip traversal.</param>
-    /// <returns>The poses in order, or null when they would exceed <see cref="MaximumPoses"/>.</returns>
+    /// <returns>The poses in order, or null when they would exceed <see cref="MaximumPoses" />.</returns>
     internal static IReadOnlyList<SceneSkinPoseSample>? Poses(ModelDocument source, CancellationToken token)
     {
         var poses = new List<SceneSkinPoseSample> { new(null, 0) };
@@ -187,7 +226,7 @@ internal static class ModelGltfSignedLanes
         {
             token.ThrowIfCancellationRequested();
             var clip = source.Animations[clipIndex];
-            double window = clip.DurationSeconds ?? SceneClockConversion.PlaybackWindow(clip, token).Seconds;
+            var window = clip.DurationSeconds ?? SceneClockConversion.PlaybackWindow(clip, token).Seconds;
             if (!double.IsFinite(window) || window < 0 || window > float.MaxValue) continue;
             var duration = (float)window;
             var samples = (long)Math.Floor(duration * (double)SamplesPerSecond);
@@ -204,9 +243,11 @@ internal static class ModelGltfSignedLanes
                 AddKeys(times, track.Y.Times, duration);
                 AddKeys(times, track.Z.Times, duration);
             }
+
             if (poses.Count + times.Count > MaximumPoses) return null;
-            foreach (var time in times) poses.Add(new(clipIndex, time));
+            foreach (var time in times) poses.Add(new SceneSkinPoseSample(clipIndex, time));
         }
+
         return poses;
     }
 
@@ -214,6 +255,7 @@ internal static class ModelGltfSignedLanes
     private static void AddKeys(SortedSet<float> times, IReadOnlyList<float> keys, float duration)
     {
         foreach (var time in keys)
-            if (float.IsFinite(time) && time >= 0 && time <= duration) times.Add(time);
+            if (float.IsFinite(time) && time >= 0 && time <= duration)
+                times.Add(time);
     }
 }

@@ -1,10 +1,12 @@
 using System.Security.Cryptography;
-using System.Text.RegularExpressions;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Package v2 bytes depend only on the document and options: identical writes, fixed entry order, no clock or path leakage.</summary>
+/// <summary>
+///     Package v2 bytes depend only on the document and options: identical writes, fixed entry order, no clock or
+///     path leakage.
+/// </summary>
 public sealed class BlendPackageDeterminismTests
 {
     private static readonly DateTimeOffset DosEpoch = new(1980, 1, 1, 0, 0, 0, TimeSpan.Zero);
@@ -16,12 +18,17 @@ public sealed class BlendPackageDeterminismTests
         using var tree = new BlendTestTree();
         using var first = await BlendTestPackage.WriteAsync(tree, BlendTestScenes.Rich(), name: "first.zip");
         using var second = await BlendTestPackage.WriteAsync(tree, BlendTestScenes.Rich(), name: "second.zip");
-        Assert.Equal(Convert.ToHexString(SHA256.HashData(first.Bytes)), Convert.ToHexString(SHA256.HashData(second.Bytes)));
+        Assert.Equal(Convert.ToHexString(SHA256.HashData(first.Bytes)),
+            Convert.ToHexString(SHA256.HashData(second.Bytes)));
         Assert.Equal(first.ManifestText, second.ManifestText);
-        Assert.NotEqual(first.Bytes, (await BlendTestPackage.WriteAsync(tree, BlendTestScenes.Minimal(), name: "control.zip")).Bytes);
+        Assert.NotEqual(first.Bytes,
+            (await BlendTestPackage.WriteAsync(tree, BlendTestScenes.Minimal(), name: "control.zip")).Bytes);
     }
 
-    /// <summary>The manifest comes first, streams follow grouped by primitive in ascending (mesh, primitive) order, images are sorted by digest, and every entry is stored uncompressed at the DOS epoch.</summary>
+    /// <summary>
+    ///     The manifest comes first, streams follow grouped by primitive in ascending (mesh, primitive) order, images are
+    ///     sorted by digest, and every entry is stored uncompressed at the DOS epoch.
+    /// </summary>
     [Fact]
     public async Task EntriesAreOrderedStoredAndCarryNoTimestamps()
     {
@@ -51,7 +58,8 @@ public sealed class BlendPackageDeterminismTests
         using var package = await BlendTestPackage.WriteAsync(tree, BlendTestScenes.Rich());
         var text = package.ManifestText;
         Assert.DoesNotContain(tree.Root, text, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain(Path.GetTempPath().TrimEnd(Path.DirectorySeparatorChar), text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(Path.GetTempPath().TrimEnd(Path.DirectorySeparatorChar), text,
+            StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotMatch(@"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", text);
         Assert.DoesNotMatch(@"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", text);
         Assert.DoesNotContain("\"blendPath\"", text, StringComparison.Ordinal);
@@ -73,7 +81,9 @@ public sealed class BlendPackageDeterminismTests
             Assert.Equal("bmt.nif.block", states[index].GetProperty("kind").GetString());
             Assert.Equal(1, states[index].GetProperty("version").GetInt32());
         }
-        Assert.Contains("{\"z\":1,\"a\":[1,2],\"m\":{\"y\":true,\"b\":null,\"s\":\"\\u00e9\"}}", package.ManifestText, StringComparison.Ordinal);
+
+        Assert.Contains("{\"z\":1,\"a\":[1,2],\"m\":{\"y\":true,\"b\":null,\"s\":\"\\u00e9\"}}", package.ManifestText,
+            StringComparison.Ordinal);
     }
 
     /// <summary>Writing into an existing path fails closed before any entry is emitted, leaving the prior bytes untouched.</summary>
@@ -83,10 +93,12 @@ public sealed class BlendPackageDeterminismTests
         using var tree = new BlendTestTree();
         var writer = BlendTestWriter.Create(tree);
         var environment = await BlendTestWriter.NullEnvironmentAsync(writer);
-        var plan = writer.Plan(BlendTestScenes.Minimal(), environment, BlendTestWriter.Options(), TestContext.Current.CancellationToken);
+        var plan = writer.Plan(BlendTestScenes.Minimal(), environment, BlendTestWriter.Options(),
+            TestContext.Current.CancellationToken);
         var path = Path.Combine(tree.OutputDirectory, "existing.zip");
         await File.WriteAllTextAsync(path, "prior", TestContext.Current.CancellationToken);
-        await Assert.ThrowsAsync<IOException>(() => ModelBlendWriter.WritePackageAsync(plan, path, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<IOException>(() =>
+            ModelBlendWriter.WritePackageAsync(plan, path, TestContext.Current.CancellationToken));
         Assert.Equal("prior", await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken));
     }
 }

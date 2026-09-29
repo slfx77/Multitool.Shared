@@ -44,7 +44,8 @@ public sealed class ThumbnailContentTests
         var exposed = Assert.IsAssignableFrom<IList<DocumentText>>(content.Diagnostics);
         Assert.Throws<NotSupportedException>(() => exposed[0] = messages[0]);
 
-        var cache = new BoundedLruCache<int, ThumbnailContent?>(4, content.EstimatedCacheBytes, value => value?.EstimatedCacheBytes ?? 1);
+        var cache = new BoundedLruCache<int, ThumbnailContent?>(4, content.EstimatedCacheBytes,
+            value => value?.EstimatedCacheBytes ?? 1);
         Assert.True(cache.Set(1, content));
         Assert.True(cache.TryGet(1, out var cached));
         Assert.Same(content, cached);

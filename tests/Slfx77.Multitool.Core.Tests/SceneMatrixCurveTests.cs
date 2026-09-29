@@ -19,7 +19,8 @@ public sealed class SceneMatrixCurveTests
         last.M41 = 14;
         Matrix4x4[] matrices = [first, last];
         float[] times = [0, 2];
-        var curve = new SceneMatrixCurve(new SceneMatrixTrack(0, times, matrices, SceneMatrixInterpolation.LinearClamped));
+        var curve = new SceneMatrixCurve(new SceneMatrixTrack(0, times, matrices,
+            SceneMatrixInterpolation.LinearClamped));
         matrices[0] = Matrix4x4.Identity;
         times[1] = 99;
 
@@ -88,10 +89,18 @@ public sealed class SceneMatrixCurveTests
         if (fault == "infinite") matrix.M41 = float.PositiveInfinity;
         Matrix4x4[] matrices = fault == "missing-matrix" ? [matrix] : [matrix, matrix];
         var policy = fault == "unknown-mode" ? (SceneMatrixInterpolation)99 : SceneMatrixInterpolation.LinearClamped;
-        Assert.Throws<InvalidDataException>(() => new SceneMatrixCurve(new SceneMatrixTrack(0, times, matrices, policy)));
+        Assert.Throws<InvalidDataException>(() =>
+            new SceneMatrixCurve(new SceneMatrixTrack(0, times, matrices, policy)));
     }
 
     /// <summary>Three distinct intervals expose both endpoint and latest-key selection mistakes.</summary>
-    private static SceneMatrixCurve ThreeTranslations(SceneMatrixInterpolation policy) => new(new SceneMatrixTrack(0,
-        [1, 3, 5], [Matrix4x4.CreateTranslation(10, 0, 0), Matrix4x4.CreateTranslation(20, 0, 0), Matrix4x4.CreateTranslation(50, 0, 0)], policy));
+    private static SceneMatrixCurve ThreeTranslations(SceneMatrixInterpolation policy)
+    {
+        return new SceneMatrixCurve(new SceneMatrixTrack(0,
+            [1, 3, 5],
+            [
+                Matrix4x4.CreateTranslation(10, 0, 0), Matrix4x4.CreateTranslation(20, 0, 0),
+                Matrix4x4.CreateTranslation(50, 0, 0)
+            ], policy));
+    }
 }

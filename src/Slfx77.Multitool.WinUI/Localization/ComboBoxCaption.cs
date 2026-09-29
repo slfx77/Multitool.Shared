@@ -5,8 +5,10 @@ using Microsoft.UI.Xaml.Controls;
 namespace Slfx77.Multitool.WinUI.Localization;
 
 /// <summary>Updates native selector captions without replacing selected items or their retained text elements.</summary>
-/// <remarks>Use on the owning UI thread. The helper preserves item tags, identity and selection.
-/// Custom content templates remain the application's responsibility and are not rewritten.</remarks>
+/// <remarks>
+///     Use on the owning UI thread. The helper preserves item tags, identity and selection.
+///     Custom content templates remain the application's responsibility and are not rewritten.
+/// </remarks>
 public static class ComboBoxCaption
 {
     private static readonly ConditionalWeakTable<ComboBoxItem, TextBlock> Captions = new();
@@ -43,6 +45,7 @@ public static class ComboBoxCaption
             Captions.Add(item, existing);
             return existing;
         }
+
         if (item.Content is not null and not string)
             throw new ArgumentException("ComboBox captions require plain string or TextBlock content.", nameof(item));
         var caption = new TextBlock { Text = item.Content as string ?? string.Empty };

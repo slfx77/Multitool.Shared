@@ -20,7 +20,7 @@ public sealed class StagedStreamExportVerifiedTests
         new Random(42).NextBytes(bytes);
         var digest = SHA256.HashData(bytes);
         var expected = uppercase ? Convert.ToHexString(digest) : Convert.ToHexStringLower(digest);
-        using var source = new OriginalExportTestStream(bytes, maximumRead: 8191);
+        using var source = new OriginalExportTestStream(bytes, 8191);
         var destination = Path.Combine(folder.Output, "verified.bin");
         long previous = 0;
         var validated = false;
@@ -57,12 +57,12 @@ public sealed class StagedStreamExportVerifiedTests
         Directory.CreateDirectory(folder.Output);
         var destination = Path.Combine(folder.Output, "existing.bin");
         File.WriteAllText(destination, "keep");
-        using var source = new OriginalExportTestStream([1, 2, 3], maximumRead: 1);
+        using var source = new OriginalExportTestStream([1, 2, 3], 1);
         var expected = Convert.ToHexString(SHA256.HashData(new byte[] { 1, 9, 3 }));
         var validated = false;
 
         await Assert.ThrowsAsync<InvalidDataException>(() => StagedStreamExport.WriteVerifiedAsync(source,
-            destination, 3, expected, overwrite: true, validateBeforePublish: () => validated = true,
+            destination, 3, expected, true, validateBeforePublish: () => validated = true,
             cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.False(validated);
@@ -111,7 +111,7 @@ public sealed class StagedStreamExportVerifiedTests
         using var source = new OriginalExportTestStream([1, 2, 3]);
         var expected = Convert.ToHexString(SHA256.HashData(new byte[] { 1, 2, 3 }));
         var pending = StagedStreamExport.WriteVerifiedAsync(source, destination, shortSource ? 4 : 2, expected,
-            overwrite: true, cancellationToken: TestContext.Current.CancellationToken);
+            true, cancellationToken: TestContext.Current.CancellationToken);
 
         if (shortSource) await Assert.ThrowsAsync<EndOfStreamException>(() => pending);
         else await Assert.ThrowsAsync<InvalidDataException>(() => pending);
@@ -130,12 +130,12 @@ public sealed class StagedStreamExportVerifiedTests
         Directory.CreateDirectory(folder.Output);
         var destination = Path.Combine(folder.Output, "existing.bin");
         File.WriteAllText(destination, "keep");
-        using var source = new OriginalExportTestStream([1, 2, 3], maximumRead: 1);
+        using var source = new OriginalExportTestStream([1, 2, 3], 1);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var expected = Convert.ToHexString(SHA256.HashData(new byte[] { 1, 2, 3 }));
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => StagedStreamExport.WriteVerifiedAsync(source,
-            destination, 3, expected, overwrite: true, progress: _ => cancellation.Cancel(), cancellationToken: cancellation.Token));
+            destination, 3, expected, true, _ => cancellation.Cancel(), cancellationToken: cancellation.Token));
 
         Assert.Equal("keep", File.ReadAllText(destination));
         Assert.Single(Directory.GetFiles(folder.Output));

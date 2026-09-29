@@ -52,12 +52,17 @@ public sealed class OwnedSequentialJobTests
         Assert.Null(result.ExecutionFailure);
         Assert.Null(result.CleanupFailure);
         Assert.Empty(result.PresentationFailures);
-        Assert.Equal(WrittenBytes, await File.ReadAllBytesAsync(Path.Combine(directory.Root, "0.bin"), TestContext.Current.CancellationToken));
-        Assert.Equal(WrittenBytes, await File.ReadAllBytesAsync(Path.Combine(directory.Root, "2.bin"), TestContext.Current.CancellationToken));
+        Assert.Equal(WrittenBytes,
+            await File.ReadAllBytesAsync(Path.Combine(directory.Root, "0.bin"), TestContext.Current.CancellationToken));
+        Assert.Equal(WrittenBytes,
+            await File.ReadAllBytesAsync(Path.Combine(directory.Root, "2.bin"), TestContext.Current.CancellationToken));
         Assert.False(File.Exists(Path.Combine(directory.Root, "1.bin")));
     }
 
-    /// <summary>Canceling from confirmed-result progress cannot erase a normal write that precedes the batch completion callback.</summary>
+    /// <summary>
+    ///     Canceling from confirmed-result progress cannot erase a normal write that precedes the batch completion
+    ///     callback.
+    /// </summary>
     [Fact]
     public async Task CancellationAfterNormalHandlerReturnRetainsWriteBeforeCompletedObserver()
     {
@@ -87,11 +92,15 @@ public sealed class OwnedSequentialJobTests
         Assert.Empty(completed);
         Assert.True(Assert.Single(result.Results).Result);
         Assert.Equal(1, owner.DisposeCount);
-        Assert.Equal(WrittenBytes, await File.ReadAllBytesAsync(Path.Combine(directory.Root, "0.bin"), TestContext.Current.CancellationToken));
+        Assert.Equal(WrittenBytes,
+            await File.ReadAllBytesAsync(Path.Combine(directory.Root, "0.bin"), TestContext.Current.CancellationToken));
         Assert.False(File.Exists(Path.Combine(directory.Root, "1.bin")));
     }
 
-    /// <summary>An unexpected adapter fault keeps the exact exception and prior confirmed file without inventing a failed-item result.</summary>
+    /// <summary>
+    ///     An unexpected adapter fault keeps the exact exception and prior confirmed file without inventing a failed-item
+    ///     result.
+    /// </summary>
     [Fact]
     public async Task HandlerFaultRetainsConfirmedWritesAndStopsLaterItems()
     {
@@ -118,7 +127,8 @@ public sealed class OwnedSequentialJobTests
         Assert.Equal(0, Assert.Single(result.Results).Input);
         Assert.Equal(1, owner.DisposeCount);
         Assert.Single(Directory.EnumerateFiles(directory.Root));
-        Assert.Equal(WrittenBytes, await File.ReadAllBytesAsync(Path.Combine(directory.Root, "0.bin"), TestContext.Current.CancellationToken));
+        Assert.Equal(WrittenBytes,
+            await File.ReadAllBytesAsync(Path.Combine(directory.Root, "0.bin"), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Request callbacks retain their stop-on-throw contract independently of contained presentation observers.</summary>
@@ -137,8 +147,14 @@ public sealed class OwnedSequentialJobTests
             return Task.FromResult(true);
         });
         var request = new SequentialOperationRequest<int, bool>(Two,
-            (_, _) => { if (failStarting) throw failure; },
-            _ => { if (!failStarting) throw failure; });
+            (_, _) =>
+            {
+                if (failStarting) throw failure;
+            },
+            _ =>
+            {
+                if (!failStarting) throw failure;
+            });
         await using var jobs = new OwnedSequentialJob<int, bool>(handler);
 
         var result = await jobs.RunAsync(request, owner, TestContext.Current.CancellationToken)
@@ -161,11 +177,15 @@ public sealed class OwnedSequentialJobTests
         var completed = new List<SequentialOperationItemResult<int, bool>>();
         var handler = new SequentialTestOperation<int, bool>((_, _) => Task.FromResult(true));
         await using var jobs = new OwnedSequentialJob<int, bool>(handler);
-        jobs.ProgressChanged += (_, snapshot) => { if (snapshot.HasResult) throw failure; };
+        jobs.ProgressChanged += (_, snapshot) =>
+        {
+            if (snapshot.HasResult) throw failure;
+        };
         jobs.ProgressChanged += (_, snapshot) => observed.Enqueue(snapshot);
 
         var result = await jobs.RunAsync(new SequentialOperationRequest<int, bool>(Two, completed: completed.Add),
-            cancellationToken: TestContext.Current.CancellationToken).WaitAsync(Deadline, TestContext.Current.CancellationToken);
+                cancellationToken: TestContext.Current.CancellationToken)
+            .WaitAsync(Deadline, TestContext.Current.CancellationToken);
 
         Assert.Equal(OperationJobOutcome.Completed, result.Outcome);
         Assert.Equal(2, result.Results.Count);
@@ -236,7 +256,8 @@ public sealed class OwnedSequentialJobTests
         await using var jobs = new OwnedSequentialJob<int, bool>(handler);
 
         var result = await jobs.RunAsync(new SequentialOperationRequest<int, bool>(One),
-            cancellationToken: TestContext.Current.CancellationToken).WaitAsync(Deadline, TestContext.Current.CancellationToken);
+                cancellationToken: TestContext.Current.CancellationToken)
+            .WaitAsync(Deadline, TestContext.Current.CancellationToken);
 
         Assert.Equal(OperationJobOutcome.Faulted, result.Outcome);
         Assert.False(result.CancellationRequested);
@@ -244,7 +265,10 @@ public sealed class OwnedSequentialJobTests
         Assert.Empty(result.Results);
     }
 
-    /// <summary>An already canceled empty plan still retires its admitted owner and reports cancellation without executing callbacks.</summary>
+    /// <summary>
+    ///     An already canceled empty plan still retires its admitted owner and reports cancellation without executing
+    ///     callbacks.
+    /// </summary>
     [Fact]
     public async Task CanceledEmptyPlanRetiresInputWithoutInvokingTheOperation()
     {

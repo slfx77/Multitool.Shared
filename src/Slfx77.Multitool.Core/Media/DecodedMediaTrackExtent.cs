@@ -6,5 +6,8 @@ namespace Slfx77.Multitool.Core.Media;
 /// <param name="IsComplete">Whether this occurrence was read through actual EOF.</param>
 /// <param name="UnavailableReason">Why complete coverage is unavailable, if known.</param>
 /// <remarks>A complete extent with no end represents an empty track, not an unknown duration.</remarks>
-public sealed record DecodedMediaTrackExtent(string TrackId, TimeSpan? EndExclusive,
-    bool IsComplete, string? UnavailableReason = null);
+public sealed record DecodedMediaTrackExtent(
+    string TrackId,
+    TimeSpan? EndExclusive,
+    bool IsComplete,
+    string? UnavailableReason = null);

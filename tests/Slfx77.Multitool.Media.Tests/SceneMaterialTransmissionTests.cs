@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
@@ -53,7 +54,7 @@ public sealed class SceneMaterialTransmissionTests
     [InlineData(.625f)]
     public void TextureIdentityAndOtherChannelsRoundTrip(float factor)
     {
-        var source = Document(factor, texture: true);
+        var source = Document(factor, true);
         var bytes = GlbImportFixture.Encode(source);
         var graph = ModelRoot.ParseGLB(bytes);
         Assert.Contains(Extension, graph.ExtensionsUsed);
@@ -80,14 +81,15 @@ public sealed class SceneMaterialTransmissionTests
         Assert.Equal(source.Images[0].CopyContent(), restored.Images[0].CopyContent());
         Assert.Equal(source.Meshes[0].Primitives[0].Vertices, restored.Meshes[0].Primitives[0].Vertices);
         Assert.Equal(source.Meshes[0].Primitives[0].Indices, restored.Meshes[0].Primitives[0].Indices);
-        Assert.Equal(actual.TransmissionTexture, Import(GlbImportFixture.Encode(restored)).Materials[0].TransmissionTexture);
+        Assert.Equal(actual.TransmissionTexture,
+            Import(GlbImportFixture.Encode(restored)).Materials[0].TransmissionTexture);
     }
 
     /// <summary>Explicit source extension requirements are accepted alongside the texture-transform requirement.</summary>
     [Fact]
     public void RequiredTransmissionImports()
     {
-        var bytes = GlbImportFixture.Edit(GlbImportFixture.Encode(Document(.5f, texture: true)), root =>
+        var bytes = GlbImportFixture.Edit(GlbImportFixture.Encode(Document(.5f, true)), root =>
             root["extensionsRequired"]!.AsArray().Add(JsonValue.Create(Extension)));
         Assert.Equal(.5f, Import(bytes).Materials[0].TransmissionFactor);
     }
@@ -108,8 +110,11 @@ public sealed class SceneMaterialTransmissionTests
     [InlineData("{\"transmissionFactor\":\"0.5\"}")]
     [InlineData("{\"transmissionFactor\":true}")]
     [InlineData("{\"transmissionFactor\":{}}")]
-    public void MalformedTransmissionIsRejected(string payload) =>
-        Assert.Throws<InvalidDataException>(() => Import(EditExtension(GlbImportFixture.Encode(Document()), JsonNode.Parse(payload))));
+    public void MalformedTransmissionIsRejected(string payload)
+    {
+        Assert.Throws<InvalidDataException>(() =>
+            Import(EditExtension(GlbImportFixture.Encode(Document()), JsonNode.Parse(payload))));
+    }
 
     /// <summary>Malformed or unresolved transmission texture references remain failures even when the factor is zero.</summary>
     /// <param name="texture">An invalid texture-info declaration.</param>
@@ -125,9 +130,11 @@ public sealed class SceneMaterialTransmissionTests
     [InlineData("{\"index\":0,\"texCoord\":null}")]
     [InlineData("{\"index\":0,\"texCoord\":2}")]
     [InlineData("{\"index\":0,\"extensions\":{\"KHR_texture_transform\":{\"texCoord\":2}}}")]
-    public void InvalidTextureInfoIsRejected(string texture) =>
+    public void InvalidTextureInfoIsRejected(string texture)
+    {
         Assert.Throws<InvalidDataException>(() => Import(EditExtension(GlbImportFixture.Encode(Document()),
             new JsonObject { ["transmissionTexture"] = JsonNode.Parse(texture) })));
+    }
 
     /// <summary>A valid material extension is rejected on other structural owners, including path-shaped property names.</summary>
     /// <param name="placement">The incorrect owner.</param>
@@ -174,7 +181,7 @@ public sealed class SceneMaterialTransmissionTests
     [Fact]
     public void AdditiveCopiesRetainTransmission()
     {
-        var source = Document(.375f, texture: true, SceneAlphaMode.Additive);
+        var source = Document(.375f, true, SceneAlphaMode.Additive);
         var restored = Import(GlbImportFixture.Encode(source));
         Assert.Equal(SceneAlphaMode.Additive, restored.Materials[0].AlphaMode);
         Assert.Equal(source.Materials[0].TransmissionFactor, restored.Materials[0].TransmissionFactor);
@@ -186,40 +193,58 @@ public sealed class SceneMaterialTransmissionTests
     }
 
     /// <summary>Imports with source ownership independent of the input byte array.</summary>
-    private static ModelDocument Import(byte[] bytes) => SceneGlbImporter.Read(bytes, "transmission", "fixture-source",
-        cancellationToken: TestContext.Current.CancellationToken);
+    private static ModelDocument Import(byte[] bytes)
+    {
+        return SceneGlbImporter.Read(bytes, "transmission", "fixture-source",
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Changes only the material extension while keeping the binary and other material channels intact.</summary>
-    private static byte[] EditExtension(byte[] bytes, JsonNode? payload) => GlbImportFixture.Edit(bytes, root =>
+    private static byte[] EditExtension(byte[] bytes, JsonNode? payload)
     {
-        var material = root["materials"]![0]!.AsObject();
-        var extensions = material["extensions"]?.AsObject() ?? new JsonObject();
-        if (material["extensions"] is null) material["extensions"] = extensions;
-        extensions[Extension] = payload;
-        var used = root["extensionsUsed"]?.AsArray() ?? new JsonArray();
-        if (root["extensionsUsed"] is null) root["extensionsUsed"] = used;
-        if (!used.Any(value => value?.GetValue<string>() == Extension)) used.Add(JsonValue.Create(Extension));
-    });
+        return GlbImportFixture.Edit(bytes, root =>
+        {
+            var material = root["materials"]![0]!.AsObject();
+            var extensions = material["extensions"]?.AsObject() ?? new JsonObject();
+            if (material["extensions"] is null) material["extensions"] = extensions;
+            extensions[Extension] = payload;
+            var used = root["extensionsUsed"]?.AsArray() ?? new JsonArray();
+            if (root["extensionsUsed"] is null) root["extensionsUsed"] = used;
+            if (!used.Any(value => value?.GetValue<string>() == Extension)) used.Add(JsonValue.Create(Extension));
+        });
+    }
 
-    /// <summary>Builds a mapped lit triangle with two equal-valued sampler identities and independently addressed transmission.</summary>
-    private static ModelDocument Document(float factor = 0, bool texture = false, SceneAlphaMode alpha = SceneAlphaMode.Opaque)
-        => new("fixture", "transmission", [new SceneDefinition("scene", [0])],
+    /// <summary>
+    ///     Builds a mapped lit triangle with two equal-valued sampler identities and independently addressed
+    ///     transmission.
+    /// </summary>
+    private static ModelDocument Document(float factor = 0, bool texture = false,
+        SceneAlphaMode alpha = SceneAlphaMode.Opaque)
+    {
+        return new ModelDocument("fixture", "transmission", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)], [GlbImportFixture.Mesh()],
-            [new SceneMaterial("surface", Vector4.One, new SceneTextureBinding(0, 0), alpha, unlit: false)
-            {
-                LightingModel = SceneLightingModel.MetallicRoughness,
-                IndexOfRefraction = 1.25f,
-                SpecularFactor = .5f,
-                NormalTexture = new SceneTextureBinding(0, 0),
-                TransmissionFactor = factor,
-                TransmissionTexture = texture ? new SceneTextureBinding(0, 1)
+            [
+                new SceneMaterial("surface", Vector4.One, new SceneTextureBinding(0, 0), alpha, unlit: false)
                 {
-                    TextureCoordinateSet = 17,
-                    Transform = new SceneTextureTransform(new Vector2(.25f, -.5f), new Vector2(2, .5f), .125f)
-                    { TextureCoordinateOverride = 0 }
-                } : null
-            }],
+                    LightingModel = SceneLightingModel.MetallicRoughness,
+                    IndexOfRefraction = 1.25f,
+                    SpecularFactor = .5f,
+                    NormalTexture = new SceneTextureBinding(0, 0),
+                    TransmissionFactor = factor,
+                    TransmissionTexture = texture
+                        ? new SceneTextureBinding(0, 1)
+                        {
+                            TextureCoordinateSet = 17,
+                            Transform = new SceneTextureTransform(new Vector2(.25f, -.5f), new Vector2(2, .5f), .125f)
+                                { TextureCoordinateOverride = 0 }
+                        }
+                        : null
+                }
+            ],
             [new SceneImage("red-data", PngExporter.WritePngToMemory(1, 1, [31, 127, 223, 191]))],
-            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
-             new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
+            [
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)
+            ]);
+    }
 }

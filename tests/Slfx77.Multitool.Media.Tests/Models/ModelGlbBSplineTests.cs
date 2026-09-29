@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
@@ -13,13 +14,29 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
 {
     private static readonly short[] CompactControls =
-        [-32768, 0, 32767, -16000, 9000, 14000, 8000, -12000, 23000, 20000, 15000, -4000, 32767, 24000, -22000, 0, -32768, 17000];
-    private static readonly float[] OverflowControls = [0, 0, 0, float.MaxValue, 0, 0, float.MaxValue, 0, 0, float.MaxValue, 0, 0];
-    private static readonly float[] UnderflowControls = [0, 0, 0, float.Epsilon, 0, 0, float.Epsilon, 0, 0, float.Epsilon, 0, 0];
+    [
+        -32768, 0, 32767, -16000, 9000, 14000, 8000, -12000, 23000, 20000, 15000, -4000, 32767, 24000, -22000, 0,
+        -32768, 17000
+    ];
+
+    private static readonly float[] OverflowControls =
+        [0, 0, 0, float.MaxValue, 0, 0, float.MaxValue, 0, 0, float.MaxValue, 0, 0];
+
+    private static readonly float[] UnderflowControls =
+        [0, 0, 0, float.Epsilon, 0, 0, float.Epsilon, 0, 0, float.Epsilon, 0, 0];
+
     private static readonly float[] SingularRotationControls = [0, 0, 0, 1, 0, 0, 0, -1];
+
     private static readonly float[] BoundControls =
         [0.125f, -3.25f, 8.0625f, 2.75f, 1.125f, -4.3125f, 6.625f, -2.875f, 3.375f, -1.0625f, 4.75f, 0.15625f];
+
     private CancellationTokenSource? _cancelAtLower;
+
+    /// <summary>Cancels synchronously at the writer's lowering boundary.</summary>
+    void IProgress<ModelWriteProgress>.Report(ModelWriteProgress value)
+    {
+        if (value.Phase == "lower") _cancelAtLower?.Cancel();
+    }
 
     /// <summary>Each polynomial degree uses its matching GLB interpolation and retains nonuniformly rounded span times.</summary>
     /// <param name="degree">The source polynomial degree.</param>
@@ -41,7 +58,10 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
         Assert.Equal(controls, curve.ControlPoints);
     }
 
-    /// <summary>Compact source controls retain the full signed range and quantization while emitted channels use decoded values.</summary>
+    /// <summary>
+    ///     Compact source controls retain the full signed range and quantization while emitted channels use decoded
+    ///     values.
+    /// </summary>
     [Fact]
     public async Task CompactCubicControlsPreserveSourceAndDescriptor()
     {
@@ -61,7 +81,10 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
         await AssertVectorConversion(curve, SceneTransformProperty.Translation);
     }
 
-    /// <summary>The published translation bound encloses actual serialized derivative error against an independent double-precision source polynomial.</summary>
+    /// <summary>
+    ///     The published translation bound encloses actual serialized derivative error against an independent
+    ///     double-precision source polynomial.
+    /// </summary>
     [Fact]
     public async Task PublishedTranslationBoundEnclosesSerializedCurveError()
     {
@@ -78,14 +101,15 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
         try
         {
             var path = Path.Combine(directory, "bound.glb");
-            await writer.WriteAsync(new(plan, path), TestContext.Current.CancellationToken);
+            await writer.WriteAsync(new ModelWriteRequest(plan, path), TestContext.Current.CancellationToken);
             var graph = ModelRoot.Load(path);
-            var sampler = Assert.Single(graph.LogicalAnimations).FindTranslationChannel(graph.LogicalNodes[0]).GetTranslationSampler();
+            var sampler = Assert.Single(graph.LogicalAnimations).FindTranslationChannel(graph.LogicalNodes[0])
+                .GetTranslationSampler();
             Assert.Equal(AnimationInterpolationMode.CUBICSPLINE, sampler.InterpolationMode);
             var keys = sampler.GetCubicKeys().ToArray();
             Assert.Equal(2, keys.Length);
             var duration = (double)curve.StopSeconds - curve.StartSeconds;
-            Assert.NotEqual(3 * ((double)BoundControls[3] - BoundControls[0]) / duration, (double)keys[0].Value.TangentOut.X);
+            Assert.NotEqual(3 * ((double)BoundControls[3] - BoundControls[0]) / duration, keys[0].Value.TangentOut.X);
             var maximumError = 0d;
             for (var index = 0; index <= 8192; index++)
             {
@@ -98,22 +122,31 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
                     // A clamped cubic with exactly four controls is a Bezier curve. Read the
                     // original Float32 controls as doubles, never through the production sampler.
                     var source = v * v * v * BoundControls[component] +
-                        3 * v * v * u * BoundControls[3 + component] +
-                        3 * v * u * u * BoundControls[6 + component] + u * u * u * BoundControls[9 + component];
+                                 3 * v * v * u * BoundControls[3 + component] +
+                                 3 * v * u * u * BoundControls[6 + component] +
+                                 u * u * u * BoundControls[9 + component];
                     var output = SampleCubicComponent(keys, time, component);
                     var difference = source - output;
                     squaredError += difference * difference;
                 }
+
                 var error = Math.Sqrt(squaredError);
                 Assert.InRange(error, 0, reported);
                 maximumError = Math.Max(maximumError, error);
             }
+
             Assert.True(maximumError > 0);
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 
-    /// <summary>Quaternion output holds discontinuous values or adaptively interpolates normalized source orientations within its declared bound.</summary>
+    /// <summary>
+    ///     Quaternion output holds discontinuous values or adaptively interpolates normalized source orientations within
+    ///     its declared bound.
+    /// </summary>
     /// <param name="degree">Zero gives STEP; continuous source curves use bounded LINEAR output.</param>
     [Theory]
     [InlineData(0)]
@@ -136,15 +169,17 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
             Assert.True(row.Bounds.IsWithinLimit);
             Assert.InRange(row.Bounds.MaximumError, 0, 0.1);
         }
+
         var directory = Directory.CreateTempSubdirectory("multitool-spline-rotation-").FullName;
         try
         {
             var path = Path.Combine(directory, "rotation.glb");
-            await writer.WriteAsync(new(plan, path), TestContext.Current.CancellationToken);
+            await writer.WriteAsync(new ModelWriteRequest(plan, path), TestContext.Current.CancellationToken);
             var graph = ModelRoot.Load(path);
             var animation = Assert.Single(graph.LogicalAnimations);
             var sampler = animation.FindRotationChannel(graph.LogicalNodes[0]).GetRotationSampler();
-            Assert.Equal(degree == 0 ? AnimationInterpolationMode.STEP : AnimationInterpolationMode.LINEAR, sampler.InterpolationMode);
+            Assert.Equal(degree == 0 ? AnimationInterpolationMode.STEP : AnimationInterpolationMode.LINEAR,
+                sampler.InterpolationMode);
             var keys = sampler.GetLinearKeys().ToArray();
             Assert.Equal(curve.StartSeconds, keys[0].Key);
             Assert.Equal(curve.StopSeconds, keys[^1].Key);
@@ -159,9 +194,14 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
                 var actual = SampleRotation(keys, time, degree == 0);
                 Assert.InRange(AngularError(expected, actual), 0, degree == 0 ? 0.001 : 0.1001);
             }
+
             AssertDescriptor(graph, curve, SceneTransformProperty.Rotation);
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+
         Assert.Equal(controls, curve.ControlPoints);
         Assert.Empty(source.Animations[0].TransformTracks[0].Times);
     }
@@ -178,7 +218,9 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
     [InlineData("zero quaternion")]
     public async Task UnrepresentableSplinesCannotPublish(string failure)
     {
-        var property = failure == "zero quaternion" ? SceneTransformProperty.Rotation : SceneTransformProperty.Translation;
+        var property = failure == "zero quaternion"
+            ? SceneTransformProperty.Rotation
+            : SceneTransformProperty.Translation;
         var curve = failure switch
         {
             "collapsed knots" => new SceneBSplineCurve(1, 3, 1, MathF.BitIncrement(1), VectorControls(4)),
@@ -200,19 +242,27 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
         {
             var path = Path.Combine(directory, "existing.glb");
             await File.WriteAllTextAsync(path, "preserve existing output", TestContext.Current.CancellationToken);
-            var skipped = await writer.WriteAsync(new(plan, path), TestContext.Current.CancellationToken);
+            var skipped =
+                await writer.WriteAsync(new ModelWriteRequest(plan, path), TestContext.Current.CancellationToken);
             Assert.Equal(ModelItemOutcome.Skipped, skipped.Outcome);
             Assert.Equal(0, skipped.BytesWritten);
-            Assert.Equal("preserve existing output", await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken));
+            Assert.Equal("preserve existing output",
+                await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken));
             var absentPath = Path.Combine(directory, "not-published.glb");
-            await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new(plan, absentPath), TestContext.Current.CancellationToken));
+            await Assert.ThrowsAsync<NotSupportedException>(() =>
+                writer.WriteAsync(new ModelWriteRequest(plan, absentPath), TestContext.Current.CancellationToken));
             Assert.False(File.Exists(absentPath));
-            var overwritePlan = await Plan(writer, source, overwrite: true);
-            await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new(overwritePlan, path), TestContext.Current.CancellationToken));
-            Assert.Equal("preserve existing output", await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken));
+            var overwritePlan = await Plan(writer, source, true);
+            await Assert.ThrowsAsync<NotSupportedException>(() =>
+                writer.WriteAsync(new ModelWriteRequest(overwritePlan, path), TestContext.Current.CancellationToken));
+            Assert.Equal("preserve existing output",
+                await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken));
             Assert.Single(Directory.GetFiles(directory));
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 
     /// <summary>Cancellation after admission but before conversion leaves the source and destination untouched.</summary>
@@ -231,18 +281,16 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
         try
         {
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => writer.WriteAsync(
-                new(plan, Path.Combine(directory, "cancelled.glb"), this), cancellation.Token));
+                new ModelWriteRequest(plan, Path.Combine(directory, "cancelled.glb"), this), cancellation.Token));
             Assert.Empty(Directory.GetFiles(directory));
             Assert.Equal(controls, curve.ControlPoints);
             Assert.Same(curve, source.Animations[0].TransformTracks[0].Spline);
         }
-        finally { _cancelAtLower = null; Directory.Delete(directory, recursive: true); }
-    }
-
-    /// <summary>Cancels synchronously at the writer's lowering boundary.</summary>
-    void IProgress<ModelWriteProgress>.Report(ModelWriteProgress value)
-    {
-        if (value.Phase == "lower") _cancelAtLower?.Cancel();
+        finally
+        {
+            _cancelAtLower = null;
+            Directory.Delete(directory, true);
+        }
     }
 
     /// <summary>Writes and reloads one vector channel, then compares serialized interpolation against source evaluation.</summary>
@@ -259,43 +307,63 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
             Assert.NotNull(row.Bounds);
             Assert.True(row.Bounds.IsWithinLimit);
             Assert.True(row.Bounds.ObservedError > 0);
-            Assert.InRange(row.Bounds.MaximumError, 0, property == SceneTransformProperty.Translation ? 0.0005 : 0.000001);
+            Assert.InRange(row.Bounds.MaximumError, 0,
+                property == SceneTransformProperty.Translation ? 0.0005 : 0.000001);
         }
+
         var directory = Directory.CreateTempSubdirectory("multitool-spline-vector-").FullName;
         try
         {
             var path = Path.Combine(directory, "curve.glb");
-            await writer.WriteAsync(new(plan, path), TestContext.Current.CancellationToken);
+            await writer.WriteAsync(new ModelWriteRequest(plan, path), TestContext.Current.CancellationToken);
             var graph = ModelRoot.Load(path);
             var animation = Assert.Single(graph.LogicalAnimations);
             var sampler = property == SceneTransformProperty.Translation
                 ? animation.FindTranslationChannel(graph.LogicalNodes[0]).GetTranslationSampler()
                 : animation.FindScaleChannel(graph.LogicalNodes[0]).GetScaleSampler();
-            var interpolation = curve.Degree switch { 0 => AnimationInterpolationMode.STEP, 1 => AnimationInterpolationMode.LINEAR, _ => AnimationInterpolationMode.CUBICSPLINE };
+            var interpolation = curve.Degree switch
+            {
+                0 => AnimationInterpolationMode.STEP, 1 => AnimationInterpolationMode.LINEAR,
+                _ => AnimationInterpolationMode.CUBICSPLINE
+            };
             Assert.Equal(interpolation, sampler.InterpolationMode);
-            var linear = interpolation == AnimationInterpolationMode.CUBICSPLINE ? [] : sampler.GetLinearKeys().ToArray();
+            var linear = interpolation == AnimationInterpolationMode.CUBICSPLINE
+                ? []
+                : sampler.GetLinearKeys().ToArray();
             var cubic = interpolation == AnimationInterpolationMode.CUBICSPLINE ? sampler.GetCubicKeys().ToArray() : [];
-            var times = interpolation == AnimationInterpolationMode.CUBICSPLINE ? cubic.Select(key => key.Key).ToArray() : linear.Select(key => key.Key).ToArray();
+            var times = interpolation == AnimationInterpolationMode.CUBICSPLINE
+                ? cubic.Select(key => key.Key).ToArray()
+                : linear.Select(key => key.Key).ToArray();
             Assert.Equal(curve.ControlPointCount - curve.Degree + 1, times.Length);
             Assert.Equal(curve.StartSeconds, times[0]);
             Assert.Equal(curve.StopSeconds, times[^1]);
             Assert.Equal(curve.StopSeconds, animation.Duration);
             for (var key = 1; key < times.Length; key++) Assert.True(times[key] > times[key - 1]);
             var sample = new float[3];
-            var scaleDomain = property == SceneTransformProperty.Scale ? Math.Max(1, curve.ControlPoints.Max(value => Math.Abs(value))) : 1;
+            var scaleDomain = property == SceneTransformProperty.Scale
+                ? Math.Max(1, curve.ControlPoints.Max(value => Math.Abs(value)))
+                : 1;
             for (var index = 0; index <= 600; index++)
             {
                 var time = (float)(curve.StartSeconds + ((double)curve.StopSeconds - curve.StartSeconds) * index / 600);
                 curve.Sample(time, sample, TestContext.Current.CancellationToken);
                 var actual = interpolation == AnimationInterpolationMode.CUBICSPLINE
-                    ? SampleCubic(cubic, time) : SampleLinear(linear, time, interpolation == AnimationInterpolationMode.STEP);
+                    ? SampleCubic(cubic, time)
+                    : SampleLinear(linear, time, interpolation == AnimationInterpolationMode.STEP);
                 var error = Math.Max(Math.Abs((double)sample[0] - actual.X),
-                    Math.Max(Math.Abs((double)sample[1] - actual.Y), Math.Abs((double)sample[2] - actual.Z))) / scaleDomain;
+                                Math.Max(Math.Abs((double)sample[1] - actual.Y),
+                                    Math.Abs((double)sample[2] - actual.Z))) /
+                            scaleDomain;
                 Assert.InRange(error, 0, property == SceneTransformProperty.Translation ? 0.0005 : 0.000001);
             }
+
             AssertDescriptor(graph, curve, property);
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+
         var track = source.Animations[0].TransformTracks[0];
         Assert.Empty(track.Times);
         Assert.Empty(track.Values);
@@ -327,7 +395,8 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
     }
 
     /// <summary>Evaluates actual serialized cubic tangents with the glTF interval multiplier absent from the vendor sampler.</summary>
-    private static Vector3 SampleCubic((float Key, (Vector3 TangentIn, Vector3 Value, Vector3 TangentOut) Value)[] keys, float time)
+    private static Vector3 SampleCubic((float Key, (Vector3 TangentIn, Vector3 Value, Vector3 TangentOut) Value)[] keys,
+        float time)
     {
         if (time <= keys[0].Key) return keys[0].Value.Value;
         for (var index = 1; index < keys.Length; index++)
@@ -343,16 +412,24 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
             var b = (u3 - 2 * u2 + u) * duration;
             var c = -2 * u3 + 3 * u2;
             var d = (u3 - u2) * duration;
-            return new(
-                (float)(a * previous.Value.Value.X + b * previous.Value.TangentOut.X + c * next.Value.Value.X + d * next.Value.TangentIn.X),
-                (float)(a * previous.Value.Value.Y + b * previous.Value.TangentOut.Y + c * next.Value.Value.Y + d * next.Value.TangentIn.Y),
-                (float)(a * previous.Value.Value.Z + b * previous.Value.TangentOut.Z + c * next.Value.Value.Z + d * next.Value.TangentIn.Z));
+            return new Vector3(
+                (float)(a * previous.Value.Value.X + b * previous.Value.TangentOut.X + c * next.Value.Value.X +
+                        d * next.Value.TangentIn.X),
+                (float)(a * previous.Value.Value.Y + b * previous.Value.TangentOut.Y + c * next.Value.Value.Y +
+                        d * next.Value.TangentIn.Y),
+                (float)(a * previous.Value.Value.Z + b * previous.Value.TangentOut.Z + c * next.Value.Value.Z +
+                        d * next.Value.TangentIn.Z));
         }
+
         return keys[^1].Value.Value;
     }
 
-    /// <summary>Evaluates one component of a reloaded single GLB segment entirely in double precision, including its duration multiplier.</summary>
-    private static double SampleCubicComponent((float Key, (Vector3 TangentIn, Vector3 Value, Vector3 TangentOut) Value)[] keys,
+    /// <summary>
+    ///     Evaluates one component of a reloaded single GLB segment entirely in double precision, including its duration
+    ///     multiplier.
+    /// </summary>
+    private static double SampleCubicComponent(
+        (float Key, (Vector3 TangentIn, Vector3 Value, Vector3 TangentOut) Value)[] keys,
         double time, int component)
     {
         var duration = (double)keys[1].Key - keys[0].Key;
@@ -360,9 +437,9 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
         var u2 = u * u;
         var u3 = u2 * u;
         return (2 * u3 - 3 * u2 + 1) * keys[0].Value.Value[component] +
-            (u3 - 2 * u2 + u) * duration * keys[0].Value.TangentOut[component] +
-            (-2 * u3 + 3 * u2) * keys[1].Value.Value[component] +
-            (u3 - u2) * duration * keys[1].Value.TangentIn[component];
+               (u3 - 2 * u2 + u) * duration * keys[0].Value.TangentOut[component] +
+               (-2 * u3 + 3 * u2) * keys[1].Value.Value[component] +
+               (u3 - u2) * duration * keys[1].Value.TangentIn[component];
     }
 
     /// <summary>Evaluates actual serialized STEP or LINEAR vectors with right-continuous source jumps.</summary>
@@ -373,8 +450,12 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
         {
             if (time >= keys[index].Key) continue;
             var previous = keys[index - 1];
-            return step ? previous.Value : Vector3.Lerp(previous.Value, keys[index].Value, (time - previous.Key) / (keys[index].Key - previous.Key));
+            return step
+                ? previous.Value
+                : Vector3.Lerp(previous.Value, keys[index].Value,
+                    (time - previous.Key) / (keys[index].Key - previous.Key));
         }
+
         return keys[^1].Value;
     }
 
@@ -386,17 +467,24 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
         {
             if (time >= keys[index].Key) continue;
             var previous = keys[index - 1];
-            return step ? previous.Value : Quaternion.Slerp(previous.Value, keys[index].Value, (time - previous.Key) / (keys[index].Key - previous.Key));
+            return step
+                ? previous.Value
+                : Quaternion.Slerp(previous.Value, keys[index].Value,
+                    (time - previous.Key) / (keys[index].Key - previous.Key));
         }
+
         return keys[^1].Value;
     }
 
     /// <summary>Measures sign-invariant orientation error in degrees using double normalization.</summary>
     private static double AngularError(Quaternion expected, Quaternion actual)
     {
-        var dot = (double)expected.X * actual.X + (double)expected.Y * actual.Y + (double)expected.Z * actual.Z + (double)expected.W * actual.W;
-        var first = (double)expected.X * expected.X + (double)expected.Y * expected.Y + (double)expected.Z * expected.Z + (double)expected.W * expected.W;
-        var second = (double)actual.X * actual.X + (double)actual.Y * actual.Y + (double)actual.Z * actual.Z + (double)actual.W * actual.W;
+        var dot = (double)expected.X * actual.X + (double)expected.Y * actual.Y + (double)expected.Z * actual.Z +
+                  (double)expected.W * actual.W;
+        var first = (double)expected.X * expected.X + (double)expected.Y * expected.Y +
+                    (double)expected.Z * expected.Z + (double)expected.W * expected.W;
+        var second = (double)actual.X * actual.X + (double)actual.Y * actual.Y + (double)actual.Z * actual.Z +
+                     (double)actual.W * actual.W;
         return 2 * Math.Acos(Math.Clamp(Math.Abs(dot) / Math.Sqrt(first * second), 0, 1)) * 180 / Math.PI;
     }
 
@@ -407,9 +495,10 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
         for (var index = 0; index < count; index++)
         {
             values[index * 3] = 1 + index * 0.4f;
-            values[index * 3 + 1] = 1.5f + (index % 3) * 0.3f;
+            values[index * 3 + 1] = 1.5f + index % 3 * 0.3f;
             values[index * 3 + 2] = 2 - index * 0.1f;
         }
+
         return values;
     }
 
@@ -424,12 +513,17 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
             values[index * 4 + 2] = -0.1f * (index % 2);
             values[index * 4 + 3] = 1 + 0.1f * index;
         }
+
         return values;
     }
 
     /// <summary>Finds the one source-indexed spline decision rather than matching a display name.</summary>
-    private static ModelFidelityRow SplineRow(ModelGlbPlan plan) => Assert.Single(plan.Fidelity.Rows,
-        row => row.Target == new SceneElementRef(SceneElementKind.Animation, 0) && row.FeatureId == "animation/transform-tracks/0/spline");
+    private static ModelFidelityRow SplineRow(ModelGlbPlan plan)
+    {
+        return Assert.Single(plan.Fidelity.Rows,
+            row => row.Target == new SceneElementRef(SceneElementKind.Animation, 0) &&
+                   row.FeatureId == "animation/transform-tracks/0/spline");
+    }
 
     /// <summary>Plans through the actual writer's preflight and source admission.</summary>
     /// <param name="writer">The issuing writer.</param>
@@ -437,20 +531,34 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
     /// <param name="overwrite">Whether writing may replace an existing destination.</param>
     private static async Task<ModelGlbPlan> Plan(ModelGlbWriter writer, ModelDocument source, bool overwrite = false)
     {
-        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
-        return Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(overwrite: overwrite), TestContext.Current.CancellationToken));
+        var environment =
+            await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
+        return Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment,
+            new ModelConvertOptions(overwrite: overwrite), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Creates visible geometry with an authored identity TRS and units, without declaring a separate clip duration.</summary>
-    private static ModelDocument Document(SceneBSplineCurve curve, SceneTransformProperty property) =>
-        new("synthetic", "B-spline", [new SceneDefinition("scene", [0])],
+    private static ModelDocument Document(SceneBSplineCurve curve, SceneTransformProperty property)
+    {
+        return new ModelDocument("synthetic", "B-spline", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle",
-                [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                 new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                 new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2])])],
-            animations: [new SceneAnimation("clip", [], transformTracks:
-                [new SceneTransformTrack(0, property, [], [], SceneInterpolation.BSpline, spline: curve)])],
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle",
+                    [
+                        new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                        new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                        new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                    ], [0, 1, 2])
+                ])
+            ],
+            animations:
+            [
+                new SceneAnimation("clip", [], transformTracks:
+                    [new SceneTransformTrack(0, property, [], [], SceneInterpolation.BSpline, spline: curve)])
+            ],
             units: new SceneUnits(1, SceneValueProvenance.Authored),
-            sourceBasis: new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded, provenance: SceneValueProvenance.Authored));
+            sourceBasis: new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
+                provenance: SceneValueProvenance.Authored));
+    }
 }

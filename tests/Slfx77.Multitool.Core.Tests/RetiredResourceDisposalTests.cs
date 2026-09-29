@@ -3,7 +3,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Exercises dependent retirement, retained failed owners and callback reentrancy with deterministic fake releases.</summary>
+/// <summary>
+///     Exercises dependent retirement, retained failed owners and callback reentrancy with deterministic fake
+///     releases.
+/// </summary>
 public sealed class RetiredResourceDisposalTests
 {
     /// <summary>Proves a failed child keeps its live prerequisite available while independent siblings still retire.</summary>
@@ -14,15 +17,30 @@ public sealed class RetiredResourceDisposalTests
         var prerequisiteAlive = true;
         var attempts = 0;
         var releases = new RetiredResourceDisposal();
-        releases.Add(() => { calls.Add("device"); prerequisiteAlive = false; }, "device", 2);
+        releases.Add(() =>
+        {
+            calls.Add("device");
+            prerequisiteAlive = false;
+        }, "device", 2);
         releases.Add(() =>
         {
             Assert.True(prerequisiteAlive);
             calls.Add("worker");
-            if (++attempts == 1) { throw new InvalidOperationException("drain"); }
+            if (++attempts == 1)
+            {
+                throw new InvalidOperationException("drain");
+            }
         }, "worker");
-        releases.Add(() => { Assert.True(prerequisiteAlive); calls.Add("sibling"); }, "sibling");
-        releases.Add(() => { Assert.True(prerequisiteAlive); calls.Add("cache"); }, "cache", 1);
+        releases.Add(() =>
+        {
+            Assert.True(prerequisiteAlive);
+            calls.Add("sibling");
+        }, "sibling");
+        releases.Add(() =>
+        {
+            Assert.True(prerequisiteAlive);
+            calls.Add("cache");
+        }, "cache", 1);
         Assert.Throws<AggregateException>(releases.Dispose);
         Assert.Equal(["worker", "sibling"], calls);
         Assert.True(prerequisiteAlive);
@@ -68,7 +86,7 @@ public sealed class RetiredResourceDisposalTests
         var releases = new RetiredResourceDisposal();
         var childReleased = false;
         releases.Add(() => Assert.Throws<InvalidOperationException>(() =>
-            releases.Add(() => childReleased = true, "too late", 0)), "prerequisite", 1);
+            releases.Add(() => childReleased = true, "too late")), "prerequisite", 1);
         releases.Dispose();
         Assert.False(childReleased);
         Assert.False(releases.HasPending);
@@ -82,7 +100,14 @@ public sealed class RetiredResourceDisposalTests
         var retry = true;
         var releases = new RetiredResourceDisposal();
         releases.Add(() => calls.Add("before"), "before");
-        releases.Add(() => { calls.Add("failure"); if (retry) { throw new InvalidOperationException("partial"); } }, "failure");
+        releases.Add(() =>
+        {
+            calls.Add("failure");
+            if (retry)
+            {
+                throw new InvalidOperationException("partial");
+            }
+        }, "failure");
         releases.Add(() => calls.Add("after"), "after");
         Assert.Throws<AggregateException>(releases.Dispose);
         Assert.Equal(["before", "failure", "after"], calls);
@@ -101,7 +126,11 @@ public sealed class RetiredResourceDisposalTests
     {
         var calls = 0;
         var releases = new RetiredResourceDisposal();
-        releases.Add(() => { calls++; releases.Dispose(); }, "reenter");
+        releases.Add(() =>
+        {
+            calls++;
+            releases.Dispose();
+        }, "reenter");
         releases.Add(() => calls++, "second");
         releases.Dispose();
         Assert.Equal(2, calls);
@@ -114,7 +143,11 @@ public sealed class RetiredResourceDisposalTests
     {
         var calls = new List<string>();
         var releases = new RetiredResourceDisposal();
-        releases.Add(() => { calls.Add("first"); releases.Add(() => calls.Add("later"), "later"); }, "first");
+        releases.Add(() =>
+        {
+            calls.Add("first");
+            releases.Add(() => calls.Add("later"), "later");
+        }, "first");
         releases.Dispose();
         Assert.Equal(["first"], calls);
         Assert.True(releases.HasPending);
@@ -155,11 +188,15 @@ public sealed class RetiredResourceDisposalTests
     {
         /// <summary>Gets the exact number of disposal calls received by this instance.</summary>
         internal int Attempts { get; private set; }
+
         /// <summary>Fails the first release attempt and succeeds on subsequent calls without changing identity.</summary>
         /// <exception cref="InvalidOperationException">This is the first disposal attempt.</exception>
         public void Dispose()
         {
-            if (++Attempts == 1) { throw new InvalidOperationException("retry"); }
+            if (++Attempts == 1)
+            {
+                throw new InvalidOperationException("retry");
+            }
         }
     }
 }

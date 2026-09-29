@@ -12,18 +12,18 @@ internal sealed class NativeSceneCaptureResourceProbe(Action? release = null, Fu
     /// <summary>Gets the number of attempted asynchronous source releases, including failures.</summary>
     internal int AsyncReleaseCount { get; private set; }
 
-    /// <summary>Records and executes one native release attempt, propagating injected failures.</summary>
-    public void Dispose()
-    {
-        ReleaseCount++;
-        release?.Invoke();
-    }
-
     /// <summary>Records source release and returns its injected completion without blocking.</summary>
     /// <returns>The controlled source completion, or an already completed release.</returns>
     public ValueTask DisposeAsync()
     {
         AsyncReleaseCount++;
         return releaseAsync?.Invoke() ?? ValueTask.CompletedTask;
+    }
+
+    /// <summary>Records and executes one native release attempt, propagating injected failures.</summary>
+    public void Dispose()
+    {
+        ReleaseCount++;
+        release?.Invoke();
     }
 }

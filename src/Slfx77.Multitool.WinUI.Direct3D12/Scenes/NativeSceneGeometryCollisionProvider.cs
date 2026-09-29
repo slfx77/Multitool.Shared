@@ -6,19 +6,21 @@ using Slfx77.Multitool.Core.Presentation;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Samples actual current scene geometry for adapters that explicitly use visual walk surfaces.</summary>
-/// <remarks>The controller owns the source and sampled pose. This provider borrows them synchronously
-/// on the UI thread and rejects replacement or retirement; it acquires no independent lease or clock.
-/// The legacy profile retains visual ground/ceiling rays. An explicitly supplied body adds
-/// continuous wall sliding and slope-filtered floors using the same complete sampled geometry.</remarks>
+/// <remarks>
+///     The controller owns the source and sampled pose. This provider borrows them synchronously
+///     on the UI thread and rejects replacement or retirement; it acquires no independent lease or clock.
+///     The legacy profile retains visual ground/ceiling rays. An explicitly supplied body adds
+///     continuous wall sliding and slope-filtered floors using the same complete sampled geometry.
+/// </remarks>
 internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionProvider
 {
-    private readonly NativeSceneController _owner;
-    private readonly NativeSceneRequest _request;
-    private readonly SceneSurfaceQuery _query;
-    private readonly float _eyeHeight;
-    private readonly float _stepHeight;
-    private readonly float _maximumDistance;
     private readonly SceneWalkBody? _body;
+    private readonly float _eyeHeight;
+    private readonly float _maximumDistance;
+    private readonly NativeSceneController _owner;
+    private readonly SceneSurfaceQuery _query;
+    private readonly NativeSceneRequest _request;
+    private readonly float _stepHeight;
 
     /// <summary>Retains an exact request and preflights its complete geometric surface domain.</summary>
     internal NativeSceneGeometryCollisionProvider(NativeSceneController owner, NativeSceneRequest request,
@@ -41,17 +43,19 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
         {
             var presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, cancellationToken);
             _query = new SceneSurfaceQuery(pose, maximumTriangles,
-                includeNode: node => !presentation.IsSky(node) && !presentation.IsBillboard(node) &&
-                    !presentation.IsFlipbook(node) && !presentation.IsCameraAffectedSkin(node),
-                cancellationToken: cancellationToken);
+                node => !presentation.IsSky(node) && !presentation.IsBillboard(node) &&
+                        !presentation.IsFlipbook(node) && !presentation.IsCameraAffectedSkin(node),
+                cancellationToken);
         }
         else _query = new SceneSurfaceQuery(pose, maximumTriangles, cancellationToken);
     }
 
     /// <summary>Actual posed triangles can supply ground heights; an individual query may have no floor.</summary>
     public bool CanSampleGround => true;
+
     /// <summary>Actual posed triangles can supply ceilings; an individual query may have no ceiling.</summary>
     public bool CanSampleCeiling => true;
+
     /// <summary>Whether the adapter explicitly supplied a body for continuous visual-geometry wall sliding.</summary>
     public bool CanResolveHorizontal => _body is not null;
 
@@ -62,7 +66,7 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
         var origin = eye - up * (_eyeHeight - _stepHeight);
         Vector3? floorUp = _body is null ? null : up;
         var hit = Cast(origin, -up, _maximumDistance, floorUp, cancellationToken) ??
-            Cast(eye + up * (_eyeHeight * 2), -up, _maximumDistance, floorUp, cancellationToken);
+                  Cast(eye + up * (_eyeHeight * 2), -up, _maximumDistance, floorUp, cancellationToken);
         return hit is { } point ? Vector3.Dot(point, up) : null;
     }
 
@@ -85,7 +89,8 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
     public Vector3 ResolveHorizontal(Vector3 eye, Vector3 requestedDisplacement, Vector3 worldUp,
         CancellationToken cancellationToken)
     {
-        if (_body is null) throw new NotSupportedException("This scene provider supplies ground and ceiling rays only.");
+        if (_body is null)
+            throw new NotSupportedException("This scene provider supplies ground and ceiling rays only.");
         var pose = _owner.GetCollisionPose(_request, cancellationToken);
         var result = _query.ResolveHorizontal(pose, eye, requestedDisplacement, worldUp, _body, cancellationToken);
         if (!ReferenceEquals(pose, _owner.GetCollisionPose(_request, cancellationToken)))
@@ -97,7 +102,8 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
     private Vector3? Cast(Vector3 origin, Vector3 direction, float distance, Vector3? groundUp, CancellationToken token)
     {
         var pose = _owner.GetCollisionPose(_request, token);
-        var result = groundUp is { } up ? _query.NearestGround(pose, origin, up, distance, token)
+        var result = groundUp is { } up
+            ? _query.NearestGround(pose, origin, up, distance, token)
             : _query.Nearest(pose, origin, direction, distance, token);
         if (!ReferenceEquals(pose, _owner.GetCollisionPose(_request, token)))
             throw new OperationCanceledException("The walk surface pose was replaced.", token);

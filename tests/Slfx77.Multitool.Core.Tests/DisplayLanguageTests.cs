@@ -55,6 +55,7 @@ public sealed class DisplayLanguageTests
                 if (returnsNull) return null!;
                 throw new IOException("The catalog could not be read.");
             }
+
             return CreateCatalog(culture, pseudo);
         }, language: "en-US");
         var previous = language.Catalog;
@@ -122,10 +123,13 @@ public sealed class DisplayLanguageTests
     /// <param name="culture">The selected display and formatting culture.</param>
     /// <param name="pseudo">Whether to expand rendered strings.</param>
     /// <returns>An isolated catalog with English fallback.</returns>
-    private static StringCatalog CreateCatalog(CultureInfo culture, bool pseudo) => new StringCatalog(
-        new Dictionary<string, IReadOnlyDictionary<string, string>>
-        {
-            ["en-US"] = new Dictionary<string, string> { ["value"] = "Value {0:N1}", ["name"] = "Name" },
-            ["fr"] = new Dictionary<string, string> { ["value"] = "Valeur {0:N1}" }
-        }, culture, pseudo);
+    private static StringCatalog CreateCatalog(CultureInfo culture, bool pseudo)
+    {
+        return new StringCatalog(
+            new Dictionary<string, IReadOnlyDictionary<string, string>>
+            {
+                ["en-US"] = new Dictionary<string, string> { ["value"] = "Value {0:N1}", ["name"] = "Name" },
+                ["fr"] = new Dictionary<string, string> { ["value"] = "Valeur {0:N1}" }
+            }, culture, pseudo);
+    }
 }

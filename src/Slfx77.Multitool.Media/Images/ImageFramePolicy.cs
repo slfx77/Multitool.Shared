@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Bounds explicit image-frame discovery and the decoded prefix retained for one selection.</summary>
-/// <remarks>The byte budget reserves every retained full-canvas RGBA frame, one canvas-sized pixel scratch
-/// buffer and the independent returned RGBA array. It is not a bound on compressed data, codec working
-/// storage, metadata or total process memory. Decoder allocation groups have a separate ceiling.</remarks>
+/// <remarks>
+///     The byte budget reserves every retained full-canvas RGBA frame, one canvas-sized pixel scratch
+///     buffer and the independent returned RGBA array. It is not a bound on compressed data, codec working
+///     storage, metadata or total process memory. Decoder allocation groups have a separate ceiling.
+/// </remarks>
 public sealed class ImageFramePolicy
 {
     /// <summary>Creates a positive, explicit frame-selection policy without changing first-frame defaults.</summary>
@@ -26,10 +29,13 @@ public sealed class ImageFramePolicy
 
     /// <summary>Gets the inclusive per-canvas pixel limit.</summary>
     public int MaximumPixels { get; }
+
     /// <summary>Gets the inclusive per-canvas edge limit.</summary>
     public int MaximumEdge { get; }
+
     /// <summary>Gets the inclusive selectable frame-count limit.</summary>
     public int MaximumFrames { get; }
+
     /// <summary>Gets the aggregate RGBA pixel-storage limit, including scratch and returned pixels.</summary>
     public long MaximumDecodedBytes { get; }
 }

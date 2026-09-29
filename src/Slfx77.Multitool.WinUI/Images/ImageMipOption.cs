@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: 0BSD
+
 using Microsoft.UI.Xaml;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Images;
 
 /// <summary>Describes one authored image level for the shared native mip selector.</summary>
 /// <remarks>The partial declaration supports generated C#/WinRT exposure for XAML.</remarks>
-[WinRT.GeneratedWinRTExposedType]
-public sealed partial class ImageMipOption : DependencyObject
+[GeneratedWinRTExposedType]
+public sealed class ImageMipOption : DependencyObject
 {
     /// <summary>The live-localized caption used by both the closed selector and its menu.</summary>
     public static readonly DependencyProperty LabelProperty = DependencyProperty.Register(
@@ -29,10 +31,13 @@ public sealed partial class ImageMipOption : DependencyObject
 
     /// <summary>The producer's invariant level identity, independent of menu position or language.</summary>
     public int Level { get; }
+
     /// <summary>The authored level width in texels.</summary>
     public int Width { get; }
+
     /// <summary>The authored level height in texels.</summary>
     public int Height { get; }
+
     /// <summary>The current native and accessible caption; changes do not request decoding.</summary>
     public string Label
     {

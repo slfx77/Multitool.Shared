@@ -24,29 +24,30 @@ public sealed class NativeWaveformCacheTests
             channels: 2, declaredFrames: 25);
         AudioWaveformEnvelope? generated = null;
         await using (var first = new NativeWaveformPreparation(_ => ValueTask.FromResult<IAudioSource>(source),
-            (envelope, _) =>
-            {
-                if (envelope.IsFinal) generated = envelope;
-                return ValueTask.CompletedTask;
-            }, TestContext.Current.CancellationToken,
-            AudioWaveformCacheRequest.FromPreparedFile(directory, firstPath, "test-pcm-v1", options)))
+                         (envelope, _) =>
+                         {
+                             if (envelope.IsFinal) generated = envelope;
+                             return ValueTask.CompletedTask;
+                         }, TestContext.Current.CancellationToken,
+                         AudioWaveformCacheRequest.FromPreparedFile(directory, firstPath, "test-pcm-v1", options)))
         {
             await first.Completion.WaitAsync(TestContext.Current.CancellationToken);
             Assert.Null(first.Failure);
         }
+
         var expected = Assert.IsType<AudioWaveformEnvelope>(generated);
         Assert.Equal(1, source.DisposeCalls);
         var reopenedDecoders = 0;
         var publications = new List<AudioWaveformEnvelope>();
         await using var reopened = new NativeWaveformPreparation(_ =>
-        {
-            reopenedDecoders++;
-            return ValueTask.FromResult<IAudioSource>(new SyntheticWaveformSource(25, (_, _) => 0));
-        }, (envelope, _) =>
-        {
-            publications.Add(envelope);
-            return ValueTask.CompletedTask;
-        }, TestContext.Current.CancellationToken,
+            {
+                reopenedDecoders++;
+                return ValueTask.FromResult<IAudioSource>(new SyntheticWaveformSource(25, (_, _) => 0));
+            }, (envelope, _) =>
+            {
+                publications.Add(envelope);
+                return ValueTask.CompletedTask;
+            }, TestContext.Current.CancellationToken,
             AudioWaveformCacheRequest.FromPreparedFile(directory, secondPath, "test-pcm-v1", options));
 
         await reopened.Completion.WaitAsync(TestContext.Current.CancellationToken);
@@ -59,8 +60,8 @@ public sealed class NativeWaveformCacheTests
         Assert.Equal(expected.FramesPerBin, cached.FramesPerBin);
         Assert.Equal(expected.BinCount, cached.BinCount);
         for (var bin = 0; bin < expected.BinCount; bin++)
-            for (var channel = 0; channel < expected.Channels; channel++)
-                Assert.Equal(expected.GetPeak(bin, channel), cached.GetPeak(bin, channel));
+        for (var channel = 0; channel < expected.Channels; channel++)
+            Assert.Equal(expected.GetPeak(bin, channel), cached.GetPeak(bin, channel));
     }
 
     /// <summary>Final display may complete before disposal, but storage remains empty until the decoder really retires.</summary>
@@ -69,7 +70,8 @@ public sealed class NativeWaveformCacheTests
     {
         using var folder = new ThumbnailCacheTestDirectory();
         var request = CreateRequest(folder);
-        var entry = Assert.IsType<AudioWaveformCacheEntry>(await request.OpenAsync(TestContext.Current.CancellationToken));
+        var entry = Assert.IsType<AudioWaveformCacheEntry>(
+            await request.OpenAsync(TestContext.Current.CancellationToken));
         var source = new HeldWaveformDisposalSource();
         var finalPublished = false;
         await using var work = new NativeWaveformPreparation(_ => ValueTask.FromResult<IAudioSource>(source),
@@ -104,12 +106,13 @@ public sealed class NativeWaveformCacheTests
         using var folder = new ThumbnailCacheTestDirectory();
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var request = new AudioWaveformCacheRequest(Path.Combine(folder.Root, "waveforms"), "test-pcm-v1", async token =>
-        {
-            entered.TrySetResult();
-            await Task.Delay(Timeout.Infinite, token);
-            return new AudioWaveformCacheKey([1, 2, 3]);
-        });
+        var request = new AudioWaveformCacheRequest(Path.Combine(folder.Root, "waveforms"), "test-pcm-v1",
+            async token =>
+            {
+                entered.TrySetResult();
+                await Task.Delay(Timeout.Infinite, token);
+                return new AudioWaveformCacheKey([1, 2, 3]);
+            });
         var decoders = 0;
         var publications = 0;
         await using var work = new NativeWaveformPreparation(_ =>
@@ -167,7 +170,8 @@ public sealed class NativeWaveformCacheTests
         using var folder = new ThumbnailCacheTestDirectory();
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var request = CreateRequest(folder, new AudioWaveformOptions(16, 8));
-        var entry = Assert.IsType<AudioWaveformCacheEntry>(await request.OpenAsync(TestContext.Current.CancellationToken));
+        var entry = Assert.IsType<AudioWaveformCacheEntry>(
+            await request.OpenAsync(TestContext.Current.CancellationToken));
         var source = new SyntheticWaveformSource(25, (_, _) => .25f) { BlockOnRead = 2 };
         var publications = new List<AudioWaveformEnvelope>();
         await using var work = new NativeWaveformPreparation(_ => ValueTask.FromResult<IAudioSource>(source),
@@ -192,7 +196,8 @@ public sealed class NativeWaveformCacheTests
     {
         using var folder = new ThumbnailCacheTestDirectory();
         var request = CreateRequest(folder);
-        var entry = Assert.IsType<AudioWaveformCacheEntry>(await request.OpenAsync(TestContext.Current.CancellationToken));
+        var entry = Assert.IsType<AudioWaveformCacheEntry>(
+            await request.OpenAsync(TestContext.Current.CancellationToken));
         var failure = new IOException("Synthetic persistent-waveform decoder disposal failure.");
         var source = new FailingWaveformDisposalSource(failure);
         var finalPublished = false;
@@ -222,7 +227,8 @@ public sealed class NativeWaveformCacheTests
     {
         using var folder = new ThumbnailCacheTestDirectory();
         var request = CreateRequest(folder);
-        var entry = Assert.IsType<AudioWaveformCacheEntry>(await request.OpenAsync(TestContext.Current.CancellationToken));
+        var entry = Assert.IsType<AudioWaveformCacheEntry>(
+            await request.OpenAsync(TestContext.Current.CancellationToken));
         var failure = new InvalidOperationException("Synthetic persistent-waveform presentation failure.");
         var source = new SyntheticWaveformSource(20, (_, _) => .25f);
         await using var work = new NativeWaveformPreparation(_ => ValueTask.FromResult<IAudioSource>(source),
@@ -266,7 +272,8 @@ public sealed class NativeWaveformCacheTests
     {
         using var folder = new ThumbnailCacheTestDirectory();
         var request = CreateRequest(folder);
-        var entry = Assert.IsType<AudioWaveformCacheEntry>(await request.OpenAsync(TestContext.Current.CancellationToken));
+        var entry = Assert.IsType<AudioWaveformCacheEntry>(
+            await request.OpenAsync(TestContext.Current.CancellationToken));
         var expected = new AudioWaveformEnvelope(1000, 1, 20, 20, 20, true, 0, 0, [new AudioWaveformPeak(-.25f, .5f)]);
         Assert.True(entry.TryStore(expected, TestContext.Current.CancellationToken));
         var source = new HeldWaveformDisposalSource();
@@ -298,7 +305,11 @@ public sealed class NativeWaveformCacheTests
             Assert.False(work.Completion.IsCompleted);
             Assert.Equal(0, source.ReadCalls);
         }
-        finally { source.ReleaseDisposal(); }
+        finally
+        {
+            source.ReleaseDisposal();
+        }
+
         await work.Completion.WaitAsync(TestContext.Current.CancellationToken);
         Assert.True(work.CacheHit);
         Assert.Null(work.Failure);
@@ -309,7 +320,10 @@ public sealed class NativeWaveformCacheTests
         Assert.Equal(1, source.DisposeCalls);
     }
 
-    /// <summary>Canceling a source-dependent fingerprint retires its already opened cursor exactly once without decoding or publishing.</summary>
+    /// <summary>
+    ///     Canceling a source-dependent fingerprint retires its already opened cursor exactly once without decoding or
+    ///     publishing.
+    /// </summary>
     [Fact]
     public async Task SourceCacheIdentityCancellationDrainsOpenedCursorOnce()
     {
@@ -323,7 +337,11 @@ public sealed class NativeWaveformCacheTests
         {
             opened++;
             return ValueTask.FromResult<IAudioSource>(source);
-        }, (_, _) => { publications++; return ValueTask.CompletedTask; }, lifetime.Token, sourceCache: actual =>
+        }, (_, _) =>
+        {
+            publications++;
+            return ValueTask.CompletedTask;
+        }, lifetime.Token, sourceCache: actual =>
         {
             Assert.Same(source, actual);
             return new AudioWaveformCacheRequest(Path.Combine(folder.Root, "waveforms"), "identity-v1", async token =>
@@ -354,11 +372,16 @@ public sealed class NativeWaveformCacheTests
         var failure = new InvalidOperationException("Synthetic identity provider failure.");
         var publications = 0;
         await using var work = new NativeWaveformPreparation(_ => ValueTask.FromResult<IAudioSource>(source),
-            (_, _) => { publications++; return ValueTask.CompletedTask; }, TestContext.Current.CancellationToken,
+            (_, _) =>
+            {
+                publications++;
+                return ValueTask.CompletedTask;
+            }, TestContext.Current.CancellationToken,
             sourceCache: actual =>
             {
                 Assert.Same(source, actual);
-                return new AudioWaveformCacheRequest(Path.Combine(folder.Root, "waveforms"), "identity-v1", _ => throw failure);
+                return new AudioWaveformCacheRequest(Path.Combine(folder.Root, "waveforms"), "identity-v1",
+                    _ => throw failure);
             });
         await work.Completion.WaitAsync(TestContext.Current.CancellationToken);
         await work.DisposeAsync();
@@ -368,8 +391,14 @@ public sealed class NativeWaveformCacheTests
         Assert.Equal(1, source.DisposeCalls);
     }
 
-    /// <summary>Optional source-cache failure at either preparation boundary still generates from the same already opened cursor.</summary>
-    /// <param name="factoryFailure">Whether the synchronous source-cache factory, rather than its deferred fingerprint, declines caching.</param>
+    /// <summary>
+    ///     Optional source-cache failure at either preparation boundary still generates from the same already opened
+    ///     cursor.
+    /// </summary>
+    /// <param name="factoryFailure">
+    ///     Whether the synchronous source-cache factory, rather than its deferred fingerprint,
+    ///     declines caching.
+    /// </param>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -411,7 +440,10 @@ public sealed class NativeWaveformCacheTests
     /// <param name="folder">The fixture owning all persistent files.</param>
     /// <param name="options">Optional bounded generation settings included in identity.</param>
     /// <returns>A request with no source or decoder ownership.</returns>
-    private static AudioWaveformCacheRequest CreateRequest(ThumbnailCacheTestDirectory folder, AudioWaveformOptions? options = null) =>
-        new(Path.Combine(folder.Root, "waveforms"), "test-pcm-v1",
+    private static AudioWaveformCacheRequest CreateRequest(ThumbnailCacheTestDirectory folder,
+        AudioWaveformOptions? options = null)
+    {
+        return new AudioWaveformCacheRequest(Path.Combine(folder.Root, "waveforms"), "test-pcm-v1",
             _ => ValueTask.FromResult(new AudioWaveformCacheKey([1, 2, 3])), options);
+    }
 }

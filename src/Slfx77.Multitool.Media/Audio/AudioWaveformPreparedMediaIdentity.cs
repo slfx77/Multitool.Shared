@@ -9,6 +9,7 @@ namespace Slfx77.Multitool.Media.Audio;
 internal static class AudioWaveformPreparedMediaIdentity
 {
     private static readonly UTF8Encoding IdentityEncoding = new(false, true);
+
     /// <summary>Validates membership and unique persistence identity before snapshotting the selected audio metadata.</summary>
     internal static AudioWaveformCacheKey Create(DecodedMediaTrack selected, DecodedMediaDescription description,
         AssetReference? sourceReference)
@@ -17,39 +18,53 @@ internal static class AudioWaveformPreparedMediaIdentity
         ArgumentNullException.ThrowIfNull(description);
         ArgumentNullException.ThrowIfNull(description.Tracks);
         if (description.Tracks.Count is < 1 or > 256 || description.Duration < TimeSpan.Zero)
-            throw new ArgumentException("Waveform identity requires a bounded source catalog and nonnegative declared duration.", nameof(description));
+            throw new ArgumentException(
+                "Waveform identity requires a bounded source catalog and nonnegative declared duration.",
+                nameof(description));
         var ids = new HashSet<string>(StringComparer.Ordinal);
         DecodedMediaTrack? occurrence = null;
         var persistenceMatches = 0;
         foreach (var track in description.Tracks)
         {
             if (track is null || string.IsNullOrWhiteSpace(track.Id) || !ids.Add(track.Id))
-                throw new ArgumentException("Waveform source occurrence identities are missing or duplicated.", nameof(description));
+                throw new ArgumentException("Waveform source occurrence identities are missing or duplicated.",
+                    nameof(description));
             if (track.Id == selected.Id) occurrence = track;
             if (selected.NativeId is not null && track.Kind == DecodedMediaKind.Audio &&
                 track.NativeId == selected.NativeId && track.NativeIndex == selected.NativeIndex) persistenceMatches++;
         }
+
         if (occurrence is null || (selected.NativeId is not null && persistenceMatches != 1))
-            throw new ArgumentException("The selected audio occurrence is absent or ambiguous in its source catalog.", nameof(selected));
+            throw new ArgumentException("The selected audio occurrence is absent or ambiguous in its source catalog.",
+                nameof(selected));
         var result = Encode(selected, description, sourceReference);
         if (!result.Equals(Encode(occurrence, description, sourceReference)))
-            throw new ArgumentException("Selected audio metadata does not match its source occurrence.", nameof(selected));
+            throw new ArgumentException("Selected audio metadata does not match its source occurrence.",
+                nameof(selected));
         return result;
     }
 
-    /// <summary>Serializes only invariant decoding inputs; BinaryWriter length-prefixes all strings and optional values explicitly.</summary>
+    /// <summary>
+    ///     Serializes only invariant decoding inputs; BinaryWriter length-prefixes all strings and optional values
+    ///     explicitly.
+    /// </summary>
     private static AudioWaveformCacheKey Encode(DecodedMediaTrack track, DecodedMediaDescription description,
         AssetReference? sourceReference)
     {
-        if (track.Kind != DecodedMediaKind.Audio || !track.IsSupported || track.Audio is not { SampleRate: > 0, Channels: > 0 } audio ||
-            audio.Channels > AudioWaveformEnvelope.MaximumChannels || track.NativeIndex < 0 || string.IsNullOrWhiteSpace(track.Codec))
-            throw new ArgumentException("Waveform identity requires supported audio with complete PCM and codec metadata.", nameof(track));
+        if (track.Kind != DecodedMediaKind.Audio || !track.IsSupported ||
+            track.Audio is not { SampleRate: > 0, Channels: > 0 } audio ||
+            audio.Channels > AudioWaveformEnvelope.MaximumChannels || track.NativeIndex < 0 ||
+            string.IsNullOrWhiteSpace(track.Codec))
+            throw new ArgumentException(
+                "Waveform identity requires supported audio with complete PCM and codec metadata.", nameof(track));
         var identity = track.NativeId ?? track.Id;
-        if (string.IsNullOrWhiteSpace(identity) || (track.NativeId is null && identity.StartsWith("native-item:", StringComparison.Ordinal)) ||
+        if (string.IsNullOrWhiteSpace(identity) ||
+            (track.NativeId is null && identity.StartsWith("native-item:", StringComparison.Ordinal)) ||
             IsAbsolutePath(identity))
-            throw new ArgumentException("A stable original audio occurrence identity is required for persistence.", nameof(track));
+            throw new ArgumentException("A stable original audio occurrence identity is required for persistence.",
+                nameof(track));
         using var bytes = new MemoryStream();
-        using (var writer = new BinaryWriter(bytes, IdentityEncoding, leaveOpen: true))
+        using (var writer = new BinaryWriter(bytes, IdentityEncoding, true))
         {
             writer.Write("Multitool.Waveform.AudioOccurrence.v1");
             writer.Write(track.NativeId is not null);
@@ -73,6 +88,7 @@ internal static class AudioWaveformPreparedMediaIdentity
                 WriteText(writer, sourceReference.OccurrenceId);
             }
         }
+
         return new AudioWaveformCacheKey(bytes.ToArray());
     }
 
@@ -82,12 +98,17 @@ internal static class AudioWaveformPreparedMediaIdentity
         writer.Write(value is not null);
         if (value is null) return;
         if (IdentityEncoding.GetByteCount(value) > 4096)
-            throw new ArgumentException("Waveform identity metadata exceeds the supported UTF-8 field bound.", nameof(value));
+            throw new ArgumentException("Waveform identity metadata exceeds the supported UTF-8 field bound.",
+                nameof(value));
         writer.Write(value);
     }
 
     /// <summary>Rejects Windows and Unix absolute path spellings consistently on all supported host platforms.</summary>
-    private static bool IsAbsolutePath(string identity) => identity[0] is '/' or '\\' ||
-        (identity.Length >= 3 && char.IsAsciiLetter(identity[0]) && identity[1] == ':' && identity[2] is '/' or '\\') ||
-        identity.StartsWith("file:", StringComparison.OrdinalIgnoreCase);
+    private static bool IsAbsolutePath(string identity)
+    {
+        return identity[0] is '/' or '\\' ||
+               (identity.Length >= 3 && char.IsAsciiLetter(identity[0]) && identity[1] == ':' &&
+                identity[2] is '/' or '\\') ||
+               identity.StartsWith("file:", StringComparison.OrdinalIgnoreCase);
+    }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Media.Processing.Tools;
 using Xunit;
 
@@ -30,10 +31,12 @@ public sealed class BlenderRunTests
 
     /// <summary>A run without a located Blender fails before any process work.</summary>
     [Fact]
-    public async Task RunWithoutExecutableThrows() =>
+    public async Task RunWithoutExecutableThrows()
+    {
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             BlenderRun.RunAsync(BlendTestDocuments.UnlocatedEnvironment(), "/p/package.zip", "/o/staged.tmp",
                 TestContext.Current.CancellationToken));
+    }
 
     /// <summary>The descriptor names plain executables, allows directories, and requires 5.0 through metadata.</summary>
     [Fact]
@@ -44,7 +47,8 @@ public sealed class BlenderRunTests
         Assert.Equal(["blender.exe", "blender", "Blender"], descriptor.ExecutableNames);
         Assert.True(descriptor.AllowDirectoryPath);
         Assert.Equal(new Version(5, 0), descriptor.MinimumVersion);
-        Assert.Equal(ExternalToolVersionReaderProfile.FileVersionOrAdjacentVersionDirectory, descriptor.VersionReaderProfile);
+        Assert.Equal(ExternalToolVersionReaderProfile.FileVersionOrAdjacentVersionDirectory,
+            descriptor.VersionReaderProfile);
         Assert.True(descriptor.KnownInstallDirectories.Count <= 256);
         Assert.All(descriptor.KnownInstallDirectories, directory => Assert.True(Path.IsPathFullyQualified(directory)));
     }

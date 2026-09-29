@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains original clip weight and accumulation-root declarations separately from runtime layer selection.</summary>
-/// <remarks>These fields describe source policy. They neither multiply <see cref="SceneAnimationLayer.Weight"/>
-/// nor choose a blend or root-motion algorithm. Consumers must explicitly account for declarations they cannot implement.</remarks>
+/// <remarks>
+///     These fields describe source policy. They neither multiply <see cref="SceneAnimationLayer.Weight" />
+///     nor choose a blend or root-motion algorithm. Consumers must explicitly account for declarations they cannot
+///     implement.
+/// </remarks>
 public sealed class SceneAnimationSourcePolicy
 {
     /// <summary>Copies source declarations without clamping values or inventing an absent weight or root.</summary>
@@ -25,10 +29,13 @@ public sealed class SceneAnimationSourcePolicy
 
     /// <summary>The original finite clip weight, or null for an absent declaration; this is not a runtime layer weight.</summary>
     public float? Weight { get; }
+
     /// <summary>The exact source accumulation-root declaration, without an implicit name lookup or motion extraction.</summary>
     public SceneAnimationAccumulationRoot? AccumulationRoot { get; }
+
     /// <summary>The supplied evidence category for this interpretation.</summary>
     public SceneValueProvenance Provenance { get; }
+
     /// <summary>The exact evidence text, or null when absent.</summary>
     public string? Evidence { get; }
 

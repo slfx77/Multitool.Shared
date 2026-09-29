@@ -1,26 +1,30 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Runtime.CompilerServices;
 
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Samples property curves into one unpublished pose bank using fixed document-sized storage.</summary>
-/// <remarks>The caller resets this bank before sampling and publishes it only after all pose work succeeds.
-/// Each property receives its own normal weighted average, with authored rest filling totals below one.
-/// Unknown ambient rest remains unknown while its residual is positive. Visibility averages binary values
-/// against each node's authored rest and uses an inclusive 0.5 threshold; this is Shared's normal mixer, not an engine priority rule.</remarks>
+/// <remarks>
+///     The caller resets this bank before sampling and publishes it only after all pose work succeeds.
+///     Each property receives its own normal weighted average, with authored rest filling totals below one.
+///     Unknown ambient rest remains unknown while its residual is positive. Visibility averages binary values
+///     against each node's authored rest and uses an inclusive 0.5 threshold; this is Shared's normal mixer, not an engine
+///     priority rule.
+/// </remarks>
 internal sealed class ScenePropertyPoseState
 {
     private const int MaterialPropertyCount = 6;
     private const int LayerPropertyCount = 5;
     private readonly ModelDocument _document;
-    private readonly SceneMaterialPose[] _materials;
+    private readonly int[] _layerOffsets;
     private readonly SceneTextureTransform[] _layers;
+    private readonly int _layerWeightStart;
+    private readonly SceneMaterialPose[] _materials;
+    private readonly int _nodeWeightStart;
     private readonly double[] _visibility;
     private readonly double[] _weights;
-    private readonly int[] _layerOffsets;
-    private readonly int _layerWeightStart;
-    private readonly int _nodeWeightStart;
 
     /// <summary>Allocates one fixed bank after the evaluator's numeric payload admission.</summary>
     /// <param name="document">The structurally validated document supplying exact property domains.</param>
@@ -45,6 +49,7 @@ internal sealed class ScenePropertyPoseState
             cancellationToken.ThrowIfCancellationRequested();
             _layerOffsets[material + 1] = checked(_layerOffsets[material] + document.Materials[material].Layers.Count);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -63,8 +68,8 @@ internal sealed class ScenePropertyPoseState
         var weights = checked(materials * MaterialPropertyCount + layers * LayerPropertyCount + nodes);
         var offsets = checked(materials + 1);
         return checked((long)materials * Unsafe.SizeOf<SceneMaterialPose>() +
-            (long)layers * Unsafe.SizeOf<SceneTextureTransform>() + (long)nodes * sizeof(double) +
-            (long)weights * sizeof(double) + (long)offsets * sizeof(int));
+                       (long)layers * Unsafe.SizeOf<SceneTextureTransform>() + (long)nodes * sizeof(double) +
+                       (long)weights * sizeof(double) + (long)offsets * sizeof(int));
     }
 
     /// <summary>Restores exact source factors, ordered layer transforms and authored node visibility.</summary>
@@ -82,11 +87,13 @@ internal sealed class ScenePropertyPoseState
                 _layers[_layerOffsets[material] + layer] = GetLayerDefault(source, layer);
             }
         }
+
         for (var node = 0; node < _visibility.Length; node++)
         {
             if ((node & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
             _visibility[node] = _document.Nodes[node].Visible ? 1 : 0;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -104,8 +111,12 @@ internal sealed class ScenePropertyPoseState
             cancellationToken.ThrowIfCancellationRequested();
             var track = clip.PropertyTracks[index];
             track.Curve.Sample(track.Clock?.Map(clipSeconds) ?? clipSeconds, sample, cancellationToken);
-            Write(track.Target, track.Curve.ComponentCount == 3 ? new(sample[0], sample[1], sample[2]) : new(sample[0], 0, 0));
+            Write(track.Target,
+                track.Curve.ComponentCount == 3
+                    ? new Vector3(sample[0], sample[1], sample[2])
+                    : new Vector3(sample[0], 0, 0));
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -129,10 +140,13 @@ internal sealed class ScenePropertyPoseState
                 cancellationToken.ThrowIfCancellationRequested();
                 var track = clip.PropertyTracks[trackIndex];
                 track.Curve.Sample(track.Clock?.Map(clipSeconds) ?? clipSeconds, sample, cancellationToken);
-                var value = track.Curve.ComponentCount == 3 ? new Vector3(sample[0], sample[1], sample[2]) : new(sample[0], 0, 0);
+                var value = track.Curve.ComponentCount == 3
+                    ? new Vector3(sample[0], sample[1], sample[2])
+                    : new Vector3(sample[0], 0, 0);
                 Accumulate(track.Target, value, layer.Weight);
             }
         }
+
         Complete(cancellationToken);
     }
 
@@ -176,7 +190,8 @@ internal sealed class ScenePropertyPoseState
     {
         ArgumentNullException.ThrowIfNull(material);
         var source = material.Source;
-        return new(source?.BaseColor ?? material.BaseColor, source?.SpecularColor ?? material.SpecularColorFactor,
+        return new SceneMaterialPose(source?.BaseColor ?? material.BaseColor,
+            source?.SpecularColor ?? material.SpecularColorFactor,
             source?.AmbientColor, source?.EmissiveColor ?? material.EmissiveFactor,
             source?.EmissiveMultiplier ?? material.EmissiveStrength);
     }
@@ -205,19 +220,25 @@ internal sealed class ScenePropertyPoseState
             cancellationToken.ThrowIfCancellationRequested();
             count = checked(count + material.Layers.Count);
         }
+
         return count;
     }
 
     /// <summary>Resolves one independent weight slot using validated numeric identities.</summary>
     /// <param name="target">The exact property and domain indices.</param>
     /// <returns>A unique fixed-array index for the target.</returns>
-    private int WeightIndex(ScenePropertyTarget target) => (int)target.Kind switch
+    private int WeightIndex(ScenePropertyTarget target)
     {
-        < MaterialPropertyCount => target.Index * MaterialPropertyCount + (int)target.Kind,
-        < (int)ScenePropertyKind.NodeVisibility => _layerWeightStart +
-            (_layerOffsets[target.Index] + target.LayerIndex) * LayerPropertyCount + (int)target.Kind - (int)ScenePropertyKind.LayerOffsetU,
-        _ => _nodeWeightStart + target.Index
-    };
+        return (int)target.Kind switch
+        {
+            < MaterialPropertyCount => target.Index * MaterialPropertyCount + (int)target.Kind,
+            < (int)ScenePropertyKind.NodeVisibility => _layerWeightStart +
+                                                       (_layerOffsets[target.Index] + target.LayerIndex) *
+                                                       LayerPropertyCount + (int)target.Kind -
+                                                       (int)ScenePropertyKind.LayerOffsetU,
+            _ => _nodeWeightStart + target.Index
+        };
+    }
 
     /// <summary>Adds one finite sample to its independent normal average.</summary>
     /// <param name="target">The validated exact target.</param>
@@ -235,6 +256,7 @@ internal sealed class ScenePropertyPoseState
             _visibility[target.Index] = weight == 0 ? sample.X : (1 - amount) * previous + amount * sample.X;
         }
         else Write(target, weight == 0 ? sample : Blend(Read(target), sample, contribution / nextWeight));
+
         weight = nextWeight;
     }
 
@@ -248,16 +270,18 @@ internal sealed class ScenePropertyPoseState
             var material = _materials[target.Index];
             return target.Kind switch
             {
-                ScenePropertyKind.MaterialBaseColor => new(material.BaseColor.X, material.BaseColor.Y, material.BaseColor.Z),
+                ScenePropertyKind.MaterialBaseColor => new Vector3(material.BaseColor.X, material.BaseColor.Y,
+                    material.BaseColor.Z),
                 ScenePropertyKind.MaterialSpecularColor => material.SpecularColor,
                 ScenePropertyKind.MaterialAmbientColor => material.AmbientColor!.Value,
                 ScenePropertyKind.MaterialEmissiveColor => material.EmissiveColor,
-                ScenePropertyKind.MaterialAlpha => new(material.BaseColor.W, 0, 0),
-                _ => new(material.EmissiveStrength, 0, 0)
+                ScenePropertyKind.MaterialAlpha => new Vector3(material.BaseColor.W, 0, 0),
+                _ => new Vector3(material.EmissiveStrength, 0, 0)
             };
         }
+
         var layer = _layers[_layerOffsets[target.Index] + target.LayerIndex];
-        return new(target.Kind switch
+        return new Vector3(target.Kind switch
         {
             ScenePropertyKind.LayerOffsetU => layer.Offset.X,
             ScenePropertyKind.LayerOffsetV => layer.Offset.Y,
@@ -272,28 +296,41 @@ internal sealed class ScenePropertyPoseState
     /// <param name="value">The sampled RGB or scalar X.</param>
     private void Write(ScenePropertyTarget target, Vector3 value)
     {
-        if (target.Kind == ScenePropertyKind.NodeVisibility) { _visibility[target.Index] = value.X; return; }
+        if (target.Kind == ScenePropertyKind.NodeVisibility)
+        {
+            _visibility[target.Index] = value.X;
+            return;
+        }
+
         if ((int)target.Kind < MaterialPropertyCount)
         {
             ref var material = ref _materials[target.Index];
             material = target.Kind switch
             {
-                ScenePropertyKind.MaterialBaseColor => material with { BaseColor = new(value, material.BaseColor.W) },
+                ScenePropertyKind.MaterialBaseColor => material with
+                {
+                    BaseColor = new Vector4(value, material.BaseColor.W)
+                },
                 ScenePropertyKind.MaterialSpecularColor => material with { SpecularColor = value },
                 ScenePropertyKind.MaterialAmbientColor => material with { AmbientColor = value },
                 ScenePropertyKind.MaterialEmissiveColor => material with { EmissiveColor = value },
-                ScenePropertyKind.MaterialAlpha => material with { BaseColor = new(material.BaseColor.X, material.BaseColor.Y, material.BaseColor.Z, value.X) },
+                ScenePropertyKind.MaterialAlpha => material with
+                {
+                    BaseColor = new Vector4(material.BaseColor.X, material.BaseColor.Y, material.BaseColor.Z,
+                        value.X)
+                },
                 _ => material with { EmissiveStrength = value.X }
             };
             return;
         }
+
         ref var layer = ref _layers[_layerOffsets[target.Index] + target.LayerIndex];
         layer = target.Kind switch
         {
-            ScenePropertyKind.LayerOffsetU => layer with { Offset = new(value.X, layer.Offset.Y) },
-            ScenePropertyKind.LayerOffsetV => layer with { Offset = new(layer.Offset.X, value.X) },
-            ScenePropertyKind.LayerScaleU => layer with { Scale = new(value.X, layer.Scale.Y) },
-            ScenePropertyKind.LayerScaleV => layer with { Scale = new(layer.Scale.X, value.X) },
+            ScenePropertyKind.LayerOffsetU => layer with { Offset = new Vector2(value.X, layer.Offset.Y) },
+            ScenePropertyKind.LayerOffsetV => layer with { Offset = new Vector2(layer.Offset.X, value.X) },
+            ScenePropertyKind.LayerScaleU => layer with { Scale = new Vector2(value.X, layer.Scale.Y) },
+            ScenePropertyKind.LayerScaleV => layer with { Scale = new Vector2(layer.Scale.X, value.X) },
             _ => layer with { Rotation = value.X }
         };
     }
@@ -314,12 +351,19 @@ internal sealed class ScenePropertyPoseState
             var ambient = posed.AmbientColor;
             if (ambientWeight is > 0 and < 1)
                 ambient = rest.AmbientColor is { } original ? Blend(original, ambient!.Value, ambientWeight) : null;
-            posed = new(new(baseRgb, Finish(rest.BaseColor.W, posed.BaseColor.W, _weights[first + (int)ScenePropertyKind.MaterialAlpha])),
-                Finish(rest.SpecularColor, posed.SpecularColor, _weights[first + (int)ScenePropertyKind.MaterialSpecularColor]), ambient,
-                Finish(rest.EmissiveColor, posed.EmissiveColor, _weights[first + (int)ScenePropertyKind.MaterialEmissiveColor]),
-                Finish(rest.EmissiveStrength, posed.EmissiveStrength, _weights[first + (int)ScenePropertyKind.MaterialEmissiveStrength]));
+            posed = new SceneMaterialPose(
+                new Vector4(baseRgb,
+                    Finish(rest.BaseColor.W, posed.BaseColor.W,
+                        _weights[first + (int)ScenePropertyKind.MaterialAlpha])),
+                Finish(rest.SpecularColor, posed.SpecularColor,
+                    _weights[first + (int)ScenePropertyKind.MaterialSpecularColor]), ambient,
+                Finish(rest.EmissiveColor, posed.EmissiveColor,
+                    _weights[first + (int)ScenePropertyKind.MaterialEmissiveColor]),
+                Finish(rest.EmissiveStrength, posed.EmissiveStrength,
+                    _weights[first + (int)ScenePropertyKind.MaterialEmissiveStrength]));
             CompleteLayers(material, cancellationToken);
         }
+
         for (var node = 0; node < _visibility.Length; node++)
         {
             if ((node & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
@@ -327,6 +371,7 @@ internal sealed class ScenePropertyPoseState
             if (weight is > 0 and < 1)
                 _visibility[node] = (1 - weight) * (_document.Nodes[node].Visible ? 1 : 0) + weight * _visibility[node];
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -345,8 +390,10 @@ internal sealed class ScenePropertyPoseState
             var first = _layerWeightStart + flat * LayerPropertyCount;
             posed = posed with
             {
-                Offset = new(Finish(rest.Offset.X, posed.Offset.X, _weights[first]), Finish(rest.Offset.Y, posed.Offset.Y, _weights[first + 1])),
-                Scale = new(Finish(rest.Scale.X, posed.Scale.X, _weights[first + 2]), Finish(rest.Scale.Y, posed.Scale.Y, _weights[first + 3])),
+                Offset = new Vector2(Finish(rest.Offset.X, posed.Offset.X, _weights[first]),
+                    Finish(rest.Offset.Y, posed.Offset.Y, _weights[first + 1])),
+                Scale = new Vector2(Finish(rest.Scale.X, posed.Scale.X, _weights[first + 2]),
+                    Finish(rest.Scale.Y, posed.Scale.Y, _weights[first + 3])),
                 Rotation = Finish(rest.Rotation, posed.Rotation, _weights[first + 4])
             };
         }
@@ -357,14 +404,20 @@ internal sealed class ScenePropertyPoseState
     /// <param name="posed">The sampled weighted average, or untouched rest when no channel contributed.</param>
     /// <param name="weight">The target's independent total normal weight.</param>
     /// <returns>The finite completed scalar.</returns>
-    private static float Finish(float rest, float posed, double weight) => weight is > 0 and < 1 ? Blend(rest, posed, weight) : posed;
+    private static float Finish(float rest, float posed, double weight)
+    {
+        return weight is > 0 and < 1 ? Blend(rest, posed, weight) : posed;
+    }
 
     /// <summary>Preserves a complete RGB average or supplies its missing normal weight from authored rest.</summary>
     /// <param name="rest">The original RGB factor.</param>
     /// <param name="posed">The sampled weighted average or untouched rest.</param>
     /// <param name="weight">The color target's independent total normal weight.</param>
     /// <returns>The completed finite RGB factor.</returns>
-    private static Vector3 Finish(Vector3 rest, Vector3 posed, double weight) => weight is > 0 and < 1 ? Blend(rest, posed, weight) : posed;
+    private static Vector3 Finish(Vector3 rest, Vector3 posed, double weight)
+    {
+        return weight is > 0 and < 1 ? Blend(rest, posed, weight) : posed;
+    }
 
     /// <summary>Interpolates finite source factors using double intermediates to avoid avoidable Float32 overflow.</summary>
     /// <param name="first">The earlier average or original rest.</param>
@@ -375,7 +428,8 @@ internal sealed class ScenePropertyPoseState
     private static float Blend(float first, float second, double amount)
     {
         var result = (float)((1 - amount) * first + amount * second);
-        if (!float.IsFinite(result)) throw new ArithmeticException("Property animation mixing produced a non-finite factor.");
+        if (!float.IsFinite(result))
+            throw new ArithmeticException("Property animation mixing produced a non-finite factor.");
         return result;
     }
 
@@ -384,6 +438,9 @@ internal sealed class ScenePropertyPoseState
     /// <param name="second">The next factor.</param>
     /// <param name="amount">The normalized contribution.</param>
     /// <returns>The finite componentwise mixture.</returns>
-    private static Vector3 Blend(Vector3 first, Vector3 second, double amount) => new(
-        Blend(first.X, second.X, amount), Blend(first.Y, second.Y, amount), Blend(first.Z, second.Z, amount));
+    private static Vector3 Blend(Vector3 first, Vector3 second, double amount)
+    {
+        return new Vector3(
+            Blend(first.X, second.X, amount), Blend(first.Y, second.Y, amount), Blend(first.Z, second.Z, amount));
+    }
 }

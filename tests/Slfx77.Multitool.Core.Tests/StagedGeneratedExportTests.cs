@@ -44,6 +44,7 @@ public sealed class StagedGeneratedExportTests
             var expected = unchecked((byte)(chunk * 31 + 17));
             Assert.True(buffer.AsSpan().IndexOfAnyExcept(expected) < 0);
         }
+
         Assert.Equal(-1, actual.ReadByte());
     }
 
@@ -58,7 +59,7 @@ public sealed class StagedGeneratedExportTests
         var expected = Encoding.UTF8.GetBytes(content);
         var result = await StagedStreamExport.WriteGeneratedAsync(destination, async (output, cancellationToken) =>
         {
-            await using var writer = new StreamWriter(output, new UTF8Encoding(false), 1024, leaveOpen: true);
+            await using var writer = new StreamWriter(output, new UTF8Encoding(false), 1024, true);
             await writer.WriteAsync(content.AsMemory(), cancellationToken);
         }, cancellationToken: TestContext.Current.CancellationToken);
 
@@ -128,7 +129,7 @@ public sealed class StagedGeneratedExportTests
                 Assert.Equal(cancellation.Token, cancellationToken);
                 await output.WriteAsync(new byte[] { 1, 2, 3 }.AsMemory(), cancellationToken);
                 if (!duringValidation) cancellation.Cancel();
-            }, overwrite: true, validateBeforePublish: () =>
+            }, true, () =>
             {
                 validated = true;
                 Assert.NotNull(borrowedOutput);
@@ -138,7 +139,7 @@ public sealed class StagedGeneratedExportTests
                 Assert.Equal(3, exclusive.Length);
                 Assert.Equal("keep", File.ReadAllText(destination));
                 cancellation.Cancel();
-            }, cancellationToken: cancellation.Token));
+            }, cancellation.Token));
 
         Assert.Equal(duringValidation, validated);
         Assert.NotNull(borrowedOutput);
@@ -165,8 +166,8 @@ public sealed class StagedGeneratedExportTests
                 borrowedOutput = output;
                 await output.WriteAsync(new byte[] { 1, 2, 3 }.AsMemory(), cancellationToken);
                 throw failure;
-            }, overwrite: true, validateBeforePublish: () => validated = true,
-            cancellationToken: TestContext.Current.CancellationToken));
+            }, true, () => validated = true,
+            TestContext.Current.CancellationToken));
 
         Assert.Same(failure, actual);
         Assert.False(validated);
@@ -192,7 +193,7 @@ public sealed class StagedGeneratedExportTests
             {
                 borrowedOutput = output;
                 await output.WriteAsync(new byte[] { 1, 2, 3 }.AsMemory(), cancellationToken);
-            }, overwrite: true, validateBeforePublish: () =>
+            }, true, () =>
             {
                 Assert.NotNull(borrowedOutput);
                 Assert.False(borrowedOutput.CanWrite);
@@ -201,7 +202,7 @@ public sealed class StagedGeneratedExportTests
                 Assert.Equal(3, exclusive.Length);
                 Assert.Equal("keep", File.ReadAllText(destination));
                 throw failure;
-            }, cancellationToken: TestContext.Current.CancellationToken));
+            }, TestContext.Current.CancellationToken));
 
         Assert.Same(failure, actual);
         Assert.NotNull(borrowedOutput);
@@ -227,7 +228,7 @@ public sealed class StagedGeneratedExportTests
         {
             borrowedOutput = output;
             await output.WriteAsync(new byte[] { 1, 2, 3 }.AsMemory(), cancellationToken);
-        }, overwrite: overwrite, cancellationToken: TestContext.Current.CancellationToken);
+        }, overwrite, cancellationToken: TestContext.Current.CancellationToken);
 
         if (overwrite)
         {
@@ -241,6 +242,7 @@ public sealed class StagedGeneratedExportTests
             await Assert.ThrowsAsync<IOException>(() => execution);
             Assert.Equal("keep", File.ReadAllText(destination));
         }
+
         Assert.NotNull(borrowedOutput);
         Assert.False(borrowedOutput.CanWrite);
         Assert.Single(Directory.GetFiles(folder.Output));

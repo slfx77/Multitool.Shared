@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Collections;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -6,16 +7,28 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Checks continuous raw-component admission against independent polynomial evaluations and adversarial source fields.</summary>
+/// <summary>
+///     Checks continuous raw-component admission against independent polynomial evaluations and adversarial source
+///     fields.
+/// </summary>
 public sealed class SceneQuaternionPolynomialAdmissionTests
 {
+    /// <summary>Irregular probe amounts validate the certificate; they do not participate in admission.</summary>
+    private static readonly double[] SampleAmounts = [0, .001, .0625, .193, .5, .713, .9375, .999, 1];
+
+    /// <summary>Expected signed source times are retained across analysis.</summary>
+    private static readonly float[] SignedTimes = [-2, 5];
+
     /// <summary>Signed seconds and original per-second tangent fields retain nonunit raw amplitudes without conversion error.</summary>
     [Fact]
     public void CubicSplineRetainsRawPolynomialAndSignedTimeDomain()
     {
         float[] times = [-2, 5];
-        float[] values = [7, 8, 9, 10, 1, .2f, 0, 2, -.4f, .3f, .1f, -.2f,
-            .2f, -.1f, .4f, .1f, -.4f, .8f, .1f, 3, 11, 12, 13, 14];
+        float[] values =
+        [
+            7, 8, 9, 10, 1, .2f, 0, 2, -.4f, .3f, .1f, -.2f,
+            .2f, -.1f, .4f, .1f, -.4f, .8f, .1f, 3, 11, 12, 13, 14
+        ];
         var original = values.ToArray();
         var analysis = Analyze(times, values, SceneInterpolation.CubicSpline);
         Assert.Equal(0, analysis.MaximumComponentError);
@@ -26,6 +39,7 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
             var reference = Sample(values, 0, amount, 7, true);
             Assert.InRange(Norm(reference), analysis.MinimumNorm, analysis.MaximumNorm);
         }
+
         Assert.Equal(original, values);
         Assert.Equal(SignedTimes, times);
     }
@@ -34,8 +48,11 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
     [Fact]
     public void AntipodalEndpointsCanTravelAroundZeroWithoutHemisphereChanges()
     {
-        float[] values = [0, 0, 0, 0, 1, 0, 0, 0, 0, 6, 0, 0,
-            0, -6, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0];
+        float[] values =
+        [
+            0, 0, 0, 0, 1, 0, 0, 0, 0, 6, 0, 0,
+            0, -6, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0
+        ];
         var analysis = Analyze([0, 1], values, SceneInterpolation.Hermite);
         Assert.True(analysis.ProofNodeCount > 1);
         Assert.True(analysis.MinimumNorm > 0);
@@ -57,15 +74,24 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
     [Fact]
     public void InteriorCrossingTangencyAndZeroConstantsRefuse()
     {
-        float[] crossing = [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, -3,
-            0, 0, 0, -3, 0, 0, 0, -2, 0, 0, 0, 0];
-        float[] tangency = [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, -4,
-            0, 0, 0, 4, 0, 0, 0, 1, 0, 0, 0, 0];
+        float[] crossing =
+        [
+            0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, -3,
+            0, 0, 0, -3, 0, 0, 0, -2, 0, 0, 0, 0
+        ];
+        float[] tangency =
+        [
+            0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, -4,
+            0, 0, 0, 4, 0, 0, 0, 1, 0, 0, 0, 0
+        ];
         Assert.Throws<NotSupportedException>(() => Analyze([0, 1], crossing, SceneInterpolation.CubicSpline));
         Assert.Throws<NotSupportedException>(() => Analyze([0, 1], tangency, SceneInterpolation.Hermite));
         Assert.Throws<NotSupportedException>(() => Analyze([0], new float[12], SceneInterpolation.CubicSpline));
-        float[] zeroEndpoint = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-            0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0];
+        float[] zeroEndpoint =
+        [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+            0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0
+        ];
         Assert.Throws<NotSupportedException>(() => Analyze([0, 1], zeroEndpoint, SceneInterpolation.Hermite));
     }
 
@@ -74,9 +100,12 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
     public void IrregularHermiteDerivativeRoundingHasComponentAndAngularCertificate()
     {
         float[] times = [-3.125f, -.07f, 4.123f];
-        float[] values = [4, 3, 2, 1, .2f, -.4f, .1f, 2, 1.234567f, -.41f, .73f, .23f,
+        float[] values =
+        [
+            4, 3, 2, 1, .2f, -.4f, .1f, 2, 1.234567f, -.41f, .73f, .23f,
             -.37f, .82f, -.61f, .13f, -.6f, .3f, .2f, 2.5f, -.83f, .61f, .27f, -.44f,
-            .31f, -.17f, .57f, .29f, .4f, .1f, -.2f, 1.75f, 8, 7, 6, 5];
+            .31f, -.17f, .57f, .29f, .4f, .1f, -.2f, 1.75f, 8, 7, 6, 5
+        ];
         var analysis = Analyze(times, values, SceneInterpolation.Hermite);
         var converted = SceneSourceCurveConversion.Lower(times, values, 4, SceneInterpolation.Hermite,
             null, null, TestContext.Current.CancellationToken);
@@ -90,8 +119,11 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
     [Fact]
     public void KeyDurationSubtractionRoundoffIsIncludedInDerivativeError()
     {
-        float[] values = [0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0,
-            1, 0, 0, 0, .2f, 0, 0, 2, 0, 0, 0, 0];
+        float[] values =
+        [
+            0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0,
+            1, 0, 0, 0, .2f, 0, 0, 2, 0, 0, 0, 0
+        ];
         var analysis = Analyze([float.Epsilon, 1], values, SceneInterpolation.Hermite);
         // Lower stores derivative 1 because the double duration rounds to 1. The exact-real
         // stored derivative times source duration is 1 - float.Epsilon, so its error is not zero.
@@ -112,6 +144,7 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
             Assert.InRange(3, analysis.MinimumNorm, analysis.MaximumNorm);
             Assert.Equal(1, analysis.ProofNodeCount);
         }
+
         Assert.Equal(-3, triples[7]);
     }
 
@@ -126,8 +159,12 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
             Assert.True(analysis.MinimumNorm > 0 && double.IsFinite(analysis.MaximumNorm));
             Assert.InRange(Math.Abs((double)amplitude), analysis.MinimumNorm, analysis.MaximumNorm);
         }
-        float[] extreme = [0, 0, 0, 0, 0, 0, 0, 2, float.MaxValue, 0, 0, 0,
-            -float.MaxValue, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0];
+
+        float[] extreme =
+        [
+            0, 0, 0, 0, 0, 0, 0, 2, float.MaxValue, 0, 0, 0,
+            -float.MaxValue, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0
+        ];
         var cubic = Analyze([-float.MaxValue, float.MaxValue], extreme, SceneInterpolation.CubicSpline);
         Assert.Equal(0, cubic.MaximumComponentError);
         Assert.True(double.IsFinite(cubic.MaximumNorm) && cubic.MaximumNorm > float.MaxValue);
@@ -138,15 +175,22 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
     [Fact]
     public void UnrepresentableNormalizedDerivativesRefuse()
     {
-        float[] values = [0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0,
-            1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0];
+        float[] values =
+        [
+            0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0,
+            1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0
+        ];
         Assert.Throws<NotSupportedException>(() => Analyze([0, float.Epsilon], values, SceneInterpolation.Hermite));
         values[8] = float.Epsilon;
         values[12] = float.Epsilon;
-        Assert.Throws<NotSupportedException>(() => Analyze([-float.MaxValue, float.MaxValue], values, SceneInterpolation.Hermite));
+        Assert.Throws<NotSupportedException>(() =>
+            Analyze([-float.MaxValue, float.MaxValue], values, SceneInterpolation.Hermite));
     }
 
-    /// <summary>Complete source validation rejects malformed shape, unsupported policies, unused tangent fields and invalid time order.</summary>
+    /// <summary>
+    ///     Complete source validation rejects malformed shape, unsupported policies, unused tangent fields and invalid
+    ///     time order.
+    /// </summary>
     [Fact]
     public void MalformedImmediateSourcesRefuse()
     {
@@ -155,13 +199,18 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
         Assert.Throws<ArgumentNullException>(() => Analyze([0], null!, SceneInterpolation.Hermite));
         Assert.Throws<ArgumentException>(() => Analyze([], [], SceneInterpolation.Hermite));
         Assert.Throws<ArgumentException>(() => Analyze([0], [0, 0, 0, 1], SceneInterpolation.CubicSpline));
-        foreach (var interpolation in new[] { SceneInterpolation.Linear, SceneInterpolation.Step, SceneInterpolation.Tbc,
-            SceneInterpolation.BSpline, SceneInterpolation.GamebryoSquad, SceneInterpolation.GamebryoCounterWarpedNlerp })
+        foreach (var interpolation in new[]
+                 {
+                     SceneInterpolation.Linear, SceneInterpolation.Step, SceneInterpolation.Tbc,
+                     SceneInterpolation.BSpline, SceneInterpolation.GamebryoSquad,
+                     SceneInterpolation.GamebryoCounterWarpedNlerp
+                 })
             Assert.Throws<ArgumentOutOfRangeException>(() => Analyze([0], values, interpolation));
         foreach (var time in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
             Assert.Throws<ArgumentException>(() => Analyze([time], values, SceneInterpolation.Hermite));
         foreach (var times in new float[][] { [0, 0], [1, 0], [0, float.NaN] })
-            Assert.Throws<ArgumentException>(() => Analyze(times, values.Concat(values).ToArray(), SceneInterpolation.Hermite));
+            Assert.Throws<ArgumentException>(() =>
+                Analyze(times, values.Concat(values).ToArray(), SceneInterpolation.Hermite));
         foreach (var field in new[] { 0, 4, 11 })
         {
             var invalid = values.ToArray();
@@ -170,28 +219,30 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
         }
     }
 
-    /// <summary>Bounded source admission refuses before indexing oversized lists and cancellation never publishes partial results.</summary>
+    /// <summary>
+    ///     Bounded source admission refuses before indexing oversized lists and cancellation never publishes partial
+    ///     results.
+    /// </summary>
     [Fact]
     public void KeyWorkBudgetAndCancellationRefuseBeforeSourceTraversal()
     {
         Assert.InRange(SceneQuaternionPolynomialAdmission.MaximumKeys, 1, 1_048_576);
-        Assert.Throws<NotSupportedException>(() => Analyze(new CountOnlyList(SceneQuaternionPolynomialAdmission.MaximumKeys + 1),
-            new CountOnlyList(0), SceneInterpolation.Hermite));
+        Assert.Throws<NotSupportedException>(() =>
+            Analyze(new CountOnlyList(SceneQuaternionPolynomialAdmission.MaximumKeys + 1),
+                new CountOnlyList(0), SceneInterpolation.Hermite));
         Assert.Throws<OperationCanceledException>(() => SceneQuaternionPolynomialAdmission.Analyze(new CountOnlyList(1),
             new CountOnlyList(12), SceneInterpolation.Hermite, new CancellationToken(true)));
     }
 
-    /// <summary>Irregular probe amounts validate the certificate; they do not participate in admission.</summary>
-    private static readonly double[] SampleAmounts = [0, .001, .0625, .193, .5, .713, .9375, .999, 1];
-
-    /// <summary>Expected signed source times are retained across analysis.</summary>
-    private static readonly float[] SignedTimes = [-2, 5];
-
     /// <summary>Uses the test cancellation lifetime for ordinary numeric admission.</summary>
     private static (double MinimumNorm, double MaximumNorm, double MaximumAngularErrorDegrees,
-        double MaximumComponentError, int ProofNodeCount) Analyze(IReadOnlyList<float> times, IReadOnlyList<float> values,
-        SceneInterpolation interpolation) => SceneQuaternionPolynomialAdmission.Analyze(times, values, interpolation,
+        double MaximumComponentError, int ProofNodeCount) Analyze(IReadOnlyList<float> times,
+            IReadOnlyList<float> values,
+            SceneInterpolation interpolation)
+    {
+        return SceneQuaternionPolynomialAdmission.Analyze(times, values, interpolation,
             TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Compares independent raw Hermite evaluations to the stored derivative output under the admitted bounds.</summary>
     private static void CheckSamples(float[] times, float[] reference, float[] converted,
@@ -219,9 +270,9 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
         var result = new double[4];
         for (var component = 0; component < 4; component++)
             result[component] = (2 * cubed - 3 * squared + 1) * triples[span * 12 + 4 + component] +
-                (-2 * cubed + 3 * squared) * triples[(span + 1) * 12 + 4 + component] +
-                (cubed - 2 * squared + amount) * scale * triples[span * 12 + 8 + component] +
-                (cubed - squared) * scale * triples[(span + 1) * 12 + component];
+                                (-2 * cubed + 3 * squared) * triples[(span + 1) * 12 + 4 + component] +
+                                (cubed - 2 * squared + amount) * scale * triples[span * 12 + 8 + component] +
+                                (cubed - squared) * scale * triples[(span + 1) * 12 + component];
         return result;
     }
 
@@ -234,6 +285,7 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
             var difference = first[component] - last[component];
             squared += difference * difference;
         }
+
         return Math.Sqrt(squared);
     }
 
@@ -248,18 +300,30 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
             var difference = first[component] / firstNorm - last[component] / lastNorm;
             squared += difference * difference;
         }
+
         return 4 * Math.Asin(Math.Min(1, Math.Sqrt(squared) / 2)) * 180 / Math.PI;
     }
 
     /// <summary>Measures modest independent reference vectors.</summary>
-    private static double Norm(double[] values) => Math.Sqrt(values.Sum(value => value * value));
+    private static double Norm(double[] values)
+    {
+        return Math.Sqrt(values.Sum(value => value * value));
+    }
 
     /// <summary>Detects any accidental source access before the source-count or cancellation gate.</summary>
     private sealed class CountOnlyList(int count) : IReadOnlyList<float>
     {
         public int Count { get; } = count;
         public float this[int index] => throw new InvalidOperationException("A refused source must not be indexed.");
-        public IEnumerator<float> GetEnumerator() => throw new InvalidOperationException("A refused source must not be enumerated.");
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+        public IEnumerator<float> GetEnumerator()
+        {
+            throw new InvalidOperationException("A refused source must not be enumerated.");
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
     }
 }

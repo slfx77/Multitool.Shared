@@ -8,16 +8,15 @@ public sealed class DocumentText
 {
     /// <summary>Maximum substitution arguments in one message.</summary>
     public const int MaximumFormatArguments = 64;
+
     /// <summary>Maximum nested message depth, including raw leaf values.</summary>
     public const int MaximumNestingDepth = 16;
+
     /// <summary>Maximum message nodes resolved by one resource expression, counting repeated occurrences.</summary>
     public const int MaximumTextNodes = 4096;
 
-    private readonly string _value;
-    private readonly bool _resource;
     private readonly object?[] _arguments;
     private readonly int _depth;
-    private readonly int _nodes;
 
     /// <summary>Retains already validated immutable text and an exclusively owned argument snapshot.</summary>
     /// <param name="value">Raw text or an invariant catalog key.</param>
@@ -27,11 +26,11 @@ public sealed class DocumentText
     /// <param name="nodes">Validated total resolution nodes.</param>
     private DocumentText(string value, bool resource, object?[] arguments, int depth, int nodes)
     {
-        _value = value;
-        _resource = resource;
+        SourceValue = value;
+        IsResource = resource;
         _arguments = arguments;
         _depth = depth;
-        _nodes = nodes;
+        TextNodeCount = nodes;
         RetainedCharacterCount = value.Length;
         foreach (var argument in arguments)
             RetainedCharacterCount += argument switch
@@ -47,13 +46,13 @@ public sealed class DocumentText
     public long RetainedCharacterCount { get; }
 
     /// <summary>Gets expression nodes including repeated nested occurrences, for bounded resolution and cache accounting.</summary>
-    public int TextNodeCount => _nodes;
+    public int TextNodeCount { get; }
 
     /// <summary>Identifies a retained resource expression without resolving its current catalog text.</summary>
-    internal bool IsResource => _resource;
+    internal bool IsResource { get; }
 
     /// <summary>Borrows the exact raw source text or invariant resource key for shared serialization.</summary>
-    internal string SourceValue => _value;
+    internal string SourceValue { get; }
 
     /// <summary>Borrows immutable retained arguments in source order without exposing a mutable array.</summary>
     internal ReadOnlySpan<object?> SourceArguments => _arguments;
@@ -74,8 +73,10 @@ public sealed class DocumentText
     /// <returns>A bounded expression independent of later changes to the caller's argument array.</returns>
     /// <exception cref="ArgumentException">An argument is mutable, the key is empty, or expression limits are exceeded.</exception>
     /// <exception cref="ArgumentNullException">The argument array is null.</exception>
-    /// <remarks>Nested resources use <see cref="DocumentText"/> directly. Arbitrary objects are rejected;
-    /// adapters may explicitly snapshot their display representation with <see cref="Raw"/>.</remarks>
+    /// <remarks>
+    ///     Nested resources use <see cref="DocumentText" /> directly. Arbitrary objects are rejected;
+    ///     adapters may explicitly snapshot their display representation with <see cref="Raw" />.
+    /// </remarks>
     public static DocumentText Resource(string key, params object?[] arguments)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
@@ -90,15 +91,17 @@ public sealed class DocumentText
             if (argument is DocumentText text)
             {
                 depth = Math.Max(depth, text._depth + 1);
-                nodes += text._nodes;
+                nodes += text.TextNodeCount;
                 if (depth > MaximumNestingDepth || nodes > MaximumTextNodes)
                     throw new ArgumentException("The message exceeds the nested-text limit.", nameof(arguments));
             }
             else if (!IsImmutableScalar(argument))
             {
-                throw new ArgumentException("Format arguments must be immutable scalar values or DocumentText.", nameof(arguments));
+                throw new ArgumentException("Format arguments must be immutable scalar values or DocumentText.",
+                    nameof(arguments));
             }
         }
+
         return new DocumentText(key, true, copy, depth, nodes);
     }
 
@@ -110,19 +113,22 @@ public sealed class DocumentText
     public string Resolve(IStringCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        if (!_resource) return _value;
-        if (_arguments.Length == 0) return catalog.GetString(_value);
+        if (!IsResource) return SourceValue;
+        if (_arguments.Length == 0) return catalog.GetString(SourceValue);
         var resolved = new object?[_arguments.Length];
         for (var index = 0; index < resolved.Length; index++)
             resolved[index] = _arguments[index] is DocumentText text ? text.Resolve(catalog) : _arguments[index];
-        return catalog.Format(_value, resolved);
+        return catalog.Format(SourceValue, resolved);
     }
 
     /// <summary>Admits known immutable scalar format values without retaining mutable application objects.</summary>
     /// <param name="value">One copied substitution value.</param>
     /// <returns>True when the value cannot change after the expression is constructed.</returns>
-    private static bool IsImmutableScalar(object? value) => value is null or string or char or bool
-        or byte or sbyte or short or ushort or int or uint or long or ulong or Int128 or UInt128
-        or nint or nuint or Half or float or double or decimal or DateTime or DateTimeOffset
-        or DateOnly or TimeOnly or TimeSpan or Guid or Enum;
+    private static bool IsImmutableScalar(object? value)
+    {
+        return value is null or string or char or bool
+            or byte or sbyte or short or ushort or int or uint or long or ulong or Int128 or UInt128
+            or nint or nuint or Half or float or double or decimal or DateTime or DateTimeOffset
+            or DateOnly or TimeOnly or TimeSpan or Guid or Enum;
+    }
 }

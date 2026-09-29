@@ -14,7 +14,7 @@ public sealed class PcmStreamAudioSeekTests
         using var stream = new MemoryStream(Convert.FromHexString("AABBCC00800000004000C0FF7F0080DDEE"));
         stream.Position = 3;
         await using var source = new PcmStreamAudioSource(stream, 48000, 2,
-            PcmSampleEncoding.Signed16LittleEndian, 12, leaveOpen: true);
+            PcmSampleEncoding.Signed16LittleEndian, 12, true);
         Assert.Equal(DecodedMediaSeekKind.Indexed, source.SeekKind);
         Assert.Equal(0, source.FramePosition);
 
@@ -97,7 +97,11 @@ public sealed class PcmStreamAudioSeekTests
             Assert.False(seek.IsCompleted);
             Assert.Equal(0, stream.PositionWrites);
         }
-        finally { stream.AllowRead.TrySetResult(); }
+        finally
+        {
+            stream.AllowRead.TrySetResult();
+        }
+
         Assert.Equal(1, await read.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
         Assert.Equal(-1f, samples[0]);
         Assert.NotNull(seek);
@@ -127,7 +131,11 @@ public sealed class PcmStreamAudioSeekTests
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => seek);
             Assert.Equal(0, stream.PositionWrites);
         }
-        finally { stream.AllowRead.TrySetResult(); }
+        finally
+        {
+            stream.AllowRead.TrySetResult();
+        }
+
         Assert.Equal(1, await read.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
         Assert.Equal(1, source.FramePosition);
         Assert.Equal(1, await source.ReadAsync(samples, TestContext.Current.CancellationToken));
@@ -151,7 +159,11 @@ public sealed class PcmStreamAudioSeekTests
             Assert.False(seek.IsCompleted);
             Assert.Equal(0, stream.PositionWrites);
         }
-        finally { stream.AllowDisposal.TrySetResult(); }
+        finally
+        {
+            stream.AllowDisposal.TrySetResult();
+        }
+
         await disposal.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
         Assert.NotNull(seek);
         await Assert.ThrowsAsync<ObjectDisposedException>(() => seek);
@@ -165,7 +177,7 @@ public sealed class PcmStreamAudioSeekTests
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         using var stream = new PcmSeekTestStream(Convert.FromHexString("00800000004000C0"))
-        { MaximumReadBytes = 1, BlockOnRead = 2 };
+            { MaximumReadBytes = 1, BlockOnRead = 2 };
         await using var source = new PcmStreamAudioSource(stream, 8000, 2,
             PcmSampleEncoding.Signed16LittleEndian, 8);
         var samples = new float[2];
@@ -177,7 +189,11 @@ public sealed class PcmStreamAudioSeekTests
             cancellation.Cancel();
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => read);
         }
-        finally { stream.AllowRead.TrySetResult(); }
+        finally
+        {
+            stream.AllowRead.TrySetResult();
+        }
+
         Assert.Equal(0, source.FramePosition);
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             source.ReadAsync(samples, TestContext.Current.CancellationToken).AsTask());

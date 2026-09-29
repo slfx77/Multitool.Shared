@@ -16,7 +16,8 @@ public sealed class OwnedPreparationTests
         var newOwner = new TestOwnedResource();
         TestOwnedResource? accepted = null;
         var old = jobs.RunAsync(_ => oldResult.Task, value => accepted = value, TestContext.Current.CancellationToken);
-        Assert.True(await jobs.RunAsync(_ => Task.FromResult(newOwner), value => accepted = value, TestContext.Current.CancellationToken));
+        Assert.True(await jobs.RunAsync(_ => Task.FromResult(newOwner), value => accepted = value,
+            TestContext.Current.CancellationToken));
         oldResult.SetResult(oldOwner);
         Assert.False(await old);
         Assert.Same(newOwner, accepted);
@@ -50,13 +51,19 @@ public sealed class OwnedPreparationTests
         var returned = new TaskCompletionSource<TestOwnedResource>(TaskCreationOptions.RunContinuationsAsynchronously);
         var releaseDisposal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var disposalStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var owner = new TestOwnedResource(async () => { disposalStarted.SetResult(); await releaseDisposal.Task; });
-        var pending = jobs.RunAsync(_ => returned.Task, _ => throw new InvalidOperationException("Must not adopt."), TestContext.Current.CancellationToken);
+        var owner = new TestOwnedResource(async () =>
+        {
+            disposalStarted.SetResult();
+            await releaseDisposal.Task;
+        });
+        var pending = jobs.RunAsync(_ => returned.Task, _ => throw new InvalidOperationException("Must not adopt."),
+            TestContext.Current.CancellationToken);
         var shutdown = jobs.DisposeAsync().AsTask();
         try
         {
             Assert.False(shutdown.IsCompleted);
-            await Assert.ThrowsAsync<ObjectDisposedException>(() => jobs.RunAsync(_ => Task.FromResult(owner), _ => { }, TestContext.Current.CancellationToken));
+            await Assert.ThrowsAsync<ObjectDisposedException>(() =>
+                jobs.RunAsync(_ => Task.FromResult(owner), _ => { }, TestContext.Current.CancellationToken));
             returned.SetResult(owner);
             await disposalStarted.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             Assert.False(shutdown.IsCompleted);
@@ -66,6 +73,7 @@ public sealed class OwnedPreparationTests
             returned.TrySetResult(owner);
             releaseDisposal.TrySetResult();
         }
+
         await shutdown.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         Assert.False(await pending);
         await jobs.DisposeAsync();
@@ -79,7 +87,8 @@ public sealed class OwnedPreparationTests
         await using var jobs = new OwnedPreparation<TestOwnedResource>();
         var owner = new TestOwnedResource();
         var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => jobs.RunAsync(
-            _ => Task.FromResult(owner), _ => throw new InvalidOperationException("attach failed"), TestContext.Current.CancellationToken));
+            _ => Task.FromResult(owner), _ => throw new InvalidOperationException("attach failed"),
+            TestContext.Current.CancellationToken));
         Assert.Equal("attach failed", failure.Message);
         Assert.Equal(1, owner.DisposeCount);
     }
@@ -122,7 +131,11 @@ public sealed class OwnedPreparationTests
         using var source = new CancellationTokenSource();
         source.Cancel();
         var called = false;
-        Assert.False(await jobs.RunAsync(_ => { called = true; return Task.FromResult(new TestOwnedResource()); }, _ => { }, source.Token));
+        Assert.False(await jobs.RunAsync(_ =>
+        {
+            called = true;
+            return Task.FromResult(new TestOwnedResource());
+        }, _ => { }, source.Token));
         Assert.False(called);
     }
 
@@ -143,13 +156,21 @@ public sealed class OwnedPreparationTests
         var newFactoryCalled = false;
         try
         {
-            var next = jobs.RunAsync(_ => { newFactoryCalled = true; return Task.FromResult(new TestOwnedResource()); }, _ => { }, TestContext.Current.CancellationToken);
+            var next = jobs.RunAsync(_ =>
+            {
+                newFactoryCalled = true;
+                return Task.FromResult(new TestOwnedResource());
+            }, _ => { }, TestContext.Current.CancellationToken);
             Assert.NotNull(shutdown);
             Assert.False(shutdown.IsCompleted);
             Assert.False(await next);
             Assert.False(newFactoryCalled);
         }
-        finally { oldResult.TrySetResult(oldOwner); }
+        finally
+        {
+            oldResult.TrySetResult(oldOwner);
+        }
+
         Assert.False(await old);
         await jobs.DisposeAsync();
         registration.Dispose();
@@ -177,12 +198,17 @@ public sealed class OwnedPreparationTests
         try
         {
             var failed = await Assert.ThrowsAsync<AggregateException>(() => jobs.RunAsync(
-                _ => throw new InvalidOperationException("Factory must not run."), _ => { }, TestContext.Current.CancellationToken));
+                _ => throw new InvalidOperationException("Factory must not run."), _ => { },
+                TestContext.Current.CancellationToken));
             Assert.Contains("cancel failed", failed.ToString(), StringComparison.Ordinal);
             Assert.NotNull(shutdown);
             Assert.False(shutdown.IsCompleted);
         }
-        finally { oldResult.TrySetResult(owner); }
+        finally
+        {
+            oldResult.TrySetResult(owner);
+        }
+
         Assert.False(await old);
         await Assert.ThrowsAsync<AggregateException>(() => jobs.DisposeAsync().AsTask());
         registration.Dispose();

@@ -1,22 +1,23 @@
 using System.Buffers.Binary;
+using System.Globalization;
 
 namespace Slfx77.Multitool.Core.Caching;
 
 /// <summary>Persists bounded typed entries using one shared quota, lease and recovery implementation.</summary>
 /// <remarks>
-/// Sixteen digest shards each receive an equal byte and entry quota. A shard's OS file lease and
-/// durable mutation token coordinate multiple instances and recover interrupted writes. Ordinary
-/// local operations reuse its bounded LRU catalog; only first use or a foreign/interrupted mutation
-/// rescans that shard. Unused capacity in another shard is deliberately not borrowed.
+///     Sixteen digest shards each receive an equal byte and entry quota. A shard's OS file lease and
+///     durable mutation token coordinate multiple instances and recover interrupted writes. Ordinary
+///     local operations reuse its bounded LRU catalog; only first use or a foreign/interrupted mutation
+///     rescans that shard. Unused capacity in another shard is deliberately not borrowed.
 /// </remarks>
 internal sealed class BoundedDiskCache<T> where T : class
 {
-    private readonly IDiskCacheCodec<T> _codec;
     private const int ShardCount = 16;
     private const int MetadataReserve = 1024;
-    private readonly DiskCacheShard[] _shards;
+    private readonly IDiskCacheCodec<T> _codec;
     private readonly long _shardBytes;
     private readonly int _shardEntries;
+    private readonly DiskCacheShard[] _shards;
     private string? _lastError;
     private long _recoveryScans;
 
@@ -29,11 +30,16 @@ internal sealed class BoundedDiskCache<T> where T : class
     /// <exception cref="ArgumentOutOfRangeException">The quotas cannot accommodate sixteen minimum-size entries.</exception>
     /// <exception cref="IOException">Storage is unavailable or linked.</exception>
     /// <exception cref="InvalidDataException">Storage metadata is corrupt or records different quotas.</exception>
-    /// <exception cref="OperationCanceledException">Initialization was canceled; complete prior configuration remains reusable.</exception>
-    /// <remarks>Synchronous filesystem calls cannot be interrupted. For P path characters and C components, directory
-    /// traversal takes O(P*C) string work and O(P) auxiliary storage, plus external filesystem costs; configuration and
-    /// shard initialization have fixed bounds. Root lease contention retains its
-    /// two-second retry budget and observes cancellation between attempts.</remarks>
+    /// <exception cref="OperationCanceledException">
+    ///     Initialization was canceled; complete prior configuration remains
+    ///     reusable.
+    /// </exception>
+    /// <remarks>
+    ///     Synchronous filesystem calls cannot be interrupted. For P path characters and C components, directory
+    ///     traversal takes O(P*C) string work and O(P) auxiliary storage, plus external filesystem costs; configuration and
+    ///     shard initialization have fixed bounds. Root lease contention retains its
+    ///     two-second retry budget and observes cancellation between attempts.
+    /// </remarks>
     public BoundedDiskCache(string directory, IDiskCacheCodec<T> codec, long maximumBytes,
         int maximumEntries, CancellationToken cancellationToken = default)
     {
@@ -55,17 +61,21 @@ internal sealed class BoundedDiskCache<T> where T : class
         cancellationToken.ThrowIfCancellationRequested();
         _shards = Enumerable.Range(0, ShardCount)
             .Select(index => new DiskCacheShard(Path.Combine(StoragePath, index.ToString("x2",
-                System.Globalization.CultureInfo.InvariantCulture)))).ToArray();
+                CultureInfo.InvariantCulture)))).ToArray();
     }
 
     /// <summary>The absolute directory owned by this cache.</summary>
     public string StoragePath { get; }
+
     /// <summary>The configured total logical file-byte ceiling.</summary>
     public long MaximumBytes { get; }
+
     /// <summary>The configured total entry-count ceiling.</summary>
     public int MaximumEntries { get; }
+
     /// <summary>The number of shard recovery scans performed by this instance, for performance verification.</summary>
     public long RecoveryScans => Interlocked.Read(ref _recoveryScans);
+
     /// <summary>The latest recoverable storage failure; it never retains an exception or a source.</summary>
     public string? LastError => Volatile.Read(ref _lastError);
 
@@ -98,7 +108,10 @@ internal sealed class BoundedDiskCache<T> where T : class
             Volatile.Write(ref _lastError, error.Message);
             return null;
         }
-        finally { lease?.Dispose(); }
+        finally
+        {
+            lease?.Dispose();
+        }
     }
 
     /// <summary>Atomically stores a positive result; an existing valid full-key result is retained unchanged.</summary>
@@ -151,10 +164,16 @@ internal sealed class BoundedDiskCache<T> where T : class
             {
                 // A canceled or failed mutation remains marked dirty for the next lease holder.
                 shard.Epoch = Guid.Empty;
-                try { File.Delete(pending); }
+                try
+                {
+                    File.Delete(pending);
+                }
                 catch (Exception error) when (IsStorageFailure(error))
-                { Volatile.Write(ref _lastError, error.Message); }
+                {
+                    Volatile.Write(ref _lastError, error.Message);
+                }
             }
+
             lease?.Dispose();
         }
     }
@@ -178,13 +197,17 @@ internal sealed class BoundedDiskCache<T> where T : class
                 var name = Path.GetFileName(path);
                 if (IsEntryName(name) || IsPendingName(name)) File.Delete(path);
             }
+
             shard.Reset();
             CommitMutation(shard, epoch);
         }
     }
 
     /// <summary>Selects a fixed quota shard from the digest, without trusting input paths.</summary>
-    private DiskCacheShard GetShard(DiskCacheKey key) => _shards[key.DigestBytes[0] & (ShardCount - 1)];
+    private DiskCacheShard GetShard(DiskCacheKey key)
+    {
+        return _shards[key.DigestBytes[0] & (ShardCount - 1)];
+    }
 
     /// <summary>Creates owned path components and refuses a reparse-point redirection.</summary>
     /// <param name="path">The full cache-owned directory path.</param>
@@ -228,19 +251,23 @@ internal sealed class BoundedDiskCache<T> where T : class
             using var existing = File.OpenRead(path);
             cancellationToken.ThrowIfCancellationRequested();
             Span<byte> actual = stackalloc byte[28];
-            if (existing.Length != actual.Length) throw new InvalidDataException("Disk cache configuration is invalid.");
+            if (existing.Length != actual.Length)
+                throw new InvalidDataException("Disk cache configuration is invalid.");
             existing.ReadExactly(actual);
-            if (!actual.SequenceEqual(expected)) throw new InvalidDataException("Disk cache configuration does not match its recorded quotas.");
+            if (!actual.SequenceEqual(expected))
+                throw new InvalidDataException("Disk cache configuration does not match its recorded quotas.");
             return;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         var pending = path + ".new";
         File.Delete(pending);
         using (var created = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None))
         {
             created.Write(expected);
-            created.Flush(flushToDisk: true);
+            created.Flush(true);
         }
+
         // Cancellation can leave this private pending file; the next holder removes it before creating configuration.
         cancellationToken.ThrowIfCancellationRequested();
         File.Move(pending, path);
@@ -258,16 +285,26 @@ internal sealed class BoundedDiskCache<T> where T : class
         {
             cancellationToken.ThrowIfCancellationRequested();
             var name = Path.GetFileName(path);
-            if (IsPendingName(name)) { File.Delete(path); continue; }
+            if (IsPendingName(name))
+            {
+                File.Delete(path);
+                continue;
+            }
+
             if (!IsEntryName(name)) continue;
             var file = new FileInfo(path);
             if ((file.Attributes & FileAttributes.ReparsePoint) != 0 || file.Length < _codec.MinimumLength ||
                 file.Length > _shardBytes || file.Length > _codec.MaximumLength)
-            { File.Delete(path); continue; }
+            {
+                File.Delete(path);
+                continue;
+            }
+
             shard.Set(new DiskCacheEntry(name, file.Length, file.LastWriteTimeUtc.Ticks));
             // Enforce both limits during enumeration, rather than retaining unbounded metadata first.
             Trim(shard, _shardBytes, _shardEntries, cancellationToken);
         }
+
         CommitMutation(shard, next);
     }
 
@@ -317,14 +354,14 @@ internal sealed class BoundedDiskCache<T> where T : class
     {
         shard.Epoch = Guid.Empty;
         var epoch = Guid.NewGuid();
-        WriteState(shard, epoch, dirty: true);
+        WriteState(shard, epoch, true);
         return epoch;
     }
 
     /// <summary>Publishes a clean token only after disk contents and local accounting agree.</summary>
     private static void CommitMutation(DiskCacheShard shard, Guid epoch)
     {
-        WriteState(shard, epoch, dirty: false);
+        WriteState(shard, epoch, false);
         shard.Epoch = epoch;
     }
 
@@ -357,19 +394,30 @@ internal sealed class BoundedDiskCache<T> where T : class
         using (var stream = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None))
         {
             stream.Write(bytes);
-            stream.Flush(flushToDisk: true);
+            stream.Flush(true);
         }
-        File.Move(pending, path, overwrite: true);
+
+        File.Move(pending, path, true);
     }
 
     /// <summary>Recognizes only this format's fixed lowercase digest filenames.</summary>
-    private bool IsEntryName(string name) => name.Length == 64 + _codec.Extension.Length && name.EndsWith(_codec.Extension, StringComparison.Ordinal) &&
-        name.AsSpan(0, 64).IndexOfAnyExcept("0123456789abcdef".AsSpan()) < 0;
+    private bool IsEntryName(string name)
+    {
+        return name.Length == 64 + _codec.Extension.Length &&
+               name.EndsWith(_codec.Extension, StringComparison.Ordinal) &&
+               name.AsSpan(0, 64).IndexOfAnyExcept("0123456789abcdef".AsSpan()) < 0;
+    }
 
     /// <summary>Recognizes exclusively cache-owned temporary filenames without following directories.</summary>
-    private static bool IsPendingName(string name) => name.Length == 45 && name.StartsWith(".pending-", StringComparison.Ordinal) &&
-        name.EndsWith(".tmp", StringComparison.Ordinal) && Guid.TryParseExact(name.AsSpan(9, 32), "N", out _);
+    private static bool IsPendingName(string name)
+    {
+        return name.Length == 45 && name.StartsWith(".pending-", StringComparison.Ordinal) &&
+               name.EndsWith(".tmp", StringComparison.Ordinal) && Guid.TryParseExact(name.AsSpan(9, 32), "N", out _);
+    }
 
     /// <summary>Distinguishes recoverable cache-storage failures from cancellation and programming errors.</summary>
-    private static bool IsStorageFailure(Exception error) => error is IOException or UnauthorizedAccessException or InvalidDataException;
+    private static bool IsStorageFailure(Exception error)
+    {
+        return error is IOException or UnauthorizedAccessException or InvalidDataException;
+    }
 }

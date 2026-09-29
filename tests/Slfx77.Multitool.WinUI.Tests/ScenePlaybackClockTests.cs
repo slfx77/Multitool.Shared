@@ -38,7 +38,10 @@ public sealed class ScenePlaybackClockTests
         Assert.Equal(.25f, clock.Position);
     }
 
-    /// <summary>A paused bounded endpoint stays paused and explicit Play still requires the existing caller's zero replay sample.</summary>
+    /// <summary>
+    ///     A paused bounded endpoint stays paused and explicit Play still requires the existing caller's zero replay
+    ///     sample.
+    /// </summary>
     [Fact]
     public void PausedEndpointAndExplicitReplayRemainDistinct()
     {
@@ -93,7 +96,10 @@ public sealed class ScenePlaybackClockTests
         Assert.Equal((.75f, false, .75d), clock.Propose(600));
     }
 
-    /// <summary>Unrestricted paused Seek clears only the interval observation; subsequent explicit playback configures a new policy.</summary>
+    /// <summary>
+    ///     Unrestricted paused Seek clears only the interval observation; subsequent explicit playback configures a new
+    ///     policy.
+    /// </summary>
     [Fact]
     public void PlainSeekPausesAndClearsObservedInterval()
     {
@@ -213,7 +219,10 @@ public sealed class ScenePlaybackClockTests
         Assert.Null(clock.Loop);
     }
 
-    /// <summary>Pausing ignores an uncommitted candidate, resuming excludes paused wall time and explicit seeking may move backward.</summary>
+    /// <summary>
+    ///     Pausing ignores an uncommitted candidate, resuming excludes paused wall time and explicit seeking may move
+    ///     backward.
+    /// </summary>
     [Fact]
     public void TimelinePauseResumeAndBackwardSeekRetainOnlyCompletedSamples()
     {
@@ -237,7 +246,10 @@ public sealed class ScenePlaybackClockTests
         Assert.Throws<InvalidOperationException>(() => clock.CommitTimeline(1));
     }
 
-    /// <summary>Only explicit successful seeks change mode; commands cannot accidentally sample or publish the other time domain.</summary>
+    /// <summary>
+    ///     Only explicit successful seeks change mode; commands cannot accidentally sample or publish the other time
+    ///     domain.
+    /// </summary>
     [Fact]
     public void TimelineAndClipModesRequireExplicitSelection()
     {

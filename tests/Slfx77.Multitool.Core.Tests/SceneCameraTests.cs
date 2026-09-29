@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
@@ -17,8 +18,8 @@ public sealed class SceneCameraTests
     {
         var angle = double.BitIncrement(Math.PI);
         var near = double.BitIncrement(0.125);
-        var perspective = new SceneCamera("same", new(angle, near, extrasJson: "{\"lens\":1}"));
-        var orthographic = new SceneCamera("same", orthographic: new(-2.25, -3.5, 0, 1000.125));
+        var perspective = new SceneCamera("same", new ScenePerspectiveCamera(angle, near, extrasJson: "{\"lens\":1}"));
+        var orthographic = new SceneCamera("same", orthographic: new SceneOrthographicCamera(-2.25, -3.5, 0, 1000.125));
         var cameras = new List<SceneCamera> { perspective, orthographic };
         var model = Document(cameras);
         cameras.Clear();
@@ -61,26 +62,28 @@ public sealed class SceneCameraTests
     [InlineData("nan-ortho-far")]
     public void RejectsInvalidAuthoredLensDomains(string invalid)
     {
-        SceneCamera camera = invalid switch
+        var camera = invalid switch
         {
             "no-lens" => new SceneCamera("invalid"),
-            "two-lenses" => new("invalid", new(1, .1), new(1, 1, 0, 1)),
-            "zero-fov" => new("invalid", new(0, .1)),
-            "negative-fov" => new("invalid", new(-1, .1)),
-            "infinite-fov" => new("invalid", new(double.PositiveInfinity, .1)),
-            "nan-near" => new("invalid", new(1, double.NaN)),
-            "zero-near" => new("invalid", new(1, 0)),
-            "equal-far" => new("invalid", new(1, .1, .1)),
-            "infinite-far" => new("invalid", new(1, .1, double.PositiveInfinity)),
-            "zero-aspect" => new("invalid", new(1, .1, aspectRatio: 0)),
-            "nan-aspect" => new("invalid", new(1, .1, aspectRatio: double.NaN)),
-            "zero-x" => new("invalid", orthographic: new(0, 1, 0, 1)),
-            "zero-y" => new("invalid", orthographic: new(1, 0, 0, 1)),
-            "infinite-x" => new("invalid", orthographic: new(double.PositiveInfinity, 1, 0, 1)),
-            "nan-y" => new("invalid", orthographic: new(1, double.NaN, 0, 1)),
-            "negative-ortho-near" => new("invalid", orthographic: new(1, 1, -1, 1)),
-            "equal-ortho-far" => new("invalid", orthographic: new(1, 1, 1, 1)),
-            _ => new("invalid", orthographic: new(1, 1, 0, double.NaN))
+            "two-lenses" => new SceneCamera("invalid", new ScenePerspectiveCamera(1, .1),
+                new SceneOrthographicCamera(1, 1, 0, 1)),
+            "zero-fov" => new SceneCamera("invalid", new ScenePerspectiveCamera(0, .1)),
+            "negative-fov" => new SceneCamera("invalid", new ScenePerspectiveCamera(-1, .1)),
+            "infinite-fov" => new SceneCamera("invalid", new ScenePerspectiveCamera(double.PositiveInfinity, .1)),
+            "nan-near" => new SceneCamera("invalid", new ScenePerspectiveCamera(1, double.NaN)),
+            "zero-near" => new SceneCamera("invalid", new ScenePerspectiveCamera(1, 0)),
+            "equal-far" => new SceneCamera("invalid", new ScenePerspectiveCamera(1, .1, .1)),
+            "infinite-far" => new SceneCamera("invalid", new ScenePerspectiveCamera(1, .1, double.PositiveInfinity)),
+            "zero-aspect" => new SceneCamera("invalid", new ScenePerspectiveCamera(1, .1, aspectRatio: 0)),
+            "nan-aspect" => new SceneCamera("invalid", new ScenePerspectiveCamera(1, .1, aspectRatio: double.NaN)),
+            "zero-x" => new SceneCamera("invalid", orthographic: new SceneOrthographicCamera(0, 1, 0, 1)),
+            "zero-y" => new SceneCamera("invalid", orthographic: new SceneOrthographicCamera(1, 0, 0, 1)),
+            "infinite-x" => new SceneCamera("invalid",
+                orthographic: new SceneOrthographicCamera(double.PositiveInfinity, 1, 0, 1)),
+            "nan-y" => new SceneCamera("invalid", orthographic: new SceneOrthographicCamera(1, double.NaN, 0, 1)),
+            "negative-ortho-near" => new SceneCamera("invalid", orthographic: new SceneOrthographicCamera(1, 1, -1, 1)),
+            "equal-ortho-far" => new SceneCamera("invalid", orthographic: new SceneOrthographicCamera(1, 1, 1, 1)),
+            _ => new SceneCamera("invalid", orthographic: new SceneOrthographicCamera(1, 1, 0, double.NaN))
         };
         var model = Document([camera]);
 
@@ -98,13 +101,14 @@ public sealed class SceneCameraTests
     public void RejectsInvalidCameraReferences(int index)
     {
         foreach (var node in new[]
+                 {
+                     new SceneNode("node", Matrix4x4.Identity, cameraIndex: index),
+                     new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One),
+                         cameraIndex: index)
+                 })
         {
-            new SceneNode("node", Matrix4x4.Identity, cameraIndex: index),
-            new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), cameraIndex: index)
-        })
-        {
-            var model = new ModelDocument("fixture", "camera", [new("scene", [0])], [node], [],
-                cameras: [new("node", new(1, .1))]);
+            var model = new ModelDocument("fixture", "camera", [new SceneDefinition("scene", [0])], [node], [],
+                cameras: [new SceneCamera("node", new ScenePerspectiveCamera(1, .1))]);
             Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(model,
                 TestContext.Current.CancellationToken));
         }
@@ -114,9 +118,10 @@ public sealed class SceneCameraTests
     [Fact]
     public void RejectsNativeReferencesOutsideTheCameraTable()
     {
-        var model = new ModelDocument("fixture", "camera", [new("scene", [])], [], [],
-            cameras: [new("same", new(1, .1))],
-            nativeStates: [new(new(SceneElementKind.Camera, 1), "fixture.camera", 1, "{}")]);
+        var model = new ModelDocument("fixture", "camera", [new SceneDefinition("scene", [])], [], [],
+            cameras: [new SceneCamera("same", new ScenePerspectiveCamera(1, .1))],
+            nativeStates:
+            [new SceneNativeState(new SceneElementRef(SceneElementKind.Camera, 1), "fixture.camera", 1, "{}")]);
 
         Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(model,
             TestContext.Current.CancellationToken));
@@ -126,14 +131,17 @@ public sealed class SceneCameraTests
     [Fact]
     public void CompositionRemapsCamerasWithoutScalingOrMergingNames()
     {
-        var camera = new SceneCamera("same", new(1.125, .25, 1200, 1.75, "{\"lens\":true}"),
+        var camera = new SceneCamera("same", new ScenePerspectiveCamera(1.125, .25, 1200, 1.75, "{\"lens\":true}"),
             extrasJson: "{\"camera\":true}");
         var first = PlacedDocument(camera);
         var second = PlacedDocument(camera);
         var token = TestContext.Current.CancellationToken;
         var result = ModelSceneComposer.Compose("composed",
-            [new("first", first, Matrix4x4.Identity), new("repeated", first, Matrix4x4.CreateScale(10)),
-             new("independent", second, Matrix4x4.CreateTranslation(20, 30, 40))], SceneUnits.Unknown,
+            [
+                new ModelScenePlacement("first", first, Matrix4x4.Identity),
+                new ModelScenePlacement("repeated", first, Matrix4x4.CreateScale(10)),
+                new ModelScenePlacement("independent", second, Matrix4x4.CreateTranslation(20, 30, 40))
+            ], SceneUnits.Unknown,
             cancellationToken: token);
 
         Assert.Equal(2, result.Document.Cameras.Count);
@@ -145,14 +153,16 @@ public sealed class SceneCameraTests
             Assert.Equal(map.CameraOffset, result.Document.Nodes[map.NodeOffset].CameraIndex);
             Assert.Equal(map.CameraOffset, result.Document.Nodes[map.NodeOffset + 1].CameraIndex);
             var target = new SceneElementRef(SceneElementKind.Camera, map.CameraOffset);
-            Assert.Equal(target, map.Map(new(SceneElementKind.Camera, 0)));
+            Assert.Equal(target, map.Map(new SceneElementRef(SceneElementKind.Camera, 0)));
             Assert.True(map.TryGetSource(target, out var original));
             Assert.Equal(new SceneElementRef(SceneElementKind.Camera, 0), original);
             Assert.Equal(target, result.Document.NativeStates[map.NativeStateOffset].Target);
         }
+
         using var metadata = JsonDocument.Parse(result.Document.ExtrasJson!);
         var placements = metadata.RootElement.GetProperty("multitoolComposition").GetProperty("placements");
-        Assert.Equal([1, 1], ModelDumpJsonTestHelper.Integers(placements[2].GetProperty("ranges").GetProperty("cameras")));
+        Assert.Equal([1, 1],
+            ModelDumpJsonTestHelper.Integers(placements[2].GetProperty("ranges").GetProperty("cameras")));
         SceneValidation.ValidateStructure(result.Document, token);
     }
 
@@ -160,7 +170,7 @@ public sealed class SceneCameraTests
     [Fact]
     public void DumpRetainsCameraAndLensMetadataInTheirOriginalScopes()
     {
-        var camera = new SceneCamera("same", new(double.BitIncrement(1), double.BitIncrement(.1),
+        var camera = new SceneCamera("same", new ScenePerspectiveCamera(double.BitIncrement(1), double.BitIncrement(.1),
             extrasJson: "{\"lens\":1}"), extrasJson: "{\"camera\":2}");
         using var json = ModelDumpJsonTestHelper.Dump(PlacedDocument(camera));
         var document = json.RootElement.GetProperty("document");
@@ -170,38 +180,54 @@ public sealed class SceneCameraTests
         Assert.Equal(camera.Name, dumped.GetProperty("name").GetString());
         Assert.Equal(camera.ExtrasJson, dumped.GetProperty("extrasJson").GetString());
         Assert.Equal(camera.Perspective!.ExtrasJson, lens.GetProperty("extrasJson").GetString());
-        Assert.Equal(camera.Perspective.VerticalFieldOfViewRadians, lens.GetProperty("verticalFieldOfViewRadians").GetDouble());
+        Assert.Equal(camera.Perspective.VerticalFieldOfViewRadians,
+            lens.GetProperty("verticalFieldOfViewRadians").GetDouble());
         Assert.Equal(camera.Perspective.NearPlane, lens.GetProperty("nearPlane").GetDouble());
         Assert.Equal(JsonValueKind.Null, lens.GetProperty("farPlane").ValueKind);
         Assert.Equal(JsonValueKind.Null, lens.GetProperty("aspectRatio").ValueKind);
         Assert.Equal(0, document.GetProperty("nodes")[0].GetProperty("cameraIndex").GetInt32());
-        Assert.Equal("Camera", document.GetProperty("nativeStates")[0].GetProperty("target").GetProperty("kind").GetString());
+        Assert.Equal("Camera",
+            document.GetProperty("nativeStates")[0].GetProperty("target").GetProperty("kind").GetString());
     }
 
     /// <summary>Camera and lens extras use the same object-shaped source-metadata contract as the rest of the scene.</summary>
     [Fact]
     public void RejectsNonObjectMetadataAndHonorsCancellation()
     {
-        Assert.Throws<ArgumentException>(() => new SceneCamera("camera", new(1, .1), extrasJson: "[]"));
+        Assert.Throws<ArgumentException>(() =>
+            new SceneCamera("camera", new ScenePerspectiveCamera(1, .1), extrasJson: "[]"));
         Assert.Throws<ArgumentException>(() => new ScenePerspectiveCamera(1, .1, extrasJson: "true"));
         Assert.Throws<ArgumentException>(() => new SceneOrthographicCamera(1, 1, 0, 1, "null"));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
         Assert.Throws<OperationCanceledException>(() => SceneValidation.ValidateStructure(
-            Document([new("camera", new(1, .1))]), cancellation.Token));
+            Document([new SceneCamera("camera", new ScenePerspectiveCamera(1, .1))]), cancellation.Token));
     }
 
     /// <summary>Creates an empty scene that retains even uninstantiated camera definitions.</summary>
     /// <param name="cameras">The exact ordered camera domain to snapshot.</param>
     /// <returns>A geometry-independent source document.</returns>
-    private static ModelDocument Document(IEnumerable<SceneCamera> cameras) =>
-        new("fixture", "cameras", [new("scene", [])], [], [], cameras: cameras);
+    private static ModelDocument Document(IEnumerable<SceneCamera> cameras)
+    {
+        return new ModelDocument("fixture", "cameras", [new SceneDefinition("scene", [])], [], [], cameras: cameras);
+    }
 
     /// <summary>Creates matrix and TRS instances sharing a lens and a camera-targeted native row.</summary>
     /// <param name="camera">The exact immutable source lens definition.</param>
     /// <returns>A source graph with explicit camera identity independent of repeated node labels.</returns>
-    private static ModelDocument PlacedDocument(SceneCamera camera) => new("fixture", "camera", [new("scene", [0, 1])],
-        [new("same", Matrix4x4.CreateTranslation(1, 2, 3), cameraIndex: 0),
-         new("same", new SceneTrs(new(4, 5, 6), Quaternion.Identity, Vector3.One), cameraIndex: 0)], [],
-        cameras: [camera], nativeStates: [new(new(SceneElementKind.Camera, 0), "fixture.camera", 1, "{\"source\":true}")]);
+    private static ModelDocument PlacedDocument(SceneCamera camera)
+    {
+        return new ModelDocument("fixture", "camera", [new SceneDefinition("scene", [0, 1])],
+            [
+                new SceneNode("same", Matrix4x4.CreateTranslation(1, 2, 3), cameraIndex: 0),
+                new SceneNode("same", new SceneTrs(new Vector3(4, 5, 6), Quaternion.Identity, Vector3.One),
+                    cameraIndex: 0)
+            ], [],
+            cameras: [camera],
+            nativeStates:
+            [
+                new SceneNativeState(new SceneElementRef(SceneElementKind.Camera, 0), "fixture.camera", 1,
+                    "{\"source\":true}")
+            ]);
+    }
 }

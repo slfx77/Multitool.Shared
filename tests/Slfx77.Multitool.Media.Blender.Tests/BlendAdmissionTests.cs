@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Media.Blender.Package;
 using Xunit;
 using static Slfx77.Multitool.Media.Blender.Tests.BlendTestDocuments;
 
@@ -23,7 +25,8 @@ public sealed class BlendAdmissionTests
         Assert.Same(options, plan.Options);
         Assert.Equal(0, plan.Fidelity.PendingCount);
         Assert.Same(plan.Fidelity, BlendAdmission.Resolve(plan, environment, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => BlendAdmission.Resolve(plan, UnlocatedEnvironment(), TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            BlendAdmission.Resolve(plan, UnlocatedEnvironment(), TestContext.Current.CancellationToken));
     }
 
     /// <summary>A structurally invalid document fails in Plan, not later.</summary>
@@ -43,7 +46,8 @@ public sealed class BlendAdmissionTests
         Assert.Equal(ModelFidelityOutcome.Exact, row.Outcome);
 
         var lambert = Plan(Single(materials: [new SceneMaterial("a", Vector4.One, unlit: false)]));
-        Assert.Equal(BlendReasonCodes.LightingLambert, Row(lambert, SceneElementKind.Document, "lightingModel").ReasonCode);
+        Assert.Equal(BlendReasonCodes.LightingLambert,
+            Row(lambert, SceneElementKind.Document, "lightingModel").ReasonCode);
 
         var specular = Plan(Single(materials:
         [
@@ -78,7 +82,7 @@ public sealed class BlendAdmissionTests
     [Fact]
     public void UnitsRootMultipliesMetersPerUnitAndScale()
     {
-        var plan = Plan(Single(units: new SceneUnits(0.5, SceneValueProvenance.Authored)), options: Options(scale: 4));
+        var plan = Plan(Single(units: new SceneUnits(0.5, SceneValueProvenance.Authored)), options: Options(4));
         Assert.Equal(2, plan.Recipe.RootScale);
         Assert.Equal(2f, plan.Recipe.RootMatrix.M11);
         Assert.Equal(ModelFidelityOutcome.Converted, Row(plan, SceneElementKind.Document, "units").Outcome);
@@ -96,7 +100,17 @@ public sealed class BlendAdmissionTests
     [Fact]
     public void RigidAnimationIsConvertedToNativeCurves()
     {
-        var plan = Plan(Single(nodes: [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)], animations: [new SceneAnimation("clip", [], transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0f, 1f], [0f, 0f, 0f, 1f, 0f, 0f])], durationSeconds: 1)]));
+        var plan = Plan(Single(
+            nodes: [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
+            animations:
+            [
+                new SceneAnimation("clip", [],
+                    transformTracks:
+                    [
+                        new SceneTransformTrack(0, SceneTransformProperty.Translation, [0f, 1f],
+                            [0f, 0f, 0f, 1f, 0f, 0f])
+                    ], durationSeconds: 1)
+            ]));
         var row = Assert.Single(plan.Fidelity.Rows, r => r.Target.Kind == SceneElementKind.Animation);
         Assert.Equal(ModelFidelityOutcome.Converted, row.Outcome);
         Assert.Equal("animation-native-curves", row.ReasonCode);
@@ -132,9 +146,10 @@ public sealed class BlendAdmissionTests
     {
         var material = new SceneMaterial("decal", Vector4.One)
         {
-            RenderState = new SceneRenderState(depth: new SceneDepthState(true, false, SceneCompareFunction.LessEqual, constantBias: -2))
+            RenderState =
+                new SceneRenderState(depth: new SceneDepthState(true, false, SceneCompareFunction.LessEqual, -2))
         };
-        var plan = Plan(Single(materials: [material]), options: Options(scale: 3));
+        var plan = Plan(Single(materials: [material]), options: Options(3));
         var row = Row(plan, SceneElementKind.Material, "renderState/depth");
         Assert.Equal(ModelFidelityOutcome.Approximated, row.Outcome);
         Assert.Equal(0.0005 * 3, row.Bounds!.ObservedError);
@@ -154,16 +169,20 @@ public sealed class BlendAdmissionTests
         Assert.Equal(BlendReasonCodes.DepthTestDisabled, row.ReasonCode);
     }
 
-    /// <summary>Blend rows classify through the display recipe: a Degraded display fit with its pinned bound, the exact
-    /// replace equation, a destination reader and a disabled state.</summary>
+    /// <summary>
+    ///     Blend rows classify through the display recipe: a Degraded display fit with its pinned bound, the exact
+    ///     replace equation, a destination reader and a disabled state.
+    /// </summary>
     [Fact]
     public void BlendRowsFollowTheCompiler()
     {
-        var over = Blended(Pair(Term(0, 1, SceneBlendInput.SourceAlpha), Term(1, -1, SceneBlendInput.SourceAlpha), clamp: true));
+        var over = Blended(Pair(Term(0, 1, SceneBlendInput.SourceAlpha), Term(1, -1, SceneBlendInput.SourceAlpha),
+            clamp: true));
         var replace = Blended(Pair(Term(1, 0, SceneBlendInput.Zero), Term(0, 0, SceneBlendInput.Zero), clamp: true));
-        var destinationAlpha = Blended(Pair(Term(0, 1, SceneBlendInput.DestinationAlpha), Term(0, 0, SceneBlendInput.Zero)));
+        var destinationAlpha =
+            Blended(Pair(Term(0, 1, SceneBlendInput.DestinationAlpha), Term(0, 0, SceneBlendInput.Zero)));
         var disabled = Blended(new SceneBlendState(new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero),
-            new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero), enabled: false));
+            new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero), false));
         var plan = Plan(Single(materials: [over, replace, destinationAlpha, disabled]));
 
         var overRow = Row(plan, SceneElementKind.Material, "renderState/blend", 0);
@@ -175,19 +194,25 @@ public sealed class BlendAdmissionTests
         Assert.Equal(ModelFidelityOutcome.Exact, replaceRow.Outcome);
         Assert.Equal(BlendReasonCodes.BlendDisplayExact, replaceRow.ReasonCode);
         Assert.Equal(0, replaceRow.Bounds!.ObservedError);
-        Assert.Equal(BlendReasonCodes.BlendDestinationAlpha, Row(plan, SceneElementKind.Material, "renderState/blend", 2).ReasonCode);
-        Assert.Equal(BlendReasonCodes.BlendDisabled, Row(plan, SceneElementKind.Material, "renderState/blend", 3).ReasonCode);
+        Assert.Equal(BlendReasonCodes.BlendDestinationAlpha,
+            Row(plan, SceneElementKind.Material, "renderState/blend", 2).ReasonCode);
+        Assert.Equal(BlendReasonCodes.BlendDisabled,
+            Row(plan, SceneElementKind.Material, "renderState/blend", 3).ReasonCode);
         Assert.NotNull(plan.Recipe.Materials[0]);
         Assert.Null(plan.Recipe.Materials[2]!.Display);
         Assert.Null(plan.Recipe.Materials[3]);
     }
 
-    /// <summary>The blend row's text (review findings 7 and 8). A clamped target states the reverse-engineered framebuffer model; an
-    /// unclamped one (Clamp false) states instead that the source declares an unclamped target the UNORM model does not
-    /// describe and that the bound covers one displayed layer, while the row keeps its code and bound. A pinned bound names
-    /// its supremum; a grid-measured one says grid maximum and names the largest grid error, never a supremum. A lit
-    /// surface under an equation with a lit route says first that it draws the lit route, with the lit bound; an unlit
-    /// surface does not.</summary>
+    /// <summary>
+    ///     The blend row's text (review findings 7 and 8). A clamped target states the reverse-engineered framebuffer model;
+    ///     an
+    ///     unclamped one (Clamp false) states instead that the source declares an unclamped target the UNORM model does not
+    ///     describe and that the bound covers one displayed layer, while the row keeps its code and bound. A pinned bound
+    ///     names
+    ///     its supremum; a grid-measured one says grid maximum and names the largest grid error, never a supremum. A lit
+    ///     surface under an equation with a lit route says first that it draws the lit route, with the lit bound; an unlit
+    ///     surface does not.
+    /// </summary>
     [Fact]
     public void BlendRowTextStatesTargetBoundKindAndRoute()
     {
@@ -199,7 +224,7 @@ public sealed class BlendAdmissionTests
         var untabulated = Blended(Pair(one, inverseSourceAlpha, clamp: true));
         var lit = new SceneMaterial("lit", Vector4.One, unlit: false)
         {
-            RenderState = new SceneRenderState(blend: Pair(sourceAlpha, inverseSourceAlpha, clamp: true))
+            RenderState = new SceneRenderState(Pair(sourceAlpha, inverseSourceAlpha, clamp: true))
         };
         var plan = Plan(Single(materials: [clamped, unclamped, untabulated, lit]));
         var clampedRow = Row(plan, SceneElementKind.Material, "renderState/blend", 0);
@@ -208,10 +233,12 @@ public sealed class BlendAdmissionTests
         var litRow = Row(plan, SceneElementKind.Material, "renderState/blend", 3);
 
         Assert.Contains(BlendDisplayConstants.FramebufferModel, clampedRow.Description, StringComparison.Ordinal);
-        Assert.DoesNotContain(BlendDisplayConstants.FramebufferModel, unclampedRow.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain(BlendDisplayConstants.FramebufferModel, unclampedRow.Description,
+            StringComparison.Ordinal);
         Assert.Contains("declares an unclamped blend target", unclampedRow.Description, StringComparison.Ordinal);
         Assert.Contains("covers a single displayed layer", unclampedRow.Description, StringComparison.Ordinal);
-        Assert.Equal((clampedRow.ReasonCode, clampedRow.Bounds!.ObservedError), (unclampedRow.ReasonCode, unclampedRow.Bounds!.ObservedError));
+        Assert.Equal((clampedRow.ReasonCode, clampedRow.Bounds!.ObservedError),
+            (unclampedRow.ReasonCode, unclampedRow.Bounds!.ObservedError));
 
         Assert.Contains("the supremum was found at", clampedRow.Description, StringComparison.Ordinal);
         Assert.Contains("grid maximum", gridRow.Description, StringComparison.Ordinal);
@@ -261,13 +288,18 @@ public sealed class BlendAdmissionTests
     {
         var image = new SceneImage("png", PngSignature());
         var layer = new SceneTextureLayer(role, new SceneTextureBinding(0, 0), SceneTextureSwizzle.Identity,
-            new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero), new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero),
+            new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero),
+            new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero),
             Vector4.One, Vector4.One);
-        var material = SceneMaterial.FromSource("m", new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert, [layer]));
-        var plan = Plan(Single(materials: [material], images: [image], samplers: [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]));
+        var material = SceneMaterial.FromSource("m",
+            new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert, [layer]));
+        var plan = Plan(Single(materials: [material], images: [image],
+            samplers: [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]));
         var row = Row(plan, SceneElementKind.Material, "layers/0");
-        var expected = role is SceneTextureLayerRole.Parallax or SceneTextureLayerRole.Environment or SceneTextureLayerRole.EnvironmentMask
-            ? ModelFidelityOutcome.Degraded : ModelFidelityOutcome.Exact;
+        var expected = role is SceneTextureLayerRole.Parallax or SceneTextureLayerRole.Environment
+            or SceneTextureLayerRole.EnvironmentMask
+            ? ModelFidelityOutcome.Degraded
+            : ModelFidelityOutcome.Exact;
         Assert.Equal(expected, row.Outcome);
         Assert.Equal(ModelFidelityOutcome.Metadata, Row(plan, SceneElementKind.Material, "source").Outcome);
     }
@@ -291,9 +323,11 @@ public sealed class BlendAdmissionTests
     {
         var resolved = new SceneNode("b", Matrix4x4.Identity, meshIndex: 0)
         {
-            Billboard = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero, front: Vector3.UnitZ, up: Vector3.UnitY)
+            Billboard = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
+                front: Vector3.UnitZ, up: Vector3.UnitY)
         };
-        var unresolved = new SceneNode("u", Matrix4x4.Identity) { Billboard = new SceneBillboard(null, null, null, Vector3.Zero, Vector3.Zero, rawMode: 8) };
+        var unresolved = new SceneNode("u", Matrix4x4.Identity)
+            { Billboard = new SceneBillboard(null, null, null, Vector3.Zero, Vector3.Zero, 8) };
         var plan = Plan(Single(nodes: [resolved, unresolved]));
         Assert.Equal(BlendReasonCodes.BillboardConstraint, Row(plan, SceneElementKind.Node, "billboard", 0).ReasonCode);
         Assert.Equal(ModelFidelityOutcome.Converted, Row(plan, SceneElementKind.Node, "billboard", 0).Outcome);
@@ -310,7 +344,8 @@ public sealed class BlendAdmissionTests
         var plan = Plan(Single(nodes: [trs, mirrored, sheared]));
         Assert.Equal(BlendReasonCodes.NodeTrs, Row(plan, SceneElementKind.Node, "transform", 0).ReasonCode);
         Assert.Equal(BlendReasonCodes.NodeReflection, Row(plan, SceneElementKind.Node, "transform", 1).ReasonCode);
-        Assert.Equal(BlendReasonCodes.NodeShearParentInverse, Row(plan, SceneElementKind.Node, "transform", 2).ReasonCode);
+        Assert.Equal(BlendReasonCodes.NodeShearParentInverse,
+            Row(plan, SceneElementKind.Node, "transform", 2).ReasonCode);
     }
 
     /// <summary>An exactly rigid inverse bind is Exact; scaled helper evaluation retains an explicit validation gap.</summary>
@@ -321,17 +356,20 @@ public sealed class BlendAdmissionTests
         var primitive = new ScenePrimitive("prim", Triangle(), [0, 1, 2], skinInfluences: influences);
         var node = new SceneNode("node", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0);
 
-        var rigid = Plan(Single(primitive, nodes: [node], skins: [new SceneSkin("s", [0], [Matrix4x4.CreateTranslation(0, 0, 1)])]));
+        var rigid = Plan(Single(primitive, nodes: [node],
+            skins: [new SceneSkin("s", [0], [Matrix4x4.CreateTranslation(0, 0, 1)])]));
         Assert.Equal(BlendReasonCodes.BindRigid, Row(rigid, SceneElementKind.Skin, "bind").ReasonCode);
 
-        var scaled = Plan(Single(primitive, nodes: [node], skins: [new SceneSkin("s", [0], [Matrix4x4.CreateScale(2, 1, 1)])]));
+        var scaled = Plan(Single(primitive, nodes: [node],
+            skins: [new SceneSkin("s", [0], [Matrix4x4.CreateScale(2, 1, 1)])]));
         var row = Row(scaled, SceneElementKind.Skin, "bind");
         Assert.Equal(BlendReasonCodes.BindHelperEmpty, row.ReasonCode);
         Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
 
         var jointLocal = Plan(Single(primitive, nodes: [node],
             skins: [new SceneSkin("s", [0], []) { BindMode = SceneSkinBindMode.JointLocalIdentity }]));
-        Assert.Equal(BlendReasonCodes.BindJointLocalIdentity, Row(jointLocal, SceneElementKind.Skin, "bind").ReasonCode);
+        Assert.Equal(BlendReasonCodes.BindJointLocalIdentity,
+            Row(jointLocal, SceneElementKind.Skin, "bind").ReasonCode);
     }
 
     /// <summary>Relative morphs are Converted for integer sources and Approximated within half an ulp otherwise.</summary>
@@ -341,8 +379,10 @@ public sealed class BlendAdmissionTests
         var integer = new SceneMorphTarget("i", [Vector3.One, Vector3.One, Vector3.One]);
         var fractional = new SceneMorphTarget("f", [new Vector3(0.1f), Vector3.Zero, Vector3.Zero]);
         var absolute = new SceneMorphTarget("a", [], absolutePositions: [Vector3.Zero, Vector3.UnitX, Vector3.UnitY]);
-        var plan = Plan(Single(new ScenePrimitive("prim", Triangle(), [0, 1, 2], morphTargets: [integer, fractional, absolute])));
-        var rows = plan.Fidelity.Rows.Where(r => r.Target.Kind == SceneElementKind.MorphTarget && r.FeatureId == "positions")
+        var plan = Plan(Single(new ScenePrimitive("prim", Triangle(), [0, 1, 2],
+            morphTargets: [integer, fractional, absolute])));
+        var rows = plan.Fidelity.Rows
+            .Where(r => r.Target.Kind == SceneElementKind.MorphTarget && r.FeatureId == "positions")
             .OrderBy(r => r.Target.MorphTargetIndex).ToArray();
         Assert.Equal(BlendReasonCodes.MorphRelativeInteger, rows[0].ReasonCode);
         Assert.Equal(ModelFidelityOutcome.Approximated, rows[1].Outcome);
@@ -356,14 +396,19 @@ public sealed class BlendAdmissionTests
     {
         var descriptor = new SceneTextureDescriptor();
         var legacy = new SceneImage("legacy", PngSignature());
-        var dds = new SceneImage("dds", new SceneImageSource("dds", descriptor, new SceneImagePayload("dds", [1, 2, 3])));
+        var dds = new SceneImage("dds",
+            new SceneImageSource("dds", descriptor, new SceneImagePayload("dds", [1, 2, 3])));
         var ddx = new SceneImage("ddx", new SceneImageSource("ddx", descriptor, new SceneImagePayload("ddx", [1]),
-            standardPayload: new SceneStandardImagePayload(new SceneImagePayload("dds", [2]), descriptor, "note", "evidence")));
-        var missing = new SceneImage("missing", new SceneImageSource("dds", descriptor, null, missingReason: "not in any archive"));
+            standardPayload: new SceneStandardImagePayload(new SceneImagePayload("dds", [2]), descriptor, "note",
+                "evidence")));
+        var missing = new SceneImage("missing",
+            new SceneImageSource("dds", descriptor, null, missingReason: "not in any archive"));
         var plan = Plan(Single(images: [legacy, dds, ddx, missing]));
         Assert.Equal(
-            [Package.BlenderPackageImagePacking.LegacyPng, Package.BlenderPackageImagePacking.Original,
-             Package.BlenderPackageImagePacking.StandardPayload, Package.BlenderPackageImagePacking.Missing],
+            [
+                BlenderPackageImagePacking.LegacyPng, BlenderPackageImagePacking.Original,
+                BlenderPackageImagePacking.StandardPayload, BlenderPackageImagePacking.Missing
+            ],
             plan.Recipe.ImagePacking);
         Assert.Equal(ModelFidelityOutcome.Exact, Row(plan, SceneElementKind.Image, "packing", 1).Outcome);
         Assert.Equal(ModelFidelityOutcome.Converted, Row(plan, SceneElementKind.Image, "packing", 2).Outcome);
@@ -389,11 +434,16 @@ public sealed class BlendAdmissionTests
     {
         var layers = new[] { new SceneLayerSet("a", "A", [0], true, "kind") };
         var document = Single(layerSets: layers);
-        var plan = Plan(document, options: Options(layers: new ModelLayerSelection(ModelLayerSelectionMode.Explicit, ["a"])));
+        var plan = Plan(document,
+            options: Options(layers: new ModelLayerSelection(ModelLayerSelectionMode.Explicit, ["a"])));
         Assert.Equal(ModelFidelityOutcome.Exact, Row(plan, SceneElementKind.Document, "layerSets/a").Outcome);
         Assert.Throws<InvalidDataException>(() =>
-            Plan(document, options: Options(layers: new ModelLayerSelection(ModelLayerSelectionMode.Explicit, ["missing"]))));
+            Plan(document,
+                options: Options(layers: new ModelLayerSelection(ModelLayerSelectionMode.Explicit, ["missing"]))));
     }
 
-    private static byte[] PngSignature() => [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1];
+    private static byte[] PngSignature()
+    {
+        return [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1];
+    }
 }

@@ -3,7 +3,10 @@ using Slfx77.Multitool.Core.Models.Sources;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
-/// <summary>Supplies source ownership and explicit physical/logical path mapping without inferring paths from display names.</summary>
+/// <summary>
+///     Supplies source ownership and explicit physical/logical path mapping without inferring paths from display
+///     names.
+/// </summary>
 /// <remarks>The caller retains the existing source lease through planning and execution. Factories inspect no payload.</remarks>
 public sealed class ModelInputItem
 {
@@ -21,14 +24,19 @@ public sealed class ModelInputItem
 
     /// <summary>The exact borrowed occurrence and retained source; this item never disposes them.</summary>
     public ModelSourceItem Source { get; }
+
     /// <summary>The input's expansion category.</summary>
     public ModelInputOrigin Origin { get; }
+
     /// <summary>The actual loose input file or container path, normalized once for collision checks.</summary>
     public string PhysicalInputPath { get; }
+
     /// <summary>The original relative filename, including extension; container paths are not stripped to stems.</summary>
     public string RelativePath { get; }
+
     /// <summary>The directory expansion root, or null for named files and containers.</summary>
     public string? InputDirectory { get; }
+
     /// <summary>Whether an unsupported/non-model result is an explicitly requested input failure.</summary>
     public bool ExplicitlyNamed { get; }
 
@@ -41,7 +49,8 @@ public sealed class ModelInputItem
         ArgumentNullException.ThrowIfNull(source);
         var full = ModelPathPolicy.NormalizeAbsolute(physicalFile);
         var name = Path.GetFileName(full);
-        if (name.Length == 0) throw new ArgumentException("A named model input requires a filename.", nameof(physicalFile));
+        if (name.Length == 0)
+            throw new ArgumentException("A named model input requires a filename.", nameof(physicalFile));
         return new ModelInputItem(source, ModelInputOrigin.NamedFile, full, name, null, true);
     }
 
@@ -55,8 +64,10 @@ public sealed class ModelInputItem
         ArgumentNullException.ThrowIfNull(source);
         var root = ModelPathPolicy.NormalizeAbsolute(physicalDirectory);
         var relative = ModelPathPolicy.RequireSafeRelative(relativeFile);
-        var full = ModelPathPolicy.NormalizeAbsolute(Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar)));
-        if (!ModelPathPolicy.IsWithin(full, root)) throw new ArgumentException("The input file escapes its directory.", nameof(relativeFile));
+        var full = ModelPathPolicy.NormalizeAbsolute(Path.Combine(root,
+            relative.Replace('/', Path.DirectorySeparatorChar)));
+        if (!ModelPathPolicy.IsWithin(full, root))
+            throw new ArgumentException("The input file escapes its directory.", nameof(relativeFile));
         return new ModelInputItem(source, ModelInputOrigin.DirectoryFile, full, relative, root, false);
     }
 

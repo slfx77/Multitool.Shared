@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>Authored draw priority and requested depth sorting, stored by the script as <c>mt_draw_order</c>.</summary>

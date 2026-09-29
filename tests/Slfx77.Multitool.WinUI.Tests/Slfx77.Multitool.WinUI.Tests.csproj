@@ -31,5 +31,6 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaTrackSupportState.cs" Link="Playback/NativeMediaTrackSupportState.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeVideoProfilePolicy.cs" Link="Playback/NativeVideoProfilePolicy.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaUnsupportedException.cs" Link="Playback/NativeMediaUnsupportedException.cs" />
+    <Compile Include="..\..\src\Slfx77.Multitool.WinUI.Direct3D12\Scenes\NativeSceneCameraCleanupAction.cs" Link="NativeSceneCameraCleanupAction.cs" />
   </ItemGroup>
 </Project>

@@ -18,7 +18,8 @@ public sealed class GltfValidatorLocateTests
         using var tree = new GltfValidatorTestTree();
         var fake = await tree.CreateFakeAsync("environment", Banner());
         tree.CreatePayload(PayloadContent);
-        var lookup = await LocateAsync(tree, environment: new() { [KhronosGltfValidator.DefaultEnvironmentVariable] = fake });
+        var lookup = await LocateAsync(tree,
+            new Dictionary<string, string?> { [KhronosGltfValidator.DefaultEnvironmentVariable] = fake });
         AssertFound(lookup, GltfValidatorSource.Environment, fake);
         Assert.DoesNotContain(lookup.Probed, line => line.StartsWith("UserPayload", StringComparison.Ordinal));
     }
@@ -31,7 +32,8 @@ public sealed class GltfValidatorLocateTests
         var explicitFake = await tree.CreateFakeAsync("explicit", Banner());
         var environmentFake = await tree.CreateFakeAsync("environment", Banner());
         var lookup = await LocateAsync(tree, explicitPath: explicitFake,
-            environment: new() { [KhronosGltfValidator.DefaultEnvironmentVariable] = environmentFake });
+            environment: new Dictionary<string, string?>
+                { [KhronosGltfValidator.DefaultEnvironmentVariable] = environmentFake });
         AssertFound(lookup, GltfValidatorSource.Explicit, explicitFake);
         Assert.Equal(0, GltfValidatorTestTree.RunCount(environmentFake));
     }
@@ -44,7 +46,8 @@ public sealed class GltfValidatorLocateTests
         var first = await tree.CreateFakeAsync("first", Banner());
         var second = await tree.CreateFakeAsync("second", Banner());
         var lookup = await LocateAsync(tree, names: ["FIRST_VALIDATOR", "SECOND_VALIDATOR"],
-            environment: new() { ["FIRST_VALIDATOR"] = first, ["SECOND_VALIDATOR"] = second });
+            environment: new Dictionary<string, string?>
+                { ["FIRST_VALIDATOR"] = first, ["SECOND_VALIDATOR"] = second });
         AssertFound(lookup, GltfValidatorSource.Environment, first);
         Assert.Equal(0, GltfValidatorTestTree.RunCount(second));
     }
@@ -56,7 +59,8 @@ public sealed class GltfValidatorLocateTests
         using var tree = new GltfValidatorTestTree();
         var second = await tree.CreateFakeAsync("second", Banner());
         var lookup = await LocateAsync(tree, names: ["FIRST_VALIDATOR", "SECOND_VALIDATOR"],
-            environment: new() { ["FIRST_VALIDATOR"] = "   ", ["SECOND_VALIDATOR"] = second });
+            environment: new Dictionary<string, string?>
+                { ["FIRST_VALIDATOR"] = "   ", ["SECOND_VALIDATOR"] = second });
         AssertFound(lookup, GltfValidatorSource.Environment, second);
         Assert.Equal("Environment FIRST_VALIDATOR: unset", lookup.Probed[0]);
     }
@@ -70,7 +74,8 @@ public sealed class GltfValidatorLocateTests
         var legacy = await tree.CreateFakeAsync("legacy", Banner());
         var lookup = await LocateAsync(tree, legacy: [legacy]);
         AssertFound(lookup, GltfValidatorSource.UserPayload, payload);
-        Assert.Equal(Pin.Platforms[GltfValidatorTestTree.TestRuntimeIdentifier].Executable.Sha256, lookup.Location!.Sha256);
+        Assert.Equal(Pin.Platforms[GltfValidatorTestTree.TestRuntimeIdentifier].Executable.Sha256,
+            lookup.Location!.Sha256);
         Assert.Equal(GltfValidatorTestTree.TestVersion, lookup.Location.Version);
         Assert.Equal(0, GltfValidatorTestTree.RunCount(legacy));
     }
@@ -135,11 +140,13 @@ public sealed class GltfValidatorLocateTests
         var legacy = await tree.CreateFakeAsync("legacy", Banner());
         const string relative = "tools/gltf_validator";
         var lookup = await LocateAsync(tree, explicitPath: explicitOverride ? relative : null, legacy: [legacy],
-            environment: new() { [KhronosGltfValidator.DefaultEnvironmentVariable] = explicitOverride ? null : relative });
+            environment: new Dictionary<string, string?>
+                { [KhronosGltfValidator.DefaultEnvironmentVariable] = explicitOverride ? null : relative });
         Assert.Equal(GltfValidatorLookupStatus.OverrideInvalid, lookup.Status);
         Assert.Null(lookup.Location);
         Assert.Contains(relative, lookup.Problem!, StringComparison.Ordinal);
-        Assert.Equal($"{(explicitOverride ? "Explicit" : "Environment")} {relative}: not fully qualified", lookup.Probed[^1]);
+        Assert.Equal($"{(explicitOverride ? "Explicit" : "Environment")} {relative}: not fully qualified",
+            lookup.Probed[^1]);
         Assert.DoesNotContain(lookup.Probed, line => line.StartsWith("UserPayload", StringComparison.Ordinal));
         Assert.Equal(0, GltfValidatorTestTree.RunCount(legacy));
     }
@@ -151,7 +158,8 @@ public sealed class GltfValidatorLocateTests
         using var tree = new GltfValidatorTestTree();
         tree.CreatePayload(PayloadContent);
         var missing = Path.Combine(tree.Root, "nowhere", GltfValidatorTestTree.SearchPathExecutableName);
-        var lookup = await LocateAsync(tree, environment: new() { [KhronosGltfValidator.DefaultEnvironmentVariable] = missing });
+        var lookup = await LocateAsync(tree,
+            new Dictionary<string, string?> { [KhronosGltfValidator.DefaultEnvironmentVariable] = missing });
         Assert.Equal(GltfValidatorLookupStatus.OverrideInvalid, lookup.Status);
         Assert.Equal(new[] { $"Environment {missing}: missing" }, lookup.Probed);
     }
@@ -229,7 +237,8 @@ public sealed class GltfValidatorLocateTests
         var lookup = await LocateAsync(tree, path: Path.GetDirectoryName(onPath), runtimeIdentifier: runtimeIdentifier);
         Assert.Equal(GltfValidatorLookupStatus.UnsupportedPlatform, lookup.Status);
         Assert.Contains(KhronosGltfValidator.DefaultEnvironmentVariable, lookup.Problem!, StringComparison.Ordinal);
-        Assert.Contains(lookup.Probed, line => line.StartsWith("UserPayload: no pinned payload for ", StringComparison.Ordinal));
+        Assert.Contains(lookup.Probed,
+            line => line.StartsWith("UserPayload: no pinned payload for ", StringComparison.Ordinal));
         Assert.Equal(0, GltfValidatorTestTree.RunCount(onPath));
     }
 
@@ -241,7 +250,8 @@ public sealed class GltfValidatorLocateTests
         var environmentFake = await tree.CreateFakeAsync("environment", Banner());
         var legacy = await tree.CreateFakeAsync("legacy", Banner());
         var fromEnvironment = await LocateAsync(tree, runtimeIdentifier: null,
-            environment: new() { [KhronosGltfValidator.DefaultEnvironmentVariable] = environmentFake });
+            environment: new Dictionary<string, string?>
+                { [KhronosGltfValidator.DefaultEnvironmentVariable] = environmentFake });
         AssertFound(fromEnvironment, GltfValidatorSource.Environment, environmentFake);
         var fromLegacy = await LocateAsync(tree, runtimeIdentifier: null, legacy: [legacy]);
         AssertFound(fromLegacy, GltfValidatorSource.Legacy, legacy);
@@ -275,6 +285,7 @@ public sealed class GltfValidatorLocateTests
             Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "Slfx77", "Multitool", "tool-cache"), directory);
         }
+
         Assert.Equal(Path.Combine(directory, "gltf-validator", "2.0.0-dev.3.10", "linux-x64"),
             GltfValidatorLocator.GetPayloadDirectory(directory, KhronosGltfValidator.Pin.Version, "linux-x64"));
     }
@@ -286,7 +297,8 @@ public sealed class GltfValidatorLocateTests
         await Assert.ThrowsAsync<ArgumentException>(() => KhronosGltfValidator.LocateAsync(
             new GltfValidatorSearchOptions { EnvironmentVariables = [" "] }, TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => KhronosGltfValidator.LocateAsync(
-            new GltfValidatorSearchOptions { VersionProbeTimeout = TimeSpan.Zero }, TestContext.Current.CancellationToken));
+            new GltfValidatorSearchOptions { VersionProbeTimeout = TimeSpan.Zero },
+            TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<ArgumentException>(() => KhronosGltfValidator.LocateAsync(
             new GltfValidatorSearchOptions { CacheRootOverride = " " }, TestContext.Current.CancellationToken));
     }
@@ -294,8 +306,10 @@ public sealed class GltfValidatorLocateTests
     /// <summary>The banner the synthetic pin requires, printed the way the real validator prints it.</summary>
     /// <param name="version">The reported version.</param>
     /// <returns>The fake behavior.</returns>
-    private static GltfValidatorFakeBehavior Banner(string version = GltfValidatorTestTree.TestVersion) =>
-        GltfValidatorFakeBehavior.StandardErrorBanner(version);
+    private static GltfValidatorFakeBehavior Banner(string version = GltfValidatorTestTree.TestVersion)
+    {
+        return GltfValidatorFakeBehavior.StandardErrorBanner(version);
+    }
 
     /// <summary>Runs the internal search with a synthetic pin and fully injected process state.</summary>
     /// <param name="tree">The test tree supplying the cache root.</param>
@@ -308,7 +322,8 @@ public sealed class GltfValidatorLocateTests
     /// <param name="runtimeIdentifier">The host identifier the search assumes.</param>
     /// <returns>The lookup.</returns>
     private static Task<GltfValidatorLookup> LocateAsync(GltfValidatorTestTree tree,
-        Dictionary<string, string?>? environment = null, IReadOnlyList<string>? names = null, string? explicitPath = null,
+        Dictionary<string, string?>? environment = null, IReadOnlyList<string>? names = null,
+        string? explicitPath = null,
         IReadOnlyList<string>? legacy = null, string? path = null, bool searchPath = true,
         string? runtimeIdentifier = GltfValidatorTestTree.TestRuntimeIdentifier)
     {
@@ -327,7 +342,8 @@ public sealed class GltfValidatorLocateTests
     }
 
     /// <summary>Asserts a found lookup from one source at one path, matching the synthetic or embedded pin.</summary>
-    /// <param name="lookup">The lookup.</param><param name="source">The expected source.</param>
+    /// <param name="lookup">The lookup.</param>
+    /// <param name="source">The expected source.</param>
     /// <param name="path">The expected executable path.</param>
     private static void AssertFound(GltfValidatorLookup lookup, GltfValidatorSource source, string path)
     {

@@ -14,7 +14,8 @@ public sealed class PcmStreamAudioSourceTests
     [InlineData(PcmSampleEncoding.Signed24LittleEndian, "0000800000000000400000C0")]
     [InlineData(PcmSampleEncoding.Signed32LittleEndian, "000000800000000000000040000000C0")]
     [InlineData(PcmSampleEncoding.Float32LittleEndian, "000080BF000000000000003F000000BF")]
-    [InlineData(PcmSampleEncoding.Float64LittleEndian, "000000000000F0BF0000000000000000000000000000E03F000000000000E0BF")]
+    [InlineData(PcmSampleEncoding.Float64LittleEndian,
+        "000000000000F0BF0000000000000000000000000000E03F000000000000E0BF")]
     public async Task DecodesIndependentBytePatterns(PcmSampleEncoding encoding, string hex)
     {
         var bytes = Convert.FromHexString(hex);
@@ -164,7 +165,7 @@ public sealed class PcmStreamAudioSourceTests
     public async Task EmptyRangeAndBorrowedStreamKeepOwnershipExplicit()
     {
         using var stream = new PcmTestStream(new byte[] { 0 });
-        var source = new PcmStreamAudioSource(stream, 8000, 1, PcmSampleEncoding.Unsigned8, 0, leaveOpen: true);
+        var source = new PcmStreamAudioSource(stream, 8000, 1, PcmSampleEncoding.Unsigned8, 0, true);
         Assert.Equal(0, await source.ReadAsync(new float[1], TestContext.Current.CancellationToken));
         Assert.Equal(0, stream.ReadCalls);
         await source.DisposeAsync();
@@ -180,9 +181,9 @@ public sealed class PcmStreamAudioSourceTests
         var stream = new PcmTestStream(Convert.FromHexString("004000C000800040")) { MaximumReadBytes = 3 };
         AudioWaveformEnvelope? final = null;
         await foreach (var envelope in AudioWaveformGenerator.GenerateAsync(_ =>
-            ValueTask.FromResult<IAudioSource>(new PcmStreamAudioSource(stream, 1000, 2,
-                PcmSampleEncoding.Signed16LittleEndian, 8)), new AudioWaveformOptions(2, 1),
-            TestContext.Current.CancellationToken)) final = envelope;
+                               ValueTask.FromResult<IAudioSource>(new PcmStreamAudioSource(stream, 1000, 2,
+                                   PcmSampleEncoding.Signed16LittleEndian, 8)), new AudioWaveformOptions(2, 1),
+                           TestContext.Current.CancellationToken)) final = envelope;
         Assert.NotNull(final);
         Assert.True(final.IsFinal);
         Assert.Equal(2, final.TotalFrames);

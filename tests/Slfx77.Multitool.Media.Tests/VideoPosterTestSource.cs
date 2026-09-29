@@ -17,18 +17,23 @@ internal sealed class VideoPosterTestSource : IVideoSource
         _release = release;
     }
 
-    /// <summary>Allows seeking so a zero seek count proves that the poster helper leaves positioning to its caller.</summary>
-    public bool CanSeek => true;
-    /// <summary>Provides a known duration without requiring the helper to consult it.</summary>
-    public TimeSpan? Duration => TimeSpan.FromMinutes(1);
     /// <summary>Gets the number of decoder reads.</summary>
     public int ReadCount { get; private set; }
+
     /// <summary>Gets the number of requested seeks.</summary>
     public int SeekCount { get; private set; }
+
     /// <summary>Gets the number of source disposal calls.</summary>
     public int DisposeCount { get; private set; }
+
     /// <summary>Gets the exact cancellation token passed to the most recent read.</summary>
     public CancellationToken LastReadToken { get; private set; }
+
+    /// <summary>Allows seeking so a zero seek count proves that the poster helper leaves positioning to its caller.</summary>
+    public bool CanSeek => true;
+
+    /// <summary>Provides a known duration without requiring the helper to consult it.</summary>
+    public TimeSpan? Duration => TimeSpan.FromMinutes(1);
 
     /// <summary>Records one read and returns the callback's borrowed frame without adding cancellation behavior.</summary>
     /// <param name="cancellationToken">The token forwarded by the poster helper.</param>
@@ -62,6 +67,8 @@ internal sealed class VideoPosterTestSource : IVideoSource
     /// <summary>Places an image at a nonzero presentation time so tests do not rely on timestamp zero.</summary>
     /// <param name="image">The synthetic borrowed image.</param>
     /// <returns>A frame whose pixels belong to the test decoder.</returns>
-    public static VideoFrame Frame(DecodedImage image) =>
-        new(image, TimeSpan.FromSeconds(17), TimeSpan.FromMilliseconds(40));
+    public static VideoFrame Frame(DecodedImage image)
+    {
+        return new VideoFrame(image, TimeSpan.FromSeconds(17), TimeSpan.FromMilliseconds(40));
+    }
 }

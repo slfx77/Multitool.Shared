@@ -8,8 +8,13 @@ namespace Slfx77.Multitool.Media.Models;
 /// <param name="UndefinedVectorVertexCount">Referenced vertices without a finite nonzero transformed direction.</param>
 /// <param name="FirstAffectedVertexIndex">The first failing original vertex index, or -1 when none failed.</param>
 /// <remarks>Counts exclude unused vertices and repeated indices. Any failure zeros the entire draw's normal buffer.</remarks>
-public readonly record struct SceneNormalDiagnostic(SceneNormalStatus Status, int ReferencedVertexCount,
-    int SingularVertexCount, int IllConditionedVertexCount, int UndefinedVectorVertexCount, int FirstAffectedVertexIndex)
+public readonly record struct SceneNormalDiagnostic(
+    SceneNormalStatus Status,
+    int ReferencedVertexCount,
+    int SingularVertexCount,
+    int IllConditionedVertexCount,
+    int UndefinedVectorVertexCount,
+    int FirstAffectedVertexIndex)
 {
     /// <summary>The number of distinct referenced vertices that made this lit draw undefined.</summary>
     public int AffectedVertexCount => SingularVertexCount + IllConditionedVertexCount + UndefinedVectorVertexCount;

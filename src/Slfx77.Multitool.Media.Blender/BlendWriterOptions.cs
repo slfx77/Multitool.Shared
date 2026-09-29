@@ -1,15 +1,21 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Collections.ObjectModel;
 using System.Globalization;
 
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>The Blender writer's validated option bag: an explicit executable path, a job memory ceiling and a deadline.</summary>
-/// <param name="ExplicitBlenderPath">The normalized fully qualified <c>blender</c> selection, or null to use the shared settings and discovery.</param>
+/// <param name="ExplicitBlenderPath">
+///     The normalized fully qualified <c>blender</c> selection, or null to use the shared
+///     settings and discovery.
+/// </param>
 /// <param name="JobMemoryLimitBytes">The positive Blender job memory ceiling in bytes.</param>
 /// <param name="JobTimeout">The positive whole-run deadline.</param>
-/// <remarks>Keys are the CLI names without dashes: <c>blender</c>, <c>blender-memory</c> (GiB, decimal, at most 1024)
-/// and <c>blender-timeout</c> (minutes, decimal, at most 1440). Numbers are parsed with the invariant culture.</remarks>
+/// <remarks>
+///     Keys are the CLI names without dashes: <c>blender</c>, <c>blender-memory</c> (GiB, decimal, at most 1024)
+///     and <c>blender-timeout</c> (minutes, decimal, at most 1440). Numbers are parsed with the invariant culture.
+/// </remarks>
 internal sealed record BlendWriterOptions(string? ExplicitBlenderPath, long JobMemoryLimitBytes, TimeSpan JobTimeout)
 {
     /// <summary>The option key naming the Blender executable or its installation directory.</summary>
@@ -48,7 +54,10 @@ internal sealed record BlendWriterOptions(string? ExplicitBlenderPath, long JobM
     /// <param name="bag">The borrowed immutable option bag.</param>
     /// <returns>The validated options with defaults applied for absent keys.</returns>
     /// <exception cref="ArgumentNullException">The bag is null.</exception>
-    /// <exception cref="ArgumentException">A key is unknown, a path is not fully qualified, or a number is malformed or out of range.</exception>
+    /// <exception cref="ArgumentException">
+    ///     A key is unknown, a path is not fully qualified, or a number is malformed or out of
+    ///     range.
+    /// </exception>
     public static BlendWriterOptions Parse(IReadOnlyDictionary<string, string> bag)
     {
         ArgumentNullException.ThrowIfNull(bag);
@@ -76,6 +85,7 @@ internal sealed record BlendWriterOptions(string? ExplicitBlenderPath, long JobM
                     throw new ArgumentException($"The Blender writer does not accept the option '{key}'.", nameof(bag));
             }
         }
+
         var bytes = (long)Math.Round(memory * BytesPerGibibyte);
         if (bytes <= 0)
             throw new ArgumentException($"The option '{MemoryKey}' must select at least one byte.", nameof(bag));
@@ -118,7 +128,8 @@ internal sealed record BlendWriterOptions(string? ExplicitBlenderPath, long JobM
         }
         catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            throw new ArgumentException($"The option '{BlenderKey}' is not a valid path: {error.Message}", nameof(value), error);
+            throw new ArgumentException($"The option '{BlenderKey}' is not a valid path: {error.Message}",
+                nameof(value), error);
         }
     }
 
@@ -133,7 +144,8 @@ internal sealed record BlendWriterOptions(string? ExplicitBlenderPath, long JobM
         if (!double.TryParse(value, NumberStyle, CultureInfo.InvariantCulture, out var parsed) ||
             !double.IsFinite(parsed) || parsed <= 0 || parsed > maximum)
             throw new ArgumentException(
-                FormattableString.Invariant($"The option '{key}' must be a decimal number greater than zero and at most {maximum}."),
+                FormattableString.Invariant(
+                    $"The option '{key}' must be a decimal number greater than zero and at most {maximum}."),
                 nameof(value));
         return parsed;
     }

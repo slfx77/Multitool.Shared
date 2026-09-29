@@ -6,25 +6,28 @@ using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.WinUI.Localization;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Browsing;
 
 /// <summary>Clears an application's stored thumbnail artwork from a retained native workflow control.</summary>
-/// <remarks>Initialize, invoke and dispose on the owning UI thread. Storage runs on a background worker;
-/// construction and initialization perform no disk access. The caller retains ownership of the cache and
-/// localization controller. Disposal cancels and drains accepted work before the window releases its services.</remarks>
-[WinRT.GeneratedWinRTExposedType]
+/// <remarks>
+///     Initialize, invoke and dispose on the owning UI thread. Storage runs on a background worker;
+///     construction and initialization perform no disk access. The caller retains ownership of the cache and
+///     localization controller. Disposal cancels and drains accepted work before the window releases its services.
+/// </remarks>
+[GeneratedWinRTExposedType]
 public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposable
 {
     private readonly Button _clear = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
-    private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
     private readonly CancellationTokenSource _lifetime = new();
-    private ApplicationThumbnailCache? _cache;
-    private LocalizationController? _localization;
+    private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
     private string? _automationId;
-    private Task _pending = Task.CompletedTask;
-    private Task? _disposeTask;
+    private ApplicationThumbnailCache? _cache;
     private bool _disposed;
+    private Task? _disposeTask;
+    private LocalizationController? _localization;
+    private Task _pending = Task.CompletedTask;
 
     /// <summary>Creates a theme-styled button and inline status without opening thumbnail storage.</summary>
     public ThumbnailCacheControl()
@@ -36,6 +39,20 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
         AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
         _clear.Click += OnClearClick;
         IsEnabled = false;
+    }
+
+    /// <summary>Disables input immediately, cancels accepted work and drains it once.</summary>
+    /// <returns>The retained retirement task; repeated calls await the same completion.</returns>
+    /// <exception cref="InvalidOperationException">Called off the owning UI thread.</exception>
+    /// <exception cref="AggregateException">One or more cleanup operations failed; accepted work was still drained.</exception>
+    public ValueTask DisposeAsync()
+    {
+        VerifyThread();
+        if (_disposeTask is not null) return new ValueTask(_disposeTask);
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _disposeTask = completion.Task;
+        _ = CompleteDisposalAsync(completion);
+        return new ValueTask(_disposeTask);
     }
 
     /// <summary>Reports storage failures for application diagnostics while the inline status remains localized.</summary>
@@ -61,7 +78,8 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
         if (_cache is not null)
         {
             if (ReferenceEquals(_cache, cache) && ReferenceEquals(_localization, localization)
-                && string.Equals(_automationId, automationId, StringComparison.Ordinal)) return;
+                                               && string.Equals(_automationId, automationId, StringComparison.Ordinal))
+                return;
             throw new InvalidOperationException("The thumbnail cache control already has different bindings.");
         }
 
@@ -80,8 +98,10 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
     /// <returns>The active clear task; repeated calls during that operation return the same task.</returns>
     /// <exception cref="InvalidOperationException">The control is uninitialized or called off its owning UI thread.</exception>
     /// <exception cref="ObjectDisposedException">The control has retired.</exception>
-    /// <remarks>Storage failures produce inline status and <see cref="Failed"/> diagnostics. Disposal cancels
-    /// pending storage admission and waits for any synchronous filesystem operation already in progress.</remarks>
+    /// <remarks>
+    ///     Storage failures produce inline status and <see cref="Failed" /> diagnostics. Disposal cancels
+    ///     pending storage admission and waits for any synchronous filesystem operation already in progress.
+    /// </remarks>
     public Task ClearAsync()
     {
         VerifyThread();
@@ -148,8 +168,14 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
     private async void OnClearClick(object sender, RoutedEventArgs args)
     {
         if (_disposed) return;
-        try { await ClearAsync(); }
-        catch (Exception error) { ReportFailure(error); }
+        try
+        {
+            await ClearAsync();
+        }
+        catch (Exception error)
+        {
+            ReportFailure(error);
+        }
     }
 
     /// <summary>Reports one retained failure without allowing a diagnostic observer to break native event dispatch.</summary>
@@ -158,8 +184,14 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
     {
         if (_disposed) return;
         Debug.WriteLine(error);
-        try { Failed?.Invoke(this, error); }
-        catch (Exception observerError) { Debug.WriteLine(observerError); }
+        try
+        {
+            Failed?.Invoke(this, error);
+        }
+        catch (Exception observerError)
+        {
+            Debug.WriteLine(observerError);
+        }
     }
 
     /// <summary>Rebinds inline status so language changes translate the last result without repeating storage work.</summary>
@@ -182,20 +214,6 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
         var localization = _localization!;
         localization.Bind(target, property,
             catalog => SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString(key));
-    }
-
-    /// <summary>Disables input immediately, cancels accepted work and drains it once.</summary>
-    /// <returns>The retained retirement task; repeated calls await the same completion.</returns>
-    /// <exception cref="InvalidOperationException">Called off the owning UI thread.</exception>
-    /// <exception cref="AggregateException">One or more cleanup operations failed; accepted work was still drained.</exception>
-    public ValueTask DisposeAsync()
-    {
-        VerifyThread();
-        if (_disposeTask is not null) return new(_disposeTask);
-        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        _disposeTask = completion.Task;
-        _ = CompleteDisposalAsync(completion);
-        return new(_disposeTask);
     }
 
     /// <summary>Shares one retirement completion even when native property changes reenter disposal.</summary>
@@ -238,12 +256,21 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
             AttemptCleanup(() => localization.SetRaw(_status, AutomationProperties.NameProperty,
                 AutomationProperties.GetName(_status)), failures);
         }
+
         AttemptCleanup(_lifetime.Cancel, failures);
-        try { await _pending; }
-        catch (Exception error) { failures.Add(error); }
+        try
+        {
+            await _pending;
+        }
+        catch (Exception error)
+        {
+            failures.Add(error);
+        }
+
         AttemptCleanup(_lifetime.Dispose, failures);
         if (failures.Count != 0)
-            throw new AggregateException("Thumbnail cache control cleanup failed after accepted work drained.", failures);
+            throw new AggregateException("Thumbnail cache control cleanup failed after accepted work drained.",
+                failures);
     }
 
     /// <summary>Retains a cleanup failure while allowing later cleanup and worker drainage to continue.</summary>
@@ -251,8 +278,14 @@ public sealed partial class ThumbnailCacheControl : UserControl, IAsyncDisposabl
     /// <param name="failures">The ordered failures reported after all retirement work completes.</param>
     private static void AttemptCleanup(Action cleanup, List<Exception> failures)
     {
-        try { cleanup(); }
-        catch (Exception error) { failures.Add(error); }
+        try
+        {
+            cleanup();
+        }
+        catch (Exception error)
+        {
+            failures.Add(error);
+        }
     }
 
     /// <summary>Rejects cross-thread access before reading or changing native controls and their operation state.</summary>

@@ -50,7 +50,7 @@ public sealed class NativeSceneCameraInputOptionsTests
     [Fact]
     public void TheWorldUpAxisIsNormalised()
     {
-        Assert.Equal(new Vector3(0f, 1f, 0f), Options(worldUp: new Vector3(0f, 12f, 0f)).WorldUp);
+        Assert.Equal(new Vector3(0f, 1f, 0f), Options(new Vector3(0f, 12f, 0f)).WorldUp);
     }
 
     [Theory]
@@ -61,7 +61,7 @@ public sealed class NativeSceneCameraInputOptionsTests
     {
         // The private copy of the scaled normalisation is what makes these work; Vector3.Normalize
         // returns NaN at the top of the range and divides by zero at the bottom.
-        Assert.Equal(1f, Options(worldUp: new Vector3(magnitude, magnitude, 0f)).WorldUp.Length(), 5);
+        Assert.Equal(1f, Options(new Vector3(magnitude, magnitude, 0f)).WorldUp.Length(), 5);
     }
 
     [Theory]
@@ -70,7 +70,7 @@ public sealed class NativeSceneCameraInputOptionsTests
     [InlineData(float.PositiveInfinity, 0f, 0f)]
     public void AZeroOrNonfiniteWorldUpIsRefused(float x, float y, float z)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => Options(worldUp: new Vector3(x, y, z)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Options(new Vector3(x, y, z)));
     }
 
     [Theory]

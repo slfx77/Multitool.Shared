@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>Retains source reflection-culling semantics without claiming the importer implements them.</summary>

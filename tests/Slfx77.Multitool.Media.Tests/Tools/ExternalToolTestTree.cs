@@ -13,6 +13,17 @@ internal sealed class ExternalToolTestTree : IDisposable
     /// <summary>Gets a fresh store instance pointing at this test's isolated settings file.</summary>
     internal ExternalToolSettings Settings => new(Path.Combine(Root, "external-tools.json"));
 
+    /// <summary>Removes only this instance's generated tree after verifying its temporary-root containment.</summary>
+    public void Dispose()
+    {
+        var relative = Path.GetRelativePath(Path.GetFullPath(Path.GetTempPath()), Root);
+        Assert.False(Path.IsPathRooted(relative));
+        Assert.StartsWith("multitool-tool-locator-", relative, StringComparison.Ordinal);
+        Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
+        Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
+        if (Directory.Exists(Root)) Directory.Delete(Root, true);
+    }
+
     /// <summary>Writes an inert candidate and grants Unix execute permission so discovery can inspect it.</summary>
     internal string CreateExecutable(string directory, string name = "tool.exe")
     {
@@ -29,18 +40,8 @@ internal sealed class ExternalToolTestTree : IDisposable
     {
         var relative = Path.GetRelativePath(Root, executable);
         Assert.False(Path.IsPathRooted(relative));
-        Assert.False(relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal));
+        Assert.False(relative == ".." ||
+                     relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal));
         return Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(executable)!, version)).FullName;
-    }
-
-    /// <summary>Removes only this instance's generated tree after verifying its temporary-root containment.</summary>
-    public void Dispose()
-    {
-        var relative = Path.GetRelativePath(Path.GetFullPath(Path.GetTempPath()), Root);
-        Assert.False(Path.IsPathRooted(relative));
-        Assert.StartsWith("multitool-tool-locator-", relative, StringComparison.Ordinal);
-        Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        if (Directory.Exists(Root)) Directory.Delete(Root, recursive: true);
     }
 }

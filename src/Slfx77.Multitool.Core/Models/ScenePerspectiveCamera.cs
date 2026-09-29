@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains an authored perspective projection without imposing interactive viewer limits.</summary>
@@ -24,12 +25,16 @@ public sealed record ScenePerspectiveCamera
 
     /// <summary>The full vertical field of view in radians; unusual positive authored angles remain exact.</summary>
     public double VerticalFieldOfViewRadians { get; }
+
     /// <summary>The positive near clipping distance in source units.</summary>
     public double NearPlane { get; }
+
     /// <summary>The farther clipping distance, or null for an infinite projection.</summary>
     public double? FarPlane { get; }
+
     /// <summary>The positive width-to-height ratio, or null for a viewport-dependent ratio.</summary>
     public double? AspectRatio { get; }
+
     /// <summary>Exact object-shaped lens metadata, independent of the camera's metadata.</summary>
     public string? ExtrasJson { get; }
 }

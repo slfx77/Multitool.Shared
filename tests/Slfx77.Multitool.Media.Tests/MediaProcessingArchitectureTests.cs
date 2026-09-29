@@ -21,7 +21,8 @@ public sealed class MediaProcessingArchitectureTests
         Assert.Equal("Slfx77.Multitool.Media.Processing", assembly.GetName().Name);
         Assert.All(ProcessTypes, type => Assert.Same(assembly, type.Assembly));
         Assert.DoesNotContain(assembly.GetReferencedAssemblies(), dependency =>
-            dependency.Name is "Slfx77.Multitool.Media" or "Slfx77.Multitool.Media.Blender" or "SharpGLTF.Core" or "SixLabors.ImageSharp");
+            dependency.Name is "Slfx77.Multitool.Media" or "Slfx77.Multitool.Media.Blender" or "SharpGLTF.Core"
+                or "SixLabors.ImageSharp");
     }
 
     /// <summary>The former defining assembly forwards all six public process types to the single new implementation.</summary>
@@ -32,6 +33,6 @@ public sealed class MediaProcessingArchitectureTests
         var forwarded = media.GetForwardedTypes();
         Assert.All(ProcessTypes, type => Assert.Contains(type, forwarded));
         foreach (var type in ProcessTypes)
-            Assert.Same(type, Type.GetType($"{type.FullName}, {media.FullName}", throwOnError: true));
+            Assert.Same(type, Type.GetType($"{type.FullName}, {media.FullName}", true));
     }
 }

@@ -5,8 +5,10 @@ public enum SceneVertexColorSource
 {
     /// <summary>Vertex RGB does not modulate a material term; alpha interpretation is independent.</summary>
     Ignore,
+
     /// <summary>Vertex RGB supplies the emissive term.</summary>
     Emissive,
+
     /// <summary>Vertex RGB supplies the ambient and diffuse terms.</summary>
     AmbientDiffuse
 }

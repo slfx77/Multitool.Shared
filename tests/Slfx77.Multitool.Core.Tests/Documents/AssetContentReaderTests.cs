@@ -9,7 +9,10 @@ namespace Slfx77.Multitool.Core.Tests.Documents;
 /// <summary>Exercises bounded original-byte access, complete identities and asynchronous source ownership.</summary>
 public sealed class AssetContentReaderTests
 {
-    /// <summary>Constructor rejection retains the caller's lease; a successful reader opens only the exact occurrence and seeks a virtual multi-gigabyte input.</summary>
+    /// <summary>
+    ///     Constructor rejection retains the caller's lease; a successful reader opens only the exact occurrence and
+    ///     seeks a virtual multi-gigabyte input.
+    /// </summary>
     [Fact]
     public async Task LazyExactOccurrenceReadDoesNotMaterializeInterveningBytes()
     {
@@ -20,7 +23,8 @@ public sealed class AssetContentReaderTests
         await using var session = new BrowserSession();
         await session.ReplaceAsync(source, TestContext.Current.CancellationToken);
         var lease = session.AcquireCurrent()!;
-        Assert.Throws<ArgumentException>(() => new AssetContentReader(lease, new AssetReference("foreign", "same.bin"), length));
+        Assert.Throws<ArgumentException>(() =>
+            new AssetContentReader(lease, new AssetReference("foreign", "same.bin"), length));
         Assert.Throws<ArgumentOutOfRangeException>(() => new AssetContentReader(lease, reference, -1));
         Assert.Empty(source.Streams);
         await using var reader = new AssetContentReader(lease, reference, length);
@@ -42,7 +46,10 @@ public sealed class AssetContentReaderTests
         Assert.Equal(1, source.Disposals);
     }
 
-    /// <summary>Forward-only positioning uses bounded short reads, reuses forward progress and reopens only for backward movement.</summary>
+    /// <summary>
+    ///     Forward-only positioning uses bounded short reads, reuses forward progress and reopens only for backward
+    ///     movement.
+    /// </summary>
     [Fact]
     public async Task ForwardOnlyReplayKeepsOwnedPagesAndBoundedRequests()
     {
@@ -65,11 +72,15 @@ public sealed class AssetContentReaderTests
         Assert.Equal(2, source.Streams.Count);
         Assert.Equal(1, first.Disposals);
         Assert.Equal(19, source.Streams[1].BytesRead);
-        Assert.All(source.Streams, stream => Assert.InRange(stream.MaximumRequested, 1, AssetContentReader.MaximumReadBytes));
+        Assert.All(source.Streams,
+            stream => Assert.InRange(stream.MaximumRequested, 1, AssetContentReader.MaximumReadBytes));
         Assert.Equal(original, retained.Bytes.ToArray());
     }
 
-    /// <summary>Search copies a queued mutable pattern and finds the first overlapping match spanning the 64 KiB read boundary.</summary>
+    /// <summary>
+    ///     Search copies a queued mutable pattern and finds the first overlapping match spanning the 64 KiB read
+    ///     boundary.
+    /// </summary>
     [Fact]
     public async Task QueuedSearchCopiesPatternAndPreservesCrossBufferOverlap()
     {
@@ -78,28 +89,38 @@ public sealed class AssetContentReaderTests
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var reference = new AssetReference("search", "payload");
         var source = new AssetContentReadTestSource(reference, token =>
-            new AssetContentReadTestStream(bytes.Length, position => bytes[(int)position], true, token) { ReadGate = gate.Task });
+            new AssetContentReadTestStream(bytes.Length, position => bytes[(int)position], true, token)
+                { ReadGate = gate.Task });
         await using var session = new BrowserSession();
         await session.ReplaceAsync(source, TestContext.Current.CancellationToken);
         await using var reader = new AssetContentReader(session.AcquireCurrent()!, reference, bytes.Length);
         var initial = reader.ReadAsync(0, 1, TestContext.Current.CancellationToken);
         try
         {
-            await Assert.Single(source.Streams).ReadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            await Assert.Single(source.Streams).ReadStarted.Task
+                .WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
             var pattern = Encoding.ASCII.GetBytes("ABABAC");
             var search = reader.FindAsync(pattern, 0, TestContext.Current.CancellationToken);
             pattern.AsSpan().Fill((byte)'Z');
             gate.TrySetResult();
             await initial;
             Assert.Equal(65_532L, await search);
-            Assert.Equal(65_538L, await reader.FindAsync(Encoding.ASCII.GetBytes("ABABAC"), 65_533, TestContext.Current.CancellationToken));
+            Assert.Equal(65_538L,
+                await reader.FindAsync(Encoding.ASCII.GetBytes("ABABAC"), 65_533,
+                    TestContext.Current.CancellationToken));
             Assert.Null(await reader.FindAsync(pattern, 0, TestContext.Current.CancellationToken));
             Assert.InRange(Assert.Single(source.Streams).MaximumRequested, 1, AssetContentReader.MaximumReadBytes);
         }
-        finally { gate.TrySetResult(); }
+        finally
+        {
+            gate.TrySetResult();
+        }
     }
 
-    /// <summary>Replacement cancels queued work immediately but reader disposal waits for an admitted decoder-like read before retiring its stream and source lease.</summary>
+    /// <summary>
+    ///     Replacement cancels queued work immediately but reader disposal waits for an admitted decoder-like read before
+    ///     retiring its stream and source lease.
+    /// </summary>
     [Fact]
     public async Task ReplacementAndDisposalDrainHeldReadBeforeReleasingSource()
     {
@@ -107,7 +128,7 @@ public sealed class AssetContentReaderTests
         var reference = new AssetReference("retired", "payload");
         var source = new AssetContentReadTestSource(reference, token =>
             new AssetContentReadTestStream(32, ByteAt, false, token)
-            { ReadGate = gate.Task, DrainGateAfterCancellation = true });
+                { ReadGate = gate.Task, DrainGateAfterCancellation = true });
         await using var session = new BrowserSession();
         await session.ReplaceAsync(source, TestContext.Current.CancellationToken);
         await using var reader = new AssetContentReader(session.AcquireCurrent()!, reference, 32);
@@ -133,7 +154,10 @@ public sealed class AssetContentReaderTests
             Assert.Equal(1, source.Disposals);
             Assert.True(reader.SourceCancellation.IsCancellationRequested);
         }
-        finally { gate.TrySetResult(); }
+        finally
+        {
+            gate.TrySetResult();
+        }
     }
 
     /// <summary>A canceled read invalidates the mutable cursor and the next caller receives a fresh independent stream.</summary>
@@ -145,7 +169,7 @@ public sealed class AssetContentReaderTests
         var reference = new AssetReference("cancel-call", "payload");
         var source = new AssetContentReadTestSource(reference, token =>
             new AssetContentReadTestStream(32, ByteAt, false, token)
-            { ReadGate = ++opens == 1 ? gate.Task : null, DrainGateAfterCancellation = true });
+                { ReadGate = ++opens == 1 ? gate.Task : null, DrainGateAfterCancellation = true });
         await using var session = new BrowserSession();
         await session.ReplaceAsync(source, TestContext.Current.CancellationToken);
         await using var reader = new AssetContentReader(session.AcquireCurrent()!, reference, 32);
@@ -153,7 +177,8 @@ public sealed class AssetContentReaderTests
         var pending = reader.ReadAsync(0, 1, call.Token);
         try
         {
-            await Assert.Single(source.Streams).ReadStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            await Assert.Single(source.Streams).ReadStarted.Task
+                .WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
             await call.CancelAsync();
             gate.TrySetResult();
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
@@ -164,7 +189,10 @@ public sealed class AssetContentReaderTests
             Assert.False(reader.SourceCancellation.IsCancellationRequested);
             Assert.Equal(0, source.Disposals);
         }
-        finally { gate.TrySetResult(); }
+        finally
+        {
+            gate.TrySetResult();
+        }
     }
 
     /// <summary>Canceling a completed call cannot cancel the opening token retained by the cached source stream.</summary>
@@ -172,7 +200,8 @@ public sealed class AssetContentReaderTests
     public async Task LateSuccessfulCallCancellationDoesNotPoisonCachedStream()
     {
         var reference = new AssetReference("late-cancel", "payload");
-        var source = new AssetContentReadTestSource(reference, token => new AssetContentReadTestStream(32, ByteAt, false, token));
+        var source = new AssetContentReadTestSource(reference,
+            token => new AssetContentReadTestStream(32, ByteAt, false, token));
         await using var session = new BrowserSession();
         await session.ReplaceAsync(source, TestContext.Current.CancellationToken);
         await using var reader = new AssetContentReader(session.AcquireCurrent()!, reference, 32);
@@ -200,7 +229,8 @@ public sealed class AssetContentReaderTests
         await Assert.ThrowsAsync<IOException>(() => reader.DisposeAsync().AsTask());
         Assert.Equal(0, source.Disposals);
         Assert.Equal(1, Assert.Single(source.Streams).Disposals);
-        await Assert.ThrowsAsync<ObjectDisposedException>(() => reader.ReadAsync(0, 1, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ObjectDisposedException>(() =>
+            reader.ReadAsync(0, 1, TestContext.Current.CancellationToken));
         await reader.DisposeAsync();
         Assert.Equal(1, source.Disposals);
         Assert.Equal(2, source.Streams[0].Disposals);
@@ -214,15 +244,22 @@ public sealed class AssetContentReaderTests
     public async Task InvalidBoundsAndPrematureEndCannotProducePartialSuccess()
     {
         var reference = new AssetReference("short", "payload");
-        var source = new AssetContentReadTestSource(reference, token => new AssetContentReadTestStream(3, ByteAt, true, token));
+        var source =
+            new AssetContentReadTestSource(reference, token => new AssetContentReadTestStream(3, ByteAt, true, token));
         await using var session = new BrowserSession();
         await session.ReplaceAsync(source, TestContext.Current.CancellationToken);
         await using var reader = new AssetContentReader(session.AcquireCurrent()!, reference, 8);
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => reader.ReadAsync(-1, 1, TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => reader.ReadAsync(9, 1, TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => reader.ReadAsync(0, AssetContentReader.MaximumReadBytes + 1, TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => reader.FindAsync(ReadOnlyMemory<byte>.Empty, 0, TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => reader.FindAsync(new byte[AssetContentReader.MaximumPatternBytes + 1], 0, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            reader.ReadAsync(-1, 1, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            reader.ReadAsync(9, 1, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            reader.ReadAsync(0, AssetContentReader.MaximumReadBytes + 1, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            reader.FindAsync(ReadOnlyMemory<byte>.Empty, 0, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            reader.FindAsync(new byte[AssetContentReader.MaximumPatternBytes + 1], 0,
+                TestContext.Current.CancellationToken));
         Assert.Empty(source.Streams);
         await Assert.ThrowsAsync<IOException>(() => reader.ReadAsync(0, 8, TestContext.Current.CancellationToken));
         var recovered = await reader.ReadAsync(0, 3, TestContext.Current.CancellationToken);
@@ -238,5 +275,8 @@ public sealed class AssetContentReaderTests
     /// <summary>Generates a deterministic byte using the full original offset without allocating an input.</summary>
     /// <param name="offset">The original virtual offset.</param>
     /// <returns>A repeating non-power-of-two byte sequence.</returns>
-    private static byte ByteAt(long offset) => (byte)(offset % 251);
+    private static byte ByteAt(long offset)
+    {
+        return (byte)(offset % 251);
+    }
 }

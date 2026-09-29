@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models;
@@ -10,8 +11,12 @@ namespace Slfx77.Multitool.Media.Models;
 /// <param name="SourceLayerIndex">The original source layer ordinal, or minus one when the property has no source map.</param>
 /// <param name="Role">The independent sampled role, when the property consumes a material map.</param>
 /// <param name="Binding">The exact pre-resource-remap portable binding, or null for an unmapped factor.</param>
-internal sealed record ModelGltfPropertyMaterialProof(int Width, int FirstChannel,
-    SceneTextureLayerProjection Projection, int SourceLayerIndex, SceneTextureLayerRole? Role,
+internal sealed record ModelGltfPropertyMaterialProof(
+    int Width,
+    int FirstChannel,
+    SceneTextureLayerProjection Projection,
+    int SourceLayerIndex,
+    SceneTextureLayerRole? Role,
     SceneTextureBinding? Binding)
 {
     /// <summary>Returns affine coefficients for one property-local source component.</summary>

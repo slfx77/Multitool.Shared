@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Drives one typed material, texture-layer or visibility property with an immutable numeric curve.</summary>
@@ -21,17 +22,23 @@ public sealed class ScenePropertyTrack
         SourcePolicy = sourcePolicy;
     }
 
+    /// <summary>The exact property identity, including the texture-layer occurrence when applicable.</summary>
+    public ScenePropertyTarget Target { get; }
+
+    /// <summary>The immutable numeric curve, independent of the target's presentation or rendering backend.</summary>
+    public SceneCurve Curve { get; }
+
+    /// <summary>The optional controller clock applied after the containing clip clock.</summary>
+    public SceneAnimationClock? Clock { get; }
+
+    /// <summary>The original track policy, separate from runtime layer weights.</summary>
+    public SceneAnimationTrackSourcePolicy? SourcePolicy { get; }
+
     /// <summary>Retargets the property while sharing its immutable curve and source declarations.</summary>
     /// <param name="target">The rebased property identity in the composed document.</param>
     /// <returns>A track with the supplied target and unchanged curve, clock and source policy.</returns>
-    internal ScenePropertyTrack WithTarget(ScenePropertyTarget target) => new(target, Curve, Clock, SourcePolicy);
-
-    /// <summary>The exact property identity, including the texture-layer occurrence when applicable.</summary>
-    public ScenePropertyTarget Target { get; }
-    /// <summary>The immutable numeric curve, independent of the target's presentation or rendering backend.</summary>
-    public SceneCurve Curve { get; }
-    /// <summary>The optional controller clock applied after the containing clip clock.</summary>
-    public SceneAnimationClock? Clock { get; }
-    /// <summary>The original track policy, separate from runtime layer weights.</summary>
-    public SceneAnimationTrackSourcePolicy? SourcePolicy { get; }
+    internal ScenePropertyTrack WithTarget(ScenePropertyTarget target)
+    {
+        return new ScenePropertyTrack(target, Curve, Clock, SourcePolicy);
+    }
 }

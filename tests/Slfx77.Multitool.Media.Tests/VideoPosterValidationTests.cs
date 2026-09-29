@@ -11,7 +11,8 @@ public sealed class VideoPosterValidationTests
     [Fact]
     public async Task NullSourceIsRejected()
     {
-        var error = await Assert.ThrowsAsync<ArgumentNullException>(() => VideoPoster.ReadFirstAsync(null!, 1, 1).AsTask());
+        var error = await Assert.ThrowsAsync<ArgumentNullException>(() =>
+            VideoPoster.ReadFirstAsync(null!, 1, 1).AsTask());
 
         Assert.Equal("source", error.ParamName);
     }
@@ -31,7 +32,8 @@ public sealed class VideoPosterValidationTests
     {
         var source = new VideoPosterTestSource(static _ => null);
 
-        var error = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => VideoPoster.ReadFirstAsync(source, width, height).AsTask());
+        var error = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            VideoPoster.ReadFirstAsync(source, width, height).AsTask());
 
         Assert.Equal(parameter, error.ParamName);
         Assert.Equal(0, source.ReadCount);

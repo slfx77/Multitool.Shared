@@ -74,20 +74,30 @@ public sealed class SceneGltfAdditiveTests
     /// <param name="source">The immutable fixture.</param>
     /// <param name="intent">The production export policy.</param>
     /// <returns>The separately decoded exported graph.</returns>
-    private static ModelRoot RoundTrip(ModelDocument source, GltfExportIntent intent) =>
-        ModelRoot.ParseGLB(GltfExporter.Encode(SceneGltfBuilder.Build(source, intent,
+    private static ModelRoot RoundTrip(ModelDocument source, GltfExportIntent intent)
+    {
+        return ModelRoot.ParseGLB(GltfExporter.Encode(SceneGltfBuilder.Build(source, intent,
             TestContext.Current.CancellationToken), TestContext.Current.CancellationToken));
+    }
 
     /// <summary>Creates one real triangle using the exact material policy and source extras under test.</summary>
     /// <param name="mode">The source alpha policy.</param>
     /// <param name="extras">Immutable source material metadata.</param>
     /// <returns>A complete small scene suitable for normal GLB encoding.</returns>
-    private static ModelDocument Document(SceneAlphaMode mode, string extras) =>
-        new("fixture", "additive", [new SceneDefinition("scene", [0])],
+    private static ModelDocument Document(SceneAlphaMode mode, string extras)
+    {
+        return new ModelDocument("fixture", "additive", [new SceneDefinition("scene", [0])],
             [new SceneNode("instance", Matrix4x4.Identity, meshIndex: 0)],
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle",
-                [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                 new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                 new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], materialIndex: 0)])],
-            materials: [new SceneMaterial("particle", Color, alphaMode: mode, doubleSided: true, extrasJson: extras)]);
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle",
+                    [
+                        new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                        new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                        new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                    ], [0, 1, 2], 0)
+                ])
+            ],
+            [new SceneMaterial("particle", Color, alphaMode: mode, doubleSided: true, extrasJson: extras)]);
+    }
 }

@@ -119,7 +119,8 @@ public sealed class PackedPixelDecoderTests
         var source = RedSource.ToArray();
         var token = TestContext.Current.CancellationToken;
         var first = PackedPixelDecoder.Decode(source, 1, 1, 1, 1, RedOnlyShifts, RedOnlyBits, cancellationToken: token);
-        var second = PackedPixelDecoder.Decode(source, 1, 1, 1, 1, RedOnlyShifts, RedOnlyBits, cancellationToken: token);
+        var second =
+            PackedPixelDecoder.Decode(source, 1, 1, 1, 1, RedOnlyShifts, RedOnlyBits, cancellationToken: token);
         Assert.Equal(RedSource, source);
         Assert.False(first.Pixels.Equals(second.Pixels));
         source[0] = 0;

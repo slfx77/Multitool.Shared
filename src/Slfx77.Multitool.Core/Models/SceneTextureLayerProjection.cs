@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Recognizes exact independent sampled-channel factors without duplicating source layer equations.</summary>
-/// <remarks>Consumed channels use identity swizzles and replacement or modulation without active clamps.
-/// The proof applies to arbitrary source factors; the static material summary separately admits clamps
-/// known to be inactive at its fixed rest factor. Pixel conversion and complete material admission remain separate.</remarks>
+/// <remarks>
+///     Consumed channels use identity swizzles and replacement or modulation without active clamps.
+///     The proof applies to arbitrary source factors; the static material summary separately admits clamps
+///     known to be inactive at its fixed rest factor. Pixel conversion and complete material admission remain separate.
+/// </remarks>
 public readonly struct SceneTextureLayerProjection
 {
     private readonly SceneTextureLayerComponentProjection _red;
@@ -53,7 +56,7 @@ public readonly struct SceneTextureLayerProjection
     {
         ValidateMask(consumedChannels);
         var identity = new SceneTextureLayerComponentProjection(true, 1);
-        return new(consumedChannels, identity, identity, identity, identity);
+        return new SceneTextureLayerProjection(consumedChannels, identity, identity, identity, identity);
     }
 
     /// <summary>Proves a single layer's affine scalar factors independently of any material's current values.</summary>
@@ -63,9 +66,12 @@ public readonly struct SceneTextureLayerProjection
     /// <returns>False for consumed clamps, nonidentity selectors or unrecognized equations.</returns>
     /// <exception cref="ArgumentNullException">The layer is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The mask is empty or contains unsupported bits.</exception>
-    /// <remarks>Multiplying two finite Float32 coefficients is exact in binary64, including signed and subnormal products.
-    /// Applying the result to an animated value still requires independent rounding and range certification.</remarks>
-    public static bool TryCreate(SceneTextureLayer layer, int consumedChannels, out SceneTextureLayerProjection projection)
+    /// <remarks>
+    ///     Multiplying two finite Float32 coefficients is exact in binary64, including signed and subnormal products.
+    ///     Applying the result to an animated value still requires independent rounding and range certification.
+    /// </remarks>
+    public static bool TryCreate(SceneTextureLayer layer, int consumedChannels,
+        out SceneTextureLayerProjection projection)
     {
         ArgumentNullException.ThrowIfNull(layer);
         ValidateMask(consumedChannels);
@@ -80,9 +86,11 @@ public readonly struct SceneTextureLayerProjection
             if (equation.Clamp || !IsIdentitySwizzle(layer.Swizzle, channel) ||
                 !TrySourceParticipation(equation, channel, out var usesSource)) return false;
             var multiplier = Component(layer.Constant, channel) * Component(layer.ResultScale, channel);
-            components[channel] = new(usesSource, multiplier);
+            components[channel] = new SceneTextureLayerComponentProjection(usesSource, multiplier);
         }
-        projection = new(consumedChannels, components[0], components[1], components[2], components[3]);
+
+        projection = new SceneTextureLayerProjection(consumedChannels, components[0], components[1], components[2],
+            components[3]);
         return true;
     }
 
@@ -101,23 +109,27 @@ public readonly struct SceneTextureLayerProjection
             usesSource = false;
             return true;
         }
-        return IsFactor(equation.SourceFactor, channel, 0, 1, SceneBlendInput.DestinationColor) &&
-                   IsFactor(equation.DestinationFactor, channel, 0, 0, SceneBlendInput.Zero) ||
-               IsFactor(equation.SourceFactor, channel, 0, 0, SceneBlendInput.Zero) &&
-                   IsFactor(equation.DestinationFactor, channel, 0, 1, SceneBlendInput.SourceColor);
+
+        return (IsFactor(equation.SourceFactor, channel, 0, 1, SceneBlendInput.DestinationColor) &&
+                IsFactor(equation.DestinationFactor, channel, 0, 0, SceneBlendInput.Zero)) ||
+               (IsFactor(equation.SourceFactor, channel, 0, 0, SceneBlendInput.Zero) &&
+                IsFactor(equation.DestinationFactor, channel, 0, 1, SceneBlendInput.SourceColor));
     }
 
     /// <summary>Recognizes identity only for the consumed channel without inspecting irrelevant selectors.</summary>
     /// <param name="swizzle">The retained RGBA source selectors.</param>
     /// <param name="channel">The already bounded consumed RGBA index.</param>
     /// <returns>Whether the selected texture component is unchanged.</returns>
-    internal static bool IsIdentitySwizzle(SceneTextureSwizzle swizzle, int channel) => channel switch
+    internal static bool IsIdentitySwizzle(SceneTextureSwizzle swizzle, int channel)
     {
-        0 => swizzle.Red == SceneTextureChannel.Red,
-        1 => swizzle.Green == SceneTextureChannel.Green,
-        2 => swizzle.Blue == SceneTextureChannel.Blue,
-        _ => swizzle.Alpha == SceneTextureChannel.Alpha
-    };
+        return channel switch
+        {
+            0 => swizzle.Red == SceneTextureChannel.Red,
+            1 => swizzle.Green == SceneTextureChannel.Green,
+            2 => swizzle.Blue == SceneTextureChannel.Blue,
+            _ => swizzle.Alpha == SceneTextureChannel.Alpha
+        };
+    }
 
     /// <summary>Matches one exact coefficient and selector, including alpha's equivalent color-component spelling.</summary>
     /// <param name="term">The retained affine blend term.</param>
@@ -126,17 +138,24 @@ public readonly struct SceneTextureLayerProjection
     /// <param name="scale">The required input multiplier.</param>
     /// <param name="input">The required selector when its multiplier is nonzero.</param>
     /// <returns>Whether all consumed coefficients and the active selector match.</returns>
-    private static bool IsFactor(SceneBlendTerm term, int channel, double constant, double scale, SceneBlendInput input) =>
-        Component(term.Constant, channel) == constant && Component(term.Scale, channel) == scale &&
-        (scale == 0 || term.Input == input || channel == 3 &&
-            (input == SceneBlendInput.SourceColor && term.Input == SceneBlendInput.SourceAlpha ||
-             input == SceneBlendInput.DestinationColor && term.Input == SceneBlendInput.DestinationAlpha));
+    private static bool IsFactor(SceneBlendTerm term, int channel, double constant, double scale, SceneBlendInput input)
+    {
+        return Component(term.Constant, channel) == constant && Component(term.Scale, channel) == scale &&
+               (scale == 0 || term.Input == input || (channel == 3 &&
+                                                      ((input == SceneBlendInput.SourceColor &&
+                                                        term.Input == SceneBlendInput.SourceAlpha) ||
+                                                       (input == SceneBlendInput.DestinationColor &&
+                                                        term.Input == SceneBlendInput.DestinationAlpha))));
+    }
 
     /// <summary>Reads a retained Float32 coefficient exactly into the binary64 multiplication domain.</summary>
     /// <param name="value">The original RGBA coefficients.</param>
     /// <param name="channel">The bounded RGBA index.</param>
     /// <returns>The selected coefficient without rounding.</returns>
-    private static double Component(Vector4 value, int channel) => SceneBlendTerm.GetComponent(value, channel);
+    private static double Component(Vector4 value, int channel)
+    {
+        return SceneBlendTerm.GetComponent(value, channel);
+    }
 
     /// <summary>Rejects empty or out-of-domain channel masks before inspecting source equations.</summary>
     /// <param name="mask">The requested RGBA bit mask.</param>

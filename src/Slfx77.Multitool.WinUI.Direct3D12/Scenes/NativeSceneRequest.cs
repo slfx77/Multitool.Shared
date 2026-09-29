@@ -4,19 +4,21 @@ using Slfx77.Multitool.WinUI.Rendering;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Retains one request's preparation, native dependents and failed cleanup owners.</summary>
-/// <remarks>The containing UI controller registers this owner before starting preparation or mounting
-/// its viewport. Retirement drains preparation and releases the source only after native retirement.
-/// Failed owners remain reachable from this request; a faulted retirement is not a successful release.</remarks>
+/// <remarks>
+///     The containing UI controller registers this owner before starting preparation or mounting
+///     its viewport. Retirement drains preparation and releases the source only after native retirement.
+///     Failed owners remain reachable from this request; a faulted retirement is not a successful release.
+/// </remarks>
 internal sealed class NativeSceneRequest : IAsyncDisposable
 {
-    private readonly OwnedPreparation<PreparedScene> _preparation = new();
     private readonly CancellationTokenSource _cancellation;
-    private readonly CancellationToken _token;
-    private readonly object _failureGate = new();
     private readonly HashSet<Exception> _cleanupFailures = new(ReferenceEqualityComparer.Instance);
+    private readonly object _failureGate = new();
+    private readonly OwnedPreparation<PreparedScene> _preparation = new();
     private readonly int _thread = Environment.CurrentManagedThreadId;
-    private bool _started;
+    private readonly CancellationToken _token;
     private Task? _retirement;
+    private bool _started;
 
     /// <summary>Creates a separately cancellable owner without acquiring an input or native resource.</summary>
     /// <param name="identity">Positive controller-local request identity; names and paths are never compared.</param>
@@ -31,27 +33,59 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
 
     /// <summary>Gets the exact identity within the owning control's request domain.</summary>
     internal long Identity { get; }
+
     /// <summary>Gets the retained source/request token, safe to observe after its registration owner is disposed.</summary>
     internal CancellationToken Token => _token;
+
     /// <summary>Gets whether retirement has started and new work is rejected.</summary>
     internal bool IsRetiring { get; private set; }
+
     /// <summary>Gets whether complete source/native retirement finished successfully.</summary>
     internal bool IsRetired { get; private set; }
+
     /// <summary>Gets the adopted source, retained through any incomplete native cleanup.</summary>
     internal PreparedScene? Prepared { get; private set; }
+
     /// <summary>Gets the exclusively owned inner viewport once created.</summary>
     internal NativeViewport? Viewport { get; private set; }
+
     /// <summary>Gets the renderer owned through the viewport session, or directly before Configure succeeds.</summary>
     internal ScenePlaybackRenderer? Playback { get; private set; }
+
     /// <summary>Gets retained cleanup failure count independently of ordinary decoding failures.</summary>
-    internal int CleanupFailureCount { get { lock (_failureGate) return _cleanupFailures.Count; } }
+    internal int CleanupFailureCount
+    {
+        get
+        {
+            lock (_failureGate) return _cleanupFailures.Count;
+        }
+    }
+
+    /// <summary>Publishes one retirement task before cancellation callbacks or native cleanup can reenter.</summary>
+    /// <returns>The same tracked operation for repeated calls, including its retained cleanup failures.</returns>
+    /// <remarks>
+    ///     Call before the window destroys its native handle. A faulted task retains this request's
+    ///     graph and does not automatically retry a failed native or source release.
+    /// </remarks>
+    public ValueTask DisposeAsync()
+    {
+        VerifyAccess();
+        if (_retirement is not null) return new ValueTask(_retirement);
+        IsRetiring = true;
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _retirement = completion.Task;
+        _ = RetireAsync(completion);
+        return new ValueTask(completion.Task);
+    }
 
     /// <summary>Prepares and adopts one exact input while registering factory cleanup failures before stale suppression.</summary>
     /// <param name="acquire">Acquires, normalizes and transfers one new owned input inside its invocation.</param>
     /// <param name="options">Explicit CPU/image budgets and normal conditioning policy.</param>
     /// <returns>True only after this still-current request takes ownership of a complete prepared source.</returns>
-    /// <remarks>The adoption callback performs only an ownership assignment. Native/UI activation is a
-    /// subsequent controller operation outside OwnedPreparation's lock.</remarks>
+    /// <remarks>
+    ///     The adoption callback performs only an ownership assignment. Native/UI activation is a
+    ///     subsequent controller operation outside OwnedPreparation's lock.
+    /// </remarks>
     internal async Task<bool> PrepareAsync(Func<CancellationToken, Task<NativeSceneInput>> acquire,
         NativeScenePreparationOptions options)
     {
@@ -65,7 +99,10 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
         {
             return await _preparation.RunAsync(async token =>
             {
-                try { return await PreparedScene.CreateAsync(acquire, options, token); }
+                try
+                {
+                    return await PreparedScene.CreateAsync(acquire, options, token);
+                }
                 catch (NativeSceneCleanupException failure)
                 {
                     // This registration must happen before OwnedPreparation may suppress a stale factory exception.
@@ -107,7 +144,8 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
         _token.ThrowIfCancellationRequested();
         if (Viewport is null || Playback is null || Viewport.Session is not null)
             throw new InvalidOperationException("The native scene request has no unconfigured viewport.");
-        Viewport.Configure(graphics.ForPanel(Viewport.Panel, FormattableString.Invariant($"scene-request-{Identity}")), Playback);
+        Viewport.Configure(graphics.ForPanel(Viewport.Panel, FormattableString.Invariant($"scene-request-{Identity}")),
+            Playback);
     }
 
     /// <summary>Registers a cleanup error while preserving any typed failed input/source graph it contains.</summary>
@@ -118,21 +156,6 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
         lock (_failureGate) _cleanupFailures.Add(failure);
     }
 
-    /// <summary>Publishes one retirement task before cancellation callbacks or native cleanup can reenter.</summary>
-    /// <returns>The same tracked operation for repeated calls, including its retained cleanup failures.</returns>
-    /// <remarks>Call before the window destroys its native handle. A faulted task retains this request's
-    /// graph and does not automatically retry a failed native or source release.</remarks>
-    public ValueTask DisposeAsync()
-    {
-        VerifyAccess();
-        if (_retirement is not null) return new ValueTask(_retirement);
-        IsRetiring = true;
-        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        _retirement = completion.Task;
-        _ = RetireAsync(completion);
-        return new ValueTask(completion.Task);
-    }
-
     /// <summary>Drains independent preparation and then releases the source only after every native dependent retires.</summary>
     /// <param name="completion">The already registered retirement operation.</param>
     private async Task RetireAsync(TaskCompletionSource completion)
@@ -140,8 +163,15 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
         var nativeRetired = false;
         try
         {
-            try { _cancellation.Cancel(); }
-            catch (Exception failure) { RetainCleanupFailure(failure); }
+            try
+            {
+                _cancellation.Cancel();
+            }
+            catch (Exception failure)
+            {
+                RetainCleanupFailure(failure);
+            }
+
             try
             {
                 if (Viewport is not null)
@@ -149,23 +179,44 @@ internal sealed class NativeSceneRequest : IAsyncDisposable
                     Viewport.Dispose();
                     var session = Viewport.Session;
                     if (session is not null && (!session.IsRetired || session.IsOperating ||
-                        session.CleanupPending || session.RetirementPending || session.Surface is not null || session.Graphics is not null))
-                        throw new InvalidOperationException("Native scene retirement remains incomplete; its source stays retained.");
+                                                session.CleanupPending || session.RetirementPending ||
+                                                session.Surface is not null || session.Graphics is not null))
+                        throw new InvalidOperationException(
+                            "Native scene retirement remains incomplete; its source stays retained.");
                 }
+
                 // Configure transfers ownership when it creates a session. Before that point the request owns the renderer directly.
                 if (Viewport?.Session is null) Playback?.Dispose();
                 nativeRetired = true;
             }
-            catch (Exception failure) { RetainCleanupFailure(failure); }
+            catch (Exception failure)
+            {
+                RetainCleanupFailure(failure);
+            }
 
-            try { await _preparation.DisposeAsync(); }
-            catch (Exception failure) { RetainCleanupFailure(failure); }
+            try
+            {
+                await _preparation.DisposeAsync();
+            }
+            catch (Exception failure)
+            {
+                RetainCleanupFailure(failure);
+            }
+
             VerifyAccess();
             if (nativeRetired && Prepared is { } prepared)
             {
-                try { await prepared.DisposeAsync(); Prepared = null; }
-                catch (Exception failure) { RetainCleanupFailure(failure); }
+                try
+                {
+                    await prepared.DisposeAsync();
+                    Prepared = null;
+                }
+                catch (Exception failure)
+                {
+                    RetainCleanupFailure(failure);
+                }
             }
+
             _cancellation.Dispose();
             Exception[] failures;
             lock (_failureGate) failures = [.. _cleanupFailures];

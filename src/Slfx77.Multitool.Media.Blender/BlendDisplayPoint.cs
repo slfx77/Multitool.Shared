@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>One point of the display-blend domain, every coordinate a display-encoded value in [0, 1].</summary>

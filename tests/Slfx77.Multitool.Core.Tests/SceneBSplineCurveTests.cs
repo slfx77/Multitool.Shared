@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Xunit;
 
@@ -29,12 +30,16 @@ public sealed class SceneBSplineCurveTests
             Assert.Equal(1 + 3 * t, output[2], 5);
             Assert.Equal(99, output[3]);
         }
+
         curve.Sample(4, output, TestContext.Current.CancellationToken);
         Assert.Equal(1, output[0]);
         Assert.Equal(4, curve.ControlPointCount);
     }
 
-    /// <summary>Five cubic controls use the interior uniform knot; endpoint controls remain exact and replay does not accumulate samples.</summary>
+    /// <summary>
+    ///     Five cubic controls use the interior uniform knot; endpoint controls remain exact and replay does not
+    ///     accumulate samples.
+    /// </summary>
     [Fact]
     public void InteriorUniformKnotAndEndpointsPreserveSourceControls()
     {
@@ -52,6 +57,7 @@ public sealed class SceneBSplineCurveTests
             curve.Sample(time, output, TestContext.Current.CancellationToken);
             Assert.Equal(0, output[0]);
         }
+
         Assert.Equal(InteriorControls, curve.ControlPoints);
     }
 
@@ -68,15 +74,21 @@ public sealed class SceneBSplineCurveTests
     {
         var curve = new SceneBSplineCurve(degree, 1, -2, 2, [0, 0, 8]);
         var output = new float[1];
-        foreach (var (time, expected) in new[] { (-3f, 0f), (-2f, 0f), (-1f, quarter), (0f, middle),
-                     (1f, threeQuarters), (2f, 8f), (3f, 8f) })
+        foreach (var (time, expected) in new[]
+                 {
+                     (-3f, 0f), (-2f, 0f), (-1f, quarter), (0f, middle),
+                     (1f, threeQuarters), (2f, 8f), (3f, 8f)
+                 })
         {
             curve.Sample(time, output, TestContext.Current.CancellationToken);
             Assert.Equal(expected, output[0], 5);
         }
     }
 
-    /// <summary>Degree zero changes control at the uniform knot instead of treating every degree-zero curve as globally constant.</summary>
+    /// <summary>
+    ///     Degree zero changes control at the uniform knot instead of treating every degree-zero curve as globally
+    ///     constant.
+    /// </summary>
     [Fact]
     public void DegreeZeroSelectsTheControlAtTheCurrentUniformInterval()
     {
@@ -90,7 +102,10 @@ public sealed class SceneBSplineCurveTests
         Assert.Equal(10, output[0]);
     }
 
-    /// <summary>Compact controls preserve signed-short bits and use the donor's unsaturated Float32 division, multiplier and bias rule.</summary>
+    /// <summary>
+    ///     Compact controls preserve signed-short bits and use the donor's unsaturated Float32 division, multiplier and
+    ///     bias rule.
+    /// </summary>
     [Fact]
     public void CompactDecodePreservesNegativeEndpointAndSourceEncoding()
     {
@@ -114,7 +129,10 @@ public sealed class SceneBSplineCurveTests
         Assert.Throws<NotSupportedException>(() => ((IList<short>)curve.QuantizedControlPoints)[0] = 7);
     }
 
-    /// <summary>One quantization pair applies independently to every vector component and preserves signed or zero multipliers.</summary>
+    /// <summary>
+    ///     One quantization pair applies independently to every vector component and preserves signed or zero
+    ///     multipliers.
+    /// </summary>
     [Fact]
     public void CompactVectorUsesOneExactChannelQuantizationPair()
     {
@@ -130,7 +148,10 @@ public sealed class SceneBSplineCurveTests
         Assert.Equal(BitConverter.SingleToInt32Bits(-0.0f), BitConverter.SingleToInt32Bits(zero.Multiplier!.Value));
     }
 
-    /// <summary>Generic quaternion components remain unnormalized and preserve authored opposing signs for their consumer to interpret.</summary>
+    /// <summary>
+    ///     Generic quaternion components remain unnormalized and preserve authored opposing signs for their consumer to
+    ///     interpret.
+    /// </summary>
     [Fact]
     public void ComponentSamplingDoesNotNormalizeOrReorientQuaternions()
     {
@@ -152,7 +173,10 @@ public sealed class SceneBSplineCurveTests
         Assert.Equal(new float[4], output);
     }
 
-    /// <summary>Extremely wide and tiny finite source intervals use double parameterization without overflow or division underflow.</summary>
+    /// <summary>
+    ///     Extremely wide and tiny finite source intervals use double parameterization without overflow or division
+    ///     underflow.
+    /// </summary>
     [Fact]
     public void FiniteIntervalExtremesRemainUsable()
     {
@@ -175,8 +199,10 @@ public sealed class SceneBSplineCurveTests
         float[] output = [7, 8, 9, 10];
         Assert.Throws<OperationCanceledException>(() => curve.Sample(.5f, output, new CancellationToken(true)));
         foreach (var invalid in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
-            Assert.Throws<ArgumentOutOfRangeException>(() => curve.Sample(invalid, output, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => curve.Sample(.5f, output.AsSpan(0, 2), TestContext.Current.CancellationToken));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                curve.Sample(invalid, output, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            curve.Sample(.5f, output.AsSpan(0, 2), TestContext.Current.CancellationToken));
         Assert.Equal(UntouchedDestination, output);
     }
 
@@ -184,7 +210,7 @@ public sealed class SceneBSplineCurveTests
     [Fact]
     public void InvalidSourcePayloadsAreRejectedWithoutCoercion()
     {
-        Assert.Throws<ArgumentNullException>(() => new SceneBSplineCurve(0, 1, 0, 1, (IEnumerable<float>)null!));
+        Assert.Throws<ArgumentNullException>(() => new SceneBSplineCurve(0, 1, 0, 1, null!));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBSplineCurve(4, 1, 0, 1, new float[5]));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBSplineCurve(-1, 1, 0, 1, new float[4]));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBSplineCurve(0, 0, 0, 1, new float[4]));
@@ -198,9 +224,12 @@ public sealed class SceneBSplineCurveTests
             Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBSplineCurve(0, 1, invalid, 1, new float[1]));
             Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBSplineCurve(0, 1, 0, invalid, new float[1]));
             Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBSplineCurve(0, 1, 0, 1, new[] { invalid }));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBSplineCurve(0, 1, 0, 1, new short[1], invalid, 1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBSplineCurve(0, 1, 0, 1, new short[1], 1, invalid));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new SceneBSplineCurve(0, 1, 0, 1, new short[1], invalid, 1));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new SceneBSplineCurve(0, 1, 0, 1, new short[1], 1, invalid));
         }
+
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBSplineCurve(0, 1, 0, 1,
             [short.MaxValue], float.MaxValue, float.MaxValue));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBSplineCurve(0, 1, 0, 1,

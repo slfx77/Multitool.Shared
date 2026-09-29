@@ -9,7 +9,10 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Exercises portable reproducible camera state, exact numeric round trips and strict bounded JSON admission.</summary>
 public sealed class SceneCaptureStateTests
 {
-    /// <summary>Both projection families retain exact saved basis components, roll, dimensions, lighting and independent times.</summary>
+    /// <summary>
+    ///     Both projection families retain exact saved basis components, roll, dimensions, lighting and independent
+    ///     times.
+    /// </summary>
     /// <param name="perspective">Whether to exercise a perspective lens or a rolled orthographic view.</param>
     [Theory]
     [InlineData(true)]
@@ -49,10 +52,16 @@ public sealed class SceneCaptureStateTests
             Assert.Equal(expected, actual);
             Assert.Equal(.125f, SceneCaptureStateJson.FromJson(actual).ClipTimeSeconds);
         }
-        finally { CultureInfo.CurrentCulture = previous; }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
     }
 
-    /// <summary>JSON requires every versioned field and rejects unknown fields instead of ignoring possibly meaningful options.</summary>
+    /// <summary>
+    ///     JSON requires every versioned field and rejects unknown fields instead of ignoring possibly meaningful
+    ///     options.
+    /// </summary>
     [Fact]
     public void MissingUnknownAndDuplicateFieldsRejectAtEveryObjectLevel()
     {
@@ -60,10 +69,17 @@ public sealed class SceneCaptureStateTests
         var missing = JsonNode.Parse(json)!.AsObject();
         missing.Remove("clipIndex");
         Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(missing.ToJsonString()));
-        Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(json.Replace("\"version\":1", "\"version\":1,\"version\":1", StringComparison.Ordinal)));
-        Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(json.Replace("\"camera\":{", "\"camera\":{\"position\":[0,0,0],", StringComparison.Ordinal)));
-        Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(json.Replace("\"lens\":{", "\"lens\":{\"kind\":\"perspective\",", StringComparison.Ordinal)));
-        Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(json.Replace("\"version\":1", "\"version\":1,\"sourcePath\":\"ignored\"", StringComparison.Ordinal)));
+        Assert.Throws<FormatException>(() =>
+            SceneCaptureStateJson.FromJson(json.Replace("\"version\":1", "\"version\":1,\"version\":1",
+                StringComparison.Ordinal)));
+        Assert.Throws<FormatException>(() =>
+            SceneCaptureStateJson.FromJson(json.Replace("\"camera\":{", "\"camera\":{\"position\":[0,0,0],",
+                StringComparison.Ordinal)));
+        Assert.Throws<FormatException>(() =>
+            SceneCaptureStateJson.FromJson(json.Replace("\"lens\":{", "\"lens\":{\"kind\":\"perspective\",",
+                StringComparison.Ordinal)));
+        Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(json.Replace("\"version\":1",
+            "\"version\":1,\"sourcePath\":\"ignored\"", StringComparison.Ordinal)));
     }
 
     /// <summary>Numeric shape and domain failures are consistently exposed as format errors to portable callers.</summary>
@@ -108,9 +124,12 @@ public sealed class SceneCaptureStateTests
         var camera = JsonNode.Parse(SceneCaptureStateJson.ToJson(Create()))!;
         camera["camera"]!["right"] = new JsonArray(0, 0, 0);
         Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(camera.ToJsonString()));
-        Assert.Throws<ArgumentOutOfRangeException>(() => CameraPose.FromBasis(Vector3.Zero, -Vector3.UnitZ, -Vector3.UnitX, Vector3.UnitY));
-        Assert.Throws<ArgumentOutOfRangeException>(() => CameraPose.FromBasis(Vector3.Zero, -Vector3.UnitZ * 2, Vector3.UnitX, Vector3.UnitY));
-        Assert.Throws<ArgumentOutOfRangeException>(() => CameraPose.FromBasis(Vector3.Zero, -Vector3.UnitZ, Vector3.UnitX, Vector3.UnitX));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            CameraPose.FromBasis(Vector3.Zero, -Vector3.UnitZ, -Vector3.UnitX, Vector3.UnitY));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            CameraPose.FromBasis(Vector3.Zero, -Vector3.UnitZ * 2, Vector3.UnitX, Vector3.UnitY));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            CameraPose.FromBasis(Vector3.Zero, -Vector3.UnitZ, Vector3.UnitX, Vector3.UnitX));
     }
 
     /// <summary>Parsing includes whitespace in its UTF-8 budget and checks encoded bytes before inspecting unknown fields.</summary>
@@ -149,7 +168,8 @@ public sealed class SceneCaptureStateTests
     public void PixelPayloadUsesCheckedBoundedDimensions()
     {
         var state = Create();
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneCaptureState(0, 16384, 16384, state.Camera, state.Lens,
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneCaptureState(0, 16384, 16384, state.Camera,
+            state.Lens,
             state.Background, state.LightDirection, state.Ambient, 1, false, null, 0, 0));
         var exact = new SceneCaptureState(0, 8192, 8192, state.Camera, state.Lens,
             state.Background, state.LightDirection, state.Ambient, 1, false, null, 0, 0);
@@ -159,9 +179,15 @@ public sealed class SceneCaptureStateTests
     /// <summary>Builds a rolled, non-axis-aligned camera whose rounded basis exposes accidental renormalization.</summary>
     /// <param name="perspective">The lens family to exercise.</param>
     /// <returns>A complete capture with distinct clip-local and absolute scene times.</returns>
-    private static SceneCaptureState Create(bool perspective = true) => new(3, 640, 480,
-        new CameraPose(new Vector3(1.2345f, -6.7f, 89.123f), new Vector3(.31234f, -.73456f, .91357f), new Vector3(.7123f, .6123f, -.1123f)),
-        perspective ? CameraLens.Perspective(1.1234f, .03125f, 5432.1f) : CameraLens.Orthographic(17.125f, .03125f, 5432.1f),
-        new Vector3(.0123f, .2345f, .3456f), Vector3.Normalize(new Vector3(.123f, .456f, .789f)),
-        new Vector3(.1f, .2f, .3f), .75f, true, 5, .125f, 123456.125);
+    private static SceneCaptureState Create(bool perspective = true)
+    {
+        return new SceneCaptureState(3, 640, 480,
+            new CameraPose(new Vector3(1.2345f, -6.7f, 89.123f), new Vector3(.31234f, -.73456f, .91357f),
+                new Vector3(.7123f, .6123f, -.1123f)),
+            perspective
+                ? CameraLens.Perspective(1.1234f, .03125f, 5432.1f)
+                : CameraLens.Orthographic(17.125f, .03125f, 5432.1f),
+            new Vector3(.0123f, .2345f, .3456f), Vector3.Normalize(new Vector3(.123f, .456f, .789f)),
+            new Vector3(.1f, .2f, .3f), .75f, true, 5, .125f, 123456.125);
+    }
 }

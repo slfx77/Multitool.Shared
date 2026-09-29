@@ -4,16 +4,18 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Publishes absolute scene positions and their corresponding normal results as one complete sample.</summary>
-/// <remarks>The owned evaluators are private so exposed result workspaces cannot be resampled independently.
-/// Use each workspace sequentially, including all reads. Interpolation and layer blending belong
-/// to the pose evaluator; this owner adds coherent normal publication without looping or rendering.</remarks>
+/// <remarks>
+///     The owned evaluators are private so exposed result workspaces cannot be resampled independently.
+///     Use each workspace sequentially, including all reads. Interpolation and layer blending belong
+///     to the pose evaluator; this owner adds coherent normal publication without looping or rendering.
+/// </remarks>
 public sealed class SceneSampleEvaluator
 {
-    private readonly ScenePoseEvaluator _poses;
-    private readonly SceneNormalEvaluator _normals;
-
     /// <summary>The default combined payload limit for both complete pose/normal pairs: 512 MiB.</summary>
     public const long DefaultMaxBufferBytes = 512L * 1024 * 1024;
+
+    private readonly SceneNormalEvaluator _normals;
+    private readonly ScenePoseEvaluator _poses;
 
     /// <summary>Validates the retained document and prepares private evaluators with an explicit normal policy.</summary>
     /// <param name="document">Owned immutable source with exact node, scene, primitive and clip indices.</param>
@@ -41,12 +43,17 @@ public sealed class SceneSampleEvaluator
     /// <param name="sceneIndex">Exact source scene selecting the draw-instance domain.</param>
     /// <param name="cancellationToken">Cancellation checked during each component's preflight and allocation.</param>
     /// <returns>A workspace requiring a successful rest or clip evaluation before accessing its active pair.</returns>
-    public SceneSampleWorkspace CreateWorkspace(int sceneIndex, CancellationToken cancellationToken = default) =>
-        CreateWorkspace(sceneIndex, DefaultMaxBufferBytes, cancellationToken);
+    public SceneSampleWorkspace CreateWorkspace(int sceneIndex, CancellationToken cancellationToken = default)
+    {
+        return CreateWorkspace(sceneIndex, DefaultMaxBufferBytes, cancellationToken);
+    }
 
     /// <summary>Reserves half the total budget for each identical pair and bounds every component before allocation.</summary>
     /// <param name="sceneIndex">Exact source scene; the position evaluator still retains the complete source forest.</param>
-    /// <param name="maxBufferBytes">Nonnegative combined limit for both pose and normal pairs; existing component exclusions apply.</param>
+    /// <param name="maxBufferBytes">
+    ///     Nonnegative combined limit for both pose and normal pairs; existing component exclusions
+    ///     apply.
+    /// </param>
     /// <param name="cancellationToken">Cancellation checked before, between and after component allocations.</param>
     /// <param name="maximumAnimationLayers">Optional simultaneous-layer capacity; null uses the source clip count.</param>
     /// <returns>A workspace reporting the sum of all four component payloads.</returns>
@@ -54,12 +61,15 @@ public sealed class SceneSampleEvaluator
     /// <exception cref="InvalidOperationException">The complete paired payload exceeds the budget.</exception>
     /// <exception cref="OverflowException">A component payload is not representable.</exception>
     /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
-    /// <remarks>Each component preflights its own domain before allocating. The first pair establishes exact
-    /// payload counts within half the budget; those exact counts bound the second pair. No sampled data is
-    /// published during allocation. Numeric pose payload excludes headers; normal payload includes its
-    /// masks, diagnostic arrays and reference slots, but excludes headers and borrowed source storage.</remarks>
+    /// <remarks>
+    ///     Each component preflights its own domain before allocating. The first pair establishes exact
+    ///     payload counts within half the budget; those exact counts bound the second pair. No sampled data is
+    ///     published during allocation. Numeric pose payload excludes headers; normal payload includes its
+    ///     masks, diagnostic arrays and reference slots, but excludes headers and borrowed source storage.
+    /// </remarks>
     [SuppressMessage("Design", "CA1068:CancellationToken parameters must come last",
-        Justification = "The published positional order is retained for existing callers; the optional layer capacity follows the token.")]
+        Justification =
+            "The published positional order is retained for existing callers; the optional layer capacity follows the token.")]
     public SceneSampleWorkspace CreateWorkspace(int sceneIndex, long maxBufferBytes,
         CancellationToken cancellationToken = default, int? maximumAnimationLayers = null)
     {
@@ -67,10 +77,12 @@ public sealed class SceneSampleEvaluator
         cancellationToken.ThrowIfCancellationRequested();
         var pairBudget = maxBufferBytes / 2;
         var firstPose = _poses.CreateWorkspace(sceneIndex, pairBudget, cancellationToken, maximumAnimationLayers);
-        var firstNormals = _normals.CreateWorkspace(firstPose, pairBudget - firstPose.BufferByteCount, cancellationToken);
+        var firstNormals =
+            _normals.CreateWorkspace(firstPose, pairBudget - firstPose.BufferByteCount, cancellationToken);
         var bytes = checked(2 * checked(firstPose.BufferByteCount + firstNormals.BufferByteCount));
         cancellationToken.ThrowIfCancellationRequested();
-        var secondPose = _poses.CreateWorkspace(sceneIndex, firstPose.BufferByteCount, cancellationToken, maximumAnimationLayers);
+        var secondPose = _poses.CreateWorkspace(sceneIndex, firstPose.BufferByteCount, cancellationToken,
+            maximumAnimationLayers);
         var secondNormals = _normals.CreateWorkspace(secondPose, firstNormals.BufferByteCount, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneSampleWorkspace(this, firstPose, firstNormals, secondPose, secondNormals, bytes);
@@ -84,8 +96,10 @@ public sealed class SceneSampleEvaluator
     /// <exception cref="ArithmeticException">Position composition or deformation is non-finite.</exception>
     /// <exception cref="OverflowException">A component version or the sample revision is exhausted.</exception>
     /// <exception cref="OperationCanceledException">Sampling was canceled; the active pair is unchanged.</exception>
-    public void EvaluateRest(SceneSampleWorkspace workspace, CancellationToken cancellationToken = default) =>
+    public void EvaluateRest(SceneSampleWorkspace workspace, CancellationToken cancellationToken = default)
+    {
         Evaluate(workspace, null, 0, 0, cancellationToken);
+    }
 
     /// <summary>Stages one exact clip at an absolute time without looping or authored-duration clamping.</summary>
     /// <param name="workspace">Workspace created by this exact sample evaluator.</param>
@@ -99,8 +113,10 @@ public sealed class SceneSampleEvaluator
     /// <exception cref="OverflowException">A component version or the sample revision is exhausted.</exception>
     /// <exception cref="OperationCanceledException">Sampling was canceled; the active pair is unchanged.</exception>
     public void EvaluateClip(SceneSampleWorkspace workspace, int clipIndex, float absoluteSeconds,
-        CancellationToken cancellationToken = default) =>
+        CancellationToken cancellationToken = default)
+    {
         EvaluateClip(workspace, clipIndex, absoluteSeconds, absoluteSeconds, cancellationToken);
+    }
 
     /// <summary>Publishes clip-local geometry, its normals and an independent presentation clock as one complete sample.</summary>
     /// <param name="workspace">Workspace created by this exact sample evaluator.</param>
@@ -117,9 +133,12 @@ public sealed class SceneSampleEvaluator
     public void EvaluateClip(SceneSampleWorkspace workspace, int clipIndex, float absoluteSeconds,
         double presentationSeconds, CancellationToken cancellationToken = default)
     {
-        if ((uint)clipIndex >= (uint)Document.Animations.Count) throw new ArgumentOutOfRangeException(nameof(clipIndex));
-        if (!float.IsFinite(absoluteSeconds) || absoluteSeconds < 0) throw new ArgumentOutOfRangeException(nameof(absoluteSeconds));
-        if (!double.IsFinite(presentationSeconds) || presentationSeconds < 0) throw new ArgumentOutOfRangeException(nameof(presentationSeconds));
+        if ((uint)clipIndex >= (uint)Document.Animations.Count)
+            throw new ArgumentOutOfRangeException(nameof(clipIndex));
+        if (!float.IsFinite(absoluteSeconds) || absoluteSeconds < 0)
+            throw new ArgumentOutOfRangeException(nameof(absoluteSeconds));
+        if (!double.IsFinite(presentationSeconds) || presentationSeconds < 0)
+            throw new ArgumentOutOfRangeException(nameof(presentationSeconds));
         Evaluate(workspace, clipIndex, absoluteSeconds, presentationSeconds, cancellationToken);
     }
 
@@ -159,7 +178,8 @@ public sealed class SceneSampleEvaluator
         try
         {
             if (layers is not null) _poses.EvaluateLayers(working.Pose, layers, presentationSeconds, cancellationToken);
-            else if (clipIndex is { } index) _poses.EvaluateClip(working.Pose, index, seconds, presentationSeconds, cancellationToken);
+            else if (clipIndex is { } index)
+                _poses.EvaluateClip(working.Pose, index, seconds, presentationSeconds, cancellationToken);
             else _poses.EvaluateRest(working.Pose, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             _normals.Evaluate(working.Pose, working.Normals, cancellationToken);

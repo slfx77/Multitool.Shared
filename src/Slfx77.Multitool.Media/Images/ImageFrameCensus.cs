@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats;
@@ -6,21 +7,23 @@ using SixLabors.ImageSharp.Formats;
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Counts bounded container frame headers without decompressing or retaining encoded payloads.</summary>
-/// <remarks>ImageSharp 3.1.12 omits PNG frame metadata, counts WebP animation-loop chunks and reads the
-/// complete TIFF directory chain before applying MaxFrames. This census supplies explicit prefix limits;
-/// all pixel decoding and animation compositing remain in ImageSharp.</remarks>
+/// <remarks>
+///     ImageSharp 3.1.12 omits PNG frame metadata, counts WebP animation-loop chunks and reads the
+///     complete TIFF directory chain before applying MaxFrames. This census supplies explicit prefix limits;
+///     all pixel decoding and animation compositing remain in ImageSharp.
+/// </remarks>
 internal sealed class ImageFrameCensus
 {
     private readonly Stream _input;
+    private readonly long _origin;
     private readonly ImageFramePolicy _policy;
     private readonly int? _requestedCount;
     private readonly CancellationToken _token;
-    private readonly long _origin;
-    private int _width;
-    private int _height;
     private int _count;
-    private ImageFrameInspectionStatus _status;
     private string? _diagnostic;
+    private int _height;
+    private ImageFrameInspectionStatus _status;
+    private int _width;
 
     /// <summary>Captures a borrowed cursor and bounded metadata-only scan configuration.</summary>
     private ImageFrameCensus(Stream input, ImageFramePolicy policy, int? requestedCount, CancellationToken token)
@@ -34,8 +37,10 @@ internal sealed class ImageFrameCensus
 
     /// <summary>Gets the discovered prefix and its explicit completeness state.</summary>
     internal ImageFrameInspection Inspection => new(_width, _height, _count, _status, _diagnostic);
+
     /// <summary>Gets the decoder-specific iteration limit for the structurally admitted prefix.</summary>
     internal uint DecoderFrameLimit { get; private set; }
+
     /// <summary>Gets the relative next-IFD field to mask for a selected TIFF prefix, otherwise null.</summary>
     internal long? TiffNextPointerOffset { get; private set; }
 
@@ -52,7 +57,7 @@ internal sealed class ImageFrameCensus
         var scan = new ImageFrameCensus(input, policy, requestedCount, token);
         Span<byte> header = stackalloc byte[12];
         token.ThrowIfCancellationRequested();
-        var read = input.ReadAtLeast(header, header.Length, throwOnEndOfStream: false);
+        var read = input.ReadAtLeast(header, header.Length, false);
         token.ThrowIfCancellationRequested();
         input.Position = scan._origin;
         if (read >= 6 && (header[..6].SequenceEqual("GIF87a"u8) || header[..6].SequenceEqual("GIF89a"u8)))
@@ -75,6 +80,7 @@ internal sealed class ImageFrameCensus
                 _ = scan.AddFrame(info.Width, info.Height, 1);
             }
         }
+
         token.ThrowIfCancellationRequested();
         return scan;
     }
@@ -82,15 +88,22 @@ internal sealed class ImageFrameCensus
     /// <summary>Admits one uniform canvas before pixel allocation, reserving scratch and returned pixels.</summary>
     private bool AddFrame(int width, int height, uint decoderLimit, long? nextIfd = null)
     {
-        if (_count == 0) { _width = width; _height = height; }
+        if (_count == 0)
+        {
+            _width = width;
+            _height = height;
+        }
+
         if (width != _width || height != _height ||
             !ImageFrameDecoder.FitsDimensions(width, height, _policy.MaximumPixels, _policy.MaximumEdge))
             return Unsupported("Frame dimensions are nonuniform, invalid or exceed the image policy.");
         var frameBytes = (long)width * height * 4;
         if (_count >= _policy.MaximumFrames)
-            return Limit(ImageFrameInspectionStatus.FrameLimit, "Additional image frames exceed the frame-count limit.");
+            return Limit(ImageFrameInspectionStatus.FrameLimit,
+                "Additional image frames exceed the frame-count limit.");
         if ((long)_count + 3 > _policy.MaximumDecodedBytes / frameBytes)
-            return Limit(ImageFrameInspectionStatus.MemoryLimit, "Additional image frames exceed the decoded-pixel storage budget.");
+            return Limit(ImageFrameInspectionStatus.MemoryLimit,
+                "Additional image frames exceed the decoded-pixel storage budget.");
         _count++;
         DecoderFrameLimit = decoderLimit;
         TiffNextPointerOffset = nextIfd;
@@ -106,7 +119,10 @@ internal sealed class ImageFrameCensus
     }
 
     /// <summary>Records an unsupported layout without pretending that an earlier prefix is the total.</summary>
-    private bool Unsupported(string diagnostic) => Limit(ImageFrameInspectionStatus.UnsupportedLayout, diagnostic);
+    private bool Unsupported(string diagnostic)
+    {
+        return Limit(ImageFrameInspectionStatus.UnsupportedLayout, diagnostic);
+    }
 
     /// <summary>Scans GIF descriptors and sub-block lengths; ImageSharp retains responsibility for LZW and disposal.</summary>
     private void ReadGif()
@@ -121,7 +137,13 @@ internal sealed class ImageFrameCensus
         {
             var marker = ReadByte();
             if (marker == 0x3b) return;
-            if (marker == 0x21) { _ = ReadByte(); SkipGifBlocks(); continue; }
+            if (marker == 0x21)
+            {
+                _ = ReadByte();
+                SkipGifBlocks();
+                continue;
+            }
+
             if (marker != 0x2c) throw new InvalidDataException("Invalid GIF frame marker.");
             Read(descriptor);
             var left = BinaryPrimitives.ReadUInt16LittleEndian(descriptor);
@@ -130,7 +152,11 @@ internal sealed class ImageFrameCensus
             var frameHeight = BinaryPrimitives.ReadUInt16LittleEndian(descriptor[6..]);
             if (frameWidth == 0 || frameHeight == 0) throw new InvalidDataException("Invalid GIF frame dimensions.");
             if ((long)left + frameWidth > width || (long)top + frameHeight > height)
-            { Unsupported("GIF frame rectangles outside the logical canvas are not admitted for indexed inspection."); return; }
+            {
+                Unsupported("GIF frame rectangles outside the logical canvas are not admitted for indexed inspection.");
+                return;
+            }
+
             if (!AddFrame(width, height, checked((uint)_count + 1))) return;
             if ((descriptor[8] & 128) != 0) Skip(3L << ((descriptor[8] & 7) + 1));
             _ = ReadByte();
@@ -178,8 +204,13 @@ internal sealed class ImageFrameCensus
                 var frameHeight = BinaryPrimitives.ReadUInt32BigEndian(payload[8..]);
                 var x = BinaryPrimitives.ReadUInt32BigEndian(payload[12..]);
                 var y = BinaryPrimitives.ReadUInt32BigEndian(payload[16..]);
-                if (frameWidth == 0 || frameHeight == 0 || (long)x + frameWidth > width || (long)y + frameHeight > height)
-                { Unsupported("PNG frame geometry lies outside its declared canvas."); return; }
+                if (frameWidth == 0 || frameHeight == 0 || (long)x + frameWidth > width ||
+                    (long)y + frameHeight > height)
+                {
+                    Unsupported("PNG frame geometry lies outside its declared canvas.");
+                    return;
+                }
+
                 pendingFrame = true;
             }
             else if (type.SequenceEqual("IDAT"u8) && !root)
@@ -201,6 +232,7 @@ internal sealed class ImageFrameCensus
                 Seek(end);
                 return;
             }
+
             Seek(end);
         }
     }
@@ -211,7 +243,8 @@ internal sealed class ImageFrameCensus
         Span<byte> header = stackalloc byte[12];
         Read(header);
         var containerEnd = checked(_origin + 8 + BinaryPrimitives.ReadUInt32LittleEndian(header[4..]));
-        if (containerEnd > _input.Length || containerEnd < _input.Position) throw new InvalidDataException("Invalid WebP RIFF length.");
+        if (containerEnd > _input.Length || containerEnd < _input.Position)
+            throw new InvalidDataException("Invalid WebP RIFF length.");
         var width = 0;
         var height = 0;
         var animation = false;
@@ -249,21 +282,34 @@ internal sealed class ImageFrameCensus
                     var frameWidth = ReadUInt24(frame[6..]) + 1;
                     var frameHeight = ReadUInt24(frame[9..]) + 1;
                     if (x + frameWidth > width || y + frameHeight > height)
-                    { Unsupported("WebP frame geometry lies outside its declared canvas."); return; }
+                    {
+                        Unsupported("WebP frame geometry lies outside its declared canvas.");
+                        return;
+                    }
+
                     var dimensions = ReadWebpPixelHeader(end - (length & 1));
                     if (dimensions.Width != frameWidth || dimensions.Height != frameHeight)
-                    { Unsupported("WebP compressed-frame dimensions differ from its animation rectangle."); return; }
+                    {
+                        Unsupported("WebP compressed-frame dimensions differ from its animation rectangle.");
+                        return;
+                    }
+
                     if (!AddFrame(width, height, iterations)) return;
                 }
                 else if (type.SequenceEqual("EXIF"u8) || type.SequenceEqual("XMP "u8))
                 {
                     // ImageSharp 3.1.12 ParseOptionalChunks skips and then rereads metadata when
                     // SkipMetadata is set, and consumes following chunks without reading their type.
-                    Unsupported("ImageSharp 3.1.12 cannot safely traverse WebP animation metadata; only the preceding frame prefix is admitted.");
+                    Unsupported(
+                        "ImageSharp 3.1.12 cannot safely traverse WebP animation metadata; only the preceding frame prefix is admitted.");
                     return;
                 }
                 else
-                { Unsupported("This WebP animation contains chunks unsupported by bounded decoder iteration mapping."); return; }
+                {
+                    Unsupported(
+                        "This WebP animation contains chunks unsupported by bounded decoder iteration mapping.");
+                    return;
+                }
             }
             else if (type.SequenceEqual("VP8 "u8) || type.SequenceEqual("VP8L"u8))
             {
@@ -273,8 +319,10 @@ internal sealed class ImageFrameCensus
                 _ = AddFrame(dimensions.Width, dimensions.Height, 1);
                 return;
             }
+
             Seek(end);
         }
+
         if (_count == 0) throw new InvalidDataException("WebP contains no supported image frame.");
     }
 
@@ -295,6 +343,7 @@ internal sealed class ImageFrameCensus
             end = CheckedEnd((long)length + (length & 1));
             if (end > parentEnd) throw new InvalidDataException("WebP image payload exceeds its frame.");
         }
+
         if (chunk[..4].SequenceEqual("VP8 "u8) && length >= 10)
         {
             Read(dimensions);
@@ -303,6 +352,7 @@ internal sealed class ImageFrameCensus
             return (BinaryPrimitives.ReadUInt16LittleEndian(dimensions[6..]) & 0x3fff,
                 BinaryPrimitives.ReadUInt16LittleEndian(dimensions[8..]) & 0x3fff);
         }
+
         if (chunk[..4].SequenceEqual("VP8L"u8) && length >= 5)
         {
             Read(dimensions[..5]);
@@ -310,6 +360,7 @@ internal sealed class ImageFrameCensus
             var bits = BinaryPrimitives.ReadUInt32LittleEndian(dimensions[1..]);
             return ((int)(bits & 0x3fff) + 1, (int)((bits >> 14) & 0x3fff) + 1);
         }
+
         throw new InvalidDataException("Unsupported WebP pixel payload.");
     }
 
@@ -320,7 +371,11 @@ internal sealed class ImageFrameCensus
         Read(header);
         var littleEndian = header[0] == (byte)'I';
         if (UInt16(header[2..], littleEndian) != 42)
-        { Unsupported("Only classic TIFF directories are admitted for indexed inspection; BigTIFF is not supported."); return; }
+        {
+            Unsupported("Only classic TIFF directories are admitted for indexed inspection; BigTIFF is not supported.");
+            return;
+        }
+
         var offset = UInt32(header[4..], littleEndian);
         HashSet<uint> visited = [];
         Span<byte> countBytes = stackalloc byte[2];
@@ -344,30 +399,56 @@ internal sealed class ImageFrameCensus
                 if (tag is not (256 or 257)) continue;
                 if (tag == 256 ? hasWidth : hasHeight)
                     throw new InvalidDataException("TIFF contains duplicate dimension tags.");
-                if (tag == 256) hasWidth = true; else hasHeight = true;
+                if (tag == 256) hasWidth = true;
+                else hasHeight = true;
                 var type = UInt16(entry[2..], littleEndian);
                 if (UInt32(entry[4..], littleEndian) != 1 || type is not (3 or 4))
-                { Unsupported("TIFF dimensions must be single inline SHORT or LONG values."); return; }
+                {
+                    Unsupported("TIFF dimensions must be single inline SHORT or LONG values.");
+                    return;
+                }
+
                 var value = type == 3 ? UInt16(entry[8..], littleEndian) : UInt32(entry[8..], littleEndian);
-                if (value > int.MaxValue) { Unsupported("TIFF dimensions exceed managed image limits."); return; }
-                if (tag == 256) width = (int)value; else height = (int)value;
+                if (value > int.MaxValue)
+                {
+                    Unsupported("TIFF dimensions exceed managed image limits.");
+                    return;
+                }
+
+                if (tag == 256) width = (int)value;
+                else height = (int)value;
             }
+
             Read(nextBytes);
             var next = UInt32(nextBytes, littleEndian);
             if (!AddFrame(width, height, checked((uint)_count + 1), nextPosition - _origin)) return;
             offset = next;
         }
+
         if (_count == 0) throw new InvalidDataException("TIFF contains no image directory.");
     }
 
     /// <summary>Reads one unsigned 24-bit little-endian WebP scalar.</summary>
-    private static int ReadUInt24(ReadOnlySpan<byte> bytes) => bytes[0] | bytes[1] << 8 | bytes[2] << 16;
+    private static int ReadUInt24(ReadOnlySpan<byte> bytes)
+    {
+        return bytes[0] | bytes[1] << 8 | bytes[2] << 16;
+    }
+
     /// <summary>Reads a TIFF scalar using the container's declared byte order.</summary>
-    private static ushort UInt16(ReadOnlySpan<byte> bytes, bool littleEndian) => littleEndian
-        ? BinaryPrimitives.ReadUInt16LittleEndian(bytes) : BinaryPrimitives.ReadUInt16BigEndian(bytes);
+    private static ushort UInt16(ReadOnlySpan<byte> bytes, bool littleEndian)
+    {
+        return littleEndian
+            ? BinaryPrimitives.ReadUInt16LittleEndian(bytes)
+            : BinaryPrimitives.ReadUInt16BigEndian(bytes);
+    }
+
     /// <summary>Reads a TIFF offset or LONG value using the container's declared byte order.</summary>
-    private static uint UInt32(ReadOnlySpan<byte> bytes, bool littleEndian) => littleEndian
-        ? BinaryPrimitives.ReadUInt32LittleEndian(bytes) : BinaryPrimitives.ReadUInt32BigEndian(bytes);
+    private static uint UInt32(ReadOnlySpan<byte> bytes, bool littleEndian)
+    {
+        return littleEndian
+            ? BinaryPrimitives.ReadUInt32LittleEndian(bytes)
+            : BinaryPrimitives.ReadUInt32BigEndian(bytes);
+    }
 
     /// <summary>Reads fixed metadata with cancellation before and after the borrowed stream call.</summary>
     private void Read(Span<byte> bytes)
@@ -396,13 +477,17 @@ internal sealed class ImageFrameCensus
     }
 
     /// <summary>Skips an encoded payload without materializing its bytes.</summary>
-    private void Skip(long length) => Seek(CheckedEnd(length));
+    private void Skip(long length)
+    {
+        Seek(CheckedEnd(length));
+    }
 
     /// <summary>Positions the borrowed source inside its existing byte range.</summary>
     private void Seek(long position)
     {
         _token.ThrowIfCancellationRequested();
-        if (position < _origin || position > _input.Length) throw new EndOfStreamException("Invalid image frame offset.");
+        if (position < _origin || position > _input.Length)
+            throw new EndOfStreamException("Invalid image frame offset.");
         _input.Position = position;
         _token.ThrowIfCancellationRequested();
     }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.ControlGallery;
 using Slfx77.Multitool.Core.Media;
 using Xunit;
@@ -22,7 +23,8 @@ public sealed class MediaTrackSelectionProbeDecoderTests
         await using var probe = new MediaTrackSelectionProbeDecoder(inner);
         var expected = new DecodedMediaTrackSelection("video-alternate", "audio-alternate");
         var entered = probe.BlockNextSeek(expected);
-        var previous = new DecodedMediaSeekRequest(inner.Description.TimelineOrigin + TimeSpan.FromMilliseconds(125), new(video, audio));
+        var previous = new DecodedMediaSeekRequest(inner.Description.TimelineOrigin + TimeSpan.FromMilliseconds(125),
+            new DecodedMediaTrackSelection(video, audio));
         var forwarded = probe.SeekAsync(previous, TestContext.Current.CancellationToken).AsTask();
         Task<DecodedMediaPosition>? blocked = null;
         try
@@ -37,7 +39,7 @@ public sealed class MediaTrackSelectionProbeDecoderTests
 
             // A distinct equal record must match; occurrence values, not object identity, define the requested pair.
             var requested = new DecodedMediaSeekRequest(inner.Description.TimelineOrigin,
-                new("video-alternate", "audio-alternate"));
+                new DecodedMediaTrackSelection("video-alternate", "audio-alternate"));
             blocked = probe.SeekAsync(requested, TestContext.Current.CancellationToken).AsTask();
             await entered.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
             Assert.False(blocked.IsCompleted);
@@ -104,8 +106,13 @@ public sealed class MediaTrackSelectionProbeDecoderTests
         {
             cancellation.Cancel();
             probe.ReleaseBlockedSeek();
-            try { await blocked; }
-            catch (OperationCanceledException) { }
+            try
+            {
+                await blocked;
+            }
+            catch (OperationCanceledException)
+            {
+            }
         }
     }
 }

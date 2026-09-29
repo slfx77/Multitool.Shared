@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Core.Media;
@@ -10,7 +11,10 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks actual encoded blend pixels, independent transfer-function evidence and bounded source ownership.</summary>
 public sealed class ModelGltfBlendPixelTests
 {
-    /// <summary>Asymmetric RGB and alpha expose gamma-space multiplication, alpha-channel swaps and accidental premultiplication.</summary>
+    /// <summary>
+    ///     Asymmetric RGB and alpha expose gamma-space multiplication, alpha-channel swaps and accidental
+    ///     premultiplication.
+    /// </summary>
     /// <param name="recipeValue">The internal recipe's stable numeric value for the public test signature.</param>
     [Theory]
     [InlineData(0)]
@@ -28,7 +32,7 @@ public sealed class ModelGltfBlendPixelTests
             _ => [224, 224, 224, 255, 255, 255, 255, 255, 188, 188, 188, 255]
         };
 
-        var result = ModelGltfBlendPixels.Apply(new(3, 1, pixels), recipe, alphaFactor: .5f,
+        var result = ModelGltfBlendPixels.Apply(new DecodedImage(3, 1, pixels), recipe, .5f,
             cancellationToken: TestContext.Current.CancellationToken);
         using var decoded = Image.Load<Rgba32>(result.Png);
         var actual = new byte[original.Length];
@@ -49,8 +53,10 @@ public sealed class ModelGltfBlendPixelTests
                 ModelGltfBlendPixelRecipe.SourceColorTimesAlpha => linear * original[offset + 3] / 255,
                 _ => 1 - original[offset + 3] / 255d * .5
             };
-            independentlyMeasured = Math.Max(independentlyMeasured, Math.Abs(Linear(actual[offset + channel]) - target));
+            independentlyMeasured =
+                Math.Max(independentlyMeasured, Math.Abs(Linear(actual[offset + channel]) - target));
         }
+
         Assert.InRange(result.MaximumLinearError, 0, 1d / 255);
         Assert.InRange(Math.Abs(independentlyMeasured - result.MaximumLinearError), 0, 0.0000002);
         var encodedSnapshot = result.Png.ToArray();
@@ -67,7 +73,7 @@ public sealed class ModelGltfBlendPixelTests
     public void InverseAlphaFactorEndpointsAreExact(float factor, byte expected)
     {
         byte[] pixels = [5, 77, 199, 0, 211, 89, 1, 255];
-        var result = ModelGltfBlendPixels.Apply(new(1, 2, pixels),
+        var result = ModelGltfBlendPixels.Apply(new DecodedImage(1, 2, pixels),
             ModelGltfBlendPixelRecipe.OneMinusAlpha, factor, cancellationToken: TestContext.Current.CancellationToken);
         using var decoded = Image.Load<Rgba32>(result.Png);
 
@@ -123,7 +129,8 @@ public sealed class ModelGltfBlendPixelTests
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 
-        var failure = Assert.Throws<OperationCanceledException>(() => ModelGltfBlendPixels.Apply(new(1, 1, pixels),
+        var failure = Assert.Throws<OperationCanceledException>(() => ModelGltfBlendPixels.Apply(
+            new DecodedImage(1, 1, pixels),
             ModelGltfBlendPixelRecipe.SourceColorTimesAlpha, cancellationToken: cancellation.Token));
 
         Assert.Equal(cancellation.Token, failure.CancellationToken);
@@ -142,7 +149,8 @@ public sealed class ModelGltfBlendPixelTests
             ModelGltfBlendPixelRecipe.SourceColorSquared, maximumWorkingBytes: 0,
             cancellationToken: TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentOutOfRangeException>(() => ModelGltfBlendPixels.RequiredWorkingBytes(0, 1));
-        Assert.Throws<NotSupportedException>(() => ModelGltfBlendPixels.RequiredWorkingBytes(int.MaxValue, int.MaxValue));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfBlendPixels.RequiredWorkingBytes(int.MaxValue, int.MaxValue));
     }
 
     /// <summary>Independently evaluates the standard double-precision sRGB decoding equation for measurement checks.</summary>

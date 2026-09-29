@@ -6,6 +6,14 @@ namespace Slfx77.Multitool.WinUI.Controls;
 /// <param name="Presentation">The registered pane and optional pane-specific variant.</param>
 /// <param name="LabelKey">An application catalog key for a child item, or null for a parent-only route.</param>
 /// <param name="AutomationId">The child's stable automation identity; required when LabelKey is supplied.</param>
-/// <param name="IsDefault">Whether the parent initially selects this route. Only one explicit default is allowed per parent.</param>
-public sealed record ExploreRouteRegistration(string Id, string View, ExplorePresentation Presentation,
-    string? LabelKey = null, string? AutomationId = null, bool IsDefault = false);
+/// <param name="IsDefault">
+///     Whether the parent initially selects this route. Only one explicit default is allowed per
+///     parent.
+/// </param>
+public sealed record ExploreRouteRegistration(
+    string Id,
+    string View,
+    ExplorePresentation Presentation,
+    string? LabelKey = null,
+    string? AutomationId = null,
+    bool IsDefault = false);

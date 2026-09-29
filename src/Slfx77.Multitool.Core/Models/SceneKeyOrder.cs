@@ -8,14 +8,15 @@ public static class SceneKeyOrder
     /// <param name="cancellationToken">Cancellation checked while scanning source keys and copying ordered indices.</param>
     /// <returns>An owned read-only list containing one original index per distinct time.</returns>
     /// <remarks>
-    /// Exact equal times select the greatest source index, with positive and negative zero treated as the same time.
-    /// For N source keys and U distinct times, processing uses O(N log U + U) time and O(U) auxiliary storage.
-    /// This selection policy does not validate or change a scene track's interpolation semantics.
+    ///     Exact equal times select the greatest source index, with positive and negative zero treated as the same time.
+    ///     For N source keys and U distinct times, processing uses O(N log U + U) time and O(U) auxiliary storage.
+    ///     This selection policy does not validate or change a scene track's interpolation semantics.
     /// </remarks>
-    /// <exception cref="ArgumentNullException"><paramref name="times"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="times" /> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A source time is negative or not finite.</exception>
-    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
-    public static IReadOnlyList<int> LastAtEachTime(IReadOnlyList<float> times, CancellationToken cancellationToken = default)
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken" /> was canceled.</exception>
+    public static IReadOnlyList<int> LastAtEachTime(IReadOnlyList<float> times,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(times);
         cancellationToken.ThrowIfCancellationRequested();
@@ -38,6 +39,7 @@ public static class SceneKeyOrder
             cancellationToken.ThrowIfCancellationRequested();
             indices[outputIndex++] = index;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return Array.AsReadOnly(indices);
     }

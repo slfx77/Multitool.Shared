@@ -17,7 +17,8 @@ public sealed record ExternalToolDescriptor
             throw new ArgumentException("The tool identifier must use the shared settings key syntax.", nameof(toolId));
         if (executableNames.Count is < 1 or > 16 || executableNames.Any(name => string.IsNullOrWhiteSpace(name) ||
                 name.Length > 255 || name is "." or ".." || name.IndexOfAny(['/', '\\', ':', '\0']) >= 0))
-            throw new ArgumentException("Provide 1 to 16 plain executable file names, each at most 255 characters.", nameof(executableNames));
+            throw new ArgumentException("Provide 1 to 16 plain executable file names, each at most 255 characters.",
+                nameof(executableNames));
         ToolId = toolId;
         DisplayName = displayName;
         ExecutableNames = Array.AsReadOnly(executableNames.ToArray());

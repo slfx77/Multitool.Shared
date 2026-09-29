@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Composition;
@@ -6,7 +7,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Checks exact source transmission, red-channel summary projection and animated layer identity through composition.</summary>
+/// <summary>
+///     Checks exact source transmission, red-channel summary projection and animated layer identity through
+///     composition.
+/// </summary>
 public sealed class SceneMaterialSourceTransmissionTests
 {
     /// <summary>Only the transmission red channel contributes; alpha and refraction remain independently authored.</summary>
@@ -17,7 +21,7 @@ public sealed class SceneMaterialSourceTransmissionTests
         var layer = Layer(SceneTextureLayerRole.Transmission, binding,
             new SceneTextureSwizzle(SceneTextureChannel.Red, SceneTextureChannel.Alpha,
                 SceneTextureChannel.Green, SceneTextureChannel.One),
-            constant: new Vector4(.75f, 12, -7, 3), scale: new Vector4(2, -3, 4, 5));
+            new Vector4(.75f, 12, -7, 3), new Vector4(2, -3, 4, 5));
         var source = new SceneMaterialSource(new Vector4(.25f, .5f, .75f, .375f), false,
             SceneLightingModel.MetallicRoughness, [layer], indexOfRefraction: 1.25f, transmissionFactor: .5f);
         var summary = SceneMaterialSummary.Derive("glass", source);
@@ -32,7 +36,7 @@ public sealed class SceneMaterialSourceTransmissionTests
         Assert.Equal(layer.Evaluate(sample, new Vector4(.5f)).X,
             sample.X * summary.Material.TransmissionFactor);
         Assert.DoesNotContain(summary.Issues, issue => issue.Feature is "transmission-factor" ||
-            issue.Feature.StartsWith("layers/", StringComparison.Ordinal));
+                                                       issue.Feature.StartsWith("layers/", StringComparison.Ordinal));
         SceneValidation.ValidateStructure(Document(summary.Material), TestContext.Current.CancellationToken);
     }
 
@@ -68,7 +72,10 @@ public sealed class SceneMaterialSourceTransmissionTests
         SceneValidation.ValidateStructure(Document(summary.Material), TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Unsupported channel remapping or repeated role occurrences remain exact source layers with an explicit lowering issue.</summary>
+    /// <summary>
+    ///     Unsupported channel remapping or repeated role occurrences remain exact source layers with an explicit
+    ///     lowering issue.
+    /// </summary>
     /// <param name="remapChannel">Whether to test a green source channel instead of repeated transmission occurrences.</param>
     [Theory]
     [InlineData(false)]
@@ -77,7 +84,8 @@ public sealed class SceneMaterialSourceTransmissionTests
     {
         var layer = Layer(SceneTextureLayerRole.Transmission, Binding(), remapChannel
             ? new SceneTextureSwizzle(SceneTextureChannel.Green, SceneTextureChannel.Green,
-                SceneTextureChannel.Blue, SceneTextureChannel.Alpha) : null);
+                SceneTextureChannel.Blue, SceneTextureChannel.Alpha)
+            : null);
         SceneTextureLayer[] layers = remapChannel ? [layer] : [layer, layer];
         var source = new SceneMaterialSource(Vector4.One, false, SceneLightingModel.MetallicRoughness,
             layers, transmissionFactor: .625f);
@@ -90,7 +98,10 @@ public sealed class SceneMaterialSourceTransmissionTests
         SceneValidation.ValidateStructure(Document(summary.Material), TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Composition retains absent and exact static factors while rebasing image, sampler and animated layer occurrence identities.</summary>
+    /// <summary>
+    ///     Composition retains absent and exact static factors while rebasing image, sampler and animated layer
+    ///     occurrence identities.
+    /// </summary>
     /// <param name="factor">An absent, active or out-of-range retained source factor.</param>
     [Theory]
     [InlineData(null)]
@@ -105,12 +116,15 @@ public sealed class SceneMaterialSourceTransmissionTests
         var material = SceneMaterial.FromSource("animated glass", source);
         var curve = new SceneCurve(1, [0, 1], [.25f, .75f]);
         var clip = new SceneAnimation("texture motion", [], propertyTracks:
-            [new(new(ScenePropertyKind.LayerOffsetU, 0, 1), curve)]);
+            [new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.LayerOffsetU, 0, 1), curve)]);
         var document = Document(material, clip);
         var result = ModelSceneComposer.Compose("combined",
-            [new("leading", Document(new SceneMaterial("ordinary", Vector4.One)), Matrix4x4.Identity),
-                new("first", document, Matrix4x4.Identity),
-                new("second", document, Matrix4x4.CreateTranslation(5, 0, 0))],
+            [
+                new ModelScenePlacement("leading", Document(new SceneMaterial("ordinary", Vector4.One)),
+                    Matrix4x4.Identity),
+                new ModelScenePlacement("first", document, Matrix4x4.Identity),
+                new ModelScenePlacement("second", document, Matrix4x4.CreateTranslation(5, 0, 0))
+            ],
             SceneUnits.Unknown, cancellationToken: TestContext.Current.CancellationToken);
 
         foreach (var placement in result.Placements.Skip(1))
@@ -125,9 +139,11 @@ public sealed class SceneMaterialSourceTransmissionTests
                 composed.Layers[1].Binding);
             Assert.Equal(composed.Layers[1].Binding, composed.TransmissionTexture);
             var track = Assert.Single(result.Document.Animations[placement.AnimationOffset].PropertyTracks);
-            Assert.Equal(new ScenePropertyTarget(ScenePropertyKind.LayerOffsetU, placement.MaterialOffset, 1), track.Target);
+            Assert.Equal(new ScenePropertyTarget(ScenePropertyKind.LayerOffsetU, placement.MaterialOffset, 1),
+                track.Target);
             Assert.Same(curve, track.Curve);
         }
+
         Assert.Equal(result.Placements[1].MaterialOffset, result.Placements[2].MaterialOffset);
         Assert.Equal(binding, source.Layers[1].Binding);
         Assert.Equal(factor, source.TransmissionFactor);
@@ -136,11 +152,14 @@ public sealed class SceneMaterialSourceTransmissionTests
 
     /// <summary>Creates a nondefault UV binding shared by the base and transmission layer occurrence fixtures.</summary>
     /// <returns>An immutable binding that samples UV1 with an authored offset and scale.</returns>
-    private static SceneTextureBinding Binding() => new(0, 0)
+    private static SceneTextureBinding Binding()
     {
-        Transform = new SceneTextureTransform(new Vector2(.25f, .5f), new Vector2(2, -1))
-            { TextureCoordinateOverride = 1 }
-    };
+        return new SceneTextureBinding(0, 0)
+        {
+            Transform = new SceneTextureTransform(new Vector2(.25f, .5f), new Vector2(2, -1))
+                { TextureCoordinateOverride = 1 }
+        };
+    }
 
     /// <summary>Creates explicit sample-times-accumulator algebra without role-inferred equations or clamping.</summary>
     /// <param name="role">The retained material channel role.</param>
@@ -171,6 +190,6 @@ public sealed class SceneMaterialSourceTransmissionTests
         return new ModelDocument("transmission.fixture", "transmission", [new SceneDefinition("scene", [0])],
             [new SceneNode("triangle", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("triangle", [primitive])],
             [material], [image], [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)],
-            animations: animation is null ? [] : [animation]);
+            animation is null ? [] : [animation]);
     }
 }

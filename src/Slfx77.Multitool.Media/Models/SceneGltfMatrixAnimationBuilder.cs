@@ -7,7 +7,10 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Preserves full matrix channels in a versioned embedded protocol for Viewer or explicit matrix-sidecar interchange.</summary>
+/// <summary>
+///     Preserves full matrix channels in a versioned embedded protocol for Viewer or explicit matrix-sidecar
+///     interchange.
+/// </summary>
 internal static class SceneGltfMatrixAnimationBuilder
 {
     /// <summary>The reserved root extras entry describing binary matrix animation accessors.</summary>
@@ -54,6 +57,7 @@ internal static class SceneGltfMatrixAnimationBuilder
                 encoded["curveDuration"] = track.CurveDurationSeconds;
             tracks.Add(encoded);
         }
+
         clip["tracks"] = tracks;
         return clip;
     }
@@ -70,16 +74,19 @@ internal static class SceneGltfMatrixAnimationBuilder
             cancellationToken.ThrowIfCancellationRequested();
             duration = Math.Max(duration, track.Times[^1]);
         }
+
         foreach (var track in source.TransformTracks)
         {
             cancellationToken.ThrowIfCancellationRequested();
             duration = Math.Max(duration, track.Times[^1]);
         }
+
         foreach (var track in source.MatrixTracks)
         {
             cancellationToken.ThrowIfCancellationRequested();
             duration = Math.Max(duration, track.Times[^1]);
         }
+
         return duration;
     }
 
@@ -88,7 +95,8 @@ internal static class SceneGltfMatrixAnimationBuilder
     /// <param name="times">Validated source seconds.</param>
     /// <param name="cancellationToken">Cancellation checked during encoding.</param>
     /// <returns>The new scalar input accessor.</returns>
-    private static Accessor TimeAccessor(ModelRoot model, IReadOnlyList<float> times, CancellationToken cancellationToken)
+    private static Accessor TimeAccessor(ModelRoot model, IReadOnlyList<float> times,
+        CancellationToken cancellationToken)
     {
         var bytes = new byte[checked(times.Count * sizeof(float))];
         for (var index = 0; index < times.Count; index++)
@@ -96,8 +104,10 @@ internal static class SceneGltfMatrixAnimationBuilder
             if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
             BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * sizeof(float)), times[index]);
         }
+
         var accessor = model.CreateAccessor();
-        accessor.SetData(model.UseBufferView(bytes), 0, times.Count, new AttributeFormat(DimensionType.SCALAR, EncodingType.FLOAT));
+        accessor.SetData(model.UseBufferView(bytes), 0, times.Count,
+            new AttributeFormat(DimensionType.SCALAR, EncodingType.FLOAT));
         accessor.UpdateBounds();
         return accessor;
     }
@@ -116,15 +126,30 @@ internal static class SceneGltfMatrixAnimationBuilder
         {
             cancellationToken.ThrowIfCancellationRequested();
             var matrix = matrices[index];
-            components[0] = matrix.M11; components[1] = matrix.M12; components[2] = matrix.M13; components[3] = matrix.M14;
-            components[4] = matrix.M21; components[5] = matrix.M22; components[6] = matrix.M23; components[7] = matrix.M24;
-            components[8] = matrix.M31; components[9] = matrix.M32; components[10] = matrix.M33; components[11] = matrix.M34;
-            components[12] = matrix.M41; components[13] = matrix.M42; components[14] = matrix.M43; components[15] = matrix.M44;
+            components[0] = matrix.M11;
+            components[1] = matrix.M12;
+            components[2] = matrix.M13;
+            components[3] = matrix.M14;
+            components[4] = matrix.M21;
+            components[5] = matrix.M22;
+            components[6] = matrix.M23;
+            components[7] = matrix.M24;
+            components[8] = matrix.M31;
+            components[9] = matrix.M32;
+            components[10] = matrix.M33;
+            components[11] = matrix.M34;
+            components[12] = matrix.M41;
+            components[13] = matrix.M42;
+            components[14] = matrix.M43;
+            components[15] = matrix.M44;
             for (var component = 0; component < components.Length; component++)
-                BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * 64 + component * 4), components[component]);
+                BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * 64 + component * 4),
+                    components[component]);
         }
+
         var accessor = model.CreateAccessor();
-        accessor.SetData(model.UseBufferView(bytes), 0, matrices.Count, new AttributeFormat(DimensionType.MAT4, EncodingType.FLOAT));
+        accessor.SetData(model.UseBufferView(bytes), 0, matrices.Count,
+            new AttributeFormat(DimensionType.MAT4, EncodingType.FLOAT));
         return accessor;
     }
 }

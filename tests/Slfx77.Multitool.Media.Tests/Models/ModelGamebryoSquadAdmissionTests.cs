@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -7,10 +8,16 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
-/// <summary>Requires certified Squad conversion in planned GLB output under both normalization policies, and direct-builder refusal of any unlowered Squad track.</summary>
+/// <summary>
+///     Requires certified Squad conversion in planned GLB output under both normalization policies, and
+///     direct-builder refusal of any unlowered Squad track.
+/// </summary>
 public sealed class ModelGamebryoSquadAdmissionTests
 {
-    /// <summary>A PC Float32 Squad track converts with its own bounded row while the direct builder still refuses the unlowered source.</summary>
+    /// <summary>
+    ///     A PC Float32 Squad track converts with its own bounded row while the direct builder still refuses the
+    ///     unlowered source.
+    /// </summary>
     /// <param name="mixed">Includes a preceding legacy clip and translation beside the Squad channel.</param>
     [Theory]
     [InlineData(false)]
@@ -29,7 +36,9 @@ public sealed class ModelGamebryoSquadAdmissionTests
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
         var row = Assert.Single(plan.Fidelity.Rows, row => row.ReasonCode == "animation.gamebryo-squad-converted");
         Assert.Equal(new SceneElementRef(SceneElementKind.Animation, mixed ? 1 : 0), row.Target);
-        Assert.Equal(mixed ? "animation/transform-tracks/1/interpolation" : "animation/transform-tracks/0/interpolation", row.FeatureId);
+        Assert.Equal(
+            mixed ? "animation/transform-tracks/1/interpolation" : "animation/transform-tracks/0/interpolation",
+            row.FeatureId);
         Assert.Equal(ModelFidelityOutcome.Approximated, row.Outcome);
         Assert.NotNull(row.Bounds);
         Assert.True(row.Bounds.IsWithinLimit);
@@ -39,16 +48,20 @@ public sealed class ModelGamebryoSquadAdmissionTests
             var error = Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source, intent, token));
             Assert.Contains("Squad", error.Message, StringComparison.OrdinalIgnoreCase);
         }
+
         Assert.Equal(SceneGamebryoSquadPolicy.PcFloat32, rotation.GamebryoSquadPolicy);
         Assert.Equal(values, rotation.Values);
         Assert.Equal(mixed ? 2 : 1, source.Animations[^1].TransformTracks.Count);
         SceneValidation.ValidateStructure(source, token);
     }
 
-    /// <summary>The Xbox 360 policy, which used to refuse the whole clip, converts, including a mixed clip: its row is the
-    /// certificate's own bound and names the policy, the sampled unit-normalization center and the estimate's premise, and the
-    /// GLB is written. The direct builder still refuses the unlowered source. Control: the identical values under the PC
-    /// policy convert with the PC wording, which names none of them.</summary>
+    /// <summary>
+    ///     The Xbox 360 policy, which used to refuse the whole clip, converts, including a mixed clip: its row is the
+    ///     certificate's own bound and names the policy, the sampled unit-normalization center and the estimate's premise, and
+    ///     the
+    ///     GLB is written. The direct builder still refuses the unlowered source. Control: the identical values under the PC
+    ///     policy convert with the PC wording, which names none of them.
+    /// </summary>
     /// <param name="mixed">Includes a preceding legacy clip and translation beside the Squad channel.</param>
     [Theory]
     [InlineData(false)]
@@ -62,28 +75,37 @@ public sealed class ModelGamebryoSquadAdmissionTests
         var values = rotation.Values.ToArray();
         const long imageBudget = 1024 * 1024;
         var writer = new ModelGlbWriter(imageBudget);
-        var plan = ModelGltfAdmission.Plan(source, new ModelGlbEnvironment(writer, imageBudget), new ModelConvertOptions(), token);
+        var plan = ModelGltfAdmission.Plan(source, new ModelGlbEnvironment(writer, imageBudget),
+            new ModelConvertOptions(), token);
 
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
         Assert.DoesNotContain(plan.Fidelity.Rows, row => row.ReasonCode == "animation.gamebryo-squad-unsupported");
         var row = Assert.Single(plan.Fidelity.Rows, row => row.ReasonCode == "animation.gamebryo-squad-converted");
         Assert.Equal(new SceneElementRef(SceneElementKind.Animation, mixed ? 1 : 0), row.Target);
-        Assert.Equal(mixed ? "animation/transform-tracks/1/interpolation" : "animation/transform-tracks/0/interpolation", row.FeatureId);
+        Assert.Equal(
+            mixed ? "animation/transform-tracks/1/interpolation" : "animation/transform-tracks/0/interpolation",
+            row.FeatureId);
         Assert.Equal(ModelFidelityOutcome.Approximated, row.Outcome);
         Assert.NotNull(row.Bounds);
         Assert.True(row.Bounds.IsWithinLimit);
-        Assert.Equal(SceneGamebryoSquadCertificate.Analyze(rotation, token).MaximumErrorDegrees, row.Bounds.ObservedError);
+        Assert.Equal(SceneGamebryoSquadCertificate.Analyze(rotation, token).MaximumErrorDegrees,
+            row.Bounds.ObservedError);
         Assert.Contains("Xbox 360 estimate policy", row.Description, StringComparison.Ordinal);
         Assert.Contains("sampled unit-normalization center", row.Description, StringComparison.Ordinal);
-        Assert.Contains(SceneGamebryoSquadCertificate.Xbox360EstimatePremise, row.Description, StringComparison.Ordinal);
+        Assert.Contains(SceneGamebryoSquadCertificate.Xbox360EstimatePremise, row.Description,
+            StringComparison.Ordinal);
         var directory = Directory.CreateTempSubdirectory("multitool-squad-x360-").FullName;
         try
         {
             var path = Path.Combine(directory, "squad.glb");
-            await writer.WriteAsync(new(plan, path), token);
+            await writer.WriteAsync(new ModelWriteRequest(plan, path), token);
             Assert.True(new FileInfo(path).Length > 0);
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+
         // Control: the PC policy's row states neither the Xbox 360 policy nor the estimate premise.
         var control = ModelGltfAdmission.Plan(Source(SceneGamebryoSquadPolicy.PcFloat32, mixed),
             new ModelGlbEnvironment(new ModelGlbWriter(imageBudget), imageBudget), new ModelConvertOptions(), token);
@@ -95,6 +117,7 @@ public sealed class ModelGamebryoSquadAdmissionTests
             var error = Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source, intent, token));
             Assert.Contains("Squad", error.Message, StringComparison.OrdinalIgnoreCase);
         }
+
         Assert.Equal(SceneGamebryoSquadPolicy.Xbox360Estimate, rotation.GamebryoSquadPolicy);
         Assert.Equal(values, rotation.Values);
         Assert.Equal(mixed ? 2 : 1, source.Animations[^1].TransformTracks.Count);
@@ -117,7 +140,8 @@ public sealed class ModelGamebryoSquadAdmissionTests
         var translation = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0]);
         var clip = new SceneAnimation("same", [], transformTracks: mixed ? [translation, rotation] : [rotation]);
         SceneAnimation[] clips = mixed
-            ? [new("same", [], transformTracks: [translation]), clip] : [clip];
+            ? [new SceneAnimation("same", [], transformTracks: [translation]), clip]
+            : [clip];
         SceneVertex[] vertices =
         [
             new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),

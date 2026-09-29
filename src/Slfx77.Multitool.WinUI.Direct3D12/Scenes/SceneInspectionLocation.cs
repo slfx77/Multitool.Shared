@@ -25,16 +25,22 @@ internal readonly record struct SceneInspectionLocation
 
     /// <summary>The original physical viewport width, retained for raster scale and implicit texture derivatives.</summary>
     internal uint Width { get; }
+
     /// <summary>The original physical viewport height.</summary>
     internal uint Height { get; }
+
     /// <summary>The clicked device-pixel column.</summary>
     internal int PixelX { get; }
+
     /// <summary>The clicked device-pixel row.</summary>
     internal int PixelY { get; }
+
     /// <summary>The even column at the beginning of the original derivative quad.</summary>
     internal int QuadX => PixelX & ~1;
+
     /// <summary>The even row at the beginning of the original derivative quad.</summary>
     internal int QuadY => PixelY & ~1;
+
     /// <summary>The exact device-pixel center used to reconstruct raster depth, distinct from a continuous pointer ray.</summary>
     internal Vector2 Center => new((PixelX + .5f) / Width, (PixelY + .5f) / Height);
 }

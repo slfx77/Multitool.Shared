@@ -1,20 +1,34 @@
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Independent GPU and camera-dependent normal payload allowances for a shared native scene.</summary>
-/// <remarks>Geometry includes both upload banks and exact source index resources. Textures include
-/// retained staging; depth covers the current physical surface. Inspection includes its own targets,
-/// readback, descriptors and copied pixel results. These limits exclude other CPU samples, other
-/// descriptors, swap-chain buffers, pipeline/driver storage and managed object headers.</remarks>
+/// <remarks>
+///     Geometry includes both upload banks and exact source index resources. Textures include
+///     retained staging; depth covers the current physical surface. Inspection includes its own targets,
+///     readback, descriptors and copied pixel results. These limits exclude other CPU samples, other
+///     descriptors, swap-chain buffers, pipeline/driver storage and managed object headers.
+/// </remarks>
 public sealed class NativeSceneLimits
 {
     /// <summary>Retains explicit independent native allocation limits.</summary>
     /// <param name="geometryBytes">Maximum aligned geometry and index bytes; zero permits no geometry allocation.</param>
     /// <param name="textureBytes">Maximum aligned texture and retained staging bytes.</param>
     /// <param name="depthBytes">Maximum aligned current depth-buffer bytes.</param>
-    /// <param name="inspectionBytes">Combined picking target, readback, descriptor and result allowance; zero disables allocation.</param>
-    /// <param name="presentedNormalBytes">Total numeric CPU allowance for two camera-dependent normal workspaces; unused without facing joints.</param>
-    /// <param name="transmissionBytes">Combined aligned opaque samples and resolved mip-chain allowance, unused without transmission.</param>
-    /// <param name="multisampleColorBytes">Combined aligned multisample color and resolve allowance; zero refuses multisample allocation.</param>
+    /// <param name="inspectionBytes">
+    ///     Combined picking target, readback, descriptor and result allowance; zero disables
+    ///     allocation.
+    /// </param>
+    /// <param name="presentedNormalBytes">
+    ///     Total numeric CPU allowance for two camera-dependent normal workspaces; unused
+    ///     without facing joints.
+    /// </param>
+    /// <param name="transmissionBytes">
+    ///     Combined aligned opaque samples and resolved mip-chain allowance, unused without
+    ///     transmission.
+    /// </param>
+    /// <param name="multisampleColorBytes">
+    ///     Combined aligned multisample color and resolve allowance; zero refuses multisample
+    ///     allocation.
+    /// </param>
     /// <exception cref="ArgumentOutOfRangeException">The presented-normal allowance is negative.</exception>
     public NativeSceneLimits(ulong geometryBytes, ulong textureBytes, ulong depthBytes,
         ulong inspectionBytes = 8UL * 1024 * 1024, long presentedNormalBytes = 512L * 1024 * 1024,
@@ -32,19 +46,27 @@ public sealed class NativeSceneLimits
 
     /// <summary>Gets the aligned geometry payload allowance.</summary>
     public ulong GeometryBytes { get; }
+
     /// <summary>Gets the aligned texture and staging allowance.</summary>
     public ulong TextureBytes { get; }
+
     /// <summary>Gets the aligned current depth-buffer allowance.</summary>
     public ulong DepthBytes { get; }
+
     /// <summary>Gets the independent bounded raster-inspection allowance.</summary>
     public ulong InspectionBytes { get; }
+
     /// <summary>Gets the total numeric CPU allowance for the renderer-owned camera-dependent normal buffers.</summary>
     public long PresentedNormalBytes { get; }
+
     /// <summary>Gets the combined aligned opaque-sample and roughness-mip allowance; zero disables transmission allocation.</summary>
     public ulong TransmissionBytes { get; }
+
     /// <summary>Gets the combined aligned multisample color and resolve allowance; depth is budgeted separately.</summary>
     public ulong MultisampleColorBytes { get; }
+
     /// <summary>Gets the complete native renderer allocation profile.</summary>
-    internal SceneRenderBudget Budget => new(GeometryBytes, TextureBytes, DepthBytes, InspectionBytes, PresentedNormalBytes,
+    internal SceneRenderBudget Budget => new(GeometryBytes, TextureBytes, DepthBytes, InspectionBytes,
+        PresentedNormalBytes,
         TransmissionBytes: TransmissionBytes, MultisampleColorBytes: MultisampleColorBytes);
 }

@@ -5,7 +5,10 @@ namespace Slfx77.Multitool.Core.Presentation;
 /// <summary>Resolves the existing public-property path vocabulary used by table sorting and width measurement.</summary>
 public static class TablePropertyValue
 {
-    /// <summary>Traverses public instance properties using the original dot-separated path rules; missing properties return null.</summary>
+    /// <summary>
+    ///     Traverses public instance properties using the original dot-separated path rules; missing properties return
+    ///     null.
+    /// </summary>
     /// <param name="item">The source row or native object being inspected.</param>
     /// <param name="path">The dot-separated public instance property path.</param>
     /// <returns>The resolved value, or null for a null intermediate or missing property.</returns>
@@ -46,6 +49,9 @@ public static class TablePropertyValue
     /// <summary>Splits a property path using the shared whitespace and empty-segment policy.</summary>
     /// <param name="path">The authored property path.</param>
     /// <returns>The ordered nonempty trimmed segments.</returns>
-    private static string[] GetSegments(string path) => path.Split('.',
-        StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    private static string[] GetSegments(string path)
+    {
+        return path.Split('.',
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
 }

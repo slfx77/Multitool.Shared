@@ -8,5 +8,9 @@ namespace Slfx77.Multitool.Core.Operations;
 /// <param name="OutputPath">The absolute committed destination.</param>
 /// <param name="Length">The exact number of bytes written.</param>
 /// <param name="Sha256">The lowercase SHA-256 digest of those original bytes.</param>
-public sealed record OriginalAssetExportResult(AssetReference Reference, string RelativePath, string OutputPath,
-    long Length, string Sha256);
+public sealed record OriginalAssetExportResult(
+    AssetReference Reference,
+    string RelativePath,
+    string OutputPath,
+    long Length,
+    string Sha256);

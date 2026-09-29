@@ -1,5 +1,5 @@
-using Slfx77.Multitool.WinUI.Playback;
 using Slfx77.Multitool.Core.Playback;
+using Slfx77.Multitool.WinUI.Playback;
 using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
@@ -7,7 +7,10 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks the exact native session retirement collection without a substitute player or dispatcher.</summary>
 public sealed class NativeMediaRetirementsTests
 {
-    /// <summary>Returning after retained activation failure transfers ownership, preventing preparation from releasing native prerequisites.</summary>
+    /// <summary>
+    ///     Returning after retained activation failure transfers ownership, preventing preparation from releasing native
+    ///     prerequisites.
+    /// </summary>
     [Fact]
     public async Task PartialActivationFailureTransfersInputWithoutPrematureDisposal()
     {

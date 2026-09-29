@@ -6,7 +6,10 @@ public enum S3tcFormat
     /// <summary>Eight-byte BC1 blocks always use four opaque colors, regardless of endpoint ordering.</summary>
     Bc1FourColor,
 
-    /// <summary>Eight-byte BC1 blocks use a transparent fourth entry when the first RGB565 endpoint is not greater than the second.</summary>
+    /// <summary>
+    ///     Eight-byte BC1 blocks use a transparent fourth entry when the first RGB565 endpoint is not greater than the
+    ///     second.
+    /// </summary>
     Bc1PunchThroughAlpha,
 
     /// <summary>Sixteen-byte BC2 blocks combine four opaque palette colors with explicit four-bit alpha values.</summary>

@@ -3,8 +3,10 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Presentation;
 
 /// <summary>Fits explicit document bounds using the same finite camera matrices as native rendering.</summary>
-/// <remarks>No game axis, front direction, movement speed or walk height is inferred. Callers supply
-/// the actual viewport aspect and a minimum radius in document units. Framing does not run each frame.</remarks>
+/// <remarks>
+///     No game axis, front direction, movement speed or walk height is inferred. Callers supply
+///     the actual viewport aspect and a minimum radius in document units. Framing does not run each frame.
+/// </remarks>
 public static class CameraFraming
 {
     /// <summary>Fits the bounding sphere to the narrower perspective field of view.</summary>
@@ -57,8 +59,10 @@ public static class CameraFraming
     private static double Radius(Bounds3 bounds, float aspectRatio, double minimumRadius, double padding)
     {
         ArgumentNullException.ThrowIfNull(bounds);
-        if (!float.IsFinite(aspectRatio) || aspectRatio <= 0) throw new ArgumentOutOfRangeException(nameof(aspectRatio));
-        if (!double.IsFinite(minimumRadius) || minimumRadius <= 0) throw new ArgumentOutOfRangeException(nameof(minimumRadius));
+        if (!float.IsFinite(aspectRatio) || aspectRatio <= 0)
+            throw new ArgumentOutOfRangeException(nameof(aspectRatio));
+        if (!double.IsFinite(minimumRadius) || minimumRadius <= 0)
+            throw new ArgumentOutOfRangeException(nameof(minimumRadius));
         if (!double.IsFinite(padding) || padding <= 1) throw new ArgumentOutOfRangeException(nameof(padding));
         var radius = Math.Max(bounds.Radius, minimumRadius) * padding;
         if (!double.IsFinite(radius)) throw new ArithmeticException("The padded framing radius is not finite.");
@@ -82,7 +86,8 @@ public static class CameraFraming
         var center = bounds.Center;
         var eye = new Vector3(CameraMath.Scalar(center.X + direction.X * distance),
             CameraMath.Scalar(center.Y + direction.Y * distance), CameraMath.Scalar(center.Z + direction.Z * distance));
-        if (eye == center) throw new ArithmeticException("The framing eye cannot be separated from its center in Float32.");
+        if (eye == center)
+            throw new ArithmeticException("The framing eye cannot be separated from its center in Float32.");
         var pose = CameraPose.LookAt(eye, center, upHint);
         var dx = (double)eye.X - center.X;
         var dy = (double)eye.Y - center.Y;
@@ -102,10 +107,12 @@ public static class CameraFraming
                 (index & 2) == 0 ? bounds.Minimum.Y : bounds.Maximum.Y,
                 (index & 4) == 0 ? bounds.Minimum.Z : bounds.Maximum.Z, 1);
             var clip = Vector4.Transform(corner, frame.ViewProjection);
-            if (!float.IsFinite(clip.X) || !float.IsFinite(clip.Y) || !float.IsFinite(clip.Z) || !float.IsFinite(clip.W) ||
+            if (!float.IsFinite(clip.X) || !float.IsFinite(clip.Y) || !float.IsFinite(clip.Z) ||
+                !float.IsFinite(clip.W) ||
                 clip.W <= 0 || Math.Abs(clip.X) > clip.W || Math.Abs(clip.Y) > clip.W || clip.Z < 0 || clip.Z > clip.W)
                 throw new ArithmeticException("The finite camera transform cannot contain the requested bounds.");
         }
+
         return frame;
     }
 }

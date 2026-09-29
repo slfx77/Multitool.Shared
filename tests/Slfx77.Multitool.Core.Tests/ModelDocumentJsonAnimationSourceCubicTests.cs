@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
 using Xunit;
@@ -8,7 +9,10 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks exact cubic source payloads through generated bounded JSON serialization without evaluating a curve.</summary>
 public sealed class ModelDocumentJsonAnimationSourceCubicTests
 {
-    /// <summary>Hermite keeps original normalized-segment tangent triples and distinct absent TBC metadata on both track types.</summary>
+    /// <summary>
+    ///     Hermite keeps original normalized-segment tangent triples and distinct absent TBC metadata on both track
+    ///     types.
+    /// </summary>
     [Fact]
     public void HermiteDumpRetainsEveryTransformAndMorphTangentScalar()
     {
@@ -19,9 +23,12 @@ public sealed class ModelDocumentJsonAnimationSourceCubicTests
         var morph = clip.GetProperty("morphTracks")[0];
         Assert.Equal("Hermite", transform.GetProperty("interpolation").GetString());
         Assert.Equal("Hermite", morph.GetProperty("interpolation").GetString());
-        ModelDumpJsonTestHelper.Singles(source.Animations[0].TransformTracks[0].Times.ToArray(), transform.GetProperty("times"));
-        ModelDumpJsonTestHelper.Singles(source.Animations[0].TransformTracks[0].Values.ToArray(), transform.GetProperty("values"));
-        ModelDumpJsonTestHelper.Singles(source.Animations[0].MorphTracks[0].Weights.ToArray(), morph.GetProperty("weights"));
+        ModelDumpJsonTestHelper.Singles(source.Animations[0].TransformTracks[0].Times.ToArray(),
+            transform.GetProperty("times"));
+        ModelDumpJsonTestHelper.Singles(source.Animations[0].TransformTracks[0].Values.ToArray(),
+            transform.GetProperty("values"));
+        ModelDumpJsonTestHelper.Singles(source.Animations[0].MorphTracks[0].Weights.ToArray(),
+            morph.GetProperty("weights"));
         Assert.Equal(JsonValueKind.Null, transform.GetProperty("tbcParameters").ValueKind);
         Assert.Equal(JsonValueKind.Null, transform.GetProperty("tbcEndpoints").ValueKind);
         Assert.Equal(JsonValueKind.Null, morph.GetProperty("tbcParameters").ValueKind);
@@ -43,8 +50,10 @@ public sealed class ModelDocumentJsonAnimationSourceCubicTests
         Parameters(source.Animations[1].MorphTracks[0].TbcParameters!, morph.GetProperty("tbcParameters"));
         Endpoints(source.Animations[1].TransformTracks[0].TbcEndpoints!, transform.GetProperty("tbcEndpoints"));
         Endpoints(source.Animations[1].MorphTracks[0].TbcEndpoints!, morph.GetProperty("tbcEndpoints"));
-        ModelDumpJsonTestHelper.Singles(source.Animations[1].TransformTracks[0].Values.ToArray(), transform.GetProperty("values"));
-        ModelDumpJsonTestHelper.Singles(source.Animations[1].MorphTracks[0].Weights.ToArray(), morph.GetProperty("weights"));
+        ModelDumpJsonTestHelper.Singles(source.Animations[1].TransformTracks[0].Values.ToArray(),
+            transform.GetProperty("values"));
+        ModelDumpJsonTestHelper.Singles(source.Animations[1].MorphTracks[0].Weights.ToArray(),
+            morph.GetProperty("weights"));
     }
 
     /// <summary>A one-key source retains its parameter without inventing endpoint tangents or a second key in the exact dump.</summary>

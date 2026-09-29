@@ -8,10 +8,16 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests;
 
-/// <summary>Checks actual GLB specular color storage, independent strength/color bindings and explicit malformed-input failures.</summary>
+/// <summary>
+///     Checks actual GLB specular color storage, independent strength/color bindings and explicit malformed-input
+///     failures.
+/// </summary>
 public sealed class SceneSpecularColorTests
 {
-    /// <summary>Missing color fields and an empty extension both retain neutral color and do not force an extension on re-export.</summary>
+    /// <summary>
+    ///     Missing color fields and an empty extension both retain neutral color and do not force an extension on
+    ///     re-export.
+    /// </summary>
     /// <param name="emptyExtension">Whether the source explicitly contains an otherwise empty specular extension.</param>
     [Theory]
     [InlineData(false)]
@@ -20,7 +26,8 @@ public sealed class SceneSpecularColorTests
     {
         var bytes = GlbImportFixture.Encode(Document(Material(Vector3.One)));
         if (emptyExtension) bytes = EditSpecular(bytes, extension => extension.Clear());
-        var restored = SceneGlbImporter.Read(bytes, "defaults", cancellationToken: TestContext.Current.CancellationToken);
+        var restored =
+            SceneGlbImporter.Read(bytes, "defaults", cancellationToken: TestContext.Current.CancellationToken);
         var material = restored.Materials[0];
         Assert.Equal(Vector3.One, material.SpecularColorFactor);
         Assert.Null(material.SpecularColorTexture);
@@ -40,7 +47,9 @@ public sealed class SceneSpecularColorTests
     {
         var expected = new Vector3(red, .75f, 1.5f);
         var material = new SceneMaterial("color", Vector4.One, unlit: false)
-        { LightingModel = SceneLightingModel.MetallicRoughness, SpecularColorFactor = expected, SpecularFactor = .375f };
+        {
+            LightingModel = SceneLightingModel.MetallicRoughness, SpecularColorFactor = expected, SpecularFactor = .375f
+        };
         var bytes = GlbImportFixture.Encode(Document(material));
         var graph = ModelRoot.ParseGLB(bytes);
         Assert.Contains("KHR_materials_specular", graph.ExtensionsUsed);
@@ -51,10 +60,14 @@ public sealed class SceneSpecularColorTests
         Assert.Equal(expected, restored.Materials[0].SpecularColorFactor);
         Assert.Equal(.375f, restored.Materials[0].SpecularFactor);
         Assert.Null(restored.Materials[0].SpecularColorTexture);
-        Assert.Equal(new Vector4(expected, 1), Channel(ModelRoot.ParseGLB(GlbImportFixture.Encode(restored)), "SpecularColor").Color);
+        Assert.Equal(new Vector4(expected, 1),
+            Channel(ModelRoot.ParseGLB(GlbImportFixture.Encode(restored)), "SpecularColor").Color);
     }
 
-    /// <summary>Strength alpha and color RGB retain separate image bytes, sampling rules, UV domains and multipliers across two GLB passes.</summary>
+    /// <summary>
+    ///     Strength alpha and color RGB retain separate image bytes, sampling rules, UV domains and multipliers across
+    ///     two GLB passes.
+    /// </summary>
     [Fact]
     public void ColorAndStrengthPreserveIndependentImagesSamplersAndCoordinates()
     {
@@ -70,7 +83,8 @@ public sealed class SceneSpecularColorTests
         var bytes = GlbImportFixture.Encode(source);
         var graph = ModelRoot.ParseGLB(bytes);
         AssertBindings(graph);
-        var restored = SceneGlbImporter.Read(bytes, "independent", cancellationToken: TestContext.Current.CancellationToken);
+        var restored =
+            SceneGlbImporter.Read(bytes, "independent", cancellationToken: TestContext.Current.CancellationToken);
         var color = restored.Materials[0].SpecularColorTexture!.Value;
         var strength = restored.Materials[0].SpecularTexture!.Value;
         Assert.NotEqual(strength.ImageIndex, color.ImageIndex);
@@ -168,32 +182,62 @@ public sealed class SceneSpecularColorTests
     }
 
     /// <summary>Gets the exact extension channel rather than identifying it by texture name.</summary>
-    private static MaterialChannel Channel(ModelRoot model, string key) => model.LogicalMaterials[0].FindChannel(key)!.Value;
+    private static MaterialChannel Channel(ModelRoot model, string key)
+    {
+        return model.LogicalMaterials[0].FindChannel(key)!.Value;
+    }
 
     /// <summary>Creates a PBR surface with no maps for absent-field and malformed-field cases.</summary>
-    private static SceneMaterial Material(Vector3 factor) => new("factor", Vector4.One, unlit: false)
-    { LightingModel = SceneLightingModel.MetallicRoughness, SpecularColorFactor = factor };
+    private static SceneMaterial Material(Vector3 factor)
+    {
+        return new SceneMaterial("factor", Vector4.One, unlit: false)
+            { LightingModel = SceneLightingModel.MetallicRoughness, SpecularColorFactor = factor };
+    }
 
     /// <summary>Edits only the specular extension while preserving the real binary geometry and image chunks.</summary>
-    private static byte[] EditSpecular(byte[] bytes, Action<JsonObject> edit) => GlbImportFixture.Edit(bytes, root =>
+    private static byte[] EditSpecular(byte[] bytes, Action<JsonObject> edit)
     {
-        root["extensionsUsed"] = new JsonArray("KHR_materials_specular");
-        var extension = new JsonObject();
-        edit(extension);
-        root["materials"]![0]!["extensions"] = new JsonObject { ["KHR_materials_specular"] = extension };
-    });
+        return GlbImportFixture.Edit(bytes, root =>
+        {
+            root["extensionsUsed"] = new JsonArray("KHR_materials_specular");
+            var extension = new JsonObject();
+            edit(extension);
+            root["materials"]![0]!["extensions"] = new JsonObject { ["KHR_materials_specular"] = extension };
+        });
+    }
 
-    /// <summary>Creates valid distinct PNGs and two UV domains so sampler, image and coordinate transpositions remain observable.</summary>
-    private static ModelDocument Document(SceneMaterial material) => new("fixture", "specular-color",
-        [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
-        [new SceneMesh("mesh", [new ScenePrimitive("triangle",
-            [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], 0,
-            additionalTextureCoordinates: [new SceneTextureCoordinates([Vector2.One, Vector2.UnitY, Vector2.UnitX],
-                TestContext.Current.CancellationToken)])])], [material],
-        [new SceneImage("strength", PngExporter.WritePngToMemory(1, 1, [17, 89, 241, 63])),
-         new SceneImage("color", PngExporter.WritePngToMemory(1, 1, [181, 97, 35, 127]))],
-        [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, SceneTextureFilter.Nearest, SceneTextureFilter.Nearest),
-         new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat, SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Linear)]);
+    /// <summary>
+    ///     Creates valid distinct PNGs and two UV domains so sampler, image and coordinate transpositions remain
+    ///     observable.
+    /// </summary>
+    private static ModelDocument Document(SceneMaterial material)
+    {
+        return new ModelDocument("fixture", "specular-color",
+            [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle",
+                        [
+                            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                        ], [0, 1, 2], 0,
+                        additionalTextureCoordinates:
+                        [
+                            new SceneTextureCoordinates([Vector2.One, Vector2.UnitY, Vector2.UnitX],
+                                TestContext.Current.CancellationToken)
+                        ])
+                ])
+            ], [material],
+            [
+                new SceneImage("strength", PngExporter.WritePngToMemory(1, 1, [17, 89, 241, 63])),
+                new SceneImage("color", PngExporter.WritePngToMemory(1, 1, [181, 97, 35, 127]))
+            ],
+            [
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, SceneTextureFilter.Nearest,
+                    SceneTextureFilter.Nearest),
+                new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat,
+                    SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Linear)
+            ]);
+    }
 }

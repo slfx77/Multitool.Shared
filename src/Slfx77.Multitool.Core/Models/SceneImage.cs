@@ -7,9 +7,12 @@ public sealed class SceneImage
 
     /// <summary>Copies the base PNG and retains immutable lower levels in their authored order.</summary>
     /// <param name="name">The original label, independent of image identity.</param>
-    /// <param name="pngBytes">Encoded level zero; returned by <see cref="CopyContent"/> for existing consumers.</param>
+    /// <param name="pngBytes">Encoded level zero; returned by <see cref="CopyContent" /> for existing consumers.</param>
     /// <param name="extrasJson">Optional object-shaped source metadata.</param>
-    /// <param name="mipLevels">Optional lower levels, excluding level zero. Partial chains are retained without generating missing levels.</param>
+    /// <param name="mipLevels">
+    ///     Optional lower levels, excluding level zero. Partial chains are retained without generating
+    ///     missing levels.
+    /// </param>
     /// <exception cref="ArgumentException">Metadata is invalid, a mip is null, or there are more than 30 lower levels.</exception>
     public SceneImage(string name, ReadOnlySpan<byte> pngBytes, string? extrasJson = null,
         IEnumerable<SceneImageMipLevel>? mipLevels = null)
@@ -20,15 +23,18 @@ public sealed class SceneImage
         ExtrasJson = SceneCollections.Extras(extrasJson);
         MipLevels = SceneCollections.Copy((mipLevels ?? []).Take(31));
         if (MipLevels.Count > 30)
-            throw new ArgumentException("A two-dimensional image cannot have more than 30 lower mip levels.", nameof(mipLevels));
+            throw new ArgumentException("A two-dimensional image cannot have more than 30 lower mip levels.",
+                nameof(mipLevels));
     }
 
     /// <summary>Retains exact encoded source state without making a PNG rendering copy.</summary>
     /// <param name="name">Original source label, independent of byte identity.</param>
     /// <param name="source">Immutable original content, format metadata and derivation evidence.</param>
     /// <param name="extrasJson">Optional object-shaped portable metadata.</param>
-    /// <remarks>Structural validation accepts this form. Legacy rendering/export requires explicit lowering;
-    /// <see cref="CopyContent"/> cannot reinterpret its source bytes as PNG.</remarks>
+    /// <remarks>
+    ///     Structural validation accepts this form. Legacy rendering/export requires explicit lowering;
+    ///     <see cref="CopyContent" /> cannot reinterpret its source bytes as PNG.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">The name or source is null.</exception>
     /// <exception cref="ArgumentException">Metadata is not an object.</exception>
     /// <exception cref="System.Text.Json.JsonException">Metadata is malformed JSON.</exception>
@@ -49,6 +55,26 @@ public sealed class SceneImage
         Source = source;
     }
 
+    /// <summary>The image label; it is not a deduplication key.</summary>
+    public string Name { get; }
+
+    /// <summary>The legacy PNG level-zero byte count, zero for a source image; source payloads expose their own counts.</summary>
+    public int ByteLength => _content.Length;
+
+    /// <summary>Provides a borrowed read-only view of legacy encoded bytes for bounded metadata inspection.</summary>
+    /// <remarks>Source-form images expose an empty span; their encoded content belongs to <see cref="Source" />.</remarks>
+    public ReadOnlySpan<byte> LegacyContent => _content;
+
+    /// <summary>The exact encoded source form, or null for the existing PNG constructor.</summary>
+    public SceneImageSource? Source { get; }
+
+    /// <summary>Authored lower levels, excluding level zero, in decreasing dimension order.</summary>
+    /// <remarks>Pixels are never refiltered or interpreted as a different color space during ownership transfer.</remarks>
+    public IReadOnlyList<SceneImageMipLevel> MipLevels { get; }
+
+    /// <summary>Scoped source metadata as immutable JSON.</summary>
+    public string? ExtrasJson { get; }
+
     /// <summary>Rebases source image and palette references without copying any encoded bytes.</summary>
     /// <param name="imageOffset">The nonnegative offset of the original image domain.</param>
     /// <param name="paletteOffset">The nonnegative offset of the original palette domain.</param>
@@ -61,26 +87,13 @@ public sealed class SceneImage
         return source is null || ReferenceEquals(source, Source) ? this : new SceneImage(this, source);
     }
 
-    /// <summary>The image label; it is not a deduplication key.</summary>
-    public string Name { get; }
-    /// <summary>The legacy PNG level-zero byte count, zero for a source image; source payloads expose their own counts.</summary>
-    public int ByteLength => _content.Length;
-    /// <summary>Provides a borrowed read-only view of legacy encoded bytes for bounded metadata inspection.</summary>
-    /// <remarks>Source-form images expose an empty span; their encoded content belongs to <see cref="Source"/>.</remarks>
-    public ReadOnlySpan<byte> LegacyContent => _content;
-    /// <summary>The exact encoded source form, or null for the existing PNG constructor.</summary>
-    public SceneImageSource? Source { get; }
-    /// <summary>Authored lower levels, excluding level zero, in decreasing dimension order.</summary>
-    /// <remarks>Pixels are never refiltered or interpreted as a different color space during ownership transfer.</remarks>
-    public IReadOnlyList<SceneImageMipLevel> MipLevels { get; }
-    /// <summary>Scoped source metadata as immutable JSON.</summary>
-    public string? ExtrasJson { get; }
     /// <summary>Returns a new owned copy of the legacy PNG bytes.</summary>
     /// <exception cref="InvalidOperationException">The image retains a source form that requires explicit lowering.</exception>
     public byte[] CopyContent()
     {
         if (Source is not null)
-            throw new InvalidOperationException("Source images require explicit lowering before copying legacy PNG content.");
+            throw new InvalidOperationException(
+                "Source images require explicit lowering before copying legacy PNG content.");
         return (byte[])_content.Clone();
     }
 

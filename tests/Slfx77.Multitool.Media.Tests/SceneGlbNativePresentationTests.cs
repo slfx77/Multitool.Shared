@@ -13,11 +13,17 @@ public sealed class SceneGlbNativePresentationTests
 {
     private const string NodeProtocol = "multitoolNodePresentation";
     private const string MaterialProtocol = "multitoolMaterialPresentation";
-    private const string SourceExtras = "{\"source\":{\"id\":37,\"historical\":{\"multitoolBlend\":\"opaque annotation\"}},\"labels\":[\"kept\",\"ordered\"]}";
+
+    private const string SourceExtras =
+        "{\"source\":{\"id\":37,\"historical\":{\"multitoolBlend\":\"opaque annotation\"}},\"labels\":[\"kept\",\"ordered\"]}";
+
     private const string GroupIdentity = " source:group/37 ";
     private const double Period = 0.123456789012345;
 
-    /// <summary>Sky, all supported billboard modes and complete flipbook membership retain their exact independent placement data.</summary>
+    /// <summary>
+    ///     Sky, all supported billboard modes and complete flipbook membership retain their exact independent placement
+    ///     data.
+    /// </summary>
     /// <param name="billboard">The authored orientation policy.</param>
     [Theory]
     [InlineData(SceneBillboardMode.None)]
@@ -25,7 +31,7 @@ public sealed class SceneGlbNativePresentationTests
     [InlineData(SceneBillboardMode.CameraPlane)]
     public void NativeNodeEffectsRoundTripWithoutChangingPlacementOrSourceExtras(SceneBillboardMode billboard)
     {
-        var source = Document(billboard: billboard);
+        var source = Document(billboard);
         var restored = Import(GlbImportFixture.Encode(source));
         Assert.Equal(3, restored.Nodes.Count);
         for (var index = 0; index < 2; index++)
@@ -44,6 +50,7 @@ public sealed class SceneGlbNativePresentationTests
             Assert.Equal(0, node.MeshIndex);
             AssertSourceExtras(node.ExtrasJson);
         }
+
         Assert.Null(restored.Nodes[2].Presentation);
         Assert.Equal(source.Nodes[2].LocalTransform, restored.Nodes[2].LocalTransform);
         AssertSourceExtras(restored.Nodes[2].ExtrasJson);
@@ -51,7 +58,10 @@ public sealed class SceneGlbNativePresentationTests
         Assert.Equal(SceneAlphaMode.Opaque, restored.Materials[0].AlphaMode);
     }
 
-    /// <summary>Additive decoding retains every standard scalar and all seven independently addressed image, sampler and UV bindings.</summary>
+    /// <summary>
+    ///     Additive decoding retains every standard scalar and all seven independently addressed image, sampler and UV
+    ///     bindings.
+    /// </summary>
     [Fact]
     public void AdditivePolicyPreservesLitMapsSpecularRgbAndIndependentUvSets()
     {
@@ -84,17 +94,24 @@ public sealed class SceneGlbNativePresentationTests
         Assert.Equal(material.OcclusionStrength, actual.OcclusionStrength);
         Assert.Equal(material.EmissiveFactor, actual.EmissiveFactor);
         Assert.Equal(material.EmissiveStrength, actual.EmissiveStrength);
-        var expectedBindings = new[] { material.Texture, material.NormalTexture, material.MetallicRoughnessTexture,
-            material.SpecularTexture, material.SpecularColorTexture, material.OcclusionTexture, material.EmissiveTexture };
-        var actualBindings = new[] { actual.Texture, actual.NormalTexture, actual.MetallicRoughnessTexture,
-            actual.SpecularTexture, actual.SpecularColorTexture, actual.OcclusionTexture, actual.EmissiveTexture };
+        var expectedBindings = new[]
+        {
+            material.Texture, material.NormalTexture, material.MetallicRoughnessTexture,
+            material.SpecularTexture, material.SpecularColorTexture, material.OcclusionTexture, material.EmissiveTexture
+        };
+        var actualBindings = new[]
+        {
+            actual.Texture, actual.NormalTexture, actual.MetallicRoughnessTexture,
+            actual.SpecularTexture, actual.SpecularColorTexture, actual.OcclusionTexture, actual.EmissiveTexture
+        };
         for (var index = 0; index < expectedBindings.Length; index++)
         {
             Assert.NotNull(actualBindings[index]);
             var expected = expectedBindings[index]!.Value;
             var binding = actualBindings[index]!.Value;
             Assert.Equal(expected.TextureCoordinateSet, binding.TextureCoordinateSet);
-            Assert.Equal(source.Images[expected.ImageIndex].CopyContent(), restored.Images[binding.ImageIndex].CopyContent());
+            Assert.Equal(source.Images[expected.ImageIndex].CopyContent(),
+                restored.Images[binding.ImageIndex].CopyContent());
             var expectedSampler = source.Samplers[expected.SamplerIndex];
             var actualSampler = restored.Samplers[binding.SamplerIndex];
             Assert.Equal(expectedSampler.WrapU, actualSampler.WrapU);
@@ -102,6 +119,7 @@ public sealed class SceneGlbNativePresentationTests
             Assert.Equal(expectedSampler.MinFilter, actualSampler.MinFilter);
             Assert.Equal(expectedSampler.MagFilter, actualSampler.MagFilter);
         }
+
         AssertSourceExtras(actual.ExtrasJson);
         var secondPass = Import(GlbImportFixture.Encode(restored));
         Assert.Equal(SceneAlphaMode.Additive, secondPass.Materials[0].AlphaMode);
@@ -129,7 +147,10 @@ public sealed class SceneGlbNativePresentationTests
         Assert.Throws<NotSupportedException>(() => Import(bytes));
     }
 
-    /// <summary>Changing a rendering equation, pass, fallback or depth rule is declined instead of flattened into additive blending.</summary>
+    /// <summary>
+    ///     Changing a rendering equation, pass, fallback or depth rule is declined instead of flattened into additive
+    ///     blending.
+    /// </summary>
     /// <param name="field">The authored policy to change.</param>
     /// <param name="json">A validly typed policy the native renderer cannot reproduce.</param>
     [Theory]
@@ -159,7 +180,8 @@ public sealed class SceneGlbNativePresentationTests
         var bytes = EditProtocol("nodes", NodeProtocol, metadata =>
         {
             var flipbook = metadata["flipbook"]!.AsObject();
-            if (json is null) flipbook.Remove(field); else flipbook[field] = JsonNode.Parse(json);
+            if (json is null) flipbook.Remove(field);
+            else flipbook[field] = JsonNode.Parse(json);
         });
         Assert.Throws<InvalidDataException>(() => Import(bytes));
     }
@@ -177,14 +199,20 @@ public sealed class SceneGlbNativePresentationTests
     }
 
     /// <summary>Reads the actual binary scene using the cancellation-aware public import entry point.</summary>
-    private static ModelDocument Import(byte[] bytes) => SceneGlbImporter.Read(bytes, "native-effects",
-        cancellationToken: TestContext.Current.CancellationToken);
+    private static ModelDocument Import(byte[] bytes)
+    {
+        return SceneGlbImporter.Read(bytes, "native-effects",
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Mutates one exporter-authored protocol while preserving real binary geometry, textures and unrelated metadata.</summary>
     private static byte[] EditProtocol(string collection, string protocol, Action<JsonObject> edit)
-        => GlbImportFixture.Edit(GlbImportFixture.Encode(Document(material:
-            new SceneMaterial("additive", Vector4.One, alphaMode: SceneAlphaMode.Additive, extrasJson: SourceExtras))),
+    {
+        return GlbImportFixture.Edit(GlbImportFixture.Encode(Document(material:
+                new SceneMaterial("additive", Vector4.One, alphaMode: SceneAlphaMode.Additive,
+                    extrasJson: SourceExtras))),
             root => edit(root[collection]![0]!["extras"]![protocol]!.AsObject()));
+    }
 
     /// <summary>Checks opaque authored annotations separately from the restored rendering record.</summary>
     private static void AssertSourceExtras(string? json)
@@ -197,23 +225,49 @@ public sealed class SceneGlbNativePresentationTests
 
     /// <summary>Creates one binding with independently selected image, sampler and UV domain.</summary>
     private static SceneTextureBinding Binding(int image, int sampler, int uv)
-        => new(image, sampler) { TextureCoordinateSet = uv };
+    {
+        return new SceneTextureBinding(image, sampler) { TextureCoordinateSet = uv };
+    }
 
-    /// <summary>Creates a complete two-frame group, an ordinary shared-mesh placement and two distinct image/sampler/UV domains.</summary>
-    private static ModelDocument Document(SceneBillboardMode billboard = SceneBillboardMode.None, SceneMaterial? material = null)
-        => new("fixture", "native-presentation", [new SceneDefinition("scene", [0, 1, 2])],
+    /// <summary>
+    ///     Creates a complete two-frame group, an ordinary shared-mesh placement and two distinct image/sampler/UV
+    ///     domains.
+    /// </summary>
+    private static ModelDocument Document(SceneBillboardMode billboard = SceneBillboardMode.None,
+        SceneMaterial? material = null)
+    {
+        return new ModelDocument("fixture", "native-presentation", [new SceneDefinition("scene", [0, 1, 2])],
             Enumerable.Range(0, 3).Select(index => new SceneNode("duplicate", Matrix4x4.CreateTranslation(index, 2, 3),
-                meshIndex: 0, extrasJson: SourceExtras, presentation: index == 2 ? null :
-                    new SceneNodePresentation(true, billboard, new SceneFlipbookFrame(GroupIdentity, index, 2, Period)))),
-            [new SceneMesh("shared", [new ScenePrimitive("triangle",
-                [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                 new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                 new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], materialIndex: 0,
-                additionalTextureCoordinates: [new SceneTextureCoordinates([Vector2.One, Vector2.UnitY, Vector2.UnitX],
-                    TestContext.Current.CancellationToken)])])],
+                meshIndex: 0, extrasJson: SourceExtras,
+                presentation: index == 2
+                    ? null
+                    : new SceneNodePresentation(true, billboard,
+                        new SceneFlipbookFrame(GroupIdentity, index, 2, Period)))),
+            [
+                new SceneMesh("shared", [
+                    new ScenePrimitive("triangle",
+                        [
+                            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                        ], [0, 1, 2], 0,
+                        additionalTextureCoordinates:
+                        [
+                            new SceneTextureCoordinates([Vector2.One, Vector2.UnitY, Vector2.UnitX],
+                                TestContext.Current.CancellationToken)
+                        ])
+                ])
+            ],
             [material ?? new SceneMaterial("ordinary", Vector4.One)],
-            [new SceneImage("first", PngExporter.WritePngToMemory(1, 1, [17, 89, 241, 63])),
-             new SceneImage("second", PngExporter.WritePngToMemory(1, 1, [181, 97, 35, 127]))],
-            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, SceneTextureFilter.Nearest, SceneTextureFilter.Nearest),
-             new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat, SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Linear)]);
+            [
+                new SceneImage("first", PngExporter.WritePngToMemory(1, 1, [17, 89, 241, 63])),
+                new SceneImage("second", PngExporter.WritePngToMemory(1, 1, [181, 97, 35, 127]))
+            ],
+            [
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, SceneTextureFilter.Nearest,
+                    SceneTextureFilter.Nearest),
+                new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat,
+                    SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Linear)
+            ]);
+    }
 }

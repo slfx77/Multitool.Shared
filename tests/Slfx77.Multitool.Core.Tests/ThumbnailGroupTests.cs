@@ -125,7 +125,8 @@ public sealed class ThumbnailGroupTests
         accept = false;
         group.IsChecked = true;
 
-        Assert.Collection(writes, value => Assert.True(value), value => Assert.False(value), value => Assert.True(value));
+        Assert.Collection(writes, value => Assert.True(value), value => Assert.False(value),
+            value => Assert.True(value));
         Assert.False(group.IsChecked);
     }
 

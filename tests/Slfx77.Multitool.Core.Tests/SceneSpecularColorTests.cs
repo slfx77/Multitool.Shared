@@ -29,7 +29,7 @@ public sealed class SceneSpecularColorTests
     {
         var factor = new Vector3(component, .25f, 1.5f);
         var material = new SceneMaterial("lit", Vector4.One, unlit: false)
-        { SpecularColorFactor = factor, SpecularFactor = .125f };
+            { SpecularColorFactor = factor, SpecularFactor = .125f };
         SceneValidation.Validate(Document(material, Primitive(false)), TestContext.Current.CancellationToken);
         Assert.Equal(factor, material.SpecularColorFactor);
         Assert.Equal(.125f, material.SpecularFactor);
@@ -83,12 +83,15 @@ public sealed class SceneSpecularColorTests
     public void ColorBindingRejectsInvalidReferences(int image, int sampler, int coordinates)
     {
         var material = new SceneMaterial("lit", Vector4.One, unlit: false)
-        { SpecularColorTexture = new SceneTextureBinding(image, sampler) { TextureCoordinateSet = coordinates } };
+            { SpecularColorTexture = new SceneTextureBinding(image, sampler) { TextureCoordinateSet = coordinates } };
         Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(
             Document(material, Primitive(false)), TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Color can use UV1 while strength uses UV0; every primitive sharing the material must contain the selected color coordinates.</summary>
+    /// <summary>
+    ///     Color can use UV1 while strength uses UV0; every primitive sharing the material must contain the selected
+    ///     color coordinates.
+    /// </summary>
     [Fact]
     public void IndependentColorCoordinatesAreRequiredOnEachMaterialUser()
     {
@@ -106,16 +109,33 @@ public sealed class SceneSpecularColorTests
     }
 
     /// <summary>Creates one validated triangle with an optional independently authored UV1 domain.</summary>
-    private static ScenePrimitive Primitive(bool extraCoordinates) => new("triangle",
-        [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-         new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-         new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], 0,
-        additionalTextureCoordinates: extraCoordinates
-            ? [new SceneTextureCoordinates([Vector2.One, Vector2.Zero, Vector2.UnitX], TestContext.Current.CancellationToken)] : []);
+    private static ScenePrimitive Primitive(bool extraCoordinates)
+    {
+        return new ScenePrimitive("triangle",
+            [
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+            ], [0, 1, 2], 0,
+            additionalTextureCoordinates: extraCoordinates
+                ?
+                [
+                    new SceneTextureCoordinates([Vector2.One, Vector2.Zero, Vector2.UnitX],
+                        TestContext.Current.CancellationToken)
+                ]
+                : []);
+    }
 
-    /// <summary>Supplies the indexed material domain; Core only checks the encoded image signature and never decodes this fixture.</summary>
-    private static ModelDocument Document(SceneMaterial material, params ScenePrimitive[] primitives) => new("fixture", "color",
-        [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
-        [new SceneMesh("mesh", primitives)], [material], [new SceneImage("image", [137, 80, 78, 71, 13, 10, 26, 10])],
-        [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
+    /// <summary>
+    ///     Supplies the indexed material domain; Core only checks the encoded image signature and never decodes this
+    ///     fixture.
+    /// </summary>
+    private static ModelDocument Document(SceneMaterial material, params ScenePrimitive[] primitives)
+    {
+        return new ModelDocument("fixture", "color",
+            [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
+            [new SceneMesh("mesh", primitives)], [material],
+            [new SceneImage("image", [137, 80, 78, 71, 13, 10, 26, 10])],
+            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
+    }
 }

@@ -1,27 +1,28 @@
+using Windows.Foundation;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
-using Windows.Foundation;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Layout;
 
 /// <summary>Wraps retained native section items onto additional rows when their host becomes narrow.</summary>
 /// <remarks>
-/// Owns one literal native SelectorBar using its stock template and PART_ItemsView in the pinned
-/// WinUI 2.3.6 package. Only the existing ItemsView layout and available-width constraint change;
-/// item objects, fonts, selection and selection events remain native. The owned Content must not
-/// be replaced. A host must accommodate the widest individual
-/// item and allow the selector's desired height. The shared native layout measures complete item
-/// widths and each row's maximum height, including text scaling; no fixed font or row size is set.
+///     Owns one literal native SelectorBar using its stock template and PART_ItemsView in the pinned
+///     WinUI 2.3.6 package. Only the existing ItemsView layout and available-width constraint change;
+///     item objects, fonts, selection and selection events remain native. The owned Content must not
+///     be replaced. A host must accommodate the widest individual
+///     item and allow the selector's desired height. The shared native layout measures complete item
+///     widths and each row's maximum height, including text scaling; no fixed font or row size is set.
 /// </remarks>
 [ContentProperty(Name = nameof(Items))]
-[WinRT.GeneratedWinRTExposedType]
+[GeneratedWinRTExposedType]
 public sealed partial class ResponsiveSelectorBar : UserControl
 {
     private readonly SelectorBar _selector = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
-    private DependencyObject? _templateRoot;
     private ItemsView? _itemsView;
+    private DependencyObject? _templateRoot;
 
     /// <summary>Mounts one stock native selector without applying its style to a managed subclass.</summary>
     public ResponsiveSelectorBar()
@@ -86,7 +87,8 @@ public sealed partial class ResponsiveSelectorBar : UserControl
     {
         if (parent is ItemsView { Name: "PART_ItemsView" } host) return host;
         for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
-            if (FindItemsView(VisualTreeHelper.GetChild(parent, index)) is { } found) return found;
+            if (FindItemsView(VisualTreeHelper.GetChild(parent, index)) is { } found)
+                return found;
         return null;
     }
 }

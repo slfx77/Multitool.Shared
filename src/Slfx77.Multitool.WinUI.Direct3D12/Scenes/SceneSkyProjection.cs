@@ -4,9 +4,11 @@ using Slfx77.Multitool.Core.Presentation;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Uses Bethesda's separate perspective sky projection for both perspective and orthographic world views.</summary>
-/// <remarks>Authored sky vertices remain unchanged. Sphere normalization, celestial layers and weather
-/// are source adapter policies. The background uses a 60-degree vertical field of view when the world
-/// lens is orthographic, matching the native viewer's initial perspective field of view.</remarks>
+/// <remarks>
+///     Authored sky vertices remain unchanged. Sphere normalization, celestial layers and weather
+///     are source adapter policies. The background uses a 60-degree vertical field of view when the world
+///     lens is orthographic, matching the native viewer's initial perspective field of view.
+/// </remarks>
 internal static class SceneSkyProjection
 {
     /// <summary>Builds a perspective background frame with the current eye, orientation and viewport aspect.</summary>

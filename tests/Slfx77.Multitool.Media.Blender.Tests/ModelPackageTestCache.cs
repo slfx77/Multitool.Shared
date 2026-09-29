@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models.Sources;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
@@ -17,8 +18,10 @@ internal sealed class ModelPackageTestCache : IModelReadCacheScope
 
     /// <summary>The number of retirement attempts, including failures.</summary>
     internal int DisposeCalls { get; private set; }
+
     /// <summary>An optional action executed at retirement, after the input has retired.</summary>
     internal Action? OnDispose { get; set; }
+
     /// <summary>An optional recoverable retirement failure.</summary>
     internal Exception? DisposeFailure { get; set; }
 

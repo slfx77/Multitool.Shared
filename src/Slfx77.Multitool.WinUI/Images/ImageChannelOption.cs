@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: 0BSD
+
 using Microsoft.UI.Xaml;
 using Slfx77.Multitool.Core.Media;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Images;
 
 /// <summary>Keeps an invariant channel identity beside a live-localized native selector caption.</summary>
 /// <remarks>The partial declaration supports generated C#/WinRT exposure for XAML.</remarks>
-[WinRT.GeneratedWinRTExposedType]
-public sealed partial class ImageChannelOption : DependencyObject
+[GeneratedWinRTExposedType]
+public sealed class ImageChannelOption : DependencyObject
 {
     /// <summary>The caption observed by both the selected presentation and unopened menu items.</summary>
     public static readonly DependencyProperty LabelProperty = DependencyProperty.Register(

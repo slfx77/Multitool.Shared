@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using System.Numerics;
 using System.Text;
@@ -55,7 +56,8 @@ public sealed class ModelGlbCameraTests
         AssertMetadata(source.Cameras[1].Orthographic!.ExtrasJson!, imported.Cameras[1].Orthographic!.ExtrasJson!, 1);
         AssertMetadata(source.Nodes[1].ExtrasJson!, imported.Nodes[1].ExtrasJson!, 1);
         Assert.Equal(4, result.Fidelity.Rows.Count(row => row.Target.Kind == SceneElementKind.Camera &&
-            row.FeatureId == "camera/lens" && row.Outcome == ModelFidelityOutcome.Exact));
+                                                          row.FeatureId == "camera/lens" &&
+                                                          row.Outcome == ModelFidelityOutcome.Exact));
         Assert.Equal(3, result.Fidelity.Rows.Count(row => row.FeatureId == "camera/binding"));
         Assert.Equal(geometry ? 1 : 0, imported.Meshes.Count);
     }
@@ -105,16 +107,18 @@ public sealed class ModelGlbCameraTests
     public async Task NonrepresentableScaledLensIsExplicitlyUnsupported(bool overflow)
     {
         var camera = overflow
-            ? new SceneCamera("camera", perspective: new(1, 1e308, 1.5e308))
-            : new SceneCamera("camera", perspective: new(1, double.Epsilon, 1));
+            ? new SceneCamera("camera", new ScenePerspectiveCamera(1, 1e308, 1.5e308))
+            : new SceneCamera("camera", new ScenePerspectiveCamera(1, double.Epsilon, 1));
         var source = Document([camera]);
         var writer = new ModelGlbWriter();
-        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
-        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(scale: overflow ? 4 : .5),
+        var environment =
+            await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment,
+            new ModelConvertOptions(scale: overflow ? 4 : .5),
             TestContext.Current.CancellationToken));
         Assert.False(plan.IsSupported);
         Assert.Contains(plan.Fidelity.Rows, row => row.Target == new SceneElementRef(SceneElementKind.Camera, 0) &&
-            row.ReasonCode == "camera.scaled-lens-unrepresentable");
+                                                   row.ReasonCode == "camera.scaled-lens-unrepresentable");
     }
 
     /// <summary>Malformed lens objects and out-of-domain node references fail the actual GLB importer.</summary>
@@ -137,38 +141,53 @@ public sealed class ModelGlbCameraTests
             case "magnitude": json["cameras"]![1]!["orthographic"]!["xmag"] = 0; break;
             case "reference": json["nodes"]![1]!["camera"] = 4; break;
         }
+
         Assert.Throws<InvalidDataException>(() => Read(ReplaceJson(bytes, json)));
     }
 
     /// <summary>Supplies duplicate labels, shared and unreferenced lenses, nested metadata and precision beyond float32.</summary>
-    private static SceneCamera[] Cameras() =>
-    [
-        new("same", perspective: new(.8123456789012345, .12500000000000003,
-            extrasJson: "{\"lens\":\"perspective\",\"values\":[1,null,3]}"), extrasJson: "{\"role\":\"authored shot\"}"),
-        new("same", orthographic: new(-2.123456789012345, 1.2345678901234567, 0, 100.00000000000001,
-            "{\"lens\":\"orthographic\"}")),
-        new("same", perspective: new(4.25, 1e-100, 2, 1e-60)),
-        new("same", perspective: new(1, 1, Math.BitIncrement(1d)))
-    ];
+    private static SceneCamera[] Cameras()
+    {
+        return
+        [
+            new SceneCamera("same", new ScenePerspectiveCamera(.8123456789012345, .12500000000000003,
+                    extrasJson: "{\"lens\":\"perspective\",\"values\":[1,null,3]}"),
+                extrasJson: "{\"role\":\"authored shot\"}"),
+            new SceneCamera("same", orthographic: new SceneOrthographicCamera(-2.123456789012345, 1.2345678901234567, 0,
+                100.00000000000001,
+                "{\"lens\":\"orthographic\"}")),
+            new SceneCamera("same", new ScenePerspectiveCamera(4.25, 1e-100, 2, 1e-60)),
+            new SceneCamera("same", new ScenePerspectiveCamera(1, 1, Math.BitIncrement(1d)))
+        ];
+    }
 
     /// <summary>Builds indexed camera placements with literal transforms and optional ordinary geometry.</summary>
     private static ModelDocument Document(SceneCamera[] cameras, bool geometry = false)
     {
         SceneMesh[] meshes = geometry
-            ? [new("triangle", [new ScenePrimitive("triangle",
-                [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                 new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                 new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2])])]
+            ?
+            [
+                new SceneMesh("triangle", [
+                    new ScenePrimitive("triangle",
+                    [
+                        new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                        new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                        new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                    ], [0, 1, 2])
+                ])
+            ]
             : [];
-        return new("fixture", "authored cameras", [new("scene", [0])],
-            [new("parent", Matrix4x4.CreateTranslation(5, 0, 0), [1, 2, 3]),
-             new("same", new SceneTrs(new(1, 2, 3), Quaternion.Identity, new(3, 2, 4)),
-                 extrasJson: "{\"placement\":\"first\"}", cameraIndex: 0),
-             new("same", Matrix4x4.CreateTranslation(-2, 1, 4), cameraIndex: 0),
-             new("same", Matrix4x4.CreateTranslation(0, -1, 2), meshIndex: geometry ? 0 : null,
-                 cameraIndex: cameras.Length > 1 ? 1 : 0)], meshes,
-            units: new(1, SceneValueProvenance.Authored),
-            sourceBasis: new(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
+        return new ModelDocument("fixture", "authored cameras", [new SceneDefinition("scene", [0])],
+            [
+                new SceneNode("parent", Matrix4x4.CreateTranslation(5, 0, 0), [1, 2, 3]),
+                new SceneNode("same", new SceneTrs(new Vector3(1, 2, 3), Quaternion.Identity, new Vector3(3, 2, 4)),
+                    extrasJson: "{\"placement\":\"first\"}", cameraIndex: 0),
+                new SceneNode("same", Matrix4x4.CreateTranslation(-2, 1, 4), cameraIndex: 0),
+                new SceneNode("same", Matrix4x4.CreateTranslation(0, -1, 2), meshIndex: geometry ? 0 : null,
+                    cameraIndex: cameras.Length > 1 ? 1 : 0)
+            ], meshes,
+            units: new SceneUnits(1, SceneValueProvenance.Authored),
+            sourceBasis: new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored), cameras: cameras);
     }
 
@@ -229,26 +248,36 @@ public sealed class ModelGlbCameraTests
         var token = TestContext.Current.CancellationToken;
         var writer = new ModelGlbWriter();
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
-        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(scale: scale), token));
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(scale: scale),
+            token));
         Assert.True(plan.IsSupported, string.Join("; ", plan.Limitations));
         var directory = Directory.CreateTempSubdirectory("multitool-camera-").FullName;
         try
         {
             var path = Path.Combine(directory, "cameras.glb");
-            var result = await writer.WriteAsync(new(plan, path), token);
+            var result = await writer.WriteAsync(new ModelWriteRequest(plan, path), token);
             Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
             return (await File.ReadAllBytesAsync(path, token), result);
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 
     /// <summary>Uses the production normalized importer with stable fixture provenance.</summary>
-    private static ModelDocument Read(byte[] bytes) => SceneGlbImporter.Read(bytes, "cameras", "fixture:cameras",
-        cancellationToken: TestContext.Current.CancellationToken);
+    private static ModelDocument Read(byte[] bytes)
+    {
+        return SceneGlbImporter.Read(bytes, "cameras", "fixture:cameras",
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Reads the actual serialized JSON chunk for independent numeric and omission assertions.</summary>
-    private static JsonObject Json(byte[] bytes) => JsonNode.Parse(bytes.AsSpan(20,
-        BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(12))))!.AsObject();
+    private static JsonObject Json(byte[] bytes)
+    {
+        return JsonNode.Parse(bytes.AsSpan(20,
+            BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(12))))!.AsObject();
+    }
 
     /// <summary>Replaces a GLB JSON chunk while retaining any binary chunk unchanged and recomputing aligned lengths.</summary>
     private static byte[] ReplaceJson(byte[] bytes, JsonObject json)

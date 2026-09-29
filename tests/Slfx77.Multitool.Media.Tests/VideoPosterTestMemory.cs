@@ -6,8 +6,8 @@ namespace Slfx77.Multitool.Media.Tests;
 internal sealed class VideoPosterTestMemory : MemoryManager<byte>
 {
     private readonly int _length;
-    private readonly byte[]? _pixels;
     private readonly Action? _onAccess;
+    private readonly byte[]? _pixels;
     private bool _disposed;
 
     /// <summary>Creates declared image memory without allocating or accessing its advertised pixel extent.</summary>
@@ -23,6 +23,7 @@ internal sealed class VideoPosterTestMemory : MemoryManager<byte>
 
     /// <summary>Gets declared memory without calling GetSpan or allocating the advertised buffer.</summary>
     public ReadOnlyMemory<byte> Pixels => CreateMemory(_length);
+
     /// <summary>Gets the number of attempts to access actual pixel memory.</summary>
     public int AccessCount { get; private set; }
 
@@ -34,14 +35,18 @@ internal sealed class VideoPosterTestMemory : MemoryManager<byte>
         ObjectDisposedException.ThrowIf(_disposed, this);
         AccessCount++;
         _onAccess?.Invoke();
-        return _pixels ?? throw new InvalidOperationException("An unbacked frame must be rejected before pixel access.");
+        return _pixels ??
+               throw new InvalidOperationException("An unbacked frame must be rejected before pixel access.");
     }
 
     /// <summary>Rejects pinning, which the managed poster operation does not require.</summary>
     /// <param name="elementIndex">The requested pin offset.</param>
     /// <returns>No handle because this fixture does not support pinning.</returns>
     /// <exception cref="NotSupportedException">Pinning was requested.</exception>
-    public override MemoryHandle Pin(int elementIndex = 0) => throw new NotSupportedException();
+    public override MemoryHandle Pin(int elementIndex = 0)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Completes the unused pinning contract without native resources.</summary>
     public override void Unpin()
@@ -50,5 +55,8 @@ internal sealed class VideoPosterTestMemory : MemoryManager<byte>
 
     /// <summary>Prevents later access to the caller-retired synthetic memory.</summary>
     /// <param name="disposing">Whether disposal was explicitly requested.</param>
-    protected override void Dispose(bool disposing) => _disposed = true;
+    protected override void Dispose(bool disposing)
+    {
+        _disposed = true;
+    }
 }

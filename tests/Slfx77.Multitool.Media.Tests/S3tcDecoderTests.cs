@@ -8,10 +8,14 @@ namespace Slfx77.Multitool.Media.Tests;
 public sealed class S3tcDecoderTests
 {
     private static readonly byte[] OpaqueRed = [255, 0, 0, 255];
+
     private static readonly byte[] ExplicitAlpha =
         [0, 17, 34, 51, 68, 85, 102, 119, 136, 153, 170, 187, 204, 221, 238, 255];
 
-    /// <summary>Literal palettes cover endpoint order, transparent equality, RGB565 bit expansion and floor-rounded interpolation.</summary>
+    /// <summary>
+    ///     Literal palettes cover endpoint order, transparent equality, RGB565 bit expansion and floor-rounded
+    ///     interpolation.
+    /// </summary>
     /// <param name="format">The explicit BC1 color interpretation.</param>
     /// <param name="blockHex">Two little-endian RGB565 endpoints and repeated selectors zero through three.</param>
     /// <param name="rowHex">The independently expected four straight RGBA pixels in each row.</param>
@@ -111,7 +115,8 @@ public sealed class S3tcDecoderTests
     [InlineData(5, 5, S3tcFormat.Bc3, 64L)]
     [InlineData(int.MaxValue, 1, S3tcFormat.Bc1FourColor, 4294967296L)]
     [InlineData(int.MaxValue, int.MaxValue, S3tcFormat.Bc3, 4611686018427387904L)]
-    public void EncodedLengthUsesCompleteBlocksAndLongArithmetic(int width, int height, S3tcFormat format, long expectedBytes)
+    public void EncodedLengthUsesCompleteBlocksAndLongArithmetic(int width, int height, S3tcFormat format,
+        long expectedBytes)
     {
         Assert.Equal(expectedBytes, S3tcDecoder.GetEncodedLength(width, height, format));
     }
@@ -144,7 +149,8 @@ public sealed class S3tcDecoderTests
     [InlineData(1, -1)]
     public void NonpositiveDimensionsAreRejected(int width, int height)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => S3tcDecoder.GetEncodedLength(width, height, S3tcFormat.Bc1FourColor));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            S3tcDecoder.GetEncodedLength(width, height, S3tcFormat.Bc1FourColor));
         Assert.Throws<ArgumentOutOfRangeException>(() => S3tcDecoder.Decode([], width, height, S3tcFormat.Bc1FourColor,
             cancellationToken: TestContext.Current.CancellationToken));
     }
@@ -168,8 +174,10 @@ public sealed class S3tcDecoderTests
     {
         var source = Convert.FromHexString("00F8000000000000");
         var token = TestContext.Current.CancellationToken;
-        Assert.Throws<ArgumentOutOfRangeException>(() => S3tcDecoder.Decode(source, 1, 1, S3tcFormat.Bc1FourColor, 0, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => S3tcDecoder.Decode(source, 1, 1, S3tcFormat.Bc1FourColor, -1, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            S3tcDecoder.Decode(source, 1, 1, S3tcFormat.Bc1FourColor, 0, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            S3tcDecoder.Decode(source, 1, 1, S3tcFormat.Bc1FourColor, -1, token));
         Assert.Throws<InvalidDataException>(() => S3tcDecoder.Decode(source, 1, 1, S3tcFormat.Bc1FourColor, 3, token));
         AssertImage(S3tcDecoder.Decode(source, 1, 1, S3tcFormat.Bc1FourColor, 4, token), 1, 1, OpaqueRed);
     }
@@ -195,7 +203,8 @@ public sealed class S3tcDecoderTests
         var failure = Assert.Throws<OperationCanceledException>(() => S3tcDecoder.Decode(source, 1, 1,
             S3tcFormat.Bc1FourColor, cancellationToken: cancellation.Token));
         Assert.Equal(cancellation.Token, failure.CancellationToken);
-        Assert.Throws<OperationCanceledException>(() => S3tcDecoder.Decode([], 0, 0, (S3tcFormat)(-1), 0, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            S3tcDecoder.Decode([], 0, 0, (S3tcFormat)(-1), 0, cancellation.Token));
         Assert.Equal(original, source);
     }
 
@@ -227,6 +236,7 @@ public sealed class S3tcDecoderTests
             expected[index * 4 + 2] = blue;
             expected[index * 4 + 3] = alpha[index];
         }
+
         AssertImage(image, 4, 4, expected);
     }
 }

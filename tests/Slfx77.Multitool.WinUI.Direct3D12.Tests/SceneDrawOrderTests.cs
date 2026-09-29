@@ -35,8 +35,8 @@ public sealed class SceneDrawOrderTests
         var blendedSet = blended.ToHashSet();
         var materials = new List<SceneMaterial>
         {
-            new("opaque", Vector4.One, null, alphaMode: SceneAlphaMode.Opaque),
-            new("blended", new Vector4(1f, 1f, 1f, 0.5f), null, alphaMode: SceneAlphaMode.Blend)
+            new("opaque", Vector4.One),
+            new("blended", new Vector4(1f, 1f, 1f, 0.5f), null, SceneAlphaMode.Blend)
         };
 
         var primitives = new List<ScenePrimitive>();
@@ -122,7 +122,10 @@ public sealed class SceneDrawOrderTests
         Assert.Equal([1, 0], Order(document, Camera()));
     }
 
-    /// <summary>Masked backgrounds enter the opaque snapshot; masked transmission follows it before ordinary transparency and effects.</summary>
+    /// <summary>
+    ///     Masked backgrounds enter the opaque snapshot; masked transmission follows it before ordinary transparency and
+    ///     effects.
+    /// </summary>
     [Fact]
     public void MaskedTransmissionRetainsCoverageWithinTheTransmissionPass()
     {
@@ -183,7 +186,8 @@ public sealed class SceneDrawOrderTests
     /// <summary>Reuses the original triangle fixture with independent PBR and sky declarations per placement.</summary>
     /// <param name="draws">Depth, alpha coverage, transmission fraction and background identity in authored order.</param>
     /// <returns>A scene whose rendered placements retain separate source identities despite identical mesh labels.</returns>
-    private static ModelDocument TransmissionScene(params (float Z, SceneAlphaMode Alpha, float Factor, bool Sky)[] draws)
+    private static ModelDocument TransmissionScene(
+        params (float Z, SceneAlphaMode Alpha, float Factor, bool Sky)[] draws)
     {
         var geometry = Scene(draws.Select(static draw => draw.Z).ToArray()).Meshes[0].Primitives;
         var materials = new List<SceneMaterial>();
@@ -198,10 +202,12 @@ public sealed class SceneDrawOrderTests
                 LightingModel = SceneLightingModel.MetallicRoughness,
                 TransmissionFactor = draw.Factor
             });
-            meshes.Add(new SceneMesh("mesh", [new ScenePrimitive(primitive.Name, primitive.Vertices, primitive.Indices, index)]));
+            meshes.Add(new SceneMesh("mesh",
+                [new ScenePrimitive(primitive.Name, primitive.Vertices, primitive.Indices, index)]));
             nodes.Add(new SceneNode("placement", Matrix4x4.Identity, meshIndex: index,
-                presentation: draw.Sky ? new SceneNodePresentation(isSky: true) : null));
+                presentation: draw.Sky ? new SceneNodePresentation(true) : null));
         }
+
         return new ModelDocument("test", "transmission order",
             [new SceneDefinition("scene", Enumerable.Range(0, draws.Length))], nodes, meshes, materials);
     }
@@ -242,10 +248,10 @@ public sealed class SceneDrawOrderTests
         // that expected translation to reorder would be wrong about what it is looking at.
         var scene = Scene([1f, 9f], 0, 1);
 
-        Assert.Equal([1, 0], Order(scene, Camera(eyeZ: -100f)));
-        Assert.Equal([1, 0], Order(scene, Camera(eyeZ: 0f)));
-        Assert.Equal([1, 0], Order(scene, Camera(eyeZ: 5f)));
-        Assert.Equal([1, 0], Order(scene, Camera(eyeZ: 100f)));
+        Assert.Equal([1, 0], Order(scene, Camera(-100f)));
+        Assert.Equal([1, 0], Order(scene, Camera()));
+        Assert.Equal([1, 0], Order(scene, Camera(5f)));
+        Assert.Equal([1, 0], Order(scene, Camera(100f)));
     }
 
     [Fact]
@@ -278,7 +284,8 @@ public sealed class SceneDrawOrderTests
         var order = new SceneDrawOrder(evaluator.CreateWorkspace(0, token));
 
         Assert.Contains("published scene pose",
-            Assert.Throws<InvalidOperationException>(() => order.Update(Camera(), cancellationToken: TestContext.Current.CancellationToken)).Message,
+            Assert.Throws<InvalidOperationException>(() =>
+                order.Update(Camera(), cancellationToken: TestContext.Current.CancellationToken)).Message,
             StringComparison.Ordinal);
     }
 

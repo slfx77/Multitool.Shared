@@ -4,6 +4,7 @@ using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Images;
+using Slfx77.Multitool.Media.Models.Import;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests;
@@ -20,7 +21,10 @@ public sealed class RgbaDdsMipChainTests
         Assert.Equal(expected, RgbaDdsMipChain.Encode(source, static _ => { }, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Independently authored legacy and DX10 layouts retain exact pixels at both levels without borrowing input storage.</summary>
+    /// <summary>
+    ///     Independently authored legacy and DX10 layouts retain exact pixels at both levels without borrowing input
+    ///     storage.
+    /// </summary>
     /// <param name="dxgiFormat">Zero selects legacy masks; otherwise selects RGBA8 UNORM or SRGB DX10.</param>
     [Theory]
     [InlineData(0)]
@@ -37,7 +41,8 @@ public sealed class RgbaDdsMipChainTests
         Assert.Equal("{\"source\":7}", image.ExtrasJson);
         AssertPixel(image.CopyContent(), 2, 2, [241, 13, 37, 127]);
         var mip = Assert.Single(image.MipLevels);
-        Assert.Equal(1, mip.Width); Assert.Equal(1, mip.Height);
+        Assert.Equal(1, mip.Width);
+        Assert.Equal(1, mip.Height);
         AssertPixel(mip.CopyContent(), 1, 1, [7, 211, 83, 61]);
     }
 
@@ -60,7 +65,10 @@ public sealed class RgbaDdsMipChainTests
         Assert.False(charged);
     }
 
-    /// <summary>Compression, arrays, cube flags and alternate alpha interpretations are outside canonical decoded RGBA8 support.</summary>
+    /// <summary>
+    ///     Compression, arrays, cube flags and alternate alpha interpretations are outside canonical decoded RGBA8
+    ///     support.
+    /// </summary>
     /// <param name="field">DX10 field to replace.</param>
     /// <param name="value">Unsupported value.</param>
     [Theory]
@@ -95,6 +103,7 @@ public sealed class RgbaDdsMipChainTests
             case "past-tail": Put(bytes, 28, 3); break;
             case "zero-dimension": Put(bytes, 16, 0); break;
         }
+
         var failure = Record.Exception(() => Decode(bytes));
         Assert.True(failure is InvalidDataException or OverflowException);
     }
@@ -116,16 +125,19 @@ public sealed class RgbaDdsMipChainTests
             _ => throw expected, TestContext.Current.CancellationToken)));
     }
 
-    /// <summary>The complete conversion fits its exact declared budget; a malformed tail is rejected before consuming any of it.</summary>
+    /// <summary>
+    ///     The complete conversion fits its exact declared budget; a malformed tail is rejected before consuming any of
+    ///     it.
+    /// </summary>
     [Fact]
     public void ExactBudgetIncludesAllLevelsAndMalformedTailIsNotAdmitted()
     {
         var bytes = Canonical();
         const long expected = 20 * 8 + 2 * 65536;
-        var exact = new Slfx77.Multitool.Media.Models.Import.GlbImportBudget(expected);
+        var exact = new GlbImportBudget(expected);
         Assert.Single(RgbaDdsMipChain.Decode(bytes, "exact", null, 4, exact.Add,
             TestContext.Current.CancellationToken).MipLevels);
-        var shortBudget = new Slfx77.Multitool.Media.Models.Import.GlbImportBudget(expected - 1);
+        var shortBudget = new GlbImportBudget(expected - 1);
         Assert.Throws<InvalidDataException>(() => RgbaDdsMipChain.Decode(bytes, "short", null, 4,
             shortBudget.Add, TestContext.Current.CancellationToken));
         var malformed = bytes[..^1];
@@ -169,8 +181,11 @@ public sealed class RgbaDdsMipChainTests
     }
 
     /// <summary>Decodes one admitted tiny fixture using an effectively unlimited test accounting callback.</summary>
-    private static SceneImage Decode(byte[] bytes) => RgbaDdsMipChain.Decode(bytes, "test", null, 4,
-        static _ => { }, TestContext.Current.CancellationToken);
+    private static SceneImage Decode(byte[] bytes)
+    {
+        return RgbaDdsMipChain.Decode(bytes, "test", null, 4,
+            static _ => { }, TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Constructs a standard two-level DDS independently from the production writer.</summary>
     private static byte[] Canonical(int dxgiFormat = 0)
@@ -178,18 +193,33 @@ public sealed class RgbaDdsMipChainTests
         var offset = dxgiFormat == 0 ? 128 : 148;
         var bytes = new byte[offset + 20];
         "DDS "u8.CopyTo(bytes);
-        Put(bytes, 4, 124); Put(bytes, 8, 0x2100f); Put(bytes, 12, 2); Put(bytes, 16, 2); Put(bytes, 20, 8);
-        Put(bytes, 28, 2); Put(bytes, 76, 32); Put(bytes, 108, 0x401008);
+        Put(bytes, 4, 124);
+        Put(bytes, 8, 0x2100f);
+        Put(bytes, 12, 2);
+        Put(bytes, 16, 2);
+        Put(bytes, 20, 8);
+        Put(bytes, 28, 2);
+        Put(bytes, 76, 32);
+        Put(bytes, 108, 0x401008);
         if (dxgiFormat == 0)
         {
-            Put(bytes, 80, 0x41); Put(bytes, 88, 32); Put(bytes, 92, 0xff); Put(bytes, 96, 0xff00);
-            Put(bytes, 100, 0xff0000); Put(bytes, 104, 0xff000000);
+            Put(bytes, 80, 0x41);
+            Put(bytes, 88, 32);
+            Put(bytes, 92, 0xff);
+            Put(bytes, 96, 0xff00);
+            Put(bytes, 100, 0xff0000);
+            Put(bytes, 104, 0xff000000);
         }
         else
         {
-            Put(bytes, 80, 4); Put(bytes, 84, 0x30315844); Put(bytes, 128, (uint)dxgiFormat);
-            Put(bytes, 132, 3); Put(bytes, 140, 1); Put(bytes, 144, 1);
+            Put(bytes, 80, 4);
+            Put(bytes, 84, 0x30315844);
+            Put(bytes, 128, (uint)dxgiFormat);
+            Put(bytes, 132, 3);
+            Put(bytes, 140, 1);
+            Put(bytes, 144, 1);
         }
+
         ReadOnlySpan<byte> top = [241, 13, 37, 127];
         for (var index = 0; index < 4; index++) top.CopyTo(bytes.AsSpan(offset + index * 4));
         ReadOnlySpan<byte> lower = [7, 211, 83, 61];
@@ -198,13 +228,17 @@ public sealed class RgbaDdsMipChainTests
     }
 
     /// <summary>Writes one independent fixture header field.</summary>
-    private static void Put(byte[] bytes, int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(offset), value);
+    private static void Put(byte[] bytes, int offset, uint value)
+    {
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(offset), value);
+    }
 
     /// <summary>Verifies decoded pixels, including straight-alpha channels, independently from DDS conversion.</summary>
     private static void AssertPixel(byte[] png, int width, int height, byte[] rgba)
     {
         using var image = Image.Load<Rgba32>(png);
-        Assert.Equal(width, image.Width); Assert.Equal(height, image.Height);
+        Assert.Equal(width, image.Width);
+        Assert.Equal(height, image.Height);
         var actual = new byte[width * height * 4];
         image.CopyPixelDataTo(actual);
         for (var index = 0; index < width * height; index++) Assert.Equal(rgba, actual.AsSpan(index * 4, 4).ToArray());

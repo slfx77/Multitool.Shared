@@ -5,6 +5,10 @@ public enum SceneBillboardAxisFrame
 {
     /// <summary>Replaces the pre-facing orientation, aligning node up to the fixed document direction and turning about it.</summary>
     Document,
-    /// <summary>Turns the pre-facing orientation about a node-local axis whose world direction follows that orientation and its animation.</summary>
+
+    /// <summary>
+    ///     Turns the pre-facing orientation about a node-local axis whose world direction follows that orientation and
+    ///     its animation.
+    /// </summary>
     Node
 }

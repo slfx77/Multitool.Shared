@@ -32,7 +32,8 @@ public sealed class NativeSceneCapturePixelsTests
         byte[] bgra = [1, 2, 3, 4];
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => NativeSceneCapturePixels.ToOpaqueRgbaInPlace(bgra, 1, 1, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            NativeSceneCapturePixels.ToOpaqueRgbaInPlace(bgra, 1, 1, cancellation.Token));
         Assert.Equal([1, 2, 3, 4], bgra);
     }
 
@@ -41,8 +42,10 @@ public sealed class NativeSceneCapturePixelsTests
     public void PresentedConversionRejectsInvalidShape()
     {
         byte[] bgra = [1, 2, 3, 4];
-        Assert.Throws<ArgumentOutOfRangeException>(() => NativeSceneCapturePixels.ToOpaqueRgbaInPlace(bgra, 0, 1, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => NativeSceneCapturePixels.ToOpaqueRgbaInPlace(bgra, 2, 1, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            NativeSceneCapturePixels.ToOpaqueRgbaInPlace(bgra, 0, 1, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            NativeSceneCapturePixels.ToOpaqueRgbaInPlace(bgra, 2, 1, TestContext.Current.CancellationToken));
         Assert.Equal([1, 2, 3, 4], bgra);
     }
 

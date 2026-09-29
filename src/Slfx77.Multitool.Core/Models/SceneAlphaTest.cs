@@ -1,8 +1,10 @@
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains an alpha comparison separately from blending and an optional original integer threshold.</summary>
-/// <remarks>The reference and the evaluated alpha must use the same numeric domain. Construction does not
-/// normalize, clamp or round the reference, and RawReference is evidence rather than an alternative threshold.</remarks>
+/// <remarks>
+///     The reference and the evaluated alpha must use the same numeric domain. Construction does not
+///     normalize, clamp or round the reference, and RawReference is evidence rather than an alternative threshold.
+/// </remarks>
 public sealed class SceneAlphaTest
 {
     /// <summary>Creates an immutable alpha test without converting the supplied threshold.</summary>
@@ -24,10 +26,13 @@ public sealed class SceneAlphaTest
 
     /// <summary>The comparison between incoming alpha and Reference.</summary>
     public SceneCompareFunction Compare { get; }
+
     /// <summary>The exact finite threshold without normalization or quantization.</summary>
     public double Reference { get; }
+
     /// <summary>The source integer threshold, if retained by the adapter.</summary>
     public ulong? RawReference { get; }
+
     /// <summary>Whether the retained alpha comparison is enabled.</summary>
     public bool Enabled { get; }
 

@@ -15,8 +15,11 @@ internal static class ModelSourceGuard
     internal static void FormatId(string value)
     {
         Text(value, nameof(value), 256);
-        if (!value.Contains('.') || value[0] == '.' || value[^1] == '.' || value.Contains("..", StringComparison.Ordinal) ||
-            value.Any(character => !char.IsAsciiLetterOrDigit(character) && character is not '.' and not '_' and not '-'))
-            throw new ArgumentException("A model reader requires an explicit namespaced format identifier.", nameof(value));
+        if (!value.Contains('.') || value[0] == '.' || value[^1] == '.' ||
+            value.Contains("..", StringComparison.Ordinal) ||
+            value.Any(character =>
+                !char.IsAsciiLetterOrDigit(character) && character is not '.' and not '_' and not '-'))
+            throw new ArgumentException("A model reader requires an explicit namespaced format identifier.",
+                nameof(value));
     }
 }

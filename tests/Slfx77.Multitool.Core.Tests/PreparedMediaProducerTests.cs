@@ -38,7 +38,11 @@ public sealed class PreparedMediaProducerTests
             Assert.False(borrowed.CanWrite);
             Assert.Throws<ObjectDisposedException>(() => borrowed.WriteByte(1));
         }
-        finally { await prepared.DisposeAsync(); }
+        finally
+        {
+            await prepared.DisposeAsync();
+        }
+
         Assert.False(File.Exists(path));
         Assert.False(Directory.Exists(Path.GetDirectoryName(path)));
     }
@@ -64,7 +68,8 @@ public sealed class PreparedMediaProducerTests
     [InlineData("cancel-write")]
     public async Task FailedProductionCleansOwnedStorage(string kind)
     {
-        await using var sentinel = await PreparedMediaFile.CreateAsync(new byte[] { 9 }, ".wav", TestContext.Current.CancellationToken);
+        await using var sentinel =
+            await PreparedMediaFile.CreateAsync(new byte[] { 9 }, ".wav", TestContext.Current.CancellationToken);
         var directories = MediaDirectories();
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         Stream? borrowed = null;
@@ -78,10 +83,12 @@ public sealed class PreparedMediaProducerTests
         }, ".wav", kind == "cancel-return" ? 2 : 4, cancellation.Token);
         if (kind == "short") await Assert.ThrowsAsync<EndOfStreamException>(() => pending);
         else if (kind == "throw")
-            Assert.Equal("Synthetic producer failure.", (await Assert.ThrowsAsync<InvalidOperationException>(() => pending)).Message);
+            Assert.Equal("Synthetic producer failure.",
+                (await Assert.ThrowsAsync<InvalidOperationException>(() => pending)).Message);
         else await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
         Assert.Equal(directories, MediaDirectories());
-        Assert.Equal(new byte[] { 9 }, await File.ReadAllBytesAsync(sentinel.FilePath, TestContext.Current.CancellationToken));
+        Assert.Equal(new byte[] { 9 },
+            await File.ReadAllBytesAsync(sentinel.FilePath, TestContext.Current.CancellationToken));
         Assert.NotNull(borrowed);
         Assert.False(borrowed.CanWrite);
     }
@@ -98,7 +105,10 @@ public sealed class PreparedMediaProducerTests
             await output.FlushAsync(token);
             var directory = Assert.Single(MediaDirectories().Except(directories, StringComparer.Ordinal));
             var path = Path.Combine(directory, "source.wav");
-            try { await output.WriteAsync(new byte[] { 3, 4, 5 }, token); }
+            try
+            {
+                await output.WriteAsync(new byte[] { 3, 4, 5 }, token);
+            }
             catch (InvalidDataException)
             {
                 Assert.Equal(2, output.Length);
@@ -124,7 +134,8 @@ public sealed class PreparedMediaProducerTests
             output.WriteByte(17);
             return Task.CompletedTask;
         }, ".wav", 1, TestContext.Current.CancellationToken);
-        Assert.Equal(new byte[] { 17 }, await File.ReadAllBytesAsync(prepared.FilePath, TestContext.Current.CancellationToken));
+        Assert.Equal(new byte[] { 17 },
+            await File.ReadAllBytesAsync(prepared.FilePath, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Argument validation and pre-cancellation precede storage creation and producer invocation.</summary>
@@ -134,14 +145,20 @@ public sealed class PreparedMediaProducerTests
     {
         var directories = MediaDirectories();
         var calls = 0;
-        Func<Stream, CancellationToken, Task> producer = (_, _) => { calls++; return Task.CompletedTask; };
+        Func<Stream, CancellationToken, Task> producer = (_, _) =>
+        {
+            calls++;
+            return Task.CompletedTask;
+        };
         var token = TestContext.Current.CancellationToken;
         await Assert.ThrowsAsync<ArgumentNullException>(() => PreparedMediaFile.CreateAsync(
-            (Func<Stream, CancellationToken, Task>)null!, ".wav", 0, token));
-        await Assert.ThrowsAsync<ArgumentException>(() => PreparedMediaFile.CreateAsync(producer, ".wav/other", 0, token));
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => PreparedMediaFile.CreateAsync(producer, ".wav", -1, token));
+            null!, ".wav", 0, token));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            PreparedMediaFile.CreateAsync(producer, ".wav/other", 0, token));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            PreparedMediaFile.CreateAsync(producer, ".wav", -1, token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => PreparedMediaFile.CreateAsync(producer, ".wav", 0,
-            new CancellationToken(canceled: true)));
+            new CancellationToken(true)));
         Assert.Equal(0, calls);
         Assert.Equal(directories, MediaDirectories());
     }

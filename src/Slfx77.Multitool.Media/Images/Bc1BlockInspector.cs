@@ -6,27 +6,34 @@ namespace Slfx77.Multitool.Media.Images;
 public static class Bc1BlockInspector
 {
     /// <summary>Reports whether a three-color BC1 block selects its transparent entry for an actual image texel.</summary>
-    /// <param name="levelZeroBlocks">Exactly one level of eight-byte, little-endian BC1 blocks in row-major order,
-    /// borrowed only until this method returns and kept unchanged by its owner during inspection.</param>
+    /// <param name="levelZeroBlocks">
+    ///     Exactly one level of eight-byte, little-endian BC1 blocks in row-major order,
+    ///     borrowed only until this method returns and kept unchanged by its owner during inspection.
+    /// </param>
     /// <param name="width">The positive level-zero image width in texels.</param>
     /// <param name="height">The positive level-zero image height in texels.</param>
     /// <param name="cancellationToken">Cancels before admission, between blocks and before returning.</param>
-    /// <returns>True only when color endpoint zero is less than or equal to endpoint one and an in-bounds texel
-    /// uses selector three. Selectors outside a partial edge block's image extent are ignored.</returns>
+    /// <returns>
+    ///     True only when color endpoint zero is less than or equal to endpoint one and an in-bounds texel
+    ///     uses selector three. Selectors outside a partial edge block's image extent are ignored.
+    /// </returns>
     /// <exception cref="ArgumentOutOfRangeException">Either image dimension is not positive.</exception>
     /// <exception cref="InvalidDataException">The supplied bytes do not exactly match the checked encoded extent.</exception>
     /// <exception cref="OperationCanceledException">Inspection is canceled; no partial classification is returned.</exception>
-    /// <remarks>Container headers, mip offsets, tiling, endianness conversion and any forced four-color game
-    /// interpretation remain adapter responsibilities. This method shares BC1 endpoint and selector semantics
-    /// with <see cref="S3tcDecoder"/> and performs no color expansion, pixel decoding or successful-path allocation.
-    /// Worst-case work is linear in the encoded block count; auxiliary space is constant.</remarks>
+    /// <remarks>
+    ///     Container headers, mip offsets, tiling, endianness conversion and any forced four-color game
+    ///     interpretation remain adapter responsibilities. This method shares BC1 endpoint and selector semantics
+    ///     with <see cref="S3tcDecoder" /> and performs no color expansion, pixel decoding or successful-path allocation.
+    ///     Worst-case work is linear in the encoded block count; auxiliary space is constant.
+    /// </remarks>
     public static bool UsesTransparency(ReadOnlySpan<byte> levelZeroBlocks, int width, int height,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var requiredBytes = S3tcDecoder.GetEncodedLength(width, height, S3tcFormat.Bc1PunchThroughAlpha);
         if (levelZeroBlocks.Length != requiredBytes)
-            throw new InvalidDataException("BC1 level-zero bytes must exactly match the declared image's complete blocks.");
+            throw new InvalidDataException(
+                "BC1 level-zero bytes must exactly match the declared image's complete blocks.");
 
         var blocksWide = (int)(((long)width + 3) / 4);
         var blocksHigh = (int)(((long)height + 3) / 4);
@@ -56,6 +63,7 @@ public static class Bc1BlockInspector
                 }
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return false;
     }

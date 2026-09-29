@@ -4,14 +4,18 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Owns an isolated external-tool settings file, an output directory and inert executable fixtures; nothing here is launched.</summary>
+/// <summary>
+///     Owns an isolated external-tool settings file, an output directory and inert executable fixtures; nothing here
+///     is launched.
+/// </summary>
 /// <remarks>Mirrors the Media.Tests ExternalToolTestTree so no default-suite run reads the developer's per-user store.</remarks>
 internal sealed class BlendTestTree : IDisposable
 {
     private const string Prefix = "multitool-blender-tests-";
 
     /// <summary>Gets this instance's fully qualified temporary ownership root.</summary>
-    internal string Root { get; } = Path.GetFullPath(Path.Combine(Path.GetTempPath(), Prefix + Guid.NewGuid().ToString("N")));
+    internal string Root { get; } =
+        Path.GetFullPath(Path.Combine(Path.GetTempPath(), Prefix + Guid.NewGuid().ToString("N")));
 
     /// <summary>Gets the isolated settings file that every writer in this test reads.</summary>
     internal string StoragePath => Path.Combine(Root, "external-tools.json");
@@ -21,6 +25,17 @@ internal sealed class BlendTestTree : IDisposable
 
     /// <summary>Gets an existing empty directory that receives outputs and staged files.</summary>
     internal string OutputDirectory => Directory.CreateDirectory(Path.Combine(Root, "output")).FullName;
+
+    /// <summary>Removes only this instance's generated tree after verifying its temporary-root containment.</summary>
+    public void Dispose()
+    {
+        var relative = Path.GetRelativePath(Path.GetFullPath(Path.GetTempPath()), Root);
+        Assert.False(Path.IsPathRooted(relative));
+        Assert.StartsWith(Prefix, relative, StringComparison.Ordinal);
+        Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
+        Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
+        if (Directory.Exists(Root)) Directory.Delete(Root, true);
+    }
 
     /// <summary>Writes an inert candidate and grants Unix execute permission so discovery can inspect it.</summary>
     /// <param name="directory">A directory name below the root.</param>
@@ -44,14 +59,17 @@ internal sealed class BlendTestTree : IDisposable
     {
         var relative = Path.GetRelativePath(Root, executable);
         Assert.False(Path.IsPathRooted(relative));
-        Assert.False(relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal));
+        Assert.False(relative == ".." ||
+                     relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal));
         return Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(executable)!, version)).FullName;
     }
 
     /// <summary>Creates a candidate whose metadata reads as version 5.0 or newer without launching anything.</summary>
     /// <returns>The candidate path, or null when this host offers no executable with readable version metadata.</returns>
-    /// <remarks>On Windows a system executable carrying a PE version resource (10.x) is copied under the Blender name;
-    /// elsewhere an inert stub gains a 5.1 directory, the adjacent-directory evidence the descriptor's profile reads.</remarks>
+    /// <remarks>
+    ///     On Windows a system executable carrying a PE version resource (10.x) is copied under the Blender name;
+    ///     elsewhere an inert stub gains a 5.1 directory, the adjacent-directory evidence the descriptor's profile reads.
+    /// </remarks>
     internal string? TryCreateVersionedExecutable()
     {
         if (!OperatingSystem.IsWindows())
@@ -60,6 +78,7 @@ internal sealed class BlendTestTree : IDisposable
             CreateVersionDirectory(stub, "5.1");
             return stub;
         }
+
         var system = Environment.GetFolderPath(Environment.SpecialFolder.System);
         foreach (var candidate in new[] { "where.exe", "cmd.exe", "notepad.exe" })
         {
@@ -72,17 +91,7 @@ internal sealed class BlendTestTree : IDisposable
             File.Copy(source, path);
             return path;
         }
-        return null;
-    }
 
-    /// <summary>Removes only this instance's generated tree after verifying its temporary-root containment.</summary>
-    public void Dispose()
-    {
-        var relative = Path.GetRelativePath(Path.GetFullPath(Path.GetTempPath()), Root);
-        Assert.False(Path.IsPathRooted(relative));
-        Assert.StartsWith(Prefix, relative, StringComparison.Ordinal);
-        Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        if (Directory.Exists(Root)) Directory.Delete(Root, recursive: true);
+        return null;
     }
 }

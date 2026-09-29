@@ -12,9 +12,9 @@ public sealed class FfmpegVideoProbeTests
     public void SelectedStreamIdentityDimensionsAndDurationRemainExact()
     {
         var bytes = Encoding.UTF8.GetBytes("""
-            {"streams":[{"index":3,"width":4096,"height":4096,"duration":"1.23456789"}],
-             "format":{"duration":"99.0"}}
-            """);
+                                           {"streams":[{"index":3,"width":4096,"height":4096,"duration":"1.23456789"}],
+                                            "format":{"duration":"99.0"}}
+                                           """);
         var result = FfmpegVideoProbe.Parse(bytes);
         Assert.NotNull(result);
         Assert.Equal(3, result.StreamIndex);
@@ -118,7 +118,8 @@ public sealed class FfmpegVideoProbeTests
             FfmpegVideoProbe.Parse(Metadata("\"duration\":1", "\"duration\":-1")));
         Assert.Throws<InvalidDataException>(() =>
             FfmpegVideoProbe.Parse(Metadata("\"duration\":1", "\"duration\":1,\"duration\":2")));
-        var invalidType = Encoding.UTF8.GetBytes("{\"streams\":[{\"index\":1,\"width\":1,\"height\":1}],\"format\":[]}");
+        var invalidType =
+            Encoding.UTF8.GetBytes("{\"streams\":[{\"index\":1,\"width\":1,\"height\":1}],\"format\":[]}");
         Assert.Throws<InvalidDataException>(() => FfmpegVideoProbe.Parse(invalidType));
     }
 
@@ -150,7 +151,8 @@ public sealed class FfmpegVideoProbeTests
         using var during = new CancellationTokenSource();
         var bytes = Metadata("");
         using var memory = new VideoPosterTestMemory(bytes.Length, bytes, during.Cancel);
-        var afterAccess = Assert.ThrowsAny<OperationCanceledException>(() => FfmpegVideoProbe.Parse(memory.Pixels, during.Token));
+        var afterAccess =
+            Assert.ThrowsAny<OperationCanceledException>(() => FfmpegVideoProbe.Parse(memory.Pixels, during.Token));
         Assert.Equal(during.Token, afterAccess.CancellationToken);
         Assert.True(memory.AccessCount > 0);
     }
@@ -163,6 +165,7 @@ public sealed class FfmpegVideoProbeTests
     {
         var streamSuffix = streamFields.Length == 0 ? "" : "," + streamFields;
         var container = formatFields is null ? "" : ",\"format\":{" + formatFields + "}";
-        return Encoding.UTF8.GetBytes("{\"streams\":[{\"index\":3,\"width\":640,\"height\":360" + streamSuffix + "}]" + container + "}");
+        return Encoding.UTF8.GetBytes("{\"streams\":[{\"index\":3,\"width\":640,\"height\":360" + streamSuffix + "}]" +
+                                      container + "}");
     }
 }

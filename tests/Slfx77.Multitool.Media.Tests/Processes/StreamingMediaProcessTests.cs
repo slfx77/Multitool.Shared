@@ -16,8 +16,9 @@ public sealed class StreamingMediaProcessTests
         using var cancellation = Watchdog();
         var lease = new StreamingMediaProcessTestLease();
         await using var owner = await StreamingMediaProcess.StartAsync(fixture.Command(
-            "$bytes = [byte[]](0, 255, 128, 13, 10, 65); $out = [Console]::OpenStandardOutput(); $out.Write($bytes, 0, $bytes.Length); $out.Flush(); [Console]::Error.Write('diagnostic');",
-            "printf '\\000\\377\\200\\015\\012A'; printf diagnostic >&2"), inputOwner: lease, cancellationToken: cancellation.Token);
+                "$bytes = [byte[]](0, 255, 128, 13, 10, 65); $out = [Console]::OpenStandardOutput(); $out.Write($bytes, 0, $bytes.Length); $out.Flush(); [Console]::Error.Write('diagnostic');",
+                "printf '\\000\\377\\200\\015\\012A'; printf diagnostic >&2"), inputOwner: lease,
+            cancellationToken: cancellation.Token);
         await owner.StandardOutput.DisposeAsync();
         Assert.False(owner.StandardOutput.CanSeek);
         Assert.Throws<NotSupportedException>(() => owner.StandardOutput.Read(new byte[1], 0, 1));
@@ -45,7 +46,8 @@ public sealed class StreamingMediaProcessTests
             "$out = [Console]::OpenStandardOutput(); $out.WriteByte(65); $out.Flush(); [Console]::Error.Write('bad packet'); exit 17;",
             "printf A; printf 'bad packet' >&2; exit 17"), inputOwner: lease, cancellationToken: cancellation.Token);
         Assert.Equal(1, await owner.StandardOutput.ReadAsync(new byte[1], cancellation.Token));
-        var failure = await Assert.ThrowsAsync<InvalidDataException>(() => owner.StandardOutput.ReadAsync(new byte[1], cancellation.Token).AsTask());
+        var failure = await Assert.ThrowsAsync<InvalidDataException>(() =>
+            owner.StandardOutput.ReadAsync(new byte[1], cancellation.Token).AsTask());
         Assert.Contains("17", failure.Message, StringComparison.Ordinal);
         Assert.Contains("bad packet", failure.Message, StringComparison.Ordinal);
         Assert.Equal(1, lease.Disposals);
@@ -61,7 +63,9 @@ public sealed class StreamingMediaProcessTests
         using var cancellation = Watchdog();
         var attempts = 0;
         var lease = new StreamingMediaProcessTestLease(() =>
-        { if (Interlocked.Increment(ref attempts) == 1) throw new IOException("input release failed"); });
+        {
+            if (Interlocked.Increment(ref attempts) == 1) throw new IOException("input release failed");
+        });
         await using var owner = await StreamingMediaProcess.StartAsync(fixture.Command("exit 0;", "exit 0"),
             inputOwner: lease, cancellationToken: cancellation.Token);
         Assert.Equal(0, await DrainAsync(owner.StandardOutput, cancellation.Token));
@@ -79,14 +83,16 @@ public sealed class StreamingMediaProcessTests
         using var fixture = new MediaProcessFixture();
         using var cancellation = Watchdog();
         await using var owner = await StreamingMediaProcess.StartAsync(fixture.Command(
-            "[Console]::Error.Write('started'); [Console]::Error.Flush(); $bytes = New-Object byte[] 65536; $out = [Console]::OpenStandardOutput(); for ($i = 0; $i -lt 256; $i++) { $out.Write($bytes, 0, $bytes.Length); $out.Flush() }; [Console]::Error.Write('finished');",
-            "printf started >&2; head -c 16777216 /dev/zero; printf finished >&2"),
-            new StreamingMediaProcessOptions(TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(500)), cancellationToken: cancellation.Token);
+                "[Console]::Error.Write('started'); [Console]::Error.Flush(); $bytes = New-Object byte[] 65536; $out = [Console]::OpenStandardOutput(); for ($i = 0; $i -lt 256; $i++) { $out.Write($bytes, 0, $bytes.Length); $out.Flush() }; [Console]::Error.Write('finished');",
+                "printf started >&2; head -c 16777216 /dev/zero; printf finished >&2"),
+            new StreamingMediaProcessOptions(TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(500)),
+            cancellationToken: cancellation.Token);
         await fixture.WaitReadyAsync(1);
         await Task.Delay(750, cancellation.Token);
         Assert.DoesNotContain("finished", owner.StandardError, StringComparison.Ordinal);
         Assert.Equal(16 * 1024 * 1024, await DrainAsync(owner.StandardOutput, cancellation.Token));
-        Assert.Contains("finished", (await owner.CompleteAsync(cancellation.Token)).StandardError, StringComparison.Ordinal);
+        Assert.Contains("finished", (await owner.CompleteAsync(cancellation.Token)).StandardError,
+            StringComparison.Ordinal);
     }
 
     /// <summary>Large alternating stdout/stderr writes cannot deadlock and diagnostic retention stays bounded.</summary>
@@ -96,8 +102,9 @@ public sealed class StreamingMediaProcessTests
         using var fixture = new MediaProcessFixture();
         using var cancellation = Watchdog();
         await using var owner = await StreamingMediaProcess.StartAsync(fixture.Command(
-            "$bytes = New-Object byte[] 65536; $out = [Console]::OpenStandardOutput(); for ($i = 0; $i -lt 8; $i++) { [Console]::Error.Write('x' * 262144); [Console]::Error.Flush(); $out.Write($bytes, 0, $bytes.Length); $out.Flush() }; [Console]::Error.Write('tail');",
-            "for i in 1 2 3 4 5 6 7 8; do head -c 262144 /dev/zero | tr '\\000' x >&2; head -c 65536 /dev/zero; done; printf tail >&2"), cancellationToken: cancellation.Token);
+                "$bytes = New-Object byte[] 65536; $out = [Console]::OpenStandardOutput(); for ($i = 0; $i -lt 8; $i++) { [Console]::Error.Write('x' * 262144); [Console]::Error.Flush(); $out.Write($bytes, 0, $bytes.Length); $out.Flush() }; [Console]::Error.Write('tail');",
+                "for i in 1 2 3 4 5 6 7 8; do head -c 262144 /dev/zero | tr '\\000' x >&2; head -c 65536 /dev/zero; done; printf tail >&2"),
+            cancellationToken: cancellation.Token);
         Assert.Equal(8 * 65536, await DrainAsync(owner.StandardOutput, cancellation.Token));
         var result = await owner.CompleteAsync(cancellation.Token);
         Assert.Contains("stderr truncated", result.StandardError, StringComparison.Ordinal);
@@ -113,19 +120,24 @@ public sealed class StreamingMediaProcessTests
         using var cancellation = Watchdog();
         var lease = new StreamingMediaProcessTestLease(fixture.AssertExited);
         await using var owner = await StreamingMediaProcess.StartAsync(fixture.Tree(),
-            new StreamingMediaProcessOptions(TimeSpan.FromMilliseconds(100)), lease, cancellationToken: cancellation.Token);
+            new StreamingMediaProcessOptions(TimeSpan.FromMilliseconds(100)), lease,
+            cancellationToken: cancellation.Token);
         await fixture.WaitReadyAsync();
         await Task.Delay(300, cancellation.Token);
         fixture.AssertAlive();
         await cancellation.CancelAsync();
         await lease.Released.WaitAsync(TimeSpan.FromSeconds(8), TestContext.Current.CancellationToken);
-        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => owner.StandardOutput.ReadAsync(new byte[1], TestContext.Current.CancellationToken).AsTask());
+        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            owner.StandardOutput.ReadAsync(new byte[1], TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         fixture.AssertExited();
         Assert.Equal(1, lease.Disposals);
     }
 
-    /// <summary>Canceling a pending read retains that read token and drains the process before returning its destination buffer.</summary>
+    /// <summary>
+    ///     Canceling a pending read retains that read token and drains the process before returning its destination
+    ///     buffer.
+    /// </summary>
     [Fact]
     public async Task ReadCancellationRetainsOriginalTokenAndDrainsOwnedTree()
     {
@@ -133,11 +145,14 @@ public sealed class StreamingMediaProcessTests
         using var lifetime = Watchdog();
         using var readCancellation = new CancellationTokenSource();
         var lease = new StreamingMediaProcessTestLease(fixture.AssertExited);
-        await using var owner = await StreamingMediaProcess.StartAsync(fixture.Tree(), inputOwner: lease, cancellationToken: lifetime.Token);
+        await using var owner =
+            await StreamingMediaProcess.StartAsync(fixture.Tree(), inputOwner: lease,
+                cancellationToken: lifetime.Token);
         await fixture.WaitReadyAsync();
         var read = owner.StandardOutput.ReadAsync(new byte[4096], readCancellation.Token).AsTask();
         await readCancellation.CancelAsync();
-        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => read.WaitAsync(TimeSpan.FromSeconds(8), TestContext.Current.CancellationToken));
+        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            read.WaitAsync(TimeSpan.FromSeconds(8), TestContext.Current.CancellationToken));
         Assert.Equal(readCancellation.Token, failure.CancellationToken);
         fixture.AssertExited();
         Assert.Equal(1, lease.Disposals);
@@ -150,9 +165,11 @@ public sealed class StreamingMediaProcessTests
         using var fixture = new MediaProcessFixture();
         using var cancellation = Watchdog();
         await using var owner = await StreamingMediaProcess.StartAsync(fixture.Tree(),
-            new StreamingMediaProcessOptions(readTimeout: TimeSpan.FromMilliseconds(100)), cancellationToken: cancellation.Token);
+            new StreamingMediaProcessOptions(readTimeout: TimeSpan.FromMilliseconds(100)),
+            cancellationToken: cancellation.Token);
         await fixture.WaitReadyAsync();
-        await Assert.ThrowsAsync<TimeoutException>(() => owner.StandardOutput.ReadAsync(new byte[1], cancellation.Token).AsTask());
+        await Assert.ThrowsAsync<TimeoutException>(() =>
+            owner.StandardOutput.ReadAsync(new byte[1], cancellation.Token).AsTask());
         fixture.AssertExited();
     }
 
@@ -162,11 +179,12 @@ public sealed class StreamingMediaProcessTests
     {
         using var fixture = new MediaProcessFixture();
         using var cancellation = Watchdog();
-        await using var owner = await StreamingMediaProcess.StartAsync(fixture.Tree(closeStdout: true),
+        await using var owner = await StreamingMediaProcess.StartAsync(fixture.Tree(true),
             new StreamingMediaProcessOptions(TimeSpan.FromMilliseconds(300)), cancellationToken: cancellation.Token);
         await fixture.WaitReadyAsync();
         fixture.Release();
-        await Assert.ThrowsAsync<TimeoutException>(() => owner.StandardOutput.ReadAsync(new byte[1], cancellation.Token).AsTask());
+        await Assert.ThrowsAsync<TimeoutException>(() =>
+            owner.StandardOutput.ReadAsync(new byte[1], cancellation.Token).AsTask());
         fixture.AssertExited();
     }
 
@@ -176,10 +194,12 @@ public sealed class StreamingMediaProcessTests
     {
         using var fixture = new MediaProcessFixture();
         using var cancellation = Watchdog();
-        await using var owner = await StreamingMediaProcess.StartAsync(fixture.Tree(), cancellationToken: cancellation.Token);
+        await using var owner =
+            await StreamingMediaProcess.StartAsync(fixture.Tree(), cancellationToken: cancellation.Token);
         await fixture.WaitReadyAsync();
         var first = owner.StandardOutput.ReadAsync(new byte[1], cancellation.Token).AsTask();
-        await Assert.ThrowsAsync<InvalidOperationException>(() => owner.StandardOutput.ReadAsync(new byte[1], cancellation.Token).AsTask());
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            owner.StandardOutput.ReadAsync(new byte[1], cancellation.Token).AsTask());
         await Assert.ThrowsAsync<InvalidOperationException>(() => owner.CompleteAsync(cancellation.Token));
         fixture.AssertAlive();
         await cancellation.CancelAsync();
@@ -196,8 +216,8 @@ public sealed class StreamingMediaProcessTests
         var received = new StringBuilder();
         var eof = 0;
         await using var owner = await StreamingMediaProcess.StartAsync(fixture.Command(
-            "[Console]::Error.Write('x' * 10000); [Console]::Error.Write('end');",
-            "head -c 10000 /dev/zero | tr '\\000' x >&2; printf end >&2"),
+                "[Console]::Error.Write('x' * 10000); [Console]::Error.Write('end');",
+                "head -c 10000 /dev/zero | tr '\\000' x >&2; printf end >&2"),
             consumeStandardError: (chunk, token) =>
             {
                 token.ThrowIfCancellationRequested();
@@ -226,13 +246,19 @@ public sealed class StreamingMediaProcessTests
         var retired = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var lease = new StreamingMediaProcessTestLease(() => Assert.True(retired.Task.IsCompleted));
         await using var owner = await StreamingMediaProcess.StartAsync(fixture.Command(
-            "[Console]::Error.Write('metadata'); [Console]::Error.Flush(); [Threading.Thread]::Sleep(60000);",
-            "printf metadata >&2; sleep 60"), inputOwner: lease,
+                "[Console]::Error.Write('metadata'); [Console]::Error.Flush(); [Threading.Thread]::Sleep(60000);",
+                "printf metadata >&2; sleep 60"), inputOwner: lease,
             consumeStandardError: async (_, token) =>
             {
                 entered.TrySetResult();
-                try { await Task.Delay(Timeout.InfiniteTimeSpan, token); }
-                finally { retired.TrySetResult(); }
+                try
+                {
+                    await Task.Delay(Timeout.InfiniteTimeSpan, token);
+                }
+                finally
+                {
+                    retired.TrySetResult();
+                }
             }, cancellationToken: cancellation.Token);
         await entered.Task.WaitAsync(cancellation.Token);
         await fixture.WaitReadyAsync(1);
@@ -252,8 +278,8 @@ public sealed class StreamingMediaProcessTests
         var expected = new InvalidDataException("Invalid frame timestamp.");
         var lease = new StreamingMediaProcessTestLease();
         await using var owner = await StreamingMediaProcess.StartAsync(fixture.Command(
-            "[Console]::Error.Write('metadata'); [Console]::Error.Flush(); [Threading.Thread]::Sleep(60000);",
-            "printf metadata >&2; sleep 60"), inputOwner: lease,
+                "[Console]::Error.Write('metadata'); [Console]::Error.Flush(); [Threading.Thread]::Sleep(60000);",
+                "printf metadata >&2; sleep 60"), inputOwner: lease,
             consumeStandardError: async (_, token) =>
             {
                 entered.TrySetResult();
@@ -264,7 +290,8 @@ public sealed class StreamingMediaProcessTests
         await fixture.WaitReadyAsync(1);
         release.TrySetResult();
         await lease.Released.WaitAsync(TimeSpan.FromSeconds(8), TestContext.Current.CancellationToken);
-        var failure = await Assert.ThrowsAsync<InvalidDataException>(() => owner.StandardOutput.ReadAsync(new byte[1], TestContext.Current.CancellationToken).AsTask());
+        var failure = await Assert.ThrowsAsync<InvalidDataException>(() =>
+            owner.StandardOutput.ReadAsync(new byte[1], TestContext.Current.CancellationToken).AsTask());
         Assert.Same(expected, failure);
         Assert.Equal(1, lease.Disposals);
     }
@@ -284,16 +311,20 @@ public sealed class StreamingMediaProcessTests
         Assert.Equal(0, lease.Disposals);
         var invalid = fixture.Command("exit 0;", "exit 0");
         invalid.RedirectStandardOutput = false;
-        await Assert.ThrowsAsync<ArgumentException>(() => StreamingMediaProcess.StartAsync(invalid, inputOwner: lease, cancellationToken: TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            StreamingMediaProcess.StartAsync(invalid, inputOwner: lease,
+                cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(0, lease.Disposals);
         var missing = fixture.Command("exit 0;", "exit 0");
         missing.FileName = Path.Combine(Path.GetTempPath(), "missing-media-decoder-" + Guid.NewGuid().ToString("N"));
-        await Assert.ThrowsAsync<Win32Exception>(() => StreamingMediaProcess.StartAsync(missing, inputOwner: lease, cancellationToken: cancellation.Token));
+        await Assert.ThrowsAsync<Win32Exception>(() =>
+            StreamingMediaProcess.StartAsync(missing, inputOwner: lease, cancellationToken: cancellation.Token));
         Assert.Equal(1, lease.Disposals);
     }
 
     /// <summary>Counts bytes through fixed caller storage without capturing the stream.</summary>
-    /// <param name="output">The borrowed process output.</param><param name="token">The test watchdog.</param>
+    /// <param name="output">The borrowed process output.</param>
+    /// <param name="token">The test watchdog.</param>
     /// <returns>The total streamed byte count after verified EOF.</returns>
     private static async Task<long> DrainAsync(Stream output, CancellationToken token)
     {

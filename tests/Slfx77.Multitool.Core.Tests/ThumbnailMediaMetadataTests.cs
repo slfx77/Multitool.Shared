@@ -63,14 +63,16 @@ public sealed class ThumbnailMediaMetadataTests
         using var dispatcher = new DispatcherQueue();
         await using var loader = new ThumbnailLoader<int>(dispatcher, 64, 1);
         var old = new MediaFileMetadata(TimeSpan.FromSeconds(12), 1, 0);
-        loader.BeginContentSession((_, _, _) => new ThumbnailContent(null, mediaMetadata: old), TestContext.Current.CancellationToken);
+        loader.BeginContentSession((_, _, _) => new ThumbnailContent(null, mediaMetadata: old),
+            TestContext.Current.CancellationToken);
         var item = new ThumbnailCacheTestItem { Reference = 1, DisplayName = "same", IsRealized = true };
         loader.Request(item);
         await dispatcher.DispatchNextAsync(TestContext.Current.CancellationToken);
         loader.Request(item);
         await dispatcher.WaitForPendingAsync(TestContext.Current.CancellationToken);
         var next = new MediaFileMetadata(TimeSpan.FromSeconds(2), 0, 1, 32, 16);
-        loader.BeginContentSession((_, _, _) => new ThumbnailContent(null, mediaMetadata: next), TestContext.Current.CancellationToken);
+        loader.BeginContentSession((_, _, _) => new ThumbnailContent(null, mediaMetadata: next),
+            TestContext.Current.CancellationToken);
         loader.Request(item);
         Assert.Null(item.MediaMetadata);
         await dispatcher.DispatchNextAsync(TestContext.Current.CancellationToken);

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Browsing;
 using Slfx77.Multitool.Core.Workflows;
 using Xunit;
@@ -67,7 +68,8 @@ public sealed class WorkflowStatusControllerTests
         await session.ReplaceAsync(source, TestContext.Current.CancellationToken);
         var original = session.Current!;
         var host = new WorkflowStatusTestHost();
-        var old = host.Controller.CreateReporter("Models", () => session.IsCurrent(original), original.CancellationToken);
+        var old = host.Controller.CreateReporter("Models", () => session.IsCurrent(original),
+            original.CancellationToken);
         host.Controller.SetActivePane("Models");
         old.SetStatus("Obsolete model count");
         await session.ReplaceAsync(new BrowserSourceLoadTestSource(), TestContext.Current.CancellationToken);
@@ -85,13 +87,15 @@ public sealed class WorkflowStatusControllerTests
         await session.ReplaceAsync(new BrowserSourceLoadTestSource(), TestContext.Current.CancellationToken);
         var original = session.Current!;
         var host = new WorkflowStatusTestHost();
-        var old = host.Controller.CreateReporter("Textures", () => session.IsCurrent(original), TestContext.Current.CancellationToken);
+        var old = host.Controller.CreateReporter("Textures", () => session.IsCurrent(original),
+            TestContext.Current.CancellationToken);
         host.Controller.SetActivePane("Textures");
         old.SetStatus("Old images");
         host.Drain();
         await session.ReplaceAsync(new BrowserSourceLoadTestSource(), TestContext.Current.CancellationToken);
         var replacement = session.Current!;
-        var current = host.Controller.CreateReporter("Textures", () => session.IsCurrent(replacement), TestContext.Current.CancellationToken);
+        var current = host.Controller.CreateReporter("Textures", () => session.IsCurrent(replacement),
+            TestContext.Current.CancellationToken);
         current.SetStatus("New images loading");
         host.Controller.RefreshValidity();
         old.SetStatus("Late old image count");
@@ -117,7 +121,9 @@ public sealed class WorkflowStatusControllerTests
         Assert.Equal(owning.Current!.Generation, foreignSnapshot.Generation);
         var host = new WorkflowStatusTestHost();
         host.Controller.SetActivePane("Models");
-        host.Controller.CreateReporter("Models", () => owning.IsCurrent(foreignSnapshot), TestContext.Current.CancellationToken).SetStatus("Foreign result");
+        host.Controller
+            .CreateReporter("Models", () => owning.IsCurrent(foreignSnapshot), TestContext.Current.CancellationToken)
+            .SetStatus("Foreign result");
         host.Drain();
         Assert.DoesNotContain(host.Published, message => message?.Text == "Foreign result");
     }
@@ -131,7 +137,8 @@ public sealed class WorkflowStatusControllerTests
         var request = new object();
         var admitted = request;
         var host = new WorkflowStatusTestHost();
-        var direct = host.Controller.CreateReporter("Models", () => ReferenceEquals(request, admitted), TestContext.Current.CancellationToken);
+        var direct = host.Controller.CreateReporter("Models", () => ReferenceEquals(request, admitted),
+            TestContext.Current.CancellationToken);
         host.Controller.SetActivePane("Models");
         direct.SetStatus("Direct Jimmy model");
         host.Drain();
@@ -154,7 +161,8 @@ public sealed class WorkflowStatusControllerTests
         var current = true;
         var host = new WorkflowStatusTestHost();
         host.Controller.SetActivePane("Audio");
-        host.Controller.CreateReporter("Models", () => current, TestContext.Current.CancellationToken).SetStatus("Old Models");
+        host.Controller.CreateReporter("Models", () => current, TestContext.Current.CancellationToken)
+            .SetStatus("Old Models");
         host.Drain();
         current = false;
         host.Controller.SetActivePane("Models");
@@ -170,7 +178,11 @@ public sealed class WorkflowStatusControllerTests
         using var cancellation = new CancellationTokenSource();
         var reads = 0;
         var host = new WorkflowStatusTestHost();
-        var reporter = host.Controller.CreateReporter("Models", () => { reads++; return true; }, cancellation.Token);
+        var reporter = host.Controller.CreateReporter("Models", () =>
+        {
+            reads++;
+            return true;
+        }, cancellation.Token);
         reporter.SetStatus("Canceled");
         cancellation.Cancel();
         host.Drain();
@@ -217,7 +229,8 @@ public sealed class WorkflowStatusControllerTests
     public void ClosureSuppressesQueuedPublicationAndAuthorityAccess()
     {
         var host = new WorkflowStatusTestHost();
-        var reporter = host.Controller.CreateReporter("Models", () => throw new InvalidOperationException("Closed source read."), TestContext.Current.CancellationToken);
+        var reporter = host.Controller.CreateReporter("Models",
+            () => throw new InvalidOperationException("Closed source read."), TestContext.Current.CancellationToken);
         host.Controller.SetActivePane("Models");
         reporter.SetStatus("Late result");
         host.Controller.SetWindowMessage(WorkflowStatusMessage.Raw("Late window error"));
@@ -227,12 +240,16 @@ public sealed class WorkflowStatusControllerTests
         Assert.Empty(host.Published);
     }
 
-    /// <summary>Window-owned errors retain explicit precedence until their owner clears them, without destroying pane messages.</summary>
+    /// <summary>
+    ///     Window-owned errors retain explicit precedence until their owner clears them, without destroying pane
+    ///     messages.
+    /// </summary>
     [Fact]
     public void WindowMessageHasExplicitLifetimeAndDoesNotErasePaneStatus()
     {
         var host = new WorkflowStatusTestHost();
-        var reporter = host.Controller.CreateReporter("Models", static () => true, TestContext.Current.CancellationToken);
+        var reporter =
+            host.Controller.CreateReporter("Models", static () => true, TestContext.Current.CancellationToken);
         var error = WorkflowStatusMessage.Resource("Source.Error", "Unreadable archive");
         host.Controller.SetActivePane("Models");
         reporter.SetStatus("Models ready");
@@ -254,13 +271,15 @@ public sealed class WorkflowStatusControllerTests
     {
         var displayed = new List<string?>();
         WorkflowStatusController? controller = null;
-        controller = new(ModelAudioPanes, static action => action(), message =>
+        controller = new WorkflowStatusController(ModelAudioPanes, static action => action(), message =>
         {
             displayed.Add(message?.Text);
             if (message?.Text == "Models ready") controller!.SetActivePane("Audio");
         }, static () => false);
-        controller.CreateReporter("Audio", static () => true, TestContext.Current.CancellationToken).SetStatus("Audio ready");
-        controller.CreateReporter("Models", static () => true, TestContext.Current.CancellationToken).SetStatus("Models ready");
+        controller.CreateReporter("Audio", static () => true, TestContext.Current.CancellationToken)
+            .SetStatus("Audio ready");
+        controller.CreateReporter("Models", static () => true, TestContext.Current.CancellationToken)
+            .SetStatus("Models ready");
         controller.SetActivePane("Models");
         Assert.Equal("Audio ready", displayed[^1]);
         var count = displayed.Count;
@@ -293,15 +312,17 @@ public sealed class WorkflowStatusControllerTests
     {
         var displayed = new List<string?>();
         WorkflowStatusController? controller = null;
-        controller = new(ModelAudioPanes, static action => action(), message =>
+        controller = new WorkflowStatusController(ModelAudioPanes, static action => action(), message =>
         {
             displayed.Add(message?.Text);
             if (message?.Text != "Models ready") return;
             controller!.SetActivePane("Audio");
             throw new InvalidOperationException("Outer display observer failed after navigation.");
         }, static () => false);
-        controller.CreateReporter("Audio", static () => true, TestContext.Current.CancellationToken).SetStatus("Audio ready");
-        controller.CreateReporter("Models", static () => true, TestContext.Current.CancellationToken).SetStatus("Models ready");
+        controller.CreateReporter("Audio", static () => true, TestContext.Current.CancellationToken)
+            .SetStatus("Audio ready");
+        controller.CreateReporter("Models", static () => true, TestContext.Current.CancellationToken)
+            .SetStatus("Models ready");
         Assert.Throws<InvalidOperationException>(() => controller.SetActivePane("Models"));
         Assert.Equal("Audio ready", displayed[^1]);
         var count = displayed.Count;
@@ -314,13 +335,17 @@ public sealed class WorkflowStatusControllerTests
     public void RegistrationIsCopiedAndUnknownPaneCannotReport()
     {
         var registered = new List<string> { "Models" };
-        var controller = new WorkflowStatusController(registered, static action => action(), static _ => { }, static () => false);
+        var controller =
+            new WorkflowStatusController(registered, static action => action(), static _ => { }, static () => false);
         registered.Add("Audio");
-        Assert.Throws<ArgumentException>(() => controller.CreateReporter("Audio", static () => true, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            controller.CreateReporter("Audio", static () => true, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() => controller.SetActivePane("Models "));
         Assert.Throws<ArgumentException>(() => new WorkflowStatusController(DuplicateModelPanes,
             static action => action(), static _ => { }, static () => false));
-        Assert.Throws<ArgumentException>(() => controller.CreateReporter(" ", static () => true, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentNullException>(() => controller.CreateReporter("Models", null!, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            controller.CreateReporter(" ", static () => true, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentNullException>(() =>
+            controller.CreateReporter("Models", null!, TestContext.Current.CancellationToken));
     }
 }

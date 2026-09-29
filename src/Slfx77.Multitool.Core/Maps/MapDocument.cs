@@ -8,7 +8,8 @@ public sealed class MapDocument
     /// <summary>Copies ordered layers and validates unique identities and aggregate presentation budgets.</summary>
     /// <exception cref="ArgumentException">Layer identities repeat within the document.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Bounds or aggregate collection/pixel limits are invalid.</exception>
-    public MapDocument(InspectionDomain domain, MapCoordinateSpace coordinates, MapRectangle bounds, IReadOnlyList<MapLayer> layers)
+    public MapDocument(InspectionDomain domain, MapCoordinateSpace coordinates, MapRectangle bounds,
+        IReadOnlyList<MapLayer> layers)
     {
         ArgumentNullException.ThrowIfNull(domain);
         ArgumentNullException.ThrowIfNull(coordinates);
@@ -25,8 +26,10 @@ public sealed class MapDocument
             foreach (var shape in layer.Shapes) points += shape.Points.Count;
             if (rasters > MapLimits.MaximumRasters || shapes > MapLimits.MaximumShapes ||
                 points > MapLimits.MaximumPoints || pixels > MapLimits.MaximumRasterBytes)
-                throw new ArgumentOutOfRangeException(nameof(layers), "The map document exceeds the presentation budget.");
+                throw new ArgumentOutOfRangeException(nameof(layers),
+                    "The map document exceeds the presentation budget.");
         }
+
         Domain = domain;
         Coordinates = coordinates;
         Bounds = bounds;
@@ -34,10 +37,13 @@ public sealed class MapDocument
 
     /// <summary>Gets the exact existing source/catalog/occurrence domain.</summary>
     public InspectionDomain Domain { get; }
+
     /// <summary>Gets explicit coordinate conventions and optional world mapping.</summary>
     public MapCoordinateSpace Coordinates { get; }
+
     /// <summary>Gets authored content bounds used for initial framing.</summary>
     public MapRectangle Bounds { get; }
+
     /// <summary>Gets ordered copied layers; later layers appear above earlier layers.</summary>
     public IReadOnlyList<MapLayer> Layers { get; }
 }

@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Collections.ObjectModel;
 
 namespace Slfx77.Multitool.Core.Models;
 
-/// <summary>Owns explicit component TBC boundary tangents without guessing missing neighbors or an engine endpoint convention.</summary>
-/// <remarks>Both vectors use normalized-segment tangent units, not derivatives per second. These values
-/// establish the caller's boundary behavior; they do not establish NIF endpoint or quaternion Squad semantics.</remarks>
+/// <summary>
+///     Owns explicit component TBC boundary tangents without guessing missing neighbors or an engine endpoint
+///     convention.
+/// </summary>
+/// <remarks>
+///     Both vectors use normalized-segment tangent units, not derivatives per second. These values
+///     establish the caller's boundary behavior; they do not establish NIF endpoint or quaternion Squad semantics.
+/// </remarks>
 public sealed class SceneTbcEndpointTangents
 {
     /// <summary>Copies equal-width, nonempty, finite boundary vectors.</summary>
@@ -20,7 +26,8 @@ public sealed class SceneTbcEndpointTangents
         var start = SceneCollections.Copy(startOutgoing);
         var end = SceneCollections.Copy(endIncoming);
         if (start.Count == 0 || start.Count != end.Count)
-            throw new ArgumentException("TBC boundary tangents must have the same nonzero component count.", nameof(endIncoming));
+            throw new ArgumentException("TBC boundary tangents must have the same nonzero component count.",
+                nameof(endIncoming));
         ValidateFinite(start, nameof(startOutgoing));
         ValidateFinite(end, nameof(endIncoming));
         StartOutgoing = start;
@@ -29,6 +36,7 @@ public sealed class SceneTbcEndpointTangents
 
     /// <summary>The owned tangent leaving the first key, in normalized first-segment units.</summary>
     public IReadOnlyList<float> StartOutgoing { get; }
+
     /// <summary>The owned tangent entering the final key, in normalized last-segment units.</summary>
     public IReadOnlyList<float> EndIncoming { get; }
 
@@ -38,6 +46,7 @@ public sealed class SceneTbcEndpointTangents
     private static void ValidateFinite(ReadOnlyCollection<float> values, string name)
     {
         for (var i = 0; i < values.Count; i++)
-            if (!float.IsFinite(values[i])) throw new ArgumentException("TBC boundary tangents must be finite.", name);
+            if (!float.IsFinite(values[i]))
+                throw new ArgumentException("TBC boundary tangents must be finite.", name);
     }
 }

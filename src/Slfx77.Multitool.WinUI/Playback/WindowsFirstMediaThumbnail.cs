@@ -7,8 +7,10 @@ using Slfx77.Multitool.Media.Video;
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Inspects media and produces video posters or audio artwork using Windows before optional decoded providers.</summary>
-/// <remarks>The caller schedules this operation through its bounded thumbnail workers. No interactive player,
-/// XAML surface, audible playback or transcoded file is created. Unknown dependency identity disables only caching.</remarks>
+/// <remarks>
+///     The caller schedules this operation through its bounded thumbnail workers. No interactive player,
+///     XAML surface, audible playback or transcoded file is created. Unknown dependency identity disables only caching.
+/// </remarks>
 public static class WindowsFirstMediaThumbnail
 {
     private static readonly VideoPosterCachePolicy NativePolicy = new("shared-native-video-v1",
@@ -22,15 +24,17 @@ public static class WindowsFirstMediaThumbnail
     /// <param name="cache">Optional per-application persistent storage; occurrence identity is also required.</param>
     /// <param name="cancellationToken">Cancels preparation, hashing and decoding before managed output publication.</param>
     /// <returns>Metadata and independent pixels after decoder work and prepared input have drained.</returns>
-    /// <remarks>Access errors, malformed native input and timeouts do not select another provider. A late native
-    /// unsupported-codec error during capture does. Cleanup failures retain the retryable owner using the existing
-    /// WindowsFirstMediaInput retirement keys. Poster failures retain admitted metadata for browse diagnostics.</remarks>
+    /// <remarks>
+    ///     Access errors, malformed native input and timeouts do not select another provider. A late native
+    ///     unsupported-codec error during capture does. Cleanup failures retain the retryable owner using the existing
+    ///     WindowsFirstMediaInput retirement keys. Poster failures retain admitted metadata for browse diagnostics.
+    /// </remarks>
     public static async Task<MediaThumbnailResult> ReadAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
         DecodedMediaProviderChain fallback, int cellPixels, ApplicationThumbnailCache? cache = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(inputOwner);
-        IAsyncDisposable? retained = inputOwner;
+        var retained = inputOwner;
         try
         {
             ArgumentNullException.ThrowIfNull(input);
@@ -57,8 +61,10 @@ public static class WindowsFirstMediaThumbnail
                 var session = new DecodedMediaSession(decoder,
                     new DecodedMediaSessionLimits { MaximumRetainedVideoSamples = 1, MaximumRetainedAudioSamples = 1 });
                 retained = session;
-                result = await ReadDecodedAsync(input, session, cellPixels, cache, cancellationToken).ConfigureAwait(false);
+                result = await ReadDecodedAsync(input, session, cellPixels, cache, cancellationToken)
+                    .ConfigureAwait(false);
             }
+
             await retained.DisposeAsync().ConfigureAwait(false);
             retained = null;
             cancellationToken.ThrowIfCancellationRequested();
@@ -76,24 +82,28 @@ public static class WindowsFirstMediaThumbnail
     private static async Task<MediaThumbnailResult> ReadNativeAsync(MediaDecoderInput input, int cellPixels,
         ApplicationThumbnailCache? cache, CancellationToken cancellationToken)
     {
-        var metadata = await NativeFileMediaProbe.ReadAsync(input.PreparedPath, cancellationToken).ConfigureAwait(false);
+        var metadata = await NativeFileMediaProbe.ReadAsync(input.PreparedPath, cancellationToken)
+            .ConfigureAwait(false);
         if (metadata.VideoTrackCount == 0)
-            return await ReadAudioArtworkAsync(input, metadata, null, cellPixels, cache, cancellationToken).ConfigureAwait(false);
+            return await ReadAudioArtworkAsync(input, metadata, null, cellPixels, cache, cancellationToken)
+                .ConfigureAwait(false);
         try
         {
             var poster = await ReadCachedAsync(input, cellPixels, cache, NativePolicy,
-                (pixels, token) => new(NativeFileVideoPoster.ReadAsync(input.PreparedPath, pixels, token)),
+                (pixels, token) =>
+                    new ValueTask<DecodedImage?>(NativeFileVideoPoster.ReadAsync(input.PreparedPath, pixels, token)),
                 cancellationToken).ConfigureAwait(false);
-            return new(metadata, poster);
+            return new MediaThumbnailResult(metadata, poster);
         }
         catch (Exception failure) when (failure is not NativeMediaUnsupportedException && IsPosterFailure(failure))
         {
-            return new(metadata, null, failure);
+            return new MediaThumbnailResult(metadata, null, failure);
         }
     }
 
     /// <summary>Uses the admitted fallback session exclusively for thumbnail work and preserves unsupported catalog entries.</summary>
-    private static async Task<MediaThumbnailResult> ReadDecodedAsync(MediaDecoderInput input, DecodedMediaSession session,
+    private static async Task<MediaThumbnailResult> ReadDecodedAsync(MediaDecoderInput input,
+        DecodedMediaSession session,
         int cellPixels, ApplicationThumbnailCache? cache, CancellationToken cancellationToken)
     {
         var description = session.Description;
@@ -105,7 +115,8 @@ public static class WindowsFirstMediaThumbnail
             description.Tracks.Count(track => track.Kind == DecodedMediaKind.Video),
             video?.Video?.StoredWidth, video?.Video?.StoredHeight);
         if (video is null)
-            return await ReadAudioArtworkAsync(input, metadata, description, cellPixels, cache, cancellationToken).ConfigureAwait(false);
+            return await ReadAudioArtworkAsync(input, metadata, description, cellPixels, cache, cancellationToken)
+                .ConfigureAwait(false);
         try
         {
             VideoPosterCachePolicy? policy = null;
@@ -117,28 +128,32 @@ public static class WindowsFirstMediaThumbnail
                     if (identity is not null)
                         policy = DecodedVideoPosterCachePolicy.Create(identity, description, video);
                 }
-                catch (Exception failure) when (failure is ArgumentException or IOException or InvalidDataException or NotSupportedException or
-                                                   TimeoutException or COMException)
+                catch (Exception failure) when (failure is ArgumentException or IOException or InvalidDataException
+                                                    or NotSupportedException or
+                                                    TimeoutException or COMException)
                 {
                     // Optional identity failure cannot turn supported media into a missing poster.
                     cancellationToken.ThrowIfCancellationRequested();
                 }
             }
+
             var poster = await ReadCachedAsync(input, cellPixels, cache, policy,
                 (pixels, token) => DecodedMediaVideoPoster.ReadAsync(session, pixels, pixels, token),
                 cancellationToken).ConfigureAwait(false);
-            return new(metadata, poster, DecodedDescription: description);
+            return new MediaThumbnailResult(metadata, poster, DecodedDescription: description);
         }
         catch (Exception failure) when (IsPosterFailure(failure))
         {
-            return new(metadata, null, failure, description);
+            return new MediaThumbnailResult(metadata, null, failure, description);
         }
     }
 
     /// <summary>Preserves admitted audio metadata even when optional Windows artwork cannot be read.</summary>
-    /// <param name="input">Retained original prepared media bytes.</param><param name="metadata">Already admitted tracks and timing.</param>
+    /// <param name="input">Retained original prepared media bytes.</param>
+    /// <param name="metadata">Already admitted tracks and timing.</param>
     /// <param name="description">Optional fallback decoder catalog, including unsupported tracks.</param>
-    /// <param name="cellPixels">The bounded requested tile size.</param><param name="cache">The existing application cache.</param>
+    /// <param name="cellPixels">The bounded requested tile size.</param>
+    /// <param name="cache">The existing application cache.</param>
     /// <param name="cancellationToken">Cancels native artwork and prevents stale publication.</param>
     /// <returns>Metadata with optional artwork or a separate artwork failure; never a new playback session.</returns>
     private static async Task<MediaThumbnailResult> ReadAudioArtworkAsync(MediaDecoderInput input,
@@ -146,16 +161,18 @@ public static class WindowsFirstMediaThumbnail
         ApplicationThumbnailCache? cache, CancellationToken cancellationToken)
     {
         if (metadata.AudioTrackCount == 0 || metadata.VideoTrackCount != 0)
-            return new(metadata, null, DecodedDescription: description);
+            return new MediaThumbnailResult(metadata, null, DecodedDescription: description);
         try
         {
-            var artwork = await NativeFileAudioArtwork.ReadCachedAsync(input, cellPixels, cache, cancellationToken).ConfigureAwait(false);
-            return new(metadata, artwork, DecodedDescription: description);
+            var artwork = await NativeFileAudioArtwork.ReadCachedAsync(input, cellPixels, cache, cancellationToken)
+                .ConfigureAwait(false);
+            return new MediaThumbnailResult(metadata, artwork, DecodedDescription: description);
         }
-        catch (Exception failure) when (IsPosterFailure(failure) || failure is IOException or UnauthorizedAccessException)
+        catch (Exception failure) when (IsPosterFailure(failure) ||
+                                        failure is IOException or UnauthorizedAccessException)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            return new(metadata, null, failure, description);
+            return new MediaThumbnailResult(metadata, null, failure, description);
         }
     }
 
@@ -174,7 +191,12 @@ public static class WindowsFirstMediaThumbnail
             }, (_, pixels, token) => decode(pixels, token), cancellationToken);
     }
 
-    /// <summary>Classifies ordinary capture failures while allowing cancellation and unexpected programming errors to propagate.</summary>
-    private static bool IsPosterFailure(Exception failure) =>
-        failure is InvalidDataException or NotSupportedException or TimeoutException or COMException;
+    /// <summary>
+    ///     Classifies ordinary capture failures while allowing cancellation and unexpected programming errors to
+    ///     propagate.
+    /// </summary>
+    private static bool IsPosterFailure(Exception failure)
+    {
+        return failure is InvalidDataException or NotSupportedException or TimeoutException or COMException;
+    }
 }

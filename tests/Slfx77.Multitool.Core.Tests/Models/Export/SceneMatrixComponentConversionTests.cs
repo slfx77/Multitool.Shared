@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -21,14 +22,20 @@ public sealed class SceneMatrixComponentConversionTests
         var source = new SceneMatrixCurve(track);
         Assert.Equal(SceneInterpolation.Step, result.Interpolation);
         Assert.Null(result.SegmentInterpolations);
-        foreach (var time in new[] { 0, MathF.BitDecrement(1), 1, MathF.BitIncrement(1), 1.5f,
-                     MathF.BitDecrement(2), 2, MathF.BitIncrement(2), 4, 5 })
+        foreach (var time in new[]
+                 {
+                     0, MathF.BitDecrement(1), 1, MathF.BitIncrement(1), 1.5f,
+                     MathF.BitDecrement(2), 2, MathF.BitIncrement(2), 4, 5
+                 })
             Assert.Equal(Components(source.Sample(time)), Sample(result, time));
         Assert.Equal(new float[] { 1, 2, 4 }, track.Times);
         Assert.Equal(new float[] { 10, 20, 50 }, track.Matrices.Select(matrix => matrix.M41));
     }
 
-    /// <summary>Negative and repeated native knots remain source selectors even when only a positive playback window is emitted.</summary>
+    /// <summary>
+    ///     Negative and repeated native knots remain source selectors even when only a positive playback window is
+    ///     emitted.
+    /// </summary>
     [Fact]
     public void NextKeyRetainsNegativeAndRepeatedSourceKnots()
     {
@@ -52,11 +59,15 @@ public sealed class SceneMatrixComponentConversionTests
         var result = Lower(track, 7);
         Assert.Equal(SceneInterpolation.Linear, result.Interpolation);
         Assert.Equal(expectedEnd, Sample(result, 7)[12]);
-        Assert.Equal(expectedEnd, Sample(result, 100)[12]); // The conversion explicitly holds outside its finite window.
+        Assert.Equal(expectedEnd,
+            Sample(result, 100)[12]); // The conversion explicitly holds outside its finite window.
         Compare(track, result, [0, .5f, 1, 1.25f, 2.75f, 3, 4.125f, 5, 5.75f, 7]);
     }
 
-    /// <summary>A repeated interior knot jumps at its exact Float32 boundary while an equal final pair holds its earlier value.</summary>
+    /// <summary>
+    ///     A repeated interior knot jumps at its exact Float32 boundary while an equal final pair holds its earlier
+    ///     value.
+    /// </summary>
     [Fact]
     public void LinearDuplicateKnotsKeepBothSidesAndFinalZeroInterval()
     {
@@ -80,8 +91,10 @@ public sealed class SceneMatrixComponentConversionTests
         Assert.Equal(20, Sample(result, 0)[12]);
         Assert.InRange(Sample(result, 1)[12], 32.5f - .00001f, 32.5f + .00001f);
         Assert.InRange(Sample(result, 4)[12], 100 - .00001f, 100 + .00001f);
-        Compare(track, result, [0, .125f, .3125f, 1, 1.875f, MathF.BitDecrement(2), 2,
-            MathF.BitIncrement(2), 2.25f, 3.75f, 4]);
+        Compare(track, result, [
+            0, .125f, .3125f, 1, 1.875f, MathF.BitDecrement(2), 2,
+            MathF.BitIncrement(2), 2.25f, 3.75f, 4
+        ]);
         var longer = Track([0, 1, 2], [10, 20, 50], SceneMatrixInterpolation.QuadraticGranny2, 4);
         Assert.Equal(30, Sample(Lower(longer, 2), 2)[12]);
         var fallback = Track([0, 1, 2], [10, 20, 50], SceneMatrixInterpolation.QuadraticGranny2);
@@ -111,11 +124,13 @@ public sealed class SceneMatrixComponentConversionTests
     [Fact]
     public void AdjacentFloatTimesDoNotInventUnrepresentableBezierHandles()
     {
-        var track = Track([0, float.Epsilon, 2 * float.Epsilon], [10, 20, 30], SceneMatrixInterpolation.QuadraticGranny2,
+        var track = Track([0, float.Epsilon, 2 * float.Epsilon], [10, 20, 30],
+            SceneMatrixInterpolation.QuadraticGranny2,
             4 * float.Epsilon);
         var result = Lower(track, 2 * float.Epsilon);
         Assert.NotNull(result.SegmentInterpolations);
-        Assert.All(result.SegmentInterpolations, interpolation => Assert.Equal(SceneInterpolation.Linear, interpolation));
+        Assert.All(result.SegmentInterpolations,
+            interpolation => Assert.Equal(SceneInterpolation.Linear, interpolation));
         Compare(track, result, [0, float.Epsilon, 2 * float.Epsilon]);
     }
 
@@ -143,11 +158,15 @@ public sealed class SceneMatrixComponentConversionTests
         Assert.Throws<NotSupportedException>(() => Lower(clocked, 2));
         Assert.Throws<ArgumentOutOfRangeException>(() => Lower(track, float.NaN));
         Assert.Throws<ArgumentOutOfRangeException>(() => Lower(track, -1));
-        var huge = new SceneMatrixTrack(0, [0, 1, 2], [Matrix4x4.Identity, Matrix4x4.Identity,
-            Matrix4x4.CreateTranslation(float.MaxValue, 0, 0)], SceneMatrixInterpolation.QuadraticGranny2, 4);
+        var huge = new SceneMatrixTrack(0, [0, 1, 2], [
+            Matrix4x4.Identity, Matrix4x4.Identity,
+            Matrix4x4.CreateTranslation(float.MaxValue, 0, 0)
+        ], SceneMatrixInterpolation.QuadraticGranny2, 4);
         Assert.Throws<NotSupportedException>(() => Lower(huge, 10));
-        var steep = new SceneMatrixTrack(0, [0, 1e-30f, 2e-30f], [Matrix4x4.Identity,
-            Matrix4x4.CreateTranslation(1e20f, 0, 0), Matrix4x4.CreateTranslation(2e20f, 0, 0)],
+        var steep = new SceneMatrixTrack(0, [0, 1e-30f, 2e-30f], [
+                Matrix4x4.Identity,
+                Matrix4x4.CreateTranslation(1e20f, 0, 0), Matrix4x4.CreateTranslation(2e20f, 0, 0)
+            ],
             SceneMatrixInterpolation.QuadraticGranny2, 4e-30f);
         Assert.Throws<NotSupportedException>(() => Lower(steep, 2e-30f));
     }
@@ -162,22 +181,34 @@ public sealed class SceneMatrixComponentConversionTests
         Assert.Throws<NotSupportedException>(() => Lower(track, times[^1]));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => SceneMatrixComponentConversion.Lower(track, times[^1], cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            SceneMatrixComponentConversion.Lower(track, times[^1], cancellation.Token));
     }
 
     /// <summary>Creates shear and translation together so decomposition or component reordering cannot pass unnoticed.</summary>
-    private static SceneMatrixTrack Track(float[] times, float[] values, SceneMatrixInterpolation policy, float duration = 0) =>
-        new(0, times, values.Select(value => new Matrix4x4(1, value / 8, 0, 0, 0, 2, 0, 0,
+    private static SceneMatrixTrack Track(float[] times, float[] values, SceneMatrixInterpolation policy,
+        float duration = 0)
+    {
+        return new SceneMatrixTrack(0, times, values.Select(value => new Matrix4x4(1, value / 8, 0, 0, 0, 2, 0, 0,
             0, 0, -1, 0, value, -value / 4, value / 2, 1)), policy, duration);
+    }
 
     /// <summary>Calls the public converter with the test's ordinary cancellation lifetime.</summary>
-    private static (float[] Times, float[] Values, SceneInterpolation Interpolation, SceneInterpolation[]? SegmentInterpolations)
-        Lower(SceneMatrixTrack track, float duration) => SceneMatrixComponentConversion.Lower(track, duration,
+    private static (float[] Times, float[] Values, SceneInterpolation Interpolation, SceneInterpolation[]?
+        SegmentInterpolations)
+        Lower(SceneMatrixTrack track, float duration)
+    {
+        return SceneMatrixComponentConversion.Lower(track, duration,
             TestContext.Current.CancellationToken);
+    }
 
-    /// <summary>Compares independent native-policy sampling, allowing evaluation arithmetic beyond the storage-only certificate.</summary>
+    /// <summary>
+    ///     Compares independent native-policy sampling, allowing evaluation arithmetic beyond the storage-only
+    ///     certificate.
+    /// </summary>
     private static void Compare(SceneMatrixTrack track,
-        (float[] Times, float[] Values, SceneInterpolation Interpolation, SceneInterpolation[]? SegmentInterpolations) result,
+        (float[] Times, float[] Values, SceneInterpolation Interpolation, SceneInterpolation[]? SegmentInterpolations)
+            result,
         float[] times)
     {
         var source = new SceneMatrixCurve(track);
@@ -190,13 +221,18 @@ public sealed class SceneMatrixComponentConversionTests
                 var allowance = 0.00001f * Math.Max(1, Math.Abs(expected[component]));
                 Assert.InRange(actual[component], expected[component] - allowance, expected[component] + allowance);
             }
-            Assert.Equal(0, actual[3]); Assert.Equal(0, actual[7]); Assert.Equal(0, actual[11]); Assert.Equal(1, actual[15]);
+
+            Assert.Equal(0, actual[3]);
+            Assert.Equal(0, actual[7]);
+            Assert.Equal(0, actual[11]);
+            Assert.Equal(1, actual[15]);
         }
     }
 
     /// <summary>Evaluates standard scalar STEP/LINEAR/Hermite output, independently of native matrix coefficient construction.</summary>
     private static float[] Sample(
-        (float[] Times, float[] Values, SceneInterpolation Interpolation, SceneInterpolation[]? SegmentInterpolations) curve,
+        (float[] Times, float[] Values, SceneInterpolation Interpolation, SceneInterpolation[]? SegmentInterpolations)
+            curve,
         float time)
     {
         var upper = Array.FindIndex(curve.Times, key => key > time);
@@ -213,21 +249,29 @@ public sealed class SceneMatrixComponentConversionTests
         {
             var first = result[component];
             var last = curve.Values[upper * stride + offset + component];
-            if (policy == SceneInterpolation.Linear) result[component] = (float)(first + (last - (double)first) * amount);
+            if (policy == SceneInterpolation.Linear)
+                result[component] = (float)(first + (last - (double)first) * amount);
             else
             {
                 var squared = amount * amount;
                 var cubed = squared * amount;
                 result[component] = (float)((2 * cubed - 3 * squared + 1) * first + (-2 * cubed + 3 * squared) * last +
-                    (cubed - 2 * squared + amount) * width * curve.Values[lower * stride + 32 + component] +
-                    (cubed - squared) * width * curve.Values[upper * stride + component]);
+                                            (cubed - 2 * squared + amount) * width *
+                                            curve.Values[lower * stride + 32 + component] +
+                                            (cubed - squared) * width * curve.Values[upper * stride + component]);
             }
         }
+
         return result;
     }
 
     /// <summary>Reads the public row-major component contract directly from a source matrix.</summary>
-    private static float[] Components(Matrix4x4 matrix) =>
-        [matrix.M11, matrix.M12, matrix.M13, matrix.M14, matrix.M21, matrix.M22, matrix.M23, matrix.M24,
-            matrix.M31, matrix.M32, matrix.M33, matrix.M34, matrix.M41, matrix.M42, matrix.M43, matrix.M44];
+    private static float[] Components(Matrix4x4 matrix)
+    {
+        return
+        [
+            matrix.M11, matrix.M12, matrix.M13, matrix.M14, matrix.M21, matrix.M22, matrix.M23, matrix.M24,
+            matrix.M31, matrix.M32, matrix.M33, matrix.M34, matrix.M41, matrix.M42, matrix.M43, matrix.M44
+        ];
+    }
 }

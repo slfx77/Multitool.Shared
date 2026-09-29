@@ -27,9 +27,9 @@ public sealed class SortedTableStringDomainTests
         {
             var queue = new SortedTableTestQueue();
             using var view = new SortedTableView(order, queue.TryEnqueue, static () => null);
-            view.SetSort(nameof(SortedTableTestRow.Display), ascending: true);
+            view.SetSort(nameof(SortedTableTestRow.Display), true);
             Assert.Equal([first, second, third], view.Cast<object?>());
-            view.SetSort(nameof(SortedTableTestRow.Display), ascending: false);
+            view.SetSort(nameof(SortedTableTestRow.Display), false);
             Assert.Equal([third, second, first], view.Cast<object?>());
         }
     }
@@ -54,15 +54,20 @@ public sealed class SortedTableStringDomainTests
             duration, size, laterText, nullValue, equalDuration, empty, equalSize, firstText, shortDuration, small
         }, queue.TryEnqueue, static () => null);
 
-        view.SetSort(nameof(SortedTableTestRow.Display), ascending: true);
-        Assert.Equal([nullValue, empty, firstText, laterText, small, size, equalSize, shortDuration, duration, equalDuration],
+        view.SetSort(nameof(SortedTableTestRow.Display), true);
+        Assert.Equal(
+            [nullValue, empty, firstText, laterText, small, size, equalSize, shortDuration, duration, equalDuration],
             view.Cast<object?>());
-        view.SetSort(nameof(SortedTableTestRow.Display), ascending: false);
-        Assert.Equal([duration, equalDuration, shortDuration, size, equalSize, small, laterText, firstText, empty, nullValue],
+        view.SetSort(nameof(SortedTableTestRow.Display), false);
+        Assert.Equal(
+            [duration, equalDuration, shortDuration, size, equalSize, small, laterText, firstText, empty, nullValue],
             view.Cast<object?>());
     }
 
-    /// <summary>Checks that invalid timing and unknown size units remain natural text rather than partner-dependent numeric values.</summary>
+    /// <summary>
+    ///     Checks that invalid timing and unknown size units remain natural text rather than partner-dependent numeric
+    ///     values.
+    /// </summary>
     [Fact]
     public void MalformedFormattedCaptionsStayInTheTextDomain()
     {
@@ -74,7 +79,7 @@ public sealed class SortedTableStringDomainTests
         using var view = new SortedTableView(new object[] { goodTime, badSeconds, goodSize, unknownUnit },
             queue.TryEnqueue, static () => null);
 
-        view.SetSort(nameof(SortedTableTestRow.Display), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Display), true);
         Assert.Equal([unknownUnit, badSeconds, goodSize, goodTime], view.Cast<object?>());
     }
 }

@@ -4,10 +4,14 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests.Tools;
 
-/// <summary>Verifies selection precedence, safe filesystem discovery, and fail-closed metadata admission without processes.</summary>
+/// <summary>
+///     Verifies selection precedence, safe filesystem discovery, and fail-closed metadata admission without
+///     processes.
+/// </summary>
 public sealed class ExternalToolLocatorTests
 {
     private static readonly ExternalToolDescriptor Tool = new("test-tool", "Test tool", ["tool.exe"]);
+
     private static readonly ExternalToolDescriptor VersionedTool = Tool with
     {
         MinimumVersion = new Version(5, 0),
@@ -145,7 +149,8 @@ public sealed class ExternalToolLocatorTests
         });
         Assert.Equal(known, lookup.Location!.ExecutablePath);
         Assert.Equal(ExternalToolSource.KnownInstall, lookup.Location.Source);
-        Assert.Equal(4, lookup.Probed.Count(entry => entry.Contains("no working-directory fallback", StringComparison.Ordinal)));
+        Assert.Equal(4,
+            lookup.Probed.Count(entry => entry.Contains("no working-directory fallback", StringComparison.Ordinal)));
     }
 
     /// <summary>A leftover numeric data directory cannot substitute for the required executable file.</summary>
@@ -199,7 +204,12 @@ public sealed class ExternalToolLocatorTests
     [Fact]
     public void UnixCandidateWithoutExecutePermissionIsRejected()
     {
-        if (OperatingSystem.IsWindows()) { Assert.Skip("Unix executable permissions require a Unix host."); return; }
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Unix executable permissions require a Unix host.");
+            return;
+        }
+
         using var tree = new ExternalToolTestTree();
         var candidate = tree.CreateExecutable("not-executable");
         File.SetUnixFileMode(candidate, UnixFileMode.UserRead | UnixFileMode.UserWrite);
@@ -214,7 +224,8 @@ public sealed class ExternalToolLocatorTests
     [InlineData("5.0", ExternalToolLookupStatus.Found)]
     [InlineData("5.1", ExternalToolLookupStatus.Found)]
     [InlineData("unversioned", ExternalToolLookupStatus.VersionUnknown)]
-    public void MetadataAdmissionRequiresMinimumVersionWithoutLaunching(string directory, ExternalToolLookupStatus expected)
+    public void MetadataAdmissionRequiresMinimumVersionWithoutLaunching(string directory,
+        ExternalToolLookupStatus expected)
     {
         using var tree = new ExternalToolTestTree();
         var candidate = tree.CreateExecutable("selected");

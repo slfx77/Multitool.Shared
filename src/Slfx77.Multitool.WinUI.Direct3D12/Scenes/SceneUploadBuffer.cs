@@ -1,23 +1,30 @@
 using System.Runtime.InteropServices;
 using Vortice.Direct3D12;
+using Range = Vortice.Direct3D12.Range;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Owns a persistently mapped upload resource before any fallible native initialization.</summary>
-/// <remarks>The scene retains this owner before calling Initialize. The native session must prove
-/// GPU retirement before disposal. Failed initialization and release remain owned for retry.</remarks>
+/// <remarks>
+///     The scene retains this owner before calling Initialize. The native session must prove
+///     GPU retirement before disposal. Failed initialization and release remain owned for retry.
+/// </remarks>
 /// <param name="device">Borrowed shared device whose lifetime encloses this buffer.</param>
 internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDisposable
 {
-    private ID3D12Resource? _resource;
-    private void* _mapped;
     private bool _initializationAttempted;
+    private void* _mapped;
+    private ID3D12Resource? _resource;
     private bool _stopping;
 
     /// <summary>Gets the initialized logical byte count, bounded by the managed span and native view domains.</summary>
     internal int ByteLength { get; private set; }
+
     /// <summary>Gets the borrowed mapped resource for a copy recorded on the containing owner's shared device.</summary>
-    /// <remarks>The caller neither disposes this resource nor retains it beyond the upload owner. GPU retirement still precedes owner disposal.</remarks>
+    /// <remarks>
+    ///     The caller neither disposes this resource nor retains it beyond the upload owner. GPU retirement still
+    ///     precedes owner disposal.
+    /// </remarks>
     /// <exception cref="InvalidOperationException">The resource has not finished initialization.</exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
     internal ID3D12Resource Resource
@@ -28,6 +35,7 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
             return _resource!;
         }
     }
+
     /// <summary>Gets the actual native address only while the buffer is initialized and writable.</summary>
     /// <exception cref="InvalidOperationException">The resource has not finished initialization.</exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
@@ -38,6 +46,18 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
             VerifyReady();
             return _resource!.GPUVirtualAddress;
         }
+    }
+
+    /// <summary>Releases an already-retired allocation; a failed COM release keeps its owner for retry.</summary>
+    /// <remarks>Persistent mapping requires no explicit Unmap. No CPU address may be used after release.</remarks>
+    public void Dispose()
+    {
+        device.VerifyAccess();
+        _stopping = true;
+        _resource?.Dispose();
+        _resource = null;
+        _mapped = null;
+        ByteLength = 0;
     }
 
     /// <summary>Queries the adapter's aligned committed allocation before the scene admits its total budget.</summary>
@@ -75,7 +95,7 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
             HeapProperties.UploadHeapProperties, HeapFlags.None,
             ResourceDescription.Buffer(checked((ulong)byteLength)), ResourceStates.GenericRead);
         void* mapped = null;
-        _resource.Map(0, new Vortice.Direct3D12.Range(0, 0), &mapped).CheckError();
+        _resource.Map(0, new Range(0, 0), &mapped).CheckError();
         _mapped = mapped;
         if (_mapped == null) throw new InvalidOperationException("The upload resource has no mapped CPU address.");
         ByteLength = byteLength;
@@ -110,17 +130,5 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
         ObjectDisposedException.ThrowIf(_stopping, this);
         if (_resource is null || _mapped == null || ByteLength == 0)
             throw new InvalidOperationException("The upload buffer is not initialized.");
-    }
-
-    /// <summary>Releases an already-retired allocation; a failed COM release keeps its owner for retry.</summary>
-    /// <remarks>Persistent mapping requires no explicit Unmap. No CPU address may be used after release.</remarks>
-    public void Dispose()
-    {
-        device.VerifyAccess();
-        _stopping = true;
-        _resource?.Dispose();
-        _resource = null;
-        _mapped = null;
-        ByteLength = 0;
     }
 }

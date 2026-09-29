@@ -6,8 +6,10 @@ namespace Slfx77.Multitool.Core.Models;
 /// <param name="Offset">Translation applied after scaling and rotation.</param>
 /// <param name="Scale">Independent U/V scales; zero and negative values are valid.</param>
 /// <param name="Rotation">Counterclockwise rotation in radians about the UV origin, before translation.</param>
-/// <remarks>Texture transforms are independent of sampler wrapping, geometry, skinning and authored tangents.
-/// A null transform on a binding means identity; the original texture-coordinate arrays remain unchanged.</remarks>
+/// <remarks>
+///     Texture transforms are independent of sampler wrapping, geometry, skinning and authored tangents.
+///     A null transform on a binding means identity; the original texture-coordinate arrays remain unchanged.
+/// </remarks>
 public readonly record struct SceneTextureTransform(Vector2 Offset, Vector2 Scale, float Rotation = 0)
 {
     /// <summary>Gets an optional replacement for the binding's original coordinate-set index.</summary>
@@ -25,7 +27,8 @@ public readonly record struct SceneTextureTransform(Vector2 Offset, Vector2 Scal
         if (!float.IsFinite(Offset.X) || !float.IsFinite(Offset.Y) ||
             !float.IsFinite(Scale.X) || !float.IsFinite(Scale.Y) || !float.IsFinite(Rotation) ||
             TextureCoordinateOverride is < 0)
-            throw new InvalidDataException("Texture transforms require finite parameters and a nonnegative coordinate-set override.");
+            throw new InvalidDataException(
+                "Texture transforms require finite parameters and a nonnegative coordinate-set override.");
         var (sin, cos) = Math.SinCos(Rotation);
         return new Matrix3x2((float)(Scale.X * cos), (float)(Scale.X * sin),
             (float)(-Scale.Y * sin), (float)(Scale.Y * cos), Offset.X, Offset.Y);

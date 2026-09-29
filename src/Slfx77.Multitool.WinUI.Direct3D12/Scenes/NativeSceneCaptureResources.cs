@@ -4,16 +4,20 @@ using Slfx77.Multitool.Core.Lifetime;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Retains one capture's native readers and source through completion and failed cleanup.</summary>
-/// <remarks>The capture gate serializes access. Native release runs on the render thread; source release
-/// is asynchronous. Native owners support partial-disposal retry; arbitrary source disposal runs once.</remarks>
+/// <remarks>
+///     The capture gate serializes access. Native release runs on the render thread; source release
+///     is asynchronous. Native owners support partial-disposal retry; arbitrary source disposal runs once.
+/// </remarks>
 /// <param name="source">The prepared input retained until all native readers have been released.</param>
-[SuppressMessage("Design", "CA1001", Justification = "ReleaseNative requires render-thread retirement proof before ReleaseSourceAsync; a generic Dispose cannot safely perform these two stages.")]
+[SuppressMessage("Design", "CA1001",
+    Justification =
+        "ReleaseNative requires render-thread retirement proof before ReleaseSourceAsync; a generic Dispose cannot safely perform these two stages.")]
 internal sealed class NativeSceneCaptureResources(IAsyncDisposable source)
 {
     private readonly RetiredResourceDisposal _native = new();
+    private bool _retired;
     private IAsyncDisposable? _source = source ?? throw new ArgumentNullException(nameof(source));
     private Task? _sourceRelease;
-    private bool _retired;
 
     /// <summary>Registers a native owner before initialization can allocate resources or submit work.</summary>
     /// <typeparam name="T">The native owner type.</typeparam>
@@ -31,8 +35,10 @@ internal sealed class NativeSceneCaptureResources(IAsyncDisposable source)
 
     /// <summary>Proves native completion before releasing readers, retaining every failed prerequisite.</summary>
     /// <param name="proveRetirement">Render-thread fence check; throws if execution remains uncertain.</param>
-    /// <remarks>A failed proof releases nothing. Once proof succeeds, retries only revisit failed releases.
-    /// Preparation canceled before any native owner was created needs no GPU proof.</remarks>
+    /// <remarks>
+    ///     A failed proof releases nothing. Once proof succeeds, retries only revisit failed releases.
+    ///     Preparation canceled before any native owner was created needs no GPU proof.
+    /// </remarks>
     internal void ReleaseNative(Action proveRetirement)
     {
         if (!_retired)
@@ -40,6 +46,7 @@ internal sealed class NativeSceneCaptureResources(IAsyncDisposable source)
             if (_native.HasPending) proveRetirement();
             _retired = true;
         }
+
         _native.Dispose();
     }
 

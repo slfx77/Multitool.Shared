@@ -1,23 +1,30 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Derives continuous reference cubics for normalized Gamebryo rotation export.</summary>
-/// <remarks>The reference uses the sampler's actual Float32 correction coefficient and exact-real
-/// arithmetic thereafter. Source Float32 evaluation and normalization errors are separate from
-/// the analytic control enclosures. No shortest-path sign change or source-key mutation occurs.</remarks>
+/// <remarks>
+///     The reference uses the sampler's actual Float32 correction coefficient and exact-real
+///     arithmetic thereafter. Source Float32 evaluation and normalization errors are separate from
+///     the analytic control enclosures. No shortest-path sign change or source-key mutation occurs.
+/// </remarks>
 public static class SceneGamebryoSegments
 {
     /// <summary>Bounds the Euclidean difference between the reference and the unnormalized Float32 sampler.</summary>
-    /// <remarks>For validated unit keys and a correction in [0,2], normalized-time rounding and the
-    /// counter-warp/component operations contribute at most 128 Float32 unit roundoffs per component.
-    /// Four components give 256 roundoffs, or 2^-16. This is a vector radius, not an angular bound.</remarks>
+    /// <remarks>
+    ///     For validated unit keys and a correction in [0,2], normalized-time rounding and the
+    ///     counter-warp/component operations contribute at most 128 Float32 unit roundoffs per component.
+    ///     Four components give 256 roundoffs, or 2^-16. This is a vector radius, not an angular bound.
+    /// </remarks>
     public const double SourceRoundingRadius = 1d / 65536;
 
     /// <summary>Bounds angular error in radians from the sampler's final double-length/Float32 normalization.</summary>
-    /// <remarks>This 2^-19 allowance applies to a nonzero sampled quaternion. A consumer must separately
-    /// prove the reference norm exceeds SourceRoundingRadius before converting that radius to angle.</remarks>
+    /// <remarks>
+    ///     This 2^-19 allowance applies to a nonzero sampled quaternion. A consumer must separately
+    ///     prove the reference norm exceeds SourceRoundingRadius before converting that radius to angle.
+    /// </remarks>
     public const double NormalizedRoundingErrorRadians = 1d / 524288;
 
     /// <summary>Publishes four control-major quaternion cubic controls and their exact-real arithmetic enclosures.</summary>
@@ -32,10 +39,12 @@ public static class SceneGamebryoSegments
     /// <exception cref="InvalidDataException">The source layout, adjacent times or unit keys are invalid.</exception>
     /// <exception cref="NotSupportedException">The coefficient lies outside the proven rounding domain.</exception>
     /// <exception cref="OperationCanceledException">The operation is canceled; destinations remain unchanged.</exception>
-    /// <remarks>For correction k the warp is (1+k)t - 3kt² + 2kt³ over the whole segment,
-    /// including the sampler's mirrored half. Its scalar Bernstein controls are 0, (1+k)/3,
-    /// (2-k)/3, 1. Time and auxiliary space are O(1); the track and source clocks are unchanged.
-    /// Signed source times are allowed here; output-format clock admission is a separate concern.</remarks>
+    /// <remarks>
+    ///     For correction k the warp is (1+k)t - 3kt² + 2kt³ over the whole segment,
+    ///     including the sampler's mirrored half. Its scalar Bernstein controls are 0, (1+k)/3,
+    ///     (2-k)/3, 1. Time and auxiliary space are O(1); the track and source clocks are unchanged.
+    ///     Signed source times are allowed here; output-format clock admission is a separate concern.
+    /// </remarks>
     public static void GetCubicBezierSpan(SceneTransformTrack track, int segmentIndex,
         Span<double> controlPoints, Span<double> absoluteErrors, CancellationToken cancellationToken = default)
     {
@@ -48,7 +57,8 @@ public static class SceneGamebryoSegments
             throw new InvalidDataException("Analytic Gamebryo controls require ordinary keyed quaternion components.");
         if (segmentIndex < 0 || segmentIndex >= track.Times.Count - 1)
             throw new ArgumentOutOfRangeException(nameof(segmentIndex));
-        if (controlPoints.Length < 16 || absoluteErrors.Length < 16 || controlPoints[..16].Overlaps(absoluteErrors[..16]))
+        if (controlPoints.Length < 16 || absoluteErrors.Length < 16 ||
+            controlPoints[..16].Overlaps(absoluteErrors[..16]))
             throw new ArgumentException("Analytic controls and error bounds require separate sixteen-element buffers.");
         var start = track.Times[segmentIndex];
         var stop = track.Times[segmentIndex + 1];
@@ -72,14 +82,17 @@ public static class SceneGamebryoSegments
             var pBounds = SceneBSplineInterval.Exact(p);
             var difference = SceneBSplineInterval.Exact(q) - pBounds;
             result[component] = p;
-            result[4 + component] = p + ((1d + correction) / 3) * (q - p);
-            result[8 + component] = p + ((2d - correction) / 3) * (q - p);
+            result[4 + component] = p + (1d + correction) / 3 * (q - p);
+            result[8 + component] = p + (2d - correction) / 3 * (q - p);
             result[12 + component] = q;
             errors[component] = 0;
-            errors[4 + component] = (pBounds + ((one + correctionBounds) / 3) * difference).AbsoluteError(result[4 + component]);
-            errors[8 + component] = (pBounds + ((two - correctionBounds) / 3) * difference).AbsoluteError(result[8 + component]);
+            errors[4 + component] =
+                (pBounds + (one + correctionBounds) / 3 * difference).AbsoluteError(result[4 + component]);
+            errors[8 + component] =
+                (pBounds + (two - correctionBounds) / 3 * difference).AbsoluteError(result[8 + component]);
             errors[12 + component] = 0;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         result.CopyTo(controlPoints);
         errors.CopyTo(absoluteErrors);
@@ -93,7 +106,8 @@ public static class SceneGamebryoSegments
     private static Quaternion ReadKey(SceneTransformTrack track, int key)
     {
         var offset = key * 4;
-        var value = new Quaternion(track.Values[offset], track.Values[offset + 1], track.Values[offset + 2], track.Values[offset + 3]);
+        var value = new Quaternion(track.Values[offset], track.Values[offset + 1], track.Values[offset + 2],
+            track.Values[offset + 3]);
         if (!SceneAnimationValidation.IsUnitRotation(value))
             throw new InvalidDataException("Gamebryo analytic controls require finite unit source keys.");
         return value;

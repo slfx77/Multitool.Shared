@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Models.Sources;
@@ -19,8 +20,10 @@ public sealed class ModelPackageRequest
     /// <param name="companionResolver">Borrowed companion policy; null uses the retained source.</param>
     /// <param name="progress">Borrowed progress reported before publication, never afterward.</param>
     /// <exception cref="ArgumentException">The destination, format, native detail or option bag is invalid.</exception>
-    /// <remarks>Input/output identity follows the shared lexical path policy; it does not resolve filesystem links.
-    /// Existing source leases must outlive execution and any returned failed-retirement handles.</remarks>
+    /// <remarks>
+    ///     Input/output identity follows the shared lexical path policy; it does not resolve filesystem links.
+    ///     Existing source leases must outlive execution and any returned failed-retirement handles.
+    /// </remarks>
     public ModelPackageRequest(ModelInputItem input, string outputPath,
         Func<ModelInputItem, IModelReadCacheScope> createCache,
         Func<ModelInputItem, ModelMemoryEstimate> estimateMemory, ModelConvertOptions? options = null,
@@ -37,7 +40,8 @@ public sealed class ModelPackageRequest
             throw new ArgumentException("A model package requires an absolute .zip destination.", nameof(outputPath));
         var destination = ModelPathPolicy.NormalizeAbsolute(outputPath);
         if (ModelPathPolicy.Comparer.Equals(destination, input.PhysicalInputPath))
-            throw new ArgumentException("The model package destination aliases its physical input.", nameof(outputPath));
+            throw new ArgumentException("The model package destination aliases its physical input.",
+                nameof(outputPath));
         var selected = options ?? new ModelConvertOptions("blend");
         if (!StringComparer.Ordinal.Equals(selected.Format, "blend"))
             throw new ArgumentException("A model package requires the blend writer format.", nameof(options));
@@ -55,20 +59,28 @@ public sealed class ModelPackageRequest
 
     /// <summary>The exact borrowed occurrence; the operation never disposes its source owner.</summary>
     public ModelInputItem Input { get; }
+
     /// <summary>The normalized absolute .zip destination, checked against the physical input before any skip.</summary>
     public string OutputPath { get; }
+
     /// <summary>The factory supplying one exclusively acquired cache per complete read.</summary>
     public Func<ModelInputItem, IModelReadCacheScope> CreateCache { get; }
+
     /// <summary>The explained full-read estimate evaluated before memory admission.</summary>
     public Func<ModelInputItem, ModelMemoryEstimate> EstimateMemory { get; }
+
     /// <summary>The immutable Blender planning, scale, layer and overwrite policy.</summary>
     public ModelConvertOptions Options { get; }
+
     /// <summary>The requested native-state retention.</summary>
     public ModelNativeDetail NativeDetail { get; }
+
     /// <summary>The bounded owned reader-option snapshot.</summary>
     public IReadOnlyDictionary<string, string> AppOptions { get; }
+
     /// <summary>The borrowed optional companion resolver.</summary>
     public ModelCompanionResolver? CompanionResolver { get; }
+
     /// <summary>The borrowed prepublication progress sink.</summary>
     public IProgress<ModelWriteProgress>? Progress { get; }
 }

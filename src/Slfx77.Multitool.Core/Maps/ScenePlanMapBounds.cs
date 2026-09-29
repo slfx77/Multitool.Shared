@@ -21,6 +21,7 @@ internal struct ScenePlanMapBounds
             HasPoints = true;
             return;
         }
+
         _left = Math.Min(_left, point.X);
         _top = Math.Min(_top, point.Y);
         _right = Math.Max(_right, point.X);
@@ -29,8 +30,10 @@ internal struct ScenePlanMapBounds
 
     /// <summary>Returns a positive extent, padding collapsed axes by a documented numerical marker margin.</summary>
     /// <returns>Null when no geometry was added; otherwise an immutable map rectangle.</returns>
-    /// <remarks>A collapsed axis receives max(10^-6 map units, 10^-12 times its absolute coordinate)
-    /// on each side. This is a labeled bounds marker, not additional source geometry.</remarks>
+    /// <remarks>
+    ///     A collapsed axis receives max(10^-6 map units, 10^-12 times its absolute coordinate)
+    ///     on each side. This is a labeled bounds marker, not additional source geometry.
+    /// </remarks>
     internal readonly MapRectangle? GetBounds()
     {
         if (!HasPoints) return null;

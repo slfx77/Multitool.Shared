@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Composition;
@@ -25,7 +26,7 @@ public sealed class ScenePointDomainTests
 
         var info = Inspect(document);
 
-        Assert.Equal((long)pointCount, info.Vertices);
+        Assert.Equal(pointCount, info.Vertices);
         Assert.Equal(2, info.Faces);
         Assert.NotEqual(first.Vertices[0].TexCoord, second.Vertices[0].TexCoord);
         Assert.Equal(first.Vertices[0].Position, second.Vertices[0].Position);
@@ -56,8 +57,8 @@ public sealed class ScenePointDomainTests
     public void DomainIdentityIsScopedToEachMesh()
     {
         var document = Document(
-            new SceneMesh("first", [Primitive("first", "points", 7)]),
-            new SceneMesh("second", [Primitive("second", "points", 9, offset: Vector3.UnitX)]));
+            new SceneMesh("first", [Primitive("first", "points")]),
+            new SceneMesh("second", [Primitive("second", "points", 9, Vector3.UnitX)]));
 
         var info = Inspect(document);
 
@@ -73,7 +74,7 @@ public sealed class ScenePointDomainTests
     public void SharedDomainConflictsFailStructuralValidation(string mismatch)
     {
         var second = Primitive("second", "points", mismatch == "count" ? 8 : 7,
-            offset: mismatch == "position" ? Vector3.UnitX : Vector3.Zero);
+            mismatch == "position" ? Vector3.UnitX : Vector3.Zero);
         var document = Document(new SceneMesh("conflict", [Primitive("first", "points"), second]));
 
         var failure = Assert.Throws<InvalidDataException>(() =>
@@ -93,7 +94,10 @@ public sealed class ScenePointDomainTests
         Assert.Null(new ScenePointIndices(7, [1, 3, 5]).SourceDomainId);
     }
 
-    /// <summary>Composition shares the immutable declaration while preserving its mesh scope, and exact dumps retain the identity.</summary>
+    /// <summary>
+    ///     Composition shares the immutable declaration while preserving its mesh scope, and exact dumps retain the
+    ///     identity.
+    /// </summary>
     [Fact]
     public void CompositionAndDumpPreservePointDomainIdentity()
     {
@@ -102,8 +106,10 @@ public sealed class ScenePointDomainTests
         var second = Document(new SceneMesh("second",
             [Primitive("front", "points", 9), Primitive("back", "points", 9)]));
         var result = ModelSceneComposer.Compose("domains",
-            [new ModelScenePlacement("first", first, Matrix4x4.Identity),
-                new ModelScenePlacement("second", second, Matrix4x4.CreateTranslation(10, 0, 0))],
+            [
+                new ModelScenePlacement("first", first, Matrix4x4.Identity),
+                new ModelScenePlacement("second", second, Matrix4x4.CreateTranslation(10, 0, 0))
+            ],
             SceneUnits.Unknown, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(2, result.Document.Meshes.Count);
@@ -148,9 +154,12 @@ public sealed class ScenePointDomainTests
     /// <summary>Creates one original mesh instance per declaration without any material or animation interpretation.</summary>
     /// <param name="meshes">The independent mesh scopes in original order.</param>
     /// <returns>A complete structurally checkable source document.</returns>
-    private static ModelDocument Document(params SceneMesh[] meshes) => new("fixture", "point domains",
-        [new SceneDefinition("scene", Enumerable.Range(0, meshes.Length))],
-        meshes.Select((mesh, index) => new SceneNode(mesh.Name, Matrix4x4.Identity, meshIndex: index)), meshes);
+    private static ModelDocument Document(params SceneMesh[] meshes)
+    {
+        return new ModelDocument("fixture", "point domains",
+            [new SceneDefinition("scene", Enumerable.Range(0, meshes.Length))],
+            meshes.Select((mesh, index) => new SceneNode(mesh.Name, Matrix4x4.Identity, meshIndex: index)), meshes);
+    }
 
     /// <summary>Uses the structural admission required by the metadata-only inspection contract.</summary>
     /// <param name="document">The complete original or composed scene.</param>

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 
 namespace Slfx77.Multitool.Core.Models;
@@ -29,7 +30,7 @@ internal static class SceneGamebryoRotation
     internal static float GetCorrection(Quaternion first, Quaternion second)
     {
         // RE-17's interpolation dot order is W, X, Y, Z, distinct from its reader sign-chain dot order.
-        var dot = ((first.W * second.W + first.X * second.X) + first.Y * second.Y) + first.Z * second.Z;
+        var dot = first.W * second.W + first.X * second.X + first.Y * second.Y + first.Z * second.Z;
         var attenuation = 1f - 0.8227969f * dot;
         return 0.5854922f * (attenuation * attenuation);
     }
@@ -38,6 +39,8 @@ internal static class SceneGamebryoRotation
     /// <param name="amount">The segment position reflected into zero through one half.</param>
     /// <param name="correction">The dot-dependent counter-warp coefficient.</param>
     /// <returns>The warped first-half interpolation amount.</returns>
-    private static float CounterWarp(float amount, float correction) =>
-        amount * (correction + (1f + (correction * amount) * ((amount + amount) - 3f)));
+    private static float CounterWarp(float amount, float correction)
+    {
+        return amount * (correction + (1f + correction * amount * (amount + amount - 3f)));
+    }
 }

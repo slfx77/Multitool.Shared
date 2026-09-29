@@ -1,6 +1,9 @@
 namespace Slfx77.Multitool.DevTools;
 
-/// <summary>Admits only explicit contained source projects without widening authored discovery or following filesystem links.</summary>
+/// <summary>
+///     Admits only explicit contained source projects without widening authored discovery or following filesystem
+///     links.
+/// </summary>
 internal static class SemanticReferenceProjects
 {
     /// <summary>Validates all requested project identities before any MSBuild evaluation begins.</summary>
@@ -11,7 +14,8 @@ internal static class SemanticReferenceProjects
     internal static IReadOnlyList<string> Select(string root, string[] requested, IReadOnlyList<string> authored)
     {
         if (requested is null)
-            throw new InvalidDataException("SemanticReferenceProjects must be an array of repository-relative project paths.");
+            throw new InvalidDataException(
+                "SemanticReferenceProjects must be an array of repository-relative project paths.");
 
         var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
         var authoredPaths = authored.ToHashSet(comparer);

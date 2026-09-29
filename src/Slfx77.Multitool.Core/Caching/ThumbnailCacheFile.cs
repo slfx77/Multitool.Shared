@@ -9,8 +9,10 @@ internal static class ThumbnailCacheFile
 {
     /// <summary>The fixed magic, identity, dimensions and pixel checksum header length.</summary>
     public const int HeaderLength = 80;
+
     /// <summary>The maximum allocation accepted for an individual cached image.</summary>
     public const int MaximumPixelBytes = 16 * 1024 * 1024;
+
     private const int BlockBytes = 65536;
 
     /// <summary>Reads one complete entry, validating all allocation sizes before allocating its pixels.</summary>
@@ -20,7 +22,8 @@ internal static class ThumbnailCacheFile
     /// <param name="cancellationToken">Cancels between bounded reads.</param>
     /// <returns>A newly owned image; separate calls never share a mutable pixel buffer.</returns>
     /// <exception cref="InvalidDataException">The header, length, digest or checksum is invalid.</exception>
-    public static DecodedImage Read(string path, DiskCacheKey key, long maximumLength, CancellationToken cancellationToken)
+    public static DecodedImage Read(string path, DiskCacheKey key, long maximumLength,
+        CancellationToken cancellationToken)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete,
             BlockBytes, FileOptions.SequentialScan);
@@ -43,6 +46,7 @@ internal static class ThumbnailCacheFile
             cancellationToken.ThrowIfCancellationRequested();
             stream.ReadExactly(pixels.AsSpan(offset, Math.Min(BlockBytes, pixels.Length - offset)));
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         if (!Checksum(header[..48], pixels).AsSpan().SequenceEqual(header.Slice(48, 32)))
             throw new InvalidDataException("Thumbnail pixels failed their checksum.");
@@ -73,9 +77,11 @@ internal static class ThumbnailCacheFile
             cancellationToken.ThrowIfCancellationRequested();
             stream.Write(pixels.Slice(offset, Math.Min(BlockBytes, pixels.Length - offset)));
         }
+
         cancellationToken.ThrowIfCancellationRequested();
-        stream.Flush(flushToDisk: true);
+        stream.Flush(true);
     }
+
     /// <summary>Binds image dimensions and identity to the pixels, detecting same-size header corruption.</summary>
     private static byte[] Checksum(ReadOnlySpan<byte> header, ReadOnlySpan<byte> pixels)
     {

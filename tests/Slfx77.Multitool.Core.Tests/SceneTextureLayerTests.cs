@@ -17,12 +17,15 @@ public sealed class SceneTextureLayerTests
             layer.Evaluate(new Vector4(0.5f, 0.25f, 0.8f, 0.5f), new Vector4(0.8f, 0.4f, 0.25f, 0.6f)));
     }
 
-    /// <summary>Two-times detail scaling affects RGB while the independently declared alpha equation retains destination alpha.</summary>
+    /// <summary>
+    ///     Two-times detail scaling affects RGB while the independently declared alpha equation retains destination
+    ///     alpha.
+    /// </summary>
     [Fact]
     public void DetailScalingPreservesIndependentAlpha()
     {
         var layer = Layer(SceneTextureLayerRole.Detail, Modulation(), Destination(),
-            resultScale: new Vector4(2, 2, 2, 1));
+            new Vector4(2, 2, 2, 1));
         AssertColor(new Vector4(0.8f, 0.2f, 0.4f, 0.6f),
             layer.Evaluate(new Vector4(0.5f, 0.25f, 0.8f, 0.5f), new Vector4(0.8f, 0.4f, 0.25f, 0.6f)));
     }
@@ -92,8 +95,8 @@ public sealed class SceneTextureLayerTests
     public void FinalClampingIsExplicitAndDoesNotNormalizeInputs()
     {
         var scale = new Vector4(2, -1, 4, 0.5f);
-        var unclamped = Layer(SceneTextureLayerRole.Glow, Source(), Source(), resultScale: scale);
-        var clamped = Layer(SceneTextureLayerRole.Glow, Source(), Source(), resultScale: scale, clampResult: true);
+        var unclamped = Layer(SceneTextureLayerRole.Glow, Source(), Source(), scale);
+        var clamped = Layer(SceneTextureLayerRole.Glow, Source(), Source(), scale, clampResult: true);
         var sampled = new Vector4(-2, 3, 0.5f, 4);
         Assert.Equal(new Vector4(-4, -3, 2, 2), unclamped.Evaluate(sampled, Vector4.Zero));
         Assert.Equal(new Vector4(0, 0, 1, 1), clamped.Evaluate(sampled, Vector4.Zero));
@@ -104,9 +107,9 @@ public sealed class SceneTextureLayerTests
     public void EquationClampAndFinalClampHaveDistinctPositions()
     {
         var equation = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero, clamp: true);
-        var preScale = Layer(SceneTextureLayerRole.Detail, equation, equation, resultScale: new Vector4(2));
-        var final = Layer(SceneTextureLayerRole.Detail, equation, equation, resultScale: new Vector4(2), clampResult: true);
-        var neither = Layer(SceneTextureLayerRole.Detail, Source(), Source(), resultScale: new Vector4(2));
+        var preScale = Layer(SceneTextureLayerRole.Detail, equation, equation, new Vector4(2));
+        var final = Layer(SceneTextureLayerRole.Detail, equation, equation, new Vector4(2), clampResult: true);
+        var neither = Layer(SceneTextureLayerRole.Detail, Source(), Source(), new Vector4(2));
         Assert.Equal(new Vector4(2), preScale.Evaluate(new Vector4(2), Vector4.Zero));
         Assert.Equal(Vector4.One, final.Evaluate(new Vector4(2), Vector4.Zero));
         Assert.Equal(new Vector4(4), neither.Evaluate(new Vector4(2), Vector4.Zero));
@@ -140,7 +143,7 @@ public sealed class SceneTextureLayerTests
     {
         var destinationColor = new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor);
         var sourceColor = new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.SourceColor);
-        var subtract = new SceneBlendEquation(destinationColor, sourceColor, SceneBlendOperation.Subtract, clamp: false);
+        var subtract = new SceneBlendEquation(destinationColor, sourceColor, SceneBlendOperation.Subtract, false);
         var layer = Layer(SceneTextureLayerRole.Detail, subtract, subtract, constant: new Vector4(float.MaxValue));
         Assert.Equal(Vector4.Zero, layer.Evaluate(new Vector4(float.MaxValue), new Vector4(float.MaxValue)));
     }
@@ -150,7 +153,8 @@ public sealed class SceneTextureLayerTests
     public void UnusedEquationChannelsDoNotCauseOverflow()
     {
         var colorFactor = new SceneBlendTerm(new Vector4(1, 1, 1, float.MaxValue), Vector4.Zero);
-        var alphaFactor = new SceneBlendTerm(new Vector4(float.MaxValue, float.MaxValue, float.MaxValue, 1), Vector4.Zero);
+        var alphaFactor =
+            new SceneBlendTerm(new Vector4(float.MaxValue, float.MaxValue, float.MaxValue, 1), Vector4.Zero);
         var color = new SceneBlendEquation(colorFactor, SceneBlendTerm.Zero, clamp: false);
         var alpha = new SceneBlendEquation(alphaFactor, SceneBlendTerm.Zero, clamp: false);
         var layer = Layer(SceneTextureLayerRole.Environment, color, alpha);
@@ -268,7 +272,7 @@ public sealed class SceneTextureLayerTests
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             Layer(SceneTextureLayerRole.BaseColor, Source(), Source(), constant: color));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            Layer(SceneTextureLayerRole.BaseColor, Source(), Source(), resultScale: color));
+            Layer(SceneTextureLayerRole.BaseColor, Source(), Source(), color));
         var swizzle = new SceneTextureSwizzle(SceneTextureChannel.Zero, SceneTextureChannel.Zero,
             SceneTextureChannel.Zero, SceneTextureChannel.One);
         var layer = Layer(SceneTextureLayerRole.BaseColor, Source(), Source(), swizzle: swizzle);
@@ -300,28 +304,43 @@ public sealed class SceneTextureLayerTests
     /// <returns>The immutable layer used by a test.</returns>
     private static SceneTextureLayer Layer(SceneTextureLayerRole role, SceneBlendEquation color,
         SceneBlendEquation alpha, Vector4? resultScale = null, Vector4? constant = null,
-        SceneTextureSwizzle? swizzle = null, bool clampResult = false) => new(role,
-        new SceneTextureBinding(0, 0), swizzle ?? SceneTextureSwizzle.Identity, color, alpha,
-        resultScale ?? Vector4.One, constant ?? Vector4.One, clampResult);
+        SceneTextureSwizzle? swizzle = null, bool clampResult = false)
+    {
+        return new SceneTextureLayer(role,
+            new SceneTextureBinding(0, 0), swizzle ?? SceneTextureSwizzle.Identity, color, alpha,
+            resultScale ?? Vector4.One, constant ?? Vector4.One, clampResult);
+    }
 
     /// <summary>Creates an unclamped equation that copies the transformed sample.</summary>
     /// <returns>The source-copy equation.</returns>
-    private static SceneBlendEquation Source() => new(SceneBlendTerm.One, SceneBlendTerm.Zero, clamp: false);
+    private static SceneBlendEquation Source()
+    {
+        return new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero, clamp: false);
+    }
 
     /// <summary>Creates an unclamped equation that copies the previous accumulation.</summary>
     /// <returns>The destination-copy equation.</returns>
-    private static SceneBlendEquation Destination() => new(SceneBlendTerm.Zero, SceneBlendTerm.One, clamp: false);
+    private static SceneBlendEquation Destination()
+    {
+        return new SceneBlendEquation(SceneBlendTerm.Zero, SceneBlendTerm.One, clamp: false);
+    }
 
     /// <summary>Creates an unclamped source-times-destination equation.</summary>
     /// <returns>The componentwise modulation equation.</returns>
-    private static SceneBlendEquation Modulation() => new(
-        new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero, clamp: false);
+    private static SceneBlendEquation Modulation()
+    {
+        return new SceneBlendEquation(
+            new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero,
+            clamp: false);
+    }
 
     /// <summary>Verifies that an intrinsically invalid texture occurrence cannot enter a layer.</summary>
     /// <param name="binding">The invalid occurrence to submit to the constructor.</param>
-    private static void AssertInvalidBinding(SceneTextureBinding binding) =>
+    private static void AssertInvalidBinding(SceneTextureBinding binding)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneTextureLayer(SceneTextureLayerRole.BaseColor,
             binding, SceneTextureSwizzle.Identity, Source(), Source(), Vector4.One, Vector4.One));
+    }
 
     /// <summary>Compares hand-calculated RGBA values with allowance for single-precision input representation.</summary>
     /// <param name="expected">The independently calculated output.</param>

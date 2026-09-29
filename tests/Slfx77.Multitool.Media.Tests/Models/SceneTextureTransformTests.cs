@@ -14,13 +14,15 @@ namespace Slfx77.Multitool.Media.Tests;
 public sealed class SceneTextureTransformTests
 {
     private const string Extension = "KHR_texture_transform";
-    private static readonly string[] Channels = ["BaseColor", "Normal", "MetallicRoughness", "SpecularFactor", "SpecularColor", "Occlusion", "Emissive"];
+
+    private static readonly string[] Channels =
+        ["BaseColor", "Normal", "MetallicRoughness", "SpecularFactor", "SpecularColor", "Occlusion", "Emissive"];
 
     /// <summary>Seven maps sharing an image preserve independent transforms, outer indices, overrides and all geometry.</summary>
     [Fact]
     public void SevenMapsRoundTripIndependentTransformsWithoutBakingOrDuplicatingGeometry()
     {
-        var source = Document(transformed: true);
+        var source = Document(true);
         var bytes = GlbImportFixture.Encode(source);
         var encoded = ModelRoot.ParseGLB(bytes);
         Assert.Contains(Extension, encoded.ExtensionsUsed);
@@ -36,7 +38,8 @@ public sealed class SceneTextureTransformTests
             Assert.Equal(expected[index].Transform!.Value.Offset, channel.TextureTransform.Offset);
             Assert.Equal(expected[index].Transform!.Value.Scale, channel.TextureTransform.Scale);
             Assert.Equal(expected[index].Transform!.Value.Rotation, channel.TextureTransform.Rotation);
-            Assert.Equal(expected[index].Transform!.Value.TextureCoordinateOverride, channel.TextureTransform.TextureCoordinateOverride);
+            Assert.Equal(expected[index].Transform!.Value.TextureCoordinateOverride,
+                channel.TextureTransform.TextureCoordinateOverride);
         }
 
         var restored = Import(bytes);
@@ -46,6 +49,7 @@ public sealed class SceneTextureTransformTests
             Assert.Equal(expected[index], actual[index]);
             Assert.Equal(expected[index].EffectiveTextureCoordinateSet, actual[index].EffectiveTextureCoordinateSet);
         }
+
         Assert.Single(restored.Images);
         Assert.Single(restored.Meshes);
         var before = source.Meshes[0].Primitives[0];
@@ -68,7 +72,8 @@ public sealed class SceneTextureTransformTests
         var encoded = ModelRoot.ParseGLB(bytes);
         Assert.DoesNotContain(Extension, encoded.ExtensionsUsed);
         Assert.DoesNotContain(Extension, encoded.ExtensionsRequired);
-        Assert.All(Channels, name => Assert.Null(encoded.LogicalMaterials[0].FindChannel(name)!.Value.TextureTransform));
+        Assert.All(Channels,
+            name => Assert.Null(encoded.LogicalMaterials[0].FindChannel(name)!.Value.TextureTransform));
         Assert.Equal(Bindings(source.Materials[0]), Bindings(Import(bytes).Materials[0]));
     }
 
@@ -79,14 +84,15 @@ public sealed class SceneTextureTransformTests
     [InlineData(true)]
     public void EqualSourceSamplersRetainTheirDistinctIndicesAndSharedAliases(bool defaultSampling)
     {
-        var source = Document(transformed: true, distinctEqualSamplers: true, defaultSampling: defaultSampling);
+        var source = Document(true, true, defaultSampling);
         var bytes = GlbImportFixture.Encode(source);
         var graph = ModelRoot.ParseGLB(bytes);
         Assert.Equal(2, graph.LogicalTextureSamplers.Count);
         Assert.Equal(2, graph.LogicalTextures.Count);
         Assert.NotSame(graph.LogicalTextureSamplers[0], graph.LogicalTextureSamplers[1]);
         for (var index = 0; index < Channels.Length; index++)
-            Assert.Same(graph.LogicalTextureSamplers[index % 2], graph.LogicalMaterials[0].FindChannel(Channels[index])!.Value.TextureSampler);
+            Assert.Same(graph.LogicalTextureSamplers[index % 2],
+                graph.LogicalMaterials[0].FindChannel(Channels[index])!.Value.TextureSampler);
         Assert.Equal(Bindings(source.Materials[0]), Bindings(Import(bytes).Materials[0]));
     }
 
@@ -166,10 +172,15 @@ public sealed class SceneTextureTransformTests
     [InlineData("{\"texCoord\":\"1\"}")]
     [InlineData("{\"texCoord\":2147483648}")]
     [InlineData("{\"texCoord\":2}")]
-    public void MalformedTransformsAndMissingEffectiveCoordinatesAreRejected(string payload) =>
+    public void MalformedTransformsAndMissingEffectiveCoordinatesAreRejected(string payload)
+    {
         Assert.Throws<InvalidDataException>(() => Import(WithTransform(payload)));
+    }
 
-    /// <summary>The transform is legal only on real supported texture-info objects, including against path-shaped property names.</summary>
+    /// <summary>
+    ///     The transform is legal only on real supported texture-info objects, including against path-shaped property
+    ///     names.
+    /// </summary>
     /// <param name="placement">The invalid structural owner receiving the otherwise valid extension.</param>
     [Theory]
     [InlineData("root")]
@@ -188,7 +199,7 @@ public sealed class SceneTextureTransformTests
         {
             Declare(root);
             var material = root["materials"]![0]!.AsObject();
-            JsonObject owner = placement switch
+            var owner = placement switch
             {
                 "root" => root,
                 "material" => material,
@@ -211,54 +222,69 @@ public sealed class SceneTextureTransformTests
     [Theory]
     [InlineData("{\"extensions\":{\"VENDOR_unknown\":{}}}")]
     [InlineData("{\"skew\":0.5}")]
-    public void UnknownTransformBehaviorRemainsExplicitlyUnsupported(string payload) =>
+    public void UnknownTransformBehaviorRemainsExplicitlyUnsupported(string payload)
+    {
         Assert.Throws<NotSupportedException>(() => Import(WithTransform(payload)));
+    }
 
     /// <summary>Repeated transform members are rejected rather than selecting their last value.</summary>
     [Fact]
     public void DuplicateTransformValuesAreRejected()
     {
         var bytes = WithTransform("{\"rotation\":0.625}");
-        using var json = JsonDocument.Parse(bytes.AsMemory(20, BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(12))));
+        using var json =
+            JsonDocument.Parse(bytes.AsMemory(20, BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(12))));
         var original = json.RootElement.GetRawText();
-        var duplicate = original.Replace("\"rotation\":0.625", "\"rotation\":0.5,\"rotation\":0.625", StringComparison.Ordinal);
+        var duplicate = original.Replace("\"rotation\":0.625", "\"rotation\":0.5,\"rotation\":0.625",
+            StringComparison.Ordinal);
         Assert.NotEqual(original, duplicate);
         Assert.Throws<InvalidDataException>(() => Import(GlbImportFixture.ReplaceJson(bytes, duplicate)));
     }
 
     /// <summary>Imports the actual binary scene under the test's cancellation lifetime.</summary>
-    private static ModelDocument Import(byte[] bytes) => SceneGlbImporter.Read(bytes, "texture-transform",
-        cancellationToken: TestContext.Current.CancellationToken);
+    private static ModelDocument Import(byte[] bytes)
+    {
+        return SceneGlbImporter.Read(bytes, "texture-transform",
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Adds caller-controlled extension JSON without changing any binary attributes or material peers.</summary>
     /// <param name="payload">The extension value, including malformed values for admission cases.</param>
     /// <param name="editInfo">An optional edit to the containing texture-info object.</param>
     /// <returns>A complete GLB retaining its original binary chunk.</returns>
-    private static byte[] WithTransform(string payload, Action<JsonObject>? editInfo = null) =>
-        GlbImportFixture.Edit(GlbImportFixture.Encode(Document()), root =>
+    private static byte[] WithTransform(string payload, Action<JsonObject>? editInfo = null)
+    {
+        return GlbImportFixture.Edit(GlbImportFixture.Encode(Document()), root =>
         {
             Declare(root);
             var info = BaseInfo(root);
             SetTransform(info, JsonNode.Parse(payload));
             editInfo?.Invoke(info);
         });
+    }
 
     /// <summary>Declares the supported extension while retaining unrelated source extension declarations.</summary>
     private static void Declare(JsonObject root)
     {
         var used = root["extensionsUsed"]?.AsArray() ?? new JsonArray();
         if (used.Parent is null) root["extensionsUsed"] = used;
-        if (!used.Any(value => value!.GetValue<string>() == Extension)) used.Add((JsonNode)JsonValue.Create(Extension)!);
+        if (!used.Any(value => value!.GetValue<string>() == Extension))
+            used.Add((JsonNode)JsonValue.Create(Extension)!);
         root["extensionsRequired"] = new JsonArray(Extension);
     }
 
     /// <summary>Finds the real base-color texture-info object, independently of the importer implementation.</summary>
-    private static JsonObject BaseInfo(JsonObject root) => root["materials"]![0]!["pbrMetallicRoughness"]!["baseColorTexture"]!.AsObject();
+    private static JsonObject BaseInfo(JsonObject root)
+    {
+        return root["materials"]![0]!["pbrMetallicRoughness"]!["baseColorTexture"]!.AsObject();
+    }
 
     /// <summary>Creates an owned child object at an intentionally selected source property.</summary>
     private static JsonObject SetObject(JsonObject parent, string name)
     {
-        var value = new JsonObject(); parent[name] = value; return value;
+        var value = new JsonObject();
+        parent[name] = value;
+        return value;
     }
 
     /// <summary>Attaches an extension while retaining its owner's existing material extension objects.</summary>
@@ -270,24 +296,39 @@ public sealed class SceneTextureTransformTests
     }
 
     /// <summary>Enumerates the seven independently addressed material occurrences in fixed expected order.</summary>
-    private static SceneTextureBinding[] Bindings(SceneMaterial material) =>
-        [material.Texture!.Value, material.NormalTexture!.Value, material.MetallicRoughnessTexture!.Value,
-         material.SpecularTexture!.Value, material.SpecularColorTexture!.Value, material.OcclusionTexture!.Value, material.EmissiveTexture!.Value];
+    private static SceneTextureBinding[] Bindings(SceneMaterial material)
+    {
+        return
+        [
+            material.Texture!.Value, material.NormalTexture!.Value, material.MetallicRoughnessTexture!.Value,
+            material.SpecularTexture!.Value, material.SpecularColorTexture!.Value, material.OcclusionTexture!.Value,
+            material.EmissiveTexture!.Value
+        ];
+    }
 
     /// <summary>Builds one unchanged triangle whose seven material maps share a single image and sampler.</summary>
     /// <param name="transformed">Whether each occurrence has distinct authored transform parameters.</param>
     /// <param name="distinctEqualSamplers">Whether alternating bindings use separate source indices with equal values.</param>
     /// <param name="defaultSampling">Whether every sampler consists entirely of default values.</param>
     /// <returns>A portable indexed scene with two full UV domains, an authored tangent basis and unrelated source extras.</returns>
-    private static ModelDocument Document(bool transformed = false, bool distinctEqualSamplers = false, bool defaultSampling = false)
+    private static ModelDocument Document(bool transformed = false, bool distinctEqualSamplers = false,
+        bool defaultSampling = false)
     {
-        SceneTextureBinding Binding(int index) => new(0, distinctEqualSamplers ? index % 2 : 0)
+        SceneTextureBinding Binding(int index)
         {
-            TextureCoordinateSet = index % 2,
-            Transform = transformed ? new SceneTextureTransform(new Vector2(index + .125f, -.5f), new Vector2(-2, index + .5f), index * .25f)
-                { TextureCoordinateOverride = index == 1 ? null : (index + 1) % 2 } : null
-        };
-        var material = new SceneMaterial("seven maps", Vector4.One, Binding(0), unlit: false, extrasJson: "{\"sourceSurface\":37}")
+            return new SceneTextureBinding(0, distinctEqualSamplers ? index % 2 : 0)
+            {
+                TextureCoordinateSet = index % 2,
+                Transform = transformed
+                    ? new SceneTextureTransform(new Vector2(index + .125f, -.5f), new Vector2(-2, index + .5f),
+                            index * .25f)
+                        { TextureCoordinateOverride = index == 1 ? null : (index + 1) % 2 }
+                    : null
+            };
+        }
+
+        var material = new SceneMaterial("seven maps", Vector4.One, Binding(0), unlit: false,
+            extrasJson: "{\"sourceSurface\":37}")
         {
             LightingModel = SceneLightingModel.MetallicRoughness,
             NormalTexture = Binding(1), MetallicRoughnessTexture = Binding(2), SpecularTexture = Binding(3),
@@ -295,17 +336,20 @@ public sealed class SceneTextureTransformTests
             EmissiveFactor = new Vector3(.25f)
         };
         var primitive = new ScenePrimitive("triangle",
-            [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, new(-.5f, .25f)),
-             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, new(1.5f, .75f)),
-             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, new(.125f, 2.5f))], [2, 0, 1], 0,
+            [
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, new Vector2(-.5f, .25f)),
+                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, new Vector2(1.5f, .75f)),
+                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, new Vector2(.125f, 2.5f))
+            ], [2, 0, 1], 0,
             extrasJson: "{\"sourcePrimitive\":11}",
-            tangents: new SceneTangents([new(1, 0, 0, -1), new(1, 0, 0, -1), new(1, 0, 0, -1)]),
-            additionalTextureCoordinates: [new SceneTextureCoordinates([new(1, 2), new(3, 4), new(5, 6)])]);
+            tangents: new SceneTangents([new Vector4(1, 0, 0, -1), new Vector4(1, 0, 0, -1), new Vector4(1, 0, 0, -1)]),
+            additionalTextureCoordinates:
+            [new SceneTextureCoordinates([new Vector2(1, 2), new Vector2(3, 4), new Vector2(5, 6)])]);
         var sampler = defaultSampling
             ? new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)
             : new SceneSampler(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.ClampToEdge);
-        return new ModelDocument("fixture", "transformed", [new("scene", [0])],
-            [new("mesh", Matrix4x4.Identity, meshIndex: 0)], [new("mesh", [primitive])], [material],
+        return new ModelDocument("fixture", "transformed", [new SceneDefinition("scene", [0])],
+            [new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [primitive])], [material],
             [new SceneImage("shared pixel", PngExporter.WritePngToMemory(1, 1, [64, 128, 192, 255]))],
             distinctEqualSamplers ? [sampler, sampler] : [sampler]);
     }

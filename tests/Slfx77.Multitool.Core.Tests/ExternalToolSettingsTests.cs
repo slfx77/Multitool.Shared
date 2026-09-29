@@ -22,7 +22,7 @@ public sealed class ExternalToolSettingsTests : IDisposable
         Assert.StartsWith("multitool-external-tools-", relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
+        if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
     }
 
     /// <summary>Every default instance uses the same platform configuration directory without an application key.</summary>

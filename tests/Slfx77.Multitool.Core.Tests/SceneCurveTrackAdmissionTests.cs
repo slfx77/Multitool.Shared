@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Xunit;
@@ -35,11 +36,16 @@ public sealed class SceneCurveTrackAdmissionTests
     {
         var translation = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0]);
         var clip = new SceneAnimation("new channels", [], transformTracks: mixed ? [translation] : [],
-            propertyTracks: [new(new(ScenePropertyKind.NodeVisibility, 0),
-                new SceneCurve(1, [0, 1], [1, 0], SceneInterpolation.Step))]);
+            propertyTracks:
+            [
+                new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0),
+                    new SceneCurve(1, [0, 1], [1, 0], SceneInterpolation.Step))
+            ]);
         SceneAnimation[] clips = mixed
-            ? [new("ordinary", [], transformTracks: [translation]), clip] : [clip];
+            ? [new SceneAnimation("ordinary", [], transformTracks: [translation]), clip]
+            : [clip];
         return ScenePoseTestScenes.Single(clips,
-            ScenePoseTestScenes.Triangle(targets: [new SceneMorphTarget("shape", [Vector3.UnitZ, Vector3.Zero, Vector3.Zero])]));
+            ScenePoseTestScenes.Triangle(targets:
+                [new SceneMorphTarget("shape", [Vector3.UnitZ, Vector3.Zero, Vector3.Zero])]));
     }
 }

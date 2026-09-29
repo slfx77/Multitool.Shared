@@ -5,8 +5,10 @@ using Slfx77.Multitool.Media.Audio;
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Configures optional bounded waveform persistence without opening storage or delaying playback.</summary>
-/// <remarks>Persistence requires the independently opened decoder to identify its actual implementation and
-/// external inputs. An unavailable identity leaves progressive waveform generation enabled and uncached.</remarks>
+/// <remarks>
+///     Persistence requires the independently opened decoder to identify its actual implementation and
+///     external inputs. An unavailable identity leaves progressive waveform generation enabled and uncached.
+/// </remarks>
 public sealed class MediaWaveformCacheOptions
 {
     private readonly string _directory;
@@ -19,7 +21,8 @@ public sealed class MediaWaveformCacheOptions
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
         if (!Path.IsPathFullyQualified(directory))
-            throw new ArgumentException("Waveform storage requires an absolute dedicated directory.", nameof(directory));
+            throw new ArgumentException("Waveform storage requires an absolute dedicated directory.",
+                nameof(directory));
         _directory = Path.GetFullPath(directory);
         _options = options ?? new AudioWaveformOptions();
     }
@@ -31,7 +34,10 @@ public sealed class MediaWaveformCacheOptions
     public static MediaWaveformCacheOptions? ForApplication(string applicationId)
     {
         ApplicationCacheLocation.ValidateApplicationId(applicationId);
-        try { return new MediaWaveformCacheOptions(ApplicationCacheLocation.GetDirectory(applicationId, "Waveforms")); }
+        try
+        {
+            return new MediaWaveformCacheOptions(ApplicationCacheLocation.GetDirectory(applicationId, "Waveforms"));
+        }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or NotSupportedException)
         {
             return null;
@@ -48,7 +54,10 @@ public sealed class MediaWaveformCacheOptions
 
     /// <summary>Creates persistence for the selected decoded occurrence without reading samples or changing its position.</summary>
     internal AudioWaveformCacheRequest? CreateDecoded(MediaDecoderInput input, DecodedMediaDescription description,
-        DecodedMediaTrack selectedAudio, IAudioSource source) => Create(input, description, selectedAudio, source);
+        DecodedMediaTrack selectedAudio, IAudioSource source)
+    {
+        return Create(input, description, selectedAudio, source);
+    }
 
     /// <summary>Defers actual decoder fingerprinting and bounded input hashing until the owning waveform worker runs.</summary>
     private AudioWaveformCacheRequest? Create(MediaDecoderInput input, DecodedMediaDescription description,
@@ -58,7 +67,7 @@ public sealed class MediaWaveformCacheOptions
         return AudioWaveformCacheRequest.FromPreparedMediaFile(_directory, input.PreparedPath, selectedAudio,
             description, "shared.decoded-pcm-waveform.v1", async token =>
                 await identity.GetAnalysisIdentityAsync(token).ConfigureAwait(false) ??
-                    throw new NotSupportedException("The complete waveform decoder identity is unavailable."),
+                throw new NotSupportedException("The complete waveform decoder identity is unavailable."),
             _options, input.AssetReference);
     }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -11,11 +12,15 @@ internal sealed class ModelGltfClockCurveBounds
 
     /// <summary>Borrows lowered keys with the existing combined spherical/angular rotation policy.</summary>
     internal ModelGltfClockCurveBounds(IReadOnlyList<float> times, IReadOnlyList<float> values, int width,
-        SceneInterpolation interpolation, bool rotation, CancellationToken token) =>
-        _core = new(times, values, width, interpolation, rotation, token);
+        SceneInterpolation interpolation, bool rotation, CancellationToken token)
+    {
+        _core = new SceneClockCurveBounds(times, values, width, interpolation, rotation, token);
+    }
 
     /// <summary>Returns the unchanged component, magnitude and angular bounds for source-time perturbation.</summary>
     internal (double AbsoluteComponentError, double ControlMagnitude, double AngularErrorDegrees) Error(
-        double sourceMinimum, double sourceMaximum, double timeError, CancellationToken token) =>
-        _core.Error(sourceMinimum, sourceMaximum, timeError, token);
+        double sourceMinimum, double sourceMaximum, double timeError, CancellationToken token)
+    {
+        return _core.Error(sourceMinimum, sourceMaximum, timeError, token);
+    }
 }

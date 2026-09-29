@@ -43,15 +43,20 @@ public sealed class SceneShaderConstantsTests
     }
 
     /// <summary>Creates default material constants with distinct ambient values.</summary>
-    private static SceneShaderConstants Constants() => new(
-        Matrix4x4.Identity, Vector4.One, new Vector4(0f, 1f, 0f, 2f),
-        new Vector4(0.1f, 0.2f, 0.3f, 0f), new Vector4(1f, 0.5f, 0f, 1f));
+    private static SceneShaderConstants Constants()
+    {
+        return new SceneShaderConstants(
+            Matrix4x4.Identity, Vector4.One, new Vector4(0f, 1f, 0f, 2f),
+            new Vector4(0.1f, 0.2f, 0.3f, 0f), new Vector4(1f, 0.5f, 0f, 1f));
+    }
 
     /// <summary>Byte offset of a four-component field from the start of the struct.</summary>
-    private static int OffsetOf(in SceneShaderConstants value, in Vector4 field) =>
-        (int)Unsafe.ByteOffset(
+    private static int OffsetOf(in SceneShaderConstants value, in Vector4 field)
+    {
+        return (int)Unsafe.ByteOffset(
             ref Unsafe.AsRef(in Unsafe.As<SceneShaderConstants, byte>(ref Unsafe.AsRef(in value))),
             ref Unsafe.As<Vector4, byte>(ref Unsafe.AsRef(in field)));
+    }
 
     /// <summary>The complete upload fits beside three one-DWORD descriptor tables.</summary>
     [Fact]
@@ -129,7 +134,7 @@ public sealed class SceneShaderConstantsTests
             new Vector4(2f, -1f, 0.5f, 1f), new Vector4(0f, 0f, 7f, 3f),
             new Vector4(0.1f, 0.2f, 0.3f, 99f), new Vector4(2f, 0.25f, 1f, 1f), new Vector4(1f, 0.5f, 1f, 0.25f),
             new Vector4(1, 0.3f, 0.7f, 0.8f), new Vector4(2, 3, 4, 1), new Vector4(0.2f, 0.4f, 0.6f, 15),
-            new Vector3(50, 0.25f, 2), transmissionFactor: 0.625f);
+            new Vector3(50, 0.25f, 2), 0.625f);
 
         Assert.Equal(new Vector4(2f, -1f, 0.5f, 1f), constants.BaseColor);
         Assert.Equal(new Vector4(0f, 0f, 7f, 3f), constants.LightDirectionAndIntensity);
@@ -233,14 +238,17 @@ public sealed class SceneShaderConstantsTests
     /// <summary>Creates exact geometry with an optional complete authored basis for material-flag selection.</summary>
     /// <param name="authoredTangents">Whether to preserve a source tangent at each vertex.</param>
     /// <returns>A triangle with stable geometry and optional tangent data.</returns>
-    private static ScenePrimitive Triangle(bool authoredTangents) => new("triangle",
-    [
-        new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-        new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-        new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
-    ], [0, 1, 2], tangents: authoredTangents
-        ? new SceneTangents(Enumerable.Repeat(new Vector4(1f, 0f, 0f, 1f), 3))
-        : null);
+    private static ScenePrimitive Triangle(bool authoredTangents)
+    {
+        return new ScenePrimitive("triangle",
+        [
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+        ], [0, 1, 2], tangents: authoredTangents
+            ? new SceneTangents(Enumerable.Repeat(new Vector4(1f, 0f, 0f, 1f), 3))
+            : null);
+    }
 
     /// <summary>The root constants contain no uninitialized padding.</summary>
     [Fact]
@@ -249,6 +257,6 @@ public sealed class SceneShaderConstantsTests
         // A matrix, eight four-component vectors, one two-component vector and two scalar lanes occupy 208 bytes. Additional alignment padding
         // would have to move both constants with it, and this is what says so.
         Assert.Equal(SceneShaderConstants.ByteLength,
-            Unsafe.SizeOf<Matrix4x4>() + (8 * Unsafe.SizeOf<Vector4>()) + Unsafe.SizeOf<Vector2>() + 2 * sizeof(float));
+            Unsafe.SizeOf<Matrix4x4>() + 8 * Unsafe.SizeOf<Vector4>() + Unsafe.SizeOf<Vector2>() + 2 * sizeof(float));
     }
 }

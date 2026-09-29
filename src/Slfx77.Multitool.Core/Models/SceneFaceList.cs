@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Collections.ObjectModel;
 
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Owns ordered source polygon sizes and their flattened primitive-vertex indices.</summary>
-/// <remarks>Faces retain source order, winding and repeated indices. No welding, triangulation or
-/// geometric validity inference occurs; the reader supplies any separate rendering triangulation.
-/// This contract does not establish geometric equivalence between source faces and that triangulation.</remarks>
+/// <remarks>
+///     Faces retain source order, winding and repeated indices. No welding, triangulation or
+///     geometric validity inference occurs; the reader supplies any separate rendering triangulation.
+///     This contract does not establish geometric equivalence between source faces and that triangulation.
+/// </remarks>
 public sealed class SceneFaceList
 {
     /// <summary>The default maximum number of retained source faces.</summary>
@@ -21,11 +24,15 @@ public sealed class SceneFaceList
     /// <param name="maximumFaces">A positive limit on the number of face declarations.</param>
     /// <param name="maximumCorners">A positive limit on the sum of face sizes and retained corner indices.</param>
     /// <exception cref="ArgumentNullException">A source sequence is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A limit is not positive, a declared budget is exceeded,
-    /// a face has fewer than three corners, or a corner index is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    ///     A limit is not positive, a declared budget is exceeded,
+    ///     a face has fewer than three corners, or a corner index is negative.
+    /// </exception>
     /// <exception cref="ArgumentException">The corner sequence length differs from the checked sum of face sizes.</exception>
-    /// <remarks>Empty topology is valid. Primitive validation checks the upper vertex-index bound.
-    /// Enumerators are disposed on completion or failure, and source enumeration errors propagate unchanged.</remarks>
+    /// <remarks>
+    ///     Empty topology is valid. Primitive validation checks the upper vertex-index bound.
+    ///     Enumerators are disposed on completion or failure, and source enumeration errors propagate unchanged.
+    /// </remarks>
     public SceneFaceList(IEnumerable<int> faceSizes, IEnumerable<int> cornerIndices,
         int maximumFaces = DefaultMaximumFaces, int maximumCorners = DefaultMaximumCorners)
     {
@@ -67,7 +74,8 @@ public sealed class SceneFaceList
             if (copy.Count == maximumFaces)
                 throw new ArgumentOutOfRangeException(nameof(faceSizes), "The source face budget was exceeded.");
             if (size < 3)
-                throw new ArgumentOutOfRangeException(nameof(faceSizes), "Each source face must contain at least three corners.");
+                throw new ArgumentOutOfRangeException(nameof(faceSizes),
+                    "Each source face must contain at least three corners.");
             total = checked(total + size);
             if (total > maximumCorners)
                 throw new ArgumentOutOfRangeException(nameof(faceSizes), "The source corner budget was exceeded.");
@@ -93,13 +101,15 @@ public sealed class SceneFaceList
         foreach (var index in cornerIndices)
         {
             if (count == cornerCount)
-                throw new ArgumentException("The corner sequence exceeds the declared face sizes.", nameof(cornerIndices));
+                throw new ArgumentException("The corner sequence exceeds the declared face sizes.",
+                    nameof(cornerIndices));
             ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(cornerIndices));
             copy[count++] = index;
         }
 
         if (count != cornerCount)
-            throw new ArgumentException("The corner sequence is shorter than the declared face sizes.", nameof(cornerIndices));
+            throw new ArgumentException("The corner sequence is shorter than the declared face sizes.",
+                nameof(cornerIndices));
         return Array.AsReadOnly(copy);
     }
 }

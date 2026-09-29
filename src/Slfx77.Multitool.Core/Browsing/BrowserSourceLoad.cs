@@ -1,25 +1,30 @@
 // SPDX-License-Identifier: 0BSD
 // Owned AWE adaptation; see Browsing/NOTICE.md in Core for source provenance.
+
 namespace Slfx77.Multitool.Core.Browsing;
 
 /// <summary>Shares one complete catalog load for an exact source snapshot, including its owned lease cleanup.</summary>
-/// <remarks>Callbacks retain the initiating synchronization context. Source replacement still belongs to BrowserSession;
-/// this owner neither starts a second session nor cancels unrelated work. Use one instance per workflow.
-/// Callers serialize admission with their source publication and verify that the exact snapshot is current
-/// before admission and result publication. This retains the latest admitted snapshot, not a history of loads.</remarks>
+/// <remarks>
+///     Callbacks retain the initiating synchronization context. Source replacement still belongs to BrowserSession;
+///     this owner neither starts a second session nor cancels unrelated work. Use one instance per workflow.
+///     Callers serialize admission with their source publication and verify that the exact snapshot is current
+///     before admission and result publication. This retains the latest admitted snapshot, not a history of loads.
+/// </remarks>
 public sealed class BrowserSourceLoad
 {
     private readonly object _gate = new();
-    private BrowserSnapshot? _snapshot;
     private TaskCompletionSource? _completion;
+    private BrowserSnapshot? _snapshot;
 
     /// <summary>Joins pending or successful work for this exact snapshot, or starts one retry after failure.</summary>
     /// <param name="snapshot">The existing browser snapshot whose lease encloses the load.</param>
     /// <param name="load">Publishes the catalog on the initiating context; invoked once for a shared attempt.</param>
     /// <returns>The same completion task for all joiners, completed only after the source lease is released.</returns>
     /// <exception cref="ArgumentNullException">A required argument is null.</exception>
-    /// <remarks>The returned task preserves load and cleanup failures. Matching source cancellation cancels it;
-    /// unrelated cancellation exceptions remain faults. Completion includes release of the retained source lease.</remarks>
+    /// <remarks>
+    ///     The returned task preserves load and cleanup failures. Matching source cancellation cancels it;
+    ///     unrelated cancellation exceptions remain faults. Completion includes release of the retained source lease.
+    /// </remarks>
     public Task EnsureAsync(BrowserSnapshot snapshot, Func<CancellationToken, Task> load)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
@@ -38,7 +43,7 @@ public sealed class BrowserSourceLoad
                 return Task.FromCanceled(snapshot.CancellationToken);
             }
 
-            completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _snapshot = snapshot;
             _completion = completion;
         }
@@ -73,11 +78,16 @@ public sealed class BrowserSourceLoad
 
         if (lease is not null)
         {
-            try { await lease.DisposeAsync(); }
+            try
+            {
+                await lease.DisposeAsync();
+            }
             catch (Exception exception)
             {
-                failure = failure is null ? exception : new AggregateException(
-                    "Catalog loading and source cleanup both failed.", failure, exception);
+                failure = failure is null
+                    ? exception
+                    : new AggregateException(
+                        "Catalog loading and source cleanup both failed.", failure, exception);
             }
         }
 

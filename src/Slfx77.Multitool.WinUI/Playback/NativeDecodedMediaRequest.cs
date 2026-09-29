@@ -3,12 +3,12 @@ namespace Slfx77.Multitool.WinUI.Playback;
 /// <summary>Owns cancellation and completion of one native sample or Starting deferral.</summary>
 internal sealed class NativeDecodedMediaRequest : IDisposable
 {
-    private readonly object _gate = new();
     private readonly CancellationTokenSource _cancellation;
+    private readonly object _gate = new();
     private readonly CancellationTokenRegistration _lifetime;
-    private Action? _complete;
     private int _canceling;
     private bool _cleanupStarted;
+    private Action? _complete;
 
     /// <summary>Retains a native deferral until its asynchronous work has stopped.</summary>
     public NativeDecodedMediaRequest(long version, Action complete, CancellationToken lifetime)
@@ -32,27 +32,6 @@ internal sealed class NativeDecodedMediaRequest : IDisposable
     /// <summary>Completes only after native deferral completion has been attempted.</summary>
     public TaskCompletionSource Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    /// <summary>Cancels obsolete work without disposing registrations concurrently.</summary>
-    public void Cancel()
-    {
-        lock (_gate)
-        {
-            if (_complete is null) return;
-            _canceling++;
-        }
-        try { _cancellation.Cancel(); }
-        finally
-        {
-            bool cleanup;
-            lock (_gate)
-            {
-                _canceling--;
-                cleanup = BeginCleanup();
-            }
-            if (cleanup) ReleaseCancellation();
-        }
-    }
-
     /// <summary>Completes the deferral and releases cancellation exactly once, including on native failure.</summary>
     public void Dispose()
     {
@@ -64,11 +43,47 @@ internal sealed class NativeDecodedMediaRequest : IDisposable
             _complete = null;
             cleanup = BeginCleanup();
         }
-        try { complete?.Invoke(); }
+
+        try
+        {
+            complete?.Invoke();
+        }
         finally
         {
-            try { if (cleanup) ReleaseCancellation(); }
-            finally { Completion.TrySetResult(); }
+            try
+            {
+                if (cleanup) ReleaseCancellation();
+            }
+            finally
+            {
+                Completion.TrySetResult();
+            }
+        }
+    }
+
+    /// <summary>Cancels obsolete work without disposing registrations concurrently.</summary>
+    public void Cancel()
+    {
+        lock (_gate)
+        {
+            if (_complete is null) return;
+            _canceling++;
+        }
+
+        try
+        {
+            _cancellation.Cancel();
+        }
+        finally
+        {
+            bool cleanup;
+            lock (_gate)
+            {
+                _canceling--;
+                cleanup = BeginCleanup();
+            }
+
+            if (cleanup) ReleaseCancellation();
         }
     }
 

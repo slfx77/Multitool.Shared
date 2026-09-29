@@ -15,7 +15,7 @@ public sealed class SceneNode
     /// <param name="presentation">Optional camera-dependent presentation; null preserves ordinary geometry.</param>
     /// <param name="morphWeights">Optional instance-specific rest weights; null inherits the mesh defaults.</param>
     /// <param name="cameraIndex">An optional authored camera definition attached to this exact node.</param>
-    /// <remarks>Numeric values and document-relative references are checked by <see cref="SceneValidation.Validate"/>.</remarks>
+    /// <remarks>Numeric values and document-relative references are checked by <see cref="SceneValidation.Validate" />.</remarks>
     /// <exception cref="ArgumentNullException">The label is null.</exception>
     /// <exception cref="ArgumentException">Metadata is valid JSON but is not an object.</exception>
     /// <exception cref="System.Text.Json.JsonException">Metadata is malformed JSON.</exception>
@@ -49,44 +49,64 @@ public sealed class SceneNode
     public SceneNode(string name, SceneTrs transform, IEnumerable<int>? children = null,
         int? meshIndex = null, string? extrasJson = null, int? skinIndex = null,
         SceneNodePresentation? presentation = null, IEnumerable<float>? morphWeights = null, int? cameraIndex = null)
-        : this(name, transform.ToMatrix(), children, meshIndex, extrasJson, skinIndex, presentation, morphWeights, cameraIndex)
+        : this(name, transform.ToMatrix(), children, meshIndex, extrasJson, skinIndex, presentation, morphWeights,
+            cameraIndex)
     {
         LocalTrs = transform;
     }
 
     /// <summary>The node label; repeated names are allowed.</summary>
     public string Name { get; }
+
     /// <summary>The authored local rest visibility, inherited by descendants unless changed by a visibility track.</summary>
-    /// <remarks>Defaults to visible. A visible child remains hidden while an ancestor is hidden;
-    /// visibility does not remove transforms, skin joints, animation targets or source identities.</remarks>
+    /// <remarks>
+    ///     Defaults to visible. A visible child remains hidden while an ancestor is hidden;
+    ///     visibility does not remove transforms, skin joints, animation targets or source identities.
+    /// </remarks>
     public bool Visible { get; init; } = true;
+
     /// <summary>The authored model-space local matrix.</summary>
     public Matrix4x4 LocalTransform { get; }
+
     /// <summary>Explicit authored components, or null for a matrix-only node.</summary>
     public SceneTrs? LocalTrs { get; }
+
     /// <summary>Optional evidence for the local rest transform, including invented or assumed source data.</summary>
-    /// <remarks>Null means unreported provenance. This declaration neither changes the transform nor establishes
-    /// a skin bind pose; consumers must disclose assumptions instead of treating them as authored data.</remarks>
+    /// <remarks>
+    ///     Null means unreported provenance. This declaration neither changes the transform nor establishes
+    ///     a skin bind pose; consumers must disclose assumptions instead of treating them as authored data.
+    /// </remarks>
     public SceneRestPoseProvenance? RestPoseProvenance { get; init; }
+
     /// <summary>Exact child node indices, in source order.</summary>
     public IReadOnlyList<int> Children { get; }
+
     /// <summary>The reusable mesh index, or no geometry.</summary>
     public int? MeshIndex { get; }
+
     /// <summary>The exact skin palette used by this mesh instance, or no skin.</summary>
     public int? SkinIndex { get; }
+
     /// <summary>The exact authored camera index attached to this node, independent of mesh or skin presence.</summary>
     public int? CameraIndex { get; }
+
     /// <summary>Optional explicit camera-facing and camera-centered presentation, independent of source metadata.</summary>
     public SceneNodePresentation? Presentation { get; }
+
     /// <summary>Optional exact source purpose; null preserves the existing ordinary-node convention.</summary>
     /// <remarks>Behavior-bearing roles require explicit lowering before legacy rendering or export.</remarks>
     public SceneNodeRole? Role { get; init; }
+
     /// <summary>Optional exact source facing state, retained until explicit presentation lowering.</summary>
-    /// <remarks>The legacy <see cref="Presentation"/> may carry a derived, expressible billboard policy;
-    /// structural validation checks agreement when that policy is present. No node transform is changed.</remarks>
+    /// <remarks>
+    ///     The legacy <see cref="Presentation" /> may carry a derived, expressible billboard policy;
+    ///     structural validation checks agreement when that policy is present. No node transform is changed.
+    /// </remarks>
     public SceneBillboard? Billboard { get; init; }
+
     /// <summary>Copied instance rest weights, or null to inherit the reusable mesh's defaults.</summary>
     public IReadOnlyList<float>? MorphWeights { get; }
+
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
 }

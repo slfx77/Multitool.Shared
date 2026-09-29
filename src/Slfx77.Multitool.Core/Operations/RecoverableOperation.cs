@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Operations;
 
 /// <summary>Turns caller-selected item failures into explicit results so the existing job can continue with later inputs.</summary>
 /// <typeparam name="TInput">The borrowed original request type.</typeparam>
 /// <typeparam name="TResult">The unchanged underlying operation result type.</typeparam>
-/// <remarks>This adapter owns neither scheduling nor input lifetime. It preserves the handler's execution context,
-/// never recovers cancellation, and does not check cancellation after a normal return that may represent a committed write.</remarks>
+/// <remarks>
+///     This adapter owns neither scheduling nor input lifetime. It preserves the handler's execution context,
+///     never recovers cancellation, and does not check cancellation after a normal return that may represent a committed
+///     write.
+/// </remarks>
 public sealed class RecoverableOperation<TInput, TResult> : IExecutableOperation<TInput, OperationAttempt<TResult>>
 {
     private readonly IExecutableOperation<TInput, TResult> _handler;
@@ -27,9 +31,13 @@ public sealed class RecoverableOperation<TInput, TResult> : IExecutableOperation
     /// <param name="request">The exact captured request forwarded without copying or mutation.</param>
     /// <param name="cancellationToken">Checked before admission and forwarded unchanged to the handler.</param>
     /// <returns>The normal result or original accepted failure; there is no cancellation check after a successful return.</returns>
-    /// <exception cref="OperationCanceledException">Admission is canceled or the handler throws cancellation, including a foreign token.</exception>
+    /// <exception cref="OperationCanceledException">
+    ///     Admission is canceled or the handler throws cancellation, including a
+    ///     foreign token.
+    /// </exception>
     /// <exception cref="Exception">The handler failure is not accepted, or the recovery predicate itself throws.</exception>
-    public async Task<OperationAttempt<TResult>> ExecuteAsync(TInput request, CancellationToken cancellationToken = default)
+    public async Task<OperationAttempt<TResult>> ExecuteAsync(TInput request,
+        CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         try

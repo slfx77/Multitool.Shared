@@ -1,11 +1,13 @@
+using System.Runtime.ExceptionServices;
+
 namespace Slfx77.Multitool.Core.Playback;
 
 /// <summary>Prepares the latest disposable result and releases every result that cannot be adopted.</summary>
 /// <typeparam name="T">An independently owned result whose disposal is asynchronous.</typeparam>
 /// <remarks>
-/// Factories run on the caller's context and should move blocking work off that context themselves.
-/// Adoption is synchronous on the captured context. Ownership transfers only when adoption returns normally;
-/// the callback must not retain a result when it throws. Shutdown drains factories that ignore cancellation.
+///     Factories run on the caller's context and should move blocking work off that context themselves.
+///     Adoption is synchronous on the captured context. Ownership transfers only when adoption returns normally;
+///     the callback must not retain a result when it throws. Shutdown drains factories that ignore cancellation.
 /// </remarks>
 public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsyncDisposable
 {
@@ -14,6 +16,29 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
     private CancellationTokenSource? _current;
     private bool _disposed;
     private Task? _shutdown;
+
+    /// <summary>Rejects new requests, cancels pending preparation, and waits for stale-result cleanup.</summary>
+    /// <returns>The same shutdown operation for repeated calls.</returns>
+    public ValueTask DisposeAsync()
+    {
+        lock (_gate)
+        {
+            if (_shutdown is not null) return new ValueTask(_shutdown);
+            _disposed = true;
+            Exception? cancellationFailure = null;
+            try
+            {
+                Cancel();
+            }
+            catch (Exception ex)
+            {
+                cancellationFailure = ex;
+            }
+
+            _shutdown = DrainAsync([.. _pending], cancellationFailure);
+            return new ValueTask(_shutdown);
+        }
+    }
 
     /// <summary>Runs a preparation and adopts it only while its request and source token remain current.</summary>
     /// <param name="prepare">Creates an independently owned result; a failed factory retains its own partial resources.</param>
@@ -39,7 +64,10 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
             // Cancellation callbacks may synchronously request shutdown. Publish the owned operation
             // before invoking them so shutdown also drains this request's terminal cleanup.
             _pending.Add(completion.Task);
-            try { previous?.Cancel(); }
+            try
+            {
+                previous?.Cancel();
+            }
             catch (Exception ex)
             {
                 if (ReferenceEquals(_current, work)) _current = null;
@@ -49,6 +77,7 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
                 return completion.Task;
             }
         }
+
         _ = CompleteAsync(work, prepare, adopt, completion);
         return completion.Task;
     }
@@ -62,22 +91,6 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
             var work = _current;
             _current = null;
             work?.Cancel();
-        }
-    }
-
-    /// <summary>Rejects new requests, cancels pending preparation, and waits for stale-result cleanup.</summary>
-    /// <returns>The same shutdown operation for repeated calls.</returns>
-    public ValueTask DisposeAsync()
-    {
-        lock (_gate)
-        {
-            if (_shutdown is not null) return new ValueTask(_shutdown);
-            _disposed = true;
-            Exception? cancellationFailure = null;
-            try { Cancel(); }
-            catch (Exception ex) { cancellationFailure = ex; }
-            _shutdown = DrainAsync([.. _pending], cancellationFailure);
-            return new ValueTask(_shutdown);
         }
     }
 
@@ -114,9 +127,16 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
         {
             if (result is not null)
             {
-                try { await result.DisposeAsync(); }
-                catch (Exception ex) { failure = failure is null ? ex : new AggregateException(failure, ex); }
+                try
+                {
+                    await result.DisposeAsync();
+                }
+                catch (Exception ex)
+                {
+                    failure = failure is null ? ex : new AggregateException(failure, ex);
+                }
             }
+
             lock (_gate)
             {
                 if (ReferenceEquals(_current, work)) _current = null;
@@ -131,9 +151,16 @@ public sealed class OwnedPreparation<T> : IAsyncDisposable where T : class, IAsy
     /// <summary>Waits for all resource cleanup even when cancellation callbacks or a pending task fail.</summary>
     private static async Task DrainAsync(Task[] pending, Exception? cancellationFailure)
     {
-        Exception? failure = cancellationFailure;
-        try { await Task.WhenAll(pending); }
-        catch (Exception ex) { failure = failure is null ? ex : new AggregateException(failure, ex); }
-        if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+        var failure = cancellationFailure;
+        try
+        {
+            await Task.WhenAll(pending);
+        }
+        catch (Exception ex)
+        {
+            failure = failure is null ? ex : new AggregateException(failure, ex);
+        }
+
+        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
     }
 }

@@ -12,6 +12,7 @@ public sealed class ScenePresentationRenderingTests
 {
     /// <summary>Source instance identities after background and corrected transparent-depth ordering.</summary>
     private static readonly int[] ExpectedDrawOrder = [2, 0, 1];
+
     /// <summary>Absolute positions covering forward playback, reseeking and the cycle endpoint.</summary>
     private static readonly float[] FlipbookSampleTimes = [0, 0.75f, 0, 1];
 
@@ -30,15 +31,20 @@ public sealed class ScenePresentationRenderingTests
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
         ];
         var document = new ModelDocument("fixture", "view effects", [new SceneDefinition("scene", [0, 1, 2])],
-            [new SceneNode("card", Matrix4x4.Identity, meshIndex: 0,
-                 presentation: typed ? null : new SceneNodePresentation(billboard: SceneBillboardMode.AxialY))
-                 {
-                     Billboard = typed ? new SceneBillboard(SceneBillboardAim.CameraPosition, Vector3.UnitY, false,
-                         Vector3.Zero, Vector3.Zero, null, Vector3.UnitZ, Vector3.UnitY, null, SceneBillboardAxisFrame.Node) : null
-                 },
-             new SceneNode("world", Matrix4x4.CreateTranslation(-1, 0, 0), meshIndex: 0),
-             new SceneNode("sky root", Matrix4x4.Identity, [3], presentation: new SceneNodePresentation(isSky: true)),
-             new SceneNode("sky child", Matrix4x4.Identity, meshIndex: 0)],
+            [
+                new SceneNode("card", Matrix4x4.Identity, meshIndex: 0,
+                    presentation: typed ? null : new SceneNodePresentation(billboard: SceneBillboardMode.AxialY))
+                {
+                    Billboard = typed
+                        ? new SceneBillboard(SceneBillboardAim.CameraPosition, Vector3.UnitY, false,
+                            Vector3.Zero, Vector3.Zero, null, Vector3.UnitZ, Vector3.UnitY, null,
+                            SceneBillboardAxisFrame.Node)
+                        : null
+                },
+                new SceneNode("world", Matrix4x4.CreateTranslation(-1, 0, 0), meshIndex: 0),
+                new SceneNode("sky root", Matrix4x4.Identity, [3], presentation: new SceneNodePresentation(true)),
+                new SceneNode("sky child", Matrix4x4.Identity, meshIndex: 0)
+            ],
             [new SceneMesh("triangle", [new ScenePrimitive("triangle", vertices, [0, 1, 2], 0)])],
             [new SceneMaterial("alpha", Vector4.One, alphaMode: SceneAlphaMode.Blend, unlit: true)], [], []);
         var evaluator = new ScenePoseEvaluator(document, token);
@@ -49,7 +55,8 @@ public sealed class ScenePresentationRenderingTests
         var presentation = new ScenePresentationWorkspace(document, 0, token);
         presentation.Update(pose, camera, token);
         var order = new SceneDrawOrder(pose, presentation);
-        order.Update(new SceneRenderParameters(camera, Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero), presentation, cancellationToken: TestContext.Current.CancellationToken);
+        order.Update(new SceneRenderParameters(camera, Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero), presentation,
+            TestContext.Current.CancellationToken);
         Assert.Equal(ExpectedDrawOrder, order.Indices.ToArray());
     }
 
@@ -85,13 +92,15 @@ public sealed class ScenePresentationRenderingTests
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
         ];
         var document = new ModelDocument("fixture", "frames", [new SceneDefinition("scene", [0, 1, 2])],
-            [new SceneNode("world", Matrix4x4.Identity, meshIndex: 0),
-             new SceneNode("first frame", Matrix4x4.Identity, [3],
-                 presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("pickup", 0, 2, 1))),
-             new SceneNode("second frame", Matrix4x4.Identity, [4],
-                 presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("pickup", 1, 2, 1))),
-             new SceneNode("first child", Matrix4x4.Identity, meshIndex: 0),
-             new SceneNode("second child", Matrix4x4.Identity, meshIndex: 0)],
+            [
+                new SceneNode("world", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("first frame", Matrix4x4.Identity, [3],
+                    presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("pickup", 0, 2, 1))),
+                new SceneNode("second frame", Matrix4x4.Identity, [4],
+                    presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("pickup", 1, 2, 1))),
+                new SceneNode("first child", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("second child", Matrix4x4.Identity, meshIndex: 0)
+            ],
             [new SceneMesh("triangle", [new ScenePrimitive("triangle", vertices, [0, 1, 2])])],
             animations: [new SceneAnimation("pickup", [], durationSeconds: 1)]);
         var evaluator = new ScenePoseEvaluator(document, token);
@@ -105,7 +114,7 @@ public sealed class ScenePresentationRenderingTests
         {
             evaluator.EvaluateClip(pose, 0, time, token);
             presentation.Update(pose, camera, token);
-            order.Update(parameters, presentation, cancellationToken: TestContext.Current.CancellationToken);
+            order.Update(parameters, presentation, TestContext.Current.CancellationToken);
             Assert.Equal(2, order.Indices.Length);
             Assert.Equal(0, order.Indices[0]);
             Assert.Equal(time == 0.75f ? 2 : 1, order.Indices[1]);

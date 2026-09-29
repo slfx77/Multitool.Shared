@@ -1,8 +1,10 @@
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Combines the source color times its factor and the destination color times its factor.</summary>
-/// <remarks>Every operation, including Min and Max, uses the factored terms. A reader adapting an API
-/// whose minimum/maximum operation ignores factors must declare unit factors explicitly.</remarks>
+/// <remarks>
+///     Every operation, including Min and Max, uses the factored terms. A reader adapting an API
+///     whose minimum/maximum operation ignores factors must declare unit factors explicitly.
+/// </remarks>
 public enum SceneBlendOperation
 {
     /// <summary>Adds the two factored terms.</summary>

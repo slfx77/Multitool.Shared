@@ -13,7 +13,7 @@ public sealed class NativeMediaFallbackSelectionTests
     {
         DecodedMediaTrack[] native =
         [
-            Audio("native-en", "en") with { NativeIndex = 0, NativeId = "1", Label = "French" },
+            Audio("native-en") with { NativeIndex = 0, NativeId = "1", Label = "French" },
             Video("native-small", width: 640, height: 480) with { NativeIndex = 1, NativeId = "2" },
             Audio("native-fr", "fr") with { NativeIndex = 2, NativeId = "3", Label = "English" },
             Video("native-large") with { NativeIndex = 3, NativeId = "4" }
@@ -27,7 +27,7 @@ public sealed class NativeMediaFallbackSelectionTests
         ];
         var beforeNative = native.ToArray();
         var beforeDecoded = decoded.ToArray();
-        var result = Resolve(native, decoded, new("native-large", "native-fr"));
+        var result = Resolve(native, decoded, new DecodedMediaTrackSelection("native-large", "native-fr"));
         Assert.Equal(new DecodedMediaTrackSelection("decoded-large", "decoded-fr"), result);
         Assert.Equal(beforeNative, native);
         Assert.Equal(beforeDecoded, decoded);
@@ -45,9 +45,12 @@ public sealed class NativeMediaFallbackSelectionTests
     [InlineData("PCM", "pcm_s32le")]
     [InlineData("FLOAT", "pcm_f32le")]
     [InlineData("FLOAT", "pcm_f64le")]
-    public void KnownAudioCodecAliasesMatch(string nativeCodec, string decodedCodec) =>
+    public void KnownAudioCodecAliasesMatch(string nativeCodec, string decodedCodec)
+    {
         Assert.Equal(new DecodedMediaTrackSelection(null, "decoded"), Resolve(
-            [Audio("native", codec: nativeCodec)], [Audio("decoded", codec: decodedCodec)], new(null, "native")));
+            [Audio("native", codec: nativeCodec)], [Audio("decoded", codec: decodedCodec)],
+            new DecodedMediaTrackSelection(null, "native")));
+    }
 
     /// <summary>H.264 and HEVC aliases match only within their respective codec families.</summary>
     /// <param name="nativeCodec">The native video codec name.</param>
@@ -56,9 +59,12 @@ public sealed class NativeMediaFallbackSelectionTests
     [InlineData("H264", "h264")]
     [InlineData("HEVC", "hevc")]
     [InlineData("HEVC", "h265")]
-    public void KnownVideoCodecAliasesMatch(string nativeCodec, string decodedCodec) =>
+    public void KnownVideoCodecAliasesMatch(string nativeCodec, string decodedCodec)
+    {
         Assert.Equal(new DecodedMediaTrackSelection("decoded", null), Resolve(
-            [Video("native", nativeCodec)], [Video("decoded", decodedCodec)], new("native", null)));
+            [Video("native", nativeCodec)], [Video("decoded", decodedCodec)],
+            new DecodedMediaTrackSelection("native", null)));
+    }
 
     /// <summary>Known base aliases and case normalize while regional identities remain distinct.</summary>
     /// <param name="nativeLanguage">Original native language, including explicit unknown values.</param>
@@ -70,9 +76,11 @@ public sealed class NativeMediaFallbackSelectionTests
     [InlineData(null, "und")]
     [InlineData("und", null)]
     [InlineData(null, null)]
-    public void EquivalentLanguagesMatch(string? nativeLanguage, string? decodedLanguage) =>
+    public void EquivalentLanguagesMatch(string? nativeLanguage, string? decodedLanguage)
+    {
         Assert.Equal("decoded", Resolve([Audio("native", nativeLanguage)],
-            [Audio("decoded", decodedLanguage)], new(null, "native")).AudioTrackId);
+            [Audio("decoded", decodedLanguage)], new DecodedMediaTrackSelection(null, "native")).AudioTrackId);
+    }
 
     /// <summary>A named language cannot match unknown language or a different regional occurrence.</summary>
     /// <param name="nativeLanguage">Original selected language.</param>
@@ -82,9 +90,11 @@ public sealed class NativeMediaFallbackSelectionTests
     [InlineData("en", null)]
     [InlineData(null, "eng")]
     [InlineData("en-US", "en-GB")]
-    public void DifferentLanguagesRefuse(string? nativeLanguage, string? decodedLanguage) =>
+    public void DifferentLanguagesRefuse(string? nativeLanguage, string? decodedLanguage)
+    {
         Assert.Throws<NotSupportedException>(() => Resolve([Audio("native", nativeLanguage)],
-            [Audio("decoded", decodedLanguage)], new(null, "native")));
+            [Audio("decoded", decodedLanguage)], new DecodedMediaTrackSelection(null, "native")));
+    }
 
     /// <summary>Disabled kinds need no metadata correspondence and remain null after fallback.</summary>
     /// <param name="audio">Whether audio is selected and video disabled, rather than the reverse.</param>
@@ -94,11 +104,16 @@ public sealed class NativeMediaFallbackSelectionTests
     public void DisabledKindDoesNotRequireBinding(bool audio)
     {
         var selected = audio ? Audio("native") : Video("native");
-        var ignored = audio ? Video("ignored") with { Codec = "unknown", Video = null }
+        var ignored = audio
+            ? Video("ignored") with { Codec = "unknown", Video = null }
             : Audio("ignored") with { Codec = "unknown", Audio = null };
         var decoded = audio ? Audio("decoded") : Video("decoded");
-        var selection = audio ? new DecodedMediaTrackSelection(null, "native") : new("native", null);
-        var expected = audio ? new DecodedMediaTrackSelection(null, "decoded") : new("decoded", null);
+        var selection = audio
+            ? new DecodedMediaTrackSelection(null, "native")
+            : new DecodedMediaTrackSelection("native", null);
+        var expected = audio
+            ? new DecodedMediaTrackSelection(null, "decoded")
+            : new DecodedMediaTrackSelection("decoded", null);
         Assert.Equal(expected, Resolve([selected, ignored], [decoded], selection));
     }
 
@@ -116,9 +131,11 @@ public sealed class NativeMediaFallbackSelectionTests
             Audio("decoded-en", "eng") with { IsSupported = decodedSupported }
         ];
         if (decodedSupported)
-            Assert.Equal("decoded-en", Resolve(native, decoded, new(null, "native-en")).AudioTrackId);
+            Assert.Equal("decoded-en",
+                Resolve(native, decoded, new DecodedMediaTrackSelection(null, "native-en")).AudioTrackId);
         else
-            Assert.Throws<NotSupportedException>(() => Resolve(native, decoded, new(null, "native-en")));
+            Assert.Throws<NotSupportedException>(() =>
+                Resolve(native, decoded, new DecodedMediaTrackSelection(null, "native-en")));
     }
 
     /// <summary>A unique selected occurrence cannot hide ambiguous unselected peers in either catalog.</summary>
@@ -128,11 +145,11 @@ public sealed class NativeMediaFallbackSelectionTests
     [InlineData(true)]
     public void AmbiguousPeersRefuseCompleteBinding(bool ambiguousNative)
     {
-        DecodedMediaTrack[] unique = [Audio("selected", "en"), Audio("peer-a", "fr"), Audio("peer-b", "fr", rate: 44100)];
+        DecodedMediaTrack[] unique = [Audio("selected"), Audio("peer-a", "fr"), Audio("peer-b", "fr", rate: 44100)];
         var ambiguous = unique.ToArray();
         ambiguous[2] = ambiguous[2] with { Audio = ambiguous[1].Audio, Language = "fra", Label = "different label" };
         Assert.Throws<NotSupportedException>(() => Resolve(ambiguousNative ? ambiguous : unique,
-            ambiguousNative ? unique : ambiguous, new(null, "selected")));
+            ambiguousNative ? unique : ambiguous, new DecodedMediaTrackSelection(null, "selected")));
     }
 
     /// <summary>Even a selected match is refused if a peer is missing or contradicts the complete catalog.</summary>
@@ -147,8 +164,9 @@ public sealed class NativeMediaFallbackSelectionTests
         var decoded = new List<DecodedMediaTrack> { Audio("decoded-en"), Audio("decoded-fr", "fra") };
         if (change == "missing") decoded.RemoveAt(1);
         else if (change == "extra") decoded.Add(Audio("extra", rate: 32000));
-        else decoded[1] = decoded[1] with { Audio = new(44100, 2) };
-        Assert.Throws<NotSupportedException>(() => Resolve(native, decoded, new(null, "native-en")));
+        else decoded[1] = decoded[1] with { Audio = new DecodedAudioFormat(44100, 2) };
+        Assert.Throws<NotSupportedException>(() =>
+            Resolve(native, decoded, new DecodedMediaTrackSelection(null, "native-en")));
     }
 
     /// <summary>Missing and nonpositive geometry cannot establish complete audio or video identity.</summary>
@@ -170,13 +188,15 @@ public sealed class NativeMediaFallbackSelectionTests
         var invalid = fault switch
         {
             "audio" => valid with { Audio = null },
-            "rate" => valid with { Audio = new(0, 2) },
-            "channels" => valid with { Audio = new(48000, 0) },
+            "rate" => valid with { Audio = new DecodedAudioFormat(0, 2) },
+            "channels" => valid with { Audio = new DecodedAudioFormat(48000, 0) },
             "video" => valid with { Video = null },
-            "width" => valid with { Video = new(0, 1080, 1920, 1080) },
-            _ => valid with { Video = new(1920, -1, 1920, 1080) }
+            "width" => valid with { Video = new DecodedVideoFormat(0, 1080, 1920, 1080) },
+            _ => valid with { Video = new DecodedVideoFormat(1920, -1, 1920, 1080) }
         };
-        var selection = audio ? new DecodedMediaTrackSelection(null, "selected") : new("selected", null);
+        var selection = audio
+            ? new DecodedMediaTrackSelection(null, "selected")
+            : new DecodedMediaTrackSelection("selected", null);
         Assert.Throws<NotSupportedException>(() => Resolve([decodedFault ? valid : invalid],
             [decodedFault ? invalid : valid], selection));
     }
@@ -199,14 +219,14 @@ public sealed class NativeMediaFallbackSelectionTests
         {
             "audio-codec" => native with { Codec = "MP3" },
             "sample-format" => native with { Codec = "pcm_f32le" },
-            "rate" => native with { Audio = new(44100, 2) },
-            "channels" => native with { Audio = new(48000, 1) },
+            "rate" => native with { Audio = new DecodedAudioFormat(44100, 2) },
+            "channels" => native with { Audio = new DecodedAudioFormat(48000, 1) },
             "video-codec" => native with { Codec = "HEVC" },
-            "width" => native with { Video = new(1280, 1080, 1920, 1080) },
-            _ => native with { Video = new(1920, 720, 1920, 1080) }
+            "width" => native with { Video = new DecodedVideoFormat(1280, 1080, 1920, 1080) },
+            _ => native with { Video = new DecodedVideoFormat(1920, 720, 1920, 1080) }
         };
         Assert.Throws<NotSupportedException>(() => Resolve([native], [decoded],
-            audio ? new(null, "same") : new("same", null)));
+            audio ? new DecodedMediaTrackSelection(null, "same") : new DecodedMediaTrackSelection("same", null)));
     }
 
     /// <summary>Equal unknown codec strings cannot create identity for either content kind.</summary>
@@ -218,7 +238,7 @@ public sealed class NativeMediaFallbackSelectionTests
     {
         var track = audio ? Audio("same", codec: "unverified") : Video("same", "unverified");
         Assert.Throws<NotSupportedException>(() => Resolve([track], [track],
-            audio ? new(null, "same") : new("same", null)));
+            audio ? new DecodedMediaTrackSelection(null, "same") : new DecodedMediaTrackSelection("same", null)));
     }
 
     /// <summary>Global occurrence IDs and kind values remain valid even for disabled content kinds.</summary>
@@ -242,7 +262,7 @@ public sealed class NativeMediaFallbackSelectionTests
             _ => invalid[1] with { Kind = (DecodedMediaKind)99 }
         };
         Assert.Throws<NotSupportedException>(() => Resolve(decodedFault ? valid : invalid,
-            decodedFault ? invalid : valid, new(null, "selected")));
+            decodedFault ? invalid : valid, new DecodedMediaTrackSelection(null, "selected")));
     }
 
     /// <summary>A selected ID must identify an occurrence of the requested content kind.</summary>
@@ -256,20 +276,24 @@ public sealed class NativeMediaFallbackSelectionTests
     public void MissingOrWrongKindSelectionRefuses(string? videoId, string? audioId)
     {
         DecodedMediaTrack[] tracks = [Audio("audio"), Video("video")];
-        Assert.Throws<NotSupportedException>(() => Resolve(tracks, tracks, new(videoId, audioId)));
+        Assert.Throws<NotSupportedException>(() =>
+            Resolve(tracks, tracks, new DecodedMediaTrackSelection(videoId, audioId)));
     }
 
     /// <summary>A fallback request must select at least one occurrence rather than enabling media implicitly.</summary>
     [Fact]
-    public void BothKindsDisabledRefusesConstruction() =>
-        Assert.Throws<NotSupportedException>(() => new NativeMediaFallbackSelection([Audio("audio")], new(null, null)));
+    public void BothKindsDisabledRefusesConstruction()
+    {
+        Assert.Throws<NotSupportedException>(() =>
+            new NativeMediaFallbackSelection([Audio("audio")], new DecodedMediaTrackSelection(null, null)));
+    }
 
     /// <summary>The retained request snapshots catalog entries before the caller changes its collection.</summary>
     [Fact]
     public void ConstructorRetainsOriginalCatalogSnapshot()
     {
-        var native = new List<DecodedMediaTrack> { Audio("selected", "en"), Audio("peer", "fr") };
-        var request = new NativeMediaFallbackSelection(native, new(null, "selected"));
+        var native = new List<DecodedMediaTrack> { Audio("selected"), Audio("peer", "fr") };
+        var request = new NativeMediaFallbackSelection(native, new DecodedMediaTrackSelection(null, "selected"));
         native.Clear();
         native.Add(Audio("replacement", "fr"));
         var result = request.Resolve([Audio("decoded-fr", "fra"), Audio("decoded-en", "eng")]);
@@ -282,8 +306,10 @@ public sealed class NativeMediaFallbackSelectionTests
     public void MaximumCatalogSizeCanBindCompletely()
     {
         var native = Enumerable.Range(0, 256).Select(index => Audio($"native-{index}", rate: 16000 + index)).ToArray();
-        var decoded = Enumerable.Range(0, 256).Reverse().Select(index => Audio($"decoded-{index}", rate: 16000 + index)).ToArray();
-        Assert.Equal("decoded-255", Resolve(native, decoded, new(null, "native-255")).AudioTrackId);
+        var decoded = Enumerable.Range(0, 256).Reverse().Select(index => Audio($"decoded-{index}", rate: 16000 + index))
+            .ToArray();
+        Assert.Equal("decoded-255",
+            Resolve(native, decoded, new DecodedMediaTrackSelection(null, "native-255")).AudioTrackId);
     }
 
     /// <summary>Oversized catalogs are refused globally, including tracks of the disabled kind.</summary>
@@ -297,7 +323,7 @@ public sealed class NativeMediaFallbackSelectionTests
         var oversized = new[] { Audio("selected") }.Concat(Enumerable.Range(0, 256)
             .Select(index => Video($"disabled-{index}"))).ToArray();
         Assert.Throws<NotSupportedException>(() => Resolve(decodedOversized ? valid : oversized,
-            decodedOversized ? oversized : valid, new(null, "selected")));
+            decodedOversized ? oversized : valid, new DecodedMediaTrackSelection(null, "selected")));
     }
 
     /// <summary>Resolves an actual fallback request without assigning meaning to either catalog's identifiers.</summary>
@@ -306,8 +332,10 @@ public sealed class NativeMediaFallbackSelectionTests
     /// <param name="selection">The original selected native occurrences.</param>
     /// <returns>The mapped decoded selection.</returns>
     private static DecodedMediaTrackSelection Resolve(IReadOnlyList<DecodedMediaTrack> native,
-        IReadOnlyList<DecodedMediaTrack> decoded, DecodedMediaTrackSelection selection) =>
-        new NativeMediaFallbackSelection(native, selection).Resolve(decoded);
+        IReadOnlyList<DecodedMediaTrack> decoded, DecodedMediaTrackSelection selection)
+    {
+        return new NativeMediaFallbackSelection(native, selection).Resolve(decoded);
+    }
 
     /// <summary>Creates audio metadata whose display and native identifiers intentionally cannot distinguish peers.</summary>
     /// <param name="id">Unique catalog occurrence identity.</param>
@@ -315,9 +343,12 @@ public sealed class NativeMediaFallbackSelectionTests
     /// <param name="codec">Original codec name.</param>
     /// <param name="rate">Positive source sample rate.</param>
     /// <returns>An immutable supported stereo occurrence.</returns>
-    private static DecodedMediaTrack Audio(string id, string? language = "en", string codec = "AAC", int rate = 48000) =>
-        new(id, DecodedMediaKind.Audio, codec, true, NativeIndex: 0, NativeId: "unrelated", Label: "same label",
-            Language: language, Audio: new(rate, 2));
+    private static DecodedMediaTrack Audio(string id, string? language = "en", string codec = "AAC", int rate = 48000)
+    {
+        return new DecodedMediaTrack(id, DecodedMediaKind.Audio, codec, true, NativeIndex: 0, NativeId: "unrelated",
+            Label: "same label",
+            Language: language, Audio: new DecodedAudioFormat(rate, 2));
+    }
 
     /// <summary>Creates video metadata with independently specified stored geometry.</summary>
     /// <param name="id">Unique catalog occurrence identity.</param>
@@ -325,7 +356,10 @@ public sealed class NativeMediaFallbackSelectionTests
     /// <param name="width">Stored canvas width.</param>
     /// <param name="height">Stored canvas height.</param>
     /// <returns>An immutable supported video occurrence with unknown language.</returns>
-    private static DecodedMediaTrack Video(string id, string codec = "H264", int width = 1920, int height = 1080) =>
-        new(id, DecodedMediaKind.Video, codec, true, NativeIndex: 0, NativeId: "unrelated", Label: "same label",
-            Video: new(width, height, width, height));
+    private static DecodedMediaTrack Video(string id, string codec = "H264", int width = 1920, int height = 1080)
+    {
+        return new DecodedMediaTrack(id, DecodedMediaKind.Video, codec, true, NativeIndex: 0, NativeId: "unrelated",
+            Label: "same label",
+            Video: new DecodedVideoFormat(width, height, width, height));
+    }
 }

@@ -1,20 +1,25 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Inspection;
 
 namespace Slfx77.Multitool.Core.Maps;
 
 /// <summary>Picks visible source pixels from a retained, axis-aligned painter-order raster composition.</summary>
-/// <remarks>Only nonzero alpha contributes. Fully opaque exact samples stop the scan; translucent
-/// samples remain independently selectable in front-to-back order. This is source-pixel evidence,
-/// not a claim of the native display's filtered/subpixel coverage or color quantization. Missing
-/// coverage and screen-padded hits are explicitly bounds fallbacks and never occlude later hits.
-/// The caller keeps descriptions and source lifetime; the existing selection controller rejects stale domains.</remarks>
+/// <remarks>
+///     Only nonzero alpha contributes. Fully opaque exact samples stop the scan; translucent
+///     samples remain independently selectable in front-to-back order. This is source-pixel evidence,
+///     not a claim of the native display's filtered/subpixel coverage or color quantization. Missing
+///     coverage and screen-padded hits are explicitly bounds fallbacks and never occlude later hits.
+///     The caller keeps descriptions and source lifetime; the existing selection controller rejects stale domains.
+/// </remarks>
 public sealed class MapRasterInspection : IInspectionProvider<MapInspectionContext>
 {
     /// <summary>The existing native map selection limit, bounding result and duplicate-tracking storage.</summary>
     public const int MaximumResults = 64;
+
     /// <summary>Maximum retained unique two-bit coverage bytes, corresponding to the map's RGBA budget.</summary>
     public const long MaximumCoverageBytes = MapLimits.MaximumRasterBytes / 16;
+
     private readonly MapRectangle _clip;
     private readonly MapRasterInspectionPlacement[] _placements;
 
@@ -26,7 +31,10 @@ public sealed class MapRasterInspection : IInspectionProvider<MapInspectionConte
     /// <param name="cancellationToken">Cancels bounded collection validation and copying.</param>
     /// <exception cref="ArgumentNullException">The domain or placement collection is null.</exception>
     /// <exception cref="ArgumentException">A placement is null or belongs to another occurrence domain.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The clip is uninitialized, or raster count or unique coverage exceeds map limits.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    ///     The clip is uninitialized, or raster count or unique coverage exceeds map
+    ///     limits.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Construction is canceled.</exception>
     public MapRasterInspection(InspectionDomain domain, MapRectangle clip,
         IReadOnlyList<MapRasterInspectionPlacement> placements, long maximumCoverageBytes = MaximumCoverageBytes,
@@ -47,15 +55,19 @@ public sealed class MapRasterInspection : IInspectionProvider<MapInspectionConte
             cancellationToken.ThrowIfCancellationRequested();
             var placement = placements[index];
             if (placement is null || !ReferenceEquals(placement.Target.Domain, domain))
-                throw new ArgumentException("Every raster placement must belong to the supplied inspection domain.", nameof(placements));
+                throw new ArgumentException("Every raster placement must belong to the supplied inspection domain.",
+                    nameof(placements));
             if (placement.Coverage is { } coverage && masks.Add(coverage))
             {
                 coverageBytes += coverage.StorageBytes;
                 if (coverageBytes > maximumCoverageBytes)
-                    throw new ArgumentOutOfRangeException(nameof(placements), "Unique raster coverage exceeds the map byte budget.");
+                    throw new ArgumentOutOfRangeException(nameof(placements),
+                        "Unique raster coverage exceeds the map byte budget.");
             }
+
             _placements[index] = placement;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         Domain = domain;
         _clip = clip;
@@ -70,10 +82,13 @@ public sealed class MapRasterInspection : IInspectionProvider<MapInspectionConte
     /// <returns>At most 64 distinct targets, with exact raster evidence distinguished from bounds fallbacks.</returns>
     /// <exception cref="ArgumentNullException">The context is null.</exception>
     /// <exception cref="OperationCanceledException">The query or source lifetime is canceled.</exception>
-    /// <remarks>Tolerance does not search through transparent holes. A padded hit outside a footprint
-    /// samples its nearest clipped edge pixel, and is still reported as Bounds. Hidden layers and
-    /// fully clipped placements neither contribute hits nor block objects behind them.</remarks>
-    public IReadOnlyList<InspectionResult> Query(MapInspectionContext context, CancellationToken cancellationToken = default)
+    /// <remarks>
+    ///     Tolerance does not search through transparent holes. A padded hit outside a footprint
+    ///     samples its nearest clipped edge pixel, and is still reported as Bounds. Hidden layers and
+    ///     fully clipped placements neither contribute hits nor block objects behind them.
+    /// </remarks>
+    public IReadOnlyList<InspectionResult> Query(MapInspectionContext context,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(context);
         cancellationToken.ThrowIfCancellationRequested();
@@ -88,7 +103,9 @@ public sealed class MapRasterInspection : IInspectionProvider<MapInspectionConte
                 !ContainsPadded(visible, context.Point, context.Tolerance)) continue;
             var exact = Contains(visible, context.Point);
             var coverage = placement.Coverage;
-            var pixel = coverage is null ? RasterPixelCoverage.Translucent : Sample(coverage, placement.Bounds, visible, context.Point);
+            var pixel = coverage is null
+                ? RasterPixelCoverage.Translucent
+                : Sample(coverage, placement.Bounds, visible, context.Point);
             if (pixel == RasterPixelCoverage.Transparent) continue;
             var kind = coverage is not null && exact ? InspectionHitKind.RasterPixel : InspectionHitKind.Bounds;
             if (positions.TryGetValue(placement.Target, out var position))
@@ -101,8 +118,10 @@ public sealed class MapRasterInspection : IInspectionProvider<MapInspectionConte
                 positions.Add(placement.Target, results.Count);
                 results.Add(new InspectionResult(placement.Target, kind));
             }
+
             if (kind == InspectionHitKind.RasterPixel && pixel == RasterPixelCoverage.Opaque) break;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return results.AsReadOnly();
     }
@@ -136,16 +155,22 @@ public sealed class MapRasterInspection : IInspectionProvider<MapInspectionConte
     }
 
     /// <summary>Tests half-open image edges without admitting pixels outside the composition.</summary>
-    /// <param name="bounds">The nonempty rectangle.</param><param name="point">The finite point.</param>
+    /// <param name="bounds">The nonempty rectangle.</param>
+    /// <param name="point">The finite point.</param>
     /// <returns>Whether the point belongs to the footprint.</returns>
-    private static bool Contains(MapRectangle bounds, MapPoint point) =>
-        point.X >= bounds.X && point.Y >= bounds.Y && point.X < bounds.Right && point.Y < bounds.Bottom;
+    private static bool Contains(MapRectangle bounds, MapPoint point)
+    {
+        return point.X >= bounds.X && point.Y >= bounds.Y && point.X < bounds.Right && point.Y < bounds.Bottom;
+    }
 
     /// <summary>Applies finite map-unit padding without using it as opaque-pixel evidence.</summary>
-    /// <param name="bounds">The clipped rectangle.</param><param name="point">The finite point.</param>
+    /// <param name="bounds">The clipped rectangle.</param>
+    /// <param name="point">The finite point.</param>
     /// <param name="tolerance">Nonnegative map-space padding.</param>
     /// <returns>Whether the point belongs to the padded footprint.</returns>
-    private static bool ContainsPadded(MapRectangle bounds, MapPoint point, double tolerance) =>
-        point.X >= bounds.X - tolerance && point.Y >= bounds.Y - tolerance &&
-        point.X < bounds.Right + tolerance && point.Y < bounds.Bottom + tolerance;
+    private static bool ContainsPadded(MapRectangle bounds, MapPoint point, double tolerance)
+    {
+        return point.X >= bounds.X - tolerance && point.Y >= bounds.Y - tolerance &&
+               point.X < bounds.Right + tolerance && point.Y < bounds.Bottom + tolerance;
+    }
 }

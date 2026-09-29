@@ -16,6 +16,7 @@ public sealed class SceneStencilState
 
     /// <summary>The retained projected face winding selection.</summary>
     public SceneStencilDrawMode DrawMode { get; }
+
     /// <summary>Explicit enabled or disabled test state, or null when no test state is declared.</summary>
     public SceneStencilTest? Test { get; }
 }

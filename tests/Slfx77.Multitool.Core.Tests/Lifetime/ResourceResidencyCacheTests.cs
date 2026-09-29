@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Lifetime;
 using Xunit;
 
@@ -107,7 +108,8 @@ public sealed class ResourceResidencyCacheTests
         candidate.MarkPrepared();
         var retirement = new SubmissionResourceRetirement(1);
         retirement.BeginRecording();
-        retirement.Retain(new SubmissionRetirementTestResource(_ => candidate.ReleaseAfterRetirement()), "abandoned candidate");
+        retirement.Retain(new SubmissionRetirementTestResource(_ => candidate.ReleaseAfterRetirement()),
+            "abandoned candidate");
         retirement.Enlist(candidate);
         retirement.AbandonRecording();
         Assert.Equal(0, candidateResource.Attempts);
@@ -137,7 +139,8 @@ public sealed class ResourceResidencyCacheTests
         candidate.MarkPrepared();
         var retirement = new SubmissionResourceRetirement(1);
         retirement.BeginRecording();
-        retirement.Retain(new SubmissionRetirementTestResource(_ => candidate.ReleaseAfterRetirement()), "uncertain candidate");
+        retirement.Retain(new SubmissionRetirementTestResource(_ => candidate.ReleaseAfterRetirement()),
+            "uncertain candidate");
         retirement.Enlist(candidate);
         retirement.MarkSubmissionPossible();
         retirement.ReportSubmission(SubmissionOutcome.SubmissionUncertain);
@@ -157,7 +160,10 @@ public sealed class ResourceResidencyCacheTests
         Assert.Equal(30, cache.TotalBytes);
     }
 
-    /// <summary>Late asynchronous attachment cannot resurrect a superseded reservation or transfer the rejected result's ownership.</summary>
+    /// <summary>
+    ///     Late asynchronous attachment cannot resurrect a superseded reservation or transfer the rejected result's
+    ///     ownership.
+    /// </summary>
     [Fact]
     public void SupersededReservationRejectsLateAttachmentWithoutOwningResult()
     {
@@ -220,7 +226,8 @@ public sealed class ResourceResidencyCacheTests
         Assert.Same(resource, entry.Resource);
         entry.MarkPrepared();
         entry.OnSubmissionOutcome(SubmissionOutcome.Submitted);
-        Assert.Throws<InvalidOperationException>(() => entry.OnSubmissionOutcome(SubmissionOutcome.DefinitelyAbandoned));
+        Assert.Throws<InvalidOperationException>(() =>
+            entry.OnSubmissionOutcome(SubmissionOutcome.DefinitelyAbandoned));
         Assert.Equal(20, cache.ResidentBytes);
         Assert.Equal(0, cache.RetiringBytes);
         Assert.Equal(0, resource.Attempts);
@@ -343,8 +350,15 @@ public sealed class ResourceResidencyCacheTests
         candidate.Attach(newResource);
         candidate.MarkPrepared();
         rejectComparisons = true;
-        try { candidate.OnSubmissionOutcome(SubmissionOutcome.Submitted); }
-        finally { rejectComparisons = false; }
+        try
+        {
+            candidate.OnSubmissionOutcome(SubmissionOutcome.Submitted);
+        }
+        finally
+        {
+            rejectComparisons = false;
+        }
+
         Assert.Equal(0, oldResource.Attempts);
         Assert.Equal(0, newResource.Attempts);
         Assert.Equal(30, cache.ResidentBytes);
@@ -421,7 +435,8 @@ public sealed class ResourceResidencyCacheTests
             foreach (var action in actions) errors.Add(Record.Exception(action));
         }) { IsBackground = true };
         worker.Start();
-        Assert.True(worker.Join(TimeSpan.FromSeconds(10)), "The bounded foreign-thread residency checks did not finish.");
+        Assert.True(worker.Join(TimeSpan.FromSeconds(10)),
+            "The bounded foreign-thread residency checks did not finish.");
         Assert.Equal(actions.Length, errors.Count);
         Assert.All(errors, error => Assert.IsType<InvalidOperationException>(error));
         Assert.Equal(20, cache.ResidentBytes);

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using System.Numerics;
 using SharpGLTF.Schema2;
@@ -14,16 +15,22 @@ public sealed class ModelGltfPrimaryColorReportingTests
 {
     private static readonly SceneElementRef Target = new(SceneElementKind.Primitive, 0, 0);
 
-    /// <summary>A padded selected stream supplies real FLOAT COLOR_0 while its native layout and a misleadingly named decoy stay omitted.</summary>
+    /// <summary>
+    ///     A padded selected stream supplies real FLOAT COLOR_0 while its native layout and a misleadingly named decoy
+    ///     stay omitted.
+    /// </summary>
     [Fact]
     public void ConvertedPrimaryValuesAreNotReportedAsDropped()
     {
-        byte[] encoded = [128, 0, 255, 64, 0xde, 0xad, 0xbe, 0xef,
-            255, 64, 0, 128, 0xde, 0xad, 0xbe, 0xef, 0, 255, 128, 255, 0xde, 0xad, 0xbe, 0xef];
+        byte[] encoded =
+        [
+            128, 0, 255, 64, 0xde, 0xad, 0xbe, 0xef,
+            255, 64, 0, 128, 0xde, 0xad, 0xbe, 0xef, 0, 255, 128, 255, 0xde, 0xad, 0xbe, 0xef
+        ];
         var selected = new SceneAttributeStream("unrelated", "opaque", SceneAttributeDomain.Vertex,
-            SceneAttributeComponentType.UInt8, 4, 3, encoded, normalized: true, colorSpace: SceneColorSpace.Srgb, byteStride: 8);
+            SceneAttributeComponentType.UInt8, 4, 3, encoded, true, SceneColorSpace.Srgb, byteStride: 8);
         var decoy = new SceneAttributeStream("COLOR_0", "color", SceneAttributeDomain.Vertex,
-            SceneAttributeComponentType.UInt8, 4, 3, new byte[12], normalized: true, colorSpace: SceneColorSpace.Srgb);
+            SceneAttributeComponentType.UInt8, 4, 3, new byte[12], true, SceneColorSpace.Srgb);
         var source = Primitive([decoy, selected], 1);
         var token = TestContext.Current.CancellationToken;
         var planned = ModelGltfPrimitives.Plan(source, Target, 1, token);
@@ -39,12 +46,14 @@ public sealed class ModelGltfPrimaryColorReportingTests
         Assert.Contains("tuple padding", omitted.Description, StringComparison.Ordinal);
         Assert.True(Row(result.Fidelity, ModelGltfVertexColors.ShadingFeatureId).IsPending);
 
-        var graph = SceneGltfBuilder.BuildForModelWriter(Document(result.Primitive), GltfExportIntent.Interchange, token);
+        var graph = SceneGltfBuilder.BuildForModelWriter(Document(result.Primitive), GltfExportIntent.Interchange,
+            token);
         var restored = ModelRoot.ParseGLB(GltfExporter.Encode(graph, token));
         var primitive = Assert.Single(Assert.Single(restored.LogicalMeshes).Primitives);
         var accessor = primitive.GetVertexAccessor("COLOR_0");
         Assert.Equal(EncodingType.FLOAT, accessor.Encoding);
-        Assert.InRange(Vector4.Distance(new Vector4(0.21586050f, 0, 1, 64 / 255f), accessor.AsVector4Array()[0]), 0, 0.0000001f);
+        Assert.InRange(Vector4.Distance(new Vector4(0.21586050f, 0, 1, 64 / 255f), accessor.AsVector4Array()[0]), 0,
+            0.0000001f);
         Assert.DoesNotContain(primitive.VertexAccessors.Keys, static name => name.StartsWith('_'));
         Assert.Empty(result.Primitive.Attributes);
         Assert.Null(result.Primitive.PrimaryColorAttributeIndex);
@@ -52,13 +61,16 @@ public sealed class ModelGltfPrimaryColorReportingTests
         Assert.All(source.Vertices, static vertex => Assert.Equal(Vector4.One, vertex.Color));
     }
 
-    /// <summary>Mapped point colors retain visible values while unused tuples and original point identities remain genuine omissions.</summary>
+    /// <summary>
+    ///     Mapped point colors retain visible values while unused tuples and original point identities remain genuine
+    ///     omissions.
+    /// </summary>
     [Fact]
     public void PointExpansionRetainsValuesButDoesNotClaimNativeDomainRetention()
     {
         var attribute = new SceneAttributeStream("points", "unrelated", SceneAttributeDomain.Point,
             SceneAttributeComponentType.UInt8, 3, 4,
-            new byte[] { 255, 0, 0, 12, 34, 56, 0, 0, 255, 65, 43, 21 }, normalized: true, colorSpace: SceneColorSpace.Linear);
+            new byte[] { 255, 0, 0, 12, 34, 56, 0, 0, 255, 65, 43, 21 }, true, SceneColorSpace.Linear);
         var source = Primitive([attribute], 0, new ScenePointIndices(4, [2, 0, 2]));
         var result = ModelGltfPrimitives.Apply(source, Target, 1, TestContext.Current.CancellationToken);
         AssertMatchesStorage(result.Fidelity, 0);
@@ -74,8 +86,14 @@ public sealed class ModelGltfPrimaryColorReportingTests
         Assert.Equal(4, source.Attributes[0].Count);
     }
 
-    /// <summary>Unsupported primary interpretation reports the actual color limitation and cannot fall back to legacy white placeholders.</summary>
-    /// <param name="unknownSpace">Whether the failure is missing transfer-function information or a nonfinite visible component.</param>
+    /// <summary>
+    ///     Unsupported primary interpretation reports the actual color limitation and cannot fall back to legacy white
+    ///     placeholders.
+    /// </summary>
+    /// <param name="unknownSpace">
+    ///     Whether the failure is missing transfer-function information or a nonfinite visible
+    ///     component.
+    /// </param>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -87,9 +105,12 @@ public sealed class ModelGltfPrimaryColorReportingTests
             BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(tuple * 16), unknownSpace ? 0.5f : float.NaN);
             BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(tuple * 16 + 12), 1);
         }
-        var source = Primitive([new SceneAttributeStream("selected", "opaque", SceneAttributeDomain.Vertex,
-            SceneAttributeComponentType.Float32, 4, 3, bytes,
-            colorSpace: unknownSpace ? SceneColorSpace.Unknown : SceneColorSpace.Linear)], 0);
+
+        var source = Primitive([
+            new SceneAttributeStream("selected", "opaque", SceneAttributeDomain.Vertex,
+                SceneAttributeComponentType.Float32, 4, 3, bytes,
+                colorSpace: unknownSpace ? SceneColorSpace.Unknown : SceneColorSpace.Linear)
+        ], 0);
         var token = TestContext.Current.CancellationToken;
         var plan = ModelGltfPrimitives.PlanDetailed(source, Target, 1, token);
         Assert.False(plan.IsSupported);
@@ -97,7 +118,8 @@ public sealed class ModelGltfPrimaryColorReportingTests
         var mapped = Row(plan.Fidelity, "geometry/source-attributes/0");
         Assert.Equal(ModelFidelityOutcome.Degraded, mapped.Outcome);
         Assert.Equal(unknownSpace ? "colors.space-unknown" : "colors.nonfinite", mapped.ReasonCode);
-        Assert.Contains(Row(plan.Fidelity, ModelGltfVertexColors.StorageFeatureId).Description, mapped.Description, StringComparison.Ordinal);
+        Assert.Contains(Row(plan.Fidelity, ModelGltfVertexColors.StorageFeatureId).Description, mapped.Description,
+            StringComparison.Ordinal);
         Assert.Throws<NotSupportedException>(() => ModelGltfPrimitives.Apply(source, Target, 1, token));
     }
 
@@ -106,10 +128,12 @@ public sealed class ModelGltfPrimaryColorReportingTests
     public void UnselectedColorNameRemainsAnExplicitOmission()
     {
         var named = new SceneAttributeStream("COLOR_0", "color", SceneAttributeDomain.Vertex,
-            SceneAttributeComponentType.UInt8, 4, 3, new byte[12], normalized: true, colorSpace: SceneColorSpace.Linear);
-        var result = ModelGltfPrimitives.Apply(Primitive([named], null), Target, 1, TestContext.Current.CancellationToken);
+            SceneAttributeComponentType.UInt8, 4, 3, new byte[12], true, SceneColorSpace.Linear);
+        var result =
+            ModelGltfPrimitives.Apply(Primitive([named], null), Target, 1, TestContext.Current.CancellationToken);
         Assert.Equal(ModelFidelityOutcome.Dropped, Row(result.Fidelity, "geometry/source-attributes/0").Outcome);
-        Assert.DoesNotContain(result.Fidelity, static row => row.FeatureId.EndsWith("/native-layout", StringComparison.Ordinal));
+        Assert.DoesNotContain(result.Fidelity,
+            static row => row.FeatureId.EndsWith("/native-layout", StringComparison.Ordinal));
         Assert.DoesNotContain(result.Fidelity, static row => row.FeatureId == ModelGltfVertexColors.StorageFeatureId);
         Assert.All(result.Primitive.Vertices, static vertex => Assert.Equal(Vector4.One, vertex.Color));
     }
@@ -132,26 +156,34 @@ public sealed class ModelGltfPrimaryColorReportingTests
     /// <param name="rows">The immutable fidelity sequence.</param>
     /// <param name="feature">The expected invariant feature identity.</param>
     /// <returns>The sole matching row.</returns>
-    private static ModelFidelityRow Row(IReadOnlyList<ModelFidelityRow> rows, string feature) =>
-        Assert.Single(rows, row => row.FeatureId == feature);
+    private static ModelFidelityRow Row(IReadOnlyList<ModelFidelityRow> rows, string feature)
+    {
+        return Assert.Single(rows, row => row.FeatureId == feature);
+    }
 
     /// <summary>Creates a triangle whose explicit primary stream differs from its legacy white vertex placeholders.</summary>
     /// <param name="attributes">Ordered source streams, including any decoys.</param>
     /// <param name="primary">The explicit source index, or null to keep legacy values.</param>
     /// <param name="points">Optional exact point-to-vertex correspondence.</param>
     /// <returns>An owned source primitive without materials or application dependencies.</returns>
-    private static ScenePrimitive Primitive(IReadOnlyList<SceneAttributeStream> attributes, int? primary, ScenePointIndices? points = null) =>
-        new("triangle", new SceneVertex[]
+    private static ScenePrimitive Primitive(IReadOnlyList<SceneAttributeStream> attributes, int? primary,
+        ScenePointIndices? points = null)
+    {
+        return new ScenePrimitive("triangle", new SceneVertex[]
         {
             new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         }, [0, 1, 2]) { Attributes = attributes, PrimaryColorAttributeIndex = primary, PointIndices = points };
+    }
 
     /// <summary>Places one lowered primitive in a complete scene for actual GLB serialization.</summary>
     /// <param name="primitive">The source-independent lowered geometry.</param>
     /// <returns>A minimal indexed scene with no custom payload carriers.</returns>
-    private static ModelDocument Document(ScenePrimitive primitive) => new("synthetic", "G2",
-        [new SceneDefinition("main", [0])], [new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0)],
-        [new SceneMesh("mesh", [primitive])]);
+    private static ModelDocument Document(ScenePrimitive primitive)
+    {
+        return new ModelDocument("synthetic", "G2",
+            [new SceneDefinition("main", [0])], [new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0)],
+            [new SceneMesh("mesh", [primitive])]);
+    }
 }

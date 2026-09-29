@@ -3,11 +3,16 @@ using Slfx77.Multitool.Core.Inspection;
 namespace Slfx77.Multitool.Core.Documents;
 
 /// <summary>A bounded immutable structured or script detail view over an existing inspection domain.</summary>
-/// <remarks>Source identities are borrowed markers. This value owns copied rows, not source leases,
-/// navigation state, record objects, readers, or a controller.</remarks>
+/// <remarks>
+///     Source identities are borrowed markers. This value owns copied rows, not source leases,
+///     navigation state, record objects, readers, or a controller.
+/// </remarks>
 public sealed class StructuredDocument
 {
-    /// <summary>Maximum aggregate rows across facts, references, properties, section headers, section properties and section lines.</summary>
+    /// <summary>
+    ///     Maximum aggregate rows across facts, references, properties, section headers, section properties and section
+    ///     lines.
+    /// </summary>
     public const int MaximumRows = 65_536;
 
     /// <summary>Copies bounded rows and validates every navigable occurrence against the exact document domain.</summary>
@@ -25,8 +30,10 @@ public sealed class StructuredDocument
     /// <exception cref="ArgumentNullException">The domain or title is null.</exception>
     /// <exception cref="ArgumentException">Rows contain nulls or a target belongs to another domain.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The aggregate row limit is exceeded.</exception>
-    /// <remarks>Enumeration is bounded, including lazy sources; exceeding the limit fails rather than truncating.
-    /// Iterator failures propagate after disposing the active enumerator, without publishing a partial document.</remarks>
+    /// <remarks>
+    ///     Enumeration is bounded, including lazy sources; exceeding the limit fails rather than truncating.
+    ///     Iterator failures propagate after disposing the active enumerator, without publishing a partial document.
+    /// </remarks>
     public StructuredDocument(InspectionDomain domain, DocumentText title, InspectionTarget? target = null,
         DocumentText? caption = null, IEnumerable<DocumentProperty>? facts = null,
         IEnumerable<DocumentReference>? links = null, IEnumerable<DocumentReference>? incoming = null,
@@ -54,24 +61,34 @@ public sealed class StructuredDocument
 
     /// <summary>Gets the exact source/catalog identity for interpreting every navigation target.</summary>
     public InspectionDomain Domain { get; }
+
     /// <summary>Gets the immutable primary title.</summary>
     public DocumentText Title { get; }
+
     /// <summary>Gets the optional source occurrence represented by the document.</summary>
     public InspectionTarget? Target { get; }
+
     /// <summary>Gets optional secondary display text.</summary>
     public DocumentText? Caption { get; }
+
     /// <summary>Gets copied summary properties in adapter order.</summary>
     public IReadOnlyList<DocumentProperty> Facts { get; }
+
     /// <summary>Gets copied outgoing references in adapter order.</summary>
     public IReadOnlyList<DocumentReference> Links { get; }
+
     /// <summary>Gets copied incoming references in adapter order.</summary>
     public IReadOnlyList<DocumentReference> Incoming { get; }
+
     /// <summary>Gets copied detailed properties in adapter order.</summary>
     public IReadOnlyList<DocumentProperty> Properties { get; }
+
     /// <summary>Gets copied named property and text groups in adapter order; omitted sections produce an empty collection.</summary>
     public IReadOnlyList<DocumentSection> Sections { get; }
+
     /// <summary>Gets optional source text; raw expressions remain invariant across language changes.</summary>
     public DocumentText? Text { get; }
+
     /// <summary>Gets an optional diagnostic or contextual note.</summary>
     public DocumentText? Note { get; }
 
@@ -89,11 +106,13 @@ public sealed class StructuredDocument
         var copy = new List<T>();
         foreach (var row in source)
         {
-            if (rows == MaximumRows) throw new ArgumentOutOfRangeException(parameter, "The document exceeds the row limit.");
+            if (rows == MaximumRows)
+                throw new ArgumentOutOfRangeException(parameter, "The document exceeds the row limit.");
             if (row is null) throw new ArgumentException("Document collections cannot contain null rows.", parameter);
             copy.Add(row);
             rows++;
         }
+
         return copy.AsReadOnly();
     }
 
@@ -119,6 +138,7 @@ public sealed class StructuredDocument
             copy.Add(section);
             rows += required;
         }
+
         return copy.AsReadOnly();
     }
 
@@ -130,6 +150,7 @@ public sealed class StructuredDocument
     private static void RequireDomain(InspectionTarget? target, InspectionDomain domain, string parameter)
     {
         if (target is not null && !ReferenceEquals(target.Domain, domain))
-            throw new ArgumentException("Every document target must belong to the exact containing inspection domain.", parameter);
+            throw new ArgumentException("Every document target must belong to the exact containing inspection domain.",
+                parameter);
     }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using SharpGLTF.Schema2;
 using Slfx77.Multitool.Core.Models;
@@ -22,7 +23,8 @@ public sealed class ModelGltfCoordinatesTests
         var basis = new SceneSourceBasis(Vector3.UnitZ, Vector3.UnitY, SceneHandedness.RightHanded,
             normalizedByReader, SceneValueProvenance.Authored, "NIF axes");
         var document = Document(basis: basis);
-        var plan = ModelGltfCoordinates.Plan(document, new ModelConvertOptions(), TestContext.Current.CancellationToken);
+        var plan = ModelGltfCoordinates.Plan(document, new ModelConvertOptions(),
+            TestContext.Current.CancellationToken);
         var point = new Vector3(2, 3, 5);
 
         Assert.True(plan.IsSupported);
@@ -30,7 +32,8 @@ public sealed class ModelGltfCoordinatesTests
         Assert.Equal(new Vector3(2, 5, -3), Vector3.Transform(point, plan.RootTransform));
         Assert.NotEqual(new Vector3(2, 5, -3), point);
         Assert.Equal(Vector3.UnitY, Vector3.TransformNormal(Vector3.UnitZ, plan.RootTransform));
-        Assert.Equal(ModelFidelityOutcome.Exact, plan.Fidelity.Single(row => row.FeatureId == "coordinates/basis").Outcome);
+        Assert.Equal(ModelFidelityOutcome.Exact,
+            plan.Fidelity.Single(row => row.FeatureId == "coordinates/basis").Outcome);
     }
 
     /// <summary>Already normalized Y-up coordinates keep their heading and receive no second reflection.</summary>
@@ -38,7 +41,7 @@ public sealed class ModelGltfCoordinatesTests
     public void NormalizedYUpRemainsUnchanged()
     {
         var basis = new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
-            normalizedByReader: true, provenance: SceneValueProvenance.Authored, evidence: "reader-applied reflection");
+            true, SceneValueProvenance.Authored, "reader-applied reflection");
         var plan = ModelGltfCoordinates.Plan(Document(basis: basis), new ModelConvertOptions(),
             TestContext.Current.CancellationToken);
 
@@ -89,9 +92,11 @@ public sealed class ModelGltfCoordinatesTests
     [Fact]
     public void UnknownDeclarationsRemainExplicitAssumptions()
     {
-        var document = new ModelDocument("fixture", "unknown", [new("scene", [0])],
-            [new("root", Matrix4x4.Identity)], [], units: SceneUnits.Unknown, sourceBasis: SceneSourceBasis.Unknown);
-        var plan = ModelGltfCoordinates.Plan(document, new ModelConvertOptions(scale: 2), TestContext.Current.CancellationToken);
+        var document = new ModelDocument("fixture", "unknown", [new SceneDefinition("scene", [0])],
+            [new SceneNode("root", Matrix4x4.Identity)], [], units: SceneUnits.Unknown,
+            sourceBasis: SceneSourceBasis.Unknown);
+        var plan = ModelGltfCoordinates.Plan(document, new ModelConvertOptions(scale: 2),
+            TestContext.Current.CancellationToken);
 
         Assert.True(plan.IsSupported);
         Assert.False(plan.UnitsEstablished);
@@ -107,12 +112,13 @@ public sealed class ModelGltfCoordinatesTests
     [Fact]
     public void ScaleRecordsDoubleRequestAndFloat32Storage()
     {
-        var source = Document(units: new SceneUnits(0.1, SceneValueProvenance.Authored));
-        var plan = ModelGltfCoordinates.Plan(source, new ModelConvertOptions(scale: 3), TestContext.Current.CancellationToken);
+        var source = Document(new SceneUnits(0.1, SceneValueProvenance.Authored));
+        var plan = ModelGltfCoordinates.Plan(source, new ModelConvertOptions(scale: 3),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(0.1 * 3, plan.RequestedFactor);
         Assert.Equal((float)(0.1 * 3), plan.RoundedFactor);
-        Assert.NotEqual(plan.RequestedFactor, (double)plan.RoundedFactor!.Value);
+        Assert.NotEqual(plan.RequestedFactor, plan.RoundedFactor!.Value);
         Assert.Equal(plan.RoundedFactor, plan.RootTransform.M11);
         Assert.Equal(ModelFidelityOutcome.Converted, plan.Fidelity[0].Outcome);
     }
@@ -124,13 +130,15 @@ public sealed class ModelGltfCoordinatesTests
     [InlineData(double.MaxValue)]
     public void UnrepresentableScaleFailsExplicitly(double factor)
     {
-        var document = Document(units: new SceneUnits(factor, SceneValueProvenance.Authored));
-        var plan = ModelGltfCoordinates.Plan(document, new ModelConvertOptions(), TestContext.Current.CancellationToken);
+        var document = Document(new SceneUnits(factor, SceneValueProvenance.Authored));
+        var plan = ModelGltfCoordinates.Plan(document, new ModelConvertOptions(),
+            TestContext.Current.CancellationToken);
 
         Assert.False(plan.IsSupported);
         Assert.Equal("coordinates.scale-unrepresentable", plan.LimitationCode);
         Assert.Null(plan.RoundedFactor);
-        Assert.Throws<NotSupportedException>(() => ModelGltfCoordinates.Apply(document, plan, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfCoordinates.Apply(document, plan, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Skewed or scaled declared axes produce a visible limitation rather than guessed normalized coordinates.</summary>
@@ -144,23 +152,32 @@ public sealed class ModelGltfCoordinatesTests
             scaled ? Vector3.UnitZ : new Vector3(1, 1, 0), SceneHandedness.RightHanded,
             provenance: SceneValueProvenance.Authored);
         var document = Document(basis: basis);
-        var plan = ModelGltfCoordinates.Plan(document, new ModelConvertOptions(), TestContext.Current.CancellationToken);
+        var plan = ModelGltfCoordinates.Plan(document, new ModelConvertOptions(),
+            TestContext.Current.CancellationToken);
 
         Assert.False(plan.IsSupported);
         Assert.Equal("coordinates.basis-not-orthogonal-cardinal", plan.LimitationCode);
-        Assert.Throws<NotSupportedException>(() => ModelGltfCoordinates.Apply(document, plan, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfCoordinates.Apply(document, plan, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Shared roots reuse one wrapper while distinct and empty scenes retain their exact contents and ordering.</summary>
     [Fact]
     public void SceneMembershipAndOriginalIndicesRemainExact()
     {
-        SceneNode[] nodes = [new("first", Matrix4x4.Identity, [1]), new("child", Matrix4x4.Identity),
-            new("second", Matrix4x4.Identity)];
+        SceneNode[] nodes =
+        [
+            new("first", Matrix4x4.Identity, [1]), new("child", Matrix4x4.Identity),
+            new("second", Matrix4x4.Identity)
+        ];
         var source = new ModelDocument("fixture", "scenes",
-            [new("first scene", [0], "{\"id\":1}"), new("second scene", [2, 0]), new("empty", [])], nodes, [],
+            [
+                new SceneDefinition("first scene", [0], "{\"id\":1}"), new SceneDefinition("second scene", [2, 0]),
+                new SceneDefinition("empty", [])
+            ], nodes, [],
             defaultSceneIndex: 1, units: new SceneUnits(0.5, SceneValueProvenance.Authored), sourceBasis: YUp());
-        var plan = ModelGltfCoordinates.Plan(source, new ModelConvertOptions(scale: 4), TestContext.Current.CancellationToken);
+        var plan = ModelGltfCoordinates.Plan(source, new ModelConvertOptions(scale: 4),
+            TestContext.Current.CancellationToken);
         var converted = ModelGltfCoordinates.Apply(source, plan, TestContext.Current.CancellationToken);
 
         Assert.Equal(5, converted.Nodes.Count);
@@ -177,27 +194,31 @@ public sealed class ModelGltfCoordinatesTests
         SceneValidation.ValidateStructure(converted, TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Existing serialized skin evaluation receives coordinates once through joints while rigid mesh children retain transforms.</summary>
+    /// <summary>
+    ///     Existing serialized skin evaluation receives coordinates once through joints while rigid mesh children retain
+    ///     transforms.
+    /// </summary>
     [Fact]
     public void SerializedSkinAndRigidChildReceiveOneCoordinateTransform()
     {
         var skin = new SceneSkin("skin", [1], [Matrix4x4.Identity], 0);
         var primitive = Triangle(new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]));
         var animation = new SceneAnimation("joint motion", [], transformTracks:
-            [new(1, SceneTransformProperty.Translation, [0, 1], [0, 2, 0, 0, 4, 0])]);
+            [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [0, 2, 0, 0, 4, 0])]);
         SceneNode[] nodes =
         [
             new("skeleton", Matrix4x4.CreateTranslation(0, 0, 10), [1]),
             new("joint", new SceneTrs(new Vector3(0, 2, 0), Quaternion.Identity, Vector3.One)),
-            new("mesh", Matrix4x4.CreateTranslation(100, 0, 0), [3], meshIndex: 0, skinIndex: 0),
+            new("mesh", Matrix4x4.CreateTranslation(100, 0, 0), [3], 0, skinIndex: 0),
             new("rigid child", Matrix4x4.CreateTranslation(0, 3, 0))
         ];
-        var source = new ModelDocument("fixture", "skin", [new("scene", [0, 2])], nodes,
-            [new("mesh", [primitive])], skins: [skin], animations: [animation],
+        var source = new ModelDocument("fixture", "skin", [new SceneDefinition("scene", [0, 2])], nodes,
+            [new SceneMesh("mesh", [primitive])], skins: [skin], animations: [animation],
             units: new SceneUnits(0.5, SceneValueProvenance.Authored), sourceBasis:
             new SceneSourceBasis(Vector3.UnitZ, Vector3.UnitY, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored));
-        var plan = ModelGltfCoordinates.Plan(source, new ModelConvertOptions(scale: 4), TestContext.Current.CancellationToken);
+        var plan = ModelGltfCoordinates.Plan(source, new ModelConvertOptions(scale: 4),
+            TestContext.Current.CancellationToken);
         var converted = ModelGltfCoordinates.Apply(source, plan, TestContext.Current.CancellationToken);
         var model = RoundTrip(converted);
 
@@ -208,7 +229,7 @@ public sealed class ModelGltfCoordinatesTests
         Assert.Equal(0, model.LogicalSkins[0].Skeleton!.LogicalIndex);
         var position = model.LogicalMeshes[0].Primitives[0].GetVertexAccessor("POSITION").AsVector3Array()[0];
         var world = Vector3.Transform(position, model.LogicalSkins[0].InverseBindMatrices[0] *
-            model.LogicalSkins[0].Joints[0].WorldMatrix);
+                                                model.LogicalSkins[0].Joints[0].WorldMatrix);
         Assert.Equal(new Vector3(2, 20, -4), world);
         Assert.Equal(new Vector3(200, 0, -6), model.LogicalNodes[3].WorldMatrix.Translation);
         Assert.Same(model.LogicalNodes[2], model.LogicalNodes[3].VisualParent);
@@ -219,11 +240,13 @@ public sealed class ModelGltfCoordinatesTests
     [Fact]
     public void SkyCameraTranslationIsNeitherBakedNorScaled()
     {
-        var presentation = new SceneNodePresentation(isSky: true);
+        var presentation = new SceneNodePresentation(true);
         var sky = new SceneNode("sky", Matrix4x4.CreateTranslation(3, 4, 5), meshIndex: 0, presentation: presentation);
-        var source = new ModelDocument("fixture", "sky", [new("scene", [0])], [sky], [new("mesh", [Triangle()])],
+        var source = new ModelDocument("fixture", "sky", [new SceneDefinition("scene", [0])], [sky],
+            [new SceneMesh("mesh", [Triangle()])],
             units: new SceneUnits(0.5, SceneValueProvenance.Authored), sourceBasis: YUp());
-        var plan = ModelGltfCoordinates.Plan(source, new ModelConvertOptions(scale: 4), TestContext.Current.CancellationToken);
+        var plan = ModelGltfCoordinates.Plan(source, new ModelConvertOptions(scale: 4),
+            TestContext.Current.CancellationToken);
         var converted = ModelGltfCoordinates.Apply(source, plan, TestContext.Current.CancellationToken);
         var evaluator = new ScenePoseEvaluator(converted, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
@@ -248,13 +271,18 @@ public sealed class ModelGltfCoordinatesTests
     [InlineData(true)]
     public void InvalidRootAncestryFailsInsteadOfFlattening(bool cycle)
     {
-        SceneNode[] nodes = [new("parent", Matrix4x4.Identity, [1]),
-            new("child", Matrix4x4.Identity, cycle ? [0] : [])];
-        var source = new ModelDocument("fixture", "invalid", [new("scene", cycle ? [] : [1])], nodes, [],
+        SceneNode[] nodes =
+        [
+            new("parent", Matrix4x4.Identity, [1]),
+            new("child", Matrix4x4.Identity, cycle ? [0] : [])
+        ];
+        var source = new ModelDocument("fixture", "invalid", [new SceneDefinition("scene", cycle ? [] : [1])], nodes,
+            [],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: YUp());
         var plan = ModelGltfCoordinates.Plan(source, new ModelConvertOptions(), TestContext.Current.CancellationToken);
 
-        Assert.Throws<InvalidDataException>(() => ModelGltfCoordinates.Apply(source, plan, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            ModelGltfCoordinates.Apply(source, plan, TestContext.Current.CancellationToken));
         Assert.Equal(2, source.Nodes.Count);
         Assert.Equal([1], source.Nodes[0].Children);
     }
@@ -268,36 +296,52 @@ public sealed class ModelGltfCoordinatesTests
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 
-        Assert.Throws<OperationCanceledException>(() => ModelGltfCoordinates.Plan(source, new ModelConvertOptions(), cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfCoordinates.Plan(source, new ModelConvertOptions(), cancellation.Token));
         Assert.Throws<OperationCanceledException>(() => ModelGltfCoordinates.Apply(source, plan, cancellation.Token));
-        Assert.Throws<ArgumentException>(() => ModelGltfCoordinates.Apply(Document(), plan, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            ModelGltfCoordinates.Apply(Document(), plan, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Creates a minimal source graph with explicit established units and a caller-selected cardinal basis.</summary>
     /// <param name="units">Optional replacement source units.</param>
     /// <param name="basis">Optional replacement source axes.</param>
     /// <returns>A one-root immutable source model.</returns>
-    private static ModelDocument Document(SceneUnits? units = null, SceneSourceBasis? basis = null) =>
-        new("fixture", "coordinates", [new("scene", [0])], [new("root", Matrix4x4.Identity)], [],
+    private static ModelDocument Document(SceneUnits? units = null, SceneSourceBasis? basis = null)
+    {
+        return new ModelDocument("fixture", "coordinates", [new SceneDefinition("scene", [0])],
+            [new SceneNode("root", Matrix4x4.Identity)], [],
             units: units ?? new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: basis ?? YUp());
+    }
 
     /// <summary>Declares the existing exact right-handed Y-up coordinate convention.</summary>
     /// <returns>Fresh immutable authored axis metadata.</returns>
-    private static SceneSourceBasis YUp() => new(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
-        provenance: SceneValueProvenance.Authored);
+    private static SceneSourceBasis YUp()
+    {
+        return new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
+            provenance: SceneValueProvenance.Authored);
+    }
 
     /// <summary>Creates one nondegenerate triangle with an optional complete authored skin influence buffer.</summary>
     /// <param name="influences">Optional one-joint weights used by the skin fixture.</param>
     /// <returns>Three exact source vertices with portable normal and color values.</returns>
-    private static ScenePrimitive Triangle(SceneSkinInfluences? influences = null) => new("triangle",
-        [new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-         new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-         new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero)], [0, 1, 2], skinInfluences: influences);
+    private static ScenePrimitive Triangle(SceneSkinInfluences? influences = null)
+    {
+        return new ScenePrimitive("triangle",
+        [
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero)
+        ], [0, 1, 2], skinInfluences: influences);
+    }
 
     /// <summary>Exercises the existing public builder and real GLB parser without creating a file or launching a process.</summary>
     /// <param name="document">The coordinate-converted legacy-compatible document.</param>
     /// <returns>The parsed output hierarchy, skin palettes, and accessors.</returns>
-    private static ModelRoot RoundTrip(ModelDocument document) => ModelRoot.ParseGLB(GltfExporter.Encode(
-        SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, TestContext.Current.CancellationToken),
-        TestContext.Current.CancellationToken));
+    private static ModelRoot RoundTrip(ModelDocument document)
+    {
+        return ModelRoot.ParseGLB(GltfExporter.Encode(
+            SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, TestContext.Current.CancellationToken),
+            TestContext.Current.CancellationToken));
+    }
 }

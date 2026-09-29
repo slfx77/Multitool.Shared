@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Media.Images;
 using Xunit;
 
@@ -24,14 +25,18 @@ public sealed class Bc7DecoderTests
         block[0] = (byte)(1 << mode);
         var expected = new byte[64];
         if (mode < 4)
-            for (var pixel = 0; pixel < 16; pixel++) expected[pixel * 4 + 3] = 255;
+            for (var pixel = 0; pixel < 16; pixel++)
+                expected[pixel * 4 + 3] = 255;
 
         var image = Bc7Decoder.Decode(block, 4, 4, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(expected, image.Pixels.ToArray());
     }
 
-    /// <summary>Mode 6 exercises unequal RGBA endpoints, separate p-bits, the anchor fix-up and all sixteen interpolation weights.</summary>
+    /// <summary>
+    ///     Mode 6 exercises unequal RGBA endpoints, separate p-bits, the anchor fix-up and all sixteen interpolation
+    ///     weights.
+    /// </summary>
     [Fact]
     public void ModeSixUsesExactPublishedIntegerInterpolation()
     {
@@ -50,24 +55,28 @@ public sealed class Bc7DecoderTests
     public void MultipleBlocksAndPartialEdgesRetainRasterPlacement()
     {
         var encoded = Convert.FromHexString(Bc7TestInputs.First + Bc7TestInputs.Second +
-            Bc7TestInputs.Third + Bc7TestInputs.Fourth);
+                                            Bc7TestInputs.Third + Bc7TestInputs.Fourth);
         var image = Bc7Decoder.Decode(encoded, 5, 5, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal((5, 5), (image.Width, image.Height));
         for (var y = 0; y < 5; y++)
-            for (var x = 0; x < 5; x++)
-            {
-                var offset = (y < 4 ? 0 : 80) + (x < 4 ? 0 : 40);
-                Assert.Equal<byte>([(byte)(10 + offset), (byte)(20 + offset), (byte)(30 + offset), (byte)(40 + offset)],
-                    image.Pixels.Slice((y * 5 + x) * 4, 4).ToArray());
-            }
+        for (var x = 0; x < 5; x++)
+        {
+            var offset = (y < 4 ? 0 : 80) + (x < 4 ? 0 : 40);
+            Assert.Equal([(byte)(10 + offset), (byte)(20 + offset), (byte)(30 + offset), (byte)(40 + offset)],
+                image.Pixels.Slice((y * 5 + x) * 4, 4).ToArray());
+        }
 
         var cropped = Bc7Decoder.Decode(Convert.FromHexString(Bc7TestInputs.Ramp), 3, 2,
             cancellationToken: TestContext.Current.CancellationToken);
-        Assert.Equal(Convert.FromHexString("004080C0104880B8245280AE4462809E546A80966874808C"), cropped.Pixels.ToArray());
+        Assert.Equal(Convert.FromHexString("004080C0104880B8245280AE4462809E546A80966874808C"),
+            cropped.Pixels.ToArray());
     }
 
-    /// <summary>Transparent texels retain their hidden RGB and returned storage is independent of the source and other results.</summary>
+    /// <summary>
+    ///     Transparent texels retain their hidden RGB and returned storage is independent of the source and other
+    ///     results.
+    /// </summary>
     [Fact]
     public void StraightPixelsRemainOwnedAfterSourceMutation()
     {
@@ -80,7 +89,10 @@ public sealed class Bc7DecoderTests
         Assert.Equal<byte>([32, 64, 128, 0], second.Pixels.ToArray());
     }
 
-    /// <summary>A reserved no-mode prefix produces Direct3D's zero block, not the codec's magenta diagnostic or previous scratch pixels.</summary>
+    /// <summary>
+    ///     A reserved no-mode prefix produces Direct3D's zero block, not the codec's magenta diagnostic or previous
+    ///     scratch pixels.
+    /// </summary>
     /// <param name="nonzeroRemainder">Whether all bits after the reserved zero prefix are set and must be ignored.</param>
     [Theory]
     [InlineData(false)]
@@ -106,9 +118,11 @@ public sealed class Bc7DecoderTests
     [InlineData(0)]
     [InlineData(15)]
     [InlineData(17)]
-    public void EncodedExtentMustMatchExactly(int length) =>
+    public void EncodedExtentMustMatchExactly(int length)
+    {
         Assert.Throws<InvalidDataException>(() => Bc7Decoder.Decode(new byte[length], 1, 1,
             cancellationToken: TestContext.Current.CancellationToken));
+    }
 
     /// <summary>The inclusive output budget counts all four bytes, and huge dimensions fail before allocation.</summary>
     [Fact]
@@ -119,7 +133,8 @@ public sealed class Bc7DecoderTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Bc7Decoder.Decode(block, 1, 1, 0, token));
         Assert.Throws<InvalidDataException>(() => Bc7Decoder.Decode(block, 1, 1, 3, token));
         Assert.Equal<byte>([10, 20, 30, 40], Bc7Decoder.Decode(block, 1, 1, 4, token).Pixels.ToArray());
-        Assert.Throws<InvalidDataException>(() => Bc7Decoder.Decode([], int.MaxValue, int.MaxValue, long.MaxValue, token));
+        Assert.Throws<InvalidDataException>(() =>
+            Bc7Decoder.Decode([], int.MaxValue, int.MaxValue, long.MaxValue, token));
     }
 
     /// <summary>Invalid dimensions cannot be interpreted as empty images or reach pixel allocation.</summary>
@@ -130,9 +145,11 @@ public sealed class Bc7DecoderTests
     [InlineData(1, 0)]
     [InlineData(-1, 4)]
     [InlineData(4, -1)]
-    public void NonpositiveDimensionsAreRejected(int width, int height) =>
+    public void NonpositiveDimensionsAreRejected(int width, int height)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() => Bc7Decoder.Decode([], width, height,
             cancellationToken: TestContext.Current.CancellationToken));
+    }
 
     /// <summary>A pre-canceled request publishes no pixels and preserves both the cancellation identity and borrowed bytes.</summary>
     [Fact]

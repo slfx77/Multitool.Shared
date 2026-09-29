@@ -63,7 +63,8 @@ public sealed class SceneMaterialTransmissionTests
     [InlineData(float.NegativeInfinity)]
     public void InvalidTransmissionFactorFailsBothValidationModes(float factor)
     {
-        var document = Document(new SceneMaterial("invalid", Vector4.One, unlit: false) { TransmissionFactor = factor });
+        var document = Document(new SceneMaterial("invalid", Vector4.One, unlit: false)
+            { TransmissionFactor = factor });
 
         var structural = Assert.Throws<InvalidDataException>(() =>
             SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken));
@@ -93,8 +94,10 @@ public sealed class SceneMaterialTransmissionTests
         var document = Document(new SceneMaterial("invalid binding", Vector4.One, unlit: false)
             { TransmissionTexture = binding });
 
-        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Source inspection retains incompatible unlit declarations while strict consumption requires explicit lowering.</summary>
@@ -112,7 +115,8 @@ public sealed class SceneMaterialTransmissionTests
         var document = Document(material);
 
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
-        var failure = Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        var failure = Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
 
         Assert.Contains("unlit", failure.Message, StringComparison.Ordinal);
         Assert.Equal(mapped, material.HasLightingMaps);
@@ -159,6 +163,7 @@ public sealed class SceneMaterialTransmissionTests
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==");
         return new ModelDocument("fixture", "transmission", [new SceneDefinition("scene", [0])],
             [new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [primitive])],
-            [material], [new SceneImage("pixel", png)], [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)]);
+            [material], [new SceneImage("pixel", png)],
+            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)]);
     }
 }

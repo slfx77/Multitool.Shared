@@ -21,7 +21,7 @@ public sealed class ModelConvertOperationTests : IDisposable
         Assert.StartsWith("multitool-model-convert-", relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
+        if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
     }
 
     /// <summary>Execution cannot substitute another registry after planning validated different writer implementations.</summary>
@@ -31,10 +31,13 @@ public sealed class ModelConvertOperationTests : IDisposable
         var writer = Writer([]);
         var planningWriters = new ModelWriterRegistry([writer]);
         var executionWriters = new ModelWriterRegistry([writer]);
-        var planner = new ModelOutputPlanner(new ModelSourceRegistry([new ModelConversionTestReader()]), planningWriters);
-        var memory = new ModelMemoryGate(() => throw new InvalidOperationException("Construction must not observe memory."));
+        var planner =
+            new ModelOutputPlanner(new ModelSourceRegistry([new ModelConversionTestReader()]), planningWriters);
+        var memory = new ModelMemoryGate(() =>
+            throw new InvalidOperationException("Construction must not observe memory."));
 
-        var failure = Assert.Throws<ArgumentException>(() => new ModelConvertOperation(planner, executionWriters, memory));
+        var failure =
+            Assert.Throws<ArgumentException>(() => new ModelConvertOperation(planner, executionWriters, memory));
 
         Assert.Equal("writers", failure.ParamName);
         Assert.Equal(0, writer.PreflightCalls);
@@ -53,9 +56,10 @@ public sealed class ModelConvertOperationTests : IDisposable
         var writer = Writer([]);
         var writers = new ModelWriterRegistry([writer]);
         var reader = new ModelConversionTestReader();
-        var operation = new ModelConvertOperation(new(new ModelSourceRegistry([reader]), writers), writers,
+        var operation = new ModelConvertOperation(new ModelOutputPlanner(new ModelSourceRegistry([reader]), writers),
+            writers,
             new ModelMemoryGate(() => new ModelMemorySample(3L * 1024 * 1024 * 1024), clock), clock);
-        var request = new ModelConvertRequest(new(inputs, At("output")),
+        var request = new ModelConvertRequest(new ModelOutputRequest(inputs, At("output")),
             _ => throw new InvalidOperationException("An unadmitted item must not create a cache."), Estimate);
         var running = operation.ExecuteAsync(request, TestContext.Current.CancellationToken);
         for (var index = 0; index < 12; index++)
@@ -63,6 +67,7 @@ public sealed class ModelConvertOperationTests : IDisposable
             await clock.WaitForTimerAsync(TestContext.Current.CancellationToken);
             clock.Advance(TimeSpan.FromSeconds(5));
         }
+
         var result = await running;
 
         Assert.Equal(1, result.ExitCode);
@@ -89,9 +94,11 @@ public sealed class ModelConvertOperationTests : IDisposable
         var unrelated = At("output/.a.glb.unrelated.tmp");
         await File.WriteAllTextAsync(orphan, "orphan", TestContext.Current.CancellationToken);
         await File.WriteAllTextAsync(unrelated, "unrelated", TestContext.Current.CancellationToken);
-        var request = new ModelConvertRequest(new([input], At("output"), new(overwrite: overwrite)),
+        var request = new ModelConvertRequest(
+            new ModelOutputRequest([input], At("output"), new ModelConvertOptions(overwrite: overwrite)),
             _ => new ModelConversionTestCache("a", []), Estimate);
-        var result = await Operation(new(), Writer([])).ExecuteAsync(request, TestContext.Current.CancellationToken);
+        var result = await Operation(new ModelConversionTestReader(), Writer([]))
+            .ExecuteAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(0, result.ExitCode);
         Assert.Equal(ModelItemOutcome.Converted, Assert.Single(result.Items).Outcome);
@@ -109,7 +116,8 @@ public sealed class ModelConvertOperationTests : IDisposable
         var second = ModelInputItem.File(source.Add("b.nif", occurrence: "archive:18"), At("input/b.nif"));
         var events = new List<string>();
         var caches = new List<ModelConversionTestCache>();
-        var options = new ModelConvertOptions(scale: 2, writerOptions: new Dictionary<string, string> { ["axis"] = "source" });
+        var options = new ModelConvertOptions(scale: 2,
+            writerOptions: new Dictionary<string, string> { ["axis"] = "source" });
         var reader = new ModelConversionTestReader();
         ModelCompanionResolver companions = (_, _, token) =>
         {
@@ -135,19 +143,22 @@ public sealed class ModelConvertOperationTests : IDisposable
             Assert.Equal("source", environment.Options["axis"]);
             return new ModelWriterContractTestPlan(document, environment, actualOptions, Fidelity(), token);
         };
-        var request = new ModelConvertRequest(new([second, first], At("output"), options), input =>
-        {
-            var cache = new ModelConversionTestCache(input.Source.Reference.Path, events);
-            caches.Add(cache);
-            return cache;
-        }, Estimate, appOptions: new Dictionary<string, string> { ["variant"] = "preserved" }, companionResolver: companions);
+        var request = new ModelConvertRequest(new ModelOutputRequest([second, first], At("output"), options), input =>
+            {
+                var cache = new ModelConversionTestCache(input.Source.Reference.Path, events);
+                caches.Add(cache);
+                return cache;
+            }, Estimate, appOptions: new Dictionary<string, string> { ["variant"] = "preserved" },
+            companionResolver: companions);
 
         var result = await Operation(reader, writer).ExecuteAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(0, result.ExitCode);
         Assert.All(result.Items, item => Assert.Equal(ModelItemOutcome.Converted, item.Outcome));
-        Assert.Equal(["cache:a.nif", "read:a.nif", "write:a.nif", "dispose:a.nif",
-            "cache:b.nif", "read:b.nif", "write:b.nif", "dispose:b.nif"], events);
+        Assert.Equal([
+            "cache:a.nif", "read:a.nif", "write:a.nif", "dispose:a.nif",
+            "cache:b.nif", "read:b.nif", "write:b.nif", "dispose:b.nif"
+        ], events);
         Assert.Same(first.Source, reader.Reads[0].Item);
         Assert.Same(second.Source, reader.Reads[1].Item);
         Assert.All(reader.Reads, read => Assert.False(read.Context.Input.CanRead));
@@ -172,7 +183,7 @@ public sealed class ModelConvertOperationTests : IDisposable
         await File.WriteAllTextAsync(At("output/a.glb"), "original", TestContext.Current.CancellationToken);
         var reader = new ModelConversionTestReader();
         var writer = Writer([]);
-        var request = new ModelConvertRequest(new([input], At("output")),
+        var request = new ModelConvertRequest(new ModelOutputRequest([input], At("output")),
             _ => throw new InvalidOperationException("Skipped source must not create a cache."),
             _ => throw new InvalidOperationException("Skipped source must not estimate memory."));
 
@@ -183,7 +194,8 @@ public sealed class ModelConvertOperationTests : IDisposable
         Assert.Empty(source.Opened);
         Assert.Empty(reader.Reads);
         Assert.Equal(0, writer.WriteCalls);
-        Assert.Equal("original", await File.ReadAllTextAsync(At("output/a.glb"), TestContext.Current.CancellationToken));
+        Assert.Equal("original",
+            await File.ReadAllTextAsync(At("output/a.glb"), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Export retains the caller's source lease across browser replacement and never disposes that borrowed owner.</summary>
@@ -198,7 +210,8 @@ public sealed class ModelConvertOperationTests : IDisposable
         await browser.ReplaceAsync(new ModelOutputTestSource(), TestContext.Current.CancellationToken);
         var input = ModelInputItem.File(native, At("input/a.nif"));
         var reader = new ModelConversionTestReader();
-        var result = await Operation(reader, Writer([])).ExecuteAsync(Request([input]), TestContext.Current.CancellationToken);
+        var result = await Operation(reader, Writer([]))
+            .ExecuteAsync(Request([input]), TestContext.Current.CancellationToken);
 
         Assert.Equal(0, result.ExitCode);
         Assert.Same(lease.Snapshot.Source, Assert.Single(reader.Reads).Item.Source);
@@ -215,22 +228,27 @@ public sealed class ModelConvertOperationTests : IDisposable
     public async Task ItemFailuresPreserveSuccessfulOutputsAndContinueSerially()
     {
         await using var source = new ModelOutputTestSource();
-        var inputs = new[] { Input(source, "a.nif"), Input(source, "b.nif"), Input(source, "c.nif"), Input(source, "d.nif") };
+        var inputs = new[]
+            { Input(source, "a.nif"), Input(source, "b.nif"), Input(source, "c.nif"), Input(source, "d.nif") };
         var events = new List<string>();
         var reader = new ModelConversionTestReader
         {
             OnRead = (item, context, token) => item.Reference.Path == "b.nif"
-                ? throw new InvalidDataException("Broken b header.") : ModelConversionTestReader.ReadModel(item, context, token)
+                ? throw new InvalidDataException("Broken b header.")
+                : ModelConversionTestReader.ReadModel(item, context, token)
         };
         var writer = Writer(events);
         var write = writer.OnWrite!;
         writer.OnWrite = (request, token) => request.Plan.Document.Name == "c.nif"
-            ? throw new IOException("Cannot publish c.") : write(request, token);
+            ? throw new IOException("Cannot publish c.")
+            : write(request, token);
 
-        var result = await Operation(reader, writer).ExecuteAsync(Request(inputs, events), TestContext.Current.CancellationToken);
+        var result = await Operation(reader, writer)
+            .ExecuteAsync(Request(inputs, events), TestContext.Current.CancellationToken);
 
         Assert.Equal(1, result.ExitCode);
-        Assert.Equal([ModelItemOutcome.Converted, ModelItemOutcome.Failed, ModelItemOutcome.Failed, ModelItemOutcome.Converted],
+        Assert.Equal(
+            [ModelItemOutcome.Converted, ModelItemOutcome.Failed, ModelItemOutcome.Failed, ModelItemOutcome.Converted],
             result.Items.Select(item => item.Outcome));
         Assert.Contains("Broken b header", result.Items[1].Reason, StringComparison.Ordinal);
         Assert.Contains("Cannot publish c", result.Items[2].Reason, StringComparison.Ordinal);
@@ -308,11 +326,13 @@ public sealed class ModelConvertOperationTests : IDisposable
         await using var source = new ModelOutputTestSource();
         var inputs = new[] { Input(source, "a.nif"), Input(source, "b.nif") };
         var events = new List<string>();
-        var cache = new ModelConversionTestCache("a.nif", events) { DisposeFailure = new IOException("Cache retirement failed.") };
-        var request = new ModelConvertRequest(new(inputs, At("output")), _ => cache, Estimate);
+        var cache = new ModelConversionTestCache("a.nif", events)
+            { DisposeFailure = new IOException("Cache retirement failed.") };
+        var request = new ModelConvertRequest(new ModelOutputRequest(inputs, At("output")), _ => cache, Estimate);
         var reader = new ModelConversionTestReader();
 
-        var result = await Operation(reader, Writer(events)).ExecuteAsync(request, TestContext.Current.CancellationToken);
+        var result = await Operation(reader, Writer(events))
+            .ExecuteAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(1, result.ExitCode);
         Assert.Equal(ModelItemOutcome.Converted, result.Items[0].Outcome);
@@ -334,7 +354,7 @@ public sealed class ModelConvertOperationTests : IDisposable
         var inputs = new[] { Input(source, "a.nif"), Input(source, "b.nif") };
         var events = new List<string>();
         var cache = new ModelConversionTestCache("shared", events);
-        var request = new ModelConvertRequest(new(inputs, At("output")), _ => cache, Estimate);
+        var request = new ModelConvertRequest(new ModelOutputRequest(inputs, At("output")), _ => cache, Estimate);
         var reader = new ModelConversionTestReader();
         var writer = Writer(events);
 
@@ -363,9 +383,11 @@ public sealed class ModelConvertOperationTests : IDisposable
         var events = new List<string>();
         var reader = new ModelConversionTestReader();
         var writer = Writer(events);
-        writer.OnPlan = (_, _, _, _) => throw new NotSupportedException("This writer cannot preserve the source deformation.");
+        writer.OnPlan = (_, _, _, _) =>
+            throw new NotSupportedException("This writer cannot preserve the source deformation.");
 
-        var result = await Operation(reader, writer).ExecuteAsync(Request([input], events), TestContext.Current.CancellationToken);
+        var result = await Operation(reader, writer)
+            .ExecuteAsync(Request([input], events), TestContext.Current.CancellationToken);
 
         Assert.Equal(1, result.ExitCode);
         var item = Assert.Single(result.Items);
@@ -390,7 +412,7 @@ public sealed class ModelConvertOperationTests : IDisposable
         var inputs = new[] { Input(source, "a.nif"), Input(source, "a.glb") };
         var reader = new ModelConversionTestReader();
         var writer = Writer([]);
-        var request = new ModelConvertRequest(new(inputs, At("output")),
+        var request = new ModelConvertRequest(new ModelOutputRequest(inputs, At("output")),
             _ => throw new InvalidOperationException("A global plan error cannot create a cache."),
             _ => throw new InvalidOperationException("A global plan error cannot estimate memory."));
 
@@ -404,7 +426,10 @@ public sealed class ModelConvertOperationTests : IDisposable
         Assert.False(Directory.Exists(_directory));
     }
 
-    /// <summary>Explicit unsupported input is a failure while unrecognized directory members are ordinary non-model accounting.</summary>
+    /// <summary>
+    ///     Explicit unsupported input is a failure while unrecognized directory members are ordinary non-model
+    ///     accounting.
+    /// </summary>
     /// <param name="explicitInput">Whether the user explicitly named this input.</param>
     /// <param name="unsupported">Whether content identifies an unsupported model revision.</param>
     /// <param name="exitCode">The required shared compatibility exit code.</param>
@@ -417,38 +442,46 @@ public sealed class ModelConvertOperationTests : IDisposable
     {
         await using var source = new ModelOutputTestSource();
         var native = source.Add("a.nif", unsupported ? "UNS1"u8.ToArray() : "text"u8.ToArray());
-        var input = explicitInput ? ModelInputItem.File(native, At("input/a.nif")) :
-            ModelInputItem.DirectoryFile(native, At("input"), "a.nif");
+        var input = explicitInput
+            ? ModelInputItem.File(native, At("input/a.nif"))
+            : ModelInputItem.DirectoryFile(native, At("input"), "a.nif");
         var writer = Writer([]);
         var reader = new ModelConversionTestReader();
-        var request = new ModelConvertRequest(new([input], At("output")),
+        var request = new ModelConvertRequest(new ModelOutputRequest([input], At("output")),
             _ => throw new InvalidOperationException("An unsupported item cannot create a cache."),
             _ => throw new InvalidOperationException("An unsupported item cannot estimate memory."));
 
         var result = await Operation(reader, writer).ExecuteAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(exitCode, result.ExitCode);
-        Assert.Equal(unsupported ? ModelItemOutcome.Unsupported : ModelItemOutcome.NotAModel, Assert.Single(result.Items).Outcome);
+        Assert.Equal(unsupported ? ModelItemOutcome.Unsupported : ModelItemOutcome.NotAModel,
+            Assert.Single(result.Items).Outcome);
         Assert.Empty(reader.Reads);
         Assert.Equal(0, writer.WriteCalls);
     }
 
-    /// <summary>The optional streamed report preserves complete census and feature evidence while returned results retain only totals.</summary>
+    /// <summary>
+    ///     The optional streamed report preserves complete census and feature evidence while returned results retain only
+    ///     totals.
+    /// </summary>
     [Fact]
     public async Task ReportContainsDetailedCensusAndFidelityForEveryConvertedItem()
     {
         await using var source = new ModelOutputTestSource();
         var inputs = new[] { Input(source, "a.nif"), Input(source, "b.nif") };
-        var request = new ModelConvertRequest(new(inputs, At("output"), reportPath: At("reports/conversion.json")),
+        var request = new ModelConvertRequest(
+            new ModelOutputRequest(inputs, At("output"), reportPath: At("reports/conversion.json")),
             input => new ModelConversionTestCache(input.RelativePath, []), Estimate);
 
-        var result = await Operation(new(), Writer([])).ExecuteAsync(request, TestContext.Current.CancellationToken);
+        var result = await Operation(new ModelConversionTestReader(), Writer([]))
+            .ExecuteAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(0, result.ExitCode);
         Assert.Null(result.ReportFailure);
         Assert.Equal(At("reports/conversion.json"), result.ReportPath);
         await using var report = File.OpenRead(result.ReportPath!);
-        using var json = await JsonDocument.ParseAsync(report, cancellationToken: TestContext.Current.CancellationToken);
+        using var json =
+            await JsonDocument.ParseAsync(report, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(0, json.RootElement.GetProperty("exitCode").GetInt32());
         var items = json.RootElement.GetProperty("items").EnumerateArray().ToArray();
         Assert.Equal(2, items.Length);
@@ -458,12 +491,15 @@ public sealed class ModelConvertOperationTests : IDisposable
             Assert.Equal(3, coverage.GetProperty("total").GetInt32());
             Assert.Equal(["block:0", "block:1", "block:2"], coverage.GetProperty("elements").EnumerateArray()
                 .Select(element => element.GetProperty("identity").GetString()));
-            Assert.Equal("Opaque extension retained verbatim.", coverage.GetProperty("classifications")[1].GetProperty("reason").GetString());
-            Assert.Equal("The source record is malformed.", coverage.GetProperty("classifications")[2].GetProperty("reason").GetString());
+            Assert.Equal("Opaque extension retained verbatim.",
+                coverage.GetProperty("classifications")[1].GetProperty("reason").GetString());
+            Assert.Equal("The source record is malformed.",
+                coverage.GetProperty("classifications")[2].GetProperty("reason").GetString());
             var fidelity = Assert.Single(item.GetProperty("fidelity").GetProperty("rows").EnumerateArray());
             Assert.Equal("source.identity", fidelity.GetProperty("featureId").GetString());
             Assert.Equal("Exact source occurrence retained.", fidelity.GetProperty("description").GetString());
         }
+
         Assert.All(result.Items, item =>
         {
             Assert.NotNull(item.Coverage);
@@ -485,10 +521,12 @@ public sealed class ModelConvertOperationTests : IDisposable
         var writer = Writer([]);
         Directory.CreateDirectory(_directory);
         await File.WriteAllTextAsync(At("reports"), "Parent is a file.", TestContext.Current.CancellationToken);
-        var request = new ModelConvertRequest(new([input], At("output"), reportPath: At("reports/report.json")),
+        var request = new ModelConvertRequest(
+            new ModelOutputRequest([input], At("output"), reportPath: At("reports/report.json")),
             _ => new ModelConversionTestCache("a", []), Estimate);
 
-        var result = await Operation(new(), writer).ExecuteAsync(request, TestContext.Current.CancellationToken);
+        var result = await Operation(new ModelConversionTestReader(), writer)
+            .ExecuteAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(1, result.ExitCode);
         Assert.Equal(ModelItemOutcome.Converted, Assert.Single(result.Items).Outcome);
@@ -506,9 +544,10 @@ public sealed class ModelConvertOperationTests : IDisposable
         var reader = new ModelConversionTestReader();
         var writer = Writer([]);
         var writers = new ModelWriterRegistry([writer]);
-        var operation = new ModelConvertOperation(new(new ModelSourceRegistry([reader]), writers), writers,
+        var operation = new ModelConvertOperation(new ModelOutputPlanner(new ModelSourceRegistry([reader]), writers),
+            writers,
             new ModelMemoryGate(() => throw new IOException("Memory observation unavailable.")));
-        var request = new ModelConvertRequest(new(inputs, At("output")),
+        var request = new ModelConvertRequest(new ModelOutputRequest(inputs, At("output")),
             _ => throw new InvalidOperationException("Failed memory observation cannot create a cache."), Estimate);
 
         var result = await operation.ExecuteAsync(request, TestContext.Current.CancellationToken);
@@ -536,13 +575,15 @@ public sealed class ModelConvertOperationTests : IDisposable
         writer.OnWrite = async (request, token) =>
         {
             var result = await publish(request, token);
-            return new(result.Outcome, result.OutputPath, result.BytesWritten, result.Fidelity,
+            return new ModelWriteResult(result.Outcome, result.OutputPath, result.BytesWritten, result.Fidelity,
                 result.Reason, memory);
         };
-        var request = new ModelConvertRequest(new([input], At("output"), reportPath: At("reports/conversion.json")),
+        var request = new ModelConvertRequest(
+            new ModelOutputRequest([input], At("output"), reportPath: At("reports/conversion.json")),
             _ => new ModelConversionTestCache("a", []), Estimate);
 
-        var result = await Operation(new(), writer).ExecuteAsync(request, TestContext.Current.CancellationToken);
+        var result = await Operation(new ModelConversionTestReader(), writer)
+            .ExecuteAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(0, result.ExitCode);
         var item = Assert.Single(result.Items);
@@ -552,7 +593,8 @@ public sealed class ModelConvertOperationTests : IDisposable
         Assert.Equal(32L * 1024 * 1024, item.Memory.PeakPrivateBytes);
         Assert.Null(item.WriterMemory.PeakPrivateBytes);
         await using var report = File.OpenRead(result.ReportPath!);
-        using var json = await JsonDocument.ParseAsync(report, cancellationToken: TestContext.Current.CancellationToken);
+        using var json =
+            await JsonDocument.ParseAsync(report, cancellationToken: TestContext.Current.CancellationToken);
         var entry = json.RootElement.GetProperty("items")[0];
         var external = entry.GetProperty("writerMemory");
         Assert.Equal(JsonValueKind.Null, external.GetProperty("peakPrivateBytes").ValueKind);
@@ -563,44 +605,67 @@ public sealed class ModelConvertOperationTests : IDisposable
     }
 
     /// <summary>Creates a named input with a distinct source occurrence and a stable physical mapping.</summary>
-    private ModelInputItem Input(ModelOutputTestSource source, string name) =>
-        ModelInputItem.File(source.Add(name), At("input/" + name));
+    private ModelInputItem Input(ModelOutputTestSource source, string name)
+    {
+        return ModelInputItem.File(source.Add(name), At("input/" + name));
+    }
 
     /// <summary>Composes a request using fresh observable scopes and explicit source-byte estimates.</summary>
-    private ModelConvertRequest Request(IEnumerable<ModelInputItem> inputs, List<string>? events = null) =>
-        new(new(inputs, At("output")), input => new ModelConversionTestCache(input.Source.Reference.Path, events ?? []), Estimate);
+    private ModelConvertRequest Request(IEnumerable<ModelInputItem> inputs, List<string>? events = null)
+    {
+        return new ModelConvertRequest(new ModelOutputRequest(inputs, At("output")),
+            input => new ModelConversionTestCache(input.Source.Reference.Path, events ?? []), Estimate);
+    }
 
     /// <summary>Supplies the fixture's known source length and explicitly empty companion set.</summary>
-    private static ModelMemoryEstimate Estimate(ModelInputItem input) =>
-        new(input.Source.Entry.Length!.Value, 0, "Fixture metadata supplies exact source bytes and no companions.");
+    private static ModelMemoryEstimate Estimate(ModelInputItem input)
+    {
+        return new ModelMemoryEstimate(input.Source.Entry.Length!.Value, 0,
+            "Fixture metadata supplies exact source bytes and no companions.");
+    }
 
     /// <summary>Creates an operation whose memory observations are synthetic, ample and independent of machine load.</summary>
-    private static ModelConvertOperation Operation(ModelConversionTestReader reader, ModelWriterContractTestWriter writer)
+    private static ModelConvertOperation Operation(ModelConversionTestReader reader,
+        ModelWriterContractTestWriter writer)
     {
         var writers = new ModelWriterRegistry([writer]);
         var planner = new ModelOutputPlanner(new ModelSourceRegistry([reader]), writers);
-        return new(planner, writers, new ModelMemoryGate(() => new ModelMemorySample(128L * 1024 * 1024 * 1024,
-            32L * 1024 * 1024, 64L * 1024 * 1024)));
+        return new ModelConvertOperation(planner, writers, new ModelMemoryGate(() =>
+            new ModelMemorySample(128L * 1024 * 1024 * 1024,
+                32L * 1024 * 1024, 64L * 1024 * 1024)));
     }
 
     /// <summary>Creates a real file publisher with completed fidelity evidence and observable write order.</summary>
-    private static ModelWriterContractTestWriter Writer(List<string> events) => new()
+    private static ModelWriterContractTestWriter Writer(List<string> events)
     {
-        OnPlan = (document, environment, options, token) => new ModelWriterContractTestPlan(document, environment, options, Fidelity(), token),
-        OnWrite = async (request, token) =>
+        return new ModelWriterContractTestWriter
         {
-            events.Add("write:" + request.Plan.Document.Name);
-            Directory.CreateDirectory(Path.GetDirectoryName(request.OutputPath)!);
-            byte[] bytes = "converted model fixture"u8.ToArray();
-            await File.WriteAllBytesAsync(request.OutputPath, bytes, token);
-            return new(ModelItemOutcome.Converted, request.OutputPath, bytes.Length, request.Plan.Fidelity);
-        }
-    };
+            OnPlan = (document, environment, options, token) =>
+                new ModelWriterContractTestPlan(document, environment, options, Fidelity(), token),
+            OnWrite = async (request, token) =>
+            {
+                events.Add("write:" + request.Plan.Document.Name);
+                Directory.CreateDirectory(Path.GetDirectoryName(request.OutputPath)!);
+                var bytes = "converted model fixture"u8.ToArray();
+                await File.WriteAllBytesAsync(request.OutputPath, bytes, token);
+                return new ModelWriteResult(ModelItemOutcome.Converted, request.OutputPath, bytes.Length,
+                    request.Plan.Fidelity);
+            }
+        };
+    }
 
     /// <summary>Produces one complete exact feature row whose original evidence must survive streamed reporting.</summary>
-    private static ModelFidelityReport Fidelity() => new([new(new(SceneElementKind.Document), "source.identity",
-        ModelFidelityOutcome.Exact, "retained", "Exact source occurrence retained.")]);
+    private static ModelFidelityReport Fidelity()
+    {
+        return new ModelFidelityReport([
+            new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "source.identity",
+                ModelFidelityOutcome.Exact, "retained", "Exact source occurrence retained.")
+        ]);
+    }
 
     /// <summary>Maps a test-relative path beneath the uniquely owned temporary directory.</summary>
-    private string At(string relative) => Path.GetFullPath(Path.Combine(_directory, relative.Replace('/', Path.DirectorySeparatorChar)));
+    private string At(string relative)
+    {
+        return Path.GetFullPath(Path.Combine(_directory, relative.Replace('/', Path.DirectorySeparatorChar)));
+    }
 }

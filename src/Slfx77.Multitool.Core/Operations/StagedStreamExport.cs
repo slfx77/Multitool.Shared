@@ -4,20 +4,29 @@ using System.Security.Cryptography;
 namespace Slfx77.Multitool.Core.Operations;
 
 /// <summary>Stages copied or generated stream content and publishes only its complete validated payload.</summary>
-/// <remarks>Callers own source lifetime and destination path policy. A sibling temporary keeps incomplete output
-/// away from the destination; this does not prevent concurrent directory replacement or provide durable filesystem transactions.</remarks>
+/// <remarks>
+///     Callers own source lifetime and destination path policy. A sibling temporary keeps incomplete output
+///     away from the destination; this does not prevent concurrent directory replacement or provide durable filesystem
+///     transactions.
+/// </remarks>
 public static class StagedStreamExport
 {
     private const int BufferSize = 65536;
 
-    /// <summary>Stages, length-checks and optionally hashes an exact payload before publishing it with explicit overwrite policy.</summary>
+    /// <summary>
+    ///     Stages, length-checks and optionally hashes an exact payload before publishing it with explicit overwrite
+    ///     policy.
+    /// </summary>
     /// <param name="borrowedSource">A readable stream positioned at the payload; it is never disposed or rewound here.</param>
     /// <param name="destination">The caller's planned output file; its parent is created if necessary.</param>
     /// <param name="expectedLength">The exact nonnegative number of bytes required before EOF.</param>
     /// <param name="overwrite">Whether a complete staged file may replace an existing destination.</param>
     /// <param name="computeSha256">Whether to return a lowercase SHA-256 digest.</param>
     /// <param name="progress">Optional synchronous cumulative byte observations after successful temporary writes.</param>
-    /// <param name="validateBeforePublish">Optional final path or policy validation after flushing and closing the temporary file.</param>
+    /// <param name="validateBeforePublish">
+    ///     Optional final path or policy validation after flushing and closing the temporary
+    ///     file.
+    /// </param>
     /// <param name="cancellationToken">Cancels reads, writes, flushing and the final prepublication boundary.</param>
     /// <returns>The committed byte count and optional hash; no cancellation check occurs after publication.</returns>
     /// <exception cref="ArgumentException">The destination is empty or the stream is not readable.</exception>
@@ -27,13 +36,17 @@ public static class StagedStreamExport
     /// <exception cref="IOException">Reading, writing, publication or temporary cleanup fails.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is observed before publication.</exception>
     /// <exception cref="AggregateException">Both the operation and removal of its owned temporary file fail.</exception>
-    /// <remarks>Callback failures prevent publication. Source and callback exceptions are retained; a cleanup failure is combined
-    /// with the original exception. Successfully moved temporaries need no subsequent deletion.</remarks>
+    /// <remarks>
+    ///     Callback failures prevent publication. Source and callback exceptions are retained; a cleanup failure is combined
+    ///     with the original exception. Successfully moved temporaries need no subsequent deletion.
+    /// </remarks>
     public static async Task<StagedStreamExportResult> WriteAsync(Stream borrowedSource, string destination,
         long expectedLength, bool overwrite = false, bool computeSha256 = false, Action<long>? progress = null,
         Action? validateBeforePublish = null, CancellationToken cancellationToken = default)
-        => await WriteCoreAsync(borrowedSource, destination, expectedLength, overwrite, computeSha256,
+    {
+        return await WriteCoreAsync(borrowedSource, destination, expectedLength, overwrite, computeSha256,
             null, progress, validateBeforePublish, cancellationToken).ConfigureAwait(false);
+    }
 
     /// <summary>Verifies an exact payload's SHA-256 digest before publishing any destination file.</summary>
     /// <param name="borrowedSource">A readable stream positioned at the payload; it is never disposed or rewound here.</param>
@@ -51,8 +64,11 @@ public static class StagedStreamExport
     /// <exception cref="IOException">Reading, writing, publication or temporary cleanup fails.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is observed before publication.</exception>
     /// <exception cref="AggregateException">Both the operation and removal of its owned temporary file fail.</exception>
-    /// <remarks>Malformed digests are rejected before reading or filesystem changes. Digest mismatch prevents the final
-    /// policy callback and leaves existing output intact. Copying and publication share the ordinary export implementation.</remarks>
+    /// <remarks>
+    ///     Malformed digests are rejected before reading or filesystem changes. Digest mismatch prevents the final
+    ///     policy callback and leaves existing output intact. Copying and publication share the ordinary export
+    ///     implementation.
+    /// </remarks>
     public static async Task<StagedStreamExportResult> WriteVerifiedAsync(Stream borrowedSource, string destination,
         long expectedLength, string expectedSha256, bool overwrite = false, Action<long>? progress = null,
         Action? validateBeforePublish = null, CancellationToken cancellationToken = default)
@@ -64,10 +80,15 @@ public static class StagedStreamExport
 
     /// <summary>Generates content directly into a temporary file and publishes it only after generation succeeds.</summary>
     /// <param name="destination">The caller's planned output file; its parent is created after argument validation.</param>
-    /// <param name="write">Writes the complete payload to the borrowed output stream. The callback must finish all work
-    /// before returning and must not close or retain the stream.</param>
+    /// <param name="write">
+    ///     Writes the complete payload to the borrowed output stream. The callback must finish all work
+    ///     before returning and must not close or retain the stream.
+    /// </param>
     /// <param name="overwrite">Whether complete generated content may replace an existing destination.</param>
-    /// <param name="validateBeforePublish">Optional final path or policy validation after flushing and closing the temporary file.</param>
+    /// <param name="validateBeforePublish">
+    ///     Optional final path or policy validation after flushing and closing the temporary
+    ///     file.
+    /// </param>
     /// <param name="cancellationToken">Cancels generation, flushing and the final prepublication boundary.</param>
     /// <returns>The committed file length and a null SHA-256 digest; no cancellation check occurs after publication.</returns>
     /// <exception cref="ArgumentException">The destination is empty.</exception>
@@ -75,9 +96,11 @@ public static class StagedStreamExport
     /// <exception cref="IOException">Writing, publication or temporary cleanup fails.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is observed before publication.</exception>
     /// <exception cref="AggregateException">Both the operation and removal of its owned temporary file fail.</exception>
-    /// <remarks>No payload copy or whole-content buffer is created here. The callback controls its own allocation and
-    /// cancellation behavior. Callback failures prevent publication and are retained; a cleanup failure is combined with
-    /// the original exception. The output is writable and seekable, allowing formats that finalize headers after writing.</remarks>
+    /// <remarks>
+    ///     No payload copy or whole-content buffer is created here. The callback controls its own allocation and
+    ///     cancellation behavior. Callback failures prevent publication and are retained; a cleanup failure is combined with
+    ///     the original exception. The output is writable and seekable, allowing formats that finalize headers after writing.
+    /// </remarks>
     public static async Task<StagedStreamExportResult> WriteGeneratedAsync(string destination,
         Func<Stream, CancellationToken, Task> write, bool overwrite = false,
         Action? validateBeforePublish = null, CancellationToken cancellationToken = default)
@@ -99,7 +122,8 @@ public static class StagedStreamExport
     {
         ArgumentNullException.ThrowIfNull(expectedSha256);
         if (expectedSha256.Length != 64 || !expectedSha256.All(char.IsAsciiHexDigit))
-            throw new ArgumentException("A SHA-256 digest requires exactly 64 ASCII hexadecimal digits.", nameof(expectedSha256));
+            throw new ArgumentException("A SHA-256 digest requires exactly 64 ASCII hexadecimal digits.",
+                nameof(expectedSha256));
     }
 
     /// <summary>Copies through one bounded buffer and publishes only after all requested checks succeed.</summary>
@@ -120,7 +144,8 @@ public static class StagedStreamExport
         ArgumentNullException.ThrowIfNull(borrowedSource);
         ArgumentException.ThrowIfNullOrEmpty(destination);
         ArgumentOutOfRangeException.ThrowIfNegative(expectedLength);
-        if (!borrowedSource.CanRead) throw new ArgumentException("The source must be readable.", nameof(borrowedSource));
+        if (!borrowedSource.CanRead)
+            throw new ArgumentException("The source must be readable.", nameof(borrowedSource));
         return await StageAsync(destination, overwrite, computeSha256, expectedSha256,
             (output, hash, token) => CopyAsync(borrowedSource, output, expectedLength, hash, progress, token),
             validateBeforePublish, cancellationToken).ConfigureAwait(false);
@@ -135,8 +160,10 @@ public static class StagedStreamExport
     /// <param name="validateBeforePublish">Optional final policy check after content validation and stream closure.</param>
     /// <param name="cancellationToken">Cancellation observed before publication only.</param>
     /// <returns>The committed payload length and optional digest.</returns>
-    /// <remarks>Producer, validation and filesystem failures retain their original exception. Cleanup failures are
-    /// combined with an existing failure so neither is lost. Publication is the final cancellation boundary.</remarks>
+    /// <remarks>
+    ///     Producer, validation and filesystem failures retain their original exception. Cleanup failures are
+    ///     combined with an existing failure so neither is lost. Publication is the final cancellation boundary.
+    /// </remarks>
     private static async Task<StagedStreamExportResult> StageAsync(string destination, bool overwrite,
         bool computeSha256, string? expectedSha256,
         Func<Stream, IncrementalHash?, CancellationToken, Task<long>> write,
@@ -155,7 +182,7 @@ public static class StagedStreamExport
             using var hash = computeSha256 ? IncrementalHash.CreateHash(HashAlgorithmName.SHA256) : null;
             long written;
             await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write,
-                FileShare.None, bufferSize: 1, FileOptions.Asynchronous | FileOptions.SequentialScan))
+                             FileShare.None, 1, FileOptions.Asynchronous | FileOptions.SequentialScan))
             {
                 ownsTemporary = true;
                 written = await write(output, hash, cancellationToken).ConfigureAwait(false);
@@ -165,26 +192,36 @@ public static class StagedStreamExport
             result = new StagedStreamExportResult(written,
                 hash is null ? null : Convert.ToHexStringLower(hash.GetHashAndReset()));
             cancellationToken.ThrowIfCancellationRequested();
-            if (expectedSha256 is not null && !string.Equals(result.Sha256, expectedSha256, StringComparison.OrdinalIgnoreCase))
+            if (expectedSha256 is not null &&
+                !string.Equals(result.Sha256, expectedSha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The source SHA-256 digest does not match its expected hash.");
             validateBeforePublish?.Invoke();
             cancellationToken.ThrowIfCancellationRequested();
             // Replacement preserves existing destination metadata and permits readers that share delete access.
-            if (overwrite && File.Exists(target)) File.Replace(temporary, target, destinationBackupFileName: null);
+            if (overwrite && File.Exists(target)) File.Replace(temporary, target, null);
             else File.Move(temporary, target, overwrite);
             ownsTemporary = false;
         }
-        catch (Exception error) { failure = error; }
+        catch (Exception error)
+        {
+            failure = error;
+        }
 
         if (ownsTemporary)
         {
-            try { File.Delete(temporary); }
+            try
+            {
+                File.Delete(temporary);
+            }
             catch (Exception cleanupFailure)
             {
-                failure = failure is null ? cleanupFailure : new AggregateException(
-                    "Stream export and temporary cleanup both failed.", failure, cleanupFailure);
+                failure = failure is null
+                    ? cleanupFailure
+                    : new AggregateException(
+                        "Stream export and temporary cleanup both failed.", failure, cleanupFailure);
             }
         }
+
         if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
         return result!;
     }
@@ -218,6 +255,7 @@ public static class StagedStreamExport
             hash?.AppendData(buffer, 0, count);
             progress?.Invoke(written);
         }
+
         if (written != expectedLength)
             throw new EndOfStreamException("The source ended before its expected length.");
         return written;

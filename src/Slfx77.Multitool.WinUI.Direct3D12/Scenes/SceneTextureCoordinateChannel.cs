@@ -20,8 +20,10 @@ internal readonly struct SceneTextureCoordinateChannel
     {
         _coordinates = null;
         _transform = default;
-        if (sampledTransform is { } sampled && sampled.TextureCoordinateOverride != binding?.Transform?.TextureCoordinateOverride)
-            throw new InvalidDataException("A sampled native texture transform cannot change its source coordinate override.");
+        if (sampledTransform is { } sampled &&
+            sampled.TextureCoordinateOverride != binding?.Transform?.TextureCoordinateOverride)
+            throw new InvalidDataException(
+                "A sampled native texture transform cannot change its source coordinate override.");
         var effectiveTransform = sampledTransform ?? binding?.Transform;
         _hasTransform = effectiveTransform is not null;
         if (effectiveTransform is { } transform) _transform = transform.ToMatrix();
@@ -39,8 +41,10 @@ internal readonly struct SceneTextureCoordinateChannel
     /// <param name="primary">The vertex's authored UV0 used when no additional set is selected.</param>
     /// <returns>Finite texture coordinates for this map's native shader input.</returns>
     /// <exception cref="InvalidDataException">The transformed result cannot be represented by the native float UV domain.</exception>
-    /// <remarks>Double intermediates avoid overflow when large opposite terms cancel. An invalid result fails
-    /// pose staging before publication, preserving the previously complete native frame.</remarks>
+    /// <remarks>
+    ///     Double intermediates avoid overflow when large opposite terms cancel. An invalid result fails
+    ///     pose staging before publication, preserving the previously complete native frame.
+    /// </remarks>
     internal Vector2 Read(int vertexIndex, Vector2 primary)
     {
         var value = _coordinates?[vertexIndex] ?? primary;

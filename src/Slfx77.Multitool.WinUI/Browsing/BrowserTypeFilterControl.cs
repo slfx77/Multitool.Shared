@@ -4,25 +4,28 @@ using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Browsing;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.WinUI.Localization;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Browsing;
 
 /// <summary>Displays adapter-provided asset types as native visibility checkboxes in a browser's Filters slot.</summary>
-/// <remarks>Use on the owning UI thread. The caller retains the selection and localization services.
-/// This control owns no source, export checks, preview, filtering predicate or persistent settings.</remarks>
-[WinRT.GeneratedWinRTExposedType]
+/// <remarks>
+///     Use on the owning UI thread. The caller retains the selection and localization services.
+///     This control owns no source, export checks, preview, filtering predicate or persistent settings.
+/// </remarks>
+[GeneratedWinRTExposedType]
 public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
 {
-    private readonly TextBlock _title = new();
     private readonly CheckBox _all = new();
     private readonly TextBlock _empty = new() { TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel _options = new() { Spacing = 2 };
     private readonly Dictionary<string, CheckBox> _rows = new(StringComparer.Ordinal);
-    private BrowserTypeFilterSelection? _selection;
-    private LocalizationController? _localization;
+    private readonly TextBlock _title = new();
     private string? _automationId;
-    private bool _updating;
     private bool _disposed;
+    private LocalizationController? _localization;
+    private BrowserTypeFilterSelection? _selection;
+    private bool _updating;
 
     /// <summary>Creates a bounded native checkbox panel without enumerating a source or acquiring resources.</summary>
     public BrowserTypeFilterControl()
@@ -46,6 +49,27 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
         IsEnabled = false;
     }
 
+    /// <summary>Detaches presentation events and bindings; borrowed services and decisions remain usable.</summary>
+    /// <exception cref="InvalidOperationException">Called off the owning UI thread.</exception>
+    public void Dispose()
+    {
+        VerifyThread();
+        if (_disposed) return;
+        _disposed = true;
+        if (_selection is not null) _selection.Changed -= OnSelectionChanged;
+        _all.Checked -= OnAllChanged;
+        _all.Unchecked -= OnAllChanged;
+        foreach (var row in _rows.Values) RetireRow(row);
+        _rows.Clear();
+        Unbind(_title, TextBlock.TextProperty);
+        Unbind(_all, ContentControl.ContentProperty);
+        Unbind(_all, AutomationProperties.NameProperty);
+        Unbind(_empty, TextBlock.TextProperty);
+        _selection = null;
+        _localization = null;
+        IsEnabled = false;
+    }
+
     /// <summary>Connects the existing visibility decisions and live captions, including before a flyout first opens.</summary>
     /// <param name="selection">Borrowed state containing only types present in the current source.</param>
     /// <param name="localization">The owning window's retained localization controller.</param>
@@ -54,7 +78,8 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
     /// <exception cref="ArgumentException">The automation identifier is blank.</exception>
     /// <exception cref="InvalidOperationException">Called off the UI thread or with different initialized bindings.</exception>
     /// <exception cref="ObjectDisposedException">This control has retired.</exception>
-    public void Initialize(BrowserTypeFilterSelection selection, LocalizationController localization, string automationId)
+    public void Initialize(BrowserTypeFilterSelection selection, LocalizationController localization,
+        string automationId)
     {
         VerifyThread();
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -64,7 +89,8 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
         if (_selection is not null)
         {
             if (ReferenceEquals(_selection, selection) && ReferenceEquals(_localization, localization)
-                && string.Equals(_automationId, automationId, StringComparison.Ordinal)) return;
+                                                       && string.Equals(_automationId, automationId,
+                                                           StringComparison.Ordinal)) return;
             throw new InvalidOperationException("The asset-type filter already has different bindings.");
         }
 
@@ -118,7 +144,9 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
                     row.Unchecked += OnTypeChanged;
                     _rows.Add(option.Id, row);
                 }
-                if (row.Tag is not BrowserTypeFilterOption prior || prior.LabelKey != option.LabelKey || prior.Count != option.Count)
+
+                if (row.Tag is not BrowserTypeFilterOption prior || prior.LabelKey != option.LabelKey ||
+                    prior.Count != option.Count)
                     BindOption(row, option);
                 row.Tag = option;
                 row.IsChecked = selection.IsSelected(option.Id);
@@ -126,11 +154,15 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
                 _options.Children.Remove(row);
                 _options.Children.Insert(index, row);
             }
+
             _all.IsChecked = selection.AllSelected;
             _all.IsEnabled = selection.Options.Count != 0;
             _empty.Visibility = selection.Options.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
-        finally { _updating = false; }
+        finally
+        {
+            _updating = false;
+        }
     }
 
     /// <summary>Applies a native checkbox or automation toggle only for a surviving row outside state synchronization.</summary>
@@ -163,7 +195,8 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
         {
             var shared = SharedStrings.Create(catalog.Culture);
             var label = shared.GetString(option.LabelKey);
-            if (string.Equals(label, option.LabelKey, StringComparison.Ordinal)) label = catalog.GetString(option.LabelKey);
+            if (string.Equals(label, option.LabelKey, StringComparison.Ordinal))
+                label = catalog.GetString(option.LabelKey);
             return SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized)
                 .Format("Browser.AssetTypes.Count", label, option.Count);
         };
@@ -198,27 +231,8 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
     /// <param name="target">The native display object.</param>
     /// <param name="property">The property whose binding is no longer needed.</param>
     private void Unbind(DependencyObject target, DependencyProperty property)
-        => _localization?.SetRaw(target, property, target.GetValue(property));
-
-    /// <summary>Detaches presentation events and bindings; borrowed services and decisions remain usable.</summary>
-    /// <exception cref="InvalidOperationException">Called off the owning UI thread.</exception>
-    public void Dispose()
     {
-        VerifyThread();
-        if (_disposed) return;
-        _disposed = true;
-        if (_selection is not null) _selection.Changed -= OnSelectionChanged;
-        _all.Checked -= OnAllChanged;
-        _all.Unchecked -= OnAllChanged;
-        foreach (var row in _rows.Values) RetireRow(row);
-        _rows.Clear();
-        Unbind(_title, TextBlock.TextProperty);
-        Unbind(_all, ContentControl.ContentProperty);
-        Unbind(_all, AutomationProperties.NameProperty);
-        Unbind(_empty, TextBlock.TextProperty);
-        _selection = null;
-        _localization = null;
-        IsEnabled = false;
+        _localization?.SetRaw(target, property, target.GetValue(property));
     }
 
     /// <summary>Rejects cross-thread use before native state is read or changed.</summary>

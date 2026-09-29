@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
 using Xunit;
@@ -8,7 +9,10 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks exact dump contracts for source clock domains, timing provenance and ordered opaque events.</summary>
 public sealed class ModelDocumentJsonAnimationTimingTests
 {
-    /// <summary>Generated dump metadata retains every timing field and each event, including duplicate signed times and malformed text.</summary>
+    /// <summary>
+    ///     Generated dump metadata retains every timing field and each event, including duplicate signed times and
+    ///     malformed text.
+    /// </summary>
     [Fact]
     public void ExactDumpPreservesTimingDomainsAndOrderedEvents()
     {

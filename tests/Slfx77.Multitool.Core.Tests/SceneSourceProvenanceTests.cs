@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Xunit;
@@ -13,9 +14,9 @@ public sealed class SceneSourceProvenanceTests
     public void OriginalPathAndDigestAreIndependentOfDisplayIdentity()
     {
         var provenance = new SceneSourceProvenance("meshes\\actors\\face.nif", new string('A', 64));
-        var document = new ModelDocument("fixture", "display name", [new("scene", [0])],
-            [new("root", Matrix4x4.Identity)], [], sourceIdentity: "occurrence:unrelated")
-        { SourceProvenance = provenance };
+        var document = new ModelDocument("fixture", "display name", [new SceneDefinition("scene", [0])],
+                [new SceneNode("root", Matrix4x4.Identity)], [], sourceIdentity: "occurrence:unrelated")
+            { SourceProvenance = provenance };
         Assert.Equal("meshes/actors/face.nif", provenance.RelativePath);
         Assert.Equal(new string('a', 64), provenance.Sha256);
         Assert.Same(provenance, document.SourceProvenance);
@@ -32,8 +33,10 @@ public sealed class SceneSourceProvenanceTests
     [InlineData("meshes/./file.nif")]
     [InlineData("meshes//file.nif")]
     [InlineData("meshes/file\n.nif")]
-    public void InvalidPathsAreRejected(string path) =>
+    public void InvalidPathsAreRejected(string path)
+    {
         Assert.Throws<ArgumentException>(() => new SceneSourceProvenance(path, new string('0', 64)));
+    }
 
     /// <summary>The digest must describe one full SHA-256, without prefixes, shortened hashes or invented padding.</summary>
     [Fact]

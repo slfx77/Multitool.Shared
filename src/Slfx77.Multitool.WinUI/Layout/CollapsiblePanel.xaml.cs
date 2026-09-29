@@ -8,12 +8,12 @@ using Slfx77.Multitool.WinUI.Localization;
 namespace Slfx77.Multitool.WinUI.Layout;
 
 /// <summary>Owns the shared card, native content slots and accessible collapse strip for a retained side panel.</summary>
-/// <remarks>The window retains this control across navigation and disposes it at retirement. Layout state is never persisted.</remarks>
+/// <remarks>
+///     The window retains this control across navigation and disposes it at retirement. Layout state is never
+///     persisted.
+/// </remarks>
 public sealed partial class CollapsiblePanel : UserControl, IDisposable
 {
-    private PanelCollapseController? _controller;
-    private bool _disposed;
-
     /// <summary>The optional workflow header replacing the default localized title.</summary>
     public static readonly DependencyProperty HeaderContentProperty = DependencyProperty.Register(
         nameof(HeaderContent), typeof(object), typeof(CollapsiblePanel), new PropertyMetadata(null, OnHeaderChanged));
@@ -22,12 +22,14 @@ public sealed partial class CollapsiblePanel : UserControl, IDisposable
     public static readonly DependencyProperty PanelContentProperty = DependencyProperty.Register(
         nameof(PanelContent), typeof(object), typeof(CollapsiblePanel), new PropertyMetadata(null));
 
-    /// <summary>Creates the native slots and AWE-derived card without acquiring a layout or source owner.</summary>
-    public CollapsiblePanel() => InitializeComponent();
+    private PanelCollapseController? _controller;
+    private bool _disposed;
 
-    /// <summary>Groups the retained workflow and its native disclosure commands for assistive technology.</summary>
-    /// <returns>A peer exposing the panel identity while retaining the native child peers.</returns>
-    protected override AutomationPeer OnCreateAutomationPeer() => new CollapsiblePanelAutomationPeer(this);
+    /// <summary>Creates the native slots and AWE-derived card without acquiring a layout or source owner.</summary>
+    public CollapsiblePanel()
+    {
+        InitializeComponent();
+    }
 
     /// <summary>The application's optional header controls; a null value displays the panel's localized title.</summary>
     public object? HeaderContent
@@ -45,6 +47,27 @@ public sealed partial class CollapsiblePanel : UserControl, IDisposable
 
     /// <summary>Whether the panel currently displays its collapsed strip in this session.</summary>
     public bool IsCollapsed => _controller?.IsCollapsed ?? false;
+
+    /// <summary>Detaches layout and focus handlers without disposing the application's retained content or localization owner.</summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        if (_controller is not null)
+        {
+            _controller.CollapsedChanged -= OnCollapsedChanged;
+            _controller.Dispose();
+        }
+
+        CollapsedChanged = null;
+    }
+
+    /// <summary>Groups the retained workflow and its native disclosure commands for assistive technology.</summary>
+    /// <returns>A peer exposing the panel identity while retaining the native child peers.</returns>
+    protected override AutomationPeer OnCreateAutomationPeer()
+    {
+        return new CollapsiblePanelAutomationPeer(this);
+    }
 
     /// <summary>Raised after the existing column and controls have changed their collapse state.</summary>
     public event EventHandler? CollapsedChanged;
@@ -74,7 +97,7 @@ public sealed partial class CollapsiblePanel : UserControl, IDisposable
             throw new ArgumentOutOfRangeException(nameof(stripWidth));
         if (_controller is not null) throw new InvalidOperationException("The panel already has a layout owner.");
 
-        Slfx77.Multitool.WinUI.Localization.Localization.SetContext(this, localization);
+        Localization.Localization.SetContext(this, localization);
         AutomationProperties.SetAutomationId(this, automationId);
         AutomationProperties.SetAutomationId(CollapseButton, automationId + ".Collapse");
         AutomationProperties.SetAutomationId(ExpandButton, automationId + ".Expand");
@@ -100,19 +123,6 @@ public sealed partial class CollapsiblePanel : UserControl, IDisposable
             .SetCollapsed(collapsed);
     }
 
-    /// <summary>Detaches layout and focus handlers without disposing the application's retained content or localization owner.</summary>
-    public void Dispose()
-    {
-        if (_disposed) return;
-        _disposed = true;
-        if (_controller is not null)
-        {
-            _controller.CollapsedChanged -= OnCollapsedChanged;
-            _controller.Dispose();
-        }
-        CollapsedChanged = null;
-    }
-
     /// <summary>Shows the title only when the application has not supplied a custom native header.</summary>
     /// <param name="target">The retained panel receiving header content.</param>
     /// <param name="args">The old and new slot values; neither value is disposed here.</param>
@@ -126,17 +136,22 @@ public sealed partial class CollapsiblePanel : UserControl, IDisposable
     /// <summary>Forwards actual state transitions after the controller has finished layout and focus changes.</summary>
     /// <param name="sender">The panel's existing layout controller.</param>
     /// <param name="args">The completed state notification.</param>
-    private void OnCollapsedChanged(object? sender, EventArgs args) => CollapsedChanged?.Invoke(this, args);
+    private void OnCollapsedChanged(object? sender, EventArgs args)
+    {
+        CollapsedChanged?.Invoke(this, args);
+    }
 
     /// <summary>Binds a stock button's accessible name and unopened tooltip using shared verbs and the domain title.</summary>
     /// <param name="button">The retained collapse or expand command.</param>
     /// <param name="commandKey">The shared command format resource.</param>
     /// <param name="titleKey">The domain panel-name resource.</param>
     /// <param name="localization">The borrowed display controller.</param>
-    private static void BindCommand(Button button, string commandKey, string titleKey, LocalizationController localization)
+    private static void BindCommand(Button button, string commandKey, string titleKey,
+        LocalizationController localization)
     {
         // Resolve the domain title and shared command again for each display-language update.
-        Func<IStringCatalog, string> render = catalog => SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized)
+        Func<IStringCatalog, string> render = catalog => SharedStrings
+            .Create(catalog.Culture, localization.Language.IsPseudoLocalized)
             .Format(commandKey, catalog.GetString(titleKey));
         localization.Bind(button, AutomationProperties.NameProperty, render);
         var tooltip = new ToolTip();

@@ -18,7 +18,10 @@ public sealed class SceneTextureTransformTests
         Assert.Equal((3, 5), (binding.ImageIndex, binding.SamplerIndex));
     }
 
-    /// <summary>The published matrix applies nonuniform/reflected scale, counterclockwise rotation and translation in that order.</summary>
+    /// <summary>
+    ///     The published matrix applies nonuniform/reflected scale, counterclockwise rotation and translation in that
+    ///     order.
+    /// </summary>
     [Fact]
     public void TransformUsesScaleThenRotationThenOffset()
     {
@@ -46,8 +49,12 @@ public sealed class SceneTextureTransformTests
         Assert.Equal(0, binding.EffectiveTextureCoordinateSet);
         Assert.Equal(new Vector2(-2, 3), scene.Meshes[0].Primitives[0].Vertices[0].TexCoord);
         Assert.Empty(scene.Meshes[0].Primitives[0].AdditionalTextureCoordinates);
-        var invalid = binding with { Transform = SceneTextureTransform.Identity with { TextureCoordinateOverride = 1 } };
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(Document(invalid), TestContext.Current.CancellationToken));
+        var invalid = binding with
+        {
+            Transform = SceneTextureTransform.Identity with { TextureCoordinateOverride = 1 }
+        };
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(Document(invalid), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Invalid transform values are rejected before either serialization or native staging can use them.</summary>
@@ -63,10 +70,10 @@ public sealed class SceneTextureTransformTests
     {
         var transform = field switch
         {
-            0 => SceneTextureTransform.Identity with { Offset = new(float.NaN, 0) },
-            1 => SceneTextureTransform.Identity with { Offset = new(0, float.PositiveInfinity) },
-            2 => SceneTextureTransform.Identity with { Scale = new(float.NegativeInfinity, 1) },
-            3 => SceneTextureTransform.Identity with { Scale = new(1, float.NaN) },
+            0 => SceneTextureTransform.Identity with { Offset = new Vector2(float.NaN, 0) },
+            1 => SceneTextureTransform.Identity with { Offset = new Vector2(0, float.PositiveInfinity) },
+            2 => SceneTextureTransform.Identity with { Scale = new Vector2(float.NegativeInfinity, 1) },
+            3 => SceneTextureTransform.Identity with { Scale = new Vector2(1, float.NaN) },
             4 => SceneTextureTransform.Identity with { Rotation = float.PositiveInfinity },
             _ => SceneTextureTransform.Identity with { TextureCoordinateOverride = -1 }
         };
@@ -85,7 +92,7 @@ public sealed class SceneTextureTransformTests
             new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, new Vector2(-2, 3)),
             new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
             new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
-        ], [0, 1, 2], materialIndex: 0);
+        ], [0, 1, 2], 0);
         return new ModelDocument("UV transform", "synthetic",
             [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", [primitive])], [new SceneMaterial("surface", Vector4.One, binding)],

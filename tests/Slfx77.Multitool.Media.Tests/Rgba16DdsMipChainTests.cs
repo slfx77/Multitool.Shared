@@ -8,11 +8,18 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests;
 
-/// <summary>Checks exact sixteen-bit authored DDS storage, mixed-depth promotion and readback without generating mip levels.</summary>
+/// <summary>
+///     Checks exact sixteen-bit authored DDS storage, mixed-depth promotion and readback without generating mip
+///     levels.
+/// </summary>
 public sealed class Rgba16DdsMipChainTests
 {
-    /// <summary>Every legal sixteen-bit PNG layout retains its sample channels and hidden RGB under straight-alpha DDS storage.</summary>
-    /// <param name="color">The original PNG color organization.</param><param name="transparency">Whether grayscale/RGB uses tRNS.</param>
+    /// <summary>
+    ///     Every legal sixteen-bit PNG layout retains its sample channels and hidden RGB under straight-alpha DDS
+    ///     storage.
+    /// </summary>
+    /// <param name="color">The original PNG color organization.</param>
+    /// <param name="transparency">Whether grayscale/RGB uses tRNS.</param>
     [Theory]
     [InlineData(0, false)]
     [InlineData(0, true)]
@@ -53,7 +60,8 @@ public sealed class Rgba16DdsMipChainTests
             var pixel = dds.AsSpan(148 + index * 8, 8);
             for (var channel = 0; channel < 3; channel++)
                 Assert.Equal(samples[index], BinaryPrimitives.ReadUInt16LittleEndian(pixel.Slice(channel * 2, 2)));
-            Assert.Equal(index == 32768 ? (ushort)0 : ushort.MaxValue, BinaryPrimitives.ReadUInt16LittleEndian(pixel[6..]));
+            Assert.Equal(index == 32768 ? (ushort)0 : ushort.MaxValue,
+                BinaryPrimitives.ReadUInt16LittleEndian(pixel[6..]));
         }
     }
 
@@ -74,14 +82,18 @@ public sealed class Rgba16DdsMipChainTests
         var expectedTop = wideBase ? top : top.Select(static value => (ushort)(value * 257)).ToArray();
         var expectedLower = wideBase ? lower.Select(static value => (ushort)(value * 257)).ToArray() : lower;
         Assert.Equal(Rgba16DdsFixture.Dds(4, 2, expectedTop, expectedLower), dds);
-        var restored = RgbaDdsMipChain.Decode(dds, "mixed", null, 8, static _ => { }, TestContext.Current.CancellationToken);
+        var restored =
+            RgbaDdsMipChain.Decode(dds, "mixed", null, 8, static _ => { }, TestContext.Current.CancellationToken);
         AssertPixels(restored.CopyContent(), 4, 2, expectedTop);
         var mip = Assert.Single(restored.MipLevels);
         Assert.Equal((2, 1), (mip.Width, mip.Height));
         AssertPixels(mip.CopyContent(), 2, 1, expectedLower);
     }
 
-    /// <summary>Independent DX10 bytes become owned sixteen-bit PNG levels with source metadata and partial-chain boundaries intact.</summary>
+    /// <summary>
+    ///     Independent DX10 bytes become owned sixteen-bit PNG levels with source metadata and partial-chain boundaries
+    ///     intact.
+    /// </summary>
     [Fact]
     public void IndependentDx10ReadbackPreservesChannelsMetadataAndOwnership()
     {
@@ -109,18 +121,22 @@ public sealed class Rgba16DdsMipChainTests
         var encodeBudget = encodedBytes * 3L + 40 * 8 + 2 * 65536 + 148;
         var token = TestContext.Current.CancellationToken;
         var dds = RgbaDdsMipChain.Encode(source, new GlbImportBudget(encodeBudget).Add, token);
-        Assert.Throws<InvalidDataException>(() => RgbaDdsMipChain.Encode(source, new GlbImportBudget(encodeBudget - 1).Add, token));
+        Assert.Throws<InvalidDataException>(() =>
+            RgbaDdsMipChain.Encode(source, new GlbImportBudget(encodeBudget - 1).Add, token));
         const long decodeBudget = 40 * 8 + 2 * 65536;
-        Assert.Single(RgbaDdsMipChain.Decode(dds, "exact", null, 4, new GlbImportBudget(decodeBudget).Add, token).MipLevels);
+        Assert.Single(RgbaDdsMipChain.Decode(dds, "exact", null, 4, new GlbImportBudget(decodeBudget).Add, token)
+            .MipLevels);
         Assert.Throws<InvalidDataException>(() => RgbaDdsMipChain.Decode(dds, "short", null, 4,
             new GlbImportBudget(decodeBudget - 1).Add, token));
         var charged = false;
-        Assert.Throws<InvalidDataException>(() => RgbaDdsMipChain.Decode(dds, "pixels", null, 3, _ => charged = true, token));
+        Assert.Throws<InvalidDataException>(() =>
+            RgbaDdsMipChain.Decode(dds, "pixels", null, 3, _ => charged = true, token));
         Assert.False(charged);
     }
 
     /// <summary>Float, signed, array, cube, padded-row and alternate-alpha formats remain explicit refusals.</summary>
-    /// <param name="field">The independent header field to replace.</param><param name="value">Unsupported field value.</param>
+    /// <param name="field">The independent header field to replace.</param>
+    /// <param name="value">Unsupported field value.</param>
     [Theory]
     [InlineData(128, 10u)]
     [InlineData(128, 13u)]
@@ -151,9 +167,11 @@ public sealed class Rgba16DdsMipChainTests
         foreach (var malformed in new[] { dds[..^1], dds.Concat(new byte[] { 0 }).ToArray() })
         {
             var charged = false;
-            Assert.Throws<InvalidDataException>(() => RgbaDdsMipChain.Decode(malformed, "bad", null, 2, _ => charged = true, token));
+            Assert.Throws<InvalidDataException>(() =>
+                RgbaDdsMipChain.Decode(malformed, "bad", null, 2, _ => charged = true, token));
             Assert.False(charged);
         }
+
         var top = Rgba16DdsFixture.Png(2, 2, 6, 16, Repeat([0, 1, 2, 3], 4));
         var lower = Rgba16DdsFixture.Png(2, 1, 6, 16, Repeat([0, 1, 2, 3], 2));
         var source = new SceneImage("bad lower", top, mipLevels: [new SceneImageMipLevel(1, 1, lower)]);
@@ -167,23 +185,30 @@ public sealed class Rgba16DdsMipChainTests
     public void CancellationPrecedesPixelConversion()
     {
         var source = new SceneImage("cancel", Rgba16DdsFixture.Png(1, 1, 6, 16, [1, 2, 3, 4]));
-        var token = new CancellationToken(canceled: true);
+        var token = new CancellationToken(true);
         var charged = false;
         Assert.Throws<OperationCanceledException>(() => RgbaDdsMipChain.Encode(source, _ => charged = true, token));
         Assert.Throws<OperationCanceledException>(() => RgbaDdsMipChain.Decode(Rgba16DdsFixture.Dds(1, 1, [1, 2, 3, 4]),
             "cancel", null, 1, _ => charged = true, token));
         Assert.False(charged);
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        Assert.Throws<OperationCanceledException>(() => RgbaDdsMipChain.Encode(source, _ => canceled.Cancel(), canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            RgbaDdsMipChain.Encode(source, _ => canceled.Cancel(), canceled.Token));
     }
 
     /// <summary>Repeats complete independent channel values to fill a small fixture level.</summary>
-    /// <param name="pixel">The four original channel values.</param><param name="count">Number of pixels.</param>
+    /// <param name="pixel">The four original channel values.</param>
+    /// <param name="count">Number of pixels.</param>
     /// <returns>Repeated RGBA source channels.</returns>
-    private static ushort[] Repeat(ushort[] pixel, int count) => Enumerable.Range(0, count).SelectMany(_ => pixel).ToArray();
+    private static ushort[] Repeat(ushort[] pixel, int count)
+    {
+        return Enumerable.Range(0, count).SelectMany(_ => pixel).ToArray();
+    }
 
     /// <summary>Checks sixteen-bit PNG output through independent ushort pixel readback, including transparent RGB.</summary>
-    /// <param name="png">Encoded result.</param><param name="width">Expected width.</param><param name="height">Expected height.</param>
+    /// <param name="png">Encoded result.</param>
+    /// <param name="width">Expected width.</param>
+    /// <param name="height">Expected height.</param>
     /// <param name="expected">All expected original channels in row order.</param>
     private static void AssertPixels(byte[] png, int width, int height, ushort[] expected)
     {
@@ -195,8 +220,10 @@ public sealed class Rgba16DdsMipChainTests
         {
             var pixel = image[x, y];
             var offset = (y * width + x) * 4;
-            Assert.Equal(expected[offset], pixel.R); Assert.Equal(expected[offset + 1], pixel.G);
-            Assert.Equal(expected[offset + 2], pixel.B); Assert.Equal(expected[offset + 3], pixel.A);
+            Assert.Equal(expected[offset], pixel.R);
+            Assert.Equal(expected[offset + 1], pixel.G);
+            Assert.Equal(expected[offset + 2], pixel.B);
+            Assert.Equal(expected[offset + 3], pixel.A);
         }
     }
 }

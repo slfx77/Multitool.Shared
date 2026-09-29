@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -8,11 +9,15 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 internal sealed class ModelDumpListJsonConverter<T> : JsonConverter<IReadOnlyList<T>>
 {
     /// <summary>Creates the converter registered explicitly in the generated dump context.</summary>
-    public ModelDumpListJsonConverter() { }
+    public ModelDumpListJsonConverter()
+    {
+    }
 
     /// <summary>Rejects reading because this versioned diagnostic schema is an output contract.</summary>
-    public override IReadOnlyList<T> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+    public override IReadOnlyList<T> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
         throw new NotSupportedException("Model dumps are write-only.");
+    }
 
     /// <summary>Preserves every item and its order while observing cancellation and output bounds between items.</summary>
     public override void Write(Utf8JsonWriter writer, IReadOnlyList<T> value, JsonSerializerOptions options)

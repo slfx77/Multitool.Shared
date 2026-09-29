@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
 using Xunit;
@@ -61,19 +62,22 @@ public sealed class ModelGltfClockPrecisionBoundaryTests
     {
         var clip = new SceneAnimationClock(frequency, 16777216, 16777216, 16777220, SceneAnimationCycle.Loop);
         var track = new SceneAnimationClock(1, -16777216, 0, 16777216, SceneAnimationCycle.Clamp);
-        foreach (var instant in new[] { 0f, float.Epsilon, 1e-12f, 1e-9f, 1e-6f, 0.5f, 1.5f, 2.5f, 3.5f, MathF.BitDecrement(4), 4f })
+        foreach (var instant in new[]
+                     { 0f, float.Epsilon, 1e-12f, 1e-9f, 1e-6f, 0.5f, 1.5f, 2.5f, 3.5f, MathF.BitDecrement(4), 4f })
             AssertMatchesSource(clip, track, instant);
     }
 
     /// <summary>A narrow authored feature cannot disappear behind a broad clock range or an ordinary origin.</summary>
-    /// <remarks>The 0 -> 1 -> 0 spike lasts 2e-7 source seconds and moves at 1e7 per second. Near it the clip's phase of
-    /// 0.25 rounds the clip output to steps of 2^-25 s, so the engine plays the spike on a staircase of source times
-    /// about 3e-8 s apart. That time error is far inside the imperceptible time tier (owner ruling 2026-09-27: the
-    /// engine's Float32 jitter is not reproduced while it is imperceptible), so the export draws the spike on the ideal
-    /// affine time instead of reproducing each step, as it did before the ruling (the Part B port gives 33 held steps
-    /// then, none now). The reported time error is one such step, and the reported value error, the spike's derivative
-    /// hull times that step, covers every sampled difference from the engine. The feature itself survives: the export
-    /// keeps the authored peak and is back at zero where the engine is.</remarks>
+    /// <remarks>
+    ///     The 0 -> 1 -> 0 spike lasts 2e-7 source seconds and moves at 1e7 per second. Near it the clip's phase of
+    ///     0.25 rounds the clip output to steps of 2^-25 s, so the engine plays the spike on a staircase of source times
+    ///     about 3e-8 s apart. That time error is far inside the imperceptible time tier (owner ruling 2026-09-27: the
+    ///     engine's Float32 jitter is not reproduced while it is imperceptible), so the export draws the spike on the ideal
+    ///     affine time instead of reproducing each step, as it did before the ruling (the Part B port gives 33 held steps
+    ///     then, none now). The reported time error is one such step, and the reported value error, the spike's derivative
+    ///     hull times that step, covers every sampled difference from the engine. The feature itself survives: the export
+    ///     keeps the authored peak and is back at zero where the engine is.
+    /// </remarks>
     [Fact]
     public void NarrowFeatureUsesCurveSensitivePrecision()
     {
@@ -97,6 +101,7 @@ public sealed class ModelGltfClockPrecisionBoundaryTests
             source.Value(track.Map(clip.Map(instant)), false, expected);
             Assert.InRange(Math.Abs(actual[0] - expected[0]), 0, tier.ValueError + 1e-6);
         }
+
         Assert.InRange(lowered.Values.Max(), 1 - 1e-6, 1 + 1e-6);
         playback.Value(2e-7f, false, actual);
         Assert.InRange(actual[0], -1e-6, 1e-6);
@@ -123,13 +128,15 @@ public sealed class ModelGltfClockPrecisionBoundaryTests
         foreach (var key in times)
         {
             var middle = frequency > 0 ? key : 1 - key;
-            foreach (var instant in new[] { MathF.Max(0, MathF.BitDecrement(middle)), middle, MathF.Min(1, MathF.BitIncrement(middle)) })
+            foreach (var instant in new[]
+                         { MathF.Max(0, MathF.BitDecrement(middle)), middle, MathF.Min(1, MathF.BitIncrement(middle)) })
             {
                 playback.Value(instant, false, actual);
                 source.Value(track.Map(clip.Map(instant)), false, expected);
                 Assert.Equal(expected[0], actual[0]);
             }
         }
+
         Assert.InRange(lowered.Times.Length, 1, times.Length + 1);
     }
 
@@ -147,6 +154,6 @@ public sealed class ModelGltfClockPrecisionBoundaryTests
 
         // Both fixtures remain within this x=t curve; no endpoint extrapolation is involved.
         var expected = track.Map(clip.Map(seconds));
-        Assert.Equal((double)expected, actual[0], 6);
+        Assert.Equal(expected, actual[0], 6);
     }
 }

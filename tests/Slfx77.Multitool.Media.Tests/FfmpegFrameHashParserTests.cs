@@ -13,8 +13,10 @@ public sealed class FfmpegFrameHashParserTests
         var headers = new List<FfmpegFrameHashHeader>();
         var packets = new List<FfmpegFrameHashPacket>();
         var parser = Create(headers, packets);
-        var transcript = "Ordinary native diagnostic\n" + FfmpegFrameHashFixture.VideoHeader.Replace("\n", "\r\n", StringComparison.Ordinal) +
-            FfmpegFrameHashFixture.RedPacket + "[decoder @ 123] diagnostic retained by process owner\n" + FfmpegFrameHashFixture.BluePacket;
+        var transcript = "Ordinary native diagnostic\n" +
+                         FfmpegFrameHashFixture.VideoHeader.Replace("\n", "\r\n", StringComparison.Ordinal) +
+                         FfmpegFrameHashFixture.RedPacket + "[decoder @ 123] diagnostic retained by process owner\n" +
+                         FfmpegFrameHashFixture.BluePacket;
         for (var index = 0; index < transcript.Length; index++)
             await parser.AppendAsync(transcript.AsMemory(index, 1), TestContext.Current.CancellationToken);
         parser.Complete();
@@ -33,8 +35,8 @@ public sealed class FfmpegFrameHashParserTests
         Assert.Equal(TimeSpan.FromMilliseconds(100), packets[1].GetPresentationTime());
         Assert.Equal(TimeSpan.FromMilliseconds(700), packets[1].GetDuration());
         Assert.Equal(TimeSpan.FromMilliseconds(800), packets[1].GetEndTime());
-        packets[0].VerifyPayload(FfmpegFrameHashFixture.Pixels(red: true));
-        packets[1].VerifyPayload(FfmpegFrameHashFixture.Pixels(red: false));
+        packets[0].VerifyPayload(FfmpegFrameHashFixture.Pixels(true));
+        packets[1].VerifyPayload(FfmpegFrameHashFixture.Pixels(false));
     }
 
     /// <summary>Float PCM metadata retains its sample rate and layout without guessing a channel count.</summary>
@@ -45,7 +47,8 @@ public sealed class FfmpegFrameHashParserTests
         var packets = new List<FfmpegFrameHashPacket>();
         var parser = Create(headers, packets);
         await parser.AppendAsync((FfmpegFrameHashFixture.AudioHeader +
-            "0, 0, 0, 80, 320, 66c5914575c08cc81b12ffc5b113274cad436b7dc188f40d3fa2be26715310bc\n").AsMemory(),
+                                  "0, 0, 0, 80, 320, 66c5914575c08cc81b12ffc5b113274cad436b7dc188f40d3fa2be26715310bc\n")
+            .AsMemory(),
             TestContext.Current.CancellationToken);
         parser.Complete();
         var header = Assert.Single(headers);
@@ -81,7 +84,8 @@ public sealed class FfmpegFrameHashParserTests
         var packets = new List<FfmpegFrameHashPacket>();
         var parser = Create(headers, packets);
         var input = FfmpegFrameHashFixture.VideoHeader.Replace(original, replacement, StringComparison.Ordinal);
-        var failure = await Record.ExceptionAsync(async () => await parser.AppendAsync(input.AsMemory(), TestContext.Current.CancellationToken));
+        var failure = await Record.ExceptionAsync(async () =>
+            await parser.AppendAsync(input.AsMemory(), TestContext.Current.CancellationToken));
         Assert.True(failure is InvalidDataException or NotSupportedException, failure?.ToString());
         Assert.Empty(headers);
         Assert.Empty(packets);
@@ -107,7 +111,8 @@ public sealed class FfmpegFrameHashParserTests
         var parser = Create([], packets);
         await parser.AppendAsync(FfmpegFrameHashFixture.VideoHeader.AsMemory(), TestContext.Current.CancellationToken);
         var input = record.Replace("hash", FfmpegFrameHashFixture.RedHash, StringComparison.Ordinal) + "\n";
-        var failure = await Record.ExceptionAsync(async () => await parser.AppendAsync(input.AsMemory(), TestContext.Current.CancellationToken));
+        var failure = await Record.ExceptionAsync(async () =>
+            await parser.AppendAsync(input.AsMemory(), TestContext.Current.CancellationToken));
         Assert.True(failure is InvalidDataException or NotSupportedException, failure?.ToString());
         Assert.Empty(packets);
     }
@@ -116,13 +121,15 @@ public sealed class FfmpegFrameHashParserTests
     [Fact]
     public async Task OversizedAndIncompleteLinesFailWithoutPublication()
     {
-        var parser = Create([], [], maximumLineCharacters: 128);
+        var parser = Create([], [], 128);
         await parser.AppendAsync(new string('x', 128).AsMemory(), TestContext.Current.CancellationToken);
-        await Assert.ThrowsAsync<InvalidDataException>(async () => await parser.AppendAsync("x".AsMemory(), TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<InvalidDataException>(async () =>
+            await parser.AppendAsync("x".AsMemory(), TestContext.Current.CancellationToken));
         var missing = Create([], []);
         Assert.Throws<InvalidDataException>(missing.Complete);
         var truncated = Create([], []);
-        await truncated.AppendAsync((FfmpegFrameHashFixture.VideoHeader + "0,0").AsMemory(), TestContext.Current.CancellationToken);
+        await truncated.AppendAsync((FfmpegFrameHashFixture.VideoHeader + "0,0").AsMemory(),
+            TestContext.Current.CancellationToken);
         Assert.Throws<InvalidDataException>(truncated.Complete);
     }
 
@@ -141,16 +148,23 @@ public sealed class FfmpegFrameHashParserTests
             await never.Task.WaitAsync(token);
         });
         await parser.AppendAsync(FfmpegFrameHashFixture.VideoHeader.AsMemory(), TestContext.Current.CancellationToken);
-        var pending = parser.AppendAsync((FfmpegFrameHashFixture.RedPacket + FfmpegFrameHashFixture.BluePacket).AsMemory(), cancellation.Token).AsTask();
+        var pending = parser
+            .AppendAsync((FfmpegFrameHashFixture.RedPacket + FfmpegFrameHashFixture.BluePacket).AsMemory(),
+                cancellation.Token).AsTask();
         try
         {
             await entered.Task.WaitAsync(TestContext.Current.CancellationToken);
             Assert.False(pending.IsCompleted);
             Assert.Equal(1, calls);
             Assert.Throws<InvalidOperationException>(parser.Complete);
-            await Assert.ThrowsAsync<InvalidOperationException>(async () => await parser.AppendAsync(ReadOnlyMemory<char>.Empty, TestContext.Current.CancellationToken));
+            await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                await parser.AppendAsync(ReadOnlyMemory<char>.Empty, TestContext.Current.CancellationToken));
         }
-        finally { cancellation.Cancel(); }
+        finally
+        {
+            cancellation.Cancel();
+        }
+
         var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await pending);
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         Assert.Equal(1, calls);
@@ -162,14 +176,19 @@ public sealed class FfmpegFrameHashParserTests
     public async Task ProtocolOrderAndTerminalStateAreEnforced()
     {
         var early = Create([], []);
-        await Assert.ThrowsAsync<InvalidDataException>(async () => await early.AppendAsync(FfmpegFrameHashFixture.RedPacket.AsMemory(), TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<InvalidDataException>(async () =>
+            await early.AppendAsync(FfmpegFrameHashFixture.RedPacket.AsMemory(),
+                TestContext.Current.CancellationToken));
         var repeated = Create([], []);
-        await repeated.AppendAsync(FfmpegFrameHashFixture.VideoHeader.AsMemory(), TestContext.Current.CancellationToken);
-        await Assert.ThrowsAsync<InvalidDataException>(async () => await repeated.AppendAsync("#hash: SHA256\n".AsMemory(), TestContext.Current.CancellationToken));
+        await repeated.AppendAsync(FfmpegFrameHashFixture.VideoHeader.AsMemory(),
+            TestContext.Current.CancellationToken);
+        await Assert.ThrowsAsync<InvalidDataException>(async () =>
+            await repeated.AppendAsync("#hash: SHA256\n".AsMemory(), TestContext.Current.CancellationToken));
         var done = Create([], []);
         await done.AppendAsync(FfmpegFrameHashFixture.VideoHeader.AsMemory(), TestContext.Current.CancellationToken);
         done.Complete();
-        await Assert.ThrowsAsync<InvalidOperationException>(async () => await done.AppendAsync(FfmpegFrameHashFixture.RedPacket.AsMemory(), TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+            await done.AppendAsync(FfmpegFrameHashFixture.RedPacket.AsMemory(), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Creates bounded synchronous collectors without replacing the production parser.</summary>
@@ -177,8 +196,20 @@ public sealed class FfmpegFrameHashParserTests
     /// <param name="packets">Receives packet associations.</param>
     /// <param name="maximumLineCharacters">The fixed parser line bound.</param>
     /// <returns>A new production parser with no external process.</returns>
-    private static FfmpegFrameHashParser Create(List<FfmpegFrameHashHeader> headers, List<FfmpegFrameHashPacket> packets,
-        int maximumLineCharacters = 4096) => new(1024 * 1024,
-        (header, _) => { headers.Add(header); return ValueTask.CompletedTask; },
-        (packet, _) => { packets.Add(packet); return ValueTask.CompletedTask; }, maximumLineCharacters);
+    private static FfmpegFrameHashParser Create(List<FfmpegFrameHashHeader> headers,
+        List<FfmpegFrameHashPacket> packets,
+        int maximumLineCharacters = 4096)
+    {
+        return new FfmpegFrameHashParser(1024 * 1024,
+            (header, _) =>
+            {
+                headers.Add(header);
+                return ValueTask.CompletedTask;
+            },
+            (packet, _) =>
+            {
+                packets.Add(packet);
+                return ValueTask.CompletedTask;
+            }, maximumLineCharacters);
+    }
 }

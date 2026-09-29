@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Runtime.CompilerServices;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Models.Sources;
@@ -7,12 +8,14 @@ using Slfx77.Multitool.Core.Operations;
 namespace Slfx77.Multitool.Media.Blender.Operations;
 
 /// <summary>Reads one model under the shared lifetime and memory policy, then atomically publishes its Blender package.</summary>
-/// <remarks>Package preflight never discovers or runs Blender. Source and companion owners remain borrowed;
-/// parsing, source-image preparation, package writing and ordered retirement share one admitted lifetime.</remarks>
+/// <remarks>
+///     Package preflight never discovers or runs Blender. Source and companion owners remain borrowed;
+///     parsing, source-image preparation, package writing and ordered retirement share one admitted lifetime.
+/// </remarks>
 public sealed class ModelPackageOperation : IExecutableOperation<ModelPackageRequest, ModelPackageResult>
 {
-    private readonly ModelSourceRegistry _readers;
     private readonly ModelMemoryGate _memory;
+    private readonly ModelSourceRegistry _readers;
     private readonly TimeProvider _timeProvider;
     private readonly ConditionalWeakTable<IModelReadCacheScope, object> _usedCaches = new();
     private readonly ModelBlendWriter _writer = new();
@@ -37,7 +40,8 @@ public sealed class ModelPackageOperation : IExecutableOperation<ModelPackageReq
     /// <returns>Publication evidence and independent source, memory and cleanup accounting.</returns>
     /// <exception cref="InvalidOperationException">This operation already has an active input.</exception>
     /// <exception cref="OperationCanceledException">Cancellation was requested before execution began.</exception>
-    public Task<ModelPackageResult> ExecuteAsync(ModelPackageRequest request, CancellationToken cancellationToken = default)
+    public Task<ModelPackageResult> ExecuteAsync(ModelPackageRequest request,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
@@ -45,13 +49,20 @@ public sealed class ModelPackageOperation : IExecutableOperation<ModelPackageReq
             throw new InvalidOperationException("This model package operation already has an active input.");
         return Task.Run(async () =>
         {
-            try { return await PackageAsync(request, cancellationToken).ConfigureAwait(false); }
-            finally { Volatile.Write(ref _running, 0); }
+            try
+            {
+                return await PackageAsync(request, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                Volatile.Write(ref _running, 0);
+            }
         }, CancellationToken.None);
     }
 
     /// <summary>Validates tool-free options and recognizes content before admitting the complete read.</summary>
-    private async Task<ModelPackageResult> PackageAsync(ModelPackageRequest request, CancellationToken cancellationToken)
+    private async Task<ModelPackageResult> PackageAsync(ModelPackageRequest request,
+        CancellationToken cancellationToken)
     {
         var started = _timeProvider.GetTimestamp();
         try
@@ -60,38 +71,48 @@ public sealed class ModelPackageOperation : IExecutableOperation<ModelPackageReq
             if (Directory.Exists(request.OutputPath))
                 throw new IOException("The model package destination is an existing directory.");
             if (!request.Options.Overwrite && File.Exists(request.OutputPath))
-                return new(request.Input, ModelItemOutcome.Skipped, request.OutputPath,
+                return new ModelPackageResult(request.Input, ModelItemOutcome.Skipped, request.OutputPath,
                     elapsed: _timeProvider.GetElapsedTime(started), reason: "The planned output already exists.");
-            var candidate = await ModelSourceCandidate.CreateAsync(request.Input.Source, cancellationToken).ConfigureAwait(false);
+            var candidate = await ModelSourceCandidate.CreateAsync(request.Input.Source, cancellationToken)
+                .ConfigureAwait(false);
             var selection = _readers.Probe(candidate, cancellationToken);
             if (selection.Kind == ModelSourceSelectionKind.NotAModel)
-                return new(request.Input, ModelItemOutcome.NotAModel, request.OutputPath,
-                    elapsed: _timeProvider.GetElapsedTime(started), reason: "No registered reader recognized this content.");
+                return new ModelPackageResult(request.Input, ModelItemOutcome.NotAModel, request.OutputPath,
+                    elapsed: _timeProvider.GetElapsedTime(started),
+                    reason: "No registered reader recognized this content.");
             if (selection.Kind == ModelSourceSelectionKind.Ambiguous)
-                return new(request.Input, ModelItemOutcome.Failed, request.OutputPath,
-                    elapsed: _timeProvider.GetElapsedTime(started), reason: "Multiple readers recognized this content: " +
-                        string.Join(", ", selection.Matches.Select(match => match.FormatId)));
+                return new ModelPackageResult(request.Input, ModelItemOutcome.Failed, request.OutputPath,
+                    elapsed: _timeProvider.GetElapsedTime(started),
+                    reason: "Multiple readers recognized this content: " +
+                            string.Join(", ", selection.Matches.Select(match => match.FormatId)));
             if (selection.Kind == ModelSourceSelectionKind.Unsupported || selection.Reader is not { } reader)
-                return new(request.Input, ModelItemOutcome.Unsupported, request.OutputPath,
+                return new ModelPackageResult(request.Input, ModelItemOutcome.Unsupported, request.OutputPath,
                     elapsed: _timeProvider.GetElapsedTime(started), reason: selection.Matches[0].Result.Reason);
             cancellationToken.ThrowIfCancellationRequested();
-            var estimate = request.EstimateMemory(request.Input) ?? throw new InvalidDataException("The adapter returned no memory estimate.");
+            var estimate = request.EstimateMemory(request.Input) ??
+                           throw new InvalidDataException("The adapter returned no memory estimate.");
             if (request.Input.Source.Length is { } length && estimate.SourceBytes < length)
                 throw new InvalidDataException("The model memory estimate is smaller than the declared source length.");
             var run = await _memory.RunAsync(estimate,
-                token => ReadAndPackageAsync(request, reader, environment, token), cancellationToken).ConfigureAwait(false);
+                    token => ReadAndPackageAsync(request, reader, environment, token), cancellationToken)
+                .ConfigureAwait(false);
             return Complete(request, run, started);
         }
         catch (Exception error) when (IsOrdinaryFailure(error))
         {
-            return new(request.Input, error is OperationCanceledException && cancellationToken.IsCancellationRequested
-                ? ModelItemOutcome.Canceled : error is NotSupportedException ? ModelItemOutcome.Unsupported : ModelItemOutcome.Failed,
+            return new ModelPackageResult(request.Input,
+                error is OperationCanceledException && cancellationToken.IsCancellationRequested
+                    ? ModelItemOutcome.Canceled
+                    : error is NotSupportedException
+                        ? ModelItemOutcome.Unsupported
+                        : ModelItemOutcome.Failed,
                 request.OutputPath, elapsed: _timeProvider.GetElapsedTime(started), reason: error.Message);
         }
     }
 
     /// <summary>Preserves published output when cancellation, watchdog pressure or monitor failure arrives during retirement.</summary>
-    private ModelPackageResult Complete(ModelPackageRequest request, ModelMemoryRunResult<ModelPackageResult> run, long started)
+    private ModelPackageResult Complete(ModelPackageRequest request, ModelMemoryRunResult<ModelPackageResult> run,
+        long started)
     {
         var result = run.Result;
         var outcome = result?.Outcome ?? (run.Canceled ? ModelItemOutcome.Canceled :
@@ -114,9 +135,10 @@ public sealed class ModelPackageOperation : IExecutableOperation<ModelPackageReq
             outcome = ModelItemOutcome.Failed;
             reason = Combine(reason, run.Failure.Message);
         }
+
         reason ??= outcome == ModelItemOutcome.Canceled ? "Packaging canceled." :
             result is null ? "Packaging returned no result." : null;
-        return new(request.Input, outcome, request.OutputPath, result?.BytesWritten ?? 0,
+        return new ModelPackageResult(request.Input, outcome, request.OutputPath, result?.BytesWritten ?? 0,
             result?.PlannedFidelity, result?.Coverage, run.Usage, _timeProvider.GetElapsedTime(started), reason,
             cleanup, result?.UnretiredInput, result?.UnretiredCache);
     }
@@ -138,7 +160,8 @@ public sealed class ModelPackageOperation : IExecutableOperation<ModelPackageReq
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!request.Options.Overwrite && File.Exists(request.OutputPath))
-                return new(request.Input, ModelItemOutcome.Skipped, request.OutputPath, reason: BlendOutputCommit.AppearedDuringRun);
+                return new ModelPackageResult(request.Input, ModelItemOutcome.Skipped, request.OutputPath,
+                    reason: BlendOutputCommit.AppearedDuringRun);
             var read = await lifetime.ReadAsync(request.Input.Source, reader, () => request.CreateCache(request.Input),
                 cache => _usedCaches.TryAdd(cache, new object()), request.NativeDetail, request.AppOptions,
                 request.CompanionResolver, ModelReadPurpose.Conversion, cancellationToken).ConfigureAwait(false);
@@ -161,44 +184,66 @@ public sealed class ModelPackageOperation : IExecutableOperation<ModelPackageReq
                 bytesWritten = packageBytes;
                 outcome = ModelItemOutcome.Converted;
             }
-            catch (IOException error) when (ModelCommitClassifier.IsAppearedDuringCommit(error, request.Options.Overwrite))
+            catch (IOException error) when (ModelCommitClassifier.IsAppearedDuringCommit(error,
+                                                request.Options.Overwrite))
             {
                 outcome = ModelItemOutcome.Skipped;
                 reason = BlendOutputCommit.AppearedDuringRun;
             }
         }
-        catch (Exception error) when (IsOrdinaryFailure(error)) { failure = error; }
+        catch (Exception error) when (IsOrdinaryFailure(error))
+        {
+            failure = error;
+        }
         finally
         {
             if (stagedPath is not null)
             {
-                try { File.Delete(stagedPath); }
+                try
+                {
+                    File.Delete(stagedPath);
+                }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-                { stageCleanup = "Could not retire package stage '" + stagedPath + "': " + error.Message; }
+                {
+                    stageCleanup = "Could not retire package stage '" + stagedPath + "': " + error.Message;
+                }
             }
             else if (attemptedPath is not null && File.Exists(attemptedPath))
             {
                 // CreateNew may have collided, so an unsuccessful serializer cannot transfer deletion ownership.
                 stageCleanup = "A package stage remains after failure at '" + attemptedPath +
-                    "'; it was not removed because ownership was not confirmed.";
+                               "'; it was not removed because ownership was not confirmed.";
             }
+
             await lifetime.RetireAsync().ConfigureAwait(false);
         }
+
         if (failure is not null)
         {
             outcome = failure is OperationCanceledException && cancellationToken.IsCancellationRequested
-                ? ModelItemOutcome.Canceled : failure is NotSupportedException ? ModelItemOutcome.Unsupported : ModelItemOutcome.Failed;
+                ? ModelItemOutcome.Canceled
+                : failure is NotSupportedException
+                    ? ModelItemOutcome.Unsupported
+                    : ModelItemOutcome.Failed;
             reason = failure.Message;
         }
-        return new(request.Input, outcome, request.OutputPath, bytesWritten, fidelity, lifetime.Coverage,
+
+        return new ModelPackageResult(request.Input, outcome, request.OutputPath, bytesWritten, fidelity,
+            lifetime.Coverage,
             reason: reason, cleanupFailure: Combine(stageCleanup, lifetime.CleanupFailure),
             unretiredInput: lifetime.UnretiredInput, unretiredCache: lifetime.UnretiredCache);
     }
 
     /// <summary>Combines independent bounded failures without retaining exception objects.</summary>
-    private static string? Combine(string? first, string? second) => ModelPackageResult.Bound(
-        first is null ? second : second is null ? first : first + "; " + second);
+    private static string? Combine(string? first, string? second)
+    {
+        return ModelPackageResult.Bound(
+            first is null ? second : second is null ? first : first + "; " + second);
+    }
 
     /// <summary>Leaves exhausted-memory and process-corrupting faults outside ordinary package accounting.</summary>
-    private static bool IsOrdinaryFailure(Exception error) => error is not (OutOfMemoryException or StackOverflowException or AccessViolationException);
+    private static bool IsOrdinaryFailure(Exception error)
+    {
+        return error is not (OutOfMemoryException or StackOverflowException or AccessViolationException);
+    }
 }

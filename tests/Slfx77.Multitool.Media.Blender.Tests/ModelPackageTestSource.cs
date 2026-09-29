@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Runtime.CompilerServices;
 using Slfx77.Multitool.Core.Assets;
 using Slfx77.Multitool.Core.Models.Sources;
@@ -10,31 +11,29 @@ internal sealed class ModelPackageTestSource : IAssetSource
 {
     private readonly Dictionary<AssetReference, byte[]> _payloads = new();
 
-    /// <summary>The stable source identity.</summary>
-    public string Id => "package-fixture";
-    /// <summary>A label that must never be treated as a physical path.</summary>
-    public string DisplayName => "Borrowed package fixture";
-    /// <summary>The exact virtual-path comparer.</summary>
-    public StringComparer PathComparer => StringComparer.Ordinal;
     /// <summary>The ordered source/cache lifetime observations.</summary>
     internal List<string> Events { get; } = [];
+
     /// <summary>The original references supplied to every probe and full open.</summary>
     internal List<AssetReference> Opened { get; } = [];
+
     /// <summary>Every owned stream opened by an operation.</summary>
     internal List<ModelPackageTestStream> Streams { get; } = [];
+
     /// <summary>The caller's source retirement count.</summary>
     internal int DisposeCalls { get; private set; }
+
     /// <summary>An optional failure for each full-input retirement; bounded recognition is unaffected.</summary>
     internal Exception? FullInputDisposeFailure { get; set; }
 
-    /// <summary>Adds an independently identified occurrence without accessing disk.</summary>
-    internal ModelSourceItem Add(string path = "model.nif", string occurrence = "entry:7", byte[]? bytes = null)
-    {
-        var reference = new AssetReference(Id, path, occurrence);
-        var payload = bytes?.ToArray() ?? "MDL1"u8.ToArray();
-        _payloads.Add(reference, payload);
-        return new(this, new AssetEntry(reference, payload.Length, Provenance: occurrence));
-    }
+    /// <summary>The stable source identity.</summary>
+    public string Id => "package-fixture";
+
+    /// <summary>A label that must never be treated as a physical path.</summary>
+    public string DisplayName => "Borrowed package fixture";
+
+    /// <summary>The exact virtual-path comparer.</summary>
+    public StringComparer PathComparer => StringComparer.Ordinal;
 
     /// <summary>Enumerates metadata only.</summary>
     public async IAsyncEnumerable<AssetEntry> EnumerateAsync(string? prefix = null,
@@ -46,6 +45,7 @@ internal sealed class ModelPackageTestSource : IAssetSource
             if (AssetPath.IsWithin(reference.Path, prefix ?? "", PathComparer))
                 yield return new AssetEntry(reference, payload.Length);
         }
+
         await Task.CompletedTask;
     }
 
@@ -70,5 +70,14 @@ internal sealed class ModelPackageTestSource : IAssetSource
         DisposeCalls++;
         Events.Add("source");
         return ValueTask.CompletedTask;
+    }
+
+    /// <summary>Adds an independently identified occurrence without accessing disk.</summary>
+    internal ModelSourceItem Add(string path = "model.nif", string occurrence = "entry:7", byte[]? bytes = null)
+    {
+        var reference = new AssetReference(Id, path, occurrence);
+        var payload = bytes?.ToArray() ?? "MDL1"u8.ToArray();
+        _payloads.Add(reference, payload);
+        return new ModelSourceItem(this, new AssetEntry(reference, payload.Length, Provenance: occurrence));
     }
 }

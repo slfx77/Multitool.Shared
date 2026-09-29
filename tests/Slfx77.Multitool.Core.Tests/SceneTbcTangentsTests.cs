@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Xunit;
 
@@ -14,7 +15,10 @@ public sealed class SceneTbcTangentsTests
     private static readonly float[] EndBoundary = [-4, 8, 6];
     private static readonly float[] PreservedOutput = [41, 42];
 
-    /// <summary>Named continuity and bias affect the measured incoming formula distinctly, with separate unequal-interval scales.</summary>
+    /// <summary>
+    ///     Named continuity and bias affect the measured incoming formula distinctly, with separate unequal-interval
+    ///     scales.
+    /// </summary>
     [Fact]
     public void InteriorTangentsUseNamedParametersAndUnequalIntervalAdjustment()
     {
@@ -25,7 +29,7 @@ public sealed class SceneTbcTangentsTests
             TestContext.Current.CancellationToken);
         Assert.Equal(7.96875f, actual.Incoming);
         Assert.Equal(3.09375f, actual.Outgoing);
-        parameters[1] = new(0, -.25f, .5f);
+        parameters[1] = new SceneTbcParameters(0, -.25f, .5f);
         var swapped = SceneTbcTangents.GetComponent(times, values, 1, parameters, null, 1, 0,
             TestContext.Current.CancellationToken);
         Assert.Equal(6.09375f, swapped.Incoming);
@@ -46,7 +50,8 @@ public sealed class SceneTbcTangentsTests
         var outgoing = new float[6];
         incoming[5] = 17;
         outgoing[5] = 23;
-        SceneTbcTangents.Get(times, values, 5, parameters, null, 1, incoming, outgoing, TestContext.Current.CancellationToken);
+        SceneTbcTangents.Get(times, values, 5, parameters, null, 1, incoming, outgoing,
+            TestContext.Current.CancellationToken);
         for (var component = 0; component < 5; component++)
         {
             var difference = values[10 + component] - values[component];
@@ -57,11 +62,15 @@ public sealed class SceneTbcTangentsTests
             Assert.Equal(incoming[component], scalar.Incoming);
             Assert.Equal(outgoing[component], scalar.Outgoing);
         }
+
         Assert.Equal(17, incoming[5]);
         Assert.Equal(23, outgoing[5]);
     }
 
-    /// <summary>Boundary vectors are independently owned and used directly; unused boundary sides are zero without time rescaling.</summary>
+    /// <summary>
+    ///     Boundary vectors are independently owned and used directly; unused boundary sides are zero without time
+    ///     rescaling.
+    /// </summary>
     [Fact]
     public void ExplicitBoundariesOwnTheirValuesAndDoNotGuessNeighbors()
     {
@@ -75,10 +84,12 @@ public sealed class SceneTbcTangentsTests
         SceneTbcParameters[] parameters = [new(2, 3, -4), Neutral, new(-5, 6, 7)];
         var incoming = new float[3];
         var outgoing = new float[3];
-        SceneTbcTangents.Get(times, values, 3, parameters, endpoints, 0, incoming, outgoing, TestContext.Current.CancellationToken);
+        SceneTbcTangents.Get(times, values, 3, parameters, endpoints, 0, incoming, outgoing,
+            TestContext.Current.CancellationToken);
         Assert.All(incoming, static value => Assert.Equal(0, value));
         Assert.Equal(StartBoundary, outgoing);
-        SceneTbcTangents.Get(times, values, 3, parameters, endpoints, 2, incoming, outgoing, TestContext.Current.CancellationToken);
+        SceneTbcTangents.Get(times, values, 3, parameters, endpoints, 2, incoming, outgoing,
+            TestContext.Current.CancellationToken);
         Assert.Equal(EndBoundary, incoming);
         Assert.All(outgoing, static value => Assert.Equal(0, value));
         Assert.Equal(StartBoundary, endpoints.StartOutgoing);
@@ -93,7 +104,7 @@ public sealed class SceneTbcTangentsTests
     {
         float[] incoming = [41, 42];
         float[] outgoing = [41, 42];
-        SceneTbcTangents.Get([-17], [6, -3], 2, [new(2, -4, 8)], null, 0, incoming, outgoing,
+        SceneTbcTangents.Get([-17], [6, -3], 2, [new SceneTbcParameters(2, -4, 8)], null, 0, incoming, outgoing,
             TestContext.Current.CancellationToken);
         Assert.All(incoming, static value => Assert.Equal(0, value));
         Assert.All(outgoing, static value => Assert.Equal(0, value));
@@ -119,7 +130,10 @@ public sealed class SceneTbcTangentsTests
             TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Finite named parameters preserve their original range and signed zero; invalid boundary payloads fail explicitly.</summary>
+    /// <summary>
+    ///     Finite named parameters preserve their original range and signed zero; invalid boundary payloads fail
+    ///     explicitly.
+    /// </summary>
     [Fact]
     public void ParametersAndBoundariesRejectOnlyInvalidNumericPayloads()
     {
@@ -135,6 +149,7 @@ public sealed class SceneTbcTangentsTests
             Assert.Throws<ArgumentException>(() => new SceneTbcEndpointTangents([invalid], [0]));
             Assert.Throws<ArgumentException>(() => new SceneTbcEndpointTangents([0], [invalid]));
         }
+
         Assert.Throws<ArgumentException>(() => new SceneTbcEndpointTangents([], []));
         Assert.Throws<ArgumentException>(() => new SceneTbcEndpointTangents([0], [0, 1]));
         Assert.Throws<ArgumentNullException>(() => new SceneTbcEndpointTangents(null!, [0]));
@@ -148,7 +163,8 @@ public sealed class SceneTbcTangentsTests
             [Neutral, Neutral, Neutral], null, 1, 0, TestContext.Current.CancellationToken);
         Assert.Equal((2f, 2f), actual);
         Assert.Throws<ArithmeticException>(() => SceneTbcTangents.GetComponent([0, 1, 2], [-2, 0, 2], 1,
-            [Neutral, new(float.MinValue, 0, 0), Neutral], null, 1, 0, TestContext.Current.CancellationToken));
+            [Neutral, new SceneTbcParameters(float.MinValue, 0, 0), Neutral], null, 1, 0,
+            TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() => SceneTbcTangents.GetComponent([0, 0, 1], [0, 1, 2], 1,
             [Neutral, Neutral, Neutral], null, 1, 0, TestContext.Current.CancellationToken));
     }
@@ -177,13 +193,15 @@ public sealed class SceneTbcTangentsTests
         SceneTbcParameters[] parameters = [Neutral, Neutral, Neutral];
         Assert.Throws<OperationCanceledException>(() => SceneTbcTangents.Get(times, values, 2, parameters, null, 1,
             incoming, outgoing, new CancellationToken(true)));
-        Assert.Throws<OperationCanceledException>(() => SceneTbcTangents.GetComponent(times, values, 2, parameters, null, 1,
+        Assert.Throws<OperationCanceledException>(() => SceneTbcTangents.GetComponent(times, values, 2, parameters,
+            null, 1,
             0, new CancellationToken(true)));
         Assert.Throws<ArgumentException>(() => SceneTbcTangents.Get(times, values, 2, parameters, null, 1,
             incoming, incoming, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() => SceneTbcTangents.Get(times, values, 2, parameters, null, 1,
             incoming.AsSpan(0, 1), outgoing, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneTbcTangents.GetComponent(times, values, 2, parameters, null, 1,
+        Assert.Throws<ArgumentOutOfRangeException>(() => SceneTbcTangents.GetComponent(times, values, 2, parameters,
+            null, 1,
             2, TestContext.Current.CancellationToken));
         Assert.Equal(PreservedOutput, incoming);
         Assert.Equal(PreservedOutput, outgoing);

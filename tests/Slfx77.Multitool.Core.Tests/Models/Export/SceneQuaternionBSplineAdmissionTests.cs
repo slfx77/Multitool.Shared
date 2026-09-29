@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
@@ -27,20 +28,27 @@ public sealed class SceneQuaternionBSplineAdmissionTests
         Assert.Equal(controls, curve.ControlPoints);
     }
 
-    /// <summary>The full raw cubic polynomial retains varying amplitude while its normalized output meets the angular certificate.</summary>
+    /// <summary>
+    ///     The full raw cubic polynomial retains varying amplitude while its normalized output meets the angular
+    ///     certificate.
+    /// </summary>
     [Fact]
     public void CubicNonunitComponentsHaveContinuousAngularAdmission()
     {
-        float[] controls = [-1, .2f, 0, 2, 1.5f, -.7f, .4f, 3,
-            -.2f, 1.2f, -.6f, 1.5f, .8f, -.3f, .2f, 2.5f];
+        float[] controls =
+        [
+            -1, .2f, 0, 2, 1.5f, -.7f, .4f, 3,
+            -.2f, 1.2f, -.6f, 1.5f, .8f, -.3f, .2f, 2.5f
+        ];
         var curve = new SceneBSplineCurve(3, 4, 0, 1, controls);
         var numeric = SceneBSplineComponentConversion.Analyze(curve, TestContext.Current.CancellationToken);
         var analysis = Analyze(curve, numeric.Error);
         var result = SceneBSplineComponentConversion.Lower(curve, TestContext.Current.CancellationToken);
         Assert.Equal(SceneInterpolation.CubicSpline, result.Interpolation);
         Assert.InRange(analysis.MinimumNorm, 1.49, 2);
-        Assert.InRange(analysis.MaximumAngularErrorDegrees, 0, SceneQuaternionBSplineAdmission.MaximumAngularErrorDegrees);
-        Assert.Equal(new float[] { -1, .2f, 0, 2 }, result.Values[4..8]);
+        Assert.InRange(analysis.MaximumAngularErrorDegrees, 0,
+            SceneQuaternionBSplineAdmission.MaximumAngularErrorDegrees);
+        Assert.Equal(new[] { -1, .2f, 0, 2 }, result.Values[4..8]);
         Assert.Equal(controls, curve.ControlPoints);
         foreach (var amount in new[] { 0d, .001, .0625, .193, .5, .713, .9375, .999, 1 })
         {
@@ -52,7 +60,10 @@ public sealed class SceneQuaternionBSplineAdmissionTests
         }
     }
 
-    /// <summary>An origin-containing control box is not a zero test; analytic subdivision admits a curve going around the origin.</summary>
+    /// <summary>
+    ///     An origin-containing control box is not a zero test; analytic subdivision admits a curve going around the
+    ///     origin.
+    /// </summary>
     [Fact]
     public void SubdivisionProvesNonzeroLoopWithoutChangingItsSigns()
     {
@@ -70,7 +81,10 @@ public sealed class SceneQuaternionBSplineAdmissionTests
         Assert.Equal(controls, curve.ControlPoints);
     }
 
-    /// <summary>Signed-short minimum and negative quantization retain the original Float32 decoder rather than normalized controls.</summary>
+    /// <summary>
+    ///     Signed-short minimum and negative quantization retain the original Float32 decoder rather than normalized
+    ///     controls.
+    /// </summary>
     [Fact]
     public void CompactControlsPreserveDecoderAndAmplitude()
     {
@@ -87,7 +101,10 @@ public sealed class SceneQuaternionBSplineAdmissionTests
         Assert.Equal(controls, curve.QuantizedControlPoints);
     }
 
-    /// <summary>Zero crossings between ordinary observation times and a tangent zero both refuse without optimistic sample-grid admission.</summary>
+    /// <summary>
+    ///     Zero crossings between ordinary observation times and a tangent zero both refuse without optimistic
+    ///     sample-grid admission.
+    /// </summary>
     [Fact]
     public void InteriorCrossingAndTangencyRefuseEvenWhenEndpointsAreNonzero()
     {
@@ -115,7 +132,10 @@ public sealed class SceneQuaternionBSplineAdmissionTests
         Assert.True(withAdditionalStorage.MaximumAngularErrorDegrees > numericOnly.MaximumAngularErrorDegrees);
     }
 
-    /// <summary>Norm proofs cover the finite Float32 magnitude domain without imposing an application-specific unit-amplitude rule.</summary>
+    /// <summary>
+    ///     Norm proofs cover the finite Float32 magnitude domain without imposing an application-specific unit-amplitude
+    ///     rule.
+    /// </summary>
     [Fact]
     public void ExtremeFiniteHeldAmplitudesRemainRaw()
     {
@@ -139,35 +159,48 @@ public sealed class SceneQuaternionBSplineAdmissionTests
         foreach (var error in new[] { -1d, double.NaN, double.PositiveInfinity })
             Assert.Throws<ArgumentOutOfRangeException>(() => Analyze(curve, error));
         Assert.Throws<NotSupportedException>(() => Analyze(new SceneBSplineCurve(1, 3, 0, 1, [0, 0, 1, 0, 1, 0]), 0));
-        Assert.Throws<OperationCanceledException>(() => SceneQuaternionBSplineAdmission.Analyze(curve, 0, new CancellationToken(true)));
+        Assert.Throws<OperationCanceledException>(() =>
+            SceneQuaternionBSplineAdmission.Analyze(curve, 0, new CancellationToken(true)));
     }
 
     /// <summary>Uses the test's cancellation lifetime for normal admission.</summary>
     private static (double MinimumNorm, double MaximumNorm, double MaximumAngularErrorDegrees, int ProofNodeCount)
-        Analyze(SceneBSplineCurve curve, double error) => SceneQuaternionBSplineAdmission.Analyze(curve, error,
+        Analyze(SceneBSplineCurve curve, double error)
+    {
+        return SceneQuaternionBSplineAdmission.Analyze(curve, error,
             TestContext.Current.CancellationToken);
+    }
 
-    /// <summary>Evaluates the original four-control cubic directly in Bernstein form, without the conversion's tangent derivation.</summary>
+    /// <summary>
+    ///     Evaluates the original four-control cubic directly in Bernstein form, without the conversion's tangent
+    ///     derivation.
+    /// </summary>
     private static double[] Bezier(float[] controls, double amount)
     {
         var remaining = 1 - amount;
-        double[] basis = [remaining * remaining * remaining, 3 * remaining * remaining * amount,
-            3 * remaining * amount * amount, amount * amount * amount];
+        double[] basis =
+        [
+            remaining * remaining * remaining, 3 * remaining * remaining * amount,
+            3 * remaining * amount * amount, amount * amount * amount
+        ];
         var result = new double[4];
         for (var point = 0; point < 4; point++)
-            for (var component = 0; component < 4; component++) result[component] += basis[point] * controls[point * 4 + component];
+        for (var component = 0; component < 4; component++)
+            result[component] += basis[point] * controls[point * 4 + component];
         return result;
     }
 
     /// <summary>Evaluates the returned raw component polynomial with independent double Hermite arithmetic.</summary>
-    private static double[] Sample((float[] Times, float[] Values, SceneInterpolation Interpolation) curve, double seconds)
+    private static double[] Sample((float[] Times, float[] Values, SceneInterpolation Interpolation) curve,
+        double seconds)
     {
         var upper = Array.FindIndex(curve.Times, time => time > seconds);
         var lower = upper < 0 ? curve.Times.Length - 1 : Math.Max(0, upper - 1);
         var cubic = curve.Interpolation == SceneInterpolation.CubicSpline;
         var stride = cubic ? 12 : 4;
         var result = new double[4];
-        for (var component = 0; component < 4; component++) result[component] = curve.Values[lower * stride + (cubic ? 4 : 0) + component];
+        for (var component = 0; component < 4; component++)
+            result[component] = curve.Values[lower * stride + (cubic ? 4 : 0) + component];
         if (upper <= 0 || curve.Interpolation == SceneInterpolation.Step) return result;
         var width = (double)curve.Times[upper] - curve.Times[lower];
         var amount = (seconds - curve.Times[lower]) / width;
@@ -181,10 +214,12 @@ public sealed class SceneQuaternionBSplineAdmissionTests
                 var squared = amount * amount;
                 var cubed = squared * amount;
                 result[component] = (2 * cubed - 3 * squared + 1) * first + (-2 * cubed + 3 * squared) * last +
-                    (cubed - 2 * squared + amount) * width * curve.Values[lower * stride + 8 + component] +
-                    (cubed - squared) * width * curve.Values[upper * stride + component];
+                                    (cubed - 2 * squared + amount) * width *
+                                    curve.Values[lower * stride + 8 + component] +
+                                    (cubed - squared) * width * curve.Values[upper * stride + component];
             }
         }
+
         return result;
     }
 
@@ -199,9 +234,13 @@ public sealed class SceneQuaternionBSplineAdmissionTests
             var difference = first[component] / firstNorm - last[component] / lastNorm;
             squared += difference * difference;
         }
+
         return 4 * Math.Asin(Math.Min(1, Math.Sqrt(squared) / 2)) * 180 / Math.PI;
     }
 
     /// <summary>Measures a test vector whose modest magnitude does not require scaled norm arithmetic.</summary>
-    private static double Norm(double[] values) => Math.Sqrt(values.Sum(value => value * value));
+    private static double Norm(double[] values)
+    {
+        return Math.Sqrt(values.Sum(value => value * value));
+    }
 }

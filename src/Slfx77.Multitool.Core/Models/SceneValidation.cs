@@ -8,8 +8,10 @@ public static class SceneValidation
     /// <summary>Rejects unresolved source-material interpretation before a consumer plans or emits a rendered result.</summary>
     /// <param name="document">The complete source document; no material, image or source owner is changed.</param>
     /// <param name="cancellationToken">Cancels before traversal and between materials.</param>
-    /// <remarks>Structure validation intentionally accepts these requirements for inspection. This separate guard
-    /// performs no decoding and does not replace structural validation or renderer-specific capability admission.</remarks>
+    /// <remarks>
+    ///     Structure validation intentionally accepts these requirements for inspection. This separate guard
+    ///     performs no decoding and does not replace structural validation or renderer-specific capability admission.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
     /// <exception cref="OperationCanceledException">Admission was canceled.</exception>
@@ -28,18 +30,27 @@ public static class SceneValidation
 
     /// <summary>Rejects invalid references, topology, transforms, materials and morph timing.</summary>
     /// <remarks>Legacy consumers require relative morph positions and already lowered units and basis.</remarks>
-    public static void Validate(ModelDocument document, CancellationToken cancellationToken = default) =>
-        ValidateCore(document, requireLegacyInterpretation: true, cancellationToken);
+    public static void Validate(ModelDocument document, CancellationToken cancellationToken = default)
+    {
+        ValidateCore(document, true, cancellationToken);
+    }
 
-    /// <summary>Validates source structure and finite numeric domains without lowering topology, attributes or source coordinates.</summary>
+    /// <summary>
+    ///     Validates source structure and finite numeric domains without lowering topology, attributes or source
+    ///     coordinates.
+    /// </summary>
     /// <param name="document">Owned source state; no geometry, units, basis or morph values are changed.</param>
     /// <param name="cancellationToken">Cancellation observed throughout graph and buffer traversal.</param>
-    /// <remarks>This does not establish legacy writer or renderer support. Those consumers must continue calling
-    /// <see cref="Validate"/> after explicit lowering. Raw attribute bits remain uninterpreted, while source colors
-    /// and normal/tangent directions may require range or length conversion before legacy consumption.</remarks>
+    /// <remarks>
+    ///     This does not establish legacy writer or renderer support. Those consumers must continue calling
+    ///     <see cref="Validate" /> after explicit lowering. Raw attribute bits remain uninterpreted, while source colors
+    ///     and normal/tangent directions may require range or length conversion before legacy consumption.
+    /// </remarks>
     /// <exception cref="InvalidDataException">An index, source domain or numeric value is invalid.</exception>
-    public static void ValidateStructure(ModelDocument document, CancellationToken cancellationToken = default) =>
-        ValidateCore(document, requireLegacyInterpretation: false, cancellationToken);
+    public static void ValidateStructure(ModelDocument document, CancellationToken cancellationToken = default)
+    {
+        ValidateCore(document, false, cancellationToken);
+    }
 
     /// <summary>Admits pre-facing geometry and numeric source-property output without claiming rendering or culling support.</summary>
     /// <param name="document">The complete scene whose geometry still requires the existing pose interpretation.</param>
@@ -47,9 +58,11 @@ public static class SceneValidation
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="InvalidDataException">A source domain or required pose interpretation is invalid.</exception>
     /// <exception cref="OperationCanceledException">Validation was canceled.</exception>
-    /// <remarks>This is the same admission used by ScenePoseEvaluator. Typed facing and reflected-face
-    /// declarations are retained for later presentation and renderer checks; acceptance here does not
-    /// establish their renderer or interchange-format support.</remarks>
+    /// <remarks>
+    ///     This is the same admission used by ScenePoseEvaluator. Typed facing and reflected-face
+    ///     declarations are retained for later presentation and renderer checks; acceptance here does not
+    ///     establish their renderer or interchange-format support.
+    /// </remarks>
     public static void ValidatePose(ModelDocument document, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -59,8 +72,9 @@ public static class SceneValidation
             cancellationToken.ThrowIfCancellationRequested();
             properties |= clip.PropertyTracks.Count != 0;
         }
-        ValidateCore(document, requireLegacyInterpretation: true, cancellationToken, properties,
-            retainSourcePresentation: true);
+
+        ValidateCore(document, true, cancellationToken, properties,
+            true);
     }
 
     /// <summary>Shares structural checks while preserving stricter interpretation admission for existing consumers.</summary>
@@ -68,17 +82,23 @@ public static class SceneValidation
     /// <param name="requireLegacyInterpretation">Whether absolute morphs and unlowered coordinates are unsupported.</param>
     /// <param name="cancellationToken">Cancellation checked across graph and buffer domains.</param>
     /// <param name="retainSourceMaterials">Whether numeric property evaluation retains original material/layer declarations.</param>
-    /// <param name="retainSourcePresentation">Whether pre-facing pose sampling retains source facing and culling for a later presentation owner.</param>
-    private static void ValidateCore(ModelDocument document, bool requireLegacyInterpretation, CancellationToken cancellationToken,
+    /// <param name="retainSourcePresentation">
+    ///     Whether pre-facing pose sampling retains source facing and culling for a later
+    ///     presentation owner.
+    /// </param>
+    private static void ValidateCore(ModelDocument document, bool requireLegacyInterpretation,
+        CancellationToken cancellationToken,
         bool retainSourceMaterials = false, bool retainSourcePresentation = false)
     {
         ArgumentNullException.ThrowIfNull(document);
         cancellationToken.ThrowIfCancellationRequested();
-        SceneDocumentMetadataValidation.Validate(document, cancellationToken, requireLegacyInterpretation, retainSourcePresentation);
+        SceneDocumentMetadataValidation.Validate(document, cancellationToken, requireLegacyInterpretation,
+            retainSourcePresentation);
         SceneCameraValidation.Validate(document, cancellationToken);
         RequireIndex(document.DefaultSceneIndex, document.Scenes.Count, "default scene");
         ValidateHierarchy(document, cancellationToken);
-        SceneNodeSourceValidation.Validate(document, requireLegacyInterpretation, cancellationToken, retainSourcePresentation);
+        SceneNodeSourceValidation.Validate(document, requireLegacyInterpretation, cancellationToken,
+            retainSourcePresentation);
         SceneLayerSetValidation.Validate(document, cancellationToken, requireLegacyInterpretation);
         ValidateMaterials(document, requireLegacyInterpretation && !retainSourceMaterials, cancellationToken);
         var targetCounts = new int[document.Meshes.Count];
@@ -90,7 +110,8 @@ public static class SceneValidation
             targetCounts[meshIndex] = mesh.Primitives[0].MorphTargets.Count;
             ValidateRestWeights(mesh.MorphWeights, targetCounts[meshIndex], cancellationToken);
             foreach (var primitive in mesh.Primitives)
-                ValidatePrimitive(primitive, document.Materials, targetCounts[meshIndex], requireLegacyInterpretation, cancellationToken);
+                ValidatePrimitive(primitive, document.Materials, targetCounts[meshIndex], requireLegacyInterpretation,
+                    cancellationToken);
             SceneSourceGeometryValidation.ValidatePointDomains(mesh, cancellationToken);
         }
 
@@ -99,8 +120,10 @@ public static class SceneValidation
             cancellationToken.ThrowIfCancellationRequested();
             if (node.MorphWeights is not null && node.MeshIndex is null)
                 Fail("Node morph defaults require a mesh placement.");
-            ValidateRestWeights(node.MorphWeights, node.MeshIndex is { } mesh ? targetCounts[mesh] : 0, cancellationToken);
+            ValidateRestWeights(node.MorphWeights, node.MeshIndex is { } mesh ? targetCounts[mesh] : 0,
+                cancellationToken);
         }
+
         SceneSkinValidation.Validate(document, cancellationToken, requireLegacyInterpretation);
         SceneAnimationValidation.Validate(document, targetCounts, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
@@ -110,7 +133,8 @@ public static class SceneValidation
     /// <param name="weights">An optional copied rest vector.</param>
     /// <param name="targetCount">The exact mesh-wide target count.</param>
     /// <param name="cancellationToken">Cancellation observed throughout long vectors.</param>
-    private static void ValidateRestWeights(IReadOnlyList<float>? weights, int targetCount, CancellationToken cancellationToken)
+    private static void ValidateRestWeights(IReadOnlyList<float>? weights, int targetCount,
+        CancellationToken cancellationToken)
     {
         if (weights is null) return;
         if (weights.Count != targetCount) Fail("Morph rest weights must match the complete mesh target domain.");
@@ -122,8 +146,10 @@ public static class SceneValidation
     }
 
     /// <summary>Counts triangle instances reachable from any declared scene without double-counting shared roots.</summary>
-    /// <remarks>The document must have passed <see cref="ValidateStructure"/>, <see cref="ValidatePose"/> or
-    /// <see cref="Validate"/> before counting. Counting does not establish presentation or export support.</remarks>
+    /// <remarks>
+    ///     The document must have passed <see cref="ValidateStructure" />, <see cref="ValidatePose" /> or
+    ///     <see cref="Validate" /> before counting. Counting does not establish presentation or export support.
+    /// </remarks>
     public static int CountSceneTriangles(ModelDocument document, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -145,8 +171,10 @@ public static class SceneValidation
                 RequireIndex(mesh, perMesh.Length, "node mesh");
                 count = checked(count + perMesh[mesh]);
             }
+
             foreach (var child in node.Children) pending.Push(child);
         }
+
         return count;
     }
 
@@ -182,20 +210,24 @@ public static class SceneValidation
 
         var ready = new Queue<int>();
         for (var index = 0; index < parents.Length; index++)
-            if (parents[index] == 0) ready.Enqueue(index);
+            if (parents[index] == 0)
+                ready.Enqueue(index);
         var visited = 0;
         while (ready.TryDequeue(out var index))
         {
             cancellationToken.ThrowIfCancellationRequested();
             visited++;
             foreach (var child in document.Nodes[index].Children)
-                if (--parents[child] == 0) ready.Enqueue(child);
+                if (--parents[child] == 0)
+                    ready.Enqueue(child);
         }
+
         if (visited != document.Nodes.Count) Fail("The scene graph contains a cycle.");
     }
 
     /// <summary>Validates encoded-image format, sampling values and material bindings.</summary>
-    private static void ValidateMaterials(ModelDocument document, bool requireLegacyInterpretation, CancellationToken cancellationToken)
+    private static void ValidateMaterials(ModelDocument document, bool requireLegacyInterpretation,
+        CancellationToken cancellationToken)
     {
         SceneImageSourceValidation.Validate(document, requireLegacyInterpretation, cancellationToken);
         foreach (var sampler in document.Samplers)
@@ -204,9 +236,11 @@ public static class SceneValidation
             if (!Enum.IsDefined(sampler.WrapU) || !Enum.IsDefined(sampler.WrapV) ||
                 !Enum.IsDefined(sampler.MinFilter) || !Enum.IsDefined(sampler.MagFilter))
                 Fail("Unknown texture sampling policy.");
-            if (sampler.MagFilter is not (SceneTextureFilter.Automatic or SceneTextureFilter.Nearest or SceneTextureFilter.Linear))
+            if (sampler.MagFilter is not (SceneTextureFilter.Automatic or SceneTextureFilter.Nearest
+                or SceneTextureFilter.Linear))
                 Fail("Magnification cannot use mip-level filtering.");
         }
+
         foreach (var material in document.Materials)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -216,31 +250,40 @@ public static class SceneValidation
                 Fail("Source material values and layers require explicit lowering before legacy material consumption.");
             if (material.Source is { } source)
             {
-                var summary = SceneMaterialSummary.Derive(material.Name, source, material.RenderState, material.ExtrasJson);
+                var summary =
+                    SceneMaterialSummary.Derive(material.Name, source, material.RenderState, material.ExtrasJson);
                 if (!SceneMaterialSummary.Matches(material, summary.Material))
-                    Fail("Portable material fields must agree with the shared derivation of their source values and layers.");
+                    Fail(
+                        "Portable material fields must agree with the shared derivation of their source values and layers.");
                 foreach (var layer in source.Layers)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     RequireBinding(document, layer.Binding, "source material layer");
                 }
             }
-            if (!(requireLegacyInterpretation ? IsUnitColor(material.BaseColor) : IsFinite(material.BaseColor)) || !Enum.IsDefined(material.AlphaMode) ||
+
+            if (!(requireLegacyInterpretation ? IsUnitColor(material.BaseColor) : IsFinite(material.BaseColor)) ||
+                !Enum.IsDefined(material.AlphaMode) ||
                 !float.IsFinite(material.AlphaCutoff) || material.AlphaCutoff is < 0 or > 1)
                 Fail("Materials require finite unit-range colors and valid portable alpha values.");
             if (!Enum.IsDefined(material.LightingModel)) Fail("Unknown scene lighting model.");
-            if (requireLegacyInterpretation && material.LightingModel is not (SceneLightingModel.Lambert or SceneLightingModel.MetallicRoughness))
+            if (requireLegacyInterpretation &&
+                material.LightingModel is not (SceneLightingModel.Lambert or SceneLightingModel.MetallicRoughness))
                 Fail("Source specular lighting models require explicit lowering before legacy consumption.");
             // Unlit export has no lighting channels; preserving incompatible inputs requires an explicit adapter policy.
-            if (requireLegacyInterpretation && material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero ||
-                                  material.EmissiveStrength != 1f || material.SpecularColorFactor != Vector3.One ||
-                                  material.IndexOfRefraction != 1.5f || material.TransmissionFactor != 0))
-                Fail("An unlit material cannot carry lighting maps, active specular color, emission, nondefault emission strength, transmission or index of refraction.");
+            if (requireLegacyInterpretation && material.Unlit &&
+                (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero ||
+                 material.EmissiveStrength != 1f || material.SpecularColorFactor != Vector3.One ||
+                 material.IndexOfRefraction != 1.5f || material.TransmissionFactor != 0))
+                Fail(
+                    "An unlit material cannot carry lighting maps, active specular color, emission, nondefault emission strength, transmission or index of refraction.");
             if (!IsUnitFactor(material.MetallicFactor) || !IsUnitFactor(material.RoughnessFactor)
                                                        || !IsUnitFactor(material.SpecularFactor)
                                                        || !IsUnitFactor(material.OcclusionStrength)
                                                        || !(requireLegacyInterpretation
-                                                           ? IsUnitFactor(material.EmissiveFactor.X) && IsUnitFactor(material.EmissiveFactor.Y) && IsUnitFactor(material.EmissiveFactor.Z)
+                                                           ? IsUnitFactor(material.EmissiveFactor.X) &&
+                                                             IsUnitFactor(material.EmissiveFactor.Y) &&
+                                                             IsUnitFactor(material.EmissiveFactor.Z)
                                                            : IsFinite(material.EmissiveFactor))
                                                        || !float.IsFinite(material.NormalScale))
                 Fail("Material factors require finite values, and unit range where the format defines one.");
@@ -250,7 +293,7 @@ public static class SceneValidation
             if (!float.IsFinite(material.EmissiveStrength) || material.EmissiveStrength < 0)
                 Fail("Emissive strength must be finite and nonnegative.");
             if (!float.IsFinite(material.IndexOfRefraction) ||
-                material.IndexOfRefraction != 0 && material.IndexOfRefraction < 1)
+                (material.IndexOfRefraction != 0 && material.IndexOfRefraction < 1))
                 Fail("Index of refraction must be finite and either zero or at least one.");
             if (!IsUnitFactor(material.TransmissionFactor))
                 Fail("Transmission factor must be finite and within [0,1].");
@@ -271,7 +314,8 @@ public static class SceneValidation
         if (binding is not { } texture) return;
         RequireIndex(texture.ImageIndex, document.Images.Count, role + " image");
         RequireIndex(texture.SamplerIndex, document.Samplers.Count, role + " sampler");
-        if (texture.TextureCoordinateSet < 0) Fail($"Invalid {role} texture-coordinate set {texture.TextureCoordinateSet}.");
+        if (texture.TextureCoordinateSet < 0)
+            Fail($"Invalid {role} texture-coordinate set {texture.TextureCoordinateSet}.");
         if (texture.Transform is { } transform) _ = transform.ToMatrix();
     }
 
@@ -282,7 +326,8 @@ public static class SceneValidation
     }
 
     /// <summary>Checks complete triangle indices and all parallel vertex and morph buffers without deduplication.</summary>
-    private static void ValidatePrimitive(ScenePrimitive primitive, IReadOnlyList<SceneMaterial> materials, int targetCount,
+    private static void ValidatePrimitive(ScenePrimitive primitive, IReadOnlyList<SceneMaterial> materials,
+        int targetCount,
         bool requireLegacyInterpretation, CancellationToken cancellationToken)
     {
         SceneSourceGeometryValidation.Validate(primitive, requireLegacyInterpretation, cancellationToken);
@@ -304,6 +349,7 @@ public static class SceneValidation
                 RequireTextureCoordinates(primitive, layer.Binding);
             }
         }
+
         if (!Enum.IsDefined(primitive.NormalMode)) Fail("Unknown scene normal mode.");
         if (!Enum.IsDefined(primitive.ColorEncoding)) Fail("Unknown vertex color encoding.");
         if (primitive.Vertices.Count == 0 || primitive.Indices.Count == 0 || primitive.Indices.Count % 3 != 0)
@@ -315,6 +361,7 @@ public static class SceneValidation
             if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
             RequireIndex(primitive.Indices[index], primitive.Vertices.Count, "triangle vertex");
         }
+
         for (var index = 0; index < primitive.Vertices.Count; index++)
         {
             if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
@@ -330,6 +377,7 @@ public static class SceneValidation
                 MathF.Abs(vertex.Normal.LengthSquared() - 1) > 0.0001f)
                 Fail("Vertex normals must be unit length within 0.0001 squared-length tolerance.");
         }
+
         foreach (var coordinates in primitive.AdditionalTextureCoordinates)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -343,6 +391,7 @@ public static class SceneValidation
                     Fail("Texture-coordinate sets must be finite.");
             }
         }
+
         if (primitive.Tangents is { } tangents)
         {
             if (tangents.Values.Count != primitive.Vertices.Count)
@@ -364,6 +413,7 @@ public static class SceneValidation
                     Fail("Tangent handedness must be exactly +1 or -1.");
             }
         }
+
         foreach (var target in primitive.MorphTargets)
         {
             if (target.AbsolutePositions is { } absolute)
@@ -372,14 +422,18 @@ public static class SceneValidation
                     Fail("Absolute morph positions cannot be combined with position deltas.");
                 ValidateAbsoluteMorphPositions(absolute, primitive.Vertices.Count, cancellationToken);
                 if (requireLegacyInterpretation)
-                    Fail("Absolute morph positions require explicit lowering before legacy scene validation or pose evaluation.");
+                    Fail(
+                        "Absolute morph positions require explicit lowering before legacy scene validation or pose evaluation.");
             }
             else ValidateMorphDeltas(target.PositionDeltas, primitive.Vertices.Count, cancellationToken);
+
             if (target.NormalDeltas is { } normalDeltas)
             {
-                if (primitive.NormalMode == SceneNormalMode.Flat) Fail("Flat primitives cannot author normal morph deltas without a base normal domain.");
+                if (primitive.NormalMode == SceneNormalMode.Flat)
+                    Fail("Flat primitives cannot author normal morph deltas without a base normal domain.");
                 ValidateMorphDeltas(normalDeltas, primitive.Vertices.Count, cancellationToken);
             }
+
             if (target.TangentDeltas is { } tangentDeltas)
             {
                 if (primitive.Tangents is null) Fail("Tangent morph deltas require an authored base tangent domain.");
@@ -393,8 +447,10 @@ public static class SceneValidation
     /// <param name="binding">An optional already validated material slot.</param>
     private static void RequireTextureCoordinates(ScenePrimitive primitive, SceneTextureBinding? binding)
     {
-        if (binding is { } texture && texture.EffectiveTextureCoordinateSet > primitive.AdditionalTextureCoordinates.Count)
-            Fail($"Texture-coordinate set {texture.EffectiveTextureCoordinateSet} is absent from primitive '{primitive.Name}'.");
+        if (binding is { } texture &&
+            texture.EffectiveTextureCoordinateSet > primitive.AdditionalTextureCoordinates.Count)
+            Fail(
+                $"Texture-coordinate set {texture.EffectiveTextureCoordinateSet} is absent from primitive '{primitive.Name}'.");
     }
 
     /// <summary>Checks absolute source positions without converting them to relative deltas.</summary>
@@ -404,7 +460,8 @@ public static class SceneValidation
     private static void ValidateAbsoluteMorphPositions(IReadOnlyList<Vector3> positions, int vertexCount,
         CancellationToken cancellationToken)
     {
-        if (positions.Count != vertexCount) Fail("Absolute morph positions must match the exact primitive vertex domain.");
+        if (positions.Count != vertexCount)
+            Fail("Absolute morph positions must match the exact primitive vertex domain.");
         for (var index = 0; index < positions.Count; index++)
         {
             if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
@@ -416,7 +473,8 @@ public static class SceneValidation
     /// <param name="deltas">The copied source position, normal or tangent deltas.</param>
     /// <param name="vertexCount">The exact primitive vertex count.</param>
     /// <param name="cancellationToken">Cancellation checked throughout validation.</param>
-    private static void ValidateMorphDeltas(IReadOnlyList<Vector3> deltas, int vertexCount, CancellationToken cancellationToken)
+    private static void ValidateMorphDeltas(IReadOnlyList<Vector3> deltas, int vertexCount,
+        CancellationToken cancellationToken)
     {
         if (deltas.Count != vertexCount) Fail("Morph deltas must match the exact primitive vertex domain.");
         for (var index = 0; index < deltas.Count; index++)
@@ -433,28 +491,39 @@ public static class SceneValidation
     }
 
     /// <summary>Reports invalid normalized data without silently selecting a less strict exporter.</summary>
-    internal static void Fail(string message) => throw new InvalidDataException(message);
+    internal static void Fail(string message)
+    {
+        throw new InvalidDataException(message);
+    }
 
     /// <summary>Checks all vector components without normalization.</summary>
-    internal static bool IsFinite(Vector3 value) =>
-        float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
+    internal static bool IsFinite(Vector3 value)
+    {
+        return float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
+    }
 
     /// <summary>Checks every four-component source value without applying color or tangent interpretation.</summary>
     /// <param name="value">The exact source tuple.</param>
     /// <returns>Whether every component is finite.</returns>
-    private static bool IsFinite(Vector4 value) =>
-        float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z) && float.IsFinite(value.W);
+    private static bool IsFinite(Vector4 value)
+    {
+        return float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z) && float.IsFinite(value.W);
+    }
 
     /// <summary>Checks finite standard glTF color factors without clamping native values.</summary>
-    private static bool IsUnitColor(Vector4 value) =>
-        value.X is >= 0 and <= 1 && value.Y is >= 0 and <= 1 &&
-        value.Z is >= 0 and <= 1 && value.W is >= 0 and <= 1;
+    private static bool IsUnitColor(Vector4 value)
+    {
+        return value.X is >= 0 and <= 1 && value.Y is >= 0 and <= 1 &&
+               value.Z is >= 0 and <= 1 && value.W is >= 0 and <= 1;
+    }
 
     /// <summary>Checks the full authored affine matrix; shear and singular scales are retained.</summary>
-    internal static bool IsFiniteAffine(Matrix4x4 matrix) =>
-        IsFinite(new Vector3(matrix.M11, matrix.M12, matrix.M13)) &&
-        IsFinite(new Vector3(matrix.M21, matrix.M22, matrix.M23)) &&
-        IsFinite(new Vector3(matrix.M31, matrix.M32, matrix.M33)) &&
-        IsFinite(new Vector3(matrix.M41, matrix.M42, matrix.M43)) &&
-        matrix.M14 == 0 && matrix.M24 == 0 && matrix.M34 == 0 && matrix.M44 == 1;
+    internal static bool IsFiniteAffine(Matrix4x4 matrix)
+    {
+        return IsFinite(new Vector3(matrix.M11, matrix.M12, matrix.M13)) &&
+               IsFinite(new Vector3(matrix.M21, matrix.M22, matrix.M23)) &&
+               IsFinite(new Vector3(matrix.M31, matrix.M32, matrix.M33)) &&
+               IsFinite(new Vector3(matrix.M41, matrix.M42, matrix.M43)) &&
+               matrix.M14 == 0 && matrix.M24 == 0 && matrix.M34 == 0 && matrix.M44 == 1;
+    }
 }

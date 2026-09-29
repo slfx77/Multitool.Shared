@@ -4,21 +4,22 @@ namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Owns one decoded session across native bridges with successive track selections or whole scales.</summary>
 /// <remarks>
-/// Created by <c>NativeMediaSession.PresentDecodedAsync</c> when the consumer's factory returns, or retained by
-/// a prepared decoded input until native-session adoption transfers this owner. Disposed on Clear, Replace,
-/// Dispose, source cancellation and any later failure,
-/// never on a re-presentation. Disposal first waits for the retirements of the bridges that read from the session, so no
-/// native request is still draining when the decoder is released, then disposes the session exactly once. Failed
-/// retirement preserves the decoder because its native reader may still own it. Mutate on the
-/// owning preview's dispatcher. Newly authored shared code under the repository root 0BSD license.
+///     Created by <c>NativeMediaSession.PresentDecodedAsync</c> when the consumer's factory returns, or retained by
+///     a prepared decoded input until native-session adoption transfers this owner. Disposed on Clear, Replace,
+///     Dispose, source cancellation and any later failure,
+///     never on a re-presentation. Disposal first waits for the retirements of the bridges that read from the session, so
+///     no
+///     native request is still draining when the decoder is released, then disposes the session exactly once. Failed
+///     retirement preserves the decoder because its native reader may still own it. Mutate on the
+///     owning preview's dispatcher. Newly authored shared code under the repository root 0BSD license.
 /// </remarks>
 internal sealed class NativeDecodedPresentation : IAsyncDisposable
 {
+    private readonly List<Func<Task?>> _deferredRetirements = [];
+    private readonly int _fixedPresentationScale;
     private readonly object _gate = new();
     private readonly List<Task> _retirements = [];
-    private readonly List<Func<Task?>> _deferredRetirements = [];
     private Task? _disposal;
-    private readonly int _fixedPresentationScale;
     private bool _sourceLifetimeBound;
 
     /// <summary>Takes ownership of a session the consumer has just handed over.</summary>
@@ -50,6 +51,7 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(budget.Samples);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(budget.Bytes);
         }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fixedPresentationScale);
         Session = session;
         Options = options;
@@ -82,6 +84,26 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
     /// <summary>The consumer's selected-source lifetime, re-registered by every bridge that presents the session.</summary>
     internal CancellationToken SourceLifetime { get; private set; }
 
+    /// <summary>Closes retirement registration and disposes the session only after all tracked bridges retire successfully.</summary>
+    /// <returns>The same disposal for repeated calls, carrying bridge or session retirement failures without retrying them.</returns>
+    public ValueTask DisposeAsync()
+    {
+        Task[] retirements;
+        Func<Task?>[] deferredRetirements;
+        TaskCompletionSource completion;
+        lock (_gate)
+        {
+            if (_disposal is not null) return new ValueTask(_disposal);
+            completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            _disposal = completion.Task;
+            retirements = [.. _retirements];
+            deferredRetirements = [.. _deferredRetirements];
+        }
+
+        _ = DisposeCoreAsync(retirements, deferredRetirements, completion);
+        return new ValueTask(completion.Task);
+    }
+
     /// <summary>Binds a prepared input's selected-source lifetime exactly once when the native session takes ownership.</summary>
     /// <param name="sourceLifetime">The owning preview's existing source cancellation token, without a new source owner.</param>
     /// <exception cref="InvalidOperationException">The lifetime was already bound, including for an adaptive presentation.</exception>
@@ -90,15 +112,18 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposal is not null, this);
-            if (_sourceLifetimeBound) throw new InvalidOperationException("The decoded presentation lifetime is already bound.");
+            if (_sourceLifetimeBound)
+                throw new InvalidOperationException("The decoded presentation lifetime is already bound.");
             SourceLifetime = sourceLifetime;
             _sourceLifetimeBound = true;
         }
     }
 
     /// <summary>Refreshes selected video geometry after the old bridge drains and a coordinated track seek succeeds.</summary>
-    /// <remarks>This does not seek or read the decoder. The native owner serializes those operations and creates the
-    /// replacement bridge before resuming playback. A prior adaptive plan cannot describe a different track.</remarks>
+    /// <remarks>
+    ///     This does not seek or read the decoder. The native owner serializes those operations and creates the
+    ///     replacement bridge before resuming playback. A prior adaptive plan cannot describe a different track.
+    /// </remarks>
     /// <exception cref="InvalidDataException">The selected video occurrence lacks supported video geometry.</exception>
     internal void UpdateSelectedVideoFormat()
     {
@@ -111,17 +136,21 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
                 var track = Session.Description.Tracks.SingleOrDefault(track =>
                     track.Id == id && track.Kind == DecodedMediaKind.Video);
                 if (track is not { IsSupported: true, Video: { } selected })
-                    throw new InvalidDataException("The selected decoded video track has no supported presentation geometry.");
+                    throw new InvalidDataException(
+                        "The selected decoded video track has no supported presentation geometry.");
                 format = selected;
             }
+
             Format = format;
             Plan = null;
         }
     }
 
     /// <summary>Rejects decoder reuse until every previously registered native reader has retired successfully.</summary>
-    /// <remarks>Call before any replacement seek, including rollback after a failed bridge change. A missing,
-    /// pending, canceled or failed retirement can still own a reader and must never admit concurrent decoder reuse.</remarks>
+    /// <remarks>
+    ///     Call before any replacement seek, including rollback after a failed bridge change. A missing,
+    ///     pending, canceled or failed retirement can still own a reader and must never admit concurrent decoder reuse.
+    /// </remarks>
     /// <exception cref="InvalidOperationException">At least one reader lacks successful retirement evidence.</exception>
     internal void RequireRetiredReaders()
     {
@@ -138,7 +167,8 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
     private static void RequireSuccessfulRetirement(Task? retirement)
     {
         if (retirement?.IsCompletedSuccessfully != true)
-            throw new InvalidOperationException("A decoded reader has not retired successfully.", retirement?.Exception);
+            throw new InvalidOperationException("A decoded reader has not retired successfully.",
+                retirement?.Exception);
     }
 
     /// <summary>Records the retirement of a bridge that read from the session so disposal can wait for it to drain.</summary>
@@ -156,8 +186,10 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
     }
 
     /// <summary>Registers an input before adoption so its eventual disposal remains a prerequisite of decoder release.</summary>
-    /// <param name="getRetirement">Observes the input's disposal task, returning null until disposal starts. This getter
-    /// must neither initiate disposal nor reenter this owner.</param>
+    /// <param name="getRetirement">
+    ///     Observes the input's disposal task, returning null until disposal starts. This getter
+    ///     must neither initiate disposal nor reenter this owner.
+    /// </param>
     /// <exception cref="ObjectDisposedException">Disposal has already closed retirement registration.</exception>
     /// <remarks>A missing task during owner disposal is an unretired dependency, not permission to release its decoder.</remarks>
     internal void TrackRetirement(Func<Task?> getRetirement)
@@ -172,30 +204,12 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
         }
     }
 
-    /// <summary>Closes retirement registration and disposes the session only after all tracked bridges retire successfully.</summary>
-    /// <returns>The same disposal for repeated calls, carrying bridge or session retirement failures without retrying them.</returns>
-    public ValueTask DisposeAsync()
-    {
-        Task[] retirements;
-        Func<Task?>[] deferredRetirements;
-        TaskCompletionSource completion;
-        lock (_gate)
-        {
-            if (_disposal is not null) return new ValueTask(_disposal);
-            completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            _disposal = completion.Task;
-            retirements = [.. _retirements];
-            deferredRetirements = [.. _deferredRetirements];
-        }
-        _ = DisposeCoreAsync(retirements, deferredRetirements, completion);
-        return new ValueTask(completion.Task);
-    }
-
     /// <summary>Drains every bridge, preserving the decoder when any retirement failed or was canceled.</summary>
     /// <param name="retirements">The tracked bridge retirements at the moment disposal began.</param>
     /// <param name="deferredRetirements">Input disposal observers registered before their bridge was adopted.</param>
     /// <param name="completion">The shared result registered before any retirement can complete.</param>
-    private async Task DisposeCoreAsync(Task[] retirements, Func<Task?>[] deferredRetirements, TaskCompletionSource completion)
+    private async Task DisposeCoreAsync(Task[] retirements, Func<Task?>[] deferredRetirements,
+        TaskCompletionSource completion)
     {
         try
         {
@@ -206,24 +220,41 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
                 try
                 {
                     if (getRetirement() is { } retirement) started.Add(retirement);
-                    else (failures ??= []).Add(new InvalidOperationException("A decoded input has not started retirement."));
+                    else
+                        (failures ??= []).Add(
+                            new InvalidOperationException("A decoded input has not started retirement."));
                 }
-                catch (Exception error) { (failures ??= []).Add(error); }
+                catch (Exception error)
+                {
+                    (failures ??= []).Add(error);
+                }
             }
+
             foreach (var retirement in started)
             {
-                try { await retirement.ConfigureAwait(false); }
-                catch (Exception error) { (failures ??= []).Add(error); }
+                try
+                {
+                    await retirement.ConfigureAwait(false);
+                }
+                catch (Exception error)
+                {
+                    (failures ??= []).Add(error);
+                }
             }
+
             if (failures is not null)
             {
                 completion.TrySetException(failures.Count == 1 ? failures[0] : new AggregateException(failures));
                 return;
             }
+
             await Session.DisposeAsync().ConfigureAwait(false);
             completion.TrySetResult();
         }
-        catch (Exception error) { completion.TrySetException(error); }
+        catch (Exception error)
+        {
+            completion.TrySetException(error);
+        }
     }
 
     /// <summary>Identifies observers that can be pruned without losing a pending or failed input prerequisite.</summary>
@@ -231,7 +262,13 @@ internal sealed class NativeDecodedPresentation : IAsyncDisposable
     /// <returns>True only after successful disposal; getter failures remain registered for shutdown reporting.</returns>
     private static bool IsRetirementSuccessful(Func<Task?> getRetirement)
     {
-        try { return getRetirement()?.IsCompletedSuccessfully == true; }
-        catch (Exception) { return false; }
+        try
+        {
+            return getRetirement()?.IsCompletedSuccessfully == true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
 }

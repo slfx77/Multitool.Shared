@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Records borrowed-stream use and injects output failures or registration/cancellation callbacks at a physical write.</summary>
+/// <summary>
+///     Records borrowed-stream use and injects output failures or registration/cancellation callbacks at a physical
+///     write.
+/// </summary>
 internal sealed class CapabilityReportOutputStream : MemoryStream
 {
     /// <summary>The optional original output failure raised after accepting a small prefix.</summary>
@@ -35,10 +39,11 @@ internal sealed class CapabilityReportOutputStream : MemoryStream
         AsyncWrites++;
         if (WriteFailure is { } failure)
         {
-            foreach (var value in buffer.Span[..Math.Min(8, buffer.Length)]) base.WriteByte(value);
+            foreach (var value in buffer.Span[..Math.Min(8, buffer.Length)]) WriteByte(value);
             return ValueTask.FromException(failure);
         }
-        foreach (var value in buffer.Span) base.WriteByte(value);
+
+        foreach (var value in buffer.Span) WriteByte(value);
         Written?.Invoke();
         return ValueTask.CompletedTask;
     }
@@ -84,7 +89,10 @@ internal sealed class CapabilityReportOutputStream : MemoryStream
     }
 
     /// <summary>Records an unexpected uncancelable flush of the borrowed output.</summary>
-    public override void Flush() => SynchronousFlushes++;
+    public override void Flush()
+    {
+        SynchronousFlushes++;
+    }
 
     /// <summary>Records when the actual caller releases its stream.</summary>
     /// <param name="disposing">Whether managed disposal was requested.</param>

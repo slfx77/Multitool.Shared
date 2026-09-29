@@ -15,8 +15,10 @@ internal sealed class NativeMediaRetirements
     }
 
     /// <summary>Retains partially activated owners when failed native cleanup makes prerequisite disposal unsafe.</summary>
-    /// <remarks>The adopting callback returns normally to transfer ownership, then reports this same failure.
-    /// Its fault task is observed here and retained for subsequent shutdown reporting without retrying disposal.</remarks>
+    /// <remarks>
+    ///     The adopting callback returns normally to transfer ownership, then reports this same failure.
+    ///     Its fault task is observed here and retained for subsequent shutdown reporting without retrying disposal.
+    /// </remarks>
     internal void AddFailed(Exception failure, object owners)
     {
         ArgumentNullException.ThrowIfNull(failure);
@@ -32,14 +34,23 @@ internal sealed class NativeMediaRetirements
             _pending.RemoveAll(entry => ReferenceEquals(entry.Completion, completion));
     }
 
-    /// <summary>Drains successive snapshots, including work added by pending recoveries, and preserves failed owners for later reporting.</summary>
+    /// <summary>
+    ///     Drains successive snapshots, including work added by pending recoveries, and preserves failed owners for later
+    ///     reporting.
+    /// </summary>
     internal async Task DrainAsync()
     {
         while (_pending.Count != 0)
         {
             var pending = _pending.Select(entry => entry.Completion).ToArray();
-            try { await Task.WhenAll(pending); }
-            finally { _pending.RemoveAll(entry => entry.Completion.IsCompletedSuccessfully); }
+            try
+            {
+                await Task.WhenAll(pending);
+            }
+            finally
+            {
+                _pending.RemoveAll(entry => entry.Completion.IsCompletedSuccessfully);
+            }
         }
     }
 }

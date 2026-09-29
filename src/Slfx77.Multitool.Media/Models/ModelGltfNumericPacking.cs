@@ -1,18 +1,22 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Interval = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Packs independent numeric components using union knots and continuously certified polynomial subdivision.</summary>
-/// <remarks>Inputs normally have their clocks lowered; source-curve conversion may explicitly retain signed time.
-/// Varying STEP and continuous components cannot share
-/// one lossless interpolation policy. Cubic packing retains both one-sided derivatives at every union knot;
-/// interval Bezier-control differences bound the additional absolute error without sampling a time grid.</remarks>
+/// <remarks>
+///     Inputs normally have their clocks lowered; source-curve conversion may explicitly retain signed time.
+///     Varying STEP and continuous components cannot share
+///     one lossless interpolation policy. Cubic packing retains both one-sided derivatives at every union knot;
+///     interval Bezier-control differences bound the additional absolute error without sampling a time grid.
+/// </remarks>
 internal static class ModelGltfNumericPacking
 {
     /// <summary>The default additional absolute component-error allowance, separate from source/clock conversion.</summary>
     internal const double DefaultAllowedError = 0.0000005;
+
     /// <summary>The default numeric working limit, including borrowed inputs and two output copies.</summary>
     internal const long DefaultMaximumWorkingBytes = 128L * 1024 * 1024;
 
@@ -40,15 +44,19 @@ internal static class ModelGltfNumericPacking
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(components);
-        if (!double.IsFinite(allowedError) || allowedError < 0) throw new ArgumentOutOfRangeException(nameof(allowedError));
+        if (!double.IsFinite(allowedError) || allowedError < 0)
+            throw new ArgumentOutOfRangeException(nameof(allowedError));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumWorkingBytes);
-        if (maximumKeys is < 1 or > ModelGltfSplineBudget.MaximumKeys) throw new ArgumentOutOfRangeException(nameof(maximumKeys));
+        if (maximumKeys is < 1 or > ModelGltfSplineBudget.MaximumKeys)
+            throw new ArgumentOutOfRangeException(nameof(maximumKeys));
         if (outputWidth < 1 || components.Count == 0 || components.Count > outputWidth ||
-            defaults is not null && defaults.Count != outputWidth)
-            throw new InvalidDataException("Numeric packing requires a positive complete width and distinct component mappings.");
+            (defaults is not null && defaults.Count != outputWidth))
+            throw new InvalidDataException(
+                "Numeric packing requires a positive complete width and distinct component mappings.");
         if (8L * outputWidth > maximumWorkingBytes)
             throw new NotSupportedException("Packed numeric components exceed the numeric working budget.");
-        var sources = Validate(components, outputWidth, maximumWorkingBytes, maximumKeys, allowSignedTimes, token, out var sourceBytes);
+        var sources = Validate(components, outputWidth, maximumWorkingBytes, maximumKeys, allowSignedTimes, token,
+            out var sourceBytes);
         var interpolation = Policy(components, token);
         var cubic = interpolation == SceneInterpolation.CubicSpline;
         var bytesPerKey = checked(8L * outputWidth * (cubic ? 3 : 1) + 80);
@@ -66,6 +74,7 @@ internal static class ModelGltfNumericPacking
                     throw new NotSupportedException("Packed numeric components exceed the numeric working budget.");
             }
         }
+
         keyCount = knots.Count;
         var extent = checked((long)keyCount * outputWidth * (cubic ? 3 : 1));
         // Two immutable output copies, source inputs and conservative union-tree/array storage coexist.
@@ -76,8 +85,10 @@ internal static class ModelGltfNumericPacking
             for (var component = 0; component < outputWidth; component++)
             {
                 if ((component & 1023) == 0) token.ThrowIfCancellationRequested();
-                if (!float.IsFinite(defaults[component])) throw new InvalidDataException("Numeric rest components must be finite.");
+                if (!float.IsFinite(defaults[component]))
+                    throw new InvalidDataException("Numeric rest components must be finite.");
             }
+
         token.ThrowIfCancellationRequested();
         var times = knots.ToArray();
         var values = emit ? new float[(int)extent] : null;
@@ -93,6 +104,7 @@ internal static class ModelGltfNumericPacking
                 }
             }
         }
+
         maximumError = 0;
         foreach (var source in components)
         {
@@ -113,14 +125,19 @@ internal static class ModelGltfNumericPacking
                         values[offset + outputWidth] = Rounded(Sample(source, times[key], true, false));
                     }
                 }
+
                 if (key + 1 < times.Length && interpolation != SceneInterpolation.Step)
                     maximumError = Math.Max(maximumError, SegmentError(source, times[key], times[key + 1], cubic));
                 if (!double.IsFinite(maximumError) || maximumError > allowedError)
-                    throw new NotSupportedException("Numeric union-knot packing exceeds its reserved absolute component error.");
+                    throw new NotSupportedException(
+                        "Numeric union-knot packing exceeds its reserved absolute component error.");
             }
         }
+
         token.ThrowIfCancellationRequested();
-        return values is null ? null : new(Array.AsReadOnly(times), Array.AsReadOnly(values), outputWidth, interpolation);
+        return values is null
+            ? null
+            : new ModelGltfNumericCurve(Array.AsReadOnly(times), Array.AsReadOnly(values), outputWidth, interpolation);
     }
 
     /// <summary>Checks immutable input extents and unique component destinations before allocating union storage.</summary>
@@ -143,11 +160,14 @@ internal static class ModelGltfNumericPacking
             token.ThrowIfCancellationRequested();
             var curve = component.Curve;
             if (curve is null || curve.Width is < 1 or > 4 ||
-                (uint)component.SourceComponent >= (uint)curve.Width || (uint)component.OutputComponent >= (uint)width ||
+                (uint)component.SourceComponent >= (uint)curve.Width ||
+                (uint)component.OutputComponent >= (uint)width ||
                 !outputs.Add(component.OutputComponent))
-                throw new InvalidDataException("Numeric packing requires valid source components and unique output components.");
+                throw new InvalidDataException(
+                    "Numeric packing requires valid source components and unique output components.");
             if (!sources.Add(curve)) continue;
-            if (curve.Interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.CubicSpline))
+            if (curve.Interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear
+                or SceneInterpolation.CubicSpline))
                 throw new NotSupportedException("Numeric packing requires standard STEP, LINEAR or CUBICSPLINE input.");
             if (curve.Times.Count == 0 || (long)curve.Times.Count * curve.Width *
                 (curve.Interpolation == SceneInterpolation.CubicSpline ? 3 : 1) != curve.Values.Count)
@@ -161,9 +181,12 @@ internal static class ModelGltfNumericPacking
             {
                 token.ThrowIfCancellationRequested();
                 var time = curve.Times[key];
-                if (!float.IsFinite(time) || !allowSignedTimes && time < 0 || key > 0 && time <= curve.Times[key - 1])
-                    throw new InvalidDataException("Numeric packing requires finite increasing keys; negative source times require explicit preclock packing.");
+                if (!float.IsFinite(time) || (!allowSignedTimes && time < 0) ||
+                    (key > 0 && time <= curve.Times[key - 1]))
+                    throw new InvalidDataException(
+                        "Numeric packing requires finite increasing keys; negative source times require explicit preclock packing.");
             }
+
             for (var index = 0; index < curve.Values.Count; index++)
             {
                 if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
@@ -171,6 +194,7 @@ internal static class ModelGltfNumericPacking
                     throw new InvalidDataException("Numeric packing requires finite source values and derivatives.");
             }
         }
+
         return sources;
     }
 
@@ -190,9 +214,12 @@ internal static class ModelGltfNumericPacking
             continuous |= track.Interpolation != SceneInterpolation.Step;
             cubic |= track.Interpolation == SceneInterpolation.CubicSpline;
         }
+
         if (step && continuous)
-            throw new NotSupportedException("Varying STEP and continuous numeric components cannot share one lossless sampler.");
-        return !continuous ? SceneInterpolation.Step : cubic ? SceneInterpolation.CubicSpline : SceneInterpolation.Linear;
+            throw new NotSupportedException(
+                "Varying STEP and continuous numeric components cannot share one lossless sampler.");
+        return !continuous ? SceneInterpolation.Step :
+            cubic ? SceneInterpolation.CubicSpline : SceneInterpolation.Linear;
     }
 
     /// <summary>Detects held values so a constant component does not impose STEP on other drivers.</summary>
@@ -212,8 +239,10 @@ internal static class ModelGltfNumericPacking
             token.ThrowIfCancellationRequested();
             if (!track.Values[(key * (cubic ? 3 : 1) + (cubic ? 1 : 0)) * width + source].Equals(value)) return false;
             if (cubic && ((key > 0 && track.Values[key * 3 * width + source] != 0) ||
-                (key + 1 < track.Times.Count && track.Values[(key * 3 + 2) * width + source] != 0))) return false;
+                          (key + 1 < track.Times.Count && track.Values[(key * 3 + 2) * width + source] != 0)))
+                return false;
         }
+
         return true;
     }
 
@@ -246,7 +275,8 @@ internal static class ModelGltfNumericPacking
     private static float Rounded(Interval value)
     {
         var result = (float)value.Center();
-        if (!float.IsFinite(result)) throw new NotSupportedException("A packed numeric value or derivative exceeds Float32 representation.");
+        if (!float.IsFinite(result))
+            throw new NotSupportedException("A packed numeric value or derivative exceeds Float32 representation.");
         return result;
     }
 
@@ -254,8 +284,12 @@ internal static class ModelGltfNumericPacking
     /// <param name="value">The source enclosure before output rounding.</param>
     /// <param name="rounded">The exact emitted Float32 scalar.</param>
     /// <returns>Zero for identical exact values, otherwise an outward-rounded absolute error.</returns>
-    private static double Difference(Interval value, float rounded) =>
-        value.Low.Equals(rounded) && value.High.Equals(rounded) ? 0 : (value - Interval.Exact(rounded)).Magnitude();
+    private static double Difference(Interval value, float rounded)
+    {
+        return value.Low.Equals(rounded) && value.High.Equals(rounded)
+            ? 0
+            : (value - Interval.Exact(rounded)).Magnitude();
+    }
 
     /// <summary>Encloses a lowered scalar's value or one-sided derivative, retaining endpoint holds.</summary>
     /// <param name="component">One component of a standard numeric curve.</param>
@@ -276,6 +310,7 @@ internal static class ModelGltfNumericPacking
             if (times[mid] > time) high = mid;
             else low = mid + 1;
         }
+
         var upper = low;
         var cubic = track.Interpolation == SceneInterpolation.CubicSpline;
         var stride = cubic ? 3 : 1;
@@ -296,6 +331,7 @@ internal static class ModelGltfNumericPacking
             if (fromBelow && upper > 0 && times[upper - 1].Equals(time)) upper--;
             if (upper == 0 || upper == times.Count) return Interval.Exact(0);
         }
+
         var first = upper - 1;
         var duration = Interval.Exact(times[upper]) - Interval.Exact(times[first]);
         var u = (Interval.Exact(time) - Interval.Exact(times[first])) / duration;
@@ -307,13 +343,13 @@ internal static class ModelGltfNumericPacking
         var squared = u.Square();
         if (derivative)
             return ((Interval.Exact(6) * squared - Interval.Exact(6) * u) * a +
-                (Interval.Exact(3) * squared - Interval.Exact(4) * u + Interval.Exact(1)) * duration * outgoing +
-                (Interval.Exact(-6) * squared + Interval.Exact(6) * u) * b +
-                (Interval.Exact(3) * squared - Interval.Exact(2) * u) * duration * incoming) / duration;
+                    (Interval.Exact(3) * squared - Interval.Exact(4) * u + Interval.Exact(1)) * duration * outgoing +
+                    (Interval.Exact(-6) * squared + Interval.Exact(6) * u) * b +
+                    (Interval.Exact(3) * squared - Interval.Exact(2) * u) * duration * incoming) / duration;
         var cubed = squared * u;
         return (Interval.Exact(2) * cubed - Interval.Exact(3) * squared + Interval.Exact(1)) * a +
-            (cubed - Interval.Exact(2) * squared + u) * duration * outgoing +
-            (Interval.Exact(-2) * cubed + Interval.Exact(3) * squared) * b +
-            (cubed - squared) * duration * incoming;
+               (cubed - Interval.Exact(2) * squared + u) * duration * outgoing +
+               (Interval.Exact(-2) * cubed + Interval.Exact(3) * squared) * b +
+               (cubed - squared) * duration * incoming;
     }
 }

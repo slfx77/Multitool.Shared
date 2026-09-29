@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json;
 
 namespace Slfx77.Multitool.Core.Operations;
@@ -7,27 +8,37 @@ namespace Slfx77.Multitool.Core.Operations;
 /// <remarks>The report describes registrations and declared requirements, not current-machine availability.</remarks>
 public static class CapabilityReportWriter
 {
-    /// <summary>Serializes one executable-registry snapshot without localizing descriptors or allocating a complete report buffer.</summary>
-    /// <param name="registry">The application registry whose executable descriptors are captured once in invariant identifier order.</param>
+    /// <summary>
+    ///     Serializes one executable-registry snapshot without localizing descriptors or allocating a complete report
+    ///     buffer.
+    /// </summary>
+    /// <param name="registry">
+    ///     The application registry whose executable descriptors are captured once in invariant identifier
+    ///     order.
+    /// </param>
     /// <param name="output">A writable caller-owned stream, left open and written from its current position.</param>
-    /// <param name="cancellationToken">Cancels before writes, between descriptors and array values, and during asynchronous flushes.</param>
+    /// <param name="cancellationToken">
+    ///     Cancels before writes, between descriptors and array values, and during asynchronous
+    ///     flushes.
+    /// </param>
     /// <returns>Completion after the final JSON bytes have been flushed to the borrowed output.</returns>
     /// <exception cref="ArgumentNullException">The registry or output is null.</exception>
     /// <exception cref="ArgumentException">The output is not writable.</exception>
     /// <exception cref="OperationCanceledException">The caller canceled reporting; previously flushed bytes may remain.</exception>
     /// <exception cref="IOException">The output failed; previously written bytes may remain.</exception>
     /// <remarks>
-    /// Descriptor-only registrations are excluded. Descriptor array order and strings are preserved exactly.
-    /// Each operation is flushed separately, so buffered JSON does not grow with the whole report. Cancellation
-    /// or output failure can leave partial JSON; the caller chooses staging when atomic publication is required.
-    /// The writer neither closes, truncates nor restores the position of the borrowed output.
+    ///     Descriptor-only registrations are excluded. Descriptor array order and strings are preserved exactly.
+    ///     Each operation is flushed separately, so buffered JSON does not grow with the whole report. Cancellation
+    ///     or output failure can leave partial JSON; the caller chooses staging when atomic publication is required.
+    ///     The writer neither closes, truncates nor restores the position of the borrowed output.
     /// </remarks>
     public static async Task WriteAsync(CapabilityRegistry registry, Stream output,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(output);
-        if (!output.CanWrite) throw new ArgumentException("The capability report output must be writable.", nameof(output));
+        if (!output.CanWrite)
+            throw new ArgumentException("The capability report output must be writable.", nameof(output));
         cancellationToken.ThrowIfCancellationRequested();
         var operations = registry.ListExecutable();
         using var writer = new Utf8JsonWriter(output);
@@ -52,6 +63,7 @@ public static class CapabilityReportWriter
                 await writer.FlushAsync(cancellationToken).ConfigureAwait(false);
                 cancellationToken.ThrowIfCancellationRequested();
             }
+
             cancellationToken.ThrowIfCancellationRequested();
             writer.WriteEndArray();
             writer.WriteEndObject();
@@ -81,6 +93,7 @@ public static class CapabilityReportWriter
             cancellationToken.ThrowIfCancellationRequested();
             writer.WriteStringValue(value);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         writer.WriteEndArray();
     }

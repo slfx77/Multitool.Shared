@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json;
 using Xunit;
 
@@ -7,13 +8,17 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks exact source-channel state and curve buffers through generated dump serialization.</summary>
 public sealed class ModelDocumentJsonAnimationSourceCurveTests
 {
-    /// <summary>Generated dump metadata preserves Int16 controls and quantization scalars rather than substituting derived Float32 values.</summary>
+    /// <summary>
+    ///     Generated dump metadata preserves Int16 controls and quantization scalars rather than substituting derived
+    ///     Float32 values.
+    /// </summary>
     [Fact]
     public void ExactDumpPreservesBothSplineStorageFormsAndSignedIntervals()
     {
         var source = SceneAnimationSourceCurveTestModel.CreateWithSplines();
         using var dumped = ModelDumpJsonTestHelper.Dump(source);
-        var tracks = dumped.RootElement.GetProperty("document").GetProperty("animations")[0].GetProperty("transformTracks");
+        var tracks = dumped.RootElement.GetProperty("document").GetProperty("animations")[0]
+            .GetProperty("transformTracks");
         for (var index = 3; index < 5; index++)
         {
             var original = source.Animations[0].TransformTracks[index];
@@ -45,7 +50,8 @@ public sealed class ModelDocumentJsonAnimationSourceCurveTests
     {
         var source = SceneAnimationSourceCurveTestModel.Create();
         using var dumped = ModelDumpJsonTestHelper.Dump(source);
-        var tracks = dumped.RootElement.GetProperty("document").GetProperty("animations")[0].GetProperty("transformTracks");
+        var tracks = dumped.RootElement.GetProperty("document").GetProperty("animations")[0]
+            .GetProperty("transformTracks");
         Assert.Equal(3, tracks.GetArrayLength());
         Assert.Equal("NotDriven", tracks[0].GetProperty("state").GetString());
         Assert.Equal(JsonValueKind.Null, tracks[0].GetProperty("staticValue").ValueKind);

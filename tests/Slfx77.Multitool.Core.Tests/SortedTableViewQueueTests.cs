@@ -18,7 +18,7 @@ public sealed class SortedTableViewQueueTests
         var source = new ObservableCollection<object?> { moving, removed };
         var queue = new SortedTableTestQueue();
         using var view = new SortedTableView(source, queue.TryEnqueue, static () => null);
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Name), true);
         var events = new List<NotifyCollectionChangedEventArgs>();
         view.CollectionChanged += (_, change) => events.Add(change);
 
@@ -51,7 +51,7 @@ public sealed class SortedTableViewQueueTests
         var source = new ObservableCollection<object?> { row };
         var queue = new SortedTableTestQueue();
         using var view = new SortedTableView(source, queue.TryEnqueue, static () => null);
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Name), true);
         var events = new List<NotifyCollectionChangedEventArgs>();
         view.CollectionChanged += (_, change) => events.Add(change);
         row.Rename("clip2");

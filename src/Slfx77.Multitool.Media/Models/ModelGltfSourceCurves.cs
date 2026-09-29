@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using System.Text.Json.Nodes;
 using Slfx77.Multitool.Core.Models;
@@ -6,11 +7,17 @@ using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Converts normalized-segment source tangents into glTF derivatives without resampling or changing source buffers.</summary>
+/// <summary>
+///     Converts normalized-segment source tangents into glTF derivatives without resampling or changing source
+///     buffers.
+/// </summary>
 internal static class ModelGltfSourceCurves
 {
     /// <summary>Identifies source curve policies whose tangent units differ from ordinary glTF channels.</summary>
-    internal static bool IsSource(SceneInterpolation interpolation) => interpolation is SceneInterpolation.Hermite or SceneInterpolation.Tbc;
+    internal static bool IsSource(SceneInterpolation interpolation)
+    {
+        return interpolation is SceneInterpolation.Hermite or SceneInterpolation.Tbc;
+    }
 
     /// <summary>Validates output representability before publishing a source-indexed conversion decision.</summary>
     /// <param name="times">The strictly ordered source seconds.</param>
@@ -25,22 +32,42 @@ internal static class ModelGltfSourceCurves
     /// <param name="limitations">Receives output representations that cannot be published.</param>
     /// <param name="token">Cancels key/component traversal.</param>
     internal static ModelFidelityRow Plan(IReadOnlyList<float> times, IReadOnlyList<float> values, int width,
-        SceneInterpolation interpolation, IReadOnlyList<SceneTbcParameters>? parameters, SceneTbcEndpointTangents? endpoints,
+        SceneInterpolation interpolation, IReadOnlyList<SceneTbcParameters>? parameters,
+        SceneTbcEndpointTangents? endpoints,
         int clipIndex, int trackIndex, string domain, List<string> limitations, CancellationToken token)
     {
-        var feature = "animation/" + domain + "/" + trackIndex.ToString(CultureInfo.InvariantCulture) + "/interpolation";
+        var feature = "animation/" + domain + "/" + trackIndex.ToString(CultureInfo.InvariantCulture) +
+                      "/interpolation";
         string? failure = null;
-        try { SceneSourceCurveConversion.Validate(times, values, width, interpolation, parameters, endpoints, token); }
-        catch (NotSupportedException exception) { failure = WriterReason(exception.Message); }
-        catch (InvalidDataException exception) { failure = exception.Message; }
-        catch (ArithmeticException exception) { failure = exception.Message; }
+        try
+        {
+            SceneSourceCurveConversion.Validate(times, values, width, interpolation, parameters, endpoints, token);
+        }
+        catch (NotSupportedException exception)
+        {
+            failure = WriterReason(exception.Message);
+        }
+        catch (InvalidDataException exception)
+        {
+            failure = exception.Message;
+        }
+        catch (ArithmeticException exception)
+        {
+            failure = exception.Message;
+        }
+
         if (failure is not null)
         {
             limitations.Add(failure);
-            return new(new(SceneElementKind.Animation, clipIndex), feature, ModelFidelityOutcome.Degraded,
-                "animation.curve-unrepresentable", "Source tangent conversion is not representable as finite nonvanishing float32 GLB derivatives: " + failure);
+            return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Animation, clipIndex), feature,
+                ModelFidelityOutcome.Degraded,
+                "animation.curve-unrepresentable",
+                "Source tangent conversion is not representable as finite nonvanishing float32 GLB derivatives: " +
+                failure);
         }
-        return new(new(SceneElementKind.Animation, clipIndex), feature, ModelFidelityOutcome.Converted,
+
+        return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Animation, clipIndex), feature,
+            ModelFidelityOutcome.Converted,
             "animation.source-curve-converted", times.Count == 1
                 ? "The single source value becomes one STEP key. Unused source tangents have no playback effect; original interpolation and supplied TBC declarations remain in metadata."
                 : "Normalized source Hermite/TBC tangents become per-second cubic derivatives using their respective adjacent intervals. Unused outside tangents become zero. Original interpolation and supplied named TBC declarations remain in metadata; source buffers are unchanged.");
@@ -61,7 +88,10 @@ internal static class ModelGltfSourceCurves
         IReadOnlyList<float> values, int width, SceneInterpolation interpolation,
         IReadOnlyList<SceneTbcParameters>? parameters, SceneTbcEndpointTangents? endpoints, CancellationToken token)
     {
-        try { return SceneSourceCurveConversion.Lower(times, values, width, interpolation, parameters, endpoints, token); }
+        try
+        {
+            return SceneSourceCurveConversion.Lower(times, values, width, interpolation, parameters, endpoints, token);
+        }
         catch (NotSupportedException exception) when (WriterReason(exception.Message) != exception.Message)
         {
             throw new NotSupportedException(WriterReason(exception.Message), exception);
@@ -71,13 +101,19 @@ internal static class ModelGltfSourceCurves
     /// <summary>Preserves the established writer diagnostic while the shared conversion remains target-neutral.</summary>
     /// <param name="reason">The neutral conversion failure.</param>
     /// <returns>The existing GLB-specific extent wording or the unchanged shared reason.</returns>
-    private static string WriterReason(string reason) => reason == "The derived curve exceeds the supported float-array extent."
-        ? "The derived GLB curve exceeds the supported float-array extent." : reason;
+    private static string WriterReason(string reason)
+    {
+        return reason == "The derived curve exceeds the supported float-array extent."
+            ? "The derived GLB curve exceeds the supported float-array extent."
+            : reason;
+    }
 
     /// <summary>Reserves exact named parameter/vector metadata conservatively before allocating JSON nodes.</summary>
-    internal static long Reservation(IReadOnlyList<SceneTbcParameters>? parameters, SceneTbcEndpointTangents? endpoints) =>
-        (long)(parameters?.Count ?? 0) * 192 +
-        (endpoints is null ? 0 : 128 + ((long)endpoints.StartOutgoing.Count + endpoints.EndIncoming.Count) * 32);
+    internal static long Reservation(IReadOnlyList<SceneTbcParameters>? parameters, SceneTbcEndpointTangents? endpoints)
+    {
+        return (long)(parameters?.Count ?? 0) * 192 +
+               (endpoints is null ? 0 : 128 + ((long)endpoints.StartOutgoing.Count + endpoints.EndIncoming.Count) * 32);
+    }
 
     /// <summary>Preserves supplied T/C/B names and source endpoint vectors without replacing them with derived derivatives.</summary>
     internal static void AppendMetadata(JsonObject row, IReadOnlyList<SceneTbcParameters>? parameters,
@@ -90,14 +126,22 @@ internal static class ModelGltfSourceCurves
             {
                 token.ThrowIfCancellationRequested();
                 var value = parameters[key];
-                items.Add(new JsonObject { ["sourceKey"] = key, ["tension"] = value.Tension,
-                    ["continuity"] = value.Continuity, ["bias"] = value.Bias });
+                items.Add(new JsonObject
+                {
+                    ["sourceKey"] = key, ["tension"] = value.Tension,
+                    ["continuity"] = value.Continuity, ["bias"] = value.Bias
+                });
             }
+
             row["tbcParameters"] = items;
         }
+
         if (endpoints is not null)
-            row["tbcEndpoints"] = new JsonObject { ["startOutgoing"] = Values(endpoints.StartOutgoing, token),
-                ["endIncoming"] = Values(endpoints.EndIncoming, token) };
+            row["tbcEndpoints"] = new JsonObject
+            {
+                ["startOutgoing"] = Values(endpoints.StartOutgoing, token),
+                ["endIncoming"] = Values(endpoints.EndIncoming, token)
+            };
     }
 
     /// <summary>Copies only bounded metadata vectors, with explicit numeric JSON nodes.</summary>
@@ -109,6 +153,7 @@ internal static class ModelGltfSourceCurves
             token.ThrowIfCancellationRequested();
             output.Add(JsonValue.Create(value));
         }
+
         return output;
     }
 }

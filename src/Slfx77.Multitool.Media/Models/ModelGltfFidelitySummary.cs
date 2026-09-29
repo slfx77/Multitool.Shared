@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
-using GroupKey = (int Mesh, int Primitive, string Feature, Slfx77.Multitool.Core.Models.Export.ModelFidelityOutcome? Outcome,
+using GroupKey =
+    (int Mesh, int Primitive, string Feature, Slfx77.Multitool.Core.Models.Export.ModelFidelityOutcome? Outcome,
     string Reason, string Description, string? Domain, string? Unit, double? Maximum, bool Observed);
 
 namespace Slfx77.Multitool.Media.Models;
@@ -23,8 +25,10 @@ internal sealed class ModelGltfFidelitySummary
 
     /// <summary>Original rows whose declarations could not be combined without losing distinctions.</summary>
     internal IReadOnlyList<ModelFidelityRow> Rows { get; }
+
     /// <summary>Groups in the order of their first source target, independently of hash-table enumeration.</summary>
     internal IReadOnlyList<ModelGltfFidelityGroup> Groups { get; }
+
     /// <summary>The number of rows retained in the unchanged external operation report.</summary>
     internal int SourceRowCount { get; }
 
@@ -32,9 +36,11 @@ internal sealed class ModelGltfFidelitySummary
     /// <param name="rows">Unique, domain-validated rows sorted by exact target and feature, bounded by ModelFidelityReport.</param>
     /// <param name="token">Cancels grouping, range construction and error aggregation.</param>
     /// <returns>A projection sharing source strings and singleton rows, with independently owned group/range collections.</returns>
-    /// <remarks>Outcome, description, accepted bound, bound presence and measurement presence all participate in the
-    /// key. Unknown observations never become known through another target's measurement. Only targets within the
-    /// same exact mesh and primitive can combine. This is O(n) expected time and O(n) auxiliary row references.</remarks>
+    /// <remarks>
+    ///     Outcome, description, accepted bound, bound presence and measurement presence all participate in the
+    ///     key. Unknown observations never become known through another target's measurement. Only targets within the
+    ///     same exact mesh and primitive can combine. This is O(n) expected time and O(n) auxiliary row references.
+    /// </remarks>
     internal static ModelGltfFidelitySummary Create(IReadOnlyList<ModelFidelityRow> rows, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -49,6 +55,7 @@ internal sealed class ModelGltfFidelitySummary
             if (!buckets.TryGetValue(key, out var bucket)) buckets.Add(key, bucket = []);
             bucket.Add(row);
         }
+
         var singles = new List<ModelFidelityRow>();
         var groups = new List<ModelGltfFidelityGroup>();
         foreach (var row in rows)
@@ -59,19 +66,23 @@ internal sealed class ModelGltfFidelitySummary
                 singles.Add(row);
                 continue;
             }
+
             var bucket = buckets[Key(row)];
             if (ReferenceEquals(bucket[0], row)) groups.Add(Group(bucket, token));
         }
-        return new(singles.AsReadOnly(), groups.AsReadOnly(), rows.Count);
+
+        return new ModelGltfFidelitySummary(singles.AsReadOnly(), groups.AsReadOnly(), rows.Count);
     }
 
     /// <summary>Forms an ordinal declaration key without replacing exact source text or accepted error budgets.</summary>
     /// <param name="row">A morph-target row with a structurally valid nested identity.</param>
     /// <returns>Every declaration dimension other than target ordinal and the magnitude of a known observation.</returns>
-    private static GroupKey Key(ModelFidelityRow row) =>
-        (row.Target.Index!.Value, row.Target.PrimitiveIndex!.Value, row.FeatureId, row.Outcome,
+    private static GroupKey Key(ModelFidelityRow row)
+    {
+        return (row.Target.Index!.Value, row.Target.PrimitiveIndex!.Value, row.FeatureId, row.Outcome,
             row.ReasonCode, row.Description, row.Bounds?.Domain, row.Bounds?.Unit,
             row.Bounds?.MaximumError, row.Bounds?.ObservedError is not null);
+    }
 
     /// <summary>Builds exact contiguous ranges and the maximum of already established observations.</summary>
     /// <param name="rows">At least two same-key rows in increasing original morph-target order.</param>
@@ -89,20 +100,24 @@ internal sealed class ModelGltfFidelitySummary
             token.ThrowIfCancellationRequested();
             var row = rows[index];
             var target = row.Target.MorphTargetIndex!.Value;
-            if (target <= last) throw new ArgumentException("Summary targets must be unique and ordered.", nameof(rows));
-            if ((long)target != (long)last + 1)
+            if (target <= last)
+                throw new ArgumentException("Summary targets must be unique and ordered.", nameof(rows));
+            if (target != (long)last + 1)
             {
                 ranges.Add((start, last));
                 start = target;
             }
+
             last = target;
             if (observed is { } known) observed = Math.Max(known, row.Bounds!.ObservedError!.Value);
         }
+
         ranges.Add((start, last));
         var bounds = first.Bounds is { } original
-            ? new ModelFidelityBounds(original.Domain, original.Unit, original.MaximumError, observed) : null;
+            ? new ModelFidelityBounds(original.Domain, original.Unit, original.MaximumError, observed)
+            : null;
         var representative = new ModelFidelityRow(first.Target, first.FeatureId, first.Outcome,
             first.ReasonCode, first.Description, bounds);
-        return new(representative, rows.Count, ranges.AsReadOnly());
+        return new ModelGltfFidelityGroup(representative, rows.Count, ranges.AsReadOnly());
     }
 }

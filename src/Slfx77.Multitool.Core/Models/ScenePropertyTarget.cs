@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Identifies one animated property by its kind, document index and optional texture-layer occurrence.</summary>
@@ -18,8 +19,10 @@ public readonly record struct ScenePropertyTarget
 
     /// <summary>The exact property kind; it also determines the required curve width.</summary>
     public ScenePropertyKind Kind { get; }
+
     /// <summary>The document material index, or node index for node visibility.</summary>
     public int Index { get; }
+
     /// <summary>The texture-layer occurrence ordinal, or minus one for material and node properties.</summary>
     public int LayerIndex { get; }
 }

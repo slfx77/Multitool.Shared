@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json.Nodes;
 using Slfx77.Multitool.Core.Models;
 
@@ -46,8 +47,10 @@ internal static class SceneGltfCameraBuilder
                 item["type"] = "orthographic";
                 item["orthographic"] = lens;
             }
+
             cameras.Add(item);
         }
+
         return cameras;
     }
 }

@@ -5,7 +5,9 @@ namespace Slfx77.Multitool.Core.Models;
 /// <param name="WrapV">Vertical wrapping.</param>
 /// <param name="MinFilter">Minification filtering, including explicit mip-level selection where authored.</param>
 /// <param name="MagFilter">Magnification filtering; only Automatic, Nearest and Linear are valid.</param>
-public readonly record struct SceneSampler(SceneTextureWrap WrapU, SceneTextureWrap WrapV,
+public readonly record struct SceneSampler(
+    SceneTextureWrap WrapU,
+    SceneTextureWrap WrapV,
     SceneTextureFilter MinFilter = SceneTextureFilter.Automatic,
     SceneTextureFilter MagFilter = SceneTextureFilter.Automatic)
 {

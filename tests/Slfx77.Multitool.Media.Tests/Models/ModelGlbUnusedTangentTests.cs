@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using SharpGLTF.Schema2;
 using Slfx77.Multitool.Core.Models;
@@ -13,6 +14,18 @@ public sealed class ModelGlbUnusedTangentTests : IDisposable
 {
     private static readonly SceneElementRef Target = new(SceneElementKind.Primitive, 0, 0);
     private readonly string _directory = Directory.CreateTempSubdirectory("mt-model-glb-unused-tangent-").FullName;
+
+    /// <summary>Removes only this test's unique output directory after validating its absolute temporary-root boundary.</summary>
+    public void Dispose()
+    {
+        var resolved = Path.GetFullPath(_directory);
+        var root = Path.GetFullPath(Path.GetTempPath())
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
+            !Path.GetFileName(resolved).StartsWith("mt-model-glb-unused-tangent-", StringComparison.Ordinal))
+            throw new InvalidOperationException("Refusing to remove a directory outside this test's ownership.");
+        Directory.Delete(resolved, true);
+    }
 
     /// <summary>Unused zero directions retain vertex identity and authored handedness without inventing a fidelity bound.</summary>
     /// <param name="handedness">The first placeholder's exact authored orientation sign.</param>
@@ -49,7 +62,8 @@ public sealed class ModelGlbUnusedTangentTests : IDisposable
         if (normalizeReferenced)
         {
             Assert.NotEqual(tangents[0], exported[0]);
-            Assert.InRange(new Vector3(exported[0].X, exported[0].Y, exported[0].Z).LengthSquared(), .999999f, 1.000001f);
+            Assert.InRange(new Vector3(exported[0].X, exported[0].Y, exported[0].Z).LengthSquared(), .999999f,
+                1.000001f);
             Assert.Equal(handedness, exported[0].W);
             var normalization = Row(planned.Fidelity, "geometry/tangent-normalization");
             Assert.Equal(ModelFidelityOutcome.Approximated, normalization.Outcome);
@@ -68,8 +82,10 @@ public sealed class ModelGlbUnusedTangentTests : IDisposable
         }
 
         // Two coincident positions still occupy separate original slots, with different UVs.
-        Assert.Equal(source.Vertices.Select(vertex => vertex.Position), output.GetVertexAccessor("POSITION").AsVector3Array());
-        Assert.Equal(source.Vertices.Select(vertex => vertex.TexCoord), output.GetVertexAccessor("TEXCOORD_0").AsVector2Array());
+        Assert.Equal(source.Vertices.Select(vertex => vertex.Position),
+            output.GetVertexAccessor("POSITION").AsVector3Array());
+        Assert.Equal(source.Vertices.Select(vertex => vertex.TexCoord),
+            output.GetVertexAccessor("TEXCOORD_0").AsVector2Array());
         Vector3[] expectedNormals = [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitY];
         Assert.Equal(expectedNormals, output.GetVertexAccessor("NORMAL").AsVector3Array());
         Assert.Equal(5, output.GetVertexAccessor("POSITION").Count);
@@ -91,7 +107,7 @@ public sealed class ModelGlbUnusedTangentTests : IDisposable
         Vector3[] positions = [Vector3.Zero, Vector3.Zero, Vector3.Zero, new(3, 4, 5), new(-1, 2, 0)];
         Vector3[] deltas = [new(.125f, -.25f, 0), Vector3.Zero, new(-.125f, .25f, 0), Vector3.UnitZ, -Vector3.UnitX];
         var morph = new SceneMorphTarget("unused tangent deformation", positions, tangentDeltas: deltas);
-        var source = Primitive(Tangents(-1, false), morph: morph);
+        var source = Primitive(Tangents(-1, false), morph);
         var originalBits = TangentBits(source.Tangents!.Values);
         var token = TestContext.Current.CancellationToken;
         var planned = ModelGltfPrimitives.PlanDetailed(source, Target, 1, token);
@@ -127,7 +143,7 @@ public sealed class ModelGlbUnusedTangentTests : IDisposable
     public void ReferencedZeroTangentCannotBorrowTheUnusedCoincidentSlotPolicy()
     {
         var tangents = Tangents(1, false);
-        tangents[0] = new(-0f, 0, -0f, 1);
+        tangents[0] = new Vector4(-0f, 0, -0f, 1);
         var source = Primitive(tangents);
         Assert.Equal(source.Vertices[0].Position, source.Vertices[3].Position);
         Assert.Contains(0, source.Indices);
@@ -153,7 +169,7 @@ public sealed class ModelGlbUnusedTangentTests : IDisposable
     public void InvalidUnusedTangentRemainsUnsupported(float x, float y, float z, float w)
     {
         var tangents = Tangents(1, false);
-        tangents[3] = new(x, y, z, w);
+        tangents[3] = new Vector4(x, y, z, w);
         var source = Primitive(tangents);
         Assert.DoesNotContain(3, source.Indices);
 
@@ -209,10 +225,11 @@ public sealed class ModelGlbUnusedTangentTests : IDisposable
     /// <summary>Writes a real GLB using the registered writer and reloads it with normal SharpGLTF validation.</summary>
     /// <param name="primitive">The exact source primitive including all unused and morph slots.</param>
     /// <returns>The admitted plan, completed evidence and reloaded binary output.</returns>
-    private async Task<(ModelGlbPlan Plan, ModelWriteResult Result, ModelRoot Graph)> WriteAsync(ScenePrimitive primitive)
+    private async Task<(ModelGlbPlan Plan, ModelWriteResult Result, ModelRoot Graph)> WriteAsync(
+        ScenePrimitive primitive)
     {
-        var source = new ModelDocument("fixture", "unused tangents", [new("scene", [0])],
-            [new("node", Matrix4x4.Identity, meshIndex: 0)], [new("mesh", [primitive])],
+        var source = new ModelDocument("fixture", "unused tangents", [new SceneDefinition("scene", [0])],
+            [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [primitive])],
             [new SceneMaterial("surface", Vector4.One)],
             units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
@@ -224,7 +241,7 @@ public sealed class ModelGlbUnusedTangentTests : IDisposable
         var plan = Assert.IsType<ModelGlbPlan>(registry.Plan(source, environment, options, token));
         Assert.True(plan.IsSupported);
         var output = Path.Combine(_directory, "unused-tangents.glb");
-        var result = await registry.WriteAsync(new(plan, output), token);
+        var result = await registry.WriteAsync(new ModelWriteRequest(plan, output), token);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         Assert.Equal(0, result.Fidelity.PendingCount);
         Assert.Equal(plan.Fidelity.Rows.Count, result.Fidelity.Rows.Count);
@@ -236,46 +253,53 @@ public sealed class ModelGlbUnusedTangentTests : IDisposable
     /// <param name="handedness">The first authored orientation sign.</param>
     /// <param name="normalizeReferenced">Whether the first direction uses nonunit half-precision coordinates.</param>
     /// <returns>Five original tangent values in the fixture's exact vertex order.</returns>
-    private static Vector4[] Tangents(float handedness, bool normalizeReferenced) =>
-        [normalizeReferenced ? new((float)(Half).6f, (float)(Half).8f, 0, handedness) : new(1, 0, 0, handedness),
-            new(-0f, 1, 0, -handedness), new(1, 0, 0, handedness),
-            new(-0f, 0, -0f, handedness), new(0, -0f, 0, -handedness)];
+    private static Vector4[] Tangents(float handedness, bool normalizeReferenced)
+    {
+        return
+        [
+            normalizeReferenced
+                ? new Vector4((float)(Half).6f, (float)(Half).8f, 0, handedness)
+                : new Vector4(1, 0, 0, handedness),
+            new Vector4(-0f, 1, 0, -handedness), new Vector4(1, 0, 0, handedness),
+            new Vector4(-0f, 0, -0f, handedness), new Vector4(0, -0f, 0, -handedness)
+        ];
+    }
 
     /// <summary>Retains unused coincident vertices, distinct UVs and an unused zero normal beside the tangent data.</summary>
     /// <param name="tangents">The five source tangent values.</param>
     /// <param name="morph">Optional authored deformation over the complete source vertex domain.</param>
     /// <returns>A single drawn triangle with two unused vertices that must not be pruned or welded.</returns>
-    private static ScenePrimitive Primitive(Vector4[] tangents, SceneMorphTarget? morph = null) =>
-        new("unused tangent slots", [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-            new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY),
-            new(Vector3.Zero, Vector3.UnitZ, Vector4.One, new(4, 7)),
-            new(Vector3.UnitX, new(-0f, 0, -0f), Vector4.One, new(8, 9))],
-            [0, 1, 2], materialIndex: 0, morphTargets: morph is null ? null : [morph],
+    private static ScenePrimitive Primitive(Vector4[] tangents, SceneMorphTarget? morph = null)
+    {
+        return new ScenePrimitive("unused tangent slots", [
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY),
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, new Vector2(4, 7)),
+                new SceneVertex(Vector3.UnitX, new Vector3(-0f, 0, -0f), Vector4.One, new Vector2(8, 9))
+            ],
+            [0, 1, 2], 0, morphTargets: morph is null ? null : [morph],
             tangents: new SceneTangents(tangents));
+    }
 
     /// <summary>Selects evidence for the original primitive rather than a similarly named row on another source element.</summary>
     /// <param name="rows">The planned or completed evidence.</param>
     /// <param name="feature">The stable feature identifier being checked.</param>
     /// <returns>The unique evidence row for the fixture primitive and requested feature.</returns>
-    private static ModelFidelityRow Row(IReadOnlyList<ModelFidelityRow> rows, string feature) =>
-        Assert.Single(rows, row => row.Target == Target && row.FeatureId == feature);
+    private static ModelFidelityRow Row(IReadOnlyList<ModelFidelityRow> rows, string feature)
+    {
+        return Assert.Single(rows, row => row.Target == Target && row.FeatureId == feature);
+    }
 
     /// <summary>Captures exact floating-point storage so equality cannot hide changed negative zero or NaN payloads.</summary>
     /// <param name="values">The complete tangent stream in vertex order.</param>
     /// <returns>Four integer bit patterns per source tangent.</returns>
-    private static int[] TangentBits(IReadOnlyList<Vector4> values) =>
-        values.SelectMany(value => new[] { BitConverter.SingleToInt32Bits(value.X), BitConverter.SingleToInt32Bits(value.Y),
-            BitConverter.SingleToInt32Bits(value.Z), BitConverter.SingleToInt32Bits(value.W) }).ToArray();
-
-    /// <summary>Removes only this test's unique output directory after validating its absolute temporary-root boundary.</summary>
-    public void Dispose()
+    private static int[] TangentBits(IReadOnlyList<Vector4> values)
     {
-        var resolved = Path.GetFullPath(_directory);
-        var root = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
-        if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
-            !Path.GetFileName(resolved).StartsWith("mt-model-glb-unused-tangent-", StringComparison.Ordinal))
-            throw new InvalidOperationException("Refusing to remove a directory outside this test's ownership.");
-        Directory.Delete(resolved, recursive: true);
+        return values.SelectMany(value => new[]
+        {
+            BitConverter.SingleToInt32Bits(value.X), BitConverter.SingleToInt32Bits(value.Y),
+            BitConverter.SingleToInt32Bits(value.Z), BitConverter.SingleToInt32Bits(value.W)
+        }).ToArray();
     }
 }

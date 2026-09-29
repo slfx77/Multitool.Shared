@@ -19,16 +19,23 @@ public sealed class ModelOutputItem
 
     /// <summary>The exact metadata mapping and borrowed source occurrence.</summary>
     public ModelInputItem Input { get; }
+
     /// <summary>The absolute destination, or null when its construction failed.</summary>
     public string? OutputPath { get; }
+
     /// <summary>The content probe selection, or null when skip/path policy avoided reading.</summary>
     public ModelSourceSelection? Selection { get; }
+
     /// <summary>A terminal planning outcome, or null for a recognized input awaiting conversion.</summary>
     public ModelItemOutcome? Outcome { get; }
+
     /// <summary>A current reason for a terminal outcome, or null for a ready item.</summary>
     public string? Reason { get; }
+
     /// <summary>Exact staging-pattern matches observed beside the output; planning never deletes them.</summary>
     public IReadOnlyList<string> OrphanedStages { get; }
+
     /// <summary>Whether recognition succeeded and execution may proceed if the entire plan admits execution.</summary>
-    public bool IsReady => Outcome is null && OutputPath is not null && Selection?.Kind == ModelSourceSelectionKind.Supported;
+    public bool IsReady => Outcome is null && OutputPath is not null &&
+                           Selection?.Kind == ModelSourceSelectionKind.Supported;
 }

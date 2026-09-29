@@ -13,7 +13,7 @@ public sealed class SourceFileReadTests
         using var file = new SourceReadTestFile([1, 2, 3]);
         var timestamp = File.GetLastWriteTimeUtc(file.Path);
         using var first = new SourceReadFingerprint();
-        var bytes = SourceFileRead.ReadAllBytes(System.IO.Path.GetRelativePath(Environment.CurrentDirectory, file.Path), first);
+        var bytes = SourceFileRead.ReadAllBytes(Path.GetRelativePath(Environment.CurrentDirectory, file.Path), first);
         Assert.Equal(new byte[] { 1, 2, 3 }, bytes);
         File.WriteAllBytes(file.Path, [4, 5, 6]);
         File.SetLastWriteTimeUtc(file.Path, timestamp);
@@ -84,7 +84,7 @@ public sealed class SourceFileReadTests
         using var cancellation = new CancellationTokenSource();
         using var fingerprint = new SourceReadFingerprint(cancellation.Token);
         if (unavailable) fingerprint.Record("\ud800", []);
-        var missing = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        var missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         cancellation.Cancel();
         Assert.Throws<OperationCanceledException>(() => SourceFileRead.ReadAllBytes(missing, fingerprint));
         Assert.Throws<OperationCanceledException>(() => SourceFileRead.ReadAllText(missing, fingerprint));

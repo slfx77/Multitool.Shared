@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -32,7 +33,8 @@ internal static class ModelGltfAdmission
         var signedLanes = ModelGltfSignedLanes.Measure(source, draw, cancellationToken);
         var rows = new ModelFidelityReport(Rows(source, coordinates, layers, draw, materials, images,
             affineNodes, signedLanes, options, limitations, cancellationToken), cancellationToken);
-        return new(source, environment, options, coordinates, layers, draw, materials, images, affineNodes, rows,
+        return new ModelGlbPlan(source, environment, options, coordinates, layers, draw, materials, images, affineNodes,
+            rows,
             limitations, cancellationToken) { SignedLanes = signedLanes };
     }
 
@@ -59,7 +61,8 @@ internal static class ModelGltfAdmission
         foreach (var row in layers.Fidelity) yield return row;
         foreach (var row in draw.Fidelity) yield return row;
         foreach (var row in ModelGltfCarriers.Plan(source, token)) yield return row;
-        foreach (var row in ModelGltfCameras.Plan(source, coordinates.RoundedFactor, limitations, token)) yield return row;
+        foreach (var row in ModelGltfCameras.Plan(source, coordinates.RoundedFactor, limitations, token))
+            yield return row;
         foreach (var row in SceneBillboardSourceScaleFidelity.CreateRows(source, token)) yield return row;
         foreach (var row in ModelGltfReflectedFaces.Plan(source, draw, token)) yield return row;
         foreach (var meshIndex in draw.UsedMeshIndices)
@@ -77,6 +80,7 @@ internal static class ModelGltfAdmission
                 foreach (var row in primitive.Fidelity) yield return ModelGltfWinding.Classify(row, reverse);
             }
         }
+
         var sourceLighting = false;
         foreach (var index in draw.UsedMaterialIndices)
         {
@@ -87,9 +91,12 @@ internal static class ModelGltfAdmission
             foreach (var limitation in material.Limitations) limitations.Add(limitation.Description);
             foreach (var row in material.Fidelity) yield return row;
         }
+
         if (sourceLighting)
-            yield return new(new(SceneElementKind.Document), "lighting/model", ModelFidelityOutcome.Degraded,
-                "lighting.blinn-phong-to-pbr", "The source Phong/Blinn-Phong lighting response has no established equivalent metallic-roughness response. Gloss-to-roughness conversion and retained maps do not establish lighting parity.");
+            yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "lighting/model",
+                ModelFidelityOutcome.Degraded,
+                "lighting.blinn-phong-to-pbr",
+                "The source Phong/Blinn-Phong lighting response has no established equivalent metallic-roughness response. Gloss-to-roughness conversion and retained maps do not establish lighting parity.");
         foreach (var index in draw.UsedImageIndices)
         {
             token.ThrowIfCancellationRequested();
@@ -98,62 +105,82 @@ internal static class ModelGltfAdmission
             if (!image.IsSupported) limitations.Add(image.Description);
             foreach (var row in image.Fidelity) yield return row;
         }
+
         foreach (var material in materials.Values)
         {
             token.ThrowIfCancellationRequested();
             if (material.NormalMapPlan is not { RequiresPixelChanges: true } normal) continue;
             if (!images[normal.Normal.ImageIndex].CanPreparePixels)
-                limitations.Add("The normal-map conversion requires pixels at a precision this writer cannot yet prepare.");
+                limitations.Add(
+                    "The normal-map conversion requires pixels at a precision this writer cannot yet prepare.");
             if (normal.Specular is { } companion && !images[companion.ImageIndex].CanPreparePixels)
-                limitations.Add("The normal-map scalar companion requires pixels at a precision this writer cannot yet prepare.");
+                limitations.Add(
+                    "The normal-map scalar companion requires pixels at a precision this writer cannot yet prepare.");
         }
+
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var node = source.Nodes[index];
             if (!node.Visible)
-                yield return new(new(SceneElementKind.Node, index), "visibility/rest", ModelFidelityOutcome.Converted,
-                    "node.visibility-extension", "KHR_node_visibility retains the authored hidden rest state and hides descendants without deleting geometry, transforms or animation targets. The extension is declared used; a viewer without it displays this subtree.");
+                yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "visibility/rest",
+                    ModelFidelityOutcome.Converted,
+                    "node.visibility-extension",
+                    "KHR_node_visibility retains the authored hidden rest state and hides descendants without deleting geometry, transforms or animation targets. The extension is declared used; a viewer without it displays this subtree.");
             if (ModelGltfAffineLowering.RequiresLowering(node))
             {
                 affineNodes.TryGetValue(index, out var recipe);
                 yield return ModelGltfAffineLowering.NodeRow(index, recipe);
             }
+
             if (node.Billboard is not null || node.Presentation is { IsSky: true } ||
                 node.Presentation?.Billboard is not (null or SceneBillboardMode.None))
-                yield return new(new(SceneElementKind.Node, index), "presentation/static", ModelFidelityOutcome.Degraded,
-                    "presentation.static-source-pose", "The original rest transform is retained. Camera-facing billboard and camera-centered sky behavior is not reproduced by ordinary static GLB presentation. Declared billboard state is retained separately in multitoolBillboard without claiming dynamic behavior.");
+                yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index),
+                    "presentation/static", ModelFidelityOutcome.Degraded,
+                    "presentation.static-source-pose",
+                    "The original rest transform is retained. Camera-facing billboard and camera-centered sky behavior is not reproduced by ordinary static GLB presentation. Declared billboard state is retained separately in multitoolBillboard without claiming dynamic behavior.");
             if (node.Presentation?.Flipbook is not null)
             {
-                const string reason = "Flipbook visibility needs animation-pointer/visibility integration before model GLB export.";
+                const string reason =
+                    "Flipbook visibility needs animation-pointer/visibility integration before model GLB export.";
                 limitations.Add(reason);
-                yield return new(new(SceneElementKind.Node, index), "presentation/flipbook", ModelFidelityOutcome.Degraded,
+                yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index),
+                    "presentation/flipbook", ModelFidelityOutcome.Degraded,
                     "presentation.flipbook-unsupported", reason);
             }
         }
+
         if (affineNodes.Count != 0) yield return ModelGltfAffineLowering.PositionRow(options);
         var usedSkins = new bool[source.Skins.Count];
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (draw.NodeMeshIndices[index] is not null && source.Nodes[index].SkinIndex is { } skin) usedSkins[skin] = true;
+            if (draw.NodeMeshIndices[index] is not null && source.Nodes[index].SkinIndex is { } skin)
+                usedSkins[skin] = true;
         }
+
         for (var index = 0; index < source.Skins.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var skin = source.Skins[index];
             if (!usedSkins[index])
             {
-                yield return new(new(SceneElementKind.Skin, index), "skin/bind", ModelFidelityOutcome.Dropped,
-                    "skin.unbound-palette-omitted", "No selected draw node binds this palette, so its inverse-bind payload is excluded from GLB.");
+                yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Skin, index), "skin/bind",
+                    ModelFidelityOutcome.Dropped,
+                    "skin.unbound-palette-omitted",
+                    "No selected draw node binds this palette, so its inverse-bind payload is excluded from GLB.");
                 continue;
             }
-            yield return new(new(SceneElementKind.Skin, index), "skin/bind", skin.BindMode == SceneSkinBindMode.JointLocalIdentity
-                ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Exact, "skin.bind-preserved",
+
+            yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Skin, index), "skin/bind",
+                skin.BindMode == SceneSkinBindMode.JointLocalIdentity
+                    ? ModelFidelityOutcome.Converted
+                    : ModelFidelityOutcome.Exact, "skin.bind-preserved",
                 skin.BindMode == SceneSkinBindMode.JointLocalIdentity
                     ? "Joint-local source positions use explicit identity inverse binds; every joint index and influence remains unchanged."
                     : "Every authored inverse bind and joint index is retained in original order.");
         }
+
         var splineBudget = new ModelGltfSplineBudget();
         for (var index = 0; index < source.Animations.Count; index++)
         {
@@ -167,86 +194,132 @@ internal static class ModelGltfAdmission
                 eulerSupported &= row.Outcome != ModelFidelityOutcome.Degraded;
                 yield return row;
             }
+
             if (!eulerSupported)
             {
-                const string reason = "One or more Euler rotations require unsupported GLB lowering; mixed clips cannot be published partially.";
+                const string reason =
+                    "One or more Euler rotations require unsupported GLB lowering; mixed clips cannot be published partially.";
                 var target = new SceneElementRef(SceneElementKind.Animation, index);
                 yield return UnsupportedCurveTracks(target, "animation/euler-rotation-tracks", reason);
                 yield return UnsupportedCurveTracks(target, "animation/channels", reason);
                 continue;
             }
+
             var propertiesSupported = true;
-            foreach (var row in ModelGltfPropertyChannels.Plan(source, animation, index, draw, materials, splineBudget, limitations, token))
+            foreach (var row in ModelGltfPropertyChannels.Plan(source, animation, index, draw, materials, splineBudget,
+                         limitations, token))
             {
                 propertiesSupported &= row.Outcome != ModelFidelityOutcome.Degraded;
                 yield return row;
             }
+
             if (!propertiesSupported)
             {
-                const string reason = "One or more property channels require unsupported GLB lowering; mixed clips cannot be published partially.";
+                const string reason =
+                    "One or more property channels require unsupported GLB lowering; mixed clips cannot be published partially.";
                 var target = new SceneElementRef(SceneElementKind.Animation, index);
                 yield return UnsupportedCurveTracks(target, "animation/property-tracks", reason);
                 yield return UnsupportedCurveTracks(target, "animation/channels", reason);
                 continue;
             }
-            foreach (var row in ModelGltfMorphTargetChannels.Plan(source, animation, index, splineBudget, limitations, token)) yield return row;
-            foreach (var row in ModelGltfAnimationMetadata.Plan(animation, index, coordinates.IsSupported ? coordinates.RequestedFactor : 1, splineBudget, limitations, token)) yield return row;
+
+            foreach (var row in ModelGltfMorphTargetChannels.Plan(source, animation, index, splineBudget, limitations,
+                         token)) yield return row;
+            foreach (var row in ModelGltfAnimationMetadata.Plan(animation, index,
+                         coordinates.IsSupported ? coordinates.RequestedFactor : 1, splineBudget, limitations,
+                         token)) yield return row;
             var clocked = ModelGltfClockLowering.HasClock(animation, token);
-            var declaredChannels = ModelGltfAnimationMetadata.HasChannelMetadata(animation, token) || animation.Clock is not null;
+            var declaredChannels = ModelGltfAnimationMetadata.HasChannelMetadata(animation, token) ||
+                                   animation.Clock is not null;
             var selectedAnimation = ModelGltfExclusiveMorphs.Filter(animation, layers, token);
             var selectionChanged = !ReferenceEquals(selectedAnimation, animation);
             var playback = ModelGltfTransformChannels.HasPlayback(selectedAnimation, token);
             string? selectionBudgetLimit = null;
             if (selectionChanged && playback)
             {
-                try { splineBudget.Reserve(1); }
-                catch (NotSupportedException exception) { selectionBudgetLimit = exception.Message; }
+                try
+                {
+                    splineBudget.Reserve(1);
+                }
+                catch (NotSupportedException exception)
+                {
+                    selectionBudgetLimit = exception.Message;
+                }
             }
+
             if (selectionBudgetLimit is not null)
             {
                 limitations.Add(selectionBudgetLimit);
-                yield return new(new(SceneElementKind.Animation, index), "animation/selection-timeline",
+                yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Animation, index),
+                    "animation/selection-timeline",
                     ModelFidelityOutcome.Degraded, "animation.selection-timeline-budget", selectionBudgetLimit);
             }
-            var metadataOnly = (selectionChanged || animation.Clock is not null || animation.Events.Count != 0 || declaredChannels) &&
-                animation.MatrixTracks.Count == 0 && animation.TransformBases.Count == 0 && !playback;
-            var unsupported = animation.MatrixTracks.Count != 0 || animation.TransformBases.Count != 0 || !playback && !metadataOnly;
-            if (unsupported) limitations.Add("Matrix, affine-basis and presentation-only animation require their admitted GLB extension integration.");
-            yield return new(new(SceneElementKind.Animation, index), "animation/channels",
-                unsupported ? ModelFidelityOutcome.Degraded : metadataOnly ? ModelFidelityOutcome.Metadata : declaredChannels || selectionChanged ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Exact,
-                unsupported ? "animation.extension-unsupported" : metadataOnly ? "animation.metadata-only" : selectionChanged ? "animation.selected-layer-channels" : declaredChannels ? "animation.channels-lowered" : "animation.standard-channels",
-                unsupported ? "Matrix/basis/presentation channels are retained in the source but cannot be published by this writer yet; no keys are dropped or converted to guessed TRS."
-                    : metadataOnly ? "The nonplaying source clip is retained by original index, name and optional duration in root metadata; no standard animation channel is invented."
-                    : selectionChanged ? "Only the reported unselected exclusive-layer morph tracks are omitted. Surviving tracks retain original node identities and the original clip's clock window. If selection would shorten that window, one retained channel holds its last value to the original endpoint without changing earlier curve values. Source declarations remain metadata; other required curve and clock conversions retain separate fidelity rows."
-                    : declaredChannels ? "Ordinary keys remain unchanged unless a clock retimes them. Source Hermite/TBC tangents use explicit derivative conversion, transform B-splines use bounded analytic-span conversion, constants use duration-preserving STEP keys, NotDriven channels are omitted, admitted per-target morph curves are packed by node, and Euler XYZ axes use continuously bounded quaternion conversion. Declared clocks follow their clock rows. Source interpolation, state, fallback, supplied TBC declarations and clocks remain indexed metadata."
-                    : "Original morph and TRS keys, interpolation, cubic tangents and exact target node indices are retained.");
+
+            var metadataOnly = (selectionChanged || animation.Clock is not null || animation.Events.Count != 0 ||
+                                declaredChannels) &&
+                               animation.MatrixTracks.Count == 0 && animation.TransformBases.Count == 0 && !playback;
+            var unsupported = animation.MatrixTracks.Count != 0 || animation.TransformBases.Count != 0 ||
+                              (!playback && !metadataOnly);
+            if (unsupported)
+                limitations.Add(
+                    "Matrix, affine-basis and presentation-only animation require their admitted GLB extension integration.");
+            yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Animation, index),
+                "animation/channels",
+                unsupported ? ModelFidelityOutcome.Degraded :
+                metadataOnly ? ModelFidelityOutcome.Metadata :
+                declaredChannels || selectionChanged ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Exact,
+                unsupported ? "animation.extension-unsupported" :
+                metadataOnly ? "animation.metadata-only" :
+                selectionChanged ? "animation.selected-layer-channels" :
+                declaredChannels ? "animation.channels-lowered" : "animation.standard-channels",
+                unsupported
+                    ? "Matrix/basis/presentation channels are retained in the source but cannot be published by this writer yet; no keys are dropped or converted to guessed TRS."
+                    : metadataOnly
+                        ? "The nonplaying source clip is retained by original index, name and optional duration in root metadata; no standard animation channel is invented."
+                        : selectionChanged
+                            ? "Only the reported unselected exclusive-layer morph tracks are omitted. Surviving tracks retain original node identities and the original clip's clock window. If selection would shorten that window, one retained channel holds its last value to the original endpoint without changing earlier curve values. Source declarations remain metadata; other required curve and clock conversions retain separate fidelity rows."
+                            : declaredChannels
+                                ? "Ordinary keys remain unchanged unless a clock retimes them. Source Hermite/TBC tangents use explicit derivative conversion, transform B-splines use bounded analytic-span conversion, constants use duration-preserving STEP keys, NotDriven channels are omitted, admitted per-target morph curves are packed by node, and Euler XYZ axes use continuously bounded quaternion conversion. Declared clocks follow their clock rows. Source interpolation, state, fallback, supplied TBC declarations and clocks remain indexed metadata."
+                                : "Original morph and TRS keys, interpolation, cubic tangents and exact target node indices are retained.");
             // A clocked clip's interval is the clock's; the clock stage refuses a competing authored duration.
             if (animation.DurationSeconds is { } duration && (!clocked || metadataOnly))
             {
                 if (metadataOnly)
                 {
-                    yield return new(new(SceneElementKind.Animation, index), "animation/duration", ModelFidelityOutcome.Metadata,
-                        "animation.duration-metadata", "The nonplaying clip's authored duration is retained as metadata without inventing playback channels.");
+                    yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Animation, index),
+                        "animation/duration", ModelFidelityOutcome.Metadata,
+                        "animation.duration-metadata",
+                        "The nonplaying clip's authored duration is retained as metadata without inventing playback channels.");
                     continue;
                 }
+
                 if (declaredChannels && !ModelGltfTransformChannels.HasKeyedPlayback(animation, token))
                 {
-                    yield return new(new(SceneElementKind.Animation, index), "animation/duration", ModelFidelityOutcome.Converted,
-                        "animation.constant-duration", "A positive authored duration becomes a derived final constant STEP key, preserving the standard output interval while source state and values remain metadata.");
+                    yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Animation, index),
+                        "animation/duration", ModelFidelityOutcome.Converted,
+                        "animation.constant-duration",
+                        "A positive authored duration becomes a derived final constant STEP key, preserving the standard output interval while source state and values remain metadata.");
                     continue;
                 }
+
                 var end = LastKey(animation, token);
                 if (duration != end)
                 {
-                    limitations.Add("An authored clip duration differing from its last standard key requires explicit timeline lowering.");
-                    yield return new(new(SceneElementKind.Animation, index), "animation/duration", ModelFidelityOutcome.Degraded,
-                        "animation.duration-unsupported", "The authored clip interval differs from the standard key interval; no end keys or playback clock are invented.");
+                    limitations.Add(
+                        "An authored clip duration differing from its last standard key requires explicit timeline lowering.");
+                    yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Animation, index),
+                        "animation/duration", ModelFidelityOutcome.Degraded,
+                        "animation.duration-unsupported",
+                        "The authored clip interval differs from the standard key interval; no end keys or playback clock are invented.");
                 }
             }
         }
+
         foreach (var row in ScenePaletteFidelity.CreateOmissionRows(source, token)) yield return row;
-        yield return new(new(SceneElementKind.Document), "source/opaque-metadata", ModelFidelityOutcome.Dropped,
-            "source.opaque-payloads-omitted", "Arbitrary source extras and native payloads remain in the input document and are excluded from GLB, except camera, lens and camera-placement metadata. Admitted typed presentation and bounded root provenance/fidelity metadata are emitted.");
+        yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "source/opaque-metadata",
+            ModelFidelityOutcome.Dropped,
+            "source.opaque-payloads-omitted",
+            "Arbitrary source extras and native payloads remain in the input document and are excluded from GLB, except camera, lens and camera-placement metadata. Admitted typed presentation and bounded root provenance/fidelity metadata are emitted.");
     }
 
     /// <summary>Names an unsupported typed animation collection without treating it as optional metadata.</summary>
@@ -254,8 +327,11 @@ internal static class ModelGltfAdmission
     /// <param name="feature">The present collection or aggregate channel feature.</param>
     /// <param name="reason">The explicit publication refusal.</param>
     /// <returns>A degraded row retained in an unsupported plan.</returns>
-    private static ModelFidelityRow UnsupportedCurveTracks(SceneElementRef target, string feature, string reason) =>
-        new(target, feature, ModelFidelityOutcome.Degraded, "animation.curve-tracks-unsupported", reason);
+    private static ModelFidelityRow UnsupportedCurveTracks(SceneElementRef target, string feature, string reason)
+    {
+        return new ModelFidelityRow(target, feature, ModelFidelityOutcome.Degraded,
+            "animation.curve-tracks-unsupported", reason);
+    }
 
     /// <summary>Finds the last already validated key while observing cancellation between channels.</summary>
     /// <param name="animation">The source clip with strictly ordered key times.</param>
@@ -269,6 +345,7 @@ internal static class ModelGltfAdmission
             token.ThrowIfCancellationRequested();
             if (track.Times.Count != 0) end = Math.Max(end, track.Times[^1]);
         }
+
         foreach (var track in animation.MorphTargetTracks)
         {
             token.ThrowIfCancellationRequested();
@@ -276,27 +353,34 @@ internal static class ModelGltfAdmission
             if (curve.Times.Count != 0) end = Math.Max(end, curve.Times[^1]);
             if (curve.Spline is { } spline) end = Math.Max(end, spline.StopSeconds);
         }
+
         foreach (var track in animation.TransformTracks)
         {
             token.ThrowIfCancellationRequested();
             if (track.Times.Count != 0) end = Math.Max(end, track.Times[^1]);
             if (track.Spline is { } spline) end = Math.Max(end, spline.StopSeconds);
         }
+
         foreach (var track in animation.PropertyTracks)
         {
             token.ThrowIfCancellationRequested();
             if (track.Curve.Times.Count != 0) end = Math.Max(end, track.Curve.Times[^1]);
             if (track.Curve.Spline is { } spline) end = Math.Max(end, spline.StopSeconds);
         }
+
         foreach (var track in animation.EulerRotationTracks)
         {
             token.ThrowIfCancellationRequested();
             end = Math.Max(end, Math.Max(AxisEnd(track.X), Math.Max(AxisEnd(track.Y), AxisEnd(track.Z))));
         }
+
         return end;
     }
 
     /// <summary>Finds an authored scalar axis endpoint without treating a static fallback as an extra source key.</summary>
-    private static float AxisEnd(SceneCurve curve) => curve.Spline?.StopSeconds ??
-        (curve.Times.Count == 0 ? 0 : curve.Times[^1]);
+    private static float AxisEnd(SceneCurve curve)
+    {
+        return curve.Spline?.StopSeconds ??
+               (curve.Times.Count == 0 ? 0 : curve.Times[^1]);
+    }
 }

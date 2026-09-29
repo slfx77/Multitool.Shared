@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Compiles a declared blend state into per-component source terms and destination factors, and classifies it.</summary>
-/// <remarks>The structural pass splits each component into the source-only term E and the destination factor T of
-/// <c>E + T·Cd</c>. An affine state is then judged in display space by <see cref="BlendDisplayApproximation"/>: Gamebryo
-/// evaluates these same polynomials on display-encoded values, while Blender composites in scene-linear light, so a
-/// same-space algebraic bound (which called 73/255 errors zero) is never reported.</remarks>
+/// <remarks>
+///     The structural pass splits each component into the source-only term E and the destination factor T of
+///     <c>E + T·Cd</c>. An affine state is then judged in display space by <see cref="BlendDisplayApproximation" />:
+///     Gamebryo
+///     evaluates these same polynomials on display-encoded values, while Blender composites in scene-linear light, so a
+///     same-space algebraic bound (which called 73/255 errors zero) is never reported.
+/// </remarks>
 internal static class BlendGraphCompiler
 {
     /// <summary>Compiles both equations and classifies the state; a disabled state is not compiled.</summary>
@@ -27,7 +31,10 @@ internal static class BlendGraphCompiler
             var status = CompileComponent(equation, component, out emission[component], out transmission[component]);
             worst = Worse(worst, status);
         }
-        var display = worst == BlendGraphClass.Affine ? BlendDisplayApproximation.For(blend.ColorEquation, emission, transmission) : null;
+
+        var display = worst == BlendGraphClass.Affine
+            ? BlendDisplayApproximation.For(blend.ColorEquation, emission, transmission)
+            : null;
         return new BlendMaterialRecipe(worst, Array.AsReadOnly(emission), Array.AsReadOnly(transmission), display);
     }
 
@@ -46,11 +53,17 @@ internal static class BlendGraphCompiler
         switch (equation.Operation)
         {
             case SceneBlendOperation.Add:
-                sourceSign = 1; destinationSign = 1; break;
+                sourceSign = 1;
+                destinationSign = 1;
+                break;
             case SceneBlendOperation.Subtract:
-                sourceSign = 1; destinationSign = -1; break;
+                sourceSign = 1;
+                destinationSign = -1;
+                break;
             case SceneBlendOperation.ReverseSubtract:
-                sourceSign = -1; destinationSign = 1; break;
+                sourceSign = -1;
+                destinationSign = 1;
+                break;
             default:
                 return BlendGraphClass.NonAffine;
         }
@@ -108,6 +121,7 @@ internal static class BlendGraphCompiler
                     return BlendGraphClass.DestinationAlpha;
             }
         }
+
         emission = e;
         transmission = t;
         return BlendGraphClass.Affine;
@@ -117,13 +131,16 @@ internal static class BlendGraphCompiler
     /// <param name="value">The vector.</param>
     /// <param name="component">The zero-based RGBA component.</param>
     /// <returns>The component.</returns>
-    private static double Component(Vector4 value, int component) => component switch
+    private static double Component(Vector4 value, int component)
     {
-        0 => value.X,
-        1 => value.Y,
-        2 => value.Z,
-        _ => value.W
-    };
+        return component switch
+        {
+            0 => value.X,
+            1 => value.Y,
+            2 => value.Z,
+            _ => value.W
+        };
+    }
 
     /// <summary>Chooses the more disqualifying of two classes, non-affine before destination alpha.</summary>
     /// <param name="current">The class so far.</param>
@@ -131,8 +148,10 @@ internal static class BlendGraphCompiler
     /// <returns>The worse class.</returns>
     private static BlendGraphClass Worse(BlendGraphClass current, BlendGraphClass candidate)
     {
-        if (current == BlendGraphClass.NonAffine || candidate == BlendGraphClass.NonAffine) return BlendGraphClass.NonAffine;
-        if (current == BlendGraphClass.DestinationAlpha || candidate == BlendGraphClass.DestinationAlpha) return BlendGraphClass.DestinationAlpha;
+        if (current == BlendGraphClass.NonAffine || candidate == BlendGraphClass.NonAffine)
+            return BlendGraphClass.NonAffine;
+        if (current == BlendGraphClass.DestinationAlpha || candidate == BlendGraphClass.DestinationAlpha)
+            return BlendGraphClass.DestinationAlpha;
         return BlendGraphClass.Affine;
     }
 }

@@ -3,10 +3,10 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Provides deterministic short reads, extent changes and read-time cancellation without large files.</summary>
 internal sealed class SourceReadBoundedTestStream : MemoryStream
 {
-    private readonly int _maximumRead;
+    private readonly CancellationTokenSource? _cancelAfterFirstRead;
     private readonly long? _declaredLength;
     private readonly long? _lengthAfterFirstRead;
-    private readonly CancellationTokenSource? _cancelAfterFirstRead;
+    private readonly int _maximumRead;
     private readonly List<int> _readRequests = [];
 
     /// <summary>Wraps a small owned fixture buffer with independently controlled stream observations.</summary>
@@ -18,7 +18,7 @@ internal sealed class SourceReadBoundedTestStream : MemoryStream
     public SourceReadBoundedTestStream(byte[] bytes, int maximumRead = int.MaxValue,
         long? declaredLength = null, long? lengthAfterFirstRead = null,
         CancellationTokenSource? cancelAfterFirstRead = null)
-        : base(bytes, writable: false)
+        : base(bytes, false)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumRead);
         _maximumRead = maximumRead;

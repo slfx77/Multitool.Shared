@@ -12,8 +12,10 @@ internal static class SceneMultisampling
     /// <param name="preferred">Four for multisampling when supported, or one for the existing direct-target path.</param>
     /// <param name="requireSampleLoad">Also requires typed multisample shader reads for the opaque transmission snapshot.</param>
     /// <returns>Four at quality zero when every required capability is present; otherwise one.</returns>
-    /// <remarks>Only reported capability absence selects one sample. Device/query failures propagate; allocation
-    /// failures are handled by the target owner and never silently select a different rendering path.</remarks>
+    /// <remarks>
+    ///     Only reported capability absence selects one sample. Device/query failures propagate; allocation
+    ///     failures are handled by the target owner and never silently select a different rendering path.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">The device is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The preference is neither one nor four.</exception>
     /// <exception cref="InvalidOperationException">The device is unavailable or the call occurs on another thread.</exception>
@@ -21,18 +23,22 @@ internal static class SceneMultisampling
     {
         ArgumentNullException.ThrowIfNull(device);
         device.VerifyAccess();
-        if (!device.IsInitialized) throw new InvalidOperationException("Scene sample admission requires an initialized device.");
+        if (!device.IsInitialized)
+            throw new InvalidOperationException("Scene sample admission requires an initialized device.");
         if (preferred is not (1 or 4))
             throw new ArgumentOutOfRangeException(nameof(preferred), "Scene targets support one or four samples.");
         if (preferred == 1) return 1;
         var colorRequired = FormatSupport1.Texture2D | FormatSupport1.RenderTarget |
-            FormatSupport1.Blendable | FormatSupport1.MultisampleRendertarget | FormatSupport1.MultisampleResolve;
+                            FormatSupport1.Blendable | FormatSupport1.MultisampleRendertarget |
+                            FormatSupport1.MultisampleResolve;
         if (requireSampleLoad) colorRequired |= FormatSupport1.MultisampleLoad | FormatSupport1.ShaderLoad;
         const FormatSupport1 depthRequired = FormatSupport1.Texture2D | FormatSupport1.DepthStencil;
         return SupportsFormat(device.Device, Format.B8G8R8A8_UNorm_SRgb, colorRequired) &&
-            SupportsFormat(device.Device, Format.D32_Float, depthRequired) &&
-            SupportsSamples(device.Device, Format.B8G8R8A8_UNorm_SRgb, preferred) &&
-            SupportsSamples(device.Device, Format.D32_Float, preferred) ? preferred : 1;
+               SupportsFormat(device.Device, Format.D32_Float, depthRequired) &&
+               SupportsSamples(device.Device, Format.B8G8R8A8_UNorm_SRgb, preferred) &&
+               SupportsSamples(device.Device, Format.D32_Float, preferred)
+            ? preferred
+            : 1;
     }
 
     /// <summary>Queries required typed-format operations without turning native query failures into capability absence.</summary>
@@ -48,6 +54,7 @@ internal static class SceneMultisampling
             device.DeviceRemovedReason.CheckError();
             throw new InvalidOperationException($"The scene format-support query failed for {format}.");
         }
+
         return (support.Support1 & required) == required;
     }
 
@@ -62,8 +69,10 @@ internal static class SceneMultisampling
         if (!device.CheckFeatureSupport(Feature.MultisampleQualityLevels, ref support))
         {
             device.DeviceRemovedReason.CheckError();
-            throw new InvalidOperationException($"The scene multisample-quality query failed for {format} at {sampleCount} samples.");
+            throw new InvalidOperationException(
+                $"The scene multisample-quality query failed for {format} at {sampleCount} samples.");
         }
+
         return support.NumQualityLevels > 0;
     }
 }

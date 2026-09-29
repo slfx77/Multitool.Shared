@@ -4,8 +4,8 @@ namespace Slfx77.Multitool.Media.Validation;
 
 /// <summary>Performs one Khronos glTF Validator search and records every location it probes.</summary>
 /// <remarks>
-/// The order and statuses match tools/vendor/gltf-validator/gltf_validator_tool.py <c>locate</c>, which mirrors
-/// this search for command-line use. Probe lines use the same wording in both so their output can be compared.
+///     The order and statuses match tools/vendor/gltf-validator/gltf_validator_tool.py <c>locate</c>, which mirrors
+///     this search for command-line use. Probe lines use the same wording in both so their output can be compared.
 /// </remarks>
 internal sealed class GltfValidatorLocator
 {
@@ -18,8 +18,9 @@ internal sealed class GltfValidatorLocator
     /// <summary>The tool directory beneath the tool cache.</summary>
     internal const string ToolDirectoryName = "gltf-validator";
 
-    private readonly GltfValidatorPin _pin;
     private readonly GltfValidatorSearchOptions _options;
+
+    private readonly GltfValidatorPin _pin;
     private readonly List<string> _probed = [];
 
     /// <summary>Starts an empty probe record for one search.</summary>
@@ -31,8 +32,10 @@ internal sealed class GltfValidatorLocator
         _options = options;
     }
 
-    /// <summary>Searches the explicit path or first nonblank environment override, the per-user payload, legacy
-    /// candidates, then PATH, stopping at the first hit or at an invalid override or payload.</summary>
+    /// <summary>
+    ///     Searches the explicit path or first nonblank environment override, the per-user payload, legacy
+    ///     candidates, then PATH, stopping at the first hit or at an invalid override or payload.
+    /// </summary>
     /// <param name="options">The caller's search settings.</param>
     /// <param name="pin">The pin that identifies the payload and the required version.</param>
     /// <param name="runtimeIdentifier">This process's payload identifier, or null when none runs here.</param>
@@ -41,7 +44,8 @@ internal sealed class GltfValidatorLocator
     /// <exception cref="ArgumentException">An environment variable name is blank or the cache root override is blank.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The version probe timeout is not positive or is too large.</exception>
     /// <exception cref="OperationCanceledException">The caller cancels.</exception>
-    internal static async Task<GltfValidatorLookup> LocateAsync(GltfValidatorSearchOptions options, GltfValidatorPin pin,
+    internal static async Task<GltfValidatorLookup> LocateAsync(GltfValidatorSearchOptions options,
+        GltfValidatorPin pin,
         string? runtimeIdentifier, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -64,11 +68,13 @@ internal sealed class GltfValidatorLocator
                 $"No pinned glTF Validator payload runs on {GltfValidatorRuntime.Description}; set " +
                 $"{KhronosGltfValidator.DefaultEnvironmentVariable} to a fully qualified validator executable.");
         }
+
         if (options.SearchPath)
         {
             lookup = await search.SearchPathAsync(cancellationToken).ConfigureAwait(false);
             if (lookup is not null) return lookup;
         }
+
         return search.Result(GltfValidatorLookupStatus.NotFound,
             $"The glTF Validator {pin.Version} was not found. Restore it with: {KhronosGltfValidator.RestoreCommand}");
     }
@@ -76,16 +82,20 @@ internal sealed class GltfValidatorLocator
     /// <summary>Returns the per-user tool-cache directory, the directory the restore tool writes beneath.</summary>
     /// <returns>ApplicationCacheLocation.GetDirectory("Multitool", "tool-cache").</returns>
     /// <exception cref="IOException">The platform supplies no per-user cache directory.</exception>
-    internal static string GetDefaultToolCacheDirectory() =>
-        ApplicationCacheLocation.GetDirectory(CacheApplicationId, CacheCategory);
+    internal static string GetDefaultToolCacheDirectory()
+    {
+        return ApplicationCacheLocation.GetDirectory(CacheApplicationId, CacheCategory);
+    }
 
     /// <summary>Returns the payload directory for one version and runtime identifier.</summary>
     /// <param name="toolCache">The tool-cache directory.</param>
     /// <param name="version">The pinned version.</param>
     /// <param name="runtimeIdentifier">The payload's runtime identifier.</param>
     /// <returns>&lt;toolCache&gt;/gltf-validator/&lt;version&gt;/&lt;runtimeIdentifier&gt;.</returns>
-    internal static string GetPayloadDirectory(string toolCache, string version, string runtimeIdentifier) =>
-        Path.Combine(toolCache, ToolDirectoryName, version, runtimeIdentifier);
+    internal static string GetPayloadDirectory(string toolCache, string version, string runtimeIdentifier)
+    {
+        return Path.Combine(toolCache, ToolDirectoryName, version, runtimeIdentifier);
+    }
 
     /// <summary>Rejects settings that cannot describe a search.</summary>
     /// <param name="options">The caller's settings.</param>
@@ -98,8 +108,11 @@ internal sealed class GltfValidatorLocator
             if (string.IsNullOrWhiteSpace(name))
                 throw new ArgumentException("Validator environment variable names cannot be blank.", nameof(options));
         }
-        if (options.VersionProbeTimeout <= TimeSpan.Zero || options.VersionProbeTimeout.TotalMilliseconds > int.MaxValue)
-            throw new ArgumentOutOfRangeException(nameof(options), "The version probe timeout must be positive and at most int.MaxValue milliseconds.");
+
+        if (options.VersionProbeTimeout <= TimeSpan.Zero ||
+            options.VersionProbeTimeout.TotalMilliseconds > int.MaxValue)
+            throw new ArgumentOutOfRangeException(nameof(options),
+                "The version probe timeout must be positive and at most int.MaxValue milliseconds.");
         if (options.CacheRootOverride is not null && string.IsNullOrWhiteSpace(options.CacheRootOverride))
             throw new ArgumentException("The cache root override cannot be blank.", nameof(options));
     }
@@ -119,7 +132,7 @@ internal sealed class GltfValidatorLocator
         else
         {
             (source, label) = (GltfValidatorSource.Environment, string.Empty);
-            var read = _options.ReadEnvironment ?? System.Environment.GetEnvironmentVariable;
+            var read = _options.ReadEnvironment ?? Environment.GetEnvironmentVariable;
             foreach (var name in _options.EnvironmentVariables)
             {
                 var candidate = read(name);
@@ -129,9 +142,11 @@ internal sealed class GltfValidatorLocator
                     value = candidate;
                     break;
                 }
+
                 _probed.Add($"{GltfValidatorSource.Environment} {name}: unset");
             }
         }
+
         if (value is null) return null;
         if (!Path.IsPathFullyQualified(value))
         {
@@ -139,11 +154,14 @@ internal sealed class GltfValidatorLocator
             return Result(GltfValidatorLookupStatus.OverrideInvalid,
                 $"The {label} must be a fully qualified path to the validator executable: {value}");
         }
+
         if (!File.Exists(value))
         {
             _probed.Add($"{source} {value}: missing");
-            return Result(GltfValidatorLookupStatus.OverrideInvalid, $"The {label} does not name an existing file: {value}");
+            return Result(GltfValidatorLookupStatus.OverrideInvalid,
+                $"The {label} does not name an existing file: {value}");
         }
+
         return await ProbeAsync(value, source, cancellationToken).ConfigureAwait(false);
     }
 
@@ -158,32 +176,38 @@ internal sealed class GltfValidatorLocator
         string toolCache;
         try
         {
-            toolCache = _options.CacheRootOverride is { } root ? Path.GetFullPath(root) : GetDefaultToolCacheDirectory();
+            toolCache = _options.CacheRootOverride is { } root
+                ? Path.GetFullPath(root)
+                : GetDefaultToolCacheDirectory();
         }
         catch (IOException error)
         {
             _probed.Add($"{GltfValidatorSource.UserPayload}: {error.Message}");
             return null;
         }
+
         var payload = GetPayloadDirectory(toolCache, _pin.Version, runtimeIdentifier);
         if (!EntryExists(payload))
         {
             _probed.Add($"{GltfValidatorSource.UserPayload} {payload}: absent");
             return null;
         }
+
         var executable = Path.Combine(payload, Path.Combine(platform.Executable.Path.Split('/')));
         string? digest = null;
         if (File.Exists(executable))
         {
             try
             {
-                digest = await GltfValidatorVersionProbe.ComputeSha256Async(executable, cancellationToken).ConfigureAwait(false);
+                digest = await GltfValidatorVersionProbe.ComputeSha256Async(executable, cancellationToken)
+                    .ConfigureAwait(false);
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
                 // An unreadable executable is reported below as an invalid payload.
             }
         }
+
         if (digest is null || !string.Equals(digest, platform.Executable.Sha256, StringComparison.Ordinal))
         {
             _probed.Add($"{GltfValidatorSource.UserPayload} {payload}: invalid");
@@ -191,6 +215,7 @@ internal sealed class GltfValidatorLocator
                 $"The per-user payload {executable} is missing or does not match the pinned SHA-256; repair it with: " +
                 KhronosGltfValidator.RestoreCommand);
         }
+
         _probed.Add($"{GltfValidatorSource.UserPayload} {payload}: found");
         return Result(GltfValidatorLookupStatus.Found, null,
             new GltfValidatorLocation(executable, GltfValidatorSource.UserPayload, _pin.Version, digest, true));
@@ -218,6 +243,7 @@ internal sealed class GltfValidatorLocator
             else
                 return await ProbeAsync(candidate, GltfValidatorSource.Legacy, cancellationToken).ConfigureAwait(false);
         }
+
         return null;
     }
 
@@ -227,14 +253,16 @@ internal sealed class GltfValidatorLocator
     private async Task<GltfValidatorLookup?> SearchPathAsync(CancellationToken cancellationToken)
     {
         var name = OperatingSystem.IsWindows() ? "gltf_validator.exe" : "gltf_validator";
-        var value = _options.PathVariable ?? System.Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+        var value = _options.PathVariable ?? Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
         foreach (var directory in value.Split(Path.PathSeparator))
         {
             if (directory.Length == 0 || !Path.IsPathFullyQualified(directory)) continue;
             var candidate = Path.Combine(directory, name);
             if (File.Exists(candidate))
-                return await ProbeAsync(candidate, GltfValidatorSource.SearchPath, cancellationToken).ConfigureAwait(false);
+                return await ProbeAsync(candidate, GltfValidatorSource.SearchPath, cancellationToken)
+                    .ConfigureAwait(false);
         }
+
         _probed.Add($"{GltfValidatorSource.SearchPath} {name}: not on PATH");
         return null;
     }
@@ -254,12 +282,14 @@ internal sealed class GltfValidatorLocator
             _probed.Add($"{source} {path}: probe failed");
             return Result(GltfValidatorLookupStatus.ProbeFailed, $"The version probe of {path} {probe.Failure}.");
         }
+
         if (probe.Version is null)
         {
             _probed.Add($"{source} {path}: no version banner");
             return Result(GltfValidatorLookupStatus.ProbeFailed,
                 $"{path} did not print a '{GltfValidatorVersionProbe.BannerPrefix}...' banner for --version.");
         }
+
         string digest;
         try
         {
@@ -270,6 +300,7 @@ internal sealed class GltfValidatorLocator
             _probed.Add($"{source} {path}: unreadable");
             return Result(GltfValidatorLookupStatus.ProbeFailed, $"{path} cannot be hashed: {error.Message}");
         }
+
         var location = new GltfValidatorLocation(path, source, probe.Version, digest,
             string.Equals(probe.Version, _pin.Version, StringComparison.Ordinal));
         if (!location.MatchesPin && _options.RequirePinnedVersion)
@@ -278,6 +309,7 @@ internal sealed class GltfValidatorLocator
             return Result(GltfValidatorLookupStatus.VersionMismatch,
                 $"{path} reports version {probe.Version}; the pin requires {_pin.Version}.", location);
         }
+
         _probed.Add($"{source} {path}: found");
         return Result(GltfValidatorLookupStatus.Found, null, location);
     }
@@ -288,8 +320,10 @@ internal sealed class GltfValidatorLocator
     /// <param name="location">The located or mismatching executable, when there is one.</param>
     /// <returns>An immutable lookup.</returns>
     private GltfValidatorLookup Result(GltfValidatorLookupStatus status, string? problem,
-        GltfValidatorLocation? location = null) =>
-        new(status, location, Array.AsReadOnly(_probed.ToArray()), problem);
+        GltfValidatorLocation? location = null)
+    {
+        return new GltfValidatorLookup(status, location, Array.AsReadOnly(_probed.ToArray()), problem);
+    }
 
     /// <summary>Reports whether a file, directory or link exists at a path without following a dangling link.</summary>
     /// <param name="path">The payload directory.</param>

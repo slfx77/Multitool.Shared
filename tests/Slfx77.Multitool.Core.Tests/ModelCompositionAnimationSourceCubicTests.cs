@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Composition;
@@ -9,14 +10,19 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks source cubic channels through real placement rebasing without copying or synthesizing their payloads.</summary>
 public sealed class ModelCompositionAnimationSourceCubicTests
 {
-    /// <summary>Transform and morph targets rebase independently while exact keys, parameters and explicit endpoint buffers remain shared.</summary>
+    /// <summary>
+    ///     Transform and morph targets rebase independently while exact keys, parameters and explicit endpoint buffers
+    ///     remain shared.
+    /// </summary>
     [Fact]
     public void CompositionSharesHermiteAndTbcPayloadsForTransformAndMorphTargets()
     {
         var source = SceneAnimationSourceCubicTestModel.Create();
         var composed = ModelSceneComposer.Compose("two placements",
-            [new ModelScenePlacement("first", source, Matrix4x4.Identity),
-                new ModelScenePlacement("second", source, Matrix4x4.CreateTranslation(10, 0, 0))],
+            [
+                new ModelScenePlacement("first", source, Matrix4x4.Identity),
+                new ModelScenePlacement("second", source, Matrix4x4.CreateTranslation(10, 0, 0))
+            ],
             SceneUnits.Unknown, cancellationToken: TestContext.Current.CancellationToken);
         foreach (var placement in composed.Placements)
         {
@@ -43,11 +49,13 @@ public sealed class ModelCompositionAnimationSourceCubicTests
                 Assert.Same(sourceMorph.TbcParameters, morph.TbcParameters);
                 Assert.Same(sourceMorph.TbcEndpoints, morph.TbcEndpoints);
             }
+
             var outputTbc = composed.Document.Animations[placement.AnimationOffset + 1];
             Assert.Equal(3, outputTbc.TransformTracks[0].TbcEndpoints!.StartOutgoing.Count);
             Assert.Single(outputTbc.MorphTracks[0].TbcEndpoints!.StartOutgoing);
             Assert.Null(composed.Document.Animations[placement.AnimationOffset + 2].MorphTracks[0].TbcEndpoints);
         }
+
         Assert.NotEqual(composed.Placements[0].NodeOffset, composed.Placements[1].NodeOffset);
         Assert.All(source.Animations, clip =>
         {

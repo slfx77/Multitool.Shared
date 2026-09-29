@@ -3,8 +3,10 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Presentation;
 
 /// <summary>Applies native viewer presets without owning input, a source or a playback clock.</summary>
-/// <remarks>Commands preserve explicit navigation limits and reject unrepresentable results. Costs
-/// are constant; framing checks the eight supplied bound corners through the existing framing policy.</remarks>
+/// <remarks>
+///     Commands preserve explicit navigation limits and reject unrepresentable results. Costs
+///     are constant; framing checks the eight supplied bound corners through the existing framing policy.
+/// </remarks>
 public static class CameraViewCommands
 {
     /// <summary>Switches projection while retaining projected scale at the current pivot plane.</summary>
@@ -14,8 +16,10 @@ public static class CameraViewCommands
     /// <returns>A new camera, or the same instance when its projection already matches.</returns>
     /// <exception cref="ArgumentException">The projection, field of view or resulting camera violates its limits.</exception>
     /// <exception cref="ArithmeticException">The scale or eye cannot be represented in Float32.</exception>
-    /// <remarks>Perspective-to-orthographic retains the eye; the reverse moves it to preserve scale
-    /// at the requested field of view. Clipping distances and pivot remain unchanged.</remarks>
+    /// <remarks>
+    ///     Perspective-to-orthographic retains the eye; the reverse moves it to preserve scale
+    ///     at the requested field of view. Clipping distances and pivot remain unchanged.
+    /// </remarks>
     public static CameraNavigationState SetProjection(CameraNavigationState state, CameraProjection projection,
         float perspectiveFieldOfViewRadians)
     {
@@ -31,6 +35,7 @@ public static class CameraViewCommands
             var lens = CameraLens.Orthographic(height, state.Lens.Near, state.Lens.Far);
             return new CameraNavigationState(state.Pose.Position, state.Pivot, state.Pose.Up, lens, state.Limits);
         }
+
         var distance = state.Lens.VerticalExtent / (2 * Math.Tan(perspectiveFieldOfViewRadians / 2d));
         var eye = Eye(state.Pivot, -state.Pose.Forward, distance);
         return new CameraNavigationState(eye, state.Pivot, state.Pose.Up,
@@ -45,10 +50,12 @@ public static class CameraViewCommands
     /// <returns>A target-facing camera with exact pole views and the same navigation limits.</returns>
     /// <exception cref="ArgumentException">Axes are invalid or a resulting camera violates its limits.</exception>
     /// <exception cref="ArithmeticException">The new eye or projection cannot be represented.</exception>
-    /// <remarks>Front/right are positive front/cross(up,front). Top uses negative front for screen up;
-    /// Bottom uses positive front. Isometric and trimetric also choose orthographic projection while
-    /// retaining pivot-plane scale. The trimetric 30-degree azimuth/elevation follows Bethesda's
-    /// TrimetricViewProjBuilder; game-specific units, framing and capture constants are not imported.</remarks>
+    /// <remarks>
+    ///     Front/right are positive front/cross(up,front). Top uses negative front for screen up;
+    ///     Bottom uses positive front. Isometric and trimetric also choose orthographic projection while
+    ///     retaining pivot-plane scale. The trimetric 30-degree azimuth/elevation follows Bethesda's
+    ///     TrimetricViewProjBuilder; game-specific units, framing and capture constants are not imported.
+    /// </remarks>
     public static CameraNavigationState SetView(CameraNavigationState state, CameraNamedView view,
         Vector3 worldUp, Vector3 frontDirection)
     {
@@ -65,14 +72,21 @@ public static class CameraViewCommands
             case CameraNamedView.Back: direction = -front; break;
             case CameraNamedView.Left: direction = -right; break;
             case CameraNamedView.Right: direction = right; break;
-            case CameraNamedView.Top: direction = up; upHint = -front; break;
-            case CameraNamedView.Bottom: direction = -up; upHint = front; break;
+            case CameraNamedView.Top:
+                direction = up;
+                upHint = -front;
+                break;
+            case CameraNamedView.Bottom:
+                direction = -up;
+                upHint = front;
+                break;
             case CameraNamedView.Isometric: direction = front + right + up; break;
             case CameraNamedView.Trimetric:
                 direction = front * .75f + right * (MathF.Sqrt(3) / 4) + up * .5f;
                 break;
             default: throw new ArgumentOutOfRangeException(nameof(view));
         }
+
         direction = CameraMath.Unit(direction.X, direction.Y, direction.Z, nameof(view));
         var source = state;
         if (state.Lens.IsPerspective && view is CameraNamedView.Isometric or CameraNamedView.Trimetric)
@@ -89,8 +103,10 @@ public static class CameraViewCommands
     /// <returns>A complete target-facing camera fitting the bounds.</returns>
     /// <exception cref="ArgumentException">Inputs or the fitted distance/height violate the explicit limits.</exception>
     /// <exception cref="ArithmeticException">The finite camera cannot contain the bounds.</exception>
-    /// <remarks>The clipping interval widens only when needed to include the fitted bounds; the
-    /// existing broad clipping interval is retained when it already contains them.</remarks>
+    /// <remarks>
+    ///     The clipping interval widens only when needed to include the fitted bounds; the
+    ///     existing broad clipping interval is retained when it already contains them.
+    /// </remarks>
     public static CameraNavigationState Frame(CameraNavigationState state, Bounds3 bounds,
         float aspectRatio, double minimumRadius)
     {
@@ -115,8 +131,11 @@ public static class CameraViewCommands
     /// <param name="direction">Normalized target-to-eye direction.</param>
     /// <param name="distance">Requested finite distance.</param>
     /// <returns>The finite rounded eye.</returns>
-    private static Vector3 Eye(Vector3 pivot, Vector3 direction, double distance) => new(
-        CameraMath.Scalar(pivot.X + direction.X * distance),
-        CameraMath.Scalar(pivot.Y + direction.Y * distance),
-        CameraMath.Scalar(pivot.Z + direction.Z * distance));
+    private static Vector3 Eye(Vector3 pivot, Vector3 direction, double distance)
+    {
+        return new Vector3(
+            CameraMath.Scalar(pivot.X + direction.X * distance),
+            CameraMath.Scalar(pivot.Y + direction.Y * distance),
+            CameraMath.Scalar(pivot.Z + direction.Z * distance));
+    }
 }

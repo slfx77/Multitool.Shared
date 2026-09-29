@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Lifetime;
 using Xunit;
 
@@ -146,11 +147,15 @@ public sealed class SubmissionResourceRetirementTests
             owner.ReleaseCompleted(observed + 1);
         }
         else owner.ReleaseAllAfterRetirement();
+
         Assert.Equal(1, resource.SuccessfulReleases);
         Assert.False(owner.HasPending);
     }
 
-    /// <summary>One actual queue signal can safely associate every earlier unfenced submission without creating separate fictitious proofs.</summary>
+    /// <summary>
+    ///     One actual queue signal can safely associate every earlier unfenced submission without creating separate
+    ///     fictitious proofs.
+    /// </summary>
     [Fact]
     public void OneActualFenceAssociatesAllEarlierUnfencedSubmissions()
     {
@@ -198,7 +203,10 @@ public sealed class SubmissionResourceRetirementTests
         Assert.Equal(1, resource.SuccessfulReleases);
     }
 
-    /// <summary>A failed release retains its prerequisite while independent siblings and a separate completed batch make progress.</summary>
+    /// <summary>
+    ///     A failed release retains its prerequisite while independent siblings and a separate completed batch make
+    ///     progress.
+    /// </summary>
     [Fact]
     public void PartialReleaseRetainsDependencyAndRetriesOnlyFailedWork()
     {
@@ -214,7 +222,7 @@ public sealed class SubmissionResourceRetirementTests
         var independent = new SubmissionRetirementTestResource(_ => events.Add("independent batch"));
         var owner = new SubmissionResourceRetirement(4);
         owner.BeginRecording();
-        owner.Retain(prerequisite, "prerequisite", stage: 1);
+        owner.Retain(prerequisite, "prerequisite", 1);
         owner.Retain(child, "failing child");
         owner.Retain(peer, "independent peer");
         owner.MarkSubmissionPossible();
@@ -330,12 +338,14 @@ public sealed class SubmissionResourceRetirementTests
                 owner.MarkSubmissionPossible();
                 owner.ReportSubmission(SubmissionOutcome.SubmissionUncertain);
             }
+
             owner.AssociateUnfenced(index);
             owner.ReleaseCompleted(index);
             Assert.Equal(0, owner.PendingResourceCount);
             Assert.False(owner.HasPending);
             Assert.False(owner.HasRecording);
         }
+
         var resource = new SubmissionRetirementTestResource();
         owner.BeginRecording();
         owner.Retain(resource, "capacity still available");
@@ -344,7 +354,10 @@ public sealed class SubmissionResourceRetirementTests
         Assert.Equal(1, resource.SuccessfulReleases);
     }
 
-    /// <summary>Native-style release callbacks may inspect status but cannot recursively mutate classification or transfer more ownership.</summary>
+    /// <summary>
+    ///     Native-style release callbacks may inspect status but cannot recursively mutate classification or transfer
+    ///     more ownership.
+    /// </summary>
     [Fact]
     public void ReleaseCallbacksCannotReenterMutatingOperations()
     {
@@ -404,7 +417,8 @@ public sealed class SubmissionResourceRetirementTests
             observed.Add(Record.Exception(owner.ReleaseAllAfterRetirement));
         }) { IsBackground = true };
         worker.Start();
-        Assert.True(worker.Join(TimeSpan.FromSeconds(10)), "The bounded foreign-thread ownership checks did not finish.");
+        Assert.True(worker.Join(TimeSpan.FromSeconds(10)),
+            "The bounded foreign-thread ownership checks did not finish.");
         Assert.Equal(12, observed.Count);
         Assert.All(observed, error => Assert.IsType<InvalidOperationException>(error));
         Assert.True(owner.HasRecording);

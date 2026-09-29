@@ -8,7 +8,8 @@ internal static class SceneImageSourceValidation
     /// <param name="requireLegacyInterpretation">Whether exact source images require explicit prior lowering.</param>
     /// <param name="cancellationToken">Cancellation observed during image and graph traversal.</param>
     /// <exception cref="InvalidDataException">A legacy image is unsupported, or a derivation has a stale or cyclic reference.</exception>
-    internal static void Validate(ModelDocument document, bool requireLegacyInterpretation, CancellationToken cancellationToken)
+    internal static void Validate(ModelDocument document, bool requireLegacyInterpretation,
+        CancellationToken cancellationToken)
     {
         var hasDerivations = false;
         foreach (var image in document.Images)
@@ -19,7 +20,8 @@ internal static class SceneImageSourceValidation
                 if (source.PaletteIndex is { } palette && (uint)palette >= (uint)document.Palettes.Count)
                     throw new InvalidDataException("An image refers outside the model palette domain.");
                 if (requireLegacyInterpretation)
-                    throw new InvalidDataException("Source images require explicit model-writer lowering before legacy scene interpretation.");
+                    throw new InvalidDataException(
+                        "Source images require explicit model-writer lowering before legacy scene interpretation.");
                 hasDerivations |= source.Derivation is not null;
             }
             else
@@ -29,6 +31,7 @@ internal static class SceneImageSourceValidation
                 image.ValidateMipLevels(cancellationToken);
             }
         }
+
         if (hasDerivations) ValidateDerivations(document.Images, cancellationToken);
     }
 
@@ -55,6 +58,7 @@ internal static class SceneImageSourceValidation
                     states[frame.Image] = 2;
                     continue;
                 }
+
                 var target = inputs[frame.Input];
                 if ((uint)target >= (uint)images.Count)
                     throw new InvalidDataException("An image derivation refers outside the model image domain.");

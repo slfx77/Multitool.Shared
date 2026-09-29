@@ -4,30 +4,19 @@ using Vortice.DXGI;
 namespace Slfx77.Multitool.WinUI.Direct3D12;
 
 /// <summary>Admits caller-owned native rendering through the existing viewport device, recorder and retirement owner.</summary>
-/// <remarks>This adapter borrows its graphics lease; it does not own or dispose the device or targets.
-/// Keep the lease and all referenced application resources alive through proven GPU retirement.
-/// Preparation and recording are synchronous and restricted to the device's creating thread. A failure
-/// after native work is admitted permanently faults this adapter; create a replacement only after the
-/// surrounding owner has handled the failure and established safe resource retirement. Invalid inputs,
-/// reentry and cancellation observed before admission leave the adapter usable.</remarks>
+/// <remarks>
+///     This adapter borrows its graphics lease; it does not own or dispose the device or targets.
+///     Keep the lease and all referenced application resources alive through proven GPU retirement.
+///     Preparation and recording are synchronous and restricted to the device's creating thread. A failure
+///     after native work is admitted permanently faults this adapter; create a replacement only after the
+///     surrounding owner has handled the failure and established safe resource retirement. Invalid inputs,
+///     reentry and cancellation observed before admission leave the adapter usable.
+/// </remarks>
 public sealed class Direct3D12RenderContext
 {
-    private readonly Direct3D12GraphicsLease? _lease;
     private readonly Direct3D12Device _device;
+    private readonly Direct3D12GraphicsLease? _lease;
     private bool _faulted;
-
-    /// <summary>Gets whether an admitted native operation or callback permanently faulted this adapter.</summary>
-    /// <exception cref="InvalidOperationException">Access is outside the device's creating thread.</exception>
-    /// <remarks>This status remains readable after lease retirement for owner diagnostics. Invalid
-    /// inputs, reentry and cancellation detected before admission do not fault the adapter.</remarks>
-    public bool IsFaulted
-    {
-        get
-        {
-            _device.VerifyAccess();
-            return _faulted;
-        }
-    }
 
     /// <summary>Retains the borrowed lifetime boundary without acquiring another native owner.</summary>
     /// <param name="device">Native device managed by the existing viewport graphics owner.</param>
@@ -36,6 +25,21 @@ public sealed class Direct3D12RenderContext
     {
         _device = device;
         _lease = lease;
+    }
+
+    /// <summary>Gets whether an admitted native operation or callback permanently faulted this adapter.</summary>
+    /// <exception cref="InvalidOperationException">Access is outside the device's creating thread.</exception>
+    /// <remarks>
+    ///     This status remains readable after lease retirement for owner diagnostics. Invalid
+    ///     inputs, reentry and cancellation detected before admission do not fault the adapter.
+    /// </remarks>
+    public bool IsFaulted
+    {
+        get
+        {
+            _device.VerifyAccess();
+            return _faulted;
+        }
     }
 
     /// <summary>Creates a rendering adapter over an active lease supplied by the shared Direct3D12 graphics owner.</summary>
@@ -49,7 +53,8 @@ public sealed class Direct3D12RenderContext
     {
         ArgumentNullException.ThrowIfNull(graphics);
         if (graphics is not Direct3D12GraphicsLease lease)
-            throw new ArgumentException("Rendering requires a lease created by the shared Direct3D12 graphics owner.", nameof(graphics));
+            throw new ArgumentException("Rendering requires a lease created by the shared Direct3D12 graphics owner.",
+                nameof(graphics));
         lease.VerifyActive();
         return new Direct3D12RenderContext(lease.Device, lease);
     }
@@ -72,12 +77,20 @@ public sealed class Direct3D12RenderContext
     /// <param name="prepare">Synchronous callback which creates or updates caller-owned resources.</param>
     /// <param name="cancellationToken">Cancellation checked before admission and before and after the callback.</param>
     /// <exception cref="ArgumentNullException">The callback is null.</exception>
-    /// <exception cref="InvalidOperationException">The adapter is faulted, another frame or callback is active, or the device is unavailable or on another thread.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     The adapter is faulted, another frame or callback is active, or the device
+    ///     is unavailable or on another thread.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">The borrowed graphics lease has begun retirement.</exception>
-    /// <exception cref="OperationCanceledException">Cancellation was requested. Cancellation after admission faults the adapter.</exception>
+    /// <exception cref="OperationCanceledException">
+    ///     Cancellation was requested. Cancellation after admission faults the
+    ///     adapter.
+    /// </exception>
     /// <exception cref="AggregateException">An admitted operation failed and retirement could not be proved.</exception>
-    /// <remarks>Callback and native failures propagate after an attempt to establish retirement. This
-    /// adapter never releases caller-created resources, including partially prepared resources.</remarks>
+    /// <remarks>
+    ///     Callback and native failures propagate after an attempt to establish retirement. This
+    ///     adapter never releases caller-created resources, including partially prepared resources.
+    /// </remarks>
     public void Prepare<TState>(TState state, Direct3D12PreparationAction<TState> prepare,
         CancellationToken cancellationToken = default)
     {
@@ -98,6 +111,7 @@ public sealed class Direct3D12RenderContext
             {
                 _device.EndExternalCallback(token);
             }
+
             cancellationToken.ThrowIfCancellationRequested();
         }
         catch (Exception failure)
@@ -117,20 +131,29 @@ public sealed class Direct3D12RenderContext
     /// <returns>True after the frame has been submitted and the native presentation call has succeeded.</returns>
     /// <exception cref="ArgumentNullException">The surface or callback is null.</exception>
     /// <exception cref="ArgumentException">The surface is not a shared native surface on this exact device.</exception>
-    /// <exception cref="InvalidOperationException">The adapter is faulted, another frame or callback is active, or the device is unavailable or on another thread.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     The adapter is faulted, another frame or callback is active, or the device
+    ///     is unavailable or on another thread.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">The borrowed lease or surface has begun retirement.</exception>
-    /// <exception cref="OperationCanceledException">Cancellation was requested. Cancellation after admission discards the recording and faults the adapter.</exception>
+    /// <exception cref="OperationCanceledException">
+    ///     Cancellation was requested. Cancellation after admission discards the
+    ///     recording and faults the adapter.
+    /// </exception>
     /// <exception cref="AggregateException">An admitted operation failed and retirement could not be proved.</exception>
-    /// <remarks>Callback and native failures propagate after an attempt to discard or drain the frame.
-    /// Retain application resources when retirement is uncertain; failure never authorizes their release.</remarks>
+    /// <remarks>
+    ///     Callback and native failures propagate after an attempt to discard or drain the frame.
+    ///     Retain application resources when retirement is uncertain; failure never authorizes their release.
+    /// </remarks>
     public bool Render<TState>(INativeViewportSurface surface, in NativeViewportFrame frame, TState state,
         Direct3D12FrameAction<TState> record, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(surface);
         ArgumentNullException.ThrowIfNull(record);
         if (surface is not Direct3D12Surface native)
-            throw new ArgumentException("Rendering requires a surface created by the shared Direct3D12 graphics owner.", nameof(surface));
-        return RecordTarget(native, in frame, state, record, present: true, cancellationToken);
+            throw new ArgumentException("Rendering requires a surface created by the shared Direct3D12 graphics owner.",
+                nameof(surface));
+        return RecordTarget(native, in frame, state, record, true, cancellationToken);
     }
 
     /// <summary>Runs the same guarded recorder for a visible surface or the existing internal offscreen target.</summary>
@@ -158,7 +181,8 @@ public sealed class Direct3D12RenderContext
         {
             Direct3D12Surface => Format.B8G8R8A8_UNorm,
             Direct3D12OffscreenTarget => Format.B8G8R8A8_UNorm_SRgb,
-            _ => throw new ArgumentException("The render target has no supported public color-target contract.", nameof(target))
+            _ => throw new ArgumentException("The render target has no supported public color-target contract.",
+                nameof(target))
         };
         if (present && target is not Direct3D12Surface)
             throw new ArgumentException("Only a native window surface can be presented.", nameof(target));
@@ -171,7 +195,7 @@ public sealed class Direct3D12RenderContext
         cancellationToken.ThrowIfCancellationRequested();
         try
         {
-            var commands = _device.BeginFrame(target, reportCompletion: false);
+            var commands = _device.BeginFrame(target, false);
             cancellationToken.ThrowIfCancellationRequested();
             var token = _device.BeginExternalCallback();
             try
@@ -184,6 +208,7 @@ public sealed class Direct3D12RenderContext
             {
                 _device.EndExternalCallback(token);
             }
+
             cancellationToken.ThrowIfCancellationRequested();
             if (present) _device.Present((Direct3D12Surface)target);
             else _device.EndFrame(target);
@@ -197,20 +222,29 @@ public sealed class Direct3D12RenderContext
     }
 
     /// <summary>Rejects unavailable ownership and reentry before any operation can alter native recording state.</summary>
-    /// <exception cref="InvalidOperationException">The adapter is faulted, another operation is active, or the device or thread is unavailable.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     The adapter is faulted, another operation is active, or the device or
+    ///     thread is unavailable.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">The borrowed lease has begun retirement.</exception>
     private void VerifyAdmission()
     {
-        if (_faulted) throw new InvalidOperationException("The native rendering adapter is faulted and cannot be reused.");
+        if (_faulted)
+            throw new InvalidOperationException("The native rendering adapter is faulted and cannot be reused.");
         _lease?.VerifyActive();
         _device.VerifyFrameAvailable();
     }
 
     /// <summary>Permanently faults this adapter and asks the existing device owner to discard or drain failed work.</summary>
     /// <param name="failure">Original admitted operation failure, retained if retirement also fails.</param>
-    /// <exception cref="AggregateException">Retirement failed, remained uncertain, or reported independent submission-notification failures.</exception>
-    /// <remarks>No native resource is released here. A proven retirement leaves the original failure
-    /// to the enclosing catch; uncertain retirement preserves both failures and all existing owners.</remarks>
+    /// <exception cref="AggregateException">
+    ///     Retirement failed, remained uncertain, or reported independent
+    ///     submission-notification failures.
+    /// </exception>
+    /// <remarks>
+    ///     No native resource is released here. A proven retirement leaves the original failure
+    ///     to the enclosing catch; uncertain retirement preserves both failures and all existing owners.
+    /// </remarks>
     private void RetireFailedOperation(Exception failure)
     {
         _faulted = true;
@@ -218,18 +252,23 @@ public sealed class Direct3D12RenderContext
         Exception? retirementFailure;
         try
         {
-            retirement = _device.EstablishRetirement(out retirementFailure, reportCompletion: false);
+            retirement = _device.EstablishRetirement(out retirementFailure, false);
         }
         catch (Exception cleanupFailure)
         {
-            throw new AggregateException("Native rendering failed and retirement could not be established; retain referenced resources.",
+            throw new AggregateException(
+                "Native rendering failed and retirement could not be established; retain referenced resources.",
                 failure, cleanupFailure);
         }
+
         if (retirement == NativeViewportRetirement.Uncertain)
-            throw new AggregateException("Native rendering failed and retirement remains uncertain; retain referenced resources.",
-                failure, retirementFailure ?? new InvalidOperationException("The device owner did not prove GPU retirement."));
+            throw new AggregateException(
+                "Native rendering failed and retirement remains uncertain; retain referenced resources.",
+                failure,
+                retirementFailure ?? new InvalidOperationException("The device owner did not prove GPU retirement."));
         if (retirementFailure is not null)
-            throw new AggregateException("Native rendering failed and submission notification also failed; GPU retirement is proven.",
+            throw new AggregateException(
+                "Native rendering failed and submission notification also failed; GPU retirement is proven.",
                 failure, retirementFailure);
     }
 }

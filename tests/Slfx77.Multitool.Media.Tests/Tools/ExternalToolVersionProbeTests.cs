@@ -6,7 +6,8 @@ namespace Slfx77.Multitool.Media.Tests.Tools;
 /// <summary>Checks metadata-only version evidence and bounded cache lifetime using inert files and resource directories.</summary>
 public sealed class ExternalToolVersionProbeTests
 {
-    private const ExternalToolVersionReaderProfile DirectoryProfile = ExternalToolVersionReaderProfile.AdjacentVersionDirectory;
+    private const ExternalToolVersionReaderProfile DirectoryProfile =
+        ExternalToolVersionReaderProfile.AdjacentVersionDirectory;
 
     /// <summary>A single numeric resource directory supplies a version with explicit non-runtime provenance.</summary>
     [Fact]
@@ -68,7 +69,12 @@ public sealed class ExternalToolVersionProbeTests
     [Fact]
     public void WindowsCombinedProfileDoesNotFallBackFromMissingPeVersion()
     {
-        if (!OperatingSystem.IsWindows()) { Assert.Skip("PE version-resource probing requires Windows."); return; }
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("PE version-resource probing requires Windows.");
+            return;
+        }
+
         using var tree = new ExternalToolTestTree();
         var executable = tree.CreateExecutable("installation");
         tree.CreateVersionDirectory(executable, "5.1");
@@ -83,7 +89,12 @@ public sealed class ExternalToolVersionProbeTests
     [Fact]
     public void WindowsPeVersionResourceIsReadWithoutStartingTheAssembly()
     {
-        if (!OperatingSystem.IsWindows()) { Assert.Skip("PE version-resource probing requires Windows."); return; }
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("PE version-resource probing requires Windows.");
+            return;
+        }
+
         var assemblyPath = typeof(ExternalToolVersionProbe).Assembly.Location;
         var result = new ExternalToolVersionProbe().Read(assemblyPath,
             ExternalToolVersionReaderProfile.FileVersionResource);
@@ -109,7 +120,12 @@ public sealed class ExternalToolVersionProbeTests
     [Fact]
     public void UnixExecutableLinkUsesTheInstallationBesideItsTarget()
     {
-        if (OperatingSystem.IsWindows()) { Assert.Skip("Unix executable-link discovery requires a Unix host."); return; }
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Unix executable-link discovery requires a Unix host.");
+            return;
+        }
+
         using var tree = new ExternalToolTestTree();
         var executable = tree.CreateExecutable("installation", "tool");
         var resource = tree.CreateVersionDirectory(executable, "5.1");
@@ -154,8 +170,10 @@ public sealed class ExternalToolVersionProbeTests
         var first = probe.Read(firstPath, DirectoryProfile);
         var second = probe.Read(secondPath, DirectoryProfile);
         Assert.NotSame(first, second);
-        Assert.Contains(secondPath[..secondPath.LastIndexOf(Path.DirectorySeparatorChar)], second.Detail, StringComparison.Ordinal);
-        var platformProfile = probe.Read(firstPath, ExternalToolVersionReaderProfile.FileVersionOrAdjacentVersionDirectory);
+        Assert.Contains(secondPath[..secondPath.LastIndexOf(Path.DirectorySeparatorChar)], second.Detail,
+            StringComparison.Ordinal);
+        var platformProfile =
+            probe.Read(firstPath, ExternalToolVersionReaderProfile.FileVersionOrAdjacentVersionDirectory);
         Assert.NotSame(first, platformProfile);
         Assert.Same(first, probe.Read(firstPath, DirectoryProfile));
     }
@@ -194,7 +212,7 @@ public sealed class ExternalToolVersionProbeTests
         tree.CreateVersionDirectory(firstPath, "5.1");
         tree.CreateVersionDirectory(secondPath, "5.1");
         tree.CreateVersionDirectory(thirdPath, "5.1");
-        var probe = new ExternalToolVersionProbe(cacheCapacity: 2);
+        var probe = new ExternalToolVersionProbe(2);
         var first = probe.Read(firstPath, DirectoryProfile);
         var second = probe.Read(secondPath, DirectoryProfile);
         Assert.Same(first, probe.Read(firstPath, DirectoryProfile));

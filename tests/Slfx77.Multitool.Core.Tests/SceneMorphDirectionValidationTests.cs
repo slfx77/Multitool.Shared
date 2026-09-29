@@ -22,7 +22,7 @@ public sealed class SceneMorphDirectionValidationTests
         var legacy = new SceneMorphTarget("position", new Vector3[3]);
         Assert.Null(legacy.NormalDeltas);
         Assert.Null(legacy.TangentDeltas);
-        SceneValidation.Validate(Document(legacy, tangents: false), TestContext.Current.CancellationToken);
+        SceneValidation.Validate(Document(legacy, false), TestContext.Current.CancellationToken);
     }
 
     /// <summary>Optional directions cannot have a different vertex count, nonfinite values or missing base tangent data.</summary>
@@ -48,12 +48,21 @@ public sealed class SceneMorphDirectionValidationTests
     /// <param name="target">Owned source target under validation.</param>
     /// <param name="tangents">Whether the source authors a tangent basis.</param>
     /// <returns>A complete normalized document with one source target.</returns>
-    private static ModelDocument Document(SceneMorphTarget target, bool tangents = true) => new(
-        "fixture", "directions", [new SceneDefinition("scene", [0])],
-        [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
-        [new SceneMesh("mesh", [new ScenePrimitive("triangle",
-            [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], morphTargets: [target],
-            tangents: tangents ? new SceneTangents(Enumerable.Repeat(new Vector4(1, 0, 0, 1), 3)) : null)])]);
+    private static ModelDocument Document(SceneMorphTarget target, bool tangents = true)
+    {
+        return new ModelDocument(
+            "fixture", "directions", [new SceneDefinition("scene", [0])],
+            [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle",
+                        [
+                            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                        ], [0, 1, 2], morphTargets: [target],
+                        tangents: tangents ? new SceneTangents(Enumerable.Repeat(new Vector4(1, 0, 0, 1), 3)) : null)
+                ])
+            ]);
+    }
 }

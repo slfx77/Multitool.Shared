@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Lifetime;
 using Xunit;
 
@@ -87,7 +88,10 @@ public sealed class SubmissionParticipantTests
         Assert.Equal([SubmissionOutcome.SubmissionUncertain], participant.Outcomes);
     }
 
-    /// <summary>Invalid transitions cannot detach participants, abandon possible execution, or bypass the required outcome report.</summary>
+    /// <summary>
+    ///     Invalid transitions cannot detach participants, abandon possible execution, or bypass the required outcome
+    ///     report.
+    /// </summary>
     [Fact]
     public void InvalidTransitionsPreservePendingNotification()
     {
@@ -120,7 +124,7 @@ public sealed class SubmissionParticipantTests
     [Fact]
     public void EnlistmentDeduplicatesByReferenceIdentity()
     {
-        var owner = new SubmissionResourceRetirement(1, maximumSubmissionParticipants: 2);
+        var owner = new SubmissionResourceRetirement(1, 2);
         var first = new SubmissionHostileEqualityParticipant();
         var second = new SubmissionHostileEqualityParticipant();
         owner.BeginRecording();
@@ -134,11 +138,14 @@ public sealed class SubmissionParticipantTests
         Assert.Equal([SubmissionOutcome.DefinitelyAbandoned], second.Outcomes);
     }
 
-    /// <summary>The participant limit is independent of resource capacity, permits duplicate enlistment, and resets for a later recording.</summary>
+    /// <summary>
+    ///     The participant limit is independent of resource capacity, permits duplicate enlistment, and resets for a
+    ///     later recording.
+    /// </summary>
     [Fact]
     public void ParticipantCapacityRejectsOnlyNewParticipants()
     {
-        var owner = new SubmissionResourceRetirement(1, maximumSubmissionParticipants: 1);
+        var owner = new SubmissionResourceRetirement(1, 1);
         var resource = new SubmissionRetirementTestResource();
         var accepted = new SubmissionTestParticipant();
         var rejected = new SubmissionTestParticipant();
@@ -164,7 +171,7 @@ public sealed class SubmissionParticipantTests
     [Fact]
     public void ParticipantCanEnlistAgainForALaterRecording()
     {
-        var owner = new SubmissionResourceRetirement(1, maximumSubmissionParticipants: 1);
+        var owner = new SubmissionResourceRetirement(1, 1);
         var participant = new SubmissionTestParticipant();
         owner.BeginRecording();
         owner.Enlist(participant);
@@ -176,7 +183,10 @@ public sealed class SubmissionParticipantTests
         Assert.Equal([SubmissionOutcome.DefinitelyAbandoned, SubmissionOutcome.Submitted], participant.Outcomes);
     }
 
-    /// <summary>Every participant receives its outcome once despite independent failures, and subsequent cleanup never retries notifications.</summary>
+    /// <summary>
+    ///     Every participant receives its outcome once despite independent failures, and subsequent cleanup never retries
+    ///     notifications.
+    /// </summary>
     /// <param name="outcome">The valid classification whose notification fails.</param>
     [Theory]
     [InlineData(SubmissionOutcome.Submitted)]
@@ -204,6 +214,7 @@ public sealed class SubmissionParticipantTests
             owner.MarkSubmissionPossible();
             failure = Assert.Throws<AggregateException>(() => owner.ReportSubmission(outcome));
         }
+
         Assert.Contains(firstFailure, failure.Flatten().InnerExceptions);
         Assert.Contains(lastFailure, failure.Flatten().InnerExceptions);
         Assert.Equal(2, failure.Flatten().InnerExceptions.Count);
@@ -222,7 +233,10 @@ public sealed class SubmissionParticipantTests
         Assert.Equal([outcome], last.Outcomes);
     }
 
-    /// <summary>Outcome callbacks may read status but cannot recursively change any recording, submission, registration, or release state.</summary>
+    /// <summary>
+    ///     Outcome callbacks may read status but cannot recursively change any recording, submission, registration, or
+    ///     release state.
+    /// </summary>
     /// <param name="outcome">The classification used to invoke the callback.</param>
     [Theory]
     [InlineData(SubmissionOutcome.Submitted)]
@@ -259,6 +273,7 @@ public sealed class SubmissionParticipantTests
             owner.MarkSubmissionPossible();
             owner.ReportSubmission(outcome);
         }
+
         Assert.Equal(9, errors.Count);
         Assert.All(errors, error => Assert.IsType<InvalidOperationException>(error));
         Assert.Equal([outcome], participant.Outcomes);
@@ -271,7 +286,10 @@ public sealed class SubmissionParticipantTests
         rejected.Dispose();
     }
 
-    /// <summary>Explicit retirement classifies outstanding notifications and still attempts every resource release after callback failures.</summary>
+    /// <summary>
+    ///     Explicit retirement classifies outstanding notifications and still attempts every resource release after
+    ///     callback failures.
+    /// </summary>
     /// <param name="submissionPossible">Whether native execution could have started before retirement was proved.</param>
     [Theory]
     [InlineData(false)]
@@ -294,7 +312,9 @@ public sealed class SubmissionParticipantTests
         owner.Enlist(participant);
         owner.Enlist(healthyParticipant);
         if (submissionPossible) owner.MarkSubmissionPossible();
-        var expected = submissionPossible ? SubmissionOutcome.SubmissionUncertain : SubmissionOutcome.DefinitelyAbandoned;
+        var expected = submissionPossible
+            ? SubmissionOutcome.SubmissionUncertain
+            : SubmissionOutcome.DefinitelyAbandoned;
         var failure = Assert.Throws<AggregateException>(owner.ReleaseAllAfterRetirement);
         Assert.Contains(notificationFailure, failure.Flatten().InnerExceptions);
         Assert.Contains(releaseFailure, failure.Flatten().InnerExceptions);
@@ -314,7 +334,10 @@ public sealed class SubmissionParticipantTests
         Assert.Equal([expected], healthyParticipant.Outcomes);
     }
 
-    /// <summary>Participant-only recordings still receive terminal outcomes and do not consume resource capacity or block later frames.</summary>
+    /// <summary>
+    ///     Participant-only recordings still receive terminal outcomes and do not consume resource capacity or block
+    ///     later frames.
+    /// </summary>
     /// <param name="submissionPossible">Whether the empty resource recording crossed the native submission boundary.</param>
     [Theory]
     [InlineData(false)]
@@ -327,7 +350,9 @@ public sealed class SubmissionParticipantTests
         owner.Enlist(participant);
         if (submissionPossible) owner.MarkSubmissionPossible();
         owner.ReleaseAllAfterRetirement();
-        var expected = submissionPossible ? SubmissionOutcome.SubmissionUncertain : SubmissionOutcome.DefinitelyAbandoned;
+        var expected = submissionPossible
+            ? SubmissionOutcome.SubmissionUncertain
+            : SubmissionOutcome.DefinitelyAbandoned;
         Assert.Equal([expected], participant.Outcomes);
         Assert.False(owner.HasRecording);
         Assert.False(owner.HasPending);
@@ -354,7 +379,10 @@ public sealed class SubmissionParticipantTests
         Assert.False(owner.HasPending);
     }
 
-    /// <summary>Foreign threads cannot enlist participants or deliver outcomes, even when the corresponding owner-thread operation is valid.</summary>
+    /// <summary>
+    ///     Foreign threads cannot enlist participants or deliver outcomes, even when the corresponding owner-thread
+    ///     operation is valid.
+    /// </summary>
     [Fact]
     public void ForeignThreadCannotEnlistOrReportSubmission()
     {
@@ -364,16 +392,21 @@ public sealed class SubmissionParticipantTests
         owner.BeginRecording();
         owner.Enlist(accepted);
         Exception? enlistError = null;
-        var enlistWorker = new Thread(() => enlistError = Record.Exception(() => owner.Enlist(rejected))) { IsBackground = true };
+        var enlistWorker = new Thread(() => enlistError = Record.Exception(() => owner.Enlist(rejected)))
+            { IsBackground = true };
         enlistWorker.Start();
-        Assert.True(enlistWorker.Join(TimeSpan.FromSeconds(10)), "The bounded foreign-thread enlistment check did not finish.");
+        Assert.True(enlistWorker.Join(TimeSpan.FromSeconds(10)),
+            "The bounded foreign-thread enlistment check did not finish.");
         Assert.IsType<InvalidOperationException>(enlistError);
         Assert.True(owner.HasRecording);
         owner.MarkSubmissionPossible();
         Exception? reportError = null;
-        var reportWorker = new Thread(() => reportError = Record.Exception(() => owner.ReportSubmission(SubmissionOutcome.Submitted))) { IsBackground = true };
+        var reportWorker =
+            new Thread(() => reportError = Record.Exception(() => owner.ReportSubmission(SubmissionOutcome.Submitted)))
+                { IsBackground = true };
         reportWorker.Start();
-        Assert.True(reportWorker.Join(TimeSpan.FromSeconds(10)), "The bounded foreign-thread outcome check did not finish.");
+        Assert.True(reportWorker.Join(TimeSpan.FromSeconds(10)),
+            "The bounded foreign-thread outcome check did not finish.");
         Assert.IsType<InvalidOperationException>(reportError);
         Assert.Empty(accepted.Outcomes);
         Assert.Empty(rejected.Outcomes);

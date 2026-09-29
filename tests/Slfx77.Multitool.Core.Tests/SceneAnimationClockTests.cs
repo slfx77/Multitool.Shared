@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Xunit;
 
@@ -63,7 +64,10 @@ public sealed class SceneAnimationClockTests
         Assert.Equal(1, adjacent.Map(stop - 1));
     }
 
-    /// <summary>Zero frequency and zero-length windows remain authored holds, rather than substituted speed or invented intervals.</summary>
+    /// <summary>
+    ///     Zero frequency and zero-length windows remain authored holds, rather than substituted speed or invented
+    ///     intervals.
+    /// </summary>
     [Fact]
     public void ZeroFrequencyAndDegenerateIntervalsHoldExactValues()
     {
@@ -95,6 +99,7 @@ public sealed class SceneAnimationClockTests
                 if (cycle == SceneAnimationCycle.Loop) Assert.True(mapped < float.MaxValue);
             }
         }
+
         var clamped = new SceneAnimationClock(float.MaxValue, float.MaxValue, -1, 1, SceneAnimationCycle.Clamp);
         Assert.Equal(1, clamped.Map(float.MaxValue));
         Assert.Equal(-1, clamped.Map(float.MinValue));
@@ -109,13 +114,20 @@ public sealed class SceneAnimationClockTests
     {
         foreach (var invalid in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationClock(invalid, 0, 0, 1, SceneAnimationCycle.Clamp));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationClock(1, invalid, 0, 1, SceneAnimationCycle.Clamp));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationClock(1, 0, invalid, 1, SceneAnimationCycle.Clamp));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationClock(1, 0, 0, invalid, SceneAnimationCycle.Clamp));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp).Map(invalid));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new SceneAnimationClock(invalid, 0, 0, 1, SceneAnimationCycle.Clamp));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new SceneAnimationClock(1, invalid, 0, 1, SceneAnimationCycle.Clamp));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new SceneAnimationClock(1, 0, invalid, 1, SceneAnimationCycle.Clamp));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new SceneAnimationClock(1, 0, 0, invalid, SceneAnimationCycle.Clamp));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp).Map(invalid));
         }
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationClock(1, 0, float.MaxValue, float.MinValue, SceneAnimationCycle.Clamp));
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneAnimationClock(1, 0, float.MaxValue, float.MinValue, SceneAnimationCycle.Clamp));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationClock(1, 0, 2, 1, SceneAnimationCycle.Loop));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationClock(1, 0, 0, 1, (SceneAnimationCycle)999));
     }

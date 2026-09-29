@@ -14,6 +14,7 @@ public sealed class CameraMotionResult
 
     /// <summary>The resulting camera state for the existing native owner to commit.</summary>
     public CameraNavigationState Camera { get; }
+
     /// <summary>The transient state to supply to the next motion sample.</summary>
     public CameraMotionState Motion { get; }
 }

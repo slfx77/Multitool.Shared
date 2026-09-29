@@ -57,12 +57,17 @@ public static class SourceAnalyzer
         foreach (var project in evaluatedProjects)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            try { captured.Add(PrepareProject(root, policy, project, inventory, semanticPaths.Contains(project.Path), cancellationToken)); }
+            try
+            {
+                captured.Add(PrepareProject(root, policy, project, inventory, semanticPaths.Contains(project.Path),
+                    cancellationToken));
+            }
             catch (Exception exception) when (exception is InvalidDataException or IOException or JsonException)
             {
                 inventory.Diagnostics.Add($"error: {Relative(root, project.Path)}: {exception.Message}");
             }
         }
+
         var linked = ProjectReferenceResolver.Link(captured, inventory, cancellationToken);
         var projectOwners = linked.ToDictionary(project => (Compilation)project.Compilation, project => project.Id);
         foreach (var project in linked) AnalyzeProject(root, project, projectOwners, inventory, cancellationToken);
@@ -98,10 +103,11 @@ public static class SourceAnalyzer
     {
         var projectPath = Relative(root, project.Path);
         var projectId = $"project:{projectPath}@{project.Framework}";
-        inventory.Nodes.Add(new GraphNode(projectId, semanticOnly ? "semantic-project" : "project", $"{projectPath} ({project.Framework})"));
+        inventory.Nodes.Add(new GraphNode(projectId, semanticOnly ? "semantic-project" : "project",
+            $"{projectPath} ({project.Framework})"));
         if (semanticOnly)
             inventory.Exclusions.Add(new ExcludedSource(projectPath, "semantic-reference-project",
-                $"{projectId}: Explicit source compilation for type binding only; no authored bodies are inventoried.")
+                    $"{projectId}: Explicit source compilation for type binding only; no authored bodies are inventoried.")
                 { SourceHash = ReportJson.HashFile(project.Path) });
         AddProjectDependencies(root, project, projectId, inventory);
         var trees = new List<SyntaxTree>();
@@ -136,20 +142,22 @@ public static class SourceAnalyzer
             }
 
             var bytes = File.ReadAllBytes(source);
-            using var input = new MemoryStream(bytes, writable: false);
-            using var reader = new StreamReader(input, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+            using var input = new MemoryStream(bytes, false);
+            using var reader = new StreamReader(input, Encoding.UTF8, true);
             var text = reader.ReadToEnd();
             if (semanticOnly)
             {
                 var tree = CSharpSyntaxTree.ParseText(text, parseOptions, source, cancellationToken: cancellationToken);
                 inventory.Exclusions.Add(new ExcludedSource(relative, "semantic-reference-source",
-                    $"{projectId}: Evaluated Compile input retained only for semantic binding; no authored-body or audit coverage.")
+                        $"{projectId}: Evaluated Compile input retained only for semantic binding; no authored-body or audit coverage.")
                     { SourceHash = Convert.ToHexString(SHA256.HashData(bytes)) });
-                foreach (var diagnostic in tree.GetDiagnostics(cancellationToken).Where(item => item.Severity == DiagnosticSeverity.Error))
+                foreach (var diagnostic in tree.GetDiagnostics(cancellationToken)
+                             .Where(item => item.Severity == DiagnosticSeverity.Error))
                     inventory.Diagnostics.Add($"error: Semantic input syntax: {relative}: {diagnostic}");
                 generatedTrees.Add(tree);
                 continue;
             }
+
             if (IsGenerated(relative, text))
             {
                 inventory.Exclusions.Add(new ExcludedSource(relative, "generated",
@@ -191,7 +199,8 @@ public static class SourceAnalyzer
         };
         var compilation = CSharpCompilation.Create(project.AssemblyName, trees.Concat(generatedTrees), references,
             new CSharpCompilationOptions(outputKind, allowUnsafe: true));
-        compilation = SourceAssemblyIdentity.Apply(root, project, projectId, compilation, inventory, semanticOnly, cancellationToken);
+        compilation = SourceAssemblyIdentity.Apply(root, project, projectId, compilation, inventory, semanticOnly,
+            cancellationToken);
         return new ProjectCompilation(project, projectPath, projectId, trees, fileHashes, compilation);
     }
 
@@ -217,9 +226,10 @@ public static class SourceAnalyzer
                 && compilation.GetAssemblyOrModuleSymbol(reference) is IAssemblySymbol assembly)
                 assemblyOwners[assembly] = owner;
         var topLevelFiles = trees.Count(tree => tree.GetRoot(cancellationToken) is CompilationUnitSyntax unit
-            && unit.Members.OfType<GlobalStatementSyntax>().Any());
+                                                && unit.Members.OfType<GlobalStatementSyntax>().Any());
         if (topLevelFiles > 1)
-            inventory.Diagnostics.Add($"error: Multiple top-level statement files in {projectId}; each authored body is inventoried, but a unique entry point is not assumed.");
+            inventory.Diagnostics.Add(
+                $"error: Multiple top-level statement files in {projectId}; each authored body is inventoried, but a unique entry point is not assumed.");
         var methods = new List<(SyntaxNode Node, IMethodSymbol? Symbol, MethodRecord Record, SemanticModel Model)>();
         foreach (var tree in trees)
         {
@@ -229,7 +239,7 @@ public static class SourceAnalyzer
                          .Where(item => item.Severity == DiagnosticSeverity.Error))
                 inventory.Diagnostics.Add($"error: Syntax coverage: {Relative(root, tree.FilePath)}: {diagnostic}");
 
-            var model = compilation.GetSemanticModel(tree, ignoreAccessibility: true);
+            var model = compilation.GetSemanticModel(tree, true);
             var relative = Relative(root, tree.FilePath);
             AuditPartials(root, relative, syntax, model, inventory);
             if (syntax is CompilationUnitSyntax unit && unit.Members.OfType<GlobalStatementSyntax>().Any())
@@ -239,7 +249,8 @@ public static class SourceAnalyzer
                 var symbol = topLevelFiles == 1 ? compilation.GetEntryPoint(cancellationToken) : null;
                 var line = tree.GetLineSpan(globals[0].Span, cancellationToken).StartLinePosition.Line + 1;
                 var documented = HasDocumentation(globals[0]);
-                var method = new MethodRecord(id, projectPath, project.Framework, "Top-level statements (" + relative + ")",
+                var method = new MethodRecord(id, projectPath, project.Framework,
+                    "Top-level statements (" + relative + ")",
                     relative, line, "TopLevelStatements", ReportJson.Hash(unit.ToFullString()),
                     fileHashes[tree.FilePath], documented, BranchPoints(unit));
                 inventory.Methods.Add(method);
@@ -252,6 +263,7 @@ public static class SourceAnalyzer
                     inventory.Diagnostics.Add($"error: Top-level entry point could not be resolved: {relative}:{line}");
                 methods.Add((unit, symbol, method, model));
             }
+
             foreach (var node in syntax.DescendantNodes().Where(IsCallable))
             {
                 var symbol = CallableSymbol(node, model, cancellationToken);
@@ -288,7 +300,8 @@ public static class SourceAnalyzer
             localIds.TryAdd(method.Symbol!.OriginalDefinition, method.Record.Id);
 
         foreach (var method in methods)
-            AddCalls(method.Node, method.Record.Id, method.Model, localIds, assemblyOwners, inventory, cancellationToken);
+            AddCalls(method.Node, method.Record.Id, method.Model, localIds, assemblyOwners, inventory,
+                cancellationToken);
 
         inventory.Diagnostics.Add(
             $"note: {projectId}: Static calls do not enumerate possible virtual/interface targets, "
@@ -463,15 +476,20 @@ public static class SourceAnalyzer
     /// <param name="model">Current source semantic model.</param>
     /// <param name="cancellationToken">Cancels operation and constraint-symbol resolution.</param>
     /// <returns>Whether this exact operator/constraint identifier must not create a pseudo-type edge.</returns>
-    private static bool IsLanguageOnlySyntax(TypeSyntax syntax, SemanticModel model, CancellationToken cancellationToken)
+    private static bool IsLanguageOnlySyntax(TypeSyntax syntax, SemanticModel model,
+        CancellationToken cancellationToken)
     {
         if (syntax.Parent is InvocationExpressionSyntax invocation && invocation.Expression == syntax
-            && model.GetOperation(invocation, cancellationToken) is INameOfOperation)
+                                                                   && model.GetOperation(invocation,
+                                                                       cancellationToken) is INameOfOperation)
             return true;
 
         return syntax is IdentifierNameSyntax { Identifier.Text: "notnull" }
-            && syntax.Parent is TypeConstraintSyntax { Parent: TypeParameterConstraintClauseSyntax clause }
-            && model.GetSymbolInfo(clause.Name, cancellationToken).Symbol is ITypeParameterSymbol { HasNotNullConstraint: true };
+               && syntax.Parent is TypeConstraintSyntax { Parent: TypeParameterConstraintClauseSyntax clause }
+               && model.GetSymbolInfo(clause.Name, cancellationToken).Symbol is ITypeParameterSymbol
+               {
+                   HasNotNullConstraint: true
+               };
     }
 
     /// <summary>Includes array, pointer, and generic-argument types in signature dependency edges.</summary>
@@ -519,7 +537,8 @@ public static class SourceAnalyzer
 
             var definition = (symbol.ReducedFrom ?? symbol).OriginalDefinition;
             var target = localIds.GetValueOrDefault(definition)
-                         ?? AssemblyOwner(symbol.ContainingAssembly, assemblyOwners) + "::" + SymbolIdentity(definition);
+                         ?? AssemblyOwner(symbol.ContainingAssembly, assemblyOwners) + "::" +
+                         SymbolIdentity(definition);
             inventory.Nodes.Add(new GraphNode(target, "method", symbol.ToDisplayString()));
             var dispatch = symbol.MethodKind == MethodKind.DelegateInvoke
                 ? "delegate-runtime-dispatch"
@@ -571,7 +590,8 @@ public static class SourceAnalyzer
             if (string.Equals(Path.GetDirectoryName(path), runtimeDirectory,
                     OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
                 paths.Add(path);
-        inventory.Diagnostics.Add($"note: {projectId}: Framework metadata uses the executing .NET {Environment.Version.Major}.{Environment.Version.Minor} runtime; target-specific missing APIs remain unresolved. Application DLLs from the tool's runtime closure are excluded.");
+        inventory.Diagnostics.Add(
+            $"note: {projectId}: Framework metadata uses the executing .NET {Environment.Version.Major}.{Environment.Version.Minor} runtime; target-specific missing APIs remain unresolved. Application DLLs from the tool's runtime closure are excluded.");
 
         var assetsPath = project.AssetsFile;
         if (File.Exists(assetsPath))
@@ -648,7 +668,10 @@ public static class SourceAnalyzer
         return result;
     }
 
-    /// <summary>Enumerates only one authored callable's work, excluding separate local functions and type bodies from top-level code.</summary>
+    /// <summary>
+    ///     Enumerates only one authored callable's work, excluding separate local functions and type bodies from
+    ///     top-level code.
+    /// </summary>
     /// <param name="node">One callable declaration or a compilation unit representing top-level statements.</param>
     /// <returns>Descendant syntax attributed to this callable under the existing anonymous-function policy.</returns>
     private static IEnumerable<SyntaxNode> ScopeDescendants(SyntaxNode node)

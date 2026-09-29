@@ -1,9 +1,15 @@
 namespace Slfx77.Multitool.Media.Playback;
 
-/// <summary>The selected decoder or a required raw transport capability is explicitly absent from the invoked FFmpeg build.</summary>
+/// <summary>
+///     The selected decoder or a required raw transport capability is explicitly absent from the invoked FFmpeg
+///     build.
+/// </summary>
 internal sealed class FfmpegDecoderUnavailableException : NotSupportedException
 {
-    /// <summary>Retains the exact selected stream and underlying process failure without classifying corrupt media as unavailable.</summary>
+    /// <summary>
+    ///     Retains the exact selected stream and underlying process failure without classifying corrupt media as
+    ///     unavailable.
+    /// </summary>
     /// <param name="streamIndex">The original absolute source stream index.</param>
     /// <param name="codecName">The exact recognized codec identifier, or null for an explicitly unknown source codec.</param>
     /// <param name="innerException">The original failed decoder operation.</param>
@@ -12,8 +18,9 @@ internal sealed class FfmpegDecoderUnavailableException : NotSupportedException
     internal FfmpegDecoderUnavailableException(int streamIndex, string? codecName, Exception innerException,
         string? transportCapability = null, string? standardError = null)
         : base(transportCapability is null
-            ? $"FFmpeg has no available decoder for source stream {streamIndex} ({codecName ?? "unknown"})."
-            : $"FFmpeg lacks required transport capability '{transportCapability}' for source stream {streamIndex}.", innerException)
+                ? $"FFmpeg has no available decoder for source stream {streamIndex} ({codecName ?? "unknown"})."
+                : $"FFmpeg lacks required transport capability '{transportCapability}' for source stream {streamIndex}.",
+            innerException)
     {
         TransportCapability = transportCapability;
         StandardError = standardError ?? string.Empty;

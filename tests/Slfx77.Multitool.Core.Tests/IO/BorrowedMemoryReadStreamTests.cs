@@ -93,7 +93,7 @@ public sealed class BorrowedMemoryReadStreamTests
     public async Task CancellationDoesNotConsumeBorrowedBytes(bool arrayOverload)
     {
         await using var stream = new BorrowedMemoryReadStream(new byte[] { 40, 41, 42 });
-        var canceled = new CancellationToken(canceled: true);
+        var canceled = new CancellationToken(true);
         byte[] destination = [255, 255];
         var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
         {
@@ -161,7 +161,10 @@ public sealed class BorrowedMemoryReadStreamTests
 
         /// <summary>Accepts the caller's test bytes without copying.</summary>
         /// <param name="bytes">The storage presented by this manager.</param>
-        public TestMemoryManager(byte[] bytes) => _bytes = bytes;
+        public TestMemoryManager(byte[] bytes)
+        {
+            _bytes = bytes;
+        }
 
         /// <summary>Whether the manager owner, rather than a borrowed cursor, requested disposal.</summary>
         public bool IsDisposed { get; private set; }
@@ -178,13 +181,21 @@ public sealed class BorrowedMemoryReadStreamTests
         /// <param name="elementIndex">The unsupported pin location.</param>
         /// <returns>No handle is produced.</returns>
         /// <exception cref="NotSupportedException">This test owner does not provide pins.</exception>
-        public override MemoryHandle Pin(int elementIndex = 0) => throw new NotSupportedException();
+        public override MemoryHandle Pin(int elementIndex = 0)
+        {
+            throw new NotSupportedException();
+        }
 
         /// <summary>Has no pin to release.</summary>
-        public override void Unpin() { }
+        public override void Unpin()
+        {
+        }
 
         /// <summary>Records disposal of the actual memory owner.</summary>
         /// <param name="disposing">Whether explicit managed disposal was requested.</param>
-        protected override void Dispose(bool disposing) => IsDisposed = true;
+        protected override void Dispose(bool disposing)
+        {
+            IsDisposed = true;
+        }
     }
 }

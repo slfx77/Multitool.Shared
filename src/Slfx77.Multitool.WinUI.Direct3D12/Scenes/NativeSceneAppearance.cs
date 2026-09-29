@@ -4,8 +4,10 @@ using Slfx77.Multitool.Core.Presentation;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Immutable camera and linear lighting settings for the shared native scene presentation.</summary>
-/// <remarks>Coordinates, units, up direction and clipping distances are explicit adapter choices.
-/// The view calculates projection from the actual native surface aspect; it does not infer game axes.</remarks>
+/// <remarks>
+///     Coordinates, units, up direction and clipping distances are explicit adapter choices.
+///     The view calculates projection from the actual native surface aspect; it does not infer game axes.
+/// </remarks>
 public sealed class NativeSceneAppearance
 {
     /// <summary>Validates one coherent camera, background and directional lighting profile.</summary>
@@ -41,7 +43,8 @@ public sealed class NativeSceneAppearance
     /// <param name="wireframe">An explicit fill mode, or null to retain the source mode.</param>
     /// <exception cref="ArgumentNullException">The camera or lens is null.</exception>
     /// <exception cref="ArithmeticException">The camera cannot produce a supported finite Float32 matrix.</exception>
-    private NativeSceneAppearance(NativeSceneAppearance source, CameraPose camera, CameraLens lens, bool? wireframe = null)
+    private NativeSceneAppearance(NativeSceneAppearance source, CameraPose camera, CameraLens lens,
+        bool? wireframe = null)
     {
         _ = new CameraFrame(camera, lens, 1);
         Camera = camera;
@@ -68,6 +71,27 @@ public sealed class NativeSceneAppearance
         Wireframe = state.Wireframe;
     }
 
+    /// <summary>Gets the exact immutable camera pose.</summary>
+    public CameraPose Camera { get; }
+
+    /// <summary>Gets the explicit lens and clipping distances.</summary>
+    public CameraLens Lens { get; }
+
+    /// <summary>Gets the linear RGB background.</summary>
+    public Vector3 Background { get; }
+
+    /// <summary>Gets the stored direction toward the light; native parameter creation normalizes it for rendering.</summary>
+    public Vector3 LightDirection { get; }
+
+    /// <summary>Gets directional intensity.</summary>
+    public float LightIntensity { get; }
+
+    /// <summary>Gets linear RGB ambient lighting.</summary>
+    public Vector3 Ambient { get; }
+
+    /// <summary>Gets whether triangle edges are rendered using the existing material and depth policies.</summary>
+    public bool Wireframe { get; }
+
     /// <summary>Builds the same native parameter input captured from a view, preserving saved direction components exactly.</summary>
     /// <param name="state">Validated portable camera, lighting and rendering options.</param>
     /// <returns>An immutable appearance without source acquisition or GPU work.</returns>
@@ -77,45 +101,44 @@ public sealed class NativeSceneAppearance
         return new NativeSceneAppearance(state);
     }
 
-    /// <summary>Gets the exact immutable camera pose.</summary>
-    public CameraPose Camera { get; }
-    /// <summary>Gets the explicit lens and clipping distances.</summary>
-    public CameraLens Lens { get; }
-    /// <summary>Gets the linear RGB background.</summary>
-    public Vector3 Background { get; }
-    /// <summary>Gets the stored direction toward the light; native parameter creation normalizes it for rendering.</summary>
-    public Vector3 LightDirection { get; }
-    /// <summary>Gets directional intensity.</summary>
-    public float LightIntensity { get; }
-    /// <summary>Gets linear RGB ambient lighting.</summary>
-    public Vector3 Ambient { get; }
-    /// <summary>Gets whether triangle edges are rendered using the existing material and depth policies.</summary>
-    public bool Wireframe { get; }
-
     /// <summary>Changes the camera without renormalizing or otherwise changing stored lighting.</summary>
     /// <param name="camera">Replacement immutable pose in the same document coordinates.</param>
     /// <param name="lens">Replacement immutable lens and clipping distances.</param>
     /// <returns>A new appearance retaining the exact stored background, light direction, intensity and ambient color.</returns>
     /// <exception cref="ArgumentNullException">The camera or lens is null.</exception>
     /// <exception cref="ArithmeticException">The camera cannot produce a supported finite Float32 matrix.</exception>
-    /// <remarks>As with construction, validation uses aspect one. The presentation owner must also validate
-    /// the actual viewport aspect before publishing the camera. The source appearance remains unchanged.</remarks>
-    public NativeSceneAppearance WithCamera(CameraPose camera, CameraLens lens) => new(this, camera, lens);
+    /// <remarks>
+    ///     As with construction, validation uses aspect one. The presentation owner must also validate
+    ///     the actual viewport aspect before publishing the camera. The source appearance remains unchanged.
+    /// </remarks>
+    public NativeSceneAppearance WithCamera(CameraPose camera, CameraLens lens)
+    {
+        return new NativeSceneAppearance(this, camera, lens);
+    }
 
     /// <summary>Changes surface fill without changing the camera, lighting or background.</summary>
     /// <param name="wireframe">True displays triangle edges; false displays filled surfaces.</param>
     /// <returns>A new appearance retaining all other exact values.</returns>
-    public NativeSceneAppearance WithWireframe(bool wireframe) => new(this, Camera, Lens, wireframe);
+    public NativeSceneAppearance WithWireframe(bool wireframe)
+    {
+        return new NativeSceneAppearance(this, Camera, Lens, wireframe);
+    }
 
     /// <summary>Calculates rendering and inspection matrices for the current physical surface.</summary>
     /// <param name="aspectRatio">Positive finite physical width divided by height.</param>
     /// <returns>The shared immutable camera frame for this exact aspect.</returns>
-    internal CameraFrame CreateFrame(float aspectRatio) => new(Camera, Lens, aspectRatio);
+    internal CameraFrame CreateFrame(float aspectRatio)
+    {
+        return new CameraFrame(Camera, Lens, aspectRatio);
+    }
 
     /// <summary>Combines one already calculated camera with this immutable lighting profile.</summary>
     /// <param name="frame">The actual frame also retained for inspection.</param>
     /// <param name="backgroundAlpha">Unit-interval clear alpha; visible viewports keep the opaque default.</param>
     /// <returns>The native renderer's complete parameter sample.</returns>
-    internal SceneRenderParameters CreateParameters(CameraFrame frame, float backgroundAlpha = 1) =>
-        new(frame, Background, LightDirection, LightIntensity, Ambient, backgroundAlpha, Wireframe);
+    internal SceneRenderParameters CreateParameters(CameraFrame frame, float backgroundAlpha = 1)
+    {
+        return new SceneRenderParameters(frame, Background, LightDirection, LightIntensity, Ambient, backgroundAlpha,
+            Wireframe);
+    }
 }

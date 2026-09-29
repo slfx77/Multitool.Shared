@@ -5,8 +5,8 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Records per-item retirement without retaining a model document or owning the borrowed source.</summary>
 internal sealed class ModelConversionTestCache : IModelReadCacheScope
 {
-    private readonly string _name;
     private readonly List<string> _events;
+    private readonly string _name;
 
     /// <summary>Registers one newly created cache scope in the shared event trace.</summary>
     internal ModelConversionTestCache(string name, List<string> events)
@@ -18,6 +18,7 @@ internal sealed class ModelConversionTestCache : IModelReadCacheScope
 
     /// <summary>The number of attempted retirements, including a configured failure.</summary>
     internal int DisposeCalls { get; private set; }
+
     /// <summary>An optional error raised after recording retirement.</summary>
     internal Exception? DisposeFailure { get; init; }
 

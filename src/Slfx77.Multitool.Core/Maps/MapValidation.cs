@@ -28,7 +28,8 @@ internal static class MapValidation
     /// <summary>Checks normalized straight-alpha color components.</summary>
     internal static void Color(Vector4 value, string parameter)
     {
-        if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z) || !float.IsFinite(value.W) ||
+        if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z) ||
+            !float.IsFinite(value.W) ||
             value.X < 0 || value.X > 1 || value.Y < 0 || value.Y > 1 ||
             value.Z < 0 || value.Z > 1 || value.W < 0 || value.W > 1)
             throw new ArgumentOutOfRangeException(parameter);
@@ -42,9 +43,11 @@ internal static class MapValidation
         var copy = new T[items.Count];
         for (var index = 0; index < copy.Length; index++)
         {
-            if (items[index] is null) throw new ArgumentException("A map collection cannot contain null items.", parameter);
+            if (items[index] is null)
+                throw new ArgumentException("A map collection cannot contain null items.", parameter);
             copy[index] = items[index];
         }
+
         return Array.AsReadOnly(copy);
     }
 }

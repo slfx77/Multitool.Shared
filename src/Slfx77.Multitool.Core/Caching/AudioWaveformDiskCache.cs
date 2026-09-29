@@ -3,15 +3,19 @@ using Slfx77.Multitool.Core.Media;
 namespace Slfx77.Multitool.Core.Caching;
 
 /// <summary>Persists complete bounded audio envelopes using the same storage engine as thumbnails.</summary>
-/// <remarks>Storage is optional and belongs on background workers. Sixteen equal quotas bound files
-/// and metadata; capacity is not borrowed across shards. This separate budget does not consume or
-/// expand the application's thumbnail allowance. Playback and source ownership remain external.</remarks>
+/// <remarks>
+///     Storage is optional and belongs on background workers. Sixteen equal quotas bound files
+///     and metadata; capacity is not borrowed across shards. This separate budget does not consume or
+///     expand the application's thumbnail allowance. Playback and source ownership remain external.
+/// </remarks>
 public sealed class AudioWaveformDiskCache
 {
     /// <summary>The default logical waveform-byte allowance, including internal metadata and pending writes.</summary>
     public const long DefaultMaximumBytes = 64L * 1024 * 1024;
+
     /// <summary>The default total entry limit across sixteen shards.</summary>
     public const int DefaultMaximumEntries = 4096;
+
     private readonly BoundedDiskCache<AudioWaveformEnvelope> _storage;
 
     /// <summary>Opens dedicated waveform storage and verifies its persisted quotas and format.</summary>
@@ -32,12 +36,16 @@ public sealed class AudioWaveformDiskCache
 
     /// <summary>The absolute directory owned by this waveform cache.</summary>
     public string StoragePath => _storage.StoragePath;
+
     /// <summary>The total logical file-byte ceiling.</summary>
     public long MaximumBytes => _storage.MaximumBytes;
+
     /// <summary>The total entry-count ceiling.</summary>
     public int MaximumEntries => _storage.MaximumEntries;
+
     /// <summary>The number of shard recovery scans performed by this instance.</summary>
     public long RecoveryScans => _storage.RecoveryScans;
+
     /// <summary>The latest optional storage failure without retaining an exception or source.</summary>
     public string? LastError => _storage.LastError;
 
@@ -70,5 +78,8 @@ public sealed class AudioWaveformDiskCache
     /// <param name="cancellationToken">Cancels between shard operations; completed removals remain effective.</param>
     /// <exception cref="IOException">An entry cannot be removed or a lease remains unavailable.</exception>
     /// <exception cref="InvalidDataException">An owned lease contains unexpected data.</exception>
-    public void Clear(CancellationToken cancellationToken = default) => _storage.Clear(cancellationToken);
+    public void Clear(CancellationToken cancellationToken = default)
+    {
+        _storage.Clear(cancellationToken);
+    }
 }

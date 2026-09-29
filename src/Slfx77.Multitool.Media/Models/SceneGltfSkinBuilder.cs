@@ -27,11 +27,13 @@ internal static class SceneGltfSkinBuilder
                 cancellationToken.ThrowIfCancellationRequested();
                 joints.Add(JsonValue.Create(joint));
             }
+
             var item = new JsonObject { ["name"] = skin.Name, ["joints"] = joints };
             if (skin.SkeletonRootNodeIndex is { } skeleton) item["skeleton"] = skeleton;
             if (skin.ExtrasJson is not null) item["extras"] = JsonNode.Parse(skin.ExtrasJson);
             result.Add(item);
         }
+
         return result;
     }
 
@@ -52,6 +54,7 @@ internal static class SceneGltfSkinBuilder
                 cancellationToken.ThrowIfCancellationRequested();
                 joints[index] = (model.LogicalNodes[source.JointNodeIndices[index]], source.InverseBindMatrices[index]);
             }
+
             skin.BindJoints(joints);
             skin.Skeleton = source.SkeletonRootNodeIndex is { } root ? model.LogicalNodes[root] : null;
             if (source.ExtrasJson is not null) skin.Extras = JsonNode.Parse(source.ExtrasJson);
@@ -83,14 +86,20 @@ internal static class SceneGltfSkinBuilder
                     if (influence >= source.InfluencesPerVertex) continue;
                     var offset = vertex * source.InfluencesPerVertex + influence;
                     var joint = source.JointIndices[offset];
-                    if (joint > ushort.MaxValue) throw new NotSupportedException("glTF skin joint attributes cannot address indices above 65535.");
+                    if (joint > ushort.MaxValue)
+                        throw new NotSupportedException(
+                            "glTF skin joint attributes cannot address indices above 65535.");
                     BinaryPrimitives.WriteUInt16LittleEndian(jointBytes.AsSpan(vertex * 8 + slot * 2), (ushort)joint);
-                    BinaryPrimitives.WriteSingleLittleEndian(weightBytes.AsSpan(vertex * 16 + slot * 4), source.Weights[offset]);
+                    BinaryPrimitives.WriteSingleLittleEndian(weightBytes.AsSpan(vertex * 16 + slot * 4),
+                        source.Weights[offset]);
                 }
             }
+
             var suffix = set.ToString(CultureInfo.InvariantCulture);
-            output.SetVertexAccessor("JOINTS_" + suffix, Attribute(model, jointBytes, primitive.Vertices.Count, EncodingType.UNSIGNED_SHORT));
-            output.SetVertexAccessor("WEIGHTS_" + suffix, Attribute(model, weightBytes, primitive.Vertices.Count, EncodingType.FLOAT));
+            output.SetVertexAccessor("JOINTS_" + suffix,
+                Attribute(model, jointBytes, primitive.Vertices.Count, EncodingType.UNSIGNED_SHORT));
+            output.SetVertexAccessor("WEIGHTS_" + suffix,
+                Attribute(model, weightBytes, primitive.Vertices.Count, EncodingType.FLOAT));
         }
     }
 

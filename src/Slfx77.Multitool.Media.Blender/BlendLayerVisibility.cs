@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -6,16 +7,26 @@ namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Which nodes the package's importer shows under a layer selection, as its layer collections decide.</summary>
 /// <remarks>
-/// <para>This restates the importer's rule (<c>_layer_visibility</c>, <c>_enclosing_set</c>, <c>_nearest_membership</c>
-/// and <c>_make_layer_collections</c> in <c>import_model.py</c>). The importer creates every node, whatever scene lists
-/// it, in one Blender scene. Each layer set becomes a collection, visible when the selection shows the set: Default and
-/// All show the default-on sets, Explicit exactly the selected identities (ordinal). A set's collection is linked under
-/// the collection of its enclosing set, the lowest-numbered other set listing the nearest proper ancestor of the set's
-/// first member, unless the chain of enclosing sets loops, when it is linked under the scene collection. A node's objects
-/// move into the collections of the sets listing the node itself or, when none does, its nearest listed ancestor; a node
-/// no set reaches stays in the scene collection.</para>
-/// <para>Blender shows an object when at least one collection holding it is visible together with every collection
-/// enclosing that one, since a hidden collection hides its child collections.</para>
+///     <para>
+///         This restates the importer's rule (<c>_layer_visibility</c>, <c>_enclosing_set</c>, <c>_nearest_membership</c>
+///         and <c>_make_layer_collections</c> in <c>import_model.py</c>). The importer creates every node, whatever scene
+///         lists
+///         it, in one Blender scene. Each layer set becomes a collection, visible when the selection shows the set:
+///         Default and
+///         All show the default-on sets, Explicit exactly the selected identities (ordinal). A set's collection is linked
+///         under
+///         the collection of its enclosing set, the lowest-numbered other set listing the nearest proper ancestor of the
+///         set's
+///         first member, unless the chain of enclosing sets loops, when it is linked under the scene collection. A node's
+///         objects
+///         move into the collections of the sets listing the node itself or, when none does, its nearest listed ancestor;
+///         a node
+///         no set reaches stays in the scene collection.
+///     </para>
+///     <para>
+///         Blender shows an object when at least one collection holding it is visible together with every collection
+///         enclosing that one, since a hidden collection hides its child collections.
+///     </para>
 /// </remarks>
 internal static class BlendLayerVisibility
 {
@@ -40,8 +51,10 @@ internal static class BlendLayerVisibility
         {
             token.ThrowIfCancellationRequested();
             foreach (var child in document.Nodes[index].Children)
-                if ((uint)child < (uint)count && parents[child] < 0) parents[child] = index;
+                if ((uint)child < (uint)count && parents[child] < 0)
+                    parents[child] = index;
         }
+
         var membership = new List<int>?[count];
         for (var set = 0; set < sets.Count; set++)
         {
@@ -53,6 +66,7 @@ internal static class BlendLayerVisibility
                 if (!owners.Contains(set)) owners.Add(set);
             }
         }
+
         var enclosing = Enclosing(sets, parents, membership);
         var linked = new int[sets.Count];
         for (var set = 0; set < sets.Count; set++) linked[set] = LinkedUnder(set, enclosing, token);
@@ -66,6 +80,7 @@ internal static class BlendLayerVisibility
                 visible = Selected(sets[current], selection);
             effective[set] = visible;
         }
+
         for (var node = 0; node < count; node++)
         {
             token.ThrowIfCancellationRequested();
@@ -74,6 +89,7 @@ internal static class BlendLayerVisibility
             foreach (var owner in owners) any |= effective[owner];
             shown[node] = any;
         }
+
         return shown;
     }
 
@@ -85,7 +101,8 @@ internal static class BlendLayerVisibility
     {
         if (selection.Mode != ModelLayerSelectionMode.Explicit) return set.DefaultOn;
         foreach (var id in selection.Ids)
-            if (string.Equals(id, set.Id, StringComparison.Ordinal)) return true;
+            if (string.Equals(id, set.Id, StringComparison.Ordinal))
+                return true;
         return false;
     }
 
@@ -112,9 +129,11 @@ internal static class BlendLayerVisibility
                         enclosing[set] = owner;
                         break;
                     }
+
                 parent = parents[parent];
             }
         }
+
         return enclosing;
     }
 
@@ -122,8 +141,10 @@ internal static class BlendLayerVisibility
     /// <param name="set">The set.</param>
     /// <param name="enclosing">Every set's enclosing set.</param>
     /// <param name="token">Cancels the walk.</param>
-    /// <returns>Its enclosing set when the chain of enclosing sets from it ends; -1 when it has none or the chain
-    /// loops.</returns>
+    /// <returns>
+    ///     Its enclosing set when the chain of enclosing sets from it ends; -1 when it has none or the chain
+    ///     loops.
+    /// </returns>
     private static int LinkedUnder(int set, int[] enclosing, CancellationToken token)
     {
         var seen = new HashSet<int> { set };
@@ -133,11 +154,14 @@ internal static class BlendLayerVisibility
             token.ThrowIfCancellationRequested();
             parent = enclosing[parent];
         }
+
         return parent < 0 ? enclosing[set] : -1;
     }
 
-    /// <summary>The sets listing a node or its nearest listed ancestor (<c>_nearest_membership</c>), or null for
-    /// none.</summary>
+    /// <summary>
+    ///     The sets listing a node or its nearest listed ancestor (<c>_nearest_membership</c>), or null for
+    ///     none.
+    /// </summary>
     /// <param name="node">The node.</param>
     /// <param name="parents">Each node's parent, or -1.</param>
     /// <param name="membership">The sets listing each node, or null.</param>
@@ -150,6 +174,7 @@ internal static class BlendLayerVisibility
             if (membership[index] is { } owners) return owners;
             index = parents[index];
         }
+
         return null;
     }
 }

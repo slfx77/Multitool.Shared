@@ -7,5 +7,10 @@ namespace Slfx77.Multitool.WinUI.Playback;
 /// <param name="CodecSubtype">Original Media Foundation encoding subtype GUID.</param>
 /// <param name="SampleRate">Original declared sample rate, or null when absent.</param>
 /// <param name="Channels">Original declared channel count, or null when absent.</param>
-public sealed record NativeFilePcmTrack(string NativeId, int SourceStreamIndex, string? Language,
-    Guid CodecSubtype, int? SampleRate, int? Channels);
+public sealed record NativeFilePcmTrack(
+    string NativeId,
+    int SourceStreamIndex,
+    string? Language,
+    Guid CodecSubtype,
+    int? SampleRate,
+    int? Channels);

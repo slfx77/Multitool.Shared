@@ -6,15 +6,25 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Core.Presentation;
 
-/// <summary>Reads and writes bounded, invariant legacy or layered scene capture state without application or native dependencies.</summary>
+/// <summary>
+///     Reads and writes bounded, invariant legacy or layered scene capture state without application or native
+///     dependencies.
+/// </summary>
 public static class SceneCaptureStateJson
 {
     /// <summary>The unchanged maximum version-one UTF-8 JSON payload, including whitespace.</summary>
     public const int MaximumUtf8Bytes = 16 * 1024;
+
     /// <summary>The maximum explicit version-two layered UTF-8 JSON payload, including whitespace.</summary>
     public const int MaximumLayeredUtf8Bytes = 512 * 1024;
-    private static readonly string[] StateFields = ["version", "sceneIndex", "width", "height", "camera", "lens",
-        "background", "lightDirection", "ambient", "lightIntensity", "wireframe", "clipIndex", "clipTimeSeconds", "presentationTimeSeconds"];
+
+    private static readonly string[] StateFields =
+    [
+        "version", "sceneIndex", "width", "height", "camera", "lens",
+        "background", "lightDirection", "ambient", "lightIntensity", "wireframe", "clipIndex", "clipTimeSeconds",
+        "presentationTimeSeconds"
+    ];
+
     private static readonly string[] LayeredStateFields = [.. StateFields, "animationLayers"];
     private static readonly string[] LayerFields = ["clipIndex", "timeSeconds", "weight"];
     private static readonly string[] CameraFields = ["position", "forward", "right", "up"];
@@ -22,7 +32,10 @@ public static class SceneCaptureStateJson
 
     /// <summary>Writes one compact, invariant capture state with explicit camera basis and independent clocks.</summary>
     /// <param name="state">The already validated immutable scene specification.</param>
-    /// <returns>Unchanged version-one JSON for legacy selection, or version two for explicit layers; numbers remain culture invariant.</returns>
+    /// <returns>
+    ///     Unchanged version-one JSON for legacy selection, or version two for explicit layers; numbers remain culture
+    ///     invariant.
+    /// </returns>
     /// <exception cref="ArgumentNullException">The state is null.</exception>
     public static string ToJson(SceneCaptureState state)
     {
@@ -67,18 +80,27 @@ public static class SceneCaptureStateJson
                     writer.WriteNumber("weight", layer.Weight);
                     writer.WriteEndObject();
                 }
+
                 writer.WriteEndArray();
             }
+
             writer.WriteEndObject();
         }
+
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
 
     /// <summary>Parses one complete supported specification and rejects ambiguous, oversized or unsupported input.</summary>
-    /// <param name="json">At most 16 KiB for legacy version one, or 512 KiB for explicit layered version two, including whitespace.</param>
+    /// <param name="json">
+    ///     At most 16 KiB for legacy version one, or 512 KiB for explicit layered version two, including
+    ///     whitespace.
+    /// </param>
     /// <returns>A validated immutable specification, retaining exact serialized camera basis components.</returns>
     /// <exception cref="ArgumentNullException">The JSON is null.</exception>
-    /// <exception cref="FormatException">Input is oversized, malformed, incomplete, duplicated, unknown-versioned or outside the capture domains.</exception>
+    /// <exception cref="FormatException">
+    ///     Input is oversized, malformed, incomplete, duplicated, unknown-versioned or outside
+    ///     the capture domains.
+    /// </exception>
     public static SceneCaptureState FromJson(string json)
     {
         ArgumentNullException.ThrowIfNull(json);
@@ -91,8 +113,10 @@ public static class SceneCaptureStateJson
         {
             using var document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 8 });
             var element = document.RootElement;
-            var layered = element.ValueKind == JsonValueKind.Object && element.TryGetProperty("version", out var version) &&
-                version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out var number) && number == 2;
+            var layered = element.ValueKind == JsonValueKind.Object &&
+                          element.TryGetProperty("version", out var version) &&
+                          version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out var number) &&
+                          number == 2;
             if (!layered && byteCount > MaximumUtf8Bytes)
                 throw new FormatException("Scene capture state exceeds the 16 KiB JSON limit.");
             var root = ReadObject(element, layered ? LayeredStateFields : StateFields);
@@ -102,14 +126,17 @@ public static class SceneCaptureStateJson
             var pose = CameraPose.FromBasis(ReadVector(camera["position"]), ReadVector(camera["forward"]),
                 ReadVector(camera["right"]), ReadVector(camera["up"]));
             var lens = ReadLens(root["lens"]);
-            return new SceneCaptureState(root["sceneIndex"].GetInt32(), root["width"].GetInt32(), root["height"].GetInt32(),
-                pose, lens, ReadVector(root["background"]), ReadVector(root["lightDirection"]), ReadVector(root["ambient"]),
+            return new SceneCaptureState(root["sceneIndex"].GetInt32(), root["width"].GetInt32(),
+                root["height"].GetInt32(),
+                pose, lens, ReadVector(root["background"]), ReadVector(root["lightDirection"]),
+                ReadVector(root["ambient"]),
                 ReadFloat(root["lightIntensity"]), root["wireframe"].GetBoolean(),
                 root["clipIndex"].ValueKind == JsonValueKind.Null ? null : root["clipIndex"].GetInt32(),
                 ReadFloat(root["clipTimeSeconds"]), ReadDouble(root["presentationTimeSeconds"]),
-                animationLayers: layered ? ReadLayers(root["animationLayers"]) : null);
+                layered ? ReadLayers(root["animationLayers"]) : null);
         }
-        catch (Exception exception) when (exception is JsonException or ArgumentException or InvalidOperationException or ArithmeticException)
+        catch (Exception exception) when (exception is JsonException or ArgumentException or InvalidOperationException
+                                              or ArithmeticException)
         {
             throw new FormatException("Invalid scene capture state JSON.", exception);
         }
@@ -129,6 +156,7 @@ public static class SceneCaptureStateJson
             if (!fields.Contains(property.Name) || !result.TryAdd(property.Name, property.Value))
                 throw new FormatException("Capture state contains an unknown or duplicate property.");
         }
+
         if (result.Count != fields.Length) throw new FormatException("Capture state omits required properties.");
         return result;
     }
@@ -139,14 +167,17 @@ public static class SceneCaptureStateJson
     /// <exception cref="FormatException">The shape, fields, numeric values or row count are invalid.</exception>
     private static SceneAnimationLayer[] ReadLayers(JsonElement element)
     {
-        if (element.ValueKind != JsonValueKind.Array || element.GetArrayLength() > SceneCaptureState.MaximumAnimationLayers)
+        if (element.ValueKind != JsonValueKind.Array ||
+            element.GetArrayLength() > SceneCaptureState.MaximumAnimationLayers)
             throw new FormatException("Capture state requires a bounded animation layer array.");
         var layers = new SceneAnimationLayer[element.GetArrayLength()];
         for (var index = 0; index < layers.Length; index++)
         {
             var row = ReadObject(element[index], LayerFields);
-            layers[index] = new SceneAnimationLayer(row["clipIndex"].GetInt32(), ReadFloat(row["timeSeconds"]), ReadFloat(row["weight"]));
+            layers[index] = new SceneAnimationLayer(row["clipIndex"].GetInt32(), ReadFloat(row["timeSeconds"]),
+                ReadFloat(row["weight"]));
         }
+
         return layers;
     }
 

@@ -5,8 +5,10 @@ public enum ModelProbeConfidence
 {
     /// <summary>No model content was recognized.</summary>
     None,
+
     /// <summary>Content suggests the format but the bounded prefix cannot fully establish it.</summary>
     Tentative,
+
     /// <summary>A content signature and required bounded header fields establish the format.</summary>
     Confirmed
 }

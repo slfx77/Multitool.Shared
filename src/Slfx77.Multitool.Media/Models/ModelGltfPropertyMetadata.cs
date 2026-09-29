@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json.Nodes;
 using Slfx77.Multitool.Core.Models;
 
@@ -20,12 +21,13 @@ internal static class ModelGltfPropertyMetadata
             token.ThrowIfCancellationRequested();
             var curve = track.Curve;
             var amount = 512 + ModelGltfCurveMetadata.Reservation(curve) +
-                (long)(track.SourcePolicy?.Evidence?.Length ?? 0) * 6;
+                         (long)(track.SourcePolicy?.Evidence?.Length ?? 0) * 6;
             if (amount > ModelGltfCarriers.MaximumMetadataBytes - bytes)
                 throw new NotSupportedException("The GLB property metadata exceeds the four MiB carrier budget.");
             bytes += amount;
             ModelGltfAnimationMetadata.RequireUnicodeText(track.SourcePolicy?.Evidence, token);
         }
+
         return bytes;
     }
 
@@ -33,9 +35,11 @@ internal static class ModelGltfPropertyMetadata
     /// <param name="clip">The immutable clip before its property tracks are grouped by output pointer.</param>
     /// <param name="token">Cancels declaration, component and TBC traversal before publication.</param>
     /// <returns>One row per original property track, preserving its collection ordinal.</returns>
-    /// <remarks>Source policy appears here once because the animation carrier has no separate source-policy owner.
-    /// Priority remains evidence only and does not arbitrate between channels. Ordinary source key payloads remain
-    /// owned by the source document; this bounded carrier records the declarations required to interpret lowering.</remarks>
+    /// <remarks>
+    ///     Source policy appears here once because the animation carrier has no separate source-policy owner.
+    ///     Priority remains evidence only and does not arbitrate between channels. Ordinary source key payloads remain
+    ///     owned by the source document; this bounded carrier records the declarations required to interpret lowering.
+    /// </remarks>
     internal static JsonArray Create(SceneAnimation clip, CancellationToken token)
     {
         _ = Reservation(clip, token);
@@ -60,6 +64,7 @@ internal static class ModelGltfPropertyMetadata
                 };
             result.Add(row);
         }
+
         return result;
     }
 }

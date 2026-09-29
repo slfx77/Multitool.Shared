@@ -246,6 +246,9 @@ public sealed class BrowserHierarchyFilterTests
 
     /// <summary>Creates the real Shared controller with metadata-only cached-child and expansion adapters.</summary>
     /// <returns>An empty controller whose caller owns disposal.</returns>
-    private static BrowserFilterController<BrowserHierarchyFilterTestItem> Create() => new(
-        item => [item.Name], item => item.Children, item => item.Expanded);
+    private static BrowserFilterController<BrowserHierarchyFilterTestItem> Create()
+    {
+        return new BrowserFilterController<BrowserHierarchyFilterTestItem>(
+            item => [item.Name], item => item.Children, item => item.Expanded);
+    }
 }

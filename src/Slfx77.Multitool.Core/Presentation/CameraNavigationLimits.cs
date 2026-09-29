@@ -29,10 +29,13 @@ public sealed class CameraNavigationLimits
 
     /// <summary>Gets the inclusive minimum eye-to-pivot distance in document units.</summary>
     public double MinimumDistance { get; }
+
     /// <summary>Gets the inclusive maximum eye-to-pivot distance in document units.</summary>
     public double MaximumDistance { get; }
+
     /// <summary>Gets the inclusive minimum full orthographic height in document units.</summary>
     public float MinimumOrthographicHeight { get; }
+
     /// <summary>Gets the inclusive maximum full orthographic height in document units.</summary>
     public float MaximumOrthographicHeight { get; }
 }

@@ -44,9 +44,15 @@ public sealed class NativeSceneAppearanceTests
         Assert.Same(moved.Lens, filled.Lens);
     }
 
-    private static CameraPose Pose() => new(new Vector3(0f, 0f, -5f), Vector3.UnitZ, Vector3.UnitY);
+    private static CameraPose Pose()
+    {
+        return new CameraPose(new Vector3(0f, 0f, -5f), Vector3.UnitZ, Vector3.UnitY);
+    }
 
-    private static CameraLens Lens() => CameraLens.Perspective(1f, 0.1f, 100f);
+    private static CameraLens Lens()
+    {
+        return CameraLens.Perspective(1f, 0.1f, 100f);
+    }
 
     /// <summary>Builds an appearance with one lighting field overridden.</summary>
     private static NativeSceneAppearance Appearance(
@@ -82,9 +88,9 @@ public sealed class NativeSceneAppearanceTests
     [Fact]
     public void WithCameraCarriesEveryLightingValueAcrossUnchanged()
     {
-        var original = Appearance(background: new Vector3(0.1f, 0.2f, 0.3f),
-            lightDirection: new Vector3(1f, 2f, 3f), intensity: 2.5f,
-            ambient: new Vector3(0.4f, 0.5f, 0.6f));
+        var original = Appearance(new Vector3(0.1f, 0.2f, 0.3f),
+            new Vector3(1f, 2f, 3f), 2.5f,
+            new Vector3(0.4f, 0.5f, 0.6f));
 
         var moved = original.WithCamera(new CameraPose(Vector3.One, -Vector3.UnitZ, Vector3.UnitY),
             CameraLens.Orthographic(10f, 1f, 50f));
@@ -144,7 +150,7 @@ public sealed class NativeSceneAppearanceTests
         // at all: an appearance that skipped it would hand the shader a NaN or negative term.
         Assert.Throws<ArgumentOutOfRangeException>(() => Appearance(lightDirection: Vector3.Zero));
         Assert.Throws<ArgumentOutOfRangeException>(() => Appearance(intensity: -1f));
-        Assert.Throws<ArgumentOutOfRangeException>(() => Appearance(background: new Vector3(2f, 0f, 0f)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Appearance(new Vector3(2f, 0f, 0f)));
         Assert.Throws<ArgumentOutOfRangeException>(() => Appearance(ambient: new Vector3(-1f, 0f, 0f)));
     }
 

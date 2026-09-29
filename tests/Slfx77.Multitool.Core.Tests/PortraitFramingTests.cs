@@ -30,7 +30,10 @@ public sealed class PortraitFramingTests
         Assert.True(frame.Lens.VerticalExtent < full.Lens.VerticalExtent);
     }
 
-    /// <summary>The explicit facing/right/up components define true isometric orientation rather than a game-global axis convention.</summary>
+    /// <summary>
+    ///     The explicit facing/right/up components define true isometric orientation rather than a game-global axis
+    ///     convention.
+    /// </summary>
     [Fact]
     public void IsometricAnglesUseActorFacingAndUp()
     {
@@ -56,7 +59,8 @@ public sealed class PortraitFramingTests
         var rotated = PortraitFraming.Create(new Bounds3(Cycle(actor.Minimum), Cycle(actor.Maximum)),
             Cycle(Vector3.UnitZ), Cycle(Vector3.UnitY), .75f, .1,
             new PortraitRegion(Cycle(region.FaceAnchor),
-                new Bounds3(Cycle(region.HeadAndShouldersBounds.Minimum), Cycle(region.HeadAndShouldersBounds.Maximum))));
+                new Bounds3(Cycle(region.HeadAndShouldersBounds.Minimum),
+                    Cycle(region.HeadAndShouldersBounds.Maximum))));
 
         AssertVector(Cycle(original.Pose.Position), rotated.Pose.Position, .00001f);
         AssertVector(Cycle(original.Pose.Forward), rotated.Pose.Forward, .000001f);
@@ -138,19 +142,31 @@ public sealed class PortraitFramingTests
         Assert.Throws<ArgumentNullException>(() => new PortraitRegion(Vector3.Zero, null!));
         Assert.Throws<ArgumentOutOfRangeException>(() => new PortraitRegion(new Vector3(float.NaN), Actor()));
         Assert.Throws<ArgumentNullException>(() => PortraitFraming.Create(null!, Vector3.UnitZ, Vector3.UnitY, 1, 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => PortraitFraming.Create(Actor(), Vector3.Zero, Vector3.UnitY, 1, 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => PortraitFraming.Create(Actor(), Vector3.UnitZ, Vector3.UnitZ, 1, 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => PortraitFraming.Create(Actor(), new Vector3(float.PositiveInfinity), Vector3.UnitY, 1, 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => PortraitFraming.Create(Actor(), Vector3.UnitZ, Vector3.UnitY, 0, 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => PortraitFraming.Create(Actor(), Vector3.UnitZ, Vector3.UnitY, float.NaN, 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => PortraitFraming.Create(Actor(), Vector3.UnitZ, Vector3.UnitY, 1, 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => PortraitFraming.Create(Actor(), Vector3.UnitZ, Vector3.UnitY, 1, double.PositiveInfinity));
-        Assert.Throws<ArithmeticException>(() => PortraitFraming.Create(Actor(), Vector3.UnitZ, Vector3.UnitY, 1, double.MaxValue));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            PortraitFraming.Create(Actor(), Vector3.Zero, Vector3.UnitY, 1, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            PortraitFraming.Create(Actor(), Vector3.UnitZ, Vector3.UnitZ, 1, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            PortraitFraming.Create(Actor(), new Vector3(float.PositiveInfinity), Vector3.UnitY, 1, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            PortraitFraming.Create(Actor(), Vector3.UnitZ, Vector3.UnitY, 0, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            PortraitFraming.Create(Actor(), Vector3.UnitZ, Vector3.UnitY, float.NaN, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            PortraitFraming.Create(Actor(), Vector3.UnitZ, Vector3.UnitY, 1, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            PortraitFraming.Create(Actor(), Vector3.UnitZ, Vector3.UnitY, 1, double.PositiveInfinity));
+        Assert.Throws<ArithmeticException>(() =>
+            PortraitFraming.Create(Actor(), Vector3.UnitZ, Vector3.UnitY, 1, double.MaxValue));
         var huge = new Bounds3(new Vector3(-float.MaxValue), new Vector3(float.MaxValue));
-        Assert.Throws<ArithmeticException>(() => PortraitFraming.Create(huge, Vector3.UnitZ, Vector3.UnitY, 1, 1, Region()));
+        Assert.Throws<ArithmeticException>(() =>
+            PortraitFraming.Create(huge, Vector3.UnitZ, Vector3.UnitY, 1, 1, Region()));
     }
 
-    /// <summary>Projects all corners independently, optionally requiring image containment in addition to full-depth containment.</summary>
+    /// <summary>
+    ///     Projects all corners independently, optionally requiring image containment in addition to full-depth
+    ///     containment.
+    /// </summary>
     /// <param name="frame">Camera under test.</param>
     /// <param name="bounds">Finite document bounds.</param>
     /// <param name="includeImage">Whether corners must also remain within the image's horizontal and vertical edges.</param>
@@ -194,12 +210,21 @@ public sealed class PortraitFramingTests
     /// <summary>Applies a right-handed cyclic axis permutation without changing an axis-aligned box's corner ordering.</summary>
     /// <param name="value">Vector to rotate.</param>
     /// <returns>The same vector expressed after a 120-degree cyclic rotation.</returns>
-    private static Vector3 Cycle(Vector3 value) => new(value.Y, value.Z, value.X);
+    private static Vector3 Cycle(Vector3 value)
+    {
+        return new Vector3(value.Y, value.Z, value.X);
+    }
 
     /// <summary>Creates an asymmetric face region whose geometric center must not replace the authored face anchor.</summary>
-    private static PortraitRegion Region() => new(new Vector3(0, 18, 0),
-        new Bounds3(new Vector3(-2, 13, -1), new Vector3(2, 20, 1)));
+    private static PortraitRegion Region()
+    {
+        return new PortraitRegion(new Vector3(0, 18, 0),
+            new Bounds3(new Vector3(-2, 13, -1), new Vector3(2, 20, 1)));
+    }
 
     /// <summary>Creates a complete upright idle-actor volume in one explicit Y-up game convention.</summary>
-    private static Bounds3 Actor() => new(new Vector3(-3, 0, -1), new Vector3(3, 20, 1));
+    private static Bounds3 Actor()
+    {
+        return new Bounds3(new Vector3(-3, 0, -1), new Vector3(3, 20, 1));
+    }
 }

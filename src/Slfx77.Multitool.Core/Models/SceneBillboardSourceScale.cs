@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains an occurrence's source uniform scalar separately from its pre-facing rest world matrix.</summary>
-/// <remarks>The reader supplies the product of the source scalar fields along this occurrence's ancestry.
-/// A negative scalar with a proper rotation and a positive scalar with an improper rotation can yield the
-/// same matrix. Neither its determinant nor a TRS decomposition establishes this value. This declaration
-/// retains a rest fact; it does not establish sampled animation scales or nonpositive-scale facing behavior.</remarks>
+/// <remarks>
+///     The reader supplies the product of the source scalar fields along this occurrence's ancestry.
+///     A negative scalar with a proper rotation and a positive scalar with an improper rotation can yield the
+///     same matrix. Neither its determinant nor a TRS decomposition establishes this value. This declaration
+///     retains a rest fact; it does not establish sampled animation scales or nonpositive-scale facing behavior.
+/// </remarks>
 public sealed class SceneBillboardSourceScale
 {
     /// <summary>Retains an exact finite rest scalar, including negative values and signed zero, with independent evidence.</summary>
@@ -25,8 +28,10 @@ public sealed class SceneBillboardSourceScale
 
     /// <summary>The occurrence's signed pre-facing rest world scalar, preserved without matrix inference.</summary>
     public double RestWorldScale { get; }
+
     /// <summary>The provenance of the scalar separation, independent of the source facing rule's qualification.</summary>
     public SceneValueProvenance Provenance { get; }
+
     /// <summary>Exact optional source evidence without trimming, interpretation or normalization.</summary>
     public string? Evidence { get; }
 }

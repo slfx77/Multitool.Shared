@@ -22,6 +22,7 @@ public sealed class NativeSceneCameraState
 
     /// <summary>The exact existing immutable camera state; no pole, projection or pivot is reconstructed.</summary>
     public CameraNavigationState Camera { get; }
+
     /// <summary>The captured navigation mode, with transient input and physics intentionally excluded.</summary>
     public CameraMotionMode Mode { get; }
 }

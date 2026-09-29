@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using System.Text.RegularExpressions;
 using Slfx77.Multitool.Core.Models;
@@ -6,7 +7,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>One synthetic test per geometry row of the Blender admission (plan §1.9, §4), each with a control that must fail.</summary>
+/// <summary>
+///     One synthetic test per geometry row of the Blender admission (plan §1.9, §4), each with a control that must
+///     fail.
+/// </summary>
 public sealed class BlendAdmissionGeometryRowTests
 {
     /// <summary>Byte and float colors are stored as-is; sixteen-bit colors become FLOAT_COLOR, a lossless conversion.</summary>
@@ -17,7 +21,7 @@ public sealed class BlendAdmissionGeometryRowTests
     public async Task VertexColorStorageFollowsTheDeclaredEncoding(SceneColorEncoding encoding, bool converted)
     {
         using var tree = new BlendTestTree();
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Single(BlendTestScenes.Quad(colorEncoding: encoding)));
+        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Single(BlendTestScenes.Quad(encoding)));
         var rows = BlendFidelityRows.Of(plan, BlendFidelityRows.Primitive());
         var conversions = rows.Where(row => row.ReasonCode == "color-encoding").ToList();
         if (converted)
@@ -41,7 +45,8 @@ public sealed class BlendAdmissionGeometryRowTests
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Single(BlendTestScenes.Quad(faces: faces)));
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Primitive(), "topology");
-        BlendFidelityRows.Expect(row, ModelFidelityOutcome.Exact, faces ? BlendReasonCodes.FacesNgon : BlendReasonCodes.Triangles);
+        BlendFidelityRows.Expect(row, ModelFidelityOutcome.Exact,
+            faces ? BlendReasonCodes.FacesNgon : BlendReasonCodes.Triangles);
         Assert.DoesNotContain(plan.Fidelity.Rows, row => row.Outcome == ModelFidelityOutcome.Dropped);
     }
 
@@ -50,7 +55,8 @@ public sealed class BlendAdmissionGeometryRowTests
     public async Task UvSetsBelowEightAreExactWithoutWaitingForTheVersion()
     {
         using var tree = new BlendTestTree();
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Single(BlendTestScenes.Quad(additionalUvSets: 2)));
+        var plan = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.Single(BlendTestScenes.Quad(additionalUvSets: 2)));
         BlendFidelityRows.AllMatching(plan, BlendFidelityRows.Primitive(), "uv", ModelFidelityOutcome.Exact);
         Assert.Equal(0, plan.Fidelity.PendingCount);
     }
@@ -74,18 +80,24 @@ public sealed class BlendAdmissionGeometryRowTests
         Assert.All(resolved.Rows, row => Assert.False(row.IsPending));
     }
 
-    /// <summary>A Float32 stream is exact; a UInt16 stream widens to INT without changing a value (Converted); a primitive without streams has none.</summary>
+    /// <summary>
+    ///     A Float32 stream is exact; a UInt16 stream widens to INT without changing a value (Converted); a primitive
+    ///     without streams has none.
+    /// </summary>
     [Fact]
     public async Task AttributeStreamsAreCarriedExactly()
     {
         var streams = new[]
         {
-            new SceneAttributeStream("bmt_extra", "custom", SceneAttributeDomain.Vertex, SceneAttributeComponentType.Float32, 2, 4,
+            new SceneAttributeStream("bmt_extra", "custom", SceneAttributeDomain.Vertex,
+                SceneAttributeComponentType.Float32, 2, 4,
                 BlendTestScenes.FloatBytes(0, 1, 2, 3, 4, 5, 6, 7)),
-            new SceneAttributeStream("bmt_flags", "flags", SceneAttributeDomain.Face, SceneAttributeComponentType.UInt16, 1, 1, [1, 0])
+            new SceneAttributeStream("bmt_flags", "flags", SceneAttributeDomain.Face,
+                SceneAttributeComponentType.UInt16, 1, 1, [1, 0])
         };
         using var tree = new BlendTestTree();
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Single(BlendTestScenes.Quad(attributes: streams)));
+        var plan = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.Single(BlendTestScenes.Quad(attributes: streams)));
         BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Primitive(), "attributes/0"),
             ModelFidelityOutcome.Exact);
         BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Primitive(), "attributes/1"),
@@ -106,14 +118,18 @@ public sealed class BlendAdmissionGeometryRowTests
         BlendFidelityRows.AllMatching(plan, BlendFidelityRows.Primitive(), "normal", ModelFidelityOutcome.Exact);
     }
 
-    /// <summary>Absolute morphs become shape-key coordinates unchanged (Exact); relative morphs are converted losslessly or approximated within half an ulp.</summary>
+    /// <summary>
+    ///     Absolute morphs become shape-key coordinates unchanged (Exact); relative morphs are converted losslessly or
+    ///     approximated within half an ulp.
+    /// </summary>
     [Fact]
     public async Task MorphTargetsAreConvertedOrBoundedAtHalfAnUlp()
     {
         using var tree = new BlendTestTree();
         var primitive = BlendTestScenes.Quad(morphTargets:
         [
-            new SceneMorphTarget("absolute", [], absolutePositions: BlendTestScenes.QuadVertices().Select(vertex => vertex.Position + Vector3.UnitZ)),
+            new SceneMorphTarget("absolute", [],
+                absolutePositions: BlendTestScenes.QuadVertices().Select(vertex => vertex.Position + Vector3.UnitZ)),
             new SceneMorphTarget("delta", BlendTestScenes.QuadVertices().Select(_ => new Vector3(0, 0, 0.25f)))
         ]);
         var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Single(primitive));
@@ -138,7 +154,10 @@ public sealed class BlendAdmissionGeometryRowTests
         }
     }
 
-    /// <summary>Weight sums are bounded at 1/255 inclusively: 2^-8 off is approximated, 2^-7 off is degraded, exact sums are not approximated.</summary>
+    /// <summary>
+    ///     Weight sums are bounded at 1/255 inclusively: 2^-8 off is approximated, 2^-7 off is degraded, exact sums are
+    ///     not approximated.
+    /// </summary>
     [Theory]
     [InlineData(1f + 1f / 256, ModelFidelityOutcome.Approximated)]
     [InlineData(1f + 1f / 128, ModelFidelityOutcome.Degraded)]
@@ -160,7 +179,10 @@ public sealed class BlendAdmissionGeometryRowTests
         Assert.True(exact.Bounds is null || exact.Bounds.ObservedError == 0);
     }
 
-    /// <summary>Core's inclusive bound is what the writer relies on: an observed error equal to the limit is within it, one ulp above is not.</summary>
+    /// <summary>
+    ///     Core's inclusive bound is what the writer relies on: an observed error equal to the limit is within it, one
+    ///     ulp above is not.
+    /// </summary>
     [Fact]
     public void FidelityBoundsAreInclusiveAtTheLimit()
     {
@@ -174,15 +196,17 @@ public sealed class BlendAdmissionGeometryRowTests
     {
         var descriptor = new SceneTextureDescriptor();
         var images = Enumerable.Range(0, ModelFidelityReport.MaximumRows + 1).Select(index =>
-            new SceneImage("missing-" + index.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                new SceneImageSource("dds", descriptor, null, missingReason: "absent", origin: SceneImageOrigin.SourceReference)));
+            new SceneImage("missing-" + index.ToString(CultureInfo.InvariantCulture),
+                new SceneImageSource("dds", descriptor, null, missingReason: "absent",
+                    origin: SceneImageOrigin.SourceReference)));
         var document = BlendTestScenes.Single(BlendTestScenes.Quad(), images: images);
         using var tree = new BlendTestTree();
         var writer = BlendTestWriter.Create(tree);
         var environment = await BlendTestWriter.NullEnvironmentAsync(writer);
         var error = Assert.Throws<InvalidDataException>(() =>
             writer.Plan(document, environment, BlendTestWriter.Options(), TestContext.Current.CancellationToken));
-        var counts = Regex.Matches(error.Message, @"\d+").Select(match => long.Parse(match.Value, System.Globalization.CultureInfo.InvariantCulture));
+        var counts = Regex.Matches(error.Message, @"\d+")
+            .Select(match => long.Parse(match.Value, CultureInfo.InvariantCulture));
         Assert.Contains(counts, count => count > ModelFidelityReport.MaximumRows);
     }
 
@@ -193,7 +217,8 @@ public sealed class BlendAdmissionGeometryRowTests
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Rich());
         Assert.NotEmpty(plan.Fidelity.Rows);
-        Assert.Equal(plan.Fidelity.Rows.Count, plan.Fidelity.Rows.Select(row => (row.Target, row.FeatureId)).Distinct().Count());
+        Assert.Equal(plan.Fidelity.Rows.Count,
+            plan.Fidelity.Rows.Select(row => (row.Target, row.FeatureId)).Distinct().Count());
         Assert.All(plan.Fidelity.Rows, row => Assert.True(row.FeatureId.Length <= 1024));
         Assert.All(plan.Fidelity.Rows.Where(row => row.Outcome == ModelFidelityOutcome.Dropped),
             row => Assert.Matches(@"^later-cut\((1b|1c|2)\)$", row.ReasonCode));

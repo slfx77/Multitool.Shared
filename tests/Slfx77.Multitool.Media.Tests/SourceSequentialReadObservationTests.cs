@@ -5,7 +5,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests;
 
-/// <summary>Checks bounded forward-only observation without source position queries, payload buffering or implicit draining.</summary>
+/// <summary>
+///     Checks bounded forward-only observation without source position queries, payload buffering or implicit
+///     draining.
+/// </summary>
 public sealed class SourceSequentialReadObservationTests
 {
     /// <summary>Logical offsets, empty requests, metadata and EOF agree with independently framed bytes.</summary>
@@ -14,7 +17,7 @@ public sealed class SourceSequentialReadObservationTests
     {
         using var fingerprint = new SourceReadFingerprint();
         var source = ForwardOnly(6);
-        await using (var observer = fingerprint.ObserveReads("source", source, knownLength: 6))
+        await using (var observer = fingerprint.ObserveReads("source", source, 6))
         {
             Assert.False(observer.CanSeek);
             Assert.Equal(6, observer.Length);
@@ -28,23 +31,28 @@ public sealed class SourceSequentialReadObservationTests
             Assert.Equal(5, observer.ReadByte());
             Assert.Equal(-1, observer.ReadByte());
         }
+
         using var observed = new MemoryStream();
-        using (var writer = new BinaryWriter(observed, Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(observed, Encoding.UTF8, true))
         {
             writer.Write(Encoding.UTF8.GetBytes("Multitool.SourceSequentialReadObservation.v1\0"));
             writer.Write(6L);
             writer.Write(0L);
-            writer.Write((byte)1); writer.Write(6L);
-            writer.Write((byte)2); writer.Write(0L);
+            writer.Write((byte)1);
+            writer.Write(6L);
+            writer.Write((byte)2);
+            writer.Write(0L);
             ReadFrame(writer, 0, [0, 1, 2]);
             ReadFrame(writer, 3, []);
             ReadFrame(writer, 3, [3, 4]);
-            writer.Write((byte)2); writer.Write(5L);
+            writer.Write((byte)2);
+            writer.Write(5L);
             ReadFrame(writer, 5, [5]);
             ReadFrame(writer, 6, []);
         }
+
         using var transcript = new MemoryStream();
-        using (var writer = new BinaryWriter(transcript, Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(transcript, Encoding.UTF8, true))
         {
             writer.Write(Encoding.UTF8.GetBytes("Multitool.SourceReadFingerprint.v1\0"));
             writer.Write(uint.MaxValue);
@@ -52,6 +60,7 @@ public sealed class SourceSequentialReadObservationTests
             writer.Write(Encoding.UTF8.GetBytes("source"));
             writer.Write(SHA256.HashData(observed.ToArray()));
         }
+
         Assert.Equal(SHA256.HashData(transcript.ToArray()), fingerprint.Complete());
         Assert.Equal(1, source.Disposals);
         Assert.Equal(6, source.BytesRead);
@@ -65,7 +74,7 @@ public sealed class SourceSequentialReadObservationTests
         using var captured = new SourceReadFingerprint();
         using (var observer = original.ObserveReads("same", new FingerprintSourceTestStream { Position = 2 }))
             SparseReads(observer);
-        using (var observer = captured.ObserveReads("same", new FingerprintSourceTestStream { Position = 2 }, knownLength: 8))
+        using (var observer = captured.ObserveReads("same", new FingerprintSourceTestStream { Position = 2 }, 8))
             SparseReads(observer);
         Assert.Equal(original.Complete(), captured.Complete());
     }
@@ -91,7 +100,8 @@ public sealed class SourceSequentialReadObservationTests
         using var asynchronous = new SourceReadFingerprint();
         using var synchronous = new SourceReadFingerprint();
         await using (var observer = asynchronous.ObserveReads("source", source, length))
-            Assert.Equal(length, await observer.ReadAsync(new byte[length].AsMemory(), TestContext.Current.CancellationToken));
+            Assert.Equal(length,
+                await observer.ReadAsync(new byte[length].AsMemory(), TestContext.Current.CancellationToken));
         using (var observer = synchronous.ObserveReads("source", ForwardOnly(length), length))
             Assert.Equal(length, observer.Read(new byte[length]));
         Assert.Equal(synchronous.Complete(), asynchronous.Complete());
@@ -112,6 +122,7 @@ public sealed class SourceSequentialReadObservationTests
             Assert.Equal(0, observer.ReadByte());
             Assert.Equal(1, observer.ReadByte());
         }
+
         Assert.Equal(2, source.Reads);
         Assert.Equal(2, source.BytesRead);
         Assert.NotNull(fingerprint.Complete());
@@ -126,12 +137,13 @@ public sealed class SourceSequentialReadObservationTests
     {
         var source = ForwardOnly(actualLength);
         using var fingerprint = new SourceReadFingerprint();
-        using (var observer = fingerprint.ObserveReads("changed", source, knownLength: 8))
+        using (var observer = fingerprint.ObserveReads("changed", source, 8))
         {
             var buffer = new byte[8];
             Assert.Equal(Math.Min(actualLength, 8), observer.Read(buffer));
             Assert.Throws<IOException>(() => observer.ReadByte());
         }
+
         Assert.Null(fingerprint.Complete());
         Assert.Equal(1, source.Disposals);
     }
@@ -146,7 +158,7 @@ public sealed class SourceSequentialReadObservationTests
         using var fingerprint = new SourceReadFingerprint();
         var source = ForwardOnly(8);
         var failure = new IOException("exact sequential failure");
-        var observer = fingerprint.ObserveReads("source", source, knownLength: 8);
+        var observer = fingerprint.ObserveReads("source", source, 8);
         Assert.Equal(0, observer.ReadByte());
         if (duringDisposal)
         {
@@ -158,6 +170,7 @@ public sealed class SourceSequentialReadObservationTests
             source.ReadFailure = failure;
             Assert.Same(failure, Assert.Throws<IOException>(() => observer.ReadByte()));
         }
+
         observer.Dispose();
         Assert.Equal(1, source.Disposals);
         Assert.Null(fingerprint.Complete());
@@ -171,7 +184,7 @@ public sealed class SourceSequentialReadObservationTests
         using var fingerprint = new SourceReadFingerprint();
         var source = ForwardOnly(8);
         source.CancelAfterRead = cancellation;
-        await using (var observer = fingerprint.ObserveReads("source", source, knownLength: 8))
+        await using (var observer = fingerprint.ObserveReads("source", source, 8))
             await Assert.ThrowsAsync<OperationCanceledException>(async () =>
                 Assert.Equal(8, await observer.ReadAsync(new byte[8].AsMemory(), cancellation.Token)));
         Assert.Null(fingerprint.Complete());
@@ -187,7 +200,7 @@ public sealed class SourceSequentialReadObservationTests
         using var fingerprint = new SourceReadFingerprint(cancellation.Token);
         var source = ForwardOnly(8);
         source.CancelAfterRead = cancellation;
-        using (var observer = fingerprint.ObserveReads("source", source, knownLength: 8))
+        using (var observer = fingerprint.ObserveReads("source", source, 8))
             Assert.Throws<OperationCanceledException>(() => observer.ReadByte());
         Assert.Equal(1, source.Disposals);
         Assert.Throws<OperationCanceledException>(() => fingerprint.Complete());
@@ -202,7 +215,7 @@ public sealed class SourceSequentialReadObservationTests
     {
         var fingerprint = new SourceReadFingerprint();
         var source = ForwardOnly(8);
-        var observer = fingerprint.ObserveReads("source", source, knownLength: 8, leaveOpen);
+        var observer = fingerprint.ObserveReads("source", source, 8, leaveOpen);
         fingerprint.Dispose();
         Assert.Equal(0, source.Disposals);
         Assert.Throws<ObjectDisposedException>(() => observer.ReadByte());
@@ -218,11 +231,13 @@ public sealed class SourceSequentialReadObservationTests
     {
         using var fingerprint = new SourceReadFingerprint();
         var source = ForwardOnly(8);
-        using (var observer = fingerprint.ObserveReads(new string('a', SourceReadFingerprint.MaximumIdentityBytes + 1), source, knownLength: 8))
+        using (var observer =
+               fingerprint.ObserveReads(new string('a', SourceReadFingerprint.MaximumIdentityBytes + 1), source, 8))
         {
             Assert.Equal(8, observer.Read(new byte[8]));
             Assert.Equal(8, observer.Position);
         }
+
         Assert.Null(fingerprint.Complete());
         Assert.Equal(1, source.Disposals);
     }
@@ -234,7 +249,7 @@ public sealed class SourceSequentialReadObservationTests
         using var fingerprint = new SourceReadFingerprint();
         var source = ForwardOnly(8);
         source.SeekFailure = new IOException("The observer must not call the source seek.");
-        using (var observer = fingerprint.ObserveReads("source", source, knownLength: 8))
+        using (var observer = fingerprint.ObserveReads("source", source, 8))
             Assert.Throws<NotSupportedException>(() => observer.Seek(0, SeekOrigin.Begin));
         Assert.Null(fingerprint.Complete());
         Assert.Equal(1, source.Disposals);
@@ -246,12 +261,12 @@ public sealed class SourceSequentialReadObservationTests
     {
         using var negative = new SourceReadFingerprint();
         var forward = ForwardOnly(8);
-        Assert.Throws<ArgumentOutOfRangeException>(() => negative.ObserveReads("source", forward, knownLength: -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => negative.ObserveReads("source", forward, -1));
         Assert.Equal(1, forward.Disposals);
         Assert.Null(negative.Complete());
         using var mismatch = new SourceReadFingerprint();
         var seekable = new FingerprintSourceTestStream();
-        Assert.Throws<IOException>(() => mismatch.ObserveReads("source", seekable, knownLength: 9));
+        Assert.Throws<IOException>(() => mismatch.ObserveReads("source", seekable, 9));
         Assert.Equal(1, seekable.Disposals);
         Assert.Null(mismatch.Complete());
     }
@@ -259,12 +274,15 @@ public sealed class SourceSequentialReadObservationTests
     /// <summary>Creates a source whose length and position throw if accidentally queried by the forward-only observer.</summary>
     /// <param name="length">Actual generated extent, independent of storage allocation.</param>
     /// <returns>A counted nonseekable fixture cursor.</returns>
-    private static FingerprintSourceTestStream ForwardOnly(long length) => new()
+    private static FingerprintSourceTestStream ForwardOnly(long length)
     {
-        Seekable = false, DeclaredLength = length,
-        LengthFailure = new NotSupportedException("Forward-only length was queried."),
-        PositionFailure = new NotSupportedException("Forward-only position was queried.")
-    };
+        return new FingerprintSourceTestStream
+        {
+            Seekable = false, DeclaredLength = length,
+            LengthFailure = new NotSupportedException("Forward-only length was queried."),
+            PositionFailure = new NotSupportedException("Forward-only position was queried.")
+        };
+    }
 
     /// <summary>Exercises the established seekable observation recipe without depending on constructor overload.</summary>
     /// <param name="observer">The admitted seekable input.</param>
@@ -287,7 +305,7 @@ public sealed class SourceSequentialReadObservationTests
         using var fingerprint = new SourceReadFingerprint();
         var source = ForwardOnly(8);
         source.FragmentBytes = fragment;
-        using (var observer = fingerprint.ObserveReads("source", source, knownLength: 8))
+        using (var observer = fingerprint.ObserveReads("source", source, 8))
             observer.ReadExactly(new byte[8]);
         return Assert.IsType<byte[]>(fingerprint.Complete());
     }

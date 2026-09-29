@@ -7,8 +7,8 @@ public sealed class ModelSourceCandidate
 {
     /// <summary>The inclusive maximum bytes that planning may read from one source occurrence.</summary>
     public const int MaximumProbeBytes = 64 * 1024;
+
     private readonly byte[] _content;
-    private readonly int _contentLength;
 
     /// <summary>Copies a content prefix so later caller mutations cannot alter probe results.</summary>
     /// <param name="entry">Immutable occurrence metadata, preserved without path reinterpretation.</param>
@@ -20,7 +20,7 @@ public sealed class ModelSourceCandidate
         Validate(entry, content.Length);
         Entry = entry;
         _content = content.ToArray();
-        _contentLength = content.Length;
+        ContentLength = content.Length;
         IsComplete = isComplete;
     }
 
@@ -30,20 +30,25 @@ public sealed class ModelSourceCandidate
         Validate(entry, contentLength);
         Entry = entry;
         _content = ownedContent;
-        _contentLength = contentLength;
+        ContentLength = contentLength;
         IsComplete = isComplete;
     }
 
     /// <summary>The original immutable source metadata.</summary>
     public AssetEntry Entry { get; }
+
     /// <summary>The exact source occurrence represented by these bytes.</summary>
     public AssetReference Reference => Entry.Reference;
+
     /// <summary>The declared source length, independent of the bounded prefix size.</summary>
     public long? Length => Entry.Length;
+
     /// <summary>The owned prefix as a read-only span; no mutable array or source handle escapes.</summary>
-    public ReadOnlySpan<byte> Content => _content.AsSpan(0, _contentLength);
+    public ReadOnlySpan<byte> Content => _content.AsSpan(0, ContentLength);
+
     /// <summary>The actual bytes obtained, independent of possibly stale declared metadata.</summary>
-    public int ContentLength => _contentLength;
+    public int ContentLength { get; }
+
     /// <summary>Whether the caller explicitly declared complete content or the helper observed EOF within its byte budget.</summary>
     public bool IsComplete { get; }
 
@@ -70,9 +75,15 @@ public sealed class ModelSourceCandidate
             cancellationToken.ThrowIfCancellationRequested();
             if (read < 0 || read > bytes.Length - count)
                 throw new InvalidDataException("The source returned an invalid probe read count.");
-            if (read == 0) { complete = true; break; }
+            if (read == 0)
+            {
+                complete = true;
+                break;
+            }
+
             count += read;
         }
+
         return new ModelSourceCandidate(item.Entry, bytes, count, complete);
     }
 

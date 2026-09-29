@@ -8,16 +8,23 @@ internal sealed class PcmDecodedDrainTestStream : MemoryStream
     /// <summary>Wraps fixed sample bytes and records asynchronous retirement in the caller's ordered event list.</summary>
     /// <param name="bytes">Small independent PCM sample bytes.</param>
     /// <param name="events">Events shared with dependent test owners.</param>
-    public PcmDecodedDrainTestStream(byte[] bytes, List<string> events) : base(bytes, writable: false) => _events = events;
+    public PcmDecodedDrainTestStream(byte[] bytes, List<string> events) : base(bytes, false)
+    {
+        _events = events;
+    }
 
     /// <summary>Whether reading waits for explicit release or cancellation.</summary>
     public bool BlockRead { get; init; }
+
     /// <summary>An optional failure before the stream proves it has retired.</summary>
     public Exception? DisposalFailure { get; init; }
+
     /// <summary>The number of actual asynchronous retirement attempts.</summary>
     public int DisposeAttempts { get; private set; }
+
     /// <summary>Signals entry to the deliberately suspended read.</summary>
     public TaskCompletionSource ReadBlocked { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
     /// <summary>Releases reading during test cleanup even if an assertion fails.</summary>
     public TaskCompletionSource AllowRead { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -32,6 +39,7 @@ internal sealed class PcmDecodedDrainTestStream : MemoryStream
             ReadBlocked.TrySetResult();
             await AllowRead.Task.WaitAsync(cancellationToken);
         }
+
         return await base.ReadAsync(buffer, cancellationToken);
     }
 

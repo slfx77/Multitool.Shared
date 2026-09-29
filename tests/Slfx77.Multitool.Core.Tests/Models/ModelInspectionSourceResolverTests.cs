@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Models;
@@ -33,7 +34,10 @@ public sealed class ModelInspectionSourceResolverTests
         Assert.Equal("unopened:duplicate-source", source.Document.SourceIdentity);
     }
 
-    /// <summary>Repeated templates share mesh storage but each picked node resolves to its exact placement and original source object.</summary>
+    /// <summary>
+    ///     Repeated templates share mesh storage but each picked node resolves to its exact placement and original source
+    ///     object.
+    /// </summary>
     [Fact]
     public void SharedMeshesAndDuplicateNamesDoNotCollapsePlacementIdentity()
     {
@@ -65,6 +69,7 @@ public sealed class ModelInspectionSourceResolverTests
             Assert.Equal(original!.Index, source.SourceNodeIndex);
             resolved.Add(source);
         }
+
         Assert.Equal(["first", "first", "second", "second", "third", "third"],
             resolved.Select(source => source.PlacementIdentity));
         Assert.Same(shared, resolved[0].Document);
@@ -82,7 +87,8 @@ public sealed class ModelInspectionSourceResolverTests
         var target = new InspectionTarget(domain, 0);
         foreach (var helper in composition.Document.Scenes[0].RootNodeIndices)
         {
-            Assert.Contains(composition.Placements, placement => placement.Placement.Identity == composition.Document.Nodes[helper].Name);
+            Assert.Contains(composition.Placements,
+                placement => placement.Placement.Identity == composition.Document.Nodes[helper].Name);
             Assert.False(ModelInspectionSourceResolver.TryResolve(composition.Document, composition,
                 domain, target, helper, identity, 42, out var source));
             Assert.Null(source);
@@ -125,12 +131,14 @@ public sealed class ModelInspectionSourceResolverTests
                 target = new InspectionTarget(domain, 0);
                 break;
             case "foreign-target-domain":
-                var other = new InspectionDomain(identity, 42, document, domain.ProviderIdentity, domain.GranularityIdentity, 1);
+                var other = new InspectionDomain(identity, 42, document, domain.ProviderIdentity,
+                    domain.GranularityIdentity, 1);
                 target = new InspectionTarget(other, 0);
                 break;
             case "foreign-composition": composition = Compose(Source(), Source()); break;
             default: throw new ArgumentOutOfRangeException(nameof(mismatch));
         }
+
         Assert.False(ModelInspectionSourceResolver.TryResolve(document, composition, domain, target,
             node, identity, generation, out var source));
         Assert.Null(source);
@@ -153,13 +161,15 @@ public sealed class ModelInspectionSourceResolverTests
     /// <param name="shared">The template whose immutable mesh storage should be reused.</param>
     /// <param name="independent">An equal-label source that must retain separate original identity.</param>
     /// <returns>The actual shared composition with disjoint original-node ranges and placement helpers.</returns>
-    private static ModelCompositionResult Compose(ModelDocument shared, ModelDocument independent) =>
-        ModelSceneComposer.Compose("duplicate scene",
+    private static ModelCompositionResult Compose(ModelDocument shared, ModelDocument independent)
+    {
+        return ModelSceneComposer.Compose("duplicate scene",
         [
             new ModelScenePlacement("first", shared, Matrix4x4.Identity),
             new ModelScenePlacement("second", shared, Matrix4x4.CreateTranslation(10, 0, 0)),
             new ModelScenePlacement("third", independent, Matrix4x4.CreateTranslation(20, 0, 0))
         ], SceneUnits.Unknown, cancellationToken: TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Creates two equally named nodes sharing one mesh, beneath a non-drawable original root.</summary>
     /// <returns>An immutable source whose labels and source string deliberately cannot distinguish occurrences.</returns>

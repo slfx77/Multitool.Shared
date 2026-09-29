@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -19,7 +20,8 @@ public sealed class BlendNodeVisibilityTests
         using var tree = new BlendTestTree();
         var source = Document(false, animated);
         var plan = await BlendTestWriter.PlanAsync(tree, source);
-        Assert.Contains(plan.Fidelity.Rows, row => row.ReasonCode == "node.hidden-rest" && row.Outcome == ModelFidelityOutcome.Converted);
+        Assert.Contains(plan.Fidelity.Rows,
+            row => row.ReasonCode == "node.hidden-rest" && row.Outcome == ModelFidelityOutcome.Converted);
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         Assert.Equal(9, package.Root.GetProperty("packageVersion").GetInt32());
         Assert.Equal(animated ? 4 : 2, package.Root.GetProperty("evaluationVersion").GetInt32());
@@ -37,19 +39,33 @@ public sealed class BlendNodeVisibilityTests
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, Document(true, false));
         Assert.Equal(2, package.Root.GetProperty("packageVersion").GetInt32());
-        Assert.All(package.Root.GetProperty("nodes").EnumerateArray(), node => Assert.False(node.TryGetProperty("visible", out _)));
+        Assert.All(package.Root.GetProperty("nodes").EnumerateArray(),
+            node => Assert.False(node.TryGetProperty("visible", out _)));
     }
 
     /// <summary>Builds a hidden transform parent whose drawable child remains locally visible.</summary>
     /// <param name="visible">The parent's authored rest state.</param>
     /// <param name="animated">Whether a source visibility clip can reveal the parent.</param>
     /// <returns>A complete minimal drawable document with ordinary coordinates.</returns>
-    private static ModelDocument Document(bool visible, bool animated) =>
-        BlendTestDocuments.Single(new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), [0, 1, 2], materialIndex: 0),
-            materials: [new SceneMaterial("plain", Vector4.One)],
-            nodes: [new SceneNode("parent", Matrix4x4.Identity, [1]) { Visible = visible },
-                new SceneNode("child", Matrix4x4.Identity, meshIndex: 0)],
-            animations: animated ? [new("toggle", [], propertyTracks:
-                [new(new(ScenePropertyKind.NodeVisibility, 0), new SceneCurve(1, [0, 1], [1, 0], SceneInterpolation.Step))])] : [],
-            units: new(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
+    private static ModelDocument Document(bool visible, bool animated)
+    {
+        return BlendTestDocuments.Single(new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), [0, 1, 2], 0),
+            [new SceneMaterial("plain", Vector4.One)],
+            nodes:
+            [
+                new SceneNode("parent", Matrix4x4.Identity, [1]) { Visible = visible },
+                new SceneNode("child", Matrix4x4.Identity, meshIndex: 0)
+            ],
+            animations: animated
+                ?
+                [
+                    new SceneAnimation("toggle", [], propertyTracks:
+                    [
+                        new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0),
+                            new SceneCurve(1, [0, 1], [1, 0], SceneInterpolation.Step))
+                    ])
+                ]
+                : [],
+            units: new SceneUnits(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
+    }
 }

@@ -1,27 +1,30 @@
 // Owned AWE window-helper adaptation under 0BSD; donor provenance is in NOTICE.md.
+
+using Windows.Storage.Pickers;
+using Microsoft.UI;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Slfx77.Multitool.WinUI.Localization;
-using Windows.Storage.Pickers;
 using WinRT.Interop;
+using FileSavePicker = Microsoft.Windows.Storage.Pickers.FileSavePicker;
 
 namespace Slfx77.Multitool.WinUI.Workflows;
 
 /// <summary>Binds native pickers and application callbacks to one existing window.</summary>
 /// <remarks>
-/// Construct on the window's UI thread after its native handle exists. The handle and dispatcher
-/// are captured once; no later active-window lookup, event subscription or source ownership is added.
-/// The application owns window, localization and callback lifetimes, prevents requests during
-/// shutdown and handles pending picker completion before using or retiring its workflow owners.
-/// This service neither closes the window nor disposes any borrowed owner.
+///     Construct on the window's UI thread after its native handle exists. The handle and dispatcher
+///     are captured once; no later active-window lookup, event subscription or source ownership is added.
+///     The application owns window, localization and callback lifetimes, prevents requests during
+///     shutdown and handles pending picker completion before using or retiring its workflow owners.
+///     This service neither closes the window nor disposes any borrowed owner.
 /// </remarks>
 public sealed class WindowWorkflowServices : IWindowWorkflowServices
 {
     private readonly DispatcherQueue _dispatcher;
-    private readonly nint _windowHandle;
+    private readonly Action<string, Exception> _reportFailure;
     private readonly Action<string> _setStatus;
     private readonly Action<string, object?[]> _setStatusResource;
-    private readonly Action<string, Exception> _reportFailure;
+    private readonly nint _windowHandle;
 
     /// <summary>Captures one native picker owner and borrows its existing application services.</summary>
     /// <param name="window">The live window whose native handle will own every picker.</param>
@@ -30,7 +33,10 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     /// <param name="setStatusResource">Receives the original resource key and values without translation.</param>
     /// <param name="reportFailure">Receives the workflow identifier and original failure.</param>
     /// <exception cref="ArgumentNullException">Any borrowed owner or callback is null.</exception>
-    /// <exception cref="InvalidOperationException">Construction is off the window's UI thread or its native handle is unavailable.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Construction is off the window's UI thread or its native handle is
+    ///     unavailable.
+    /// </exception>
     public WindowWorkflowServices(Window window, LocalizationController localization,
         Action<string> setStatus, Action<string, object?[]> setStatusResource,
         Action<string, Exception> reportFailure)
@@ -89,6 +95,7 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
             ArgumentException.ThrowIfNullOrWhiteSpace(extension, nameof(extensions));
             picker.FileTypeFilter.Add(extension);
         }
+
         InitializeWithWindow.Initialize(picker, _windowHandle);
         var file = await picker.PickSingleFileAsync();
         return file?.Path;
@@ -120,10 +127,11 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
             ArgumentException.ThrowIfNullOrWhiteSpace(extension, nameof(extensions));
             filters.Add(extension);
         }
+
         VerifyPickerThread();
         cancellationToken.ThrowIfCancellationRequested();
-        var picker = new Microsoft.Windows.Storage.Pickers.FileSavePicker(
-            Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_windowHandle))
+        var picker = new FileSavePicker(
+            Win32Interop.GetWindowIdFromWindow(_windowHandle))
         {
             SuggestedFileName = suggestedName,
             DefaultFileExtension = filters[0]
@@ -173,6 +181,7 @@ public sealed class WindowWorkflowServices : IWindowWorkflowServices
     private void VerifyPickerThread()
     {
         if (!_dispatcher.HasThreadAccess)
-            throw new InvalidOperationException("Window workflow pickers must be created and invoked on their owning UI thread.");
+            throw new InvalidOperationException(
+                "Window workflow pickers must be created and invoked on their owning UI thread.");
     }
 }

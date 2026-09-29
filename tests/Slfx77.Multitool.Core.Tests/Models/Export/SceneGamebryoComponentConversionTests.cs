@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Checks analytic Gamebryo component lowering, separate source-rounding admission and unchanged source ownership.</summary>
+/// <summary>
+///     Checks analytic Gamebryo component lowering, separate source-rounding admission and unchanged source
+///     ownership.
+/// </summary>
 public sealed class SceneGamebryoComponentConversionTests
 {
     private static readonly float[] UnitTimes = [0, 1];
@@ -42,7 +46,8 @@ public sealed class SceneGamebryoComponentConversionTests
         var analysis = Analyze(track);
         Assert.True(analysis.MaximumComponentError > 0);
         Assert.True(analysis.MaximumComponentError < SceneGamebryoSegments.SourceRoundingRadius);
-        Assert.True(analysis.MaximumAngularErrorDegrees > SceneGamebryoSegments.NormalizedRoundingErrorRadians * 180 / Math.PI);
+        Assert.True(analysis.MaximumAngularErrorDegrees >
+                    SceneGamebryoSegments.NormalizedRoundingErrorRadians * 180 / Math.PI);
         CheckReferenceSamples(track, Lower(track), analysis);
     }
 
@@ -55,14 +60,16 @@ public sealed class SceneGamebryoComponentConversionTests
         var analysis = Analyze(track);
         var output = Lower(track);
         for (var span = 0; span < track.Times.Count - 1; span++)
-            for (var sample = 0; sample <= 64; sample++)
-            {
-                var seconds = (float)(track.Times[span] + ((double)track.Times[span + 1] - track.Times[span]) * sample / 64);
-                var amount = ((double)seconds - track.Times[span]) / ((double)track.Times[span + 1] - track.Times[span]);
-                var source = ScenePoseChannel.SampleRotation(track, seconds, TestContext.Current.CancellationToken);
-                double[] actual = [source.X, source.Y, source.Z, source.W];
-                Assert.InRange(AngularDegrees(actual, Sample(output, span, amount)), 0, analysis.MaximumAngularErrorDegrees);
-            }
+        for (var sample = 0; sample <= 64; sample++)
+        {
+            var seconds =
+                (float)(track.Times[span] + ((double)track.Times[span + 1] - track.Times[span]) * sample / 64);
+            var amount = ((double)seconds - track.Times[span]) / ((double)track.Times[span + 1] - track.Times[span]);
+            var source = ScenePoseChannel.SampleRotation(track, seconds, TestContext.Current.CancellationToken);
+            double[] actual = [source.X, source.Y, source.Z, source.W];
+            Assert.InRange(AngularDegrees(actual, Sample(output, span, amount)), 0,
+                analysis.MaximumAngularErrorDegrees);
+        }
     }
 
     /// <summary>A singleton stays a raw signed STEP value and receives only the final source normalization allowance.</summary>
@@ -131,23 +138,31 @@ public sealed class SceneGamebryoComponentConversionTests
         Assert.Throws<InvalidDataException>(() => Analyze(new SceneTransformTrack(0, SceneTransformProperty.Translation,
             UnitTimes, PerpendicularValues, SceneInterpolation.GamebryoCounterWarpedNlerp)));
         Assert.Throws<InvalidDataException>(() => Analyze(new SceneTransformTrack(0, SceneTransformProperty.Rotation,
-            UnitTimes, PerpendicularValues, SceneInterpolation.GamebryoCounterWarpedNlerp, state: SceneAnimationChannelState.Constant)));
+            UnitTimes, PerpendicularValues, SceneInterpolation.GamebryoCounterWarpedNlerp,
+            state: SceneAnimationChannelState.Constant)));
         Assert.Throws<InvalidDataException>(() => Analyze(new SceneTransformTrack(0, SceneTransformProperty.Rotation,
             UnitTimes, PerpendicularValues, SceneInterpolation.GamebryoCounterWarpedNlerp, tbcParameters: [])));
         Assert.Throws<InvalidDataException>(() => Analyze(new SceneTransformTrack(0, SceneTransformProperty.Rotation,
-            UnitTimes, PerpendicularValues, SceneInterpolation.GamebryoCounterWarpedNlerp, gamebryoSquadPolicy: SceneGamebryoSquadPolicy.PcFloat32)));
+            UnitTimes, PerpendicularValues, SceneInterpolation.GamebryoCounterWarpedNlerp,
+            gamebryoSquadPolicy: SceneGamebryoSquadPolicy.PcFloat32)));
     }
 
     /// <summary>All controller clocks and alternative interpolation policies, including Squad, require separate lowering.</summary>
     [Fact]
     public void ClocksAndOtherPoliciesRefuse()
     {
-        foreach (var interpolation in new[] { SceneInterpolation.Linear, SceneInterpolation.Step, SceneInterpolation.CubicSpline,
-            SceneInterpolation.Hermite, SceneInterpolation.Tbc, SceneInterpolation.GamebryoSquad, SceneInterpolation.BSpline })
-            Assert.Throws<NotSupportedException>(() => Analyze(new SceneTransformTrack(0, SceneTransformProperty.Rotation,
+        foreach (var interpolation in new[]
+                 {
+                     SceneInterpolation.Linear, SceneInterpolation.Step, SceneInterpolation.CubicSpline,
+                     SceneInterpolation.Hermite, SceneInterpolation.Tbc, SceneInterpolation.GamebryoSquad,
+                     SceneInterpolation.BSpline
+                 })
+            Assert.Throws<NotSupportedException>(() => Analyze(new SceneTransformTrack(0,
+                SceneTransformProperty.Rotation,
                 UnitTimes, PerpendicularValues, interpolation)));
         foreach (var frequency in new[] { 0f, 1f, -1f })
-            Assert.Throws<NotSupportedException>(() => Analyze(new SceneTransformTrack(0, SceneTransformProperty.Rotation,
+            Assert.Throws<NotSupportedException>(() => Analyze(new SceneTransformTrack(0,
+                SceneTransformProperty.Rotation,
                 UnitTimes, PerpendicularValues, SceneInterpolation.GamebryoCounterWarpedNlerp,
                 new SceneAnimationClock(frequency, 0, 0, 1, SceneAnimationCycle.Clamp))));
     }
@@ -167,12 +182,14 @@ public sealed class SceneGamebryoComponentConversionTests
     {
         Assert.InRange(SceneGamebryoComponentConversion.MaximumKeys, 1, 1_048_576);
         var oversized = new SceneTransformTrack(0, SceneTransformProperty.Rotation,
-            Enumerable.Repeat(0f, SceneGamebryoComponentConversion.MaximumKeys + 1), [], SceneInterpolation.GamebryoCounterWarpedNlerp);
+            Enumerable.Repeat(0f, SceneGamebryoComponentConversion.MaximumKeys + 1), [],
+            SceneInterpolation.GamebryoCounterWarpedNlerp);
         Assert.Throws<NotSupportedException>(() => Analyze(oversized));
         Assert.Throws<NotSupportedException>(() => Lower(oversized));
         var canceled = new CancellationToken(true);
         Assert.Throws<OperationCanceledException>(() => SceneGamebryoComponentConversion.Analyze(null!, canceled));
-        Assert.Throws<OperationCanceledException>(() => SceneGamebryoComponentConversion.Lower(Rotation(UnitTimes, PerpendicularValues), canceled));
+        Assert.Throws<OperationCanceledException>(() =>
+            SceneGamebryoComponentConversion.Lower(Rotation(UnitTimes, PerpendicularValues), canceled));
     }
 
     /// <summary>Independent output arrays and repeated conversions never mutate the original owned times or signed values.</summary>
@@ -209,34 +226,47 @@ public sealed class SceneGamebryoComponentConversionTests
             UnitTimes, PerpendicularValues, SceneInterpolation.GamebryoCounterWarpedNlerp, staticValue: [0, 0, 0, 0])));
     }
 
-    private static SceneTransformTrack Rotation(IEnumerable<float> times, IEnumerable<float> values) =>
-        new(0, SceneTransformProperty.Rotation, times, values, SceneInterpolation.GamebryoCounterWarpedNlerp);
+    private static SceneTransformTrack Rotation(IEnumerable<float> times, IEnumerable<float> values)
+    {
+        return new SceneTransformTrack(0, SceneTransformProperty.Rotation, times, values,
+            SceneInterpolation.GamebryoCounterWarpedNlerp);
+    }
 
     private static (int KeyCount, double MinimumNorm, double MaximumNorm, double MaximumComponentError,
-        double MaximumAngularErrorDegrees) Analyze(SceneTransformTrack track) =>
-        SceneGamebryoComponentConversion.Analyze(track, TestContext.Current.CancellationToken);
+        double MaximumAngularErrorDegrees) Analyze(SceneTransformTrack track)
+    {
+        return SceneGamebryoComponentConversion.Analyze(track, TestContext.Current.CancellationToken);
+    }
 
-    private static (float[] Times, float[] Values, SceneInterpolation Interpolation) Lower(SceneTransformTrack track) =>
-        SceneGamebryoComponentConversion.Lower(track, TestContext.Current.CancellationToken);
+    private static (float[] Times, float[] Values, SceneInterpolation Interpolation) Lower(SceneTransformTrack track)
+    {
+        return SceneGamebryoComponentConversion.Lower(track, TestContext.Current.CancellationToken);
+    }
 
-    /// <summary>Uses independent polynomial arithmetic solely as regression validation of a previously completed analytic proof.</summary>
+    /// <summary>
+    ///     Uses independent polynomial arithmetic solely as regression validation of a previously completed analytic
+    ///     proof.
+    /// </summary>
     private static void CheckReferenceSamples(SceneTransformTrack track,
         (float[] Times, float[] Values, SceneInterpolation Interpolation) output,
-        (int KeyCount, double MinimumNorm, double MaximumNorm, double MaximumComponentError, double MaximumAngularErrorDegrees) analysis)
+        (int KeyCount, double MinimumNorm, double MaximumNorm, double MaximumComponentError, double
+            MaximumAngularErrorDegrees) analysis)
     {
         var controls = new double[16];
         var errors = new double[16];
         for (var span = 0; span < track.Times.Count - 1; span++)
         {
-            SceneGamebryoSegments.GetCubicBezierSpan(track, span, controls, errors, TestContext.Current.CancellationToken);
+            SceneGamebryoSegments.GetCubicBezierSpan(track, span, controls, errors,
+                TestContext.Current.CancellationToken);
             foreach (var amount in Amounts)
             {
                 var remaining = 1 - amount;
                 var reference = new double[4];
                 for (var component = 0; component < 4; component++)
                     reference[component] = remaining * remaining * remaining * controls[component] +
-                        3 * remaining * remaining * amount * controls[4 + component] +
-                        3 * remaining * amount * amount * controls[8 + component] + amount * amount * amount * controls[12 + component];
+                                           3 * remaining * remaining * amount * controls[4 + component] +
+                                           3 * remaining * amount * amount * controls[8 + component] +
+                                           amount * amount * amount * controls[12 + component];
                 var destination = Sample(output, span, amount);
                 Assert.InRange(Norm(reference), analysis.MinimumNorm, analysis.MaximumNorm);
                 Assert.InRange(Distance(reference, destination), 0, analysis.MaximumComponentError + 1e-14);
@@ -246,7 +276,8 @@ public sealed class SceneGamebryoComponentConversionTests
     }
 
     /// <summary>Evaluates destination triples in the Hermite basis without calling source or destination samplers.</summary>
-    private static double[] Sample((float[] Times, float[] Values, SceneInterpolation Interpolation) curve, int span, double amount)
+    private static double[] Sample((float[] Times, float[] Values, SceneInterpolation Interpolation) curve, int span,
+        double amount)
     {
         var squared = amount * amount;
         var cubed = squared * amount;
@@ -254,13 +285,16 @@ public sealed class SceneGamebryoComponentConversionTests
         var result = new double[4];
         for (var component = 0; component < 4; component++)
             result[component] = (2 * cubed - 3 * squared + 1) * curve.Values[span * 12 + 4 + component] +
-                (-2 * cubed + 3 * squared) * curve.Values[(span + 1) * 12 + 4 + component] +
-                (cubed - 2 * squared + amount) * duration * curve.Values[span * 12 + 8 + component] +
-                (cubed - squared) * duration * curve.Values[(span + 1) * 12 + component];
+                                (-2 * cubed + 3 * squared) * curve.Values[(span + 1) * 12 + 4 + component] +
+                                (cubed - 2 * squared + amount) * duration * curve.Values[span * 12 + 8 + component] +
+                                (cubed - squared) * duration * curve.Values[(span + 1) * 12 + component];
         return result;
     }
 
-    private static double Norm(double[] values) => Math.Sqrt(values.Sum(value => value * value));
+    private static double Norm(double[] values)
+    {
+        return Math.Sqrt(values.Sum(value => value * value));
+    }
 
     private static double Distance(double[] first, double[] last)
     {
@@ -280,6 +314,7 @@ public sealed class SceneGamebryoComponentConversionTests
             var difference = first[component] / firstNorm - last[component] / lastNorm;
             squared += difference * difference;
         }
+
         return 4 * Math.Asin(Math.Min(1, Math.Sqrt(squared) / 2)) * 180 / Math.PI;
     }
 }

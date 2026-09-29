@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers;
 
 namespace Slfx77.Multitool.Core.IO;
@@ -8,17 +9,24 @@ public static class ByteLineReader
 {
     private const int ReadBufferSize = 4096;
 
-    /// <summary>Reads from the stream's current position and returns an independently owned byte array for each LF-delimited line.</summary>
+    /// <summary>
+    ///     Reads from the stream's current position and returns an independently owned byte array for each LF-delimited
+    ///     line.
+    /// </summary>
     /// <param name="source">A borrowed readable stream; seeking, length and position properties are not required.</param>
     /// <param name="cancellationToken">Cancels between bounded reads, during long-line copying and before each publication.</param>
-    /// <returns>A lazy sequence preserving every byte except separating LF bytes. Empty input yields one empty line,
-    /// and a final LF yields a trailing empty line, matching the boundary behavior of splitting a string on LF.</returns>
-    /// <remarks>CR, NUL, byte-order marks and all other bytes are preserved. The caller must serialize access to the
-    /// borrowed stream and dispose the enumerator when stopping early. Enumeration leaves the stream open, including
-    /// cancellation and failure. Buffered reads can advance the source beyond the last yielded line by at most one
-    /// 4 KiB read. Rented buffers are returned on completion, disposal or failure; yielded arrays are never reused or
-    /// modified by this reader. Work is linear in consumed bytes, with amortized line-buffer growth. Auxiliary storage
-    /// is O(longest line + 4096), excluding arrays retained by the caller. There is no format-specific line-size cap.</remarks>
+    /// <returns>
+    ///     A lazy sequence preserving every byte except separating LF bytes. Empty input yields one empty line,
+    ///     and a final LF yields a trailing empty line, matching the boundary behavior of splitting a string on LF.
+    /// </returns>
+    /// <remarks>
+    ///     CR, NUL, byte-order marks and all other bytes are preserved. The caller must serialize access to the
+    ///     borrowed stream and dispose the enumerator when stopping early. Enumeration leaves the stream open, including
+    ///     cancellation and failure. Buffered reads can advance the source beyond the last yielded line by at most one
+    ///     4 KiB read. Rented buffers are returned on completion, disposal or failure; yielded arrays are never reused or
+    ///     modified by this reader. Work is linear in consumed bytes, with amortized line-buffer growth. Auxiliary storage
+    ///     is O(longest line + 4096), excluding arrays retained by the caller. There is no format-specific line-size cap.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">The source is null.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested before or during enumeration.</exception>
     /// <exception cref="IOException">The source fails while reading.</exception>
@@ -32,7 +40,10 @@ public static class ByteLineReader
         return Enumerate(source, cancellationToken);
     }
 
-    /// <summary>Owns the pooled read and accumulation buffers for one enumeration, preserving short-read and final-empty semantics.</summary>
+    /// <summary>
+    ///     Owns the pooled read and accumulation buffers for one enumeration, preserving short-read and final-empty
+    ///     semantics.
+    /// </summary>
     /// <param name="source">The caller's current readable stream.</param>
     /// <param name="token">Cancellation checked before and after every synchronous read and before every yield.</param>
     /// <returns>Owned line arrays with separator LF bytes omitted.</returns>
@@ -56,6 +67,7 @@ public static class ByteLineReader
                     yield return last;
                     yield break;
                 }
+
                 var offset = 0;
                 while (offset < count)
                 {
@@ -79,14 +91,18 @@ public static class ByteLineReader
         }
     }
 
-    /// <summary>Appends one bounded read segment, geometrically growing owned pooled storage without dropping accumulated bytes.</summary>
+    /// <summary>
+    ///     Appends one bounded read segment, geometrically growing owned pooled storage without dropping accumulated
+    ///     bytes.
+    /// </summary>
     /// <param name="buffer">The current rented line storage, replaced only after a successful growth copy.</param>
     /// <param name="length">The initialized prefix length, advanced only after a successful append.</param>
     /// <param name="input">The current rented read chunk.</param>
     /// <param name="offset">The start of the segment in that chunk.</param>
     /// <param name="count">The number of nonseparator bytes to append.</param>
     /// <param name="token">Cancellation checked before allocation and throughout any long growth copy.</param>
-    private static void Append(ref byte[]? buffer, ref int length, byte[] input, int offset, int count, CancellationToken token)
+    private static void Append(ref byte[]? buffer, ref int length, byte[] input, int offset, int count,
+        CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (count == 0) return;
@@ -106,9 +122,11 @@ public static class ByteLineReader
                 ArrayPool<byte>.Shared.Return(replacement);
                 throw;
             }
+
             if (buffer is not null) ArrayPool<byte>.Shared.Return(buffer);
             buffer = replacement;
         }
+
         Copy(input, offset, buffer, length, count, token);
         length = required;
     }
@@ -146,6 +164,7 @@ public static class ByteLineReader
             destinationOffset += segment;
             count -= segment;
         }
+
         token.ThrowIfCancellationRequested();
     }
 }

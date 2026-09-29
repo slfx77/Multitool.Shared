@@ -4,9 +4,14 @@ using Slfx77.Multitool.Core.Models.Sources;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
-/// <summary>Reuses existing asset-source enumeration to prepare physical/logical model input mappings without payload reads.</summary>
-/// <remarks>The source remains borrowed. Adapters open containers and interpret entry selectors; these helpers
-/// preserve occurrences and common directory/output layout. The planner supplies final ordinal ordering.</remarks>
+/// <summary>
+///     Reuses existing asset-source enumeration to prepare physical/logical model input mappings without payload
+///     reads.
+/// </summary>
+/// <remarks>
+///     The source remains borrowed. Adapters open containers and interpret entry selectors; these helpers
+///     preserve occurrences and common directory/output layout. The planner supplies final ordinal ordering.
+/// </remarks>
 public static class ModelInputExpansion
 {
     /// <summary>Maps metadata beneath a source directory while excluding a nested output subtree from the returned inputs.</summary>
@@ -27,9 +32,11 @@ public static class ModelInputExpansion
         var prefix = AssetPath.Normalize(sourcePrefix ?? string.Empty);
         var output = outputDirectory is null ? null : ModelPathPolicy.NormalizeAbsolute(outputDirectory);
         if (output is not null && ModelPathPolicy.Comparer.Equals(root, output))
-            throw new ArgumentException("A directory input cannot equal its excluded output root.", nameof(outputDirectory));
+            throw new ArgumentException("A directory input cannot equal its excluded output root.",
+                nameof(outputDirectory));
         var excludesOutput = output is not null && ModelPathPolicy.IsWithin(output, root);
-        await foreach (var entry in source.EnumerateAsync(prefix, cancellationToken).WithCancellation(cancellationToken).ConfigureAwait(false))
+        await foreach (var entry in source.EnumerateAsync(prefix, cancellationToken).WithCancellation(cancellationToken)
+                           .ConfigureAwait(false))
         {
             cancellationToken.ThrowIfCancellationRequested();
             var relative = RelativeDescendant(entry.Reference.Path, prefix, source.PathComparer);
@@ -38,6 +45,7 @@ public static class ModelInputExpansion
             if (excludesOutput && ModelPathPolicy.IsWithin(item.PhysicalInputPath, output!)) continue;
             yield return item;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -57,7 +65,8 @@ public static class ModelInputExpansion
         cancellationToken.ThrowIfCancellationRequested();
         var container = ModelPathPolicy.NormalizeAbsolute(physicalContainer);
         var prefix = AssetPath.Normalize(sourcePrefix ?? string.Empty);
-        await foreach (var entry in source.EnumerateAsync(prefix, cancellationToken).WithCancellation(cancellationToken).ConfigureAwait(false))
+        await foreach (var entry in source.EnumerateAsync(prefix, cancellationToken).WithCancellation(cancellationToken)
+                           .ConfigureAwait(false))
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (include is not null && !include(entry)) continue;
@@ -65,6 +74,7 @@ public static class ModelInputExpansion
             yield return ModelInputItem.ContainerEntry(new ModelSourceItem(source, entry), container,
                 explicitlyNamed: explicitlyNamed);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -87,12 +97,15 @@ public static class ModelInputExpansion
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (item is null || items.Count == ModelOutputRequest.MaximumItems)
-                throw new ArgumentException("The model metadata expansion is null or exceeds its item budget.", nameof(inputs));
+                throw new ArgumentException("The model metadata expansion is null or exceeds its item budget.",
+                    nameof(inputs));
             characters += item.PhysicalInputPath.Length + item.RelativePath.Length + (item.InputDirectory?.Length ?? 0);
             if (characters > ModelOutputRequest.MaximumPathCharacters)
-                throw new ArgumentException("The model metadata expansion exceeds its path-text budget.", nameof(inputs));
+                throw new ArgumentException("The model metadata expansion exceeds its path-text budget.",
+                    nameof(inputs));
             items.Add(item);
         }
+
         return new ModelOutputRequest(items, outputPath, options, reportPath, cancellationToken);
     }
 
@@ -106,8 +119,11 @@ public static class ModelInputExpansion
         var normalized = AssetPath.Normalize(path);
         if (prefix.Length == 0) return normalized;
         if (comparer.Equals(normalized, prefix)) return string.Empty;
-        for (var separator = normalized.IndexOf('/'); separator >= 0; separator = normalized.IndexOf('/', separator + 1))
-            if (comparer.Equals(normalized[..separator], prefix)) return normalized[(separator + 1)..];
+        for (var separator = normalized.IndexOf('/');
+             separator >= 0;
+             separator = normalized.IndexOf('/', separator + 1))
+            if (comparer.Equals(normalized[..separator], prefix))
+                return normalized[(separator + 1)..];
         throw new InvalidDataException("The source enumerated an asset outside the requested model directory.");
     }
 }

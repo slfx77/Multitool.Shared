@@ -7,18 +7,24 @@ using Slfx77.Multitool.WinUI.Localization;
 namespace Slfx77.Multitool.WinUI.Browsing;
 
 /// <summary>Hosts native source commands and a retained, copyable source path for an application workspace.</summary>
-/// <remarks>The application owns source operations and command state. This control owns only display bindings and native command layout.</remarks>
+/// <remarks>
+///     The application owns source operations and command state. This control owns only display bindings and native
+///     command layout.
+/// </remarks>
 public sealed partial class SourceToolbar : UserControl
 {
-    private LocalizationController? _localization;
-    private string _sourcePath = "";
-
     /// <summary>The application's optional record-source selector, source status or other contextual controls.</summary>
     public static readonly DependencyProperty ContextContentProperty = DependencyProperty.Register(
         nameof(ContextContent), typeof(object), typeof(SourceToolbar), new PropertyMetadata(null));
 
+    private LocalizationController? _localization;
+    private string _sourcePath = "";
+
     /// <summary>Creates the stock command bar; configure its display owner before adding commands.</summary>
-    public SourceToolbar() => InitializeComponent();
+    public SourceToolbar()
+    {
+        InitializeComponent();
+    }
 
     /// <summary>The retained application-specific context displayed below the source commands.</summary>
     public object? ContextContent
@@ -47,7 +53,10 @@ public sealed partial class SourceToolbar : UserControl
     /// <param name="localization">The window-owned controller; the caller disposes it after draining window operations.</param>
     /// <param name="emptySourceKey">The application's resource key for an unopened source.</param>
     /// <param name="pathAutomationId">The existing path control's stable automation identity.</param>
-    /// <param name="sourceNameKey">An optional distinct accessible name; otherwise the unopened-source key identifies the field.</param>
+    /// <param name="sourceNameKey">
+    ///     An optional distinct accessible name; otherwise the unopened-source key identifies the
+    ///     field.
+    /// </param>
     /// <exception cref="ArgumentNullException">The display owner is null.</exception>
     /// <exception cref="ArgumentException">The resource key or automation identity is blank.</exception>
     /// <exception cref="InvalidOperationException">A different window already owns this toolbar.</exception>
@@ -60,10 +69,11 @@ public sealed partial class SourceToolbar : UserControl
         if (_localization is not null && !ReferenceEquals(_localization, localization))
             throw new InvalidOperationException("A source toolbar belongs to one window's localization controller.");
         _localization = localization;
-        Slfx77.Multitool.WinUI.Localization.Localization.SetContext(this, localization);
+        Localization.Localization.SetContext(this, localization);
         AutomationProperties.SetAutomationId(SourcePathText, pathAutomationId);
         localization.Bind(SourceLabel, TextBlock.TextProperty, catalog =>
-            SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString("Explore.SourceLabel"));
+            SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized)
+                .GetString("Explore.SourceLabel"));
         localization.Bind(SourcePathText, TextBox.PlaceholderTextProperty, emptySourceKey);
         localization.Bind(SourcePathText, AutomationProperties.NameProperty, sourceNameKey ?? emptySourceKey);
     }
@@ -81,7 +91,9 @@ public sealed partial class SourceToolbar : UserControl
     public AppBarButton AddCommand(string key, string automationId, IconElement icon,
         RoutedEventHandler? handler = null, bool secondary = false)
     {
-        var localization = _localization ?? throw new InvalidOperationException("Configure the source toolbar's localization owner first.");
+        var localization = _localization ??
+                           throw new InvalidOperationException(
+                               "Configure the source toolbar's localization owner first.");
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         ArgumentException.ThrowIfNullOrWhiteSpace(automationId);
         ArgumentNullException.ThrowIfNull(icon);

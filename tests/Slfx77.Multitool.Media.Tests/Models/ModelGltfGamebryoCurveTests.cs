@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
 using Xunit;
@@ -9,10 +10,12 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 public sealed class ModelGltfGamebryoCurveTests
 {
     /// <summary>Every emitted interval encloses the extrema of the analytic source-versus-slerp angular error.</summary>
-    /// <remarks>For planar source keys, the exact half-angle is atan2(z,w). Its derivative is
-    /// D*f'(u)/(z²+w²), where f is the cubic counter-warp and D is the endpoint determinant.
-    /// Subtracting the emitted constant angular slope gives a degree-six polynomial. Its real roots,
-    /// together with each interval's endpoints, exhaust the continuous error extrema; no FPS grid is used.</remarks>
+    /// <remarks>
+    ///     For planar source keys, the exact half-angle is atan2(z,w). Its derivative is
+    ///     D*f'(u)/(z²+w²), where f is the cubic counter-warp and D is the endpoint determinant.
+    ///     Subtracting the emitted constant angular slope gives a degree-six polynomial. Its real roots,
+    ///     together with each interval's endpoints, exhaust the continuous error extrema; no FPS grid is used.
+    /// </remarks>
     /// <param name="fixture">A half-turn, nonuniform reverse turn, or authored negative-dot long arc.</param>
     [Theory]
     [InlineData("half-turn")]
@@ -20,7 +23,10 @@ public sealed class ModelGltfGamebryoCurveTests
     [InlineData("authored signs")]
     public void CertificateEnclosesIndependentAnalyticExtrema(string fixture)
     {
-        float[] times = fixture switch { "unequal spans" => [0.2f, 2.9f, 3.125f], "authored signs" => [2, 10], _ => [0, 1] };
+        float[] times = fixture switch
+        {
+            "unequal spans" => [0.2f, 2.9f, 3.125f], "authored signs" => [2, 10], _ => [0, 1]
+        };
         float[] values = fixture switch
         {
             "unequal spans" => [0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1],
@@ -58,7 +64,7 @@ public sealed class ModelGltfGamebryoCurveTests
             var dw = values[(span + 1) * 4 + 3] - w;
             // The literal coefficient is evaluated in Float32, independently of the source helper.
             var dot = values[span * 4 + 3] * values[(span + 1) * 4 + 3] +
-                values[span * 4 + 2] * values[(span + 1) * 4 + 2];
+                      values[span * 4 + 2] * values[(span + 1) * 4 + 2];
             var attenuation = 1f - 0.8227969f * dot;
             var correction = (double)(0.5854922f * (attenuation * attenuation));
             double[] warp = [0, 1 + correction, -3 * correction, 2 * correction];
@@ -71,6 +77,7 @@ public sealed class ModelGltfGamebryoCurveTests
                 maximum = Math.Max(maximum, 2 * Math.Abs(expected - actual));
             }
         }
+
         Assert.True(maximum > 0);
         Assert.InRange(maximum, 0, analysis.MaximumErrorRadians);
         if (fixture == "authored signs") Assert.True(output.Values[^1] < 0);
@@ -99,7 +106,8 @@ public sealed class ModelGltfGamebryoCurveTests
         var analysis = ModelGltfQuaternionSpline.Analyze(curve, TestContext.Current.CancellationToken);
         Assert.False(analysis.IsSupported);
         Assert.False(string.IsNullOrWhiteSpace(analysis.Reason));
-        Assert.Throws<NotSupportedException>(() => ModelGltfQuaternionSpline.Emit(curve, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfQuaternionSpline.Emit(curve, TestContext.Current.CancellationToken));
         Assert.Equal(times, track.Times);
         Assert.Equal(values, track.Values);
     }
@@ -134,12 +142,15 @@ public sealed class ModelGltfGamebryoCurveTests
             if (i > 0) result[i - 1] += determinant * i * warp[i];
             for (var j = 0; j < warp.Length; j++) result[i + j] -= slope * squared * warp[i] * warp[j];
         }
+
         return result;
     }
 
     /// <summary>Isolates polynomial roots between derivative roots, where each open interval is monotone.</summary>
-    /// <remarks>This independent low-degree oracle uses derivative recursion and bisection, not the exporter's
-    /// Bernstein controls, subdivision decisions, source sampler, or claimed certificate.</remarks>
+    /// <remarks>
+    ///     This independent low-degree oracle uses derivative recursion and bisection, not the exporter's
+    ///     Bernstein controls, subdivision decisions, source sampler, or claimed certificate.
+    /// </remarks>
     private static IEnumerable<double> Roots(double[] coefficients, double start, double stop)
     {
         var degree = coefficients.Length - 1;
@@ -151,6 +162,7 @@ public sealed class ModelGltfGamebryoCurveTests
             if (root > start && root < stop) yield return root;
             yield break;
         }
+
         var derivative = new double[degree];
         for (var i = 1; i <= degree; i++) derivative[i - 1] = i * coefficients[i];
         var boundaries = Roots(derivative, start, stop).Prepend(start).Append(stop).ToArray();
@@ -167,10 +179,20 @@ public sealed class ModelGltfGamebryoCurveTests
             {
                 var middle = left + (right - left) / 2;
                 var value = Evaluate(coefficients, middle);
-                if (value == 0) { left = right = middle; break; }
-                if (Math.Sign(value) == Math.Sign(first)) { left = middle; first = value; }
+                if (value == 0)
+                {
+                    left = right = middle;
+                    break;
+                }
+
+                if (Math.Sign(value) == Math.Sign(first))
+                {
+                    left = middle;
+                    first = value;
+                }
                 else right = middle;
             }
+
             yield return left + (right - left) / 2;
         }
     }
@@ -184,6 +206,9 @@ public sealed class ModelGltfGamebryoCurveTests
     }
 
     /// <summary>Retains exact source keys under the explicitly named rotation policy.</summary>
-    private static SceneTransformTrack Rotation(float[] times, float[] values) =>
-        new(0, SceneTransformProperty.Rotation, times, values, SceneInterpolation.GamebryoCounterWarpedNlerp);
+    private static SceneTransformTrack Rotation(float[] times, float[] values)
+    {
+        return new SceneTransformTrack(0, SceneTransformProperty.Rotation, times, values,
+            SceneInterpolation.GamebryoCounterWarpedNlerp);
+    }
 }

@@ -64,6 +64,8 @@ public sealed class SceneInspectionPixelTests
     [InlineData(1u, 1u, 0xbf000000u, 0u)]
     [InlineData(1u, 1u, 0x3f800001u, 0u)]
     [InlineData(1u, 1u, 0u, 1u)]
-    public void InvalidPixelsAreRejected(uint instance, uint triangle, uint depth, uint reserved) =>
+    public void InvalidPixelsAreRejected(uint instance, uint triangle, uint depth, uint reserved)
+    {
         Assert.Throws<InvalidDataException>(() => SceneInspectionPixel.Decode(instance, triangle, depth, reserved));
+    }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Xunit;
 
@@ -45,8 +46,8 @@ public sealed class SceneFaceListTests
     {
         Assert.Throws<ArgumentNullException>(() => new SceneFaceList(null!, []));
         Assert.Throws<ArgumentNullException>(() => new SceneFaceList([], null!));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneFaceList([], [], maximumFaces: 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneFaceList([], [], maximumFaces: -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneFaceList([], [], 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneFaceList([], [], -1));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneFaceList([], [], maximumCorners: 0));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneFaceList([], [], maximumCorners: -1));
     }
@@ -58,8 +59,10 @@ public sealed class SceneFaceListTests
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
-    public void EachFaceNeedsAtLeastThreeCorners(int size) =>
+    public void EachFaceNeedsAtLeastThreeCorners(int size)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneFaceList([size], []));
+    }
 
     /// <summary>The corner domain has exact length and nonnegative indices, with upper bounds left to its primitive.</summary>
     [Fact]
@@ -75,7 +78,7 @@ public sealed class SceneFaceListTests
     [Fact]
     public void ExactBudgetsAreAccepted()
     {
-        var faces = new SceneFaceList([3, 4], [0, 1, 2, 3, 4, 5, 6], maximumFaces: 2, maximumCorners: 7);
+        var faces = new SceneFaceList([3, 4], [0, 1, 2, 3, 4, 5, 6], 2, 7);
         Assert.Equal(2, faces.FaceCount);
         Assert.Equal(7, faces.CornerCount);
     }
@@ -86,10 +89,10 @@ public sealed class SceneFaceListTests
     {
         var enumerated = false;
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneFaceList([int.MaxValue, 3],
-            Observe([0], onRead: () => enumerated = true),
+            Observe([0], () => enumerated = true),
             maximumCorners: int.MaxValue));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneFaceList([4],
-            Observe([0], onRead: () => enumerated = true), maximumCorners: 3));
+            Observe([0], () => enumerated = true), maximumCorners: 3));
         Assert.False(enumerated);
     }
 
@@ -101,7 +104,7 @@ public sealed class SceneFaceListTests
         var disposed = false;
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneFaceList(
             Observe(Enumerable.Repeat(3, int.MaxValue), () => produced++, () => disposed = true),
-            [], maximumFaces: 2));
+            [], 2));
         Assert.Equal(3, produced);
         Assert.True(disposed);
     }
@@ -146,9 +149,13 @@ public sealed class SceneFaceListTests
                 onRead?.Invoke();
                 yield return value;
             }
+
             if (terminalFailure is not null)
                 throw terminalFailure;
         }
-        finally { onDispose?.Invoke(); }
+        finally
+        {
+            onDispose?.Invoke();
+        }
     }
 }

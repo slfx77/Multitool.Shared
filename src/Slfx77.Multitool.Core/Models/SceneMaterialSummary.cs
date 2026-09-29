@@ -3,10 +3,12 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Derives ordinary material fields while retaining exact source values and explicit projection limitations.</summary>
-/// <remarks>This summary is not a writer plan or renderer admission. Source material, render state and
-/// every layer remain attached, and legacy consumers require an explicit lowering step. Algebraic map
-/// projection assumes normalized sampled channels; image formats, transfer functions, raster state and
-/// complete lighting fidelity are checked by the consuming writer independently.</remarks>
+/// <remarks>
+///     This summary is not a writer plan or renderer admission. Source material, render state and
+///     every layer remain attached, and legacy consumers require an explicit lowering step. Algebraic map
+///     projection assumes normalized sampled channels; image formats, transfer functions, raster state and
+///     complete lighting fidelity are checked by the consuming writer independently.
+/// </remarks>
 public sealed class SceneMaterialSummary
 {
     /// <summary>Retains one derived material and owns the ordered derivation limitations.</summary>
@@ -20,8 +22,10 @@ public sealed class SceneMaterialSummary
 
     /// <summary>The ordinary fields and their unchanged exact source declaration.</summary>
     public SceneMaterial Material { get; }
+
     /// <summary>The independent alpha-algebra result, including absent or unavailable mappings.</summary>
     public SceneMaterialAlphaSummary Alpha { get; }
+
     /// <summary>Known projection limitations, not an exhaustive writer fidelity classification.</summary>
     public IReadOnlyList<SceneMaterialSummaryIssue> Issues { get; }
 
@@ -41,9 +45,10 @@ public sealed class SceneMaterialSummary
         ArgumentNullException.ThrowIfNull(source);
         var issues = new List<SceneMaterialSummaryIssue>();
         if (source.RequiredPreparation is { } requirement)
-            issues.Add(new("source-preparation", $"{requirement.Code}: {requirement.Reason}"));
+            issues.Add(new SceneMaterialSummaryIssue("source-preparation",
+                $"{requirement.Code}: {requirement.Reason}"));
         var alpha = SceneMaterialAlphaSummary.Derive(renderState);
-        if (!alpha.IsExact) issues.Add(new("render-state/alpha", alpha.Reason));
+        if (!alpha.IsExact) issues.Add(new SceneMaterialSummaryIssue("render-state/alpha", alpha.Reason));
 
         var (baseMap, baseFactor) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.BaseColor,
             source.BaseColor, 15, true, issues);
@@ -54,52 +59,68 @@ public sealed class SceneMaterialSummary
             {
                 baseMap = null;
                 baseFactor = source.BaseColor;
-                issues.Add(new($"layers/{index}", "The ordered base-color layer stack requires image baking or a layered material implementation."));
+                issues.Add(new SceneMaterialSummaryIssue($"layers/{index}",
+                    "The ordered base-color layer stack requires image baking or a layered material implementation."));
             }
             else if (role is SceneTextureLayerRole.Parallax or SceneTextureLayerRole.Environment or
                      SceneTextureLayerRole.EnvironmentMask or SceneTextureLayerRole.LightMap)
-                issues.Add(new($"layers/{index}", "This role has no equivalent ordinary material field; the original layer remains available to the writer."));
+                issues.Add(new SceneMaterialSummaryIssue($"layers/{index}",
+                    "This role has no equivalent ordinary material field; the original layer remains available to the writer."));
         }
+
         var (normalMap, _) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Normal,
             Vector4.One, 7, false, issues);
         if (normalMap is not null && source.NormalGreen?.Green == SceneNormalGreen.Down)
-            issues.Add(new("normal-green", "The source's downward green convention requires explicit normal-map interpretation or conversion."));
+            issues.Add(new SceneMaterialSummaryIssue("normal-green",
+                "The source's downward green convention requires explicit normal-map interpretation or conversion."));
         var (specularMap, specular) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Specular,
             new Vector4(source.SpecularFactor ?? 1), 8, true, issues);
-        var (specularColorMap, specularColor) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.SpecularColor,
+        var (specularColorMap, specularColor) = SceneMaterialSummaryLayers.Project(source,
+            SceneTextureLayerRole.SpecularColor,
             new Vector4(source.SpecularColor ?? Vector3.One, 1), 7, true, issues);
-        var (metallicMap, metallic) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.MetallicRoughness,
+        var (metallicMap, metallic) = SceneMaterialSummaryLayers.Project(source,
+            SceneTextureLayerRole.MetallicRoughness,
             new Vector4(1, source.RoughnessFactor ?? 1, source.MetallicFactor ?? 0, 1), 6, true, issues);
         var (occlusionMap, _) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Occlusion,
             Vector4.One, 1, false, issues);
-        var (transmissionMap, transmission) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Transmission,
+        var (transmissionMap, transmission) = SceneMaterialSummaryLayers.Project(source,
+            SceneTextureLayerRole.Transmission,
             new Vector4(source.TransmissionFactor ?? 0), 1, true, issues);
         var (emissiveMap, emissive) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Glow,
             new Vector4(source.EmissiveColor ?? Vector3.Zero, 1), 7, true, issues);
         if (emissiveMap is not null && source.EmissiveColor is null)
-            issues.Add(new("emissive-color", "The source has a glow layer without a declared emission color; the zero summary is not an inferred engine default."));
-        var emission = Emission(new Vector3(emissive.X, emissive.Y, emissive.Z), source.EmissiveMultiplier ?? 1, issues);
+            issues.Add(new SceneMaterialSummaryIssue("emissive-color",
+                "The source has a glow layer without a declared emission color; the zero summary is not an inferred engine default."));
+        var emission = Emission(new Vector3(emissive.X, emissive.Y, emissive.Z), source.EmissiveMultiplier ?? 1,
+            issues);
 
         var lighting = source.LightingModel;
         if (lighting is SceneLightingModel.Phong or SceneLightingModel.BlinnPhong)
         {
             lighting = SceneLightingModel.MetallicRoughness;
-            issues.Add(new("lighting-model", "The source specular lighting response needs an independently bounded PBR conversion; the roughness fallback does not establish fidelity."));
+            issues.Add(new SceneMaterialSummaryIssue("lighting-model",
+                "The source specular lighting response needs an independently bounded PBR conversion; the roughness fallback does not establish fidelity."));
         }
+
         if (source.Glossiness is not null)
-            issues.Add(new("glossiness", "Authored glossiness remains independent of roughness; no source-model conversion has been selected."));
+            issues.Add(new SceneMaterialSummaryIssue("glossiness",
+                "Authored glossiness remains independent of roughness; no source-model conversion has been selected."));
         if (source.AmbientColor is not null)
-            issues.Add(new("ambient-color", "Ambient color has no independent ordinary PBR material factor."));
+            issues.Add(new SceneMaterialSummaryIssue("ambient-color",
+                "Ambient color has no independent ordinary PBR material factor."));
         var ior = source.IndexOfRefraction ?? 1.5f;
         if (ior != 0 && ior < 1)
         {
-            issues.Add(new("index-of-refraction", "The original index of refraction is outside the ordinary material domain; the summary uses 1.5."));
+            issues.Add(new SceneMaterialSummaryIssue("index-of-refraction",
+                "The original index of refraction is outside the ordinary material domain; the summary uses 1.5."));
             ior = 1.5f;
         }
+
         var material = new SceneMaterial(name, UnitColor(baseFactor, "base-color", issues), baseMap,
             alpha.Mode ?? SceneAlphaMode.Opaque, alpha.Cutoff ?? .5f,
-            renderState?.Cull == SceneCullMode.None || renderState?.Cull is null &&
-                renderState?.Stencil?.DrawMode == SceneStencilDrawMode.Both, source.Unlit, extrasJson)
+            renderState?.Cull == SceneCullMode.None || (renderState?.Cull is null &&
+                                                        renderState?.Stencil?.DrawMode == SceneStencilDrawMode.Both),
+            source.Unlit, extrasJson)
         {
             Source = source,
             RenderState = renderState,
@@ -109,7 +130,8 @@ public sealed class SceneMaterialSummary
             SpecularTexture = specularMap,
             SpecularFactor = Unit(specular.W, "specular-factor", issues),
             SpecularColorTexture = specularColorMap,
-            SpecularColorFactor = Nonnegative(new Vector3(specularColor.X, specularColor.Y, specularColor.Z), "specular-color", issues),
+            SpecularColorFactor = Nonnegative(new Vector3(specularColor.X, specularColor.Y, specularColor.Z),
+                "specular-color", issues),
             MetallicRoughnessTexture = metallicMap,
             MetallicFactor = Unit(metallic.Z, "metallic-factor", issues),
             RoughnessFactor = Unit(metallic.Y, "roughness-factor", issues),
@@ -129,25 +151,35 @@ public sealed class SceneMaterialSummary
     /// <param name="actual">The material being validated.</param>
     /// <param name="expected">The independently derived summary from its own exact source and render state.</param>
     /// <returns>Whether every ordinary appearance field agrees without a numeric tolerance or ignored map.</returns>
-    internal static bool Matches(SceneMaterial actual, SceneMaterial expected) =>
-        actual.BaseColor == expected.BaseColor && actual.Texture == expected.Texture &&
-        actual.AlphaMode == expected.AlphaMode && actual.AlphaCutoff == expected.AlphaCutoff &&
-        actual.DoubleSided == expected.DoubleSided && actual.Unlit == expected.Unlit &&
-        actual.LightingModel == expected.LightingModel && actual.NormalTexture == expected.NormalTexture &&
-        actual.NormalScale == expected.NormalScale && actual.MetallicRoughnessTexture == expected.MetallicRoughnessTexture &&
-        actual.MetallicFactor == expected.MetallicFactor && actual.RoughnessFactor == expected.RoughnessFactor &&
-        actual.IndexOfRefraction == expected.IndexOfRefraction && actual.SpecularTexture == expected.SpecularTexture &&
-        actual.TransmissionFactor == expected.TransmissionFactor && actual.TransmissionTexture == expected.TransmissionTexture &&
-        actual.SpecularFactor == expected.SpecularFactor && actual.SpecularColorTexture == expected.SpecularColorTexture &&
-        actual.SpecularColorFactor == expected.SpecularColorFactor && actual.OcclusionTexture == expected.OcclusionTexture &&
-        actual.OcclusionStrength == expected.OcclusionStrength && actual.EmissiveTexture == expected.EmissiveTexture &&
-        actual.EmissiveFactor == expected.EmissiveFactor && actual.EmissiveStrength == expected.EmissiveStrength;
+    internal static bool Matches(SceneMaterial actual, SceneMaterial expected)
+    {
+        return actual.BaseColor == expected.BaseColor && actual.Texture == expected.Texture &&
+               actual.AlphaMode == expected.AlphaMode && actual.AlphaCutoff == expected.AlphaCutoff &&
+               actual.DoubleSided == expected.DoubleSided && actual.Unlit == expected.Unlit &&
+               actual.LightingModel == expected.LightingModel && actual.NormalTexture == expected.NormalTexture &&
+               actual.NormalScale == expected.NormalScale &&
+               actual.MetallicRoughnessTexture == expected.MetallicRoughnessTexture &&
+               actual.MetallicFactor == expected.MetallicFactor && actual.RoughnessFactor == expected.RoughnessFactor &&
+               actual.IndexOfRefraction == expected.IndexOfRefraction &&
+               actual.SpecularTexture == expected.SpecularTexture &&
+               actual.TransmissionFactor == expected.TransmissionFactor &&
+               actual.TransmissionTexture == expected.TransmissionTexture &&
+               actual.SpecularFactor == expected.SpecularFactor &&
+               actual.SpecularColorTexture == expected.SpecularColorTexture &&
+               actual.SpecularColorFactor == expected.SpecularColorFactor &&
+               actual.OcclusionTexture == expected.OcclusionTexture &&
+               actual.OcclusionStrength == expected.OcclusionStrength &&
+               actual.EmissiveTexture == expected.EmissiveTexture &&
+               actual.EmissiveFactor == expected.EmissiveFactor && actual.EmissiveStrength == expected.EmissiveStrength;
+    }
 
     /// <summary>Clips only the derived ordinary base factor and records the loss; exact source channels are unchanged.</summary>
     private static Vector4 UnitColor(Vector4 value, string feature, List<SceneMaterialSummaryIssue> issues)
     {
         var result = Vector4.Clamp(value, Vector4.Zero, Vector4.One);
-        if (result != value) issues.Add(new(feature, "The ordinary color factor clips source channels outside [0,1]; writer lowering must account for the original values."));
+        if (result != value)
+            issues.Add(new SceneMaterialSummaryIssue(feature,
+                "The ordinary color factor clips source channels outside [0,1]; writer lowering must account for the original values."));
         return result;
     }
 
@@ -155,7 +187,9 @@ public sealed class SceneMaterialSummary
     private static float Unit(float value, string feature, List<SceneMaterialSummaryIssue> issues)
     {
         var result = Math.Clamp(value, 0, 1);
-        if (result != value) issues.Add(new(feature, "The ordinary factor clips a source scalar outside [0,1]."));
+        if (result != value)
+            issues.Add(new SceneMaterialSummaryIssue(feature,
+                "The ordinary factor clips a source scalar outside [0,1]."));
         return result;
     }
 
@@ -163,7 +197,9 @@ public sealed class SceneMaterialSummary
     private static Vector3 Nonnegative(Vector3 value, string feature, List<SceneMaterialSummaryIssue> issues)
     {
         var result = Vector3.Max(value, Vector3.Zero);
-        if (result != value) issues.Add(new(feature, "Negative source channels have no equivalent nonnegative ordinary factor."));
+        if (result != value)
+            issues.Add(new SceneMaterialSummaryIssue(feature,
+                "Negative source channels have no equivalent nonnegative ordinary factor."));
         return result;
     }
 
@@ -178,18 +214,23 @@ public sealed class SceneMaterialSummary
         color = Nonnegative(color, "emissive-color", issues);
         if (multiplier < 0)
         {
-            issues.Add(new("emissive-multiplier", "Negative source emission has no equivalent ordinary emission strength."));
+            issues.Add(new SceneMaterialSummaryIssue("emissive-multiplier",
+                "Negative source emission has no equivalent ordinary emission strength."));
             multiplier = 0;
         }
+
         var scale = MathF.Max(1, MathF.Max(color.X, MathF.Max(color.Y, color.Z)));
         var strength = (double)scale * multiplier;
         if (scale != 1)
-            issues.Add(new("emissive-color", "HDR emission is split between normalized RGB and strength with Float32 rounding; the original factors are retained."));
+            issues.Add(new SceneMaterialSummaryIssue("emissive-color",
+                "HDR emission is split between normalized RGB and strength with Float32 rounding; the original factors are retained."));
         if (strength > float.MaxValue)
         {
-            issues.Add(new("emissive-multiplier", "The combined emission multiplier exceeds the finite portable strength domain."));
+            issues.Add(new SceneMaterialSummaryIssue("emissive-multiplier",
+                "The combined emission multiplier exceeds the finite portable strength domain."));
             strength = float.MaxValue;
         }
+
         return (color / scale, (float)strength);
     }
 }

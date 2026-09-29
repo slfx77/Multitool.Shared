@@ -10,8 +10,12 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Verifies actual persistent cache behavior for compressed audio occurrence and dependency identities.</summary>
 public sealed class AudioWaveformPreparedMediaCacheTests
 {
-    private static readonly string[] ChangedFields = ["nativeId", "nativeIndex", "codec", "revision", "platform", "rate",
-        "channels", "origin", "duration", "unknownDuration", "recipe", "dependency", "source", "path", "occurrence", "bytes"];
+    private static readonly string[] ChangedFields =
+    [
+        "nativeId", "nativeIndex", "codec", "revision", "platform", "rate",
+        "channels", "origin", "duration", "unknownDuration", "recipe", "dependency", "source", "path", "occurrence",
+        "bytes"
+    ];
 
     /// <summary>Identical bytes survive temporary-file relocation, UI culture changes and regenerated native catalog IDs.</summary>
     [Fact]
@@ -29,12 +33,19 @@ public sealed class AudioWaveformPreparedMediaCacheTests
         try
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
-            var renamed = track with { Id = "native-item:another-session:audio:2", Label = "Localized audio caption",
-                VerifiedCoverage = ["changed report"], Audio = new DecodedAudioFormat(1000, 1, ["Localized channel caption"]) };
+            var renamed = track with
+            {
+                Id = "native-item:another-session:audio:2", Label = "Localized audio caption",
+                VerifiedCoverage = ["changed report"],
+                Audio = new DecodedAudioFormat(1000, 1, ["Localized channel caption"])
+            };
             var cached = await OpenAsync(Request(folder.Root, relocated, renamed));
             Assert.NotNull(cached.TryRead(TestContext.Current.CancellationToken));
         }
-        finally { CultureInfo.CurrentCulture = culture; }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
     }
 
     /// <summary>Each actual decoding input independently invalidates an otherwise identical stored waveform.</summary>
@@ -75,7 +86,8 @@ public sealed class AudioWaveformPreparedMediaCacheTests
                 _ => source
             };
             if (field == "bytes") await File.WriteAllBytesAsync(path, [1, 2, 4], TestContext.Current.CancellationToken);
-            var request = Request(folder.Root, path, changed, description, field == "recipe" ? "decoder-v2" : "decoder-v1",
+            var request = Request(folder.Root, path, changed, description,
+                field == "recipe" ? "decoder-v2" : "decoder-v1",
                 field == "dependency" ? new AudioWaveformCacheKey([9]) : dependency, changedSource);
             var entry = await OpenAsync(request);
             Assert.Null(entry.TryRead(TestContext.Current.CancellationToken));
@@ -99,7 +111,10 @@ public sealed class AudioWaveformPreparedMediaCacheTests
         Assert.NotNull(entry.TryRead(TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Dependency identity is optional work; unavailable fingerprints disable persistence and cancellation still propagates.</summary>
+    /// <summary>
+    ///     Dependency identity is optional work; unavailable fingerprints disable persistence and cancellation still
+    ///     propagates.
+    /// </summary>
     [Fact]
     public async Task RuntimeFingerprintRunsOnlyOnWorkerAndCanDeclinePersistence()
     {
@@ -108,23 +123,26 @@ public sealed class AudioWaveformPreparedMediaCacheTests
         var path = Path.Combine(folder.Root, "does-not-need-to-exist.mp3");
         var track = Track();
         var calls = 0;
-        var request = AudioWaveformCacheRequest.FromPreparedMediaFile(cache, path, track, Description(track), "decoder-v1", _ =>
-        {
-            calls++;
-            throw new NotSupportedException("Complete decoder identity is unavailable.");
-        });
+        var request = AudioWaveformCacheRequest.FromPreparedMediaFile(cache, path, track, Description(track),
+            "decoder-v1", _ =>
+            {
+                calls++;
+                throw new NotSupportedException("Complete decoder identity is unavailable.");
+            });
         Assert.Equal(0, calls);
         Assert.False(Directory.Exists(cache));
         Assert.Null(await request.OpenAsync(TestContext.Current.CancellationToken));
         Assert.Equal(1, calls);
         Assert.Equal("Complete decoder identity is unavailable.", request.LastError);
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        var canceledRequest = AudioWaveformCacheRequest.FromPreparedMediaFile(cache, path, track, Description(track), "decoder-v1", _ =>
-        {
-            canceled.Cancel();
-            return ValueTask.FromResult(new AudioWaveformCacheKey([1]));
-        });
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => canceledRequest.OpenAsync(canceled.Token).AsTask());
+        var canceledRequest = AudioWaveformCacheRequest.FromPreparedMediaFile(cache, path, track, Description(track),
+            "decoder-v1", _ =>
+            {
+                canceled.Cancel();
+                return ValueTask.FromResult(new AudioWaveformCacheKey([1]));
+            });
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            canceledRequest.OpenAsync(canceled.Token).AsTask());
         Assert.Null(canceledRequest.LastError);
     }
 
@@ -140,7 +158,9 @@ public sealed class AudioWaveformPreparedMediaCacheTests
         Assert.True(original.TryStore(Envelope(), TestContext.Current.CancellationToken));
         var changed = await OpenAsync(Request(folder.Root, path, track with { Id = "audio:b" }));
         Assert.Null(changed.TryRead(TestContext.Current.CancellationToken));
-        var legacy = await OpenAsync(AudioWaveformCacheRequest.FromPreparedFile(Path.Combine(folder.Root, "waveforms"), path, "decoder-v1"));
+        var legacy =
+            await OpenAsync(AudioWaveformCacheRequest.FromPreparedFile(Path.Combine(folder.Root, "waveforms"), path,
+                "decoder-v1"));
         Assert.Null(legacy.TryRead(TestContext.Current.CancellationToken));
     }
 
@@ -151,36 +171,56 @@ public sealed class AudioWaveformPreparedMediaCacheTests
         using var folder = new ThumbnailCacheTestDirectory();
         var path = Path.Combine(folder.Root, "prepared.mp3");
         var track = Track();
-        Assert.Throws<ArgumentException>(() => Request(folder.Root, path, track, Description(track) with { Tracks = [] }));
-        Assert.Throws<ArgumentException>(() => Request(folder.Root, path, track, Description(track) with { Tracks = [track, track] }));
+        Assert.Throws<ArgumentException>(() =>
+            Request(folder.Root, path, track, Description(track) with { Tracks = [] }));
+        Assert.Throws<ArgumentException>(() =>
+            Request(folder.Root, path, track, Description(track) with { Tracks = [track, track] }));
         Assert.Throws<ArgumentException>(() => Request(folder.Root, path, track,
             Description(track) with { Tracks = [track, track with { Id = "another-catalog-id" }] }));
-        Assert.Throws<ArgumentException>(() => Request(folder.Root, path, track with { Codec = "PCM" }, Description(track)));
+        Assert.Throws<ArgumentException>(() =>
+            Request(folder.Root, path, track with { Codec = "PCM" }, Description(track)));
         Assert.Throws<ArgumentException>(() => Request(folder.Root, path, track with { NativeId = null }));
-        Assert.Throws<ArgumentException>(() => Request(folder.Root, path, track with { NativeId = @"C:\temporary\audio.mp3" }));
-        Assert.Throws<ArgumentException>(() => Request(folder.Root, path, track, Description(track) with { Duration = TimeSpan.FromTicks(-1) }));
+        Assert.Throws<ArgumentException>(() =>
+            Request(folder.Root, path, track with { NativeId = @"C:\temporary\audio.mp3" }));
+        Assert.Throws<ArgumentException>(() =>
+            Request(folder.Root, path, track, Description(track) with { Duration = TimeSpan.FromTicks(-1) }));
     }
 
     /// <summary>Creates a request using the same optional dependency and source-reference seams exposed to applications.</summary>
     private static AudioWaveformCacheRequest Request(string root, string path, DecodedMediaTrack track,
-        DecodedMediaDescription? description = null, string recipe = "decoder-v1", AudioWaveformCacheKey? dependency = null,
-        AssetReference? source = null) => AudioWaveformCacheRequest.FromPreparedMediaFile(Path.Combine(root, "waveforms"),
+        DecodedMediaDescription? description = null, string recipe = "decoder-v1",
+        AudioWaveformCacheKey? dependency = null,
+        AssetReference? source = null)
+    {
+        return AudioWaveformCacheRequest.FromPreparedMediaFile(Path.Combine(root, "waveforms"),
             path, track, description ?? Description(track), recipe,
             dependency is null ? null : _ => ValueTask.FromResult(dependency!), sourceReference: source);
+    }
 
     /// <summary>Opens the actual persistent cache entry with the test's cancellation lifetime.</summary>
-    private static async Task<AudioWaveformCacheEntry> OpenAsync(AudioWaveformCacheRequest request) =>
-        Assert.IsType<AudioWaveformCacheEntry>(await request.OpenAsync(TestContext.Current.CancellationToken));
+    private static async Task<AudioWaveformCacheEntry> OpenAsync(AudioWaveformCacheRequest request)
+    {
+        return Assert.IsType<AudioWaveformCacheEntry>(await request.OpenAsync(TestContext.Current.CancellationToken));
+    }
 
     /// <summary>Creates complete original occurrence metadata with a deliberately volatile catalog identifier.</summary>
-    private static DecodedMediaTrack Track() => new("native-item:old-session:audio:0", DecodedMediaKind.Audio, "AAC", true,
-        NativeIndex: 0, NativeId: "stream:1", Language: "en", Revision: "revision-1", Platform: "windows",
-        Audio: new DecodedAudioFormat(1000, 1));
+    private static DecodedMediaTrack Track()
+    {
+        return new DecodedMediaTrack("native-item:old-session:audio:0", DecodedMediaKind.Audio, "AAC", true,
+            NativeIndex: 0, NativeId: "stream:1", Language: "en", Revision: "revision-1", Platform: "windows",
+            Audio: new DecodedAudioFormat(1000, 1));
+    }
 
     /// <summary>Provides original media timing independently of any player position.</summary>
-    private static DecodedMediaDescription Description(DecodedMediaTrack track) =>
-        new([track], TimeSpan.Zero, TimeSpan.FromSeconds(1), DecodedMediaSeekKind.Indexed);
+    private static DecodedMediaDescription Description(DecodedMediaTrack track)
+    {
+        return new DecodedMediaDescription([track], TimeSpan.Zero, TimeSpan.FromSeconds(1),
+            DecodedMediaSeekKind.Indexed);
+    }
 
     /// <summary>Provides one valid final envelope so these tests isolate identity rather than codec implementation.</summary>
-    private static AudioWaveformEnvelope Envelope() => new(1000, 1, 1, 1, 1, true, 0, 0, [new AudioWaveformPeak(-.25f, .5f)]);
+    private static AudioWaveformEnvelope Envelope()
+    {
+        return new AudioWaveformEnvelope(1000, 1, 1, 1, 1, true, 0, 0, [new AudioWaveformPeak(-.25f, .5f)]);
+    }
 }

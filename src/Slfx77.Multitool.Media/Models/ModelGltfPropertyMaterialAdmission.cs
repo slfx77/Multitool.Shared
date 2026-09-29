@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Proves dynamic material-factor and source-occurrence transport on top of the existing static writer plan.</summary>
-/// <remarks>This helper does not replace static raster, lighting or pixel admission. It retains those decisions
-/// while refusing dynamic dependencies that need a different conversion, such as blend-prepared pixels,
-/// independently animated packed companions, or emission color/strength normalization.</remarks>
+/// <remarks>
+///     This helper does not replace static raster, lighting or pixel admission. It retains those decisions
+///     while refusing dynamic dependencies that need a different conversion, such as blend-prepared pixels,
+///     independently animated packed companions, or emission color/strength normalization.
+/// </remarks>
 internal static class ModelGltfPropertyMaterialAdmission
 {
     /// <summary>Finds an exact scalar projection or unique source map without interpreting a target by binding equality alone.</summary>
@@ -26,17 +29,20 @@ internal static class ModelGltfPropertyMaterialAdmission
         ArgumentNullException.ThrowIfNull(material);
         ArgumentNullException.ThrowIfNull(plan);
         if (!ReferenceEquals(material, plan.Source))
-            throw new InvalidDataException("Property admission requires the exact original material of its static plan.");
+            throw new InvalidDataException(
+                "Property admission requires the exact original material of its static plan.");
         if (!plan.IsSupported)
             throw new NotSupportedException("Animated material properties require a supported static material plan.");
         if (material.Source?.RequiredPreparation is not null)
             throw new NotSupportedException("Animated material properties require completed source preparation.");
         if (plan.BlendPlan is not null)
-            throw new NotSupportedException("Animated factors or UVs cannot reuse pixels prepared from a static blend equation.");
+            throw new NotSupportedException(
+                "Animated factors or UVs cannot reuse pixels prepared from a static blend equation.");
         if (kind is ScenePropertyKind.LayerOffsetU or ScenePropertyKind.LayerOffsetV or
             ScenePropertyKind.LayerScaleU or ScenePropertyKind.LayerScaleV or ScenePropertyKind.LayerRotation)
             return Layer(material, plan, layerIndex, token);
-        if (layerIndex != -1) throw new InvalidDataException("A material factor property cannot carry a texture-layer ordinal.");
+        if (layerIndex != -1)
+            throw new InvalidDataException("A material factor property cannot carry a texture-layer ordinal.");
         var (role, channels, width, first) = kind switch
         {
             ScenePropertyKind.MaterialBaseColor => (SceneTextureLayerRole.BaseColor, 7, 3, 0),
@@ -46,12 +52,13 @@ internal static class ModelGltfPropertyMaterialAdmission
             ScenePropertyKind.MaterialSpecularColor => (SceneTextureLayerRole.SpecularColor, 7, 3, 0),
             _ => throw new NotSupportedException("This property has no admitted ordinary material projection: " + kind)
         };
-        if ((role is SceneTextureLayerRole.Glow or SceneTextureLayerRole.SpecularColor) && plan.PortableMaterial.Unlit)
+        if (role is SceneTextureLayerRole.Glow or SceneTextureLayerRole.SpecularColor && plan.PortableMaterial.Unlit)
             throw new NotSupportedException("Unlit material output cannot consume animated lighting factors.");
         if (kind == ScenePropertyKind.MaterialSpecularColor &&
             (material.Source?.LightingModel ?? material.LightingModel) != SceneLightingModel.MetallicRoughness &&
             !plan.RequiresDocumentLightingApproximation)
-            throw new NotSupportedException("Animated specular color requires retained PBR lighting or the declared source lighting approximation.");
+            throw new NotSupportedException(
+                "Animated specular color requires retained PBR lighting or the declared source lighting approximation.");
         var proof = Project(material, plan.PortableMaterial, role, channels, width, first, token);
         if (role == SceneTextureLayerRole.Glow) RequireIndependentEmission(material, plan.PortableMaterial, proof);
         return kind == ScenePropertyKind.MaterialEmissiveStrength
@@ -69,10 +76,13 @@ internal static class ModelGltfPropertyMaterialAdmission
         int index, CancellationToken token)
     {
         if ((uint)index >= (uint)material.Layers.Count)
-            throw new InvalidDataException("An animated texture transform requires its exact original source layer ordinal.");
+            throw new InvalidDataException(
+                "An animated texture transform requires its exact original source layer ordinal.");
         var role = material.Layers[index].Role;
-        if (plan.NormalMapPlan?.Specular is not null && (role is SceneTextureLayerRole.Normal or SceneTextureLayerRole.Specular))
-            throw new NotSupportedException("Independent normal/specular UV animation cannot reuse a coupled companion image.");
+        if (plan.NormalMapPlan?.Specular is not null &&
+            role is SceneTextureLayerRole.Normal or SceneTextureLayerRole.Specular)
+            throw new NotSupportedException(
+                "Independent normal/specular UV animation cannot reuse a coupled companion image.");
         if (role != SceneTextureLayerRole.BaseColor && plan.PortableMaterial.Unlit)
             throw new NotSupportedException("Unlit material output cannot consume animated lighting-map transforms.");
         var channels = role switch
@@ -86,11 +96,15 @@ internal static class ModelGltfPropertyMaterialAdmission
         };
         var proof = Project(material, plan.PortableMaterial, role, channels, 1, 0, token);
         if (proof.SourceLayerIndex != index || proof.Binding is null)
-            throw new NotSupportedException("An animated source layer cannot be dropped or mapped to another equal binding.");
+            throw new NotSupportedException(
+                "An animated source layer cannot be dropped or mapped to another equal binding.");
         return proof with { Projection = SceneTextureLayerProjection.Identity(1), FirstChannel = 0 };
     }
 
-    /// <summary>Shares exact layer algebra while retaining original role identity and independently admitted portable bindings.</summary>
+    /// <summary>
+    ///     Shares exact layer algebra while retaining original role identity and independently admitted portable
+    ///     bindings.
+    /// </summary>
     /// <param name="material">The original source material.</param>
     /// <param name="portable">The static writer's candidate before image/sampler index remapping.</param>
     /// <param name="role">The precise map purpose consumed by this property.</param>
@@ -104,38 +118,48 @@ internal static class ModelGltfPropertyMaterialAdmission
     {
         var binding = Binding(portable, role);
         if (material.Source is null)
-            return new(width, first, SceneTextureLayerProjection.Identity(channels), -1, role, binding);
+            return new ModelGltfPropertyMaterialProof(width, first, SceneTextureLayerProjection.Identity(channels), -1,
+                role, binding);
         var selected = -1;
         for (var index = 0; index < material.Layers.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             if (material.Layers[index].Role != role) continue;
-            if (selected >= 0) throw new NotSupportedException("An animated material map requires one unique source occurrence per role.");
+            if (selected >= 0)
+                throw new NotSupportedException(
+                    "An animated material map requires one unique source occurrence per role.");
             selected = index;
         }
+
         if (selected < 0)
         {
             if (binding is not null)
                 throw new NotSupportedException("A prepared material map has no matching original source occurrence.");
-            return new(width, first, SceneTextureLayerProjection.Identity(channels), -1, role, null);
+            return new ModelGltfPropertyMaterialProof(width, first, SceneTextureLayerProjection.Identity(channels), -1,
+                role, null);
         }
+
         var layer = material.Layers[selected];
         if (binding != layer.Binding)
-            throw new NotSupportedException("Animated source sampling differs from its prepared portable material binding.");
+            throw new NotSupportedException(
+                "Animated source sampling differs from its prepared portable material binding.");
         if (!SceneTextureLayerProjection.TryCreate(layer, channels, out var projection))
-            throw new NotSupportedException("Animated material layers require unclamped independent sampled-channel projection.");
-        return new(width, first, projection, selected, role, binding);
+            throw new NotSupportedException(
+                "Animated material layers require unclamped independent sampled-channel projection.");
+        return new ModelGltfPropertyMaterialProof(width, first, projection, selected, role, binding);
     }
 
     /// <summary>Rejects static emission normalization that would couple separately animated color and strength.</summary>
     /// <param name="material">The unchanged original source factors.</param>
     /// <param name="portable">The static writer's emission fields.</param>
     /// <param name="proof">The glow layer's RGB projection, before selecting scalar strength identity.</param>
-    private static void RequireIndependentEmission(SceneMaterial material, SceneMaterial portable, ModelGltfPropertyMaterialProof proof)
+    private static void RequireIndependentEmission(SceneMaterial material, SceneMaterial portable,
+        ModelGltfPropertyMaterialProof proof)
     {
         if (material.Source is not { } source) return;
         if (portable.EmissiveStrength != (source.EmissiveMultiplier ?? 1))
-            throw new NotSupportedException("Animated emission requires independent source color and strength without static normalization.");
+            throw new NotSupportedException(
+                "Animated emission requires independent source color and strength without static normalization.");
         var color = source.EmissiveColor ?? Vector3.Zero;
         for (var channel = 0; channel < 3; channel++)
         {
@@ -143,7 +167,8 @@ internal static class ModelGltfPropertyMaterialAdmission
             var factor = channel switch { 0 => color.X, 1 => color.Y, _ => color.Z };
             var projected = coefficient.UsesSource ? factor * coefficient.Multiplier : coefficient.Multiplier;
             if (projected < 0 || projected > 1)
-                throw new NotSupportedException("Animated emission color cannot reuse a statically normalized color/strength split.");
+                throw new NotSupportedException(
+                    "Animated emission color cannot reuse a statically normalized color/strength split.");
         }
     }
 
@@ -151,16 +176,19 @@ internal static class ModelGltfPropertyMaterialAdmission
     /// <param name="material">The admitted ordinary material fields.</param>
     /// <param name="role">The original declared layer purpose.</param>
     /// <returns>The matching map, or null for absent and unsupported roles.</returns>
-    private static SceneTextureBinding? Binding(SceneMaterial material, SceneTextureLayerRole role) => role switch
+    private static SceneTextureBinding? Binding(SceneMaterial material, SceneTextureLayerRole role)
     {
-        SceneTextureLayerRole.BaseColor => material.Texture,
-        SceneTextureLayerRole.Normal => material.NormalTexture,
-        SceneTextureLayerRole.Occlusion => material.OcclusionTexture,
-        SceneTextureLayerRole.MetallicRoughness => material.MetallicRoughnessTexture,
-        SceneTextureLayerRole.Specular => material.SpecularTexture,
-        SceneTextureLayerRole.SpecularColor => material.SpecularColorTexture,
-        SceneTextureLayerRole.Glow => material.EmissiveTexture,
-        SceneTextureLayerRole.Transmission => material.TransmissionTexture,
-        _ => null
-    };
+        return role switch
+        {
+            SceneTextureLayerRole.BaseColor => material.Texture,
+            SceneTextureLayerRole.Normal => material.NormalTexture,
+            SceneTextureLayerRole.Occlusion => material.OcclusionTexture,
+            SceneTextureLayerRole.MetallicRoughness => material.MetallicRoughnessTexture,
+            SceneTextureLayerRole.Specular => material.SpecularTexture,
+            SceneTextureLayerRole.SpecularColor => material.SpecularColorTexture,
+            SceneTextureLayerRole.Glow => material.EmissiveTexture,
+            SceneTextureLayerRole.Transmission => material.TransmissionTexture,
+            _ => null
+        };
+    }
 }

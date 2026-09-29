@@ -7,9 +7,15 @@ namespace Slfx77.Multitool.Core.Playback;
 /// <param name="Duration">Known source duration, or null while unknown.</param>
 /// <param name="Volume">Linear volume between zero and one.</param>
 /// <param name="ErrorMessage">A backend failure description, or null.</param>
-public sealed record PlaybackSnapshot(PlaybackState State, PlaybackCapabilities Capabilities,
-    TimeSpan Position, TimeSpan? Duration, double Volume = 1, string? ErrorMessage = null)
+public sealed record PlaybackSnapshot(
+    PlaybackState State,
+    PlaybackCapabilities Capabilities,
+    TimeSpan Position,
+    TimeSpan? Duration,
+    double Volume = 1,
+    string? ErrorMessage = null)
 {
     /// <summary>The state displayed when no source is attached.</summary>
-    public static PlaybackSnapshot Empty { get; } = new(PlaybackState.Empty, PlaybackCapabilities.None, TimeSpan.Zero, null);
+    public static PlaybackSnapshot Empty { get; } =
+        new(PlaybackState.Empty, PlaybackCapabilities.None, TimeSpan.Zero, null);
 }

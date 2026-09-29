@@ -104,8 +104,10 @@ public sealed class SceneGrannyQuadraticMatrixTests
     [InlineData(-1)]
     [InlineData(float.NaN)]
     [InlineData(float.PositiveInfinity)]
-    public void InvalidCurveDurationFailsAdmission(float duration) =>
+    public void InvalidCurveDurationFailsAdmission(float duration)
+    {
         Assert.Throws<InvalidDataException>(() => new SceneMatrixCurve(Track([0], [1], duration)));
+    }
 
     /// <summary>Existing policies cannot silently ignore newly supplied endpoint metadata.</summary>
     /// <param name="policy">A preexisting matrix convention.</param>
@@ -114,16 +116,20 @@ public sealed class SceneGrannyQuadraticMatrixTests
     [InlineData(SceneMatrixInterpolation.NextKey)]
     [InlineData(SceneMatrixInterpolation.LinearClamped)]
     [InlineData(SceneMatrixInterpolation.LinearExtrapolatedEnd)]
-    public void OlderPoliciesRejectNonzeroCurveDuration(SceneMatrixInterpolation policy) =>
+    public void OlderPoliciesRejectNonzeroCurveDuration(SceneMatrixInterpolation policy)
+    {
         Assert.Throws<InvalidDataException>(() => new SceneMatrixCurve(new SceneMatrixTrack(0, [0],
             [Matrix4x4.Identity], policy, 2)));
+    }
 
     /// <summary>Builds owned affine controls whose X translation exposes the quadratic coefficients.</summary>
     /// <param name="times">Finite nondecreasing source knots.</param>
     /// <param name="values">The X translation of each source control.</param>
     /// <param name="duration">Source endpoint duration, independent of playback.</param>
     /// <returns>The retained track, validated by the sampler or pose evaluator.</returns>
-    private static SceneMatrixTrack Track(float[] times, float[] values, float duration) =>
-        new(0, times, values.Select(static value => Matrix4x4.CreateTranslation(value, 0, 0)),
+    private static SceneMatrixTrack Track(float[] times, float[] values, float duration)
+    {
+        return new SceneMatrixTrack(0, times, values.Select(static value => Matrix4x4.CreateTranslation(value, 0, 0)),
             SceneMatrixInterpolation.QuadraticGranny2, duration);
+    }
 }

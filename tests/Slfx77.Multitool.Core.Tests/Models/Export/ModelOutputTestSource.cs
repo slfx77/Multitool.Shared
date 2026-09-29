@@ -10,37 +10,32 @@ internal sealed class ModelOutputTestSource : IAssetSource
     private readonly Dictionary<AssetReference, byte[]> _payloads = new();
     private bool _disposed;
 
-    /// <summary>The fixture's stable identity, unrelated to physical filenames.</summary>
-    public string Id => "planner-fixture";
-    /// <summary>A display label that must never become an output filename.</summary>
-    public string DisplayName => "Display label is not a path";
-    /// <summary>The exact ordinal source-path semantics.</summary>
-    public StringComparer PathComparer => StringComparer.Ordinal;
     /// <summary>The original complete references supplied to payload opening.</summary>
     internal List<AssetReference> Opened { get; } = [];
+
     /// <summary>The observed stream and source cleanup order.</summary>
     internal List<string> Events { get; } = [];
+
     /// <summary>The number of retired probe streams.</summary>
     internal int StreamDisposals { get; private set; }
+
     /// <summary>The number of explicit source retirements.</summary>
     internal int SourceDisposals { get; private set; }
+
     /// <summary>An optional read callback used to request cancellation or emulate a damaged stream.</summary>
     internal Action? OnRead { get; set; }
+
     /// <summary>An optional failure for a selected occurrence before its stream opens.</summary>
     internal Func<AssetReference, Exception?>? OpenFailure { get; set; }
 
-    /// <summary>Adds a complete occurrence while retaining a private payload copy.</summary>
-    /// <param name="path">The source-relative identity, independent of its physical mapping.</param>
-    /// <param name="payload">The content signature; null supplies one supported four-byte model.</param>
-    /// <param name="occurrence">The optional archive or resource occurrence identity.</param>
-    /// <returns>An exact borrowed input carrying bounded metadata.</returns>
-    internal ModelSourceItem Add(string path, byte[]? payload = null, string? occurrence = null)
-    {
-        var reference = new AssetReference(Id, path, occurrence);
-        var bytes = (payload ?? "MDL1"u8.ToArray()).ToArray();
-        _payloads.Add(reference, bytes);
-        return new ModelSourceItem(this, new AssetEntry(reference, bytes.Length, Provenance: occurrence));
-    }
+    /// <summary>The fixture's stable identity, unrelated to physical filenames.</summary>
+    public string Id => "planner-fixture";
+
+    /// <summary>A display label that must never become an output filename.</summary>
+    public string DisplayName => "Display label is not a path";
+
+    /// <summary>The exact ordinal source-path semantics.</summary>
+    public StringComparer PathComparer => StringComparer.Ordinal;
 
     /// <summary>Enumerates fixture metadata without opening payloads.</summary>
     /// <param name="prefix">An optional relative directory boundary.</param>
@@ -55,6 +50,7 @@ internal sealed class ModelOutputTestSource : IAssetSource
             if (AssetPath.IsWithin(reference.Path, prefix ?? "", PathComparer))
                 yield return new AssetEntry(reference, payload.Length);
         }
+
         await Task.CompletedTask;
     }
 
@@ -81,6 +77,19 @@ internal sealed class ModelOutputTestSource : IAssetSource
         SourceDisposals++;
         Events.Add("source");
         return ValueTask.CompletedTask;
+    }
+
+    /// <summary>Adds a complete occurrence while retaining a private payload copy.</summary>
+    /// <param name="path">The source-relative identity, independent of its physical mapping.</param>
+    /// <param name="payload">The content signature; null supplies one supported four-byte model.</param>
+    /// <param name="occurrence">The optional archive or resource occurrence identity.</param>
+    /// <returns>An exact borrowed input carrying bounded metadata.</returns>
+    internal ModelSourceItem Add(string path, byte[]? payload = null, string? occurrence = null)
+    {
+        var reference = new AssetReference(Id, path, occurrence);
+        var bytes = (payload ?? "MDL1"u8.ToArray()).ToArray();
+        _payloads.Add(reference, bytes);
+        return new ModelSourceItem(this, new AssetEntry(reference, bytes.Length, Provenance: occurrence));
     }
 
     /// <summary>Records one stream retirement before the caller may release its retained source lease.</summary>

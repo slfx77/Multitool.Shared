@@ -5,6 +5,7 @@ public enum SceneBillboardAim
 {
     /// <summary>Uses the opposite camera-forward direction, independent of the billboard's position.</summary>
     CameraPlane,
+
     /// <summary>Uses the direction from the billboard's anchor to the camera's position.</summary>
     CameraPosition
 }

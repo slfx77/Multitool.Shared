@@ -3,13 +3,17 @@ using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Localization;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Tables;
 
 /// <summary>Attaches shared sorting, synchronized column sizing and cell copying to an existing native table.</summary>
-/// <remarks>The host contains a column-header Grid and a ListViewBase, including a nested gallery GridView. The partial declaration supports generated WinRT exposure.</remarks>
-[WinRT.GeneratedWinRTExposedType]
-public sealed partial class FileTableBehavior : DependencyObject
+/// <remarks>
+///     The host contains a column-header Grid and a ListViewBase, including a nested gallery GridView. The partial
+///     declaration supports generated WinRT exposure.
+/// </remarks>
+[GeneratedWinRTExposedType]
+public sealed class FileTableBehavior : DependencyObject
 {
     private static readonly ConditionalWeakTable<Grid, TableState> Tables = new();
 
@@ -38,55 +42,108 @@ public sealed partial class FileTableBehavior : DependencyObject
         "ItemsView", typeof(ListViewBase), typeof(FileTableBehavior), new PropertyMetadata(null));
 
     /// <summary>Creates an attached-behavior declaration without owning a native table.</summary>
-    public FileTableBehavior() { }
+    public FileTableBehavior()
+    {
+    }
 
     /// <summary>Reads whether shared interactions are enabled.</summary>
-    /// <param name="element">The table host.</param><returns>The current attached state.</returns>
-    public static bool GetIsEnabled(DependencyObject element) => (bool)element.GetValue(IsEnabledProperty);
+    /// <param name="element">The table host.</param>
+    /// <returns>The current attached state.</returns>
+    public static bool GetIsEnabled(DependencyObject element)
+    {
+        return (bool)element.GetValue(IsEnabledProperty);
+    }
 
     /// <summary>Activates or retires shared interactions without replacing application rows.</summary>
-    /// <param name="element">The table host.</param><param name="value">Whether interactions are enabled.</param>
-    public static void SetIsEnabled(DependencyObject element, bool value) => element.SetValue(IsEnabledProperty, value);
+    /// <param name="element">The table host.</param>
+    /// <param name="value">Whether interactions are enabled.</param>
+    public static void SetIsEnabled(DependencyObject element, bool value)
+    {
+        element.SetValue(IsEnabledProperty, value);
+    }
 
     /// <summary>Reads whether a native Grid supplies table row cells.</summary>
-    /// <param name="element">The row Grid.</param><returns>Its table-row marker.</returns>
-    public static bool GetIsRow(DependencyObject element) => (bool)element.GetValue(IsRowProperty);
+    /// <param name="element">The row Grid.</param>
+    /// <returns>Its table-row marker.</returns>
+    public static bool GetIsRow(DependencyObject element)
+    {
+        return (bool)element.GetValue(IsRowProperty);
+    }
 
     /// <summary>Marks a row for shared column sizing and cell copying.</summary>
-    /// <param name="element">The schema-specific row Grid.</param><param name="value">Whether the Grid is a row.</param>
-    public static void SetIsRow(DependencyObject element, bool value) => element.SetValue(IsRowProperty, value);
+    /// <param name="element">The schema-specific row Grid.</param>
+    /// <param name="value">Whether the Grid is a row.</param>
+    public static void SetIsRow(DependencyObject element, bool value)
+    {
+        element.SetValue(IsRowProperty, value);
+    }
 
     /// <summary>Reads a header's invariant public-property path.</summary>
-    /// <param name="element">The header button.</param><returns>The authored sorting path.</returns>
-    public static string GetSortProperty(DependencyObject element) => (string)element.GetValue(SortPropertyProperty);
+    /// <param name="element">The header button.</param>
+    /// <returns>The authored sorting path.</returns>
+    public static string GetSortProperty(DependencyObject element)
+    {
+        return (string)element.GetValue(SortPropertyProperty);
+    }
 
     /// <summary>Associates a header with its existing row-property path.</summary>
-    /// <param name="element">The header button.</param><param name="value">The invariant sorting path.</param>
-    public static void SetSortProperty(DependencyObject element, string value) => element.SetValue(SortPropertyProperty, value);
+    /// <param name="element">The header button.</param>
+    /// <param name="value">The invariant sorting path.</param>
+    public static void SetSortProperty(DependencyObject element, string value)
+    {
+        element.SetValue(SortPropertyProperty, value);
+    }
 
     /// <summary>Reads the optional application catalog used only for legacy invariant caption inference.</summary>
-    /// <param name="element">The table host.</param><returns>The supplied catalog, or null for the mounted owner's default captions.</returns>
-    public static IStringCatalog? GetEnglishCatalog(DependencyObject element) => element.GetValue(EnglishCatalogProperty) as IStringCatalog;
+    /// <param name="element">The table host.</param>
+    /// <returns>The supplied catalog, or null for the mounted owner's default captions.</returns>
+    public static IStringCatalog? GetEnglishCatalog(DependencyObject element)
+    {
+        return element.GetValue(EnglishCatalogProperty) as IStringCatalog;
+    }
 
     /// <summary>Supplies an application catalog before enabling its table; display language still follows the mounted owner.</summary>
-    /// <param name="element">The table host.</param><param name="value">The English application catalog, or null.</param>
-    public static void SetEnglishCatalog(DependencyObject element, IStringCatalog? value) => element.SetValue(EnglishCatalogProperty, value);
+    /// <param name="element">The table host.</param>
+    /// <param name="value">The English application catalog, or null.</param>
+    public static void SetEnglishCatalog(DependencyObject element, IStringCatalog? value)
+    {
+        element.SetValue(EnglishCatalogProperty, value);
+    }
 
     /// <summary>Reads the explicitly composed schema header.</summary>
-    /// <param name="element">The table host.</param><returns>The supplied header, or null for descendant discovery.</returns>
-    public static Grid? GetHeader(DependencyObject element) => element.GetValue(HeaderProperty) as Grid;
+    /// <param name="element">The table host.</param>
+    /// <returns>The supplied header, or null for descendant discovery.</returns>
+    public static Grid? GetHeader(DependencyObject element)
+    {
+        return element.GetValue(HeaderProperty) as Grid;
+    }
 
-    /// <summary>Supplies a retained header before the enabled host is mounted; changing it does not restart an already mounted owner.</summary>
-    /// <param name="element">The table host.</param><param name="value">The schema header, or null for legacy discovery.</param>
-    public static void SetHeader(DependencyObject element, Grid? value) => element.SetValue(HeaderProperty, value);
+    /// <summary>
+    ///     Supplies a retained header before the enabled host is mounted; changing it does not restart an already mounted
+    ///     owner.
+    /// </summary>
+    /// <param name="element">The table host.</param>
+    /// <param name="value">The schema header, or null for legacy discovery.</param>
+    public static void SetHeader(DependencyObject element, Grid? value)
+    {
+        element.SetValue(HeaderProperty, value);
+    }
 
     /// <summary>Reads the explicitly composed native item view.</summary>
-    /// <param name="element">The table host.</param><returns>The supplied native view, or null for descendant discovery.</returns>
-    public static ListViewBase? GetItemsView(DependencyObject element) => element.GetValue(ItemsViewProperty) as ListViewBase;
+    /// <param name="element">The table host.</param>
+    /// <returns>The supplied native view, or null for descendant discovery.</returns>
+    public static ListViewBase? GetItemsView(DependencyObject element)
+    {
+        return element.GetValue(ItemsViewProperty) as ListViewBase;
+    }
 
     /// <summary>Supplies a retained item view before mounting; changing it does not restart an already mounted owner.</summary>
-    /// <param name="element">The table host.</param><param name="value">The ListView or GridView, or null for legacy discovery.</param>
-    public static void SetItemsView(DependencyObject element, ListViewBase? value) => element.SetValue(ItemsViewProperty, value);
+    /// <param name="element">The table host.</param>
+    /// <param name="value">The ListView or GridView, or null for legacy discovery.</param>
+    public static void SetItemsView(DependencyObject element, ListViewBase? value)
+    {
+        element.SetValue(ItemsViewProperty, value);
+    }
 
     /// <summary>Changes only displayed rows; grouping and existing source/export order remain application-owned.</summary>
     /// <param name="host">The enabled table host.</param>
@@ -99,8 +156,10 @@ public sealed partial class FileTableBehavior : DependencyObject
     /// <summary>Replaces the borrowed complete source while retaining the table's sort, filter and column widths.</summary>
     /// <param name="host">An enabled table host whose native view is supplied before mounting.</param>
     /// <param name="source">The original source rows; sorting never mutates their order.</param>
-    /// <remarks>Before mounting, the source is retained and adopted when the host starts. Once mounted,
-    /// replacement is synchronous. Only an identical surviving row reference can retain native selection.</remarks>
+    /// <remarks>
+    ///     Before mounting, the source is retained and adopted when the host starts. Once mounted,
+    ///     replacement is synchronous. Only an identical surviving row reference can retain native selection.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">The host or source is null.</exception>
     /// <exception cref="InvalidOperationException">The table behavior is not enabled.</exception>
     public static void SetSource(Grid host, IList source)
@@ -113,14 +172,23 @@ public sealed partial class FileTableBehavior : DependencyObject
     }
 
     /// <summary>Distinguishes native selection notifications caused by a source swap or projection publication.</summary>
-    /// <param name="host">The enabled table host.</param><returns>True only during shared table updates.</returns>
-    public static bool GetIsUpdating(Grid host) => Tables.TryGetValue(host, out var state) && state.IsUpdating;
+    /// <param name="host">The enabled table host.</param>
+    /// <returns>True only during shared table updates.</returns>
+    public static bool GetIsUpdating(Grid host)
+    {
+        return Tables.TryGetValue(host, out var state) && state.IsUpdating;
+    }
 
     /// <summary>Assigns the owner's notification for restoring logical selection after shared projection changes.</summary>
     /// <param name="host">An enabled table host.</param>
-    /// <param name="handler">The presentation-thread callback, or null to release it. It may restore selection but must not mutate the source.</param>
-    /// <remarks>The callback follows successful source, filter, sort and deferred row updates; it is released on disable.
-    /// It does not run for disposal, failed projection updates or an unmounted source awaiting initial adoption.</remarks>
+    /// <param name="handler">
+    ///     The presentation-thread callback, or null to release it. It may restore selection but must not
+    ///     mutate the source.
+    /// </param>
+    /// <remarks>
+    ///     The callback follows successful source, filter, sort and deferred row updates; it is released on disable.
+    ///     It does not run for disposal, failed projection updates or an unmounted source awaiting initial adoption.
+    /// </remarks>
     /// <exception cref="InvalidOperationException">The table behavior is not enabled.</exception>
     public static void SetProjectionChangedHandler(Grid host, Action? handler)
     {
@@ -130,7 +198,8 @@ public sealed partial class FileTableBehavior : DependencyObject
     }
 
     /// <summary>Creates or retires one behavior owner after the attached enable flag changes.</summary>
-    /// <param name="sender">The native table host.</param><param name="args">The committed attached-property change.</param>
+    /// <param name="sender">The native table host.</param>
+    /// <param name="args">The committed attached-property change.</param>
     private static void IsEnabledChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         if (sender is not Grid host) return;
@@ -139,6 +208,7 @@ public sealed partial class FileTableBehavior : DependencyObject
             Tables.GetValue(host, static grid => new TableState(grid)).Enable();
             return;
         }
+
         if (Tables.TryGetValue(host, out var state))
         {
             state.Dispose();

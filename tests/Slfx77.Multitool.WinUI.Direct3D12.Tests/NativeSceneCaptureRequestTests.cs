@@ -9,16 +9,23 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// <summary>Pins capture request validation and the clip-local time policy.</summary>
 public sealed class NativeSceneCaptureRequestTests
 {
-    private static NativeSceneAppearance Appearance() => new(
-        new CameraPose(new Vector3(0, 0, 5), -Vector3.UnitZ, Vector3.UnitY),
-        CameraLens.Perspective(1, 0.1f, 100), new Vector3(0.1f), Vector3.UnitY, 1, Vector3.One);
+    private static NativeSceneAppearance Appearance()
+    {
+        return new NativeSceneAppearance(
+            new CameraPose(new Vector3(0, 0, 5), -Vector3.UnitZ, Vector3.UnitY),
+            CameraLens.Perspective(1, 0.1f, 100), new Vector3(0.1f), Vector3.UnitY, 1, Vector3.One);
+    }
 
-    /// <summary>Saved view state preserves exact parameter inputs while keeping clip time separate from the absolute effect clock.</summary>
+    /// <summary>
+    ///     Saved view state preserves exact parameter inputs while keeping clip time separate from the absolute effect
+    ///     clock.
+    /// </summary>
     [Fact]
     public void PortableStateKeepsOriginalCameraLightingAndIndependentTimes()
     {
         var appearance = new NativeSceneAppearance(
-            new CameraPose(new Vector3(3.123f, -7.234f, 5.987f), new Vector3(.31234f, -.73456f, .91357f), new Vector3(.7123f, .6123f, -.1123f)),
+            new CameraPose(new Vector3(3.123f, -7.234f, 5.987f), new Vector3(.31234f, -.73456f, .91357f),
+                new Vector3(.7123f, .6123f, -.1123f)),
             CameraLens.Orthographic(17.125f, .03125f, 5432.1f), new Vector3(.1f, .2f, .3f),
             new Vector3(.123f, .456f, .789f), .75f, new Vector3(.1f, .15f, .2f), true);
         var captured = new SceneCaptureState(2, 800, 600, appearance.Camera, appearance.Lens, appearance.Background,
@@ -73,7 +80,7 @@ public sealed class NativeSceneCaptureRequestTests
         var expected = layers.ToArray();
         var captured = new SceneCaptureState(0, 320, 200, appearance.Camera, appearance.Lens, appearance.Background,
             appearance.LightDirection, appearance.Ambient, appearance.LightIntensity, false, null, 0, 17.25,
-            animationLayers: layers);
+            layers);
         var state = SceneCaptureStateJson.FromJson(SceneCaptureStateJson.ToJson(captured));
         var request = NativeSceneCaptureRequest.FromState(state);
         Array.Fill(layers, new SceneAnimationLayer(99, 99));
@@ -143,11 +150,16 @@ public sealed class NativeSceneCaptureRequestTests
     [Fact]
     public void NegativeClipAndMissingBudgetsAreRejected()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new NativeSceneCaptureRequest(10, 10, Appearance()) { ClipIndex = -1 });
-        Assert.Throws<ArgumentNullException>(() => new NativeSceneCaptureRequest(10, 10, Appearance()) { Limits = null! });
-        Assert.Throws<ArgumentNullException>(() => new NativeSceneCaptureRequest(10, 10, Appearance()) { Preparation = null! });
-        Assert.Throws<ArgumentOutOfRangeException>(() => new NativeSceneCaptureRequest(10, 10, Appearance()) { MaximumTargetBytes = 0 });
-        Assert.Throws<ArgumentOutOfRangeException>(() => new NativeSceneCaptureRequest(10, 10, Appearance()) { MaximumReadbackBytes = -1 });
+        Assert.Throws<ArgumentOutOfRangeException>(() => new NativeSceneCaptureRequest(10, 10, Appearance())
+            { ClipIndex = -1 });
+        Assert.Throws<ArgumentNullException>(() => new NativeSceneCaptureRequest(10, 10, Appearance())
+            { Limits = null! });
+        Assert.Throws<ArgumentNullException>(() => new NativeSceneCaptureRequest(10, 10, Appearance())
+            { Preparation = null! });
+        Assert.Throws<ArgumentOutOfRangeException>(() => new NativeSceneCaptureRequest(10, 10, Appearance())
+            { MaximumTargetBytes = 0 });
+        Assert.Throws<ArgumentOutOfRangeException>(() => new NativeSceneCaptureRequest(10, 10, Appearance())
+            { MaximumReadbackBytes = -1 });
     }
 
     [Fact]
@@ -160,7 +172,7 @@ public sealed class NativeSceneCaptureRequestTests
         Assert.Equal(2.5f, looping.ClipSeconds(0f));
 
         var absolute = new NativeSceneCaptureRequest(10, 10, looping.Appearance)
-        { ClipIndex = 0, TimeSeconds = 2.5, LoopClip = false };
+            { ClipIndex = 0, TimeSeconds = 2.5, LoopClip = false };
         Assert.Equal(2.5f, absolute.ClipSeconds(2f));
     }
 
@@ -174,8 +186,8 @@ public sealed class NativeSceneCaptureRequestTests
         Assert.Equal(new SceneAnimationLayer(0, 0.5f), request.AnimationLayers![0]);
         Assert.Equal(new SceneAnimationLayer(1, 1.5f, 0.25f), request.AnimationLayers[1]);
         Assert.Throws<ArgumentException>(() => new NativeSceneCaptureRequest(10, 10, Appearance())
-        { ClipIndex = 0, AnimationLayers = layers });
+            { ClipIndex = 0, AnimationLayers = layers });
         Assert.Throws<ArgumentException>(() => new NativeSceneCaptureRequest(10, 10, Appearance())
-        { AnimationLayers = layers, ClipIndex = 0 });
+            { AnimationLayers = layers, ClipIndex = 0 });
     }
 }

@@ -57,7 +57,8 @@ public sealed class SceneMatrixCurve
         if (interval == 0) return matrices[lower];
         var amount = (float)(((double)seconds - times[lower]) / interval);
         var result = Matrix4x4.Lerp(matrices[lower], matrices[upper], amount);
-        if (!SceneValidation.IsFiniteAffine(result)) throw new ArithmeticException("Matrix curve extrapolation is not finite.");
+        if (!SceneValidation.IsFiniteAffine(result))
+            throw new ArithmeticException("Matrix curve extrapolation is not finite.");
         return result;
     }
 
@@ -74,6 +75,7 @@ public sealed class SceneMatrixCurve
             if (_track.Times[middle] <= seconds) lower = middle + 1;
             else upper = middle;
         }
+
         return lower;
     }
 }

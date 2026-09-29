@@ -13,9 +13,9 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
     private readonly long[] _totals = new long[Enum.GetValues<ModelItemOutcome>().Length];
     private bool _completed;
     private bool _disposed;
-    private bool _writing;
     private bool _faulted;
     private long _itemsWritten;
+    private bool _writing;
 
     /// <summary>Starts the versioned report and its item array without taking ownership of the stream or plan.</summary>
     /// <param name="output">The borrowed writable staging stream.</param>
@@ -47,6 +47,17 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
             _json.Dispose();
             throw;
         }
+    }
+
+    /// <summary>Releases the JSON buffer; failed reports discard pending bytes without retrying the borrowed stream.</summary>
+    /// <returns>Completion of the writer's remaining buffered output.</returns>
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+        if (_writing) throw new InvalidOperationException("A report write must finish before disposal.");
+        _disposed = true;
+        if (_faulted) _json.Reset(Stream.Null);
+        await _json.DisposeAsync().ConfigureAwait(false);
     }
 
     /// <summary>Writes and flushes a terminal item, including every census and fidelity row, before returning.</summary>
@@ -91,7 +102,10 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
             _faulted = true;
             throw;
         }
-        finally { _writing = false; }
+        finally
+        {
+            _writing = false;
+        }
     }
 
     /// <summary>Closes the item array and flushes the final accounting using an independent, uncanceled write.</summary>
@@ -125,18 +139,10 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
             _faulted = true;
             throw;
         }
-        finally { _writing = false; }
-    }
-
-    /// <summary>Releases the JSON buffer; failed reports discard pending bytes without retrying the borrowed stream.</summary>
-    /// <returns>Completion of the writer's remaining buffered output.</returns>
-    public async ValueTask DisposeAsync()
-    {
-        if (_disposed) return;
-        if (_writing) throw new InvalidOperationException("A report write must finish before disposal.");
-        _disposed = true;
-        if (_faulted) _json.Reset(Stream.Null);
-        await _json.DisposeAsync().ConfigureAwait(false);
+        finally
+        {
+            _writing = false;
+        }
     }
 
     /// <summary>Rejects concurrent, completed, faulted, or disposed writes before altering JSON state.</summary>
@@ -181,6 +187,7 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
             _json.WriteEndObject();
             if (_json.BytesPending >= FlushThresholdBytes) _json.Flush();
         }
+
         _json.WriteEndArray();
     }
 
@@ -197,7 +204,12 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
     /// <summary>Streams the independent census and its classifications with bounded intermediate JSON buffering.</summary>
     private async ValueTask WriteCoverageAsync(ModelSourceCoverage? coverage, ModelCoverageSummary? summary)
     {
-        if (coverage is null && summary is null) { _json.WriteNull("coverage"); return; }
+        if (coverage is null && summary is null)
+        {
+            _json.WriteNull("coverage");
+            return;
+        }
+
         var counts = coverage is null ? summary! : new ModelCoverageSummary(coverage);
         _json.WriteStartObject("coverage");
         _json.WriteNumber("total", counts.Total);
@@ -223,6 +235,7 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
                 _json.WriteEndObject();
                 await FlushBoundedAsync().ConfigureAwait(false);
             }
+
             _json.WriteEndArray();
             _json.WriteStartArray("classifications");
             foreach (var row in coverage.Classifications)
@@ -234,15 +247,22 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
                 _json.WriteEndObject();
                 await FlushBoundedAsync().ConfigureAwait(false);
             }
+
             _json.WriteEndArray();
         }
+
         _json.WriteEndObject();
     }
 
     /// <summary>Streams every exact indexed feature target, pending classification and numerical bound.</summary>
     private async ValueTask WriteFidelityAsync(ModelFidelityReport? fidelity, ModelFidelitySummary? summary)
     {
-        if (fidelity is null && summary is null) { _json.WriteNull("fidelity"); return; }
+        if (fidelity is null && summary is null)
+        {
+            _json.WriteNull("fidelity");
+            return;
+        }
+
         var counts = fidelity is null ? summary! : new ModelFidelitySummary(fidelity);
         _json.WriteStartObject("fidelity");
         _json.WriteNumber("total", counts.Total);
@@ -272,15 +292,22 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
                 _json.WriteEndObject();
                 await FlushBoundedAsync().ConfigureAwait(false);
             }
+
             _json.WriteEndArray();
         }
+
         _json.WriteEndObject();
     }
 
     /// <summary>Writes established approximation evidence without treating unknown measurements as zero.</summary>
     private void WriteBounds(ModelFidelityBounds? bounds)
     {
-        if (bounds is null) { _json.WriteNull("bounds"); return; }
+        if (bounds is null)
+        {
+            _json.WriteNull("bounds");
+            return;
+        }
+
         _json.WriteStartObject("bounds");
         _json.WriteString("domain", bounds.Domain);
         _json.WriteString("unit", bounds.Unit);
@@ -294,7 +321,12 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
     /// <summary>Writes admission assumptions and observed memory counters with explicit unknown values.</summary>
     private void WriteMemory(ModelMemoryUsage? memory)
     {
-        if (memory is null) { _json.WriteNull("memory"); return; }
+        if (memory is null)
+        {
+            _json.WriteNull("memory");
+            return;
+        }
+
         _json.WriteStartObject("memory");
         _json.WriteStartObject("estimate");
         _json.WriteNumber("sourceBytes", memory.Estimate.SourceBytes);
@@ -312,7 +344,12 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
     /// <summary>Writes external process and job counters without conflating them with host memory.</summary>
     private void WriteWriterMemory(ModelWriterMemoryUsage? memory)
     {
-        if (memory is null) { _json.WriteNull("writerMemory"); return; }
+        if (memory is null)
+        {
+            _json.WriteNull("writerMemory");
+            return;
+        }
+
         _json.WriteStartObject("writerMemory");
         WriteNullableNumber("peakPrivateBytes", memory.PeakPrivateBytes);
         WriteNullableNumber("peakWorkingSetBytes", memory.PeakWorkingSetBytes);
@@ -329,6 +366,10 @@ internal sealed class ModelConvertReportWriter : IAsyncDisposable
     }
 
     /// <summary>Flushes after a bounded row threshold instead of accumulating an entire large feature table.</summary>
-    private ValueTask FlushBoundedAsync() => _json.BytesPending >= FlushThresholdBytes
-        ? new ValueTask(_json.FlushAsync()) : ValueTask.CompletedTask;
+    private ValueTask FlushBoundedAsync()
+    {
+        return _json.BytesPending >= FlushThresholdBytes
+            ? new ValueTask(_json.FlushAsync())
+            : ValueTask.CompletedTask;
+    }
 }

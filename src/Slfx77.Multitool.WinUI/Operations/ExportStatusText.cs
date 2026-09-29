@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Documents;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Operations;
@@ -9,10 +10,10 @@ namespace Slfx77.Multitool.WinUI.Operations;
 /// <typeparam name="TInput">The application's captured input and output plan.</typeparam>
 /// <typeparam name="TResult">The application's unchanged per-item result.</typeparam>
 /// <remarks>
-/// Delegates run on the controls' UI thread, only for the admission that still owns presentation.
-/// They return immutable text which the existing localization controller resolves again on language changes;
-/// language changes do not rerun these delegates or export processing. Delegate failures are retained as
-/// native presentation failures without discarding the operation result or a failed input owner.
+///     Delegates run on the controls' UI thread, only for the admission that still owns presentation.
+///     They return immutable text which the existing localization controller resolves again on language changes;
+///     language changes do not rerun these delegates or export processing. Delegate failures are retained as
+///     native presentation failures without discarding the operation result or a failed input owner.
 /// </remarks>
 public sealed class ExportStatusText<TInput, TResult>
 {
@@ -41,9 +42,14 @@ public sealed class ExportStatusText<TInput, TResult>
     /// <summary>Gets the final caption factory, which can preserve application-specific per-item errors.</summary>
     public Func<OperationJobResult<TInput, TResult>, int, DocumentText> Terminal { get; }
 
-    /// <summary>Resolves these captions from Shared's resources using the existing window's culture and pseudo-localization state.</summary>
-    /// <remarks>False by default so application-owned captions retain their original catalog. The choice applies
-    /// to nested resource messages as well; raw input names and diagnostic text remain untranslated.</remarks>
+    /// <summary>
+    ///     Resolves these captions from Shared's resources using the existing window's culture and pseudo-localization
+    ///     state.
+    /// </summary>
+    /// <remarks>
+    ///     False by default so application-owned captions retain their original catalog. The choice applies
+    ///     to nested resource messages as well; raw input names and diagnostic text remain untranslated.
+    /// </remarks>
     public bool UseSharedCatalog { get; init; }
 
     /// <summary>Captures only immutable text and its catalog choice for live display updates after admission.</summary>

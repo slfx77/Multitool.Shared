@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Converts original straight RGBA into one selected premultiplied BGRA display buffer.</summary>
-/// <remarks>Channel inspection never changes source pixels or export behavior. Each call owns exactly
-/// one equally sized output; no channel variants or complete source copies are cached here.</remarks>
+/// <remarks>
+///     Channel inspection never changes source pixels or export behavior. Each call owns exactly
+///     one equally sized output; no channel variants or complete source copies are cached here.
+/// </remarks>
 public static class ImageChannelConverter
 {
     /// <summary>Shows original transparency, opaque RGB or one opaque grayscale component.</summary>
@@ -49,8 +52,10 @@ public static class ImageChannelConverter
                 result[offset + 1] = value;
                 result[offset + 2] = value;
             }
+
             result[offset + 3] = byte.MaxValue;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return result;
     }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 
@@ -15,19 +16,25 @@ internal static class BlendAnimationPropertyAdmission
     {
         if (target.Kind == ScenePropertyKind.NodeVisibility) return null;
         if (target.Kind == ScenePropertyKind.MaterialAmbientColor)
-            return "Ambient-color animation requires a native source-lighting implementation; preserving metadata alone is not playback.";
+            return
+                "Ambient-color animation requires a native source-lighting implementation; preserving metadata alone is not playback.";
         var material = document.Materials[target.Index];
         if (target.LayerIndex >= 0 && material.Layers[target.LayerIndex].Role == SceneTextureLayerRole.Transmission &&
             BlendTransmission.Limitation(material) is { } transmissionFailure)
             return transmissionFailure;
         if (target.Kind == ScenePropertyKind.MaterialSpecularColor &&
-            (material.Unlit || (material.Source?.LightingModel ?? material.LightingModel) == SceneLightingModel.Lambert))
+            (material.Unlit || (material.Source?.LightingModel ?? material.LightingModel) ==
+                SceneLightingModel.Lambert))
             return "Specular-color animation requires a lit material graph with an implemented specular response.";
-        if (target.Kind == ScenePropertyKind.MaterialSpecularColor && material.RenderState?.Blend is { Enabled: true } blend &&
-            BlendGraphCompiler.Compile(blend) is { Class: BlendGraphClass.Affine } recipe && !BlendAdmission.DrawsLitClosure(recipe))
-            return "Specular-color animation requires a blend the importer draws through the lit closure; this blend draws the unlit color, which has no specular response.";
+        if (target.Kind == ScenePropertyKind.MaterialSpecularColor &&
+            material.RenderState?.Blend is { Enabled: true } blend &&
+            BlendGraphCompiler.Compile(blend) is { Class: BlendGraphClass.Affine } recipe &&
+            !BlendAdmission.DrawsLitClosure(recipe))
+            return
+                "Specular-color animation requires a blend the importer draws through the lit closure; this blend draws the unlit color, which has no specular response.";
         if (target.LayerIndex >= 0 && material.Layers[target.LayerIndex].Role is
-            SceneTextureLayerRole.Parallax or SceneTextureLayerRole.Environment or SceneTextureLayerRole.EnvironmentMask)
+                SceneTextureLayerRole.Parallax or SceneTextureLayerRole.Environment
+                or SceneTextureLayerRole.EnvironmentMask)
             return "This animated texture-layer role has no wired native Blender sampling implementation.";
         return null;
     }
@@ -50,11 +57,13 @@ internal static class BlendAnimationPropertyAdmission
             var slot = (linear ? 2 : 0) + (encoding == SceneColorEncoding.UnsignedByteNormalized ? 1 : 0);
             masks[material] |= 1 << slot;
         }
+
         for (var material = 0; material < masks.Length; material++)
         {
             token.ThrowIfCancellationRequested();
             masks[material] = Math.Max(1, BitOperations.PopCount((uint)masks[material]));
         }
+
         return masks;
     }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -35,11 +36,13 @@ public static class NativeSceneAnimationAdmission
                     case ScenePropertyKind.MaterialEmissiveColor:
                     case ScenePropertyKind.MaterialEmissiveStrength:
                         if (material.Unlit)
-                            throw new NotSupportedException("Native property animation cannot add emission to the unlit shader profile.");
+                            throw new NotSupportedException(
+                                "Native property animation cannot add emission to the unlit shader profile.");
                         break;
                     case ScenePropertyKind.MaterialSpecularColor:
                         if (material.Unlit || material.LightingModel != SceneLightingModel.MetallicRoughness)
-                            throw new NotSupportedException("Native specular property animation requires the metallic-roughness shader profile.");
+                            throw new NotSupportedException(
+                                "Native specular property animation requires the metallic-roughness shader profile.");
                         break;
                     case ScenePropertyKind.LayerOffsetU:
                     case ScenePropertyKind.LayerOffsetV:
@@ -47,7 +50,8 @@ public static class NativeSceneAnimationAdmission
                     case ScenePropertyKind.LayerScaleV:
                     case ScenePropertyKind.LayerRotation:
                         if ((uint)track.Target.LayerIndex >= (uint)material.Layers.Count)
-                            throw new InvalidDataException("A native property track addresses an absent texture-layer occurrence.");
+                            throw new InvalidDataException(
+                                "A native property track addresses an absent texture-layer occurrence.");
                         SceneAnimatedMaterialSource.Validate(material, track.Target.Index);
                         break;
                     default:

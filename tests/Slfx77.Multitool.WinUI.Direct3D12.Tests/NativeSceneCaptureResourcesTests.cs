@@ -8,7 +8,9 @@ public sealed class NativeSceneCaptureResourcesTests
 {
     private static readonly string[] RetiredOrder = ["proof", "readback", "renderer", "source"];
     private static readonly string[] PartialOrder = ["proof", "readback", "sibling"];
-    private static readonly string[] RetriedOrder = ["proof", "readback", "sibling", "readback", "target", "renderer", "source"];
+
+    private static readonly string[] RetriedOrder =
+        ["proof", "readback", "sibling", "readback", "target", "renderer", "source"];
 
     /// <summary>An uncertain fence retains both native readers and source until a later proof succeeds.</summary>
     [Fact]
@@ -102,7 +104,7 @@ public sealed class NativeSceneCaptureResourcesTests
         var resources = new NativeSceneCaptureResources(source);
         resources.ReleaseNative(() => throw new InvalidOperationException("There are no native readers."));
 
-        Task release = resources.ReleaseSourceAsync();
+        var release = resources.ReleaseSourceAsync();
         Assert.Same(release, resources.ReleaseSourceAsync());
         Assert.False(release.IsCompleted);
         Assert.Equal(1, source.AsyncReleaseCount);
@@ -123,12 +125,12 @@ public sealed class NativeSceneCaptureResourcesTests
         var source = new NativeSceneCaptureResourceProbe(releaseAsync: () => new ValueTask(completion.Task));
         var resources = new NativeSceneCaptureResources(source);
         resources.ReleaseNative(() => throw new InvalidOperationException("There are no native readers."));
-        Task release = resources.ReleaseSourceAsync();
+        var release = resources.ReleaseSourceAsync();
         var failure = new InvalidOperationException("Source disposal failed after partial cleanup.");
 
         completion.SetException(failure);
         Assert.Same(failure, await Assert.ThrowsAsync<InvalidOperationException>(() => release));
-        Task retry = resources.ReleaseSourceAsync();
+        var retry = resources.ReleaseSourceAsync();
 
         Assert.Same(release, retry);
         Assert.Same(failure, await Assert.ThrowsAsync<InvalidOperationException>(() => retry));

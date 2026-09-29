@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
 
@@ -28,7 +29,8 @@ public sealed class ModelBlendPackagePreflightTests
             writer.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken).AsTask());
         Assert.Contains("SavedSetting", lookupError.Message, StringComparison.Ordinal);
 
-        var environment = ModelBlendWriter.PreflightPackage(options.WriterOptions, TestContext.Current.CancellationToken);
+        var environment =
+            ModelBlendWriter.PreflightPackage(options.WriterOptions, TestContext.Current.CancellationToken);
         Assert.Equal("blend", environment.Format);
         Assert.True(environment.RequiresExecutable);
         Assert.Null(environment.ExecutablePath);
@@ -41,7 +43,8 @@ public sealed class ModelBlendPackagePreflightTests
             ModelBlendWriter.PreflightPackage(options.WriterOptions, TestContext.Current.CancellationToken), options,
             TestContext.Current.CancellationToken);
         using var first = await BlendTestPackage.WriteAsync(firstPlan, Path.Combine(tree.OutputDirectory, "first.zip"));
-        using var second = await BlendTestPackage.WriteAsync(secondPlan, Path.Combine(tree.OutputDirectory, "second.zip"));
+        using var second =
+            await BlendTestPackage.WriteAsync(secondPlan, Path.Combine(tree.OutputDirectory, "second.zip"));
 
         Assert.Equal(first.Bytes, second.Bytes);
         Assert.Equal(2, first.Root.GetProperty("packageVersion").GetInt32());
@@ -106,7 +109,8 @@ public sealed class ModelBlendPackagePreflightTests
         cancellation.Cancel();
 
         var error = Assert.Throws<OperationCanceledException>(() =>
-            ModelBlendWriter.PreflightPackage(new Dictionary<string, string>(StringComparer.Ordinal), cancellation.Token));
+            ModelBlendWriter.PreflightPackage(new Dictionary<string, string>(StringComparer.Ordinal),
+                cancellation.Token));
 
         Assert.Equal(cancellation.Token, error.CancellationToken);
     }
@@ -118,7 +122,8 @@ public sealed class ModelBlendPackagePreflightTests
         using var tree = new BlendTestTree();
         var writer = new ModelBlendWriter(tree.Settings);
         var options = BlendTestWriter.Options();
-        var environment = ModelBlendWriter.PreflightPackage(options.WriterOptions, TestContext.Current.CancellationToken);
+        var environment =
+            ModelBlendWriter.PreflightPackage(options.WriterOptions, TestContext.Current.CancellationToken);
         var plan = writer.Plan(BlendTestScenes.Minimal(), environment, options, TestContext.Current.CancellationToken);
         var output = Path.Combine(tree.Root, "uncreated", "model.blend");
         var progress = new BlendTestProgress(_ => throw new InvalidOperationException("Output preparation started."));

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -25,9 +26,12 @@ public sealed class ModelGltfPrimitiveAdmissionTests
         Assert.Null(geometry.Limitation);
         Assert.Null(primitive.Limitation);
         Assert.Equal(geometry.Fidelity, primitive.Fidelity);
-        Assert.Equal(ModelGltfGeometry.Plan(source, target, 1, TestContext.Current.CancellationToken), geometry.Fidelity);
-        Assert.Equal(ModelGltfPrimitives.Plan(source, target, 1, TestContext.Current.CancellationToken), primitive.Fidelity);
-        var normals = Assert.Single(primitive.Fidelity, row => row.Target == target && row.FeatureId == "geometry/normals");
+        Assert.Equal(ModelGltfGeometry.Plan(source, target, 1, TestContext.Current.CancellationToken),
+            geometry.Fidelity);
+        Assert.Equal(ModelGltfPrimitives.Plan(source, target, 1, TestContext.Current.CancellationToken),
+            primitive.Fidelity);
+        var normals = Assert.Single(primitive.Fidelity,
+            row => row.Target == target && row.FeatureId == "geometry/normals");
         Assert.Equal(ModelFidelityOutcome.Degraded, normals.Outcome);
         Assert.Equal("geometry.zero-normals-reconstructed", normals.ReasonCode);
         Assert.Null(normals.Bounds);
@@ -52,6 +56,7 @@ public sealed class ModelGltfPrimitiveAdmissionTests
             case "opposing": indices = [0, 1, 2, 0, 2, 1]; break;
             default: throw new ArgumentOutOfRangeException(nameof(kind));
         }
+
         vertices = vertices.Append(new SceneVertex(Vector3.Zero, Vector3.Zero, Vector4.One, Vector2.One)).ToArray();
         var source = new ScenePrimitive("unrecoverable", vertices, indices);
         var target = new SceneElementRef(SceneElementKind.Primitive, 4, 2);
@@ -66,13 +71,16 @@ public sealed class ModelGltfPrimitiveAdmissionTests
         Assert.Equal(geometry.Limitation, primitive.Limitation);
         Assert.Equal(geometry.Fidelity, primitive.Fidelity);
         Assert.Contains(primitive.Fidelity, row => row.Target == target && row.FeatureId == "geometry/normals" &&
-            row.Outcome == ModelFidelityOutcome.Degraded);
+                                                   row.Outcome == ModelFidelityOutcome.Degraded);
         Assert.Throws<InvalidDataException>(() => ModelGltfPrimitives.Apply(source, target, 1, token));
         Assert.Equal(vertices, source.Vertices);
         Assert.Equal(indices, source.Indices);
     }
 
-    /// <summary>Rounded authored tangents are admitted with the same measured evidence and repaired domain used by composed application.</summary>
+    /// <summary>
+    ///     Rounded authored tangents are admitted with the same measured evidence and repaired domain used by composed
+    ///     application.
+    /// </summary>
     [Fact]
     public void RoundedTangentsAreSupportedWithMatchingMeasuredEvidence()
     {
@@ -92,7 +100,8 @@ public sealed class ModelGltfPrimitiveAdmissionTests
         Assert.Null(primitive.Limitation);
         Assert.Equal(geometry.Fidelity, primitive.Fidelity);
         Assert.Equal(primitive.Fidelity, applied.Fidelity);
-        var row = Assert.Single(primitive.Fidelity, value => value.Target == target && value.FeatureId == "geometry/tangents");
+        var row = Assert.Single(primitive.Fidelity,
+            value => value.Target == target && value.FeatureId == "geometry/tangents");
         Assert.Equal(ModelFidelityOutcome.Approximated, row.Outcome);
         Assert.Equal("geometry.tangents-normalized", row.ReasonCode);
         Assert.True(row.Bounds!.IsWithinLimit);
@@ -104,13 +113,16 @@ public sealed class ModelGltfPrimitiveAdmissionTests
         Assert.Equal(values, source.Tangents!.Values);
     }
 
-    /// <summary>Unknown selected color interpretation blocks composed admission while valid geometry remains independently supported.</summary>
+    /// <summary>
+    ///     Unknown selected color interpretation blocks composed admission while valid geometry remains independently
+    ///     supported.
+    /// </summary>
     [Fact]
     public void UnknownPrimaryColorCannotHideBehindSupportedGeometry()
     {
         var stream = new SceneAttributeStream("color", "reader-primary", SceneAttributeDomain.Vertex,
-            SceneAttributeComponentType.UInt8, 4, 3, Enumerable.Repeat((byte)128, 12).ToArray(), normalized: true,
-            colorSpace: SceneColorSpace.Unknown, colorSpaceProvenance: SceneValueProvenance.Unknown);
+            SceneAttributeComponentType.UInt8, 4, 3, Enumerable.Repeat((byte)128, 12).ToArray(), true,
+            SceneColorSpace.Unknown, SceneValueProvenance.Unknown);
         var source = new ScenePrimitive("color", Vertices(Vector3.UnitZ), [0, 1, 2])
             { Attributes = [stream], PrimaryColorAttributeIndex = 0 };
         var target = new SceneElementRef(SceneElementKind.Primitive, 4, 2);
@@ -123,7 +135,8 @@ public sealed class ModelGltfPrimitiveAdmissionTests
         Assert.False(primitive.IsSupported);
         Assert.NotNull(primitive.Limitation);
         Assert.Contains("vertex-color", primitive.Limitation, StringComparison.Ordinal);
-        Assert.Equal(ModelGltfPrimitives.Plan(source, target, 1, TestContext.Current.CancellationToken), primitive.Fidelity);
+        Assert.Equal(ModelGltfPrimitives.Plan(source, target, 1, TestContext.Current.CancellationToken),
+            primitive.Fidelity);
         var colors = ModelGltfVertexColors.Plan(source, 4, 2, TestContext.Current.CancellationToken);
         Assert.False(colors.IsSupported);
         Assert.Equal(geometry.Fidelity.Concat(colors.Fidelity), primitive.Fidelity);
@@ -135,7 +148,13 @@ public sealed class ModelGltfPrimitiveAdmissionTests
     /// <summary>Creates a triangle with controlled normal direction and unchanged legacy color placeholders.</summary>
     /// <param name="normal">The direction being admitted independently of color interpretation.</param>
     /// <returns>A caller-owned vertex array.</returns>
-    private static SceneVertex[] Vertices(Vector3 normal) =>
-        [new(Vector3.Zero, normal, Vector4.One, Vector2.Zero), new(Vector3.UnitX, normal, Vector4.One, Vector2.UnitX),
-            new(Vector3.UnitY, normal, Vector4.One, Vector2.UnitY)];
+    private static SceneVertex[] Vertices(Vector3 normal)
+    {
+        return
+        [
+            new(Vector3.Zero, normal, Vector4.One, Vector2.Zero),
+            new(Vector3.UnitX, normal, Vector4.One, Vector2.UnitX),
+            new(Vector3.UnitY, normal, Vector4.One, Vector2.UnitY)
+        ];
+    }
 }

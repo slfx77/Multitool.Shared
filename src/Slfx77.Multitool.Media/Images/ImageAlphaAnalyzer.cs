@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Runtime.InteropServices;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
@@ -6,9 +7,11 @@ using SixLabors.ImageSharp.PixelFormats;
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Measures root-frame or borrowed RGBA transparency through one cancellable pixel scan.</summary>
-/// <remarks>Encoded analysis retains the existing complete ImageSharp decode, including later-frame
-/// validation and metadata. Only root-frame pixels contribute alpha facts; this is not an all-frame
-/// animation summary. No caller-owned bytes are modified and no extra decoded-frame array is created.</remarks>
+/// <remarks>
+///     Encoded analysis retains the existing complete ImageSharp decode, including later-frame
+///     validation and metadata. Only root-frame pixels contribute alpha facts; this is not an all-frame
+///     animation summary. No caller-owned bytes are modified and no extra decoded-frame array is created.
+/// </remarks>
 public static class ImageAlphaAnalyzer
 {
     /// <summary>Measures any nonopaque and intermediate alpha values in borrowed straight RGBA pixels.</summary>
@@ -32,6 +35,7 @@ public static class ImageAlphaAnalyzer
             any = true;
             soft = alpha != 0;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new ImageAlphaFacts(any, soft);
     }
@@ -47,7 +51,7 @@ public static class ImageAlphaAnalyzer
     {
         ArgumentNullException.ThrowIfNull(encoded);
         cancellationToken.ThrowIfCancellationRequested();
-        using var source = new MemoryStream(encoded, writable: false);
+        using var source = new MemoryStream(encoded, false);
         return AnalyzeEncoded(source, cancellationToken);
     }
 

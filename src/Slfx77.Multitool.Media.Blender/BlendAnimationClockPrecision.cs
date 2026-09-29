@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -20,14 +21,16 @@ internal static class BlendAnimationClockPrecision
     {
         token.ThrowIfCancellationRequested();
         if (curve.Property == "Rotation")
-            return new(.1, "normalized quaternion orientation", "degrees", 1, false, false, RotationPrior(curve, token));
+            return new SceneClockPrecision(.1, "normalized quaternion orientation", "degrees", 1, false, false,
+                RotationPrior(curve, token));
 
         var error = 0d;
         if (curve.Spline is { } spline) error = SceneBSplineComponentConversion.Analyze(spline, token).Error;
         else if (curve.Interpolation is SceneInterpolation.Hermite or SceneInterpolation.Tbc &&
-            !SceneSourceTangentBounds.TryError(curve.Times, curve.Values, curve.Width, curve.Interpolation,
-                curve.TbcParameters, curve.TbcEndpoints, false, out error, out _, token))
-            throw new NotSupportedException("The original source tangents cannot be certified before Blender clock retiming.");
+                 !SceneSourceTangentBounds.TryError(curve.Times, curve.Values, curve.Width, curve.Interpolation,
+                     curve.TbcParameters, curve.TbcEndpoints, false, out error, out _, token))
+            throw new NotSupportedException(
+                "The original source tangents cannot be certified before Blender clock retiming.");
         // Use one fixed denominator for both certificates. Key values are contained in their analytic control hull;
         // tangents are not values and must not enlarge this denominator simply because their units are per second.
         var magnitude = 1d;
@@ -37,11 +40,14 @@ internal static class BlendAnimationClockPrecision
         {
             token.ThrowIfCancellationRequested();
             for (var component = 0; component < curve.Width; component++)
-                magnitude = Math.Max(magnitude, Math.Abs((double)values[key * parts * curve.Width + valueOffset + component]));
+                magnitude = Math.Max(magnitude,
+                    Math.Abs((double)values[key * parts * curve.Width + valueOffset + component]));
         }
+
         var factor = Math.BitIncrement(1 / magnitude);
         var prior = error > 0 ? Math.BitIncrement(error * factor) : 0;
-        return new(.000001, "local components / max(1, lowered source key magnitude)", "ratio", factor, false, false, prior);
+        return new SceneClockPrecision(.000001, "local components / max(1, lowered source key magnitude)", "ratio",
+            factor, false, false, prior);
     }
 
     /// <summary>Reuses the source interpolation's continuous angular certificate, preserving each distinct arithmetic model.</summary>
@@ -52,12 +58,15 @@ internal static class BlendAnimationClockPrecision
             var analysis = SceneBSplineComponentConversion.Analyze(spline, token);
             return SceneQuaternionBSplineAdmission.Analyze(spline, analysis.Error, token).MaximumAngularErrorDegrees;
         }
+
         if (BlendAnimationGamebryoSquadCurves.IsSquad(curve))
             return BlendAnimationGamebryoSquadCurves.Analyze(curve, token).MaximumErrorDegrees;
         if (BlendAnimationGamebryoCurves.IsGamebryo(curve))
-            return SceneGamebryoComponentConversion.Analyze(BlendAnimationGamebryoCurves.SourceTrack(curve), token).MaximumAngularErrorDegrees;
+            return SceneGamebryoComponentConversion.Analyze(BlendAnimationGamebryoCurves.SourceTrack(curve), token)
+                .MaximumAngularErrorDegrees;
         if (BlendAnimationQuaternionCurves.IsPolynomial(curve))
-            return SceneQuaternionPolynomialAdmission.Analyze(curve.Times, curve.Values, curve.Interpolation, token).MaximumAngularErrorDegrees;
+            return SceneQuaternionPolynomialAdmission.Analyze(curve.Times, curve.Values, curve.Interpolation, token)
+                .MaximumAngularErrorDegrees;
         return SceneQuaternionComponentConversion.Analyze(curve.Times, curve.Values, curve.Interpolation, token);
     }
 }

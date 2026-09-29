@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: 0BSD
+
+using System.Text;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Models.Sources;
 using Slfx77.Multitool.Media.Blender.Operations;
@@ -9,7 +11,10 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Checks real package publication through tiny source reads and an injected deterministic memory observer.</summary>
 public sealed class ModelPackageOperationTests
 {
-    /// <summary>One conversion-purpose read produces a real ZIP before stream/cache retirement, preserving exact read dependencies.</summary>
+    /// <summary>
+    ///     One conversion-purpose read produces a real ZIP before stream/cache retirement, preserving exact read
+    ///     dependencies.
+    /// </summary>
     [Fact]
     public async Task PackageReadsOnceWithConversionPurposeAndRetiresInOrder()
     {
@@ -41,7 +46,8 @@ public sealed class ModelPackageOperationTests
         var progress = new List<ModelWriteProgress>();
         var request = new ModelPackageRequest(input, output,
             _ => cache = new ModelPackageTestCache(source.Events), Estimate,
-            nativeDetail: ModelNativeDetail.Full, appOptions: new Dictionary<string, string> { ["variant"] = "original" },
+            nativeDetail: ModelNativeDetail.Full,
+            appOptions: new Dictionary<string, string> { ["variant"] = "original" },
             companionResolver: companions, progress: new BlendTestProgress(value =>
             {
                 progress.Add(value);
@@ -95,12 +101,13 @@ public sealed class ModelPackageOperationTests
         var output = Path.Combine(tree.OutputDirectory, "result.zip");
         await File.WriteAllTextAsync(output, "existing", TestContext.Current.CancellationToken);
         var reader = new ModelPackageTestReader();
-        var operation = new ModelPackageOperation(new([reader]), new ModelMemoryGate(
-            () => throw new InvalidOperationException("Skipped inputs must not observe memory.")));
+        var operation = new ModelPackageOperation(new ModelSourceRegistry([reader]),
+            new ModelMemoryGate(() => throw new InvalidOperationException("Skipped inputs must not observe memory.")));
         var request = new ModelPackageRequest(input, output,
             _ => throw new InvalidOperationException("Skipped inputs must not create a cache."),
             _ => throw new InvalidOperationException("Skipped inputs must not estimate memory."),
-            progress: new BlendTestProgress(_ => throw new InvalidOperationException("Skipped inputs have no package progress.")));
+            progress: new BlendTestProgress(_ =>
+                throw new InvalidOperationException("Skipped inputs have no package progress.")));
 
         var result = await operation.ExecuteAsync(request, TestContext.Current.CancellationToken);
 
@@ -125,7 +132,7 @@ public sealed class ModelPackageOperationTests
         var output = Path.Combine(tree.OutputDirectory, "result.zip");
         await File.WriteAllTextAsync(output, "previous", TestContext.Current.CancellationToken);
 
-        var result = await Operation(new()).ExecuteAsync(Request(source, input, output, overwrite: true),
+        var result = await Operation(new ModelPackageTestReader()).ExecuteAsync(Request(source, input, output, true),
             TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
@@ -150,7 +157,8 @@ public sealed class ModelPackageOperationTests
         await File.WriteAllTextAsync(competing, "competing-writer", TestContext.Current.CancellationToken);
         var progress = new BlendTestProgress(_ => File.Move(competing, output));
 
-        var result = await Operation(new()).ExecuteAsync(Request(source, input, output, overwrite, progress),
+        var result = await Operation(new ModelPackageTestReader()).ExecuteAsync(
+            Request(source, input, output, overwrite, progress),
             TestContext.Current.CancellationToken);
 
         Assert.Equal(overwrite ? ModelItemOutcome.Converted : ModelItemOutcome.Skipped, result.Outcome);
@@ -164,8 +172,10 @@ public sealed class ModelPackageOperationTests
         {
             Assert.Equal("appeared during run", result.Reason);
             Assert.Equal(0, result.BytesWritten);
-            Assert.Equal("competing-writer", await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken));
+            Assert.Equal("competing-writer",
+                await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken));
         }
+
         Assert.Equal([output], Directory.GetFiles(tree.OutputDirectory));
         Assert.All(source.Streams, stream => Assert.False(stream.CanRead));
     }
@@ -184,14 +194,20 @@ public sealed class ModelPackageOperationTests
         var output = Path.Combine(tree.OutputDirectory, "result.zip");
         if (existing) await File.WriteAllTextAsync(output, "previous", TestContext.Current.CancellationToken);
         var progressCalls = 0;
-        var progress = new BlendTestProgress(_ => { progressCalls++; cancellation.Cancel(); });
+        var progress = new BlendTestProgress(_ =>
+        {
+            progressCalls++;
+            cancellation.Cancel();
+        });
 
-        var result = await Operation(new()).ExecuteAsync(Request(source, input, output, existing, progress), cancellation.Token);
+        var result = await Operation(new ModelPackageTestReader())
+            .ExecuteAsync(Request(source, input, output, existing, progress), cancellation.Token);
 
         Assert.Equal(ModelItemOutcome.Canceled, result.Outcome);
         Assert.Equal(130, result.ExitCode);
         Assert.Equal(1, progressCalls);
-        if (existing) Assert.Equal("previous", await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken));
+        if (existing)
+            Assert.Equal("previous", await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken));
         Assert.Equal(existing ? new[] { output } : [], Directory.GetFiles(tree.OutputDirectory));
         Assert.Null(result.UnretiredInput);
         Assert.Null(result.UnretiredCache);
@@ -217,7 +233,7 @@ public sealed class ModelPackageOperationTests
                 }
             }, Estimate);
 
-        var result = await Operation(new()).ExecuteAsync(request, cancellation.Token);
+        var result = await Operation(new ModelPackageTestReader()).ExecuteAsync(request, cancellation.Token);
 
         Assert.True(cancellation.IsCancellationRequested);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
@@ -232,14 +248,17 @@ public sealed class ModelPackageOperationTests
     public async Task CleanupFailuresRetainPublishedPackageAndFailedHandles()
     {
         using var tree = new BlendTestTree();
-        await using var source = new ModelPackageTestSource { FullInputDisposeFailure = new IOException("input retirement failed") };
+        await using var source = new ModelPackageTestSource
+            { FullInputDisposeFailure = new IOException("input retirement failed") };
         var input = Input(tree, source);
         var output = Path.Combine(tree.OutputDirectory, "result.zip");
         ModelPackageTestCache? cache = null;
         var request = new ModelPackageRequest(input, output,
-            _ => cache = new ModelPackageTestCache(source.Events) { DisposeFailure = new IOException("cache retirement failed") }, Estimate);
+            _ => cache = new ModelPackageTestCache(source.Events)
+                { DisposeFailure = new IOException("cache retirement failed") }, Estimate);
 
-        var result = await Operation(new()).ExecuteAsync(request, TestContext.Current.CancellationToken);
+        var result = await Operation(new ModelPackageTestReader())
+            .ExecuteAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         Assert.Equal(1, result.ExitCode);
@@ -268,9 +287,11 @@ public sealed class ModelPackageOperationTests
         await using var source = new ModelPackageTestSource();
         var input = Input(tree, source);
         var output = Path.Combine(tree.OutputDirectory, "result.zip");
-        var reader = new ModelPackageTestReader { OnRead = (_, _, _) => throw new InvalidDataException("broken fixture") };
+        var reader = new ModelPackageTestReader
+            { OnRead = (_, _, _) => throw new InvalidDataException("broken fixture") };
 
-        var result = await Operation(reader).ExecuteAsync(Request(source, input, output), TestContext.Current.CancellationToken);
+        var result = await Operation(reader)
+            .ExecuteAsync(Request(source, input, output), TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelItemOutcome.Failed, result.Outcome);
         Assert.Equal(1, result.ExitCode);
@@ -292,12 +313,12 @@ public sealed class ModelPackageOperationTests
     {
         using var tree = new BlendTestTree();
         await using var source = new ModelPackageTestSource();
-        var item = source.Add(bytes: System.Text.Encoding.ASCII.GetBytes(signature));
+        var item = source.Add(bytes: Encoding.ASCII.GetBytes(signature));
         var input = ModelInputItem.File(item, Path.Combine(tree.Root, "input.nif"));
         var output = Path.Combine(tree.OutputDirectory, "result.zip");
         var reader = new ModelPackageTestReader();
-        var operation = new ModelPackageOperation(new([reader]), new ModelMemoryGate(
-            () => throw new InvalidOperationException("Rejected content cannot observe memory.")));
+        var operation = new ModelPackageOperation(new ModelSourceRegistry([reader]),
+            new ModelMemoryGate(() => throw new InvalidOperationException("Rejected content cannot observe memory.")));
         var request = new ModelPackageRequest(input, output,
             _ => throw new InvalidOperationException("Rejected content cannot create a cache."),
             _ => throw new InvalidOperationException("Rejected content cannot estimate memory."));
@@ -321,9 +342,11 @@ public sealed class ModelPackageOperationTests
         var reader = new ModelPackageTestReader();
         var operation = Operation(reader);
         var cache = new ModelPackageTestCache(source.Events);
-        var first = await operation.ExecuteAsync(new(input, Path.Combine(tree.OutputDirectory, "first.zip"), _ => cache, Estimate),
+        var first = await operation.ExecuteAsync(
+            new ModelPackageRequest(input, Path.Combine(tree.OutputDirectory, "first.zip"), _ => cache, Estimate),
             TestContext.Current.CancellationToken);
-        var second = await operation.ExecuteAsync(new(input, Path.Combine(tree.OutputDirectory, "second.zip"), _ => cache, Estimate),
+        var second = await operation.ExecuteAsync(
+            new ModelPackageRequest(input, Path.Combine(tree.OutputDirectory, "second.zip"), _ => cache, Estimate),
             TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelItemOutcome.Converted, first.Outcome);
@@ -335,7 +358,8 @@ public sealed class ModelPackageOperationTests
         Assert.Equal(3, source.Opened.Count);
         Assert.Null(second.UnretiredCache);
         Assert.False(File.Exists(Path.Combine(tree.OutputDirectory, "second.zip")));
-        var third = await operation.ExecuteAsync(Request(source, input, Path.Combine(tree.OutputDirectory, "third.zip")),
+        var third = await operation.ExecuteAsync(
+            Request(source, input, Path.Combine(tree.OutputDirectory, "third.zip")),
             TestContext.Current.CancellationToken);
         Assert.Equal(ModelItemOutcome.Converted, third.Outcome);
         Assert.Equal(2, reader.Reads.Count);
@@ -352,7 +376,11 @@ public sealed class ModelPackageOperationTests
         using var release = new ManualResetEventSlim();
         var reader = new ModelPackageTestReader
         {
-            OnRead = (_, _, token) => { entered.TrySetResult(); release.Wait(token); }
+            OnRead = (_, _, token) =>
+            {
+                entered.TrySetResult();
+                release.Wait(token);
+            }
         };
         var operation = Operation(reader);
         var output = Path.Combine(tree.OutputDirectory, "first.zip");
@@ -382,19 +410,29 @@ public sealed class ModelPackageOperationTests
     }
 
     /// <summary>Creates an exact directly named input with a nonexistent physical mapping.</summary>
-    private static ModelInputItem Input(BlendTestTree tree, ModelPackageTestSource source) =>
-        ModelInputItem.File(source.Add(), Path.Combine(tree.Root, "input.nif"));
+    private static ModelInputItem Input(BlendTestTree tree, ModelPackageTestSource source)
+    {
+        return ModelInputItem.File(source.Add(), Path.Combine(tree.Root, "input.nif"));
+    }
 
     /// <summary>Admits only tiny synthetic work without observing the host's physical memory.</summary>
-    private static ModelPackageOperation Operation(ModelPackageTestReader reader) =>
-        new(new ModelSourceRegistry([reader]), new ModelMemoryGate(() => new ModelMemorySample(16L * 1024 * 1024 * 1024)));
+    private static ModelPackageOperation Operation(ModelPackageTestReader reader)
+    {
+        return new ModelPackageOperation(new ModelSourceRegistry([reader]),
+            new ModelMemoryGate(() => new ModelMemorySample(16L * 1024 * 1024 * 1024)));
+    }
 
     /// <summary>Declares the exact fixture bytes with no companions.</summary>
-    private static ModelMemoryEstimate Estimate(ModelInputItem input) => new(input.Source.Length!.Value, 0, "Four fixture bytes, no companions.");
+    private static ModelMemoryEstimate Estimate(ModelInputItem input)
+    {
+        return new ModelMemoryEstimate(input.Source.Length!.Value, 0, "Four fixture bytes, no companions.");
+    }
 
     /// <summary>Supplies a fresh scope and optional publication observer for one destination.</summary>
     private static ModelPackageRequest Request(ModelPackageTestSource source, ModelInputItem input, string output,
-        bool overwrite = false, IProgress<ModelWriteProgress>? progress = null) =>
-        new(input, output, _ => new ModelPackageTestCache(source.Events), Estimate,
+        bool overwrite = false, IProgress<ModelWriteProgress>? progress = null)
+    {
+        return new ModelPackageRequest(input, output, _ => new ModelPackageTestCache(source.Events), Estimate,
             new ModelConvertOptions("blend", overwrite: overwrite), progress: progress);
+    }
 }

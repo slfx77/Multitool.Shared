@@ -5,17 +5,23 @@ using Slfx77.Multitool.Core.Caching;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Combines source identity with the shared renderer revision and exact common capture inputs.</summary>
-/// <remarks>Adapters still identify selected scenes, source/companion bytes, appearance resolution and
-/// custom framing semantics. Delegate identity, localized labels and session generations are never hashed.
-/// Allocation limits govern admission rather than pixels and therefore do not invalidate cached artwork.</remarks>
+/// <remarks>
+///     Adapters still identify selected scenes, source/companion bytes, appearance resolution and
+///     custom framing semantics. Delegate identity, localized labels and session generations are never hashed.
+///     Allocation limits govern admission rather than pixels and therefore do not invalidate cached artwork.
+/// </remarks>
 internal static class NativeSceneThumbnailIdentity
 {
     /// <summary>Changes when shared sampling, geometry preparation, materials, shaders or capture output change pixels.</summary>
-    /// <remarks>Includes sample-preserving transmission, four-sample edges and derivative-smoothed cutouts when supported.
-    /// Renderer changes invalidate all consumers here; they do not depend on application recipe revisions.</remarks>
+    /// <remarks>
+    ///     Includes sample-preserving transmission, four-sample edges and derivative-smoothed cutouts when supported.
+    ///     Renderer changes invalidate all consumers here; they do not depend on application recipe revisions.
+    /// </remarks>
     private const string RendererRevision = "shared-native-scene-thumbnail-v7";
+
     /// <summary>Leaves bounded space for the source digest, revision and fixed scalar capture state.</summary>
     private const int FixedAllowance = 512;
+
     /// <summary>Each ordered layer contributes its original index, time and weight as three four-byte fields.</summary>
     private const int LayerBytes = 12;
 
@@ -26,8 +32,10 @@ internal static class NativeSceneThumbnailIdentity
     /// <returns>A stable storage key, or null when the complete ordered layer identity cannot fit without truncation.</returns>
     /// <exception cref="ArgumentNullException">The source key or request is null.</exception>
     /// <exception cref="OperationCanceledException">The caller canceled before the complete identity was published.</exception>
-    /// <remarks>Time and temporary space are O(layers), bounded by the common 64 KiB identity ceiling.
-    /// No source, cache, callback, native device or background task is opened while calculating identity.</remarks>
+    /// <remarks>
+    ///     Time and temporary space are O(layers), bounded by the common 64 KiB identity ceiling.
+    ///     No source, cache, callback, native device or background task is opened while calculating identity.
+    /// </remarks>
     internal static ThumbnailCacheKey? Create(ThumbnailCacheKey key, NativeSceneCaptureRequest request,
         CancellationToken cancellationToken)
     {
@@ -38,7 +46,7 @@ internal static class NativeSceneThumbnailIdentity
         var count = layers?.Count ?? 0;
         if (count > (ThumbnailCacheKey.MaximumIdentityBytes - FixedAllowance) / LayerBytes) return null;
         using var identity = new MemoryStream(FixedAllowance + count * LayerBytes);
-        using (var writer = new BinaryWriter(identity, Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(identity, Encoding.UTF8, true))
         {
             writer.Write(RendererRevision);
             writer.Write(key.Digest);
@@ -77,6 +85,7 @@ internal static class NativeSceneThumbnailIdentity
                     writer.Write(layer.Weight);
                 }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         var result = new ThumbnailCacheKey(identity.GetBuffer().AsSpan(0, checked((int)identity.Length)));
         cancellationToken.ThrowIfCancellationRequested();

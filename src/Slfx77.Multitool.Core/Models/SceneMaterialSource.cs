@@ -4,9 +4,11 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains exact reader-declared material factors and ordered texture layers before portable lowering.</summary>
-/// <remarks>Absent optional values stay undeclared. Finite signed, HDR, and out-of-range factors remain
-/// unchanged; this storage contract does not normalize colors, derive roughness, multiply emission,
-/// infer a lighting model, or establish renderer support. Render state is retained separately by SceneMaterial.</remarks>
+/// <remarks>
+///     Absent optional values stay undeclared. Finite signed, HDR, and out-of-range factors remain
+///     unchanged; this storage contract does not normalize colors, derive roughness, multiply emission,
+///     infer a lighting model, or establish renderer support. Render state is retained separately by SceneMaterial.
+/// </remarks>
 public sealed class SceneMaterialSource
 {
     /// <summary>The maximum number of source layer occurrences retained by one material.</summary>
@@ -29,10 +31,18 @@ public sealed class SceneMaterialSource
     /// <param name="normalScale">Optional exact normal perturbation scale.</param>
     /// <param name="occlusionStrength">Optional exact occlusion strength.</param>
     /// <param name="normalGreen">Optional declared normal-channel convention and supporting evidence.</param>
-    /// <param name="requiredPreparation">Unresolved reader interpretation retained for inspection; writers must reject it until source preparation resolves the requirement.</param>
-    /// <param name="transmissionFactor">Optional exact surface transmission factor, independent of base-color alpha and refraction.</param>
-    /// <exception cref="ArgumentOutOfRangeException">A numeric component is nonfinite, the lighting model
-    /// is undefined, or the layer count exceeds MaximumLayers.</exception>
+    /// <param name="requiredPreparation">
+    ///     Unresolved reader interpretation retained for inspection; writers must reject it
+    ///     until source preparation resolves the requirement.
+    /// </param>
+    /// <param name="transmissionFactor">
+    ///     Optional exact surface transmission factor, independent of base-color alpha and
+    ///     refraction.
+    /// </param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    ///     A numeric component is nonfinite, the lighting model
+    ///     is undefined, or the layer count exceeds MaximumLayers.
+    /// </exception>
     /// <exception cref="ArgumentException">The layer sequence contains a null occurrence.</exception>
     public SceneMaterialSource(Vector4 baseColor, bool unlit, SceneLightingModel lightingModel,
         IEnumerable<SceneTextureLayer>? layers = null, Vector3? ambientColor = null,
@@ -124,12 +134,21 @@ public sealed class SceneMaterialSource
     /// <summary>The declared normal green-channel interpretation, or null when undeclared.</summary>
     public SceneNormalGreenConvention? NormalGreen { get; }
 
-    /// <summary>Reader work still needed to establish texture choice or material behavior, or null for a completed interpretation.</summary>
-    /// <remarks>The ordinary summary remains inspection data while this requirement is present. Resolve it through
-    /// actual reader preparation; deleting the marker is not material preparation. Source ownership is never retained here.</remarks>
+    /// <summary>
+    ///     Reader work still needed to establish texture choice or material behavior, or null for a completed
+    ///     interpretation.
+    /// </summary>
+    /// <remarks>
+    ///     The ordinary summary remains inspection data while this requirement is present. Resolve it through
+    ///     actual reader preparation; deleting the marker is not material preparation. Source ownership is never retained
+    ///     here.
+    /// </remarks>
     public SceneMaterialPreparationRequirement? RequiredPreparation { get; }
 
-    /// <summary>The exact surface transmission factor, or null when undeclared; independent of base-color alpha and refraction.</summary>
+    /// <summary>
+    ///     The exact surface transmission factor, or null when undeclared; independent of base-color alpha and
+    ///     refraction.
+    /// </summary>
     public float? TransmissionFactor { get; }
 
     /// <summary>Rejects nonfinite declared RGB components without changing their magnitude or sign.</summary>
@@ -165,10 +184,13 @@ public sealed class SceneMaterialSource
         foreach (var layer in layers)
         {
             if (copy.Count == MaximumLayers)
-                throw new ArgumentOutOfRangeException(nameof(layers), "The source material has too many texture layers.");
-            if (layer is null) throw new ArgumentException("Source material layers cannot contain null entries.", nameof(layers));
+                throw new ArgumentOutOfRangeException(nameof(layers),
+                    "The source material has too many texture layers.");
+            if (layer is null)
+                throw new ArgumentException("Source material layers cannot contain null entries.", nameof(layers));
             copy.Add(layer);
         }
+
         return copy.AsReadOnly();
     }
 }

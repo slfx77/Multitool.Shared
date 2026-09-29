@@ -8,34 +8,52 @@ using Vortice.DXGI;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Owns transactional posed vertex banks and source-exact 32-bit indices for a selected scene.</summary>
-/// <remarks>Register this owner before Initialize. Retirement of GPU users must precede disposal.
-/// Each node/primitive placement has separate posed vertices; immutable index buffers are shared
-/// only for the same source mesh/primitive identity. A failed upload never publishes a partial pose.</remarks>
+/// <remarks>
+///     Register this owner before Initialize. Retirement of GPU users must precede disposal.
+///     Each node/primitive placement has separate posed vertices; immutable index buffers are shared
+///     only for the same source mesh/primitive identity. A failed upload never publishes a partial pose.
+/// </remarks>
 /// <param name="device">Borrowed native device retained by the containing viewport session.</param>
 /// <param name="pose">Exact immutable document and selected instance domain supplied by its pose workspace.</param>
 internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWorkspace pose) : IDisposable
 {
-    private readonly RetiredResourceDisposal _resources = new();
     private readonly Dictionary<(int Mesh, int Primitive), SceneUploadBuffer> _indices = [];
-    private SceneUploadBuffer[][] _vertices = [];
+    private readonly RetiredResourceDisposal _resources = new();
     private bool _initializationAttempted;
     private bool _initialized;
-    private bool _stopping;
-    private bool _staging;
-    private int _publishedBank;
-    private int _stagingBank;
     private int _nextInstance;
-    private long _stagingVersion;
+    private int _publishedBank;
+    private bool _staging;
+    private int _stagingBank;
     private CancellationToken _stagingCancellationToken;
+    private long _stagingVersion;
+    private bool _stopping;
+    private SceneUploadBuffer[][] _vertices = [];
 
     /// <summary>Gets the caller's positive sample revision whose entire vertex bank has been published.</summary>
     internal long PoseVersion { get; private set; }
+
     /// <summary>Gets whether one complete pose can be drawn.</summary>
     internal bool HasPose => PoseVersion != 0;
+
     /// <summary>Gets adapter-reported committed buffer bytes for both vertex banks and unique index buffers.</summary>
-    /// <remarks>This excludes the device, swap chain, descriptors, texture/depth resources, CPU pose/normal
-    /// workspaces, managed object headers and driver bookkeeping; those require separate owner budgets.</remarks>
+    /// <remarks>
+    ///     This excludes the device, swap chain, descriptors, texture/depth resources, CPU pose/normal
+    ///     workspaces, managed object headers and driver bookkeeping; those require separate owner budgets.
+    /// </remarks>
     internal ulong AllocationBytes { get; private set; }
+
+    /// <summary>Releases only after the containing native session has proved all GPU users retired.</summary>
+    /// <exception cref="AggregateException">A native release failed; the resource graph remains owned for retry.</exception>
+    public void Dispose()
+    {
+        device.VerifyAccess();
+        _stopping = true;
+        _resources.Dispose();
+        _vertices = [];
+        _indices.Clear();
+        PoseVersion = 0;
+    }
 
     /// <summary>Checks the complete aligned allocation budget before creating any native scene buffer.</summary>
     /// <param name="maximumAllocationBytes">Maximum adapter-reported committed bytes for this buffer graph.</param>
@@ -68,6 +86,7 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
                 throw new ArgumentOutOfRangeException(nameof(maximumAllocationBytes),
                     "The complete scene buffer graph exceeds its native allocation budget.");
         }
+
         AllocationBytes = total;
         _vertices = [new SceneUploadBuffer[pose.Instances.Count], new SceneUploadBuffer[pose.Instances.Count]];
         for (var bank = 0; bank < _vertices.Length; bank++)
@@ -78,9 +97,11 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
                 var buffer = new SceneUploadBuffer(device);
                 _resources.Add(buffer, "posed scene vertices");
                 _vertices[bank][instanceIndex] = buffer;
-                buffer.Initialize(checked(GetPrimitive(pose.Instances[instanceIndex]).Vertices.Count * SceneGpuVertex.Stride));
+                buffer.Initialize(checked(GetPrimitive(pose.Instances[instanceIndex]).Vertices.Count *
+                                          SceneGpuVertex.Stride));
             }
         }
+
         Span<uint> chunk = stackalloc uint[256];
         foreach (var entry in indexSizes)
         {
@@ -95,16 +116,20 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
                 cancellationToken.ThrowIfCancellationRequested();
                 var count = Math.Min(chunk.Length, source.Count - offset);
                 for (var index = 0; index < count; index++) chunk[index] = checked((uint)source[offset + index]);
-                buffer.Write<uint>(chunk[..count], checked(offset * sizeof(uint)));
+                buffer.Write(chunk[..count], checked(offset * sizeof(uint)));
                 offset += count;
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         _initialized = true;
     }
 
     /// <summary>Starts a new private bank, replacing any canceled or failed unpublished upload.</summary>
-    /// <param name="poseVersion">Positive complete sample revision; paired workspaces use their owner's revision, not a pair-local pose version.</param>
+    /// <param name="poseVersion">
+    ///     Positive complete sample revision; paired workspaces use their owner's revision, not a
+    ///     pair-local pose version.
+    /// </param>
     /// <param name="cancellationToken">One token retained through staging and checked immediately before publication.</param>
     /// <exception cref="ArgumentOutOfRangeException">The version is not positive.</exception>
     /// <exception cref="InvalidOperationException">Native initialization or prior GPU retirement is not proven.</exception>
@@ -127,17 +152,27 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     /// <param name="instanceIndex">Next exact instance index in ascending selected-scene order.</param>
     /// <param name="positions">World positions from the complete source pose named in BeginPose.</param>
     /// <param name="normals">World normals from that exact same pose, including explicit zero sentinels.</param>
-    /// <param name="sampledWorld">The exact sampled node transform for a rigid authored basis. Null borrows
-    /// the retained workspace's current transform and is valid only when it produced the supplied positions/normals.</param>
+    /// <param name="sampledWorld">
+    ///     The exact sampled node transform for a rigid authored basis. Null borrows
+    ///     the retained workspace's current transform and is valid only when it produced the supplied positions/normals.
+    /// </param>
     /// <param name="worldTangents">Optional complete forward-transformed tangent domain from the same normal sample.</param>
     /// <param name="worldBitangents">Matching complete bitangent domain from that sample.</param>
-    /// <param name="sampledPose">The exact published pose for animated texture-layer transforms; null retains immutable coordinates.</param>
-    /// <exception cref="InvalidOperationException">No upload is active, the instance is out of sequence, or a deformed authored basis is absent.</exception>
+    /// <param name="sampledPose">
+    ///     The exact published pose for animated texture-layer transforms; null retains immutable
+    ///     coordinates.
+    /// </param>
+    /// <exception cref="InvalidOperationException">
+    ///     No upload is active, the instance is out of sequence, or a deformed
+    ///     authored basis is absent.
+    /// </exception>
     /// <exception cref="ArgumentException">Parallel vertex domains differ from the original primitive.</exception>
     /// <exception cref="OperationCanceledException">The upload is canceled before completing this instance.</exception>
-    /// <remarks>Production rendering supplies the same published normal workspace's complete basis.
-    /// Rigid callers may still supply the exact sampled world matrix. Deformed authored bases require
-    /// their evaluated vectors; no current-workspace matrix is substituted for a different sample.</remarks>
+    /// <remarks>
+    ///     Production rendering supplies the same published normal workspace's complete basis.
+    ///     Rigid callers may still supply the exact sampled world matrix. Deformed authored bases require
+    ///     their evaluated vectors; no current-workspace matrix is substituted for a different sample.
+    /// </remarks>
     internal void StageInstance(int instanceIndex, ReadOnlySpan<Vector3> positions,
         ReadOnlySpan<Vector3> normals, Matrix4x4? sampledWorld = null,
         ReadOnlySpan<Vector3> worldTangents = default, ReadOnlySpan<Vector3> worldBitangents = default,
@@ -156,7 +191,8 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
         if (hasSampledBasis && primitive.Tangents is null)
             throw new ArgumentException("A sampled tangent basis requires authored source tangents.");
         var tangents = primitive.Tangents;
-        if (!hasSampledBasis && tangents is not null && (instance.SkinIndex is not null || primitive.MorphTargets.Count != 0))
+        if (!hasSampledBasis && tangents is not null &&
+            (instance.SkinIndex is not null || primitive.MorphTargets.Count != 0))
             throw new InvalidOperationException("Deformed authored tangents require their complete sampled basis.");
         var world = Matrix4x4.Identity;
         if (!hasSampledBasis && tangents is not null)
@@ -171,10 +207,14 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
                 world = pose.WorldMatrices.Span[instance.NodeIndex];
             }
         }
+
         var material = primitive.MaterialIndex is { } materialIndex ? pose.Document.Materials[materialIndex] : null;
-        if (sampledPose is not null && (!ReferenceEquals(sampledPose.Document, pose.Document) || sampledPose.SceneIndex != pose.SceneIndex))
-            throw new ArgumentException("Texture sampling requires the same exact scene document and selection.", nameof(sampledPose));
-        var textureCoordinates = new SceneTextureCoordinateSelection(primitive, material, sampledPose, primitive.MaterialIndex ?? -1);
+        if (sampledPose is not null && (!ReferenceEquals(sampledPose.Document, pose.Document) ||
+                                        sampledPose.SceneIndex != pose.SceneIndex))
+            throw new ArgumentException("Texture sampling requires the same exact scene document and selection.",
+                nameof(sampledPose));
+        var textureCoordinates =
+            new SceneTextureCoordinateSelection(primitive, material, sampledPose, primitive.MaterialIndex ?? -1);
         Span<SceneGpuVertex> chunk = stackalloc SceneGpuVertex[256];
         for (var offset = 0; offset < positions.Length;)
         {
@@ -189,14 +229,17 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
                     ? new SceneGpuVertex(positions[sourceIndex], normals[sourceIndex], vertex.Color, vertex.TexCoord,
                         worldTangents[sourceIndex], worldBitangents[sourceIndex], selectedCoordinates)
                     : tangents is null
-                        ? new SceneGpuVertex(positions[sourceIndex], normals[sourceIndex], vertex.Color, vertex.TexCoord,
+                        ? new SceneGpuVertex(positions[sourceIndex], normals[sourceIndex], vertex.Color,
+                            vertex.TexCoord,
                             textureCoordinates: selectedCoordinates)
                         : SceneGpuVertex.FromRigidBasis(vertex, positions[sourceIndex], normals[sourceIndex],
                             tangents.Values[sourceIndex], world, selectedCoordinates);
             }
-            _vertices[_stagingBank][instanceIndex].Write<SceneGpuVertex>(chunk[..count], checked(offset * SceneGpuVertex.Stride));
+
+            _vertices[_stagingBank][instanceIndex].Write(chunk[..count], checked(offset * SceneGpuVertex.Stride));
             offset += count;
         }
+
         _stagingCancellationToken.ThrowIfCancellationRequested();
         _nextInstance++;
     }
@@ -224,7 +267,8 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     {
         VerifyReady();
         if (!HasPose) throw new InvalidOperationException("The scene has no complete native pose.");
-        if ((uint)instanceIndex >= (uint)pose.Instances.Count) throw new ArgumentOutOfRangeException(nameof(instanceIndex));
+        if ((uint)instanceIndex >= (uint)pose.Instances.Count)
+            throw new ArgumentOutOfRangeException(nameof(instanceIndex));
         var buffer = _vertices[_publishedBank][instanceIndex];
         return new VertexBufferView(buffer.GpuAddress, checked((uint)buffer.ByteLength), SceneGpuVertex.Stride);
     }
@@ -236,7 +280,8 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     internal IndexBufferView GetIndexView(int instanceIndex)
     {
         VerifyReady();
-        if ((uint)instanceIndex >= (uint)pose.Instances.Count) throw new ArgumentOutOfRangeException(nameof(instanceIndex));
+        if ((uint)instanceIndex >= (uint)pose.Instances.Count)
+            throw new ArgumentOutOfRangeException(nameof(instanceIndex));
         var instance = pose.Instances[instanceIndex];
         var buffer = _indices[(instance.MeshIndex, instance.PrimitiveIndex)];
         return new IndexBufferView(buffer.GpuAddress, checked((uint)buffer.ByteLength), Format.R32_UInt);
@@ -245,8 +290,10 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     /// <summary>Resolves only exact source indices; duplicate labels never participate in resource identity.</summary>
     /// <param name="instance">Instance already validated by the exact pose workspace.</param>
     /// <returns>The immutable source primitive.</returns>
-    private ScenePrimitive GetPrimitive(ScenePoseInstance instance) =>
-        pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
+    private ScenePrimitive GetPrimitive(ScenePoseInstance instance)
+    {
+        return pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
+    }
 
     /// <summary>Rejects use outside the owner thread or after partial initialization or retirement.</summary>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
@@ -256,17 +303,5 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
         if (!_initialized) throw new InvalidOperationException("The scene buffer graph is not initialized.");
-    }
-
-    /// <summary>Releases only after the containing native session has proved all GPU users retired.</summary>
-    /// <exception cref="AggregateException">A native release failed; the resource graph remains owned for retry.</exception>
-    public void Dispose()
-    {
-        device.VerifyAccess();
-        _stopping = true;
-        _resources.Dispose();
-        _vertices = [];
-        _indices.Clear();
-        PoseVersion = 0;
     }
 }

@@ -24,10 +24,13 @@ public sealed class LayerSelectionOption
 
     /// <summary>Gets the adapter's case-sensitive occurrence identity, independent of display names.</summary>
     public string Id { get; }
+
     /// <summary>Gets the immutable caption expression resolved by the presentation's current catalog.</summary>
     public DocumentText Label { get; }
+
     /// <summary>Gets the replacement default rather than the bound controller's current decision.</summary>
     public bool IsSelected { get; }
+
     /// <summary>Gets optional immutable metadata shared by visible and accessible presentation.</summary>
     public DocumentText? Description { get; }
 }

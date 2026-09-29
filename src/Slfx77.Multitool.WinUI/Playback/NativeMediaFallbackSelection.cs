@@ -3,9 +3,11 @@ using Slfx77.Multitool.Core.Media;
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Retains an observed native selection and binds it to a complete decoded catalog over the same immutable input.</summary>
-/// <remarks>Native occurrence IDs and per-kind positions are not decoder stream IDs. Correspondence requires a
-/// unique complete metadata bijection for each selected kind. Labels and unrelated native IDs never disambiguate
-/// repeated encodings. Missing or ambiguous evidence refuses recovery instead of playing another soundtrack.</remarks>
+/// <remarks>
+///     Native occurrence IDs and per-kind positions are not decoder stream IDs. Correspondence requires a
+///     unique complete metadata bijection for each selected kind. Labels and unrelated native IDs never disambiguate
+///     repeated encodings. Missing or ambiguous evidence refuses recovery instead of playing another soundtrack.
+/// </remarks>
 internal sealed class NativeMediaFallbackSelection
 {
     private const int MaximumTracks = 256;
@@ -16,7 +18,8 @@ internal sealed class NativeMediaFallbackSelection
     /// <param name="nativeTracks">All native audio and video occurrences over the retained source.</param>
     /// <param name="selection">The observed selected occurrences, retaining explicitly disabled media kinds.</param>
     /// <exception cref="NotSupportedException">The catalog or selection is incomplete or invalid.</exception>
-    internal NativeMediaFallbackSelection(IReadOnlyList<DecodedMediaTrack> nativeTracks, DecodedMediaTrackSelection selection)
+    internal NativeMediaFallbackSelection(IReadOnlyList<DecodedMediaTrack> nativeTracks,
+        DecodedMediaTrackSelection selection)
     {
         ArgumentNullException.ThrowIfNull(nativeTracks);
         ArgumentNullException.ThrowIfNull(selection);
@@ -32,12 +35,16 @@ internal sealed class NativeMediaFallbackSelection
     /// <summary>Maps both media kinds without changing decoder state or substituting its default selection.</summary>
     /// <param name="decodedTracks">The complete replacement catalog for the same prepared bytes.</param>
     /// <returns>Corresponding supported occurrences, with disabled kinds still disabled.</returns>
-    /// <exception cref="NotSupportedException">Either selected kind has missing, contradictory, unsupported or ambiguous correspondence.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     Either selected kind has missing, contradictory, unsupported or ambiguous
+    ///     correspondence.
+    /// </exception>
     internal DecodedMediaTrackSelection Resolve(IReadOnlyList<DecodedMediaTrack> decodedTracks)
     {
         ArgumentNullException.ThrowIfNull(decodedTracks);
         ValidateCatalog(decodedTracks);
-        return new(ResolveKind(decodedTracks, _selection.VideoTrackId, DecodedMediaKind.Video),
+        return new DecodedMediaTrackSelection(
+            ResolveKind(decodedTracks, _selection.VideoTrackId, DecodedMediaKind.Video),
             ResolveKind(decodedTracks, _selection.AudioTrackId, DecodedMediaKind.Audio));
     }
 
@@ -52,14 +59,17 @@ internal sealed class NativeMediaFallbackSelection
         var candidates = new Dictionary<(string Codec, int First, int Second, string Language), DecodedMediaTrack>();
         foreach (var track in decodedKind)
             if (!candidates.TryAdd(Key(track), track))
-                throw new NotSupportedException("Fallback track occurrences are indistinguishable by their available metadata.");
+                throw new NotSupportedException(
+                    "Fallback track occurrences are indistinguishable by their available metadata.");
         DecodedMediaTrack? result = null;
         foreach (var track in nativeKind)
         {
             if (!candidates.Remove(Key(track), out var match))
-                throw new NotSupportedException("Native and fallback track catalogs have ambiguous or contradictory metadata.");
+                throw new NotSupportedException(
+                    "Native and fallback track catalogs have ambiguous or contradictory metadata.");
             if (track.Id == selected) result = match;
         }
+
         if (result is null || !result.IsSupported || candidates.Count != 0)
             throw new NotSupportedException("The selected native track has no uniquely supported fallback occurrence.");
         return result.Id;
@@ -72,8 +82,10 @@ internal sealed class NativeMediaFallbackSelection
             throw new NotSupportedException("Fallback correspondence requires a complete bounded track catalog.");
         var identities = new HashSet<string>(StringComparer.Ordinal);
         foreach (var track in tracks)
-            if (track is null || string.IsNullOrWhiteSpace(track.Id) || !identities.Add(track.Id) || !Enum.IsDefined(track.Kind))
-                throw new NotSupportedException("Fallback track catalogs contain invalid or duplicate occurrence identities.");
+            if (track is null || string.IsNullOrWhiteSpace(track.Id) || !identities.Add(track.Id) ||
+                !Enum.IsDefined(track.Kind))
+                throw new NotSupportedException(
+                    "Fallback track catalogs contain invalid or duplicate occurrence identities.");
     }
 
     /// <summary>Rejects a stale identity or a selection from another media kind before source retirement.</summary>
@@ -88,7 +100,8 @@ internal sealed class NativeMediaFallbackSelection
     {
         var codec = Codec(track.Codec, track.Kind);
         var language = NativeMediaTrackLanguage.Normalize(track.Language);
-        if (track.Kind == DecodedMediaKind.Audio && track.Audio is { SampleRate: > 0, Channels: > 0 and <= AudioWaveformEnvelope.MaximumChannels } audio)
+        if (track.Kind == DecodedMediaKind.Audio && track.Audio is
+                { SampleRate: > 0, Channels: > 0 and <= AudioWaveformEnvelope.MaximumChannels } audio)
             return (codec, audio.SampleRate, audio.Channels, language);
         if (track.Kind == DecodedMediaKind.Video && track.Video is { StoredWidth: > 0, StoredHeight: > 0 } video)
             return (codec, video.StoredWidth, video.StoredHeight, language);

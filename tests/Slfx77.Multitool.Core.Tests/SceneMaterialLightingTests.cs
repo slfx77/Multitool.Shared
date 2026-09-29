@@ -67,7 +67,8 @@ public sealed class SceneMaterialLightingTests
     {
         var document = Document(new SceneMaterial("source", Vector4.One, unlit: false) { LightingModel = model });
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Every emission component is checked for the finite unit range defined by core glTF.</summary>
@@ -170,7 +171,7 @@ public sealed class SceneMaterialLightingTests
         };
         SceneMaterial[] materials = [retained];
         var document = new ModelDocument("fixture", "lighting", [new SceneDefinition("scene", [])], [], [],
-            materials: materials);
+            materials);
         materials[0] = new SceneMaterial("replacement", Vector4.Zero);
         SceneValidation.Validate(document, TestContext.Current.CancellationToken);
         Assert.Same(retained, document.Materials[0]);
@@ -182,6 +183,8 @@ public sealed class SceneMaterialLightingTests
     /// <summary>Creates a minimal valid scene that still subjects an unreferenced surface to material validation.</summary>
     /// <param name="material">The immutable material under validation.</param>
     /// <returns>A scene without geometry, images or samplers.</returns>
-    private static ModelDocument Document(SceneMaterial material) =>
-        new("fixture", "lighting", [new SceneDefinition("scene", [])], [], [], materials: [material]);
+    private static ModelDocument Document(SceneMaterial material)
+    {
+        return new ModelDocument("fixture", "lighting", [new SceneDefinition("scene", [])], [], [], [material]);
+    }
 }

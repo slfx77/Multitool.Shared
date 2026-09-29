@@ -2,7 +2,10 @@ using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Media.Playback;
 
-/// <summary>Scans independent decoded tracks to actual EOF without retaining payload history or trusting container duration.</summary>
+/// <summary>
+///     Scans independent decoded tracks to actual EOF without retaining payload history or trusting container
+///     duration.
+/// </summary>
 public static class DecodedMediaTimelineScanner
 {
     /// <summary>The maximum complete audio frames requested in a single scan read.</summary>
@@ -13,9 +16,11 @@ public static class DecodedMediaTimelineScanner
     /// <param name="expected">The original immutable source description; its advertised duration is never changed or trusted.</param>
     /// <param name="cancellationToken">Cancels seeks, reads and publication; cancellation returns no partial duration.</param>
     /// <returns>Owned EOF evidence for every source occurrence, including explicit unavailable extents.</returns>
-    /// <remarks>Never pass a player-owned session. Seekable tracks are isolated and scanned once. For a nonseekable
-    /// source, only initial selections can be certified, with audio/video reads interleaved sequentially. The session
-    /// supplies its decoded-sample byte bounds; this scanner retains at most one sample and no video or task lists.</remarks>
+    /// <remarks>
+    ///     Never pass a player-owned session. Seekable tracks are isolated and scanned once. For a nonseekable
+    ///     source, only initial selections can be certified, with audio/video reads interleaved sequentially. The session
+    ///     supplies its decoded-sample byte bounds; this scanner retains at most one sample and no video or task lists.
+    /// </remarks>
     /// <exception cref="InvalidDataException">Source identity, selection, generation, sample format or timing is inconsistent.</exception>
     public static async ValueTask<DecodedMediaTimeline> ReadAsync(IDecodedMediaSession session,
         DecodedMediaDescription expected, CancellationToken cancellationToken = default)
@@ -34,12 +39,14 @@ public static class DecodedMediaTimelineScanner
         RequireValidSelection(source, selected);
         var generation = session.Generation;
         var extents = source.Tracks.Select(track => new DecodedMediaTrackExtent(track.Id, null, false,
-            track.IsSupported ? "The nonseekable track was not initially selected." : track.UnsupportedReason)).ToArray();
+                track.IsSupported ? "The nonseekable track was not initially selected." : track.UnsupportedReason))
+            .ToArray();
         if (actual.SeekKind == DecodedMediaSeekKind.None)
         {
             var indexes = Enumerable.Range(0, source.Tracks.Count).Where(index => source.Tracks[index].IsSupported &&
                 IsSelected(source.Tracks[index], selected)).ToArray();
-            await ScanSelectionAsync(session, source, indexes, selected, generation, extents, cancellationToken).ConfigureAwait(false);
+            await ScanSelectionAsync(session, source, indexes, selected, generation, extents, cancellationToken)
+                .ConfigureAwait(false);
         }
         else
         {
@@ -49,21 +56,28 @@ public static class DecodedMediaTimelineScanner
                 if (!track.IsSupported) continue;
                 RequireCurrent(session, selected, generation, cancellationToken);
                 var next = track.Kind == DecodedMediaKind.Video
-                    ? new DecodedMediaTrackSelection(track.Id, null) : new DecodedMediaTrackSelection(null, track.Id);
-                var seek = await session.SeekAsync(new(source.TimelineOrigin, next), cancellationToken).ConfigureAwait(false);
+                    ? new DecodedMediaTrackSelection(track.Id, null)
+                    : new DecodedMediaTrackSelection(null, track.Id);
+                var seek = await session
+                    .SeekAsync(new DecodedMediaSeekRequest(source.TimelineOrigin, next), cancellationToken)
+                    .ConfigureAwait(false);
                 selected = next;
                 generation = seek.Generation;
                 RequireCurrent(session, selected, generation, cancellationToken);
-                if (seek.Selection != selected) throw new InvalidDataException("The timeline seek selected a different occurrence.");
+                if (seek.Selection != selected)
+                    throw new InvalidDataException("The timeline seek selected a different occurrence.");
                 if (seek.Position > source.TimelineOrigin)
                 {
-                    extents[index] = new(track.Id, null, false,
+                    extents[index] = new DecodedMediaTrackExtent(track.Id, null, false,
                         "The decoder aligned after source origin, so the complete track cannot be certified.");
                     continue;
                 }
-                await ScanSelectionAsync(session, source, [index], selected, generation, extents, cancellationToken).ConfigureAwait(false);
+
+                await ScanSelectionAsync(session, source, [index], selected, generation, extents, cancellationToken)
+                    .ConfigureAwait(false);
             }
         }
+
         RequireCurrent(session, selected, generation, cancellationToken);
         var result = new DecodedMediaTimeline(source.TimelineOrigin, extents);
         cancellationToken.ThrowIfCancellationRequested();
@@ -81,15 +95,17 @@ public static class DecodedMediaTimelineScanner
             foreach (var index in indexes)
             {
                 if (extents[index].IsComplete) continue;
-                var end = await ReadEndAsync(session, source.Tracks[index], selection, generation, token).ConfigureAwait(false);
+                var end = await ReadEndAsync(session, source.Tracks[index], selection, generation, token)
+                    .ConfigureAwait(false);
                 var previous = extents[index].EndExclusive;
                 if (end is null)
                 {
-                    extents[index] = new(source.Tracks[index].Id, previous, true);
+                    extents[index] = new DecodedMediaTrackExtent(source.Tracks[index].Id, previous, true);
                     remaining--;
                 }
-                else extents[index] = new(source.Tracks[index].Id,
-                    previous is null || end > previous ? end : previous, false);
+                else
+                    extents[index] = new DecodedMediaTrackExtent(source.Tracks[index].Id,
+                        previous is null || end > previous ? end : previous, false);
             }
         }
     }
@@ -144,14 +160,18 @@ public static class DecodedMediaTimelineScanner
     private static void RequireValidSelection(DecodedMediaDescription source, DecodedMediaTrackSelection selection)
     {
         foreach (var track in source.Tracks.Where(track => IsSelected(track, selection)))
-            if (!track.IsSupported) throw new InvalidDataException("An unsupported timeline track is selected.");
-        if (selection.VideoTrackId is { } video && !source.Tracks.Any(track => track.Id == video && track.Kind == DecodedMediaKind.Video) ||
-            selection.AudioTrackId is { } audio && !source.Tracks.Any(track => track.Id == audio && track.Kind == DecodedMediaKind.Audio))
+            if (!track.IsSupported)
+                throw new InvalidDataException("An unsupported timeline track is selected.");
+        if ((selection.VideoTrackId is { } video &&
+             !source.Tracks.Any(track => track.Id == video && track.Kind == DecodedMediaKind.Video)) ||
+            (selection.AudioTrackId is { } audio &&
+             !source.Tracks.Any(track => track.Id == audio && track.Kind == DecodedMediaKind.Audio)))
             throw new InvalidDataException("A selected timeline occurrence is absent or has the wrong media kind.");
     }
 
     /// <summary>Identifies an exact selected occurrence without using its label or native display index alone.</summary>
-    private static bool IsSelected(DecodedMediaTrack track, DecodedMediaTrackSelection selection) =>
-        track.Id == (track.Kind == DecodedMediaKind.Video ? selection.VideoTrackId : selection.AudioTrackId);
-
+    private static bool IsSelected(DecodedMediaTrack track, DecodedMediaTrackSelection selection)
+    {
+        return track.Id == (track.Kind == DecodedMediaKind.Video ? selection.VideoTrackId : selection.AudioTrackId);
+    }
 }

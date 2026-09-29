@@ -61,9 +61,12 @@ public sealed class PlaybackPositionParserTests
     [Fact]
     public void InputLengthIsBoundedIncludingWhitespace()
     {
-        Assert.True(PlaybackPositionParser.TryParse(new string('0', PlaybackPositionParser.MaximumTextLength), out var result));
+        Assert.True(PlaybackPositionParser.TryParse(new string('0', PlaybackPositionParser.MaximumTextLength),
+            out var result));
         Assert.Equal(TimeSpan.Zero, result);
-        Assert.False(PlaybackPositionParser.TryParse(new string('0', PlaybackPositionParser.MaximumTextLength + 1), out _));
-        Assert.False(PlaybackPositionParser.TryParse(new string(' ', PlaybackPositionParser.MaximumTextLength) + "1", out _));
+        Assert.False(PlaybackPositionParser.TryParse(new string('0', PlaybackPositionParser.MaximumTextLength + 1),
+            out _));
+        Assert.False(PlaybackPositionParser.TryParse(new string(' ', PlaybackPositionParser.MaximumTextLength) + "1",
+            out _));
     }
 }

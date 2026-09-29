@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Operations;
@@ -45,7 +46,8 @@ public sealed class RecoverableOperationTests
             Assert.Equal(token, receivedToken);
             return Task.FromResult(value);
         });
-        var operation = new RecoverableOperation<object, object>(handler, _ => throw new InvalidOperationException("Policy is not a success observer."));
+        var operation = new RecoverableOperation<object, object>(handler,
+            _ => throw new InvalidOperationException("Policy is not a success observer."));
 
         var result = await operation.ExecuteAsync(request, token);
 
@@ -57,7 +59,10 @@ public sealed class RecoverableOperationTests
         Assert.Throws<ArgumentNullException>(() => new RecoverableOperation<object, object>(handler, null!));
     }
 
-    /// <summary>Accepted synchronous throws and faulted tasks retain the original exception without inventing a successful value.</summary>
+    /// <summary>
+    ///     Accepted synchronous throws and faulted tasks retain the original exception without inventing a successful
+    ///     value.
+    /// </summary>
     /// <returns>Completion after both handler failure paths are checked.</returns>
     [Fact]
     public async Task AcceptedFailuresPreserveOriginalExceptions()
@@ -94,9 +99,14 @@ public sealed class RecoverableOperationTests
         {
             calls++;
             return Task.FromResult(true);
-        }), _ => { policies++; return true; });
+        }), _ =>
+        {
+            policies++;
+            return true;
+        });
 
-        var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => operation.ExecuteAsync(0, cancellation.Token));
+        var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            operation.ExecuteAsync(0, cancellation.Token));
 
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Equal(0, calls);
@@ -115,7 +125,11 @@ public sealed class RecoverableOperationTests
             var failure = new OperationCanceledException("foreign operation canceled", foreign.Token);
             var policies = 0;
             var operation = new RecoverableOperation<int, bool>(new SequentialTestOperation<int, bool>((_, _) =>
-                Task.FromException<bool>(failure)), _ => { policies++; return true; });
+                Task.FromException<bool>(failure)), _ =>
+            {
+                policies++;
+                return true;
+            });
 
             var propagated = await Assert.ThrowsAsync<OperationCanceledException>(() =>
                 operation.ExecuteAsync(0, TestContext.Current.CancellationToken));
@@ -146,7 +160,10 @@ public sealed class RecoverableOperationTests
             brokenPolicy.ExecuteAsync(0, TestContext.Current.CancellationToken)));
     }
 
-    /// <summary>A confirmed return after cancellation remains in existing job accounting and prevents the next item from starting.</summary>
+    /// <summary>
+    ///     A confirmed return after cancellation remains in existing job accounting and prevents the next item from
+    ///     starting.
+    /// </summary>
     /// <returns>Completion after cancellation outcome, retained value and exact owner retirement are checked.</returns>
     [Fact]
     public async Task SuccessfulReturnAfterCancellationRemainsCounted()
@@ -215,7 +232,10 @@ public sealed class RecoverableOperationTests
         Assert.False(job.IsRunning);
     }
 
-    /// <summary>Terminal text counts successful false results as skips and preserves every failure's raw identity and message order.</summary>
+    /// <summary>
+    ///     Terminal text counts successful false results as skips and preserves every failure's raw identity and message
+    ///     order.
+    /// </summary>
     /// <returns>Completion after English and pseudo-localized messages resolve from the same retained outcome.</returns>
     [Fact]
     public async Task TerminalTextRetainsFailuresWithoutCountingSkippedWrites()
@@ -232,17 +252,17 @@ public sealed class RecoverableOperationTests
         await using var job = new OwnedSequentialJob<string, OperationAttempt<bool>>(
             new RecoverableOperation<string, bool>(handler, _ => true));
         var result = await job.RunAsync(new SequentialOperationRequest<string, OperationAttempt<bool>>(
-            ["written.bin", "first{0}.bin", "skip.bin", "second{1}.bin", "last.bin"]),
+                ["written.bin", "first{0}.bin", "skip.bin", "second{1}.bin", "last.bin"]),
             cancellationToken: TestContext.Current.CancellationToken);
 
         var text = OperationAttemptText.Terminal(result, 5, written => written, input => input);
         var english = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
         var expectedFailures = "first{0}.bin: cannot open {source}" + Environment.NewLine +
-            "second{1}.bin: bad field {1}";
+                               "second{1}.bin: bad field {1}";
         Assert.Equal("Exported 2 of 5 item(s).\nFailed items: 2\n" + expectedFailures, text.Resolve(english));
         Assert.True(result.Results[2].Result.IsSuccess);
         Assert.False(result.Results[2].Result.Value);
-        var pseudo = text.Resolve(SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"), pseudoLocalize: true));
+        var pseudo = text.Resolve(SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"), true));
         Assert.Contains(expectedFailures, pseudo);
         Assert.Contains("Exported 2 of 5 item(s).", pseudo);
         Assert.DoesNotContain("skip.bin", pseudo);

@@ -26,7 +26,8 @@ internal static class PcmWaveFixture
     }
 
     /// <summary>Creates standard tightly packed WAVE format fields, with optional zero extension bytes.</summary>
-    public static byte[] Format(ushort tag = 1, ushort bits = 16, ushort channels = 1, uint rate = 8000, int length = 16)
+    public static byte[] Format(ushort tag = 1, ushort bits = 16, ushort channels = 1, uint rate = 8000,
+        int length = 16)
     {
         var bytes = new byte[length];
         BinaryPrimitives.WriteUInt16LittleEndian(bytes, tag);
@@ -55,7 +56,12 @@ internal static class PcmWaveFixture
         var bytes = new byte[12 + length];
         Header((uint)(4 + length)).CopyTo(bytes, 0);
         var offset = 12;
-        foreach (var chunk in chunks) { chunk.CopyTo(bytes, offset); offset += chunk.Length; }
+        foreach (var chunk in chunks)
+        {
+            chunk.CopyTo(bytes, offset);
+            offset += chunk.Length;
+        }
+
         return bytes;
     }
 

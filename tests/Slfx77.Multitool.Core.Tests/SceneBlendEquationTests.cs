@@ -84,7 +84,7 @@ public sealed class SceneBlendEquationTests
     public void OperationsCombineFactoredTermsWithoutImplicitUnitFactors(SceneBlendOperation operation, float expected)
     {
         var equation = new SceneBlendEquation(new SceneBlendTerm(new Vector4(2), Vector4.Zero),
-            new SceneBlendTerm(new Vector4(-2), Vector4.Zero), operation, clamp: false);
+            new SceneBlendTerm(new Vector4(-2), Vector4.Zero), operation, false);
         AssertColor(new Vector4(expected), equation.Evaluate(new Vector4(0.25f), new Vector4(0.5f)));
     }
 
@@ -107,7 +107,7 @@ public sealed class SceneBlendEquationTests
     {
         var color = new SceneBlendEquation(Factor("source-alpha"), SceneBlendTerm.One, clamp: false);
         var alpha = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.One,
-            SceneBlendOperation.ReverseSubtract, clamp: false);
+            SceneBlendOperation.ReverseSubtract, false);
         var state = new SceneBlendState(color, alpha);
         AssertColor(new Vector4(0.85f, 0.6f, 0.25f, 0.5f), state.Evaluate(Source, Destination));
         Assert.Same(color, state.ColorEquation);
@@ -121,7 +121,7 @@ public sealed class SceneBlendEquationTests
     {
         var large = new SceneBlendTerm(new Vector4(float.MaxValue), Vector4.Zero);
         var equation = new SceneBlendEquation(large, large, clamp: false);
-        var disabled = new SceneBlendState(equation, equation, enabled: false);
+        var disabled = new SceneBlendState(equation, equation, false);
         var source = new Vector4(-2, 4, float.MaxValue, 2);
         Assert.Equal(source, disabled.Evaluate(source, Destination));
         Assert.False(disabled.Enabled);
@@ -135,7 +135,8 @@ public sealed class SceneBlendEquationTests
     public void UnusedEquationChannelsCannotCreateSpuriousOverflow()
     {
         var colorFactor = new SceneBlendTerm(new Vector4(1, 1, 1, float.MaxValue), Vector4.Zero);
-        var alphaFactor = new SceneBlendTerm(new Vector4(float.MaxValue, float.MaxValue, float.MaxValue, 1), Vector4.Zero);
+        var alphaFactor =
+            new SceneBlendTerm(new Vector4(float.MaxValue, float.MaxValue, float.MaxValue, 1), Vector4.Zero);
         var color = new SceneBlendEquation(colorFactor, SceneBlendTerm.Zero, clamp: false);
         var alpha = new SceneBlendEquation(alphaFactor, SceneBlendTerm.Zero, clamp: false);
         var state = new SceneBlendState(color, alpha);
@@ -154,7 +155,10 @@ public sealed class SceneBlendEquationTests
         AssertColor(new Vector4(-1, -1, -1, 1), factor.Evaluate(new Vector4(2), new Vector4(2)));
     }
 
-    /// <summary>Constants and scales are retained exactly, including inactive scale and signed zero, without exposed mutable setters.</summary>
+    /// <summary>
+    ///     Constants and scales are retained exactly, including inactive scale and signed zero, without exposed mutable
+    ///     setters.
+    /// </summary>
     [Fact]
     public void DeclarationsAreImmutableAndHaveStructuralEquality()
     {
@@ -171,7 +175,7 @@ public sealed class SceneBlendEquationTests
         Assert.NotEqual(term, new SceneBlendTerm(constant, Vector4.Zero));
         Assert.Equal(equation, new SceneBlendEquation(equal, SceneBlendTerm.One, clamp: false));
         Assert.Equal(state, new SceneBlendState(equation, equation));
-        Assert.NotEqual(state, new SceneBlendState(equation, equation, enabled: false));
+        Assert.NotEqual(state, new SceneBlendState(equation, equation, false));
         Assert.All(typeof(SceneBlendTerm).GetProperties(), property => Assert.Null(property.SetMethod));
         Assert.All(typeof(SceneBlendEquation).GetProperties(), property => Assert.Null(property.SetMethod));
         Assert.All(typeof(SceneBlendState).GetProperties(), property => Assert.Null(property.SetMethod));
@@ -213,7 +217,10 @@ public sealed class SceneBlendEquationTests
         Assert.Throws<ArgumentOutOfRangeException>(() => state.Evaluate(Source, color));
     }
 
-    /// <summary>Unrepresentable unclamped outputs fail explicitly, while double intermediates retain valid cancellation and clamping.</summary>
+    /// <summary>
+    ///     Unrepresentable unclamped outputs fail explicitly, while double intermediates retain valid cancellation and
+    ///     clamping.
+    /// </summary>
     [Fact]
     public void OverflowDoesNotSilentlyProduceInfinityOrNan()
     {
@@ -222,7 +229,7 @@ public sealed class SceneBlendEquationTests
         Assert.Throws<InvalidDataException>(() => large.Evaluate(input, input));
         var unclamped = new SceneBlendEquation(large, SceneBlendTerm.Zero, clamp: false);
         Assert.Throws<InvalidDataException>(() => unclamped.Evaluate(input, input));
-        var cancellation = new SceneBlendEquation(large, large, SceneBlendOperation.Subtract, clamp: false);
+        var cancellation = new SceneBlendEquation(large, large, SceneBlendOperation.Subtract, false);
         Assert.Equal(Vector4.Zero, cancellation.Evaluate(input, input));
         var clamped = new SceneBlendEquation(large, SceneBlendTerm.Zero);
         Assert.Equal(Vector4.One, clamped.Evaluate(input, input));
@@ -232,15 +239,18 @@ public sealed class SceneBlendEquationTests
     /// <param name="name">The factor name used by the measured-pair test data.</param>
     /// <returns>The corresponding affine declaration.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The test data names an unknown factor.</exception>
-    private static SceneBlendTerm Factor(string name) => name switch
+    private static SceneBlendTerm Factor(string name)
     {
-        "zero" => SceneBlendTerm.Zero,
-        "one" => SceneBlendTerm.One,
-        "source-color" => new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.SourceColor),
-        "source-alpha" => new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.SourceAlpha),
-        "inverse-source-alpha" => new SceneBlendTerm(Vector4.One, -Vector4.One, SceneBlendInput.SourceAlpha),
-        _ => throw new ArgumentOutOfRangeException(nameof(name))
-    };
+        return name switch
+        {
+            "zero" => SceneBlendTerm.Zero,
+            "one" => SceneBlendTerm.One,
+            "source-color" => new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.SourceColor),
+            "source-alpha" => new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.SourceAlpha),
+            "inverse-source-alpha" => new SceneBlendTerm(Vector4.One, -Vector4.One, SceneBlendInput.SourceAlpha),
+            _ => throw new ArgumentOutOfRangeException(nameof(name))
+        };
+    }
 
     /// <summary>Compares RGBA against independent analytic values with a fixed tolerance for float32 rounding.</summary>
     /// <param name="expected">The independent expected components.</param>

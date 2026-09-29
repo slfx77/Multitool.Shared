@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
@@ -46,21 +47,25 @@ public sealed class BlendCubicBridgeTests
         Assert.True(clamped.Segments is null || clamped.Segments.All(static mode => mode == "CubicSpline"));
     }
 
-    /// <summary>Packages one clocked Hermite translation clip over two seconds and returns its channel's times and segment policies.</summary>
+    /// <summary>
+    ///     Packages one clocked Hermite translation clip over two seconds and returns its channel's times and segment
+    ///     policies.
+    /// </summary>
     private static async Task<(float[] Times, string[]? Segments)> Segments(SceneAnimationClock clock)
     {
         var translation = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1],
             [0, 0, 0, 0, 0, 0, .5f, 0, 0, -.25f, 0, 0, 1, 2, 3, 0, 0, 0], SceneInterpolation.Hermite, clock);
         var clip = new SceneAnimation("wrap", [], transformTracks: [translation], durationSeconds: 2);
         var source = BlendTestDocuments.Single(animations: [clip],
-            nodes: [new("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
-            units: new(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
+            nodes: [new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
+            units: new SceneUnits(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         var channel = Assert.Single(package.Root.GetProperty("animations")[0].GetProperty("channels").EnumerateArray());
         Assert.Equal("CubicSpline", channel.GetProperty("interpolation").GetString());
         var times = package.Floats(channel.GetProperty("times").GetProperty("path").GetString()!);
-        string[]? segments = channel.TryGetProperty("segmentInterpolations", out var raw) && raw.ValueKind == JsonValueKind.Array
+        var segments = channel.TryGetProperty("segmentInterpolations", out var raw) &&
+                       raw.ValueKind == JsonValueKind.Array
             ? raw.EnumerateArray().Select(static mode => mode.GetString()!).ToArray()
             : null;
         return (times, segments);

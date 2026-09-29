@@ -9,7 +9,10 @@ internal static class BitmapHelper
     /// <summary>Copies the fitted image payload to stand in for the production conversion buffer.</summary>
     /// <param name="pixels">The production decoder's owned fitted RGBA pixels.</param>
     /// <returns>A distinct buffer so the loader retains the same ownership shape as native conversion.</returns>
-    public static byte[] ToPremultipliedBgra(ReadOnlySpan<byte> pixels) => pixels.ToArray();
+    public static byte[] ToPremultipliedBgra(ReadOnlySpan<byte> pixels)
+    {
+        return pixels.ToArray();
+    }
 
     /// <summary>Creates an opaque image object without allocating native bitmap resources.</summary>
     /// <param name="width">Decoded image width.</param>

@@ -6,20 +6,26 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Explicit synthetic collision capabilities and surfaces for portable camera behavior tests.</summary>
 internal sealed class CameraMotionTestCollision : ICameraCollisionProvider
 {
-    /// <summary>Whether this test supplies ground geometry.</summary>
-    public bool CanSampleGround { get; set; } = true;
-    /// <summary>Whether this test supplies an overhead surface.</summary>
-    public bool CanSampleCeiling { get; set; }
-    /// <summary>Whether this test constrains horizontal movement.</summary>
-    public bool CanResolveHorizontal { get; set; }
     /// <summary>The signed floor height; null explicitly represents unknown ground.</summary>
     internal float? Ground { get; set; }
+
     /// <summary>The signed ceiling height, or null for no overhead geometry.</summary>
     internal float? Ceiling { get; set; }
+
     /// <summary>The allowed fraction of a requested horizontal move.</summary>
     internal float HorizontalFraction { get; set; } = 1;
+
     /// <summary>The number of actual external collision queries.</summary>
     internal int Queries { get; private set; }
+
+    /// <summary>Whether this test supplies ground geometry.</summary>
+    public bool CanSampleGround { get; set; } = true;
+
+    /// <summary>Whether this test supplies an overhead surface.</summary>
+    public bool CanSampleCeiling { get; set; }
+
+    /// <summary>Whether this test constrains horizontal movement.</summary>
+    public bool CanResolveHorizontal { get; set; }
 
     /// <summary>Returns the explicit ground value after observing cancellation.</summary>
     /// <param name="eye">Borrowed eye coordinates, unused by this planar fixture.</param>

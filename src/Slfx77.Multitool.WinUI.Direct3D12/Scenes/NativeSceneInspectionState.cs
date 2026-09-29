@@ -7,16 +7,18 @@ using Slfx77.Multitool.Core.Presentation;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Keeps one view's bounded source-domain selection without owning pose or native resources.</summary>
-/// <remarks>The controller serializes every call and clears the source reference before retirement callbacks.
-/// Queries borrow the current pose and staged renderer synchronously; no vertex buffers or native owners escape.</remarks>
+/// <remarks>
+///     The controller serializes every call and clears the source reference before retirement callbacks.
+///     Queries borrow the current pose and staged renderer synchronously; no vertex buffers or native owners escape.
+/// </remarks>
 internal sealed class NativeSceneInspectionState
 {
-    private readonly object _sourceIdentity = new();
     private readonly SceneTriangleInspectionLimits _limits;
     private readonly InspectionSelection _selection;
-    private NativeSceneRequest? _request;
-    private SceneTriangleInspectionProvider? _provider;
+    private readonly object _sourceIdentity = new();
     private ScenePresentationWorkspace? _presentation;
+    private SceneTriangleInspectionProvider? _provider;
+    private NativeSceneRequest? _request;
 
     /// <summary>Allocates only bounded history and retains the explicit source-mapping limits.</summary>
     /// <param name="limits">Exact preparation, scan and result bounds.</param>
@@ -71,7 +73,8 @@ internal sealed class NativeSceneInspectionState
     /// <param name="pose">Borrowed current layout; the provider retains only its immutable mapping.</param>
     /// <param name="cancellationToken">Combined source and caller cancellation.</param>
     /// <exception cref="OperationCanceledException">The source changed or preparation was canceled.</exception>
-    internal void EnsureProvider(NativeSceneRequest request, ScenePoseWorkspace pose, CancellationToken cancellationToken)
+    internal void EnsureProvider(NativeSceneRequest request, ScenePoseWorkspace pose,
+        CancellationToken cancellationToken)
     {
         if (!ReferenceEquals(_request, request)) throw new OperationCanceledException("The inspection source changed.");
         cancellationToken.ThrowIfCancellationRequested();
@@ -139,7 +142,8 @@ internal sealed class NativeSceneInspectionState
         if (pose.Version != poseVersion) throw new OperationCanceledException("The inspection sample changed.");
         var provider = _provider!;
         var location = new SceneInspectionLocation(position, width, height);
-        var candidates = SceneInspectionCandidates.Create(provider, pose, _presentation, camera, location, cancellationToken);
+        var candidates =
+            SceneInspectionCandidates.Create(provider, pose, _presentation, camera, location, cancellationToken);
         var pixels = request.Playback!.Inspect(candidates, location, faces, cancellationToken);
         var results = SceneRasterInspectionResults.Resolve(provider, pose, candidates, pixels, camera,
             location, _limits.MaximumResults, cancellationToken);
@@ -181,8 +185,11 @@ internal sealed class NativeSceneInspectionState
     /// <summary>Compares observable state by exact owned references and scalar identities.</summary>
     /// <param name="previous">State before one operation or lazy invalidation.</param>
     /// <returns>Whether current state differs and requires a queued view notification.</returns>
-    internal bool DiffersFrom(NativeSceneInspectionSnapshot previous) =>
-        !ReferenceEquals(previous.Domain, _selection.Domain) ||
-        !ReferenceEquals(previous.SelectedTarget, _selection.SelectedTarget) ||
-        !ReferenceEquals(previous.CurrentResult, _selection.CurrentResult) || previous.HistoryCount != _selection.HistoryCount;
+    internal bool DiffersFrom(NativeSceneInspectionSnapshot previous)
+    {
+        return !ReferenceEquals(previous.Domain, _selection.Domain) ||
+               !ReferenceEquals(previous.SelectedTarget, _selection.SelectedTarget) ||
+               !ReferenceEquals(previous.CurrentResult, _selection.CurrentResult) ||
+               previous.HistoryCount != _selection.HistoryCount;
+    }
 }

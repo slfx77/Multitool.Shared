@@ -18,15 +18,17 @@ public sealed class ModelReportPath
     /// <summary>The maximum number of requested, timestamped, and numbered report names examined.</summary>
     public const int MaximumCandidates = 10_000;
 
-    private readonly HashSet<string> _reservedPaths;
-    private readonly string[] _orderedReservedPaths;
     private readonly string _directory;
-    private readonly string _stem;
-    private readonly string _timestamp;
+    private readonly string[] _orderedReservedPaths;
     private readonly int _plannedCandidate;
 
+    private readonly HashSet<string> _reservedPaths;
+    private readonly string _stem;
+    private readonly string _timestamp;
+
     /// <summary>Retains the bounded normalized paths and the already selected report destination.</summary>
-    private ModelReportPath(string requestedPath, HashSet<string> reservedPaths, string[] orderedReservedPaths, string timestamp,
+    private ModelReportPath(string requestedPath, HashSet<string> reservedPaths, string[] orderedReservedPaths,
+        string timestamp,
         CancellationToken cancellationToken)
     {
         RequestedPath = requestedPath;
@@ -50,7 +52,10 @@ public sealed class ModelReportPath
     /// <param name="timeProvider">The clock used once to choose a stable UTC suffix; defaults to the system clock.</param>
     /// <param name="cancellationToken">Cancels path enumeration and candidate selection.</param>
     /// <returns>An immutable plan retaining its chosen path and protected destinations.</returns>
-    /// <exception cref="ArgumentException">The report name is invalid or conflicts with a reserved file or its required parent directory.</exception>
+    /// <exception cref="ArgumentException">
+    ///     The report name is invalid or conflicts with a reserved file or its required parent
+    ///     directory.
+    /// </exception>
     /// <exception cref="IOException">The requested path is a directory or the bounded collision search is exhausted.</exception>
     public static ModelReportPath Create(string requestedPath, IEnumerable<string>? reservedPaths = null,
         TimeProvider? timeProvider = null, CancellationToken cancellationToken = default)
@@ -73,23 +78,27 @@ public sealed class ModelReportPath
                 var normalizedReserved = NormalizeBoundedPath(path);
                 if (!reserved.Add(normalizedReserved)) continue;
                 if (reserved.Count > MaximumReservedPathCount)
-                    throw new ArgumentException("Too many distinct reserved model-report paths.", nameof(reservedPaths));
+                    throw new ArgumentException("Too many distinct reserved model-report paths.",
+                        nameof(reservedPaths));
                 characters += normalizedReserved.Length;
                 if (characters > MaximumReservedPathCharacters)
-                    throw new ArgumentException("Reserved model-report paths exceed the character budget.", nameof(reservedPaths));
+                    throw new ArgumentException("Reserved model-report paths exceed the character budget.",
+                        nameof(reservedPaths));
             }
         }
 
         cancellationToken.ThrowIfCancellationRequested();
         if (reserved.Contains(normalizedPath))
-            throw new ArgumentException("The report path aliases an input or a planned model output.", nameof(requestedPath));
+            throw new ArgumentException("The report path aliases an input or a planned model output.",
+                nameof(requestedPath));
         RejectReservedParent(normalizedPath, reserved, cancellationToken);
         var orderedReserved = reserved.ToArray();
         cancellationToken.ThrowIfCancellationRequested();
         Array.Sort(orderedReserved, ModelPathPolicy.Comparer);
         cancellationToken.ThrowIfCancellationRequested();
         if (ModelPathPolicy.HasSortedDescendant(normalizedPath, orderedReserved))
-            throw new ArgumentException("The report path is a required parent directory of an input or planned model output.",
+            throw new ArgumentException(
+                "The report path is a required parent directory of an input or planned model output.",
                 nameof(requestedPath));
         if (Directory.Exists(normalizedPath))
             throw new IOException("The requested model-report path is an existing directory: " + normalizedPath);
@@ -104,8 +113,8 @@ public sealed class ModelReportPath
     /// <param name="cancellationToken">Cancels preparation before commit; a completed commit wins later cancellation.</param>
     /// <returns>The actual absolute report path, including any suffix required by concurrent publication.</returns>
     /// <remarks>
-    /// A missing parent directory is created here. Existing reports and unrelated staging files are never removed.
-    /// Serialization is not repeated after a destination collision. Only exact platform file-exists errors are retried.
+    ///     A missing parent directory is created here. Existing reports and unrelated staging files are never removed.
+    ///     Serialization is not repeated after a destination collision. Only exact platform file-exists errors are retried.
     /// </remarks>
     public async Task<string> PublishAsync(Func<Stream, CancellationToken, Task> write,
         CancellationToken cancellationToken = default)
@@ -131,11 +140,11 @@ public sealed class ModelReportPath
                 cancellationToken.ThrowIfCancellationRequested();
                 try
                 {
-                    File.Move(ownedStage!, candidatePath, overwrite: false);
+                    File.Move(ownedStage!, candidatePath, false);
                     ownedStage = null;
                     return candidatePath;
                 }
-                catch (IOException error) when (ModelCommitClassifier.IsAppearedDuringCommit(error, overwrite: false))
+                catch (IOException error) when (ModelCommitClassifier.IsAppearedDuringCommit(error, false))
                 {
                     (candidateIndex, candidatePath) = FindAvailablePath(candidateIndex + 1, cancellationToken);
                 }
@@ -197,11 +206,11 @@ public sealed class ModelReportPath
             try
             {
                 var stream = new FileStream(candidate, FileMode.CreateNew, FileAccess.Write, FileShare.None,
-                    bufferSize: 65_536, FileOptions.Asynchronous | FileOptions.SequentialScan);
+                    65_536, FileOptions.Asynchronous | FileOptions.SequentialScan);
                 stagePath = candidate;
                 return stream;
             }
-            catch (IOException error) when (ModelCommitClassifier.IsAppearedDuringCommit(error, overwrite: false))
+            catch (IOException error) when (ModelCommitClassifier.IsAppearedDuringCommit(error, false))
             {
                 // A failed CreateNew did not acquire this file; leave it owned by its original creator.
             }
@@ -221,7 +230,8 @@ public sealed class ModelReportPath
             !filename.StartsWith(prefix, StringComparison.Ordinal) ||
             !filename.EndsWith(".tmp", StringComparison.Ordinal) ||
             !Guid.TryParseExact(filename.AsSpan(prefix.Length, filename.Length - prefix.Length - 4), "N", out _))
-            throw new InvalidOperationException("The owned model-report stage is outside its original destination directory.");
+            throw new InvalidOperationException(
+                "The owned model-report stage is outside its original destination directory.");
         File.Delete(normalized);
     }
 

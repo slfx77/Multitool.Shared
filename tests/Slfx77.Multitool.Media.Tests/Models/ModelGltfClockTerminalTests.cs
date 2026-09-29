@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
-using SharpGLTF.Animations;
 using SharpGLTF.Schema2;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -31,7 +31,7 @@ public sealed class ModelGltfClockTerminalTests
         var source = Document(clip);
         var writer = new ModelGlbWriter();
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
-        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), token));
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(), token));
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
         if (cycle == SceneAnimationCycle.Loop)
             Assert.DoesNotContain(plan.Fidelity.Rows, row => row.ReasonCode == "animation.clock-identity");
@@ -40,10 +40,11 @@ public sealed class ModelGltfClockTerminalTests
         try
         {
             var path = Path.Combine(directory, "terminal.glb");
-            await writer.WriteAsync(new(plan, path), token);
+            await writer.WriteAsync(new ModelWriteRequest(plan, path), token);
             var graph = ModelRoot.Load(path);
             var animation = Assert.Single(graph.LogicalAnimations);
-            var sampler = animation.FindTranslationChannel(graph.LogicalNodes[0])!.GetTranslationSampler().CreateCurveSampler();
+            var sampler = animation.FindTranslationChannel(graph.LogicalNodes[0])!.GetTranslationSampler()
+                .CreateCurveSampler();
             foreach (var time in new[] { 0.25f, 0.75f, 1f, 1.25f, 10f })
             {
                 var mapped = inner.Map(outer.Map(time));
@@ -53,7 +54,10 @@ public sealed class ModelGltfClockTerminalTests
                 Assert.Equal(expected, sampler.GetPoint(time).X, 5);
             }
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 
     /// <summary>Builds a minimal triangle in the writer's declared identity coordinate system.</summary>
@@ -61,10 +65,13 @@ public sealed class ModelGltfClockTerminalTests
     /// <returns>An independently owned document suitable for writer admission.</returns>
     private static ModelDocument Document(SceneAnimation clip)
     {
-        SceneVertex[] vertices = [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+        SceneVertex[] vertices =
+        [
+            new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)];
-        return new("synthetic", "terminal clock", [new SceneDefinition("scene", [0])],
+            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+        ];
+        return new ModelDocument("synthetic", "terminal clock", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
             [new SceneMesh("mesh", [new ScenePrimitive("triangle", vertices, [0, 1, 2])])],
             [], [], [], [clip], units: new SceneUnits(1, SceneValueProvenance.Authored),

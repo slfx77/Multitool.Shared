@@ -22,8 +22,10 @@ public sealed class ModelProbeEvidence
 
     /// <summary>The first examined byte in the prefix.</summary>
     public int ByteOffset { get; }
+
     /// <summary>The nonempty examined byte extent.</summary>
     public int ByteLength { get; }
+
     /// <summary>The content-based recognition rule, preserved verbatim.</summary>
     public string Description { get; }
 }

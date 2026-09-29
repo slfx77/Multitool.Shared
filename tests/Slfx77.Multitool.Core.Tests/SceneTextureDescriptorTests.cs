@@ -7,7 +7,11 @@ namespace Slfx77.Multitool.Core.Tests;
 public sealed class SceneTextureDescriptorTests
 {
     private static readonly int[] ExpectedMipIndices = [0, 3, 5, 7];
-    /// <summary>Unknown declarations do not acquire a 2D layout, RGB interpretation, opacity, missing mip or linear color space.</summary>
+
+    /// <summary>
+    ///     Unknown declarations do not acquire a 2D layout, RGB interpretation, opacity, missing mip or linear color
+    ///     space.
+    /// </summary>
     [Fact]
     public void UnknownFieldsRemainExplicitWithoutInferredTextureProperties()
     {
@@ -37,7 +41,10 @@ public sealed class SceneTextureDescriptorTests
         Assert.False(new SceneTextureDescriptor(isCube: false).IsCube);
     }
 
-    /// <summary>Exact format strings, fractional bits per pixel, provenance and nonstandard layout metadata survive without conversion.</summary>
+    /// <summary>
+    ///     Exact format strings, fractional bits per pixel, provenance and nonstandard layout metadata survive without
+    ///     conversion.
+    /// </summary>
     [Fact]
     public void SourceDeclarationsPreserveValuesAndDoNotInferRenderingBehavior()
     {
@@ -55,7 +62,8 @@ public sealed class SceneTextureDescriptorTests
         Assert.True(descriptor.IsCube);
         Assert.Equal(" Xenos ", descriptor.PixelFormatNamespace);
         Assert.Equal("0x71", descriptor.PixelFormatCode);
-        Assert.Equal(BitConverter.DoubleToInt64Bits(bits), BitConverter.DoubleToInt64Bits(descriptor.BitsPerPixel!.Value));
+        Assert.Equal(BitConverter.DoubleToInt64Bits(bits),
+            BitConverter.DoubleToInt64Bits(descriptor.BitsPerPixel!.Value));
         Assert.Equal(SceneTextureChannels.Rg, descriptor.Channels);
         Assert.Equal(" BC5 ", descriptor.Compression);
         Assert.Equal(SceneColorSpace.Linear, descriptor.ColorSpace);
@@ -73,11 +81,13 @@ public sealed class SceneTextureDescriptorTests
     [Fact]
     public void MipSnapshotPreservesGapsUnknownAxesAndPresence()
     {
-        List<SceneTextureMip> source = [
+        List<SceneTextureMip> source =
+        [
             new(0, SceneTextureMipPresence.Authored, 71, 53, 9),
             new(3, SceneTextureMipPresence.Missing, 61, 29),
             new(5, SceneTextureMipPresence.Unknown),
-            new(7, SceneTextureMipPresence.Authored, 47, 29, 3)];
+            new(7, SceneTextureMipPresence.Authored, 47, 29, 3)
+        ];
         var descriptor = new SceneTextureDescriptor(71, 53, 9, mipLevels: source);
         var authored = source[0];
         source.Clear();
@@ -97,15 +107,28 @@ public sealed class SceneTextureDescriptorTests
     public void DimensionBoundsRemainEffectiveAcrossUnknownRows()
     {
         Assert.Throws<ArgumentException>(() => new SceneTextureDescriptor(8,
-            mipLevels: [new(2, SceneTextureMipPresence.Unknown), new(4, SceneTextureMipPresence.Authored, 9)]));
-        Assert.Throws<ArgumentException>(() => new SceneTextureDescriptor(mipLevels: [
-            new(0, SceneTextureMipPresence.Authored, height: 7), new(2, SceneTextureMipPresence.Unknown),
-            new(3, SceneTextureMipPresence.Missing, height: 8)]));
-        Assert.Throws<ArgumentException>(() => new SceneTextureDescriptor(depth: 3, mipLevels: [
-            new(1, SceneTextureMipPresence.Authored, depth: 2), new(2, SceneTextureMipPresence.Unknown),
-            new(3, SceneTextureMipPresence.Authored, depth: 3)]));
-        var descriptor = new SceneTextureDescriptor(mipLevels: [new(2, SceneTextureMipPresence.Unknown),
-            new(8, SceneTextureMipPresence.Authored, 7, 5, 3)]);
+            mipLevels:
+            [
+                new SceneTextureMip(2, SceneTextureMipPresence.Unknown),
+                new SceneTextureMip(4, SceneTextureMipPresence.Authored, 9)
+            ]));
+        Assert.Throws<ArgumentException>(() => new SceneTextureDescriptor(mipLevels:
+        [
+            new SceneTextureMip(0, SceneTextureMipPresence.Authored, height: 7),
+            new SceneTextureMip(2, SceneTextureMipPresence.Unknown),
+            new SceneTextureMip(3, SceneTextureMipPresence.Missing, height: 8)
+        ]));
+        Assert.Throws<ArgumentException>(() => new SceneTextureDescriptor(depth: 3, mipLevels:
+        [
+            new SceneTextureMip(1, SceneTextureMipPresence.Authored, depth: 2),
+            new SceneTextureMip(2, SceneTextureMipPresence.Unknown),
+            new SceneTextureMip(3, SceneTextureMipPresence.Authored, depth: 3)
+        ]));
+        var descriptor = new SceneTextureDescriptor(mipLevels:
+        [
+            new SceneTextureMip(2, SceneTextureMipPresence.Unknown),
+            new SceneTextureMip(8, SceneTextureMipPresence.Authored, 7, 5, 3)
+        ]);
         Assert.Equal(7, descriptor.MipLevels[1].Width);
         Assert.Null(descriptor.Width);
     }
@@ -119,10 +142,12 @@ public sealed class SceneTextureDescriptorTests
     public void LevelZeroMustAgreeWithCorrespondingKnownBaseDimensions(int axis)
     {
         var mip = new SceneTextureMip(0, SceneTextureMipPresence.Authored,
-            width: axis == 0 ? 4 : 8, height: axis == 1 ? 4 : 8, depth: axis == 2 ? 4 : 8);
+            axis == 0 ? 4 : 8, axis == 1 ? 4 : 8, axis == 2 ? 4 : 8);
         Assert.Throws<ArgumentException>(() => new SceneTextureDescriptor(8, 8, 8, mipLevels: [mip]));
-        var descriptor = new SceneTextureDescriptor(width: 8, mipLevels: [
-            new(0, SceneTextureMipPresence.Authored, height: 5)]);
+        var descriptor = new SceneTextureDescriptor(8, mipLevels:
+        [
+            new SceneTextureMip(0, SceneTextureMipPresence.Authored, height: 5)
+        ]);
         Assert.Null(descriptor.Height);
         Assert.Null(descriptor.MipLevels[0].Width);
         Assert.Equal(5, descriptor.MipLevels[0].Height);
@@ -132,15 +157,24 @@ public sealed class SceneTextureDescriptorTests
     [Fact]
     public void DuplicateOutOfOrderAndNullMipRowsAreRejected()
     {
-        Assert.Throws<ArgumentException>(() => new SceneTextureDescriptor(mipLevels: [
-            new(3, SceneTextureMipPresence.Authored), new(3, SceneTextureMipPresence.Missing)]));
-        Assert.Throws<ArgumentException>(() => new SceneTextureDescriptor(mipLevels: [
-            new(3, SceneTextureMipPresence.Authored), new(0, SceneTextureMipPresence.Authored)]));
+        Assert.Throws<ArgumentException>(() => new SceneTextureDescriptor(mipLevels:
+        [
+            new SceneTextureMip(3, SceneTextureMipPresence.Authored),
+            new SceneTextureMip(3, SceneTextureMipPresence.Missing)
+        ]));
+        Assert.Throws<ArgumentException>(() => new SceneTextureDescriptor(mipLevels:
+        [
+            new SceneTextureMip(3, SceneTextureMipPresence.Authored),
+            new SceneTextureMip(0, SceneTextureMipPresence.Authored)
+        ]));
         Assert.Throws<ArgumentException>(() => new SceneTextureDescriptor(mipLevels: [null!]));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneTextureMip(-1, SceneTextureMipPresence.Unknown));
     }
 
-    /// <summary>Finite mip ownership stops at the first excessive row and disposes the source iterator without reading its remainder.</summary>
+    /// <summary>
+    ///     Finite mip ownership stops at the first excessive row and disposes the source iterator without reading its
+    ///     remainder.
+    /// </summary>
     [Fact]
     public void MipBudgetIsInclusiveAndDisposesAnOverlongProducer()
     {
@@ -159,7 +193,10 @@ public sealed class SceneTextureDescriptorTests
         Assert.True(disposed);
     }
 
-    /// <summary>Validation failures and producer exceptions both close a lazy producer, and the original producer failure is preserved.</summary>
+    /// <summary>
+    ///     Validation failures and producer exceptions both close a lazy producer, and the original producer failure is
+    ///     preserved.
+    /// </summary>
     [Fact]
     public void InvalidOrInterruptedMipEnumerationDisposesTheProducer()
     {
@@ -181,13 +218,16 @@ public sealed class SceneTextureDescriptorTests
     [InlineData(-1)]
     public void NonpositiveDimensionsAreRejected(int dimension)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneTextureDescriptor(width: dimension));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneTextureDescriptor(dimension));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneTextureDescriptor(height: dimension));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneTextureDescriptor(depth: dimension));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneTextureDescriptor(arrayLayers: dimension));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneTextureMip(0, SceneTextureMipPresence.Unknown, width: dimension));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneTextureMip(0, SceneTextureMipPresence.Unknown, height: dimension));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneTextureMip(0, SceneTextureMipPresence.Unknown, depth: dimension));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneTextureMip(0, SceneTextureMipPresence.Unknown, dimension));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneTextureMip(0, SceneTextureMipPresence.Unknown, height: dimension));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneTextureMip(0, SceneTextureMipPresence.Unknown, depth: dimension));
     }
 
     /// <summary>Bits per pixel reject nonfinite and nonpositive values without substituting a channel-derived value.</summary>
@@ -198,16 +238,21 @@ public sealed class SceneTextureDescriptorTests
     [InlineData(double.NaN)]
     [InlineData(double.PositiveInfinity)]
     [InlineData(double.NegativeInfinity)]
-    public void InvalidBitsPerPixelAreRejected(double bits) =>
+    public void InvalidBitsPerPixelAreRejected(double bits)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneTextureDescriptor(bitsPerPixel: bits));
+    }
 
-    /// <summary>Finite extreme bits-per-pixel values and source dimensions remain exact, independent of current decoder capabilities.</summary>
+    /// <summary>
+    ///     Finite extreme bits-per-pixel values and source dimensions remain exact, independent of current decoder
+    ///     capabilities.
+    /// </summary>
     [Fact]
     public void ExtremePositiveDeclarationsAreRetainedWithoutDecoderRestrictions()
     {
         Assert.Equal(double.Epsilon, new SceneTextureDescriptor(bitsPerPixel: double.Epsilon).BitsPerPixel);
         Assert.Equal(double.MaxValue, new SceneTextureDescriptor(bitsPerPixel: double.MaxValue).BitsPerPixel);
-        Assert.Equal(int.MaxValue, new SceneTextureDescriptor(width: int.MaxValue).Width);
+        Assert.Equal(int.MaxValue, new SceneTextureDescriptor(int.MaxValue).Width);
         Assert.Equal(int.MaxValue, new SceneTextureMip(0, SceneTextureMipPresence.Authored, int.MaxValue).Width);
     }
 
@@ -215,14 +260,20 @@ public sealed class SceneTextureDescriptorTests
     [Fact]
     public void UndefinedEnumValuesAreRejected()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneTextureDescriptor(channels: (SceneTextureChannels)999));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneTextureDescriptor(channels: (SceneTextureChannels)999));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneTextureDescriptor(colorSpace: (SceneColorSpace)999));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneTextureDescriptor(colorSpaceProvenance: (SceneValueProvenance)999));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneTextureDescriptor(alphaMeaning: (SceneAlphaMeaning)999));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneTextureDescriptor(colorSpaceProvenance: (SceneValueProvenance)999));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneTextureDescriptor(alphaMeaning: (SceneAlphaMeaning)999));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneTextureMip(0, (SceneTextureMipPresence)999));
     }
 
-    /// <summary>Format identities require both fields, and optional machine descriptions reject blank text without trimming nonblank values.</summary>
+    /// <summary>
+    ///     Format identities require both fields, and optional machine descriptions reject blank text without trimming
+    ///     nonblank values.
+    /// </summary>
     [Fact]
     public void UnpairedOrBlankMachineDescriptionsAreRejected()
     {
@@ -230,15 +281,21 @@ public sealed class SceneTextureDescriptorTests
         Assert.Throws<ArgumentException>(() => new SceneTextureDescriptor(pixelFormatCode: "71"));
         foreach (var blank in new[] { "", " ", "\t\r\n" })
         {
-            Assert.Throws<ArgumentException>(() => new SceneTextureDescriptor(pixelFormatNamespace: blank, pixelFormatCode: "71"));
-            Assert.Throws<ArgumentException>(() => new SceneTextureDescriptor(pixelFormatNamespace: "DXGI", pixelFormatCode: blank));
+            Assert.Throws<ArgumentException>(() =>
+                new SceneTextureDescriptor(pixelFormatNamespace: blank, pixelFormatCode: "71"));
+            Assert.Throws<ArgumentException>(() =>
+                new SceneTextureDescriptor(pixelFormatNamespace: "DXGI", pixelFormatCode: blank));
             Assert.Throws<ArgumentException>(() => new SceneTextureDescriptor(compression: blank));
             Assert.Throws<ArgumentException>(() => new SceneTextureDescriptor(layout: blank));
         }
+
         Assert.Equal(" ", new SceneTextureDescriptor(colorSpaceEvidence: " ").ColorSpaceEvidence);
     }
 
-    /// <summary>Produces ordered unknown mip declarations and records enumeration and disposal without preallocating the sequence.</summary>
+    /// <summary>
+    ///     Produces ordered unknown mip declarations and records enumeration and disposal without preallocating the
+    ///     sequence.
+    /// </summary>
     /// <param name="count">The number of source declarations available.</param>
     /// <param name="onYield">Receives a notification before each row is returned.</param>
     /// <param name="onDispose">Receives a notification when enumeration finishes or is abandoned.</param>
@@ -253,7 +310,10 @@ public sealed class SceneTextureDescriptorTests
                 yield return new SceneTextureMip(level, SceneTextureMipPresence.Unknown);
             }
         }
-        finally { onDispose(); }
+        finally
+        {
+            onDispose();
+        }
     }
 
     /// <summary>Returns a valid row followed by an invalid null row so descriptor rejection exercises iterator disposal.</summary>
@@ -266,7 +326,10 @@ public sealed class SceneTextureDescriptorTests
             yield return new SceneTextureMip(0, SceneTextureMipPresence.Authored);
             yield return null!;
         }
-        finally { onDispose(); }
+        finally
+        {
+            onDispose();
+        }
     }
 
     /// <summary>Throws the supplied producer failure after one row while making iterator cleanup observable.</summary>
@@ -281,6 +344,9 @@ public sealed class SceneTextureDescriptorTests
             yield return new SceneTextureMip(0, SceneTextureMipPresence.Authored);
             throw failure;
         }
-        finally { onDispose(); }
+        finally
+        {
+            onDispose();
+        }
     }
 }

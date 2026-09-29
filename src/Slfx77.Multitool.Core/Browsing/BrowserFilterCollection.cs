@@ -11,8 +11,8 @@ internal sealed class BrowserFilterCollection<TItem> : ObservableCollection<TIte
 {
     /// <summary>Replaces contents before raising standard count, indexer and collection notifications.</summary>
     /// <remarks>
-    /// Call only after evaluation and while the controller rejects reentrant mutations. Subscriber exceptions
-    /// propagate after contents change and may interrupt remaining notifications; rollback is not attempted.
+    ///     Call only after evaluation and while the controller rejects reentrant mutations. Subscriber exceptions
+    ///     propagate after contents change and may interrupt remaining notifications; rollback is not attempted.
     /// </remarks>
     /// <param name="replacement">The evaluated items in their final display order.</param>
     internal void ReplaceContents(IReadOnlyList<TItem> replacement)

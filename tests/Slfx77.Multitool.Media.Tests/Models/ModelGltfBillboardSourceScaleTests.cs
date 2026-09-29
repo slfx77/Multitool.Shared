@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
@@ -14,17 +15,26 @@ public sealed class ModelGltfBillboardSourceScaleTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("mt-glb-billboard-source-scale-").FullName;
 
+    /// <summary>Removes only this test fixture's generated temporary directory.</summary>
+    public void Dispose()
+    {
+        Directory.Delete(_directory, true);
+    }
+
     /// <summary>Actual GLB output retains the reader's scalar without inferring it from the identical rest matrix.</summary>
-    /// <param name="scale">The independent source-world scalar.</param><param name="outcome">The expected classification.</param>
+    /// <param name="scale">The independent source-world scalar.</param>
+    /// <param name="outcome">The expected classification.</param>
     /// <param name="reason">The stable retention or unlowered-behavior reason.</param>
     [Theory]
     [InlineData(2.5, ModelFidelityOutcome.Metadata, "billboard.source-scale-retained")]
     [InlineData(-2.5, ModelFidelityOutcome.Degraded, "billboard.source-scale-negative-unlowered")]
     [InlineData(0, ModelFidelityOutcome.Degraded, "billboard.source-scale-zero-unlowered")]
-    public async Task PublishedScaleIsIndependentFromTheRestMatrix(double scale, ModelFidelityOutcome outcome, string reason)
+    public async Task PublishedScaleIsIndependentFromTheRestMatrix(double scale, ModelFidelityOutcome outcome,
+        string reason)
     {
         const string evidence = "  source scalar\r\nκ \t";
-        var document = Document([new(scale, SceneValueProvenance.ReverseEngineered, evidence)]);
+        var document =
+            Document([new SceneBillboardSourceScale(scale, SceneValueProvenance.ReverseEngineered, evidence)]);
         var (graph, result) = await WriteAsync(document, "scale.glb");
         var row = Assert.Single(result.Fidelity.Rows, row => row.FeatureId == "billboard/source-scale");
         Assert.Equal(outcome, row.Outcome);
@@ -44,6 +54,7 @@ public sealed class ModelGltfBillboardSourceScaleTests : IDisposable
             Assert.False(row.Bounds.IsWithinLimit);
             Assert.Contains("no finite engine-error bound", row.Description, StringComparison.Ordinal);
         }
+
         var carrier = Carrier(graph);
         var stored = carrier["nodes"]![0]!["source"]!["sourceScale"]!;
         Assert.Equal(scale, stored["restWorldScale"]!.GetValue<double>());
@@ -59,7 +70,8 @@ public sealed class ModelGltfBillboardSourceScaleTests : IDisposable
     public async Task SignedZeroRoundTripsWithoutInventingAZeroErrorBound()
     {
         var negativeZero = BitConverter.Int64BitsToDouble(long.MinValue);
-        var (graph, result) = await WriteAsync(Document([new(negativeZero)]), "negative-zero.glb");
+        var (graph, result) =
+            await WriteAsync(Document([new SceneBillboardSourceScale(negativeZero)]), "negative-zero.glb");
         var stored = Carrier(graph)["nodes"]![0]!["source"]!["sourceScale"]!["restWorldScale"]!.GetValue<double>();
         Assert.Equal(long.MinValue, BitConverter.DoubleToInt64Bits(stored));
         var row = Assert.Single(result.Fidelity.Rows, row => row.FeatureId == "billboard/source-scale");
@@ -75,7 +87,7 @@ public sealed class ModelGltfBillboardSourceScaleTests : IDisposable
         var evidence = "  same source proof\r\nκ " + new string('x', 4096) + "\t";
         var scales = Enumerable.Range(0, count).Select(index =>
             new SceneBillboardSourceScale(index + 1, SceneValueProvenance.Authored, evidence)).ToArray();
-        var document = Document(scales, commonFacingEvidence: evidence);
+        var document = Document(scales, evidence);
         var (graph, _) = await WriteAsync(document, "pooled.glb");
         var carrier = Carrier(graph);
         Assert.Equal(2, carrier["schemaVersion"]!.GetValue<int>());
@@ -90,6 +102,7 @@ public sealed class ModelGltfBillboardSourceScaleTests : IDisposable
             Assert.Null(scale["evidence"]);
             Assert.Equal(evidence, carrier["evidence"]![scale["evidenceRef"]!.GetValue<int>()]!.GetValue<string>());
         }
+
         Assert.All(document.Nodes, node => Assert.Equal(evidence, node.Billboard!.SourceScale!.Evidence));
     }
 
@@ -97,7 +110,7 @@ public sealed class ModelGltfBillboardSourceScaleTests : IDisposable
     [Fact]
     public async Task AnimatedSourceScaleIsAnExplicitGapWithoutDroppingTheClip()
     {
-        var document = Document([new(1)], animatedParent: true);
+        var document = Document([new SceneBillboardSourceScale(1)], animatedParent: true);
         var (graph, result) = await WriteAsync(document, "animated.glb");
         var rest = Assert.Single(result.Fidelity.Rows, row => row.FeatureId == "billboard/source-scale");
         var animated = Assert.Single(result.Fidelity.Rows, row => row.FeatureId == "billboard/source-scale-animation");
@@ -126,19 +139,18 @@ public sealed class ModelGltfBillboardSourceScaleTests : IDisposable
     public void OversizedUniqueScaleEvidenceRemainsBounded()
     {
         var evidence = new string('s', ModelGltfCarriers.MaximumMetadataBytes / 6 + 1);
-        var document = Document([new(1, evidence: evidence)]);
+        var document = Document([new SceneBillboardSourceScale(1, evidence: evidence)]);
         var graph = ModelRoot.CreateModel();
         graph.Extras = new JsonObject { ["existing"] = true };
         var previous = graph.Extras;
-        Assert.Throws<NotSupportedException>(() => ModelGltfCarriers.Apply(graph, document, [], TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfCarriers.Apply(graph, document, [], TestContext.Current.CancellationToken));
         Assert.Same(previous, graph.Extras);
     }
 
-    /// <summary>Removes only this test fixture's generated temporary directory.</summary>
-    public void Dispose() => Directory.Delete(_directory, recursive: true);
-
     /// <summary>Writes through the production planner and exporter, then loads the published GLB independently.</summary>
-    /// <param name="document">The original source.</param><param name="name">A file name within the fixture's temporary directory.</param>
+    /// <param name="document">The original source.</param>
+    /// <param name="name">A file name within the fixture's temporary directory.</param>
     /// <returns>The readback graph and resolved fidelity.</returns>
     private async Task<(ModelRoot Graph, ModelWriteResult Result)> WriteAsync(ModelDocument document, string name)
     {
@@ -147,14 +159,18 @@ public sealed class ModelGltfBillboardSourceScaleTests : IDisposable
         var environment = await writer.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
         var plan = writer.Plan(document, environment, options, TestContext.Current.CancellationToken);
         var path = Path.Combine(_directory, name);
-        var result = await writer.WriteAsync(new(plan, path), TestContext.Current.CancellationToken);
+        var result = await writer.WriteAsync(new ModelWriteRequest(plan, path), TestContext.Current.CancellationToken);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         return (ModelRoot.Load(path), result);
     }
 
     /// <summary>Reads the complete typed billboard carrier from independently serialized GLB extras.</summary>
-    /// <param name="graph">The readback graph.</param><returns>The source declaration carrier.</returns>
-    private static JsonNode Carrier(ModelRoot graph) => JsonNode.Parse(graph.GetJsonPreview())!["extras"]!["multitoolBillboard"]!;
+    /// <param name="graph">The readback graph.</param>
+    /// <returns>The source declaration carrier.</returns>
+    private static JsonNode Carrier(ModelRoot graph)
+    {
+        return JsonNode.Parse(graph.GetJsonPreview())!["extras"]!["multitoolBillboard"]!;
+    }
 
     /// <summary>Creates repeated rest-identity billboard occurrences and optional parent-scale animation.</summary>
     /// <param name="scales">Independent reader declarations, including null when absent.</param>
@@ -166,21 +182,32 @@ public sealed class ModelGltfBillboardSourceScaleTests : IDisposable
     {
         var nodes = scales.Select(scale => new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)
         {
-            Billboard = new(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero, null,
+            Billboard = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero, null,
                 Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.Camera, null,
                 facingEvidence: commonFacingEvidence) { SourceScale = scale }
         }).ToList();
         if (animatedParent)
-            nodes.Insert(0, new("parent", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One),
+            nodes.Insert(0, new SceneNode("parent", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One),
                 Enumerable.Range(1, nodes.Count)));
-        return new("fixture", "source scale", [new("scene", animatedParent ? [0] : Enumerable.Range(0, nodes.Count))],
-            nodes, [new("mesh", [new("triangle", [
-                new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2])])],
-            animations: animatedParent ? [new("scale", [], transformTracks:
-                [new(0, SceneTransformProperty.Scale, [0, 1], [1, 1, 1, 2, 2, 2])])] : null,
-            units: new(1, SceneValueProvenance.Authored),
-            sourceBasis: new(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded));
+        return new ModelDocument("fixture", "source scale",
+            [new SceneDefinition("scene", animatedParent ? [0] : Enumerable.Range(0, nodes.Count))],
+            nodes, [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle", [
+                        new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                        new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                        new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                    ], [0, 1, 2])
+                ])
+            ],
+            animations: animatedParent
+                ?
+                [
+                    new SceneAnimation("scale", [], transformTracks:
+                        [new SceneTransformTrack(0, SceneTransformProperty.Scale, [0, 1], [1, 1, 1, 2, 2, 2])])
+                ]
+                : null,
+            units: new SceneUnits(1, SceneValueProvenance.Authored),
+            sourceBasis: new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded));
     }
 }

@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Text;
 using Slfx77.Multitool.Media.Audio;
 using Xunit;
 
@@ -14,8 +15,10 @@ public sealed class PcmWaveReaderTests
     [InlineData(1, 24, PcmSampleEncoding.Signed24LittleEndian, "0000800000000000400000C0")]
     [InlineData(1, 32, PcmSampleEncoding.Signed32LittleEndian, "000000800000000000000040000000C0")]
     [InlineData(3, 32, PcmSampleEncoding.Float32LittleEndian, "000080BF000000000000003F000000BF")]
-    [InlineData(3, 64, PcmSampleEncoding.Float64LittleEndian, "000000000000F0BF0000000000000000000000000000E03F000000000000E0BF")]
-    public async Task SupportedFormatsRetainMetadataAndDecodeSamples(ushort tag, ushort bits, PcmSampleEncoding encoding, string hex)
+    [InlineData(3, 64, PcmSampleEncoding.Float64LittleEndian,
+        "000000000000F0BF0000000000000000000000000000E03F000000000000E0BF")]
+    public async Task SupportedFormatsRetainMetadataAndDecodeSamples(ushort tag, ushort bits,
+        PcmSampleEncoding encoding, string hex)
     {
         var samples = Convert.FromHexString(hex);
         var bytes = PcmWaveFixture.Container(PcmWaveFixture.Chunk("fmt ", PcmWaveFixture.Format(tag, bits, 2)),
@@ -30,7 +33,7 @@ public sealed class PcmWaveReaderTests
         Assert.Equal(0, stream.Position);
         Assert.Equal(44, stream.BytesRead);
         Assert.Equal(0, stream.DisposeCalls);
-        await using var source = await PcmWaveReader.OpenAsync(stream, leaveOpen: true, TestContext.Current.CancellationToken);
+        await using var source = await PcmWaveReader.OpenAsync(stream, true, TestContext.Current.CancellationToken);
         var decoded = new float[4];
         Assert.Equal(4, await source.ReadAsync(decoded, TestContext.Current.CancellationToken));
         Assert.Equal(new[] { -1f, 0f, 0.5f, -0.5f }, decoded);
@@ -53,7 +56,7 @@ public sealed class PcmWaveReaderTests
         Assert.Equal(3, info.DataLength);
         Assert.Equal(TimeSpan.FromSeconds(1), info.Duration);
         Assert.Equal(prefix.Length, stream.Position);
-        await using var source = await PcmWaveReader.OpenAsync(stream, leaveOpen: true, TestContext.Current.CancellationToken);
+        await using var source = await PcmWaveReader.OpenAsync(stream, true, TestContext.Current.CancellationToken);
         var samples = new float[8];
         Assert.Equal(3, await source.ReadAsync(samples, TestContext.Current.CancellationToken));
         Assert.Equal(0, await source.ReadAsync(samples, TestContext.Current.CancellationToken));
@@ -78,7 +81,7 @@ public sealed class PcmWaveReaderTests
         Assert.Equal(20, info.DataOffset);
         Assert.Equal(dataLength, info.DataLength);
         Assert.Equal(dataLength, info.FrameCount);
-        Assert.Equal((long)dataLength * TimeSpan.TicksPerSecond, info.Duration.Ticks);
+        Assert.Equal(dataLength * TimeSpan.TicksPerSecond, info.Duration.Ticks);
         Assert.Equal(52, stream.BytesRead);
         Assert.InRange(stream.MaximumRequestedBytes, 1, 16);
         Assert.Equal(0, stream.Position);
@@ -91,7 +94,8 @@ public sealed class PcmWaveReaderTests
     public async Task ChunkCountHasAnInclusiveFixedLimit(int excess, bool accepted)
     {
         var chunks = Enumerable.Repeat(PcmWaveFixture.Chunk("JUNK", []), PcmWaveReader.MaximumChunks - 2 + excess)
-            .Concat([PcmWaveFixture.Chunk("fmt ", PcmWaveFixture.Format()), PcmWaveFixture.Chunk("data", [])]).ToArray();
+            .Concat([PcmWaveFixture.Chunk("fmt ", PcmWaveFixture.Format()), PcmWaveFixture.Chunk("data", [])])
+            .ToArray();
         using var stream = new PcmWaveTestStream(PcmWaveFixture.Container(chunks));
         if (accepted)
         {
@@ -99,7 +103,10 @@ public sealed class PcmWaveReaderTests
             Assert.Equal(0, info.FrameCount);
             Assert.Equal(TimeSpan.Zero, info.Duration);
         }
-        else await Assert.ThrowsAsync<InvalidDataException>(() => PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken).AsTask());
+        else
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken).AsTask());
+
         Assert.Equal(0, stream.Position);
         Assert.InRange(stream.MaximumRequestedBytes, 1, 16);
     }
@@ -128,7 +135,8 @@ public sealed class PcmWaveReaderTests
         });
         if (invalid == "fact") chunks.Add(PcmWaveFixture.Fact(1));
         using var stream = new PcmWaveTestStream(PcmWaveFixture.Container(chunks.ToArray()));
-        await Assert.ThrowsAsync<InvalidDataException>(() => PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(0, stream.Position);
         Assert.Equal(0, stream.DisposeCalls);
     }
@@ -145,7 +153,8 @@ public sealed class PcmWaveReaderTests
         using var stream = new PcmWaveTestStream(PcmWaveFixture.Container(
             PcmWaveFixture.Chunk("fmt ", PcmWaveFixture.Format(tag, bits, length: formatLength)),
             PcmWaveFixture.Chunk("data", [])));
-        await Assert.ThrowsAsync<NotSupportedException>(() => PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(0, stream.Position);
     }
 
@@ -178,9 +187,11 @@ public sealed class PcmWaveReaderTests
             case "fmt-seventeen": format = format[..17]; break;
             case "extension-length": format[16] = 1; break;
         }
+
         using var stream = new PcmWaveTestStream(PcmWaveFixture.Container(PcmWaveFixture.Chunk("fmt ", format),
             PcmWaveFixture.Chunk("data", invalid == "partial-frame" ? [0] : [])));
-        await Assert.ThrowsAsync<InvalidDataException>(() => PcmWaveReader.OpenAsync(stream, cancellationToken: TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            PcmWaveReader.OpenAsync(stream, cancellationToken: TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(0, stream.Position);
         Assert.Equal(0, stream.DisposeCalls);
     }
@@ -207,12 +218,17 @@ public sealed class PcmWaveReaderTests
             case "riff-too-large": BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4), uint.MaxValue); break;
             case "partial-header": bytes = PcmWaveFixture.Container(new byte[] { 1, 2, 3 }); break;
             case "chunk-overflow": BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(40), uint.MaxValue); break;
-            case "missing-pad": bytes = bytes[..^1]; BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4), (uint)(bytes.Length - 8)); break;
+            case "missing-pad":
+                bytes = bytes[..^1];
+                BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4), (uint)(bytes.Length - 8));
+                break;
             case "wrong-magic": bytes[0] = 0; break;
             case "wrong-form": bytes[8] = 0; break;
         }
+
         using var stream = new PcmWaveTestStream(bytes) { EarlyEofPosition = invalid == "actual-eof" ? 24 : null };
-        await Assert.ThrowsAsync<InvalidDataException>(() => PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(0, stream.Position);
         Assert.Equal(0, stream.DisposeCalls);
     }
@@ -225,9 +241,10 @@ public sealed class PcmWaveReaderTests
     public async Task OtherContainerKindsAreRejected(string kind)
     {
         var bytes = PcmWaveFixture.Header(4);
-        System.Text.Encoding.ASCII.GetBytes(kind).CopyTo(bytes, 0);
+        Encoding.ASCII.GetBytes(kind).CopyTo(bytes, 0);
         using var stream = new PcmWaveTestStream(bytes);
-        await Assert.ThrowsAsync<NotSupportedException>(() => PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(0, stream.Position);
     }
 
@@ -237,17 +254,25 @@ public sealed class PcmWaveReaderTests
     [InlineData(true)]
     public async Task AbsoluteExtentChecksDoNotOverflow(bool malformed)
     {
-        var bytes = PcmWaveFixture.Container(PcmWaveFixture.Chunk("fmt ", PcmWaveFixture.Format()), PcmWaveFixture.Chunk("data", []));
+        var bytes = PcmWaveFixture.Container(PcmWaveFixture.Chunk("fmt ", PcmWaveFixture.Format()),
+            PcmWaveFixture.Chunk("data", []));
         if (malformed) BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4), uint.MaxValue);
         var start = long.MaxValue - bytes.Length;
         using var stream = new PcmWaveTestStream(long.MaxValue, (start, bytes));
         stream.Position = start;
-        if (malformed) await Assert.ThrowsAsync<InvalidDataException>(() => PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken).AsTask());
-        else Assert.Equal(long.MaxValue, (await PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken)).DataOffset);
+        if (malformed)
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken).AsTask());
+        else
+            Assert.Equal(long.MaxValue,
+                (await PcmWaveReader.ReadAsync(stream, TestContext.Current.CancellationToken)).DataOffset);
         Assert.Equal(start, stream.Position);
     }
 
-    /// <summary>Cancellation before reading, mid-header and after final data positioning remains cancellation without ownership transfer.</summary>
+    /// <summary>
+    ///     Cancellation before reading, mid-header and after final data positioning remains cancellation without
+    ///     ownership transfer.
+    /// </summary>
     [Theory]
     [InlineData("before")]
     [InlineData("read")]
@@ -262,7 +287,8 @@ public sealed class PcmWaveReaderTests
             CancelOnPosition = stage == "position" ? 44 : null, MaximumReadBytes = 1
         };
         if (stage == "before") cancellation.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => PcmWaveReader.OpenAsync(stream, cancellationToken: cancellation.Token).AsTask());
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            PcmWaveReader.OpenAsync(stream, cancellationToken: cancellation.Token).AsTask());
         Assert.Equal(0, stream.Position);
         Assert.Equal(0, stream.DisposeCalls);
         if (stage == "before") Assert.Equal(0, stream.BytesRead);
@@ -290,8 +316,10 @@ public sealed class PcmWaveReaderTests
     [InlineData(true, false)]
     public async Task RequiredStreamCapabilitiesAreCheckedBeforeReading(bool readable, bool seekable)
     {
-        using var stream = new PcmWaveTestStream(PcmWaveFixture.Header(4)) { SupportsRead = readable, SupportsSeek = seekable };
-        await Assert.ThrowsAsync<ArgumentException>(() => PcmWaveReader.OpenAsync(stream, cancellationToken: TestContext.Current.CancellationToken).AsTask());
+        using var stream = new PcmWaveTestStream(PcmWaveFixture.Header(4))
+            { SupportsRead = readable, SupportsSeek = seekable };
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            PcmWaveReader.OpenAsync(stream, cancellationToken: TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(0, stream.ReadCalls);
         Assert.Equal(0, stream.DisposeCalls);
     }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json.Nodes;
 using Slfx77.Multitool.Core.Models;
 
@@ -20,13 +21,15 @@ internal static class ModelGltfMorphTargetMetadata
             token.ThrowIfCancellationRequested();
             var curve = track.Weight;
             var amount = 1024 + (long)(curve.StaticValue?.Count ?? 0) * 32 +
-                ModelGltfSourceCurves.Reservation(curve.TbcParameters, curve.TbcEndpoints) +
-                (curve.Spline is null ? 0 : 512) + (long)(track.SourcePolicy?.Evidence?.Length ?? 0) * 6;
+                         ModelGltfSourceCurves.Reservation(curve.TbcParameters, curve.TbcEndpoints) +
+                         (curve.Spline is null ? 0 : 512) + (long)(track.SourcePolicy?.Evidence?.Length ?? 0) * 6;
             if (amount > ModelGltfCarriers.MaximumMetadataBytes - bytes)
-                throw new NotSupportedException("The GLB per-target morph metadata exceeds the four MiB carrier budget.");
+                throw new NotSupportedException(
+                    "The GLB per-target morph metadata exceeds the four MiB carrier budget.");
             bytes += amount;
             ModelGltfAnimationMetadata.RequireUnicodeText(track.SourcePolicy?.Evidence, token);
         }
+
         return bytes;
     }
 
@@ -34,9 +37,11 @@ internal static class ModelGltfMorphTargetMetadata
     /// <param name="clip">The immutable clip before its per-target tracks are grouped by node.</param>
     /// <param name="token">Cancels declaration, component and TBC traversal before publication.</param>
     /// <returns>One row per original per-target track, preserving its collection ordinal.</returns>
-    /// <remarks>Source policy appears here once because the animation carrier has no separate source-policy owner.
-    /// Priority remains evidence only and does not arbitrate between channels. Ordinary source key payloads remain
-    /// owned by the source document; this bounded carrier records the declarations required to interpret lowering.</remarks>
+    /// <remarks>
+    ///     Source policy appears here once because the animation carrier has no separate source-policy owner.
+    ///     Priority remains evidence only and does not arbitrate between channels. Ordinary source key payloads remain
+    ///     owned by the source document; this bounded carrier records the declarations required to interpret lowering.
+    /// </remarks>
     internal static JsonArray Create(SceneAnimation clip, CancellationToken token)
     {
         _ = Reservation(clip, token);
@@ -60,8 +65,10 @@ internal static class ModelGltfMorphTargetMetadata
                     token.ThrowIfCancellationRequested();
                     components.Add(JsonValue.Create(value));
                 }
+
                 row["staticValue"] = components;
             }
+
             ModelGltfSourceCurves.AppendMetadata(row, curve.TbcParameters, curve.TbcEndpoints, token);
             if (curve.Spline is { } spline) row["spline"] = ModelGltfBSpline.Descriptor(spline);
             if (track.Clock is { } clock) row["clock"] = ModelGltfClockLowering.Descriptor(clock);
@@ -73,6 +80,7 @@ internal static class ModelGltfMorphTargetMetadata
                 };
             result.Add(row);
         }
+
         return result;
     }
 }

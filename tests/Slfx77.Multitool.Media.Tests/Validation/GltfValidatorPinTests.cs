@@ -5,14 +5,15 @@ using Xunit;
 namespace Slfx77.Multitool.Media.Tests.Validation;
 
 /// <summary>Checks the embedded pin against the committed file and against independently recorded measurements.</summary>
-/// <remarks>The constants below were measured on 2026-09-23 by hashing the release assets; they are written out here
-/// rather than read from the pin so that an edited pin fails until these are deliberately updated too.</remarks>
+/// <remarks>
+///     The constants below were measured on 2026-09-23 by hashing the release assets; they are written out here
+///     rather than read from the pin so that an edited pin fails until these are deliberately updated too.
+/// </remarks>
 public sealed class GltfValidatorPinTests
 {
-    private static readonly string[] ExpectedRuntimeIdentifiers = ["linux-x64", "osx-x64", "win-x64"];
-
     private const string PinnedVersion = "2.0.0-dev.3.10";
     private const string PinnedCommit = "bcd52cc4ba5f333b2999a58f67cc05ddf28b4fb1";
+    private static readonly string[] ExpectedRuntimeIdentifiers = ["linux-x64", "osx-x64", "win-x64"];
 
     /// <summary>The build embeds exactly the committed pin under its logical resource name.</summary>
     [Fact]
@@ -36,9 +37,12 @@ public sealed class GltfValidatorPinTests
     }
 
     /// <summary>Each platform's archive and executable match the independently recorded sizes and digests.</summary>
-    /// <param name="runtimeIdentifier">The platform.</param><param name="archive">The asset name.</param>
-    /// <param name="archiveBytes">The asset size.</param><param name="archiveSha256">The asset digest.</param>
-    /// <param name="executable">The executable member.</param><param name="executableBytes">Its size.</param>
+    /// <param name="runtimeIdentifier">The platform.</param>
+    /// <param name="archive">The asset name.</param>
+    /// <param name="archiveBytes">The asset size.</param>
+    /// <param name="archiveSha256">The asset digest.</param>
+    /// <param name="executable">The executable member.</param>
+    /// <param name="executableBytes">Its size.</param>
     /// <param name="executableSha256">Its digest.</param>
     [Theory]
     [InlineData("win-x64", "gltf_validator-2.0.0-dev.3.10-win64.zip", 2320898L,
@@ -106,8 +110,10 @@ public sealed class GltfValidatorPinTests
     [InlineData("\"bytes\": 2320898,", "\"bytes\": 2320898.0,")]
     [InlineData("\"sha256\": \"c5068f51", "\"sha256\": \"C5068F51")]
     [InlineData("\"url\": \"https://github.com/", "\"url\": \"http://github.com/")]
-    [InlineData("\"docs/config-example.yaml\": {\n          \"bytes\": 359", "\"../config-example.yaml\": {\n          \"bytes\": 359")]
-    [InlineData("\"LICENSE\": {\n          \"bytes\": 11560,\n          \"sha256\": \"3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5\",\n          \"executable\": false",
+    [InlineData("\"docs/config-example.yaml\": {\n          \"bytes\": 359",
+        "\"../config-example.yaml\": {\n          \"bytes\": 359")]
+    [InlineData(
+        "\"LICENSE\": {\n          \"bytes\": 11560,\n          \"sha256\": \"3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5\",\n          \"executable\": false",
         "\"LICENSE\": {\n          \"bytes\": 11560,\n          \"sha256\": \"3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5\",\n          \"executable\": true")]
     [InlineData("\"NOTICES\": {\n          \"bytes\": 22286", "\"docs\": {\n          \"bytes\": 22286")]
     [InlineData("\"tool\": \"gltf-validator\"", "\"tool\": \"gltf-validator\\ud800\"")]
@@ -121,8 +127,10 @@ public sealed class GltfValidatorPinTests
         Assert.Throws<InvalidDataException>(() => GltfValidatorPin.Parse(Encoding.UTF8.GetBytes(edited)));
     }
 
-    /// <summary>A pin that is not UTF-8 is refused even where the stray byte sits in a field nothing reads, while
-    /// the same text encoded as UTF-8 parses.</summary>
+    /// <summary>
+    ///     A pin that is not UTF-8 is refused even where the stray byte sits in a field nothing reads, while
+    ///     the same text encoded as UTF-8 parses.
+    /// </summary>
     [Fact]
     public void PinThatIsNotUtf8IsRefused()
     {
@@ -150,11 +158,15 @@ public sealed class GltfValidatorPinTests
     /// <returns>The committed pin's path.</returns>
     private static string FindCommittedPin()
     {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory);
+             directory is not null;
+             directory = directory.Parent)
         {
-            var candidate = Path.Combine(directory.FullName, "tools", "vendor", "gltf-validator", "gltf-validator.json");
+            var candidate = Path.Combine(directory.FullName, "tools", "vendor", "gltf-validator",
+                "gltf-validator.json");
             if (File.Exists(candidate)) return candidate;
         }
+
         Assert.Fail("tools/vendor/gltf-validator/gltf-validator.json was not found above " + AppContext.BaseDirectory);
         return string.Empty;
     }

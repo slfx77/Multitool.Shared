@@ -25,16 +25,22 @@ public sealed class PcmWaveInfo
 
     /// <summary>The declared number of frames per second.</summary>
     public int SampleRate { get; }
+
     /// <summary>The original interleaved channel count; channel layout is not inferred.</summary>
     public int Channels { get; }
+
     /// <summary>The exact supported sample-container interpretation.</summary>
     public PcmSampleEncoding Encoding { get; }
+
     /// <summary>The absolute stream offset of the first sample byte.</summary>
     public long DataOffset { get; }
+
     /// <summary>The declared sample bytes, excluding any chunk padding or following chunks.</summary>
     public long DataLength { get; }
+
     /// <summary>The exact complete interleaved frame count, including zero for an empty range.</summary>
     public long FrameCount { get; }
+
     /// <summary>The frame-derived duration, rounded down to whole TimeSpan ticks.</summary>
     public TimeSpan Duration { get; }
 }

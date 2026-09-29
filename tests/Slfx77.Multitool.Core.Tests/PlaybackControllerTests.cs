@@ -1,6 +1,6 @@
 using System.Globalization;
-using Xunit;
 using Slfx77.Multitool.Core.Playback;
+using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
@@ -96,11 +96,15 @@ public sealed class PlaybackControllerTests
         Assert.Empty(source.Commands);
     }
 
-    /// <summary>Retires active and queued absolute seeks without allowing an obsolete failure to affect the replacement source.</summary>
+    /// <summary>
+    ///     Retires active and queued absolute seeks without allowing an obsolete failure to affect the replacement
+    ///     source.
+    /// </summary>
     [Fact]
     public async Task UnknownDurationSeekRejectsSourceReplacementCompletions()
     {
-        var first = new PlaybackTestSession { HoldSeek = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
+        var first = new PlaybackTestSession
+            { HoldSeek = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
         first.Publish(first.Snapshot with { Duration = null });
         var second = new PlaybackTestSession();
         second.Publish(second.Snapshot with { Duration = null });
@@ -133,7 +137,8 @@ public sealed class PlaybackControllerTests
     [Fact]
     public async Task CallerCancellationRejectsQueuedUnknownDurationSeek()
     {
-        var source = new PlaybackTestSession { HoldPlay = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
+        var source = new PlaybackTestSession
+            { HoldPlay = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
         source.Publish(source.Snapshot with { Duration = null });
         using var controller = new PlaybackController();
         controller.SetSession(source);
@@ -155,11 +160,15 @@ public sealed class PlaybackControllerTests
         }
     }
 
-    /// <summary>Retires queued and active commands while allowing a new source to play before an uncooperative old command finishes.</summary>
+    /// <summary>
+    ///     Retires queued and active commands while allowing a new source to play before an uncooperative old command
+    ///     finishes.
+    /// </summary>
     [Fact]
     public async Task SourceReplacementCancelsOldWorkAndRejectsLateFailure()
     {
-        var first = new PlaybackTestSession { HoldPlay = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
+        var first = new PlaybackTestSession
+            { HoldPlay = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
         var second = new PlaybackTestSession();
         using var controller = new PlaybackController();
         controller.SetSession(first);
@@ -179,17 +188,22 @@ public sealed class PlaybackControllerTests
         Assert.False(first.Disposed);
     }
 
-    /// <summary>A failing backend cancellation callback cannot suppress the replacement notification or retain the retired subscription.</summary>
+    /// <summary>
+    ///     A failing backend cancellation callback cannot suppress the replacement notification or retain the retired
+    ///     subscription.
+    /// </summary>
     [Fact]
     public async Task SourceReplacementIsPublishedWhenCancellationCallbackThrows()
     {
-        var first = new PlaybackTestSession { HoldPlay = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
+        var first = new PlaybackTestSession
+            { HoldPlay = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
         var second = new PlaybackTestSession();
         using var controller = new PlaybackController();
         controller.SetSession(first);
         var active = controller.TogglePlayPauseAsync(TestContext.Current.CancellationToken).AsTask();
         await first.PlayStarted.Task;
-        using var registration = first.CommandToken.Register(() => throw new InvalidOperationException("backend cancellation failed"));
+        using var registration =
+            first.CommandToken.Register(() => throw new InvalidOperationException("backend cancellation failed"));
         var notifications = 0;
         controller.Changed += (_, _) => notifications++;
         try
@@ -213,12 +227,14 @@ public sealed class PlaybackControllerTests
     [Fact]
     public async Task DisposalReleasesSubscriptionsWhenCancellationCallbackThrows()
     {
-        var source = new PlaybackTestSession { HoldPlay = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
+        var source = new PlaybackTestSession
+            { HoldPlay = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
         var controller = new PlaybackController();
         controller.SetSession(source);
         var active = controller.TogglePlayPauseAsync(TestContext.Current.CancellationToken).AsTask();
         await source.PlayStarted.Task;
-        using var registration = source.CommandToken.Register(() => throw new InvalidOperationException("backend cancellation failed"));
+        using var registration =
+            source.CommandToken.Register(() => throw new InvalidOperationException("backend cancellation failed"));
         try
         {
             Assert.Throws<AggregateException>(controller.Dispose);
@@ -244,11 +260,15 @@ public sealed class PlaybackControllerTests
         controller.SetSession(source);
         using var cancel = new CancellationTokenSource();
         cancel.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => controller.TogglePlayPauseAsync(cancel.Token).AsTask());
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            controller.TogglePlayPauseAsync(cancel.Token).AsTask());
         Assert.Empty(source.Commands);
     }
 
-    /// <summary>Controller disposal releases subscriptions and cancels commands while leaving backend ownership with the caller.</summary>
+    /// <summary>
+    ///     Controller disposal releases subscriptions and cancels commands while leaving backend ownership with the
+    ///     caller.
+    /// </summary>
     [Fact]
     public void DisposalDoesNotStopOrDisposeTheSource()
     {
@@ -264,7 +284,10 @@ public sealed class PlaybackControllerTests
         Assert.Throws<ObjectDisposedException>(() => controller.SetSession(source));
     }
 
-    /// <summary>Formats shared playback strings in English and pseudo language without changing the selected state or process culture.</summary>
+    /// <summary>
+    ///     Formats shared playback strings in English and pseudo language without changing the selected state or process
+    ///     culture.
+    /// </summary>
     [Fact]
     public void PlaybackCatalogExpandsDisplayTextOnly()
     {
@@ -273,7 +296,8 @@ public sealed class PlaybackControllerTests
         var pseudo = PlaybackStrings.Create(CultureInfo.GetCultureInfo("de-DE"), true);
         Assert.Equal("Pause", plain.GetString("Playback.Pause"));
         Assert.StartsWith("[Pause", pseudo.GetString("Playback.Pause"));
-        Assert.StartsWith("[Playback error: source#17/lang/1033", pseudo.Format("Playback.Error", "source#17/lang/1033"));
+        Assert.StartsWith("[Playback error: source#17/lang/1033",
+            pseudo.Format("Playback.Error", "source#17/lang/1033"));
         Assert.Same(culture, CultureInfo.CurrentCulture);
     }
 }

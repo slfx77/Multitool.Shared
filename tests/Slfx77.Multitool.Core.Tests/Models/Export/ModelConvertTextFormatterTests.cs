@@ -24,7 +24,9 @@ public sealed class ModelConvertTextFormatterTests
 
         var text = Render(Final(items, elapsed: TimeSpan.FromSeconds(252)));
 
-        Assert.StartsWith("Converted 1, skipped 1 (exist), not converted 2 (1 not models, 1 unsupported), failed 1 in 00:04:12" + Environment.NewLine, text);
+        Assert.StartsWith(
+            "Converted 1, skipped 1 (exist), not converted 2 (1 not models, 1 unsupported), failed 1 in 00:04:12" +
+            Environment.NewLine, text);
         Assert.Contains("Skipped: nested/skipped.nif [occurrence: none] | appeared during run", text);
         Assert.Contains("NotAModel: nested/readme.txt [occurrence: none] | No registered model signature", text);
         Assert.Contains("Unsupported: nested/newer.nif [occurrence: none] | Revision is unsupported", text);
@@ -63,10 +65,14 @@ public sealed class ModelConvertTextFormatterTests
         await using var source = new ModelOutputTestSource();
         var rows = new List<ModelFidelityRow>();
         foreach (var outcome in Enum.GetValues<ModelFidelityOutcome>())
-            rows.Add(new(new(SceneElementKind.Node, (int)outcome), "node", outcome, "fixture", "Fixture disposition",
-                outcome == ModelFidelityOutcome.Approximated ? new("position", "meters", 0.1, 0.01) : null));
-        rows.Add(new(new(SceneElementKind.Document), "texture", null, "decode-pending", "Awaiting pixel decoding"));
-        var fidelity = new ModelFidelitySummary(new(rows, TestContext.Current.CancellationToken));
+            rows.Add(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, (int)outcome), "node", outcome,
+                "fixture", "Fixture disposition",
+                outcome == ModelFidelityOutcome.Approximated
+                    ? new ModelFidelityBounds("position", "meters", 0.1, 0.01)
+                    : null));
+        rows.Add(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "texture", null, "decode-pending",
+            "Awaiting pixel decoding"));
+        var fidelity = new ModelFidelitySummary(new ModelFidelityReport(rows, TestContext.Current.CancellationToken));
         var items = new List<ModelConversionItemResult>
         {
             new(Item(source, "first.nif"), ModelItemOutcome.Failed, "Writer failed", fidelity: fidelity),
@@ -74,9 +80,11 @@ public sealed class ModelConvertTextFormatterTests
             new(Item(source, "third.nif"), ModelItemOutcome.Skipped, "exists")
         };
 
-        var text = Render(Final(items, format: "blend"));
+        var text = Render(Final(items, "blend"));
 
-        Assert.Contains("fidelity: blend exact 2, converted 2, approximated 2, degraded 2, metadata 2, dropped 2, pending 2 (2 items evaluated, 1 not evaluated)", text);
+        Assert.Contains(
+            "fidelity: blend exact 2, converted 2, approximated 2, degraded 2, metadata 2, dropped 2, pending 2 (2 items evaluated, 1 not evaluated)",
+            text);
         Assert.DoesNotContain("fidelity: glb", text);
     }
 
@@ -86,13 +94,17 @@ public sealed class ModelConvertTextFormatterTests
     {
         await using var source = new ModelOutputTestSource();
         var item = Item(source, "skipped.nif");
-        var missing = Render(Final([new(item, ModelItemOutcome.Skipped, "exists")]));
-        var evaluated = Render(Final([new(item, ModelItemOutcome.Failed, "No geometry",
-            fidelity: new(new ModelFidelityReport([], TestContext.Current.CancellationToken)))]));
+        var missing = Render(Final([new ModelConversionItemResult(item, ModelItemOutcome.Skipped, "exists")]));
+        var evaluated = Render(Final([
+            new ModelConversionItemResult(item, ModelItemOutcome.Failed, "No geometry",
+                fidelity: new ModelFidelitySummary(new ModelFidelityReport([], TestContext.Current.CancellationToken)))
+        ]));
 
         Assert.Contains("fidelity: glb not evaluated (1 items)", missing);
         Assert.DoesNotContain("exact 0", missing);
-        Assert.Contains("fidelity: glb exact 0, converted 0, approximated 0, degraded 0, metadata 0, dropped 0, pending 0 (1 items evaluated, 0 not evaluated)", evaluated);
+        Assert.Contains(
+            "fidelity: glb exact 0, converted 0, approximated 0, degraded 0, metadata 0, dropped 0, pending 0 (1 items evaluated, 0 not evaluated)",
+            evaluated);
     }
 
     /// <summary>Published report names and all independent failure channels remain visible after a successful model commit.</summary>
@@ -123,14 +135,18 @@ public sealed class ModelConvertTextFormatterTests
     {
         await using var source = new ModelOutputTestSource();
         var item = Item(source, "nested/same.nif", "entry:8");
-        var plan = Plan([item], errors: [new("output-collision", "Two inputs share one destination", 0)],
-            warnings: [new("orphan-stage", "An orphaned stage remains", 0)]);
+        var plan = Plan([item], errors: [new ModelPlanIssue("output-collision", "Two inputs share one destination", 0)],
+            warnings: [new ModelPlanIssue("orphan-stage", "An orphaned stage remains", 0)]);
 
-        var text = Render(new(plan, [new(item, ModelItemOutcome.NotAttempted, "Global plan failed")],
+        var text = Render(new ModelConvertResult(plan,
+            [new ModelConversionItemResult(item, ModelItemOutcome.NotAttempted, "Global plan failed")],
             false, false, TimeSpan.Zero, null, null));
 
-        Assert.Contains("plan error [output-collision]: nested/same.nif [occurrence: entry:8] | Two inputs share one destination", text);
-        Assert.Contains("plan warning [orphan-stage]: nested/same.nif [occurrence: entry:8] | An orphaned stage remains", text);
+        Assert.Contains(
+            "plan error [output-collision]: nested/same.nif [occurrence: entry:8] | Two inputs share one destination",
+            text);
+        Assert.Contains(
+            "plan warning [orphan-stage]: nested/same.nif [occurrence: entry:8] | An orphaned stage remains", text);
         Assert.Contains("failed 0, not attempted 1", text);
         Assert.Contains("exit code: 2", text);
     }
@@ -141,14 +157,17 @@ public sealed class ModelConvertTextFormatterTests
     {
         await using var source = new ModelOutputTestSource();
         var item = Item(source, "nested/line\nname\t.nif", "entry:\r\n\t\u001b\u2028\u2029\u202e\\end");
-        var result = Final([new(item, ModelItemOutcome.Failed, "bad\r\nvalue\t\u0007\u0085\\tail")],
+        var result = Final(
+            [new ModelConversionItemResult(item, ModelItemOutcome.Failed, "bad\r\nvalue\t\u0007\u0085\\tail")],
             reportFailure: "report\nfailed", observerFailure: "observer\rfailed");
 
         var text = Render(result);
         var lines = text.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
 
         Assert.Equal(6, lines.Length);
-        Assert.Equal("Failed: nested/line\\nname\\t.nif [occurrence: entry:\\r\\n\\t\\u001b\\u2028\\u2029\\u202e\\\\end] | bad\\r\\nvalue\\t\\u0007\\u0085\\\\tail", lines[2]);
+        Assert.Equal(
+            "Failed: nested/line\\nname\\t.nif [occurrence: entry:\\r\\n\\t\\u001b\\u2028\\u2029\\u202e\\\\end] | bad\\r\\nvalue\\t\\u0007\\u0085\\\\tail",
+            lines[2]);
         Assert.Equal("report failure: report\\nfailed", lines[3]);
         Assert.Equal("observer failure: observer\\rfailed", lines[4]);
         Assert.DoesNotContain('\u001b', text);
@@ -162,10 +181,10 @@ public sealed class ModelConvertTextFormatterTests
     {
         await using var source = new ModelOutputTestSource();
         var item = Item(source, "damaged.nif");
-        var plan = Plan([item], errors: [new("bad-input", new string('\u001b', 10000))]);
+        var plan = Plan([item], errors: [new ModelPlanIssue("bad-input", new string('\u001b', 10000))]);
         var result = new ModelConversionItemResult(item, ModelItemOutcome.Failed, new string('r', 5000));
 
-        var text = Render(new(plan, [result], false, false, TimeSpan.Zero, null, null));
+        var text = Render(new ModelConvertResult(plan, [result], false, false, TimeSpan.Zero, null, null));
 
         Assert.Contains(new string('r', 2048) + " [truncated]", text);
         Assert.DoesNotContain(new string('r', 2049), text);
@@ -185,12 +204,17 @@ public sealed class ModelConvertTextFormatterTests
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
             using var output = new StringWriter(CultureInfo.GetCultureInfo("ar-SA"));
             ModelConvertTextFormatter.Write(output, Final([item], elapsed: TimeSpan.FromHours(49) +
-                TimeSpan.FromMinutes(3) + TimeSpan.FromSeconds(4.9)), TestContext.Current.CancellationToken);
+                                                                           TimeSpan.FromMinutes(3) +
+                                                                           TimeSpan.FromSeconds(4.9)),
+                TestContext.Current.CancellationToken);
 
             Assert.Contains("failed 0 in 49:03:04", output.ToString());
             Assert.Contains("exit code: 0", output.ToString());
         }
-        finally { CultureInfo.CurrentCulture = originalCulture; }
+        finally
+        {
+            CultureInfo.CurrentCulture = originalCulture;
+        }
     }
 
     /// <summary>Cancellation is checked before output and does not retire either the destination or retained sources.</summary>
@@ -198,12 +222,15 @@ public sealed class ModelConvertTextFormatterTests
     public async Task PreCanceledFormattingWritesNothingAndLeavesBorrowedWriterOpen()
     {
         await using var source = new ModelOutputTestSource();
-        var result = Final([new(Item(source, "existing.nif"), ModelItemOutcome.Skipped, "exists")]);
+        var result = Final([
+            new ModelConversionItemResult(Item(source, "existing.nif"), ModelItemOutcome.Skipped, "exists")
+        ]);
         using var output = new StringWriter(CultureInfo.InvariantCulture);
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 
-        Assert.Throws<OperationCanceledException>(() => ModelConvertTextFormatter.Write(output, result, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelConvertTextFormatter.Write(output, result, cancellation.Token));
         Assert.Equal(string.Empty, output.ToString());
         output.Write("owner still holds writer");
         Assert.Equal("owner still holds writer", output.ToString());
@@ -216,7 +243,9 @@ public sealed class ModelConvertTextFormatterTests
     public async Task PreservesBorrowedWriterAfterSuccessAndPropagatesClosedWriterFailure()
     {
         await using var source = new ModelOutputTestSource();
-        var result = Final([new(Item(source, "committed.nif"), ModelItemOutcome.Converted, null, 100)], canceled: true);
+        var result =
+            Final([new ModelConversionItemResult(Item(source, "committed.nif"), ModelItemOutcome.Converted, null, 100)],
+                canceled: true);
         var output = new StringWriter(CultureInfo.InvariantCulture);
         ModelConvertTextFormatter.Write(output, result, TestContext.Current.CancellationToken);
         output.WriteLine("owner continuation");
@@ -233,7 +262,9 @@ public sealed class ModelConvertTextFormatterTests
     public async Task RejectsNullWriterAndResult()
     {
         await using var source = new ModelOutputTestSource();
-        var result = Final([new(Item(source, "existing.nif"), ModelItemOutcome.Skipped, "exists")]);
+        var result = Final([
+            new ModelConversionItemResult(Item(source, "existing.nif"), ModelItemOutcome.Skipped, "exists")
+        ]);
         using var output = new StringWriter(CultureInfo.InvariantCulture);
         Assert.Throws<ArgumentNullException>(() => ModelConvertTextFormatter.Write(null!, result,
             TestContext.Current.CancellationToken));
@@ -257,9 +288,12 @@ public sealed class ModelConvertTextFormatterTests
     /// <param name="path">The original source-relative path, including any embedded diagnostic characters.</param>
     /// <param name="occurrence">The exact optional archive occurrence.</param>
     /// <returns>A metadata-only planned item whose output path is unrelated to its display identity.</returns>
-    private static ModelOutputItem Item(ModelOutputTestSource source, string path, string? occurrence = null) =>
-        new(ModelInputItem.ContainerEntry(source.Add(path, occurrence: occurrence), At("input.bsa")),
+    private static ModelOutputItem Item(ModelOutputTestSource source, string path, string? occurrence = null)
+    {
+        return new ModelOutputItem(
+            ModelInputItem.ContainerEntry(source.Add(path, occurrence: occurrence), At("input.bsa")),
             At("output/model.glb"), null, null, null);
+    }
 
     /// <summary>Builds immutable planning evidence independently of parsing, admission or file publication.</summary>
     /// <param name="items">The original planned occurrences.</param>
@@ -268,10 +302,12 @@ public sealed class ModelConvertTextFormatterTests
     /// <param name="warnings">Optional observational planning warnings.</param>
     /// <returns>A plan using the existing inert writer environment fixture.</returns>
     private static ModelOutputPlan Plan(List<ModelOutputItem> items, string format = "glb",
-        List<ModelPlanIssue>? errors = null, List<ModelPlanIssue>? warnings = null) =>
-        new(new ModelOutputRequest(items.Select(item => item.Input), At("output"),
+        List<ModelPlanIssue>? errors = null, List<ModelPlanIssue>? warnings = null)
+    {
+        return new ModelOutputPlan(new ModelOutputRequest(items.Select(item => item.Input), At("output"),
                 new ModelConvertOptions(format), At("requested-report.json"), TestContext.Current.CancellationToken),
             items, null, new ModelWriterContractTestEnvironment(format), errors ?? [], warnings ?? []);
+    }
 
     /// <summary>Creates compact terminal accounting without pretending that a requested report has been published.</summary>
     /// <param name="items">The completed item results.</param>
@@ -285,9 +321,12 @@ public sealed class ModelConvertTextFormatterTests
     /// <returns>A result ready for formatting with no retained model document.</returns>
     private static ModelConvertResult Final(List<ModelConversionItemResult> items, string format = "glb",
         bool canceled = false, bool memoryStopped = false, TimeSpan elapsed = default, string? reportPath = null,
-        string? reportFailure = null, string? observerFailure = null) =>
-        new(Plan(items.Select(item => item.Item).ToList(), format), items, canceled, memoryStopped, elapsed,
+        string? reportFailure = null, string? observerFailure = null)
+    {
+        return new ModelConvertResult(Plan(items.Select(item => item.Item).ToList(), format), items, canceled,
+            memoryStopped, elapsed,
             reportPath, reportFailure, observerFailure);
+    }
 
     /// <summary>Formats one result through a borrowed invariant in-memory writer.</summary>
     /// <param name="result">The complete terminal accounting.</param>
@@ -302,6 +341,9 @@ public sealed class ModelConvertTextFormatterTests
     /// <summary>Supplies deterministic absolute fixture paths without creating their directories or files.</summary>
     /// <param name="relative">A synthetic relative filesystem path.</param>
     /// <returns>The current platform's absolute fixture path.</returns>
-    private static string At(string relative) => Path.GetFullPath(Path.Combine(Path.GetTempPath(),
-        "multitool-text-report-fixture", relative.Replace('/', Path.DirectorySeparatorChar)));
+    private static string At(string relative)
+    {
+        return Path.GetFullPath(Path.Combine(Path.GetTempPath(),
+            "multitool-text-report-fixture", relative.Replace('/', Path.DirectorySeparatorChar)));
+    }
 }

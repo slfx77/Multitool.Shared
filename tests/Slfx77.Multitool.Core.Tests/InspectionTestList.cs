@@ -27,9 +27,15 @@ internal sealed class InspectionTestList : IReadOnlyList<InspectionResult>
 
     /// <summary>Rejects unexpected enumeration; the bounded controller contract reads Count and each index once.</summary>
     /// <returns>No enumerator is supplied by this adversarial list.</returns>
-    public IEnumerator<InspectionResult> GetEnumerator() => throw new NotSupportedException("The probe expects indexed reads.");
+    public IEnumerator<InspectionResult> GetEnumerator()
+    {
+        throw new NotSupportedException("The probe expects indexed reads.");
+    }
 
     /// <summary>Rejects non-generic enumeration through the same test boundary.</summary>
     /// <returns>No enumerator is supplied.</returns>
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
 }

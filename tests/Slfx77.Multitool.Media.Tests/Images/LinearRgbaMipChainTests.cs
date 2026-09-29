@@ -29,10 +29,14 @@ public sealed class LinearRgbaMipChainTests
             Assert.Equal((float)(0x1200 / 65535.0), values[0]);
             Assert.Equal((float)(0x1201 / 65535.0), values[1]);
         }
+
         Assert.Equal(new byte[] { 0, 0, 0x80, 0x3f }, image.Pixels.Span.Slice(12, 4).ToArray());
     }
 
-    /// <summary>All 65,536 unsigned channel values remain ordered and distinct after conversion to either float32 interpretation.</summary>
+    /// <summary>
+    ///     All 65,536 unsigned channel values remain ordered and distinct after conversion to either float32
+    ///     interpretation.
+    /// </summary>
     /// <param name="srgb">Whether RGB is interpreted as color.</param>
     [Theory]
     [InlineData(false)]
@@ -53,6 +57,7 @@ public sealed class LinearRgbaMipChainTests
             Assert.True(current > previous);
             previous = current;
         }
+
         Assert.Equal(1f, previous);
     }
 
@@ -123,7 +128,8 @@ public sealed class LinearRgbaMipChainTests
         var pixels = new float[3 * 3 * 4];
         for (var y = 0; y < 3; y++)
         for (var x = 0; x < 3; x++)
-            if (x == 2 || y == 2) pixels.AsSpan((y * 3 + x) * 4, 4).Fill(1f);
+            if (x == 2 || y == 2)
+                pixels.AsSpan((y * 3 + x) * 4, 4).Fill(1f);
         var levels = LinearRgbaMipChain.Create(LinearImage(3, 3, pixels), 16, TestContext.Current.CancellationToken);
         Assert.Equal(Enumerable.Repeat((float)(5.0 / 9), 4), Channels(levels[1]));
     }
@@ -152,7 +158,10 @@ public sealed class LinearRgbaMipChainTests
         Assert.True(Assert.IsAssignableFrom<IList<LinearRgbaImage>>(levels).IsReadOnly);
     }
 
-    /// <summary>Budget rejection precedes source access, and an unchanged one-pixel base needs neither reads nor pixel allocations.</summary>
+    /// <summary>
+    ///     Budget rejection precedes source access, and an unchanged one-pixel base needs neither reads nor pixel
+    ///     allocations.
+    /// </summary>
     [Fact]
     public void BudgetPreflightAndSinglePixelRetainBorrowedOwnership()
     {
@@ -161,7 +170,8 @@ public sealed class LinearRgbaMipChainTests
         var single = new LinearRgbaImage(1, 1, memory.Memory[..16]);
         var reads = memory.ReadCount;
         memory.WhenRead = () => throw new InvalidDataException("Pixels must not be read before admission.");
-        Assert.Throws<InvalidOperationException>(() => LinearRgbaMipChain.Create(source, 15, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidOperationException>(() =>
+            LinearRgbaMipChain.Create(source, 15, TestContext.Current.CancellationToken));
         Assert.Same(single, Assert.Single(LinearRgbaMipChain.Create(single, 0, TestContext.Current.CancellationToken)));
         Assert.Equal(reads, memory.ReadCount);
         Assert.False(memory.IsDisposed);
@@ -175,11 +185,12 @@ public sealed class LinearRgbaMipChainTests
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var source = new LinearRgbaImage(2, 1, memory.Memory);
         var reads = memory.ReadCount;
-        var canceled = new CancellationToken(canceled: true);
+        var canceled = new CancellationToken(true);
         Assert.Throws<OperationCanceledException>(() => LinearRgbaMipChain.Create(source, 16, canceled));
         Assert.Equal(reads, memory.ReadCount);
         memory.WhenRead = cancellation.Cancel;
-        var error = Assert.Throws<OperationCanceledException>(() => LinearRgbaMipChain.Create(source, 16, cancellation.Token));
+        var error = Assert.Throws<OperationCanceledException>(() =>
+            LinearRgbaMipChain.Create(source, 16, cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Equal(reads + 1, memory.ReadCount);
         Assert.False(memory.IsDisposed);
@@ -207,13 +218,19 @@ public sealed class LinearRgbaMipChainTests
         Assert.Throws<ArgumentException>(() => LinearRgbaMipChain.FromRgba16(1, 1, new byte[9], false, 16, token));
         Assert.Throws<ArgumentException>(() => LinearRgbaMipChain.FromRgba8(1, 1, new byte[3], false, 16, token));
         Assert.Throws<ArgumentException>(() => LinearRgbaMipChain.FromRgba8(1, 1, new byte[5], false, 16, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => LinearRgbaMipChain.FromRgba16(1, 1, new byte[8], false, -1, token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => LinearRgbaMipChain.FromRgba8(1, 1, new byte[4], false, -1, token));
-        Assert.Throws<InvalidOperationException>(() => LinearRgbaMipChain.FromRgba16(1, 1, new byte[8], false, 15, token));
-        Assert.Throws<InvalidOperationException>(() => LinearRgbaMipChain.FromRgba8(1, 1, new byte[4], false, 15, token));
-        var canceled = new CancellationToken(canceled: true);
-        Assert.Throws<OperationCanceledException>(() => LinearRgbaMipChain.FromRgba16(1, 1, new byte[8], false, 16, canceled));
-        Assert.Throws<OperationCanceledException>(() => LinearRgbaMipChain.FromRgba8(1, 1, new byte[4], false, 16, canceled));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            LinearRgbaMipChain.FromRgba16(1, 1, new byte[8], false, -1, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            LinearRgbaMipChain.FromRgba8(1, 1, new byte[4], false, -1, token));
+        Assert.Throws<InvalidOperationException>(() =>
+            LinearRgbaMipChain.FromRgba16(1, 1, new byte[8], false, 15, token));
+        Assert.Throws<InvalidOperationException>(() =>
+            LinearRgbaMipChain.FromRgba8(1, 1, new byte[4], false, 15, token));
+        var canceled = new CancellationToken(true);
+        Assert.Throws<OperationCanceledException>(() =>
+            LinearRgbaMipChain.FromRgba16(1, 1, new byte[8], false, 16, canceled));
+        Assert.Throws<OperationCanceledException>(() =>
+            LinearRgbaMipChain.FromRgba8(1, 1, new byte[4], false, 16, canceled));
     }
 
     /// <summary>Dimension validation and byte arithmetic reject invalid sizes without creating a pixel buffer.</summary>
@@ -224,12 +241,14 @@ public sealed class LinearRgbaMipChainTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new LinearRgbaImage(1, -1, ReadOnlyMemory<byte>.Empty));
         Assert.Throws<ArgumentException>(() => new LinearRgbaImage(1, 1, new byte[15]));
         Assert.Throws<ArgumentException>(() => new LinearRgbaImage(1, 1, new byte[17]));
-        Assert.Throws<OverflowException>(() => new LinearRgbaImage(int.MaxValue, int.MaxValue, ReadOnlyMemory<byte>.Empty));
+        Assert.Throws<OverflowException>(() =>
+            new LinearRgbaImage(int.MaxValue, int.MaxValue, ReadOnlyMemory<byte>.Empty));
         Assert.Throws<ArgumentOutOfRangeException>(() => LinearRgbaMipChain.GetAdditionalByteCount(0, 1));
         Assert.Throws<ArgumentOutOfRangeException>(() => LinearRgbaMipChain.GetAdditionalByteCount(1, -1));
         Assert.Throws<OverflowException>(() => LinearRgbaMipChain.GetAdditionalByteCount(int.MaxValue, int.MaxValue));
         Assert.Equal(34_359_737_856L, LinearRgbaMipChain.GetAdditionalByteCount(1, int.MaxValue));
-        Assert.Throws<ArgumentNullException>(() => LinearRgbaMipChain.Create(null!, 0, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentNullException>(() =>
+            LinearRgbaMipChain.Create(null!, 0, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentOutOfRangeException>(() => LinearRgbaMipChain.Create(
             new LinearRgbaImage(1, 1, new byte[16]), -1, TestContext.Current.CancellationToken));
     }

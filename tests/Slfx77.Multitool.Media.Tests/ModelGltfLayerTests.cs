@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
@@ -8,7 +9,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests;
 
-/// <summary>Checks exact layer identity, static visibility, ancestor preservation, and unsupported shared hierarchy variants.</summary>
+/// <summary>
+///     Checks exact layer identity, static visibility, ancestor preservation, and unsupported shared hierarchy
+///     variants.
+/// </summary>
 public sealed class ModelGltfLayerTests
 {
     /// <summary>Defaults retain the base and enabled roots while explicit IDs ignore unrelated default-on layers.</summary>
@@ -19,7 +23,8 @@ public sealed class ModelGltfLayerTests
     public void DefaultAndExplicitSelectionsPreserveBaseAndSource(bool explicitSelection)
     {
         var source = RootLayers();
-        var selection = explicitSelection ? new ModelLayerSelection(ModelLayerSelectionMode.Explicit, ["B"])
+        var selection = explicitSelection
+            ? new ModelLayerSelection(ModelLayerSelectionMode.Explicit, ["B"])
             : new ModelLayerSelection();
 
         var plan = ModelGltfLayers.Plan(source, selection, TestContext.Current.CancellationToken);
@@ -42,19 +47,29 @@ public sealed class ModelGltfLayerTests
         SceneValidation.ValidateStructure(result, TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Selected descendants retain exact transform ancestors while unrelated disabled descendants remain disconnected.</summary>
+    /// <summary>
+    ///     Selected descendants retain exact transform ancestors while unrelated disabled descendants remain
+    ///     disconnected.
+    /// </summary>
     [Fact]
     public void NestedSelectionRetainsTransformOnlyAncestorsWithoutDrawingDisabledSiblings()
     {
-        var ancestor = new SceneNode("duplicate", new SceneTrs(new(7, 8, 9), Quaternion.Identity, new(2, 3, 4)),
-            [2, 3], meshIndex: 0, extrasJson: "{\"source\":1}") { Role = SceneNodeRole.Transform };
-        SceneNode[] nodes = [new("root", Matrix4x4.Identity, [1, 4], meshIndex: 0), ancestor,
+        var ancestor = new SceneNode("duplicate",
+            new SceneTrs(new Vector3(7, 8, 9), Quaternion.Identity, new Vector3(2, 3, 4)),
+            [2, 3], 0, "{\"source\":1}") { Role = SceneNodeRole.Transform };
+        SceneNode[] nodes =
+        [
+            new("root", Matrix4x4.Identity, [1, 4], 0), ancestor,
             new("duplicate", Matrix4x4.CreateTranslation(1, 2, 3), meshIndex: 0),
-            new("duplicate", Matrix4x4.Identity, meshIndex: 0), new("base", Matrix4x4.Identity, meshIndex: 0)];
-        var source = Document(nodes, [new("scene", [0])],
-            [new("parent", "same", [1], false, "opaque"), new("child", "same", [2], true, "opaque")]);
+            new("duplicate", Matrix4x4.Identity, meshIndex: 0), new("base", Matrix4x4.Identity, meshIndex: 0)
+        ];
+        var source = Document(nodes, [new SceneDefinition("scene", [0])],
+        [
+            new SceneLayerSet("parent", "same", [1], false, "opaque"),
+            new SceneLayerSet("child", "same", [2], true, "opaque")
+        ]);
 
-        var plan = ModelGltfLayers.Plan(source, new(), TestContext.Current.CancellationToken);
+        var plan = ModelGltfLayers.Plan(source, new ModelLayerSelection(), TestContext.Current.CancellationToken);
         var result = ModelGltfLayers.Apply(source, plan, TestContext.Current.CancellationToken);
 
         Assert.True(plan.IsSupported);
@@ -77,11 +92,14 @@ public sealed class ModelGltfLayerTests
     [Fact]
     public void DisabledSubtreeIsRemovedAtItsParentEdge()
     {
-        var source = Document([new("root", Matrix4x4.Identity, [1]), new("off", Matrix4x4.Identity, [2], meshIndex: 0),
-            new("inherited off", Matrix4x4.Identity, meshIndex: 0)], [new("scene", [0])],
-            [new("off", "off", [1], false, "opaque")]);
+        var source = Document([
+                new SceneNode("root", Matrix4x4.Identity, [1]), new SceneNode("off", Matrix4x4.Identity, [2], 0),
+                new SceneNode("inherited off", Matrix4x4.Identity, meshIndex: 0)
+            ], [new SceneDefinition("scene", [0])],
+            [new SceneLayerSet("off", "off", [1], false, "opaque")]);
         var result = ModelGltfLayers.Apply(source,
-            ModelGltfLayers.Plan(source, new(), TestContext.Current.CancellationToken), TestContext.Current.CancellationToken);
+            ModelGltfLayers.Plan(source, new ModelLayerSelection(), TestContext.Current.CancellationToken),
+            TestContext.Current.CancellationToken);
 
         Assert.Empty(result.Nodes[0].Children);
         Assert.Equal([0], Reachable(result, 0));
@@ -95,9 +113,14 @@ public sealed class ModelGltfLayerTests
     [Fact]
     public void OverlapUsesOrdinalMembershipWithoutDisabledVetoOrDuplication()
     {
-        var source = Document([new("root", Matrix4x4.Identity, [1]), new("same", Matrix4x4.Identity, meshIndex: 0)],
-            [new("scene", [0])], [new("A", "same", [1, 1], true, "opaque"), new("B", "same", [1], false, "opaque")]);
-        var plan = ModelGltfLayers.Plan(source, new(ModelLayerSelectionMode.Explicit, ["B"]),
+        var source = Document(
+            [new SceneNode("root", Matrix4x4.Identity, [1]), new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)],
+            [new SceneDefinition("scene", [0])],
+            [
+                new SceneLayerSet("A", "same", [1, 1], true, "opaque"),
+                new SceneLayerSet("B", "same", [1], false, "opaque")
+            ]);
+        var plan = ModelGltfLayers.Plan(source, new ModelLayerSelection(ModelLayerSelectionMode.Explicit, ["B"]),
             TestContext.Current.CancellationToken);
         var result = ModelGltfLayers.Apply(source, plan, TestContext.Current.CancellationToken);
 
@@ -114,7 +137,8 @@ public sealed class ModelGltfLayerTests
     public void AllExportsDefaultAndIndividualRootAlternativesWithoutUnioningScenes()
     {
         var source = RootLayers();
-        var plan = ModelGltfLayers.Plan(source, new(ModelLayerSelectionMode.All), TestContext.Current.CancellationToken);
+        var plan = ModelGltfLayers.Plan(source, new ModelLayerSelection(ModelLayerSelectionMode.All),
+            TestContext.Current.CancellationToken);
         var result = ModelGltfLayers.Apply(source, plan, TestContext.Current.CancellationToken);
 
         Assert.True(plan.IsSupported);
@@ -125,7 +149,7 @@ public sealed class ModelGltfLayerTests
         Assert.Empty(result.Scenes[3].RootNodeIndices);
         Assert.Equal([0, 2], result.Scenes[4].RootNodeIndices);
         Assert.Equal([2], result.Scenes[5].RootNodeIndices);
-        Assert.Equal(new string?[] { null, null, "A", "A", "B", "B" }, plan.Scenes.Select(scene => scene.LayerId));
+        Assert.Equal(new[] { null, null, "A", "A", "B", "B" }, plan.Scenes.Select(scene => scene.LayerId));
         Assert.Equal([0, 1, 0, 1, 0, 1], plan.Scenes.Select(scene => scene.SourceSceneIndex));
         Assert.Equal(source.Nodes.Count, result.Nodes.Count);
         for (var index = 0; index < source.Nodes.Count; index++) Assert.Same(source.Nodes[index], result.Nodes[index]);
@@ -138,15 +162,23 @@ public sealed class ModelGltfLayerTests
     [Fact]
     public void AllInternalVariantsAreExplicitlyUnsupported()
     {
-        var source = Document([new("root", Matrix4x4.Identity, [1, 2]), new("same", Matrix4x4.Identity, meshIndex: 0),
-            new("same", Matrix4x4.Identity, meshIndex: 0)], [new("scene", [0])],
-            [new("A", "same", [1], true, "switch", "exclusive"), new("B", "same", [2], false, "switch", "exclusive")]);
-        var plan = ModelGltfLayers.Plan(source, new(ModelLayerSelectionMode.All), TestContext.Current.CancellationToken);
+        var source = Document([
+                new SceneNode("root", Matrix4x4.Identity, [1, 2]),
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)
+            ], [new SceneDefinition("scene", [0])],
+            [
+                new SceneLayerSet("A", "same", [1], true, "switch", "exclusive"),
+                new SceneLayerSet("B", "same", [2], false, "switch", "exclusive")
+            ]);
+        var plan = ModelGltfLayers.Plan(source, new ModelLayerSelection(ModelLayerSelectionMode.All),
+            TestContext.Current.CancellationToken);
 
         Assert.False(plan.IsSupported);
         Assert.Contains("different child or mesh bindings", plan.Limitation, StringComparison.Ordinal);
         Assert.Equal(ModelFidelityOutcome.Degraded, plan.Fidelity[0].Outcome);
-        Assert.Throws<NotSupportedException>(() => ModelGltfLayers.Apply(source, plan, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfLayers.Apply(source, plan, TestContext.Current.CancellationToken));
         Assert.Equal([1, 2], source.Nodes[0].Children);
     }
 
@@ -158,39 +190,53 @@ public sealed class ModelGltfLayerTests
     public void LayerIdentityNeverUsesLabelsOrCaseFolding(string id)
     {
         Assert.Throws<ArgumentException>(() => ModelGltfLayers.Plan(RootLayers(),
-            new(ModelLayerSelectionMode.Explicit, [id]), TestContext.Current.CancellationToken));
+            new ModelLayerSelection(ModelLayerSelectionMode.Explicit, [id]), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Explicit alternatives in an exclusive group cannot be combined, even if their member lists overlap.</summary>
     [Fact]
     public void ExclusiveExplicitSelectionIsRejected()
     {
-        var source = Document([new("root", Matrix4x4.Identity, meshIndex: 0)], [new("scene", [0])],
-            [new("A", "same", [0], true, "opaque", "group"), new("B", "same", [0], false, "opaque", "group")]);
+        var source = Document([new SceneNode("root", Matrix4x4.Identity, meshIndex: 0)],
+            [new SceneDefinition("scene", [0])],
+            [
+                new SceneLayerSet("A", "same", [0], true, "opaque", "group"),
+                new SceneLayerSet("B", "same", [0], false, "opaque", "group")
+            ]);
 
         Assert.Throws<ArgumentException>(() => ModelGltfLayers.Plan(source,
-            new(ModelLayerSelectionMode.Explicit, ["A", "B"]), TestContext.Current.CancellationToken));
+            new ModelLayerSelection(ModelLayerSelectionMode.Explicit, ["A", "B"]),
+            TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Disabled joints retain their complete ancestry and animation target indices without drawing joint-attached meshes.</summary>
+    /// <summary>
+    ///     Disabled joints retain their complete ancestry and animation target indices without drawing joint-attached
+    ///     meshes.
+    /// </summary>
     [Fact]
     public void SkinDependenciesAndTransformAnimationKeepOriginalIndices()
     {
-        var skin = new SceneSkin("skin", [1], [Matrix4x4.Identity], skeletonRootNodeIndex: 0);
+        var skin = new SceneSkin("skin", [1], [Matrix4x4.Identity], 0);
         var skinned = new ScenePrimitive("skinned", Triangle().Vertices, [0, 1, 2],
             skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]));
         var animation = new SceneAnimation("move", [], transformTracks:
-            [new(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 2, 3])]);
-        SceneNode[] nodes = [new("skeleton", Matrix4x4.Identity, [1]),
-            new("joint", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0) { Role = SceneNodeRole.Joint },
-            new("mesh", Matrix4x4.Identity, meshIndex: 1, skinIndex: 0)];
-        var source = new ModelDocument("fixture", "skin", [new("scene", [0, 2])], nodes,
-            [new("rigid", [Triangle()]), new("skin", [skinned])], skins: [skin], animations: [animation],
-            layerSets: [new("joint display", "same", [0], false, "opaque")],
-            units: new SceneUnits(0.1, SceneValueProvenance.Authored), sourceBasis: SceneSourceBasis.Unknown)
-            { SourceProvenance = new("models/skin.nif", new string('a', 64)) };
+            [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 2, 3])]);
+        SceneNode[] nodes =
+        [
+            new("skeleton", Matrix4x4.Identity, [1]),
+            new("joint", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)
+                { Role = SceneNodeRole.Joint },
+            new("mesh", Matrix4x4.Identity, meshIndex: 1, skinIndex: 0)
+        ];
+        var source = new ModelDocument("fixture", "skin", [new SceneDefinition("scene", [0, 2])], nodes,
+                [new SceneMesh("rigid", [Triangle()]), new SceneMesh("skin", [skinned])], skins: [skin],
+                animations: [animation],
+                layerSets: [new SceneLayerSet("joint display", "same", [0], false, "opaque")],
+                units: new SceneUnits(0.1, SceneValueProvenance.Authored), sourceBasis: SceneSourceBasis.Unknown)
+            { SourceProvenance = new SceneSourceProvenance("models/skin.nif", new string('a', 64)) };
 
-        var result = ModelGltfLayers.Apply(source, ModelGltfLayers.Plan(source, new(), TestContext.Current.CancellationToken),
+        var result = ModelGltfLayers.Apply(source,
+            ModelGltfLayers.Plan(source, new ModelLayerSelection(), TestContext.Current.CancellationToken),
             TestContext.Current.CancellationToken);
 
         Assert.Equal([0, 2], result.Scenes[0].RootNodeIndices);
@@ -212,16 +258,22 @@ public sealed class ModelGltfLayerTests
     public void DisabledMorphAnimatedAncestorRequiresAnExplicitUnsupportedResult()
     {
         var primitive = new ScenePrimitive("morph", Triangle().Vertices, [0, 1, 2],
-            morphTargets: [new("target", Enumerable.Repeat(Vector3.UnitZ, 3))]);
-        var source = new ModelDocument("fixture", "morph", [new("scene", [0])],
-            [new("off", Matrix4x4.Identity, [1], meshIndex: 0), new("on", Matrix4x4.Identity, meshIndex: 0)],
-            [new("mesh", [primitive])], animations: [new("morph", [new(0, 1, [0, 1], [0, 1])])],
-            layerSets: [new("off", "same", [0], false, "opaque"), new("on", "same", [1], true, "opaque")]);
-        var plan = ModelGltfLayers.Plan(source, new(), TestContext.Current.CancellationToken);
+            morphTargets: [new SceneMorphTarget("target", Enumerable.Repeat(Vector3.UnitZ, 3))]);
+        var source = new ModelDocument("fixture", "morph", [new SceneDefinition("scene", [0])],
+            [new SceneNode("off", Matrix4x4.Identity, [1], 0), new SceneNode("on", Matrix4x4.Identity, meshIndex: 0)],
+            [new SceneMesh("mesh", [primitive])],
+            animations: [new SceneAnimation("morph", [new SceneMorphTrack(0, 1, [0, 1], [0, 1])])],
+            layerSets:
+            [
+                new SceneLayerSet("off", "same", [0], false, "opaque"),
+                new SceneLayerSet("on", "same", [1], true, "opaque")
+            ]);
+        var plan = ModelGltfLayers.Plan(source, new ModelLayerSelection(), TestContext.Current.CancellationToken);
 
         Assert.False(plan.IsSupported);
         Assert.Contains("morph animation", plan.Limitation, StringComparison.Ordinal);
-        Assert.Throws<NotSupportedException>(() => ModelGltfLayers.Apply(source, plan, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfLayers.Apply(source, plan, TestContext.Current.CancellationToken));
         Assert.Equal(0, source.Animations[0].MorphTracks[0].NodeIndex);
     }
 
@@ -231,8 +283,10 @@ public sealed class ModelGltfLayerTests
     {
         const string id = "Case/\"one\"\nsecond";
         var layer = new SceneLayerSet(id, "same", [0], false, "opaque", "group");
-        var source = Document([new("same", Matrix4x4.Identity, meshIndex: 0)], [new("same", [0])], [layer]);
-        var plan = ModelGltfLayers.Plan(source, new(ModelLayerSelectionMode.Explicit, [id]), TestContext.Current.CancellationToken);
+        var source = Document([new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)],
+            [new SceneDefinition("same", [0])], [layer]);
+        var plan = ModelGltfLayers.Plan(source, new ModelLayerSelection(ModelLayerSelectionMode.Explicit, [id]),
+            TestContext.Current.CancellationToken);
         var row = Assert.Single(plan.Fidelity, item => item.FeatureId == "layers/source/0");
 
         Assert.Equal(new SceneElementRef(SceneElementKind.Document), row.Target);
@@ -251,11 +305,13 @@ public sealed class ModelGltfLayerTests
     {
         var source = RootLayers();
         var other = RootLayers();
-        var plan = ModelGltfLayers.Plan(source, new(), TestContext.Current.CancellationToken);
-        Assert.Throws<ArgumentException>(() => ModelGltfLayers.Apply(other, plan, TestContext.Current.CancellationToken));
+        var plan = ModelGltfLayers.Plan(source, new ModelLayerSelection(), TestContext.Current.CancellationToken);
+        Assert.Throws<ArgumentException>(() =>
+            ModelGltfLayers.Apply(other, plan, TestContext.Current.CancellationToken));
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => ModelGltfLayers.Plan(source, new(), cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfLayers.Plan(source, new ModelLayerSelection(), cancellation.Token));
         Assert.Throws<OperationCanceledException>(() => ModelGltfLayers.Apply(source, plan, cancellation.Token));
     }
 
@@ -263,21 +319,36 @@ public sealed class ModelGltfLayerTests
     [Fact]
     public void MalformedSourceDeclarationsAreRejected()
     {
-        var cycle = Document([new("a", Matrix4x4.Identity, [1]), new("b", Matrix4x4.Identity, [0])],
-            [new("scene", [0])], []);
-        Assert.Throws<InvalidDataException>(() => ModelGltfLayers.Plan(cycle, new(), TestContext.Current.CancellationToken));
-        var defaults = Document([new("root", Matrix4x4.Identity)], [new("scene", [0])],
-            [new("A", "same", [0], true, "opaque", "group"), new("B", "same", [0], true, "opaque", "group")]);
-        Assert.Throws<InvalidDataException>(() => ModelGltfLayers.Plan(defaults, new(), TestContext.Current.CancellationToken));
+        var cycle = Document([new SceneNode("a", Matrix4x4.Identity, [1]), new SceneNode("b", Matrix4x4.Identity, [0])],
+            [new SceneDefinition("scene", [0])], []);
+        Assert.Throws<InvalidDataException>(() =>
+            ModelGltfLayers.Plan(cycle, new ModelLayerSelection(), TestContext.Current.CancellationToken));
+        var defaults = Document([new SceneNode("root", Matrix4x4.Identity)], [new SceneDefinition("scene", [0])],
+        [
+            new SceneLayerSet("A", "same", [0], true, "opaque", "group"),
+            new SceneLayerSet("B", "same", [0], true, "opaque", "group")
+        ]);
+        Assert.Throws<InvalidDataException>(() =>
+            ModelGltfLayers.Plan(defaults, new ModelLayerSelection(), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Creates two original scenes with a base root, one enabled alternative and one disabled alternative.</summary>
     /// <returns>A source with duplicate labels and exact independent layer identities.</returns>
-    private static ModelDocument RootLayers() => Document(
-        [new("same", Matrix4x4.Identity, meshIndex: 0), new("same", Matrix4x4.Identity, meshIndex: 0),
-            new("same", Matrix4x4.Identity, meshIndex: 0)],
-        [new("same", [0, 1, 2], "{\"ordinal\":0}"), new("same", [2], "{\"ordinal\":1}")],
-        [new("A", "same", [1], true, "opaque"), new("B", "same", [2], false, "opaque")], defaultScene: 1);
+    private static ModelDocument RootLayers()
+    {
+        return Document(
+            [
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)
+            ],
+            [
+                new SceneDefinition("same", [0, 1, 2], "{\"ordinal\":0}"),
+                new SceneDefinition("same", [2], "{\"ordinal\":1}")
+            ],
+            [new SceneLayerSet("A", "same", [1], true, "opaque"), new SceneLayerSet("B", "same", [2], false, "opaque")],
+            1);
+    }
 
     /// <summary>Builds a tiny scene around shared rigid geometry for hierarchy-only assertions.</summary>
     /// <param name="nodes">Original indexed nodes.</param>
@@ -285,15 +356,25 @@ public sealed class ModelGltfLayerTests
     /// <param name="layers">Declared ordinal layers.</param>
     /// <param name="defaultScene">The unchanged default scene index.</param>
     /// <returns>A source document with one reusable rigid mesh.</returns>
-    private static ModelDocument Document(SceneNode[] nodes, SceneDefinition[] scenes, SceneLayerSet[] layers, int defaultScene = 0) =>
-        new("fixture", "layers", scenes, nodes, [new("mesh", [Triangle()])], defaultSceneIndex: defaultScene, layerSets: layers);
+    private static ModelDocument Document(SceneNode[] nodes, SceneDefinition[] scenes, SceneLayerSet[] layers,
+        int defaultScene = 0)
+    {
+        return new ModelDocument("fixture", "layers", scenes, nodes, [new SceneMesh("mesh", [Triangle()])],
+            defaultSceneIndex: defaultScene,
+            layerSets: layers);
+    }
 
     /// <summary>Creates exact unit-normal triangle geometry without layer interpretation.</summary>
     /// <returns>One reusable primitive.</returns>
-    private static ScenePrimitive Triangle() => new("triangle",
-        [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-            new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2]);
+    private static ScenePrimitive Triangle()
+    {
+        return new ScenePrimitive("triangle",
+        [
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+        ], [0, 1, 2]);
+    }
 
     /// <summary>Enumerates actual selected roots and children to detect leaked disabled subtrees.</summary>
     /// <param name="document">The derived source-indexed document.</param>
@@ -307,6 +388,7 @@ public sealed class ModelGltfLayerTests
             TestContext.Current.CancellationToken.ThrowIfCancellationRequested();
             result.AddRange(document.Nodes[result[index]].Children);
         }
+
         return result;
     }
 }

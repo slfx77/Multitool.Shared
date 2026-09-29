@@ -8,7 +8,10 @@ public static class PixelBuffers
     /// <param name="rgba">Complete four-byte pixels in red, green, blue, alpha order.</param>
     /// <returns>A new equally sized premultiplied BGRA buffer.</returns>
     /// <exception cref="ArgumentException">The input ends with an incomplete pixel.</exception>
-    public static byte[] PremultiplyRgba(ReadOnlySpan<byte> rgba) => PremultiplyRgba(rgba, CancellationToken.None);
+    public static byte[] PremultiplyRgba(ReadOnlySpan<byte> rgba)
+    {
+        return PremultiplyRgba(rgba, CancellationToken.None);
+    }
 
     /// <summary>Converts straight-alpha RGBA to a separate premultiplied BGRA buffer with bounded cancellation intervals.</summary>
     /// <param name="rgba">Complete four-byte source pixels, retained unchanged.</param>
@@ -34,11 +37,13 @@ public static class PixelBuffers
                 bgra[index + 3] = alpha;
                 continue;
             }
+
             bgra[index] = (byte)(rgba[index + 2] * alpha / 255);
             bgra[index + 1] = (byte)(rgba[index + 1] * alpha / 255);
             bgra[index + 2] = (byte)(rgba[index] * alpha / 255);
             bgra[index + 3] = alpha;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return bgra;
     }
@@ -60,6 +65,7 @@ public static class PixelBuffers
             bgra[target + 2] = rgb[source];
             bgra[target + 3] = byte.MaxValue;
         }
+
         return bgra;
     }
 }

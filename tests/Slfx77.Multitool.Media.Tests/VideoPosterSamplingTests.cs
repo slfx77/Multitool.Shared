@@ -15,7 +15,8 @@ public sealed class VideoPosterSamplingTests
     [Theory]
     [InlineData(8, 4, 3, 1)]
     [InlineData(4, 8, 1, 3)]
-    public async Task AspectFitSamplesExactTopLeftCoordinates(int width, int height, int expectedWidth, int expectedHeight)
+    public async Task AspectFitSamplesExactTopLeftCoordinates(int width, int height, int expectedWidth,
+        int expectedHeight)
     {
         var pixels = new byte[width * height * 4];
         for (var y = 0; y < height; y++)
@@ -27,7 +28,9 @@ public sealed class VideoPosterSamplingTests
             pixels[offset + 2] = 112;
             pixels[offset + 3] = (byte)(31 + x + y);
         }
-        var source = new VideoPosterTestSource(_ => VideoPosterTestSource.Frame(new DecodedImage(width, height, pixels)));
+
+        var source =
+            new VideoPosterTestSource(_ => VideoPosterTestSource.Frame(new DecodedImage(width, height, pixels)));
 
         var poster = Assert.IsType<DecodedImage>(await VideoPoster.ReadFirstAsync(source, 3, 3));
 

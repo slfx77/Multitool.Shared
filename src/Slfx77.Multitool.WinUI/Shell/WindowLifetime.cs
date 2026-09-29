@@ -7,30 +7,35 @@ namespace Slfx77.Multitool.WinUI.Shell;
 
 /// <summary>Keeps a window mounted while its application-owned resources finish asynchronous shutdown.</summary>
 /// <remarks>
-/// Create and call this owner on the window's UI thread. The application supplies ordered cleanup
-/// that attempts every resource even if one fails and does not await this same owner's shutdown.
-/// Use <see cref="CloseAsync"/> for programmatic
-/// closure; calling <see cref="Window.Close"/> directly can only trigger fallback cleanup after destruction.
+///     Create and call this owner on the window's UI thread. The application supplies ordered cleanup
+///     that attempts every resource even if one fails and does not await this same owner's shutdown.
+///     Use <see cref="CloseAsync" /> for programmatic
+///     closure; calling <see cref="Window.Close" /> directly can only trigger fallback cleanup after destruction.
 /// </remarks>
 public sealed class WindowLifetime : IAsyncDisposable
 {
-    private readonly Window _window;
-    private readonly Control _root;
+    private readonly Func<bool>? _canCloseAfterShutdown;
     private readonly Func<Task> _releaseOwners;
     private readonly Action<Exception> _reportFailure;
-    private readonly Func<bool>? _canCloseAfterShutdown;
-    private Task? _shutdownTask;
-    private Task? _closeTask;
+    private readonly Control _root;
+    private readonly Window _window;
     private bool _closed;
+    private Task? _closeTask;
     private bool _shutdownFailureReported;
+    private Task? _shutdownTask;
 
     /// <summary>Registers one shutdown owner without replacing the window content or application cleanup policy.</summary>
     /// <param name="window">The window whose system close requests should await cleanup.</param>
     /// <param name="root">The mounted application control to disable when shutdown begins.</param>
-    /// <param name="releaseOwners">Asynchronous cleanup invoked once, with the visual tree still mounted for coordinated closure.</param>
+    /// <param name="releaseOwners">
+    ///     Asynchronous cleanup invoked once, with the visual tree still mounted for coordinated
+    ///     closure.
+    /// </param>
     /// <param name="reportFailure">The application's diagnostic sink for event-driven cleanup and close failures.</param>
-    /// <param name="canCloseAfterShutdown">Optional UI-thread ownership check after cleanup, including failure.
-    /// Return false while resources still require the mounted native window. A throwing check also defers closure.</param>
+    /// <param name="canCloseAfterShutdown">
+    ///     Optional UI-thread ownership check after cleanup, including failure.
+    ///     Return false while resources still require the mounted native window. A throwing check also defers closure.
+    /// </param>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     /// <exception cref="InvalidOperationException">Construction occurs outside the window's UI thread.</exception>
     public WindowLifetime(Window window, Control root, Func<Task> releaseOwners, Action<Exception> reportFailure,
@@ -56,11 +61,25 @@ public sealed class WindowLifetime : IAsyncDisposable
     /// <summary>Whether the last close attempt retained the mounted window because native ownership remains unresolved.</summary>
     public bool IsCloseDeferred { get; private set; }
 
+    /// <summary>Disables interaction and awaits the retained owner cleanup without destroying the window.</summary>
+    /// <returns>Completion of the single cleanup operation, propagating any cleanup failures to this caller.</returns>
+    /// <remarks>Close subscriptions remain until native closure so a subsequent system close still uses coordinated shutdown.</remarks>
+    /// <exception cref="InvalidOperationException">The call occurs outside the window's UI thread.</exception>
+    public ValueTask DisposeAsync()
+    {
+        VerifyThread();
+        return new ValueTask(BeginShutdown());
+    }
+
     /// <summary>Disables interaction, drains owners once, and then closes the native window.</summary>
-    /// <returns>The retained task completing after the close attempt; failures are sent to the diagnostic sink.
-    /// Inspect IsCloseDeferred when an ownership check was supplied.</returns>
-    /// <remarks>A request after a completed deferral rechecks ownership without rerunning owner cleanup.
-    /// It cannot override a false check or retry a resource's failed retirement.</remarks>
+    /// <returns>
+    ///     The retained task completing after the close attempt; failures are sent to the diagnostic sink.
+    ///     Inspect IsCloseDeferred when an ownership check was supplied.
+    /// </returns>
+    /// <remarks>
+    ///     A request after a completed deferral rechecks ownership without rerunning owner cleanup.
+    ///     It cannot override a false check or retry a resource's failed retirement.
+    /// </remarks>
     /// <exception cref="InvalidOperationException">The call occurs outside the window's UI thread.</exception>
     public Task CloseAsync()
     {
@@ -71,16 +90,6 @@ public sealed class WindowLifetime : IAsyncDisposable
         _closeTask = completion.Task;
         _ = CompleteCloseAsync(BeginShutdown(), completion);
         return _closeTask;
-    }
-
-    /// <summary>Disables interaction and awaits the retained owner cleanup without destroying the window.</summary>
-    /// <returns>Completion of the single cleanup operation, propagating any cleanup failures to this caller.</returns>
-    /// <remarks>Close subscriptions remain until native closure so a subsequent system close still uses coordinated shutdown.</remarks>
-    /// <exception cref="InvalidOperationException">The call occurs outside the window's UI thread.</exception>
-    public ValueTask DisposeAsync()
-    {
-        VerifyThread();
-        return new ValueTask(BeginShutdown());
     }
 
     /// <summary>Cancels immediate native destruction and starts the one coordinated close operation.</summary>
@@ -122,11 +131,25 @@ public sealed class WindowLifetime : IAsyncDisposable
         List<Exception> failures = [];
         if (!_closed)
         {
-            try { _root.IsEnabled = false; }
-            catch (Exception exception) { failures.Add(exception); }
+            try
+            {
+                _root.IsEnabled = false;
+            }
+            catch (Exception exception)
+            {
+                failures.Add(exception);
+            }
         }
-        try { await _releaseOwners(); }
-        catch (Exception exception) { failures.Add(exception); }
+
+        try
+        {
+            await _releaseOwners();
+        }
+        catch (Exception exception)
+        {
+            failures.Add(exception);
+        }
+
         if (failures.Count == 0) completion.SetResult();
         else completion.SetException(failures.Count == 1 ? failures[0] : new AggregateException(failures));
     }
@@ -146,11 +169,19 @@ public sealed class WindowLifetime : IAsyncDisposable
                 completion.SetResult();
                 return;
             }
+
             // Programmatic destruction normally bypasses Closing; detach explicitly to avoid a cancel loop.
             _window.AppWindow.Closing -= OnClosing;
-            try { _window.Close(); }
-            catch (Exception exception) { ReportFailure(exception); }
+            try
+            {
+                _window.Close();
+            }
+            catch (Exception exception)
+            {
+                ReportFailure(exception);
+            }
         }
+
         completion.SetResult();
     }
 
@@ -162,9 +193,14 @@ public sealed class WindowLifetime : IAsyncDisposable
         try
         {
             if (_canCloseAfterShutdown()) return true;
-            ReportFailure(new InvalidOperationException("Window closure remains deferred while native resources require the mounted window."));
+            ReportFailure(new InvalidOperationException(
+                "Window closure remains deferred while native resources require the mounted window."));
         }
-        catch (Exception exception) { ReportFailure(exception); }
+        catch (Exception exception)
+        {
+            ReportFailure(exception);
+        }
+
         return false;
     }
 
@@ -172,7 +208,10 @@ public sealed class WindowLifetime : IAsyncDisposable
     /// <param name="shutdown">The one application cleanup task.</param>
     private async Task ObserveShutdownAsync(Task shutdown)
     {
-        try { await shutdown; }
+        try
+        {
+            await shutdown;
+        }
         catch (Exception exception)
         {
             if (_shutdownFailureReported) return;
@@ -185,7 +224,10 @@ public sealed class WindowLifetime : IAsyncDisposable
     /// <param name="exception">The observed application or native-close failure.</param>
     private void ReportFailure(Exception exception)
     {
-        try { _reportFailure(exception); }
+        try
+        {
+            _reportFailure(exception);
+        }
         catch (Exception reportingFailure)
         {
             Trace.TraceError("Window shutdown failed: {0}; reporting failed: {1}", exception, reportingFailure);

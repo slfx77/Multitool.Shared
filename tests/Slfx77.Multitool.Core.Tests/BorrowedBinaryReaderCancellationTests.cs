@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.IO;
 using Xunit;
 
@@ -17,7 +18,7 @@ public sealed class BorrowedBinaryReaderCancellationTests
     {
         using var cancellation = new CancellationTokenSource();
         var bytes = "prefix0123456789tail"u8.ToArray();
-        using var stream = new MemoryStream(bytes, writable: false);
+        using var stream = new MemoryStream(bytes, false);
         stream.Position = 6;
         var destination = new byte[3];
         var captured = ReadAndCaptureToken(bytes, stream, streamBacked, destination, cancellation.Token);

@@ -6,23 +6,26 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Formats an existing native slider's thumb and observes its gestures without owning a clock or seek route.</summary>
-/// <remarks>All access is on the owning UI thread. HorizontalThumb and its existing tooltip are the pinned WinUI 2.3.6 parts.</remarks>
-[WinRT.GeneratedWinRTExposedType]
+/// <remarks>
+///     All access is on the owning UI thread. HorizontalThumb and its existing tooltip are the pinned WinUI 2.3.6
+///     parts.
+/// </remarks>
+[GeneratedWinRTExposedType]
 internal sealed partial class PlaybackTimelinePresentation : IValueConverter, IDisposable
 {
-    private readonly Slider _slider;
-    private readonly Func<double, string> _formatPosition;
     private readonly Func<bool> _canShow;
+    private readonly Func<double, string> _formatPosition;
+    private readonly Slider _slider;
+    private string _automationId;
+    private bool _disposed;
+    private bool _dragging;
     private Thumb? _thumb;
     private ToolTip? _toolTip;
-    private string _automationId;
-    private bool _dragging;
-    private bool _cancelingDrag;
-    private bool _disposed;
 
     /// <summary>Attaches formatting and hover observation to an existing slider without changing its range or value.</summary>
     /// <param name="slider">The native slider owned by the containing control.</param>
@@ -47,19 +50,10 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     internal bool IsDragging => _dragging || _thumb?.IsDragging == true;
 
     /// <summary>Whether native cancellation callbacks must be excluded from the owner's command route.</summary>
-    internal bool IsCancelingDrag => _cancelingDrag;
+    internal bool IsCancelingDrag { get; private set; }
 
     /// <summary>The measured native thumb width, used to align optional waveform drawing with the actual seek track.</summary>
     internal double ThumbWidth => _thumb?.ActualWidth ?? 0;
-
-    /// <summary>Reports native thumb attachment or size changes without replacing the SDK template.</summary>
-    internal event EventHandler? TrackLayoutChanged;
-
-    /// <summary>Raised after the actual native thumb starts dragging.</summary>
-    internal event EventHandler? DragStarted;
-
-    /// <summary>Raised after the actual native thumb completes or cancels its drag.</summary>
-    internal event EventHandler? DragCompleted;
 
     /// <summary>Updates the existing tooltip's stable identity without replacing its native owner.</summary>
     internal string AutomationId
@@ -70,43 +64,6 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
             _automationId = value;
             if (_toolTip is not null) AutomationProperties.SetAutomationId(_toolTip, value);
         }
-    }
-
-    /// <summary>Closes hover or drag timestamp presentation without changing the native gesture.</summary>
-    internal void DismissTransientUi()
-    {
-        if (_toolTip is not null) _toolTip.IsOpen = false;
-    }
-
-    /// <summary>Cancels the actual thumb gesture while identifying its synchronous callbacks as obsolete commands.</summary>
-    internal void CancelDrag()
-    {
-        if (_cancelingDrag) return;
-        _cancelingDrag = true;
-        try
-        {
-            DismissTransientUi();
-            if (_thumb?.IsDragging == true) _thumb.CancelDrag();
-        }
-        finally
-        {
-            _dragging = false;
-            DismissTransientUi();
-            _cancelingDrag = false;
-        }
-    }
-
-    /// <summary>Refreshes converter output when the duration or display format changes without a native value change.</summary>
-    internal void RefreshFormat()
-    {
-        if (_disposed || _toolTip?.Content is not TextBlock text) return;
-        text.SetBinding(TextBlock.TextProperty, new Binding
-        {
-            Source = _slider,
-            Path = new PropertyPath(nameof(Slider.Value)),
-            Mode = BindingMode.OneWay,
-            Converter = this
-        });
     }
 
     /// <summary>Detaches all native observers without disposing the slider or issuing a playback command.</summary>
@@ -129,8 +86,10 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <param name="parameter">Unused optional binding metadata.</param>
     /// <param name="language">Unused language metadata; timestamps use invariant digits and separators.</param>
     /// <returns>A timestamp or the existing unknown-time marker.</returns>
-    public object Convert(object value, Type targetType, object parameter, string language) =>
-        value is double position ? _formatPosition(position) : "--:--";
+    public object Convert(object value, Type targetType, object parameter, string language)
+    {
+        return value is double position ? _formatPosition(position) : "--:--";
+    }
 
     /// <summary>Rejects reverse conversion because presentation does not supply seek values.</summary>
     /// <param name="value">Unused displayed value.</param>
@@ -139,8 +98,56 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <param name="language">Unused display language metadata.</param>
     /// <returns>No value is returned.</returns>
     /// <exception cref="NotSupportedException">Reverse conversion is not supported.</exception>
-    public object ConvertBack(object value, Type targetType, object parameter, string language) =>
+    public object ConvertBack(object value, Type targetType, object parameter, string language)
+    {
         throw new NotSupportedException("A timestamp cannot supply a seek value.");
+    }
+
+    /// <summary>Reports native thumb attachment or size changes without replacing the SDK template.</summary>
+    internal event EventHandler? TrackLayoutChanged;
+
+    /// <summary>Raised after the actual native thumb starts dragging.</summary>
+    internal event EventHandler? DragStarted;
+
+    /// <summary>Raised after the actual native thumb completes or cancels its drag.</summary>
+    internal event EventHandler? DragCompleted;
+
+    /// <summary>Closes hover or drag timestamp presentation without changing the native gesture.</summary>
+    internal void DismissTransientUi()
+    {
+        if (_toolTip is not null) _toolTip.IsOpen = false;
+    }
+
+    /// <summary>Cancels the actual thumb gesture while identifying its synchronous callbacks as obsolete commands.</summary>
+    internal void CancelDrag()
+    {
+        if (IsCancelingDrag) return;
+        IsCancelingDrag = true;
+        try
+        {
+            DismissTransientUi();
+            if (_thumb?.IsDragging == true) _thumb.CancelDrag();
+        }
+        finally
+        {
+            _dragging = false;
+            DismissTransientUi();
+            IsCancelingDrag = false;
+        }
+    }
+
+    /// <summary>Refreshes converter output when the duration or display format changes without a native value change.</summary>
+    internal void RefreshFormat()
+    {
+        if (_disposed || _toolTip?.Content is not TextBlock text) return;
+        text.SetBinding(TextBlock.TextProperty, new Binding
+        {
+            Source = _slider,
+            Path = new PropertyPath(nameof(Slider.Value)),
+            Mode = BindingMode.OneWay,
+            Converter = this
+        });
+    }
 
     /// <summary>Formats elapsed source ticks with optional truncated milliseconds and no clock or frame-rate inference.</summary>
     /// <param name="time">Source time; negative values display as zero.</param>
@@ -171,7 +178,7 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
     /// <param name="args">The native pointer notification.</param>
     private void OnPointerEntered(object sender, PointerRoutedEventArgs args)
     {
-        if (_disposed || _cancelingDrag || !ReferenceEquals(sender, _thumb) || _toolTip is null || !_canShow()) return;
+        if (_disposed || IsCancelingDrag || !ReferenceEquals(sender, _thumb) || _toolTip is null || !_canShow()) return;
         RefreshFormat();
         _toolTip.IsOpen = true;
     }
@@ -223,6 +230,7 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
             _toolTip.Placement = PlacementMode.Bottom;
             AutomationProperties.SetAutomationId(_toolTip, _automationId);
         }
+
         RefreshFormat();
         TrackLayoutChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -239,13 +247,17 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
             _thumb.DragCompleted -= OnDragCompleted;
             _thumb.SizeChanged -= OnThumbSizeChanged;
         }
+
         _dragging = false;
         _thumb = null;
         _toolTip = null;
     }
 
     /// <summary>Reports the actual SDK thumb extent after native measure or a theme change.</summary>
-    private void OnThumbSizeChanged(object sender, SizeChangedEventArgs args) => TrackLayoutChanged?.Invoke(this, EventArgs.Empty);
+    private void OnThumbSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        TrackLayoutChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     /// <summary>Finds the existing SDK horizontal thumb without changing its template or native gestures.</summary>
     /// <param name="parent">The current native slider subtree.</param>
@@ -258,6 +270,7 @@ internal sealed partial class PlaybackTimelinePresentation : IValueConverter, ID
             if (child is Thumb { Name: "HorizontalThumb" } thumb) return thumb;
             if (FindThumb(child) is { } descendant) return descendant;
         }
+
         return null;
     }
 }

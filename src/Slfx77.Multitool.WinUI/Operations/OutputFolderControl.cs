@@ -1,30 +1,37 @@
 // SPDX-License-Identifier: 0BSD
+
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.WinUI.Localization;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Operations;
 
 /// <summary>Retains an editable output folder and a native browse command for application-owned exports.</summary>
-/// <remarks>The existing window owns localization, picking and job lifetimes. Language changes update
-/// captions in place without replacing controls, changing the entered path or moving keyboard focus.
-/// Optional picking uses the injected window callback. The control never accesses a directory or creates output.</remarks>
-[WinRT.GeneratedWinRTExposedType]
+/// <remarks>
+///     The existing window owns localization, picking and job lifetimes. Language changes update
+///     captions in place without replacing controls, changing the entered path or moving keyboard focus.
+///     Optional picking uses the injected window callback. The control never accesses a directory or creates output.
+/// </remarks>
+[GeneratedWinRTExposedType]
 public sealed partial class OutputFolderControl : UserControl
 {
-    private readonly TextBox _path = new() { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly Button _browse = new()
     {
         Content = new SymbolIcon(Symbol.Folder), MinWidth = 0, Width = 36, Height = 32,
         Padding = new Thickness(8), VerticalAlignment = VerticalAlignment.Bottom
     };
+
+    private readonly TextBox _path = new() { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
+
     private readonly TextBlock _validation = new()
     {
         MinWidth = 0, TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed
     };
+
     private bool _initialized;
     private bool _picking;
 
@@ -63,8 +70,10 @@ public sealed partial class OutputFolderControl : UserControl
     /// <param name="pickFolder">The existing window-owned picker callback.</param>
     /// <param name="canUse">Whether the borrowing pane and window are still alive.</param>
     /// <returns>An absolute destination, or null for invalid input, dismissal, an active picker or retirement.</returns>
-    /// <remarks>Call on the UI thread. Capture source and options before awaiting and recheck their generation
-    /// afterward. Language changes retain the field; the caller continues to own the export and its input.</remarks>
+    /// <remarks>
+    ///     Call on the UI thread. Capture source and options before awaiting and recheck their generation
+    ///     afterward. Language changes retain the field; the caller continues to own the export and its input.
+    /// </remarks>
     public async Task<string?> CaptureAsync(Func<Task<string?>> pickFolder, Func<bool> canUse)
     {
         ArgumentNullException.ThrowIfNull(pickFolder);
@@ -77,8 +86,10 @@ public sealed partial class OutputFolderControl : UserControl
     /// <param name="pickFolder">The existing window-owned picker callback, invoked at most once per admitted call.</param>
     /// <param name="canUse">Whether the pane may accept a result; checked before opening and after completion.</param>
     /// <returns>The validated selected path, or null for dismissal, invalid input, concurrent picking or retirement.</returns>
-    /// <remarks>Call on the UI thread. Only the inner input and Browse command are disabled while picking;
-    /// externally imposed workflow availability is preserved. Picker failures propagate to the caller.</remarks>
+    /// <remarks>
+    ///     Call on the UI thread. Only the inner input and Browse command are disabled while picking;
+    ///     externally imposed workflow availability is preserved. Picker failures propagate to the caller.
+    /// </remarks>
     /// <exception cref="InvalidOperationException">The control has not been initialized.</exception>
     public async Task<string?> PickAsync(Func<Task<string?>> pickFolder, Func<bool> canUse)
     {
@@ -105,7 +116,10 @@ public sealed partial class OutputFolderControl : UserControl
                 _path.IsEnabled = true;
                 _browse.IsEnabled = true;
             }
-            finally { _picking = false; }
+            finally
+            {
+                _picking = false;
+            }
         }
     }
 
@@ -134,8 +148,10 @@ public sealed partial class OutputFolderControl : UserControl
 
     /// <summary>Captures an absolute destination without accessing or creating a directory.</summary>
     /// <param name="path">The normalized absolute path, or null for blank or invalid input.</param>
-    /// <returns>True for a valid absolute path or blank input, allowing the caller's existing picker fallback.
-    /// False for relative or invalid input, with an inline localized validation message.</returns>
+    /// <returns>
+    ///     True for a valid absolute path or blank input, allowing the caller's existing picker fallback.
+    ///     False for relative or invalid input, with an inline localized validation message.
+    /// </returns>
     /// <exception cref="InvalidOperationException">The control has not been initialized.</exception>
     public bool TryCapturePath(out string? path)
     {
@@ -147,6 +163,7 @@ public sealed partial class OutputFolderControl : UserControl
             _validation.Visibility = Visibility.Collapsed;
             return true;
         }
+
         try
         {
             if (System.IO.Path.IsPathFullyQualified(candidate))
@@ -165,22 +182,32 @@ public sealed partial class OutputFolderControl : UserControl
                 }
             }
         }
-        catch (Exception error) when (error is ArgumentException or NotSupportedException or System.IO.PathTooLongException)
+        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException)
         {
             // Invalid user input is presented inline; the caller retains operational failure handling.
         }
+
         _validation.Visibility = Visibility.Visible;
         return false;
     }
 
     /// <summary>Clears the preceding validation result as soon as the retained input is edited.</summary>
-    private void OnPathChanged(object sender, TextChangedEventArgs args) => _validation.Visibility = Visibility.Collapsed;
+    private void OnPathChanged(object sender, TextChangedEventArgs args)
+    {
+        _validation.Visibility = Visibility.Collapsed;
+    }
 
     /// <summary>Forwards one native click without taking ownership of picker or job behavior.</summary>
-    private void OnBrowseClick(object sender, RoutedEventArgs args) => BrowseRequested?.Invoke(this, args);
+    private void OnBrowseClick(object sender, RoutedEventArgs args)
+    {
+        BrowseRequested?.Invoke(this, args);
+    }
 
     /// <summary>Renders shared resources through the existing window's language owner.</summary>
-    private static void Bind(DependencyObject target, DependencyProperty property, string key, LocalizationController localization) =>
+    private static void Bind(DependencyObject target, DependencyProperty property, string key,
+        LocalizationController localization)
+    {
         localization.Bind(target, property,
             catalog => SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString(key));
+    }
 }

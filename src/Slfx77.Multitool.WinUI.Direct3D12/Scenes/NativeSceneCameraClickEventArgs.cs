@@ -3,9 +3,11 @@ using System.Numerics;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>One accepted stationary release paired with its actual acknowledged native camera and sample.</summary>
-/// <remarks>This observation acquires no source ownership. Internal opaque admission markers retain no
-/// view, input, request, pose or native resource. NativeSceneView.TryInspect additionally checks their
-/// current authority; copying the public snapshot does not create another accepted click.</remarks>
+/// <remarks>
+///     This observation acquires no source ownership. Internal opaque admission markers retain no
+///     view, input, request, pose or native resource. NativeSceneView.TryInspect additionally checks their
+///     current authority; copying the public snapshot does not create another accepted click.
+/// </remarks>
 public sealed class NativeSceneCameraClickEventArgs : EventArgs
 {
     /// <summary>Retains a validated in-panel release and one current complete acknowledgement.</summary>
@@ -30,16 +32,22 @@ public sealed class NativeSceneCameraClickEventArgs : EventArgs
 
     /// <summary>Gets continuous normalized right/down panel coordinates; raster queries select the containing device pixel.</summary>
     public Vector2 Position { get; }
+
     /// <summary>Gets the exact acknowledged request/sample/camera packet; generation zero can be valid.</summary>
     public NativeSceneViewSnapshot Snapshot { get; }
+
     /// <summary>Gets the opaque owning-view authority without retaining its controller.</summary>
     internal object ViewAuthority { get; }
+
     /// <summary>Gets the opaque input context without retaining its input owner.</summary>
     internal object InputAuthority { get; }
+
     /// <summary>Gets the input binding required for delayed use of this packet.</summary>
     internal long InputBinding { get; }
+
     /// <summary>Gets the original command epoch, independent of native presentation generation.</summary>
     internal long CameraCommand { get; }
+
     /// <summary>Gets the single controller-minted click ordinal.</summary>
     internal long Ordinal { get; }
 }

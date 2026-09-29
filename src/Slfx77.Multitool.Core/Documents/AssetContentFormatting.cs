@@ -10,14 +10,17 @@ public static class AssetContentFormatting
 {
     /// <summary>The normal source-byte target; callers read four additional bytes to finish the last character.</summary>
     public const int DefaultTextPageBytes = 4096;
+
     /// <summary>The maximum number of characters returned by one display call.</summary>
     public const int MaximumOutputCharacters = 65_536;
+
     /// <summary>The maximum encoded byte pattern admitted for literal searching.</summary>
     public const int MaximumPatternBytes = 4096;
 
     private static readonly Encoding StrictUtf8 = new UTF8Encoding(false, true);
     private static readonly Encoding StrictUtf16LittleEndian = new UnicodeEncoding(false, false, true);
     private static readonly Encoding StrictUtf16BigEndian = new UnicodeEncoding(true, false, true);
+
     private static readonly Encoding StrictLatin1 = Encoding.GetEncoding(28591,
         EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
 
@@ -26,8 +29,10 @@ public static class AssetContentFormatting
     /// <param name="windowOffset">The original offset of the first byte in the alignment window.</param>
     /// <param name="requestedOffset">The desired source position, within the supplied window or at its ending boundary.</param>
     /// <param name="encoding">The explicit encoding used by the subsequent text page.</param>
-    /// <returns>The requested position or an earlier character start within the supplied window. Malformed UTF-8
-    /// remains unchanged; UTF-16 aligns code units and joins a provable surrogate pair. Latin-1 needs no adjustment.</returns>
+    /// <returns>
+    ///     The requested position or an earlier character start within the supplied window. Malformed UTF-8
+    ///     remains unchanged; UTF-16 aligns code units and joins a provable surrogate pair. Latin-1 needs no adjustment.
+    /// </returns>
     /// <exception cref="ArgumentOutOfRangeException">The encoding, window range or requested position is invalid.</exception>
     public static long AlignTextOffset(ReadOnlySpan<byte> window, long windowOffset, long requestedOffset,
         AssetContentEncoding encoding)
@@ -46,18 +51,22 @@ public static class AssetContentFormatting
                     return windowOffset + index;
             return requestedOffset;
         }
+
         var aligned = requestedOffset & ~1L;
         if (aligned < windowOffset) return requestedOffset;
         var current = (int)(aligned - windowOffset);
         if (current >= 2 && current + 2 <= window.Length)
         {
             var bigEndian = encoding == AssetContentEncoding.Utf16BigEndian;
-            var codeUnit = bigEndian ? BinaryPrimitives.ReadUInt16BigEndian(window[current..]) :
-                BinaryPrimitives.ReadUInt16LittleEndian(window[current..]);
-            var previous = bigEndian ? BinaryPrimitives.ReadUInt16BigEndian(window[(current - 2)..]) :
-                BinaryPrimitives.ReadUInt16LittleEndian(window[(current - 2)..]);
+            var codeUnit = bigEndian
+                ? BinaryPrimitives.ReadUInt16BigEndian(window[current..])
+                : BinaryPrimitives.ReadUInt16LittleEndian(window[current..]);
+            var previous = bigEndian
+                ? BinaryPrimitives.ReadUInt16BigEndian(window[(current - 2)..])
+                : BinaryPrimitives.ReadUInt16LittleEndian(window[(current - 2)..]);
             if (char.IsLowSurrogate((char)codeUnit) && char.IsHighSurrogate((char)previous)) aligned -= 2;
         }
+
         return aligned;
     }
 
@@ -65,7 +74,10 @@ public static class AssetContentFormatting
     /// <param name="bytes">The bounded original page; controls and non-ASCII bytes appear as dots in the ASCII column.</param>
     /// <param name="sourceOffset">The nonnegative original offset of the first supplied byte.</param>
     /// <returns>LF-separated rows, each 86 characters including its trailing LF, or an empty string.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">The offset overflows or the formatted page would exceed the display limit.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    ///     The offset overflows or the formatted page would exceed the display
+    ///     limit.
+    /// </exception>
     public static string FormatHex(ReadOnlySpan<byte> bytes, long sourceOffset)
     {
         ValidateOffset(sourceOffset, bytes.Length);
@@ -79,7 +91,8 @@ public static class AssetContentFormatting
             result.Append((sourceOffset + row).ToString("X16", CultureInfo.InvariantCulture)).Append("  ");
             var count = Math.Min(16, bytes.Length - row);
             for (var column = 0; column < 16; column++)
-                result.Append(column < count ? bytes[row + column].ToString("X2", CultureInfo.InvariantCulture) : "  ").Append(' ');
+                result.Append(column < count ? bytes[row + column].ToString("X2", CultureInfo.InvariantCulture) : "  ")
+                    .Append(' ');
             result.Append(" |");
             for (var column = 0; column < 16; column++)
             {
@@ -89,10 +102,13 @@ public static class AssetContentFormatting
                     var value = bytes[row + column];
                     character = value is >= 0x20 and <= 0x7E ? (char)value : '.';
                 }
+
                 result.Append(character);
             }
+
             result.Append('|').Append('\n');
         }
+
         return result.ToString();
     }
 
@@ -100,11 +116,16 @@ public static class AssetContentFormatting
     /// <param name="bytes">The nominal page plus up to four lookahead bytes, or all remaining bytes at EOF.</param>
     /// <param name="sourceOffset">The original start; BOM removal occurs only at zero, and UTF-16 alignment uses this offset.</param>
     /// <param name="encoding">The explicit source encoding, never inferred from arbitrary binary bytes.</param>
-    /// <param name="nominalByteCount">The desired byte boundary, from zero through 65,532; a final complete character may exceed it.</param>
+    /// <param name="nominalByteCount">
+    ///     The desired byte boundary, from zero through 65,532; a final complete character may
+    ///     exceed it.
+    /// </param>
     /// <returns>Safe text, exact consumed bytes including a matching initial BOM, and an explicit malformed-byte flag.</returns>
-    /// <remarks>Sequential callers advance by the returned byte count. Arbitrary offsets inside a character produce
-    /// replacement and set the flag; an odd UTF-16 offset consumes one partial byte before realigning. Valid controls
-    /// other than CR, LF and tab are replaced for display without marking the original encoding malformed.</remarks>
+    /// <remarks>
+    ///     Sequential callers advance by the returned byte count. Arbitrary offsets inside a character produce
+    ///     replacement and set the flag; an odd UTF-16 offset consumes one partial byte before realigning. Valid controls
+    ///     other than CR, LF and tab are replaced for display without marking the original encoding malformed.
+    /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The encoding, offset or nominal page limit is invalid.</exception>
     public static AssetContentTextPage FormatText(ReadOnlySpan<byte> bytes, long sourceOffset,
         AssetContentEncoding encoding, int nominalByteCount = DefaultTextPageBytes)
@@ -113,7 +134,7 @@ public static class AssetContentFormatting
         _ = StrictEncoding(encoding);
         if (nominalByteCount is < 0 or > MaximumOutputCharacters - 4)
             throw new ArgumentOutOfRangeException(nameof(nominalByteCount));
-        if (nominalByteCount == 0 || bytes.IsEmpty) return new("", 0, false);
+        if (nominalByteCount == 0 || bytes.IsEmpty) return new AssetContentTextPage("", 0, false);
         bytes = bytes[..Math.Min(bytes.Length, nominalByteCount + 4)];
         var boundary = Math.Min(nominalByteCount, bytes.Length);
         var consumed = sourceOffset == 0 ? InitialBomLength(bytes, encoding) : 0;
@@ -145,10 +166,12 @@ public static class AssetContentFormatting
                     encoding == AssetContentEncoding.Utf16BigEndian, out width, out var malformed);
                 invalid |= malformed;
             }
+
             AppendSafe(result, value);
             consumed += width;
         }
-        return new(result.ToString(), consumed, invalid);
+
+        return new AssetContentTextPage(result.ToString(), consumed, invalid);
     }
 
     /// <summary>Encodes an exact literal search pattern without a BOM, rejecting unmappable or malformed user text.</summary>
@@ -168,7 +191,10 @@ public static class AssetContentFormatting
     }
 
     /// <summary>Parses byte pairs as continuous hexadecimal or whitespace-separated even-length groups.</summary>
-    /// <param name="text">Hexadecimal digits with optional whitespace between whole bytes; prefixes and punctuation are invalid.</param>
+    /// <param name="text">
+    ///     Hexadecimal digits with optional whitespace between whole bytes; prefixes and punctuation are
+    ///     invalid.
+    /// </param>
     /// <returns>A nonempty pattern of at most 4096 bytes.</returns>
     /// <exception cref="FormatException">A digit is invalid, a group contains a partial byte, or the input is empty.</exception>
     /// <exception cref="ArgumentException">The pattern exceeds the byte limit.</exception>
@@ -184,6 +210,7 @@ public static class AssetContentFormatting
                 if (high >= 0) throw new FormatException("Hexadecimal whitespace must separate complete bytes.");
                 continue;
             }
+
             var value = character switch
             {
                 >= '0' and <= '9' => character - '0',
@@ -195,12 +222,15 @@ public static class AssetContentFormatting
             else
             {
                 if (bytes.Count == MaximumPatternBytes)
-                    throw new ArgumentException("The hexadecimal search pattern exceeds the 4096-byte limit.", nameof(text));
+                    throw new ArgumentException("The hexadecimal search pattern exceeds the 4096-byte limit.",
+                        nameof(text));
                 bytes.Add((byte)((high << 4) | value));
                 high = -1;
             }
         }
-        if (high >= 0 || bytes.Count == 0) throw new FormatException("The search pattern requires complete hexadecimal bytes.");
+
+        if (high >= 0 || bytes.Count == 0)
+            throw new FormatException("The search pattern requires complete hexadecimal bytes.");
         return bytes.ToArray();
     }
 
@@ -211,20 +241,26 @@ public static class AssetContentFormatting
     /// <param name="width">Receives the number of original bytes represented by the returned scalar.</param>
     /// <param name="malformed">Receives whether partial or invalid source bytes required replacement.</param>
     /// <returns>The decoded scalar, or an explicit replacement for incomplete or malformed bytes.</returns>
-    private static Rune DecodeUtf16(ReadOnlySpan<byte> bytes, long offset, bool bigEndian, out int width, out bool malformed)
+    private static Rune DecodeUtf16(ReadOnlySpan<byte> bytes, long offset, bool bigEndian, out int width,
+        out bool malformed)
     {
         malformed = true;
         width = 1;
         if ((offset & 1) != 0 || bytes.Length < 2) return Rune.ReplacementChar;
-        var first = (char)(bigEndian ? BinaryPrimitives.ReadUInt16BigEndian(bytes) : BinaryPrimitives.ReadUInt16LittleEndian(bytes));
+        var first = (char)(bigEndian
+            ? BinaryPrimitives.ReadUInt16BigEndian(bytes)
+            : BinaryPrimitives.ReadUInt16LittleEndian(bytes));
         width = 2;
         if (!char.IsSurrogate(first))
         {
             malformed = false;
             return new Rune(first);
         }
+
         if (!char.IsHighSurrogate(first) || bytes.Length < 4) return Rune.ReplacementChar;
-        var second = (char)(bigEndian ? BinaryPrimitives.ReadUInt16BigEndian(bytes[2..]) : BinaryPrimitives.ReadUInt16LittleEndian(bytes[2..]));
+        var second = (char)(bigEndian
+            ? BinaryPrimitives.ReadUInt16BigEndian(bytes[2..])
+            : BinaryPrimitives.ReadUInt16LittleEndian(bytes[2..]));
         if (!Rune.TryCreate(first, second, out var value)) return Rune.ReplacementChar;
         width = 4;
         malformed = false;
@@ -235,13 +271,16 @@ public static class AssetContentFormatting
     /// <param name="bytes">The first bounded page of the source.</param>
     /// <param name="encoding">The selected interpretation; other encodings' preambles are not removed.</param>
     /// <returns>The matching preamble length, or zero.</returns>
-    private static int InitialBomLength(ReadOnlySpan<byte> bytes, AssetContentEncoding encoding) => encoding switch
+    private static int InitialBomLength(ReadOnlySpan<byte> bytes, AssetContentEncoding encoding)
     {
-        AssetContentEncoding.Utf8 when bytes.StartsWith((ReadOnlySpan<byte>)[0xEF, 0xBB, 0xBF]) => 3,
-        AssetContentEncoding.Utf16LittleEndian when bytes.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xFE]) => 2,
-        AssetContentEncoding.Utf16BigEndian when bytes.StartsWith((ReadOnlySpan<byte>)[0xFE, 0xFF]) => 2,
-        _ => 0
-    };
+        return encoding switch
+        {
+            AssetContentEncoding.Utf8 when bytes.StartsWith((ReadOnlySpan<byte>)[0xEF, 0xBB, 0xBF]) => 3,
+            AssetContentEncoding.Utf16LittleEndian when bytes.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xFE]) => 2,
+            AssetContentEncoding.Utf16BigEndian when bytes.StartsWith((ReadOnlySpan<byte>)[0xFE, 0xFF]) => 2,
+            _ => 0
+        };
+    }
 
     /// <summary>Appends one scalar while neutralizing invisible control and bidirectional formatting characters.</summary>
     /// <param name="target">The bounded display text under construction.</param>
@@ -249,7 +288,7 @@ public static class AssetContentFormatting
     private static void AppendSafe(StringBuilder target, Rune value)
     {
         var category = Rune.GetUnicodeCategory(value);
-        if ((category is UnicodeCategory.Control or UnicodeCategory.Format) && value.Value is not ('\r' or '\n' or '\t'))
+        if (category is UnicodeCategory.Control or UnicodeCategory.Format && value.Value is not ('\r' or '\n' or '\t'))
             value = Rune.ReplacementChar;
         Span<char> characters = stackalloc char[2];
         var count = value.EncodeToUtf16(characters);
@@ -260,14 +299,17 @@ public static class AssetContentFormatting
     /// <param name="encoding">The explicit user-selected byte encoding.</param>
     /// <returns>A reusable strict encoder with no emitted preamble.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The encoding value is unknown.</exception>
-    private static Encoding StrictEncoding(AssetContentEncoding encoding) => encoding switch
+    private static Encoding StrictEncoding(AssetContentEncoding encoding)
     {
-        AssetContentEncoding.Utf8 => StrictUtf8,
-        AssetContentEncoding.Utf16LittleEndian => StrictUtf16LittleEndian,
-        AssetContentEncoding.Utf16BigEndian => StrictUtf16BigEndian,
-        AssetContentEncoding.Latin1 => StrictLatin1,
-        _ => throw new ArgumentOutOfRangeException(nameof(encoding))
-    };
+        return encoding switch
+        {
+            AssetContentEncoding.Utf8 => StrictUtf8,
+            AssetContentEncoding.Utf16LittleEndian => StrictUtf16LittleEndian,
+            AssetContentEncoding.Utf16BigEndian => StrictUtf16BigEndian,
+            AssetContentEncoding.Latin1 => StrictLatin1,
+            _ => throw new ArgumentOutOfRangeException(nameof(encoding))
+        };
+    }
 
     /// <summary>Rejects negative source positions and byte ranges whose ending offset cannot be represented.</summary>
     /// <param name="offset">The original byte range's start.</param>

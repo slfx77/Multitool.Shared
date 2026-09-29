@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 
 namespace Slfx77.Multitool.Core.Models.Composition;
@@ -6,22 +7,25 @@ namespace Slfx77.Multitool.Core.Models.Composition;
 /// <summary>Builds private remapped collections after admission; no caller-visible state exists until final publication.</summary>
 internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admission, CancellationToken token)
 {
-    private readonly List<SceneNode> _nodes = [];
-    private readonly List<SceneMesh> _meshes = [];
-    private readonly List<SceneMaterial> _materials = [];
-    private readonly List<SceneImage> _images = [];
-    private readonly List<ScenePalette> _palettes = [];
-    private readonly List<SceneCamera> _cameras = [];
-    private readonly List<SceneSampler> _samplers = [];
-    private readonly List<SceneSkin> _skins = [];
     private readonly List<SceneAnimation> _animations = [];
-    private readonly List<SceneDefinition> _scenes = [];
-    private readonly List<SceneNativeState> _native = [];
+    private readonly List<SceneCamera> _cameras = [];
     private readonly List<SceneDiagnostic> _diagnostics = [];
+    private readonly List<SceneImage> _images = [];
     private readonly List<SceneLayerSet> _layers = [];
     private readonly List<ModelCompositionMap> _maps = [];
-    private readonly Dictionary<ModelDocument, ModelCompositionMap> _resources = new(ReferenceEqualityComparer.Instance);
+    private readonly List<SceneMaterial> _materials = [];
+    private readonly List<SceneMesh> _meshes = [];
+    private readonly List<SceneNativeState> _native = [];
+    private readonly List<SceneNode> _nodes = [];
+    private readonly List<ScenePalette> _palettes = [];
+
+    private readonly Dictionary<ModelDocument, ModelCompositionMap>
+        _resources = new(ReferenceEqualityComparer.Instance);
+
+    private readonly List<SceneSampler> _samplers = [];
+    private readonly List<SceneDefinition> _scenes = [];
     private readonly List<int> _selectedRoots = [];
+    private readonly List<SceneSkin> _skins = [];
 
     /// <summary>Composes admitted placements and validates the resulting cross-document references before returning.</summary>
     internal ModelCompositionResult Build(string name, SceneUnits units, SceneSourceBasis? basis, string? identity)
@@ -32,12 +36,14 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
             token.ThrowIfCancellationRequested();
             Append(placement);
         }
+
         _scenes[0] = new SceneDefinition(name, _selectedRoots);
         var document = new ModelDocument("multitool.composition", name, _scenes, _nodes, _meshes, _materials,
-            _images, _samplers, _animations, sourceIdentity: identity, extrasJson: ModelCompositionMetadata.Create(_maps, token),
-            skins: _skins, diagnostics: _diagnostics, units: units, sourceBasis: basis, nativeStates: _native,
-            layerSets: _layers, palettes: _palettes, cameras: _cameras)
-        { ReflectedFaces = admission.ReflectedFaces };
+                _images, _samplers, _animations, sourceIdentity: identity,
+                extrasJson: ModelCompositionMetadata.Create(_maps, token),
+                skins: _skins, diagnostics: _diagnostics, units: units, sourceBasis: basis, nativeStates: _native,
+                layerSets: _layers, palettes: _palettes, cameras: _cameras)
+            { ReflectedFaces = admission.ReflectedFaces };
         SceneValidation.ValidateStructure(document, token);
         token.ThrowIfCancellationRequested();
         return new ModelCompositionResult(document, _maps);
@@ -63,16 +69,19 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
                 token.ThrowIfCancellationRequested();
                 _images.Add(image.ReindexSource(map.ImageOffset, map.PaletteOffset));
             }
+
             _palettes.AddRange(source.Palettes);
             _cameras.AddRange(source.Cameras);
             _samplers.AddRange(source.Samplers);
             _resources.Add(source, map);
         }
+
         foreach (var node in source.Nodes)
         {
             token.ThrowIfCancellationRequested();
             _nodes.Add(Node(node, map));
         }
+
         var roots = new Dictionary<int, int>();
         foreach (var root in admission.Roots[source])
         {
@@ -81,11 +90,14 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
             _nodes.Add(new SceneNode(placement.Identity, placement.Transform, [map.NodeOffset + root],
                 presentation: Presentation(placement.Presentation, placement.Identity)));
         }
+
         foreach (var scene in source.Scenes)
         {
             token.ThrowIfCancellationRequested();
-            _scenes.Add(new SceneDefinition(scene.Name, scene.RootNodeIndices.Select(index => roots[index]), scene.ExtrasJson));
+            _scenes.Add(new SceneDefinition(scene.Name, scene.RootNodeIndices.Select(index => roots[index]),
+                scene.ExtrasJson));
         }
+
         _selectedRoots.AddRange(source.Scenes[placement.SceneIndex].RootNodeIndices.Select(index => roots[index]));
         foreach (var skin in source.Skins)
         {
@@ -94,6 +106,7 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
                 skin.InverseBindMatrices, skin.SkeletonRootNodeIndex is { } root ? map.NodeOffset + root : null,
                 skin.ExtrasJson) { BindMode = skin.BindMode });
         }
+
         foreach (var clip in source.Animations)
             _animations.Add(ModelCompositionAnimation.Create(clip, map.NodeOffset, map.MaterialOffset, token));
         foreach (var layer in source.LayerSets)
@@ -102,13 +115,15 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
             _layers.Add(new SceneLayerSet(Scope(placement.Identity, layer.Id), layer.Label,
                 layer.Members.Select(index => map.NodeOffset + index), layer.DefaultOn, layer.SourceKind,
                 layer.ExclusiveGroup is { } group ? Scope(placement.Identity, group) : null,
-                maximumMembers: Math.Max(1, layer.Members.Count), cancellationToken: token));
+                Math.Max(1, layer.Members.Count), token));
         }
+
         foreach (var state in source.NativeStates)
         {
             token.ThrowIfCancellationRequested();
             _native.Add(state.WithTarget(map.Map(state.Target)));
         }
+
         _diagnostics.AddRange(source.Diagnostics);
         _maps.Add(map);
     }
@@ -122,10 +137,18 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
         var camera = node.CameraIndex is { } cameraIndex ? map.CameraOffset + cameraIndex : (int?)null;
         var presentation = Presentation(node.Presentation, map.Placement.Identity);
         return node.LocalTrs is { } trs
-            ? new SceneNode(node.Name, trs, children, mesh, node.ExtrasJson, skin, presentation, node.MorphWeights, camera)
-                { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard, RestPoseProvenance = node.RestPoseProvenance }
-            : new SceneNode(node.Name, node.LocalTransform, children, mesh, node.ExtrasJson, skin, presentation, node.MorphWeights, camera)
-                { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard, RestPoseProvenance = node.RestPoseProvenance };
+            ? new SceneNode(node.Name, trs, children, mesh, node.ExtrasJson, skin, presentation, node.MorphWeights,
+                camera)
+            {
+                Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
+                RestPoseProvenance = node.RestPoseProvenance
+            }
+            : new SceneNode(node.Name, node.LocalTransform, children, mesh, node.ExtrasJson, skin, presentation,
+                node.MorphWeights, camera)
+            {
+                Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
+                RestPoseProvenance = node.RestPoseProvenance
+            };
     }
 
     /// <summary>Separates each placement's flipbook groups while preserving exact periods and sky or billboard behavior.</summary>
@@ -133,10 +156,13 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
     {
         if (source?.Flipbook is not { } frame) return source;
         return new SceneNodePresentation(source.IsSky, source.Billboard,
-            new SceneFlipbookFrame(Scope(identity, frame.GroupIdentity), frame.FrameIndex, frame.FrameCount, frame.PeriodSeconds));
+            new SceneFlipbookFrame(Scope(identity, frame.GroupIdentity), frame.FrameIndex, frame.FrameCount,
+                frame.PeriodSeconds));
     }
 
     /// <summary>Builds an injective ordinal scope without assuming delimiters are absent from either identity.</summary>
-    private static string Scope(string placement, string source) =>
-        string.Create(CultureInfo.InvariantCulture, $"{placement.Length}:{placement}{source.Length}:{source}");
+    private static string Scope(string placement, string source)
+    {
+        return string.Create(CultureInfo.InvariantCulture, $"{placement.Length}:{placement}{source.Length}:{source}");
+    }
 }

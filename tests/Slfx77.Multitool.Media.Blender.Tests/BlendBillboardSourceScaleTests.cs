@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -10,7 +11,8 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 public sealed class BlendBillboardSourceScaleTests
 {
     /// <summary>Source-scale metadata uses the current package construction revision and preserves exact reader evidence.</summary>
-    /// <param name="scale">The independent source-world rest scalar.</param><param name="outcome">The expected rest classification.</param>
+    /// <param name="scale">The independent source-world rest scalar.</param>
+    /// <param name="outcome">The expected rest classification.</param>
     [Theory]
     [InlineData(3.5, ModelFidelityOutcome.Metadata)]
     [InlineData(-3.5, ModelFidelityOutcome.Degraded)]
@@ -18,16 +20,18 @@ public sealed class BlendBillboardSourceScaleTests
     public async Task AdditiveMetadataDoesNotChangeThePackageVersion(double scale, ModelFidelityOutcome outcome)
     {
         const string evidence = "  source scalar\r\nκ \t";
-        var source = Document(new(scale, SceneValueProvenance.ReverseEngineered, evidence));
+        var source = Document(new SceneBillboardSourceScale(scale, SceneValueProvenance.ReverseEngineered, evidence));
         using var tree = new BlendTestTree();
         using var baseline = await BlendTestPackage.WriteAsync(tree, Document(null), name: "baseline.zip");
         using var actual = await BlendTestPackage.WriteAsync(tree, source, name: "scale.zip");
-        Assert.Equal(baseline.Root.GetProperty("packageVersion").GetInt32(), actual.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(baseline.Root.GetProperty("packageVersion").GetInt32(),
+            actual.Root.GetProperty("packageVersion").GetInt32());
         var stored = actual.Root.GetProperty("nodes")[0].GetProperty("billboard").GetProperty("sourceScale");
         Assert.Equal(scale, stored.GetProperty("restWorldScale").GetDouble());
         Assert.Equal("ReverseEngineered", stored.GetProperty("provenance").GetString());
         Assert.Equal(evidence, stored.GetProperty("evidence").GetString());
-        Assert.False(baseline.Root.GetProperty("nodes")[0].GetProperty("billboard").TryGetProperty("sourceScale", out _));
+        Assert.False(
+            baseline.Root.GetProperty("nodes")[0].GetProperty("billboard").TryGetProperty("sourceScale", out _));
         var row = Assert.Single(Plan(source).Fidelity.Rows, row => row.FeatureId == "billboard/source-scale");
         Assert.Equal(outcome, row.Outcome);
         if (scale < 0) Assert.Equal(180, row.Bounds!.ObservedError);
@@ -38,7 +42,9 @@ public sealed class BlendBillboardSourceScaleTests
             Assert.False(row.Bounds.IsWithinLimit);
         }
         else Assert.Null(row.Bounds);
-        var shared = Assert.Single(SceneBillboardSourceScaleFidelity.CreateRows(source, TestContext.Current.CancellationToken));
+
+        var shared =
+            Assert.Single(SceneBillboardSourceScaleFidelity.CreateRows(source, TestContext.Current.CancellationToken));
         Assert.Equal(shared, row);
         Assert.Equal(Matrix4x4.Identity, source.Nodes[0].LocalTransform);
     }
@@ -47,10 +53,12 @@ public sealed class BlendBillboardSourceScaleTests
     [Fact]
     public async Task AnimatedAncestryRetainsItsClipAndExplicitMissingScaleRow()
     {
-        var source = Document(new(1), animatedParent: true);
+        var source = Document(new SceneBillboardSourceScale(1), true);
         var plan = Plan(source);
-        var shared = SceneBillboardSourceScaleFidelity.CreateRows(source, TestContext.Current.CancellationToken).ToArray();
-        var actual = plan.Fidelity.Rows.Where(row => row.FeatureId.StartsWith("billboard/source-scale", StringComparison.Ordinal)).ToArray();
+        var shared = SceneBillboardSourceScaleFidelity.CreateRows(source, TestContext.Current.CancellationToken)
+            .ToArray();
+        var actual = plan.Fidelity.Rows
+            .Where(row => row.FeatureId.StartsWith("billboard/source-scale", StringComparison.Ordinal)).ToArray();
         Assert.Equal(shared, actual);
         var animated = Assert.Single(actual, row => row.FeatureId == "billboard/source-scale-animation");
         Assert.Equal(ModelFidelityOutcome.Degraded, animated.Outcome);
@@ -81,16 +89,25 @@ public sealed class BlendBillboardSourceScaleTests
             front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.Camera) { SourceScale = scale };
         var placement = new SceneNode("billboard", Matrix4x4.Identity, meshIndex: 0) { Billboard = billboard };
         SceneNode[] nodes = animatedParent
-            ? [new("parent", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [1]), placement]
+            ? [new SceneNode("parent", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [1]), placement]
             : [placement];
-        return BlendTestDocuments.Single(nodes: nodes, units: new(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp,
-            animations: animatedParent ? [new("scale", [], transformTracks:
-                [new(0, SceneTransformProperty.Scale, [0, 1], [1, 1, 1, 2, 2, 2])])] : null);
+        return BlendTestDocuments.Single(nodes: nodes, units: new SceneUnits(1, SceneValueProvenance.Authored),
+            basis: BlendTestScenes.YUp,
+            animations: animatedParent
+                ?
+                [
+                    new SceneAnimation("scale", [], transformTracks:
+                        [new SceneTransformTrack(0, SceneTransformProperty.Scale, [0, 1], [1, 1, 1, 2, 2, 2])])
+                ]
+                : null);
     }
 
     /// <summary>Plans through the actual Blender admission path without launching an external executable.</summary>
-    /// <param name="document">The complete test source.</param><returns>The source-bound writer plan.</returns>
-    private static BlendWritePlan Plan(ModelDocument document) =>
-        BlendAdmission.Plan(document, BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(),
+    /// <param name="document">The complete test source.</param>
+    /// <returns>The source-bound writer plan.</returns>
+    private static BlendWritePlan Plan(ModelDocument document)
+    {
+        return BlendAdmission.Plan(document, BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(),
             TestContext.Current.CancellationToken);
+    }
 }

@@ -6,5 +6,9 @@ namespace Slfx77.Multitool.Media.Processing.Tools;
 /// <param name="LastWriteTicks">The executable's last modification time in UTC ticks.</param>
 /// <param name="Profile">The requested reader profile.</param>
 /// <param name="Dependency">The adjacent metadata snapshot, if that reader uses one.</param>
-internal readonly record struct ExternalToolVersionCacheKey(string Path, long Length, long LastWriteTicks,
-    ExternalToolVersionReaderProfile Profile, string Dependency);
+internal readonly record struct ExternalToolVersionCacheKey(
+    string Path,
+    long Length,
+    long LastWriteTicks,
+    ExternalToolVersionReaderProfile Profile,
+    string Dependency);

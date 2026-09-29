@@ -16,8 +16,10 @@ public sealed class SceneNormalModeTests
         SceneValidation.Validate(Document(authored), TestContext.Current.CancellationToken);
         Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(Document(Primitive(Vector3.Zero)),
             TestContext.Current.CancellationToken));
-        SceneValidation.Validate(Document(Primitive(Vector3.Zero, SceneNormalMode.Flat)), TestContext.Current.CancellationToken);
-        SceneValidation.Validate(Document(Primitive(new Vector3(2, 3, 4), SceneNormalMode.Flat)), TestContext.Current.CancellationToken);
+        SceneValidation.Validate(Document(Primitive(Vector3.Zero, SceneNormalMode.Flat)),
+            TestContext.Current.CancellationToken);
+        SceneValidation.Validate(Document(Primitive(new Vector3(2, 3, 4), SceneNormalMode.Flat)),
+            TestContext.Current.CancellationToken);
     }
 
     /// <summary>Flat shading never admits nonfinite storage or unknown normal policies.</summary>
@@ -25,18 +27,23 @@ public sealed class SceneNormalModeTests
     public void FlatModeRetainsFiniteStorageAndEnumValidation()
     {
         Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(
-            Document(Primitive(new Vector3(float.NaN, 0, 0), SceneNormalMode.Flat)), TestContext.Current.CancellationToken));
+            Document(Primitive(new Vector3(float.NaN, 0, 0), SceneNormalMode.Flat)),
+            TestContext.Current.CancellationToken));
         Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(
             Document(Primitive(Vector3.UnitZ, (SceneNormalMode)int.MaxValue)), TestContext.Current.CancellationToken));
     }
 
-    /// <summary>A flat primitive cannot carry normal morph deltas without an authored base domain that interchange can preserve.</summary>
+    /// <summary>
+    ///     A flat primitive cannot carry normal morph deltas without an authored base domain that interchange can
+    ///     preserve.
+    /// </summary>
     [Fact]
     public void FlatNormalMorphDeltasAreRejectedRatherThanSilentlyDropped()
     {
         var primitive = Primitive(Vector3.Zero, SceneNormalMode.Flat,
             [new SceneMorphTarget("invalid", new Vector3[3], new Vector3[3])]);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(Document(primitive), TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(Document(primitive), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Completing mesh-wide target ordinals retains flat shading, exact topology and ignored authored tangents.</summary>
@@ -63,16 +70,24 @@ public sealed class SceneNormalModeTests
     /// <param name="morphs">Optional ordered target domain.</param>
     /// <returns>One primitive retaining its authored source vertex order.</returns>
     private static ScenePrimitive Primitive(Vector3 normal, SceneNormalMode mode = SceneNormalMode.Vertex,
-        IEnumerable<SceneMorphTarget>? morphs = null) => new("triangle",
-        [new(Vector3.Zero, normal, Vector4.One, Vector2.Zero),
-         new(Vector3.UnitX, normal, Vector4.One, Vector2.UnitX),
-         new(Vector3.UnitY, normal, Vector4.One, Vector2.UnitY)], [2, 0, 1], morphTargets: morphs,
-        tangents: new SceneTangents(Enumerable.Repeat(new Vector4(1, 0, 0, -1), 3)), normalMode: mode);
+        IEnumerable<SceneMorphTarget>? morphs = null)
+    {
+        return new ScenePrimitive("triangle",
+            [
+                new SceneVertex(Vector3.Zero, normal, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitX, normal, Vector4.One, Vector2.UnitX),
+                new SceneVertex(Vector3.UnitY, normal, Vector4.One, Vector2.UnitY)
+            ], [2, 0, 1], morphTargets: morphs,
+            tangents: new SceneTangents(Enumerable.Repeat(new Vector4(1, 0, 0, -1), 3)), normalMode: mode);
+    }
 
     /// <summary>Places one supplied primitive in a minimal complete scene for actual cross-reference validation.</summary>
     /// <param name="primitive">The immutable geometry being checked.</param>
     /// <returns>A document with one root placement and no unrelated material requirements.</returns>
-    private static ModelDocument Document(ScenePrimitive primitive) => new("fixture", "normal-mode",
-        [new SceneDefinition("scene", [0])], [new SceneNode("placement", Matrix4x4.Identity, meshIndex: 0)],
-        [new SceneMesh("mesh", [primitive])]);
+    private static ModelDocument Document(ScenePrimitive primitive)
+    {
+        return new ModelDocument("fixture", "normal-mode",
+            [new SceneDefinition("scene", [0])], [new SceneNode("placement", Matrix4x4.Identity, meshIndex: 0)],
+            [new SceneMesh("mesh", [primitive])]);
+    }
 }

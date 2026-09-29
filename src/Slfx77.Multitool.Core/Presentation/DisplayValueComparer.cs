@@ -117,7 +117,7 @@ internal sealed class DisplayValueComparer : IComparer<object?>
             return false;
         }
 
-        var totalSeconds = (long)hours * 3600L + (long)minutes * 60L + seconds;
+        var totalSeconds = hours * 3600L + minutes * 60L + seconds;
         if (totalSeconds > TimeSpan.MaxValue.TotalSeconds)
         {
             return false;

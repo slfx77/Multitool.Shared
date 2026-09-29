@@ -15,7 +15,8 @@ internal static class ScenePoseChannel
     internal static void Sample(IReadOnlyList<float> times, IReadOnlyList<float> values,
         SceneInterpolation interpolation, float seconds, Span<float> destination, CancellationToken cancellationToken)
     {
-        if (interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step or SceneInterpolation.CubicSpline or SceneInterpolation.Hermite))
+        if (interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step or SceneInterpolation.CubicSpline
+            or SceneInterpolation.Hermite))
             throw new NotSupportedException("Source-curve interpolation requires its explicit payload sampler.");
         var upper = UpperBound(times, seconds);
         var cubic = interpolation is SceneInterpolation.CubicSpline or SceneInterpolation.Hermite;
@@ -30,8 +31,10 @@ internal static class ScenePoseChannel
                 if ((component & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
                 destination[component] = values[offset + component];
             }
+
             return;
         }
+
         var duration = (double)times[upper] - times[lower];
         var tangentScale = interpolation == SceneInterpolation.CubicSpline ? duration : 1;
         var amount = ((double)seconds - times[lower]) / duration;
@@ -46,17 +49,22 @@ internal static class ScenePoseChannel
                 var first = lower * 3 * width + component;
                 var second = upper * 3 * width + component;
                 value = (2 * cubed - 3 * squared + 1) * values[first + width]
-                    + (cubed - 2 * squared + amount) * tangentScale * values[first + 2 * width]
-                    + (-2 * cubed + 3 * squared) * values[second + width]
-                    + (cubed - squared) * tangentScale * values[second];
+                        + (cubed - 2 * squared + amount) * tangentScale * values[first + 2 * width]
+                        + (-2 * cubed + 3 * squared) * values[second + width]
+                        + (cubed - squared) * tangentScale * values[second];
             }
             else value = (1 - amount) * values[lower * width + component] + amount * values[upper * width + component];
+
             destination[component] = (float)value;
-            if (!float.IsFinite(destination[component])) throw new ArithmeticException("Animation sampling produced a non-finite component.");
+            if (!float.IsFinite(destination[component]))
+                throw new ArithmeticException("Animation sampling produced a non-finite component.");
         }
     }
 
-    /// <summary>Samples a driven source component without promoting a constant to keys or replacing a keyed curve with its fallback.</summary>
+    /// <summary>
+    ///     Samples a driven source component without promoting a constant to keys or replacing a keyed curve with its
+    ///     fallback.
+    /// </summary>
     /// <param name="track">The validated exact-width constant or keyed transform component.</param>
     /// <param name="seconds">Signed source time after explicit clocks.</param>
     /// <param name="destination">The complete vector in unpublished storage.</param>
@@ -73,7 +81,8 @@ internal static class ScenePoseChannel
         }
         else if (track.Spline is { } spline) spline.Sample(seconds, destination, cancellationToken);
         else if (track.Interpolation == SceneInterpolation.Tbc)
-            SampleTbc(track.Times, track.Values, track.TbcParameters!, track.TbcEndpoints, seconds, destination, cancellationToken);
+            SampleTbc(track.Times, track.Values, track.TbcParameters!, track.TbcEndpoints, seconds, destination,
+                cancellationToken);
         else Sample(track.Times, track.Values, track.Interpolation, seconds, destination, cancellationToken);
     }
 
@@ -86,11 +95,15 @@ internal static class ScenePoseChannel
         CancellationToken cancellationToken)
     {
         if (track.Interpolation == SceneInterpolation.Tbc)
-            SampleTbc(track.Times, track.Weights, track.TbcParameters!, track.TbcEndpoints, seconds, destination, cancellationToken);
+            SampleTbc(track.Times, track.Weights, track.TbcParameters!, track.TbcEndpoints, seconds, destination,
+                cancellationToken);
         else Sample(track.Times, track.Weights, track.Interpolation, seconds, destination, cancellationToken);
     }
 
-    /// <summary>Evaluates component TBC with supplied boundaries and nonuniform interior tangents in O(log keys + width) time and O(1) scratch.</summary>
+    /// <summary>
+    ///     Evaluates component TBC with supplied boundaries and nonuniform interior tangents in O(log keys + width) time
+    ///     and O(1) scratch.
+    /// </summary>
     /// <param name="times">Validated increasing source times.</param>
     /// <param name="values">Validated key-major scalar/vector components.</param>
     /// <param name="parameters">Named original parameter set for every key.</param>
@@ -114,8 +127,10 @@ internal static class ScenePoseChannel
                 if ((component & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
                 destination[component] = values[lower * width + component];
             }
+
             return;
         }
+
         var amount = ((double)seconds - times[lower]) / ((double)times[upper] - times[lower]);
         var squared = amount * amount;
         var cubed = squared * amount;
@@ -127,11 +142,12 @@ internal static class ScenePoseChannel
             var incoming = SceneTbcTangents.GetComponent(times, values, width, parameters, endpoints,
                 upper, component, cancellationToken).Incoming;
             var value = (2 * cubed - 3 * squared + 1) * values[lower * width + component]
-                + (cubed - 2 * squared + amount) * outgoing
-                + (-2 * cubed + 3 * squared) * values[upper * width + component]
-                + (cubed - squared) * incoming;
+                        + (cubed - 2 * squared + amount) * outgoing
+                        + (-2 * cubed + 3 * squared) * values[upper * width + component]
+                        + (cubed - squared) * incoming;
             destination[component] = (float)value;
-            if (!float.IsFinite(destination[component])) throw new ArithmeticException("TBC sampling produced a nonfinite component.");
+            if (!float.IsFinite(destination[component]))
+                throw new ArithmeticException("TBC sampling produced a nonfinite component.");
         }
     }
 
@@ -141,7 +157,8 @@ internal static class ScenePoseChannel
     /// <param name="cancellationToken">Cancellation observed while sampling.</param>
     /// <returns>A unit quaternion without changing source signs or tangent vectors.</returns>
     /// <exception cref="ArithmeticException">The sampled quaternion is zero or non-finite.</exception>
-    internal static Quaternion SampleRotation(SceneTransformTrack track, float seconds, CancellationToken cancellationToken)
+    internal static Quaternion SampleRotation(SceneTransformTrack track, float seconds,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var upper = UpperBound(track.Times, seconds);
@@ -149,11 +166,12 @@ internal static class ScenePoseChannel
         if (track.Interpolation == SceneInterpolation.GamebryoSquad)
             result = SceneGamebryoSquad.Sample(track, seconds, cancellationToken);
         else if (track.State == SceneAnimationChannelState.Keyed &&
-            (track.Interpolation is SceneInterpolation.Linear or SceneInterpolation.GamebryoCounterWarpedNlerp) &&
-            upper > 0 && upper < track.Times.Count)
+                 track.Interpolation is SceneInterpolation.Linear or SceneInterpolation.GamebryoCounterWarpedNlerp &&
+                 upper > 0 && upper < track.Times.Count)
         {
             var lower = upper - 1;
-            var amount = (float)(((double)seconds - track.Times[lower]) / ((double)track.Times[upper] - track.Times[lower]));
+            var amount = (float)(((double)seconds - track.Times[lower]) /
+                                 ((double)track.Times[upper] - track.Times[lower]));
             var first = ReadRotation(track.Values, lower * 4);
             var second = ReadRotation(track.Values, upper * 4);
             result = track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp
@@ -161,7 +179,7 @@ internal static class ScenePoseChannel
                 : Quaternion.Slerp(first, second, amount);
         }
         else if (track.State == SceneAnimationChannelState.Keyed &&
-            track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp)
+                 track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp)
             result = ReadRotation(track.Values, Math.Max(0, upper - 1) * 4);
         else
         {
@@ -169,6 +187,7 @@ internal static class ScenePoseChannel
             SampleTransform(track, seconds, vector, cancellationToken);
             result = new Quaternion(vector[0], vector[1], vector[2], vector[3]);
         }
+
         return NormalizeRotation(result, cancellationToken);
     }
 
@@ -183,7 +202,8 @@ internal static class ScenePoseChannel
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (track.Order != SceneEulerOrder.Xyz) throw new NotSupportedException("The declared Euler order is not implemented.");
+        if (track.Order != SceneEulerOrder.Xyz)
+            throw new NotSupportedException("The declared Euler order is not implemented.");
         Span<float> angles = stackalloc float[3];
         track.X.Sample(seconds, angles[..1], cancellationToken);
         track.Y.Sample(seconds, angles.Slice(1, 1), cancellationToken);
@@ -202,18 +222,22 @@ internal static class ScenePoseChannel
     private static Quaternion NormalizeRotation(Quaternion result, CancellationToken cancellationToken)
     {
         var length = Math.Sqrt((double)result.X * result.X + (double)result.Y * result.Y +
-            (double)result.Z * result.Z + (double)result.W * result.W);
-        if (!double.IsFinite(length) || length == 0) throw new ArithmeticException("Animation sampling produced an undefined rotation.");
+                               (double)result.Z * result.Z + (double)result.W * result.W);
+        if (!double.IsFinite(length) || length == 0)
+            throw new ArithmeticException("Animation sampling produced an undefined rotation.");
         cancellationToken.ThrowIfCancellationRequested();
-        return new Quaternion((float)(result.X / length), (float)(result.Y / length), (float)(result.Z / length), (float)(result.W / length));
+        return new Quaternion((float)(result.X / length), (float)(result.Y / length), (float)(result.Z / length),
+            (float)(result.W / length));
     }
 
     /// <summary>Reads one validated XYZW key without altering it.</summary>
     /// <param name="values">Complete source components.</param>
     /// <param name="offset">The key's first component.</param>
     /// <returns>The authored quaternion.</returns>
-    private static Quaternion ReadRotation(IReadOnlyList<float> values, int offset) =>
-        new(values[offset], values[offset + 1], values[offset + 2], values[offset + 3]);
+    private static Quaternion ReadRotation(IReadOnlyList<float> values, int offset)
+    {
+        return new Quaternion(values[offset], values[offset + 1], values[offset + 2], values[offset + 3]);
+    }
 
     /// <summary>Finds the first key strictly later than the sample, preserving exact STEP boundaries.</summary>
     /// <param name="times">Validated increasing source times.</param>
@@ -229,6 +253,7 @@ internal static class ScenePoseChannel
             if (times[middle] <= seconds) lower = middle + 1;
             else upper = middle;
         }
+
         return lower;
     }
 }

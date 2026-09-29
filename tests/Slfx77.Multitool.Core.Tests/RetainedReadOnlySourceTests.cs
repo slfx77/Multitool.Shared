@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.IO;
 using Xunit;
 
@@ -64,6 +65,7 @@ public sealed class RetainedReadOnlySourceTests
             Assert.Equal(0, empty.Length);
             Assert.Equal(-1, empty.ReadByte());
         }
+
         await source.DisposeAsync();
         Assert.Throws<ObjectDisposedException>(() => source.OpenRead(0, 1, TestContext.Current.CancellationToken));
     }
@@ -78,11 +80,13 @@ public sealed class RetainedReadOnlySourceTests
         using var fixture = new RetainedReadOnlySourceFixture(fileBacked);
         using var source = fixture.OpenSource();
         (long Offset, long Length)[] invalidRanges =
-        [(-1, 0), (0, -1), (33, 0), (32, 1), (1, long.MaxValue), (long.MaxValue, long.MaxValue)];
+            [(-1, 0), (0, -1), (33, 0), (32, 1), (1, long.MaxValue), (long.MaxValue, long.MaxValue)];
         foreach (var (offset, length) in invalidRanges)
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => source.OpenRead(offset, length, TestContext.Current.CancellationToken));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                source.OpenRead(offset, length, TestContext.Current.CancellationToken));
         }
+
         using var cancellation = new CancellationTokenSource();
         await cancellation.CancelAsync();
         var failure = Assert.ThrowsAny<OperationCanceledException>(() => source.OpenRead(2, 4, cancellation.Token));
@@ -101,7 +105,7 @@ public sealed class RetainedReadOnlySourceTests
     [Fact]
     public async Task ReplacingThePathDoesNotReplaceTheRetainedSource()
     {
-        using var fixture = new RetainedReadOnlySourceFixture(fileBacked: true);
+        using var fixture = new RetainedReadOnlySourceFixture(true);
         using var source = fixture.OpenSource();
         using var existing = source.OpenRead(4, 8, TestContext.Current.CancellationToken);
         byte[] replacement = [201, 202, 203];
@@ -236,8 +240,13 @@ public sealed class RetainedReadOnlySourceTests
             var opening = Task.Factory.StartNew(() =>
             {
                 Assert.True(start.SignalAndWait(TimeSpan.FromSeconds(10), token));
-                try { cursor = source.OpenRead(5, 4, token); }
-                catch (ObjectDisposedException) { }
+                try
+                {
+                    cursor = source.OpenRead(5, 4, token);
+                }
+                catch (ObjectDisposedException)
+                {
+                }
             }, token, TaskCreationOptions.LongRunning, TaskScheduler.Default);
             var retiring = Task.Factory.StartNew(() =>
             {
@@ -258,6 +267,7 @@ public sealed class RetainedReadOnlySourceTests
                     cursor.Dispose();
                     await cursor.DisposeAsync();
                 }
+
                 await retirement.WaitAsync(TimeSpan.FromSeconds(10), token);
                 await source.DisposeAsync();
             }

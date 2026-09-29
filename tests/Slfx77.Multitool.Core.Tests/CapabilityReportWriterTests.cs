@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Operations;
@@ -9,7 +10,10 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks executable-only capability reporting, invariant descriptor preservation and borrowed output ownership.</summary>
 public sealed class CapabilityReportWriterTests
 {
-    /// <summary>Reports only executable descriptors in ordinal order with exact strings, list order and culture-independent JSON.</summary>
+    /// <summary>
+    ///     Reports only executable descriptors in ordinal order with exact strings, list order and culture-independent
+    ///     JSON.
+    /// </summary>
     [Fact]
     public async Task ReportPreservesExecutableDescriptorsAndInvariantOrdering()
     {
@@ -35,8 +39,10 @@ public sealed class CapabilityReportWriterTests
         Assert.Equal(["id", "displayNameKey", "mediaKinds", "platforms", "requiredDependencies"],
             first.EnumerateObject().Select(property => property.Name));
         Assert.Equal(escaped.DisplayNameKey, first.GetProperty("displayNameKey").GetString());
-        Assert.Equal(escaped.MediaKinds, first.GetProperty("mediaKinds").EnumerateArray().Select(value => value.GetString()));
-        Assert.Equal(escaped.Platforms, first.GetProperty("platforms").EnumerateArray().Select(value => value.GetString()));
+        Assert.Equal(escaped.MediaKinds,
+            first.GetProperty("mediaKinds").EnumerateArray().Select(value => value.GetString()));
+        Assert.Equal(escaped.Platforms,
+            first.GetProperty("platforms").EnumerateArray().Select(value => value.GetString()));
         Assert.Equal(escaped.RequiredDependencies,
             first.GetProperty("requiredDependencies").EnumerateArray().Select(value => value.GetString()));
         Assert.Equal(0, handler.Calls);
@@ -75,7 +81,7 @@ public sealed class CapabilityReportWriterTests
         output.WriteByte(10);
         output.WriteByte(20);
         output.Position = 1;
-        var canceled = new CancellationToken(canceled: true);
+        var canceled = new CancellationToken(true);
         var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             CapabilityReportWriter.WriteAsync(Registry("a"), output, canceled));
 
@@ -89,7 +95,10 @@ public sealed class CapabilityReportWriterTests
         Assert.False(output.IsDisposed);
     }
 
-    /// <summary>An output failure remains the original exception, permits partial bytes, and never closes or reflushes the caller's stream.</summary>
+    /// <summary>
+    ///     An output failure remains the original exception, permits partial bytes, and never closes or reflushes the
+    ///     caller's stream.
+    /// </summary>
     [Fact]
     public async Task OutputFailurePreservesCallerOwnershipAndOriginalFailure()
     {
@@ -110,7 +119,10 @@ public sealed class CapabilityReportWriterTests
         Assert.Equal(partialEnd + 1, output.Position);
     }
 
-    /// <summary>Cancellation during the first record flush stops later records without performing an uncancelable disposal write.</summary>
+    /// <summary>
+    ///     Cancellation during the first record flush stops later records without performing an uncancelable disposal
+    ///     write.
+    /// </summary>
     [Fact]
     public async Task CancellationAfterPartialOutputStopsFurtherRecords()
     {
@@ -157,13 +169,14 @@ public sealed class CapabilityReportWriterTests
     public async Task InvalidInputsAreRejectedBeforeWriting()
     {
         using var writable = new MemoryStream();
-        using var readOnly = new MemoryStream(new byte[] { 10 }, writable: false);
+        using var readOnly = new MemoryStream(new byte[] { 10 }, false);
         await Assert.ThrowsAsync<ArgumentNullException>(() =>
             CapabilityReportWriter.WriteAsync(null!, writable, TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<ArgumentNullException>(() =>
             CapabilityReportWriter.WriteAsync(new CapabilityRegistry(), null!, TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<ArgumentException>(() =>
-            CapabilityReportWriter.WriteAsync(new CapabilityRegistry(), readOnly, TestContext.Current.CancellationToken));
+            CapabilityReportWriter.WriteAsync(new CapabilityRegistry(), readOnly,
+                TestContext.Current.CancellationToken));
         Assert.Equal(0, writable.Length);
         Assert.Equal(0, readOnly.Position);
         Assert.True(writable.CanWrite);
@@ -207,6 +220,8 @@ public sealed class CapabilityReportWriterTests
     /// <summary>Creates a descriptor with explicit declared requirements independent of the current machine.</summary>
     /// <param name="id">The exact executable or descriptor-only identifier.</param>
     /// <returns>A small invariant capability descriptor.</returns>
-    private static OperationCapability Capability(string id) => new(id, "Capability.Export", ["asset"], ["Windows", "Linux"], []);
-
+    private static OperationCapability Capability(string id)
+    {
+        return new OperationCapability(id, "Capability.Export", ["asset"], ["Windows", "Linux"], []);
+    }
 }

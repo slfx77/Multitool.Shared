@@ -50,7 +50,7 @@ public sealed class SceneRenderTestStateTests
     [Fact]
     public void DisabledAlphaTestRetainsValuesAndSkipsComparison()
     {
-        var test = new SceneAlphaTest(SceneCompareFunction.Never, -0.125, ulong.MaxValue, enabled: false);
+        var test = new SceneAlphaTest(SceneCompareFunction.Never, -0.125, ulong.MaxValue, false);
         Assert.False(test.Enabled);
         Assert.Equal(SceneCompareFunction.Never, test.Compare);
         Assert.Equal(-0.125, test.Reference);
@@ -60,7 +60,10 @@ public sealed class SceneRenderTestStateTests
         Assert.Throws<ArgumentOutOfRangeException>(() => test.Evaluate(double.NaN));
     }
 
-    /// <summary>Even unconditional and disabled tests reject nonfinite source values instead of silently creating a passing threshold.</summary>
+    /// <summary>
+    ///     Even unconditional and disabled tests reject nonfinite source values instead of silently creating a passing
+    ///     threshold.
+    /// </summary>
     /// <param name="value">The invalid value used as a reference and as incoming alpha.</param>
     [Theory]
     [InlineData(double.NaN)]
@@ -69,10 +72,14 @@ public sealed class SceneRenderTestStateTests
     public void AlphaRejectsNonfiniteReferencesAndInputs(double value)
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAlphaTest(SceneCompareFunction.Always, value));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAlphaTest(SceneCompareFunction.Never, value, enabled: false));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAlphaTest(SceneCompareFunction.Always, 0).Evaluate(value));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAlphaTest(SceneCompareFunction.Never, 0).Evaluate(value));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false).Evaluate(value));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneAlphaTest(SceneCompareFunction.Never, value, enabled: false));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneAlphaTest(SceneCompareFunction.Always, 0).Evaluate(value));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneAlphaTest(SceneCompareFunction.Never, 0).Evaluate(value));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false).Evaluate(value));
     }
 
     /// <summary>Depth test enablement does not alter source writes, reversed comparisons or finite signed biases.</summary>
@@ -100,8 +107,10 @@ public sealed class SceneRenderTestStateTests
     [InlineData(double.NegativeInfinity)]
     public void DepthRejectsNonfiniteBiases(double value)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneDepthState(false, false, SceneCompareFunction.Always, value));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneDepthState(false, false, SceneCompareFunction.Always, 0, value));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneDepthState(false, false, SceneCompareFunction.Always, value));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneDepthState(false, false, SceneCompareFunction.Always, 0, value));
     }
 
     /// <summary>Stencil declarations retain high-bit references and masks independently of current backend surface width.</summary>
@@ -109,7 +118,8 @@ public sealed class SceneRenderTestStateTests
     public void StencilRetainsFullWidthValuesAndIndependentOutcomes()
     {
         var test = new SceneStencilTest(SceneCompareFunction.NotEqual, 0xFEDCBA98, 0xF0F0F0F0, 0x80000001,
-            SceneStencilOperation.Replace, SceneStencilOperation.IncrementWrap, SceneStencilOperation.DecrementSaturate);
+            SceneStencilOperation.Replace, SceneStencilOperation.IncrementWrap,
+            SceneStencilOperation.DecrementSaturate);
         var state = new SceneStencilState(SceneStencilDrawMode.Clockwise, test);
         Assert.Equal(SceneStencilDrawMode.Clockwise, state.DrawMode);
         Assert.Same(test, state.Test);
@@ -129,7 +139,7 @@ public sealed class SceneRenderTestStateTests
     {
         var test = new SceneStencilTest(SceneCompareFunction.Never, uint.MaxValue, 0, uint.MaxValue,
             SceneStencilOperation.Zero, SceneStencilOperation.Invert, SceneStencilOperation.IncrementSaturate,
-            enabled: false);
+            false);
         var state = new SceneStencilState(SceneStencilDrawMode.Both, test);
         Assert.Same(test, state.Test);
         Assert.False(test.Enabled);
@@ -157,7 +167,7 @@ public sealed class SceneRenderTestStateTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneStencilState((SceneStencilDrawMode)255));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneStencilTest(compare, 0, 0, 0, enabled: false));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneStencilTest(SceneCompareFunction.Always, 0, 0, 0,
-            failOperation: operation, enabled: false));
+            operation, enabled: false));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneStencilTest(SceneCompareFunction.Always, 0, 0, 0,
             depthFailOperation: operation, enabled: false));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneStencilTest(SceneCompareFunction.Always, 0, 0, 0,

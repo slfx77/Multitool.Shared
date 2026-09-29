@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Collections.Concurrent;
 using Vortice.Direct3D;
 using Vortice.Direct3D12;
@@ -10,13 +11,13 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 internal sealed class ShaderPipelineGpuFixture : IDisposable
 {
     private static readonly ConcurrentBag<ShaderPipelineGpuFixture> Unretired = new();
-    private readonly List<IDisposable> _owned = [];
     private readonly AutoResetEvent _completed = new(false);
-    private ID3D12CommandQueue _queue = null!;
-    private ID3D12Fence _fence = null!;
-    private bool _submitted;
-    private bool _retired;
+    private readonly ID3D12Fence _fence = null!;
+    private readonly List<IDisposable> _owned = [];
+    private readonly ID3D12CommandQueue _queue = null!;
     private bool _disposed;
+    private bool _retired;
+    private bool _submitted;
 
     /// <summary>Creates a device, direct recorder and fence, cleaning up any unsubmitted partial construction.</summary>
     internal ShaderPipelineGpuFixture()
@@ -25,7 +26,8 @@ internal sealed class ShaderPipelineGpuFixture : IDisposable
         {
             Own(_completed);
             Device = Own(CreateDevice());
-            _queue = Own(Device.CreateCommandQueue<ID3D12CommandQueue>(new CommandQueueDescription(CommandListType.Direct)));
+            _queue = Own(
+                Device.CreateCommandQueue<ID3D12CommandQueue>(new CommandQueueDescription(CommandListType.Direct)));
             _fence = Own(Device.CreateFence<ID3D12Fence>());
             var allocator = Own(Device.CreateCommandAllocator<ID3D12CommandAllocator>(CommandListType.Direct));
             Commands = Own(Device.CreateCommandList<ID3D12GraphicsCommandList>(0, CommandListType.Direct, allocator));
@@ -42,6 +44,23 @@ internal sealed class ShaderPipelineGpuFixture : IDisposable
 
     /// <summary>Gets the borrowed open recorder for the fixture's single bounded submission.</summary>
     internal ID3D12GraphicsCommandList Commands { get; } = null!;
+
+    /// <summary>Releases in reverse order only after retirement; uncertain submitted work retains the complete device graph.</summary>
+    /// <exception cref="InvalidOperationException">Submitted work remains live, so resources are retained until process exit.</exception>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        if (_submitted && !_retired && Device.DeviceRemovedReason.Success)
+        {
+            Unretired.Add(this);
+            throw new InvalidOperationException(
+                "The test retained its device and submitted resources because GPU retirement is uncertain.");
+        }
+
+        for (var index = _owned.Count - 1; index >= 0; index--) _owned[index].Dispose();
+        _owned.Clear();
+    }
 
     /// <summary>Retains a newly created resource until the entire submission has retired.</summary>
     /// <typeparam name="T">The disposable native or managed resource type.</typeparam>
@@ -66,34 +85,21 @@ internal sealed class ShaderPipelineGpuFixture : IDisposable
         {
             _fence.SetEventOnCompletion(1, _completed.SafeWaitHandle.DangerousGetHandle()).CheckError();
             if (!_completed.WaitOne(TimeSpan.FromSeconds(10)))
-                throw new InvalidOperationException("The test GPU did not complete its bounded submission within ten seconds.");
+                throw new InvalidOperationException(
+                    "The test GPU did not complete its bounded submission within ten seconds.");
         }
+
         Device.DeviceRemovedReason.CheckError();
         if (_fence.CompletedValue is < 1 or ulong.MaxValue)
             throw new InvalidOperationException("The test GPU fence did not prove healthy completion.");
         _retired = true;
     }
 
-    /// <summary>Releases in reverse order only after retirement; uncertain submitted work retains the complete device graph.</summary>
-    /// <exception cref="InvalidOperationException">Submitted work remains live, so resources are retained until process exit.</exception>
-    public void Dispose()
-    {
-        if (_disposed) return;
-        _disposed = true;
-        if (_submitted && !_retired && Device.DeviceRemovedReason.Success)
-        {
-            Unretired.Add(this);
-            throw new InvalidOperationException("The test retained its device and submitted resources because GPU retirement is uncertain.");
-        }
-        for (var index = _owned.Count - 1; index >= 0; index--) _owned[index].Dispose();
-        _owned.Clear();
-    }
-
     /// <summary>Uses the first hardware device supporting feature level 11.0, with an explicit WARP fallback.</summary>
     /// <returns>An independently owned device; Windows creation failures propagate instead of skipping the test.</returns>
     internal static ID3D12Device CreateDevice()
     {
-        using var factory = Vortice.DXGI.DXGI.CreateDXGIFactory2<IDXGIFactory4>(false);
+        using var factory = DXGI.CreateDXGIFactory2<IDXGIFactory4>(false);
         for (uint index = 0; factory.EnumAdapters1(index, out var adapter).Success && adapter is not null; index++)
         {
             using (adapter)
@@ -104,6 +110,7 @@ internal sealed class ShaderPipelineGpuFixture : IDisposable
                 device?.Dispose();
             }
         }
+
         using var warp = factory.EnumWarpAdapter<IDXGIAdapter>();
         var fallback = D3D12.D3D12CreateDevice(warp, FeatureLevel.Level_11_0, out ID3D12Device? software);
         if (fallback.Failure || software is null)
@@ -112,6 +119,7 @@ internal sealed class ShaderPipelineGpuFixture : IDisposable
             fallback.CheckError();
             throw new InvalidOperationException("Neither hardware nor WARP returned a D3D12 device.");
         }
+
         return software;
     }
 }

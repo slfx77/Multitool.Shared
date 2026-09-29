@@ -34,18 +34,29 @@ public sealed class SceneMaterialMapsTests
     private const int SpecularSampler = 3;
     private const int OcclusionSampler = 4;
 
-    private static byte[] Png() => Convert.FromBase64String(
-        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==");
+    private static byte[] Png()
+    {
+        return Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==");
+    }
 
     /// <summary>Five samplers whose wrap and filter pairs are all different, so a crossed binding is visible.</summary>
-    private static SceneSampler[] Samplers() =>
-    [
-        new(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, SceneTextureFilter.Nearest, SceneTextureFilter.Nearest),
-        new(SceneTextureWrap.ClampToEdge, SceneTextureWrap.Repeat, SceneTextureFilter.Linear, SceneTextureFilter.Nearest),
-        new(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge, SceneTextureFilter.Nearest, SceneTextureFilter.Linear),
-        new(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.Repeat, SceneTextureFilter.Linear, SceneTextureFilter.Linear),
-        new(SceneTextureWrap.Repeat, SceneTextureWrap.MirroredRepeat, SceneTextureFilter.Nearest, SceneTextureFilter.Nearest)
-    ];
+    private static SceneSampler[] Samplers()
+    {
+        return
+        [
+            new(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, SceneTextureFilter.Nearest,
+                SceneTextureFilter.Nearest),
+            new(SceneTextureWrap.ClampToEdge, SceneTextureWrap.Repeat, SceneTextureFilter.Linear,
+                SceneTextureFilter.Nearest),
+            new(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge, SceneTextureFilter.Nearest,
+                SceneTextureFilter.Linear),
+            new(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.Repeat, SceneTextureFilter.Linear,
+                SceneTextureFilter.Linear),
+            new(SceneTextureWrap.Repeat, SceneTextureWrap.MirroredRepeat, SceneTextureFilter.Nearest,
+                SceneTextureFilter.Nearest)
+        ];
+    }
 
     private static ModelDocument Document(SceneMaterial material)
     {
@@ -62,9 +73,13 @@ public sealed class SceneMaterialMapsTests
             [material], [new SceneImage("shared", Png())], Samplers());
     }
 
-    /// <summary>A Lambert surface carrying normal, metallic-roughness, specular and occlusion maps through independent samplers.</summary>
-    private static SceneMaterial FullyMapped() =>
-        new("lit", Vector4.One, new SceneTextureBinding(0, BaseColorSampler), unlit: false)
+    /// <summary>
+    ///     A Lambert surface carrying normal, metallic-roughness, specular and occlusion maps through independent
+    ///     samplers.
+    /// </summary>
+    private static SceneMaterial FullyMapped()
+    {
+        return new SceneMaterial("lit", Vector4.One, new SceneTextureBinding(0, BaseColorSampler), unlit: false)
         {
             NormalTexture = new SceneTextureBinding(0, NormalSampler),
             NormalScale = 0.75f,
@@ -76,6 +91,7 @@ public sealed class SceneMaterialMapsTests
             OcclusionTexture = new SceneTextureBinding(0, OcclusionSampler),
             OcclusionStrength = 0.625f
         };
+    }
 
     private static ModelRoot RoundTrip(ModelDocument source)
     {
@@ -84,8 +100,10 @@ public sealed class SceneMaterialMapsTests
         return ModelRoot.ParseGLB(GltfExporter.Encode(graph, TestContext.Current.CancellationToken));
     }
 
-    private static MaterialChannel Channel(ModelRoot model, string name) =>
-        model.LogicalMaterials[0].FindChannel(name)!.Value;
+    private static MaterialChannel Channel(ModelRoot model, string name)
+    {
+        return model.LogicalMaterials[0].FindChannel(name)!.Value;
+    }
 
     [Fact]
     public void EveryMapReachesItsOwnChannelThroughItsOwnSampler()
@@ -180,7 +198,8 @@ public sealed class SceneMaterialMapsTests
     [InlineData(SceneLightingModel.MetallicRoughness)]
     public void EmissionReachesItsOwnChannelAndSampler(SceneLightingModel lightingModel)
     {
-        var material = new SceneMaterial("emissive", Vector4.One, new SceneTextureBinding(0, BaseColorSampler), unlit: false)
+        var material = new SceneMaterial("emissive", Vector4.One, new SceneTextureBinding(0, BaseColorSampler),
+            unlit: false)
         {
             LightingModel = lightingModel,
             EmissiveTexture = new SceneTextureBinding(0, OcclusionSampler),

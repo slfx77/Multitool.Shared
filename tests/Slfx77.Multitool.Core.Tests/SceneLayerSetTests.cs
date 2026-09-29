@@ -40,7 +40,7 @@ public sealed class SceneLayerSetTests
         var layers = new[]
         {
             Layer("a", true, "LOD"), Layer("A", true, "lod"),
-            Layer(" a ", true), Layer("fourth", true)
+            Layer(" a "), Layer("fourth")
         };
         var document = Document(layers);
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
@@ -55,7 +55,8 @@ public sealed class SceneLayerSetTests
     {
         var document = Document([Layer("same-id", true, "first"), Layer("same-id", false, "second")]);
         Assert.Equal(2, document.LayerSets.Count);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Explicit exclusive groups admit zero or one default-on alternative and reject two.</summary>
@@ -70,7 +71,8 @@ public sealed class SceneLayerSetTests
     {
         var document = Document([Layer("a", first, "switch"), Layer("b", second, "switch")]);
         if (first && second)
-            Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken));
+            Assert.Throws<InvalidDataException>(() =>
+                SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken));
         else
             SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
         Assert.Equal(first, document.LayerSets[0].DefaultOn);
@@ -81,14 +83,18 @@ public sealed class SceneLayerSetTests
     [Fact]
     public void NodeBoundsAreCheckedWithoutNameOrHierarchyInference()
     {
-        SceneValidation.ValidateStructure(Document([new("unused", "same", [2], false, "hidden")]),
+        SceneValidation.ValidateStructure(Document([new SceneLayerSet("unused", "same", [2], false, "hidden")]),
             TestContext.Current.CancellationToken);
-        var invalid = Document([new("outside", "same", [3], true, "switch")]);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(invalid, TestContext.Current.CancellationToken));
+        var invalid = Document([new SceneLayerSet("outside", "same", [3], true, "switch")]);
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.ValidateStructure(invalid, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneLayerSet("negative", "same", [-1], true, "source"));
     }
 
-    /// <summary>Identifiers are nonblank while unnamed source labels remain exact; an absent group differs from a malformed group.</summary>
+    /// <summary>
+    ///     Identifiers are nonblank while unnamed source labels remain exact; an absent group differs from a malformed
+    ///     group.
+    /// </summary>
     [Fact]
     public void MalformedContractsAndNullRowsAreRejected()
     {
@@ -99,7 +105,8 @@ public sealed class SceneLayerSetTests
         Assert.Throws<ArgumentException>(() => new SceneLayerSet(" ", "label", [], true, "source"));
         Assert.Throws<ArgumentException>(() => new SceneLayerSet("id", "label", [], true, " "));
         Assert.Throws<ArgumentException>(() => new SceneLayerSet("id", "label", [], true, "source", " "));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneLayerSet("id", "label", [], true, "source", maximumMembers: 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneLayerSet("id", "label", [], true, "source", maximumMembers: 0));
         Assert.Throws<ArgumentException>(() => Document([null!]));
         Assert.Empty(new SceneLayerSet("empty", "label", [], false, "source").Members);
         Assert.Equal(string.Empty, new SceneLayerSet("id", string.Empty, [], false, "source").Label);
@@ -168,7 +175,10 @@ public sealed class SceneLayerSetTests
             SceneValidation.Validate(document, cancellation.Token)).CancellationToken);
     }
 
-    /// <summary>A legacy document remains accepted, while even empty or default-on layer declarations require explicit lowering.</summary>
+    /// <summary>
+    ///     A legacy document remains accepted, while even empty or default-on layer declarations require explicit
+    ///     lowering.
+    /// </summary>
     /// <param name="defaultOn">The source default, which does not grant legacy admission.</param>
     [Theory]
     [InlineData(false)]
@@ -178,10 +188,12 @@ public sealed class SceneLayerSetTests
         var legacy = Document();
         Assert.Empty(legacy.LayerSets);
         SceneValidation.Validate(legacy, TestContext.Current.CancellationToken);
-        var source = Document([new("empty", "empty", [], defaultOn, "unknown.kind")]);
+        var source = Document([new SceneLayerSet("empty", "empty", [], defaultOn, "unknown.kind")]);
         SceneValidation.ValidateStructure(source, TestContext.Current.CancellationToken);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(source, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(source, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(source, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new ScenePoseEvaluator(source, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Creates an immutable source group with repeated labels and predictable overlapping membership.</summary>
@@ -189,16 +201,23 @@ public sealed class SceneLayerSetTests
     /// <param name="defaultOn">The source visibility default.</param>
     /// <param name="exclusiveGroup">Optional explicit alternative group.</param>
     /// <returns>The retained source declaration.</returns>
-    private static SceneLayerSet Layer(string id, bool defaultOn = true, string? exclusiveGroup = null) =>
-        new(id, "same", [0, 1], defaultOn, "source.kind", exclusiveGroup);
+    private static SceneLayerSet Layer(string id, bool defaultOn = true, string? exclusiveGroup = null)
+    {
+        return new SceneLayerSet(id, "same", [0, 1], defaultOn, "source.kind", exclusiveGroup);
+    }
 
     /// <summary>Builds three identically named nodes so tests cannot substitute name matching for exact node indices.</summary>
     /// <param name="layers">The optional source layer producer.</param>
     /// <returns>A source document with two reachable nodes and one unreferenced node.</returns>
-    private static ModelDocument Document(IEnumerable<SceneLayerSet>? layers = null) =>
-        new("fixture", "layers", [new("scene", [0, 1])],
-            [new("same", Matrix4x4.Identity), new("same", Matrix4x4.Identity), new("same", Matrix4x4.Identity)],
+    private static ModelDocument Document(IEnumerable<SceneLayerSet>? layers = null)
+    {
+        return new ModelDocument("fixture", "layers", [new SceneDefinition("scene", [0, 1])],
+            [
+                new SceneNode("same", Matrix4x4.Identity), new SceneNode("same", Matrix4x4.Identity),
+                new SceneNode("same", Matrix4x4.Identity)
+            ],
             [], layerSets: layers);
+    }
 
     /// <summary>Produces repeated values while exposing bounded enumeration and disposal without allocating the sequence.</summary>
     /// <typeparam name="T">The immutable row or scalar type.</typeparam>

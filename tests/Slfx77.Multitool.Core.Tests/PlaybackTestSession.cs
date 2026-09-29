@@ -31,9 +31,16 @@ internal sealed class PlaybackTestSession : IPlaybackSession, IDisposable
     /// <summary>The current controller subscription count.</summary>
     public int SubscriberCount => _changed?.GetInvocationList().Length ?? 0;
 
+    /// <summary>Records explicit backend ownership cleanup.</summary>
+    public void Dispose()
+    {
+        Disposed = true;
+    }
+
     /// <inheritdoc />
     public PlaybackSnapshot Snapshot { get; private set; } = new(PlaybackState.Stopped,
-        PlaybackCapabilities.Play | PlaybackCapabilities.Pause | PlaybackCapabilities.Stop | PlaybackCapabilities.Seek | PlaybackCapabilities.Volume,
+        PlaybackCapabilities.Play | PlaybackCapabilities.Pause | PlaybackCapabilities.Stop | PlaybackCapabilities.Seek |
+        PlaybackCapabilities.Volume,
         TimeSpan.Zero, TimeSpan.FromSeconds(90));
 
     /// <summary>Tracks event attachment separately from backend disposal.</summary>
@@ -41,13 +48,6 @@ internal sealed class PlaybackTestSession : IPlaybackSession, IDisposable
     {
         add => _changed += value;
         remove => _changed -= value;
-    }
-
-    /// <summary>Publishes a deterministic source observation.</summary>
-    public void Publish(PlaybackSnapshot snapshot)
-    {
-        Snapshot = snapshot;
-        _changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Records play and optionally waits for the test to release an obsolete command.</summary>
@@ -99,6 +99,10 @@ internal sealed class PlaybackTestSession : IPlaybackSession, IDisposable
         return ValueTask.CompletedTask;
     }
 
-    /// <summary>Records explicit backend ownership cleanup.</summary>
-    public void Dispose() => Disposed = true;
+    /// <summary>Publishes a deterministic source observation.</summary>
+    public void Publish(PlaybackSnapshot snapshot)
+    {
+        Snapshot = snapshot;
+        _changed?.Invoke(this, EventArgs.Empty);
+    }
 }

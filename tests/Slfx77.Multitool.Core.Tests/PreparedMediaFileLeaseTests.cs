@@ -18,7 +18,8 @@ public sealed class PreparedMediaFileLeaseTests
         await using var second = prepared.AcquireLease();
         await prepared.DisposeAsync();
         Assert.Throws<ObjectDisposedException>(() => prepared.AcquireLease());
-        Assert.Equal(new byte[] { 1, 2, 3 }, await File.ReadAllBytesAsync(prepared.FilePath, TestContext.Current.CancellationToken));
+        Assert.Equal(new byte[] { 1, 2, 3 },
+            await File.ReadAllBytesAsync(prepared.FilePath, TestContext.Current.CancellationToken));
         await first.DisposeAsync();
         await first.DisposeAsync();
         Assert.True(File.Exists(prepared.FilePath));
@@ -54,7 +55,8 @@ public sealed class PreparedMediaFileLeaseTests
     [InlineData(true)]
     public async Task FinalDeletionFailureRemainsRetryable(bool retryThroughOwner)
     {
-        var prepared = await PreparedMediaFile.CreateAsync(new byte[] { 7 }, ".wav", TestContext.Current.CancellationToken);
+        var prepared =
+            await PreparedMediaFile.CreateAsync(new byte[] { 7 }, ".wav", TestContext.Current.CancellationToken);
         var lease = prepared.AcquireLease();
         var directory = Path.GetDirectoryName(prepared.FilePath)!;
         var blocker = Path.Combine(directory, "test-owned-blocker");

@@ -10,7 +10,10 @@ public sealed class SequentialOperationRequest<TInput, TResult>
     /// <param name="starting">Called immediately before each handler; index is zero-based.</param>
     /// <param name="completed">Called after the handler returns and cancellation is checked, before starting the next item.</param>
     /// <exception cref="ArgumentNullException">The input sequence is null.</exception>
-    /// <remarks>Observers run on the execution thread and must not be async-void. They may cancel or throw; their exceptions stop the job without rollback.</remarks>
+    /// <remarks>
+    ///     Observers run on the execution thread and must not be async-void. They may cancel or throw; their exceptions
+    ///     stop the job without rollback.
+    /// </remarks>
     public SequentialOperationRequest(IEnumerable<TInput> items, Action<int, TInput>? starting = null,
         Action<SequentialOperationItemResult<TInput, TResult>>? completed = null)
     {

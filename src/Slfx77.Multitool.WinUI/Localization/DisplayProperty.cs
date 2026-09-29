@@ -12,25 +12,32 @@ internal static class DisplayProperty
     /// <param name="name">The display property or supported attached-property spelling.</param>
     /// <returns>The exact property to update.</returns>
     /// <exception cref="ArgumentException">The target/property pair is outside the supported display vocabulary.</exception>
-    internal static DependencyProperty Resolve(DependencyObject target, string name) => (name, target) switch
+    internal static DependencyProperty Resolve(DependencyObject target, string name)
     {
-        ("Text", TextBlock) => TextBlock.TextProperty,
-        ("Text", MenuFlyoutItem) => MenuFlyoutItem.TextProperty,
-        ("Text", MenuFlyoutSubItem) => MenuFlyoutSubItem.TextProperty,
-        ("Text", SelectorBarItem) => SelectorBarItem.TextProperty,
-        ("Content", ContentControl) => ContentControl.ContentProperty,
-        ("Header", ComboBox) => ComboBox.HeaderProperty,
-        ("Header", TextBox) => TextBox.HeaderProperty,
-        ("Header", ToggleSwitch) => ToggleSwitch.HeaderProperty,
-        ("Header", NumberBox) => NumberBox.HeaderProperty,
-        ("Header", Expander) => Expander.HeaderProperty,
-        ("Header", TabViewItem) => TabViewItem.HeaderProperty,
-        ("PlaceholderText", TextBox) => TextBox.PlaceholderTextProperty,
-        ("PlaceholderText", ComboBox) => ComboBox.PlaceholderTextProperty,
-        ("PlaceholderText", AutoSuggestBox) => AutoSuggestBox.PlaceholderTextProperty,
-        ("ToolTip" or "ToolTipService.ToolTip" or "[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip", _) => ToolTipService.ToolTipProperty,
-        ("AutomationName" or "AutomationProperties.Name" or "[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name", _) => AutomationProperties.NameProperty,
-        ("AutomationProperties.HelpText", _) => AutomationProperties.HelpTextProperty,
-        _ => throw new ArgumentException($"Unsupported display property {target.GetType().Name}.{name}.", nameof(name))
-    };
+        return (name, target) switch
+        {
+            ("Text", TextBlock) => TextBlock.TextProperty,
+            ("Text", MenuFlyoutItem) => MenuFlyoutItem.TextProperty,
+            ("Text", MenuFlyoutSubItem) => MenuFlyoutSubItem.TextProperty,
+            ("Text", SelectorBarItem) => SelectorBarItem.TextProperty,
+            ("Content", ContentControl) => ContentControl.ContentProperty,
+            ("Header", ComboBox) => ComboBox.HeaderProperty,
+            ("Header", TextBox) => TextBox.HeaderProperty,
+            ("Header", ToggleSwitch) => ToggleSwitch.HeaderProperty,
+            ("Header", NumberBox) => NumberBox.HeaderProperty,
+            ("Header", Expander) => Expander.HeaderProperty,
+            ("Header", TabViewItem) => TabViewItem.HeaderProperty,
+            ("PlaceholderText", TextBox) => TextBox.PlaceholderTextProperty,
+            ("PlaceholderText", ComboBox) => ComboBox.PlaceholderTextProperty,
+            ("PlaceholderText", AutoSuggestBox) => AutoSuggestBox.PlaceholderTextProperty,
+            ("ToolTip" or "ToolTipService.ToolTip" or "[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip", _) =>
+                ToolTipService.ToolTipProperty,
+            ("AutomationName" or "AutomationProperties.Name"
+                or "[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name", _) => AutomationProperties
+                    .NameProperty,
+            ("AutomationProperties.HelpText", _) => AutomationProperties.HelpTextProperty,
+            _ => throw new ArgumentException($"Unsupported display property {target.GetType().Name}.{name}.",
+                nameof(name))
+        };
+    }
 }

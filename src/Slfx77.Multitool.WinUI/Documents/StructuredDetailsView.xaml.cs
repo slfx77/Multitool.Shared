@@ -5,47 +5,36 @@ using Slfx77.Multitool.Core.Documents;
 using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.WinUI.Localization;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Documents;
 
 /// <summary>Shared native, virtualized properties, references and text with an application workflow slot.</summary>
-/// <remarks>Use on the window UI thread. Documents contain copied presentation values and borrowed
-/// source markers; callers retain their existing source owner. Navigation remains with the caller.
-/// Language changes update realized text without replacing the document, focus or workflow content.</remarks>
-[WinRT.GeneratedWinRTExposedType]
+/// <remarks>
+///     Use on the window UI thread. Documents contain copied presentation values and borrowed
+///     source markers; callers retain their existing source owner. Navigation remains with the caller.
+///     Language changes update realized text without replacing the document, focus or workflow content.
+/// </remarks>
+[GeneratedWinRTExposedType]
 public sealed partial class StructuredDetailsView : UserControl, IDisposable
 {
-    private readonly HashSet<StructuredDetailsRowView> _realized = [];
-    private List<StructuredDetailRow> _rows = [];
-    private StructuredDetailsRowView? _workflowHost;
-    private StructuredDocument? _document;
-    private Action<InspectionTarget>? _navigate;
-    private CancellationToken _sourceCancellation;
-    private CancellationTokenRegistration _sourceRetired;
-    private LocalizationController? _localization;
-    private IStringCatalog _shared = SharedStrings.Create();
-    private bool _active = true;
-    private bool _disposed;
-    private long _binding;
-
-    /// <summary>Whether to include the title row; embedded inspectors may supply a fixed external title before binding.</summary>
-    internal bool ShowTitle { get; set; } = true;
-
-    /// <summary>Whether document resource expressions belong to Shared rather than the application catalog.</summary>
-    /// <remarks>Set before binding the first document. The existing window remains the only language owner.</remarks>
-    public bool UseSharedCatalog { get; set; }
-
     /// <summary>Retained native application content, such as a dialogue player, within the details flow.</summary>
     public static readonly DependencyProperty WorkflowContentProperty = DependencyProperty.Register(
         nameof(WorkflowContent), typeof(UIElement), typeof(StructuredDetailsView),
         new PropertyMetadata(null, WorkflowContentChanged));
 
-    /// <summary>Gets or assigns the native workflow slot; the caller owns its playback and disposal.</summary>
-    public UIElement? WorkflowContent
-    {
-        get => (UIElement?)GetValue(WorkflowContentProperty);
-        set => SetValue(WorkflowContentProperty, value);
-    }
+    private readonly HashSet<StructuredDetailsRowView> _realized = [];
+    private bool _active = true;
+    private long _binding;
+    private bool _disposed;
+    private StructuredDocument? _document;
+    private LocalizationController? _localization;
+    private Action<InspectionTarget>? _navigate;
+    private List<StructuredDetailRow> _rows = [];
+    private IStringCatalog _shared = SharedStrings.Create();
+    private CancellationToken _sourceCancellation;
+    private CancellationTokenRegistration _sourceRetired;
+    private StructuredDetailsRowView? _workflowHost;
 
     /// <summary>Creates one native list with recycled row controls and no independent selection history.</summary>
     public StructuredDetailsView()
@@ -56,9 +45,41 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
         RebuildRows();
     }
 
+    /// <summary>Whether to include the title row; embedded inspectors may supply a fixed external title before binding.</summary>
+    internal bool ShowTitle { get; set; } = true;
+
+    /// <summary>Whether document resource expressions belong to Shared rather than the application catalog.</summary>
+    /// <remarks>Set before binding the first document. The existing window remains the only language owner.</remarks>
+    public bool UseSharedCatalog { get; set; }
+
+    /// <summary>Gets or assigns the native workflow slot; the caller owns its playback and disposal.</summary>
+    public UIElement? WorkflowContent
+    {
+        get => (UIElement?)GetValue(WorkflowContentProperty);
+        set => SetValue(WorkflowContentProperty, value);
+    }
+
+    /// <summary>Revokes links and drops owned presentation references; the caller disposes workflow content.</summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        Clear();
+        _disposed = true;
+        Loaded -= OnLoaded;
+        Unloaded -= OnUnloaded;
+        DetachLanguage();
+        Rows.ItemsSource = null;
+        foreach (var row in _realized.ToArray()) row.Detach();
+        _realized.Clear();
+        WorkflowContent = null;
+    }
+
     /// <summary>Exposes the application's inspector identity while preserving accessible property and reference rows.</summary>
     /// <returns>A native group peer for the retained shared inspector.</returns>
-    protected override AutomationPeer OnCreateAutomationPeer() => new StructuredDetailsViewAutomationPeer(this);
+    protected override AutomationPeer OnCreateAutomationPeer()
+    {
+        return new StructuredDetailsViewAutomationPeer(this);
+    }
 
     /// <summary>Installs an immutable description and revokes links from the previous binding.</summary>
     /// <param name="document">Copied values and exact source/catalog identity.</param>
@@ -67,12 +88,17 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <exception cref="ObjectDisposedException">The control has retired.</exception>
     /// <exception cref="OperationCanceledException">The source has already retired.</exception>
     public void SetDocument(StructuredDocument document, Action<InspectionTarget>? navigate = null,
-        CancellationToken sourceCancellation = default) => SetDocument(document, false, navigate, sourceCancellation);
+        CancellationToken sourceCancellation = default)
+    {
+        SetDocument(document, false, navigate, sourceCancellation);
+    }
 
     /// <summary>Installs a description with optional retention of the same occurrence's native presentation state.</summary>
     /// <param name="document">Copied values and exact source/catalog identity.</param>
-    /// <param name="preserveView">Whether to retain rows and native view state for the same exact domain and nonnull target
-    /// when row kinds and reference-target topology are unchanged.</param>
+    /// <param name="preserveView">
+    ///     Whether to retain rows and native view state for the same exact domain and nonnull target
+    ///     when row kinds and reference-target topology are unchanged.
+    /// </param>
     /// <param name="navigate">The application's existing reference-navigation command.</param>
     /// <param name="sourceCancellation">The existing source lifetime, not a new source owner.</param>
     /// <exception cref="ObjectDisposedException">The control has retired.</exception>
@@ -84,10 +110,12 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
         ArgumentNullException.ThrowIfNull(document);
         sourceCancellation.ThrowIfCancellationRequested();
         var retain = preserveView && _document is { Target: { } previousTarget } previous &&
-            ReferenceEquals(previous.Domain, document.Domain) && previousTarget.Equals(document.Target);
+                     ReferenceEquals(previous.Domain, document.Domain) && previousTarget.Equals(document.Target);
         _sourceRetired.Dispose();
         var binding = ++_binding;
-        _document = document; _navigate = navigate; _sourceCancellation = sourceCancellation;
+        _document = document;
+        _navigate = navigate;
+        _sourceCancellation = sourceCancellation;
         RebuildRows(retain);
         _sourceRetired = sourceCancellation.Register(() => DispatcherQueue.TryEnqueue(() =>
         {
@@ -100,8 +128,11 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     {
         if (_disposed) return;
         ++_binding;
-        _sourceRetired.Dispose(); _sourceRetired = default;
-        _document = null; _navigate = null; _sourceCancellation = default;
+        _sourceRetired.Dispose();
+        _sourceRetired = default;
+        _document = null;
+        _navigate = null;
+        _sourceCancellation = default;
         RebuildRows();
     }
 
@@ -110,7 +141,8 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     public void SetPresentationActive(bool active)
     {
         if (_disposed) return;
-        _active = active; Rows.IsEnabled = active;
+        _active = active;
+        Rows.IsEnabled = active;
     }
 
     /// <summary>Checks binding, visibility and source lifetime before invoking the existing navigator.</summary>
@@ -127,15 +159,23 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <param name="shared">Whether the resource belongs to Shared rather than the application.</param>
     /// <returns>Current display text; raw source values remain unchanged.</returns>
     internal string Resolve(DocumentText text, bool shared = false)
-        => text.Resolve(shared || UseSharedCatalog ? _shared : _localization?.Language.Catalog ?? _shared);
+    {
+        return text.Resolve(shared || UseSharedCatalog ? _shared : _localization?.Language.Catalog ?? _shared);
+    }
 
     /// <summary>Registers only a currently realized native row for live localization.</summary>
     /// <param name="row">The recycled row being mounted.</param>
-    internal void AttachRow(StructuredDetailsRowView row) => _realized.Add(row);
+    internal void AttachRow(StructuredDetailsRowView row)
+    {
+        _realized.Add(row);
+    }
 
     /// <summary>Detaches a recycled or unmounted row from the current language refresh.</summary>
     /// <param name="row">The departing native row.</param>
-    internal void DetachRow(StructuredDetailsRowView row) => _realized.Remove(row);
+    internal void DetachRow(StructuredDetailsRowView row)
+    {
+        _realized.Remove(row);
+    }
 
     /// <summary>Transfers the single borrowed content slot even when a template is prepared before Loaded.</summary>
     /// <param name="host">The recycled row requesting native parenting.</param>
@@ -148,6 +188,7 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
             _workflowHost?.ReleaseWorkflowContent();
             _workflowHost = host;
         }
+
         host.PresentWorkflowContent(WorkflowContent);
     }
 
@@ -169,6 +210,7 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
             foreach (var realized in _realized.ToArray()) realized.RefreshText();
             return;
         }
+
         _workflowHost?.ReleaseWorkflowContent();
         _rows = rows;
         Rows.ItemsSource = _rows;
@@ -182,7 +224,8 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     {
         if (_rows.Count != rows.Count) return false;
         for (var index = 0; index < rows.Count; index++)
-            if (_rows[index].Kind != rows[index].Kind || !Equals(_rows[index].Target, rows[index].Target)) return false;
+            if (_rows[index].Kind != rows[index].Kind || !Equals(_rows[index].Target, rows[index].Target))
+                return false;
         return true;
     }
 
@@ -193,10 +236,11 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
         List<StructuredDetailRow> rows = [];
         if (_document is not { } document)
         {
-            rows.Add(new(this, null, StructuredDetailRowKind.Title,
+            rows.Add(new StructuredDetailRow(this, null, StructuredDetailRowKind.Title,
                 DocumentText.Resource("StructuredDetails.NothingSelected"), 0, sharedText: true));
             return rows;
         }
+
         if (ShowTitle) AddRow(rows, StructuredDetailRowKind.Title, document.Title);
         if (document.Caption is { } caption) AddRow(rows, StructuredDetailRowKind.Caption, caption);
         foreach (var property in document.Facts) AddProperty(rows, property);
@@ -205,9 +249,10 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
         AddReferences(rows, "StructuredDetails.Incoming", document.Incoming);
         if (document.Properties.Count > 0)
         {
-            AddRow(rows, StructuredDetailRowKind.Section, DocumentText.Resource("StructuredDetails.Properties"), shared: true);
+            AddRow(rows, StructuredDetailRowKind.Section, DocumentText.Resource("StructuredDetails.Properties"), true);
             foreach (var property in document.Properties) AddProperty(rows, property);
         }
+
         foreach (var section in document.Sections)
         {
             if (section.Properties.Count == 0 && section.Lines.Count == 0) continue;
@@ -215,11 +260,13 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
             foreach (var property in section.Properties) AddProperty(rows, property);
             foreach (var line in section.Lines) AddRow(rows, StructuredDetailRowKind.Line, line);
         }
+
         if (document.Text is { } text)
         {
-            AddRow(rows, StructuredDetailRowKind.Section, DocumentText.Resource("StructuredDetails.Text"), shared: true);
+            AddRow(rows, StructuredDetailRowKind.Section, DocumentText.Resource("StructuredDetails.Text"), true);
             AddRow(rows, StructuredDetailRowKind.Text, text);
         }
+
         if (document.Note is { } note) AddRow(rows, StructuredDetailRowKind.Note, note);
         return rows;
     }
@@ -229,25 +276,32 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <param name="kind">Native visual role.</param>
     /// <param name="text">Immutable display text.</param>
     /// <param name="shared">Whether to use the common catalog.</param>
-    private void AddRow(List<StructuredDetailRow> rows, StructuredDetailRowKind kind, DocumentText text, bool shared = false)
-        => rows.Add(new(this, _document, kind, text, rows.Count, sharedText: shared));
+    private void AddRow(List<StructuredDetailRow> rows, StructuredDetailRowKind kind, DocumentText text,
+        bool shared = false)
+    {
+        rows.Add(new StructuredDetailRow(this, _document, kind, text, rows.Count, sharedText: shared));
+    }
 
     /// <summary>Appends a label/value row without interpreting its source data.</summary>
     /// <param name="rows">Rows being constructed.</param>
     /// <param name="property">Copied display label and value.</param>
     private void AddProperty(List<StructuredDetailRow> rows, DocumentProperty property)
-        => rows.Add(new(this, _document, StructuredDetailRowKind.Property, property.Name, rows.Count, property.Value));
+    {
+        rows.Add(new StructuredDetailRow(this, _document, StructuredDetailRowKind.Property, property.Name, rows.Count,
+            property.Value));
+    }
 
     /// <summary>Appends a common heading and resolved or non-navigable reference rows.</summary>
     /// <param name="rows">Rows being constructed.</param>
     /// <param name="heading">Shared resource key.</param>
     /// <param name="references">Copied source references in authored order.</param>
-    private void AddReferences(List<StructuredDetailRow> rows, string heading, IReadOnlyList<DocumentReference> references)
+    private void AddReferences(List<StructuredDetailRow> rows, string heading,
+        IReadOnlyList<DocumentReference> references)
     {
         if (references.Count == 0) return;
-        AddRow(rows, StructuredDetailRowKind.Section, DocumentText.Resource(heading), shared: true);
+        AddRow(rows, StructuredDetailRowKind.Section, DocumentText.Resource(heading), true);
         foreach (var reference in references)
-            rows.Add(new(this, _document, StructuredDetailRowKind.Reference, reference.Label,
+            rows.Add(new StructuredDetailRow(this, _document, StructuredDetailRowKind.Reference, reference.Label,
                 rows.Count, target: reference.Target));
     }
 
@@ -276,7 +330,7 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     {
         if (_disposed) return;
         DetachLanguage();
-        _localization = Slfx77.Multitool.WinUI.Localization.Localization.GetContext(this);
+        _localization = Localization.Localization.GetContext(this);
         if (_localization is not null) _localization.Language.Changed += LanguageChanged;
         RefreshLanguage();
     }
@@ -284,17 +338,24 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <summary>Releases language observers while retaining native view state for navigation back.</summary>
     /// <param name="sender">This view.</param>
     /// <param name="args">Unmount notification.</param>
-    private void OnUnloaded(object sender, RoutedEventArgs args) => DetachLanguage();
+    private void OnUnloaded(object sender, RoutedEventArgs args)
+    {
+        DetachLanguage();
+    }
 
     /// <summary>Updates display text without invoking a parser, navigator or media source replacement.</summary>
     /// <param name="sender">The window language service.</param>
     /// <param name="args">Display-only language notification.</param>
-    private void LanguageChanged(object? sender, EventArgs args) => RefreshLanguage();
+    private void LanguageChanged(object? sender, EventArgs args)
+    {
+        RefreshLanguage();
+    }
 
     /// <summary>Refreshes only realized elements; virtualized rows resolve the current catalog on mounting.</summary>
     private void RefreshLanguage()
     {
-        _shared = SharedStrings.Create(_localization?.Language.Culture, _localization?.Language.IsPseudoLocalized ?? false);
+        _shared = SharedStrings.Create(_localization?.Language.Culture,
+            _localization?.Language.IsPseudoLocalized ?? false);
         foreach (var row in _realized.ToArray()) row.RefreshText();
     }
 
@@ -303,16 +364,5 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     {
         if (_localization is not null) _localization.Language.Changed -= LanguageChanged;
         _localization = null;
-    }
-
-    /// <summary>Revokes links and drops owned presentation references; the caller disposes workflow content.</summary>
-    public void Dispose()
-    {
-        if (_disposed) return;
-        Clear(); _disposed = true;
-        Loaded -= OnLoaded; Unloaded -= OnUnloaded; DetachLanguage();
-        Rows.ItemsSource = null;
-        foreach (var row in _realized.ToArray()) row.Detach();
-        _realized.Clear(); WorkflowContent = null;
     }
 }

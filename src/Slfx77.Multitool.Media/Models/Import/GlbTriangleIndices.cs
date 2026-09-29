@@ -23,11 +23,13 @@ internal static class GlbTriangleIndices
         var count = source?.Count ?? vertexCount;
         var expandedCount = topology switch
         {
-            PrimitiveType.TRIANGLES when count % 3 == 0 => (long)count,
+            PrimitiveType.TRIANGLES when count % 3 == 0 => count,
             PrimitiveType.TRIANGLE_STRIP or PrimitiveType.TRIANGLE_FAN when count >= 3 => (count - 2L) * 3,
             PrimitiveType.TRIANGLES or PrimitiveType.TRIANGLE_STRIP or PrimitiveType.TRIANGLE_FAN =>
-                throw new InvalidDataException("The glTF index count cannot form complete triangles in its authored topology."),
-            _ => throw new NotSupportedException($"glTF {topology} topology is not represented by triangle scene primitives.")
+                throw new InvalidDataException(
+                    "The glTF index count cannot form complete triangles in its authored topology."),
+            _ => throw new NotSupportedException(
+                $"glTF {topology} topology is not represented by triangle scene primitives.")
         };
         if (expandedCount > Array.MaxLength)
             throw new InvalidDataException("The glTF triangle expansion exceeds the native index array domain.");
@@ -41,6 +43,7 @@ internal static class GlbTriangleIndices
                     throw new InvalidDataException("A glTF triangle index is outside its source vertex domain.");
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         var result = new int[(int)expandedCount];
         if (topology == PrimitiveType.TRIANGLES)
@@ -66,6 +69,7 @@ internal static class GlbTriangleIndices
                 result[output + 2] = source is null ? last : (int)source[last];
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return result;
     }

@@ -1,14 +1,16 @@
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Derives clip position and continuous presentation time from one timestamp anchor.</summary>
-/// <remarks>The caller commits a proposed position only after its complete CPU sample succeeds.
-/// Pausing retains that successful position; an unsampled interval never advances it.</remarks>
+/// <remarks>
+///     The caller commits a proposed position only after its complete CPU sample succeeds.
+///     Pausing retains that successful position; an unsampled interval never advances it.
+/// </remarks>
 internal sealed class ScenePlaybackClock
 {
     private readonly long _frequency;
-    private long _anchorTimestamp;
     private double _anchorPosition;
     private double _anchorPresentationTime;
+    private long _anchorTimestamp;
     private float _duration;
     private bool _loop;
     private bool _timeline;
@@ -24,12 +26,16 @@ internal sealed class ScenePlaybackClock
 
     /// <summary>Gets whether absolute time is advancing.</summary>
     internal bool IsPlaying { get; private set; }
+
     /// <summary>Gets the last successfully sampled clip position, or zero for continuous timeline playback.</summary>
     internal float Position { get; private set; }
+
     /// <summary>Gets successful presentation time, retaining elapsed cycles when clip position wraps.</summary>
     internal double PresentationTimeSeconds { get; private set; }
+
     /// <summary>Gets the explicitly configured clip interval, or null after an unrestricted seek or in continuous mode.</summary>
     internal float? IntervalEndSeconds { get; private set; }
+
     /// <summary>Gets the configured loop policy, or null when no interval is configured.</summary>
     internal bool? Loop => IntervalEndSeconds.HasValue ? _loop : null;
 
@@ -96,11 +102,15 @@ internal sealed class ScenePlaybackClock
     /// <summary>Calculates a proposed sample from one absolute timestamp, without modifying published time.</summary>
     /// <param name="timestamp">Current frame timestamp, no earlier than the play anchor.</param>
     /// <returns>Clip-local seconds, whether the nonlooping interval ended, and continuous presentation seconds.</returns>
-    /// <exception cref="InvalidOperationException">The clock selects continuous mode, is paused or time precedes the play anchor.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     The clock selects continuous mode, is paused or time precedes the play
+    ///     anchor.
+    /// </exception>
     internal (float Seconds, bool Ended, double PresentationSeconds) Propose(long timestamp)
     {
         if (_timeline || !IsPlaying || timestamp < _anchorTimestamp)
-            throw new InvalidOperationException("The clip clock requires an advancing timestamp after its play anchor.");
+            throw new InvalidOperationException(
+                "The clip clock requires an advancing timestamp after its play anchor.");
         // Unsigned subtraction retains the exact interval even when signed timestamps straddle zero.
         var ticks = unchecked((ulong)timestamp - (ulong)_anchorTimestamp);
         var elapsed = ticks / (double)_frequency;
@@ -135,7 +145,8 @@ internal sealed class ScenePlaybackClock
     /// <exception cref="InvalidOperationException">An explicit timeline seek has not selected continuous mode.</exception>
     internal void PlayTimeline(long timestamp)
     {
-        if (!_timeline) throw new InvalidOperationException("Select a timeline sample before starting continuous playback.");
+        if (!_timeline)
+            throw new InvalidOperationException("Select a timeline sample before starting continuous playback.");
         _anchorPresentationTime = PresentationTimeSeconds;
         _anchorTimestamp = timestamp;
         IsPlaying = true;
@@ -166,7 +177,8 @@ internal sealed class ScenePlaybackClock
     internal double ProposeTimeline(long timestamp)
     {
         if (!_timeline || !IsPlaying || timestamp < _anchorTimestamp)
-            throw new InvalidOperationException("The timeline clock requires an advancing timestamp after its play anchor.");
+            throw new InvalidOperationException(
+                "The timeline clock requires an advancing timestamp after its play anchor.");
         var ticks = unchecked((ulong)timestamp - (ulong)_anchorTimestamp);
         var seconds = _anchorPresentationTime + ticks / (double)_frequency;
         if (!double.IsFinite(seconds)) throw new ArithmeticException("Continuous scene time is not finite.");
@@ -176,7 +188,10 @@ internal sealed class ScenePlaybackClock
     }
 
     /// <summary>Publishes continuous time only after the complete layered pose and normal sample succeeds.</summary>
-    /// <param name="seconds">Finite proposed time at or after the last completed sample; backward movement requires an explicit seek.</param>
+    /// <param name="seconds">
+    ///     Finite proposed time at or after the last completed sample; backward movement requires an
+    ///     explicit seek.
+    /// </param>
     /// <exception cref="InvalidOperationException">The clock is not advancing in continuous mode.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The value is negative, nonfinite or precedes the published sample.</exception>
     internal void CommitTimeline(double seconds)
@@ -189,5 +204,8 @@ internal sealed class ScenePlaybackClock
     }
 
     /// <summary>Stops play intent at the last successfully sampled position.</summary>
-    internal void Pause() => IsPlaying = false;
+    internal void Pause()
+    {
+        IsPlaying = false;
+    }
 }

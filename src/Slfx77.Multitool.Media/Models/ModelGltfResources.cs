@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Removes unsampled output resources after every material-specific image replacement has finished.</summary>
-/// <remarks>Only ordinary material bindings participate. Equal names, bytes or sampler values do not
-/// merge distinct source identities. Auxiliary maps scale with referenced resources, not unused payload sizes.</remarks>
+/// <remarks>
+///     Only ordinary material bindings participate. Equal names, bytes or sampler values do not
+///     merge distinct source identities. Auxiliary maps scale with referenced resources, not unused payload sizes.
+/// </remarks>
 internal static class ModelGltfResources
 {
     /// <summary>Compacts final image/sampler domains in stable original order and remaps every ordinary binding.</summary>
@@ -15,10 +18,14 @@ internal static class ModelGltfResources
     /// <param name="cancellationToken">Cancellation observed before and during all collection traversal and remapping.</param>
     /// <returns>Owned list snapshots with remapped materials and original used image objects; no image payload is copied.</returns>
     /// <exception cref="ArgumentNullException">An input collection is null.</exception>
-    /// <exception cref="ArgumentException">A material is null or unlowered, a used image is null, or a binding index is outside its domain.</exception>
+    /// <exception cref="ArgumentException">
+    ///     A material is null or unlowered, a used image is null, or a binding index is
+    ///     outside its domain.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested; no partial result is returned.</exception>
     internal static ModelGltfResourceResult Compact(IReadOnlyList<SceneMaterial> materials,
-        IReadOnlyList<SceneImage> images, IReadOnlyList<SceneSampler> samplers, CancellationToken cancellationToken = default)
+        IReadOnlyList<SceneImage> images, IReadOnlyList<SceneSampler> samplers,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(materials);
         ArgumentNullException.ThrowIfNull(images);
@@ -30,13 +37,15 @@ internal static class ModelGltfResources
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (material is null || material.Source is not null || material.RenderState is not null)
-                throw new ArgumentException("Resource compaction requires non-null, already lowered ordinary materials.", nameof(materials));
+                throw new ArgumentException(
+                    "Resource compaction requires non-null, already lowered ordinary materials.", nameof(materials));
             foreach (var binding in Bindings(material))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (binding.ImageIndex < 0 || binding.ImageIndex >= images.Count ||
                     binding.SamplerIndex < 0 || binding.SamplerIndex >= samplers.Count)
-                    throw new ArgumentException("A final material binding is outside the image or sampler domain.", nameof(materials));
+                    throw new ArgumentException("A final material binding is outside the image or sampler domain.",
+                        nameof(materials));
                 if (images[binding.ImageIndex] is null)
                     throw new ArgumentException("A referenced output image is null.", nameof(images));
                 usedImages.Add(binding.ImageIndex);
@@ -52,6 +61,7 @@ internal static class ModelGltfResources
             imageMap.Add(originalIndex, finalImages.Count);
             finalImages.Add(images[originalIndex]);
         }
+
         var samplerMap = new Dictionary<int, int>(usedSamplers.Count);
         var finalSamplers = new List<SceneSampler>(usedSamplers.Count);
         foreach (var originalIndex in usedSamplers)
@@ -60,16 +70,22 @@ internal static class ModelGltfResources
             samplerMap.Add(originalIndex, finalSamplers.Count);
             finalSamplers.Add(samplers[originalIndex]);
         }
+
         var finalMaterials = new List<SceneMaterial>(materials.Count);
         foreach (var material in materials)
         {
             cancellationToken.ThrowIfCancellationRequested();
             finalMaterials.Add(ModelGltfMaterials.Rebind(material,
-                binding => binding with { ImageIndex = imageMap[binding.ImageIndex], SamplerIndex = samplerMap[binding.SamplerIndex] },
+                binding => binding with
+                {
+                    ImageIndex = imageMap[binding.ImageIndex], SamplerIndex = samplerMap[binding.SamplerIndex]
+                },
                 cancellationToken));
         }
+
         cancellationToken.ThrowIfCancellationRequested();
-        return new(finalMaterials.AsReadOnly(), finalImages.AsReadOnly(), finalSamplers.AsReadOnly());
+        return new ModelGltfResourceResult(finalMaterials.AsReadOnly(), finalImages.AsReadOnly(),
+            finalSamplers.AsReadOnly());
     }
 
     /// <summary>Enumerates every present ordinary map occurrence without collapsing shared image or sampler identities.</summary>

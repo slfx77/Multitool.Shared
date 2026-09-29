@@ -6,10 +6,16 @@ using static Slfx77.Multitool.Media.Tests.SceneNormalTestScenes;
 
 namespace Slfx77.Multitool.Media.Tests;
 
-/// <summary>Independent analytic normal cases discriminate row conventions, reflection sign, complete blending and valid singular animation.</summary>
+/// <summary>
+///     Independent analytic normal cases discriminate row conventions, reflection sign, complete blending and valid
+///     singular animation.
+/// </summary>
 public sealed class SceneNormalNumericTests
 {
-    /// <summary>A nonuniform scale transforms a covector inversely and preserves its perpendicular relation to a posed tangent.</summary>
+    /// <summary>
+    ///     A nonuniform scale transforms a covector inversely and preserves its perpendicular relation to a posed
+    ///     tangent.
+    /// </summary>
     [Fact]
     public void NonuniformRigidScaleUsesInverseTranspose()
     {
@@ -75,23 +81,33 @@ public sealed class SceneNormalNumericTests
         var matrices = Enumerable.Repeat(Matrix4x4.Identity, 10).ToArray();
         matrices[9] = Matrix4x4.CreateScale(9, 1, 1);
         int[] slots = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 0];
-        float[] weights = [1 / 16f, 1 / 16f, 1 / 16f, 1 / 16f, 1 / 16f, 1 / 16f,
-            1 / 16f, 1 / 16f, 1 / 16f, 7 / 16f, 0, 0];
+        float[] weights =
+        [
+            1 / 16f, 1 / 16f, 1 / 16f, 1 / 16f, 1 / 16f, 1 / 16f,
+            1 / 16f, 1 / 16f, 1 / 16f, 7 / 16f, 0, 0
+        ];
         var result = Evaluate(Skinned(matrices, slots, weights, Vector3.Normalize(new Vector3(1, 1, 0))));
         Near(Vector3.Normalize(new Vector3(2, 9, 0)), result.Normals.GetWorldNormals(0).Span[0]);
         Assert.Equal(new Vector3(4.5f, 0, 0), result.Pose.GetWorldPositions(0).Span[1]);
         Assert.Equal(12, result.Pose.Document.Meshes[0].Primitives[0].SkinInfluences!.InfluencesPerVertex);
     }
 
-    /// <summary>Core rejects repeated nonzero joint weights before a normal workspace can exist; the normal policy does not weaken that contract.</summary>
+    /// <summary>
+    ///     Core rejects repeated nonzero joint weights before a normal workspace can exist; the normal policy does not
+    ///     weaken that contract.
+    /// </summary>
     [Fact]
     public void RepeatedNonzeroJointSlotsRemainInvalidSource()
     {
         var source = Skinned([Matrix4x4.Identity], [0, 0], [.5f, .5f], Vector3.UnitZ);
-        Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(source, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new ScenePoseEvaluator(source, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Authored inverse binds multiply before joint worlds, and the mesh instance transform is not applied a second time.</summary>
+    /// <summary>
+    ///     Authored inverse binds multiply before joint worlds, and the mesh instance transform is not applied a second
+    ///     time.
+    /// </summary>
     [Fact]
     public void AuthoredInverseBindAndJointWorldUsePoseMultiplicationOrder()
     {
@@ -101,7 +117,10 @@ public sealed class SceneNormalNumericTests
         Assert.Equal(new Vector3(2, 6, 0), result.Pose.GetWorldPositions(0).Span[1]);
     }
 
-    /// <summary>Reciprocal condition, including exact threshold equality, is an explicit normal policy independent of valid finite positions.</summary>
+    /// <summary>
+    ///     Reciprocal condition, including exact threshold equality, is an explicit normal policy independent of valid
+    ///     finite positions.
+    /// </summary>
     /// <param name="exponent">The power of two used for the small Z scale.</param>
     /// <param name="expected">The explicit default-policy result for this exact power of two.</param>
     [Theory]
@@ -118,7 +137,10 @@ public sealed class SceneNormalNumericTests
         Near(Vector3.UnitZ, permitted.Normals.GetWorldNormals(0).Span[0]);
     }
 
-    /// <summary>Uniform extreme finite scales do not become ill-conditioned merely because their absolute magnitudes are large or small.</summary>
+    /// <summary>
+    ///     Uniform extreme finite scales do not become ill-conditioned merely because their absolute magnitudes are large
+    ///     or small.
+    /// </summary>
     /// <param name="scale">A finite uniform source scale.</param>
     [Theory]
     [InlineData(1e-30f)]

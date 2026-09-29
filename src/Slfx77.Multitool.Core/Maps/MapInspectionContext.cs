@@ -20,6 +20,7 @@ public sealed class MapInspectionContext
                 throw new ArgumentOutOfRangeException(nameof(visibleLayers));
             ids.Add(id);
         }
+
         Point = point;
         Tolerance = tolerance;
         VisibleLayers = ids.ToFrozenSet(StringComparer.Ordinal);
@@ -27,8 +28,10 @@ public sealed class MapInspectionContext
 
     /// <summary>Gets the point in document coordinates.</summary>
     public MapPoint Point { get; }
+
     /// <summary>Gets hit-padding tolerance in map units, converted from screen units by the view.</summary>
     public double Tolerance { get; }
+
     /// <summary>Gets the copied, ordinally compared set of currently visible layer identities.</summary>
     public IReadOnlySet<string> VisibleLayers { get; }
 }

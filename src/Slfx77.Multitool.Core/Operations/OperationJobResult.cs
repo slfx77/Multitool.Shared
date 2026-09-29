@@ -4,8 +4,8 @@ namespace Slfx77.Multitool.Core.Operations;
 /// <typeparam name="TInput">The captured input and output-plan type.</typeparam>
 /// <typeparam name="TResult">The adapter's unchanged result type.</typeparam>
 /// <remarks>
-/// Collections are independent, read-only snapshots. Referenced inputs, results, exceptions, and a returned
-/// failed owner are not deep-copied. A failed input owner transfers back to the caller; this job never retries it.
+///     Collections are independent, read-only snapshots. Referenced inputs, results, exceptions, and a returned
+///     failed owner are not deep-copied. A failed input owner transfers back to the caller; this job never retries it.
 /// </remarks>
 public sealed class OperationJobResult<TInput, TResult>
 {

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 
 namespace Slfx77.Multitool.Core.Models;
@@ -10,5 +11,9 @@ namespace Slfx77.Multitool.Core.Models;
 /// <param name="EmissiveColor">The emission RGB factor before its separate multiplier.</param>
 /// <param name="EmissiveStrength">The independent emission multiplier.</param>
 /// <remarks>Sampling does not clamp factors, derive lighting behavior, or establish renderer support.</remarks>
-public readonly record struct SceneMaterialPose(Vector4 BaseColor, Vector3 SpecularColor,
-    Vector3? AmbientColor, Vector3 EmissiveColor, float EmissiveStrength);
+public readonly record struct SceneMaterialPose(
+    Vector4 BaseColor,
+    Vector3 SpecularColor,
+    Vector3? AmbientColor,
+    Vector3 EmissiveColor,
+    float EmissiveStrength);

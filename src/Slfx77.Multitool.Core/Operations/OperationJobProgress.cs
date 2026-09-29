@@ -8,5 +8,9 @@ namespace Slfx77.Multitool.Core.Operations;
 /// <param name="HasResult">Whether this update includes a newly returned result.</param>
 /// <param name="Result">That result, or the type's default value for the initial update.</param>
 /// <remarks>The result reference is borrowed; this record does not deep-copy mutable application data.</remarks>
-public sealed record OperationJobProgress<TResult>(long JobId, int PlannedCount, int ConfirmedCount,
-    bool HasResult, TResult? Result);
+public sealed record OperationJobProgress<TResult>(
+    long JobId,
+    int PlannedCount,
+    int ConfirmedCount,
+    bool HasResult,
+    TResult? Result);

@@ -5,8 +5,10 @@ using Xunit;
 namespace Slfx77.Multitool.WinUI.Tests;
 
 /// <summary>Covers the hand-written PNG admission that runs before any Windows pixel decoding.</summary>
-/// <remarks>Admission is pure and portable, so these cases need no GPU, XAML or Windows imaging component.
-/// They check framing, checksums and filtered-stream completeness only; admission never reconstructs pixels.</remarks>
+/// <remarks>
+///     Admission is pure and portable, so these cases need no GPU, XAML or Windows imaging component.
+///     They check framing, checksums and filtered-stream completeness only; admission never reconstructs pixels.
+/// </remarks>
 public sealed class ScenePngAdmissionTests
 {
     private const long Budget = 64 * 1024 * 1024;
@@ -38,7 +40,7 @@ public sealed class ScenePngAdmissionTests
     [Fact]
     public void AdmitsAPalettedImageWithItsPaletteChunk()
     {
-        var encoded = ScenePngBuilder.Image(2, 2, color: 3, depth: 8, palette: [0, 0, 0]);
+        var encoded = ScenePngBuilder.Image(2, 2, 3, 8, [0, 0, 0]);
         var result = ScenePngAdmission.Validate(encoded, Budget, CancellationToken.None);
         Assert.Equal(2u, result.Width);
         Assert.Equal(16L, result.Bytes);
@@ -65,8 +67,8 @@ public sealed class ScenePngAdmissionTests
     public void RejectsTruncatedEncodedBytes()
     {
         var encoded = ScenePngBuilder.Image(4, 4);
-        Assert.Throws<InvalidDataException>(
-            () => ScenePngAdmission.Validate(encoded.AsMemory(0, encoded.Length - 6), Budget, CancellationToken.None));
+        Assert.Throws<InvalidDataException>(() =>
+            ScenePngAdmission.Validate(encoded.AsMemory(0, encoded.Length - 6), Budget, CancellationToken.None));
     }
 
     [Fact]
@@ -80,10 +82,10 @@ public sealed class ScenePngAdmissionTests
         header[8] = 8;
         header[9] = 6;
         ScenePngBuilder.Chunk(output, "IHDR", header);
-        ScenePngBuilder.Chunk(output, "IDAT", ScenePngBuilder.Deflate(new byte[1 + (2 * 4)]));
+        ScenePngBuilder.Chunk(output, "IDAT", ScenePngBuilder.Deflate(new byte[1 + 2 * 4]));
         ScenePngBuilder.Chunk(output, "IEND", []);
-        Assert.Throws<InvalidDataException>(
-            () => ScenePngAdmission.Validate(output.ToArray(), Budget, CancellationToken.None));
+        Assert.Throws<InvalidDataException>(() =>
+            ScenePngAdmission.Validate(output.ToArray(), Budget, CancellationToken.None));
     }
 
     [Fact]
@@ -98,17 +100,16 @@ public sealed class ScenePngAdmissionTests
         ScenePngBuilder.Chunk(output, "IHDR", header);
         ScenePngBuilder.Chunk(output, "IDAT", ScenePngBuilder.Deflate(new byte[(1 + 4) * 3]));
         ScenePngBuilder.Chunk(output, "IEND", []);
-        Assert.Throws<InvalidDataException>(
-            () => ScenePngAdmission.Validate(output.ToArray(), Budget, CancellationToken.None));
+        Assert.Throws<InvalidDataException>(() =>
+            ScenePngAdmission.Validate(output.ToArray(), Budget, CancellationToken.None));
     }
 
     /// <summary>Indexed samples never admit a sixteen-bit depth, even with an otherwise complete palette and data.</summary>
     [Fact]
     public void RejectsInvalidSixteenBitIndexedColor()
     {
-        var encoded = ScenePngBuilder.Image(2, 2, color: 3, depth: 16, palette: [0, 0, 0]);
-        Assert.Throws<InvalidDataException>(
-            () => ScenePngAdmission.Validate(encoded, Budget, CancellationToken.None));
+        var encoded = ScenePngBuilder.Image(2, 2, 3, 16, [0, 0, 0]);
+        Assert.Throws<InvalidDataException>(() => ScenePngAdmission.Validate(encoded, Budget, CancellationToken.None));
     }
 
     /// <summary>All sixteen-bit layouts require the full decoded RGBA16 allocation, including grayscale without alpha.</summary>
@@ -120,12 +121,15 @@ public sealed class ScenePngAdmissionTests
     [InlineData(6)]
     public void SixteenBitBudgetUsesExactDecodedRgbaSize(int color)
     {
-        var encoded = ScenePngBuilder.Image(3, 2, color, depth: 16);
+        var encoded = ScenePngBuilder.Image(3, 2, color, 16);
         Assert.Equal(48L, ScenePngAdmission.Validate(encoded, 48, CancellationToken.None).Bytes);
         Assert.Throws<InvalidDataException>(() => ScenePngAdmission.Validate(encoded, 47, CancellationToken.None));
     }
 
-    /// <summary>Checks every sixteen-bit scanline filter and rejects truncation or extra inflated bytes for each channel layout.</summary>
+    /// <summary>
+    ///     Checks every sixteen-bit scanline filter and rejects truncation or extra inflated bytes for each channel
+    ///     layout.
+    /// </summary>
     /// <param name="color">Source color type.</param>
     /// <param name="rowBytes">Exact source bytes in a two-pixel row.</param>
     [Theory]
@@ -144,15 +148,21 @@ public sealed class ScenePngAdmissionTests
         var shortRow = SixteenBitImage(2, 5, color, filtered.AsSpan(0, filtered.Length - 1));
         Assert.Throws<InvalidDataException>(() => ScenePngAdmission.Validate(shortRow, Budget, CancellationToken.None));
         var missingRow = SixteenBitImage(2, 5, color, filtered.AsSpan(0, 4 * (rowBytes + 1)));
-        Assert.Throws<InvalidDataException>(() => ScenePngAdmission.Validate(missingRow, Budget, CancellationToken.None));
+        Assert.Throws<InvalidDataException>(() =>
+            ScenePngAdmission.Validate(missingRow, Budget, CancellationToken.None));
         var extraData = SixteenBitImage(2, 5, color, [.. filtered, 0]);
-        Assert.Throws<InvalidDataException>(() => ScenePngAdmission.Validate(extraData, Budget, CancellationToken.None));
+        Assert.Throws<InvalidDataException>(() =>
+            ScenePngAdmission.Validate(extraData, Budget, CancellationToken.None));
         filtered[4 * (rowBytes + 1)] = 5;
         var invalidFilter = SixteenBitImage(2, 5, color, filtered);
-        Assert.Throws<InvalidDataException>(() => ScenePngAdmission.Validate(invalidFilter, Budget, CancellationToken.None));
+        Assert.Throws<InvalidDataException>(() =>
+            ScenePngAdmission.Validate(invalidFilter, Budget, CancellationToken.None));
     }
 
-    /// <summary>Retains the exact grayscale/RGB transparency-key widths and disallows transparency chunks alongside explicit alpha.</summary>
+    /// <summary>
+    ///     Retains the exact grayscale/RGB transparency-key widths and disallows transparency chunks alongside explicit
+    ///     alpha.
+    /// </summary>
     /// <param name="color">Source PNG color type.</param>
     /// <param name="keyBytes">Bytes in the transparency chunk.</param>
     /// <param name="valid">Whether the source layout permits that transparency key.</param>
@@ -167,10 +177,15 @@ public sealed class ScenePngAdmissionTests
     [InlineData(6, 6, false)]
     public void SixteenBitTransparencyUsesSourceSampleWidths(int color, int keyBytes, bool valid)
     {
-        var channels = color switch { 0 => 1, 2 => 3, 4 => 2, 6 => 4, _ => throw new ArgumentOutOfRangeException(nameof(color)) };
-        var encoded = SixteenBitImage(1, 1, color, new byte[1 + (channels * 2)], transparency: new byte[keyBytes]);
+        var channels = color switch
+        {
+            0 => 1, 2 => 3, 4 => 2, 6 => 4, _ => throw new ArgumentOutOfRangeException(nameof(color))
+        };
+        var encoded = SixteenBitImage(1, 1, color, new byte[1 + channels * 2], new byte[keyBytes]);
         if (valid) Assert.Equal(8L, ScenePngAdmission.Validate(encoded, Budget, CancellationToken.None).Bytes);
-        else Assert.Throws<InvalidDataException>(() => ScenePngAdmission.Validate(encoded, Budget, CancellationToken.None));
+        else
+            Assert.Throws<InvalidDataException>(() =>
+                ScenePngAdmission.Validate(encoded, Budget, CancellationToken.None));
     }
 
     /// <summary>Checks the nonempty Adam7 passes at sixteen-bit precision and rejects a truncated final pass.</summary>
@@ -184,11 +199,13 @@ public sealed class ScenePngAdmissionTests
             filtered.Add(0);
             filtered.AddRange(new byte[rowWidth * 8]);
         }
+
         var encoded = SixteenBitImage(3, 3, 6, filtered.ToArray(), interlace: true);
         Assert.Equal(72L, ScenePngAdmission.Validate(encoded, 72, CancellationToken.None).Bytes);
         filtered.RemoveAt(filtered.Count - 1);
         var truncated = SixteenBitImage(3, 3, 6, filtered.ToArray(), interlace: true);
-        Assert.Throws<InvalidDataException>(() => ScenePngAdmission.Validate(truncated, Budget, CancellationToken.None));
+        Assert.Throws<InvalidDataException>(() =>
+            ScenePngAdmission.Validate(truncated, Budget, CancellationToken.None));
     }
 
     [Fact]
@@ -205,24 +222,23 @@ public sealed class ScenePngAdmissionTests
         ScenePngBuilder.Chunk(output, "CRIT", [0]);
         ScenePngBuilder.Chunk(output, "IDAT", ScenePngBuilder.Deflate(new byte[1 + 4]));
         ScenePngBuilder.Chunk(output, "IEND", []);
-        Assert.Throws<NotSupportedException>(
-            () => ScenePngAdmission.Validate(output.ToArray(), Budget, CancellationToken.None));
+        Assert.Throws<NotSupportedException>(() =>
+            ScenePngAdmission.Validate(output.ToArray(), Budget, CancellationToken.None));
     }
 
     [Fact]
     public void RejectsAnImageExceedingTheRemainingPixelBudget()
     {
         var encoded = ScenePngBuilder.Image(8, 8);
-        Assert.Throws<InvalidDataException>(
-            () => ScenePngAdmission.Validate(encoded, 16, CancellationToken.None));
+        Assert.Throws<InvalidDataException>(() => ScenePngAdmission.Validate(encoded, 16, CancellationToken.None));
     }
 
     [Fact]
     public void RejectsANegativeRemainingBudget()
     {
         var encoded = ScenePngBuilder.Image(1, 1);
-        Assert.Throws<ArgumentOutOfRangeException>(
-            () => ScenePngAdmission.Validate(encoded, -1, CancellationToken.None));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            ScenePngAdmission.Validate(encoded, -1, CancellationToken.None));
     }
 
     [Fact]

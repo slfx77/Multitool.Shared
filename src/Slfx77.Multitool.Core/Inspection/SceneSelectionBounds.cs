@@ -19,9 +19,11 @@ public sealed class SceneSelectionBounds
     {
         ArgumentNullException.ThrowIfNull(bounds);
         if (usesWorldBounds && transform != Matrix4x4.Identity)
-            throw new ArgumentException("World-axis selection bounds require an identity transform.", nameof(transform));
+            throw new ArgumentException("World-axis selection bounds require an identity transform.",
+                nameof(transform));
         if (!SceneAffineTransform.TryInvert(transform, out _inverse))
-            throw new ArgumentException("Selection bounds require a finite invertible affine transform.", nameof(transform));
+            throw new ArgumentException("Selection bounds require a finite invertible affine transform.",
+                nameof(transform));
         Bounds = bounds;
         Transform = transform;
         UsesWorldBounds = usesWorldBounds;
@@ -29,8 +31,10 @@ public sealed class SceneSelectionBounds
 
     /// <summary>The immutable bounds in the coordinate system selected by UsesWorldBounds.</summary>
     public Bounds3 Bounds { get; }
+
     /// <summary>The row-vector transform applied to every box corner.</summary>
     public Matrix4x4 Transform { get; }
+
     /// <summary>Whether real world-axis bounds replaced an unavailable oriented basis; no synthetic cube is introduced.</summary>
     public bool UsesWorldBounds { get; }
 
@@ -43,12 +47,15 @@ public sealed class SceneSelectionBounds
         if (!IsFinite(position)) throw new ArgumentOutOfRangeException(nameof(position));
         var local = Vector3.Transform(position, _inverse);
         return IsFinite(local) && local.X >= Bounds.Minimum.X && local.X <= Bounds.Maximum.X &&
-            local.Y >= Bounds.Minimum.Y && local.Y <= Bounds.Maximum.Y &&
-            local.Z >= Bounds.Minimum.Z && local.Z <= Bounds.Maximum.Z;
+               local.Y >= Bounds.Minimum.Y && local.Y <= Bounds.Maximum.Y &&
+               local.Z >= Bounds.Minimum.Z && local.Z <= Bounds.Maximum.Z;
     }
 
     /// <summary>Checks a computed coordinate without widening bounds or fabricating a replacement point.</summary>
-    /// <param name="position">The source or transformed coordinate.</param><returns>Whether every component is finite.</returns>
-    internal static bool IsFinite(Vector3 position) =>
-        float.IsFinite(position.X) && float.IsFinite(position.Y) && float.IsFinite(position.Z);
+    /// <param name="position">The source or transformed coordinate.</param>
+    /// <returns>Whether every component is finite.</returns>
+    internal static bool IsFinite(Vector3 position)
+    {
+        return float.IsFinite(position.X) && float.IsFinite(position.Y) && float.IsFinite(position.Z);
+    }
 }

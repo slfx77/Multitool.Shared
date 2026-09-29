@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using System.Numerics;
 using System.Text;
@@ -22,8 +23,8 @@ public sealed class ModelInfoFormatterTests
         const string reason = "Decode source alpha\nthen resolve the selected occurrence.";
         var source = new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert,
             requiredPreparation: new SceneMaterialPreparationRequirement("fixture.alpha", reason));
-        var document = new ModelDocument("fixture", "requirements", [new("scene", [])], [], [],
-            materials: [new SceneMaterial("same", Vector4.One), SceneMaterial.FromSource("same", source)]);
+        var document = new ModelDocument("fixture", "requirements", [new SceneDefinition("scene", [])], [], [],
+            [new SceneMaterial("same", Vector4.One), SceneMaterial.FromSource("same", source)]);
         var result = Result(document);
 
         var text = Text(result);
@@ -61,10 +62,14 @@ public sealed class ModelInfoFormatterTests
         };
         var legacy = new ScenePrimitive("legacy", vertices, [0, 1, 2, 0, 2, 3]);
         var transform = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
-        var document = new ModelDocument("fixture", "instanced", [new("scene", [0, 1])],
-            [new("first", transform, meshIndex: 0), new("second", transform, meshIndex: 0)],
-            [new("shared mesh", [exact, legacy])], animations:
-            [new("motion", [], transformTracks: [new(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0])])]);
+        var document = new ModelDocument("fixture", "instanced", [new SceneDefinition("scene", [0, 1])],
+            [new SceneNode("first", transform, meshIndex: 0), new SceneNode("second", transform, meshIndex: 0)],
+            [new SceneMesh("shared mesh", [exact, legacy])], animations:
+            [
+                new SceneAnimation("motion", [],
+                    transformTracks:
+                    [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0])])
+            ]);
 
         var info = new ModelInfoDocument(document, TestContext.Current.CancellationToken);
 
@@ -82,8 +87,8 @@ public sealed class ModelInfoFormatterTests
     public void SkeletonFlagUsesNodeRoleRatherThanSkinCount(bool joint)
     {
         var node = new SceneNode("joint-like name", Matrix4x4.Identity) { Role = joint ? SceneNodeRole.Joint : null };
-        var document = new ModelDocument("fixture", "roles", [new("scene", [0])], [node], [],
-            skins: joint ? [] : [new("palette", [0], [Matrix4x4.Identity])]);
+        var document = new ModelDocument("fixture", "roles", [new SceneDefinition("scene", [0])], [node], [],
+            skins: joint ? [] : [new SceneSkin("palette", [0], [Matrix4x4.Identity])]);
 
         var info = new ModelInfoDocument(document, TestContext.Current.CancellationToken);
 
@@ -96,7 +101,7 @@ public sealed class ModelInfoFormatterTests
     [Fact]
     public void UnknownUnitsRemainUnknownInBothFormats()
     {
-        var result = Result(Document(units: SceneUnits.Unknown));
+        var result = Result(Document(SceneUnits.Unknown));
 
         var text = Text(result);
         using var json = Json(result);
@@ -112,13 +117,15 @@ public sealed class ModelInfoFormatterTests
     [Fact]
     public void TextureRowsPreserveStoredAndUnknownMetadata()
     {
-        var descriptor = new SceneTextureDescriptor(16, 8, bitsPerPixel: 8, channels: SceneTextureChannels.Rg, compression: "BC5");
+        var descriptor = new SceneTextureDescriptor(16, 8, bitsPerPixel: 8, channels: SceneTextureChannels.Rg,
+            compression: "BC5");
         var result = Result(Document(images:
         [
             Image("same.dds", descriptor),
             Image("same.dds", new SceneTextureDescriptor()),
-            Image("partial.dds", new SceneTextureDescriptor(width: 16)),
-            new("missing.dds", new SceneImageSource("DDS", descriptor, null, missingReason: "companion absent"))
+            Image("partial.dds", new SceneTextureDescriptor(16)),
+            new SceneImage("missing.dds",
+                new SceneImageSource("DDS", descriptor, null, missingReason: "companion absent"))
         ]));
 
         var text = Text(result);
@@ -148,18 +155,19 @@ public sealed class ModelInfoFormatterTests
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr-FR");
-            var result = Result(Document(units: new SceneUnits(0.125, SceneValueProvenance.Authored, "header"),
-                basis: Basis(), images: [Image("fractional", new SceneTextureDescriptor(3, 5, bitsPerPixel: 0.5))]));
+            var result = Result(Document(new SceneUnits(0.125, SceneValueProvenance.Authored, "header"),
+                Basis(), [Image("fractional", new SceneTextureDescriptor(3, 5, bitsPerPixel: 0.5))]));
 
-            var text = Text(result, verbose: true);
-            using var json = Json(result, verbose: true);
+            var text = Text(result, true);
+            using var json = Json(result, true);
 
             Assert.Contains("units: 0.125 m per unit", text, StringComparison.Ordinal);
             Assert.Contains("up 0,1.25,0 | forward 0,0,-2.5 | right 3.75,0,0", text, StringComparison.Ordinal);
             Assert.Contains("  fractional 3x5 0.5bpp ? ?", text, StringComparison.Ordinal);
             Assert.Equal(0.125, json.RootElement.GetProperty("units").GetProperty("metersPerUnit").GetDouble());
             Assert.Equal(1.25, json.RootElement.GetProperty("basis").GetProperty("up").GetProperty("y").GetDouble());
-            Assert.Equal(-2.5, json.RootElement.GetProperty("basis").GetProperty("forward").GetProperty("z").GetDouble());
+            Assert.Equal(-2.5,
+                json.RootElement.GetProperty("basis").GetProperty("forward").GetProperty("z").GetDouble());
             Assert.Equal(3.75, json.RootElement.GetProperty("basis").GetProperty("right").GetProperty("x").GetDouble());
         }
         finally
@@ -189,16 +197,23 @@ public sealed class ModelInfoFormatterTests
     {
         var input = Input();
         var coverage = new ModelSourceCoverage(input.Source.Reference, "header block table",
-            [new("block0", "geometry"), new("block1", "controller")],
-            [new("block0", ModelSourceCoverageKind.Typed), new("block1", ModelSourceCoverageKind.NativeOnly, "cut 1b")],
+            [new ModelSourceElement("block0", "geometry"), new ModelSourceElement("block1", "controller")],
+            [
+                new ModelSourceClassification("block0", ModelSourceCoverageKind.Typed),
+                new ModelSourceClassification("block1", ModelSourceCoverageKind.NativeOnly, "cut 1b")
+            ],
             TestContext.Current.CancellationToken);
-        var document = Document(basis: Basis(), layers: [new("lod0", "Finest", [0, 0], true, "NiLODNode", "lod")],
+        var document = Document(basis: Basis(),
+            layers: [new SceneLayerSet("lod0", "Finest", [0, 0], true, "NiLODNode", "lod")],
             images: [Image("original", new SceneTextureDescriptor(8, 8))],
-            nativeStates: [new(new SceneElementRef(SceneElementKind.Document), "fixture.native", 1,
-                "{\"privateNativeMarker\":42}", rawBytes: "privateRawMarker"u8.ToArray())]);
-        var result = Result(document, input: input, coverage: coverage);
+            nativeStates:
+            [
+                new SceneNativeState(new SceneElementRef(SceneElementKind.Document), "fixture.native", 1,
+                    "{\"privateNativeMarker\":42}", rawBytes: "privateRawMarker"u8.ToArray())
+            ]);
+        var result = Result(document, input, coverage);
 
-        using var json = Json(result, verbose: true);
+        using var json = Json(result, true);
         var root = json.RootElement;
 
         Assert.Equal("multitool.mesh-info/1", root.GetProperty("schema").GetString());
@@ -214,7 +229,8 @@ public sealed class ModelInfoFormatterTests
         Assert.Equal(1, root.GetProperty("nativeStateCount").GetInt32());
         Assert.Equal(2, root.GetProperty("coverage").GetProperty("total").GetInt32());
         Assert.Equal(2, root.GetProperty("coverage").GetProperty("elements").GetArrayLength());
-        Assert.Equal("cut 1b", root.GetProperty("coverage").GetProperty("classifications")[1].GetProperty("reason").GetString());
+        Assert.Equal("cut 1b",
+            root.GetProperty("coverage").GetProperty("classifications")[1].GetProperty("reason").GetString());
         var encoded = root.GetRawText();
         Assert.DoesNotContain("privateNativeMarker", encoded, StringComparison.Ordinal);
         Assert.DoesNotContain("privateRawMarker", encoded, StringComparison.Ordinal);
@@ -231,20 +247,22 @@ public sealed class ModelInfoFormatterTests
     {
         var fidelity = new ModelFidelityReport(
         [
-            new(new(SceneElementKind.Primitive, 0, 1), "geometry", ModelFidelityOutcome.Exact, "preserved", "All points retained."),
-            new(new(SceneElementKind.Image, 0), "alpha", null, "pending-decode", "pending decode",
+            new ModelFidelityRow(new SceneElementRef(SceneElementKind.Primitive, 0, 1), "geometry",
+                ModelFidelityOutcome.Exact, "preserved", "All points retained."),
+            new ModelFidelityRow(new SceneElementRef(SceneElementKind.Image, 0), "alpha", null, "pending-decode",
+                "pending decode",
                 new ModelFidelityBounds("alpha", "alpha", 0.01))
         ], TestContext.Current.CancellationToken);
         var result = Result(Document(), writers:
         [
-            new("glb", fidelity, new ModelWriterContractTestEnvironment(), null),
-            new("blend", null, null, "Blender path unavailable")
+            new ModelInfoWriterResult("glb", fidelity, new ModelWriterContractTestEnvironment(), null),
+            new ModelInfoWriterResult("blend", null, null, "Blender path unavailable")
         ]);
 
         var ordinaryText = Text(result);
-        var verboseText = Text(result, verbose: true);
+        var verboseText = Text(result, true);
         using var ordinary = Json(result);
-        using var verbose = Json(result, verbose: true);
+        using var verbose = Json(result, true);
 
         Assert.Contains("glb exact 1", ordinaryText, StringComparison.Ordinal);
         Assert.Contains("pending 1", ordinaryText, StringComparison.Ordinal);
@@ -261,7 +279,8 @@ public sealed class ModelInfoFormatterTests
         Assert.Equal(1, rows[0].GetProperty("target").GetProperty("primitiveIndex").GetInt32());
         Assert.Equal(JsonValueKind.Null, rows[1].GetProperty("outcome").ValueKind);
         Assert.Equal(JsonValueKind.Null, rows[1].GetProperty("bounds").GetProperty("observedError").ValueKind);
-        Assert.Equal("Blender path unavailable", verbose.RootElement.GetProperty("writers")[1].GetProperty("failure").GetString());
+        Assert.Equal("Blender path unavailable",
+            verbose.RootElement.GetProperty("writers")[1].GetProperty("failure").GetString());
     }
 
     /// <summary>Tool location is additive metadata distinct from pure fidelity, optional tools and failed discovery.</summary>
@@ -270,15 +289,19 @@ public sealed class ModelInfoFormatterTests
     {
         var fidelity = new ModelFidelityReport(
         [
-            new(new(SceneElementKind.Image, 0), "alpha", null, "pending-decode", "pending decode")
+            new ModelFidelityRow(new SceneElementRef(SceneElementKind.Image, 0), "alpha", null, "pending-decode",
+                "pending decode")
         ], TestContext.Current.CancellationToken);
         var path = Path.Combine(Path.GetTempPath(), "model-info-tools", "blender.exe");
         var result = Result(Document(), writers:
         [
-            new("glb", fidelity, new ModelWriterContractTestEnvironment(), null),
-            new("blend", fidelity, new ModelWriterContractTestEnvironment("blend", requiresExecutable: true), null),
-            new("located", fidelity, new ModelWriterContractTestEnvironment("located", requiresExecutable: true, executablePath: path), null),
-            new("failed", null, null, "Tool discovery failed.")
+            new ModelInfoWriterResult("glb", fidelity, new ModelWriterContractTestEnvironment(), null),
+            new ModelInfoWriterResult("blend", fidelity,
+                new ModelWriterContractTestEnvironment("blend", requiresExecutable: true), null),
+            new ModelInfoWriterResult("located", fidelity,
+                new ModelWriterContractTestEnvironment("located", requiresExecutable: true, executablePath: path),
+                null),
+            new ModelInfoWriterResult("failed", null, null, "Tool discovery failed.")
         ]);
 
         var text = Text(result);
@@ -287,7 +310,8 @@ public sealed class ModelInfoFormatterTests
 
         Assert.Contains("glb.executableAvailability: not required", text, StringComparison.Ordinal);
         Assert.Contains("blend.executableAvailability: not located", text, StringComparison.Ordinal);
-        Assert.Contains("located.executableAvailability: located (not runtime-verified)", text, StringComparison.Ordinal);
+        Assert.Contains("located.executableAvailability: located (not runtime-verified)", text,
+            StringComparison.Ordinal);
         Assert.Contains("failed.executableAvailability: unknown", text, StringComparison.Ordinal);
         Assert.False(writers[0].GetProperty("requiresExecutable").GetBoolean());
         Assert.False(writers[0].GetProperty("executableLocated").GetBoolean());
@@ -382,17 +406,25 @@ public sealed class ModelInfoFormatterTests
             Assert.Throws<IOException>(() => ModelInfoJsonFormatter.Write(jsonWriter, result,
                 cancellationToken: TestContext.Current.CancellationToken));
         }
-        finally { jsonStream.FailWrites = false; }
+        finally
+        {
+            jsonStream.FailWrites = false;
+        }
 
         using var textStream = new ModelReportTestStream();
-        using var textWriter = new StreamWriter(textStream, new UTF8Encoding(false), leaveOpen: true) { AutoFlush = true };
+        using var textWriter = new StreamWriter(textStream, new UTF8Encoding(false), leaveOpen: true)
+            { AutoFlush = true };
         textStream.FailWrites = true;
         try
         {
             Assert.Throws<IOException>(() => ModelInfoTextFormatter.Write(textWriter, result,
                 cancellationToken: TestContext.Current.CancellationToken));
         }
-        finally { textStream.FailWrites = false; }
+        finally
+        {
+            textStream.FailWrites = false;
+        }
+
         Assert.Equal(ModelInfoStatus.Completed, result.Status);
         Assert.Null(result.Reason);
         Assert.Null(result.CleanupFailure);
@@ -403,13 +435,19 @@ public sealed class ModelInfoFormatterTests
     /// <param name="x">The source horizontal coordinate.</param>
     /// <param name="y">The source vertical coordinate.</param>
     /// <returns>An opaque white vertex with a unit normal and zero UV coordinate.</returns>
-    private static SceneVertex Vertex(float x, float y) => new(new Vector3(x, y, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero);
+    private static SceneVertex Vertex(float x, float y)
+    {
+        return new SceneVertex(new Vector3(x, y, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero);
+    }
 
     /// <summary>Creates metadata-rich exact source directions whose fractional coordinates expose culture-sensitive output.</summary>
     /// <returns>Independent authored up, forward, and right directions with explicit normalization evidence.</returns>
-    private static SceneSourceBasis Basis() => new(new Vector3(0, 1.25f, 0), new Vector3(0, 0, -2.5f),
-        SceneHandedness.RightHanded, normalizedByReader: true, provenance: SceneValueProvenance.Authored,
-        evidence: "axis declaration", right: new Vector3(3.75f, 0, 0));
+    private static SceneSourceBasis Basis()
+    {
+        return new SceneSourceBasis(new Vector3(0, 1.25f, 0), new Vector3(0, 0, -2.5f),
+            SceneHandedness.RightHanded, true, SceneValueProvenance.Authored,
+            "axis declaration", new Vector3(3.75f, 0, 0));
+    }
 
     /// <summary>Creates a minimal document with caller-selected metadata and no hidden source or parser handles.</summary>
     /// <param name="units">Optional exact unit evidence.</param>
@@ -420,16 +458,22 @@ public sealed class ModelInfoFormatterTests
     /// <returns>A one-node document with the requested metadata.</returns>
     private static ModelDocument Document(SceneUnits? units = null, SceneSourceBasis? basis = null,
         IEnumerable<SceneImage>? images = null, IEnumerable<SceneLayerSet>? layers = null,
-        IEnumerable<SceneNativeState>? nativeStates = null) => new("fixture.format", "source label", [new("scene", [0])],
-            [new("root", Matrix4x4.Identity)], [], images: images, units: units, sourceBasis: basis,
+        IEnumerable<SceneNativeState>? nativeStates = null)
+    {
+        return new ModelDocument("fixture.format", "source label", [new SceneDefinition("scene", [0])],
+            [new SceneNode("root", Matrix4x4.Identity)], [], images: images, units: units, sourceBasis: basis,
             sourceIdentity: "document-identity", layerSets: layers, nativeStates: nativeStates);
+    }
 
     /// <summary>Creates owned source bytes whose marker must never appear in formatted inspection output.</summary>
     /// <param name="name">The exact texture label.</param>
     /// <param name="descriptor">The original stored image declarations.</param>
     /// <returns>A source-form image requiring no pixel decode for metadata inspection.</returns>
-    private static SceneImage Image(string name, SceneTextureDescriptor descriptor) =>
-        new(name, new SceneImageSource("DDS", descriptor, new SceneImagePayload("DDS", "privateEncodedMarker"u8)));
+    private static SceneImage Image(string name, SceneTextureDescriptor descriptor)
+    {
+        return new SceneImage(name,
+            new SceneImageSource("DDS", descriptor, new SceneImagePayload("DDS", "privateEncodedMarker"u8)));
+    }
 
     /// <summary>Creates a borrowed archive occurrence without opening a stream or touching the filesystem.</summary>
     /// <returns>An explicitly requested input with separate occurrence and provenance fields.</returns>
@@ -438,7 +482,8 @@ public sealed class ModelInfoFormatterTests
         var source = new ModelOutputTestSource();
         var original = source.Add("meshes/item.nif", occurrence: "entry#2");
         var item = new ModelSourceItem(source, new AssetEntry(original.Reference, 4, Provenance: "archive offset 64"));
-        return ModelInputItem.ContainerEntry(item, Path.Combine(Path.GetTempPath(), "model-info-fixture.bsa"), explicitlyNamed: true);
+        return ModelInputItem.ContainerEntry(item, Path.Combine(Path.GetTempPath(), "model-info-fixture.bsa"),
+            explicitlyNamed: true);
     }
 
     /// <summary>Freezes a completed document inspection without retaining the original payload graph.</summary>
@@ -448,10 +493,13 @@ public sealed class ModelInfoFormatterTests
     /// <param name="writers">Optional independent writer plans or failures.</param>
     /// <returns>A completed result suitable for either output formatter.</returns>
     private static ModelInfoResult Result(ModelDocument document, ModelInputItem? input = null,
-        ModelSourceCoverage? coverage = null, IReadOnlyList<ModelInfoWriterResult>? writers = null) =>
-        new(input ?? Input(), ModelInfoStatus.Completed,
+        ModelSourceCoverage? coverage = null, IReadOnlyList<ModelInfoWriterResult>? writers = null)
+    {
+        return new ModelInfoResult(input ?? Input(), ModelInfoStatus.Completed,
             document: new ModelInfoDocument(document, TestContext.Current.CancellationToken),
-            formatEvidence: "recognized content header", coverage: coverage, writers: writers, elapsed: TimeSpan.FromSeconds(1.25));
+            formatEvidence: "recognized content header", coverage: coverage, writers: writers,
+            elapsed: TimeSpan.FromSeconds(1.25));
+    }
 
     /// <summary>Formats one result with a deterministic newline while retaining ownership of the text writer.</summary>
     /// <param name="result">The retired inspection result.</param>

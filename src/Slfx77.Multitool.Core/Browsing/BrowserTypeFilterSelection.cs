@@ -4,20 +4,23 @@ namespace Slfx77.Multitool.Core.Browsing;
 
 /// <summary>Retains visibility decisions for the current asset types independently of export checks and preview focus.</summary>
 /// <remarks>
-/// Use on the presentation's owning thread. State is bounded by the current number of options; removed identities
-/// are forgotten. Returned snapshots remain immutable after replacement. The controller owns no source, leases,
-/// localization, controls or storage. Validation and enumeration failures preserve committed state. Observer
-/// failures propagate after commitment, with reentrant mutations rejected throughout evaluation and notification.
+///     Use on the presentation's owning thread. State is bounded by the current number of options; removed identities
+///     are forgotten. Returned snapshots remain immutable after replacement. The controller owns no source, leases,
+///     localization, controls or storage. Validation and enumeration failures preserve committed state. Observer
+///     failures propagate after commitment, with reentrant mutations rejected throughout evaluation and notification.
 /// </remarks>
 public sealed class BrowserTypeFilterSelection
 {
     private FrozenSet<string> _ids = FrozenSet<string>.Empty;
 
     /// <summary>Creates an empty visibility filter without enumerating assets or acquiring resources.</summary>
-    public BrowserTypeFilterSelection() { }
+    public BrowserTypeFilterSelection()
+    {
+    }
 
     /// <summary>The immutable, adapter-ordered option snapshot; old snapshots remain unchanged.</summary>
-    public IReadOnlyList<BrowserTypeFilterOption> Options { get; private set; } = Array.Empty<BrowserTypeFilterOption>();
+    public IReadOnlyList<BrowserTypeFilterOption> Options { get; private set; } =
+        Array.Empty<BrowserTypeFilterOption>();
 
     /// <summary>The immutable ordinal snapshot of selected type identities, restricted to current options.</summary>
     public IReadOnlySet<string> SelectedIds { get; private set; } = FrozenSet<string>.Empty;
@@ -33,9 +36,9 @@ public sealed class BrowserTypeFilterSelection
 
     /// <summary>Atomically replaces the available types, retaining existing decisions and selecting new identities.</summary>
     /// <remarks>
-    /// Removed identities are pruned rather than retained as history. Equal values in the same order do not notify;
-    /// label, count and ordering changes do. Uses expected O(N + S) time and O(N) temporary space for N new options
-    /// and S retained selected identities, excluding input enumeration and string hashing costs.
+    ///     Removed identities are pruned rather than retained as history. Equal values in the same order do not notify;
+    ///     label, count and ordering changes do. Uses expected O(N + S) time and O(N) temporary space for N new options
+    ///     and S retained selected identities, excluding input enumeration and string hashing costs.
     /// </remarks>
     /// <param name="options">Finite sequence of immutable option descriptions in display order.</param>
     /// <param name="resetSelection">Whether to select every replacement option instead of retaining decisions.</param>
@@ -65,7 +68,10 @@ public sealed class BrowserTypeFilterSelection
             Publish(replacement.AsReadOnly(), ids.ToFrozenSet(StringComparer.Ordinal),
                 selected.ToFrozenSet(StringComparer.Ordinal));
         }
-        finally { IsUpdating = false; }
+        finally
+        {
+            IsUpdating = false;
+        }
     }
 
     /// <summary>Changes one type's visibility without altering any other decision.</summary>
@@ -88,7 +94,10 @@ public sealed class BrowserTypeFilterSelection
             else replacement.Remove(id);
             Publish(Options, _ids, replacement.ToFrozenSet(StringComparer.Ordinal));
         }
-        finally { IsUpdating = false; }
+        finally
+        {
+            IsUpdating = false;
+        }
     }
 
     /// <summary>Selects or clears all current types, notifying once only when the decision changes.</summary>
@@ -98,8 +107,14 @@ public sealed class BrowserTypeFilterSelection
     public void SelectAll(bool selected)
     {
         BeginUpdate();
-        try { Publish(Options, _ids, selected ? _ids : FrozenSet<string>.Empty); }
-        finally { IsUpdating = false; }
+        try
+        {
+            Publish(Options, _ids, selected ? _ids : FrozenSet<string>.Empty);
+        }
+        finally
+        {
+            IsUpdating = false;
+        }
     }
 
     /// <summary>Queries a type's visibility without changing state; unknown nonblank identities return false.</summary>
@@ -117,7 +132,8 @@ public sealed class BrowserTypeFilterSelection
     /// <param name="options">Validated replacement options.</param>
     /// <param name="ids">The exact ordinal identities represented by the options.</param>
     /// <param name="selected">A subset of the validated identities.</param>
-    private void Publish(IReadOnlyList<BrowserTypeFilterOption> options, FrozenSet<string> ids, FrozenSet<string> selected)
+    private void Publish(IReadOnlyList<BrowserTypeFilterOption> options, FrozenSet<string> ids,
+        FrozenSet<string> selected)
     {
         if (SameOptions(options) && SelectedIds.SetEquals(selected)) return;
         Options = options;
@@ -141,6 +157,7 @@ public sealed class BrowserTypeFilterSelection
                 !StringComparer.Ordinal.Equals(before.LabelKey, after.LabelKey) || before.Count != after.Count)
                 return false;
         }
+
         return true;
     }
 
@@ -148,7 +165,8 @@ public sealed class BrowserTypeFilterSelection
     /// <exception cref="InvalidOperationException">An update is already evaluating or notifying.</exception>
     private void BeginUpdate()
     {
-        if (IsUpdating) throw new InvalidOperationException("Browser type selection cannot be changed during an update.");
+        if (IsUpdating)
+            throw new InvalidOperationException("Browser type selection cannot be changed during an update.");
         IsUpdating = true;
     }
 }

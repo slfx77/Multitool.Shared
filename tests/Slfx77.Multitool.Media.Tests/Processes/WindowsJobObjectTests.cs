@@ -16,14 +16,20 @@ public sealed class WindowsJobObjectTests
         Assert.Equal(48, Marshal.SizeOf<JobIoCounters>());
         Assert.Equal(IntPtr.Size == 8 ? 144 : 112, Marshal.SizeOf<JobExtendedLimitInformation>());
         Assert.Equal(IntPtr.Size == 8 ? 112 : 96,
-            Marshal.OffsetOf<JobExtendedLimitInformation>(nameof(JobExtendedLimitInformation.ProcessMemoryLimit)).ToInt32());
+            Marshal.OffsetOf<JobExtendedLimitInformation>(nameof(JobExtendedLimitInformation.ProcessMemoryLimit))
+                .ToInt32());
     }
 
     /// <summary>A configured cap limits aggregate and per-process commitment and retains both lifecycle flags.</summary>
     [Fact]
     public void MemoryCapSetsBothLimitsAndLifecycleFlags()
     {
-        if (!OperatingSystem.IsWindows()) { Assert.Skip("Windows job object policy."); return; }
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Windows job object policy.");
+            return;
+        }
+
         var limits = WindowsJobObject.CreateLimits(123456);
         Assert.Equal(0x2700U, limits.BasicLimitInformation.LimitFlags);
         Assert.Equal((nuint)123456, limits.ProcessMemoryLimit);
@@ -42,7 +48,12 @@ public sealed class WindowsJobObjectTests
     [Fact]
     public async Task JobCloseEndsDescendantAfterParentExit()
     {
-        if (!OperatingSystem.IsWindows()) { Assert.Skip("Windows job object ownership."); return; }
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Windows job object ownership.");
+            return;
+        }
+
         using var fixture = new MediaProcessFixture();
         using var process = new Process { StartInfo = fixture.Tree(exitParent: true) };
         Assert.True(process.Start());
@@ -51,7 +62,8 @@ public sealed class WindowsJobObjectTests
         fixture.AssertAlive();
         Assert.True(job.GetPeakMemoryBytes() > 0);
         fixture.Release();
-        await process.WaitForExitAsync(TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        await process.WaitForExitAsync(TestContext.Current.CancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         fixture.AssertOnlyChildAlive();
         job.Dispose();
         fixture.AssertExited();
@@ -64,7 +76,12 @@ public sealed class WindowsJobObjectTests
     [Fact]
     public async Task ExplicitTerminationEndsLiveTreeAndIsIdempotent()
     {
-        if (!OperatingSystem.IsWindows()) { Assert.Skip("Windows job object ownership."); return; }
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Windows job object ownership.");
+            return;
+        }
+
         using var fixture = new MediaProcessFixture();
         using var process = new Process { StartInfo = fixture.Tree() };
         Assert.True(process.Start());

@@ -5,29 +5,44 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <param name="maximumRead">The largest successful read, independently of the consumer's requested buffer.</param>
 /// <param name="failAfterBytes">Optional boundary after which a read throws an I/O failure.</param>
 /// <param name="readGate">Optional owned gate that pauses reads for source-replacement verification.</param>
-internal sealed class OriginalExportTestStream(byte[] bytes, int maximumRead = int.MaxValue,
-    int? failAfterBytes = null, Task? readGate = null) : Stream
+internal sealed class OriginalExportTestStream(
+    byte[] bytes,
+    int maximumRead = int.MaxValue,
+    int? failAfterBytes = null,
+    Task? readGate = null) : Stream
 {
     private int _position;
 
     /// <summary>Signals that the consumer has started an actual asynchronous read.</summary>
     internal TaskCompletionSource ReadStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
     /// <summary>The largest buffer requested by the consumer.</summary>
     internal int MaximumRequested { get; private set; }
+
     /// <summary>The number of asynchronous read calls.</summary>
     internal int ReadCalls { get; private set; }
+
     /// <summary>The number of explicit retirement calls.</summary>
     internal int Disposals { get; private set; }
+
     /// <summary>Whether read access remains available before retirement.</summary>
     public override bool CanRead => Disposals == 0;
+
     /// <summary>The fixture never provides seeking to its consumer.</summary>
     public override bool CanSeek => false;
+
     /// <summary>The fixture never accepts writes.</summary>
     public override bool CanWrite => false;
+
     /// <summary>The known source byte length.</summary>
     public override long Length => bytes.Length;
+
     /// <summary>The observable cursor; callers cannot reposition this nonseekable input.</summary>
-    public override long Position { get => _position; set => throw new NotSupportedException(); }
+    public override long Position
+    {
+        get => _position;
+        set => throw new NotSupportedException();
+    }
 
     /// <summary>Reads after an optional fixture gate, retaining cancellation and buffer-size observations.</summary>
     /// <param name="buffer">The caller-owned destination whose requested length is measured.</param>
@@ -48,7 +63,10 @@ internal sealed class OriginalExportTestStream(byte[] bytes, int maximumRead = i
     /// <param name="offset">The first destination byte.</param>
     /// <param name="count">The requested maximum byte count.</param>
     /// <returns>The actual short-read count.</returns>
-    public override int Read(byte[] buffer, int offset, int count) => ReadCore(buffer.AsSpan(offset, count));
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        return ReadCore(buffer.AsSpan(offset, count));
+    }
 
     /// <summary>Copies one bounded segment or raises the requested synthetic source failure.</summary>
     /// <param name="buffer">The caller-owned destination span.</param>
@@ -72,18 +90,33 @@ internal sealed class OriginalExportTestStream(byte[] bytes, int maximumRead = i
     }
 
     /// <summary>Rejects flushing because the fixture is a read-only source.</summary>
-    public override void Flush() => throw new NotSupportedException();
+    public override void Flush()
+    {
+        throw new NotSupportedException();
+    }
+
     /// <summary>Rejects seeking so export cannot depend on a rewindable source.</summary>
     /// <param name="offset">Unused requested displacement.</param>
     /// <param name="origin">Unused origin of the requested displacement.</param>
     /// <returns>No position; this fixture always throws.</returns>
-    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+    public override long Seek(long offset, SeekOrigin origin)
+    {
+        throw new NotSupportedException();
+    }
+
     /// <summary>Rejects changing the source length.</summary>
     /// <param name="value">Unused proposed source length.</param>
-    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException();
+    }
+
     /// <summary>Rejects writes to original source bytes.</summary>
     /// <param name="buffer">Unused input array.</param>
     /// <param name="offset">Unused input offset.</param>
     /// <param name="count">Unused byte count.</param>
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException();
+    }
 }

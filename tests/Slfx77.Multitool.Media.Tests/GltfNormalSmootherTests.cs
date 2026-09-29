@@ -103,20 +103,26 @@ public sealed class GltfNormalSmootherTests
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
         var model = ModelRoot.CreateModel();
-        var emptyError = Assert.Throws<OperationCanceledException>(() => GltfNormalSmoother.SmoothNormals(model, cancellation.Token));
+        var emptyError =
+            Assert.Throws<OperationCanceledException>(() =>
+                GltfNormalSmoother.SmoothNormals(model, cancellation.Token));
         Assert.Equal(cancellation.Token, emptyError.CancellationToken);
-        var primitive = AddPrimitive(model, model.CreateMesh(), [Vector3.Zero, Vector3.Zero], [Vector3.UnitX, Vector3.UnitY]);
+        var primitive = AddPrimitive(model, model.CreateMesh(), [Vector3.Zero, Vector3.Zero],
+            [Vector3.UnitX, Vector3.UnitY]);
         var before = Bytes(primitive.GetVertexAccessor("NORMAL"));
 
-        var error = Assert.Throws<OperationCanceledException>(() => GltfNormalSmoother.SmoothNormals(model, cancellation.Token));
+        var error = Assert.Throws<OperationCanceledException>(() =>
+            GltfNormalSmoother.SmoothNormals(model, cancellation.Token));
 
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Equal(before, Bytes(primitive.GetVertexAccessor("NORMAL")));
     }
 
     /// <summary>Creates independent float accessors without passing through the Shared scene builder or smoother.</summary>
-    /// <param name="model">Owner of the accessor buffers.</param><param name="mesh">Owner of the new primitive.</param>
-    /// <param name="positions">Authored coordinates.</param><param name="normals">Authored directions.</param>
+    /// <param name="model">Owner of the accessor buffers.</param>
+    /// <param name="mesh">Owner of the new primitive.</param>
+    /// <param name="positions">Authored coordinates.</param>
+    /// <param name="normals">Authored directions.</param>
     /// <returns>The primitive retaining those exact authored accessor bytes.</returns>
     private static MeshPrimitive AddPrimitive(ModelRoot model, Mesh mesh, Vector3[] positions, Vector3[] normals)
     {
@@ -128,8 +134,10 @@ public sealed class GltfNormalSmootherTests
 
     /// <summary>Copies a vector array into a writable float accessor with independent source-buffer ownership.</summary>
     /// <typeparam name="T">A packed vector type matching the selected dimensions.</typeparam>
-    /// <param name="model">Owner of the accessor.</param><param name="values">Exact authored values.</param>
-    /// <param name="dimensions">Number of float components in each vector.</param><returns>The created accessor.</returns>
+    /// <param name="model">Owner of the accessor.</param>
+    /// <param name="values">Exact authored values.</param>
+    /// <param name="dimensions">Number of float components in each vector.</param>
+    /// <returns>The created accessor.</returns>
     private static Accessor Attribute<T>(ModelRoot model, T[] values, DimensionType dimensions) where T : unmanaged
     {
         var accessor = model.CreateAccessor();
@@ -140,10 +148,18 @@ public sealed class GltfNormalSmootherTests
     }
 
     /// <summary>Snapshots the complete independently owned buffer behind one fixture accessor.</summary>
-    /// <param name="accessor">Accessor whose fixture uses a separate buffer view.</param><returns>An owned byte copy.</returns>
-    private static byte[] Bytes(Accessor accessor) => accessor.SourceBufferView.Content.ToArray();
+    /// <param name="accessor">Accessor whose fixture uses a separate buffer view.</param>
+    /// <returns>An owned byte copy.</returns>
+    private static byte[] Bytes(Accessor accessor)
+    {
+        return accessor.SourceBufferView.Content.ToArray();
+    }
 
     /// <summary>Checks the expected unit direction to a tolerance tighter than glTF's normal admission tolerance.</summary>
-    /// <param name="expected">Independently calculated direction.</param><param name="actual">Mutated accessor value.</param>
-    private static void Near(Vector3 expected, Vector3 actual) => Assert.InRange(Vector3.Distance(expected, actual), 0, 0.000001f);
+    /// <param name="expected">Independently calculated direction.</param>
+    /// <param name="actual">Mutated accessor value.</param>
+    private static void Near(Vector3 expected, Vector3 actual)
+    {
+        Assert.InRange(Vector3.Distance(expected, actual), 0, 0.000001f);
+    }
 }

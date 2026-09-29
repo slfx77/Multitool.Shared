@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -10,8 +11,10 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Checks route-specific image interpretation and honest fidelity rows without launching Blender.</summary>
 public sealed class BlendAdmissionPremultipliedTexelTests
 {
-    /// <summary>The portable base sample alone uses PREMUL; tests, equations, and disabled or absent blends preserve
-    /// stored channels. Unsupported equations retain their existing portable fallback.</summary>
+    /// <summary>
+    ///     The portable base sample alone uses PREMUL; tests, equations, and disabled or absent blends preserve
+    ///     stored channels. Unsupported equations retain their existing portable fallback.
+    /// </summary>
     /// <param name="kind">The material's route fixture.</param>
     /// <param name="premultiplied">Whether the base sample must use PREMUL.</param>
     [Theory]
@@ -30,12 +33,14 @@ public sealed class BlendAdmissionPremultipliedTexelTests
     public async Task BaseColorRowReportsItsDrawnRoute(string kind, bool premultiplied)
     {
         using var tree = new BlendTestTree();
-        var plan = await BlendTestWriter.PlanAsync(tree, Document(Material(kind), Png(SceneAlphaMeaning.Premultiplied)));
+        var plan = await BlendTestWriter.PlanAsync(tree,
+            Document(Material(kind), Png(SceneAlphaMeaning.Premultiplied)));
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "textures/baseColor");
 
         BlendFidelityRows.Expect(row, premultiplied ? ModelFidelityOutcome.Degraded : ModelFidelityOutcome.Exact,
             premultiplied ? BlendReasonCodes.TexturePremultipliedPortable : BlendReasonCodes.TextureSlot);
-        Assert.Contains(premultiplied ? "Loaded PREMUL" : "Loaded CHANNEL_PACKED", row.Description, StringComparison.Ordinal);
+        Assert.Contains(premultiplied ? "Loaded PREMUL" : "Loaded CHANNEL_PACKED", row.Description,
+            StringComparison.Ordinal);
         if (premultiplied)
         {
             Assert.NotNull(row.Bounds);
@@ -49,8 +54,10 @@ public sealed class BlendAdmissionPremultipliedTexelTests
         else Assert.Null(row.Bounds);
     }
 
-    /// <summary>One image may supply both PREMUL base color and independent color/data slots; admission classifies each
-    /// use without globally changing that source image's interpretation.</summary>
+    /// <summary>
+    ///     One image may supply both PREMUL base color and independent color/data slots; admission classifies each
+    ///     use without globally changing that source image's interpretation.
+    /// </summary>
     [Fact]
     public async Task SharedImageKeepsNonBaseAndDataSamplesPacked()
     {
@@ -68,16 +75,18 @@ public sealed class BlendAdmissionPremultipliedTexelTests
         var plan = await BlendTestWriter.PlanAsync(tree, Document(material, Png(SceneAlphaMeaning.Premultiplied)));
         BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "textures/baseColor"),
             ModelFidelityOutcome.Degraded, BlendReasonCodes.TexturePremultipliedPortable);
-        foreach (var slot in new[] { "emissive", "specularColor", "normal", "metallicRoughness", "specular", "occlusion" })
+        foreach (var slot in new[]
+                     { "emissive", "specularColor", "normal", "metallicRoughness", "specular", "occlusion" })
         {
             var row = Assert.Single(plan.Fidelity.Rows, row => row.Target == BlendFidelityRows.Material() &&
-                row.FeatureId == "textures/" + slot);
+                                                               row.FeatureId == "textures/" + slot);
             BlendFidelityRows.Expect(row, ModelFidelityOutcome.Exact, BlendReasonCodes.TextureSlot);
             Assert.Contains("Loaded CHANNEL_PACKED", row.Description, StringComparison.Ordinal);
         }
+
         Assert.Equal(BlendPremultipliedTexels.ChannelPacked, BlendPremultipliedTexels.Mode(
             Png(SceneAlphaMeaning.Premultiplied), BlenderPackageImagePacking.Original,
-            BlendImageAlphaRoute.PortableBlend, portableBase: true, nonColor: true));
+            BlendImageAlphaRoute.PortableBlend, true, true));
     }
 
     /// <summary>Only an explicit declaration of associated alpha can select PREMUL.</summary>
@@ -115,7 +124,8 @@ public sealed class BlendAdmissionPremultipliedTexelTests
         Assert.Equal(derived ? BlendReasonCodes.ImageDerived : BlendReasonCodes.ImageStandardPayload,
             BlendFidelityRows.Single(plan, BlendFidelityRows.Image(), "packing").ReasonCode);
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "textures/baseColor");
-        Assert.Contains(payloadPremultiplied ? "Loaded PREMUL" : "Loaded CHANNEL_PACKED", row.Description, StringComparison.Ordinal);
+        Assert.Contains(payloadPremultiplied ? "Loaded PREMUL" : "Loaded CHANNEL_PACKED", row.Description,
+            StringComparison.Ordinal);
         Assert.Equal(payloadPremultiplied ? ModelFidelityOutcome.Degraded : ModelFidelityOutcome.Exact, row.Outcome);
     }
 
@@ -124,7 +134,8 @@ public sealed class BlendAdmissionPremultipliedTexelTests
     public async Task MissingAndLegacyImagesNeverClaimPremultipliedLoading()
     {
         using var tree = new BlendTestTree();
-        var plan = await BlendTestWriter.PlanAsync(tree, Document(Material("portable-blend"), BlendTestScenes.MissingImage("absent")));
+        var plan = await BlendTestWriter.PlanAsync(tree,
+            Document(Material("portable-blend"), BlendTestScenes.MissingImage("absent")));
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "textures/baseColor");
         Assert.Contains("no datablock loads", row.Description, StringComparison.Ordinal);
         Assert.DoesNotContain("Loaded PREMUL", row.Description, StringComparison.Ordinal);
@@ -132,8 +143,10 @@ public sealed class BlendAdmissionPremultipliedTexelTests
         Assert.False(BlendPremultipliedTexels.DeclaresPremultiplied(legacy, BlenderPackageImagePacking.LegacyPng));
     }
 
-    /// <summary>Explicit layer algebra reads stored channels even on base-color roles. Modulation, replacement,
-    /// cross-channel alpha, constants and scales cannot establish a portable-only sample use from the role.</summary>
+    /// <summary>
+    ///     Explicit layer algebra reads stored channels even on base-color roles. Modulation, replacement,
+    ///     cross-channel alpha, constants and scales cannot establish a portable-only sample use from the role.
+    /// </summary>
     /// <param name="kind">The explicit layer algebra.</param>
     [Theory]
     [InlineData("replace")]
@@ -145,7 +158,8 @@ public sealed class BlendAdmissionPremultipliedTexelTests
     {
         using var tree = new BlendTestTree();
         var equation = kind == "modulate"
-            ? new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero)
+            ? new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
+                SceneBlendTerm.Zero)
             : new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero);
         var swizzle = kind switch
         {
@@ -156,93 +170,115 @@ public sealed class BlendAdmissionPremultipliedTexelTests
             _ => SceneTextureSwizzle.Identity
         };
         var layer = new SceneTextureLayer(SceneTextureLayerRole.BaseColor, Binding(), swizzle, equation, equation,
-            kind == "scaled" ? new Vector4(2, 2, 2, .5f) : Vector4.One, Vector4.One, clampResult: kind == "scaled");
+            kind == "scaled" ? new Vector4(2, 2, 2, .5f) : Vector4.One, Vector4.One, kind == "scaled");
         var source = new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert, [layer]);
-        var material = SceneMaterial.FromSource("layered", source, new SceneRenderState(blend: Over(true)));
+        var material = SceneMaterial.FromSource("layered", source, new SceneRenderState(Over(true)));
         var plan = await BlendTestWriter.PlanAsync(tree, Document(material, Png(SceneAlphaMeaning.Premultiplied)));
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "layers/0");
         BlendFidelityRows.Expect(row, ModelFidelityOutcome.Exact, BlendReasonCodes.LayerBaseColor);
-        Assert.Contains("Loaded CHANNEL_PACKED: explicit layer swizzles and color/alpha equations", row.Description, StringComparison.Ordinal);
+        Assert.Contains("Loaded CHANNEL_PACKED: explicit layer swizzles and color/alpha equations", row.Description,
+            StringComparison.Ordinal);
         Assert.DoesNotContain("Loaded PREMUL", row.Description, StringComparison.Ordinal);
 
         // Hand-authored manifests may retain a portable alpha mode beside source layers. The route helper still
         // refuses portable-only image interpretation even before structural source-summary validation.
-        var portable = new SceneMaterial("layered portable", Vector4.One, Binding(), SceneAlphaMode.Blend) { Source = source };
+        var portable = new SceneMaterial("layered portable", Vector4.One, Binding(), SceneAlphaMode.Blend)
+            { Source = source };
         var route = BlendPremultipliedTexels.Route(portable);
         Assert.NotEqual(BlendImageAlphaRoute.PortableBlend, route);
         Assert.Equal(BlendPremultipliedTexels.ChannelPacked, BlendPremultipliedTexels.Mode(
-            Png(SceneAlphaMeaning.Premultiplied), BlenderPackageImagePacking.Original, route, portableBase: true));
+            Png(SceneAlphaMeaning.Premultiplied), BlenderPackageImagePacking.Original, route, true));
     }
 
     /// <summary>One quad, one material, one image and one repeat sampler.</summary>
-    private static ModelDocument Document(SceneMaterial material, SceneImage image) =>
-        BlendTestScenes.Single(BlendTestScenes.Quad(materialIndex: 0), materials: [material], images: [image],
+    private static ModelDocument Document(SceneMaterial material, SceneImage image)
+    {
+        return BlendTestScenes.Single(BlendTestScenes.Quad(materialIndex: 0), materials: [material], images: [image],
             samplers: [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
+    }
 
     /// <summary>The first image through the first sampler.</summary>
-    private static SceneTextureBinding Binding() => new(0, 0);
+    private static SceneTextureBinding Binding()
+    {
+        return new SceneTextureBinding(0, 0);
+    }
 
     /// <summary>A synthetic PNG with an explicit alpha declaration; pixels are retained unchanged.</summary>
-    private static SceneImage Png(SceneAlphaMeaning meaning) => new("declared", new SceneImageSource("png",
-        new SceneTextureDescriptor(1, 1, alphaMeaning: meaning), new SceneImagePayload("png", BlendTestPng.Create(200, 120, 40)),
-        origin: SceneImageOrigin.SourceReference));
+    private static SceneImage Png(SceneAlphaMeaning meaning)
+    {
+        return new SceneImage("declared", new SceneImageSource("png",
+            new SceneTextureDescriptor(1, 1, alphaMeaning: meaning),
+            new SceneImagePayload("png", BlendTestPng.Create(200, 120, 40)),
+            origin: SceneImageOrigin.SourceReference));
+    }
 
     /// <summary>Uses the retained synthetic DDX/DDS fixture or a produced PNG to distinguish original and stored declarations.</summary>
-    private static SceneImage RepackedImage(SceneAlphaMeaning sourceMeaning, SceneAlphaMeaning payloadMeaning, bool derived)
+    private static SceneImage RepackedImage(SceneAlphaMeaning sourceMeaning, SceneAlphaMeaning payloadMeaning,
+        bool derived)
     {
         var sourceDescriptor = new SceneTextureDescriptor(1, 1, alphaMeaning: sourceMeaning);
         var descriptor = new SceneTextureDescriptor(1, 1, alphaMeaning: payloadMeaning);
         if (derived)
             return new SceneImage("produced", new SceneImageSource("ddx", sourceDescriptor, null,
-                derivation: new SceneImageDerivation("fixture", [], payload: new SceneImagePayload("png", BlendTestPng.Create(200, 120, 40)),
+                derivation: new SceneImageDerivation("fixture", [],
+                    payload: new SceneImagePayload("png", BlendTestPng.Create(200, 120, 40)),
                     descriptor: descriptor), origin: SceneImageOrigin.Derived));
         var original = BlendTestScenes.DdxStandardImage("ddx").Source!;
         return new SceneImage("standard", new SceneImageSource("ddx", sourceDescriptor, original.Original,
             standardPayload: new SceneStandardImagePayload(original.StandardPayload!.Payload, descriptor,
-                "Synthetic descriptor precedence fixture.", "Retained DDX/DDS test bytes."), origin: SceneImageOrigin.SourceReference));
+                "Synthetic descriptor precedence fixture.", "Retained DDX/DDS test bytes."),
+            origin: SceneImageOrigin.SourceReference));
     }
 
     /// <summary>Builds a material whose actual blend or test behavior discriminates the image-loading routes.</summary>
-    private static SceneMaterial Material(string kind) => kind switch
+    private static SceneMaterial Material(string kind)
     {
-        "portable-blend" => new(kind, Vector4.One, Binding(), SceneAlphaMode.Blend),
-        "portable-additive" => new(kind, Vector4.One, Binding(), SceneAlphaMode.Additive),
-        "portable-blend-alpha-test" => new(kind, Vector4.One, Binding(), SceneAlphaMode.Blend)
-            { RenderState = new SceneRenderState(alphaTest: Test(true)) },
-        "portable-additive-alpha-test" => new(kind, Vector4.One, Binding(), SceneAlphaMode.Additive)
-            { RenderState = new SceneRenderState(alphaTest: Test(true)) },
-        "disabled-alpha-test" => new(kind, Vector4.One, Binding(), SceneAlphaMode.Blend)
-            { RenderState = new SceneRenderState(alphaTest: Test(false)) },
-        "portable-mask" => new(kind, Vector4.One, Binding(), SceneAlphaMode.Mask),
-        "opaque" => new(kind, Vector4.One, Binding()),
-        "alpha-test" => new(kind, Vector4.One, Binding()) { RenderState = new SceneRenderState(alphaTest: Test(true)) },
-        "render-state-over" => new(kind, Vector4.One, Binding(), SceneAlphaMode.Blend)
-            { RenderState = new SceneRenderState(blend: Over(true)) },
-        "render-state-disabled" => new(kind, Vector4.One, Binding(), SceneAlphaMode.Blend)
-            { RenderState = new SceneRenderState(blend: Over(false)) },
-        "render-state-max" => new(kind, Vector4.One, Binding(), SceneAlphaMode.Blend)
+        return kind switch
         {
-            RenderState = new SceneRenderState(blend: new SceneBlendState(
-                new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.One, SceneBlendOperation.Max),
-                new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.One, SceneBlendOperation.Max)))
-        },
-        "render-state-destination-alpha" => new(kind, Vector4.One, Binding(), SceneAlphaMode.Blend)
-        {
-            RenderState = new SceneRenderState(blend: new SceneBlendState(
-                new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.SourceAlpha),
-                    new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationAlpha)),
-                new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero)))
-        },
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown route fixture.")
-    };
+            "portable-blend" => new SceneMaterial(kind, Vector4.One, Binding(), SceneAlphaMode.Blend),
+            "portable-additive" => new SceneMaterial(kind, Vector4.One, Binding(), SceneAlphaMode.Additive),
+            "portable-blend-alpha-test" => new SceneMaterial(kind, Vector4.One, Binding(), SceneAlphaMode.Blend)
+                { RenderState = new SceneRenderState(alphaTest: Test(true)) },
+            "portable-additive-alpha-test" => new SceneMaterial(kind, Vector4.One, Binding(), SceneAlphaMode.Additive)
+                { RenderState = new SceneRenderState(alphaTest: Test(true)) },
+            "disabled-alpha-test" => new SceneMaterial(kind, Vector4.One, Binding(), SceneAlphaMode.Blend)
+                { RenderState = new SceneRenderState(alphaTest: Test(false)) },
+            "portable-mask" => new SceneMaterial(kind, Vector4.One, Binding(), SceneAlphaMode.Mask),
+            "opaque" => new SceneMaterial(kind, Vector4.One, Binding()),
+            "alpha-test" => new SceneMaterial(kind, Vector4.One, Binding())
+                { RenderState = new SceneRenderState(alphaTest: Test(true)) },
+            "render-state-over" => new SceneMaterial(kind, Vector4.One, Binding(), SceneAlphaMode.Blend)
+                { RenderState = new SceneRenderState(Over(true)) },
+            "render-state-disabled" => new SceneMaterial(kind, Vector4.One, Binding(), SceneAlphaMode.Blend)
+                { RenderState = new SceneRenderState(Over(false)) },
+            "render-state-max" => new SceneMaterial(kind, Vector4.One, Binding(), SceneAlphaMode.Blend)
+            {
+                RenderState = new SceneRenderState(new SceneBlendState(
+                    new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.One, SceneBlendOperation.Max),
+                    new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.One, SceneBlendOperation.Max)))
+            },
+            "render-state-destination-alpha" => new SceneMaterial(kind, Vector4.One, Binding(), SceneAlphaMode.Blend)
+            {
+                RenderState = new SceneRenderState(new SceneBlendState(
+                    new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.SourceAlpha),
+                        new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationAlpha)),
+                    new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero)))
+            },
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown route fixture.")
+        };
+    }
 
     /// <summary>A retained threshold with controllable enablement.</summary>
-    private static SceneAlphaTest Test(bool enabled) => new(SceneCompareFunction.GreaterEqual, .5, 128, enabled);
+    private static SceneAlphaTest Test(bool enabled)
+    {
+        return new SceneAlphaTest(SceneCompareFunction.GreaterEqual, .5, 128, enabled);
+    }
 
     /// <summary>The source-alpha over equation with controllable enablement.</summary>
     private static SceneBlendState Over(bool enabled)
     {
-        var equation = new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.SourceAlpha),
+        var equation = new SceneBlendEquation(
+            new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.SourceAlpha),
             new SceneBlendTerm(Vector4.One, -Vector4.One, SceneBlendInput.SourceAlpha));
         return new SceneBlendState(equation, equation, enabled);
     }

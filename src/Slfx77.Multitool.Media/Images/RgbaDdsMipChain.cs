@@ -10,8 +10,10 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Preserves authored straight RGBA8 or RGBA16 mip pixels in tightly packed two-dimensional DDS images.</summary>
-/// <remarks>No filtering, color conversion, compression, array interpretation or game-specific normal reconstruction occurs.
-/// DX10 UNORM and SRGB retain identical encoded bytes; glTF material roles determine color or data interpretation.</remarks>
+/// <remarks>
+///     No filtering, color conversion, compression, array interpretation or game-specific normal reconstruction occurs.
+///     DX10 UNORM and SRGB retain identical encoded bytes; glTF material roles determine color or data interpretation.
+/// </remarks>
 internal static class RgbaDdsMipChain
 {
     private const uint Magic = 0x20534444;
@@ -56,6 +58,7 @@ internal static class RgbaDdsMipChain
                 throw new InvalidDataException("Authored PNG mip dimensions do not match the DDS chain.");
             wide |= dimensions.Depth == 16;
         }
+
         var pixelBytes = wide ? 8 : 4;
         var headerBytes = wide ? 148 : HeaderBytes;
         var payload = PayloadBytes(width, height, count, pixelBytes);
@@ -76,6 +79,7 @@ internal static class RgbaDdsMipChain
             width = Math.Max(1, width / 2);
             height = Math.Max(1, height / 2);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return output;
     }
@@ -89,7 +93,10 @@ internal static class RgbaDdsMipChain
     /// <param name="cancellationToken">Cancellation between and during PNG encodes.</param>
     /// <returns>One owned image with authored lower levels; absent lower levels are not generated.</returns>
     /// <exception cref="InvalidDataException">Framing, dimensions, pitch, mip count or exact payload length are invalid.</exception>
-    /// <exception cref="NotSupportedException">Compression, pixel masks, arrays, cubes, volumes or alpha interpretation are unsupported.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     Compression, pixel masks, arrays, cubes, volumes or alpha interpretation are
+    ///     unsupported.
+    /// </exception>
     internal static SceneImage Decode(ReadOnlyMemory<byte> source, string name, string? extrasJson,
         long maximumPixels, Action<long> reserveBytes, CancellationToken cancellationToken)
     {
@@ -119,6 +126,7 @@ internal static class RgbaDdsMipChain
             width = Math.Max(1, width / 2);
             height = Math.Max(1, height / 2);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneImage(name, top!, extrasJson, levels);
     }
@@ -141,7 +149,8 @@ internal static class RgbaDdsMipChain
         if ((flags & 0x800000) != 0 || Read(source, 24) > 1 || Read(source, 112) != 0)
             throw new NotSupportedException("DDS cubes, volumes and non-two-dimensional surfaces are not supported.");
         if ((flags & 0x80000) != 0)
-            throw new NotSupportedException("DDS linear-size compression flags cannot describe canonical tight RGBA rows.");
+            throw new NotSupportedException(
+                "DDS linear-size compression flags cannot describe canonical tight RGBA rows.");
         var countField = Read(source, 28);
         var count = countField == 0 ? 1 : checked((int)countField);
         if (count > 1 && (flags & 0x20000) == 0)
@@ -152,30 +161,36 @@ internal static class RgbaDdsMipChain
         if ((pixelFlags & 4) != 0)
         {
             if (pixelFlags != 4)
-                throw new NotSupportedException("DDS DX10 pixel flags cannot combine FourCC with a legacy pixel layout.");
+                throw new NotSupportedException(
+                    "DDS DX10 pixel flags cannot combine FourCC with a legacy pixel layout.");
             if (Read(source, 84) != Dx10)
                 throw new NotSupportedException("Compressed and non-RGBA DDS formats require a separate decoder.");
             if (source.Length < 148) throw new InvalidDataException("DDS DX10 header is truncated.");
             var format = Read(source, 128);
             if (format is not (11 or 28 or 29))
-                throw new NotSupportedException("Only DX10 R16G16B16A16 UNORM or R8G8B8A8 UNORM/SRGB pixels are supported.");
+                throw new NotSupportedException(
+                    "Only DX10 R16G16B16A16 UNORM or R8G8B8A8 UNORM/SRGB pixels are supported.");
             pixelBytes = format == 11 ? 8 : 4;
             if (Read(source, 132) != 3 || Read(source, 136) != 0 || Read(source, 140) != 1)
-                throw new NotSupportedException("DDS DX10 arrays, cubes and non-two-dimensional resources are not supported.");
+                throw new NotSupportedException(
+                    "DDS DX10 arrays, cubes and non-two-dimensional resources are not supported.");
             if (Read(source, 144) > 1)
-                throw new NotSupportedException("DDS premultiplied, opaque or custom alpha modes require explicit conversion.");
+                throw new NotSupportedException(
+                    "DDS premultiplied, opaque or custom alpha modes require explicit conversion.");
             offset = 148;
         }
         else if (pixelFlags != 0x41 || Read(source, 88) != 32 || Read(source, 92) != 0xff ||
-            Read(source, 96) != 0xff00 || Read(source, 100) != 0xff0000 || Read(source, 104) != 0xff000000)
+                 Read(source, 96) != 0xff00 || Read(source, 100) != 0xff0000 || Read(source, 104) != 0xff000000)
             throw new NotSupportedException("Only straight RGBA8 DDS pixel masks are supported.");
+
         if ((flags & 8) != 0 && Read(source, 20) != checked((long)width * pixelBytes))
             throw new NotSupportedException("DDS RGBA rows must be tightly packed without padding.");
         return (width, height, count, offset, pixelBytes);
     }
 
     /// <summary>Checks mip-count progression before any loop whose length depends on source metadata.</summary>
-    /// <param name="width">The positive base width.</param><param name="height">The positive base height.</param>
+    /// <param name="width">The positive base width.</param>
+    /// <param name="height">The positive base height.</param>
     /// <param name="count">The authored level count, including the base.</param>
     /// <param name="pixelBytes">Four for RGBA8 or eight for RGBA16.</param>
     /// <returns>The exact tight payload summed over the authored chain.</returns>
@@ -183,7 +198,8 @@ internal static class RgbaDdsMipChain
     /// <exception cref="OverflowException">Byte accounting exceeds signed 64-bit storage.</exception>
     private static long PayloadBytes(int width, int height, int count, int pixelBytes)
     {
-        if (count is < 1 or > 31) throw new InvalidDataException("DDS mip count exceeds a two-dimensional integer-sized chain.");
+        if (count is < 1 or > 31)
+            throw new InvalidDataException("DDS mip count exceeds a two-dimensional integer-sized chain.");
         long bytes = 0;
         for (var level = 0; level < count; level++)
         {
@@ -193,6 +209,7 @@ internal static class RgbaDdsMipChain
             width = Math.Max(1, width / 2);
             height = Math.Max(1, height / 2);
         }
+
         return bytes;
     }
 
@@ -223,21 +240,24 @@ internal static class RgbaDdsMipChain
     }
 
     /// <summary>Decodes one admitted PNG and copies complete RGBA rows with bounded cancellation intervals.</summary>
-    /// <param name="encoded">The complete admitted PNG.</param><param name="destination">The owned DDS output.</param>
+    /// <param name="encoded">The complete admitted PNG.</param>
+    /// <param name="destination">The owned DDS output.</param>
     /// <param name="offset">The current mip's destination byte offset.</param>
-    /// <param name="width">The admitted mip width.</param><param name="height">The admitted mip height.</param>
+    /// <param name="width">The admitted mip width.</param>
+    /// <param name="height">The admitted mip height.</param>
     /// <param name="cancellationToken">Cancellation during decoding and bounded row copying.</param>
     /// <exception cref="InvalidDataException">Decoded dimensions disagree with the admitted header.</exception>
     /// <exception cref="NotSupportedException">The source contains multiple animation frames.</exception>
     private static void CopyPngPixels(byte[] encoded, byte[] destination, int offset, int width, int height,
         CancellationToken cancellationToken)
     {
-        using var stream = new MemoryStream(encoded, writable: false);
+        using var stream = new MemoryStream(encoded, false);
         using var image = Image.LoadAsync<Rgba32>(new DecoderOptions { SkipMetadata = true, MaxFrames = 2 },
             stream, cancellationToken).GetAwaiter().GetResult();
         if (image.Width != width || image.Height != height)
             throw new InvalidDataException("Decoded PNG dimensions differ from the admitted image header.");
-        if (image.Frames.Count != 1) throw new NotSupportedException("Animated PNGs cannot represent one authored DDS mip level.");
+        if (image.Frames.Count != 1)
+            throw new NotSupportedException("Animated PNGs cannot represent one authored DDS mip level.");
         image.ProcessPixelRows(accessor =>
         {
             for (var y = 0; y < height; y++)
@@ -253,10 +273,15 @@ internal static class RgbaDdsMipChain
         });
     }
 
-    /// <summary>Copies exact sixteen-bit channels, expanding lower-precision samples without intermediate RGB or alpha conversion.</summary>
+    /// <summary>
+    ///     Copies exact sixteen-bit channels, expanding lower-precision samples without intermediate RGB or alpha
+    ///     conversion.
+    /// </summary>
     /// <param name="encoded">The admitted PNG whose stored samples determine all output channels.</param>
-    /// <param name="destination">The preallocated DDS output.</param><param name="offset">The admitted level offset.</param>
-    /// <param name="width">The admitted level width.</param><param name="height">The admitted level height.</param>
+    /// <param name="destination">The preallocated DDS output.</param>
+    /// <param name="offset">The admitted level offset.</param>
+    /// <param name="width">The admitted level width.</param>
+    /// <param name="height">The admitted level height.</param>
     /// <param name="cancellationToken">Cancellation during borrowed encoded reads and each group of 128 output pixels.</param>
     /// <exception cref="InvalidDataException">Decoded dimensions differ from the admitted source.</exception>
     /// <exception cref="NotSupportedException">The PNG contains multiple animation frames.</exception>
@@ -271,13 +296,14 @@ internal static class RgbaDdsMipChain
             AllocationLimitMegabytes = Math.Max(4, (int)(((long)width * height * 8 + 1048575) / 1048576)),
             MaximumPoolSizeMegabytes = 0
         });
-        using var stream = new MemoryStream(encoded, writable: false);
+        using var stream = new MemoryStream(encoded, false);
         using var borrowed = new ImageFramePrefixStream(stream, 0, null, cancellationToken);
         using var image = Image.Load<Rgba64>(new DecoderOptions
             { Configuration = configuration, SkipMetadata = true, MaxFrames = 2 }, borrowed);
         if (image.Width != width || image.Height != height)
             throw new InvalidDataException("Decoded PNG dimensions differ from the admitted image header.");
-        if (image.Frames.Count != 1) throw new NotSupportedException("Animated PNGs cannot represent one authored DDS mip level.");
+        if (image.Frames.Count != 1)
+            throw new NotSupportedException("Animated PNGs cannot represent one authored DDS mip level.");
         image.ProcessPixelRows(accessor =>
         {
             for (var y = 0; y < height; y++)
@@ -293,7 +319,9 @@ internal static class RgbaDdsMipChain
                     BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(x * 8 + 2, 2), pixel.G);
                     BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(x * 8 + 4, 2), pixel.B);
                     var alpha = transparent is { } marker
-                        ? pixel.R == marker.Red && pixel.G == marker.Green && pixel.B == marker.Blue ? (ushort)0 : ushort.MaxValue
+                        ? pixel.R == marker.Red && pixel.G == marker.Green && pixel.B == marker.Blue
+                            ? (ushort)0
+                            : ushort.MaxValue
                         : pixel.A;
                     BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(x * 8 + 6, 2), alpha);
                 }
@@ -301,14 +329,19 @@ internal static class RgbaDdsMipChain
         });
     }
 
-    /// <summary>Reads original sixteen-bit grayscale or RGB transparency markers without relying on decoder marker interpretation.</summary>
+    /// <summary>
+    ///     Reads original sixteen-bit grayscale or RGB transparency markers without relying on decoder marker
+    ///     interpretation.
+    /// </summary>
     /// <param name="source">The bounded PNG whose header and sample layout were already inspected.</param>
     /// <param name="cancellationToken">Cancellation checked before each source-bounded chunk step.</param>
     /// <returns>The exact big-endian marker expanded to RGB, or null when no applicable tRNS chunk is present.</returns>
     /// <exception cref="InvalidDataException">Chunk bounds, marker size or duplicate transparency contradict the PNG layout.</exception>
     /// <exception cref="OperationCanceledException">The scan was canceled.</exception>
-    /// <remarks>The PNG decoder still owns pixel reconstruction and CRC validation. This scan only recovers
-    /// the original marker; replacing alpha never changes hidden RGB values or applies a color transfer function.</remarks>
+    /// <remarks>
+    ///     The PNG decoder still owns pixel reconstruction and CRC validation. This scan only recovers
+    ///     the original marker; replacing alpha never changes hidden RGB values or applies a color transfer function.
+    /// </remarks>
     private static (ushort Red, ushort Green, ushort Blue)? ReadTransparency16(ReadOnlySpan<byte> source,
         CancellationToken cancellationToken)
     {
@@ -321,7 +354,7 @@ internal static class RgbaDdsMipChain
             if (source.Length - offset < 12)
                 throw new InvalidDataException("The authored PNG has a truncated chunk before image data.");
             var length = BinaryPrimitives.ReadUInt32BigEndian(source[offset..]);
-            var end = checked((long)offset + length + 12);
+            var end = checked(offset + length + 12);
             if (end > source.Length)
                 throw new InvalidDataException("The authored PNG chunk exceeds its encoded extent.");
             var type = source.Slice(offset + 4, 4);
@@ -336,42 +369,67 @@ internal static class RgbaDdsMipChain
                 var blue = gray ? red : BinaryPrimitives.ReadUInt16BigEndian(source.Slice(offset + 12, 2));
                 transparent = (red, green, blue);
             }
+
             if (type.SequenceEqual("IEND"u8)) break;
             offset = checked((int)end);
         }
+
         throw new InvalidDataException("The authored PNG has no image-data chunk.");
     }
 
     /// <summary>Writes legacy RGBA8 masks or a straight-alpha DX10 RGBA16 profile with exact pitch and authored count.</summary>
     /// <param name="output">The newly zero-filled DDS storage.</param>
-    /// <param name="width">The base width.</param><param name="height">The base height.</param>
-    /// <param name="count">The authored mip count.</param><param name="wide">Whether channels require sixteen-bit DX10 storage.</param>
+    /// <param name="width">The base width.</param>
+    /// <param name="height">The base height.</param>
+    /// <param name="count">The authored mip count.</param>
+    /// <param name="wide">Whether channels require sixteen-bit DX10 storage.</param>
     private static void WriteHeader(Span<byte> output, int width, int height, int count, bool wide)
     {
-        Write(output, 0, Magic); Write(output, 4, 124);
+        Write(output, 0, Magic);
+        Write(output, 4, 124);
         Write(output, 8, count > 1 ? 0x2100fu : 0x100fu);
-        Write(output, 12, (uint)height); Write(output, 16, (uint)width); Write(output, 20, checked((uint)width * (wide ? 8u : 4u)));
-        Write(output, 28, (uint)count); Write(output, 76, 32);
+        Write(output, 12, (uint)height);
+        Write(output, 16, (uint)width);
+        Write(output, 20, checked((uint)width * (wide ? 8u : 4u)));
+        Write(output, 28, (uint)count);
+        Write(output, 76, 32);
         if (wide)
         {
-            Write(output, 80, 4); Write(output, 84, Dx10); Write(output, 128, 11);
-            Write(output, 132, 3); Write(output, 140, 1); Write(output, 144, 1);
+            Write(output, 80, 4);
+            Write(output, 84, Dx10);
+            Write(output, 128, 11);
+            Write(output, 132, 3);
+            Write(output, 140, 1);
+            Write(output, 144, 1);
         }
         else
         {
-            Write(output, 80, 0x41); Write(output, 88, 32);
-            Write(output, 92, 0xff); Write(output, 96, 0xff00); Write(output, 100, 0xff0000); Write(output, 104, 0xff000000);
+            Write(output, 80, 0x41);
+            Write(output, 88, 32);
+            Write(output, 92, 0xff);
+            Write(output, 96, 0xff00);
+            Write(output, 100, 0xff0000);
+            Write(output, 104, 0xff000000);
         }
+
         Write(output, 108, count > 1 ? 0x401008u : 0x1000u);
     }
 
     /// <summary>Reads one fixed little-endian DDS header field after framing admission.</summary>
-    /// <param name="source">The validated source header.</param><param name="offset">The field byte offset.</param>
+    /// <param name="source">The validated source header.</param>
+    /// <param name="offset">The field byte offset.</param>
     /// <returns>The unsigned little-endian field.</returns>
-    private static uint Read(ReadOnlySpan<byte> source, int offset) => BinaryPrimitives.ReadUInt32LittleEndian(source[offset..]);
+    private static uint Read(ReadOnlySpan<byte> source, int offset)
+    {
+        return BinaryPrimitives.ReadUInt32LittleEndian(source[offset..]);
+    }
 
     /// <summary>Writes one fixed little-endian DDS header field into newly owned storage.</summary>
-    /// <param name="destination">The owned DDS header.</param><param name="offset">The field byte offset.</param>
+    /// <param name="destination">The owned DDS header.</param>
+    /// <param name="offset">The field byte offset.</param>
     /// <param name="value">The exact unsigned field value.</param>
-    private static void Write(Span<byte> destination, int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(destination[offset..], value);
+    private static void Write(Span<byte> destination, int offset, uint value)
+    {
+        BinaryPrimitives.WriteUInt32LittleEndian(destination[offset..], value);
+    }
 }

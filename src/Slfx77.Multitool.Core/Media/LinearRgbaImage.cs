@@ -2,11 +2,11 @@ namespace Slfx77.Multitool.Core.Media;
 
 /// <summary>A tightly packed, top-left-origin image with straight-alpha, linear RGBA float32 pixels.</summary>
 /// <remarks>
-/// Each pixel occupies 16 bytes: four IEEE 754 binary32 channels in red, green, blue, alpha order,
-/// each stored little-endian. Color producers decode transfer functions before constructing this image;
-/// data textures keep their channel interpretation. Alpha is independent and is never premultiplied.
-/// The producer retains memory ownership and must keep the buffer alive and unchanged while consumers use it.
-/// This boundary checks the buffer dimensions, not individual channel values.
+///     Each pixel occupies 16 bytes: four IEEE 754 binary32 channels in red, green, blue, alpha order,
+///     each stored little-endian. Color producers decode transfer functions before constructing this image;
+///     data textures keep their channel interpretation. Alpha is independent and is never premultiplied.
+///     The producer retains memory ownership and must keep the buffer alive and unchanged while consumers use it.
+///     This boundary checks the buffer dimensions, not individual channel values.
 /// </remarks>
 public sealed class LinearRgbaImage
 {

@@ -8,8 +8,10 @@ internal sealed class ThumbnailOwnershipTestResource : IAsyncDisposable
 
     /// <summary>Creates a resource with a caller-controlled retirement boundary.</summary>
     /// <param name="release">The action invoked for every disposal attempt, without suppressing duplicate calls.</param>
-    public ThumbnailOwnershipTestResource(Func<ValueTask>? release = null) =>
+    public ThumbnailOwnershipTestResource(Func<ValueTask>? release = null)
+    {
         _release = release ?? (() => ValueTask.CompletedTask);
+    }
 
     /// <summary>Gets the number of attempted releases, including attempts that failed.</summary>
     public int Calls => Volatile.Read(ref _calls);

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Documents;
@@ -17,7 +18,8 @@ public sealed class ModelDocumentJsonDiagnosticTests
     {
         const string sourceText = "  if (x) { return \"{0}\"; }\r\n\t\u0000\n";
         var raw = DocumentText.Raw(sourceText);
-        var resource = DocumentText.Resource("missing.resource.key", raw, DocumentText.Resource("nested.key", " literal "));
+        var resource =
+            DocumentText.Resource("missing.resource.key", raw, DocumentText.Resource("nested.key", " literal "));
         using var json = Dump(DiagnosticDocument(raw, resource));
         var diagnostics = json.RootElement.GetProperty("document").GetProperty("diagnostics");
         Assert.Equal(2, diagnostics.GetArrayLength());
@@ -34,21 +36,25 @@ public sealed class ModelDocumentJsonDiagnosticTests
         Assert.Equal("documentText", arguments[0].GetProperty("type").GetString());
         Assert.Equal(sourceText, arguments[0].GetProperty("value").GetProperty("value").GetString());
         Assert.Equal("nested.key", arguments[1].GetProperty("value").GetProperty("value").GetString());
-        Assert.Equal(" literal ", arguments[1].GetProperty("value").GetProperty("arguments")[0].GetProperty("value").GetString());
+        Assert.Equal(" literal ",
+            arguments[1].GetProperty("value").GetProperty("arguments")[0].GetProperty("value").GetString());
     }
 
     /// <summary>Every admitted integer width, floating bit pattern and decimal scale has an exact typed encoding.</summary>
     [Fact]
     public void WritesTypedDiagnosticNumericArgumentsWithoutPrecisionLoss()
     {
-        object?[] values = [null, "literal", '\ud800', true, byte.MaxValue, sbyte.MinValue, short.MinValue,
+        object?[] values =
+        [
+            null, "literal", '\ud800', true, byte.MaxValue, sbyte.MinValue, short.MinValue,
             ushort.MaxValue, int.MinValue, uint.MaxValue, long.MinValue, ulong.MaxValue, Int128.MinValue,
             UInt128.MaxValue, (nint)(-42), (nuint)42,
-            BitConverter.Int16BitsToHalf(unchecked((short)0x7e35)),
+            BitConverter.Int16BitsToHalf(unchecked(0x7e35)),
             BitConverter.Int32BitsToSingle(unchecked((int)0xffc12345)),
-            BitConverter.Int64BitsToDouble(unchecked((long)0x7ff0000000000042)),
+            BitConverter.Int64BitsToDouble(unchecked(0x7ff0000000000042)),
             BitConverter.Int32BitsToSingle(int.MinValue), double.NegativeInfinity,
-            new decimal(0, 0, 0, true, 7), ScenePrimitivePurpose.Collision];
+            new decimal(0, 0, 0, true, 7), ScenePrimitivePurpose.Collision
+        ];
         using var json = Dump(DiagnosticDocument(DocumentText.Resource("types", values)));
         var arguments = json.RootElement.GetProperty("document").GetProperty("diagnostics")[0]
             .GetProperty("message").GetProperty("arguments");
@@ -82,7 +88,8 @@ public sealed class ModelDocumentJsonDiagnosticTests
         Scalar(arguments[21], "decimal", "0.0000000");
         Assert.Equal(new[] { 0, 0, 0, unchecked((int)0x80070000) }, Integers(arguments[21].GetProperty("bits")));
         Scalar(arguments[22], "enum", ((int)ScenePrimitivePurpose.Collision).ToString(CultureInfo.InvariantCulture));
-        Assert.Equal(typeof(ScenePrimitivePurpose).AssemblyQualifiedName, arguments[22].GetProperty("enumType").GetString());
+        Assert.Equal(typeof(ScenePrimitivePurpose).AssemblyQualifiedName,
+            arguments[22].GetProperty("enumType").GetString());
         Assert.Equal("System.Int32", arguments[22].GetProperty("underlyingType").GetString());
     }
 
@@ -96,13 +103,15 @@ public sealed class ModelDocumentJsonDiagnosticTests
         var time = new TimeOnly(863999999999);
         var span = TimeSpan.FromTicks(long.MinValue + 1);
         var guid = Guid.Parse("01234567-89ab-cdef-0123-456789abcdef");
-        using var json = Dump(DiagnosticDocument(DocumentText.Resource("dates", dateTime, offset, date, time, span, guid)));
+        using var json =
+            Dump(DiagnosticDocument(DocumentText.Resource("dates", dateTime, offset, date, time, span, guid)));
         var arguments = json.RootElement.GetProperty("document").GetProperty("diagnostics")[0]
             .GetProperty("message").GetProperty("arguments");
         Scalar(arguments[0], "dateTime", dateTime.ToString("O", CultureInfo.InvariantCulture));
         Assert.Equal("638900000000000123", arguments[0].GetProperty("ticks").GetString());
         Assert.Equal("Utc", arguments[0].GetProperty("kind").GetString());
-        Assert.Equal(dateTime.ToBinary().ToString(CultureInfo.InvariantCulture), arguments[0].GetProperty("binary").GetString());
+        Assert.Equal(dateTime.ToBinary().ToString(CultureInfo.InvariantCulture),
+            arguments[0].GetProperty("binary").GetString());
         Scalar(arguments[1], "dateTimeOffset", offset.ToString("O", CultureInfo.InvariantCulture));
         Assert.Equal("638900000000000456", arguments[1].GetProperty("ticks").GetString());
         Assert.Equal("-207000000000", arguments[1].GetProperty("offsetTicks").GetString());
@@ -121,7 +130,8 @@ public sealed class ModelDocumentJsonDiagnosticTests
         byte[] codeUnits = [0x41, 0, 0, 0xd8, 0x42, 0, 0, 0xdc, 0x43, 0];
         var triangle = ScenePoseTestScenes.Single();
         var source = new ModelDocument("fixture", text, triangle.Scenes, triangle.Nodes, triangle.Meshes,
-            diagnostics: [new SceneDiagnostic("fixture.text", DocumentText.Resource(text, text, DocumentText.Raw(text)))]);
+            diagnostics:
+            [new SceneDiagnostic("fixture.text", DocumentText.Resource(text, text, DocumentText.Raw(text)))]);
         using var json = Dump(source);
         var document = json.RootElement.GetProperty("document");
         Utf16(document.GetProperty("name"), codeUnits);

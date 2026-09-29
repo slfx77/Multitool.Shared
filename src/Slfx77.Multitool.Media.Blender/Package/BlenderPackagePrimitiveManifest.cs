@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json.Serialization;
 
 namespace Slfx77.Multitool.Media.Blender.Package;
@@ -12,18 +13,29 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="VertexCount">The number of vertices; every per-vertex stream has this many tuples.</param>
 /// <param name="IndexCount">The number of triangle indices, a multiple of three.</param>
 /// <param name="TriangleCount">The number of reader-supplied triangles.</param>
-/// <param name="ColorEncoding">The <c>SceneColorEncoding</c> member name for the color stream: the source's request for
-/// legacy vertex colors, or the storage chosen for a primary color attribute (eight-bit bytes, else float).</param>
-/// <param name="ColorSpace">The declared color space of the primary color attribute; <c>Unknown</c> for legacy vertex
-/// colors, whose shared vertex contract carries none.</param>
-/// <param name="ColorSpaceProvenance">The <c>SceneValueProvenance</c> member name for <paramref name="ColorSpace"/>.</param>
-/// <param name="PrimaryColorAttribute">The index in <paramref name="Attributes"/> of the primary color attribute, or null
-/// when the color stream holds the legacy vertex colors.</param>
+/// <param name="ColorEncoding">
+///     The <c>SceneColorEncoding</c> member name for the color stream: the source's request for
+///     legacy vertex colors, or the storage chosen for a primary color attribute (eight-bit bytes, else float).
+/// </param>
+/// <param name="ColorSpace">
+///     The declared color space of the primary color attribute; <c>Unknown</c> for legacy vertex
+///     colors, whose shared vertex contract carries none.
+/// </param>
+/// <param name="ColorSpaceProvenance">The <c>SceneValueProvenance</c> member name for <paramref name="ColorSpace" />.</param>
+/// <param name="PrimaryColorAttribute">
+///     The index in <paramref name="Attributes" /> of the primary color attribute, or null
+///     when the color stream holds the legacy vertex colors.
+/// </param>
 /// <param name="Position">The <c>Float32</c> ×3 position stream, in source units and basis.</param>
 /// <param name="Normal">The <c>Float32</c> ×3 authored normal stream.</param>
-/// <param name="Color">The <c>Float32</c> ×4 raw vertex-color stream, or the primary color attribute's normalized
-/// source-space samples in vertex order.</param>
-/// <param name="Uv">Texture-coordinate streams in set order: element 0 is the vertex set, element k the additional set k − 1.</param>
+/// <param name="Color">
+///     The <c>Float32</c> ×4 raw vertex-color stream, or the primary color attribute's normalized
+///     source-space samples in vertex order.
+/// </param>
+/// <param name="Uv">
+///     Texture-coordinate streams in set order: element 0 is the vertex set, element k the additional set k −
+///     1.
+/// </param>
 /// <param name="Tangent">The <c>Float32</c> ×4 authored tangent stream (xyz plus handedness), or null.</param>
 /// <param name="Indices">The <c>Int32</c> triangle index stream.</param>
 /// <param name="Faces">Source polygon topology, or null when the reader supplied only triangles.</param>
@@ -32,11 +44,29 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="Morphs">Morph targets in the mesh-wide target order.</param>
 /// <param name="Attributes">Typed source attribute streams in original order.</param>
 /// <param name="Extras">The primitive's object-shaped extras JSON verbatim, or null.</param>
-public sealed record BlenderPackagePrimitiveManifest(string Name, int? Material, string Purpose, string NormalMode,
-    BlenderPackageNormalProvenanceManifest? NormalProvenance, int VertexCount, int IndexCount, int TriangleCount,
-    string ColorEncoding, string ColorSpace, string ColorSpaceProvenance, int? PrimaryColorAttribute,
-    BlenderPackageStreamManifest Position, BlenderPackageStreamManifest Normal, BlenderPackageStreamManifest Color,
-    IReadOnlyList<BlenderPackageStreamManifest> Uv, BlenderPackageStreamManifest? Tangent, BlenderPackageStreamManifest Indices,
-    BlenderPackageFacesManifest? Faces, BlenderPackagePointsManifest? Points, BlenderPackageInfluencesManifest? Influences,
-    IReadOnlyList<BlenderPackageMorphManifest> Morphs, IReadOnlyList<BlenderPackageAttributeManifest> Attributes,
-    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Extras);
+public sealed record BlenderPackagePrimitiveManifest(
+    string Name,
+    int? Material,
+    string Purpose,
+    string NormalMode,
+    BlenderPackageNormalProvenanceManifest? NormalProvenance,
+    int VertexCount,
+    int IndexCount,
+    int TriangleCount,
+    string ColorEncoding,
+    string ColorSpace,
+    string ColorSpaceProvenance,
+    int? PrimaryColorAttribute,
+    BlenderPackageStreamManifest Position,
+    BlenderPackageStreamManifest Normal,
+    BlenderPackageStreamManifest Color,
+    IReadOnlyList<BlenderPackageStreamManifest> Uv,
+    BlenderPackageStreamManifest? Tangent,
+    BlenderPackageStreamManifest Indices,
+    BlenderPackageFacesManifest? Faces,
+    BlenderPackagePointsManifest? Points,
+    BlenderPackageInfluencesManifest? Influences,
+    IReadOnlyList<BlenderPackageMorphManifest> Morphs,
+    IReadOnlyList<BlenderPackageAttributeManifest> Attributes,
+    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))]
+    string? Extras);

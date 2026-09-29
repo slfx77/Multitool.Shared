@@ -10,7 +10,8 @@ public sealed class SceneSamplePresentationTimeTests
     [Fact]
     public void SamplePairRetainsIndependentTimeAndLegacyOverload()
     {
-        var evaluator = new SceneSampleEvaluator(SceneSampleTestScenes.Animated(), cancellationToken: TestContext.Current.CancellationToken);
+        var evaluator = new SceneSampleEvaluator(SceneSampleTestScenes.Animated(),
+            cancellationToken: TestContext.Current.CancellationToken);
         var sample = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
         evaluator.EvaluateClip(sample, 0, .1f, 1.10000000001, TestContext.Current.CancellationToken);
         Assert.Equal(.1f, sample.Pose.SampleTimeSeconds);
@@ -25,7 +26,10 @@ public sealed class SceneSamplePresentationTimeTests
         Assert.Equal(0f, sample.Normals.SampleTimeSeconds);
     }
 
-    /// <summary>A canceled, invalid or arithmetically failed request leaves the active pair, vectors and independent time intact.</summary>
+    /// <summary>
+    ///     A canceled, invalid or arithmetically failed request leaves the active pair, vectors and independent time
+    ///     intact.
+    /// </summary>
     /// <param name="failure">The real evaluator failure boundary.</param>
     [Theory]
     [InlineData("cancel")]
@@ -33,7 +37,8 @@ public sealed class SceneSamplePresentationTimeTests
     [InlineData("arithmetic")]
     public void FailedPairPreservesPresentationTimeAndVectors(string failure)
     {
-        var evaluator = new SceneSampleEvaluator(SceneSampleTestScenes.Animated(), cancellationToken: TestContext.Current.CancellationToken);
+        var evaluator = new SceneSampleEvaluator(SceneSampleTestScenes.Animated(),
+            cancellationToken: TestContext.Current.CancellationToken);
         var sample = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
         evaluator.EvaluateClip(sample, 0, .25f, 1.1, TestContext.Current.CancellationToken);
         var pose = sample.Pose;
@@ -43,7 +48,7 @@ public sealed class SceneSamplePresentationTimeTests
         var directions = normals.GetWorldNormals(0).ToArray();
         if (failure == "cancel")
             Assert.Throws<OperationCanceledException>(() => evaluator.EvaluateClip(sample, 0, .5f, 2.5,
-                new CancellationToken(canceled: true)));
+                new CancellationToken(true)));
         else if (failure == "invalid")
             Assert.Throws<ArgumentOutOfRangeException>(() => evaluator.EvaluateClip(sample, 0, .5f, double.NaN,
                 TestContext.Current.CancellationToken));

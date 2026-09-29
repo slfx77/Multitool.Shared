@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Models.Composition;
 
@@ -17,11 +18,13 @@ public static class ModelInspectionSourceResolver
     /// <param name="expectedGeneration">The current owner's source generation.</param>
     /// <param name="source">The original source and placement on success; otherwise null.</param>
     /// <returns>False for missing, stale, foreign, out-of-range or helper selections; true for one exact source node.</returns>
-    /// <remarks>The caller must obtain the domain, target and mapped node together from its current inspector and
-    /// recheck request lifetime before using the result. This method cannot authenticate saved observations or
-    /// reconstruct the provider's opaque target-to-node table. Composition helpers have no original node and
-    /// are rejected. Shared mesh/material ranges and equal source labels never select a placement.
-    /// Work is O(placements) with O(1) auxiliary storage; direct documents require constant work.</remarks>
+    /// <remarks>
+    ///     The caller must obtain the domain, target and mapped node together from its current inspector and
+    ///     recheck request lifetime before using the result. This method cannot authenticate saved observations or
+    ///     reconstruct the provider's opaque target-to-node table. Composition helpers have no original node and
+    ///     are rejected. Shared mesh/material ranges and equal source labels never select a placement.
+    ///     Work is O(placements) with O(1) auxiliary storage; direct documents require constant work.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">The document or expected source identity is null.</exception>
     public static bool TryResolve(ModelDocument document, ModelCompositionResult? composition,
         InspectionDomain? domain, InspectionTarget? target, int? selectedNodeIndex,
@@ -42,6 +45,7 @@ public static class ModelInspectionSourceResolver
             source = new ModelInspectionSource(document, selected, null, selected);
             return true;
         }
+
         if (!ReferenceEquals(composition.Document, document)) return false;
 
         ModelCompositionMap? owner = null;
@@ -53,6 +57,7 @@ public static class ModelInspectionSourceResolver
             if (owner is not null) return false;
             owner = placement;
         }
+
         if (owner is null) return false;
         source = new ModelInspectionSource(owner.Placement.Model, selected - owner.NodeOffset,
             owner.Placement.Identity, selected);

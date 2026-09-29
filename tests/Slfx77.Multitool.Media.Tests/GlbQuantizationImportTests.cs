@@ -23,13 +23,13 @@ public sealed class GlbQuantizationImportTests
         var minimum = -maximum - 1;
         var fixture = new GlbQuantizationFixture();
         fixture.Attribute("POSITION", componentType, 3,
-            [minimum, -maximum, maximum, -1, 0, 1, maximum, 1, -1], normalized: true);
+            [minimum, -maximum, maximum, -1, 0, 1, maximum, 1, -1], true);
         fixture.Attribute("NORMAL", componentType, 3,
-            [minimum, 0, 0, 0, maximum, 0, 0, 0, -maximum], normalized: true);
+            [minimum, 0, 0, 0, maximum, 0, 0, 0, -maximum], true);
         fixture.Attribute("TANGENT", componentType, 4,
-            [0, maximum, 0, minimum, maximum, 0, 0, maximum, maximum, 0, 0, -maximum], normalized: true);
+            [0, maximum, 0, minimum, maximum, 0, 0, maximum, maximum, 0, 0, -maximum], true);
         fixture.Attribute("TEXCOORD_0", componentType, 2,
-            [minimum, maximum, -1, 1, 0, -maximum], normalized: true);
+            [minimum, maximum, -1, 1, 0, -maximum], true);
 
         var primitive = Geometry(Read(fixture));
         Assert.Equal(new Vector3(-1, -1, 1), primitive.Vertices[0].Position);
@@ -46,7 +46,10 @@ public sealed class GlbQuantizationImportTests
         Assert.Equal(TriangleIndices, primitive.Indices);
     }
 
-    /// <summary>Unnormalized integers remain numeric coordinates, with dequantization retained on the node rather than baked twice.</summary>
+    /// <summary>
+    ///     Unnormalized integers remain numeric coordinates, with dequantization retained on the node rather than baked
+    ///     twice.
+    /// </summary>
     /// <param name="componentType">One supported signed or unsigned integer component code.</param>
     /// <param name="maximum">The exact positive endpoint to encode.</param>
     [Theory]
@@ -69,14 +72,18 @@ public sealed class GlbQuantizationImportTests
         Assert.Equal(new Vector3(maximum, 0, 0), primitive.Vertices[1].Position);
         Assert.Equal(new Vector2(low, 3), primitive.Vertices[0].TexCoord);
         Assert.Equal(new Vector2(maximum, 5), primitive.Vertices[1].TexCoord);
-        Assert.Equal(Matrix4x4.CreateScale(.5f) * Matrix4x4.CreateTranslation(10, 20, 30), document.Nodes[0].LocalTransform);
+        Assert.Equal(Matrix4x4.CreateScale(.5f) * Matrix4x4.CreateTranslation(10, 20, 30),
+            document.Nodes[0].LocalTransform);
         var evaluator = new ScenePoseEvaluator(document, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
         evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
         Assert.Equal(new Vector3(10 + maximum * .5f, 20, 30), pose.GetWorldPositions(0).Span[1]);
     }
 
-    /// <summary>Unsigned normalized attributes retain their full range and an interior value independently of source integer width.</summary>
+    /// <summary>
+    ///     Unsigned normalized attributes retain their full range and an interior value independently of source integer
+    ///     width.
+    /// </summary>
     /// <param name="componentType">The unsigned byte or short component code.</param>
     /// <param name="maximum">The unsigned normalization divisor.</param>
     [Theory]
@@ -85,13 +92,13 @@ public sealed class GlbQuantizationImportTests
     public void UnsignedNormalizedPositionsAndUvsKeepFractions(int componentType, int maximum)
     {
         var fixture = new GlbQuantizationFixture();
-        fixture.Attribute("POSITION", componentType, 3, [0, 0, 0, maximum, 0, 0, 0, maximum / 2, 0], normalized: true);
-        fixture.Attribute("TEXCOORD_0", componentType, 2, [0, maximum, maximum / 2, 1, maximum, 0], normalized: true);
+        fixture.Attribute("POSITION", componentType, 3, [0, 0, 0, maximum, 0, 0, 0, maximum / 2, 0], true);
+        fixture.Attribute("TEXCOORD_0", componentType, 2, [0, maximum, maximum / 2, 1, maximum, 0], true);
         var primitive = Geometry(Read(fixture));
         Assert.Equal(Vector3.UnitX, primitive.Vertices[1].Position);
-        Assert.Equal((maximum / 2) / (float)maximum, primitive.Vertices[2].Position.Y);
+        Assert.Equal(maximum / 2 / (float)maximum, primitive.Vertices[2].Position.Y);
         Assert.Equal(Vector2.UnitY, primitive.Vertices[0].TexCoord);
-        Assert.Equal(new Vector2((maximum / 2) / (float)maximum, 1f / maximum), primitive.Vertices[1].TexCoord);
+        Assert.Equal(new Vector2(maximum / 2 / (float)maximum, 1f / maximum), primitive.Vertices[1].TexCoord);
     }
 
     /// <summary>Quantized morph deltas, complete skin lanes and inverse-bind dequantization survive together without baking.</summary>
@@ -99,21 +106,24 @@ public sealed class GlbQuantizationImportTests
     public void MorphAndSkinDequantizationRemainIndependentOfMeshPlacement()
     {
         var fixture = Triangle();
-        fixture.Attribute("NORMAL", 5120, 3, [0, 0, 127, 0, 0, 127, 0, 0, 127], normalized: true);
-        fixture.Attribute("TANGENT", 5120, 4, [127, 0, 0, 127, 127, 0, 0, 127, 127, 0, 0, 127], normalized: true);
+        fixture.Attribute("NORMAL", 5120, 3, [0, 0, 127, 0, 0, 127, 0, 0, 127], true);
+        fixture.Attribute("TANGENT", 5120, 4, [127, 0, 0, 127, 127, 0, 0, 127, 127, 0, 0, 127], true);
         fixture.Attribute("JOINTS_0", 5121, 4, new int[12]);
-        fixture.Attribute("WEIGHTS_0", 5123, 4, [65535, 0, 0, 0, 65535, 0, 0, 0, 65535, 0, 0, 0], normalized: true);
-        var position = fixture.Integers(5122, 3, [-32768, 0, 0, 32767, 0, 0, 0, 0, 0], normalized: true, bounds: true);
-        var normal = fixture.Integers(5120, 3, [-127, 0, 0, 0, 0, 0, 0, 0, 0], normalized: true);
-        var tangent = fixture.Integers(5120, 3, [0, 0, 127, 0, 0, 0, 0, 0, 0], normalized: true);
-        fixture.Primitive["targets"] = new JsonArray(new JsonObject { ["POSITION"] = position, ["NORMAL"] = normal, ["TANGENT"] = tangent });
+        fixture.Attribute("WEIGHTS_0", 5123, 4, [65535, 0, 0, 0, 65535, 0, 0, 0, 65535, 0, 0, 0], true);
+        var position = fixture.Integers(5122, 3, [-32768, 0, 0, 32767, 0, 0, 0, 0, 0], true, true);
+        var normal = fixture.Integers(5120, 3, [-127, 0, 0, 0, 0, 0, 0, 0, 0], true);
+        var tangent = fixture.Integers(5120, 3, [0, 0, 127, 0, 0, 0, 0, 0, 0], true);
+        fixture.Primitive["targets"] = new JsonArray(new JsonObject
+            { ["POSITION"] = position, ["NORMAL"] = normal, ["TANGENT"] = tangent });
         fixture.Root["meshes"]![0]!["weights"] = new JsonArray(.5f);
         fixture.Root["meshes"]![0]!["extras"] = new JsonObject { ["targetNames"] = new JsonArray("offset") };
         var bind = fixture.Matrices([2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1]);
-        fixture.Root["skins"] = new JsonArray(new JsonObject { ["joints"] = new JsonArray(1), ["inverseBindMatrices"] = bind });
+        fixture.Root["skins"] = new JsonArray(new JsonObject
+            { ["joints"] = new JsonArray(1), ["inverseBindMatrices"] = bind });
         fixture.Root["nodes"]![0]!["skin"] = 0;
         fixture.Root["nodes"]![0]!["translation"] = new JsonArray(100, 200, 300);
-        fixture.Root["nodes"]!.AsArray().Add(new JsonObject { ["name"] = "joint", ["translation"] = new JsonArray(7, 8, 9) });
+        fixture.Root["nodes"]!.AsArray().Add(new JsonObject
+            { ["name"] = "joint", ["translation"] = new JsonArray(7, 8, 9) });
         fixture.Root["scenes"]![0]!["nodes"] = new JsonArray(0, 1);
 
         var document = Read(fixture);
@@ -166,10 +176,15 @@ public sealed class GlbQuantizationImportTests
         {
             case "missing-used": fixture.Root.Remove("extensionsUsed"); break;
             case "missing-required": fixture.Root.Remove("extensionsRequired"); break;
-            case "duplicate-used": fixture.Root["extensionsUsed"]!.AsArray().Add(JsonValue.Create("KHR_mesh_quantization")); break;
-            case "duplicate-required": fixture.Root["extensionsRequired"]!.AsArray().Add(JsonValue.Create("KHR_mesh_quantization")); break;
-            case "payload": fixture.Primitive["extensions"] = new JsonObject { ["KHR_mesh_quantization"] = new JsonObject() }; break;
+            case "duplicate-used":
+                fixture.Root["extensionsUsed"]!.AsArray().Add(JsonValue.Create("KHR_mesh_quantization")); break;
+            case "duplicate-required":
+                fixture.Root["extensionsRequired"]!.AsArray().Add(JsonValue.Create("KHR_mesh_quantization")); break;
+            case "payload":
+                fixture.Primitive["extensions"] =
+                    new JsonObject { ["KHR_mesh_quantization"] = new JsonObject() }; break;
         }
+
         Assert.Throws<InvalidDataException>(() => Read(fixture));
     }
 
@@ -189,15 +204,19 @@ public sealed class GlbQuantizationImportTests
         {
             case "position-uint": fixture.Attribute("POSITION", 5125, 3, [0, 0, 0, 10, 0, 0, 0, 10, 0]); break;
             case "normal-unnormalized": fixture.Attribute("NORMAL", 5120, 3, [0, 0, 1, 0, 0, 1, 0, 0, 1]); break;
-            case "normal-unsigned": fixture.Attribute("NORMAL", 5121, 3, [0, 0, 255, 0, 0, 255, 0, 0, 255], normalized: true); break;
-            case "tangent-vec3": fixture.Attribute("TANGENT", 5120, 3, [127, 0, 0, 127, 0, 0, 127, 0, 0], normalized: true); break;
+            case "normal-unsigned":
+                fixture.Attribute("NORMAL", 5121, 3, [0, 0, 255, 0, 0, 255, 0, 0, 255], true); break;
+            case "tangent-vec3": fixture.Attribute("TANGENT", 5120, 3, [127, 0, 0, 127, 0, 0, 127, 0, 0], true); break;
             case "morph-position-unsigned":
-                fixture.Primitive["targets"] = new JsonArray(new JsonObject { ["POSITION"] = fixture.Integers(5123, 3, [1, 0, 0, 1, 0, 0, 1, 0, 0], bounds: true) });
+                fixture.Primitive["targets"] = new JsonArray(new JsonObject
+                    { ["POSITION"] = fixture.Integers(5123, 3, [1, 0, 0, 1, 0, 0, 1, 0, 0], bounds: true) });
                 break;
             case "morph-normal-unnormalized":
-                fixture.Primitive["targets"] = new JsonArray(new JsonObject { ["NORMAL"] = fixture.Integers(5120, 3, [1, 0, 0, 1, 0, 0, 1, 0, 0]) });
+                fixture.Primitive["targets"] = new JsonArray(new JsonObject
+                    { ["NORMAL"] = fixture.Integers(5120, 3, [1, 0, 0, 1, 0, 0, 1, 0, 0]) });
                 break;
         }
+
         Assert.Throws<InvalidDataException>(() => Read(fixture));
     }
 
@@ -218,7 +237,8 @@ public sealed class GlbQuantizationImportTests
     public void UnrepresentedFeaturesRetainExplicitCapabilityFailures()
     {
         var morph = Triangle();
-        morph.Primitive["targets"] = new JsonArray(new JsonObject { ["TEXCOORD_0"] = morph.Integers(5122, 2, [1, 0, 1, 0, 1, 0]) });
+        morph.Primitive["targets"] = new JsonArray(new JsonObject
+            { ["TEXCOORD_0"] = morph.Integers(5122, 2, [1, 0, 1, 0, 1, 0]) });
         Assert.Throws<NotSupportedException>(() => Read(morph));
         var unknown = Triangle();
         unknown.Root["extensionsUsed"]!.AsArray().Add(JsonValue.Create("MULTITOOL_unsupported_quantized_feature"));
@@ -233,10 +253,11 @@ public sealed class GlbQuantizationImportTests
         var source = Triangle().Encode();
         var token = TestContext.Current.CancellationToken;
         Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(source, "input-budget",
-            limits: new() { MaximumInputBytes = source.Length - 1 }, cancellationToken: token));
+            limits: new SceneGlbImportLimits { MaximumInputBytes = source.Length - 1 }, cancellationToken: token));
         Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(source, "decoded-budget",
-            limits: new() { MaximumDecodedBytes = 35 }, cancellationToken: token));
-        Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(source.AsMemory(0, source.Length - 1), "truncated", cancellationToken: token));
+            limits: new SceneGlbImportLimits { MaximumDecodedBytes = 35 }, cancellationToken: token));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneGlbImporter.Read(source.AsMemory(0, source.Length - 1), "truncated", cancellationToken: token));
         var overrun = Triangle();
         overrun.Root["accessors"]![0]!["count"] = 4;
         Assert.Throws<InvalidDataException>(() => Read(overrun));
@@ -245,7 +266,8 @@ public sealed class GlbQuantizationImportTests
         Assert.Throws<InvalidDataException>(() => Read(enormous));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => SceneGlbImporter.Read(source, "canceled", cancellationToken: cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            SceneGlbImporter.Read(source, "canceled", cancellationToken: cancellation.Token));
     }
 
     /// <summary>Creates a signed-short triangle whose unnormalized positions are independently known.</summary>
@@ -261,11 +283,19 @@ public sealed class GlbQuantizationImportTests
     /// <param name="fixture">The independently encoded source.</param>
     /// <returns>The owned normalized scene, or the importer's public failure.</returns>
     private static ModelDocument Read(GlbQuantizationFixture fixture)
-        => SceneGlbImporter.Read(fixture.Encode(), "quantized", cancellationToken: TestContext.Current.CancellationToken);
+    {
+        return SceneGlbImporter.Read(fixture.Encode(), "quantized",
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
 
-    /// <summary>Selects the primitive bound to the scene placement rather than assuming a parser-created material or mesh index.</summary>
+    /// <summary>
+    ///     Selects the primitive bound to the scene placement rather than assuming a parser-created material or mesh
+    ///     index.
+    /// </summary>
     /// <param name="document">The returned document with its original placement identity.</param>
     /// <returns>The single primitive owned by that placement's mesh.</returns>
     private static ScenePrimitive Geometry(ModelDocument document)
-        => Assert.Single(document.Meshes[document.Nodes[0].MeshIndex!.Value].Primitives);
+    {
+        return Assert.Single(document.Meshes[document.Nodes[0].MeshIndex!.Value].Primitives);
+    }
 }

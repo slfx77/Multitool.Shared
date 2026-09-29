@@ -4,17 +4,22 @@ using Slfx77.Multitool.Core.Operations;
 namespace Slfx77.Multitool.Core.Playback;
 
 /// <summary>Owns one immutable temporary media file written with a bounded auxiliary buffer.</summary>
-/// <remarks>Encoded inputs remain borrowed until creation completes. Active leases retain the file after its owner retires.
-/// This does not bound decoding.</remarks>
+/// <remarks>
+///     Encoded inputs remain borrowed until creation completes. Active leases retain the file after its owner retires.
+///     This does not bound decoding.
+/// </remarks>
 public sealed class PreparedMediaFile : IAsyncDisposable
 {
     private const int WriteChunkSize = 65536;
-    private static readonly SearchValues<char> ExtensionCharacters = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789");
+
+    private static readonly SearchValues<char> ExtensionCharacters =
+        SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789");
+
     private readonly string _directory;
     private readonly object _ownership = new();
+    private bool _deleted;
     private int _leases;
     private bool _retired;
-    private bool _deleted;
 
     /// <summary>Captures only the file and directory created by this operation.</summary>
     private PreparedMediaFile(string directory, string filePath)
@@ -25,6 +30,20 @@ public sealed class PreparedMediaFile : IAsyncDisposable
 
     /// <summary>The exact independent file path, valid until the owner and all acquired leases are disposed.</summary>
     public string FilePath { get; }
+
+    /// <summary>Retires lease admission and deletes owned storage when no active lease remains.</summary>
+    /// <returns>Completion after any immediately eligible deletion; active leases defer deletion until their release.</returns>
+    /// <exception cref="IOException">Deletion fails; disposing this owner again retries when no lease remains.</exception>
+    public ValueTask DisposeAsync()
+    {
+        lock (_ownership)
+        {
+            _retired = true;
+            DeleteRetiredFile();
+        }
+
+        return ValueTask.CompletedTask;
+    }
 
     /// <summary>Retains this immutable file for an independent reader until the returned lease is disposed.</summary>
     /// <returns>A lease that never permits new leases after the original file owner retires.</returns>
@@ -54,7 +73,8 @@ public sealed class PreparedMediaFile : IAsyncDisposable
     {
         ValidateExtension(extension);
         cancellationToken.ThrowIfCancellationRequested();
-        var directory = Path.Combine(Path.GetTempPath(), "Multitool.Shared", "media-preview", Guid.NewGuid().ToString("N"));
+        var directory = Path.Combine(Path.GetTempPath(), "Multitool.Shared", "media-preview",
+            Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, "source" + extension);
         var created = false;
@@ -72,6 +92,7 @@ public sealed class PreparedMediaFile : IAsyncDisposable
                     offset += count;
                 }
             }
+
             cancellationToken.ThrowIfCancellationRequested();
             return new PreparedMediaFile(directory, path);
         }
@@ -101,10 +122,12 @@ public sealed class PreparedMediaFile : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(borrowedSource);
         ValidateExtension(extension);
         ArgumentOutOfRangeException.ThrowIfNegative(expectedLength);
-        if (!borrowedSource.CanRead) throw new ArgumentException("The source must be readable.", nameof(borrowedSource));
+        if (!borrowedSource.CanRead)
+            throw new ArgumentException("The source must be readable.", nameof(borrowedSource));
         if (expectedSha256 is not null) StagedStreamExport.ValidateExpectedSha256(expectedSha256);
         cancellationToken.ThrowIfCancellationRequested();
-        var directory = Path.Combine(Path.GetTempPath(), "Multitool.Shared", "media-preview", Guid.NewGuid().ToString("N"));
+        var directory = Path.Combine(Path.GetTempPath(), "Multitool.Shared", "media-preview",
+            Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, "source" + extension);
         var created = false;
@@ -128,7 +151,10 @@ public sealed class PreparedMediaFile : IAsyncDisposable
     }
 
     /// <summary>Streams an application-produced encoded payload into an independently owned temporary file.</summary>
-    /// <param name="writeAsync">An awaited producer that writes sequentially to the borrowed, write-only output and retains no pending writes.</param>
+    /// <param name="writeAsync">
+    ///     An awaited producer that writes sequentially to the borrowed, write-only output and retains no
+    ///     pending writes.
+    /// </param>
     /// <param name="extension">A period followed by one to sixteen ASCII letters or digits.</param>
     /// <param name="expectedLength">The exact nonnegative final encoded length, enforced before any write can exceed it.</param>
     /// <param name="cancellationToken">Cancellation observed by output operations and before returning ownership.</param>
@@ -147,7 +173,8 @@ public sealed class PreparedMediaFile : IAsyncDisposable
         ValidateExtension(extension);
         ArgumentOutOfRangeException.ThrowIfNegative(expectedLength);
         cancellationToken.ThrowIfCancellationRequested();
-        var directory = Path.Combine(Path.GetTempPath(), "Multitool.Shared", "media-preview", Guid.NewGuid().ToString("N"));
+        var directory = Path.Combine(Path.GetTempPath(), "Multitool.Shared", "media-preview",
+            Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, "source" + extension);
         var created = false;
@@ -158,14 +185,22 @@ public sealed class PreparedMediaFile : IAsyncDisposable
             {
                 created = true;
                 using var borrowed = new PreparedMediaWriteStream(output, expectedLength, cancellationToken);
-                try { await writeAsync(borrowed, cancellationToken).ConfigureAwait(false); }
-                finally { await borrowed.SealAsync().ConfigureAwait(false); }
+                try
+                {
+                    await writeAsync(borrowed, cancellationToken).ConfigureAwait(false);
+                }
+                finally
+                {
+                    await borrowed.SealAsync().ConfigureAwait(false);
+                }
+
                 borrowed.ValidateCompletion();
                 cancellationToken.ThrowIfCancellationRequested();
                 if (output.Length != expectedLength)
                     throw new EndOfStreamException("The producer ended before its expected encoded length.");
                 await output.FlushAsync(cancellationToken).ConfigureAwait(false);
             }
+
             cancellationToken.ThrowIfCancellationRequested();
             return new PreparedMediaFile(directory, path);
         }
@@ -184,7 +219,8 @@ public sealed class PreparedMediaFile : IAsyncDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(extension);
         if (extension.Length is < 2 or > 17 || extension[0] != '.' ||
             extension.AsSpan(1).ContainsAnyExcept(ExtensionCharacters))
-            throw new ArgumentException("Use a filename extension containing only ASCII letters or digits.", nameof(extension));
+            throw new ArgumentException("Use a filename extension containing only ASCII letters or digits.",
+                nameof(extension));
     }
 
     /// <summary>Removes only successfully created output and the operation's empty directory, retaining cleanup failures.</summary>
@@ -200,20 +236,10 @@ public sealed class PreparedMediaFile : IAsyncDisposable
             if (created) File.Delete(path);
             Directory.Delete(directory);
         }
-        catch (Exception cleanupFailure) { throw new AggregateException(failure, cleanupFailure); }
-    }
-
-    /// <summary>Retires lease admission and deletes owned storage when no active lease remains.</summary>
-    /// <returns>Completion after any immediately eligible deletion; active leases defer deletion until their release.</returns>
-    /// <exception cref="IOException">Deletion fails; disposing this owner again retries when no lease remains.</exception>
-    public ValueTask DisposeAsync()
-    {
-        lock (_ownership)
+        catch (Exception cleanupFailure)
         {
-            _retired = true;
-            DeleteRetiredFile();
+            throw new AggregateException(failure, cleanupFailure);
         }
-        return ValueTask.CompletedTask;
     }
 
     /// <summary>Releases exactly one counted lease and attempts deletion if the original owner has retired.</summary>

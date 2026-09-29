@@ -21,9 +21,8 @@
   <ItemGroup>
     <Compile Include="upstream/src/SharpGLTF.Core/**/*.cs" Exclude="upstream/**/obj/**/*.cs;upstream/**/bin/**/*.cs" />
     <Compile Include="upstream/src/Shared/Guard.cs;upstream/src/Shared/_Extensions.cs" />
-    <None Update="upstream/LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
-          TargetPath="notices/SharpGLTF.Core/LICENSE.txt" />
-    <None Update="NOTICE.md;UPSTREAM.json;PATCH.json;PATCHES.md;patches/*.patch" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
-          TargetPath="notices/SharpGLTF.Core/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="upstream\src\Shared\GuardAll.cs" />
+    <None Update="upstream/LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="notices/SharpGLTF.Core/LICENSE.txt" />
+    <None Update="NOTICE.md;UPSTREAM.json;PATCH.json;PATCHES.md;patches/*.patch" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="notices/SharpGLTF.Core/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

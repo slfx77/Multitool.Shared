@@ -26,7 +26,7 @@ public sealed class StreamingMediaProcessOptionsTests
     {
         var timeout = TimeSpan.FromMilliseconds(milliseconds);
         Assert.Throws<ArgumentOutOfRangeException>(() => new StreamingMediaProcessOptions(readTimeout: timeout));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new StreamingMediaProcessOptions(completionGrace: timeout));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StreamingMediaProcessOptions(timeout));
     }
 
     /// <summary>Streaming diagnostics retain the existing shared label admission.</summary>

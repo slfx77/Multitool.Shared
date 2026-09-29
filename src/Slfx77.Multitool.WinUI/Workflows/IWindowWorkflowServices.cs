@@ -4,16 +4,19 @@ namespace Slfx77.Multitool.WinUI.Workflows;
 
 /// <summary>Provides borrowed window services without owning a workflow, asset source or session.</summary>
 /// <remarks>
-/// Picker calls belong to the window's UI thread. The caller prevents new requests during shutdown
-/// and rejects late results before changing a disposed pane or retired source. These services do not
-/// coordinate window closure or cancel pending pickers. Status and diagnostic callbacks execute
-/// synchronously on the calling thread; their application owner retains thread and lifetime policy.
+///     Picker calls belong to the window's UI thread. The caller prevents new requests during shutdown
+///     and rejects late results before changing a disposed pane or retired source. These services do not
+///     coordinate window closure or cancel pending pickers. Status and diagnostic callbacks execute
+///     synchronously on the calling thread; their application owner retains thread and lifetime policy.
 /// </remarks>
 public interface IWindowWorkflowServices
 {
     /// <summary>Gets the existing localization controller borrowed from the same window.</summary>
     /// <remarks>The window retains ownership; consumers must not dispose this controller.</remarks>
     LocalizationController Localization { get; }
+
+    /// <summary>Gets whether this window supplies a native save destination picker.</summary>
+    bool SupportsSaveFilePicker => false;
 
     /// <summary>Shows the stock folder picker owned by the window.</summary>
     /// <returns>The selected folder path, or null when the picker is dismissed.</returns>
@@ -29,9 +32,6 @@ public interface IWindowWorkflowServices
     /// <exception cref="InvalidOperationException">The call is outside the owning UI thread.</exception>
     Task<string?> PickFileAsync(IReadOnlyList<string> extensions);
 
-    /// <summary>Gets whether this window supplies a native save destination picker.</summary>
-    bool SupportsSaveFilePicker => false;
-
     /// <summary>Selects a destination without opening or writing the output file.</summary>
     /// <param name="suggestedName">The initial file name without a directory.</param>
     /// <param name="fileTypeDescription">The localized label for the supported file extensions.</param>
@@ -40,8 +40,10 @@ public interface IWindowWorkflowServices
     /// <returns>The selected path, or null on dismissal.</returns>
     /// <exception cref="NotSupportedException">This window does not supply save picking.</exception>
     Task<string?> PickSaveFileAsync(string suggestedName, string fileTypeDescription,
-        IReadOnlyList<string> extensions, CancellationToken cancellationToken = default) =>
+        IReadOnlyList<string> extensions, CancellationToken cancellationToken = default)
+    {
         throw new NotSupportedException("This window does not supply a save file picker.");
+    }
 
     /// <summary>Forwards a raw status value to the application without translating it.</summary>
     /// <param name="text">The status text; an empty string can clear the status.</param>

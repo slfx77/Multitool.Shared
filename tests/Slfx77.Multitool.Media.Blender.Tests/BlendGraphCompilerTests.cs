@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
@@ -6,11 +7,15 @@ using static Slfx77.Multitool.Media.Blender.Tests.BlendTestDocuments;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>The structural pass (E and T terms, the affine, non-affine and destination-alpha classes) and the display
-/// recipe every affine state receives.</summary>
-/// <remarks>The display-space fits and bounds themselves are pinned in <see cref="BlendDisplayApproximationTests"/>; the
-/// grid-measured values here come from the numpy mirror of the bound routine over every untabulated candidate
-/// (TestOutput/gap-impl-20260927/display-blend/derive/review_fixes_mirror.py, which uses csharp_mirror.py).</remarks>
+/// <summary>
+///     The structural pass (E and T terms, the affine, non-affine and destination-alpha classes) and the display
+///     recipe every affine state receives.
+/// </summary>
+/// <remarks>
+///     The display-space fits and bounds themselves are pinned in <see cref="BlendDisplayApproximationTests" />; the
+///     grid-measured values here come from the numpy mirror of the bound routine over every untabulated candidate
+///     (TestOutput/gap-impl-20260927/display-blend/derive/review_fixes_mirror.py, which uses csharp_mirror.py).
+/// </remarks>
 public sealed class BlendGraphCompilerTests
 {
     private static readonly SceneBlendTerm Zero = Term(0, 0, SceneBlendInput.Zero);
@@ -41,20 +46,23 @@ public sealed class BlendGraphCompilerTests
         Assert.NotEqual(BlendDisplayBoundKind.GridMeasured, recipe.Display.BoundKind);
     }
 
-    /// <summary>Subtract and ReverseSubtract keep the affine class; the sign reaches the terms. ONE/ZERO subtract is still
-    /// exact (T = -0), while ONE/ONE subtract (T = -1) and reverse subtract (E = -S) leave every family and take their best
-    /// candidate: set A's two-node fit at 229.1675/255 and the over fit at 51.2791/255 in the numpy mirror.</summary>
+    /// <summary>
+    ///     Subtract and ReverseSubtract keep the affine class; the sign reaches the terms. ONE/ZERO subtract is still
+    ///     exact (T = -0), while ONE/ONE subtract (T = -1) and reverse subtract (E = -S) leave every family and take their
+    ///     best
+    ///     candidate: set A's two-node fit at 229.1675/255 and the over fit at 51.2791/255 in the numpy mirror.
+    /// </summary>
     [Fact]
     public void SubtractFamilyIsAffine()
     {
-        var replace = BlendGraphCompiler.Compile(Pair(One, Zero, SceneBlendOperation.Subtract, clamp: true));
+        var replace = BlendGraphCompiler.Compile(Pair(One, Zero, SceneBlendOperation.Subtract, true));
         Assert.Equal(BlendGraphClass.Affine, replace.Class);
         Assert.Equal(BlendDisplayBoundKind.Exact, replace.Display!.BoundKind);
-        var subtract = BlendGraphCompiler.Compile(Pair(One, One, SceneBlendOperation.Subtract, clamp: true));
+        var subtract = BlendGraphCompiler.Compile(Pair(One, One, SceneBlendOperation.Subtract, true));
         Assert.Equal(new BlendGraphTerm(-1, 0, 0, 0, 0), subtract.Transmission[0]);
         Assert.Equal(BlendDisplayBoundKind.GridMeasured, subtract.Display!.BoundKind);
         Assert.InRange(subtract.Display.Bound * 255, 229.1675 - 1e-3, 229.1675 + 1e-3);
-        var reverse = BlendGraphCompiler.Compile(Pair(One, One, SceneBlendOperation.ReverseSubtract, clamp: true));
+        var reverse = BlendGraphCompiler.Compile(Pair(One, One, SceneBlendOperation.ReverseSubtract, true));
         Assert.Equal(new BlendGraphTerm(0, -1, 0, 0, 0), reverse.Emission[0]);
         Assert.Equal(BlendDisplayConstants.UntabulatedTwoNode, subtract.Display.Fit);
         Assert.InRange(reverse.Display!.Bound * 255, 51.2791 - 1e-3, 51.2791 + 1e-3);
@@ -75,11 +83,15 @@ public sealed class BlendGraphCompilerTests
 
     /// <summary>A destination factor reading destination color squares the destination.</summary>
     [Fact]
-    public void DestinationColorOnDestinationIsNonAffine() =>
+    public void DestinationColorOnDestinationIsNonAffine()
+    {
         Assert.Equal(BlendGraphClass.NonAffine, BlendGraphCompiler.Compile(Pair(Zero, DestinationColor)).Class);
+    }
 
-    /// <summary>A source factor reading destination color moves into the transmission (T = S, E = 0): the multiplicative
-    /// family.</summary>
+    /// <summary>
+    ///     A source factor reading destination color moves into the transmission (T = S, E = 0): the multiplicative
+    ///     family.
+    /// </summary>
     [Fact]
     public void DestinationColorOnSourceIsTransmission()
     {
@@ -112,9 +124,11 @@ public sealed class BlendGraphCompilerTests
         Assert.Equal(BlendDisplayFamily.Exact, recipe.Display!.Family);
     }
 
-    /// <summary>A constant transmission above one leaves the multiplicative family (its bound covers k1 in [0, 1] only)
-    /// and is grid-measured: the additive candidate (T up to 8) wins at 11.2790/255 in the numpy mirror, where set A's
-    /// two-node fit (T at most 1) measured 121.1966/255. Degraded.</summary>
+    /// <summary>
+    ///     A constant transmission above one leaves the multiplicative family (its bound covers k1 in [0, 1] only)
+    ///     and is grid-measured: the additive candidate (T up to 8) wins at 11.2790/255 in the numpy mirror, where set A's
+    ///     two-node fit (T at most 1) measured 121.1966/255. Degraded.
+    /// </summary>
     [Fact]
     public void TransmissionAboveOneIsGridMeasured()
     {
@@ -125,9 +139,11 @@ public sealed class BlendGraphCompilerTests
         Assert.InRange(display.Bound * 255, 11.2790 - 1e-3, 11.2790 + 1e-3);
     }
 
-    /// <summary>A small deviation from a pass-through lands within one eight-bit step: grid-measured 0.0743/255 with the
-    /// additive candidate (numpy mirror; set A's two-node fit measured 0.5436), Approximated with the approximated reason
-    /// code.</summary>
+    /// <summary>
+    ///     A small deviation from a pass-through lands within one eight-bit step: grid-measured 0.0743/255 with the
+    ///     additive candidate (numpy mirror; set A's two-node fit measured 0.5436), Approximated with the approximated reason
+    ///     code.
+    /// </summary>
     [Fact]
     public void SmallDeviationIsApproximated()
     {
@@ -137,13 +153,16 @@ public sealed class BlendGraphCompilerTests
         Assert.InRange(display.Bound * 255, 0.0743 - 1e-3, 0.0743 + 1e-3);
     }
 
-    /// <summary>A grid-measured bound contains the error at every point of an independent grid (it is the grid maximum
-    /// plus the margin), here for a signed source factor with an interior negative emission extremum, drawn by its best
-    /// candidate (the over fit, 11.7015/255 in the numpy mirror; its 21 x 21 maximum is 11.4515).</summary>
+    /// <summary>
+    ///     A grid-measured bound contains the error at every point of an independent grid (it is the grid maximum
+    ///     plus the margin), here for a signed source factor with an interior negative emission extremum, drawn by its best
+    ///     candidate (the over fit, 11.7015/255 in the numpy mirror; its 21 x 21 maximum is 11.4515).
+    /// </summary>
     [Fact]
     public void GridMeasuredBoundContainsGridValues()
     {
-        var recipe = BlendGraphCompiler.Compile(Pair(Term(-0.25f, 1, SceneBlendInput.SourceColor), Term(0.25f, 0, SceneBlendInput.Zero), clamp: true));
+        var recipe = BlendGraphCompiler.Compile(Pair(Term(-0.25f, 1, SceneBlendInput.SourceColor),
+            Term(0.25f, 0, SceneBlendInput.Zero), clamp: true));
         var display = recipe.Display!;
         Assert.Equal(BlendDisplayBoundKind.GridMeasured, display.BoundKind);
         Assert.InRange(display.Bound * 255, 11.7015 - 1e-3, 11.7015 + 1e-3);
@@ -151,7 +170,8 @@ public sealed class BlendGraphCompilerTests
         for (var destinationIndex = 0; destinationIndex <= 20; destinationIndex++)
         {
             var point = new BlendDisplayPoint(sourceIndex / 20d, 1, destinationIndex / 20d);
-            Assert.True(BlendDisplayBound.FitError(display.Fit, recipe.Emission[0], recipe.Transmission[0], point) <= display.Bound);
+            Assert.True(BlendDisplayBound.FitError(display.Fit, recipe.Emission[0], recipe.Transmission[0], point) <=
+                        display.Bound);
         }
     }
 

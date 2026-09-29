@@ -19,7 +19,8 @@ public sealed class ThumbnailPreparationOwnershipTests
         using var source = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var canceled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var returned = new TaskCompletionSource<ThumbnailLoader<int>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var returned =
+            new TaskCompletionSource<ThumbnailLoader<int>>(TaskCreationOptions.RunContinuationsAsynchronously);
         var input = new ThumbnailOwnershipTestResource();
         await using var preparation = new OwnedPreparation<ThumbnailLoader<int>>();
         var loader = new ThumbnailLoader<int>(dispatcher, 64, 1, inputOwner: input);
@@ -117,8 +118,14 @@ public sealed class ThumbnailPreparationOwnershipTests
         {
             releaseWorker.Set();
             releaseInput.TrySetResult();
-            try { await pending.WaitAsync(WaitLimit, CancellationToken.None); }
-            catch (InvalidOperationException error) when (ReferenceEquals(error, expected)) { }
+            try
+            {
+                await pending.WaitAsync(WaitLimit, CancellationToken.None);
+            }
+            catch (InvalidOperationException error) when (ReferenceEquals(error, expected))
+            {
+            }
+
             await loader.DisposeAsync().AsTask().WaitAsync(WaitLimit, CancellationToken.None);
         }
     }
@@ -158,5 +165,8 @@ public sealed class ThumbnailPreparationOwnershipTests
 
     /// <summary>Creates a realized tile whose request must traverse the production loader's worker.</summary>
     /// <returns>A visible source occurrence without existing artwork.</returns>
-    private static ThumbnailCacheTestItem Item() => new() { Reference = 1, DisplayName = "prepared input", IsRealized = true };
+    private static ThumbnailCacheTestItem Item()
+    {
+        return new ThumbnailCacheTestItem { Reference = 1, DisplayName = "prepared input", IsRealized = true };
+    }
 }

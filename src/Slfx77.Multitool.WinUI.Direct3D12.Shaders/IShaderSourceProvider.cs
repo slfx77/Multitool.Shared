@@ -1,8 +1,10 @@
 namespace Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 
 /// <summary>Supplies application shader text without requiring an application assembly or global resource registry.</summary>
-/// <remarks>Implementations define path and case rules and keep returned sources stable during a compilation.
-/// Concurrent compilation requires a thread-safe provider. The compiler never disposes the provider.</remarks>
+/// <remarks>
+///     Implementations define path and case rules and keep returned sources stable during a compilation.
+///     Concurrent compilation requires a thread-safe provider. The compiler never disposes the provider.
+/// </remarks>
 public interface IShaderSourceProvider
 {
     /// <summary>Resolves a root shader or an include relative to a canonical parent name.</summary>

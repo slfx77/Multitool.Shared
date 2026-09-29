@@ -9,78 +9,82 @@ namespace Slfx77.Multitool.Media.Tests.Validation;
 /// <summary>Pins strict report parsing and caller-owned policy against canned reports shaped like 2.0.0-dev.3.10 output.</summary>
 public sealed class GltfValidationReportTests
 {
-    private static readonly string[] ExpectedCodes = ["NODE_SKINNED_MESH_NON_ROOT", "NODE_SKINNED_MESH_NON_ROOT", "NODE_EMPTY"];
-    private static readonly GltfValidationSeverity[] ExpectedSeverities =
-        [GltfValidationSeverity.Warning, GltfValidationSeverity.Warning, GltfValidationSeverity.Information];
-    private static readonly string[] ExpectedPointers = ["/nodes/2", "/nodes/3", "/nodes/4"];
-    private static readonly string[] ExpectedUnicodePointers = ["/nodes/2", "/nodes/\u00E4\u20AC", "/nodes/\U0001F600"];
-
     /// <summary>Two skinned-mesh warnings and one empty-node info, as the validator prints them with -o.</summary>
     private const string WarningReport = """
-        {
-            "uri": "asset.glb",
-            "mimeType": "model/gltf-binary",
-            "validatorVersion": "2.0.0-dev.3.10",
-            "issues": {
-                "numErrors": 0,
-                "numWarnings": 2,
-                "numInfos": 1,
-                "numHints": 0,
-                "messages": [
-                    {
-                        "code": "NODE_SKINNED_MESH_NON_ROOT",
-                        "message": "Node with a skinned mesh is not root. Parent transforms will not affect a skinned mesh.",
-                        "severity": 1,
-                        "pointer": "/nodes/2"
-                    },
-                    {
-                        "code": "NODE_SKINNED_MESH_NON_ROOT",
-                        "message": "Node with a skinned mesh is not root. Parent transforms will not affect a skinned mesh.",
-                        "severity": 1,
-                        "pointer": "/nodes/3"
-                    },
-                    {
-                        "code": "NODE_EMPTY",
-                        "message": "Empty node encountered.",
-                        "severity": 2,
-                        "pointer": "/nodes/4"
-                    }
-                ],
-                "truncated": false
-            },
-            "info": { "version": "2.0", "totalTriangleCount": 1 }
-        }
-        """;
+                                         {
+                                             "uri": "asset.glb",
+                                             "mimeType": "model/gltf-binary",
+                                             "validatorVersion": "2.0.0-dev.3.10",
+                                             "issues": {
+                                                 "numErrors": 0,
+                                                 "numWarnings": 2,
+                                                 "numInfos": 1,
+                                                 "numHints": 0,
+                                                 "messages": [
+                                                     {
+                                                         "code": "NODE_SKINNED_MESH_NON_ROOT",
+                                                         "message": "Node with a skinned mesh is not root. Parent transforms will not affect a skinned mesh.",
+                                                         "severity": 1,
+                                                         "pointer": "/nodes/2"
+                                                     },
+                                                     {
+                                                         "code": "NODE_SKINNED_MESH_NON_ROOT",
+                                                         "message": "Node with a skinned mesh is not root. Parent transforms will not affect a skinned mesh.",
+                                                         "severity": 1,
+                                                         "pointer": "/nodes/3"
+                                                     },
+                                                     {
+                                                         "code": "NODE_EMPTY",
+                                                         "message": "Empty node encountered.",
+                                                         "severity": 2,
+                                                         "pointer": "/nodes/4"
+                                                     }
+                                                 ],
+                                                 "truncated": false
+                                             },
+                                             "info": { "version": "2.0", "totalTriangleCount": 1 }
+                                         }
+                                         """;
 
     /// <summary>The measured report for a GLB truncated inside its JSON chunk.</summary>
     private const string ErrorReport = """
-        {
-            "uri": "bad.glb",
-            "mimeType": "model/gltf-binary",
-            "validatorVersion": "2.0.0-dev.3.10",
-            "issues": {
-                "numErrors": 1,
-                "numWarnings": 0,
-                "numInfos": 0,
-                "numHints": 0,
-                "messages": [
-                    {
-                        "code": "GLB_UNEXPECTED_END_OF_CHUNK_DATA",
-                        "message": "Unexpected end of chunk data.",
-                        "severity": 0,
-                        "offset": 40
-                    }
-                ],
-                "truncated": false
-            }
-        }
-        """;
+                                       {
+                                           "uri": "bad.glb",
+                                           "mimeType": "model/gltf-binary",
+                                           "validatorVersion": "2.0.0-dev.3.10",
+                                           "issues": {
+                                               "numErrors": 1,
+                                               "numWarnings": 0,
+                                               "numInfos": 0,
+                                               "numHints": 0,
+                                               "messages": [
+                                                   {
+                                                       "code": "GLB_UNEXPECTED_END_OF_CHUNK_DATA",
+                                                       "message": "Unexpected end of chunk data.",
+                                                       "severity": 0,
+                                                       "offset": 40
+                                                   }
+                                               ],
+                                               "truncated": false
+                                           }
+                                       }
+                                       """;
+
+    private static readonly string[] ExpectedCodes =
+        ["NODE_SKINNED_MESH_NON_ROOT", "NODE_SKINNED_MESH_NON_ROOT", "NODE_EMPTY"];
+
+    private static readonly GltfValidationSeverity[] ExpectedSeverities =
+        [GltfValidationSeverity.Warning, GltfValidationSeverity.Warning, GltfValidationSeverity.Information];
+
+    private static readonly string[] ExpectedPointers = ["/nodes/2", "/nodes/3", "/nodes/4"];
+    private static readonly string[] ExpectedUnicodePointers = ["/nodes/2", "/nodes/\u00E4\u20AC", "/nodes/\U0001F600"];
 
     /// <summary>Counts, codes, severities and pointers are read exactly, and each policy decides for itself.</summary>
     [Fact]
     public void WarningReportParsesAndPolicyDecides()
     {
-        var report = KhronosGltfValidator.ParseReport(Encoding.UTF8.GetBytes(WarningReport), 0, "Errors: 0, Warnings: 2");
+        var report =
+            KhronosGltfValidator.ParseReport(Encoding.UTF8.GetBytes(WarningReport), 0, "Errors: 0, Warnings: 2");
         Assert.Equal(0, report.ExitCode);
         Assert.Equal((0, 2, 1, 0), (report.NumErrors, report.NumWarnings, report.NumInfos, report.NumHints));
         Assert.False(report.Truncated);
@@ -138,8 +142,10 @@ public sealed class GltfValidationReportTests
             issues["numHints"] = 1;
             issues["truncated"] = true;
             issues["messages"] = new JsonArray(
-                JsonNode.Parse("""{"code":"NODE_EMPTY","message":"Empty node encountered.","severity":2,"pointer":"/nodes/4"}"""),
-                JsonNode.Parse("""{"code":"BUFFER_VIEW_TARGET_MISSING","message":"target","severity":3,"pointer":"/meshes/0"}"""));
+                JsonNode.Parse(
+                    """{"code":"NODE_EMPTY","message":"Empty node encountered.","severity":2,"pointer":"/nodes/4"}"""),
+                JsonNode.Parse(
+                    """{"code":"BUFFER_VIEW_TARGET_MISSING","message":"target","severity":3,"pointer":"/meshes/0"}"""));
         }), 0, string.Empty);
         Assert.True(report.Truncated);
         Assert.True(report.Passes(GltfValidationPolicy.ErrorsAndWarningsFail));
@@ -257,13 +263,17 @@ public sealed class GltfValidationReportTests
         AssertRefused(Encoding.UTF8.GetBytes(WarningReport.Replace(replace, with, StringComparison.Ordinal)), 0);
     }
 
-    /// <summary>A report that is not UTF-8, as a validator writing a legacy code page would print it, is refused as an
-    /// infrastructure error wherever the stray byte sits, while the same text encoded as UTF-8 parses.</summary>
+    /// <summary>
+    ///     A report that is not UTF-8, as a validator writing a legacy code page would print it, is refused as an
+    ///     infrastructure error wherever the stray byte sits, while the same text encoded as UTF-8 parses.
+    /// </summary>
     /// <param name="replace">ASCII text in the canned report to replace.</param>
     /// <param name="with">The replacement, carrying one non-ASCII character that Latin-1 writes as one byte.</param>
-    /// <remarks>The cases cover a pointer and a code the parser reads, a message property name it only enumerates,
-    /// and a value it never reads; before the whole-document check the first three escaped as
-    /// InvalidOperationException and the last one parsed.</remarks>
+    /// <remarks>
+    ///     The cases cover a pointer and a code the parser reads, a message property name it only enumerates,
+    ///     and a value it never reads; before the whole-document check the first three escaped as
+    ///     InvalidOperationException and the last one parsed.
+    /// </remarks>
     [Theory]
     [InlineData("\"/nodes/4\"", "\"/nodes/\u00E4\"")]
     [InlineData("\"NODE_EMPTY\"", "\"NODE_\u00C4MPTY\"")]
@@ -278,17 +288,21 @@ public sealed class GltfValidationReportTests
         Assert.Equal(3, control.Messages.Count);
         var latin1 = Encoding.Latin1.GetBytes(edited);
         Assert.False(Utf8.IsValid(latin1));
-        var error = Assert.Throws<InvalidDataException>(
-            () => KhronosGltfValidator.ParseReport(latin1, 0, "stderr text"));
+        var error =
+            Assert.Throws<InvalidDataException>(() => KhronosGltfValidator.ParseReport(latin1, 0, "stderr text"));
         Assert.Contains("not valid UTF-8", error.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>An escaped lone UTF-16 surrogate, which no string can carry, is refused as an infrastructure error
-    /// in a field or property name the parser reads.</summary>
+    /// <summary>
+    ///     An escaped lone UTF-16 surrogate, which no string can carry, is refused as an infrastructure error
+    ///     in a field or property name the parser reads.
+    /// </summary>
     /// <param name="replace">Text in the canned report to replace.</param>
     /// <param name="with">The replacement, carrying a JSON escape of a lone surrogate.</param>
-    /// <remarks>The document is ASCII and therefore valid UTF-8, so only the read can catch these; unwrapped, each
-    /// escaped as InvalidOperationException.</remarks>
+    /// <remarks>
+    ///     The document is ASCII and therefore valid UTF-8, so only the read can catch these; unwrapped, each
+    ///     escaped as InvalidOperationException.
+    /// </remarks>
     [Theory]
     [InlineData("\"/nodes/4\"", "\"/nodes/\\ud800\"")]
     [InlineData("\"/nodes/4\"", "\"/nodes/\\udc00x\"")]
@@ -301,8 +315,8 @@ public sealed class GltfValidationReportTests
         Assert.Contains(replace, WarningReport, StringComparison.Ordinal);
         var bytes = Encoding.UTF8.GetBytes(WarningReport.Replace(replace, with, StringComparison.Ordinal));
         Assert.True(Utf8.IsValid(bytes));
-        var error = Assert.Throws<InvalidDataException>(
-            () => KhronosGltfValidator.ParseReport(bytes, 0, "stderr text"));
+        var error = Assert.Throws<InvalidDataException>(() =>
+            KhronosGltfValidator.ParseReport(bytes, 0, "stderr text"));
         Assert.Contains("not valid Unicode", error.Message, StringComparison.Ordinal);
     }
 
@@ -326,7 +340,8 @@ public sealed class GltfValidationReportTests
     }
 
     /// <summary>Applies an edit to the canned report's issues object and re-serializes it.</summary>
-    /// <param name="report">The canned report.</param><param name="edit">The edit.</param>
+    /// <param name="report">The canned report.</param>
+    /// <param name="edit">The edit.</param>
     /// <returns>The edited UTF-8 report.</returns>
     private static byte[] Mutate(string report, Action<JsonObject> edit)
     {
@@ -336,7 +351,8 @@ public sealed class GltfValidationReportTests
     }
 
     /// <summary>Asserts that a report is refused as an infrastructure error.</summary>
-    /// <param name="report">The UTF-8 report.</param><param name="exitCode">The exit code to pair it with.</param>
+    /// <param name="report">The UTF-8 report.</param>
+    /// <param name="exitCode">The exit code to pair it with.</param>
     private static void AssertRefused(byte[] report, int exitCode)
     {
         Assert.Throws<InvalidDataException>(() => KhronosGltfValidator.ParseReport(report, exitCode, "stderr text"));

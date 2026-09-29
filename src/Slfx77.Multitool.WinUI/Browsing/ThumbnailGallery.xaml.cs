@@ -1,7 +1,8 @@
+using System.Collections;
 using System.Collections.Specialized;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Browsing;
@@ -11,29 +12,35 @@ using Slfx77.Multitool.WinUI.Images;
 namespace Slfx77.Multitool.WinUI.Browsing;
 
 /// <summary>Presents AWT's virtualized thumbnail tiles with shared container and bitmap lifecycle.</summary>
-/// <remarks>Each tile belongs to one gallery. Source decoding and export selection remain separate from native preview focus.</remarks>
+/// <remarks>
+///     Each tile belongs to one gallery. Source decoding and export selection remain separate from native preview
+///     focus.
+/// </remarks>
 public sealed partial class ThumbnailGallery : UserControl, IDisposable
 {
-    private readonly Dictionary<ThumbnailTile, int> _realized = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<FrameworkElement, ThumbnailTile> _realizedContainers = new(ReferenceEqualityComparer.Instance);
-    private readonly long _itemsSourceToken;
-    private INotifyCollectionChanged? _observedSource;
-    private IEnumerable<ThumbnailGroup>? _groups;
-    private CollectionViewSource? _groupView;
-    private INotifyCollectionChanged? _observedGroups;
-    private readonly HashSet<INotifyCollectionChanged> _observedLeaves = new(ReferenceEqualityComparer.Instance);
-    private Dictionary<ThumbnailGroup, HashSet<ThumbnailTile>> _groupMembers = new(ReferenceEqualityComparer.Instance);
-    private readonly GroupStyle _groupStyle;
-    private bool? _flatCurrentItemSynchronization;
-    private bool _disposed;
-    private DataTemplate? _listItemTemplate;
-    private UIElement? _listHeader;
-    private BrowserViewMode _viewMode = BrowserViewMode.Thumbnails;
-    private readonly double[] _verticalOffsets = new double[2];
-    private double? _pendingOffset;
-
     /// <summary>The source-art cell size in device-independent pixels, before label and container spacing.</summary>
     public const int ThumbnailCellDips = 96;
+
+    private readonly GroupStyle _groupStyle;
+    private readonly long _itemsSourceToken;
+    private readonly HashSet<INotifyCollectionChanged> _observedLeaves = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<ThumbnailTile, int> _realized = new(ReferenceEqualityComparer.Instance);
+
+    private readonly Dictionary<FrameworkElement, ThumbnailTile> _realizedContainers =
+        new(ReferenceEqualityComparer.Instance);
+
+    private readonly double[] _verticalOffsets = new double[2];
+    private bool _disposed;
+    private bool? _flatCurrentItemSynchronization;
+    private Dictionary<ThumbnailGroup, HashSet<ThumbnailTile>> _groupMembers = new(ReferenceEqualityComparer.Instance);
+    private IEnumerable<ThumbnailGroup>? _groups;
+    private CollectionViewSource? _groupView;
+    private UIElement? _listHeader;
+    private DataTemplate? _listItemTemplate;
+    private INotifyCollectionChanged? _observedGroups;
+    private INotifyCollectionChanged? _observedSource;
+    private double? _pendingOffset;
+    private BrowserViewMode _viewMode = BrowserViewMode.Thumbnails;
 
     /// <summary>Creates the retained native gallery, tile template and recycling subscriptions.</summary>
     public ThumbnailGallery()
@@ -44,14 +51,18 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             HeaderTemplate = (DataTemplate)Resources["GroupHeaderTemplate"],
             HidesIfEmpty = false
         };
-        _itemsSourceToken = Tiles.RegisterPropertyChangedCallback(ItemsControl.ItemsSourceProperty, OnItemsSourceChanged);
+        _itemsSourceToken =
+            Tiles.RegisterPropertyChangedCallback(ItemsControl.ItemsSourceProperty, OnItemsSourceChanged);
     }
 
     /// <summary>The native view used for source binding, preview focus, keyboard navigation and scrolling.</summary>
     public GridView ItemsView => Tiles;
 
     /// <summary>Provides an application's column schema while reusing the gallery's native table and lifecycle.</summary>
-    /// <remarks>The List template receives the same tile objects used by the thumbnail layout. Null uses the shared two-line list row.</remarks>
+    /// <remarks>
+    ///     The List template receives the same tile objects used by the thumbnail layout. Null uses the shared two-line
+    ///     list row.
+    /// </remarks>
     public DataTemplate? ListItemTemplate
     {
         get => _listItemTemplate;
@@ -66,7 +77,10 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     }
 
     /// <summary>The retained column header displayed only in List mode.</summary>
-    /// <remarks>The caller owns column definitions and commands; the shared table behavior supplies resizing, sorting and copying.</remarks>
+    /// <remarks>
+    ///     The caller owns column definitions and commands; the shared table behavior supplies resizing, sorting and
+    ///     copying.
+    /// </remarks>
     public UIElement? ListHeader
     {
         get => _listHeader;
@@ -95,7 +109,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             CancelScrollRestore();
             ReleaseRealizedTiles();
             _viewMode = value;
-            Tiles.ItemsPanel = (ItemsPanelTemplate)Resources[value == BrowserViewMode.List ? "ListPanel" : "ThumbnailPanel"];
+            Tiles.ItemsPanel =
+                (ItemsPanelTemplate)Resources[value == BrowserViewMode.List ? "ListPanel" : "ThumbnailPanel"];
             Tiles.ItemTemplate = value == BrowserViewMode.List
                 ? _listItemTemplate ?? (DataTemplate)Resources["ListTemplate"]
                 : (DataTemplate)Resources["ThumbnailTemplate"];
@@ -105,12 +120,38 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         }
     }
 
+    /// <summary>Detaches recycling callbacks and releases every realized tile's native bitmap.</summary>
+    /// <remarks>The caller retires its source loader before disposing this view. Repeated disposal is harmless.</remarks>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        CancelScrollRestore();
+        Tiles.ContainerContentChanging -= OnContainerContentChanging;
+        Tiles.UnregisterPropertyChangedCallback(ItemsControl.ItemsSourceProperty, _itemsSourceToken);
+        if (_observedSource is not null) _observedSource.CollectionChanged -= OnItemsChanged;
+        _observedSource = null;
+        DetachGroups();
+        ThumbnailRequested = null;
+        ViewModeChanged = null;
+        GroupExpansionRequested = null;
+        ReleaseRealizedTiles();
+        ListHeaderHost.Content = null;
+        _listHeader = null;
+        if (_listItemTemplate is not null && ReferenceEquals(Tiles.ItemTemplate, _listItemTemplate))
+            Tiles.ClearValue(ItemsControl.ItemTemplateProperty);
+        _listItemTemplate = null;
+    }
+
     /// <summary>Raised after a presentation change; source ownership and export checks are unchanged.</summary>
     public event EventHandler? ViewModeChanged;
 
     /// <summary>Shows the existing header only when the selected presentation uses its column schema.</summary>
-    private void UpdateListHeaderVisibility() => ListHeaderHost.Visibility =
-        _viewMode == BrowserViewMode.List && _listHeader is not null ? Visibility.Visible : Visibility.Collapsed;
+    private void UpdateListHeaderVisibility()
+    {
+        ListHeaderHost.Visibility =
+            _viewMode == BrowserViewMode.List && _listHeader is not null ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     /// <summary>Requests thumbnail work after a current tile's normal template-binding phase.</summary>
     /// <remarks>The application connects its typed shared thumbnail loader; recycling never changes export selection.</remarks>
@@ -120,11 +161,14 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     public event EventHandler<ThumbnailGroup>? GroupExpansionRequested;
 
     /// <summary>Presents existing group and leaf objects through the native grouped view.</summary>
-    /// <param name="groups">A repeatable UI-thread collection; observable outer and leaf collections retain their exact notification identities.</param>
+    /// <param name="groups">
+    ///     A repeatable UI-thread collection; observable outer and leaf collections retain their exact
+    ///     notification identities.
+    /// </param>
     /// <remarks>
-    /// The caller owns filtering, expansion and assets. Empty groups keep their headers. Mode changes retain
-    /// this source. Setting the same source is a no-op; replace observable contents to change its projection.
-    /// Native binding or source-enumeration failures propagate; this method does not promise rollback of native callbacks.
+    ///     The caller owns filtering, expansion and assets. Empty groups keep their headers. Mode changes retain
+    ///     this source. Setting the same source is a no-op; replace observable contents to change its projection.
+    ///     Native binding or source-enumeration failures propagate; this method does not promise rollback of native callbacks.
     /// </remarks>
     public void SetGroupedSource(IEnumerable<ThumbnailGroup> groups)
     {
@@ -132,7 +176,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         ArgumentNullException.ThrowIfNull(groups);
         if (ReferenceEquals(groups, _groups)) return;
         var members = CollectGroupMembers(groups, null);
-        var view = new CollectionViewSource { IsSourceGrouped = true, ItemsPath = new PropertyPath(nameof(ThumbnailGroup.Items)) };
+        var view = new CollectionViewSource
+            { IsSourceGrouped = true, ItemsPath = new PropertyPath(nameof(ThumbnailGroup.Items)) };
         view.Source = groups;
         ClearGroupedSource();
         _flatCurrentItemSynchronization = Tiles.IsSynchronizedWithCurrentItem;
@@ -197,8 +242,10 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     /// <summary>Applies a custom list template's user check through current membership and recycled-container validation.</summary>
     /// <param name="checkBox">The activating checkbox hosted beneath this gallery's current native item view.</param>
     /// <exception cref="ArgumentNullException">The checkbox is null.</exception>
-    /// <remarks>Call from the custom template's Click handler. The captured adapter validates its source authority;
-    /// this gallery rejects obsolete visuals and restores committed state even when that adapter throws.</remarks>
+    /// <remarks>
+    ///     Call from the custom template's Click handler. The captured adapter validates its source authority;
+    ///     this gallery rejects obsolete visuals and restores committed state even when that adapter throws.
+    /// </remarks>
     public void ApplyExportCheck(CheckBox checkBox)
     {
         ArgumentNullException.ThrowIfNull(checkBox);
@@ -208,7 +255,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             switch (checkBox.DataContext)
             {
                 case ThumbnailTile tile when tile.CanCheck && container is not null &&
-                    ReferenceEquals(Tiles.ItemFromContainer(container), tile) && ContainsCurrentTile(tile):
+                                             ReferenceEquals(Tiles.ItemFromContainer(container), tile) &&
+                                             ContainsCurrentTile(tile):
                     tile.IsChecked = checkBox.IsChecked == true;
                     break;
                 case ThumbnailGroup group when group.CanCheck && _groupMembers.ContainsKey(group):
@@ -240,6 +288,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             if (ReferenceEquals(current, Tiles)) return true;
             if (container is null && current is GridViewItem itemContainer) container = itemContainer;
         }
+
         return false;
     }
 
@@ -249,8 +298,9 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private bool ContainsCurrentTile(ThumbnailTile tile)
     {
         if (_groupView is not null) return _groupMembers.Values.Any(members => members.Contains(tile));
-        foreach (var item in Tiles.ItemsSource as System.Collections.IEnumerable ?? Tiles.Items)
-            if (ReferenceEquals(item, tile)) return true;
+        foreach (var item in Tiles.ItemsSource as IEnumerable ?? Tiles.Items)
+            if (ReferenceEquals(item, tile))
+                return true;
         return false;
     }
 
@@ -267,8 +317,10 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             ArgumentNullException.ThrowIfNull(group);
             if (result.ContainsKey(group)) continue;
             result.Add(group, previous is not null && previous.TryGetValue(group, out var members)
-                ? members : new HashSet<ThumbnailTile>(group.Items, ReferenceEqualityComparer.Instance));
+                ? members
+                : new HashSet<ThumbnailTile>(group.Items, ReferenceEqualityComparer.Instance));
         }
+
         return result;
     }
 
@@ -340,7 +392,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         if (_disposed) return;
         if (args.InRecycleQueue)
         {
-            if (args.Item is ThumbnailTile recycled && _realizedContainers.TryGetValue(args.ItemContainer, out var current) &&
+            if (args.Item is ThumbnailTile recycled &&
+                _realizedContainers.TryGetValue(args.ItemContainer, out var current) &&
                 !ReferenceEquals(current, recycled)) return;
             args.ItemContainer.ClearValue(AutomationProperties.NameProperty);
             args.ItemContainer.ClearValue(AutomationProperties.HelpTextProperty);
@@ -348,6 +401,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             RetireContainer(args.ItemContainer, args.Item as ThumbnailTile);
             return;
         }
+
         if (args.Item is not ThumbnailTile item)
         {
             RetireContainer(args.ItemContainer);
@@ -357,11 +411,15 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         // Normal bindings run first; marking phase zero handled would suppress tile captions and art.
         if (args.Phase == 0)
         {
-            if (_realizedContainers.TryGetValue(args.ItemContainer, out var previous) && !ReferenceEquals(previous, item))
+            if (_realizedContainers.TryGetValue(args.ItemContainer, out var previous) &&
+                !ReferenceEquals(previous, item))
                 RetireContainer(args.ItemContainer, previous);
-            BindMetadata(args.ItemContainer, item, AutomationProperties.NameProperty, nameof(ThumbnailTile.DisplayName));
-            BindMetadata(args.ItemContainer, item, AutomationProperties.HelpTextProperty, nameof(ThumbnailTile.PresentationMetadata));
-            BindMetadata(args.ItemContainer, item, ToolTipService.ToolTipProperty, nameof(ThumbnailTile.PresentationMetadata));
+            BindMetadata(args.ItemContainer, item, AutomationProperties.NameProperty,
+                nameof(ThumbnailTile.DisplayName));
+            BindMetadata(args.ItemContainer, item, AutomationProperties.HelpTextProperty,
+                nameof(ThumbnailTile.PresentationMetadata));
+            BindMetadata(args.ItemContainer, item, ToolTipService.ToolTipProperty,
+                nameof(ThumbnailTile.PresentationMetadata));
             if (_viewMode != BrowserViewMode.Thumbnails) return;
             args.RegisterUpdateCallback(1, OnContainerContentChanging);
             return;
@@ -384,6 +442,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             if (ReferenceEquals(previous, item)) return;
             RetireContainer(container, previous);
         }
+
         _realizedContainers.Add(container, item);
         _realized.TryGetValue(item, out var count);
         _realized[item] = count + 1;
@@ -396,7 +455,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private void RetireContainer(FrameworkElement container, ThumbnailTile? expected = null)
     {
         if (!_realizedContainers.TryGetValue(container, out var item) ||
-            expected is not null && !ReferenceEquals(item, expected)) return;
+            (expected is not null && !ReferenceEquals(item, expected))) return;
         _realizedContainers.Remove(container);
         var count = _realized[item];
         if (count > 1) _realized[item] = count - 1;
@@ -409,8 +468,11 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
 
     /// <summary>Keeps complete metadata on the keyboard-focusable native container through language changes.</summary>
     private static void BindMetadata(FrameworkElement container, ThumbnailTile item,
-        DependencyProperty property, string path) => container.SetBinding(property,
+        DependencyProperty property, string path)
+    {
+        container.SetBinding(property,
             new Binding { Source = item, Path = new PropertyPath(path), Mode = BindingMode.OneWay });
+    }
 
     /// <summary>Detaches the prior observable source and retires visuals before observing replacement items.</summary>
     /// <param name="sender">The retained native gallery whose source changed.</param>
@@ -437,14 +499,18 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
             ResetScrollPositions();
             return;
         }
+
         if (args.Action is not (NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace) ||
             args.OldItems is null) return;
-        var absent = new HashSet<ThumbnailTile>(args.OldItems.OfType<ThumbnailTile>(), ReferenceEqualityComparer.Instance);
+        var absent =
+            new HashSet<ThumbnailTile>(args.OldItems.OfType<ThumbnailTile>(), ReferenceEqualityComparer.Instance);
         // Read committed source contents, not native collection-view notification timing.
-        foreach (var current in Tiles.ItemsSource as System.Collections.IEnumerable ?? Tiles.Items)
-            if (current is ThumbnailTile item) absent.Remove(item);
+        foreach (var current in Tiles.ItemsSource as IEnumerable ?? Tiles.Items)
+            if (current is ThumbnailTile item)
+                absent.Remove(item);
         foreach (var pair in _realizedContainers.ToArray())
-            if (absent.Contains(pair.Value)) RetireContainer(pair.Key, pair.Value);
+            if (absent.Contains(pair.Value))
+                RetireContainer(pair.Key, pair.Value);
     }
 
     /// <summary>Clears the native bitmap references of currently realized tiles without modifying source or selection.</summary>
@@ -474,12 +540,17 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     /// <summary>Applies the pending offset only to the current layout and then detaches its one-shot observer.</summary>
     private void OnLayoutUpdated(object? sender, object args)
     {
-        if (_disposed || _pendingOffset is not { } offset) { CancelScrollRestore(); return; }
-        if (_viewMode == BrowserViewMode.List && Tiles.ItemsPanelRoot is not ItemsStackPanel ||
-            _viewMode == BrowserViewMode.Thumbnails && Tiles.ItemsPanelRoot is not ItemsWrapGrid) return;
+        if (_disposed || _pendingOffset is not { } offset)
+        {
+            CancelScrollRestore();
+            return;
+        }
+
+        if ((_viewMode == BrowserViewMode.List && Tiles.ItemsPanelRoot is not ItemsStackPanel) ||
+            (_viewMode == BrowserViewMode.Thumbnails && Tiles.ItemsPanelRoot is not ItemsWrapGrid)) return;
         if (!Tiles.IsLoaded || Tiles.ActualHeight <= 0 || FindScrollViewer(Tiles) is not { } scroll) return;
         CancelScrollRestore();
-        scroll.ChangeView(null, Math.Min(offset, scroll.ScrollableHeight), null, disableAnimation: true);
+        scroll.ChangeView(null, Math.Min(offset, scroll.ScrollableHeight), null, true);
     }
 
     /// <summary>Invalidates pending work on source replacement, another mode change or disposal.</summary>
@@ -495,30 +566,8 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         if (root is ScrollViewer scroll) return scroll;
         if (root is ItemsPresenter) return null;
         for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
-            if (FindScrollViewer(VisualTreeHelper.GetChild(root, index)) is { } child) return child;
+            if (FindScrollViewer(VisualTreeHelper.GetChild(root, index)) is { } child)
+                return child;
         return null;
-    }
-
-    /// <summary>Detaches recycling callbacks and releases every realized tile's native bitmap.</summary>
-    /// <remarks>The caller retires its source loader before disposing this view. Repeated disposal is harmless.</remarks>
-    public void Dispose()
-    {
-        if (_disposed) return;
-        _disposed = true;
-        CancelScrollRestore();
-        Tiles.ContainerContentChanging -= OnContainerContentChanging;
-        Tiles.UnregisterPropertyChangedCallback(ItemsControl.ItemsSourceProperty, _itemsSourceToken);
-        if (_observedSource is not null) _observedSource.CollectionChanged -= OnItemsChanged;
-        _observedSource = null;
-        DetachGroups();
-        ThumbnailRequested = null;
-        ViewModeChanged = null;
-        GroupExpansionRequested = null;
-        ReleaseRealizedTiles();
-        ListHeaderHost.Content = null;
-        _listHeader = null;
-        if (_listItemTemplate is not null && ReferenceEquals(Tiles.ItemTemplate, _listItemTemplate))
-            Tiles.ClearValue(ItemsControl.ItemTemplateProperty);
-        _listItemTemplate = null;
     }
 }

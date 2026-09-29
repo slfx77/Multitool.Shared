@@ -10,7 +10,10 @@ public static class ModelProcessMemoryObserver
     /// <summary>Creates the shared model gate with real current-process and available-physical-memory observations.</summary>
     /// <param name="timeProvider">Optional clock used by the shared admission and watchdog scheduling.</param>
     /// <returns>A gate retaining the fixed four-GiB admission floor and two-GiB watchdog floor.</returns>
-    public static ModelMemoryGate CreateGate(TimeProvider? timeProvider = null) => new(Capture, timeProvider);
+    public static ModelMemoryGate CreateGate(TimeProvider? timeProvider = null)
+    {
+        return new ModelMemoryGate(Capture, timeProvider);
+    }
 
     /// <summary>Reads the same platform counters used by bounded external execution and releases its process-query handle.</summary>
     /// <returns>A validated observation; unavailable private bytes remain null on platforms without that counter.</returns>
@@ -19,6 +22,7 @@ public static class ModelProcessMemoryObserver
     {
         using var process = Process.GetCurrentProcess();
         var sample = ProcessMemorySnapshot.Capture(process);
-        return new ModelMemorySample(sample.AvailablePhysicalMemoryBytes, sample.PrivateMemoryBytes, sample.WorkingSetBytes);
+        return new ModelMemorySample(sample.AvailablePhysicalMemoryBytes, sample.PrivateMemoryBytes,
+            sample.WorkingSetBytes);
     }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains an authored orthographic projection, including legal signed source magnitudes.</summary>
@@ -24,12 +25,16 @@ public sealed record SceneOrthographicCamera
 
     /// <summary>The nonzero horizontal half extent in source units.</summary>
     public double XMagnitude { get; }
+
     /// <summary>The nonzero vertical half extent in source units.</summary>
     public double YMagnitude { get; }
+
     /// <summary>The nonnegative near clipping distance in source units.</summary>
     public double NearPlane { get; }
+
     /// <summary>The clipping distance strictly beyond the near plane.</summary>
     public double FarPlane { get; }
+
     /// <summary>Exact object-shaped lens metadata, independent of the camera's metadata.</summary>
     public string? ExtrasJson { get; }
 }

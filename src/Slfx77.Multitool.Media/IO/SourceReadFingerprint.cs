@@ -6,13 +6,13 @@ namespace Slfx77.Multitool.Media.IO;
 
 /// <summary>Hashes an ordered transcript of the exact primary and companion bytes supplied to decoders.</summary>
 /// <remarks>
-/// The caller serializes access. Each entry contains a little-endian UTF-8 identity length, the identity,
-/// a little-endian 64-bit payload length, and the payload SHA-256. Repeated reads remain separate entries.
-/// Payload buffers are never retained. Exceeding a transcript limit disables the fingerprint, not decoding.
-/// This records observed reads; it does not freeze files or discover dependencies that were not read.
-/// Stream observations use a separate framing domain and enter the transcript when disposed. Serialize all
-/// operations, including asynchronous reads and disposal. Nested observations follow disposal order, with
-/// ordinary records interleaved at their call sites; read segmentation can produce conservative cache misses.
+///     The caller serializes access. Each entry contains a little-endian UTF-8 identity length, the identity,
+///     a little-endian 64-bit payload length, and the payload SHA-256. Repeated reads remain separate entries.
+///     Payload buffers are never retained. Exceeding a transcript limit disables the fingerprint, not decoding.
+///     This records observed reads; it does not freeze files or discover dependencies that were not read.
+///     Stream observations use a separate framing domain and enter the transcript when disposed. Serialize all
+///     operations, including asynchronous reads and disposal. Nested observations follow disposal order, with
+///     ordinary records interleaved at their call sites; read segmentation can produce conservative cache misses.
 /// </remarks>
 public sealed class SourceReadFingerprint : IDisposable
 {
@@ -25,12 +25,12 @@ public sealed class SourceReadFingerprint : IDisposable
     private const int HashChunkBytes = 64 * 1024;
     private static readonly UTF8Encoding IdentityEncoding = new(false, true);
     private readonly CancellationToken _cancellationToken;
-    private IncrementalHash? _transcript;
-    private byte[]? _digest;
-    private bool _unavailable;
     private bool _complete;
+    private byte[]? _digest;
     private bool _disposed;
     private int _openObservations;
+    private IncrementalHash? _transcript;
+    private bool _unavailable;
 
     /// <summary>Starts a versioned SHA-256 transcript with cancellation shared by its source reads.</summary>
     /// <param name="cancellationToken">Cancellation checked before and after reads and between hash chunks.</param>
@@ -42,13 +42,23 @@ public sealed class SourceReadFingerprint : IDisposable
         _transcript.AppendData("Multitool.SourceReadFingerprint.v1\0"u8);
     }
 
-    /// <summary>Gets the number of successfully recorded reads, never exceeding <see cref="MaximumReads"/>.</summary>
+    /// <summary>Gets the number of successfully recorded reads, never exceeding <see cref="MaximumReads" />.</summary>
     public int Count { get; private set; }
+
+    /// <summary>Releases the incremental hash; repeated disposal is harmless.</summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _transcript?.Dispose();
+        _transcript = null;
+        _digest = null;
+        _disposed = true;
+    }
 
     /// <summary>Records one exact byte sequence and its identity without retaining either input.</summary>
     /// <param name="identity">An ordinal source identity, such as the full path of the file read.</param>
     /// <param name="bytes">The same raw bytes that will be supplied to the decoder.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="identity"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="identity" /> is null.</exception>
     /// <exception cref="InvalidOperationException">The transcript has already been completed.</exception>
     /// <exception cref="ObjectDisposedException">The transcript has been disposed.</exception>
     /// <exception cref="OperationCanceledException">The supplied cancellation token is canceled.</exception>
@@ -74,6 +84,7 @@ public sealed class SourceReadFingerprint : IDisposable
                 MakeUnavailable();
                 return;
             }
+
             encodedIdentity = IdentityEncoding.GetBytes(identity);
         }
         catch (EncoderFallbackException)
@@ -90,6 +101,7 @@ public sealed class SourceReadFingerprint : IDisposable
             payload.AppendData(bytes.Slice(offset, length));
             offset += length;
         }
+
         Span<byte> payloadDigest = stackalloc byte[32];
         payload.GetHashAndReset(payloadDigest);
         ThrowIfCancellationRequested();
@@ -116,29 +128,38 @@ public sealed class SourceReadFingerprint : IDisposable
     /// <exception cref="ObjectDisposedException">The transcript was disposed.</exception>
     /// <exception cref="OperationCanceledException">The transcript token is canceled.</exception>
     /// <remarks>
-    /// The digest includes initial length and position and the offsets, counts, and exact bytes returned by
-    /// successful reads. It excludes unread bytes and does not promise an immutable external file snapshot.
-    /// Read, seek, or input-disposal failures disable persistence. Dispose all observers before completing.
-    /// Disposing this transcript does not dispose its observers; later observer reads fail, and the caller
-    /// must still dispose each observer to close owned inputs. Await pending reads before either disposal.
+    ///     The digest includes initial length and position and the offsets, counts, and exact bytes returned by
+    ///     successful reads. It excludes unread bytes and does not promise an immutable external file snapshot.
+    ///     Read, seek, or input-disposal failures disable persistence. Dispose all observers before completing.
+    ///     Disposing this transcript does not dispose its observers; later observer reads fail, and the caller
+    ///     must still dispose each observer to close owned inputs. Await pending reads before either disposal.
     /// </remarks>
     public Stream ObserveReads(string identity, Stream stream, bool leaveOpen = false)
-        => ObserveReadsCore(identity, stream, null, leaveOpen);
+    {
+        return ObserveReadsCore(identity, stream, null, leaveOpen);
+    }
 
     /// <summary>Observes seekable or forward-only decoder input without buffering or rereading its payload.</summary>
     /// <param name="identity">Exact source occurrence or retained source-range identity.</param>
     /// <param name="stream">Readable input exclusively consumed through the returned observer.</param>
     /// <param name="knownLength">Captured sequence extent; forward-only input must begin at logical offset zero.</param>
     /// <param name="leaveOpen">True keeps the input caller-owned; false closes it even when admission fails.</param>
-    /// <returns>An owning read observer; forward-only sources remain nonseekable and report logical position and captured length.</returns>
+    /// <returns>
+    ///     An owning read observer; forward-only sources remain nonseekable and report logical position and captured
+    ///     length.
+    /// </returns>
     /// <exception cref="ArgumentOutOfRangeException">The captured length is negative.</exception>
     /// <exception cref="IOException">A seekable source disagrees with the captured length.</exception>
-    /// <remarks>Seekable input retains the established transcript encoding. Forward-only observations use a
-    /// distinct framing domain, captured extent and incremented offsets, without querying source length or position.
-    /// Consumed bytes beyond the extent and observed premature EOF invalidate the transcript and fail the read.
-    /// Unread tails are permitted: this fingerprints the decoder's actual read decisions, not an entire file.</remarks>
+    /// <remarks>
+    ///     Seekable input retains the established transcript encoding. Forward-only observations use a
+    ///     distinct framing domain, captured extent and incremented offsets, without querying source length or position.
+    ///     Consumed bytes beyond the extent and observed premature EOF invalidate the transcript and fail the read.
+    ///     Unread tails are permitted: this fingerprints the decoder's actual read decisions, not an entire file.
+    /// </remarks>
     public Stream ObserveReads(string identity, Stream stream, long knownLength, bool leaveOpen = false)
-        => ObserveReadsCore(identity, stream, knownLength, leaveOpen);
+    {
+        return ObserveReadsCore(identity, stream, knownLength, leaveOpen);
+    }
 
     /// <summary>Applies shared entry, identity and ownership admission before creating either stream observation mode.</summary>
     /// <param name="identity">The source occurrence encoded into the completed parent entry.</param>
@@ -146,20 +167,23 @@ public sealed class SourceReadFingerprint : IDisposable
     /// <param name="knownLength">Optional captured extent enabling bounded forward-only observation.</param>
     /// <param name="leaveOpen">Whether the caller retains disposal ownership.</param>
     /// <returns>An observer reserving one parent transcript entry until its disposal.</returns>
-    private SourceReadObservationStream ObserveReadsCore(string identity, Stream stream, long? knownLength, bool leaveOpen)
+    private SourceReadObservationStream ObserveReadsCore(string identity, Stream stream, long? knownLength,
+        bool leaveOpen)
     {
         ArgumentNullException.ThrowIfNull(stream);
         try
         {
             ThrowIfCancellationRequested();
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (_complete) throw new InvalidOperationException("The source-read transcript has already been completed.");
+            if (_complete)
+                throw new InvalidOperationException("The source-read transcript has already been completed.");
             ArgumentNullException.ThrowIfNull(identity);
             if (knownLength is { } extent) ArgumentOutOfRangeException.ThrowIfNegative(extent, nameof(knownLength));
-            if (!stream.CanRead || !stream.CanSeek && knownLength is null)
+            if (!stream.CanRead || (!stream.CanSeek && knownLength is null))
                 throw new ArgumentException("Observed sources must be readable and seekable.", nameof(stream));
             var encodedIdentity = EncodeObservationIdentity(identity);
-            var observer = new SourceReadObservationStream(this, stream, encodedIdentity, leaveOpen, knownLength, _cancellationToken);
+            var observer = new SourceReadObservationStream(this, stream, encodedIdentity, leaveOpen, knownLength,
+                _cancellationToken);
             _openObservations++;
             return observer;
         }
@@ -168,9 +192,16 @@ public sealed class SourceReadFingerprint : IDisposable
             DisableObservation();
             if (!leaveOpen)
             {
-                try { stream.Dispose(); }
-                catch { /* Preserve the failure that prevented observation. */ }
+                try
+                {
+                    stream.Dispose();
+                }
+                catch
+                {
+                    /* Preserve the failure that prevented observation. */
+                }
             }
+
             throw;
         }
     }
@@ -186,12 +217,17 @@ public sealed class SourceReadFingerprint : IDisposable
             DisableObservation();
             return null;
         }
+
         try
         {
             if (IdentityEncoding.GetByteCount(identity) <= MaximumIdentityBytes)
                 return IdentityEncoding.GetBytes(identity);
         }
-        catch (EncoderFallbackException) { /* Invalid identities must never alias replacement characters. */ }
+        catch (EncoderFallbackException)
+        {
+            /* Invalid identities must never alias replacement characters. */
+        }
+
         DisableObservation();
         return null;
     }
@@ -225,6 +261,7 @@ public sealed class SourceReadFingerprint : IDisposable
             DisableObservation();
             return;
         }
+
         Span<byte> marker = stackalloc byte[4];
         BinaryPrimitives.WriteUInt32LittleEndian(marker, uint.MaxValue);
         _transcript!.AppendData(marker);
@@ -245,7 +282,8 @@ public sealed class SourceReadFingerprint : IDisposable
         ThrowIfCancellationRequested();
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (_openObservations != 0)
-            throw new InvalidOperationException("Dispose observed streams before completing the source-read transcript.");
+            throw new InvalidOperationException(
+                "Dispose observed streams before completing the source-read transcript.");
         if (!_complete)
         {
             _digest = _unavailable ? null : _transcript!.GetHashAndReset();
@@ -253,6 +291,7 @@ public sealed class SourceReadFingerprint : IDisposable
             _transcript = null;
             _complete = true;
         }
+
         var result = _digest?.ToArray();
         ThrowIfCancellationRequested();
         return result;
@@ -260,16 +299,9 @@ public sealed class SourceReadFingerprint : IDisposable
 
     /// <summary>Checks the token shared by hashing, file reads, and text decoding, including unavailable transcripts.</summary>
     /// <exception cref="OperationCanceledException">The supplied cancellation token is canceled.</exception>
-    public void ThrowIfCancellationRequested() => _cancellationToken.ThrowIfCancellationRequested();
-
-    /// <summary>Releases the incremental hash; repeated disposal is harmless.</summary>
-    public void Dispose()
+    public void ThrowIfCancellationRequested()
     {
-        if (_disposed) return;
-        _transcript?.Dispose();
-        _transcript = null;
-        _digest = null;
-        _disposed = true;
+        _cancellationToken.ThrowIfCancellationRequested();
     }
 
     /// <summary>Disables persistence after an unsupported transcript while keeping cancellation effective.</summary>

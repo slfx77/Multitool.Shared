@@ -16,8 +16,10 @@ public sealed class CapabilityRegistryTests
         Assert.Same(descriptor, registry.Find(descriptor.Id));
         Assert.Equal([descriptor], registry.List());
         Assert.Empty(registry.ListExecutable());
-        await Assert.ThrowsAsync<NotSupportedException>(() => registry.ExecuteAsync<object, object>(descriptor.Id, new object(), TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<NotSupportedException>(() => registry.ExecuteAsync<object, object>("absent", new object(), TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            registry.ExecuteAsync<object, object>(descriptor.Id, new object(), TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            registry.ExecuteAsync<object, object>("absent", new object(), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Dispatch preserves the request, result, token and returned task without adding a browser lifetime.</summary>
@@ -49,9 +51,12 @@ public sealed class CapabilityRegistryTests
         var registry = new CapabilityRegistry();
         var handler = Echo();
         registry.Register<object, object>(Capability("asset.export"), handler);
-        await Assert.ThrowsAsync<ArgumentException>(() => registry.ExecuteAsync<string, int>("asset.export", "alternate", TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<ArgumentException>(() => registry.ExecuteAsync<object, string>("asset.export", new object(), TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<ArgumentException>(() => registry.ExecuteAsync<string, object>("asset.export", "request", TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            registry.ExecuteAsync<string, int>("asset.export", "alternate", TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            registry.ExecuteAsync<object, string>("asset.export", new object(), TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            registry.ExecuteAsync<string, object>("asset.export", "request", TestContext.Current.CancellationToken));
         Assert.Equal(0, handler.Calls);
         Assert.Equal(0, handler.AlternateCalls);
     }
@@ -78,7 +83,8 @@ public sealed class CapabilityRegistryTests
     public void NullHandlerDoesNotMutateRegistry()
     {
         var registry = new CapabilityRegistry();
-        Assert.Throws<ArgumentNullException>(() => registry.Register<object, object>(Capability("asset.export"), null!));
+        Assert.Throws<ArgumentNullException>(() =>
+            registry.Register<object, object>(Capability("asset.export"), null!));
         Assert.Empty(registry.List());
         Assert.Empty(registry.ListExecutable());
         Assert.Null(registry.Find("asset.export"));
@@ -128,9 +134,15 @@ public sealed class CapabilityRegistryTests
     /// <summary>Builds a small portable descriptor without introducing serialized or application-specific data.</summary>
     /// <param name="id">The exact identifier used for a registration or lookup.</param>
     /// <returns>A descriptor with stable fixture requirements.</returns>
-    private static OperationCapability Capability(string id) => new(id, "Export.Original", ["asset"], ["Windows", "Linux"], []);
+    private static OperationCapability Capability(string id)
+    {
+        return new OperationCapability(id, "Export.Original", ["asset"], ["Windows", "Linux"], []);
+    }
 
     /// <summary>Creates an observable operation that returns its exact input object.</summary>
     /// <returns>A fresh handler with independent invocation counters.</returns>
-    private static ExecutableRegistryTestOperation Echo() => new((request, _) => Task.FromResult(request));
+    private static ExecutableRegistryTestOperation Echo()
+    {
+        return new ExecutableRegistryTestOperation((request, _) => Task.FromResult(request));
+    }
 }

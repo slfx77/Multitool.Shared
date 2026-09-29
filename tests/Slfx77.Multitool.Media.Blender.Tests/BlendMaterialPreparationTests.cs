@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -11,7 +12,9 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 public sealed class BlendMaterialPreparationTests
 {
     private const string Code = "fixture.texture-interpretation-required";
-    private const string Reason = "Texture selection and alpha classification require the source reader's pixel preparation.";
+
+    private const string Reason =
+        "Texture selection and alpha classification require the source reader's pixel preparation.";
 
     /// <summary>Missing and present image content cannot cause the planner to invent a verified material alpha mode.</summary>
     /// <param name="missingImage">Whether source image bytes are explicitly absent.</param>

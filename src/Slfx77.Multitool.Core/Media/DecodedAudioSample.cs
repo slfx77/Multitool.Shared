@@ -30,25 +30,32 @@ public sealed class DecodedAudioSample : IAsyncDisposable
         Channels = channels;
         Timestamp = timestamp;
         Duration = MediaSampleTime.FromFrames(checked(startFrame + frameCount), sampleRate) -
-            MediaSampleTime.FromFrames(startFrame, sampleRate);
+                   MediaSampleTime.FromFrames(startFrame, sampleRate);
         Generation = generation;
         _owner = owner;
     }
 
     /// <summary>Interleaved samples borrowed until this sample is disposed.</summary>
     public ReadOnlyMemory<float> Samples { get; }
+
     /// <summary>Integer first-frame position within the audio track.</summary>
     public long StartFrame { get; }
+
     /// <summary>Complete interleaved frames retained.</summary>
     public int FrameCount { get; }
+
     /// <summary>Sample frames per second.</summary>
     public int SampleRate { get; }
+
     /// <summary>Samples in each interleaved frame.</summary>
     public int Channels { get; }
+
     /// <summary>First frame's presentation timestamp.</summary>
     public TimeSpan Timestamp { get; }
+
     /// <summary>Duration computed from integer endpoint frame positions without cumulative rounding.</summary>
     public TimeSpan Duration { get; }
+
     /// <summary>Producing session generation.</summary>
     public long Generation { get; }
 

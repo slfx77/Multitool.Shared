@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 
@@ -20,13 +21,13 @@ internal readonly record struct SceneMaterialDrawState(Vector4 BaseColor, Vector
     {
         ArgumentNullException.ThrowIfNull(pose);
         if (!pose.HasPose) throw new InvalidOperationException("Material drawing requires a published pose.");
-        if (materialIndex is not { } index) return new(Vector4.One, Vector3.Zero, Vector3.One);
+        if (materialIndex is not { } index) return new SceneMaterialDrawState(Vector4.One, Vector3.Zero, Vector3.One);
         var material = pose.GetMaterial(index);
         var emission = material.EmissiveColor * material.EmissiveStrength;
         if (!Finite(new Vector3(material.BaseColor.X, material.BaseColor.Y, material.BaseColor.Z)) ||
             !float.IsFinite(material.BaseColor.W) || !Finite(material.SpecularColor) || !Finite(emission))
             throw new InvalidDataException("Animated material factors exceed the native finite shader domain.");
-        return new(material.BaseColor, emission, material.SpecularColor);
+        return new SceneMaterialDrawState(material.BaseColor, emission, material.SpecularColor);
     }
 
     /// <summary>Checks all selected draws before opening a GPU upload or command recording transaction.</summary>
@@ -41,11 +42,15 @@ internal readonly record struct SceneMaterialDrawState(Vector4 BaseColor, Vector
             cancellationToken.ThrowIfCancellationRequested();
             Read(pose, pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].MaterialIndex);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
     /// <summary>Tests the three shader components without conversion, normalization or allocation.</summary>
     /// <param name="value">The sampled or multiplied linear factor.</param>
     /// <returns>Whether each component can be stored as a finite shader float.</returns>
-    private static bool Finite(Vector3 value) => float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
+    private static bool Finite(Vector3 value)
+    {
+        return float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
+    }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json.Nodes;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Images;
@@ -24,10 +25,15 @@ internal static class GlbCompressedDdsFixture
     /// <summary>Produces a red BC1 base and independently authored transparent one-pixel lower level.</summary>
     /// <param name="format">The typed BC1 UNORM or sRGB DXGI identity.</param>
     /// <returns>Two complete stored blocks for three-by-two and one-by-one levels.</returns>
-    internal static byte[] Bc1(uint format) =>
-        [.. Bc7TestInputs.Header(3, 2, 2, format), .. Convert.FromHexString("00F80000000000000000000003000000")];
+    internal static byte[] Bc1(uint format)
+    {
+        return [.. Bc7TestInputs.Header(3, 2, 2, format), .. Convert.FromHexString("00F80000000000000000000003000000")];
+    }
 
-    /// <summary>Builds actual indexed GLB geometry, then attaches explicit image identities and independent texture occurrences.</summary>
+    /// <summary>
+    ///     Builds actual indexed GLB geometry, then attaches explicit image identities and independent texture
+    ///     occurrences.
+    /// </summary>
     /// <param name="dds">Caller-authored DDS bytes, including malformed variants used to test admission.</param>
     /// <param name="width">The matching fallback width.</param>
     /// <param name="height">The matching fallback height.</param>
@@ -42,6 +48,7 @@ internal static class GlbCompressedDdsFixture
             pixels[pixel * 4 + 2] = 239;
             pixels[pixel * 4 + 3] = 255;
         }
+
         var png = PngExporter.Encode(new DecodedImage(width, height, pixels), TestContext.Current.CancellationToken);
         return GlbImportFixture.Edit(GlbImportFixture.Encode(GlbImportFixture.Scene()), root =>
         {

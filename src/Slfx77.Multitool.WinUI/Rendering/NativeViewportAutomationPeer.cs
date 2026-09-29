@@ -13,15 +13,24 @@ internal sealed class NativeViewportAutomationPeer : FrameworkElementAutomationP
 
     /// <summary>Associates the peer with the existing native input control.</summary>
     /// <param name="owner">The actual viewport retained by its source and containing view.</param>
-    public NativeViewportAutomationPeer(NativeViewport owner) : base(owner) => _viewport = owner;
+    public NativeViewportAutomationPeer(NativeViewport owner) : base(owner)
+    {
+        _viewport = owner;
+    }
 
     /// <summary>Reports an invariant native control class for automation discovery.</summary>
     /// <returns>The shared input viewport class name.</returns>
-    protected override string GetClassNameCore() => nameof(NativeViewport);
+    protected override string GetClassNameCore()
+    {
+        return nameof(NativeViewport);
+    }
 
     /// <summary>Identifies the focusable rendered-content area beneath its containing scene group.</summary>
     /// <returns>The standard pane role.</returns>
-    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Pane;
+    protected override AutomationControlType GetAutomationControlTypeCore()
+    {
+        return AutomationControlType.Pane;
+    }
 
     /// <summary>Uses the adapter's localized viewport or containing-view name without a second string catalog.</summary>
     /// <returns>The nearest explicit accessible name, or the platform-provided name.</returns>
@@ -32,19 +41,26 @@ internal sealed class NativeViewportAutomationPeer : FrameworkElementAutomationP
             var name = AutomationProperties.GetName(element);
             if (!string.IsNullOrEmpty(name)) return name;
         }
+
         return base.GetNameCore();
     }
 
     /// <summary>Reports focusability only for an enabled, mounted and active native input control.</summary>
     /// <returns>Whether the actual viewport currently admits keyboard focus.</returns>
-    protected override bool IsKeyboardFocusableCore() => _viewport.IsTabStop && _viewport.IsEnabled &&
-        _viewport.IsMounted && _viewport.IsPresentationActive && _viewport.Visibility == Visibility.Visible &&
-        _viewport.XamlRoot is not null && _viewport.Session is { IsRetired: false };
+    protected override bool IsKeyboardFocusableCore()
+    {
+        return _viewport.IsTabStop && _viewport.IsEnabled &&
+               _viewport.IsMounted && _viewport.IsPresentationActive && _viewport.Visibility == Visibility.Visible &&
+               _viewport.XamlRoot is not null && _viewport.Session is { IsRetired: false };
+    }
 
     /// <summary>Reads the real XAML focus target instead of retaining independent automation focus state.</summary>
     /// <returns>Whether this viewport owns the focused element in its current XAML root.</returns>
-    protected override bool HasKeyboardFocusCore() => _viewport.XamlRoot is { } root &&
-        ReferenceEquals(FocusManager.GetFocusedElement(root), _viewport);
+    protected override bool HasKeyboardFocusCore()
+    {
+        return _viewport.XamlRoot is { } root &&
+               ReferenceEquals(FocusManager.GetFocusedElement(root), _viewport);
+    }
 
     /// <summary>Moves XAML focus to the real input control without activating a window or fabricating key events.</summary>
     /// <exception cref="InvalidOperationException">The current native viewport cannot receive focus.</exception>

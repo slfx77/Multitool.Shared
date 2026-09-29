@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Media.Processes;
 
 namespace Slfx77.Multitool.Media.Blender;
@@ -7,4 +8,7 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <param name="StandardError">The runner's bounded stderr prefix and suffix.</param>
 /// <param name="StandardOutput">The bounded stdout text; the import script prints one compact JSON summary line.</param>
 /// <param name="MemoryUsage">The runner's memory observations when execution limits were selected, otherwise null.</param>
-internal sealed record BlenderRunResult(string StandardError, string StandardOutput, MediaProcessMemoryUsage? MemoryUsage);
+internal sealed record BlenderRunResult(
+    string StandardError,
+    string StandardOutput,
+    MediaProcessMemoryUsage? MemoryUsage);

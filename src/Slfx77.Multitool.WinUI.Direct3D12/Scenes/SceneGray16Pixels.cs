@@ -3,9 +3,11 @@ using System.Buffers.Binary;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Expands raw grayscale16 samples without Windows grayscale-to-RGBA precision reduction.</summary>
-/// <remarks>The caller first validates the complete PNG with <see cref="ScenePngAdmission"/> and obtains
-/// raw Gray16 samples without color management. This helper preserves every sample bit and compares any
-/// admitted PNG transparency marker in the original sixteen-bit domain. It does not decode PNG scanlines.</remarks>
+/// <remarks>
+///     The caller first validates the complete PNG with <see cref="ScenePngAdmission" /> and obtains
+///     raw Gray16 samples without color management. This helper preserves every sample bit and compares any
+///     admitted PNG transparency marker in the original sixteen-bit domain. It does not decode PNG scanlines.
+/// </remarks>
 internal static class SceneGray16Pixels
 {
     /// <summary>Copies each raw grayscale sample into straight RGBA16 while preserving exact PNG transparency.</summary>
@@ -13,7 +15,10 @@ internal static class SceneGray16Pixels
     /// <param name="admittedPng">The immutable grayscale16 PNG already admitted by the strict PNG validator.</param>
     /// <param name="cancellationToken">Cancellation checked before allocation, between chunks and every 128 pixels.</param>
     /// <returns>Independent little-endian RGBA16 pixels; RGB retains the exact source sample and alpha is zero or 65535.</returns>
-    /// <exception cref="InvalidDataException">Decoded length, image header or transparency framing disagrees with the admitted source.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     Decoded length, image header or transparency framing disagrees with the admitted
+    ///     source.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Expansion is canceled; no partial buffer is returned.</exception>
     internal static byte[] Expand(ReadOnlySpan<byte> grayLittleEndian, ReadOnlySpan<byte> admittedPng,
         CancellationToken cancellationToken)
@@ -43,6 +48,7 @@ internal static class SceneGray16Pixels
             var alpha = transparent == BinaryPrimitives.ReadUInt16LittleEndian(sample) ? (ushort)0 : ushort.MaxValue;
             BinaryPrimitives.WriteUInt16LittleEndian(target[6..], alpha);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return result;
     }
@@ -61,11 +67,17 @@ internal static class SceneGray16Pixels
         return (int)bytes;
     }
 
-    /// <summary>Locates the original grayscale transparency sample before the admitted IDAT run without copying chunk payloads.</summary>
+    /// <summary>
+    ///     Locates the original grayscale transparency sample before the admitted IDAT run without copying chunk
+    ///     payloads.
+    /// </summary>
     /// <param name="png">A previously validated grayscale16 PNG whose IHDR identity was already checked.</param>
     /// <param name="cancellationToken">Cancellation checked before every bounded chunk step.</param>
     /// <returns>The big-endian tRNS sample value, or null when no transparency marker precedes image data.</returns>
-    /// <exception cref="InvalidDataException">Chunk bounds, marker size or image-data placement is inconsistent with prior admission.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     Chunk bounds, marker size or image-data placement is inconsistent with prior
+    ///     admission.
+    /// </exception>
     /// <exception cref="OperationCanceledException">The operation was canceled.</exception>
     private static ushort? ReadTransparency(ReadOnlySpan<byte> png, CancellationToken cancellationToken)
     {
@@ -77,7 +89,7 @@ internal static class SceneGray16Pixels
             if (png.Length - offset < 12)
                 throw new InvalidDataException("The admitted Gray16 PNG has a truncated chunk.");
             var length = BinaryPrimitives.ReadUInt32BigEndian(png[offset..]);
-            var end = checked((long)offset + length + 12);
+            var end = checked(offset + length + 12);
             if (end > png.Length)
                 throw new InvalidDataException("The admitted Gray16 PNG chunk exceeds its encoded extent.");
             var type = png.Slice(offset + 4, 4);
@@ -88,9 +100,11 @@ internal static class SceneGray16Pixels
                     throw new InvalidDataException("The admitted Gray16 PNG has an invalid transparency marker.");
                 transparent = BinaryPrimitives.ReadUInt16BigEndian(png.Slice(offset + 8, 2));
             }
+
             if (type.SequenceEqual("IEND"u8)) break;
             offset = checked((int)end);
         }
+
         throw new InvalidDataException("The admitted Gray16 PNG has no image data.");
     }
 }

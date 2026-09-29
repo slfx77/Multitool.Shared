@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.WinUI.Operations;
 
 /// <summary>Snapshots export counts before native progress updates are coalesced.</summary>

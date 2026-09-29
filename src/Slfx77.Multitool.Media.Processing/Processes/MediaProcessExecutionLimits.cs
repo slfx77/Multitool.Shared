@@ -1,8 +1,10 @@
 namespace Slfx77.Multitool.Media.Processes;
 
 /// <summary>Opt-in deadline, memory admission and monitoring policy for one bounded external operation.</summary>
-/// <remarks>Windows also enforces the committed-memory ceiling on the owned job. Other platforms use sampled
-/// parent-process observations, not an operating-system limit on descendants.</remarks>
+/// <remarks>
+///     Windows also enforces the committed-memory ceiling on the owned job. Other platforms use sampled
+///     parent-process observations, not an operating-system limit on descendants.
+/// </remarks>
 public sealed class MediaProcessExecutionLimits
 {
     /// <summary>The physical-memory admission floor; callers cannot lower it.</summary>
@@ -12,8 +14,14 @@ public sealed class MediaProcessExecutionLimits
     /// <param name="deadline">Whole-run deadline including output completion; null means ten minutes.</param>
     /// <param name="maximumMemoryBytes">Per-process and Windows job ceiling; null disables the ceiling.</param>
     /// <param name="minimumAvailablePhysicalMemoryBytes">Available physical memory below which monitoring fails.</param>
-    /// <param name="memoryPollInterval">Observation interval from ten milliseconds through five seconds; null means five seconds.</param>
-    /// <exception cref="ArgumentOutOfRangeException">A supplied limit is nonpositive, overflows admission, or a time is unsupported.</exception>
+    /// <param name="memoryPollInterval">
+    ///     Observation interval from ten milliseconds through five seconds; null means five
+    ///     seconds.
+    /// </param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    ///     A supplied limit is nonpositive, overflows admission, or a time is
+    ///     unsupported.
+    /// </exception>
     public MediaProcessExecutionLimits(TimeSpan? deadline = null, long? maximumMemoryBytes = MinimumAdmissionBytes,
         long minimumAvailablePhysicalMemoryBytes = 2L * 1024 * 1024 * 1024, TimeSpan? memoryPollInterval = null)
     {

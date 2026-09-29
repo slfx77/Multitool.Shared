@@ -4,9 +4,11 @@ using Slfx77.Multitool.Core.Presentation;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>One finite native scene camera and explicit linear lighting profile.</summary>
-/// <remarks>The caller keeps the world-to-clip matrix, eye and forward direction coherent.
-/// The matrix uses row-vector order and Direct3D's zero-to-one clip depth. Eye and forward
-/// drive transparent ordering and view-dependent material lighting without altering source coordinates.</remarks>
+/// <remarks>
+///     The caller keeps the world-to-clip matrix, eye and forward direction coherent.
+///     The matrix uses row-vector order and Direct3D's zero-to-one clip depth. Eye and forward
+///     drive transparent ordering and view-dependent material lighting without altering source coordinates.
+/// </remarks>
 internal sealed class SceneRenderParameters
 {
     /// <summary>Uses one shared camera frame for both the actual clip transform and transparent depth ordering.</summary>
@@ -66,38 +68,56 @@ internal sealed class SceneRenderParameters
 
     /// <summary>Gets the exact finite row-vector clip transform.</summary>
     internal Matrix4x4 ViewProjection { get; }
+
     /// <summary>Gets the coherent camera basis required by view-dependent geometry, or null for legacy matrix-only callers.</summary>
     internal CameraFrame? Camera { get; }
+
     /// <summary>Gets the world-space eye for depth ordering and perspective reflectance.</summary>
     internal Vector3 Eye { get; }
+
     /// <summary>Gets a unit world-space forward direction for transparent draw ordering.</summary>
     internal Vector3 Forward { get; }
+
     /// <summary>Gets whether reflectance uses the position-dependent eye direction.</summary>
     internal bool IsPerspective { get; }
+
     /// <summary>Gets the explicit linear background RGB.</summary>
     internal Vector3 Background { get; }
+
     /// <summary>Gets clear alpha, independently of viewport presentation's opaque composition policy.</summary>
     internal float BackgroundAlpha { get; }
+
     /// <summary>Gets whether material-bearing triangle edges replace filled triangles.</summary>
     internal bool Wireframe { get; }
+
     /// <summary>Gets unit light direction XYZ and nonnegative intensity W.</summary>
     internal Vector4 LightDirectionAndIntensity { get; }
+
     /// <summary>Gets nonnegative linear RGB ambient light; W is reserved.</summary>
     internal Vector4 Ambient { get; }
 
     /// <summary>Checks all sixteen source coefficients without decomposition or matrix normalization.</summary>
     /// <param name="value">Matrix to admit.</param>
     /// <returns>True when every coefficient is finite.</returns>
-    private static bool Finite(Matrix4x4 value) =>
-        float.IsFinite(value.M11) && float.IsFinite(value.M12) && float.IsFinite(value.M13) && float.IsFinite(value.M14) &&
-        float.IsFinite(value.M21) && float.IsFinite(value.M22) && float.IsFinite(value.M23) && float.IsFinite(value.M24) &&
-        float.IsFinite(value.M31) && float.IsFinite(value.M32) && float.IsFinite(value.M33) && float.IsFinite(value.M34) &&
-        float.IsFinite(value.M41) && float.IsFinite(value.M42) && float.IsFinite(value.M43) && float.IsFinite(value.M44);
+    private static bool Finite(Matrix4x4 value)
+    {
+        return float.IsFinite(value.M11) && float.IsFinite(value.M12) && float.IsFinite(value.M13) &&
+               float.IsFinite(value.M14) &&
+               float.IsFinite(value.M21) && float.IsFinite(value.M22) && float.IsFinite(value.M23) &&
+               float.IsFinite(value.M24) &&
+               float.IsFinite(value.M31) && float.IsFinite(value.M32) && float.IsFinite(value.M33) &&
+               float.IsFinite(value.M34) &&
+               float.IsFinite(value.M41) && float.IsFinite(value.M42) && float.IsFinite(value.M43) &&
+               float.IsFinite(value.M44);
+    }
 
     /// <summary>Checks a vector's components without changing authored magnitude.</summary>
     /// <param name="value">Vector to admit.</param>
     /// <returns>True when all components are finite.</returns>
-    private static bool Finite(Vector3 value) => float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
+    private static bool Finite(Vector3 value)
+    {
+        return float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
+    }
 
     /// <summary>Normalizes a finite nonzero direction with scaled double arithmetic.</summary>
     /// <param name="value">Direction, including supported very small or large finite magnitudes.</param>

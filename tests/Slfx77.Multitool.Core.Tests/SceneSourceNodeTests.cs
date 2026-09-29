@@ -13,7 +13,7 @@ public sealed class SceneSourceNodeTests
     {
         var billboard = new SceneBillboard(SceneBillboardAim.CameraPosition, new Vector3(0, 0, 7), false,
             new Vector3(-3, 2, 5), new Vector3(10, -20, 30), 9,
-            front: new Vector3(0, -2, 0), up: new Vector3(0, 0, 3));
+            new Vector3(0, -2, 0), new Vector3(0, 0, 3));
         var matrix = Matrix4x4.CreateScale(2, 3, -4) * Matrix4x4.CreateTranslation(11, 12, 13);
         var source = new SceneNode("same", matrix, [1]) { Role = SceneNodeRole.Helper, Billboard = billboard };
         var child = new SceneNode("same", Matrix4x4.CreateTranslation(5, 6, 7)) { Role = SceneNodeRole.Marker };
@@ -83,8 +83,10 @@ public sealed class SceneSourceNodeTests
     {
         var document = Document(new SceneNode("source", Matrix4x4.Identity) { Role = role });
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new ScenePoseEvaluator(document, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Undefined enum values fail structurally rather than silently becoming ordinary nodes.</summary>
@@ -92,16 +94,20 @@ public sealed class SceneSourceNodeTests
     public void UndefinedRoleFailsStructuralValidation()
     {
         var document = Document(new SceneNode("bad", Matrix4x4.Identity) { Role = (SceneNodeRole)999 });
-        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>The one derivation function retains independent sky and flipbook state while matching exact camera roll semantics.</summary>
+    /// <summary>
+    ///     The one derivation function retains independent sky and flipbook state while matching exact camera roll
+    ///     semantics.
+    /// </summary>
     [Fact]
     public void ExplicitCameraPlaneDerivesWithoutChangingSource()
     {
         var source = Normalized(SceneBillboardAim.CameraPlane, SceneBillboardRoll.Camera);
         var flipbook = new SceneFlipbookFrame("source-frame", 0, 1, .25);
-        var presentation = SceneNodePresentation.FromSourceBillboard(source, Basis(), isSky: true, flipbook: flipbook);
+        var presentation = SceneNodePresentation.FromSourceBillboard(source, Basis(), true, flipbook);
         Assert.Equal(SceneBillboardMode.CameraPlane, presentation.Billboard);
         Assert.True(presentation.IsSky);
         Assert.Same(flipbook, presentation.Flipbook);
@@ -112,7 +118,8 @@ public sealed class SceneSourceNodeTests
         Assert.Same(source, node.Billboard);
         Assert.Same(presentation, node.Presentation);
         Assert.Equal(Matrix4x4.CreateTranslation(2, 3, 4), node.LocalTransform);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
         var lowered = Document(new SceneNode(node.Name, node.LocalTransform, presentation: presentation), Basis());
         SceneValidation.Validate(lowered, TestContext.Current.CancellationToken);
     }
@@ -133,19 +140,24 @@ public sealed class SceneSourceNodeTests
     public void ContradictoryPresentationFailsStructuralValidation()
     {
         var document = Document(new SceneNode("mismatch", Matrix4x4.Identity,
-            presentation: new SceneNodePresentation(billboard: SceneBillboardMode.AxialY))
+                presentation: new SceneNodePresentation(billboard: SceneBillboardMode.AxialY))
             { Billboard = Normalized(SceneBillboardAim.CameraPlane, SceneBillboardRoll.Camera) }, Basis());
-        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>A sky-only presentation declares no legacy billboard; unresolved source facing may coexist without a fabricated summary.</summary>
+    /// <summary>
+    ///     A sky-only presentation declares no legacy billboard; unresolved source facing may coexist without a
+    ///     fabricated summary.
+    /// </summary>
     [Fact]
     public void IndependentSkyRuleDoesNotClaimUnsupportedFacing()
     {
-        var node = new SceneNode("sky", Matrix4x4.Identity, presentation: new SceneNodePresentation(isSky: true))
+        var node = new SceneNode("sky", Matrix4x4.Identity, presentation: new SceneNodePresentation(true))
             { Billboard = new SceneBillboard(null, null, null, Vector3.Zero, Vector3.Zero, 600) };
         SceneValidation.ValidateStructure(Document(node), TestContext.Current.CancellationToken);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(Document(node), TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(Document(node), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Unknown, minimum-arc, free eye-facing and nonzero-offset rules never acquire an approximate legacy billboard.</summary>
@@ -168,10 +180,10 @@ public sealed class SceneSourceNodeTests
             kind == 3 ? false : true,
             kind == 4 ? Vector3.UnitX : Vector3.Zero,
             kind == 5 ? Vector3.UnitX : Vector3.Zero,
-            rawMode: 10,
-            front: kind == 6 ? -Vector3.UnitZ : Vector3.UnitZ,
-            up: kind == 7 ? 2 * Vector3.UnitY : Vector3.UnitY,
-            roll: kind is 3 or 8 ? null : SceneBillboardRoll.Camera);
+            10,
+            kind == 6 ? -Vector3.UnitZ : Vector3.UnitZ,
+            kind == 7 ? 2 * Vector3.UnitY : Vector3.UnitY,
+            kind is 3 or 8 ? null : SceneBillboardRoll.Camera);
         SceneValidation.ValidateStructure(Document(new SceneNode("retained", Matrix4x4.Identity)
             { Billboard = source }), TestContext.Current.CancellationToken);
         Assert.Throws<NotSupportedException>(() => SceneNodePresentation.FromSourceBillboard(source, Basis()));
@@ -187,14 +199,16 @@ public sealed class SceneSourceNodeTests
     {
         var source = Normalized(SceneBillboardAim.CameraPlane, SceneBillboardRoll.Camera);
         var nifBasis = new SceneSourceBasis(Vector3.UnitZ, Vector3.UnitY, SceneHandedness.RightHanded,
-            normalizedByReader: true);
+            true);
         Assert.Throws<NotSupportedException>(() => SceneNodePresentation.FromSourceBillboard(source, nifBasis));
-        Assert.Throws<NotSupportedException>(() => SceneNodePresentation.FromSourceBillboard(source, SceneSourceBasis.Unknown));
+        Assert.Throws<NotSupportedException>(() =>
+            SceneNodePresentation.FromSourceBillboard(source, SceneSourceBasis.Unknown));
         Assert.Throws<NotSupportedException>(() => SceneNodePresentation.FromSourceBillboard(source,
             new SceneSourceBasis(2 * Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded)));
         var noBasis = Document(new SceneNode("unknown-basis", Matrix4x4.Identity,
             presentation: new SceneNodePresentation(billboard: SceneBillboardMode.CameraPlane)) { Billboard = source });
-        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(noBasis, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.ValidateStructure(noBasis, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Finite subnormal and maximum vectors survive storage without overflow, underflow or normalization.</summary>
@@ -223,7 +237,8 @@ public sealed class SceneSourceNodeTests
         Assert.Throws<ArgumentException>(() => new SceneBillboard(null, null, null, Vector3.Zero, Vector3.Zero));
         Assert.Throws<ArgumentException>(() => new SceneBillboard(SceneBillboardAim.CameraPlane, null, false,
             Vector3.Zero, Vector3.Zero, roll: SceneBillboardRoll.Camera));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBillboard(SceneBillboardAim.CameraPlane, Vector3.Zero, null,
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBillboard(SceneBillboardAim.CameraPlane, Vector3.Zero,
+            null,
             Vector3.Zero, Vector3.Zero));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBillboard(SceneBillboardAim.CameraPlane, null, null,
             new Vector3(float.NaN, 0, 0), Vector3.Zero));
@@ -237,20 +252,35 @@ public sealed class SceneSourceNodeTests
             Vector3.Zero, Vector3.Zero, front: Vector3.UnitY, up: -2 * Vector3.UnitY));
     }
 
-    /// <summary>Builds a minimal indexed hierarchy fixture without introducing materials or geometry unrelated to source-node validation.</summary>
+    /// <summary>
+    ///     Builds a minimal indexed hierarchy fixture without introducing materials or geometry unrelated to source-node
+    ///     validation.
+    /// </summary>
     /// <param name="node">The exact node object retained by the fixture.</param>
-    /// <param name="basis">Optional exact coordinate metadata.</param><returns>A single-root immutable document.</returns>
-    private static ModelDocument Document(SceneNode node, SceneSourceBasis? basis = null) =>
-        new("fixture", "source-node", [new SceneDefinition("scene", [0])], [node], [], sourceBasis: basis);
+    /// <param name="basis">Optional exact coordinate metadata.</param>
+    /// <returns>A single-root immutable document.</returns>
+    private static ModelDocument Document(SceneNode node, SceneSourceBasis? basis = null)
+    {
+        return new ModelDocument("fixture", "source-node", [new SceneDefinition("scene", [0])], [node], [],
+            sourceBasis: basis);
+    }
 
     /// <summary>Declares the exact coordinate convention already required by legacy presentation.</summary>
     /// <returns>An explicit right-handed, unit-axis +Y-up/+Z-front basis.</returns>
-    private static SceneSourceBasis Basis() => new(Vector3.UnitY, Vector3.UnitZ,
-        SceneHandedness.RightHanded, provenance: SceneValueProvenance.Authored, right: Vector3.UnitX);
+    private static SceneSourceBasis Basis()
+    {
+        return new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ,
+            SceneHandedness.RightHanded, provenance: SceneValueProvenance.Authored, right: Vector3.UnitX);
+    }
 
     /// <summary>Supplies every facing rule needed by the narrow exact derivation tests.</summary>
-    /// <param name="aim">The explicit target kind.</param><param name="roll">The explicit non-minimized roll rule.</param>
-    /// <param name="axis">An optional exact locked axis.</param><returns>An origin-pivoted normalized source billboard.</returns>
-    private static SceneBillboard Normalized(SceneBillboardAim aim, SceneBillboardRoll roll, Vector3? axis = null) =>
-        new(aim, axis, true, Vector3.Zero, Vector3.Zero, front: Vector3.UnitZ, up: Vector3.UnitY, roll: roll);
+    /// <param name="aim">The explicit target kind.</param>
+    /// <param name="roll">The explicit non-minimized roll rule.</param>
+    /// <param name="axis">An optional exact locked axis.</param>
+    /// <returns>An origin-pivoted normalized source billboard.</returns>
+    private static SceneBillboard Normalized(SceneBillboardAim aim, SceneBillboardRoll roll, Vector3? axis = null)
+    {
+        return new SceneBillboard(aim, axis, true, Vector3.Zero, Vector3.Zero, front: Vector3.UnitZ, up: Vector3.UnitY,
+            roll: roll);
+    }
 }

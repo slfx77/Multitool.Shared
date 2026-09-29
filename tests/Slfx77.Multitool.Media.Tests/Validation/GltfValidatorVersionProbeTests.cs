@@ -18,7 +18,8 @@ public sealed class GltfValidatorVersionProbeTests
     public async Task BannerOnStandardErrorWithExitCodeOneIsAccepted()
     {
         using var tree = new GltfValidatorTestTree();
-        var fake = await tree.CreateFakeAsync("fake", GltfValidatorFakeBehavior.StandardErrorBanner(GltfValidatorTestTree.TestVersion));
+        var fake = await tree.CreateFakeAsync("fake",
+            GltfValidatorFakeBehavior.StandardErrorBanner(GltfValidatorTestTree.TestVersion));
         var lookup = await LocateAsync(tree, fake);
         Assert.Equal(GltfValidatorLookupStatus.Found, lookup.Status);
         Assert.Equal(GltfValidatorTestTree.TestVersion, lookup.Location!.Version);
@@ -32,7 +33,8 @@ public sealed class GltfValidatorVersionProbeTests
     public async Task BannerOnStandardOutputIsAccepted()
     {
         using var tree = new GltfValidatorTestTree();
-        var fake = await tree.CreateFakeAsync("fake", GltfValidatorFakeBehavior.StandardOutputBanner(GltfValidatorTestTree.TestVersion));
+        var fake = await tree.CreateFakeAsync("fake",
+            GltfValidatorFakeBehavior.StandardOutputBanner(GltfValidatorTestTree.TestVersion));
         var lookup = await LocateAsync(tree, fake);
         Assert.Equal(GltfValidatorLookupStatus.Found, lookup.Status);
         Assert.True(lookup.Location!.MatchesPin);
@@ -44,8 +46,8 @@ public sealed class GltfValidatorVersionProbeTests
     {
         using var tree = new GltfValidatorTestTree();
         var fake = await tree.CreateFakeAsync("fake", new GltfValidatorFakeBehavior(
-            StandardOutput: "glTF 2.0 Validator, version 9.9.9\n",
-            StandardError: $"glTF 2.0 Validator, version {GltfValidatorTestTree.TestVersion}\n", ExitCode: 1));
+            "glTF 2.0 Validator, version 9.9.9\n",
+            $"glTF 2.0 Validator, version {GltfValidatorTestTree.TestVersion}\n", 1));
         var lookup = await LocateAsync(tree, fake);
         Assert.Equal(GltfValidatorLookupStatus.Found, lookup.Status);
         Assert.Equal(GltfValidatorTestTree.TestVersion, lookup.Location!.Version);
@@ -72,7 +74,7 @@ public sealed class GltfValidatorVersionProbeTests
     {
         using var tree = new GltfValidatorTestTree();
         var fake = await tree.CreateFakeAsync("fake", GltfValidatorFakeBehavior.StandardErrorBanner("2.0.0-dev.3.9"));
-        var lookup = await LocateAsync(tree, fake, requirePinnedVersion: false);
+        var lookup = await LocateAsync(tree, fake, false);
         Assert.Equal(GltfValidatorLookupStatus.Found, lookup.Status);
         Assert.Equal("2.0.0-dev.3.9", lookup.Location!.Version);
         Assert.False(lookup.Location.MatchesPin);
@@ -97,7 +99,8 @@ public sealed class GltfValidatorVersionProbeTests
     public async Task ProbeDeadlineEndsAHungCandidate()
     {
         using var tree = new GltfValidatorTestTree();
-        var fake = await tree.CreateFakeAsync("fake", GltfValidatorFakeBehavior.StandardErrorBanner(GltfValidatorTestTree.TestVersion));
+        var fake = await tree.CreateFakeAsync("fake",
+            GltfValidatorFakeBehavior.StandardErrorBanner(GltfValidatorTestTree.TestVersion));
         // Warm the executable once so its cold start does not consume the short deadline below.
         Assert.Equal(GltfValidatorLookupStatus.Found, (await LocateAsync(tree, fake)).Status);
         (GltfValidatorFakeBehavior.StandardErrorBanner(GltfValidatorTestTree.TestVersion) with { Sleep = true })
@@ -134,7 +137,8 @@ public sealed class GltfValidatorVersionProbeTests
     public async Task ProbeResultsAreCachedUntilTheFileChanges()
     {
         using var tree = new GltfValidatorTestTree();
-        var fake = await tree.CreateFakeAsync("fake", GltfValidatorFakeBehavior.StandardErrorBanner(GltfValidatorTestTree.TestVersion));
+        var fake = await tree.CreateFakeAsync("fake",
+            GltfValidatorFakeBehavior.StandardErrorBanner(GltfValidatorTestTree.TestVersion));
         Assert.Equal(GltfValidatorLookupStatus.Found, (await LocateAsync(tree, fake)).Status);
         Assert.Equal(GltfValidatorLookupStatus.Found, (await LocateAsync(tree, fake)).Status);
         Assert.Equal(1, GltfValidatorTestTree.RunCount(fake));
@@ -147,7 +151,8 @@ public sealed class GltfValidatorVersionProbeTests
     }
 
     /// <summary>The banner parser takes the first run of non-whitespace after the prefix.</summary>
-    /// <param name="standardError">Probe stderr.</param><param name="standardOutput">Probe stdout.</param>
+    /// <param name="standardError">Probe stderr.</param>
+    /// <param name="standardOutput">Probe stdout.</param>
     /// <param name="expected">The expected version, or null.</param>
     [Theory]
     [InlineData("glTF 2.0 Validator, version 2.0.0-dev.3.10\nSupported extensions:", "", "2.0.0-dev.3.10")]
@@ -169,13 +174,16 @@ public sealed class GltfValidatorVersionProbeTests
     /// <param name="cancellationToken">The caller token, defaulting to the test's.</param>
     /// <returns>The lookup.</returns>
     private static Task<GltfValidatorLookup> LocateAsync(GltfValidatorTestTree tree, string fake,
-        bool requirePinnedVersion = true, TimeSpan? timeout = null, CancellationToken? cancellationToken = null) =>
-        GltfValidatorLocator.LocateAsync(new GltfValidatorSearchOptions
-        {
-            ReadEnvironment = name => name == KhronosGltfValidator.DefaultEnvironmentVariable ? fake : null,
-            RequirePinnedVersion = requirePinnedVersion,
-            VersionProbeTimeout = timeout ?? TimeSpan.FromSeconds(30),
-            CacheRootOverride = tree.CacheRoot,
-            PathVariable = string.Empty
-        }, Pin, GltfValidatorTestTree.TestRuntimeIdentifier, cancellationToken ?? TestContext.Current.CancellationToken);
+        bool requirePinnedVersion = true, TimeSpan? timeout = null, CancellationToken? cancellationToken = null)
+    {
+        return GltfValidatorLocator.LocateAsync(new GltfValidatorSearchOptions
+            {
+                ReadEnvironment = name => name == KhronosGltfValidator.DefaultEnvironmentVariable ? fake : null,
+                RequirePinnedVersion = requirePinnedVersion,
+                VersionProbeTimeout = timeout ?? TimeSpan.FromSeconds(30),
+                CacheRootOverride = tree.CacheRoot,
+                PathVariable = string.Empty
+            }, Pin, GltfValidatorTestTree.TestRuntimeIdentifier,
+            cancellationToken ?? TestContext.Current.CancellationToken);
+    }
 }

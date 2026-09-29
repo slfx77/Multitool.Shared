@@ -5,13 +5,18 @@ namespace Slfx77.Multitool.Media.Audio;
 
 /// <summary>Inspects standard RIFF/WAVE metadata without reading sample bodies or allocating by source length.</summary>
 /// <remarks>
-/// Supports PCM tag 1 with 8, 16, 24 or 32 bits and IEEE-float tag 3 with 32 or 64 bits, in one to 32 channels.
-/// The fmt chunk is 16 bytes, or 18 bytes with zero extension size. A fact chunk is optional, must contain
-/// at least its four-byte frame count and must agree with data. Extra fact bytes and unknown chunks are skipped.
-/// Extensible, compressed, RF64 and big-endian containers require separate adapters. RIFF padding is required
-/// inside the declared extent; bytes following that extent belong to the caller. Use exclusive stream access
-/// during inspection. Header validity and duration do not establish that sample contents decode successfully.
-/// Container framing follows <see href="https://learn.microsoft.com/en-us/windows/win32/xaudio2/resource-interchange-file-format--riff-">Microsoft's RIFF documentation</see>.
+///     Supports PCM tag 1 with 8, 16, 24 or 32 bits and IEEE-float tag 3 with 32 or 64 bits, in one to 32 channels.
+///     The fmt chunk is 16 bytes, or 18 bytes with zero extension size. A fact chunk is optional, must contain
+///     at least its four-byte frame count and must agree with data. Extra fact bytes and unknown chunks are skipped.
+///     Extensible, compressed, RF64 and big-endian containers require separate adapters. RIFF padding is required
+///     inside the declared extent; bytes following that extent belong to the caller. Use exclusive stream access
+///     during inspection. Header validity and duration do not establish that sample contents decode successfully.
+///     Container framing follows
+///     <see href="https://learn.microsoft.com/en-us/windows/win32/xaudio2/resource-interchange-file-format--riff-">
+///         Microsoft's
+///         RIFF documentation
+///     </see>
+///     .
 /// </remarks>
 public static class PcmWaveReader
 {
@@ -23,7 +28,10 @@ public static class PcmWaveReader
     /// <param name="cancellationToken">Cancels metadata reads and between bounded chunk inspections.</param>
     /// <returns>Validated sample metadata with an absolute data offset.</returns>
     /// <exception cref="ArgumentException">The stream cannot read or seek.</exception>
-    /// <exception cref="InvalidDataException">Container bounds, required chunks, frame metadata or the chunk limit are invalid.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     Container bounds, required chunks, frame metadata or the chunk limit are
+    ///     invalid.
+    /// </exception>
     /// <exception cref="NotSupportedException">The container or sample representation is outside the documented subset.</exception>
     /// <exception cref="OperationCanceledException">Inspection was canceled.</exception>
     /// <remarks>Uses one 18-byte buffer. External seek, length, read and cursor-restoration failures propagate.</remarks>
@@ -34,8 +42,14 @@ public static class PcmWaveReader
             throw new ArgumentException("WAVE inspection requires a readable, seekable stream.", nameof(stream));
         cancellationToken.ThrowIfCancellationRequested();
         var start = stream.Position;
-        try { return await ReadContainerAsync(stream, start, cancellationToken).ConfigureAwait(false); }
-        finally { stream.Position = start; }
+        try
+        {
+            return await ReadContainerAsync(stream, start, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            stream.Position = start;
+        }
     }
 
     /// <summary>Inspects a container and opens its data through the existing bounded PCM sample decoder.</summary>
@@ -47,8 +61,10 @@ public static class PcmWaveReader
     /// <exception cref="InvalidDataException">The RIFF/WAVE metadata is malformed or exceeds the inspection limit.</exception>
     /// <exception cref="NotSupportedException">The container or encoding is outside the supported subset.</exception>
     /// <exception cref="OperationCanceledException">Opening was canceled before ownership transfer.</exception>
-    /// <remarks>The caller owns the stream until this method succeeds. On failure its position is restored;
-    /// it is never disposed here. After success the decoder owns it unless leaveOpen is true.</remarks>
+    /// <remarks>
+    ///     The caller owns the stream until this method succeeds. On failure its position is restored;
+    ///     it is never disposed here. After success the decoder owns it unless leaveOpen is true.
+    /// </remarks>
     public static async ValueTask<IAudioSource> OpenAsync(Stream stream, bool leaveOpen = false,
         CancellationToken cancellationToken = default)
     {
@@ -133,15 +149,18 @@ public static class PcmWaveReader
                         if (BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(16)) != 0)
                             throw new InvalidDataException("The WAVE fmt extension length exceeds its chunk.");
                     }
+
                     channels = BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(2));
                     var rate = BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(4));
                     if (channels is < 1 or > 32 || rate is 0 or > int.MaxValue)
-                        throw new InvalidDataException("The WAVE sample rate or channel count is outside the supported range.");
+                        throw new InvalidDataException(
+                            "The WAVE sample rate or channel count is outside the supported range.");
                     sampleRate = (int)rate;
                     frameBytes = channels * (BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(14)) / 8);
                     if (BinaryPrimitives.ReadUInt16LittleEndian(header.AsSpan(12)) != frameBytes ||
                         BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(8)) != (long)sampleRate * frameBytes)
-                        throw new InvalidDataException("The WAVE block alignment or byte rate disagrees with its sample format.");
+                        throw new InvalidDataException(
+                            "The WAVE block alignment or byte rate disagrees with its sample format.");
                     hasFormat = true;
                     break;
                 case 0x61746164: // data
@@ -151,19 +170,24 @@ public static class PcmWaveReader
                     hasData = true;
                     break;
                 case 0x74636166: // fact
-                    if (factFrames.HasValue) throw new InvalidDataException("The WAVE container repeats its fact chunk.");
+                    if (factFrames.HasValue)
+                        throw new InvalidDataException("The WAVE container repeats its fact chunk.");
                     if (count < 4) throw new InvalidDataException("The WAVE fact frame count is truncated.");
                     await ReadHeaderAsync(stream, header.AsMemory(0, 4), token).ConfigureAwait(false);
                     factFrames = BinaryPrimitives.ReadUInt32LittleEndian(header);
                     break;
             }
+
             token.ThrowIfCancellationRequested();
             stream.Position = next;
         }
+
         token.ThrowIfCancellationRequested();
         if (stream.Length < end) throw new InvalidDataException("The WAVE stream shrank during metadata inspection.");
-        if (!hasFormat || !hasData) throw new InvalidDataException("The WAVE container requires one fmt and one data chunk.");
-        if (dataLength % frameBytes != 0) throw new InvalidDataException("The WAVE data ends inside an interleaved frame.");
+        if (!hasFormat || !hasData)
+            throw new InvalidDataException("The WAVE container requires one fmt and one data chunk.");
+        if (dataLength % frameBytes != 0)
+            throw new InvalidDataException("The WAVE data ends inside an interleaved frame.");
         var frames = dataLength / frameBytes;
         if (factFrames is { } declaredFrames && declaredFrames != frames)
             throw new InvalidDataException("The WAVE fact frame count disagrees with its PCM data.");
@@ -175,16 +199,20 @@ public static class PcmWaveReader
     /// <param name="bits">The declared bits in one sample container.</param>
     /// <returns>The exact supported interleaved sample encoding.</returns>
     /// <exception cref="NotSupportedException">The format or sample width requires another decoder or interpretation.</exception>
-    private static PcmSampleEncoding ReadEncoding(ushort tag, ushort bits) => (tag, bits) switch
+    private static PcmSampleEncoding ReadEncoding(ushort tag, ushort bits)
     {
-        (1, 8) => PcmSampleEncoding.Unsigned8,
-        (1, 16) => PcmSampleEncoding.Signed16LittleEndian,
-        (1, 24) => PcmSampleEncoding.Signed24LittleEndian,
-        (1, 32) => PcmSampleEncoding.Signed32LittleEndian,
-        (3, 32) => PcmSampleEncoding.Float32LittleEndian,
-        (3, 64) => PcmSampleEncoding.Float64LittleEndian,
-        _ => throw new NotSupportedException("The WAVE sample encoding is not standard supported PCM or IEEE float.")
-    };
+        return (tag, bits) switch
+        {
+            (1, 8) => PcmSampleEncoding.Unsigned8,
+            (1, 16) => PcmSampleEncoding.Signed16LittleEndian,
+            (1, 24) => PcmSampleEncoding.Signed24LittleEndian,
+            (1, 32) => PcmSampleEncoding.Signed32LittleEndian,
+            (3, 32) => PcmSampleEncoding.Float32LittleEndian,
+            (3, 64) => PcmSampleEncoding.Float64LittleEndian,
+            _ => throw new NotSupportedException(
+                "The WAVE sample encoding is not standard supported PCM or IEEE float.")
+        };
+    }
 
     /// <summary>Reads one fixed-size metadata header and classifies premature EOF as malformed container data.</summary>
     /// <param name="stream">The borrowed input positioned at a bounded metadata region.</param>
@@ -194,7 +222,10 @@ public static class PcmWaveReader
     /// <exception cref="InvalidDataException">The stream ends before the declared metadata bytes.</exception>
     private static async ValueTask ReadHeaderAsync(Stream stream, Memory<byte> header, CancellationToken token)
     {
-        try { await stream.ReadExactlyAsync(header, token).ConfigureAwait(false); }
+        try
+        {
+            await stream.ReadExactlyAsync(header, token).ConfigureAwait(false);
+        }
         catch (EndOfStreamException error)
         {
             throw new InvalidDataException("The WAVE metadata is truncated.", error);

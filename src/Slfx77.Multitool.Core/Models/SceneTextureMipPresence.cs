@@ -6,8 +6,10 @@ public enum SceneTextureMipPresence
 {
     /// <summary>The source declaration has not been classified as present or missing.</summary>
     Unknown = 0,
+
     /// <summary>The reader identified authored data for the declared level.</summary>
     Authored = 1,
+
     /// <summary>The source declares the level, but its expected data is missing.</summary>
     Missing = 2
 }

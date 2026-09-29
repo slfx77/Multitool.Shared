@@ -17,6 +17,7 @@ public abstract class SceneImageDisplayTransform
 
     /// <summary>The declared basis for applying this display rule.</summary>
     public SceneValueProvenance Provenance { get; }
+
     /// <summary>Exact optional evidence, not a rendering command.</summary>
     public string? Evidence { get; }
 }

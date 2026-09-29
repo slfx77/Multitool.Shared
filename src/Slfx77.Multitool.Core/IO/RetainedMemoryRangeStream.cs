@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.IO;
 
 /// <summary>Presents borrowed bytes through a bounded read-only cursor that retains its source until closed.</summary>
@@ -12,7 +13,7 @@ internal sealed class RetainedMemoryRangeStream : MemoryStream
     /// <param name="length">The accessible byte count.</param>
     /// <param name="releaseRead">Releases the admission exactly once after successful construction.</param>
     internal RetainedMemoryRangeStream(byte[] bytes, int offset, int length, Action releaseRead)
-        : base(bytes, offset, length, writable: false)
+        : base(bytes, offset, length, false)
     {
         _releaseRead = releaseRead;
     }
@@ -43,8 +44,15 @@ internal sealed class RetainedMemoryRangeStream : MemoryStream
             _ => throw new ArgumentException("Unknown seek origin.", nameof(loc))
         };
         long position;
-        try { position = checked(origin + offset); }
-        catch (OverflowException error) { throw new IOException("The seek extends beyond the declared byte range.", error); }
+        try
+        {
+            position = checked(origin + offset);
+        }
+        catch (OverflowException error)
+        {
+            throw new IOException("The seek extends beyond the declared byte range.", error);
+        }
+
         if (position < 0 || position > Length)
             throw new IOException("The seek extends beyond the declared byte range.");
         Position = position;
@@ -55,7 +63,10 @@ internal sealed class RetainedMemoryRangeStream : MemoryStream
     /// <param name="disposing">Whether explicit managed disposal was requested.</param>
     protected override void Dispose(bool disposing)
     {
-        try { base.Dispose(disposing); }
+        try
+        {
+            base.Dispose(disposing);
+        }
         finally
         {
             if (disposing) Interlocked.Exchange(ref _releaseRead, null)?.Invoke();

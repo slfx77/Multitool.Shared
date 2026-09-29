@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Slfx77.Multitool.Core.Caching;
@@ -22,7 +23,8 @@ public sealed class AudioWaveformDiskCacheTests
         using var folder = new ThumbnailCacheTestDirectory();
         var key = Key("stereo-with-partial-final-bin");
         var expected = Envelope(declaredFrames);
-        Assert.True(new AudioWaveformDiskCache(folder.Root).TryStore(key, expected, TestContext.Current.CancellationToken));
+        Assert.True(
+            new AudioWaveformDiskCache(folder.Root).TryStore(key, expected, TestContext.Current.CancellationToken));
 
         var reopened = new AudioWaveformDiskCache(folder.Root);
         var actual = Assert.IsType<AudioWaveformEnvelope>(reopened.TryRead(key, TestContext.Current.CancellationToken));
@@ -44,7 +46,8 @@ public sealed class AudioWaveformDiskCacheTests
         using var folder = new ThumbnailCacheTestDirectory();
         var key = Key("empty");
         var expected = new AudioWaveformEnvelope(48000, 2, declaredFrames, 0, 512, true, 0, 0, []);
-        Assert.True(new AudioWaveformDiskCache(folder.Root).TryStore(key, expected, TestContext.Current.CancellationToken));
+        Assert.True(
+            new AudioWaveformDiskCache(folder.Root).TryStore(key, expected, TestContext.Current.CancellationToken));
 
         AssertEnvelope(expected, Assert.IsType<AudioWaveformEnvelope>(
             new AudioWaveformDiskCache(folder.Root).TryRead(key, TestContext.Current.CancellationToken)));
@@ -57,7 +60,7 @@ public sealed class AudioWaveformDiskCacheTests
         using var folder = new ThumbnailCacheTestDirectory();
         var cache = new AudioWaveformDiskCache(folder.Root);
         var key = Key("progress-is-not-final");
-        var progress = Envelope(null, isFinal: false);
+        var progress = Envelope(null, false);
         Assert.False(cache.TryStore(key, progress, TestContext.Current.CancellationToken));
         Assert.Empty(Directory.EnumerateFiles(folder.Root, "*.wave", SearchOption.AllDirectories));
         Assert.True(cache.TryStore(key, Envelope(null), TestContext.Current.CancellationToken));
@@ -103,7 +106,8 @@ public sealed class AudioWaveformDiskCacheTests
         Assert.Null(cache.TryRead(key, TestContext.Current.CancellationToken));
         Assert.False(File.Exists(path));
         Assert.True(cache.TryStore(key, expected, TestContext.Current.CancellationToken));
-        AssertEnvelope(expected, Assert.IsType<AudioWaveformEnvelope>(cache.TryRead(key, TestContext.Current.CancellationToken)));
+        AssertEnvelope(expected,
+            Assert.IsType<AudioWaveformEnvelope>(cache.TryRead(key, TestContext.Current.CancellationToken)));
     }
 
     /// <summary>Changing a source, decoder, track, loop, sound bank or envelope recipe cannot reuse an older envelope.</summary>
@@ -118,7 +122,8 @@ public sealed class AudioWaveformDiskCacheTests
     public void CompleteIdentityInvalidatesDifferentInputs(int changedField)
     {
         using var folder = new ThumbnailCacheTestDirectory();
-        var fields = new[] { "source-content", "decoder-revision", "track", "loop-count", "sound-bank-content", "bin-recipe" };
+        var fields = new[]
+            { "source-content", "decoder-revision", "track", "loop-count", "sound-bank-content", "bin-recipe" };
         var original = CompleteKey(fields);
         var cache = new AudioWaveformDiskCache(folder.Root);
         Assert.True(cache.TryStore(original, Envelope(null), TestContext.Current.CancellationToken));
@@ -181,7 +186,8 @@ public sealed class AudioWaveformDiskCacheTests
 
         Assert.False(cache.TryStore(keys[1], large, TestContext.Current.CancellationToken));
 
-        AssertEnvelope(existing, Assert.IsType<AudioWaveformEnvelope>(cache.TryRead(keys[0], TestContext.Current.CancellationToken)));
+        AssertEnvelope(existing,
+            Assert.IsType<AudioWaveformEnvelope>(cache.TryRead(keys[0], TestContext.Current.CancellationToken)));
         Assert.Throws<InvalidDataException>(() => new AudioWaveformDiskCache(folder.Root, budget + 1));
     }
 
@@ -198,7 +204,8 @@ public sealed class AudioWaveformDiskCacheTests
         Assert.True(cache.TryStore(key, new AudioWaveformEnvelope(8000, 1, 0, 0, 1, true, 0, 0, []),
             TestContext.Current.CancellationToken));
 
-        AssertEnvelope(original, Assert.IsType<AudioWaveformEnvelope>(cache.TryRead(key, TestContext.Current.CancellationToken)));
+        AssertEnvelope(original,
+            Assert.IsType<AudioWaveformEnvelope>(cache.TryRead(key, TestContext.Current.CancellationToken)));
     }
 
     /// <summary>Pre-canceled calls preserve existing bytes and do not create a new cache directory.</summary>
@@ -215,7 +222,8 @@ public sealed class AudioWaveformDiskCacheTests
         canceled.Cancel();
         var newDirectory = Path.Combine(folder.Root, "not-created");
 
-        Assert.ThrowsAny<OperationCanceledException>(() => new AudioWaveformDiskCache(newDirectory, cancellationToken: canceled.Token));
+        Assert.ThrowsAny<OperationCanceledException>(() =>
+            new AudioWaveformDiskCache(newDirectory, cancellationToken: canceled.Token));
         Assert.ThrowsAny<OperationCanceledException>(() => cache.TryRead(key, canceled.Token));
         Assert.ThrowsAny<OperationCanceledException>(() => cache.TryStore(key, Envelope(null), canceled.Token));
         Assert.ThrowsAny<OperationCanceledException>(() => cache.Clear(canceled.Token));
@@ -268,9 +276,14 @@ public sealed class AudioWaveformDiskCacheTests
     }
 
     /// <summary>Creates a small stereo envelope with unequal channel peaks and a partial final bin.</summary>
-    private static AudioWaveformEnvelope Envelope(long? declaredFrames, bool isFinal = true) =>
-        new(48000, 2, declaredFrames, 5, 3, isFinal, 1, 2,
-            [new(-1, 0.5f), new(-0.25f, 0.75f), new(0.125f, 0.25f), new(-0.5f, -0.125f)]);
+    private static AudioWaveformEnvelope Envelope(long? declaredFrames, bool isFinal = true)
+    {
+        return new AudioWaveformEnvelope(48000, 2, declaredFrames, 5, 3, isFinal, 1, 2,
+        [
+            new AudioWaveformPeak(-1, 0.5f), new AudioWaveformPeak(-0.25f, 0.75f), new AudioWaveformPeak(0.125f, 0.25f),
+            new AudioWaveformPeak(-0.5f, -0.125f)
+        ]);
+    }
 
     /// <summary>Compares all persisted metadata, channel peaks and per-bin frame coverage.</summary>
     private static void AssertEnvelope(AudioWaveformEnvelope expected, AudioWaveformEnvelope actual)
@@ -295,19 +308,23 @@ public sealed class AudioWaveformDiskCacheTests
     }
 
     /// <summary>Creates an identity using invariant fixture bytes.</summary>
-    private static AudioWaveformCacheKey Key(string value) => new(Encoding.UTF8.GetBytes(value));
+    private static AudioWaveformCacheKey Key(string value)
+    {
+        return new AudioWaveformCacheKey(Encoding.UTF8.GetBytes(value));
+    }
 
     /// <summary>Encodes independent fields unambiguously before constructing a full waveform identity.</summary>
     private static AudioWaveformCacheKey CompleteKey(IEnumerable<string> fields)
     {
         using var bytes = new MemoryStream();
-        using (var writer = new BinaryWriter(bytes, Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(bytes, Encoding.UTF8, true))
             foreach (var field in fields)
             {
                 var value = Encoding.UTF8.GetBytes(field);
                 writer.Write(value.Length);
                 writer.Write(value);
             }
+
         return new AudioWaveformCacheKey(bytes.ToArray());
     }
 
@@ -317,15 +334,18 @@ public sealed class AudioWaveformDiskCacheTests
         var result = new List<AudioWaveformCacheKey>();
         for (var index = 0; result.Count < count; index++)
         {
-            var key = Key("waveform-" + index.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            var key = Key("waveform-" + index.ToString(CultureInfo.InvariantCulture));
             if (Convert.ToByte(key.Digest[..2], 16) % 16 == 0) result.Add(key);
         }
+
         return result.ToArray();
     }
 
     /// <summary>Finds exactly one published waveform file without relying on a platform path separator.</summary>
-    private static string Entry(string directory, AudioWaveformCacheKey key) =>
-        Directory.EnumerateFiles(directory, key.Digest + ".wave", SearchOption.AllDirectories).Single();
+    private static string Entry(string directory, AudioWaveformCacheKey key)
+    {
+        return Directory.EnumerateFiles(directory, key.Digest + ".wave", SearchOption.AllDirectories).Single();
+    }
 
     /// <summary>Corrupts one version-one file invariant and recomputes integrity for metadata validation cases.</summary>
     private static void Damage(byte[] bytes, string damage)
@@ -334,7 +354,9 @@ public sealed class AudioWaveformDiskCacheTests
         {
             case "truncated":
             case "trailing": return;
-            case "checksum": bytes[^1] ^= 255; return;
+            case "checksum":
+                bytes[^1] ^= 255;
+                return;
             case "identity": bytes[8] ^= 255; break;
             case "sample-rate": BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(40, 4), 0); break;
             case "channels": BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(44, 4), int.MaxValue); break;
@@ -348,6 +370,7 @@ public sealed class AudioWaveformDiskCacheTests
             case "peak": BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(144, 4), float.NaN); break;
             default: throw new ArgumentOutOfRangeException(nameof(damage));
         }
+
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         hash.AppendData(bytes.AsSpan(0, 112));
         hash.AppendData(bytes.AsSpan(144));

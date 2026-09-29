@@ -21,8 +21,10 @@ public sealed class ModelSourceClassification
 
     /// <summary>The original census identity, compared ordinally without normalization.</summary>
     public string ElementIdentity { get; }
+
     /// <summary>The one disposition assigned to this source element.</summary>
     public ModelSourceCoverageKind Kind { get; }
+
     /// <summary>The source-specific explanation; required whenever typed semantics are absent.</summary>
     public string? Reason { get; }
 }

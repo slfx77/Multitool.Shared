@@ -21,7 +21,8 @@ public sealed class GlbTriangleIndicesTests
         Assert.Throws<InvalidDataException>(() => GlbTriangleIndices.Create(topology, source, 6,
             new GlbImportBudget(95), TestContext.Current.CancellationToken));
         var budget = new GlbImportBudget(96);
-        Assert.Equal(12, GlbTriangleIndices.Create(topology, source, 6, budget, TestContext.Current.CancellationToken).Length);
+        Assert.Equal(12,
+            GlbTriangleIndices.Create(topology, source, 6, budget, TestContext.Current.CancellationToken).Length);
         Assert.Throws<InvalidDataException>(() => budget.Add(1));
     }
 
@@ -44,7 +45,8 @@ public sealed class GlbTriangleIndicesTests
     [InlineData(PrimitiveType.TRIANGLE_FAN)]
     public void InvalidIndicesAreRejectedBeforeExpansion(PrimitiveType topology)
     {
-        Assert.Throws<InvalidDataException>(() => GlbTriangleIndices.Create(topology, [0, uint.MaxValue, uint.MaxValue], 3,
+        Assert.Throws<InvalidDataException>(() => GlbTriangleIndices.Create(topology, [0, uint.MaxValue, uint.MaxValue],
+            3,
             new GlbImportBudget(1024), TestContext.Current.CancellationToken));
         Assert.Throws<InvalidDataException>(() => GlbTriangleIndices.Create(topology, [0, 3, 3], 3,
             new GlbImportBudget(1024), TestContext.Current.CancellationToken));

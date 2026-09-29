@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.WinUI.Layout;
 
 /// <summary>Selects which expanded content pane normally receives the workspace's remaining width.</summary>

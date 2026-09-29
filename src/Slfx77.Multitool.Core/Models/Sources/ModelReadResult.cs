@@ -16,6 +16,7 @@ public sealed record ModelReadResult
 
     /// <summary>The owned model; it does not retain this coverage or any live input.</summary>
     public ModelDocument Document { get; }
+
     /// <summary>The independent source census and complete classifications, outside the document.</summary>
     public ModelSourceCoverage Coverage { get; }
 }

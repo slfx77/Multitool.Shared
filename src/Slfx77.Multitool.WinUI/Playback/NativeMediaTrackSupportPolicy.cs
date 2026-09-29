@@ -21,7 +21,8 @@ internal static class NativeMediaTrackSupportPolicy
         if (selectedIndex >= 0) return Failure(tracks[selectedIndex], kind, selectedIndex);
         if (!initialAdmission || tracks.IsEmpty) return null;
         foreach (var track in tracks)
-            if (track.DecoderStatus is not 1 and not 2 && string.IsNullOrWhiteSpace(track.UnsupportedProfileReason)) return null;
+            if (track.DecoderStatus is not 1 and not 2 && string.IsNullOrWhiteSpace(track.UnsupportedProfileReason))
+                return null;
         // Windows may leave selection at -1 when no decoder can open the sole/default track.
         // No default is invented among mixed supported and unsupported alternatives.
         return Failure(tracks[0], kind, 0);
@@ -29,18 +30,22 @@ internal static class NativeMediaTrackSupportPolicy
 
     /// <summary>Preserves native status and original failures before applying a separately established profile refusal.</summary>
     /// <param name="track">The selected or wholly unsupported initial track.</param>
-    /// <param name="kind">Invariant media-kind label.</param><param name="index">Native collection index.</param>
+    /// <param name="kind">Invariant media-kind label.</param>
+    /// <param name="index">Native collection index.</param>
     /// <returns>The established failure, or null for playable or still-unknown status.</returns>
     private static Exception? Failure(NativeMediaTrackSupportState track, string kind, int index)
     {
-        var message = FormattableString.Invariant($"Windows {kind} track {index} reported decoder status {track.DecoderStatus}.");
+        var message =
+            FormattableString.Invariant($"Windows {kind} track {index} reported decoder status {track.DecoderStatus}.");
         if (track.DecoderStatus is 1 or 2)
-            return (Exception?)NativeMediaUnsupportedException.FromTrackStatus(track.DecoderStatus, track.OpenError, message)
-                ?? track.OpenError;
+            return (Exception?)NativeMediaUnsupportedException.FromTrackStatus(track.DecoderStatus, track.OpenError,
+                       message)
+                   ?? track.OpenError;
         if (track.OpenError is { } error)
             return (Exception?)NativeMediaUnsupportedException.TryCreate(0, error, message) ?? error;
-        return string.IsNullOrWhiteSpace(track.UnsupportedProfileReason) ? null :
-            NativeMediaUnsupportedException.FromProfileConstraint(track.UnsupportedProfileReason,
+        return string.IsNullOrWhiteSpace(track.UnsupportedProfileReason)
+            ? null
+            : NativeMediaUnsupportedException.FromProfileConstraint(track.UnsupportedProfileReason,
                 message + " " + track.UnsupportedProfileReason);
     }
 }

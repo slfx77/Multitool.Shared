@@ -21,14 +21,17 @@ public sealed class ModelLayerSelection
                     throw new ArgumentException("Layer IDs must be bounded, nonblank and unique.", nameof(ids));
                 copy.Add(id);
             }
-        if ((mode == ModelLayerSelectionMode.Explicit) != (copy.Count > 0))
-            throw new ArgumentException("Only an explicit layer selection may contain IDs, and it requires at least one.", nameof(ids));
+
+        if (mode == ModelLayerSelectionMode.Explicit != copy.Count > 0)
+            throw new ArgumentException(
+                "Only an explicit layer selection may contain IDs, and it requires at least one.", nameof(ids));
         Mode = mode;
         Ids = copy.AsReadOnly();
     }
 
     /// <summary>The chosen layer-selection behavior.</summary>
     public ModelLayerSelectionMode Mode { get; }
+
     /// <summary>The owned ordinal IDs, empty unless the mode is Explicit.</summary>
     public IReadOnlyList<string> Ids { get; }
 }

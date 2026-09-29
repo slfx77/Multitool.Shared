@@ -5,6 +5,7 @@ public sealed class ModelSourceRegistry
 {
     /// <summary>The inclusive maximum registered readers; lazy registrations cannot allocate without bound.</summary>
     public const int MaximumReaders = 256;
+
     private readonly Dictionary<string, IModelSourceReader> _byFormat = new(StringComparer.Ordinal);
 
     /// <summary>Snapshots registrations, rejecting duplicate exact format IDs instead of overriding a reader.</summary>
@@ -28,6 +29,7 @@ public sealed class ModelSourceRegistry
                 throw new ArgumentException($"The format ID '{formatId}' is already registered.", nameof(readers));
             registrations.Add(new ModelSourceRegistration(formatId, reader));
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         Registrations = registrations.AsReadOnly();
     }
@@ -51,8 +53,10 @@ public sealed class ModelSourceRegistry
     /// <returns>An immutable supported, unsupported, non-model or ambiguous selection.</returns>
     /// <exception cref="InvalidDataException">A reader returns null or claims evidence outside actual available bytes.</exception>
     /// <exception cref="OperationCanceledException">The original caller token is canceled.</exception>
-    /// <remarks>Any two recognized results are ambiguous even when their confidence or supported status differs.
-    /// Reader exceptions propagate; they never become non-model input or a silent fallback to another reader.</remarks>
+    /// <remarks>
+    ///     Any two recognized results are ambiguous even when their confidence or supported status differs.
+    ///     Reader exceptions propagate; they never become non-model input or a silent fallback to another reader.
+    /// </remarks>
     public ModelSourceSelection Probe(ModelSourceCandidate candidate, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(candidate);
@@ -63,11 +67,15 @@ public sealed class ModelSourceRegistry
             cancellationToken.ThrowIfCancellationRequested();
             var result = registration.Reader.Probe(candidate);
             cancellationToken.ThrowIfCancellationRequested();
-            if (result is null) throw new InvalidDataException($"Reader '{registration.FormatId}' returned no probe result.");
-            if (result.Evidence is { } evidence && (long)evidence.ByteOffset + evidence.ByteLength > candidate.ContentLength)
-                throw new InvalidDataException($"Reader '{registration.FormatId}' claimed unavailable content evidence.");
+            if (result is null)
+                throw new InvalidDataException($"Reader '{registration.FormatId}' returned no probe result.");
+            if (result.Evidence is { } evidence &&
+                (long)evidence.ByteOffset + evidence.ByteLength > candidate.ContentLength)
+                throw new InvalidDataException(
+                    $"Reader '{registration.FormatId}' claimed unavailable content evidence.");
             if (result.Kind != ModelProbeKind.NotAModel) matches.Add(new ModelSourceMatch(registration, result));
         }
+
         return new ModelSourceSelection(matches);
     }
 }

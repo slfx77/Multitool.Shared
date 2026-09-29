@@ -1,6 +1,9 @@
 namespace Slfx77.Multitool.Core.Models;
 
-/// <summary>Owns exact source-image content and separates it from re-containerization, display rules and recovery provenance.</summary>
+/// <summary>
+///     Owns exact source-image content and separates it from re-containerization, display rules and recovery
+///     provenance.
+/// </summary>
 public sealed class SceneImageSource
 {
     /// <summary>The maximum number of ordered display interpretations retained by one image.</summary>
@@ -15,9 +18,15 @@ public sealed class SceneImageSource
     /// <param name="displayTransforms">Bounded ordered shared display rules; they are not baked into either payload.</param>
     /// <param name="derivation">Optional provenance for this image's produced content.</param>
     /// <param name="origin">How the image was resolved or produced.</param>
-    /// <param name="missingReason">Nonblank reason for absent original bytes; optional for a Derived image with produced bytes.</param>
+    /// <param name="missingReason">
+    ///     Nonblank reason for absent original bytes; optional for a Derived image with produced
+    ///     bytes.
+    /// </param>
     /// <param name="paletteIndex">Optional exact palette index in the containing document, independent of its label.</param>
-    /// <exception cref="ArgumentException">Ownership, presence, origin, display budgets or declared lossless dimensions conflict.</exception>
+    /// <exception cref="ArgumentException">
+    ///     Ownership, presence, origin, display budgets or declared lossless dimensions
+    ///     conflict.
+    /// </exception>
     public SceneImageSource(string container, SceneTextureDescriptor descriptor, SceneImagePayload? original,
         SceneSourceLocation? location = null, SceneStandardImagePayload? standardPayload = null,
         IEnumerable<SceneImageDisplayTransform>? displayTransforms = null, SceneImageDerivation? derivation = null,
@@ -33,15 +42,19 @@ public sealed class SceneImageSource
                 ArgumentException.ThrowIfNullOrWhiteSpace(missingReason);
             else if (missingReason is not null) ArgumentException.ThrowIfNullOrWhiteSpace(missingReason);
             if (standardPayload is not null)
-                throw new ArgumentException("A standard payload cannot replace absent original content.", nameof(standardPayload));
+                throw new ArgumentException("A standard payload cannot replace absent original content.",
+                    nameof(standardPayload));
         }
         else
         {
             if (original.Container != container)
-                throw new ArgumentException("The original payload must preserve the declared container identity.", nameof(original));
+                throw new ArgumentException("The original payload must preserve the declared container identity.",
+                    nameof(original));
             if (missingReason is not null)
-                throw new ArgumentException("Present original bytes cannot also be classified as missing.", nameof(missingReason));
+                throw new ArgumentException("Present original bytes cannot also be classified as missing.",
+                    nameof(missingReason));
         }
+
         if (origin == SceneImageOrigin.Derived && derivation is null)
             throw new ArgumentException("A derived image requires its producer provenance.", nameof(derivation));
         if (standardPayload is not null) ValidateStandardDescriptor(descriptor, standardPayload.Descriptor);
@@ -49,10 +62,12 @@ public sealed class SceneImageSource
         foreach (var transform in displayTransforms ?? [])
         {
             if (transforms.Count == MaximumDisplayTransforms)
-                throw new ArgumentOutOfRangeException(nameof(displayTransforms), "Image display transforms exceed their row budget.");
+                throw new ArgumentOutOfRangeException(nameof(displayTransforms),
+                    "Image display transforms exceed their row budget.");
             ArgumentNullException.ThrowIfNull(transform);
             transforms.Add(transform);
         }
+
         Container = container;
         Descriptor = descriptor;
         Original = original;
@@ -80,6 +95,36 @@ public sealed class SceneImageSource
         PaletteIndex = paletteIndex;
     }
 
+    /// <summary>The original source container, independent of the standard payload's container.</summary>
+    public string Container { get; }
+
+    /// <summary>Original format, channel and mip declarations.</summary>
+    public SceneTextureDescriptor Descriptor { get; }
+
+    /// <summary>Exact original bytes and hash, or null for explicitly missing content.</summary>
+    public SceneImagePayload? Original { get; }
+
+    /// <summary>Original location without a retained parser or stream.</summary>
+    public SceneSourceLocation? Location { get; }
+
+    /// <summary>Optional reader-declared lossless standard payload and its independent metadata.</summary>
+    public SceneStandardImagePayload? StandardPayload { get; }
+
+    /// <summary>Ordered shared display interpretations, separate from stored channels.</summary>
+    public IReadOnlyList<SceneImageDisplayTransform> DisplayTransforms { get; }
+
+    /// <summary>Optional production or recovery provenance; writers never execute its recipe name.</summary>
+    public SceneImageDerivation? Derivation { get; }
+
+    /// <summary>How the image participates in the source model.</summary>
+    public SceneImageOrigin Origin { get; }
+
+    /// <summary>The unresolved-content reason, or null when bytes are present.</summary>
+    public string? MissingReason { get; }
+
+    /// <summary>The exact document palette ordinal, or null when no palette binding is declared.</summary>
+    public int? PaletteIndex { get; }
+
     /// <summary>Rebases exact document references without copying original, standard or produced byte payloads.</summary>
     /// <param name="imageOffset">The nonnegative offset of the original image domain.</param>
     /// <param name="paletteOffset">The nonnegative offset of the original palette domain.</param>
@@ -95,29 +140,9 @@ public sealed class SceneImageSource
                 derivation.InputImageIndices.Select(input => checked(input + imageOffset)), derivation.DetailsJson,
                 derivation.Reason, derivation.Payload, derivation.Descriptor);
         return palette == PaletteIndex && ReferenceEquals(derivation, Derivation)
-            ? this : new SceneImageSource(this, palette, derivation);
+            ? this
+            : new SceneImageSource(this, palette, derivation);
     }
-
-    /// <summary>The original source container, independent of the standard payload's container.</summary>
-    public string Container { get; }
-    /// <summary>Original format, channel and mip declarations.</summary>
-    public SceneTextureDescriptor Descriptor { get; }
-    /// <summary>Exact original bytes and hash, or null for explicitly missing content.</summary>
-    public SceneImagePayload? Original { get; }
-    /// <summary>Original location without a retained parser or stream.</summary>
-    public SceneSourceLocation? Location { get; }
-    /// <summary>Optional reader-declared lossless standard payload and its independent metadata.</summary>
-    public SceneStandardImagePayload? StandardPayload { get; }
-    /// <summary>Ordered shared display interpretations, separate from stored channels.</summary>
-    public IReadOnlyList<SceneImageDisplayTransform> DisplayTransforms { get; }
-    /// <summary>Optional production or recovery provenance; writers never execute its recipe name.</summary>
-    public SceneImageDerivation? Derivation { get; }
-    /// <summary>How the image participates in the source model.</summary>
-    public SceneImageOrigin Origin { get; }
-    /// <summary>The unresolved-content reason, or null when bytes are present.</summary>
-    public string? MissingReason { get; }
-    /// <summary>The exact document palette ordinal, or null when no palette binding is declared.</summary>
-    public int? PaletteIndex { get; }
 
     /// <summary>Rejects explicit dimensional or mip losses in a claimed lossless re-containerization.</summary>
     /// <remarks>Unknown metadata cannot prove equivalence. Reader evidence must cover content/layout correctness.</remarks>
@@ -135,12 +160,16 @@ public sealed class SceneImageSource
             if (!standards.TryGetValue(mip.Level, out var converted))
             {
                 if (mip.Presence == SceneTextureMipPresence.Authored)
-                    throw new ArgumentException("A lossless payload cannot omit an authored mip declaration.", nameof(standard));
+                    throw new ArgumentException("A lossless payload cannot omit an authored mip declaration.",
+                        nameof(standard));
                 continue;
             }
-            if (mip.Presence != SceneTextureMipPresence.Unknown && converted.Presence != SceneTextureMipPresence.Unknown &&
+
+            if (mip.Presence != SceneTextureMipPresence.Unknown &&
+                converted.Presence != SceneTextureMipPresence.Unknown &&
                 mip.Presence != converted.Presence)
-                throw new ArgumentException("A lossless payload cannot discard or fabricate a declared mip.", nameof(standard));
+                throw new ArgumentException("A lossless payload cannot discard or fabricate a declared mip.",
+                    nameof(standard));
             RequireSameKnown(mip.Width, converted.Width);
             RequireSameKnown(mip.Height, converted.Height);
             RequireSameKnown(mip.Depth, converted.Depth);
@@ -151,6 +180,7 @@ public sealed class SceneImageSource
     private static void RequireSameKnown(int? original, int? standard)
     {
         if (original.HasValue && standard.HasValue && original != standard)
-            throw new ArgumentException("A lossless payload cannot change a declared image dimension.", nameof(standard));
+            throw new ArgumentException("A lossless payload cannot change a declared image dimension.",
+                nameof(standard));
     }
 }

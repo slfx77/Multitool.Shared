@@ -5,8 +5,10 @@ public enum SceneNormalProvenanceKind
 {
     /// <summary>The source stores the retained normal directions.</summary>
     Authored = 0,
+
     /// <summary>The reader generated smooth directions using an identified rule.</summary>
     DerivedSmooth,
+
     /// <summary>The surface uses geometric flat normals.</summary>
     Flat
 }

@@ -14,15 +14,18 @@ internal static partial class WindowsJobNativeMethods
     internal const uint KillOnJobClose = 0x00002000;
 
     /// <summary>Creates an unnamed, noninherited job when both pointer arguments are null.</summary>
-    /// <param name="securityAttributes">Optional SECURITY_ATTRIBUTES pointer.</param><param name="name">Optional UTF-16 job name pointer.</param>
+    /// <param name="securityAttributes">Optional SECURITY_ATTRIBUTES pointer.</param>
+    /// <param name="name">Optional UTF-16 job name pointer.</param>
     /// <returns>An owned job handle, invalid on failure.</returns>
     [LibraryImport("kernel32.dll", EntryPoint = "CreateJobObjectW", SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     internal static partial SafeJobObjectHandle CreateJobObject(nint securityAttributes, nint name);
 
     /// <summary>Applies extended process and aggregate job limits.</summary>
-    /// <param name="job">Owned job handle.</param><param name="informationClass">Native information discriminator.</param>
-    /// <param name="information">Blittable limit structure.</param><param name="informationLength">Native structure size.</param>
+    /// <param name="job">Owned job handle.</param>
+    /// <param name="informationClass">Native information discriminator.</param>
+    /// <param name="information">Blittable limit structure.</param>
+    /// <param name="informationLength">Native structure size.</param>
     /// <returns>Whether Windows accepted the limits.</returns>
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -31,9 +34,12 @@ internal static partial class WindowsJobNativeMethods
         in JobExtendedLimitInformation information, uint informationLength);
 
     /// <summary>Reads extended limits and aggregate peak memory.</summary>
-    /// <param name="job">Owned job handle.</param><param name="informationClass">Native information discriminator.</param>
-    /// <param name="information">Returned limits and statistics.</param><param name="informationLength">Native structure size.</param>
-    /// <param name="returnLength">Optional native returned-size pointer.</param><returns>Whether Windows returned statistics.</returns>
+    /// <param name="job">Owned job handle.</param>
+    /// <param name="informationClass">Native information discriminator.</param>
+    /// <param name="information">Returned limits and statistics.</param>
+    /// <param name="informationLength">Native structure size.</param>
+    /// <param name="returnLength">Optional native returned-size pointer.</param>
+    /// <returns>Whether Windows returned statistics.</returns>
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -41,7 +47,8 @@ internal static partial class WindowsJobNativeMethods
         out JobExtendedLimitInformation information, uint informationLength, nint returnLength);
 
     /// <summary>Associates the exact owned process with the configured job.</summary>
-    /// <param name="job">Owned job handle.</param><param name="process">Borrowed exact process handle.</param>
+    /// <param name="job">Owned job handle.</param>
+    /// <param name="process">Borrowed exact process handle.</param>
     /// <returns>Whether Windows assigned the process.</returns>
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -49,7 +56,8 @@ internal static partial class WindowsJobNativeMethods
     internal static partial bool AssignProcessToJobObject(SafeJobObjectHandle job, SafeProcessHandle process);
 
     /// <summary>Terminates all processes associated with the job.</summary>
-    /// <param name="job">Owned job handle.</param><param name="exitCode">Forced exit status.</param>
+    /// <param name="job">Owned job handle.</param>
+    /// <param name="exitCode">Forced exit status.</param>
     /// <returns>Whether Windows accepted termination.</returns>
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -57,7 +65,8 @@ internal static partial class WindowsJobNativeMethods
     internal static partial bool TerminateJobObject(SafeJobObjectHandle job, uint exitCode);
 
     /// <summary>Closes a native job handle during SafeHandle release.</summary>
-    /// <param name="handle">Handle being retired.</param><returns>Whether the handle closed.</returns>
+    /// <param name="handle">Handle being retired.</param>
+    /// <returns>Whether the handle closed.</returns>
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]

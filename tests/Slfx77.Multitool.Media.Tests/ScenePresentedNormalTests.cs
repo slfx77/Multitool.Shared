@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
@@ -8,17 +9,23 @@ using static Slfx77.Multitool.Media.Tests.SceneNormalTestScenes;
 
 namespace Slfx77.Multitool.Media.Tests;
 
-/// <summary>Exercises camera-dependent joint normal palettes against independent affine expectations and actual pose publication.</summary>
+/// <summary>
+///     Exercises camera-dependent joint normal palettes against independent affine expectations and actual pose
+///     publication.
+/// </summary>
 public sealed class ScenePresentedNormalTests
 {
-    /// <summary>Five authored slots and inverse binds contribute before normal inversion, while tangent vectors retain the forward map.</summary>
+    /// <summary>
+    ///     Five authored slots and inverse binds contribute before normal inversion, while tangent vectors retain the
+    ///     forward map.
+    /// </summary>
     [Fact]
     public void CameraOnlyUpdatesUseCompletePresentedPaletteWithoutChangingBorrowedNormals()
     {
         var source = Document();
         var token = TestContext.Current.CancellationToken;
         var poseEvaluator = new ScenePoseEvaluator(source, token);
-        var pose = poseEvaluator.CreateWorkspace(0, cancellationToken: token);
+        var pose = poseEvaluator.CreateWorkspace(0, token);
         poseEvaluator.EvaluateRest(pose, token);
         var evaluator = new SceneNormalEvaluator(source, cancellationToken: token);
         var borrowed = evaluator.CreateWorkspace(pose, token);
@@ -50,12 +57,15 @@ public sealed class ScenePresentedNormalTests
             Assert.Equal(SceneNormalStatus.Defined, presented.GetStatus(skin));
             Assert.Equal(borrowed.GetWorldNormals(rigid).ToArray(), presented.GetWorldNormals(rigid).ToArray());
             Assert.Equal(borrowed.GetWorldTangents(rigid).ToArray(), presented.GetWorldTangents(rigid).ToArray());
-            Assert.Equal(borrowed.GetWorldNormals(ordinarySkin).ToArray(), presented.GetWorldNormals(ordinarySkin).ToArray());
-            Assert.Equal(borrowed.GetWorldTangents(ordinarySkin).ToArray(), presented.GetWorldTangents(ordinarySkin).ToArray());
+            Assert.Equal(borrowed.GetWorldNormals(ordinarySkin).ToArray(),
+                presented.GetWorldNormals(ordinarySkin).ToArray());
+            Assert.Equal(borrowed.GetWorldTangents(ordinarySkin).ToArray(),
+                presented.GetWorldTangents(ordinarySkin).ToArray());
             Assert.Same(presentation, presented.Presentation);
             Assert.Equal(presentation.Version, presented.PresentationVersion);
             Assert.Equal(poseVersion, presented.PoseVersion);
         }
+
         Assert.Equal(poseVersion, pose.Version);
         Assert.Equal(oldWorlds, pose.WorldMatrices.ToArray());
         Assert.Equal(oldPositions, pose.GetWorldPositions(skin).ToArray());
@@ -72,10 +82,10 @@ public sealed class ScenePresentedNormalTests
     [Fact]
     public void MorphedDirectionsReseekThroughPresentedJointsWithoutAccumulation()
     {
-        var source = Document(morph: true);
+        var source = Document(true);
         var token = TestContext.Current.CancellationToken;
         var poseEvaluator = new ScenePoseEvaluator(source, token);
-        var pose = poseEvaluator.CreateWorkspace(0, cancellationToken: token);
+        var pose = poseEvaluator.CreateWorkspace(0, token);
         var evaluator = new SceneNormalEvaluator(source, cancellationToken: token);
         var normals = evaluator.CreateWorkspace(pose, token);
         var presentation = new ScenePresentationWorkspace(source, 0, token);
@@ -88,33 +98,39 @@ public sealed class ScenePresentedNormalTests
             if (time == 1)
             {
                 Near(Vector3.UnitY, normals.GetWorldNormals(skin).Span[0]);
-                Close(new(2.875f, 0, 0), normals.GetWorldTangents(skin).Span[0]);
-                Close(new(0, 0, 7.5f), normals.GetWorldBitangents(skin).Span[0]);
+                Close(new Vector3(2.875f, 0, 0), normals.GetWorldTangents(skin).Span[0]);
+                Close(new Vector3(0, 0, 7.5f), normals.GetWorldBitangents(skin).Span[0]);
             }
             else
             {
-                Near(Vector3.Normalize(new Vector3(1 / 2.875f, 1 / 4.75f, -1 / 7.5f)), normals.GetWorldNormals(skin).Span[0]);
+                Near(Vector3.Normalize(new Vector3(1 / 2.875f, 1 / 4.75f, -1 / 7.5f)),
+                    normals.GetWorldNormals(skin).Span[0]);
                 Close(new Vector3(0, -4.75f, -7.5f) / MathF.Sqrt(2), normals.GetWorldTangents(skin).Span[0]);
             }
+
             Assert.Equal(time, normals.SampleTimeSeconds);
             Assert.Equal(pose.Version, normals.PoseVersion);
             Assert.Equal(presentation.Version, normals.PresentationVersion);
         }
     }
 
-    /// <summary>Canceled work, stale presentation and another pose identity retain all published normal values and version metadata.</summary>
+    /// <summary>
+    ///     Canceled work, stale presentation and another pose identity retain all published normal values and version
+    ///     metadata.
+    /// </summary>
     [Fact]
     public void CancellationAndStalePresentationPreservePreviousPublication()
     {
         var source = Document();
         var token = TestContext.Current.CancellationToken;
         var poseEvaluator = new ScenePoseEvaluator(source, token);
-        var pose = poseEvaluator.CreateWorkspace(0, cancellationToken: token);
+        var pose = poseEvaluator.CreateWorkspace(0, token);
         poseEvaluator.EvaluateRest(pose, token);
         var evaluator = new SceneNormalEvaluator(source, cancellationToken: token);
         var normals = evaluator.CreateWorkspace(pose, token);
         var presentation = new ScenePresentationWorkspace(source, 0, token);
-        Assert.Throws<InvalidOperationException>(() => evaluator.EvaluatePresentation(pose, normals, presentation, token));
+        Assert.Throws<InvalidOperationException>(() =>
+            evaluator.EvaluatePresentation(pose, normals, presentation, token));
         presentation.Update(pose, Camera(false), token);
         evaluator.EvaluatePresentation(pose, normals, presentation, token);
         var skin = Instance(pose, 6);
@@ -124,13 +140,16 @@ public sealed class ScenePresentedNormalTests
         presentation.Update(pose, Camera(true), token);
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
-        Assert.Throws<OperationCanceledException>(() => evaluator.EvaluatePresentation(pose, normals, presentation, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            evaluator.EvaluatePresentation(pose, normals, presentation, canceled.Token));
         poseEvaluator.EvaluateRest(pose, token);
-        Assert.Throws<InvalidOperationException>(() => evaluator.EvaluatePresentation(pose, normals, presentation, token));
-        var otherPose = poseEvaluator.CreateWorkspace(0, cancellationToken: token);
+        Assert.Throws<InvalidOperationException>(() =>
+            evaluator.EvaluatePresentation(pose, normals, presentation, token));
+        var otherPose = poseEvaluator.CreateWorkspace(0, token);
         poseEvaluator.EvaluateRest(otherPose, token);
         presentation.Update(otherPose, Camera(false), token);
-        Assert.Throws<InvalidOperationException>(() => evaluator.EvaluatePresentation(pose, normals, presentation, token));
+        Assert.Throws<InvalidOperationException>(() =>
+            evaluator.EvaluatePresentation(pose, normals, presentation, token));
         Assert.Equal(expected, retained.ToArray());
         Assert.Equal(expected, normals.GetWorldNormals(skin).ToArray());
         Assert.Equal(diagnostic, normals.GetDiagnostic(skin));
@@ -145,20 +164,23 @@ public sealed class ScenePresentedNormalTests
         Assert.Equal(presentation.Version, normals.PresentationVersion);
     }
 
-    /// <summary>Foreign document identity is rejected even when it has identical source contents and matching local version numbers.</summary>
+    /// <summary>
+    ///     Foreign document identity is rejected even when it has identical source contents and matching local version
+    ///     numbers.
+    /// </summary>
     [Fact]
     public void PresentationRequiresExactDocumentIdentity()
     {
         var token = TestContext.Current.CancellationToken;
         var source = Document();
         var poseEvaluator = new ScenePoseEvaluator(source, token);
-        var pose = poseEvaluator.CreateWorkspace(0, cancellationToken: token);
+        var pose = poseEvaluator.CreateWorkspace(0, token);
         poseEvaluator.EvaluateRest(pose, token);
         var evaluator = new SceneNormalEvaluator(source, cancellationToken: token);
         var normals = evaluator.CreateWorkspace(pose, token);
         var foreign = Document();
         var otherEvaluator = new ScenePoseEvaluator(foreign, token);
-        var otherPose = otherEvaluator.CreateWorkspace(0, cancellationToken: token);
+        var otherPose = otherEvaluator.CreateWorkspace(0, token);
         otherEvaluator.EvaluateRest(otherPose, token);
         var otherPresentation = new ScenePresentationWorkspace(foreign, 0, token);
         otherPresentation.Update(otherPose, Camera(false), token);
@@ -173,7 +195,7 @@ public sealed class ScenePresentedNormalTests
         var source = Document();
         var token = TestContext.Current.CancellationToken;
         var poseEvaluator = new ScenePoseEvaluator(source, token);
-        var pose = poseEvaluator.CreateWorkspace(0, cancellationToken: token);
+        var pose = poseEvaluator.CreateWorkspace(0, token);
         poseEvaluator.EvaluateRest(pose, token);
         var evaluator = new SceneNormalEvaluator(source, cancellationToken: token);
         var normals = evaluator.CreateWorkspace(pose, token);
@@ -205,45 +227,72 @@ public sealed class ScenePresentedNormalTests
         {
             new("facing", Matrix4x4.Identity, [1, 2, 3, 4, 5, 7])
             {
-                Billboard = new(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
+                Billboard = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
                     front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.Camera)
             }
         };
-        for (var index = 1; index <= 5; index++) nodes.Add(new("joint", Matrix4x4.CreateScale(index, index + 1, index + 2)));
-        nodes.Add(new("affected skin", Matrix4x4.CreateScale(7, 11, 13), meshIndex: 0, skinIndex: 0));
-        nodes.Add(new("rigid faced draw", Matrix4x4.CreateScale(2, 3, 4), meshIndex: 1));
-        nodes.Add(new("ordinary joint", Matrix4x4.CreateScale(2, 3, 4)));
-        nodes.Add(new("ordinary skin", Matrix4x4.Identity, meshIndex: 2, skinIndex: 1));
-        return new("fixture", "presented normals", [new SceneDefinition("scene", [0, 6, 8, 9])], nodes,
-            [new SceneMesh("affected", [new ScenePrimitive("triangle", Vertices(normal), [0, 1, 2], materialIndex: 0,
-                morphTargets: morph ? [target] : [], skinInfluences: influences, tangents: basis)]),
-             new SceneMesh("rigid", [new ScenePrimitive("triangle", Vertices(normal), [0, 1, 2], materialIndex: 0, tangents: basis)]),
-             new SceneMesh("ordinary", [new ScenePrimitive("triangle", Vertices(normal), [0, 1, 2], materialIndex: 0,
-                skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]), tangents: basis)])],
-            materials: [new SceneMaterial("lit", Vector4.One, unlit: false)],
-            skins: [new SceneSkin("five joints", [1, 2, 3, 4, 5], Enumerable.Repeat(Matrix4x4.CreateScale(2, 1, .5f), 5)),
-                new SceneSkin("ordinary", [8], [Matrix4x4.Identity])],
+        for (var index = 1; index <= 5; index++)
+            nodes.Add(new SceneNode("joint", Matrix4x4.CreateScale(index, index + 1, index + 2)));
+        nodes.Add(new SceneNode("affected skin", Matrix4x4.CreateScale(7, 11, 13), meshIndex: 0, skinIndex: 0));
+        nodes.Add(new SceneNode("rigid faced draw", Matrix4x4.CreateScale(2, 3, 4), meshIndex: 1));
+        nodes.Add(new SceneNode("ordinary joint", Matrix4x4.CreateScale(2, 3, 4)));
+        nodes.Add(new SceneNode("ordinary skin", Matrix4x4.Identity, meshIndex: 2, skinIndex: 1));
+        return new ModelDocument("fixture", "presented normals", [new SceneDefinition("scene", [0, 6, 8, 9])], nodes,
+            [
+                new SceneMesh("affected", [
+                    new ScenePrimitive("triangle", Vertices(normal), [0, 1, 2], 0,
+                        morphTargets: morph ? [target] : [], skinInfluences: influences, tangents: basis)
+                ]),
+                new SceneMesh("rigid",
+                    [new ScenePrimitive("triangle", Vertices(normal), [0, 1, 2], 0, tangents: basis)]),
+                new SceneMesh("ordinary", [
+                    new ScenePrimitive("triangle", Vertices(normal), [0, 1, 2], 0,
+                        skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]), tangents: basis)
+                ])
+            ],
+            [new SceneMaterial("lit", Vector4.One, unlit: false)],
+            skins:
+            [
+                new SceneSkin("five joints", [1, 2, 3, 4, 5], Enumerable.Repeat(Matrix4x4.CreateScale(2, 1, .5f), 5)),
+                new SceneSkin("ordinary", [8], [Matrix4x4.Identity])
+            ],
             animations: morph ? [new SceneAnimation("directions", [new SceneMorphTrack(6, 1, [0, 1], [0, 1])])] : []);
     }
 
     /// <summary>Finds the exact draw instance without assuming hierarchy traversal order.</summary>
-    /// <param name="pose">The retained selected instance domain.</param><param name="node">The original source node identity.</param>
+    /// <param name="pose">The retained selected instance domain.</param>
+    /// <param name="node">The original source node identity.</param>
     /// <returns>The unique draw's index.</returns>
-    private static int Instance(ScenePoseWorkspace pose, int node) =>
-        Enumerable.Range(0, pose.Instances.Count).Single(index => pose.Instances[index].NodeIndex == node);
+    private static int Instance(ScenePoseWorkspace pose, int node)
+    {
+        return Enumerable.Range(0, pose.Instances.Count).Single(index => pose.Instances[index].NodeIndex == node);
+    }
 
     /// <summary>Creates canonical front and side cameras with a known quarter-turn basis.</summary>
-    /// <param name="side">Whether front becomes positive X instead of positive Z.</param><returns>The actual presentation camera.</returns>
-    private static CameraFrame Camera(bool side) => new(
-        new CameraPose(side ? new(10, 0, 0) : new(0, 0, 10), side ? -Vector3.UnitX : -Vector3.UnitZ, Vector3.UnitY),
-        CameraLens.Perspective(1, .1f, 100), 1);
+    /// <param name="side">Whether front becomes positive X instead of positive Z.</param>
+    /// <returns>The actual presentation camera.</returns>
+    private static CameraFrame Camera(bool side)
+    {
+        return new CameraFrame(
+            new CameraPose(side ? new Vector3(10, 0, 0) : new Vector3(0, 0, 10), side ? -Vector3.UnitX : -Vector3.UnitZ,
+                Vector3.UnitY),
+            CameraLens.Perspective(1, .1f, 100), 1);
+    }
 
     /// <summary>Applies the independently known row-vector quarter turn: X to negative Z and Z to X.</summary>
-    /// <param name="value">The expected original vector.</param><param name="side">Whether the quarter turn applies.</param>
+    /// <param name="value">The expected original vector.</param>
+    /// <param name="side">Whether the quarter turn applies.</param>
     /// <returns>The analytic transformed vector.</returns>
-    private static Vector3 Turn(Vector3 value, bool side) => side ? new(value.Z, value.Y, -value.X) : value;
+    private static Vector3 Turn(Vector3 value, bool side)
+    {
+        return side ? new Vector3(value.Z, value.Y, -value.X) : value;
+    }
 
     /// <summary>Compares raw tangent lengths and directions without incorrectly requiring unit output.</summary>
-    /// <param name="expected">The analytic forward-transformed vector.</param><param name="actual">The published raw vector.</param>
-    private static void Close(Vector3 expected, Vector3 actual) => Assert.InRange(Vector3.Distance(expected, actual), 0, .00001f);
+    /// <param name="expected">The analytic forward-transformed vector.</param>
+    /// <param name="actual">The published raw vector.</param>
+    private static void Close(Vector3 expected, Vector3 actual)
+    {
+        Assert.InRange(Vector3.Distance(expected, actual), 0, .00001f);
+    }
 }

@@ -9,7 +9,10 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks material-field retention, explicit scalar conversions and rejection of unfinished rendering paths.</summary>
 public sealed class ModelGltfMaterialTests
 {
-    /// <summary>RGB transfer mismatches block conversion while unknown transfer stays explicit and alpha-only maps remain independent.</summary>
+    /// <summary>
+    ///     RGB transfer mismatches block conversion while unknown transfer stays explicit and alpha-only maps remain
+    ///     independent.
+    /// </summary>
     /// <param name="space">The source RGB transfer declaration.</param>
     /// <param name="alphaOnly">Whether the binding reads only the unaffected alpha channel.</param>
     /// <param name="supported">Whether the material can proceed without an unimplemented RGB conversion.</param>
@@ -18,20 +21,26 @@ public sealed class ModelGltfMaterialTests
     [InlineData(SceneColorSpace.Unknown, false, true)]
     [InlineData(SceneColorSpace.Srgb, false, true)]
     [InlineData(SceneColorSpace.Srgb, true, true)]
-    public void TextureTransferAdmissionRespectsTheSampledChannels(SceneColorSpace space, bool alphaOnly, bool supported)
+    public void TextureTransferAdmissionRespectsTheSampledChannels(SceneColorSpace space, bool alphaOnly,
+        bool supported)
     {
-        var image = new SceneImage("typed", new SceneImageSource("fixture", new SceneTextureDescriptor(colorSpace: space),
+        var image = new SceneImage("typed", new SceneImageSource("fixture",
+            new SceneTextureDescriptor(colorSpace: space),
             new SceneImagePayload("fixture", new byte[] { 1 })));
         var material = alphaOnly
-            ? new SceneMaterial("alpha", Vector4.One, unlit: false) { SpecularTexture = new(0, 0) }
-            : new SceneMaterial("color", Vector4.One, new(0, 0));
-        var document = new ModelDocument("fixture", "transfer", [new("scene", [])], [], [], [material], [image],
-            [new(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
+            ? new SceneMaterial("alpha", Vector4.One, unlit: false) { SpecularTexture = new SceneTextureBinding(0, 0) }
+            : new SceneMaterial("color", Vector4.One, new SceneTextureBinding(0, 0));
+        var document = new ModelDocument("fixture", "transfer", [new SceneDefinition("scene", [])], [], [], [material],
+            [image],
+            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
         var plan = ModelGltfMaterials.Plan(document, 0, TestContext.Current.CancellationToken);
         Assert.Equal(supported, plan.IsSupported);
         if (space == SceneColorSpace.Unknown)
-            Assert.Contains(plan.Fidelity, row => row.ReasonCode == "material.texture-transfer-unknown" && row.Outcome == ModelFidelityOutcome.Degraded);
-        if (!supported) Assert.Contains(plan.Limitations, row => row.ReasonCode == "material.texture-transfer-unimplemented");
+            Assert.Contains(plan.Fidelity,
+                row => row.ReasonCode == "material.texture-transfer-unknown" &&
+                       row.Outcome == ModelFidelityOutcome.Degraded);
+        if (!supported)
+            Assert.Contains(plan.Limitations, row => row.ReasonCode == "material.texture-transfer-unimplemented");
         Assert.Same(image, document.Images[0]);
     }
 
@@ -39,17 +48,18 @@ public sealed class ModelGltfMaterialTests
     [Fact]
     public void LegacyMaterialPreservesEveryOrdinaryBindingAndFactor()
     {
-        var source = new SceneMaterial("legacy", new(.2f, .3f, .4f, .5f), Binding(0), SceneAlphaMode.Mask, .375f,
-            doubleSided: true, unlit: false, extrasJson: "{\"private\":42}")
+        var source = new SceneMaterial("legacy", new Vector4(.2f, .3f, .4f, .5f), Binding(0), SceneAlphaMode.Mask,
+            .375f,
+            true, false, "{\"private\":42}")
         {
             LightingModel = SceneLightingModel.MetallicRoughness,
             NormalTexture = Binding(1), NormalScale = -.5f,
             MetallicRoughnessTexture = Binding(2), MetallicFactor = .3f, RoughnessFactor = .4f,
             IndexOfRefraction = 1.75f,
             SpecularTexture = Binding(3), SpecularFactor = .6f,
-            SpecularColorTexture = Binding(4), SpecularColorFactor = new(.7f, 1.2f, .9f),
+            SpecularColorTexture = Binding(4), SpecularColorFactor = new Vector3(.7f, 1.2f, .9f),
             OcclusionTexture = Binding(5), OcclusionStrength = .25f,
-            EmissiveTexture = Binding(6), EmissiveFactor = new(.1f, .2f, .3f), EmissiveStrength = 12
+            EmissiveTexture = Binding(6), EmissiveFactor = new Vector3(.1f, .2f, .3f), EmissiveStrength = 12
         };
         var plan = ModelGltfMaterials.Plan(Document(source), 0, TestContext.Current.CancellationToken);
         Assert.True(plan.IsSupported);
@@ -92,7 +102,8 @@ public sealed class ModelGltfMaterialTests
         Assert.Null(output.RenderState);
         Assert.Null(output.ExtrasJson);
         Assert.NotNull(source.ExtrasJson);
-        var compacted = ModelGltfMaterials.Rebind(output, binding => binding with { ImageIndex = binding.ImageIndex - 10 },
+        var compacted = ModelGltfMaterials.Rebind(output,
+            binding => binding with { ImageIndex = binding.ImageIndex - 10 },
             TestContext.Current.CancellationToken);
         Assert.Equal(source.Texture, compacted.Texture);
         Assert.Equal(source.NormalTexture, compacted.NormalTexture);
@@ -104,27 +115,37 @@ public sealed class ModelGltfMaterialTests
         Assert.Equal(source.EmissiveStrength, compacted.EmissiveStrength);
     }
 
-    /// <summary>Source glossiness uses the declared mapping, normal pixels remain required, and shared-alpha specular retains independent sampling.</summary>
+    /// <summary>
+    ///     Source glossiness uses the declared mapping, normal pixels remain required, and shared-alpha specular retains
+    ///     independent sampling.
+    /// </summary>
     [Fact]
     public void SourcePhongPlansRoughnessAndRequiredNormalPreparation()
     {
         var normalBinding = Binding(0);
         var specularBinding = Binding(3) with { ImageIndex = 0 };
-        var source = SceneMaterial.FromSource("source", new SceneMaterialSource(Vector4.One, false, SceneLightingModel.BlinnPhong,
-            [Layer(SceneTextureLayerRole.Normal, normalBinding), Layer(SceneTextureLayerRole.Specular, specularBinding)],
-            glossiness: 6, specularFactor: .625f,
-            normalGreen: new(SceneNormalGreen.Down, SceneValueProvenance.Authored)), DisabledState());
+        var source = SceneMaterial.FromSource("source", new SceneMaterialSource(Vector4.One, false,
+                SceneLightingModel.BlinnPhong,
+                [
+                    Layer(SceneTextureLayerRole.Normal, normalBinding),
+                    Layer(SceneTextureLayerRole.Specular, specularBinding)
+                ],
+                glossiness: 6, specularFactor: .625f,
+                normalGreen: new SceneNormalGreenConvention(SceneNormalGreen.Down, SceneValueProvenance.Authored)),
+            DisabledState());
         var plan = ModelGltfMaterials.Plan(Document(source), 0, TestContext.Current.CancellationToken);
 
         Assert.True(plan.IsSupported);
         Assert.True(plan.RequiresDocumentLightingApproximation);
         Assert.Equal(.5f, plan.PortableMaterial.RoughnessFactor);
         Assert.Equal(SceneLightingModel.MetallicRoughness, plan.PortableMaterial.LightingModel);
-        Assert.Equal(ModelFidelityOutcome.Converted, Assert.Single(plan.Fidelity, row => row.FeatureId == "material/glossiness").Outcome);
+        Assert.Equal(ModelFidelityOutcome.Converted,
+            Assert.Single(plan.Fidelity, row => row.FeatureId == "material/glossiness").Outcome);
         Assert.DoesNotContain(plan.Fidelity, row => row.FeatureId.Contains("lighting-model", StringComparison.Ordinal));
         Assert.True(plan.NormalMapPlan!.RequiresPixelChanges);
         Assert.Contains(plan.NormalMapPlan.Fidelity[0], plan.Fidelity);
-        Assert.Throws<NotSupportedException>(() => ModelGltfMaterials.Apply(plan, Identity, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfMaterials.Apply(plan, Identity, cancellationToken: TestContext.Current.CancellationToken));
 
         var output = ModelGltfMaterials.Apply(plan, binding => binding with { ImageIndex = binding.ImageIndex + 7 }, 42,
             TestContext.Current.CancellationToken);
@@ -148,7 +169,8 @@ public sealed class ModelGltfMaterialTests
     {
         var state = new SceneRenderState(DisabledState().Blend,
             new SceneAlphaTest(SceneCompareFunction.Greater, raw / 255d, (ulong)raw));
-        var source = SceneMaterial.FromSource("alpha", new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert), state);
+        var source = SceneMaterial.FromSource("alpha",
+            new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert), state);
         var plan = ModelGltfMaterials.Plan(Document(source), 0, TestContext.Current.CancellationToken);
 
         Assert.True(plan.IsSupported);
@@ -160,7 +182,10 @@ public sealed class ModelGltfMaterialTests
         Assert.Contains("not established", row.Description);
     }
 
-    /// <summary>Strict comparison without the exact source byte-domain declaration is not silently reduced to the half-step recipe.</summary>
+    /// <summary>
+    ///     Strict comparison without the exact source byte-domain declaration is not silently reduced to the half-step
+    ///     recipe.
+    /// </summary>
     /// <param name="reference">The source comparison threshold.</param>
     /// <param name="raw">The optional original raw threshold, negative for absent.</param>
     [Theory]
@@ -171,35 +196,50 @@ public sealed class ModelGltfMaterialTests
     {
         var state = new SceneRenderState(DisabledState().Blend,
             new SceneAlphaTest(SceneCompareFunction.Greater, reference, raw < 0 ? null : (ulong)raw));
-        var source = SceneMaterial.FromSource("alpha", new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert), state);
+        var source = SceneMaterial.FromSource("alpha",
+            new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert), state);
         var plan = ModelGltfMaterials.Plan(Document(source), 0, TestContext.Current.CancellationToken);
 
         Assert.False(plan.IsSupported);
         Assert.Contains(plan.Limitations, row => row.FeatureId == "material/alpha");
-        Assert.Throws<NotSupportedException>(() => ModelGltfMaterials.Apply(plan, Identity, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfMaterials.Apply(plan, Identity, cancellationToken: TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Independent unrepresentable raster fields remain explicit degraded defaults without erasing their source evidence.</summary>
+    /// <summary>
+    ///     Independent unrepresentable raster fields remain explicit degraded defaults without erasing their source
+    ///     evidence.
+    /// </summary>
     [Fact]
     public void RasterDefaultsHaveSeparateDegradedRows()
     {
         var state = new SceneRenderState(DisabledState().Blend, DisabledState().AlphaTest,
             new SceneDepthState(false, false, SceneCompareFunction.Greater, .002, 1),
-            new SceneStencilState(SceneStencilDrawMode.Both, new(SceneCompareFunction.Never, 7, 255, 255)),
+            new SceneStencilState(SceneStencilDrawMode.Both,
+                new SceneStencilTest(SceneCompareFunction.Never, 7, 255, 255)),
             drawOrder: new SceneDrawOrder(7, SceneDrawSort.BackToFront),
-            viewAngleOpacity: new(0, 1, 0, 1));
+            viewAngleOpacity: new SceneViewAngleOpacity(0, 1, 0, 1));
         var source = new SceneMaterial("raster", Vector4.One) { RenderState = state };
         var plan = ModelGltfMaterials.Plan(Document(source), 0, TestContext.Current.CancellationToken);
 
         Assert.True(plan.IsSupported);
-        foreach (var feature in new[] { "render-state/depth", "render-state/stencil-test", "render-state/draw-order", "render-state/view-angle-opacity" })
-            Assert.Equal(ModelFidelityOutcome.Degraded, Assert.Single(plan.Fidelity, row => row.FeatureId == feature).Outcome);
+        foreach (var feature in new[]
+                 {
+                     "render-state/depth", "render-state/stencil-test", "render-state/draw-order",
+                     "render-state/view-angle-opacity"
+                 })
+            Assert.Equal(ModelFidelityOutcome.Degraded,
+                Assert.Single(plan.Fidelity, row => row.FeatureId == feature).Outcome);
         Assert.True(plan.PortableMaterial.DoubleSided);
         Assert.Same(state, plan.Source.RenderState);
-        Assert.Null(ModelGltfMaterials.Apply(plan, Identity, cancellationToken: TestContext.Current.CancellationToken).RenderState);
+        Assert.Null(ModelGltfMaterials.Apply(plan, Identity, cancellationToken: TestContext.Current.CancellationToken)
+            .RenderState);
     }
 
-    /// <summary>Unimplemented layer, alpha, orientation and unlit paths cannot escape admission through source summary defaults.</summary>
+    /// <summary>
+    ///     Unimplemented layer, alpha, orientation and unlit paths cannot escape admission through source summary
+    ///     defaults.
+    /// </summary>
     /// <param name="caseId">The independent unsupported input case.</param>
     [Theory]
     [InlineData("min-blend")]
@@ -225,7 +265,8 @@ public sealed class ModelGltfMaterialTests
             Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
             Assert.Contains(row, plan.Fidelity);
         });
-        Assert.Throws<NotSupportedException>(() => ModelGltfMaterials.Apply(plan, Identity, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfMaterials.Apply(plan, Identity, cancellationToken: TestContext.Current.CancellationToken));
         if (caseId == "stack")
             Assert.DoesNotContain(plan.Fidelity, row => row.ReasonCode == "material.layer-projected");
     }
@@ -254,52 +295,87 @@ public sealed class ModelGltfMaterialTests
     /// <param name="caseId">The test case identifier.</param>
     /// <returns>A material whose missing conversion must remain blocking.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The test case is undefined.</exception>
-    private static SceneMaterial Unsupported(string caseId) => caseId switch
+    private static SceneMaterial Unsupported(string caseId)
     {
-        "min-blend" => new SceneMaterial("minimum", Vector4.One)
+        return caseId switch
         {
-            RenderState = new(new(new(SceneBlendTerm.One, SceneBlendTerm.One, SceneBlendOperation.Min), Replace()),
-                new(SceneCompareFunction.Always, 0, enabled: false))
-        },
-        "blend-test" => new SceneMaterial("both", Vector4.One)
-        {
-            RenderState = new SceneRenderState(new SceneBlendState(Replace(), Replace()), new SceneAlphaTest(SceneCompareFunction.GreaterEqual, .5))
-        },
-        "less" => new SceneMaterial("less", Vector4.One)
-        {
-            RenderState = new SceneRenderState(DisabledState().Blend, new SceneAlphaTest(SceneCompareFunction.Less, .5))
-        },
-        "front-cull" => new SceneMaterial("front", Vector4.One)
-        {
-            RenderState = new SceneRenderState(cull: SceneCullMode.Front, frontFace: SceneFaceWinding.CounterClockwise)
-        },
-        "all-cull" => new SceneMaterial("none", Vector4.One) { RenderState = new SceneRenderState(cull: SceneCullMode.FrontAndBack) },
-        "clockwise" => new SceneMaterial("clockwise", Vector4.One) { RenderState = new SceneRenderState(frontFace: SceneFaceWinding.Clockwise) },
-        "unlit-emission" => new SceneMaterial("unlit", Vector4.One) { EmissiveFactor = new(.1f) },
-        "swizzle" => SceneMaterial.FromSource("swizzle", new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert,
-            [new SceneTextureLayer(SceneTextureLayerRole.BaseColor, Binding(0), new(SceneTextureChannel.Blue, SceneTextureChannel.Green,
-                SceneTextureChannel.Red, SceneTextureChannel.Alpha), Replace(), Replace(), Vector4.One, Vector4.One)]), DisabledState()),
-        "stack" => SceneMaterial.FromSource("stack", new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert,
-            [Layer(SceneTextureLayerRole.BaseColor, Binding(0)), Layer(SceneTextureLayerRole.BaseColor, Binding(1))]), DisabledState()),
-        "negative-gloss" => SceneMaterial.FromSource("gloss", new SceneMaterialSource(Vector4.One, false, SceneLightingModel.Phong, glossiness: -1), DisabledState()),
-        _ => throw new ArgumentOutOfRangeException(nameof(caseId))
-    };
+            "min-blend" => new SceneMaterial("minimum", Vector4.One)
+            {
+                RenderState = new SceneRenderState(
+                    new SceneBlendState(
+                        new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.One, SceneBlendOperation.Min),
+                        Replace()),
+                    new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false))
+            },
+            "blend-test" => new SceneMaterial("both", Vector4.One)
+            {
+                RenderState = new SceneRenderState(new SceneBlendState(Replace(), Replace()),
+                    new SceneAlphaTest(SceneCompareFunction.GreaterEqual, .5))
+            },
+            "less" => new SceneMaterial("less", Vector4.One)
+            {
+                RenderState = new SceneRenderState(DisabledState().Blend,
+                    new SceneAlphaTest(SceneCompareFunction.Less, .5))
+            },
+            "front-cull" => new SceneMaterial("front", Vector4.One)
+            {
+                RenderState = new SceneRenderState(cull: SceneCullMode.Front,
+                    frontFace: SceneFaceWinding.CounterClockwise)
+            },
+            "all-cull" => new SceneMaterial("none", Vector4.One)
+                { RenderState = new SceneRenderState(cull: SceneCullMode.FrontAndBack) },
+            "clockwise" => new SceneMaterial("clockwise", Vector4.One)
+                { RenderState = new SceneRenderState(frontFace: SceneFaceWinding.Clockwise) },
+            "unlit-emission" => new SceneMaterial("unlit", Vector4.One) { EmissiveFactor = new Vector3(.1f) },
+            "swizzle" => SceneMaterial.FromSource("swizzle", new SceneMaterialSource(Vector4.One, true,
+                SceneLightingModel.Lambert,
+                [
+                    new SceneTextureLayer(SceneTextureLayerRole.BaseColor, Binding(0), new SceneTextureSwizzle(
+                            SceneTextureChannel.Blue,
+                            SceneTextureChannel.Green,
+                            SceneTextureChannel.Red, SceneTextureChannel.Alpha), Replace(), Replace(), Vector4.One,
+                        Vector4.One)
+                ]), DisabledState()),
+            "stack" => SceneMaterial.FromSource("stack", new SceneMaterialSource(Vector4.One, true,
+                SceneLightingModel.Lambert,
+                [
+                    Layer(SceneTextureLayerRole.BaseColor, Binding(0)),
+                    Layer(SceneTextureLayerRole.BaseColor, Binding(1))
+                ]), DisabledState()),
+            "negative-gloss" => SceneMaterial.FromSource("gloss",
+                new SceneMaterialSource(Vector4.One, false, SceneLightingModel.Phong, glossiness: -1), DisabledState()),
+            _ => throw new ArgumentOutOfRangeException(nameof(caseId))
+        };
+    }
 
-    /// <summary>Builds source-domain metadata with deliberately undecodable image bytes, proving material planning does not read pixels.</summary>
+    /// <summary>
+    ///     Builds source-domain metadata with deliberately undecodable image bytes, proving material planning does not
+    ///     read pixels.
+    /// </summary>
     /// <param name="material">The original material under test.</param>
     /// <returns>A small document containing seven image identities and two sampler identities.</returns>
-    private static ModelDocument Document(SceneMaterial material) => new("fixture", "material fixture", [new SceneDefinition("scene", [])], [], [],
-        [material], Enumerable.Range(0, 7).Select(index => new SceneImage("image" + index, new byte[] { 0 })),
-        [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge), new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.Repeat)]);
+    private static ModelDocument Document(SceneMaterial material)
+    {
+        return new ModelDocument("fixture", "material fixture", [new SceneDefinition("scene", [])], [], [],
+            [material], Enumerable.Range(0, 7).Select(index => new SceneImage("image" + index, new byte[] { 0 })),
+            [
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge),
+                new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.Repeat)
+            ]);
+    }
 
     /// <summary>Creates independent per-map sampler, coordinate-set and transform declarations.</summary>
     /// <param name="index">The source image identity and deterministic sampling variation.</param>
     /// <returns>A binding retaining map-specific coordinates and transform.</returns>
-    private static SceneTextureBinding Binding(int index) => new(index, index % 2)
+    private static SceneTextureBinding Binding(int index)
     {
-        TextureCoordinateSet = index,
-        Transform = new SceneTextureTransform(new(index / 10f, .25f), new(.5f, 2), .125f) { TextureCoordinateOverride = index + 1 }
-    };
+        return new SceneTextureBinding(index, index % 2)
+        {
+            TextureCoordinateSet = index,
+            Transform = new SceneTextureTransform(new Vector2(index / 10f, .25f), new Vector2(.5f, 2), .125f)
+                { TextureCoordinateOverride = index + 1 }
+        };
+    }
 
     /// <summary>Creates a directly projectable modulation layer without channel reinterpretation.</summary>
     /// <param name="role">The explicitly declared ordinary map role.</param>
@@ -307,21 +383,33 @@ public sealed class ModelGltfMaterialTests
     /// <returns>A source channel-times-accumulator program.</returns>
     private static SceneTextureLayer Layer(SceneTextureLayerRole role, SceneTextureBinding binding)
     {
-        var multiply = new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero);
-        return new(role, binding, SceneTextureSwizzle.Identity, multiply, multiply, Vector4.One, Vector4.One);
+        var multiply =
+            new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
+                SceneBlendTerm.Zero);
+        return new SceneTextureLayer(role, binding, SceneTextureSwizzle.Identity, multiply, multiply, Vector4.One,
+            Vector4.One);
     }
 
     /// <summary>Creates explicit disabled blend and alpha-test declarations, avoiding inferred alpha defaults.</summary>
     /// <returns>A fully declared ordinary opaque alpha state.</returns>
-    private static SceneRenderState DisabledState() => new(new SceneBlendState(Replace(), Replace(), false),
-        new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false));
+    private static SceneRenderState DisabledState()
+    {
+        return new SceneRenderState(new SceneBlendState(Replace(), Replace(), false),
+            new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false));
+    }
 
     /// <summary>Creates exact replacement algebra for small test render states.</summary>
     /// <returns>Source times one plus destination times zero.</returns>
-    private static SceneBlendEquation Replace() => new(SceneBlendTerm.One, SceneBlendTerm.Zero);
+    private static SceneBlendEquation Replace()
+    {
+        return new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero);
+    }
 
     /// <summary>Keeps a binding in its existing domain when testing scalar-only application.</summary>
     /// <param name="binding">The unchanged binding.</param>
     /// <returns>The same image and sampling identity.</returns>
-    private static SceneTextureBinding Identity(SceneTextureBinding binding) => binding;
+    private static SceneTextureBinding Identity(SceneTextureBinding binding)
+    {
+        return binding;
+    }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
@@ -7,21 +8,29 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Checks that placement composition retains source clocks, timing evidence and exact event order within its budget.</summary>
+/// <summary>
+///     Checks that placement composition retains source clocks, timing evidence and exact event order within its
+///     budget.
+/// </summary>
 public sealed class ModelCompositionAnimationTimingTests
 {
     private static readonly float[] EventTimes = [2f, -.5f, 2f, -0f, 1f];
     private static readonly string[] EventTexts = ["step\r\n", "start", "step\r\n", "", "A\uD800B"];
 
-    /// <summary>Rebasing exact targets preserves independent clocks and shared immutable metadata without resampling keys or events.</summary>
+    /// <summary>
+    ///     Rebasing exact targets preserves independent clocks and shared immutable metadata without resampling keys or
+    ///     events.
+    /// </summary>
     [Fact]
     public void ComposedPlacementsRetainClipAndTrackTimingMetadata()
     {
         var source = SceneAnimationTimingTestModel.Create();
         var original = source.Animations[0];
         var composed = ModelSceneComposer.Compose("both",
-            [new ModelScenePlacement("first", source, Matrix4x4.Identity),
-                new ModelScenePlacement("second", source, Matrix4x4.CreateTranslation(10, 0, 0))],
+            [
+                new ModelScenePlacement("first", source, Matrix4x4.Identity),
+                new ModelScenePlacement("second", source, Matrix4x4.CreateTranslation(10, 0, 0))
+            ],
             SceneUnits.Unknown, cancellationToken: TestContext.Current.CancellationToken);
 
         foreach (var placement in composed.Placements)
@@ -49,6 +58,7 @@ public sealed class ModelCompositionAnimationTimingTests
             Assert.Same(original.TransformTracks[0].Values, transform.Values);
             Assert.Same(original.MatrixTracks[0].Matrices, matrix.Matrices);
         }
+
         Assert.Equal(EventTimes, original.Events.Select(item => item.TimeSeconds));
         Assert.Equal(EventTexts, original.Events.Select(item => item.Text));
         Assert.Equal(0, original.MorphTracks[0].NodeIndex);
@@ -56,7 +66,10 @@ public sealed class ModelCompositionAnimationTimingTests
         Assert.Equal(2, original.MatrixTracks[0].NodeIndex);
     }
 
-    /// <summary>Repeated placements reserve copied event references before allocating their output arrays and retire the input iterator on rejection.</summary>
+    /// <summary>
+    ///     Repeated placements reserve copied event references before allocating their output arrays and retire the input
+    ///     iterator on rejection.
+    /// </summary>
     [Fact]
     public void EventReferencesParticipateInCompositionAdmission()
     {
@@ -65,7 +78,8 @@ public sealed class ModelCompositionAnimationTimingTests
         var source = SceneAnimationTimingTestModel.Create(Enumerable.Repeat(repeated, eventsPerClip));
         var produced = 0;
         var disposed = false;
-        Assert.Throws<NotSupportedException>(() => ModelSceneComposer.Compose("bounded", Placements(), SceneUnits.Unknown,
+        Assert.Throws<NotSupportedException>(() => ModelSceneComposer.Compose("bounded", Placements(),
+            SceneUnits.Unknown,
             cancellationToken: TestContext.Current.CancellationToken));
         Assert.InRange(produced, 1, 257);
         Assert.True(disposed);
@@ -82,10 +96,14 @@ public sealed class ModelCompositionAnimationTimingTests
                 for (var index = 0; index < 257; index++)
                 {
                     produced++;
-                    yield return new ModelScenePlacement(index.ToString(CultureInfo.InvariantCulture), source, Matrix4x4.Identity);
+                    yield return new ModelScenePlacement(index.ToString(CultureInfo.InvariantCulture), source,
+                        Matrix4x4.Identity);
                 }
             }
-            finally { disposed = true; }
+            finally
+            {
+                disposed = true;
+            }
         }
     }
 }

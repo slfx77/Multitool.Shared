@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Catalog;
 using Slfx77.Multitool.Core.Models.Sources;
@@ -15,23 +16,28 @@ internal sealed class ModelCatalogTestReader : IModelSourceReader, IModelSourceF
     {
         FormatId = formatId;
         Metadata = metadata ?? new ModelSourceFormatMetadata("Fixture model", ["revision 1"], SceneUnits.Unknown,
-            "The source does not establish physical units.", [new("fixture/revision", "Revision is recognized.", "Retain the source revision.")]);
+            "The source does not establish physical units.",
+            [
+                new ModelStaticAdmissionRule("fixture/revision", "Revision is recognized.",
+                    "Retain the source revision.")
+            ]);
     }
 
-    /// <summary>Mutable implementation identity; registries retain the original registration.</summary>
-    public string FormatId { get; set; }
-    /// <summary>Declared pixel-free inspection capability, independent of metadata availability.</summary>
-    public bool SupportsInspectionWithoutPixelDecoding { get; set; } = true;
     /// <summary>Static metadata returned unless a callback supplies a fault.</summary>
     internal ModelSourceFormatMetadata Metadata { get; set; }
+
     /// <summary>Optional callback introducing cancellation, a missing result or identity mutation.</summary>
     internal Func<ModelSourceFormatMetadata>? OnMetadata { get; set; }
+
     /// <summary>Number of source recognition calls, which catalog capture must leave at zero.</summary>
     internal int ProbeCalls { get; private set; }
+
     /// <summary>Number of source parsing calls, which catalog capture must leave at zero.</summary>
     internal int ReadCalls { get; private set; }
+
     /// <summary>Number of metadata property observations.</summary>
     internal int MetadataCalls { get; private set; }
+
     /// <summary>Returns the explicitly registered descriptive metadata without touching source data.</summary>
     public ModelSourceFormatMetadata FormatMetadata
     {
@@ -41,6 +47,12 @@ internal sealed class ModelCatalogTestReader : IModelSourceReader, IModelSourceF
             return OnMetadata is null ? Metadata : OnMetadata();
         }
     }
+
+    /// <summary>Mutable implementation identity; registries retain the original registration.</summary>
+    public string FormatId { get; set; }
+
+    /// <summary>Declared pixel-free inspection capability, independent of metadata availability.</summary>
+    public bool SupportsInspectionWithoutPixelDecoding { get; set; } = true;
 
     /// <summary>Detects forbidden recognition while producing a harmless non-model result.</summary>
     /// <param name="candidate">Unused candidate; the catalog should never create one.</param>

@@ -3,8 +3,10 @@ using System.Numerics;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>An inward clip half-space with a conservative Float32 transform error allowance.</summary>
-/// <remarks>Coefficients are combined in double precision. Error magnitudes retain the original
-/// columns before cancellation, including the nearly equal far-plane coefficients.</remarks>
+/// <remarks>
+///     Coefficients are combined in double precision. Error magnitudes retain the original
+///     columns before cancellation, including the nearly equal far-plane coefficients.
+/// </remarks>
 internal readonly struct SceneClipPlane
 {
     private readonly double _x, _y, _z, _w;
@@ -32,11 +34,11 @@ internal readonly struct SceneClipPlane
     internal bool MayIntersect(Vector3 minimum, Vector3 maximum)
     {
         var upper = _x * (_x >= 0 ? maximum.X : minimum.X) +
-            _y * (_y >= 0 ? maximum.Y : minimum.Y) +
-            _z * (_z >= 0 ? maximum.Z : minimum.Z) + _w;
+                    _y * (_y >= 0 ? maximum.Y : minimum.Y) +
+                    _z * (_z >= 0 ? maximum.Z : minimum.Z) + _w;
         var magnitude = _errorX * Math.Max(Math.Abs((double)minimum.X), Math.Abs((double)maximum.X)) +
-            _errorY * Math.Max(Math.Abs((double)minimum.Y), Math.Abs((double)maximum.Y)) +
-            _errorZ * Math.Max(Math.Abs((double)minimum.Z), Math.Abs((double)maximum.Z)) + _errorW;
+                        _errorY * Math.Max(Math.Abs((double)minimum.Y), Math.Abs((double)maximum.Y)) +
+                        _errorZ * Math.Max(Math.Abs((double)minimum.Z), Math.Abs((double)maximum.Z)) + _errorW;
         // Covers separate Float32 dot products/subtraction as well as fused implementations.
         // Keep possible overflow and flushed subnormals rather than infer a GPU clipping result.
         const double unitRoundoff = 1.0 / 16777216;

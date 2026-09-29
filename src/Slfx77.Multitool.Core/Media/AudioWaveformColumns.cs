@@ -5,6 +5,7 @@ public sealed class AudioWaveformColumns
 {
     /// <summary>The maximum horizontal display resolution, independent of source duration and window size.</summary>
     public const int MaximumColumns = 2048;
+
     private readonly AudioWaveformEnvelope _envelope;
     private readonly AudioWaveformPeak[] _peaks;
 
@@ -30,8 +31,10 @@ public sealed class AudioWaveformColumns
                 for (var bin = start + 1; bin < end; bin++)
                 {
                     var next = envelope.GetPeak(bin, channel);
-                    peak = new AudioWaveformPeak(Math.Min(peak.Minimum, next.Minimum), Math.Max(peak.Maximum, next.Maximum));
+                    peak = new AudioWaveformPeak(Math.Min(peak.Minimum, next.Minimum),
+                        Math.Max(peak.Maximum, next.Maximum));
                 }
+
                 _peaks[column * Channels + channel] = peak;
             }
         }
@@ -39,6 +42,7 @@ public sealed class AudioWaveformColumns
 
     /// <summary>The actual number of occupied horizontal columns.</summary>
     public int Count { get; }
+
     /// <summary>The original independent channel count.</summary>
     public int Channels => _envelope.Channels;
 
@@ -66,7 +70,10 @@ public sealed class AudioWaveformColumns
     }
 
     /// <summary>Partitions source bins into nonempty, adjacent column intervals.</summary>
-    private int BinBoundary(int boundary) => (int)((long)boundary * _envelope.BinCount / Count);
+    private int BinBoundary(int boundary)
+    {
+        return (int)((long)boundary * _envelope.BinCount / Count);
+    }
 
     /// <summary>Rejects access outside the occupied display range.</summary>
     private void CheckColumn(int column)

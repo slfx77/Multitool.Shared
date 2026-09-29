@@ -37,6 +37,7 @@ internal static class PamVideoPosterDecoder
             if (!fields.TryAdd(line[..separator], line[(separator + 1)..]))
                 throw new InvalidDataException("Video poster PAM header contains duplicate fields.");
         }
+
         if (fields.Count != 5 || !fields.TryGetValue("DEPTH", out var depth) || depth != "4" ||
             !fields.TryGetValue("MAXVAL", out var maximum) || maximum != "255" ||
             !fields.TryGetValue("TUPLTYPE", out var tuple) || tuple != "RGB_ALPHA")
@@ -53,7 +54,8 @@ internal static class PamVideoPosterDecoder
     }
 
     /// <summary>Reads a complete ASCII line without looking beyond the fixed header budget.</summary>
-    /// <param name="data">The complete PAM response.</param><param name="position">The next header byte, advanced through LF.</param>
+    /// <param name="data">The complete PAM response.</param>
+    /// <param name="position">The next header byte, advanced through LF.</param>
     /// <returns>The header text without LF or an optional preceding CR.</returns>
     /// <exception cref="InvalidDataException">The line is unterminated, non-ASCII or outside the header budget.</exception>
     private static string Line(ReadOnlySpan<byte> data, ref int position)
@@ -73,13 +75,15 @@ internal static class PamVideoPosterDecoder
     }
 
     /// <summary>Reads a positive integer dimension without accepting extra whitespace or values above the caller bound.</summary>
-    /// <param name="fields">The unique header fields.</param><param name="name">WIDTH or HEIGHT.</param>
+    /// <param name="fields">The unique header fields.</param>
+    /// <param name="name">WIDTH or HEIGHT.</param>
     /// <param name="maximum">The caller's admitted dimension.</param>
     /// <returns>The positive dimension within the requested bound.</returns>
     /// <exception cref="InvalidDataException">The dimension is absent, invalid or too large.</exception>
     private static int Dimension(Dictionary<string, string> fields, string name, int maximum)
     {
-        if (!fields.TryGetValue(name, out var text) || !int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture,
+        if (!fields.TryGetValue(name, out var text) || !int.TryParse(text, NumberStyles.None,
+                CultureInfo.InvariantCulture,
                 out var value) || value <= 0 || value > maximum || value > VideoPoster.MaximumDimension)
             throw new InvalidDataException("Video poster PAM " + name + " exceeds the requested profile.");
         return value;

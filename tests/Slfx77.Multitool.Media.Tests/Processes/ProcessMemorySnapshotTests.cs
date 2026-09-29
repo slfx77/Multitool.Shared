@@ -16,6 +16,7 @@ public sealed class ProcessMemorySnapshotTests
             Assert.Skip("Memory observations support Windows, Linux and macOS.");
             return;
         }
+
         using var process = Process.GetCurrentProcess();
         var snapshot = ProcessMemorySnapshot.Capture(process);
         if (OperatingSystem.IsMacOS()) Assert.Null(snapshot.PrivateMemoryBytes);

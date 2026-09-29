@@ -27,7 +27,8 @@ public sealed class VideoPosterDefaultValidationTests
     {
         var source = new VideoPosterDefaultTestSource();
 
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => VideoPoster.ReadDefaultAsync(source, width, height).AsTask());
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            VideoPoster.ReadDefaultAsync(source, width, height).AsTask());
 
         Assert.Empty(source.Calls);
         Assert.Equal(0, source.SeekCount);
@@ -44,7 +45,8 @@ public sealed class VideoPosterDefaultValidationTests
     {
         var source = new VideoPosterDefaultTestSource { Duration = TimeSpan.FromTicks(-1), CanSeek = canSeek };
 
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => VideoPoster.ReadDefaultAsync(source, 8, 8).AsTask());
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            VideoPoster.ReadDefaultAsync(source, 8, 8).AsTask());
 
         Assert.Empty(source.Calls);
         Assert.Equal(0, source.SeekCount);
@@ -59,7 +61,8 @@ public sealed class VideoPosterDefaultValidationTests
         var failure = new NotSupportedException("Synthetic seek refusal.");
         var source = new VideoPosterDefaultTestSource { OnSeek = (_, _) => throw failure };
 
-        var actual = await Assert.ThrowsAsync<NotSupportedException>(() => VideoPoster.ReadDefaultAsync(source, 8, 8).AsTask());
+        var actual =
+            await Assert.ThrowsAsync<NotSupportedException>(() => VideoPoster.ReadDefaultAsync(source, 8, 8).AsTask());
 
         Assert.Same(failure, actual);
         Assert.Equal(new[] { "seek" }, source.Calls);

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Blender;
@@ -25,10 +26,25 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <param name="ClipClock">The original upstream clock, evaluated before the controller clock.</param>
 /// <param name="TrackClock">The original controller clock, retained separately from its derived native keys.</param>
 /// <param name="Target">The exact material, texture-layer or visibility identity; null for ordinary node channels.</param>
-internal sealed record BlendAnimationCurve(string SourceDomain, int SourceTrack, int Node, string Property,
-    int ComponentOffset, int Width, IReadOnlyList<float> Times, IReadOnlyList<float> Values,
-    SceneInterpolation Interpolation, SceneAnimationChannelState State, IReadOnlyList<float>? StaticValue,
-    IReadOnlyList<SceneTbcParameters>? TbcParameters, SceneTbcEndpointTangents? TbcEndpoints,
-    SceneAnimationTrackSourcePolicy? SourcePolicy, SceneMatrixTrack? MatrixTrack = null,
-    float PlaybackDurationSeconds = 0, SceneBSplineCurve? Spline = null, SceneTransformTrack? TransformTrack = null,
-    SceneAnimationClock? ClipClock = null, SceneAnimationClock? TrackClock = null, ScenePropertyTarget? Target = null);
+internal sealed record BlendAnimationCurve(
+    string SourceDomain,
+    int SourceTrack,
+    int Node,
+    string Property,
+    int ComponentOffset,
+    int Width,
+    IReadOnlyList<float> Times,
+    IReadOnlyList<float> Values,
+    SceneInterpolation Interpolation,
+    SceneAnimationChannelState State,
+    IReadOnlyList<float>? StaticValue,
+    IReadOnlyList<SceneTbcParameters>? TbcParameters,
+    SceneTbcEndpointTangents? TbcEndpoints,
+    SceneAnimationTrackSourcePolicy? SourcePolicy,
+    SceneMatrixTrack? MatrixTrack = null,
+    float PlaybackDurationSeconds = 0,
+    SceneBSplineCurve? Spline = null,
+    SceneTransformTrack? TransformTrack = null,
+    SceneAnimationClock? ClipClock = null,
+    SceneAnimationClock? TrackClock = null,
+    ScenePropertyTarget? Target = null);

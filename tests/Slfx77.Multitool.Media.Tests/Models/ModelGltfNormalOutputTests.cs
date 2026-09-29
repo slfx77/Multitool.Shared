@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
-using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.Media.Images;
+using Slfx77.Multitool.Media.Models;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
@@ -20,7 +21,7 @@ public sealed class ModelGltfNormalOutputTests
     [Fact]
     public async Task NormalOnlyRewriteOmitsOriginalAndResolvesPixelsAsConverted()
     {
-        var source = Fixture(includeBaseColor: false);
+        var source = Fixture(false);
         var originalBytes = source.Images[0].CopyContent();
         var plan = Plan(source);
 
@@ -45,7 +46,7 @@ public sealed class ModelGltfNormalOutputTests
     [Fact]
     public async Task SharedBaseAndNormalImageKeepsOriginalAndResolvesPixelsAsExact()
     {
-        var source = Fixture(includeBaseColor: true);
+        var source = Fixture(true);
         var originalBytes = source.Images[0].CopyContent();
         var plan = Plan(source);
 
@@ -80,7 +81,7 @@ public sealed class ModelGltfNormalOutputTests
             new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false));
         var material = SceneMaterial.FromSource("sampled", new SceneMaterialSource(Vector4.One, false,
             SceneLightingModel.Lambert, layers,
-            normalGreen: new(SceneNormalGreen.Down, SceneValueProvenance.Authored)), state);
+            normalGreen: new SceneNormalGreenConvention(SceneNormalGreen.Down, SceneValueProvenance.Authored)), state);
         SceneVertex[] vertices =
         [
             new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
@@ -91,7 +92,7 @@ public sealed class ModelGltfNormalOutputTests
             TestContext.Current.CancellationToken);
         return new ModelDocument("fixture", "normal output", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle", vertices, [0, 1, 2], materialIndex: 0)])],
+            [new SceneMesh("mesh", [new ScenePrimitive("triangle", vertices, [0, 1, 2], 0)])],
             [material], [new SceneImage("shared pixels", png)],
             [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)],
             units: new SceneUnits(1, SceneValueProvenance.Authored),
@@ -106,7 +107,8 @@ public sealed class ModelGltfNormalOutputTests
     {
         var multiply = new SceneBlendEquation(
             new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero);
-        return new(role, new(0, 0), SceneTextureSwizzle.Identity, multiply, multiply, Vector4.One, Vector4.One);
+        return new SceneTextureLayer(role, new SceneTextureBinding(0, 0), SceneTextureSwizzle.Identity, multiply,
+            multiply, Vector4.One, Vector4.One);
     }
 
     /// <summary>Runs the real writer admission before exercising document lowering.</summary>
@@ -126,7 +128,7 @@ public sealed class ModelGltfNormalOutputTests
     /// <returns>The independently decoded RGBA sample.</returns>
     private static async Task<Rgba32> Pixel(SceneImage image)
     {
-        using var stream = new MemoryStream(image.CopyContent(), writable: false);
+        using var stream = new MemoryStream(image.CopyContent(), false);
         using var decoded = await Image.LoadAsync<Rgba32>(stream, TestContext.Current.CancellationToken);
         return decoded[0, 0];
     }

@@ -1686,6 +1686,7 @@ class _BuildContext:
         self.primitive_objects = []      # (node index, mesh index, primitive index, object) in creation order
         self.armatures = {}              # skin index -> (armature object, bone names by joint)
         self.billboard_target = None     # the mt_billboard_target empty, created on first use
+        self.billboard_lever = None      # per-import camera-axis helper distance, computed on first use
         self.weighted_meshes = set()     # mesh datablock names whose vertex weights are written
         self.bind_projections = {}       # skin index -> admitted static recipe and exact source matrices
         self.bind_projection_errors = [] # actual dependency-graph errors, populated only after all guards pass
@@ -4639,7 +4640,7 @@ def _facing_gate_driver(owner, path, index, expression, target, origin, root, ar
 
 def _facing_lever(ctx):
     """Use a power-of-two offset large enough to retain camera axes near the scene's rest anchors, in meters."""
-    if hasattr(ctx, "billboard_lever"):
+    if ctx.billboard_lever is not None:
         return ctx.billboard_lever
     scale = _root_scale(ctx.manifest)
     extent = 1.0

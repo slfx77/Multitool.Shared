@@ -13,14 +13,22 @@ public sealed class SceneAnimation
     /// <param name="transformBases">Constant post-transforms for sampled local components; null supplies none.</param>
     /// <param name="clock">Optional authored clock applied to clip-local input before individual track clocks.</param>
     /// <param name="timing">Optional source frame-rate interpretation and its evidence; it does not rescale existing seconds.</param>
-    /// <param name="events">Ordered original event times and opaque text; null supplies none. Events are retained, not dispatched.</param>
-    /// <param name="sourcePolicy">Optional original weight and accumulation-root declarations, independent of runtime layer weights.</param>
+    /// <param name="events">
+    ///     Ordered original event times and opaque text; null supplies none. Events are retained, not
+    ///     dispatched.
+    /// </param>
+    /// <param name="sourcePolicy">
+    ///     Optional original weight and accumulation-root declarations, independent of runtime layer
+    ///     weights.
+    /// </param>
     /// <param name="eulerRotationTracks">Independent scalar axis curves driving exact-node rotations; null supplies none.</param>
     /// <param name="propertyTracks">Typed material, layer and visibility curves; null supplies none.</param>
     /// <param name="morphTargetTracks">Individual morph weights with independent timing; null supplies none.</param>
-    /// <remarks>Channel domains, conflicts and numeric values are checked by <see cref="SceneValidation.Validate"/>.
-    /// A channel-free clip requires an explicit clock, events, or positive duration with typed flipbook content.
-    /// It retains source timing without inventing geometry channels. The presentation workspace validates selected groups.</remarks>
+    /// <remarks>
+    ///     Channel domains, conflicts and numeric values are checked by <see cref="SceneValidation.Validate" />.
+    ///     A channel-free clip requires an explicit clock, events, or positive duration with typed flipbook content.
+    ///     It retains source timing without inventing geometry channels. The presentation workspace validates selected groups.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">The name or required channel sequence is null.</exception>
     /// <exception cref="ArgumentException">A channel, transform basis or event is null, or metadata is not a JSON object.</exception>
     /// <exception cref="System.Text.Json.JsonException">Metadata is malformed JSON.</exception>
@@ -52,30 +60,46 @@ public sealed class SceneAnimation
 
     /// <summary>The clip label; its index remains the identity.</summary>
     public string Name { get; }
+
     /// <summary>One channel per animated node in this clip.</summary>
     public IReadOnlyList<SceneMorphTrack> MorphTracks { get; }
+
     /// <summary>Channels targeting individual authored local transform components.</summary>
     public IReadOnlyList<SceneTransformTrack> TransformTracks { get; }
+
     /// <summary>Full matrix channels requiring an explicit rendering extension.</summary>
     public IReadOnlyList<SceneMatrixTrack> MatrixTracks { get; }
+
     /// <summary>Owned constant affine post-transforms, each targeting one node's sampled local components.</summary>
     public IReadOnlyList<SceneTransformBasis> TransformBases { get; }
+
     /// <summary>Exact-node rotations with independent scalar axis keys and interpolation.</summary>
     public IReadOnlyList<SceneEulerRotationTrack> EulerRotationTracks { get; }
+
     /// <summary>Typed material, ordered texture-layer and node visibility channels.</summary>
     public IReadOnlyList<ScenePropertyTrack> PropertyTracks { get; }
+
     /// <summary>Individual morph weights; undriven targets retain their authored defaults.</summary>
     public IReadOnlyList<SceneMorphTargetTrack> MorphTargetTracks { get; }
+
     /// <summary>An optional authored playback duration, retained separately from the last channel key.</summary>
     public float? DurationSeconds { get; }
+
     /// <summary>The explicit clip clock, applied once before optional track clocks; null preserves legacy sampling.</summary>
     public SceneAnimationClock? Clock { get; }
+
     /// <summary>Source rate interpretation with provenance; null preserves an unknown rate without inventing FPS.</summary>
     public SceneAnimationTiming? Timing { get; }
-    /// <summary>Original ordered event times/text, including duplicates and empty strings; sampling does not execute game events.</summary>
+
+    /// <summary>
+    ///     Original ordered event times/text, including duplicates and empty strings; sampling does not execute game
+    ///     events.
+    /// </summary>
     public IReadOnlyList<SceneAnimationEvent> Events { get; }
+
     /// <summary>Original source weight and accumulation-root policy, retained without implicit blending or root motion.</summary>
     public SceneAnimationSourcePolicy? SourcePolicy { get; }
+
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
 }

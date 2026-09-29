@@ -8,23 +8,31 @@ using Vortice.DXGI;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Owns one root signature and bounded scene, selection and optional surface-inspection pipelines.</summary>
-/// <remarks>The containing renderer retains this owner before Initialize. The borrowed device outlives
-/// every native pipeline; GPU users must retire before Dispose. All release actions are registered
-/// before native creation. Failed pipeline releases retain the root-signature prerequisite for retry.</remarks>
+/// <remarks>
+///     The containing renderer retains this owner before Initialize. The borrowed device outlives
+///     every native pipeline; GPU users must retire before Dispose. All release actions are registered
+///     before native creation. Failed pipeline releases retain the root-signature prerequisite for retry.
+/// </remarks>
 internal sealed class ScenePipelineResources : IDisposable
 {
     /// <summary>Root parameter for the exact material and camera DWORD values at register b0.</summary>
     internal const uint ConstantsRootParameter = 0;
+
     /// <summary>Contiguous material texture table at t0 through t7.</summary>
     internal const uint MaterialTexturesRootParameter = 1;
+
     /// <summary>Contiguous material sampler table at s0 through s7.</summary>
     internal const uint MaterialSamplersRootParameter = 2;
+
     /// <summary>One opaque-scene color or mip resource at t8.</summary>
     internal const uint OpaqueTextureRootParameter = 3;
+
     /// <summary>One retained four-sample opaque-scene texture at t9 for sample-matched transmission.</summary>
     internal const uint OpaqueSamplesRootParameter = 4;
+
     /// <summary>The complete bounded family, including solid and material-bearing wireframe draws.</summary>
     internal const int PipelineCount = ScenePipelineVariants.Count;
+
     /// <summary>The bounded inspection family for material sidedness, rigid winding and wireframe rasterization.</summary>
     internal const int InspectionPipelineCount = 8;
 
@@ -45,28 +53,30 @@ internal sealed class ScenePipelineResources : IDisposable
         new("TEXCOORD", 6, Format.R32G32_Float, 112, 0),
         new("TEXCOORD", 7, Format.R32G32_Float, 120, 0)
     ];
+
     /// <summary>The one exact sRGB output view expected from the containing frame-target owner.</summary>
     private static readonly Format[] TargetFormats = [Format.B8G8R8A8_UNorm_SRgb];
+
     /// <summary>Exact instance, triangle and raster-depth bits written by the inspection shader.</summary>
     private static readonly Format[] InspectionTargetFormats = [Format.R32G32B32A32_UInt];
 
     private readonly Direct3D12Device _device;
-    private readonly uint _sampleCount;
-    private readonly RetiredResourceDisposal _resources = new();
-    private ShaderPipelineResources? _pipelineResources;
-    private readonly ID3D12PipelineState?[] _pipelines = new ID3D12PipelineState?[PipelineCount];
     private readonly ID3D12PipelineState?[] _inspectionPipelines = new ID3D12PipelineState?[InspectionPipelineCount];
+    private readonly ID3D12PipelineState?[] _pipelines = new ID3D12PipelineState?[PipelineCount];
+    private readonly RetiredResourceDisposal _resources = new();
+    private readonly uint _sampleCount;
     private readonly ID3D12PipelineState?[] _transmissionPipelines = new ID3D12PipelineState?[PipelineCount];
-    private ID3D12RootSignature? _rootSignature;
-    private ID3D12PipelineState? _selectionPipeline;
     private ID3D12PipelineState? _downsamplePipeline;
     private bool _initializationAttempted;
     private bool _initialized;
     private bool _inspectionInitializationAttempted;
     private bool _inspectionInitialized;
+    private ShaderPipelineResources? _pipelineResources;
+    private ID3D12RootSignature? _rootSignature;
+    private ID3D12PipelineState? _selectionPipeline;
+    private bool _stopping;
     private bool _transmissionInitializationAttempted;
     private bool _transmissionInitialized;
-    private bool _stopping;
 
     /// <summary>Publishes managed ownership and registers every future native release before allocating native resources.</summary>
     /// <param name="device">Borrowed native device whose owner thread and lifetime enclose this component.</param>
@@ -114,14 +124,31 @@ internal sealed class ScenePipelineResources : IDisposable
         }
     }
 
+    /// <summary>Retires independent PSOs before their root-signature prerequisite after caller-proven GPU completion.</summary>
+    /// <exception cref="AggregateException">
+    ///     A release failed; failed resources and dependent prerequisites remain owned for
+    ///     retry.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">Disposal is attempted outside the device's owning thread.</exception>
+    public void Dispose()
+    {
+        _device.VerifyAccess();
+        _stopping = true;
+        _resources.Dispose();
+    }
+
     /// <summary>Compiles the embedded shaders and creates the complete bounded native pipeline family.</summary>
-    /// <exception cref="InvalidOperationException">Initialization was already attempted, the ABI differs, or shader compilation fails.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Initialization was already attempted, the ABI differs, or shader
+    ///     compilation fails.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
     internal void Initialize()
     {
         _device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
-        if (_initializationAttempted) throw new InvalidOperationException("Native scene pipeline initialization is one-shot.");
+        if (_initializationAttempted)
+            throw new InvalidOperationException("Native scene pipeline initialization is one-shot.");
         _initializationAttempted = true;
         _device.PrepareResourceUpdates();
         if (Unsafe.SizeOf<SceneShaderConstants>() != SceneShaderConstants.ByteLength ||
@@ -172,16 +199,26 @@ internal sealed class ScenePipelineResources : IDisposable
         }
     }
 
-    /// <summary>Prepares the bounded sample-frequency transmission family before recording; ordinary materials retain pixel frequency.</summary>
-    /// <exception cref="InvalidOperationException">The owner is unavailable, recording is active, preparation failed before, or native creation fails.</exception>
+    /// <summary>
+    ///     Prepares the bounded sample-frequency transmission family before recording; ordinary materials retain pixel
+    ///     frequency.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    ///     The owner is unavailable, recording is active, preparation failed before,
+    ///     or native creation fails.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
-    /// <remarks>Single-sample rendering requires no extra family. A failed partial family remains owned for retirement and is never exposed.</remarks>
+    /// <remarks>
+    ///     Single-sample rendering requires no extra family. A failed partial family remains owned for retirement and is
+    ///     never exposed.
+    /// </remarks>
     internal void PrepareTransmissionPipelines()
     {
         VerifyReady();
         if (_sampleCount == 1 || _transmissionInitialized) return;
         if (_transmissionInitializationAttempted)
-            throw new InvalidOperationException("Native sample-frequency transmission initialization previously failed.");
+            throw new InvalidOperationException(
+                "Native sample-frequency transmission initialization previously failed.");
         _device.PrepareResourceUpdates();
         _transmissionInitializationAttempted = true;
         var source = SceneShaderCompiler.ReadSource();
@@ -202,7 +239,10 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="sampleTransmission">Selects the separately prepared transmission family when four samples are active.</param>
     /// <returns>The native pipeline retained until successful owner retirement.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The alpha mode is undefined.</exception>
-    /// <exception cref="InvalidOperationException">Initialization is incomplete, sample transmission was not prepared, or access is on the wrong thread.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Initialization is incomplete, sample transmission was not prepared, or
+    ///     access is on the wrong thread.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
     internal ID3D12PipelineState GetPipeline(SceneAlphaMode alphaMode, bool doubleSided, bool flipWinding,
         bool sky = false, bool wireframe = false, bool sampleTransmission = false)
@@ -212,9 +252,11 @@ internal sealed class ScenePipelineResources : IDisposable
         if (_sampleCount == 4 && sampleTransmission)
         {
             if (!_transmissionInitialized)
-                throw new InvalidOperationException("The sample-frequency transmission family must be prepared before recording.");
+                throw new InvalidOperationException(
+                    "The sample-frequency transmission family must be prepared before recording.");
             return _transmissionPipelines[index]!;
         }
+
         return _pipelines[index]!;
     }
 
@@ -223,11 +265,15 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="flipWinding">The same known rigid reflection used by the ordinary scene draw.</param>
     /// <param name="wireframe">Whether to retain material-bearing triangle-edge rasterization.</param>
     /// <returns>A borrowed inspection PSO retained with the containing scene's root signature.</returns>
-    /// <exception cref="InvalidOperationException">The scene family is unavailable, lazy allocation is attempted during recording,
-    /// an earlier inspection initialization failed, or shader/native creation fails.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     The scene family is unavailable, lazy allocation is attempted during recording,
+    ///     an earlier inspection initialization failed, or shader/native creation fails.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
-    /// <remarks>The first call creates all eight variants while the device is idle, before BeginFrame.
-    /// Later calls only select retained handles and are permitted during the existing command recording.</remarks>
+    /// <remarks>
+    ///     The first call creates all eight variants while the device is idle, before BeginFrame.
+    ///     Later calls only select retained handles and are permitted during the existing command recording.
+    /// </remarks>
     internal ID3D12PipelineState GetInspectionPipeline(bool doubleSided, bool flipWinding, bool wireframe)
     {
         VerifyReady();
@@ -237,9 +283,14 @@ internal sealed class ScenePipelineResources : IDisposable
     }
 
     /// <summary>Compiles one inspection pixel entry and creates every optional variant under pre-registered ownership.</summary>
-    /// <exception cref="InvalidOperationException">Recording is active, allocation was already attempted, or compilation/native creation fails.</exception>
-    /// <remarks>A failed partial family is never retried or exposed. Its handles stay owned until GPU retirement,
-    /// and the common root remains a prerequisite of both the ordinary and inspection pipeline families.</remarks>
+    /// <exception cref="InvalidOperationException">
+    ///     Recording is active, allocation was already attempted, or
+    ///     compilation/native creation fails.
+    /// </exception>
+    /// <remarks>
+    ///     A failed partial family is never retried or exposed. Its handles stay owned until GPU retirement,
+    ///     and the common root remains a prerequisite of both the ordinary and inspection pipeline families.
+    /// </remarks>
     private void InitializeInspectionPipelines()
     {
         if (_inspectionInitializationAttempted)
@@ -254,11 +305,12 @@ internal sealed class ScenePipelineResources : IDisposable
         for (var wireframe = 0; wireframe < 2; wireframe++)
         {
             var description = CreateDescription(SceneAlphaMode.Opaque, sided != 0, winding != 0,
-                vertexShader, pixelShader, sky: false, wireframe: wireframe != 0);
+                vertexShader, pixelShader, false, wireframe != 0);
             description.RenderTargetFormats = InspectionTargetFormats;
             var index = (sided * 2 + winding) * 2 + wireframe;
             _inspectionPipelines[index] = _pipelineResources!.CreateGraphics(PipelineCount + 2 + index, description);
         }
+
         _inspectionInitialized = true;
     }
 
@@ -266,7 +318,8 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <returns>A bounded root signature with one trilinear clamp sampler for opaque-scene sampling and mip generation.</returns>
     private static RootSignatureDescription1 CreateRootDescription()
     {
-        var constants = new RootParameter1(new RootConstants(0, 0, SceneShaderConstants.DwordCount), ShaderVisibility.All);
+        var constants =
+            new RootParameter1(new RootConstants(0, 0, SceneShaderConstants.DwordCount), ShaderVisibility.All);
         var textures = new RootParameter1(new RootDescriptorTable1(
             new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 8, 0)), ShaderVisibility.Pixel);
         var samplers = new RootParameter1(new RootDescriptorTable1(
@@ -283,10 +336,14 @@ internal sealed class ScenePipelineResources : IDisposable
     }
 
     /// <summary>Supplies the default scene layout to the common programmable pipeline owner.</summary>
-    /// <exception cref="InvalidOperationException">Serialization fails or returns no signature; diagnostics are retained in the exception.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Serialization fails or returns no signature; diagnostics are retained in
+    ///     the exception.
+    /// </exception>
     private void InitializeRootSignature()
     {
-        _pipelineResources = new ShaderPipelineResources(_device.Device, 2 * PipelineCount + InspectionPipelineCount + 2);
+        _pipelineResources =
+            new ShaderPipelineResources(_device.Device, 2 * PipelineCount + InspectionPipelineCount + 2);
         _pipelineResources.Initialize(new VersionedRootSignatureDescription(CreateRootDescription()));
         _rootSignature = _pipelineResources.RootSignature;
     }
@@ -302,20 +359,23 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="sampleCount">One for inspection/downsampling, or the selected visible color/depth sample count.</param>
     /// <returns>The complete fixed-function descriptor for one bounded variant.</returns>
     private GraphicsPipelineStateDescription CreateDescription(SceneAlphaMode alphaMode, bool doubleSided,
-        bool flipWinding, byte[] vertexShader, byte[] pixelShader, bool sky, bool wireframe = false, uint sampleCount = 1)
+        bool flipWinding, byte[] vertexShader, byte[] pixelShader, bool sky, bool wireframe = false,
+        uint sampleCount = 1)
     {
         return new GraphicsPipelineStateDescription
         {
             RootSignature = _rootSignature,
             VertexShader = vertexShader,
             PixelShader = pixelShader,
-            BlendState = CreateBlendDescription(alphaMode, dualSourceCoverage: true),
+            BlendState = CreateBlendDescription(alphaMode, true),
             RasterizerState = new RasterizerDescription
             {
                 FillMode = wireframe ? FillMode.Wireframe : FillMode.Solid,
                 // Material wireframes expose all triangle edges, including back-facing geometry.
                 // The solid presentation continues to honor authored material sidedness.
-                CullMode = ScenePipelineVariants.ShouldCullBackFaces(doubleSided, wireframe) ? CullMode.Back : CullMode.None,
+                CullMode = ScenePipelineVariants.ShouldCullBackFaces(doubleSided, wireframe)
+                    ? CullMode.Back
+                    : CullMode.None,
                 FrontCounterClockwise = !flipWinding,
                 DepthClipEnable = true,
                 MultisampleEnable = sampleCount > 1,
@@ -325,7 +385,9 @@ internal sealed class ScenePipelineResources : IDisposable
             DepthStencilState = new DepthStencilDescription
             {
                 DepthEnable = !sky,
-                DepthWriteMask = sky || alphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive ? DepthWriteMask.Zero : DepthWriteMask.All,
+                DepthWriteMask = sky || alphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive
+                    ? DepthWriteMask.Zero
+                    : DepthWriteMask.All,
                 DepthFunc = ComparisonFunction.LessEqual,
                 StencilEnable = false
             },
@@ -370,7 +432,10 @@ internal sealed class ScenePipelineResources : IDisposable
         return description;
     }
 
-    /// <summary>Preserves standard transparency and the nonpremultiplied additive effect profile with explicit color and alpha factors.</summary>
+    /// <summary>
+    ///     Preserves standard transparency and the nonpremultiplied additive effect profile with explicit color and alpha
+    ///     factors.
+    /// </summary>
     /// <param name="alphaMode">Validated source material alpha behavior.</param>
     /// <param name="dualSourceCoverage">Uses the scene shader's independent coverage output, preserving snapshot alpha.</param>
     /// <returns>One target: Blend attenuates the destination; Additive retains it in both RGB and alpha.</returns>
@@ -404,7 +469,10 @@ internal sealed class ScenePipelineResources : IDisposable
     }
 
     /// <summary>Retires the shared pipeline owner before clearing this adapter's borrowed handle references.</summary>
-    /// <exception cref="AggregateException">Native releases failed; the entire owning prerequisite graph remains available for retry.</exception>
+    /// <exception cref="AggregateException">
+    ///     Native releases failed; the entire owning prerequisite graph remains available for
+    ///     retry.
+    /// </exception>
     private void ReleasePipelineResources()
     {
         _pipelineResources?.Dispose();
@@ -415,15 +483,5 @@ internal sealed class ScenePipelineResources : IDisposable
         _selectionPipeline = null;
         _downsamplePipeline = null;
         _rootSignature = null;
-    }
-
-    /// <summary>Retires independent PSOs before their root-signature prerequisite after caller-proven GPU completion.</summary>
-    /// <exception cref="AggregateException">A release failed; failed resources and dependent prerequisites remain owned for retry.</exception>
-    /// <exception cref="InvalidOperationException">Disposal is attempted outside the device's owning thread.</exception>
-    public void Dispose()
-    {
-        _device.VerifyAccess();
-        _stopping = true;
-        _resources.Dispose();
     }
 }

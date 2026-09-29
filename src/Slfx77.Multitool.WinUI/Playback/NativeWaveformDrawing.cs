@@ -1,23 +1,24 @@
+using Windows.Foundation;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Slfx77.Multitool.Core.Media;
-using Windows.Foundation;
+using Path = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Builds bounded native channel geometry only when an envelope or its layout changes.</summary>
 internal sealed class NativeWaveformDrawing : IDisposable
 {
+    private readonly Border _marker = new() { Width = 1, IsHitTestVisible = false };
     private readonly Control _owner;
-    private readonly Canvas _unplayed = new() { IsHitTestVisible = false, Opacity = 0.3 };
     private readonly Canvas _played = new() { IsHitTestVisible = false, Opacity = 0.9 };
     private readonly RectangleGeometry _playedClip = new();
-    private readonly Border _marker = new() { Width = 1, IsHitTestVisible = false };
-    private AudioWaveformEnvelope? _envelope;
+    private readonly Canvas _unplayed = new() { IsHitTestVisible = false, Opacity = 0.3 };
     private double _durationSeconds;
+    private AudioWaveformEnvelope? _envelope;
     private double _fraction;
 
     /// <summary>Creates a retained drawing group with independently owned played and unplayed geometries.</summary>
@@ -36,6 +37,15 @@ internal sealed class NativeWaveformDrawing : IDisposable
 
     /// <summary>The noninteractive bounded drawing behind the native range control.</summary>
     internal Grid View { get; }
+
+    /// <summary>Detaches the only layout observer and releases all source-derived geometry.</summary>
+    public void Dispose()
+    {
+        View.SizeChanged -= OnSizeChanged;
+        _envelope = null;
+        _unplayed.Children.Clear();
+        _played.Children.Clear();
+    }
 
     /// <summary>Replaces the previous immutable snapshot and preserves source-channel separation.</summary>
     internal void SetEnvelope(AudioWaveformEnvelope? envelope, double durationSeconds)
@@ -56,17 +66,11 @@ internal sealed class NativeWaveformDrawing : IDisposable
         _marker.Margin = new Thickness(Math.Max(0, width * _fraction - 0.5), 0, 0, 0);
     }
 
-    /// <summary>Detaches the only layout observer and releases all source-derived geometry.</summary>
-    public void Dispose()
-    {
-        View.SizeChanged -= OnSizeChanged;
-        _envelope = null;
-        _unplayed.Children.Clear();
-        _played.Children.Clear();
-    }
-
     /// <summary>Rebuilds at most 2,048 columns per channel after an actual size change.</summary>
-    private void OnSizeChanged(object sender, SizeChangedEventArgs args) => Rebuild();
+    private void OnSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        Rebuild();
+    }
 
     /// <summary>Converts each exact column interval to a signed, per-channel polygon in the visible source timeline.</summary>
     private void Rebuild()
@@ -80,9 +84,11 @@ internal sealed class NativeWaveformDrawing : IDisposable
             SetPosition(_fraction);
             return;
         }
+
         var columns = new AudioWaveformColumns(envelope,
             (int)Math.Clamp(Math.Ceiling(width), 1, AudioWaveformColumns.MaximumColumns));
-        var seconds = _durationSeconds > 0 ? _durationSeconds
+        var seconds = _durationSeconds > 0
+            ? _durationSeconds
             : Math.Max(envelope.ProcessedFrames, envelope.TotalFrames ?? 0) / (double)envelope.SampleRate;
         if (seconds <= 0) return;
         var scaleX = width / seconds / envelope.SampleRate;
@@ -98,25 +104,31 @@ internal sealed class NativeWaveformDrawing : IDisposable
                 points.Add(new Point(Math.Min(width, columns.GetStartFrame(column) * scaleX), y));
                 points.Add(new Point(Math.Min(width, columns.GetEndFrame(column) * scaleX), y));
             }
+
             for (var column = columns.Count - 1; column >= 0; column--)
             {
                 var y = center - columns.GetPeak(column, channel).Minimum * scaleY;
                 points.Add(new Point(Math.Min(width, columns.GetEndFrame(column) * scaleX), y));
                 points.Add(new Point(Math.Min(width, columns.GetStartFrame(column) * scaleX), y));
             }
+
             _unplayed.Children.Add(CreatePath(points));
             _played.Children.Add(CreatePath(points));
         }
+
         SetPosition(_fraction);
     }
 
     /// <summary>Uses the containing native control's theme-aware foreground, including high-contrast changes.</summary>
-    private Binding ForegroundBinding() => new() { Source = _owner, Path = new PropertyPath(nameof(Control.Foreground)) };
+    private Binding ForegroundBinding()
+    {
+        return new Binding { Source = _owner, Path = new PropertyPath(nameof(Control.Foreground)) };
+    }
 
     /// <summary>Builds a path with its own native geometry and a visible baseline for exact silence.</summary>
     /// <param name="points">Nonempty bounded channel coordinates, reused as values between the two layers.</param>
     /// <returns>A path owning its geometry, figure, segment and native point collection.</returns>
-    private Microsoft.UI.Xaml.Shapes.Path CreatePath(List<Point> points)
+    private Path CreatePath(List<Point> points)
     {
         // WinUI geometry objects cannot be attached to both paths. Only coordinate values are shared.
         var nativePoints = new PointCollection();
@@ -125,7 +137,7 @@ internal sealed class NativeWaveformDrawing : IDisposable
         figure.Segments.Add(new PolyLineSegment { Points = nativePoints });
         var geometry = new PathGeometry();
         geometry.Figures.Add(figure);
-        var path = new Microsoft.UI.Xaml.Shapes.Path { Data = geometry, StrokeThickness = 1 };
+        var path = new Path { Data = geometry, StrokeThickness = 1 };
         path.SetBinding(Shape.FillProperty, ForegroundBinding());
         path.SetBinding(Shape.StrokeProperty, ForegroundBinding());
         return path;

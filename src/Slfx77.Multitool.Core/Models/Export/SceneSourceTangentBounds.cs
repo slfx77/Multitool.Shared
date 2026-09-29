@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: 0BSD
-using Slfx77.Multitool.Core.Models;
+
 using Interval = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Certifies the value change when normalized source tangents become Float32 per-second derivatives.</summary>
-/// <remarks>Each segment's Bezier difference has zero endpoint controls and tangent-error controls divided by three.
-/// Their convex hull bounds every component continuously. Quaternion results additionally bound normalization along
-/// the line joining the original and converted raw curves. Work is O(keys times components), with constant scratch storage.</remarks>
+/// <remarks>
+///     Each segment's Bezier difference has zero endpoint controls and tangent-error controls divided by three.
+///     Their convex hull bounds every component continuously. Quaternion results additionally bound normalization along
+///     the line joining the original and converted raw curves. Work is O(keys times components), with constant scratch
+///     storage.
+/// </remarks>
 public static class SceneSourceTangentBounds
 {
     /// <summary>Bounds the actual derivative conversion without generating or retaining converted arrays.</summary>
@@ -42,10 +45,14 @@ public static class SceneSourceTangentBounds
                 if ((component & 255) == 0) token.ThrowIfCancellationRequested();
                 var first = (key * (hermite ? 3 : 1) + (hermite ? 1 : 0)) * width + component;
                 var second = first + (hermite ? 3 : 1) * width;
-                var outgoing = hermite ? values[first + width] : SceneTbcTangents.GetComponent(times,
-                    values, width, parameters!, endpoints, key, component, token).Outgoing;
-                var incoming = hermite ? values[second - width] : SceneTbcTangents.GetComponent(times,
-                    values, width, parameters!, endpoints, key + 1, component, token).Incoming;
+                var outgoing = hermite
+                    ? values[first + width]
+                    : SceneTbcTangents.GetComponent(times,
+                        values, width, parameters!, endpoints, key, component, token).Outgoing;
+                var incoming = hermite
+                    ? values[second - width]
+                    : SceneTbcTangents.GetComponent(times,
+                        values, width, parameters!, endpoints, key + 1, component, token).Incoming;
                 var delta = Math.Max(TangentError(outgoing, times[key], times[key + 1]),
                     TangentError(incoming, times[key], times[key + 1]));
                 if (!double.IsFinite(delta)) return false;
@@ -63,6 +70,7 @@ public static class SceneSourceTangentBounds
                 var lowerMagnitude = low > 0 ? low : high < 0 ? -high : 0;
                 normSquared += Interval.Exact(lowerMagnitude).Square();
             }
+
             if (!rotation || !changed) continue;
             var rawError = errorSquared.Sqrt().High;
             var sourceNorm = normSquared.Sqrt().Low;
@@ -71,29 +79,31 @@ public static class SceneSourceTangentBounds
             // Along x + s(y-x), norm >= |x|-|y-x|. Its normalized quaternion angle travels
             // at most twice |y-x| divided by this lower norm; the factor two converts to rotation angle.
             var degrees = Interval.Exact(2) * Interval.Exact(rawError) / pathNorm * Interval.Exact(180) /
-                Interval.Exact(Math.BitDecrement(Math.PI));
+                          Interval.Exact(Math.BitDecrement(Math.PI));
             angularError = Math.Max(angularError, Math.Min(180, degrees.High));
         }
+
         token.ThrowIfCancellationRequested();
         return true;
     }
 
     /// <summary>Encloses the restored normalized tangent error from the exact source converter's Float32 derivative.</summary>
     /// <param name="tangent">The original normalized-segment tangent.</param>
-    /// <param name="start">The original first key.</param><param name="stop">The original second key.</param>
+    /// <param name="start">The original first key.</param>
+    /// <param name="stop">The original second key.</param>
     /// <returns>Zero for an exactly restored tangent, infinity for an unrepresentable derivative, or an outward error bound.</returns>
     private static double TangentError(float tangent, float start, float stop)
     {
         var duration = (double)stop - start;
         var derivative = (float)(tangent / duration);
 #pragma warning disable S1244 // Exact zeros detect unchanged tangents and forbidden nonzero underflow.
-        if (!float.IsFinite(derivative) || tangent != 0 && derivative == 0) return double.PositiveInfinity;
+        if (!float.IsFinite(derivative) || (tangent != 0 && derivative == 0)) return double.PositiveInfinity;
         if (tangent == 0) return 0;
         var virtualStart = duration - stop;
-        var residual = ((double)stop - (duration - virtualStart)) + (-start - virtualStart);
+        var residual = stop - (duration - virtualStart) + (-start - virtualStart);
         if (residual == 0 && Math.FusedMultiplyAdd(derivative, duration, -tangent) == 0) return 0;
 #pragma warning restore S1244
         return (Interval.Exact(derivative) * (Interval.Exact(stop) - Interval.Exact(start)) -
-            Interval.Exact(tangent)).Magnitude();
+                Interval.Exact(tangent)).Magnitude();
     }
 }

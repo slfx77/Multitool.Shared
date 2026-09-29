@@ -145,10 +145,10 @@ public sealed class WorkflowSettingsStore
                 writer.WriteEndObject();
                 writer.Flush();
                 if (stream.Length > MaximumBytes) throw new IOException("Workflow settings exceed the size limit.");
-                stream.Flush(flushToDisk: true);
+                stream.Flush(true);
             }
 
-            File.Move(temporary, StoragePath, overwrite: true);
+            File.Move(temporary, StoragePath, true);
         }
         finally
         {

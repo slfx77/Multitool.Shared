@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: 0BSD
+
+using System.Collections;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
@@ -27,13 +29,14 @@ public sealed class SceneSourceCurveConversionTests
         var converted = new SceneCurve(2, times, actual.Values, actual.Interpolation);
         Span<float> expected = stackalloc float[2];
         Span<float> sampled = stackalloc float[2];
-        foreach (var time in new float[] { -5, -3, -2.5f, -1, -.25f, 1, 2, 5 })
+        foreach (var time in new[] { -5, -3, -2.5f, -1, -.25f, 1, 2, 5 })
         {
             source.Sample(time, expected, token);
             converted.Sample(time, sampled, token);
             for (var component = 0; component < 2; component++)
                 Assert.InRange(Math.Abs(expected[component] - sampled[component]), 0, .000001f);
         }
+
         Assert.Equal(originalTimes, times);
         Assert.Equal(originalValues, values);
         Assert.NotSame(values, actual.Values);
@@ -50,11 +53,12 @@ public sealed class SceneSourceCurveConversionTests
         var token = TestContext.Current.CancellationToken;
         SceneSourceCurveConversion.Validate(times, values, 1, SceneInterpolation.Tbc, parameters, endpoints, token);
 
-        var actual = SceneSourceCurveConversion.Lower(times, values, 1, SceneInterpolation.Tbc, parameters, endpoints, token);
+        var actual =
+            SceneSourceCurveConversion.Lower(times, values, 1, SceneInterpolation.Tbc, parameters, endpoints, token);
 
         Assert.Equal(SceneInterpolation.CubicSpline, actual.Interpolation);
-        Assert.Equal(new float[] { 0, 0, 4, 6.375f, 4, 4.125f, -4, 10, 0 }, actual.Values);
-        Assert.Equal(new float[] { -2, -.75f, 0 }, times);
+        Assert.Equal(new[] { 0, 0, 4, 6.375f, 4, 4.125f, -4, 10, 0 }, actual.Values);
+        Assert.Equal(new[] { -2, -.75f, 0 }, times);
         Assert.Equal(new float[] { 0, 4, 10 }, values);
         Assert.Equal(.5f, parameters[1].Continuity);
         Assert.Equal(-.25f, parameters[1].Bias);
@@ -71,8 +75,10 @@ public sealed class SceneSourceCurveConversionTests
     {
         float[] value = [.5f, 1, 2, 3];
         var values = interpolation == SceneInterpolation.Hermite
-            ? new float[] { float.MaxValue, 7, 8, 9, .5f, 1, 2, 3, 9, 8, 7, float.MaxValue } : value;
-        SceneTbcParameters[]? parameters = interpolation == SceneInterpolation.Tbc ? [new(0, .5f, -.25f)] : null;
+            ? new[] { float.MaxValue, 7, 8, 9, .5f, 1, 2, 3, 9, 8, 7, float.MaxValue }
+            : value;
+        SceneTbcParameters[]? parameters =
+            interpolation == SceneInterpolation.Tbc ? [new SceneTbcParameters(0, .5f, -.25f)] : null;
         var token = TestContext.Current.CancellationToken;
         SceneSourceCurveConversion.Validate([-4], values, 4, interpolation, parameters, null, token);
 
@@ -96,7 +102,9 @@ public sealed class SceneSourceCurveConversionTests
         float[] times = [0, underflow ? float.MaxValue : float.Epsilon];
         var tangent = underflow ? float.Epsilon : float.MaxValue;
         float[] values = interpolation == SceneInterpolation.Hermite ? [0, 0, tangent, 0, 1, 0] : [0, 1];
-        SceneTbcParameters[]? parameters = interpolation == SceneInterpolation.Tbc ? [new(0, 0, 0), new(0, 0, 0)] : null;
+        SceneTbcParameters[]? parameters = interpolation == SceneInterpolation.Tbc
+            ? [new SceneTbcParameters(0, 0, 0), new SceneTbcParameters(0, 0, 0)]
+            : null;
         var endpoints = interpolation == SceneInterpolation.Tbc ? new SceneTbcEndpointTangents([tangent], [0]) : null;
         var original = values.ToArray();
         var token = TestContext.Current.CancellationToken;
@@ -168,10 +176,16 @@ public sealed class SceneSourceCurveConversionTests
 
         /// <summary>Enumerates the unchanged underlying source values.</summary>
         /// <returns>The original array's read-only enumeration.</returns>
-        public IEnumerator<float> GetEnumerator() => ((IEnumerable<float>)values).GetEnumerator();
+        public IEnumerator<float> GetEnumerator()
+        {
+            return ((IEnumerable<float>)values).GetEnumerator();
+        }
 
         /// <summary>Provides the same immutable sequence to nongeneric callers.</summary>
         /// <returns>The original value enumerator.</returns>
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
     }
 }

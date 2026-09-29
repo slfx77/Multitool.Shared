@@ -5,10 +5,12 @@ using System.Runtime.InteropServices;
 namespace Slfx77.Multitool.Media.Processes;
 
 /// <summary>Reads available physical memory without launching another executable.</summary>
-/// <remarks>Windows uses GlobalMemoryStatusEx, Linux uses the kernel's MemAvailable estimate, and macOS uses
-/// free plus inactive pages from host_statistics. The macOS estimate counts speculative pages only once;
-/// it does not count swap or compressed pages as available physical memory. Measurement failures are errors.
-/// Partial declarations are required by the LibraryImport source generator.</remarks>
+/// <remarks>
+///     Windows uses GlobalMemoryStatusEx, Linux uses the kernel's MemAvailable estimate, and macOS uses
+///     free plus inactive pages from host_statistics. The macOS estimate counts speculative pages only once;
+///     it does not count swap or compressed pages as available physical memory. Measurement failures are errors.
+///     Partial declarations are required by the LibraryImport source generator.
+/// </remarks>
 public static partial class SystemAvailableMemory
 {
     /// <summary>Reads the OS observation of available physical bytes; zero means actual memory exhaustion.</summary>
@@ -23,21 +25,25 @@ public static partial class SystemAvailableMemory
             var status = new MemoryStatus { Length = (uint)Marshal.SizeOf<MemoryStatus>() };
             if (!GlobalMemoryStatusEx(ref status))
                 throw new Win32Exception(Marshal.GetLastPInvokeError(), "Could not read available physical memory.");
-            if (status.TotalPhysical == 0 || status.AvailablePhysical > status.TotalPhysical || status.AvailablePhysical > long.MaxValue)
+            if (status.TotalPhysical == 0 || status.AvailablePhysical > status.TotalPhysical ||
+                status.AvailablePhysical > long.MaxValue)
                 throw new IOException("Windows returned invalid physical-memory counters.");
             return (long)status.AvailablePhysical;
         }
+
         if (OperatingSystem.IsLinux())
         {
             using var reader = File.OpenText("/proc/meminfo");
             return ReadLinuxMemAvailable(reader);
         }
+
         if (OperatingSystem.IsMacOS()) return ReadMacAvailableBytes();
         throw new PlatformNotSupportedException("Available physical memory is supported on Windows, Linux and macOS.");
     }
 
     /// <summary>Reads the kernel's available-memory estimate with checked kibibyte conversion.</summary>
-    /// <param name="reader">Borrowed /proc/meminfo text reader.</param><returns>Nonnegative available physical bytes.</returns>
+    /// <param name="reader">Borrowed /proc/meminfo text reader.</param>
+    /// <returns>Nonnegative available physical bytes.</returns>
     internal static long ReadLinuxMemAvailable(TextReader reader)
     {
         ArgumentNullException.ThrowIfNull(reader);
@@ -54,6 +60,7 @@ public static partial class SystemAvailableMemory
                 kibibytes < 0 || kibibytes > long.MaxValue / 1024) break;
             return kibibytes * 1024;
         }
+
         throw new IOException("The kernel did not provide a valid MemAvailable counter in /proc/meminfo.");
     }
 
@@ -69,15 +76,18 @@ public static partial class SystemAvailableMemory
             if (host == 0) throw new IOException("macOS did not provide a host memory-query port.");
             try
             {
-                uint count = (uint)Marshal.SizeOf<MacVmStatistics>() / sizeof(uint);
+                var count = (uint)Marshal.SizeOf<MacVmStatistics>() / sizeof(uint);
                 var status = HostStatistics(host, 2 /* HOST_VM_INFO */, out var statistics, ref count);
                 if (status != 0 || count < 4)
                     throw new IOException($"macOS host_statistics failed to read physical memory (status {status}).");
-                if (HostPageSize(host, out var pageSize) != 0 || pageSize == 0 || (ulong)pageSize > (ulong)long.MaxValue)
+                if (HostPageSize(host, out var pageSize) != 0 || pageSize == 0 || pageSize > long.MaxValue)
                     throw new IOException("macOS did not provide a valid kernel page size.");
                 return checked(((long)statistics.FreeCount + statistics.InactiveCount) * (long)pageSize);
             }
-            finally { _ = MachPortDeallocate(task, host); }
+            finally
+            {
+                _ = MachPortDeallocate(task, host);
+            }
         }
         finally
         {
@@ -87,35 +97,42 @@ public static partial class SystemAvailableMemory
     }
 
     /// <summary>Reads Windows physical and virtual memory counters.</summary>
-    /// <param name="status">Length-initialized native counter structure.</param><returns>Whether the query succeeded.</returns>
+    /// <param name="status">Length-initialized native counter structure.</param>
+    /// <returns>Whether the query succeeded.</returns>
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GlobalMemoryStatusEx(ref MemoryStatus status);
 
-    /// <summary>Acquires a Mach host send right.</summary><returns>The host port name, or zero on failure.</returns>
+    /// <summary>Acquires a Mach host send right.</summary>
+    /// <returns>The host port name, or zero on failure.</returns>
     [LibraryImport("/usr/lib/libSystem.B.dylib", EntryPoint = "mach_host_self")]
     private static partial uint MachHostSelf();
 
-    /// <summary>Acquires a send right for the current task.</summary><returns>The task port name, or zero on failure.</returns>
+    /// <summary>Acquires a send right for the current task.</summary>
+    /// <returns>The task port name, or zero on failure.</returns>
     [LibraryImport("/usr/lib/libSystem.B.dylib", EntryPoint = "task_self_trap")]
     private static partial uint TaskSelfTrap();
 
     /// <summary>Releases one acquired Mach send right.</summary>
-    /// <param name="task">The owning task port.</param><param name="port">The send right being released.</param>
+    /// <param name="task">The owning task port.</param>
+    /// <param name="port">The send right being released.</param>
     /// <returns>The native status, zero on success.</returns>
     [LibraryImport("/usr/lib/libSystem.B.dylib", EntryPoint = "mach_port_deallocate")]
     private static partial int MachPortDeallocate(uint task, uint port);
 
     /// <summary>Reads host VM counters in the original 15-natural_t structure.</summary>
-    /// <param name="host">Borrowed host port.</param><param name="flavor">HOST_VM_INFO discriminator.</param>
-    /// <param name="statistics">Returned native counters.</param><param name="count">Input capacity and returned count of natural_t values.</param>
+    /// <param name="host">Borrowed host port.</param>
+    /// <param name="flavor">HOST_VM_INFO discriminator.</param>
+    /// <param name="statistics">Returned native counters.</param>
+    /// <param name="count">Input capacity and returned count of natural_t values.</param>
     /// <returns>The native status, zero on success.</returns>
     [LibraryImport("/usr/lib/libSystem.B.dylib", EntryPoint = "host_statistics")]
     private static partial int HostStatistics(uint host, int flavor, out MacVmStatistics statistics, ref uint count);
 
     /// <summary>Reads the kernel page size, which may differ from the emulated process page size.</summary>
-    /// <param name="host">Borrowed host port.</param><param name="pageSize">Native kernel page size.</param>
+    /// <param name="host">Borrowed host port.</param>
+    /// <param name="pageSize">Native kernel page size.</param>
     /// <returns>The native status, zero on success.</returns>
     [LibraryImport("/usr/lib/libSystem.B.dylib", EntryPoint = "host_page_size")]
     private static partial int HostPageSize(uint host, out nuint pageSize);

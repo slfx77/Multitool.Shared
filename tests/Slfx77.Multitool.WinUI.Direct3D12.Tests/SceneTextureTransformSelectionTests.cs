@@ -17,13 +17,15 @@ public sealed class SceneTextureTransformSelectionTests
         {
             NormalTexture = new SceneTextureBinding(0, 0)
             {
-                Transform = new SceneTextureTransform(new(4, -3), new(-1, 2)) { TextureCoordinateOverride = 1 }
+                Transform = new SceneTextureTransform(new Vector2(4, -3), new Vector2(-1, 2))
+                    { TextureCoordinateOverride = 1 }
             },
             OcclusionTexture = Binding(3), MetallicRoughnessTexture = Binding(4),
             SpecularTexture = Binding(5), EmissiveTexture = Binding(6), SpecularColorTexture = Binding(7),
             TransmissionTexture = new SceneTextureBinding(0, 0)
             {
-                Transform = new SceneTextureTransform(new(8, -8), new(2, -3)) { TextureCoordinateOverride = 1 }
+                Transform = new SceneTextureTransform(new Vector2(8, -8), new Vector2(2, -3))
+                    { TextureCoordinateOverride = 1 }
             }
         };
         var primary = primitive.Vertices[0].TexCoord;
@@ -53,7 +55,7 @@ public sealed class SceneTextureTransformSelectionTests
     public void FiniteCancellationDoesNotOverflowBeforeOffset()
     {
         var binding = new SceneTextureBinding(0, 0)
-        { Transform = new SceneTextureTransform(new(-float.MaxValue, 0), new(float.MaxValue, 1)) };
+            { Transform = new SceneTextureTransform(new Vector2(-float.MaxValue, 0), new Vector2(float.MaxValue, 1)) };
         var channel = new SceneTextureCoordinateChannel(Primitive(), binding);
         Assert.Equal(new Vector2(float.MaxValue, 0), channel.Read(0, new Vector2(2, 0)));
     }
@@ -64,7 +66,7 @@ public sealed class SceneTextureTransformSelectionTests
     {
         var primitive = Primitive();
         var binding = new SceneTextureBinding(0, 0)
-        { Transform = new SceneTextureTransform(Vector2.Zero, new(float.MaxValue, 1)) };
+            { Transform = new SceneTextureTransform(Vector2.Zero, new Vector2(float.MaxValue, 1)) };
         var channel = new SceneTextureCoordinateChannel(primitive, binding);
         Assert.Throws<InvalidDataException>(() => channel.Read(0, new Vector2(2, 0)));
         Assert.Equal(new Vector2(.25f, .75f), primitive.Vertices[0].TexCoord);
@@ -75,7 +77,7 @@ public sealed class SceneTextureTransformSelectionTests
     public void MissingOverrideDomainIsRejected()
     {
         var binding = new SceneTextureBinding(0, 0)
-        { Transform = SceneTextureTransform.Identity with { TextureCoordinateOverride = 2 } };
+            { Transform = SceneTextureTransform.Identity with { TextureCoordinateOverride = 2 } };
         Assert.Throws<InvalidDataException>(() => new SceneTextureCoordinateChannel(Primitive(), binding));
     }
 
@@ -99,12 +101,19 @@ public sealed class SceneTextureTransformSelectionTests
     /// <summary>Creates an independent translation using the same source image and sampler for every map.</summary>
     /// <param name="offset">Distinct U and negative V translation.</param>
     /// <returns>The original UV0 binding with its own immutable transform value.</returns>
-    private static SceneTextureBinding Binding(float offset) => new(0, 0)
-    { Transform = new SceneTextureTransform(new(offset, -offset), Vector2.One) };
+    private static SceneTextureBinding Binding(float offset)
+    {
+        return new SceneTextureBinding(0, 0)
+            { Transform = new SceneTextureTransform(new Vector2(offset, -offset), Vector2.One) };
+    }
 
     /// <summary>Supplies three original vertices and one distinguishable additional UV domain.</summary>
     /// <returns>Owned coordinates independent of all material maps.</returns>
-    private static ScenePrimitive Primitive() => new("triangle",
-        Enumerable.Repeat(new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, new Vector2(.25f, .75f)), 3),
-        [0, 1, 2], additionalTextureCoordinates: [new SceneTextureCoordinates(Enumerable.Repeat(new Vector2(2, 3), 3))]);
+    private static ScenePrimitive Primitive()
+    {
+        return new ScenePrimitive("triangle",
+            Enumerable.Repeat(new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, new Vector2(.25f, .75f)), 3),
+            [0, 1, 2],
+            additionalTextureCoordinates: [new SceneTextureCoordinates(Enumerable.Repeat(new Vector2(2, 3), 3))]);
+    }
 }

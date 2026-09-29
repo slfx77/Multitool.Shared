@@ -40,10 +40,12 @@ public sealed class StagedStreamExportTests
         int count;
         while ((count = await file.ReadAsync(actual.AsMemory(), token)) != 0)
         {
-            for (var index = 0; index < count; index++) expected[index] = unchecked((byte)((position + index) * 31 + 17));
+            for (var index = 0; index < count; index++)
+                expected[index] = unchecked((byte)((position + index) * 31 + 17));
             Assert.True(actual.AsSpan(0, count).SequenceEqual(expected.AsSpan(0, count)));
             position += count;
         }
+
         Assert.Equal(length, position);
         Assert.Single(Directory.GetFiles(folder.Output));
     }
@@ -57,10 +59,10 @@ public sealed class StagedStreamExportTests
         Directory.CreateDirectory(folder.Output);
         var destination = Path.Combine(folder.Output, "existing.bin");
         File.WriteAllText(destination, "keep");
-        using var source = new OriginalExportTestStream([1, 2, 3, 4], maximumRead: 2);
+        using var source = new OriginalExportTestStream([1, 2, 3, 4], 2);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => StagedStreamExport.WriteAsync(
-            source, destination, 4, overwrite: true, progress: _ => cancellation.Cancel(), cancellationToken: cancellation.Token));
+            source, destination, 4, true, progress: _ => cancellation.Cancel(), cancellationToken: cancellation.Token));
         Assert.Equal("keep", File.ReadAllText(destination));
         Assert.Single(Directory.GetFiles(folder.Output));
         Assert.Equal(0, source.Disposals);
@@ -80,12 +82,17 @@ public sealed class StagedStreamExportTests
         Directory.CreateDirectory(folder.Output);
         var destination = Path.Combine(folder.Output, "existing.bin");
         File.WriteAllText(destination, "keep");
-        using var source = new OriginalExportTestStream([1, 2, 3, 4], maximumRead: 2,
-            failAfterBytes: failureKind == "read" ? 2 : null);
+        using var source = new OriginalExportTestStream([1, 2, 3, 4], 2,
+            failureKind == "read" ? 2 : null);
         var expectedLength = failureKind == "short" ? 5 : failureKind == "excess" ? 3 : 4;
+
         // Executes the same captured copy when the assertion selects its expected exception type.
-        Task<StagedStreamExportResult> Write() => StagedStreamExport.WriteAsync(source, destination,
-            expectedLength, overwrite: true, cancellationToken: TestContext.Current.CancellationToken);
+        Task<StagedStreamExportResult> Write()
+        {
+            return StagedStreamExport.WriteAsync(source, destination,
+                expectedLength, true, cancellationToken: TestContext.Current.CancellationToken);
+        }
+
         if (failureKind == "short") await Assert.ThrowsAsync<EndOfStreamException>(Write);
         else if (failureKind == "excess") await Assert.ThrowsAsync<InvalidDataException>(Write);
         else Assert.Equal("Synthetic source failure.", (await Assert.ThrowsAsync<IOException>(Write)).Message);
@@ -105,12 +112,13 @@ public sealed class StagedStreamExportTests
         File.WriteAllText(destination, "keep");
         using var source = new MemoryStream([1, 2, 3]);
         var token = TestContext.Current.CancellationToken;
-        await Assert.ThrowsAsync<IOException>(() => StagedStreamExport.WriteAsync(source, destination, 3, cancellationToken: token));
+        await Assert.ThrowsAsync<IOException>(() =>
+            StagedStreamExport.WriteAsync(source, destination, 3, cancellationToken: token));
         Assert.Equal("keep", File.ReadAllText(destination));
         Assert.Single(Directory.GetFiles(folder.Output));
         Assert.True(source.CanRead);
         source.Position = 0;
-        var result = await StagedStreamExport.WriteAsync(source, destination, 3, overwrite: true, cancellationToken: token);
+        var result = await StagedStreamExport.WriteAsync(source, destination, 3, true, cancellationToken: token);
         Assert.Equal(3, result.BytesWritten);
         Assert.Null(result.Sha256);
         Assert.Equal(new byte[] { 1, 2, 3 }, File.ReadAllBytes(destination));
@@ -133,7 +141,7 @@ public sealed class StagedStreamExportTests
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var failure = new InvalidOperationException("Publication policy rejected this file.");
         var visited = false;
-        var execution = StagedStreamExport.WriteAsync(source, destination, 3, overwrite: true,
+        var execution = StagedStreamExport.WriteAsync(source, destination, 3, true,
             validateBeforePublish: () =>
             {
                 visited = true;

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Catalog;
 using Slfx77.Multitool.Core.Models.Export;
@@ -9,15 +10,19 @@ using Slfx77.Multitool.Media.Processing.Tools;
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>The Blender model writer: locates Blender at preflight, plans purely, then packages, runs and commits.</summary>
-/// <remarks>Preflight never launches Blender and never saves a discovered path. A document plans without Blender
-/// (<see cref="ModelWriterEnvironment.ExecutablePath"/> null) so information commands can report fidelity; a write
-/// then fails before any staging file or temporary directory exists. Every exception keeps its identity:
-/// <see cref="TimeoutException"/>, <see cref="Media.Processes.ProcessMemoryLimitException"/> and
-/// <see cref="OperationCanceledException"/> are never wrapped. Only a no-overwrite collision at commit becomes a skip.</remarks>
+/// <remarks>
+///     Preflight never launches Blender and never saves a discovered path. A document plans without Blender
+///     (<see cref="ModelWriterEnvironment.ExecutablePath" /> null) so information commands can report fidelity; a write
+///     then fails before any staging file or temporary directory exists. Every exception keeps its identity:
+///     <see cref="TimeoutException" />, <see cref="Media.Processes.ProcessMemoryLimitException" /> and
+///     <see cref="OperationCanceledException" /> are never wrapped. Only a no-overwrite collision at commit becomes a
+///     skip.
+/// </remarks>
 public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IModelWriterFormatMetadataProvider
 {
     /// <summary>The message thrown by a write attempt without a located Blender.</summary>
-    public const string NotLocatedMessage = "Blender was not located; run with --blender or save its path in the shared external-tools settings.";
+    public const string NotLocatedMessage =
+        "Blender was not located; run with --blender or save its path in the shared external-tools settings.";
 
     private const string PackagePhase = "package";
     private const string BlenderPhase = "blender";
@@ -29,7 +34,10 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     private readonly ExternalToolVersionProbe _versionProbe;
 
     /// <summary>Creates the writer over the shared external-tool settings and a bounded metadata cache.</summary>
-    /// <param name="settings">The shared store; composition roots pass their instance and tests an isolated file. Null uses the default per-user store.</param>
+    /// <param name="settings">
+    ///     The shared store; composition roots pass their instance and tests an isolated file. Null uses
+    ///     the default per-user store.
+    /// </param>
     /// <param name="versionProbe">An optional shared metadata cache; null creates one for this writer.</param>
     public ModelBlendWriter(ExternalToolSettings? settings = null, ExternalToolVersionProbe? versionProbe = null)
     {
@@ -37,28 +45,47 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         _versionProbe = versionProbe ?? new ExternalToolVersionProbe();
     }
 
-    /// <inheritdoc />
-    public string Format => BlendWriterEnvironment.BlendFormat;
-
-    /// <summary>The static admission conditions; dependency availability and model fidelity require their separate checks.</summary>
-    public ModelWriterFormatMetadata FormatMetadata => ModelBlendFormatMetadata.Description;
-
     /// <summary>Test seam: replacement search options; the explicit path from the option bag is applied on top.</summary>
     internal ExternalToolSearchOptions? SearchOptions { get; init; }
 
     /// <summary>Test seam: replaces the Blender process with a stub taking the environment, package path and staged path.</summary>
-    internal Func<BlendWriterEnvironment, string, string, CancellationToken, Task<BlenderRunResult>>? RunOverride { get; init; }
+    internal Func<BlendWriterEnvironment, string, string, CancellationToken, Task<BlenderRunResult>>? RunOverride
+    {
+        get;
+        init;
+    }
+
+    /// <summary>Resolves the registered Blender plan without staging a package or starting Blender.</summary>
+    /// <param name="plan">The exact document, options and environment retained by Blender admission.</param>
+    /// <param name="cancellationToken">Cancels validation before returning the complete feature report.</param>
+    /// <returns>The resolved admission report; actual Blender import and rendered output remain separate validation.</returns>
+    /// <exception cref="ArgumentException">The plan or its environment belongs to another output format.</exception>
+    /// <exception cref="InvalidOperationException">The current Blender implementation cannot resolve a pending row.</exception>
+    public ModelFidelityReport ResolveFidelity(ModelWritePlan plan, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return ResolvePlan(plan, plan.Environment, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public string Format => BlendWriterEnvironment.BlendFormat;
 
     /// <inheritdoc />
     /// <exception cref="ArgumentException">The option bag has an unknown key or an invalid value.</exception>
-    /// <exception cref="InvalidDataException">An explicit or saved selection is stale, unreadable, not executable, of unknown version or too old.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     An explicit or saved selection is stale, unreadable, not executable, of unknown
+    ///     version or too old.
+    /// </exception>
     public ValueTask<ModelWriterEnvironment> PreflightAsync(IReadOnlyDictionary<string, string> options,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(options);
         cancellationToken.ThrowIfCancellationRequested();
         var parsed = BlendWriterOptions.Parse(options);
-        var search = (SearchOptions ?? new ExternalToolSearchOptions()) with { ExplicitPath = parsed.ExplicitBlenderPath };
+        var search = (SearchOptions ?? new ExternalToolSearchOptions()) with
+        {
+            ExplicitPath = parsed.ExplicitBlenderPath
+        };
         var lookup = new ExternalToolLocator(_settings, _versionProbe).Locate(BlenderToolDescriptor.Create(), search);
         cancellationToken.ThrowIfCancellationRequested();
         ModelWriterEnvironment environment = lookup.Status switch
@@ -68,27 +95,6 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
             _ => throw new InvalidDataException(lookup.Problem + "\n" + string.Join("\n", lookup.Probed))
         };
         return ValueTask.FromResult(environment);
-    }
-
-    /// <summary>Validates options for package inspection without consulting the host's Blender installation or settings.</summary>
-    /// <param name="options">The borrowed writer option bag; all keys and values receive the normal syntactic validation.</param>
-    /// <param name="cancellationToken">Cancels before or after option validation.</param>
-    /// <returns>An environment for <see cref="Plan"/> and <see cref="WritePackageAsync"/>, with no resolved executable.</returns>
-    /// <remarks>This method performs no filesystem discovery, settings access, version probing or process execution.
-    /// An explicit Blender path is validated as a path but is not resolved. The environment still declares that
-    /// writing a .blend file requires an executable; <see cref="WriteAsync"/> cannot use it to launch Blender.
-    /// Use <see cref="PreflightAsync"/> when actual .blend conversion is requested.</remarks>
-    /// <exception cref="ArgumentNullException">The option bag is null.</exception>
-    /// <exception cref="ArgumentException">A key or value is invalid.</exception>
-    /// <exception cref="OperationCanceledException">Cancellation was requested.</exception>
-    public static ModelWriterEnvironment PreflightPackage(IReadOnlyDictionary<string, string> options,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        cancellationToken.ThrowIfCancellationRequested();
-        var parsed = BlendWriterOptions.Parse(options);
-        cancellationToken.ThrowIfCancellationRequested();
-        return new BlendWriterEnvironment(parsed, null);
     }
 
     /// <inheritdoc />
@@ -102,7 +108,8 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         ArgumentNullException.ThrowIfNull(environment);
         ArgumentNullException.ThrowIfNull(options);
         if (environment is not BlendWriterEnvironment blendEnvironment)
-            throw new ArgumentException("The environment was not produced by the Blender writer's preflight.", nameof(environment));
+            throw new ArgumentException("The environment was not produced by the Blender writer's preflight.",
+                nameof(environment));
         cancellationToken.ThrowIfCancellationRequested();
         SceneValidation.ValidateStructure(document, cancellationToken);
         return BlendAdmission.Plan(document, blendEnvironment, options, cancellationToken);
@@ -112,11 +119,17 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     /// <exception cref="ArgumentException">The request's plan was not produced by this writer.</exception>
     /// <exception cref="InvalidOperationException">Blender was not located; nothing is staged.</exception>
     /// <exception cref="InvalidDataException">Blender exited with a nonzero code or produced no usable .blend file.</exception>
-    /// <exception cref="NotSupportedException">A material requires reader preparation or combines ordinary transmission with an unsupported closure.</exception>
-    /// <remarks>Unresolved source-material requirements are rejected first. For prepared documents, an existing
-    /// no-overwrite destination skips before executable checks or output preparation. No progress observer is
-    /// invoked after publication, so its failure cannot change a committed output's outcome.</remarks>
-    public async Task<ModelWriteResult> WriteAsync(ModelWriteRequest request, CancellationToken cancellationToken = default)
+    /// <exception cref="NotSupportedException">
+    ///     A material requires reader preparation or combines ordinary transmission with
+    ///     an unsupported closure.
+    /// </exception>
+    /// <remarks>
+    ///     Unresolved source-material requirements are rejected first. For prepared documents, an existing
+    ///     no-overwrite destination skips before executable checks or output preparation. No progress observer is
+    ///     invoked after publication, so its failure cannot change a committed output's outcome.
+    /// </remarks>
+    public async Task<ModelWriteResult> WriteAsync(ModelWriteRequest request,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
         if (request.Plan is not BlendWritePlan plan)
@@ -131,7 +144,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         var resolved = BlendAdmission.Resolve(plan, environment, cancellationToken);
         BlendTransmission.RequireSupported(plan.Document, cancellationToken);
         var outputDirectory = Path.GetDirectoryName(request.OutputPath)
-            ?? throw new ArgumentException("The output path has no directory.", nameof(request));
+                              ?? throw new ArgumentException("The output path has no directory.", nameof(request));
 
         string? temporaryDirectory = null;
         string? stagedPath = null;
@@ -150,7 +163,8 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
             stagedPath = BlendOutputCommit.CreateStagedPath(request.OutputPath);
             var run = RunOverride is { } stub
                 ? await stub(environment, packagePath, stagedPath, cancellationToken).ConfigureAwait(false)
-                : await BlenderRun.RunAsync(environment, packagePath, stagedPath, cancellationToken).ConfigureAwait(false);
+                : await BlenderRun.RunAsync(environment, packagePath, stagedPath, cancellationToken)
+                    .ConfigureAwait(false);
             resolved = BlendBindProjectionReceipt.Resolve(plan, run, cancellationToken);
             ReportMemory(request.Progress, run);
             var memory = run.MemoryUsage is { } observed
@@ -169,16 +183,30 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         }
     }
 
-    /// <summary>Resolves the registered Blender plan without staging a package or starting Blender.</summary>
-    /// <param name="plan">The exact document, options and environment retained by Blender admission.</param>
-    /// <param name="cancellationToken">Cancels validation before returning the complete feature report.</param>
-    /// <returns>The resolved admission report; actual Blender import and rendered output remain separate validation.</returns>
-    /// <exception cref="ArgumentException">The plan or its environment belongs to another output format.</exception>
-    /// <exception cref="InvalidOperationException">The current Blender implementation cannot resolve a pending row.</exception>
-    public ModelFidelityReport ResolveFidelity(ModelWritePlan plan, CancellationToken cancellationToken = default)
+    /// <summary>The static admission conditions; dependency availability and model fidelity require their separate checks.</summary>
+    public ModelWriterFormatMetadata FormatMetadata => ModelBlendFormatMetadata.Description;
+
+    /// <summary>Validates options for package inspection without consulting the host's Blender installation or settings.</summary>
+    /// <param name="options">The borrowed writer option bag; all keys and values receive the normal syntactic validation.</param>
+    /// <param name="cancellationToken">Cancels before or after option validation.</param>
+    /// <returns>An environment for <see cref="Plan" /> and <see cref="WritePackageAsync" />, with no resolved executable.</returns>
+    /// <remarks>
+    ///     This method performs no filesystem discovery, settings access, version probing or process execution.
+    ///     An explicit Blender path is validated as a path but is not resolved. The environment still declares that
+    ///     writing a .blend file requires an executable; <see cref="WriteAsync" /> cannot use it to launch Blender.
+    ///     Use <see cref="PreflightAsync" /> when actual .blend conversion is requested.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The option bag is null.</exception>
+    /// <exception cref="ArgumentException">A key or value is invalid.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation was requested.</exception>
+    public static ModelWriterEnvironment PreflightPackage(IReadOnlyDictionary<string, string> options,
+        CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(plan);
-        return ResolvePlan(plan, plan.Environment, cancellationToken);
+        ArgumentNullException.ThrowIfNull(options);
+        cancellationToken.ThrowIfCancellationRequested();
+        var parsed = BlendWriterOptions.Parse(options);
+        cancellationToken.ThrowIfCancellationRequested();
+        return new BlendWriterEnvironment(parsed, null);
     }
 
     /// <summary>Returns the write-time report for a plan without staging or running anything, for fidelity commands.</summary>
@@ -196,19 +224,21 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         if (plan is not BlendWritePlan blendPlan)
             throw new ArgumentException("The plan was not produced by the Blender writer.", nameof(plan));
         if (environment is not BlendWriterEnvironment blendEnvironment)
-            throw new ArgumentException("The environment was not produced by the Blender writer's preflight.", nameof(environment));
+            throw new ArgumentException("The environment was not produced by the Blender writer's preflight.",
+                nameof(environment));
         cancellationToken.ThrowIfCancellationRequested();
         return BlendAdmission.Resolve(blendPlan, blendEnvironment, cancellationToken);
     }
 
     /// <summary>Writes only the package for a plan, for inspection commands, without locating or running Blender.</summary>
-    /// <param name="plan">A plan produced by this writer, including one using <see cref="PreflightPackage"/>.</param>
+    /// <param name="plan">A plan produced by this writer, including one using <see cref="PreflightPackage" />.</param>
     /// <param name="packagePath">The fully qualified destination zip path.</param>
     /// <param name="cancellationToken">Cancels packaging.</param>
     /// <returns>Completion of the package write.</returns>
     /// <exception cref="ArgumentException">The plan was not produced by this writer or the path is not fully qualified.</exception>
     /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
-    public static Task WritePackageAsync(ModelWritePlan plan, string packagePath, CancellationToken cancellationToken = default)
+    public static Task WritePackageAsync(ModelWritePlan plan, string packagePath,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentException.ThrowIfNullOrWhiteSpace(packagePath);
@@ -240,7 +270,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     {
         try
         {
-            if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {

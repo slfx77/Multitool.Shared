@@ -4,19 +4,19 @@ namespace Slfx77.Multitool.Core.IO;
 
 /// <summary>Presents a validated byte range of a borrowed file handle through an independent read-only cursor.</summary>
 /// <remarks>
-/// The caller retains the handle and its source lease until all reads and stream disposal finish. This stream
-/// neither opens a pathname nor closes the borrowed handle. Different instances can read overlapping ranges
-/// concurrently because reads use explicit file offsets. Operations on one instance, including seeking and
-/// disposal, must not overlap; await an asynchronous read before changing its cursor or releasing its source.
-/// The range is fixed at construction, but its bytes are not a snapshot of concurrent external file changes.
+///     The caller retains the handle and its source lease until all reads and stream disposal finish. This stream
+///     neither opens a pathname nor closes the borrowed handle. Different instances can read overlapping ranges
+///     concurrently because reads use explicit file offsets. Operations on one instance, including seeking and
+///     disposal, must not overlap; await an asynchronous read before changing its cursor or releasing its source.
+///     The range is fixed at construction, but its bytes are not a snapshot of concurrent external file changes.
 /// </remarks>
 public sealed class ReadOnlyFileRangeStream : Stream
 {
     private readonly SafeFileHandle _handle;
-    private readonly long _offset;
     private readonly long _length;
-    private long _position;
+    private readonly long _offset;
     private bool _disposed;
+    private long _position;
     private Action? _releaseRead;
 
     /// <summary>Validates a nonnegative range against the existing handle without changing its file position.</summary>
@@ -38,15 +38,18 @@ public sealed class ReadOnlyFileRangeStream : Stream
         {
             throw new ArgumentException("A range requires a valid file handle.", nameof(borrowedHandle));
         }
+
         var fileLength = RandomAccess.GetLength(borrowedHandle);
         if (offset > fileLength)
         {
             throw new ArgumentOutOfRangeException(nameof(offset), "The range begins beyond the file.");
         }
+
         if (length > fileLength - offset)
         {
             throw new ArgumentOutOfRangeException(nameof(length), "The range extends beyond the file.");
         }
+
         _handle = borrowedHandle;
         _offset = offset;
         _length = length;
@@ -130,11 +133,13 @@ public sealed class ReadOnlyFileRangeStream : Stream
         {
             return 0;
         }
+
         var read = RandomAccess.Read(_handle, buffer[..count], _offset + _position);
         if (read == 0)
         {
             throw new EndOfStreamException("The file ended before the declared byte range.");
         }
+
         _position += read;
         return read;
     }
@@ -182,6 +187,7 @@ public sealed class ReadOnlyFileRangeStream : Stream
         {
             return 0;
         }
+
         var read = await RandomAccess.ReadAsync(_handle, buffer[..count], _offset + _position, cancellationToken)
             .ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
@@ -189,6 +195,7 @@ public sealed class ReadOnlyFileRangeStream : Stream
         {
             throw new EndOfStreamException("The file ended before the declared byte range.");
         }
+
         _position += read;
         return read;
     }
@@ -219,30 +226,40 @@ public sealed class ReadOnlyFileRangeStream : Stream
         {
             throw new IOException("The seek extends beyond the declared byte range.", exception);
         }
+
         if (position < 0 || position > _length)
         {
             throw new IOException("The seek extends beyond the declared byte range.");
         }
+
         _position = position;
         return position;
     }
 
     /// <summary>Performs no write because the range has no output buffer.</summary>
     /// <exception cref="ObjectDisposedException">This cursor has been disposed.</exception>
-    public override void Flush() => ThrowIfDisposed();
+    public override void Flush()
+    {
+        ThrowIfDisposed();
+    }
 
     /// <summary>Rejects changing the underlying file through this read-only view.</summary>
     /// <param name="value">The unsupported requested length.</param>
     /// <exception cref="NotSupportedException">The range is read-only.</exception>
-    public override void SetLength(long value) => throw new NotSupportedException("The byte range is read-only.");
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException("The byte range is read-only.");
+    }
 
     /// <summary>Rejects writing bytes through this read-only view.</summary>
     /// <param name="buffer">The unsupported source buffer.</param>
     /// <param name="offset">The unsupported source offset.</param>
     /// <param name="count">The unsupported byte count.</param>
     /// <exception cref="NotSupportedException">The range is read-only.</exception>
-    public override void Write(byte[] buffer, int offset, int count) =>
+    public override void Write(byte[] buffer, int offset, int count)
+    {
         throw new NotSupportedException("The byte range is read-only.");
+    }
 
     /// <summary>Closes this cursor and releases any source admission; directly borrowed handles remain caller-owned.</summary>
     /// <param name="disposing">Whether explicit managed disposal was requested.</param>
@@ -250,7 +267,10 @@ public sealed class ReadOnlyFileRangeStream : Stream
     protected override void Dispose(bool disposing)
     {
         _disposed = true;
-        try { base.Dispose(disposing); }
+        try
+        {
+            base.Dispose(disposing);
+        }
         finally
         {
             if (disposing) Interlocked.Exchange(ref _releaseRead, null)?.Invoke();
@@ -259,5 +279,8 @@ public sealed class ReadOnlyFileRangeStream : Stream
 
     /// <summary>Rejects operations after this local cursor is disposed without inspecting source ownership.</summary>
     /// <exception cref="ObjectDisposedException">This cursor has been disposed.</exception>
-    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
+    private void ThrowIfDisposed()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+    }
 }

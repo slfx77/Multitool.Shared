@@ -24,7 +24,8 @@ internal static class ProcessStandardOutput
             cancellationToken.ThrowIfCancellationRequested();
             if (read == 0) return output.ToArray();
             if (read > remaining)
-                throw new InvalidDataException($"{diagnosticName} process stdout exceeded the configured byte limit ({maximumBytes}).");
+                throw new InvalidDataException(
+                    $"{diagnosticName} process stdout exceeded the configured byte limit ({maximumBytes}).");
             var required = checked((int)output.Length + read);
             if (output.Capacity < required)
                 output.Capacity = Math.Min(maximumBytes, Math.Max(required, Math.Max(256, output.Capacity * 2)));

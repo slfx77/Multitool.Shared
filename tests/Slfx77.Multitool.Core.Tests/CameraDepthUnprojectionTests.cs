@@ -36,7 +36,10 @@ public sealed class CameraDepthUnprojectionTests
         AssertVector(new Vector3(4, 3.5f, -17), camera.Unproject(new Vector2(0.75f, 0.25f), 1));
     }
 
-    /// <summary>Rolled and translated cameras recover screen coordinates and near/far depths through their exact rendered matrix.</summary>
+    /// <summary>
+    ///     Rolled and translated cameras recover screen coordinates and near/far depths through their exact rendered
+    ///     matrix.
+    /// </summary>
     /// <param name="perspective">Whether the test uses a perspective divide or an orthographic projection.</param>
     [Theory]
     [InlineData(true)]
@@ -47,13 +50,13 @@ public sealed class CameraDepthUnprojectionTests
         var lens = perspective ? CameraLens.Perspective(1.2f, 1, 50) : CameraLens.Orthographic(8, 1, 50);
         var camera = new CameraFrame(pose, lens, 1.7f);
         foreach (var depth in Depths)
-        for (var row = 0; row < 3; row++)
-        for (var column = 0; column < 3; column++)
-        {
-            var position = new Vector2(0.125f + 0.375f * column, 0.125f + 0.375f * row);
-            var recovered = camera.Unproject(position, depth);
-            AssertVector(new Vector3(2 * position.X - 1, 1 - 2 * position.Y, depth), Project(camera, recovered));
-        }
+            for (var row = 0; row < 3; row++)
+            for (var column = 0; column < 3; column++)
+            {
+                var position = new Vector2(0.125f + 0.375f * column, 0.125f + 0.375f * row);
+                var recovered = camera.Unproject(position, depth);
+                AssertVector(new Vector3(2 * position.X - 1, 1 - 2 * position.Y, depth), Project(camera, recovered));
+            }
     }
 
     /// <summary>The actual rounded perspective coefficients determine depth recovery instead of an assumed lens far plane.</summary>
@@ -111,7 +114,10 @@ public sealed class CameraDepthUnprojectionTests
         Assert.Equal("position", failure.ParamName);
     }
 
-    /// <summary>A recovered raster sample retains explicit provenance distinct from the provider's continuous posed-triangle result.</summary>
+    /// <summary>
+    ///     A recovered raster sample retains explicit provenance distinct from the provider's continuous posed-triangle
+    ///     result.
+    /// </summary>
     [Fact]
     public void InspectionResultAcceptsRasterProvenanceWithoutReassigningExistingKinds()
     {

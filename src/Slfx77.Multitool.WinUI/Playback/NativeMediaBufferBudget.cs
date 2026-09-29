@@ -5,11 +5,11 @@ namespace Slfx77.Multitool.WinUI.Playback;
 internal sealed class NativeMediaBufferBudget
 {
     private readonly object _gate = new();
-    private readonly int _maximumSamples;
     private readonly long _maximumBytes;
+    private readonly int _maximumSamples;
+    private long _bytes;
     private TaskCompletionSource _changed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private int _samples;
-    private long _bytes;
 
     /// <summary>Sets positive sample and byte limits for one playback source.</summary>
     public NativeMediaBufferBudget(int maximumSamples, long maximumBytes)
@@ -42,8 +42,10 @@ internal sealed class NativeMediaBufferBudget
                     _bytes += bytes;
                     return new NativeMediaBufferReservation(this, bytes);
                 }
+
                 changed = _changed.Task;
             }
+
             await changed.WaitAsync(cancellationToken).ConfigureAwait(false);
         }
     }
@@ -59,6 +61,7 @@ internal sealed class NativeMediaBufferBudget
             changed = _changed;
             _changed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         }
+
         changed.TrySetResult();
     }
 }

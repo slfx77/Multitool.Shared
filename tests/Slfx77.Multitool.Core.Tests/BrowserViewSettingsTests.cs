@@ -8,10 +8,17 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks browser preference isolation, future-value preservation and durable explicit choices.</summary>
 public sealed class BrowserViewSettingsTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "multitool-browser-mode-" + Guid.NewGuid().ToString("N"));
+    private readonly string _directory =
+        Path.Combine(Path.GetTempPath(), "multitool-browser-mode-" + Guid.NewGuid().ToString("N"));
 
     /// <summary>The unique workflow path used by one test instance.</summary>
     private string StoragePath => Path.Combine(_directory, "workflow.json");
+
+    /// <summary>Removes only the unique directory owned by this test instance.</summary>
+    public void Dispose()
+    {
+        if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
+    }
 
     /// <summary>Reading absent preferences preserves each browser's established default without creating files.</summary>
     [Fact]
@@ -30,10 +37,13 @@ public sealed class BrowserViewSettingsTests : IDisposable
         var store = new WorkflowSettingsStore(StoragePath);
         store.Set("Export.Overwrite", "false");
         await Task.WhenAll(new BrowserViewSettings(store, "Textures").SaveAsync(BrowserViewMode.List),
-            new BrowserViewSettings(new WorkflowSettingsStore(StoragePath), "Audio").SaveAsync(BrowserViewMode.Thumbnails));
+            new BrowserViewSettings(new WorkflowSettingsStore(StoragePath), "Audio").SaveAsync(BrowserViewMode
+                .Thumbnails));
         var reopened = new WorkflowSettingsStore(StoragePath);
-        Assert.Equal(BrowserViewMode.List, await new BrowserViewSettings(reopened, "Textures").LoadAsync(BrowserViewMode.Thumbnails));
-        Assert.Equal(BrowserViewMode.Thumbnails, await new BrowserViewSettings(reopened, "Audio").LoadAsync(BrowserViewMode.List));
+        Assert.Equal(BrowserViewMode.List,
+            await new BrowserViewSettings(reopened, "Textures").LoadAsync(BrowserViewMode.Thumbnails));
+        Assert.Equal(BrowserViewMode.Thumbnails,
+            await new BrowserViewSettings(reopened, "Audio").LoadAsync(BrowserViewMode.List));
         Assert.Equal("false", reopened.Load()["Export.Overwrite"]);
         Assert.Equal("list", reopened.Load()["Browser.Textures.ViewMode"]);
     }
@@ -72,7 +82,8 @@ public sealed class BrowserViewSettingsTests : IDisposable
     [InlineData("Bilderä")]
     public void InvalidBrowserIdentifiersAreRejectedBeforeIo(string identifier)
     {
-        Assert.Throws<ArgumentException>(() => new BrowserViewSettings(new WorkflowSettingsStore(StoragePath), identifier));
+        Assert.Throws<ArgumentException>(() =>
+            new BrowserViewSettings(new WorkflowSettingsStore(StoragePath), identifier));
         Assert.False(Directory.Exists(_directory));
     }
 
@@ -84,11 +95,5 @@ public sealed class BrowserViewSettingsTests : IDisposable
         Assert.Throws<ArgumentOutOfRangeException>(() => { _ = settings.LoadAsync((BrowserViewMode)123); });
         Assert.Throws<ArgumentOutOfRangeException>(() => { _ = settings.SaveAsync((BrowserViewMode)123); });
         Assert.False(Directory.Exists(_directory));
-    }
-
-    /// <summary>Removes only the unique directory owned by this test instance.</summary>
-    public void Dispose()
-    {
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
     }
 }

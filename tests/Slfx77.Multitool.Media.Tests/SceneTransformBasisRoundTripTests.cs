@@ -36,14 +36,17 @@ public sealed class SceneTransformBasisRoundTripTests
                 for (var basis = 0; basis < expected.TransformBases.Count; basis++)
                 {
                     Assert.Equal(expected.TransformBases[basis].NodeIndex, clip.TransformBases[basis].NodeIndex);
-                    Assert.Equal(expected.TransformBases[basis].PostTransform, clip.TransformBases[basis].PostTransform);
+                    Assert.Equal(expected.TransformBases[basis].PostTransform,
+                        clip.TransformBases[basis].PostTransform);
                 }
+
                 for (var track = 0; track < expected.TransformTracks.Count; track++)
                 {
                     Assert.Equal(expected.TransformTracks[track].Times, clip.TransformTracks[track].Times);
                     Assert.Equal(expected.TransformTracks[track].Values, clip.TransformTracks[track].Values);
                 }
             }
+
             var evaluator = new ScenePoseEvaluator(actual, token);
             var pose = evaluator.CreateWorkspace(0, token);
             evaluator.EvaluateClip(pose, 0, .5f, token);
@@ -55,7 +58,8 @@ public sealed class SceneTransformBasisRoundTripTests
             evaluator.EvaluateRest(pose, token);
             AssertPoints(Bind().ToMatrix(), pose.WorldMatrices.Span[0]);
 
-            evaluator.EvaluateLayers(pose, [new(0, .5f, .5f), new(3, .5f, .25f)], 0, token);
+            evaluator.EvaluateLayers(pose,
+                [new SceneAnimationLayer(0, .5f, .5f), new SceneAnimationLayer(3, .5f, .25f)], 0, token);
             var plain = Matrix4x4.CreateTranslation(5, 2, 0);
             var weighted = expectedRotation * .5f + plain * .25f + Bind().ToMatrix() * .25f;
             AssertPoints(weighted, pose.WorldMatrices.Span[0]);
@@ -116,11 +120,14 @@ public sealed class SceneTransformBasisRoundTripTests
                 case "projective": basis["postTransform"]![3] = .001; break;
                 case "empty-bases": entries.Clear(); break;
                 case "matrix-track-conflict": clips[1]!["bases"]![0]!["node"] = 1; break;
-                case "standard-matrix-conflict": root["nodes"]![0]!["matrix"] = new JsonArray(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 2, 0, 1); break;
+                case "standard-matrix-conflict":
+                    root["nodes"]![0]!["matrix"] = new JsonArray(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 2, 0, 1); break;
                 case "matrix-header-conflict": clips[1]!["duration"] = 8; break;
                 case "name-conflict": clips[0]!["name"] = "different"; break;
                 case "duration-conflict": clips[0]!["duration"] = 8; break;
-                case "misplaced": root["nodes"]![0]!["extras"] = new JsonObject { ["multitoolTransformBases"] = protocol.DeepClone() }; break;
+                case "misplaced":
+                    root["nodes"]![0]!["extras"] = new JsonObject
+                        { ["multitoolTransformBases"] = protocol.DeepClone() }; break;
                 default: throw new ArgumentOutOfRangeException(nameof(fault));
             }
         });
@@ -162,28 +169,44 @@ public sealed class SceneTransformBasisRoundTripTests
         var matrix = new SceneMatrixTrack(1, [0, 1], [Matrix4x4.Identity, Matrix4x4.CreateTranslation(2, 3, 0)],
             SceneMatrixInterpolation.LinearClamped);
         var basis = new SceneTransformBasis(0, Basis());
-        return new ModelDocument("fixture", "basis", [new("scene", [0, 1, 2])],
-            [new("same", Bind(), meshIndex: 0), new("same", Matrix4x4.Identity), new("basis only", Bind(), meshIndex: 0)],
-            [GlbImportFixture.Mesh()], materials: [new("surface", Vector4.One)], animations:
-            [new("same", [], transformTracks: [turn], durationSeconds: 1, transformBases: [basis]),
-             new("same", [], matrixTracks: [matrix], durationSeconds: 1, transformBases: [basis]),
-             new("same", [], durationSeconds: 0, transformBases: [new SceneTransformBasis(2, Basis())]),
-             new("same", [], transformTracks: [move], durationSeconds: 1),
-             new("same", [], transformTracks: [turn], matrixTracks: [matrix], durationSeconds: 1, transformBases: [basis])]);
+        return new ModelDocument("fixture", "basis", [new SceneDefinition("scene", [0, 1, 2])],
+            [
+                new SceneNode("same", Bind(), meshIndex: 0), new SceneNode("same", Matrix4x4.Identity),
+                new SceneNode("basis only", Bind(), meshIndex: 0)
+            ],
+            [GlbImportFixture.Mesh()], [new SceneMaterial("surface", Vector4.One)], animations:
+            [
+                new SceneAnimation("same", [], transformTracks: [turn], durationSeconds: 1, transformBases: [basis]),
+                new SceneAnimation("same", [], matrixTracks: [matrix], durationSeconds: 1, transformBases: [basis]),
+                new SceneAnimation("same", [], durationSeconds: 0,
+                    transformBases: [new SceneTransformBasis(2, Basis())]),
+                new SceneAnimation("same", [], transformTracks: [move], durationSeconds: 1),
+                new SceneAnimation("same", [], transformTracks: [turn], matrixTracks: [matrix], durationSeconds: 1,
+                    transformBases: [basis])
+            ]);
     }
 
     /// <summary>Provides nonzero bind components for basis-only and partial-channel sampling.</summary>
-    private static SceneTrs Bind() => new(new(1, 2, 0), Quaternion.Identity, Vector3.One);
+    private static SceneTrs Bind()
+    {
+        return new SceneTrs(new Vector3(1, 2, 0), Quaternion.Identity, Vector3.One);
+    }
 
     /// <summary>Provides a sheared post-transform that cannot be folded into a rigid root channel.</summary>
-    private static Matrix4x4 Basis() => new(1, 2, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 3, 4, 5, 1);
+    private static Matrix4x4 Basis()
+    {
+        return new Matrix4x4(1, 2, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 3, 4, 5, 1);
+    }
 
     /// <summary>Builds and encodes the production graph without substituting an independent fixture exporter.</summary>
     /// <param name="source">The authored normalized scene.</param>
     /// <param name="intent">The explicit policy admitting native animation metadata.</param>
     /// <returns>A complete binary GLB retaining standard channels and the basis protocol.</returns>
-    private static byte[] Encode(ModelDocument source, GltfExportIntent intent = GltfExportIntent.Viewer) =>
-        GltfExporter.Encode(SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken);
+    private static byte[] Encode(ModelDocument source, GltfExportIntent intent = GltfExportIntent.Viewer)
+    {
+        return GltfExporter.Encode(SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken),
+            TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Checks independently chosen points with a small tolerance for standard quaternion serialization.</summary>
     /// <param name="expected">The independently composed row-vector transform.</param>
@@ -191,6 +214,7 @@ public sealed class SceneTransformBasisRoundTripTests
     private static void AssertPoints(Matrix4x4 expected, Matrix4x4 actual)
     {
         foreach (var point in new[] { Vector3.Zero, Vector3.UnitX, Vector3.UnitY, new Vector3(2, -3, 4) })
-            Assert.InRange(Vector3.Distance(Vector3.Transform(point, expected), Vector3.Transform(point, actual)), 0, 0.00002f);
+            Assert.InRange(Vector3.Distance(Vector3.Transform(point, expected), Vector3.Transform(point, actual)), 0,
+                0.00002f);
     }
 }

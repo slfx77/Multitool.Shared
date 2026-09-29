@@ -1,11 +1,17 @@
+using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Rejects incomplete material preparation and shading or face-culling features that the native renderer cannot honor.</summary>
-/// <remarks>Checks the exact document and selected draw domain retained by a validated pose workspace.
-/// Admission does not evaluate a pose, decode images, allocate native resources or change material data.
-/// Default lit materials retain Lambert lighting. Explicit metallic-roughness materials use the native BRDF.</remarks>
+/// <summary>
+///     Rejects incomplete material preparation and shading or face-culling features that the native renderer cannot
+///     honor.
+/// </summary>
+/// <remarks>
+///     Checks the exact document and selected draw domain retained by a validated pose workspace.
+///     Admission does not evaluate a pose, decode images, allocate native resources or change material data.
+///     Default lit materials retain Lambert lighting. Explicit metallic-roughness materials use the native BRDF.
+/// </remarks>
 public static class NativeSceneMaterialAdmission
 {
     /// <summary>Checks selected material capabilities before source lowering or pose allocation.</summary>
@@ -15,12 +21,17 @@ public static class NativeSceneMaterialAdmission
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The selected scene does not exist.</exception>
     /// <exception cref="InvalidDataException">Source structure is invalid.</exception>
-    /// <exception cref="NotSupportedException">A selected draw needs source preparation, an unsupported shader feature or per-face skin-culling analysis.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     A selected draw needs source preparation, an unsupported shader feature or
+    ///     per-face skin-culling analysis.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Admission was canceled.</exception>
-    /// <remarks>This is material admission only. Success does not establish source lowering, pose compatibility,
-    /// image decodability or GPU readiness. Unreferenced materials do not enter the selected capability check.
-    /// After structural validation, traversal takes linear time in reachable nodes, edges and primitives;
-    /// auxiliary space is linear in document nodes. No pixels, poses or native resources are allocated.</remarks>
+    /// <remarks>
+    ///     This is material admission only. Success does not establish source lowering, pose compatibility,
+    ///     image decodability or GPU readiness. Unreferenced materials do not enter the selected capability check.
+    ///     After structural validation, traversal takes linear time in reachable nodes, edges and primitives;
+    ///     auxiliary space is linear in document nodes. No pixels, poses or native resources are allocated.
+    /// </remarks>
     public static void Validate(ModelDocument document, int sceneIndex, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -45,8 +56,10 @@ public static class NativeSceneMaterialAdmission
                     if (primitive.MaterialIndex is { } materialIndex)
                         ValidateMaterial(document.Materials[materialIndex], materialIndex);
                 }
+
             foreach (var child in node.Children) pending.Push(child);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -54,11 +67,16 @@ public static class NativeSceneMaterialAdmission
     /// <param name="pose">Validated source and selected instances; no published pose is required.</param>
     /// <param name="cancellationToken">Cancellation checked before admission and for each selected draw.</param>
     /// <exception cref="ArgumentNullException">The pose is null.</exception>
-    /// <exception cref="NotSupportedException">A selected draw requires source preparation, unimplemented shading or per-face skin-culling analysis.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     A selected draw requires source preparation, unimplemented shading or per-face
+    ///     skin-culling analysis.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Admission is canceled.</exception>
-    /// <remarks>Only selected materials are inspected. Unreferenced materials and materials used solely
-    /// by another scene do not prevent preparation. Time is linear in selected draws; auxiliary space
-    /// is constant on success. The failure message allocates space proportional to its material label.</remarks>
+    /// <remarks>
+    ///     Only selected materials are inspected. Unreferenced materials and materials used solely
+    ///     by another scene do not prevent preparation. Time is linear in selected draws; auxiliary space
+    ///     is constant on success. The failure message allocates space proportional to its material label.
+    /// </remarks>
     public static void Validate(ScenePoseWorkspace pose, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(pose);
@@ -73,6 +91,7 @@ public static class NativeSceneMaterialAdmission
             if (primitive.MaterialIndex is not { } materialIndex) continue;
             ValidateMaterial(document.Materials[materialIndex], materialIndex);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -80,7 +99,8 @@ public static class NativeSceneMaterialAdmission
     /// <param name="document">Exact validated source document.</param>
     /// <param name="sceneIndex">Selected root domain, including inherited sky presentation.</param>
     /// <param name="cancellationToken">Cancellation observed per visited node.</param>
-    private static void ValidateSkyTransmission(ModelDocument document, int sceneIndex, CancellationToken cancellationToken)
+    private static void ValidateSkyTransmission(ModelDocument document, int sceneIndex,
+        CancellationToken cancellationToken)
     {
         if (!document.Nodes.Any(static node => node.Presentation?.IsSky == true) ||
             !document.Materials.Any(static material => material.TransmissionFactor > 0)) return;
@@ -94,7 +114,8 @@ public static class NativeSceneMaterialAdmission
             if (sky && node.MeshIndex is { } mesh)
                 foreach (var primitive in document.Meshes[mesh].Primitives)
                     if (primitive.MaterialIndex is { } material && document.Materials[material].TransmissionFactor > 0)
-                        throw new NotSupportedException($"Native sky node {item.Node} requires an opaque scene before surface transmission.");
+                        throw new NotSupportedException(
+                            $"Native sky node {item.Node} requires an opaque scene before surface transmission.");
             foreach (var child in node.Children) pending.Push((child, sky));
         }
     }
@@ -104,14 +125,18 @@ public static class NativeSceneMaterialAdmission
     /// <param name="skinned">Whether this selected draw deforms through joint transforms.</param>
     /// <param name="primitive">The original triangle draw and optional material controlling whether either side is culled.</param>
     /// <param name="nodeIndex">The original node used in the unsupported-capability diagnostic.</param>
-    /// <remarks>A two-sided material draws both sides, so this culling declaration does not require per-face
-    /// orientation compensation. Material and normal capabilities still pass through their ordinary admission.</remarks>
-    private static void ValidateReflectionCulling(ModelDocument document, bool skinned, ScenePrimitive primitive, int nodeIndex)
+    /// <remarks>
+    ///     A two-sided material draws both sides, so this culling declaration does not require per-face
+    ///     orientation compensation. Material and normal capabilities still pass through their ordinary admission.
+    /// </remarks>
+    private static void ValidateReflectionCulling(ModelDocument document, bool skinned, ScenePrimitive primitive,
+        int nodeIndex)
     {
         var doubleSided = primitive.MaterialIndex is { } materialIndex && document.Materials[materialIndex].DoubleSided;
         if (primitive.Indices.Count != 0 && skinned && !doubleSided &&
             document.ReflectedFaces?.Rule == SceneReflectedFaceRule.AuthoredFront)
-            throw new NotSupportedException($"Native scene node {nodeIndex} declares authored-front reflection culling for skinned geometry. " +
+            throw new NotSupportedException(
+                $"Native scene node {nodeIndex} declares authored-front reflection culling for skinned geometry. " +
                 "Per-triangle orientation through joint deformation is not implemented.");
     }
 
@@ -139,27 +164,32 @@ public static class NativeSceneMaterialAdmission
     {
         if (material.LightingModel is not (SceneLightingModel.Lambert or SceneLightingModel.MetallicRoughness))
             return "source lighting-model lowering";
-        if (material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != System.Numerics.Vector3.Zero ||
-                material.EmissiveStrength != 1f || material.SpecularColorFactor != System.Numerics.Vector3.One ||
-                material.IndexOfRefraction != 1.5f || material.TransmissionFactor != 0))
+        if (material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero ||
+                               material.EmissiveStrength != 1f || material.SpecularColorFactor != Vector3.One ||
+                               material.IndexOfRefraction != 1.5f || material.TransmissionFactor != 0))
             return "lighting inputs that the unlit shader cannot consume";
         if (material.LightingModel == SceneLightingModel.Lambert)
         {
             if (material.TransmissionFactor != 0 || material.TransmissionTexture is not null)
                 return "surface transmission in the Lambert profile";
-            if (material.MetallicRoughnessTexture is not null) return "metallic-roughness texture mapping in the Lambert profile";
+            if (material.MetallicRoughnessTexture is not null)
+                return "metallic-roughness texture mapping in the Lambert profile";
             if (material.SpecularTexture is not null) return "specular texture mapping in the Lambert profile";
-            if (material.SpecularColorTexture is not null) return "specular color texture mapping in the Lambert profile";
+            if (material.SpecularColorTexture is not null)
+                return "specular color texture mapping in the Lambert profile";
             if (!material.Unlit)
             {
-                if (material.IndexOfRefraction != 1.5f) return "index of refraction lighting (IndexOfRefraction) in the Lambert profile";
+                if (material.IndexOfRefraction != 1.5f)
+                    return "index of refraction lighting (IndexOfRefraction) in the Lambert profile";
                 if (material.MetallicFactor != 0f) return "metallic lighting (MetallicFactor) in the Lambert profile";
-                if (material.RoughnessFactor != 1f) return "roughness-dependent lighting (RoughnessFactor) in the Lambert profile";
+                if (material.RoughnessFactor != 1f)
+                    return "roughness-dependent lighting (RoughnessFactor) in the Lambert profile";
                 if (material.SpecularFactor != 1f) return "specular lighting (SpecularFactor) in the Lambert profile";
-                if (material.SpecularColorFactor != System.Numerics.Vector3.One)
+                if (material.SpecularColorFactor != Vector3.One)
                     return "specular color lighting (SpecularColorFactor) in the Lambert profile";
             }
         }
+
         return null;
     }
 }

@@ -7,7 +7,10 @@ namespace Slfx77.Multitool.Media.Models;
 /// <summary>Composes geometry and explicit primary-color lowering without losing the source stream's identity.</summary>
 internal static class ModelGltfPrimitives
 {
-    /// <summary>Combines geometry measurements and color-storage admission without allocating derived geometry or color arrays.</summary>
+    /// <summary>
+    ///     Combines geometry measurements and color-storage admission without allocating derived geometry or color
+    ///     arrays.
+    /// </summary>
     /// <param name="source">The structurally validated immutable source primitive.</param>
     /// <param name="primitiveTarget">The exact mesh and primitive indices in the original document.</param>
     /// <param name="outputMetersPerUnit">The positive finite output position multiplier, including requested scale.</param>
@@ -17,8 +20,10 @@ internal static class ModelGltfPrimitives
     /// <exception cref="InvalidDataException">The source geometry cannot be analyzed safely.</exception>
     /// <exception cref="OperationCanceledException">Planning is canceled.</exception>
     internal static IReadOnlyList<ModelFidelityRow> Plan(ScenePrimitive source, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, CancellationToken cancellationToken = default) =>
-        PlanDetailed(source, primitiveTarget, outputMetersPerUnit, cancellationToken).Fidelity;
+        double outputMetersPerUnit, CancellationToken cancellationToken = default)
+    {
+        return PlanDetailed(source, primitiveTarget, outputMetersPerUnit, cancellationToken).Fidelity;
+    }
 
     /// <summary>Combines typed geometry and selected-color admission before image preparation can begin.</summary>
     /// <param name="source">The immutable, structurally validated source primitive.</param>
@@ -29,8 +34,10 @@ internal static class ModelGltfPrimitives
     /// <exception cref="ArgumentException">The source, target, or scale is invalid.</exception>
     /// <exception cref="InvalidDataException">The source geometry cannot be analyzed safely.</exception>
     internal static ModelGltfPrimitivePlan PlanDetailed(ScenePrimitive source, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, CancellationToken cancellationToken = default) =>
-        PlanDetailed(source, primitiveTarget, outputMetersPerUnit, false, cancellationToken);
+        double outputMetersPerUnit, CancellationToken cancellationToken = default)
+    {
+        return PlanDetailed(source, primitiveTarget, outputMetersPerUnit, false, cancellationToken);
+    }
 
     /// <summary>Composes color and geometry conversion with the exact material's output-winding policy.</summary>
     /// <param name="source">The retained immutable source primitive.</param>
@@ -40,20 +47,25 @@ internal static class ModelGltfPrimitives
     /// <param name="cancellationToken">Cancellation during every source scan and any output construction.</param>
     /// <returns>Combined geometry and color evidence using the same source identities.</returns>
     internal static ModelGltfPrimitivePlan PlanDetailed(ScenePrimitive source, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, bool reverseWinding, CancellationToken cancellationToken) =>
-        PlanDetailed(source, primitiveTarget, outputMetersPerUnit, reverseWinding, null, cancellationToken);
+        double outputMetersPerUnit, bool reverseWinding, CancellationToken cancellationToken)
+    {
+        return PlanDetailed(source, primitiveTarget, outputMetersPerUnit, reverseWinding, null, cancellationToken);
+    }
 
     /// <summary>Composes color and geometry conversion with the primitive's measured signed-lane displacement.</summary>
     /// <param name="source">The retained immutable source primitive.</param>
     /// <param name="primitiveTarget">Its original indexed identity.</param>
     /// <param name="outputMetersPerUnit">The positive finite output position multiplier.</param>
     /// <param name="reverseWinding">Whether missing normals must follow reversed output triangles.</param>
-    /// <param name="signedLanes">The document-level measurement of this primitive's signed-lane lowering
-    /// (<see cref="ModelGltfSignedLanes.Measure"/>), or null when none was made.</param>
+    /// <param name="signedLanes">
+    ///     The document-level measurement of this primitive's signed-lane lowering
+    ///     (<see cref="ModelGltfSignedLanes.Measure" />), or null when none was made.
+    /// </param>
     /// <param name="cancellationToken">Cancellation during every source scan.</param>
     /// <returns>Combined geometry and color evidence using the same source identities.</returns>
     internal static ModelGltfPrimitivePlan PlanDetailed(ScenePrimitive source, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, bool reverseWinding, SceneSkinLaneEvidence? signedLanes, CancellationToken cancellationToken)
+        double outputMetersPerUnit, bool reverseWinding, SceneSkinLaneEvidence? signedLanes,
+        CancellationToken cancellationToken)
     {
         ValidateInputs(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
         var colors = ModelGltfVertexColors.Plan(source, primitiveTarget.Index!.Value,
@@ -66,7 +78,8 @@ internal static class ModelGltfPrimitives
             var colorLimitation = $"Primary vertex-color conversion is unavailable ({colors.LimitationCode}).";
             limitation = limitation is null ? colorLimitation : limitation + " " + colorLimitation;
         }
-        return new(Combine(geometry.Fidelity, colors.Fidelity, cancellationToken), limitation);
+
+        return new ModelGltfPrimitivePlan(Combine(geometry.Fidelity, colors.Fidelity, cancellationToken), limitation);
     }
 
     /// <summary>Consumes selected colors from the original source and composes them into separately lowered geometry.</summary>
@@ -79,12 +92,16 @@ internal static class ModelGltfPrimitives
     /// <exception cref="NotSupportedException">An explicitly selected primary color stream cannot be interpreted.</exception>
     /// <exception cref="InvalidDataException">Safe geometry cannot be produced or lowerers disagree about the vertex domain.</exception>
     /// <exception cref="OperationCanceledException">Conversion is canceled; no partially composed primitive is returned.</exception>
-    /// <remarks>Color interpretation runs before source declarations are cleared in the derived geometry. Unknown
-    /// primary colors never fall back to legacy vertex placeholders. Material-dependent shading remains pending,
-    /// and the existing scene builder still performs full strict document and material validation.</remarks>
+    /// <remarks>
+    ///     Color interpretation runs before source declarations are cleared in the derived geometry. Unknown
+    ///     primary colors never fall back to legacy vertex placeholders. Material-dependent shading remains pending,
+    ///     and the existing scene builder still performs full strict document and material validation.
+    /// </remarks>
     internal static ModelGltfPrimitiveResult Apply(ScenePrimitive source, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, CancellationToken cancellationToken = default) =>
-        Apply(source, primitiveTarget, outputMetersPerUnit, false, cancellationToken);
+        double outputMetersPerUnit, CancellationToken cancellationToken = default)
+    {
+        return Apply(source, primitiveTarget, outputMetersPerUnit, false, cancellationToken);
+    }
 
     /// <summary>Composes color and geometry conversion with the exact material's output-winding policy.</summary>
     /// <param name="source">The retained immutable source primitive.</param>
@@ -94,8 +111,10 @@ internal static class ModelGltfPrimitives
     /// <param name="cancellationToken">Cancellation during every source scan and any output construction.</param>
     /// <returns>Combined geometry and color evidence using the same source identities.</returns>
     internal static ModelGltfPrimitiveResult Apply(ScenePrimitive source, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, bool reverseWinding, CancellationToken cancellationToken) =>
-        Apply(source, primitiveTarget, outputMetersPerUnit, reverseWinding, null, cancellationToken);
+        double outputMetersPerUnit, bool reverseWinding, CancellationToken cancellationToken)
+    {
+        return Apply(source, primitiveTarget, outputMetersPerUnit, reverseWinding, null, cancellationToken);
+    }
 
     /// <summary>Composes color and geometry conversion with the primitive's measured signed-lane displacement.</summary>
     /// <param name="source">The retained immutable source primitive.</param>
@@ -106,17 +125,19 @@ internal static class ModelGltfPrimitives
     /// <param name="cancellationToken">Cancellation during every source scan and any output construction.</param>
     /// <returns>Combined geometry and color evidence using the same source identities.</returns>
     internal static ModelGltfPrimitiveResult Apply(ScenePrimitive source, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, bool reverseWinding, SceneSkinLaneEvidence? signedLanes, CancellationToken cancellationToken)
+        double outputMetersPerUnit, bool reverseWinding, SceneSkinLaneEvidence? signedLanes,
+        CancellationToken cancellationToken)
     {
         ValidateInputs(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
         var colors = ModelGltfVertexColors.Apply(source, primitiveTarget.Index!.Value,
             primitiveTarget.PrimitiveIndex!.Value, cancellationToken);
         if (!colors.IsSupported)
-            throw new NotSupportedException($"Primary vertex-color conversion is unavailable ({colors.LimitationCode}).");
+            throw new NotSupportedException(
+                $"Primary vertex-color conversion is unavailable ({colors.LimitationCode}).");
         var geometry = ModelGltfGeometry.Apply(source, primitiveTarget, outputMetersPerUnit,
             colors.StorageFidelity, reverseWinding, signedLanes, cancellationToken);
         var fidelity = Combine(geometry.Fidelity, colors.Fidelity, cancellationToken);
-        if (colors.Colors is null) return new(geometry.Primitive, fidelity);
+        if (colors.Colors is null) return new ModelGltfPrimitiveResult(geometry.Primitive, fidelity);
         var lowered = geometry.Primitive;
         if (colors.Colors.Count != lowered.Vertices.Count)
             throw new InvalidDataException("Geometry and primary colors disagree about the retained vertex domain.");
@@ -129,7 +150,7 @@ internal static class ModelGltfPrimitives
             Purpose = lowered.Purpose, NormalProvenance = lowered.NormalProvenance
         };
         cancellationToken.ThrowIfCancellationRequested();
-        return new(result, fidelity);
+        return new ModelGltfPrimitiveResult(result, fidelity);
     }
 
     /// <summary>Checks shared argument shape before either lowerer may inspect or allocate proportional source content.</summary>
@@ -154,8 +175,10 @@ internal static class ModelGltfPrimitives
     /// <param name="cancellationToken">Cancels copying and key validation.</param>
     /// <returns>An immutable row snapshot with geometry first and color rows last.</returns>
     private static IReadOnlyList<ModelFidelityRow> Combine(IReadOnlyList<ModelFidelityRow> geometry,
-        IReadOnlyList<ModelFidelityRow> colors, CancellationToken cancellationToken) =>
-        new ModelFidelityReport(geometry.Concat(colors), cancellationToken).Rows;
+        IReadOnlyList<ModelFidelityRow> colors, CancellationToken cancellationToken)
+    {
+        return new ModelFidelityReport(geometry.Concat(colors), cancellationToken).Rows;
+    }
 
     /// <summary>Streams color-only replacements into the primitive constructor's single owned vertex snapshot.</summary>
     /// <param name="vertices">The geometry lowerer's unchanged vertex order and non-color fields.</param>

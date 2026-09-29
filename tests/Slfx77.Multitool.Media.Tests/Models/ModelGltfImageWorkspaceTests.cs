@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using System.Numerics;
 using SixLabors.ImageSharp;
@@ -6,8 +7,8 @@ using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
-using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.Media.Images;
+using Slfx77.Multitool.Media.Models;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests;
@@ -15,7 +16,10 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks actual GLB image orchestration's selected identities, cache lifetime and aggregate byte admission.</summary>
 public sealed class ModelGltfImageWorkspaceTests
 {
-    /// <summary>Only mapped images become output; pixel preparation is cached independently and bindings preserve their other fields.</summary>
+    /// <summary>
+    ///     Only mapped images become output; pixel preparation is cached independently and bindings preserve their other
+    ///     fields.
+    /// </summary>
     [Fact]
     public void UsedImagesKeepMapOrderAndPixelCacheHasAnExplicitLifetime()
     {
@@ -36,9 +40,10 @@ public sealed class ModelGltfImageWorkspaceTests
         workspace.PrepareImages(TestContext.Current.CancellationToken);
         Assert.Equal(2, workspace.OutputImages.Count);
         Assert.Equal(rowCount, workspace.Fidelity.Count);
-        var binding = new SceneTextureBinding(2, 0) { TextureCoordinateSet = 2, Transform = SceneTextureTransform.Identity };
+        var binding = new SceneTextureBinding(2, 0)
+            { TextureCoordinateSet = 2, Transform = SceneTextureTransform.Identity };
         Assert.Equal(binding with { ImageIndex = 1 }, workspace.ImageMapRemap(binding));
-        Assert.Throws<InvalidDataException>(() => workspace.ImageMapRemap(new(0, 0)));
+        Assert.Throws<InvalidDataException>(() => workspace.ImageMapRemap(new SceneTextureBinding(0, 0)));
         Assert.Throws<InvalidDataException>(() => workspace.GetPixels(0, TestContext.Current.CancellationToken));
 
         var beforePixels = workspace.ReservedWorkingBytes;
@@ -61,11 +66,15 @@ public sealed class ModelGltfImageWorkspaceTests
         var image = Png("same", 11, 22, 33, 44);
         var plan = Plan([Unused(4096), image, new SceneImage("same", image.CopyContent())]);
         var sourceBytes = 4096L + image.ByteLength * 2L;
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ModelGltfImageWorkspace(plan, 0, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ModelGltfImageWorkspace(plan, -1, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => new ModelGltfImageWorkspace(plan, sourceBytes - 1, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new ModelGltfImageWorkspace(plan, 0, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new ModelGltfImageWorkspace(plan, -1, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new ModelGltfImageWorkspace(plan, sourceBytes - 1, TestContext.Current.CancellationToken));
 
-        var oneOutput = new ModelGltfImageWorkspace(plan, sourceBytes + 4L * image.ByteLength, TestContext.Current.CancellationToken);
+        var oneOutput = new ModelGltfImageWorkspace(plan, sourceBytes + 4L * image.ByteLength,
+            TestContext.Current.CancellationToken);
         Assert.Throws<InvalidDataException>(() => oneOutput.PrepareImages(TestContext.Current.CancellationToken));
         Assert.Single(oneOutput.OutputImages);
         Assert.Equal(sourceBytes + 4L * image.ByteLength, oneOutput.ReservedWorkingBytes);
@@ -83,16 +92,20 @@ public sealed class ModelGltfImageWorkspaceTests
         oneDecode.ReleasePixels();
     }
 
-    /// <summary>A planned normal rewrite appends encoded output, preserves both inputs and resolves exactly the material plan's keys.</summary>
+    /// <summary>
+    ///     A planned normal rewrite appends encoded output, preserves both inputs and resolves exactly the material
+    ///     plan's keys.
+    /// </summary>
     [Fact]
     public async Task PreparedNormalAppendsOneOutputWithFixedResolvedKeys()
     {
         var normal = Png("normal-name", 11, 22, 33, 44);
         var scalar = Png("scalar", 99, 1, 2, 3);
-        var plan = Plan([Unused(4096), normal, scalar], companion: true);
+        var plan = Plan([Unused(4096), normal, scalar], true);
         var workspace = new ModelGltfImageWorkspace(plan, 128L * 1024 * 1024, TestContext.Current.CancellationToken);
-        var normalPlan = ModelGltfNormalMaps.Plan(0, new(1, 0),
-            new SceneNormalGreenConvention(SceneNormalGreen.Down, SceneValueProvenance.Authored), new(2, 0),
+        var normalPlan = ModelGltfNormalMaps.Plan(0, new SceneTextureBinding(1, 0),
+            new SceneNormalGreenConvention(SceneNormalGreen.Down, SceneValueProvenance.Authored),
+            new SceneTextureBinding(2, 0),
             SceneTextureChannel.Red, TestContext.Current.CancellationToken);
 
         var prepared = workspace.AddPreparedNormal(normalPlan, TestContext.Current.CancellationToken);
@@ -105,14 +118,18 @@ public sealed class ModelGltfImageWorkspaceTests
         Assert.All(prepared.Fidelity, row => Assert.NotNull(row.Outcome));
         Assert.Equal(normal.CopyContent(), workspace.OutputImages[0].CopyContent());
         Assert.Equal(scalar.CopyContent(), workspace.OutputImages[1].CopyContent());
-        using var stream = new MemoryStream(workspace.OutputImages[2].CopyContent(), writable: false);
+        using var stream = new MemoryStream(workspace.OutputImages[2].CopyContent(), false);
         using var decoded = await Image.LoadAsync<Rgba32>(stream, TestContext.Current.CancellationToken);
         Assert.Equal(new Rgba32(11, 233, 33, 99), decoded[0, 0]);
-        Assert.Equal(new byte[] { 11, 22, 33, 44 }, workspace.GetPixels(1, TestContext.Current.CancellationToken)!.Pixels.ToArray());
+        Assert.Equal(new byte[] { 11, 22, 33, 44 },
+            workspace.GetPixels(1, TestContext.Current.CancellationToken)!.Pixels.ToArray());
         workspace.ReleasePixels();
     }
 
-    /// <summary>Only the DDS sampled by declared sRGB colors retains first-pass pixels, so subsequent shading does not decode again.</summary>
+    /// <summary>
+    ///     Only the DDS sampled by declared sRGB colors retains first-pass pixels, so subsequent shading does not decode
+    ///     again.
+    /// </summary>
     [Fact]
     public void FirstDdsConversionSeedsOnlyTheDemandedPixelCache()
     {
@@ -131,7 +148,8 @@ public sealed class ModelGltfImageWorkspaceTests
         workspace.ReleasePixels();
         Assert.Equal(workspace.RetainedSourceBytes + encoded, workspace.ReservedWorkingBytes);
 
-        var copiedOnly = ModelGltfImages.Apply(plan.Images[1], plan.Images[1].RequiredWorkingBytes, TestContext.Current.CancellationToken);
+        var copiedOnly = ModelGltfImages.Apply(plan.Images[1], plan.Images[1].RequiredWorkingBytes,
+            TestContext.Current.CancellationToken);
         Assert.Null(copiedOnly.PreparedPixels);
     }
 
@@ -148,17 +166,22 @@ public sealed class ModelGltfImageWorkspaceTests
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         ];
-        var material = new SceneMaterial("sampled", Vector4.One, new(2, 0), unlit: false)
-            { NormalTexture = new(1, 0), SpecularTexture = companion ? new SceneTextureBinding(2, 0) : null };
-        var primitive = new ScenePrimitive("triangle", vertices, [0, 1, 2], materialIndex: 0)
+        var material = new SceneMaterial("sampled", Vector4.One, new SceneTextureBinding(2, 0), unlit: false)
         {
-            Attributes = srgbColors ? new[]
-            {
-                new SceneAttributeStream("source-color", "COLOR", SceneAttributeDomain.Vertex,
-                    SceneAttributeComponentType.UInt8, 4, 3,
-                    new byte[] { 255, 128, 64, 255, 255, 128, 64, 255, 255, 128, 64, 255 },
-                    normalized: true, colorSpace: SceneColorSpace.Srgb)
-            } : Array.Empty<SceneAttributeStream>(),
+            NormalTexture = new SceneTextureBinding(1, 0),
+            SpecularTexture = companion ? new SceneTextureBinding(2, 0) : null
+        };
+        var primitive = new ScenePrimitive("triangle", vertices, [0, 1, 2], 0)
+        {
+            Attributes = srgbColors
+                ? new[]
+                {
+                    new SceneAttributeStream("source-color", "COLOR", SceneAttributeDomain.Vertex,
+                        SceneAttributeComponentType.UInt8, 4, 3,
+                        new byte[] { 255, 128, 64, 255, 255, 128, 64, 255, 255, 128, 64, 255 },
+                        true, SceneColorSpace.Srgb)
+                }
+                : Array.Empty<SceneAttributeStream>(),
             PrimaryColorAttributeIndex = srgbColors ? 0 : null
         };
         var document = new ModelDocument("fixture", "images", [new SceneDefinition("scene", [0])],
@@ -174,8 +197,11 @@ public sealed class ModelGltfImageWorkspaceTests
     /// <summary>Retains unsupported source bytes without asking draw selection to decode or export the unused image.</summary>
     /// <param name="bytes">The exact retained unused-payload size.</param>
     /// <returns>An owned source-form image whose format is deliberately unavailable to the PNG pipeline.</returns>
-    private static SceneImage Unused(int bytes) => new("unused", new SceneImageSource("fixture.native",
-        new SceneTextureDescriptor(), new SceneImagePayload("fixture.native", new byte[bytes])));
+    private static SceneImage Unused(int bytes)
+    {
+        return new SceneImage("unused", new SceneImageSource("fixture.native",
+            new SceneTextureDescriptor(), new SceneImagePayload("fixture.native", new byte[bytes])));
+    }
 
     /// <summary>Builds one legacy DXT1 block whose visible pixels are constant red without implicit normal interpretation.</summary>
     /// <param name="name">The original image label.</param>
@@ -193,7 +219,8 @@ public sealed class ModelGltfImageWorkspaceTests
         "DXT1"u8.CopyTo(bytes.AsSpan(84));
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(108), 0x1000);
         BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(128), 0xF800);
-        return new(name, new SceneImageSource("DDS", new SceneTextureDescriptor(4, 4), new SceneImagePayload("DDS", bytes)));
+        return new SceneImage(name,
+            new SceneImageSource("DDS", new SceneTextureDescriptor(4, 4), new SceneImagePayload("DDS", bytes)));
     }
 
     /// <summary>Creates one owned source PNG with distinct raw color and alpha values.</summary>
@@ -203,6 +230,10 @@ public sealed class ModelGltfImageWorkspaceTests
     /// <param name="blue">The blue byte.</param>
     /// <param name="alpha">The straight alpha byte.</param>
     /// <returns>An independently owned one-pixel PNG scene image.</returns>
-    private static SceneImage Png(string name, byte red, byte green, byte blue, byte alpha) => new(name,
-        PngExporter.Encode(new DecodedImage(1, 1, new byte[] { red, green, blue, alpha }), TestContext.Current.CancellationToken));
+    private static SceneImage Png(string name, byte red, byte green, byte blue, byte alpha)
+    {
+        return new SceneImage(name,
+            PngExporter.Encode(new DecodedImage(1, 1, new[] { red, green, blue, alpha }),
+                TestContext.Current.CancellationToken));
+    }
 }

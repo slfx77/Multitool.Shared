@@ -15,7 +15,8 @@ internal static class GlbTransformBasisReader
     /// <exception cref="NotSupportedException">A basis declares unknown semantics.</exception>
     internal static IReadOnlyList<SceneTransformBasis> Read(JsonElement clip, GlbImportContext context)
     {
-        if (!clip.TryGetProperty("bases", out var entries) || entries.ValueKind != JsonValueKind.Array || entries.GetArrayLength() == 0)
+        if (!clip.TryGetProperty("bases", out var entries) || entries.ValueKind != JsonValueKind.Array ||
+            entries.GetArrayLength() == 0)
             throw new InvalidDataException("Native transform basis metadata requires a nonempty bases array.");
         context.Budget.Add(checked(entries.GetArrayLength() * 160L));
         var result = new SceneTransformBasis[entries.GetArrayLength()];
@@ -25,20 +26,23 @@ internal static class GlbTransformBasisReader
         {
             context.Check();
             var entry = entries[index];
-            if (entry.ValueKind != JsonValueKind.Object) throw new InvalidDataException("A native transform basis must be an object.");
+            if (entry.ValueKind != JsonValueKind.Object)
+                throw new InvalidDataException("A native transform basis must be an object.");
             foreach (var field in entry.EnumerateObject())
                 if (field.Name is not ("node" or "postTransform"))
                     throw new NotSupportedException($"Native transform basis field '{field.Name}' is not supported.");
             if (!entry.TryGetProperty("node", out var nodeValue) || nodeValue.ValueKind != JsonValueKind.Number ||
                 !nodeValue.TryGetInt32(out var node) || node < 0 || nodes.ValueKind != JsonValueKind.Array ||
                 node >= nodes.GetArrayLength() || !seen.Add(node))
-                throw new InvalidDataException("A native transform basis has a missing, invalid or duplicate target node.");
+                throw new InvalidDataException(
+                    "A native transform basis has a missing, invalid or duplicate target node.");
             if (nodes[node].TryGetProperty("matrix", out _))
                 throw new InvalidDataException("A native transform basis requires a TRS-authored target node.");
             if (!entry.TryGetProperty("postTransform", out var matrix))
                 throw new InvalidDataException("A native transform basis requires its postTransform matrix.");
             result[index] = new SceneTransformBasis(node, Matrix(matrix));
         }
+
         return result;
     }
 
@@ -53,13 +57,17 @@ internal static class GlbTransformBasisReader
         Span<float> values = stackalloc float[16];
         for (var index = 0; index < values.Length; index++)
         {
-            if (array[index].ValueKind != JsonValueKind.Number || !array[index].TryGetSingle(out var value) || !float.IsFinite(value))
+            if (array[index].ValueKind != JsonValueKind.Number || !array[index].TryGetSingle(out var value) ||
+                !float.IsFinite(value))
                 throw new InvalidDataException("A native transform basis requires finite numeric matrix components.");
             values[index] = value;
         }
-        var matrix = new Matrix4x4(values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7],
+
+        var matrix = new Matrix4x4(values[0], values[1], values[2], values[3], values[4], values[5], values[6],
+            values[7],
             values[8], values[9], values[10], values[11], values[12], values[13], values[14], values[15]);
-        if (!SceneAffineTransform.IsFiniteAffine(matrix)) throw new InvalidDataException("A native transform basis must be exactly affine.");
+        if (!SceneAffineTransform.IsFiniteAffine(matrix))
+            throw new InvalidDataException("A native transform basis must be exactly affine.");
         return matrix;
     }
 }

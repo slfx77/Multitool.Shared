@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>The Blender writer's plan: the shared document-bound report plus the typed recipe admission produced.</summary>
-/// <remarks>No row of a cut-1a plan is pending: no feature class depends on decoded pixels or on the located
-/// Blender version, so <see cref="BlendAdmission.Resolve"/> returns the planned report unchanged.</remarks>
+/// <remarks>
+///     No row of a cut-1a plan is pending: no feature class depends on decoded pixels or on the located
+///     Blender version, so <see cref="BlendAdmission.Resolve" /> returns the planned report unchanged.
+/// </remarks>
 internal sealed class BlendWritePlan : ModelWritePlan
 {
     /// <summary>Retains the analyzed objects, the report and the recipe after the shared target and layer checks.</summary>

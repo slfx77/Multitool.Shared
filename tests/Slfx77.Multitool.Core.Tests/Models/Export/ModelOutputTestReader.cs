@@ -7,14 +7,19 @@ internal sealed class ModelOutputTestReader : IModelSourceReader
 {
     /// <summary>Creates an independently registered content recognizer.</summary>
     /// <param name="formatId">The application-qualified format identity.</param>
-    internal ModelOutputTestReader(string formatId = "fixture.model") => FormatId = formatId;
+    internal ModelOutputTestReader(string formatId = "fixture.model")
+    {
+        FormatId = formatId;
+    }
+
+    /// <summary>The number of bounded recognition calls.</summary>
+    internal int ProbeCalls { get; private set; }
+
+    /// <summary>The number of prohibited full-read calls.</summary>
+    internal int ReadCalls { get; private set; }
 
     /// <summary>The stable registry identity.</summary>
     public string FormatId { get; }
-    /// <summary>The number of bounded recognition calls.</summary>
-    internal int ProbeCalls { get; private set; }
-    /// <summary>The number of prohibited full-read calls.</summary>
-    internal int ReadCalls { get; private set; }
 
     /// <summary>Recognizes supported and unsupported content without consulting suffixes.</summary>
     /// <param name="candidate">The bounded owned content prefix.</param>
@@ -23,10 +28,10 @@ internal sealed class ModelOutputTestReader : IModelSourceReader
     {
         ProbeCalls++;
         if (candidate.Content.StartsWith("MDL1"u8))
-            return new(ModelProbeKind.Supported, ModelProbeConfidence.Confirmed,
+            return new ModelProbeResult(ModelProbeKind.Supported, ModelProbeConfidence.Confirmed,
                 new ModelProbeEvidence(0, 4, "MDL1 content signature"));
         if (candidate.Content.StartsWith("UNS1"u8))
-            return new(ModelProbeKind.Unsupported, ModelProbeConfidence.Confirmed,
+            return new ModelProbeResult(ModelProbeKind.Unsupported, ModelProbeConfidence.Confirmed,
                 new ModelProbeEvidence(0, 4, "UNS1 content signature"), "Revision UNS1 is unsupported.");
         return ModelProbeResult.NotAModel;
     }

@@ -1,5 +1,5 @@
-using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Maps;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -8,7 +8,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <remarks>This value owns no source session, source lease, camera or native resource.</remarks>
 public sealed class NativeScenePresentation
 {
-    private SceneAnimationTimeline? _animationTimeline;
+    private readonly SceneAnimationTimeline? _animationTimeline;
+
     /// <summary>Retains the exact normalized scene and explicit initial-camera policy after adapter admission.</summary>
     /// <param name="document">Owned immutable normalized scene data.</param>
     /// <param name="bounds">Bounds measured from this document's selected scene.</param>
@@ -46,12 +47,16 @@ public sealed class NativeScenePresentation
 
     /// <summary>The exact scene consumed by the existing native input factory.</summary>
     public ModelDocument Document { get; }
+
     /// <summary>The admitted scene ordinal; labels and shared node identities do not select roots.</summary>
     public int SceneIndex { get; }
+
     /// <summary>The scene bounds in explicit adapter-normalized world units.</summary>
     public Bounds3 Bounds { get; }
+
     /// <summary>The uninterpreted adapter identity compared by reference, never by display name.</summary>
     public object Identity { get; }
+
     /// <summary>The borrowed initial framing policy; preserved cameras do not invoke it.</summary>
     public Func<Bounds3, float, CameraNavigationState> FrameCamera { get; }
 
@@ -64,31 +69,40 @@ public sealed class NativeScenePresentation
         init
         {
             if (value is not null && !ReferenceEquals(value.Document, Document))
-                throw new ArgumentException("The animation timeline belongs to another presentation document.", nameof(value));
+                throw new ArgumentException("The animation timeline belongs to another presentation document.",
+                    nameof(value));
             _animationTimeline = value;
         }
     }
 
     /// <summary>Formats a reproducible command using this exact source's captured options and the current render state.</summary>
-    /// <remarks>The callback is synchronous and borrows no additional source owner. Null hides command copying.
-    /// The presenter revokes it with this presentation; producers must capture immutable source options.</remarks>
+    /// <remarks>
+    ///     The callback is synchronous and borrows no additional source owner. Null hides command copying.
+    ///     The presenter revokes it with this presentation; producers must capture immutable source options.
+    /// </remarks>
     public Func<SceneCaptureState, string>? CreateCaptureCommand { get; init; }
 
     /// <summary>Enables a derived geometry map in this exact world's explicit ground-plane coordinates.</summary>
-    /// <remarks>Null omits map mode. The adapter supplies units, axes and world/cell identity;
-    /// Shared projects the adopted scene and retains its actual inspection domain.</remarks>
+    /// <remarks>
+    ///     Null omits map mode. The adapter supplies units, axes and world/cell identity;
+    ///     Shared projects the adopted scene and retains its actual inspection domain.
+    /// </remarks>
     public MapCoordinateSpace? MapCoordinates { get; init; }
 
     /// <summary>Opts into continuous walls and slope-filtered floors from the current visual geometry.</summary>
-    /// <remarks>False preserves the existing ground/ceiling-only policy. The generic presenter uses
-    /// Bethesda's 24-to-112 radius/eye-height and 0.05-to-112 contact-offset proportions, scaled once
-    /// to its actual camera height. This is a visual navigation aid, not authored game collision.</remarks>
+    /// <remarks>
+    ///     False preserves the existing ground/ceiling-only policy. The generic presenter uses
+    ///     Bethesda's 24-to-112 radius/eye-height and 0.05-to-112 contact-offset proportions, scaled once
+    ///     to its actual camera height. This is a visual navigation aid, not authored game collision.
+    /// </remarks>
     public bool ResolveVisualWalls { get; init; }
 
     /// <summary>Optionally admits and measures another scene from this same retained document.</summary>
-    /// <remarks>The callback borrows normalized arrays and must honor cancellation. It returns the requested
-    /// ordinal with the same document and adapter identity, preserving capture and other applicable options.
-    /// Throw a descriptive exception for unsupported or empty scenes. Null hides the selector. The presenter
-    /// owns request cancellation and retirement; the callback must not replace a source or operate the viewport.</remarks>
+    /// <remarks>
+    ///     The callback borrows normalized arrays and must honor cancellation. It returns the requested
+    ///     ordinal with the same document and adapter identity, preserving capture and other applicable options.
+    ///     Throw a descriptive exception for unsupported or empty scenes. Null hides the selector. The presenter
+    ///     owns request cancellation and retirement; the callback must not replace a source or operate the viewport.
+    /// </remarks>
     public Func<int, CancellationToken, Task<NativeScenePresentation>>? PrepareSceneAsync { get; init; }
 }

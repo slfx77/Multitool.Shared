@@ -12,8 +12,10 @@ public sealed class ModelSourceMatch
 
     /// <summary>The registration whose reader recognized the content.</summary>
     public ModelSourceRegistration Registration { get; }
+
     /// <summary>The exact registered format identity.</summary>
     public string FormatId => Registration.FormatId;
+
     /// <summary>The recognized outcome, confidence, byte evidence and fixed reason.</summary>
     public ModelProbeResult Result { get; }
 }

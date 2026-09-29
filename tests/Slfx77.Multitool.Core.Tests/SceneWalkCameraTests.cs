@@ -23,7 +23,7 @@ public sealed class SceneWalkCameraTests
         var body = new SceneWalkBody(2 * scale, 0.5f * scale, 0.5f * scale, 0.2f * scale, 0.001f * scale);
         var collision = new SceneWalkTestCollision(pose, body, 100 * scale, token);
         var camera = Camera(new Vector3(-2, 2, 0) * scale, scale);
-        var options = new CameraMotionOptions(Vector3.UnitY, unitScale: scale, walkSpeed: 40,
+        var options = new CameraMotionOptions(Vector3.UnitY, scale, walkSpeed: 40,
             eyeHeight: 2, ceilingHeadroom: 0.2f, stepSettleTolerance: 0.001f);
         var motion = CameraMotion.Create(options, CameraMotionMode.Walk, collision);
         var result = CameraMotion.Advance(camera, motion, default, 0, collision, token);
@@ -62,7 +62,8 @@ public sealed class SceneWalkCameraTests
     }
 
     /// <summary>Creates a large floor and a thin wall from literal indexed triangles, without a collision proxy.</summary>
-    /// <param name="scale">Document units per fixture unit.</param><returns>The original scene document.</returns>
+    /// <param name="scale">Document units per fixture unit.</param>
+    /// <returns>The original scene document.</returns>
     private static ModelDocument FloorAndWall(float scale)
     {
         Vector3[] positions =
@@ -70,15 +71,20 @@ public sealed class SceneWalkCameraTests
             new(-100, 0, -100), new(100, 0, -100), new(100, 0, 100), new(-100, 0, 100),
             new(0, 0, -100), new(0, 20, -100), new(0, 20, 100), new(0, 0, 100)
         ];
-        return Scene([new ScenePrimitive("surfaces", positions.Select(position => Vertex(position * scale)),
-            [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7])]);
+        return Scene([
+            new ScenePrimitive("surfaces", positions.Select(position => Vertex(position * scale)),
+                [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7])
+        ]);
     }
 
     /// <summary>Creates a camera facing the literal wall with a retained perspective lens.</summary>
-    /// <param name="eye">Initial world eye.</param><param name="scale">Explicit fixture unit scale.</param>
+    /// <param name="eye">Initial world eye.</param>
+    /// <param name="scale">Explicit fixture unit scale.</param>
     /// <returns>The immutable camera before walking.</returns>
-    private static CameraNavigationState Camera(Vector3 eye, float scale) =>
-        new(eye, eye + Vector3.UnitX * (10 * scale), Vector3.UnitY,
+    private static CameraNavigationState Camera(Vector3 eye, float scale)
+    {
+        return new CameraNavigationState(eye, eye + Vector3.UnitX * (10 * scale), Vector3.UnitY,
             CameraLens.Perspective(1, 0.01f * scale, 1000 * scale),
             new CameraNavigationLimits(0.001 * scale, 1000 * scale, 0.001f * scale, 1000 * scale));
+    }
 }

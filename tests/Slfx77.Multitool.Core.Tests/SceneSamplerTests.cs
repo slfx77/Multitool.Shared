@@ -34,7 +34,8 @@ public sealed class SceneSamplerTests
     public void ValidMinificationAndMagnificationCombinationsRemainIndependent(
         SceneTextureFilter minification, bool usesMipmaps)
     {
-        SceneTextureFilter[] magnifications = [SceneTextureFilter.Automatic, SceneTextureFilter.Nearest, SceneTextureFilter.Linear];
+        SceneTextureFilter[] magnifications =
+            [SceneTextureFilter.Automatic, SceneTextureFilter.Nearest, SceneTextureFilter.Linear];
         foreach (var magnification in magnifications)
         {
             var sampler = new SceneSampler(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.ClampToEdge,
@@ -78,5 +79,7 @@ public sealed class SceneSamplerTests
 
     /// <summary>Creates a valid empty scene so sampler validation cannot depend on a used material.</summary>
     private static ModelDocument Document(SceneSampler sampler)
-        => new("fixture", "sampler", [new("empty", [])], [], [], samplers: [sampler]);
+    {
+        return new ModelDocument("fixture", "sampler", [new SceneDefinition("empty", [])], [], [], samplers: [sampler]);
+    }
 }

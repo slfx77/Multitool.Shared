@@ -8,30 +8,32 @@ using Slfx77.Multitool.WinUI.Localization;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Presents compact native commands for the scene's existing registered camera input owner.</summary>
-/// <remarks>This control borrows input and localization; it owns no camera, movement clock, source or
-/// collision provider. Clear before source replacement and dispose before retiring its input owner.</remarks>
+/// <remarks>
+///     This control borrows input and localization; it owns no camera, movement clock, source or
+///     collision provider. Clear before source replacement and dispose before retiring its input owner.
+/// </remarks>
 public sealed class NativeSceneCameraControls : UserControl, IDisposable
 {
-    private readonly ComboBox _mode = new() { MinWidth = 86, HorizontalAlignment = HorizontalAlignment.Stretch };
-    private readonly ComboBoxItem _orbit = new() { Tag = CameraMotionMode.Orbit };
     private readonly ComboBoxItem _fly = new() { Tag = CameraMotionMode.Fly };
-    private readonly ComboBoxItem _walk = new() { Tag = CameraMotionMode.Walk };
-    private readonly DropDownButton _views = new() { MinWidth = 0 };
     private readonly Button _frame = new() { MinWidth = 0 };
-    private readonly MenuFlyout _viewMenu = new();
-    private readonly ToggleMenuFlyoutItem _perspective = new() { Tag = CameraProjection.Perspective };
-    private readonly ToggleMenuFlyoutItem _orthographic = new() { Tag = CameraProjection.Orthographic };
+    private readonly ComboBox _mode = new() { MinWidth = 86, HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly MenuFlyoutItem[] _namedViews;
+    private readonly ComboBoxItem _orbit = new() { Tag = CameraMotionMode.Orbit };
+    private readonly ToggleMenuFlyoutItem _orthographic = new() { Tag = CameraProjection.Orthographic };
+    private readonly ToggleMenuFlyoutItem _perspective = new() { Tag = CameraProjection.Perspective };
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+    private readonly MenuFlyout _viewMenu = new();
+    private readonly DropDownButton _views = new() { MinWidth = 0 };
+    private readonly ComboBoxItem _walk = new() { Tag = CameraMotionMode.Walk };
+    private bool _disposed;
+    private string? _error;
+    private long _generation;
     private NativeSceneCameraInput? _input;
     private long _inputBinding;
-    private long _generation;
-    private CancellationToken _sourceCancellation;
     private LocalizationController? _localization;
+    private CancellationToken _sourceCancellation;
     private IStringCatalog _strings = SharedStrings.Create();
-    private string? _error;
     private bool _updating;
-    private bool _disposed;
 
     /// <summary>Creates retained native menus without acquiring a source or changing any camera.</summary>
     public NativeSceneCameraControls()
@@ -41,12 +43,18 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
         commands.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         commands.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         commands.Children.Add(_mode);
-        Grid.SetColumn(_views, 1); commands.Children.Add(_views);
-        Grid.SetColumn(_frame, 2); commands.Children.Add(_frame);
+        Grid.SetColumn(_views, 1);
+        commands.Children.Add(_views);
+        Grid.SetColumn(_frame, 2);
+        commands.Children.Add(_frame);
         var panel = new StackPanel { Spacing = 8 };
-        panel.Children.Add(commands); panel.Children.Add(_status); Content = panel;
-        _mode.Items.Add(_orbit); _mode.Items.Add(_fly);
-        _viewMenu.Items.Add(_perspective); _viewMenu.Items.Add(_orthographic);
+        panel.Children.Add(commands);
+        panel.Children.Add(_status);
+        Content = panel;
+        _mode.Items.Add(_orbit);
+        _mode.Items.Add(_fly);
+        _viewMenu.Items.Add(_perspective);
+        _viewMenu.Items.Add(_orthographic);
         _viewMenu.Items.Add(new MenuFlyoutSeparator());
         _namedViews = Enum.GetValues<CameraNamedView>().Select(view => new MenuFlyoutItem { Tag = view }).ToArray();
         foreach (var item in _namedViews)
@@ -55,6 +63,7 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
             AutomationProperties.SetAutomationId(item, "SceneCamera.View." + item.Tag);
             item.Click += OnNamedView;
         }
+
         _views.Flyout = _viewMenu;
         AutomationProperties.SetAutomationId(_mode, "SceneCamera.Mode");
         AutomationProperties.SetAutomationId(_orbit, "SceneCamera.Mode.Orbit");
@@ -74,6 +83,29 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
         RefreshState();
     }
 
+    /// <summary>Detaches source and display observers while leaving the borrowed input and source alive.</summary>
+    public void Dispose()
+    {
+        VerifyAccess();
+        if (_disposed) return;
+        _disposed = true;
+        try
+        {
+            ClearBindingCore();
+        }
+        finally
+        {
+            Loaded -= OnLoaded;
+            _mode.SelectionChanged -= OnModeChanged;
+            _perspective.Click -= OnProjection;
+            _orthographic.Click -= OnProjection;
+            _frame.Click -= OnFrame;
+            foreach (var item in _namedViews) item.Click -= OnNamedView;
+            if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+            _localization = null;
+        }
+    }
+
     /// <summary>Observes an already bound camera without selecting a mode or issuing a camera command.</summary>
     /// <param name="input">The view's existing registered input owner.</param>
     /// <param name="sourceCancellation">Optional additional source lifetime checked before every command.</param>
@@ -84,14 +116,17 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
         VerifyAlive();
         ArgumentNullException.ThrowIfNull(input);
         sourceCancellation.ThrowIfCancellationRequested();
-        if (!input.IsBound) throw new InvalidOperationException("Bind the native camera before attaching its controls.");
+        if (!input.IsBound)
+            throw new InvalidOperationException("Bind the native camera before attaching its controls.");
         var inputBinding = input.BindingIdentity;
         var generation = ClearBindingCore();
         VerifyAlive();
         sourceCancellation.ThrowIfCancellationRequested();
         if (generation != _generation || !input.IsBound || input.BindingIdentity != inputBinding)
             throw new OperationCanceledException("The camera changed while its controls were binding.");
-        _input = input; _inputBinding = inputBinding; _sourceCancellation = sourceCancellation;
+        _input = input;
+        _inputBinding = inputBinding;
+        _sourceCancellation = sourceCancellation;
         input.StateChanged += OnInputChanged;
         RefreshState();
     }
@@ -109,7 +144,10 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
     {
         var generation = checked(++_generation);
         if (_input is not null) _input.StateChanged -= OnInputChanged;
-        _input = null; _inputBinding = 0; _sourceCancellation = default; _error = null;
+        _input = null;
+        _inputBinding = 0;
+        _sourceCancellation = default;
+        _error = null;
         _viewMenu.Hide();
         if (generation == _generation) RefreshState();
         return generation;
@@ -127,30 +165,13 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
         OnLanguageChanged(this, EventArgs.Empty);
     }
 
-    /// <summary>Detaches source and display observers while leaving the borrowed input and source alive.</summary>
-    public void Dispose()
-    {
-        VerifyAccess();
-        if (_disposed) return;
-        _disposed = true;
-        try { ClearBindingCore(); }
-        finally
-        {
-            Loaded -= OnLoaded;
-            _mode.SelectionChanged -= OnModeChanged;
-            _perspective.Click -= OnProjection;
-            _orthographic.Click -= OnProjection;
-            _frame.Click -= OnFrame;
-            foreach (var item in _namedViews) item.Click -= OnNamedView;
-            if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
-            _localization = null;
-        }
-    }
-
     /// <summary>Checks exact input generation even before queued source-change notifications arrive.</summary>
     /// <returns>Whether commands still belong to this uncanceled input binding.</returns>
-    private bool IsCurrent() => !_disposed && !_sourceCancellation.IsCancellationRequested &&
-        _input is { IsBound: true } input && input.BindingIdentity == _inputBinding;
+    private bool IsCurrent()
+    {
+        return !_disposed && !_sourceCancellation.IsCancellationRequested &&
+               _input is { IsBound: true } input && input.BindingIdentity == _inputBinding;
+    }
 
     /// <summary>Publishes actual camera state into existing menu rows without synthesizing user input.</summary>
     private void RefreshState()
@@ -158,29 +179,37 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
         var current = IsCurrent();
         var input = _input;
         var generation = _generation;
-        var wasUpdating = _updating; _updating = true;
+        var wasUpdating = _updating;
+        _updating = true;
         try
         {
             var canWalk = current && input!.CanWalk;
             if (canWalk && !_mode.Items.Contains(_walk)) _mode.Items.Add(_walk);
             else if (!canWalk && _mode.Items.Contains(_walk)) _mode.Items.Remove(_walk);
             if (generation != _generation) return;
-            _mode.SelectedItem = current ? input!.Mode switch
-            {
-                CameraMotionMode.Orbit => _orbit,
-                CameraMotionMode.Fly => _fly,
-                CameraMotionMode.Walk => _walk,
-                _ => null
-            } : null;
+            _mode.SelectedItem = current
+                ? input!.Mode switch
+                {
+                    CameraMotionMode.Orbit => _orbit,
+                    CameraMotionMode.Fly => _fly,
+                    CameraMotionMode.Walk => _walk,
+                    _ => null
+                }
+                : null;
             if (generation != _generation) return;
             _perspective.IsChecked = current && input!.State?.Lens.IsPerspective == true;
             _orthographic.IsChecked = current && input!.State?.Lens.IsPerspective == false;
-            _mode.IsEnabled = current; _views.IsEnabled = current; _frame.IsEnabled = current;
+            _mode.IsEnabled = current;
+            _views.IsEnabled = current;
+            _frame.IsEnabled = current;
             var error = _error ?? input?.Failure?.Message;
             _status.Text = error is null ? "" : _strings.Format("SceneCamera.Error", error);
             _status.Visibility = _status.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         }
-        finally { _updating = wasUpdating; }
+        finally
+        {
+            _updating = wasUpdating;
+        }
     }
 
     /// <summary>Runs one actual input command and keeps native event failures within the status presentation.</summary>
@@ -188,20 +217,32 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
     private void RunCommand(Action<NativeSceneCameraInput> command)
     {
         if (_disposed || _updating) return;
-        if (!IsCurrent()) { ClearBinding(); return; }
+        if (!IsCurrent())
+        {
+            ClearBinding();
+            return;
+        }
+
         var input = _input!;
         var generation = _generation;
-        try { _error = null; _sourceCancellation.ThrowIfCancellationRequested(); command(input); }
+        try
+        {
+            _error = null;
+            _sourceCancellation.ThrowIfCancellationRequested();
+            command(input);
+        }
         catch (Exception failure)
         {
             if (_disposed || generation != _generation || !ReferenceEquals(input, _input)) return;
             _error = failure.Message;
         }
+
         if (!_disposed && generation == _generation && ReferenceEquals(input, _input)) RefreshState();
     }
 
     /// <summary>Changes movement mode only from the retained selector's explicit native event.</summary>
-    /// <param name="sender">The retained mode selector.</param><param name="args">The native selection change.</param>
+    /// <param name="sender">The retained mode selector.</param>
+    /// <param name="args">The native selection change.</param>
     private void OnModeChanged(object sender, SelectionChangedEventArgs args)
     {
         if (_mode.SelectedItem is ComboBoxItem { Tag: CameraMotionMode mode })
@@ -209,7 +250,8 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
     }
 
     /// <summary>Delegates the selected projection without modifying source or animation state.</summary>
-    /// <param name="sender">The selected projection item.</param><param name="args">The native invocation.</param>
+    /// <param name="sender">The selected projection item.</param>
+    /// <param name="args">The native invocation.</param>
     private void OnProjection(object sender, RoutedEventArgs args)
     {
         if (sender is ToggleMenuFlyoutItem { Tag: CameraProjection projection })
@@ -217,7 +259,8 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
     }
 
     /// <summary>Delegates an exact axis or axonometric preset to the input owner.</summary>
-    /// <param name="sender">The selected named-view item.</param><param name="args">The native invocation.</param>
+    /// <param name="sender">The selected named-view item.</param>
+    /// <param name="args">The native invocation.</param>
     private void OnNamedView(object sender, RoutedEventArgs args)
     {
         if (sender is MenuFlyoutItem { Tag: CameraNamedView view })
@@ -225,15 +268,25 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
     }
 
     /// <summary>Frames actual source bounds through the existing registered input.</summary>
-    /// <param name="sender">The retained frame button.</param><param name="args">The native invocation.</param>
-    private void OnFrame(object sender, RoutedEventArgs args) => RunCommand(static input => input.Frame());
+    /// <param name="sender">The retained frame button.</param>
+    /// <param name="args">The native invocation.</param>
+    private void OnFrame(object sender, RoutedEventArgs args)
+    {
+        RunCommand(static input => input.Frame());
+    }
 
     /// <summary>Clears stale source commands or refreshes the same retained source's actual state.</summary>
-    /// <param name="sender">The observed input owner.</param><param name="args">Its queued state change.</param>
+    /// <param name="sender">The observed input owner.</param>
+    /// <param name="args">Its queued state change.</param>
     private void OnInputChanged(object? sender, EventArgs args)
     {
         if (!ReferenceEquals(sender, _input)) return;
-        if (!IsCurrent()) { ClearBinding(); return; }
+        if (!IsCurrent())
+        {
+            ClearBinding();
+            return;
+        }
+
         RefreshState();
     }
 
@@ -256,26 +309,36 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
     }
 
     /// <summary>Changes display text only; source binding, movement mode and camera state remain untouched.</summary>
-    /// <param name="sender">The window language owner.</param><param name="args">The display-only notification.</param>
+    /// <param name="sender">The window language owner.</param>
+    /// <param name="args">The display-only notification.</param>
     private void OnLanguageChanged(object? sender, EventArgs args)
     {
         if (_disposed) return;
-        _strings = SharedStrings.Create(_localization?.Language.Culture, _localization?.Language.IsPseudoLocalized ?? false);
+        _strings = SharedStrings.Create(_localization?.Language.Culture,
+            _localization?.Language.IsPseudoLocalized ?? false);
         RefreshCaptions();
         RefreshState();
     }
 
     /// <summary>Resolves inherited window localization after native mounting.</summary>
-    /// <param name="sender">This retained control.</param><param name="args">The native loaded event.</param>
-    private void OnLoaded(object sender, RoutedEventArgs args) =>
-        SetLocalization(Slfx77.Multitool.WinUI.Localization.Localization.GetContext(this));
+    /// <param name="sender">This retained control.</param>
+    /// <param name="args">The native loaded event.</param>
+    private void OnLoaded(object sender, RoutedEventArgs args)
+    {
+        SetLocalization(Localization.Localization.GetContext(this));
+    }
 
     /// <summary>Requires the owning UI thread and a live control.</summary>
-    private void VerifyAlive() { VerifyAccess(); ObjectDisposedException.ThrowIf(_disposed, this); }
+    private void VerifyAlive()
+    {
+        VerifyAccess();
+        ObjectDisposedException.ThrowIf(_disposed, this);
+    }
 
     /// <summary>Rejects access from a thread that does not own these native controls.</summary>
     private void VerifyAccess()
     {
-        if (!DispatcherQueue.HasThreadAccess) throw new InvalidOperationException("Scene camera controls require their owning UI thread.");
+        if (!DispatcherQueue.HasThreadAccess)
+            throw new InvalidOperationException("Scene camera controls require their owning UI thread.");
     }
 }

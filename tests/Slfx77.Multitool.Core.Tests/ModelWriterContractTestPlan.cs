@@ -7,10 +7,15 @@ namespace Slfx77.Multitool.Core.Tests;
 internal sealed class ModelWriterContractTestPlan : ModelWritePlan
 {
     /// <summary>Retains the supplied identity tuple and optional feature report through the production guards.</summary>
-    /// <param name="document">The exact document.</param><param name="environment">The preflight environment.</param>
-    /// <param name="options">The admitted options.</param><param name="fidelity">The planned feature report.</param>
+    /// <param name="document">The exact document.</param>
+    /// <param name="environment">The preflight environment.</param>
+    /// <param name="options">The admitted options.</param>
+    /// <param name="fidelity">The planned feature report.</param>
     /// <param name="cancellationToken">Cancels production target validation.</param>
-    internal ModelWriterContractTestPlan(ModelDocument document, ModelWriterEnvironment environment, ModelConvertOptions options,
+    internal ModelWriterContractTestPlan(ModelDocument document, ModelWriterEnvironment environment,
+        ModelConvertOptions options,
         ModelFidelityReport? fidelity = null, CancellationToken cancellationToken = default)
-        : base(document, environment, options, fidelity ?? new ModelFidelityReport([]), cancellationToken) { }
+        : base(document, environment, options, fidelity ?? new ModelFidelityReport([]), cancellationToken)
+    {
+    }
 }

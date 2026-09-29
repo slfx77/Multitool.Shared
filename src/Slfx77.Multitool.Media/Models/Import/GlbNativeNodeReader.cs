@@ -12,7 +12,10 @@ internal static class GlbNativeNodeReader
     /// <param name="nodes">Standard nodes with their original bindings and typed presentation.</param>
     /// <param name="animations">Restored animation clips whose matrix target indices refer to these nodes.</param>
     /// <returns>The original collection when unchanged, otherwise immutable replacement nodes in the same order.</returns>
-    /// <exception cref="InvalidDataException">Overrides conflict with standard transforms or contain invalid identities/components.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     Overrides conflict with standard transforms or contain invalid
+    ///     identities/components.
+    /// </exception>
     internal static IReadOnlyList<SceneNode> Apply(GlbImportContext context, IReadOnlyList<SceneNode> nodes,
         IReadOnlyList<SceneAnimation> animations)
     {
@@ -21,7 +24,8 @@ internal static class GlbNativeNodeReader
         {
             RequireFields(protocol, "version", "nodes");
             var entries = protocol.GetProperty("nodes");
-            if (entries.ValueKind != JsonValueKind.Array) throw new InvalidDataException("Native node matrices require an array.");
+            if (entries.ValueKind != JsonValueKind.Array)
+                throw new InvalidDataException("Native node matrices require an array.");
             context.Budget.Add(checked(entries.GetArrayLength() * 128L));
             foreach (var entry in entries.EnumerateArray())
             {
@@ -33,21 +37,25 @@ internal static class GlbNativeNodeReader
                 var original = context.Root.GetProperty("nodes")[index];
                 if (original.TryGetProperty("matrix", out _) || original.TryGetProperty("translation", out _) ||
                     original.TryGetProperty("rotation", out _) || original.TryGetProperty("scale", out _))
-                    throw new InvalidDataException("A native rest matrix conflicts with an authored standard node transform.");
+                    throw new InvalidDataException(
+                        "A native rest matrix conflicts with an authored standard node transform.");
                 overrides.Add(index, Matrix(entry.GetProperty("matrix")));
             }
         }
+
         foreach (var animation in animations)
         {
             foreach (var track in animation.MatrixTracks)
             {
                 context.Check();
-                if ((uint)track.NodeIndex >= (uint)nodes.Count) throw new InvalidDataException("Native matrix animation targets an absent node.");
+                if ((uint)track.NodeIndex >= (uint)nodes.Count)
+                    throw new InvalidDataException("Native matrix animation targets an absent node.");
                 if (overrides.ContainsKey(track.NodeIndex)) continue;
                 context.Budget.Add(128);
                 overrides.Add(track.NodeIndex, nodes[track.NodeIndex].LocalTransform);
             }
         }
+
         if (overrides.Count == 0) return nodes;
         context.Budget.Add(checked(nodes.Count * 8L));
         var result = nodes.ToArray();
@@ -58,8 +66,12 @@ internal static class GlbNativeNodeReader
             context.Budget.Add(checked(192L + node.Children.Count * 4L + (node.MorphWeights?.Count ?? 0) * 4L));
             result[index] = new SceneNode(node.Name, transform, node.Children, node.MeshIndex, node.ExtrasJson,
                 node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
-            { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard, RestPoseProvenance = node.RestPoseProvenance };
+            {
+                Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
+                RestPoseProvenance = node.RestPoseProvenance
+            };
         }
+
         return result;
     }
 
@@ -87,6 +99,7 @@ internal static class GlbNativeNodeReader
                 throw new InvalidDataException("A native rest matrix requires finite numeric components.");
             values[index] = value;
         }
+
         return new Matrix4x4(values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7],
             values[8], values[9], values[10], values[11], values[12], values[13], values[14], values[15]);
     }

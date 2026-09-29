@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Collections;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
@@ -8,7 +9,8 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <summary>A vertex-order view of a primary color attribute stream, read on demand for the package color stream.</summary>
 /// <param name="primitive">The primitive, whose point indices map a point-domain stream to vertices.</param>
 /// <param name="stream">The primary color stream.</param>
-internal sealed class BlenderPackagePrimaryColors(ScenePrimitive primitive, SceneAttributeStream stream) : IReadOnlyList<Vector4>
+internal sealed class BlenderPackagePrimaryColors(ScenePrimitive primitive, SceneAttributeStream stream)
+    : IReadOnlyList<Vector4>
 {
     /// <summary>The primitive's vertex count.</summary>
     public int Count => primitive.Vertices.Count;
@@ -26,5 +28,8 @@ internal sealed class BlenderPackagePrimaryColors(ScenePrimitive primitive, Scen
     }
 
     /// <inheritdoc />
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
 }

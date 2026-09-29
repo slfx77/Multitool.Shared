@@ -5,6 +5,7 @@ public enum SceneFaceWinding
 {
     /// <summary>Counterclockwise polygons face the viewer.</summary>
     CounterClockwise,
+
     /// <summary>Clockwise polygons face the viewer.</summary>
     Clockwise
 }

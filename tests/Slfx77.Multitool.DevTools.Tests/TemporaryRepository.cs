@@ -20,7 +20,7 @@ internal sealed class TemporaryRepository : IDisposable
                 .StartsWith(expectedParent + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("Temporary test path escaped its owned root.");
 
-        Directory.Delete(Root, recursive: true);
+        Directory.Delete(Root, true);
     }
 
     /// <summary>Writes fixture text under the owned temporary directory.</summary>

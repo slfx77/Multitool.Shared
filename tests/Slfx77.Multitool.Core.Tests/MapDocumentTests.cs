@@ -60,10 +60,11 @@ public sealed class MapDocumentTests
         Assert.False(context.VisibleLayers.Contains("BASE"));
         var properties = new List<KeyValuePair<string, string>> { new("Row", "3") };
         var details = new MapInspectionDetails("Tile", properties, new MapRectangle(0, 0, 1, 1));
-        properties[0] = new("Row", "99");
+        properties[0] = new KeyValuePair<string, string>("Row", "99");
         Assert.Equal("3", Assert.Single(details.Properties).Value);
         Assert.Throws<ArgumentOutOfRangeException>(() => new MapInspectionContext(default, -1, context.VisibleLayers));
-        Assert.Throws<ArgumentException>(() => new MapInspectionDetails("Tile", [new(null!, "value")]));
+        Assert.Throws<ArgumentException>(() =>
+            new MapInspectionDetails("Tile", [new KeyValuePair<string, string>(null!, "value")]));
     }
 
     /// <summary>Focus from a replaced source or another coordinate frame cannot be reused despite matching labels.</summary>
@@ -77,10 +78,13 @@ public sealed class MapDocumentTests
         Assert.True(focus.IsCompatibleWith(new MapDocument(domain,
             new MapCoordinateSpace("world", "room", "tiles", Vector3.Zero, Vector3.UnitX, Vector3.UnitY), bounds, [])));
         Assert.False(focus.IsCompatibleWith(new MapDocument(Domain(), coordinates, bounds, [])));
-        Assert.False(focus.IsCompatibleWith(new MapDocument(domain, new MapCoordinateSpace("world", "other", "tiles"), bounds, [])));
+        Assert.False(focus.IsCompatibleWith(new MapDocument(domain, new MapCoordinateSpace("world", "other", "tiles"),
+            bounds, [])));
         Assert.False(focus.IsCompatibleWith(new MapDocument(domain,
-            new MapCoordinateSpace("world", "room", "tiles", Vector3.Zero, Vector3.UnitX * 2, Vector3.UnitY), bounds, [])));
-        Assert.Throws<ArgumentException>(() => new MapFocus(domain, coordinates, default, new InspectionTarget(Domain(), 0)));
+            new MapCoordinateSpace("world", "room", "tiles", Vector3.Zero, Vector3.UnitX * 2, Vector3.UnitY), bounds,
+            [])));
+        Assert.Throws<ArgumentException>(() =>
+            new MapFocus(domain, coordinates, default, new InspectionTarget(Domain(), 0)));
     }
 
     /// <summary>Repeated layer identifiers, excessive layer counts, and uninitialized bounds fail admission.</summary>
@@ -97,7 +101,10 @@ public sealed class MapDocumentTests
         Assert.Throws<ArgumentException>(() => new MapLayer("base", "Base", [null!], []));
     }
 
-    /// <summary>Aggregate raster admission counts every placement across layers without allocating the full budget in the test.</summary>
+    /// <summary>
+    ///     Aggregate raster admission counts every placement across layers without allocating the full budget in the
+    ///     test.
+    /// </summary>
     [Fact]
     public void DocumentEnforcesAggregateRasterBudget()
     {
@@ -130,15 +137,25 @@ public sealed class MapDocumentTests
     public void ShapesRejectMalformedGeometryAndAppearance()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new MapShape((MapShapeKind)99, [], Vector4.One));
-        Assert.Throws<ArgumentException>(() => new MapShape(MapShapeKind.Polygon, [default, new(1, 1)], Vector4.One));
-        Assert.Throws<ArgumentException>(() => new MapShape(MapShapeKind.Rectangle, [default, new(0, 1)], Vector4.One));
-        Assert.Throws<ArgumentException>(() => new MapShape(MapShapeKind.Ellipse, [default, new(1, 0)], Vector4.One));
-        Assert.Throws<ArgumentException>(() => new MapShape(MapShapeKind.Polyline, [default, new(1, 1)], Vector4.One, Vector4.One));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MapShape(MapShapeKind.Polyline, [default, new(double.NaN, 1)], Vector4.One));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MapShape(MapShapeKind.Polyline, [default, new(1, 1)], new Vector4(2)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MapShape(MapShapeKind.Polyline, [default, new(1, 1)], Vector4.One, strokeWidth: float.NaN));
+        Assert.Throws<ArgumentException>(() =>
+            new MapShape(MapShapeKind.Polygon, [default, new MapPoint(1, 1)], Vector4.One));
+        Assert.Throws<ArgumentException>(() =>
+            new MapShape(MapShapeKind.Rectangle, [default, new MapPoint(0, 1)], Vector4.One));
+        Assert.Throws<ArgumentException>(() =>
+            new MapShape(MapShapeKind.Ellipse, [default, new MapPoint(1, 0)], Vector4.One));
+        Assert.Throws<ArgumentException>(() =>
+            new MapShape(MapShapeKind.Polyline, [default, new MapPoint(1, 1)], Vector4.One, Vector4.One));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MapShape(MapShapeKind.Polyline, [default, new MapPoint(double.NaN, 1)], Vector4.One));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MapShape(MapShapeKind.Polyline, [default, new MapPoint(1, 1)], new Vector4(2)));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MapShape(MapShapeKind.Polyline, [default, new MapPoint(1, 1)], Vector4.One, strokeWidth: float.NaN));
     }
 
     /// <summary>Creates a distinct source and occurrence domain for identity-sensitive map tests.</summary>
-    private static InspectionDomain Domain() => new(new object(), 1, new object(), new object(), new object(), 1);
+    private static InspectionDomain Domain()
+    {
+        return new InspectionDomain(new object(), 1, new object(), new object(), new object(), 1);
+    }
 }

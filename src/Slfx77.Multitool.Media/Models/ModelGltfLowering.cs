@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -15,7 +16,8 @@ internal static class ModelGltfLowering
     /// <returns>A derived ordinary document and completely resolved original-index fidelity rows.</returns>
     /// <exception cref="NotSupportedException">A required feature or pixel conversion is unsupported.</exception>
     /// <exception cref="InvalidDataException">Content, memory admission or feature accounting fails.</exception>
-    internal static ModelGltfLoweringResult Apply(ModelGlbPlan plan, long maximumImageWorkingBytes, CancellationToken token)
+    internal static ModelGltfLoweringResult Apply(ModelGlbPlan plan, long maximumImageWorkingBytes,
+        CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         SceneValidation.RequirePreparedMaterials(plan.Document, token);
@@ -38,7 +40,8 @@ internal static class ModelGltfLowering
             var resources = ModelGltfResources.Compact(materials, images.OutputImages, source.Samplers, token);
             ResolveImageRetention(plan, images, resources.Images, fidelity, token);
             var derived = new ModelDocument(source.SourceFormat, source.Name, Scenes(layered, token), nodes, meshes,
-                resources.Materials, resources.Images, resources.Samplers, Animations(source, plan.Layers, plan.Coordinates.RoundedFactor!.Value, token),
+                resources.Materials, resources.Images, resources.Samplers,
+                Animations(source, plan.Layers, plan.Coordinates.RoundedFactor!.Value, token),
                 layered.DefaultSceneIndex, source.SourceIdentity, skins: skins,
                 units: source.Units, sourceBasis: source.SourceBasis, palettes: source.Palettes,
                 cameras: source.Cameras) { SourceProvenance = source.SourceProvenance };
@@ -52,9 +55,11 @@ internal static class ModelGltfLowering
                 fidelity.Replace(ModelGltfAffineLowering.PositionRow(plan.Options, error));
                 derived = affine;
             }
+
             derived = ModelGltfCoordinates.Apply(derived, plan.Coordinates, token);
             derived = ModelGltfReflectedFaces.Apply(source, derived, plan.Draw, fidelity, token);
-            var prepared = new ModelGltfLoweringResult(derived, fidelity.Complete(token), ModelGltfPropertyChannels.Lower(plan, token),
+            var prepared = new ModelGltfLoweringResult(derived, fidelity.Complete(token),
+                ModelGltfPropertyChannels.Lower(plan, token),
                 ModelGltfVisibilityChannels.Lower(plan, token));
             prepared = ModelGltfExclusiveMorphTimeline.Apply(source, plan.Layers, prepared, token);
             SceneValidation.Validate(prepared.Document, token);
@@ -81,15 +86,17 @@ internal static class ModelGltfLowering
             token.ThrowIfCancellationRequested();
             remaining.Add(image);
         }
+
         foreach (var original in plan.Draw.UsedImageIndices)
         {
             token.ThrowIfCancellationRequested();
             if (remaining.Contains(prepared.OutputImages[plan.Draw.ImageMap[original]])) continue;
             var derived = prepared.HasDerivedOutput(original);
-            fidelity.Replace(new(new(SceneElementKind.Image, original), "pixels",
+            fidelity.Replace(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Image, original), "pixels",
                 derived ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Dropped,
                 derived ? "image.only-derived-output" : "image.eliminated-by-blend",
-                derived ? "Every final sampled occurrence uses a material-specific prepared image. The initial PNG is omitted after resource compaction; byte-identical source PNG preservation is not claimed. Exact channel changes are reported on the consuming materials."
+                derived
+                    ? "Every final sampled occurrence uses a material-specific prepared image. The initial PNG is omitted after resource compaction; byte-identical source PNG preservation is not claimed. Exact channel changes are reported on the consuming materials."
                     : "The prepared blend has no sampled contribution from this original image. Its pixels are omitted from the output, not represented by a derived replacement."));
         }
     }
@@ -115,8 +122,10 @@ internal static class ModelGltfLowering
                 normalIndex = prepared.OutputImageIndex;
                 foreach (var row in prepared.Fidelity) fidelity.Replace(row);
             }
+
             result.Add(ModelGltfMaterials.Apply(material, images.ImageMapRemap, normalIndex, token));
         }
+
         return result;
     }
 
@@ -148,13 +157,16 @@ internal static class ModelGltfLowering
                 if (shading is not null) fidelity.Replace(shading);
                 var value = prepared.Primitive;
                 var material = value.MaterialIndex is { } index ? (int?)plan.Draw.MaterialMap[index] : null;
-                primitives.Add(new ScenePrimitive(value.Name, value.Vertices, ModelGltfWinding.Indices(value.Indices, reverse, token), material,
+                primitives.Add(new ScenePrimitive(value.Name, value.Vertices,
+                    ModelGltfWinding.Indices(value.Indices, reverse, token), material,
                     value.ColorEncoding, value.MorphTargets, skinInfluences: value.SkinInfluences,
                     tangents: value.Tangents, additionalTextureCoordinates: value.AdditionalTextureCoordinates,
                     normalMode: value.NormalMode));
             }
+
             result.Add(new SceneMesh(mesh.Name, primitives, morphWeights: mesh.MorphWeights));
         }
+
         return result;
     }
 
@@ -172,16 +184,18 @@ internal static class ModelGltfLowering
         if (primitive.Attributes[colorIndex].ColorSpace == SceneColorSpace.Linear)
             return ModelGltfVertexShading.Apply(primitive, null, target, token);
         var binding = primitive.MaterialIndex is { } materialIndex
-            ? plan.Materials[materialIndex].PortableMaterial.Texture : null;
+            ? plan.Materials[materialIndex].PortableMaterial.Texture
+            : null;
         if (binding is not { } texture) return ModelGltfVertexShading.Apply(primitive, null, target, token);
         if (plan.Document.Images[texture.ImageIndex].Source is { } sourceImage &&
             sourceImage.Descriptor.ColorSpace != SceneColorSpace.Srgb)
-            return new(target, ModelGltfVertexColors.ShadingFeatureId, ModelFidelityOutcome.Degraded,
+            return new ModelFidelityRow(target, ModelGltfVertexColors.ShadingFeatureId, ModelFidelityOutcome.Degraded,
                 "colors.shading-texture-space-unresolved",
                 "The original texture does not declare sRGB samples. No gamma-space multiplication measurement or texture-space equivalence is asserted.");
         var pixels = images.GetPixels(texture.ImageIndex, token);
         if (pixels is null)
-            return new(target, ModelGltfVertexColors.ShadingFeatureId, ModelFidelityOutcome.Degraded, "colors.shading-pixels-unavailable",
+            return new ModelFidelityRow(target, ModelGltfVertexColors.ShadingFeatureId, ModelFidelityOutcome.Degraded,
+                "colors.shading-pixels-unavailable",
                 "The base-color image remains at its original encoded precision. Stored-value multiplication was not measured because RGBA8 preparation is unsupported; a white substitute is not used.");
         return ModelGltfVertexShading.Apply(primitive, pixels, target, token);
     }
@@ -200,6 +214,7 @@ internal static class ModelGltfLowering
             if (plan.Draw.NodeMeshIndices[index] is not null && plan.Document.Nodes[index].SkinIndex is { } skin)
                 used[skin] = true;
         }
+
         var result = new List<SceneSkin>();
         for (var index = 0; index < map.Length; index++)
         {
@@ -212,6 +227,7 @@ internal static class ModelGltfLowering
                 matrices = Enumerable.Repeat(Matrix4x4.Identity, source.JointNodeIndices.Count);
             result.Add(new SceneSkin(source.Name, source.JointNodeIndices, matrices, source.SkeletonRootNodeIndex));
         }
+
         return result;
     }
 
@@ -220,8 +236,12 @@ internal static class ModelGltfLowering
     /// <param name="draw">The compact output mesh bindings.</param>
     /// <param name="skins">The compact output skin bindings.</param>
     /// <param name="token">Cancels copying between nodes.</param>
-    /// <returns>Nodes without already-accounted source roles or presentation extensions; camera placement metadata remains intact.</returns>
-    private static IEnumerable<SceneNode> Nodes(ModelDocument layered, ModelGltfDrawPlan draw, int[] skins, CancellationToken token)
+    /// <returns>
+    ///     Nodes without already-accounted source roles or presentation extensions; camera placement metadata remains
+    ///     intact.
+    /// </returns>
+    private static IEnumerable<SceneNode> Nodes(ModelDocument layered, ModelGltfDrawPlan draw, int[] skins,
+        CancellationToken token)
     {
         for (var index = 0; index < layered.Nodes.Count; index++)
         {
@@ -232,9 +252,9 @@ internal static class ModelGltfLowering
             var weights = mesh is not null ? node.MorphWeights : null;
             var extras = node.CameraIndex is not null ? node.ExtrasJson : null;
             yield return node.LocalTrs is { } trs
-                ? new SceneNode(node.Name, trs, node.Children, mesh, extras, skinIndex: skin,
+                ? new SceneNode(node.Name, trs, node.Children, mesh, extras, skin,
                     morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible }
-                : new SceneNode(node.Name, node.LocalTransform, node.Children, mesh, extras, skinIndex: skin,
+                : new SceneNode(node.Name, node.LocalTransform, node.Children, mesh, extras, skin,
                     morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible };
         }
     }
@@ -268,9 +288,10 @@ internal static class ModelGltfLowering
             var selected = ModelGltfExclusiveMorphs.Filter(animation, layers, token);
             if (!ModelGltfTransformChannels.HasStandardPlayback(selected, token)) continue;
             yield return new SceneAnimation(animation.Name, ModelGltfMorphChannels.Lower(animation, layers, token)
-                .Concat(ModelGltfMorphTargetChannels.Lower(source, animation, layers, token)),
+                    .Concat(ModelGltfMorphTargetChannels.Lower(source, animation, layers, token)),
                 transformTracks: ModelGltfTransformChannels.Lower(animation, token, outputFactor)
-                    .Concat(ModelGltfEulerChannels.Lower(animation, token)), durationSeconds: animation.DurationSeconds);
+                    .Concat(ModelGltfEulerChannels.Lower(animation, token)),
+                durationSeconds: animation.DurationSeconds);
         }
     }
 }

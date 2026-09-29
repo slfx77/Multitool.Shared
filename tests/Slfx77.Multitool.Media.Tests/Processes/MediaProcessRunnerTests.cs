@@ -109,14 +109,21 @@ public sealed class MediaProcessRunnerTests
             fixture.AssertAlive();
             Assert.False(operation.IsCompleted);
             fixture.Release();
-            var error = await Assert.ThrowsAsync<InvalidDataException>(() => operation.WaitAsync(TimeSpan.FromSeconds(8)));
+            var error = await Assert.ThrowsAsync<InvalidDataException>(() =>
+                operation.WaitAsync(TimeSpan.FromSeconds(8)));
             Assert.Contains("stdout exceeded the configured byte limit", error.Message, StringComparison.Ordinal);
             fixture.AssertExited();
         }
-        finally { await CancelAndObserveAsync(cancellation, operation); }
+        finally
+        {
+            await CancelAndObserveAsync(cancellation, operation);
+        }
     }
 
-    /// <summary>A quiet live tree has no whole-execution timeout; caller cancellation keeps its exact token and reaps the live tree.</summary>
+    /// <summary>
+    ///     A quiet live tree has no whole-execution timeout; caller cancellation keeps its exact token and reaps the live
+    ///     tree.
+    /// </summary>
     [Fact]
     public async Task QuietLiveTreeWaitsForCallerCancellation()
     {
@@ -131,11 +138,15 @@ public sealed class MediaProcessRunnerTests
             fixture.AssertAlive();
             Assert.False(operation.IsCompleted, "Completion grace must not become a whole-execution deadline.");
             await cancellation.CancelAsync();
-            var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => operation.WaitAsync(TimeSpan.FromSeconds(8)));
+            var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                operation.WaitAsync(TimeSpan.FromSeconds(8)));
             Assert.Equal(cancellation.Token, error.CancellationToken);
             fixture.AssertExited();
         }
-        finally { await CancelAndObserveAsync(cancellation, operation); }
+        finally
+        {
+            await CancelAndObserveAsync(cancellation, operation);
+        }
     }
 
     /// <summary>Actual stdout EOF starts grace while a parent and child remain alive with stderr open.</summary>
@@ -144,7 +155,7 @@ public sealed class MediaProcessRunnerTests
     {
         using var fixture = new MediaProcessFixture();
         using var cancellation = CompletionCancellation();
-        var operation = MediaProcessRunner.RunAsync(fixture.Tree(closeStdout: true),
+        var operation = MediaProcessRunner.RunAsync(fixture.Tree(true),
             new MediaProcessOptions(64, TimeSpan.FromSeconds(1)), cancellation.Token);
         try
         {
@@ -158,7 +169,10 @@ public sealed class MediaProcessRunnerTests
             Assert.InRange(elapsed.Elapsed.TotalSeconds, 0.8, 8);
             fixture.AssertExited();
         }
-        finally { await CancelAndObserveAsync(cancellation, operation); }
+        finally
+        {
+            await CancelAndObserveAsync(cancellation, operation);
+        }
     }
 
     /// <summary>Independently proves the stdout-EOF fixture closes its actual pipe while both owned processes remain alive.</summary>
@@ -167,7 +181,7 @@ public sealed class MediaProcessRunnerTests
     {
         using var fixture = new MediaProcessFixture();
         using var cancellation = CompletionCancellation();
-        using var process = new Process { StartInfo = fixture.Tree(closeStdout: true) };
+        using var process = new Process { StartInfo = fixture.Tree(true) };
         Assert.True(process.Start());
         using var output = new MemoryStream();
         var stdout = process.StandardOutput.BaseStream.CopyToAsync(output, cancellation.Token);
@@ -188,6 +202,7 @@ public sealed class MediaProcessRunnerTests
             await process.WaitForExitAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(3));
             await CancelAndObserveAsync(cancellation, Task.WhenAll(stdout, stderr));
         }
+
         fixture.AssertExited();
     }
 
@@ -207,7 +222,10 @@ public sealed class MediaProcessRunnerTests
             Assert.True(operation.IsCompleted, "Inherited output bypassed the runner's bounded completion.");
             fixture.AssertOnlyChildAlive();
         }
-        finally { await CancelAndObserveAsync(cancellation, operation); }
+        finally
+        {
+            await CancelAndObserveAsync(cancellation, operation);
+        }
         // Fixture.Dispose reaps its retained child handle. The exited runner parent cannot discover that orphan.
     }
 
@@ -229,11 +247,15 @@ public sealed class MediaProcessRunnerTests
             fixture.AssertAlive();
             Assert.False(operation.IsCompleted);
             fixture.Release("overflow");
-            var error = await Assert.ThrowsAsync<InvalidDataException>(() => operation.WaitAsync(TimeSpan.FromSeconds(8)));
+            var error = await Assert.ThrowsAsync<InvalidDataException>(() =>
+                operation.WaitAsync(TimeSpan.FromSeconds(8)));
             Assert.Contains("stdout exceeded the configured byte limit", error.Message, StringComparison.Ordinal);
             fixture.AssertExited();
         }
-        finally { await CancelAndObserveAsync(cancellation, operation); }
+        finally
+        {
+            await CancelAndObserveAsync(cancellation, operation);
+        }
     }
 
     /// <summary>A pre-canceled caller wins over null configuration and retains its own token before process creation.</summary>
@@ -257,16 +279,21 @@ public sealed class MediaProcessRunnerTests
     }
 
     /// <summary>Cancels and observes only this test's runner task, including when an assertion interrupts normal cleanup.</summary>
-    /// <param name="cancellation">The test-owned request lifetime.</param><param name="operation">The owned process operation.</param>
+    /// <param name="cancellation">The test-owned request lifetime.</param>
+    /// <param name="operation">The owned process operation.</param>
     private static async Task CancelAndObserveAsync(CancellationTokenSource cancellation, Task operation)
     {
         await cancellation.CancelAsync();
-        try { await operation.WaitAsync(TimeSpan.FromSeconds(8)); }
+        try
+        {
+            await operation.WaitAsync(TimeSpan.FromSeconds(8));
+        }
         catch (Exception error) when (error is OperationCanceledException or InvalidDataException or TimeoutException)
         {
             if (!operation.IsCompleted)
                 _ = operation.ContinueWith(task => { _ = task.Exception; }, CancellationToken.None,
-                    TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+                    TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+                    TaskScheduler.Default);
         }
     }
 }

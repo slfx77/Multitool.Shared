@@ -8,8 +8,11 @@ public static class ModelTextOutput
     /// <summary>Returns a complete escaped field, preserving printable text and using a question mark for an unknown value.</summary>
     /// <param name="value">The original field, or null when its value is unknown.</param>
     /// <returns>Text containing no literal controls, Unicode line separators or Unicode formatting characters.</returns>
-    /// <remarks>Backslashes are doubled so source text remains distinguishable from generated escapes.
-    /// This convenience form allocates the complete escaped field; long diagnostics should use the bounded writer overload.</remarks>
+    /// <remarks>
+    ///     Backslashes are doubled so source text remains distinguishable from generated escapes.
+    ///     This convenience form allocates the complete escaped field; long diagnostics should use the bounded writer
+    ///     overload.
+    /// </remarks>
     internal static string Escape(string? value)
     {
         if (value is null) return "?";
@@ -48,15 +51,18 @@ public static class ModelTextOutput
                 case '\t': destination.Write("\\t"); break;
                 default:
                     if (char.IsControl(character) || char.GetUnicodeCategory(character) is
-                        UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator)
+                            UnicodeCategory.Format or UnicodeCategory.LineSeparator
+                            or UnicodeCategory.ParagraphSeparator)
                     {
                         destination.Write("\\u");
                         destination.Write(((int)character).ToString("x4", CultureInfo.InvariantCulture));
                     }
                     else destination.Write(character);
+
                     break;
             }
         }
+
         if (length != value.Length) destination.Write(" [truncated]");
     }
 }

@@ -1,8 +1,10 @@
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Binds a pure writer plan to the exact owned document, environment and immutable options it analyzed.</summary>
-/// <remarks>Writer subclasses may retain typed recipes, but no decoded pixels, process or live parser handles.
-/// The document and any external input leases remain owned by the operation through completion.</remarks>
+/// <remarks>
+///     Writer subclasses may retain typed recipes, but no decoded pixels, process or live parser handles.
+///     The document and any external input leases remain owned by the operation through completion.
+/// </remarks>
 public abstract class ModelWritePlan
 {
     /// <summary>Retains the analyzed objects and feature report without copying or lowering the document.</summary>
@@ -28,6 +30,7 @@ public abstract class ModelWritePlan
             cancellationToken.ThrowIfCancellationRequested();
             SceneDocumentMetadataValidation.ValidateTarget(document, row.Target);
         }
+
         if (options.Layers.Mode == ModelLayerSelectionMode.Explicit)
         {
             var available = new HashSet<string>(StringComparer.Ordinal);
@@ -36,12 +39,15 @@ public abstract class ModelWritePlan
                 cancellationToken.ThrowIfCancellationRequested();
                 available.Add(layer.Id);
             }
+
             foreach (var id in options.Layers.Ids)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (!available.Contains(id)) throw new InvalidDataException($"The selected layer '{id}' is not in this model.");
+                if (!available.Contains(id))
+                    throw new InvalidDataException($"The selected layer '{id}' is not in this model.");
             }
         }
+
         Document = document;
         Environment = environment;
         Options = options;
@@ -50,10 +56,13 @@ public abstract class ModelWritePlan
 
     /// <summary>The exact source document retained without mutation.</summary>
     public ModelDocument Document { get; }
+
     /// <summary>The exact preflight environment consumed by this plan.</summary>
     public ModelWriterEnvironment Environment { get; }
+
     /// <summary>The immutable options against which fidelity was assessed.</summary>
     public ModelConvertOptions Options { get; }
+
     /// <summary>The feature report prior to write-time resolution of pending work.</summary>
     public ModelFidelityReport Fidelity { get; }
 }

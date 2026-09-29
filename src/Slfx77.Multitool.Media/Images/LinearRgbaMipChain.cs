@@ -5,12 +5,12 @@ namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Converts integer pixels and filters bounded, linear float32 RGBA mip levels.</summary>
 /// <remarks>
-/// Integer conversion retains distinctions in 16-bit source channels instead of quantizing to RGBA8.
-/// Float32 storage is an approximation: for normalized channels its rounding differs from the computed
-/// double value by at most 2^-25 in absolute channel units. Double division, sRGB transfer evaluation and
-/// weighted accumulation introduce their own floating-point error; this is not a lossless representation claim.
-/// Filtering averages straight-alpha channels independently, never associates alpha, and never renormalizes
-/// normal vectors. Work is linear in the source pixel count; retained payload allocation is explicitly budgeted.
+///     Integer conversion retains distinctions in 16-bit source channels instead of quantizing to RGBA8.
+///     Float32 storage is an approximation: for normalized channels its rounding differs from the computed
+///     double value by at most 2^-25 in absolute channel units. Double division, sRGB transfer evaluation and
+///     weighted accumulation introduce their own floating-point error; this is not a lossless representation claim.
+///     Filtering averages straight-alpha channels independently, never associates alpha, and never renormalizes
+///     normal vectors. Work is linear in the source pixel count; retained payload allocation is explicitly budgeted.
 /// </remarks>
 public static class LinearRgbaMipChain
 {
@@ -28,8 +28,10 @@ public static class LinearRgbaMipChain
     /// <exception cref="OverflowException">A declared pixel payload exceeds signed 64-bit accounting.</exception>
     /// <exception cref="OperationCanceledException">Conversion is canceled; no partial image is returned.</exception>
     public static LinearRgbaImage FromRgba16(int width, int height, ReadOnlySpan<byte> rgbaLittleEndian, bool srgb,
-        long maximumPixelBytes, CancellationToken cancellationToken = default) =>
-        FromInteger(width, height, rgbaLittleEndian, 2, srgb, maximumPixelBytes, cancellationToken);
+        long maximumPixelBytes, CancellationToken cancellationToken = default)
+    {
+        return FromInteger(width, height, rgbaLittleEndian, 2, srgb, maximumPixelBytes, cancellationToken);
+    }
 
     /// <summary>Normalizes unsigned RGBA8 pixels into an independently owned float32 image.</summary>
     /// <param name="width">The positive source width.</param>
@@ -45,8 +47,10 @@ public static class LinearRgbaMipChain
     /// <exception cref="OverflowException">A declared pixel payload exceeds signed 64-bit accounting.</exception>
     /// <exception cref="OperationCanceledException">Conversion is canceled; no partial image is returned.</exception>
     public static LinearRgbaImage FromRgba8(int width, int height, ReadOnlySpan<byte> rgba, bool srgb,
-        long maximumPixelBytes, CancellationToken cancellationToken = default) =>
-        FromInteger(width, height, rgba, 1, srgb, maximumPixelBytes, cancellationToken);
+        long maximumPixelBytes, CancellationToken cancellationToken = default)
+    {
+        return FromInteger(width, height, rgba, 1, srgb, maximumPixelBytes, cancellationToken);
+    }
 
     /// <summary>Counts all 16-byte pixels in the floor-halved mip chain below the borrowed base image.</summary>
     /// <param name="width">The positive base width.</param>
@@ -65,13 +69,17 @@ public static class LinearRgbaMipChain
             height = Math.Max(1, height / 2);
             result = checked(result + (long)width * height * 16);
         }
+
         return result;
     }
 
     /// <summary>Builds all linear mip levels after admitting the complete additional payload.</summary>
     /// <param name="source">The borrowed float32 base; its producer must keep its pixels stable during this call.</param>
     /// <param name="maximumAdditionalBytes">The inclusive, nonnegative budget for all generated 16-byte-per-pixel levels.</param>
-    /// <param name="cancellationToken">Cancellation checked before allocation, every output row and at most every 128 output pixels.</param>
+    /// <param name="cancellationToken">
+    ///     Cancellation checked before allocation, every output row and at most every 128 output
+    ///     pixels.
+    /// </param>
     /// <returns>A read-only list retaining the same source at index zero and independently owned generated images.</returns>
     /// <exception cref="ArgumentNullException">The source is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The budget is negative.</exception>
@@ -86,7 +94,8 @@ public static class LinearRgbaMipChain
         cancellationToken.ThrowIfCancellationRequested();
         var additionalBytes = GetAdditionalByteCount(source.Width, source.Height);
         if (additionalBytes > maximumAdditionalBytes)
-            throw new InvalidOperationException("The complete linear RGBA mip chain exceeds the additional pixel budget.");
+            throw new InvalidOperationException(
+                "The complete linear RGBA mip chain exceeds the additional pixel budget.");
 
         var levels = new List<LinearRgbaImage> { source };
         var previous = source;
@@ -100,6 +109,7 @@ public static class LinearRgbaMipChain
             previous = new LinearRgbaImage(width, height, pixels);
             levels.Add(previous);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return levels.AsReadOnly();
     }
@@ -130,7 +140,8 @@ public static class LinearRgbaMipChain
             throw new ArgumentException("The integer RGBA buffer does not match the image dimensions.", nameof(rgba));
         var outputBytes = checked(pixelCount * 16);
         if (outputBytes > maximumPixelBytes || outputBytes > Array.MaxLength)
-            throw new InvalidOperationException("The linear RGBA image exceeds the pixel budget or managed array limit.");
+            throw new InvalidOperationException(
+                "The linear RGBA image exceeds the pixel budget or managed array limit.");
 
         var pixels = new byte[(int)outputBytes];
         var divisor = channelBytes == 2 ? 65535.0 : 255.0;
@@ -149,6 +160,7 @@ public static class LinearRgbaMipChain
                 BinaryPrimitives.WriteSingleLittleEndian(pixels.AsSpan(pixel * 16 + channel * 4, 4), (float)value);
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new LinearRgbaImage(width, height, pixels);
     }
@@ -194,6 +206,7 @@ public static class LinearRgbaMipChain
                         alpha += BinaryPrimitives.ReadSingleLittleEndian(pixels.Slice(offset + 12, 4)) * weight;
                     }
                 }
+
                 var target = (y * width + x) * 16;
                 BinaryPrimitives.WriteSingleLittleEndian(destination.Slice(target, 4), (float)(red / area));
                 BinaryPrimitives.WriteSingleLittleEndian(destination.Slice(target + 4, 4), (float)(green / area));

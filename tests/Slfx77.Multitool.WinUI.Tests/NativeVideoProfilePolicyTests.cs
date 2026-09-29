@@ -10,7 +10,8 @@ public sealed class NativeVideoProfilePolicyTests
         "Windows H.264 decoding requires at least 48 x 48 pixels; this track is 32 x 24.";
 
     /// <summary>The documented minimum is inclusive and does not impose an inferred maximum resolution.</summary>
-    /// <param name="width">The known coded width.</param><param name="height">The known coded height.</param>
+    /// <param name="width">The known coded width.</param>
+    /// <param name="height">The known coded height.</param>
     [Theory]
     [InlineData(48u, 48u)]
     [InlineData(48u, 96u)]
@@ -25,7 +26,8 @@ public sealed class NativeVideoProfilePolicyTests
     }
 
     /// <summary>Either undersized axis establishes the exact Windows decoder constraint.</summary>
-    /// <param name="width">The complete source width.</param><param name="height">The complete source height.</param>
+    /// <param name="width">The complete source width.</param>
+    /// <param name="height">The complete source height.</param>
     [Theory]
     [InlineData(47u, 48u)]
     [InlineData(48u, 47u)]
@@ -36,12 +38,13 @@ public sealed class NativeVideoProfilePolicyTests
     public void EachAxisUsesTheDocumentedMinimum(uint width, uint height)
     {
         Assert.Equal(FormattableString.Invariant(
-            $"Windows H.264 decoding requires at least 48 x 48 pixels; this track is {width} x {height}."),
+                $"Windows H.264 decoding requires at least 48 x 48 pixels; this track is {width} x {height}."),
             NativeVideoProfilePolicy.GetUnsupportedReason("H264", width, height));
     }
 
     /// <summary>Partial geometry never becomes a refusal based on one known small axis.</summary>
-    /// <param name="width">The width, possibly unknown.</param><param name="height">The height, possibly unknown.</param>
+    /// <param name="width">The width, possibly unknown.</param>
+    /// <param name="height">The height, possibly unknown.</param>
     [Theory]
     [InlineData(0u, 0u)]
     [InlineData(0u, 24u)]
@@ -111,10 +114,13 @@ public sealed class NativeVideoProfilePolicyTests
         Assert.False(failure.IsMissingCodec);
         Assert.Equal(SmallTrackReason, failure.ProfileConstraint);
         Assert.Equal(FormattableString.Invariant($"Windows video track 0 reported decoder status {status}. ") +
-            SmallTrackReason, failure.Message);
+                     SmallTrackReason, failure.Message);
     }
 
-    /// <summary>Playable or unresolved alternatives prevent initial absent-selection inference, and later deselection stays intentional.</summary>
+    /// <summary>
+    ///     Playable or unresolved alternatives prevent initial absent-selection inference, and later deselection stays
+    ///     intentional.
+    /// </summary>
     [Fact]
     public void MixedAlternativesAndLaterDeselectionKeepTheirExistingMeaning()
     {
@@ -123,7 +129,9 @@ public sealed class NativeVideoProfilePolicyTests
         Assert.Null(NativeMediaTrackSupportPolicy.Inspect(mixed, 1, true, "video"));
         Assert.Null(NativeMediaTrackSupportPolicy.Inspect(mixed, 2, false, "video"));
         Assert.IsType<NativeMediaUnsupportedException>(NativeMediaTrackSupportPolicy.Inspect(mixed, 0, false, "video"));
-        Assert.Null(NativeMediaTrackSupportPolicy.Inspect([new(0, null, SmallTrackReason), new(99, null)], -1, true, "video"));
+        Assert.Null(NativeMediaTrackSupportPolicy.Inspect(
+            [new NativeMediaTrackSupportState(0, null, SmallTrackReason), new NativeMediaTrackSupportState(99, null)],
+            -1, true, "video"));
         NativeMediaTrackSupportState[] refused = [new(3, null, SmallTrackReason), new(1, null), new(2, null)];
         var failure = Assert.IsType<NativeMediaUnsupportedException>(
             NativeMediaTrackSupportPolicy.Inspect(refused, -1, true, "video"));
@@ -171,17 +179,26 @@ public sealed class NativeVideoProfilePolicyTests
     [Fact]
     public void OperationalExceptionTypesPreserveIdentity()
     {
-        var canceled = new CancellationToken(canceled: true);
+        var canceled = new CancellationToken(true);
 #pragma warning disable CA2201 // Supply the actual native failure type to verify it propagates unchanged instead of triggering codec fallback.
-        Exception[] errors = [new OperationCanceledException(canceled), new UnauthorizedAccessException("access"),
-            new OutOfMemoryException("memory")];
+        Exception[] errors =
+        [
+            new OperationCanceledException(canceled), new UnauthorizedAccessException("access"),
+            new OutOfMemoryException("memory")
+        ];
 #pragma warning restore CA2201
         foreach (var error in errors)
         {
             foreach (var status in new[] { 0, 1, 2, 3, 99 })
-                Assert.Same(error, NativeMediaTrackSupportPolicy.Inspect([new(status, error, SmallTrackReason)], 0, true, "video"));
-            Assert.Null(NativeMediaTrackSupportPolicy.Inspect([new(0, error, SmallTrackReason), new(0, null)], 1, true, "video"));
+                Assert.Same(error,
+                    NativeMediaTrackSupportPolicy.Inspect(
+                        [new NativeMediaTrackSupportState(status, error, SmallTrackReason)], 0, true, "video"));
+            Assert.Null(NativeMediaTrackSupportPolicy.Inspect(
+            [
+                new NativeMediaTrackSupportState(0, error, SmallTrackReason), new NativeMediaTrackSupportState(0, null)
+            ], 1, true, "video"));
         }
+
         Assert.Equal(canceled, ((OperationCanceledException)errors[0]).CancellationToken);
     }
 
@@ -192,13 +209,16 @@ public sealed class NativeVideoProfilePolicyTests
         foreach (var status in new[] { 1, 2 })
         {
             var failure = Assert.IsType<NativeMediaUnsupportedException>(
-                NativeMediaTrackSupportPolicy.Inspect([new(status, null, SmallTrackReason)], 0, true, "video"));
+                NativeMediaTrackSupportPolicy.Inspect(
+                    [new NativeMediaTrackSupportState(status, null, SmallTrackReason)], 0, true, "video"));
             Assert.Equal(4, failure.NativeErrorCode);
             Assert.Null(failure.ProfileConstraint);
         }
+
         var missing = new NativeMediaPolicyTestException("Missing codec", unchecked((int)0xC00D5212));
         var missingFailure = Assert.IsType<NativeMediaUnsupportedException>(
-            NativeMediaTrackSupportPolicy.Inspect([new(0, missing, SmallTrackReason)], 0, true, "video"));
+            NativeMediaTrackSupportPolicy.Inspect([new NativeMediaTrackSupportState(0, missing, SmallTrackReason)], 0,
+                true, "video"));
         Assert.Same(missing, missingFailure.InnerException);
         Assert.Equal(missing.HResult, missingFailure.ExtendedErrorCode);
         Assert.True(missingFailure.IsMissingCodec);
@@ -216,6 +236,7 @@ public sealed class NativeVideoProfilePolicyTests
         Assert.Null(failure.ExtendedErrorCode);
         Assert.Null(failure.InnerException);
         Assert.False(failure.IsMissingCodec);
-        Assert.Throws<ArgumentException>(() => NativeMediaUnsupportedException.FromProfileConstraint(" ", "track diagnostic"));
+        Assert.Throws<ArgumentException>(() =>
+            NativeMediaUnsupportedException.FromProfileConstraint(" ", "track diagnostic"));
     }
 }

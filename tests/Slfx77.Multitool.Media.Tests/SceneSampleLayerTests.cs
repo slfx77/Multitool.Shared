@@ -47,7 +47,7 @@ public sealed class SceneSampleLayerTests
         var positions = pose.GetWorldPositions(0).ToArray();
         if (failure == "cancel")
             Assert.Throws<OperationCanceledException>(() => evaluator.EvaluateLayers(sample,
-                [new SceneAnimationLayer(0, 1)], 4, new CancellationToken(canceled: true)));
+                [new SceneAnimationLayer(0, 1)], 4, new CancellationToken(true)));
         else if (failure == "clip")
             Assert.Throws<ArgumentOutOfRangeException>(() => evaluator.EvaluateLayers(sample,
                 [new SceneAnimationLayer(2, 1)], 4, token));

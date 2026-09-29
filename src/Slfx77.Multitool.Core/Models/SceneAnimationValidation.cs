@@ -18,10 +18,12 @@ internal static class SceneAnimationValidation
             cancellationToken.ThrowIfCancellationRequested();
             hasFlipbook |= node.Presentation?.Flipbook is not null;
         }
+
         foreach (var animation in document.Animations)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (animation.MorphTracks.Count == 0 && animation.TransformTracks.Count == 0 && animation.MatrixTracks.Count == 0 &&
+            if (animation.MorphTracks.Count == 0 && animation.TransformTracks.Count == 0 &&
+                animation.MatrixTracks.Count == 0 &&
                 animation.TransformBases.Count == 0 && animation.EulerRotationTracks.Count == 0 &&
                 animation.PropertyTracks.Count == 0 && animation.MorphTargetTracks.Count == 0 &&
                 animation.Clock is null && animation.Events.Count == 0 &&
@@ -44,20 +46,24 @@ internal static class SceneAnimationValidation
                 SceneTbcTrackValidation.Validate(track.Interpolation, track.Times.Count, track.TargetCount,
                     track.TbcParameters, track.TbcEndpoints, cancellationToken);
             }
+
             var components = new HashSet<(int Node, SceneTransformProperty Property)>();
             var drivenNodes = new HashSet<int>();
             foreach (var track in animation.TransformTracks)
             {
                 RequireIndex(track.NodeIndex, document.Nodes.Count, "transform animation node");
                 if (!Enum.IsDefined(track.Property)) Fail("Unknown transform animation component.");
-                if (!components.Add((track.NodeIndex, track.Property))) Fail("A clip cannot repeat a node's transform component.");
+                if (!components.Add((track.NodeIndex, track.Property)))
+                    Fail("A clip cannot repeat a node's transform component.");
                 SceneTransformChannelValidation.Validate(track, animation.Clock is not null || track.Clock is not null,
                     cancellationToken);
                 if (track.State == SceneAnimationChannelState.NotDriven) continue;
                 if (document.Nodes[track.NodeIndex].LocalTrs is null)
-                    Fail("Transform channels require explicit authored base components; matrix decomposition is not implicit.");
+                    Fail(
+                        "Transform channels require explicit authored base components; matrix decomposition is not implicit.");
                 drivenNodes.Add(track.NodeIndex);
             }
+
             SceneCurveTrackValidation.Validate(document, animation, targetCounts, morphNodes, components,
                 drivenNodes, cancellationToken);
             var matrixNodes = new HashSet<int>();
@@ -67,11 +73,14 @@ internal static class SceneAnimationValidation
                 if (!matrixNodes.Add(track.NodeIndex)) Fail("A clip cannot repeat a node's matrix channel.");
                 ValidateMatrixTrack(track, animation.Clock is not null || track.Clock is not null, cancellationToken);
             }
+
             foreach (var node in drivenNodes)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (matrixNodes.Contains(node)) Fail("A clip cannot drive both a full matrix and a transform component on one node.");
+                if (matrixNodes.Contains(node))
+                    Fail("A clip cannot drive both a full matrix and a transform component on one node.");
             }
+
             var basisNodes = new HashSet<int>();
             foreach (var basis in animation.TransformBases)
             {
@@ -79,7 +88,8 @@ internal static class SceneAnimationValidation
                 RequireIndex(basis.NodeIndex, document.Nodes.Count, "transform basis node");
                 if (!basisNodes.Add(basis.NodeIndex)) Fail("A clip cannot repeat a node's transform basis.");
                 if (document.Nodes[basis.NodeIndex].LocalTrs is null)
-                    Fail("Transform bases require explicit authored base components; matrix decomposition is not implicit.");
+                    Fail(
+                        "Transform bases require explicit authored base components; matrix decomposition is not implicit.");
                 if (!IsFiniteAffine(basis.PostTransform)) Fail("Transform bases must be finite and affine.");
                 if (matrixNodes.Contains(basis.NodeIndex))
                     Fail("A clip cannot drive both a full matrix and a transform basis on one node.");
@@ -91,18 +101,21 @@ internal static class SceneAnimationValidation
     /// <param name="track">The exact-node authored matrix channel.</param>
     /// <param name="allowSignedTimes">Whether an explicit containing clip or controller clock admits signed source times.</param>
     /// <param name="cancellationToken">Cancellation checked throughout key validation.</param>
-    internal static void ValidateMatrixTrack(SceneMatrixTrack track, bool allowSignedTimes, CancellationToken cancellationToken)
+    internal static void ValidateMatrixTrack(SceneMatrixTrack track, bool allowSignedTimes,
+        CancellationToken cancellationToken)
     {
         if (!Enum.IsDefined(track.Interpolation)) Fail("Unknown matrix interpolation policy.");
         if (!float.IsFinite(track.CurveDurationSeconds) || track.CurveDurationSeconds < 0 ||
             (track.Interpolation != SceneMatrixInterpolation.QuadraticGranny2 && track.CurveDurationSeconds != 0))
-            Fail("Matrix curve duration must be finite and nonnegative, and zero outside Granny 2 quadratic interpolation.");
+            Fail(
+                "Matrix curve duration must be finite and nonnegative, and zero outside Granny 2 quadratic interpolation.");
         if (track.Interpolation is SceneMatrixInterpolation.NextKey or SceneMatrixInterpolation.LinearExtrapolatedEnd or
             SceneMatrixInterpolation.QuadraticGranny2)
             ValidateNativeMatrixTimes(track.Times, cancellationToken);
         else
             ValidateTimes(track.Times, false, allowSignedTimes, cancellationToken);
-        if (track.Matrices.Count != track.Times.Count) Fail("A matrix channel requires one complete matrix per key time.");
+        if (track.Matrices.Count != track.Times.Count)
+            Fail("A matrix channel requires one complete matrix per key time.");
         foreach (var matrix in track.Matrices)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -128,9 +141,12 @@ internal static class SceneAnimationValidation
     /// <summary>Checks finite unit quaternion values without changing their signs or components.</summary>
     /// <param name="value">The authored quaternion; this method is not used for cubic tangents.</param>
     /// <returns>Whether its squared length is within 0.0001 of one.</returns>
-    internal static bool IsUnitRotation(Quaternion value) =>
-        float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z) && float.IsFinite(value.W) &&
-        MathF.Abs(value.LengthSquared() - 1) <= 0.0001f;
+    internal static bool IsUnitRotation(Quaternion value)
+    {
+        return float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z) &&
+               float.IsFinite(value.W) &&
+               MathF.Abs(value.LengthSquared() - 1) <= 0.0001f;
+    }
 
     /// <summary>Checks complete key-major vectors and cubic tangent triples without resampling.</summary>
     /// <param name="times">The key times in seconds.</param>
@@ -142,9 +158,11 @@ internal static class SceneAnimationValidation
     internal static void ValidateValues(IReadOnlyList<float> times, IReadOnlyList<float> values, int stride,
         SceneInterpolation interpolation, bool allowSignedTimes, CancellationToken cancellationToken)
     {
-        if (interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step or SceneInterpolation.CubicSpline or
+        if (interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step or SceneInterpolation.CubicSpline
+            or
             SceneInterpolation.Hermite or SceneInterpolation.Tbc))
-            Fail("Ordinary key arrays require a component interpolation policy; source splines require their explicit payload.");
+            Fail(
+                "Ordinary key arrays require a component interpolation policy; source splines require their explicit payload.");
         var cubic = interpolation is SceneInterpolation.CubicSpline or SceneInterpolation.Hermite;
         ValidateTimes(times, interpolation == SceneInterpolation.CubicSpline, allowSignedTimes, cancellationToken);
         var parts = cubic ? 3 : 1;
@@ -162,15 +180,18 @@ internal static class SceneAnimationValidation
     /// <param name="cubic">Whether at least two keys are required.</param>
     /// <param name="allowSignedTimes">Whether source times may precede zero under an explicit clock.</param>
     /// <param name="cancellationToken">Cancellation checked during time traversal.</param>
-    private static void ValidateTimes(IReadOnlyList<float> times, bool cubic, bool allowSignedTimes, CancellationToken cancellationToken)
+    private static void ValidateTimes(IReadOnlyList<float> times, bool cubic, bool allowSignedTimes,
+        CancellationToken cancellationToken)
     {
-        if (times.Count < (cubic ? 2 : 1)) Fail("Animation channels require keys; cubic interpolation requires at least two.");
+        if (times.Count < (cubic ? 2 : 1))
+            Fail("Animation channels require keys; cubic interpolation requires at least two.");
         for (var index = 0; index < times.Count; index++)
         {
             if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
             var time = times[index];
             if (!float.IsFinite(time) || (!allowSignedTimes && time < 0) || (index > 0 && time <= times[index - 1]))
-                Fail("Animation times must be finite and strictly increasing; negative source times require an explicit clock.");
+                Fail(
+                    "Animation times must be finite and strictly increasing; negative source times require an explicit clock.");
         }
     }
 
@@ -190,15 +211,19 @@ internal static class SceneAnimationValidation
                     squared += (double)track.Values[offset + component] * track.Values[offset + component];
                 if (squared == 0) Fail("Gamebryo Squad keys and inner points must be nonzero quaternions.");
             }
+
             return;
         }
+
         var cubic = track.Interpolation is SceneInterpolation.CubicSpline or SceneInterpolation.Hermite;
         for (var key = 0; key < track.Times.Count; key++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var offset = cubic ? key * 12 + 4 : key * 4;
-            var rotation = new Quaternion(track.Values[offset], track.Values[offset + 1], track.Values[offset + 2], track.Values[offset + 3]);
-            if (!IsUnitRotation(rotation)) Fail("Rotation keys must be unit quaternions within 0.0001 squared-length tolerance.");
+            var rotation = new Quaternion(track.Values[offset], track.Values[offset + 1], track.Values[offset + 2],
+                track.Values[offset + 3]);
+            if (!IsUnitRotation(rotation))
+                Fail("Rotation keys must be unit quaternions within 0.0001 squared-length tolerance.");
         }
     }
 }

@@ -12,21 +12,25 @@ public sealed class DecodedMediaAudioSourceOpeningTests
     public async Task AlternateAudioOpeningDisablesVideoAndPreservesOffset()
     {
         var description = CreateDescription();
-        var session = new DecodedMediaTimelineTestSession(description, new("video:0", "audio:0"));
+        var session =
+            new DecodedMediaTimelineTestSession(description, new DecodedMediaTrackSelection("video:0", "audio:0"));
         session.AddAudio("audio:1", description.TimelineOrigin + TimeSpan.FromMilliseconds(100), 2);
         await using var source = await DecodedMediaAudioSource.OpenAsync(
-            _ => ValueTask.FromResult<IDecodedMediaSession>(session), description, "audio:1", TestContext.Current.CancellationToken);
+            _ => ValueTask.FromResult<IDecodedMediaSession>(session), description, "audio:1",
+            TestContext.Current.CancellationToken);
         var cursor = Assert.IsType<DecodedMediaAudioSource>(source);
         Assert.Equal("audio:1", cursor.AudioTrackId);
         Assert.Equal(description.TimelineOrigin, cursor.TimelineOrigin);
         Assert.Equal(20, source.SampleRate);
         Assert.Equal(2, source.Channels);
         Assert.Null(source.FrameCount);
-        Assert.Equal(new DecodedMediaSeekRequest(description.TimelineOrigin, new(null, "audio:1")), Assert.Single(session.Seeks));
+        Assert.Equal(
+            new DecodedMediaSeekRequest(description.TimelineOrigin, new DecodedMediaTrackSelection(null, "audio:1")),
+            Assert.Single(session.Seeks));
         var output = new float[20];
         Array.Fill(output, 9);
         Assert.Equal(8, await source.ReadAsync(output, TestContext.Current.CancellationToken));
-        Assert.Equal<float>(new float[8], output[..8]);
+        Assert.Equal(new float[8], output[..8]);
         Assert.Equal(9, output[8]);
         Assert.Equal(0, await source.ReadAsync(output, TestContext.Current.CancellationToken));
         Assert.Equal("audio:1", Assert.Single(session.Reads).Key);
@@ -44,17 +48,22 @@ public sealed class DecodedMediaAudioSourceOpeningTests
         var actual = expected with
         {
             Tracks = expected.Tracks.Select(track => track.Id == "audio:0"
-                ? track with { Audio = new DecodedAudioFormat(11, 1) } : track).ToArray()
+                ? track with { Audio = new DecodedAudioFormat(11, 1) }
+                : track).ToArray()
         };
-        var session = new DecodedMediaTimelineTestSession(actual, new("video:0", "audio:0"));
+        var session = new DecodedMediaTimelineTestSession(actual, new DecodedMediaTrackSelection("video:0", "audio:0"));
         await Assert.ThrowsAsync<InvalidDataException>(() => DecodedMediaAudioSource.OpenAsync(
-            _ => ValueTask.FromResult<IDecodedMediaSession>(session), expected, "audio:1", TestContext.Current.CancellationToken).AsTask());
+            _ => ValueTask.FromResult<IDecodedMediaSession>(session), expected, "audio:1",
+            TestContext.Current.CancellationToken).AsTask());
         Assert.Empty(session.Seeks);
         Assert.Empty(session.Reads);
         Assert.Equal(1, session.DisposeCalls);
     }
 
-    /// <summary>Unsupported audio, an unselectable nonseekable occurrence and alignment after origin produce no complete waveform.</summary>
+    /// <summary>
+    ///     Unsupported audio, an unselectable nonseekable occurrence and alignment after origin produce no complete
+    ///     waveform.
+    /// </summary>
     [Fact]
     public async Task UnavailableOrIncompleteSelectionsRetireWithoutReading()
     {
@@ -64,10 +73,11 @@ public sealed class DecodedMediaAudioSourceOpeningTests
             {
                 SeekKind = scenario == 1 ? DecodedMediaSeekKind.None : DecodedMediaSeekKind.Replay
             };
-            var session = new DecodedMediaTimelineTestSession(description, new("video:0", "audio:0"))
-            {
-                ActualSeekPosition = scenario == 2 ? description.TimelineOrigin + TimeSpan.FromTicks(1) : null
-            };
+            var session =
+                new DecodedMediaTimelineTestSession(description, new DecodedMediaTrackSelection("video:0", "audio:0"))
+                {
+                    ActualSeekPosition = scenario == 2 ? description.TimelineOrigin + TimeSpan.FromTicks(1) : null
+                };
             await Assert.ThrowsAsync<NotSupportedException>(() => DecodedMediaAudioSource.OpenAsync(
                 _ => ValueTask.FromResult<IDecodedMediaSession>(session), description,
                 scenario == 0 ? "audio:2" : "audio:1", TestContext.Current.CancellationToken).AsTask());
@@ -82,17 +92,20 @@ public sealed class DecodedMediaAudioSourceOpeningTests
     public async Task CanceledOpeningRetainsUnsafeSessionAndOriginalCancellation()
     {
         var description = CreateDescription();
-        var session = new DecodedMediaTimelineTestSession(description, new("video:0", "audio:0"));
+        var session =
+            new DecodedMediaTimelineTestSession(description, new DecodedMediaTrackSelection("video:0", "audio:0"));
         session.AddAudio("audio:0", description.TimelineOrigin, 1);
-        var held = Assert.IsType<DecodedAudioSample>(await session.ReadAudioAsync(1, TestContext.Current.CancellationToken));
+        var held = Assert.IsType<DecodedAudioSample>(await session.ReadAudioAsync(1,
+            TestContext.Current.CancellationToken));
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         try
         {
-            var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => DecodedMediaAudioSource.OpenAsync(_ =>
-            {
-                cancellation.Cancel();
-                return ValueTask.FromResult<IDecodedMediaSession>(session);
-            }, description, "audio:0", cancellation.Token).AsTask());
+            var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => DecodedMediaAudioSource
+                .OpenAsync(_ =>
+                {
+                    cancellation.Cancel();
+                    return ValueTask.FromResult<IDecodedMediaSession>(session);
+                }, description, "audio:0", cancellation.Token).AsTask());
             Assert.Equal(cancellation.Token, failure.CancellationToken);
             Assert.Same(session, failure.Data[DecodedMediaAudioSource.RetainedSessionDataKey]);
             Assert.IsType<InvalidOperationException>(failure.Data[DecodedMediaAudioSource.CleanupFailureDataKey]);
@@ -104,14 +117,24 @@ public sealed class DecodedMediaAudioSourceOpeningTests
             await held.DisposeAsync();
             await session.DisposeAsync();
         }
+
         Assert.Equal(1, session.DisposeCalls);
     }
 
     /// <summary>Defines distinct tiny media occurrences on an offset source timeline without a guessed duration.</summary>
-    private static DecodedMediaDescription CreateDescription() => new(
-        [new("video:0", DecodedMediaKind.Video, "rgba", true, Video: new DecodedVideoFormat(2, 1, 2, 1)),
-         new("audio:0", DecodedMediaKind.Audio, "pcm", true, Audio: new DecodedAudioFormat(10, 1)),
-         new("audio:1", DecodedMediaKind.Audio, "pcm", true, Audio: new DecodedAudioFormat(20, 2)),
-         new("audio:2", DecodedMediaKind.Audio, "unknown", false, UnsupportedReason: "No decoder for this occurrence.")],
-        TimeSpan.FromSeconds(7), null, DecodedMediaSeekKind.Replay);
+    private static DecodedMediaDescription CreateDescription()
+    {
+        return new DecodedMediaDescription(
+            [
+                new DecodedMediaTrack("video:0", DecodedMediaKind.Video, "rgba", true,
+                    Video: new DecodedVideoFormat(2, 1, 2, 1)),
+                new DecodedMediaTrack("audio:0", DecodedMediaKind.Audio, "pcm", true,
+                    Audio: new DecodedAudioFormat(10, 1)),
+                new DecodedMediaTrack("audio:1", DecodedMediaKind.Audio, "pcm", true,
+                    Audio: new DecodedAudioFormat(20, 2)),
+                new DecodedMediaTrack("audio:2", DecodedMediaKind.Audio, "unknown", false,
+                    "No decoder for this occurrence.")
+            ],
+            TimeSpan.FromSeconds(7), null, DecodedMediaSeekKind.Replay);
+    }
 }

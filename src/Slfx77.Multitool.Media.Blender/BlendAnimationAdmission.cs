@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: 0BSD
+
+using System.Text;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
-using System.Text;
 
 namespace Slfx77.Multitool.Media.Blender;
 
@@ -10,8 +11,10 @@ internal static class BlendAnimationAdmission
 {
     /// <summary>Native frame coordinates are source seconds multiplied exactly by this power of two.</summary>
     internal const int FramesPerSecond = 32;
+
     /// <summary>Keeps the native timeline below Blender's positive scene frame limit.</summary>
     internal const float MaximumDurationSeconds = 32767;
+
     private const long MaximumBytes = 128L * 1024 * 1024;
     private const int MaximumKeys = 1_048_576;
 
@@ -19,18 +22,26 @@ internal static class BlendAnimationAdmission
     /// <param name="document">The validated scene supplying node and skin domains.</param>
     /// <param name="clip">The exact source clip to classify as a whole.</param>
     /// <param name="skins">One reusable qualification of the document's bindings and joint ancestry.</param>
-    /// <param name="presentation">One reusable qualification of the document's camera-facing nodes; every caller (admission,
-    /// the fidelity rows and the package mapper) builds it once and passes it, so all three classify a clip alike.</param>
+    /// <param name="presentation">
+    ///     One reusable qualification of the document's camera-facing nodes; every caller (admission,
+    ///     the fidelity rows and the package mapper) builds it once and passes it, so all three classify a clip alike.
+    /// </param>
     /// <param name="token">Cancels the Gamebryo Squad certificate traversal; cancellation is never reported as a reason.</param>
-    /// <returns>The unsupported behavior, or null for an implemented native clip. A Gamebryo Squad channel contributes the
-    /// Core certificate's own refusal reason under either normalization policy. A clocked clip without an authored duration
-    /// plays over Core's <see cref="SceneClockConversion.PlaybackWindow"/>, and refuses with the GLB writer's own reason
-    /// exactly when that window is not a finite Float32 time. The camera-facing presentation reason is returned only when the
-    /// clip has no ordinary reason: a clip dropped or refused for another reason keeps that reason, and
-    /// <see cref="Validate"/> refuses the whole export on a presentation reason, so it never becomes a dropped clip.</returns>
+    /// <returns>
+    ///     The unsupported behavior, or null for an implemented native clip. A Gamebryo Squad channel contributes the
+    ///     Core certificate's own refusal reason under either normalization policy. A clocked clip without an authored
+    ///     duration
+    ///     plays over Core's <see cref="SceneClockConversion.PlaybackWindow" />, and refuses with the GLB writer's own reason
+    ///     exactly when that window is not a finite Float32 time. The camera-facing presentation reason is returned only when
+    ///     the
+    ///     clip has no ordinary reason: a clip dropped or refused for another reason keeps that reason, and
+    ///     <see cref="Validate" /> refuses the whole export on a presentation reason, so it never becomes a dropped clip.
+    /// </returns>
     internal static string? Unsupported(ModelDocument document, SceneAnimation clip, BlendAnimationSkinAdmission skins,
-        BlendAnimationPresentationAdmission presentation, CancellationToken token = default) =>
-        OrdinaryReason(document, clip, skins, token) ?? presentation.Unsupported(clip, token);
+        BlendAnimationPresentationAdmission presentation, CancellationToken token = default)
+    {
+        return OrdinaryReason(document, clip, skins, token) ?? presentation.Unsupported(clip, token);
+    }
 
     /// <summary>The first missing implementation for a clip other than camera-facing presentation.</summary>
     /// <param name="document">The validated scene supplying node and skin domains.</param>
@@ -38,12 +49,14 @@ internal static class BlendAnimationAdmission
     /// <param name="skins">One reusable qualification of the document's bindings and joint ancestry.</param>
     /// <param name="token">Cancels the Gamebryo Squad certificate traversal.</param>
     /// <returns>The unsupported behavior the base admission already reported, or null.</returns>
-    private static string? OrdinaryReason(ModelDocument document, SceneAnimation clip, BlendAnimationSkinAdmission skins,
+    private static string? OrdinaryReason(ModelDocument document, SceneAnimation clip,
+        BlendAnimationSkinAdmission skins,
         CancellationToken token)
     {
         if (skins.UnsupportedReason is { } skinReason) return skinReason;
         if (BlendAnimationClockCurves.HasClock(clip) && clip.DurationSeconds is null &&
-            SceneClockConversion.PlaybackWindowFailure(SceneClockConversion.PlaybackWindow(clip, token)) is { } windowReason)
+            SceneClockConversion.PlaybackWindowFailure(SceneClockConversion.PlaybackWindow(clip, token)) is
+                { } windowReason)
             return windowReason;
         var driven = false;
         foreach (var curve in BlendAnimationCurves.Enumerate(clip))
@@ -51,8 +64,10 @@ internal static class BlendAnimationAdmission
             if (curve.State == SceneAnimationChannelState.NotDriven) continue;
             driven = true;
             if (curve.Property == "Rotation" && curve.State == SceneAnimationChannelState.Keyed &&
-                curve.Interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.BSpline or
-                    SceneInterpolation.CubicSpline or SceneInterpolation.Hermite or SceneInterpolation.GamebryoCounterWarpedNlerp or
+                curve.Interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear
+                    or SceneInterpolation.BSpline or
+                    SceneInterpolation.CubicSpline or SceneInterpolation.Hermite
+                    or SceneInterpolation.GamebryoCounterWarpedNlerp or
                     SceneInterpolation.GamebryoSquad))
                 return "This quaternion source policy requires destination-specific interpolation conversion.";
             if (curve.Target is { } target)
@@ -61,15 +76,22 @@ internal static class BlendAnimationAdmission
             }
             else
             {
-                if (curve.Property is not ("MorphWeights" or "LocalMatrix") && document.Nodes[curve.Node].LocalTrs is null)
+                if (curve.Property is not ("MorphWeights" or "LocalMatrix") &&
+                    document.Nodes[curve.Node].LocalTrs is null)
                     return "Animated native components require an authored local TRS basis.";
             }
-            if (curve.State == SceneAnimationChannelState.Keyed && !BlendAnimationGamebryoSquadCurves.IsSquad(curve) && curve.Interpolation is not
-                (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.CubicSpline or SceneInterpolation.Hermite or SceneInterpolation.Tbc or SceneInterpolation.BSpline or SceneInterpolation.GamebryoCounterWarpedNlerp))
+
+            if (curve.State == SceneAnimationChannelState.Keyed && !BlendAnimationGamebryoSquadCurves.IsSquad(curve) &&
+                curve.Interpolation is not
+                    (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.CubicSpline
+                    or SceneInterpolation.Hermite or SceneInterpolation.Tbc or SceneInterpolation.BSpline
+                    or SceneInterpolation.GamebryoCounterWarpedNlerp))
                 return "This source curve policy requires native Blender conversion.";
-            if (BlendAnimationGamebryoSquadCurves.IsSquad(curve) && BlendAnimationGamebryoSquadCurves.Unsupported(curve, token) is { } squadReason)
+            if (BlendAnimationGamebryoSquadCurves.IsSquad(curve) &&
+                BlendAnimationGamebryoSquadCurves.Unsupported(curve, token) is { } squadReason)
                 return squadReason;
         }
+
         return driven ? null : "The clip has no implemented driven numeric channels.";
     }
 
@@ -92,6 +114,7 @@ internal static class BlendAnimationAdmission
             token.ThrowIfCancellationRequested();
             if (node.MeshIndex is { } mesh) instances = checked(instances + document.Meshes[mesh].Primitives.Count);
         }
+
         return checked(80 * (3L * document.Nodes.Count + 4L * instances));
     }
 
@@ -99,9 +122,12 @@ internal static class BlendAnimationAdmission
     /// <param name="document">The structurally validated source.</param>
     /// <param name="token">Cancels before and during numeric conversion scans.</param>
     /// <returns>Whether any complete native clip will be emitted, selecting animated rather than static bind preparation.</returns>
-    /// <exception cref="NotSupportedException">A typed clip or emitted numeric payload cannot be represented, or a clip that is
-    /// otherwise admissible animates camera-facing presentation in a way <see cref="BlendAnimationPresentationAdmission"/>
-    /// refuses (whatever the clip's track kinds: that refusal never drops a clip).</exception>
+    /// <exception cref="NotSupportedException">
+    ///     A typed clip or emitted numeric payload cannot be represented, or a clip that is
+    ///     otherwise admissible animates camera-facing presentation in a way
+    ///     <see cref="BlendAnimationPresentationAdmission" />
+    ///     refuses (whatever the clip's track kinds: that refusal never drops a clip).
+    /// </exception>
     internal static bool Validate(ModelDocument document, CancellationToken token)
     {
         long bytes = 0, keys = 0, metadataBytes = 0, nativeBytes = 0;
@@ -112,7 +138,8 @@ internal static class BlendAnimationAdmission
         var owners = new HashSet<(int Node, bool Morph)>();
         var propertyOwners = new HashSet<ScenePropertyTarget>();
         var materialFanouts = document.Animations.Any(static clip => clip.PropertyTracks.Count != 0)
-            ? BlendAnimationPropertyAdmission.MaterialFanouts(document, token) : [];
+            ? BlendAnimationPropertyAdmission.MaterialFanouts(document, token)
+            : [];
         long restBytes = 0;
         long visibilityBytes = 0;
         var nativeClipCount = 0;
@@ -125,17 +152,22 @@ internal static class BlendAnimationAdmission
             // never becoming a dropped clip.
             var reason = OrdinaryReason(document, clip, skins, token);
             if (reason is null && presentation.Unsupported(clip, token) is { } presentationReason)
-                throw new NotSupportedException($"Animation {index} animates camera-facing presentation that cannot be published: {presentationReason}");
+                throw new NotSupportedException(
+                    $"Animation {index} animates camera-facing presentation that cannot be published: {presentationReason}");
             if (reason is not null)
             {
                 // A Squad clip is typed like Euler, property and per-target morph clips: the certificate's own refusal reason,
                 // under either normalization policy, refuses the whole export instead of silently dropping the clip.
                 if (clip.TransformTracks.Any(static t => t.Interpolation == SceneInterpolation.GamebryoSquad))
-                    throw new NotSupportedException($"Animation {index} declares Gamebryo Squad that cannot be published: {reason}");
-                if (clip.EulerRotationTracks.Count != 0 || clip.PropertyTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
-                    throw new NotSupportedException($"Animation {index} declares Euler rotation, property or per-target morph tracks that cannot be published: {reason}");
+                    throw new NotSupportedException(
+                        $"Animation {index} declares Gamebryo Squad that cannot be published: {reason}");
+                if (clip.EulerRotationTracks.Count != 0 || clip.PropertyTracks.Count != 0 ||
+                    clip.MorphTargetTracks.Count != 0)
+                    throw new NotSupportedException(
+                        $"Animation {index} declares Euler rotation, property or per-target morph tracks that cannot be published: {reason}");
                 continue;
             }
+
             var duration = Duration(clip, token);
             hasNativeClips = true;
             nativeClipCount++;
@@ -148,9 +180,11 @@ internal static class BlendAnimationAdmission
                 if (curve.Property is "Rotation" or "EulerRotation")
                 {
                     if (rotationModes.TryGetValue(curve.Node, out var mode) && mode != curve.Property)
-                        throw new NotSupportedException("A Blender action owner cannot mix native Euler and quaternion rotation modes across clips.");
+                        throw new NotSupportedException(
+                            "A Blender action owner cannot mix native Euler and quaternion rotation modes across clips.");
                     rotationModes[curve.Node] = curve.Property;
                 }
+
                 var (times, values, interpolation, segments) = BlendAnimationCurves.Lower(curve, token);
                 // The same exact rest lanes the package mapper writes (see BlendAnimationPresentationAdmission.Pin).
                 values = presentation.Pin(curve, values, interpolation, token);
@@ -162,7 +196,8 @@ internal static class BlendAnimationAdmission
                 var morph = curve.Property == "MorphWeights";
                 var mesh = morph ? document.Meshes[document.Nodes[curve.Node].MeshIndex!.Value] : null;
                 var fanout = curve.Target is { Kind: not ScenePropertyKind.NodeVisibility } materialTarget
-                    ? materialFanouts[materialTarget.Index] : mesh?.Primitives.Count ?? 1;
+                    ? materialFanouts[materialTarget.Index]
+                    : mesh?.Primitives.Count ?? 1;
                 nativeBytes += checked(count * (long)curve.Width * fanout * 80);
                 if (curve.Target is { } propertyTarget)
                 {
@@ -170,10 +205,13 @@ internal static class BlendAnimationAdmission
                 }
                 else if (owners.Add((curve.Node, morph)))
                     restBytes += (morph ? mesh!.Primitives[0].MorphTargets.Count * (long)fanout : 26) * 80;
+
                 if (curve.Target is { Kind: ScenePropertyKind.NodeVisibility } && visibilityBytes == 0)
                     visibilityBytes = VisibilityDriverBytes(document, token);
-                if (keys > MaximumKeys || bytes + nativeBytes + restBytes * nativeClipCount + visibilityBytes > MaximumBytes)
-                    throw new NotSupportedException("The aggregate Blender animation payload exceeds its bounded key or byte budget.");
+                if (keys > MaximumKeys ||
+                    bytes + nativeBytes + restBytes * nativeClipCount + visibilityBytes > MaximumBytes)
+                    throw new NotSupportedException(
+                        "The aggregate Blender animation payload exceeds its bounded key or byte budget.");
                 BlendAnimationNativeCurve.Validate(curve, times, values, interpolation, segments, token);
                 // The importer proves rotation amplitudes on these exact packaged keys, including the bridges the
                 // destination adds after Core's source certificate; refuse here what it would refuse there.
@@ -187,15 +225,19 @@ internal static class BlendAnimationAdmission
                         {
                             token.ThrowIfCancellationRequested();
                             if (value is < -10 or > 10)
-                                throw new NotSupportedException("Animated morph defaults exceed Blender's shape-key hard domain [-10, 10].");
+                                throw new NotSupportedException(
+                                    "Animated morph defaults exceed Blender's shape-key hard domain [-10, 10].");
                         }
                 }
             }
+
             metadataBytes += Encoding.UTF8.GetByteCount(BlendAnimationMetadata.Create(clip, token));
             metadataBytes += Encoding.UTF8.GetByteCount(clip.ExtrasJson ?? string.Empty);
             if (metadataBytes > 4 * 1024 * 1024)
-                throw new NotSupportedException("Aggregate Blender animation metadata exceeds its bounded JSON budget.");
+                throw new NotSupportedException(
+                    "Aggregate Blender animation metadata exceeds its bounded JSON budget.");
         }
+
         if (hasNativeClips)
             foreach (var node in document.Nodes)
             {
@@ -205,18 +247,22 @@ internal static class BlendAnimationAdmission
                 {
                     token.ThrowIfCancellationRequested();
                     if (value is < -10 or > 10)
-                        throw new NotSupportedException("Per-instance morph defaults exceed Blender's shape-key hard domain [-10, 10].");
+                        throw new NotSupportedException(
+                            "Per-instance morph defaults exceed Blender's shape-key hard domain [-10, 10].");
                 }
             }
+
         return hasNativeClips;
     }
 
     /// <summary>Retains authored duration and ordinary key endpoints; explicit playback bounds matrix source knots.</summary>
     /// <param name="clip">The complete supported clip.</param>
     /// <param name="token">Cancels the clock-window traversal of a clocked clip without an authored duration.</param>
-    /// <returns>For a clocked clip, the authored duration or, when none is declared, Core's
-    /// <see cref="SceneClockConversion.PlaybackWindow"/> rounded to Float32 (the clocks' own declared interval, the same
-    /// window the GLB writer uses); otherwise the largest ordinary authored duration and keyed endpoint in seconds.</returns>
+    /// <returns>
+    ///     For a clocked clip, the authored duration or, when none is declared, Core's
+    ///     <see cref="SceneClockConversion.PlaybackWindow" /> rounded to Float32 (the clocks' own declared interval, the same
+    ///     window the GLB writer uses); otherwise the largest ordinary authored duration and keyed endpoint in seconds.
+    /// </returns>
     internal static float Duration(SceneAnimation clip, CancellationToken token = default)
     {
         if (BlendAnimationClockCurves.HasClock(clip))
@@ -224,35 +270,43 @@ internal static class BlendAnimationAdmission
         var result = clip.DurationSeconds ?? 0;
         foreach (var track in clip.TransformTracks)
         {
-            if (track.State == SceneAnimationChannelState.Keyed && track.Times.Count > 0) result = Math.Max(result, track.Times[^1]);
+            if (track.State == SceneAnimationChannelState.Keyed && track.Times.Count > 0)
+                result = Math.Max(result, track.Times[^1]);
             if (track.Spline is { } spline) result = Math.Max(result, spline.StopSeconds);
         }
+
         foreach (var track in clip.EulerRotationTracks)
-            foreach (var axis in new[] { track.X, track.Y, track.Z })
-            {
-                if (axis.State == SceneAnimationChannelState.Keyed && axis.Times.Count > 0) result = Math.Max(result, axis.Times[^1]);
-                if (axis.Spline is { } spline) result = Math.Max(result, spline.StopSeconds);
-            }
+        foreach (var axis in new[] { track.X, track.Y, track.Z })
+        {
+            if (axis.State == SceneAnimationChannelState.Keyed && axis.Times.Count > 0)
+                result = Math.Max(result, axis.Times[^1]);
+            if (axis.Spline is { } spline) result = Math.Max(result, spline.StopSeconds);
+        }
+
         foreach (var track in clip.MorphTracks)
-            if (track.Times.Count > 0) result = Math.Max(result, track.Times[^1]);
+            if (track.Times.Count > 0)
+                result = Math.Max(result, track.Times[^1]);
         foreach (var track in clip.MorphTargetTracks)
         {
             if (track.Weight.State == SceneAnimationChannelState.Keyed && track.Weight.Times.Count > 0)
                 result = Math.Max(result, track.Weight.Times[^1]);
             if (track.Weight.Spline is { } spline) result = Math.Max(result, spline.StopSeconds);
         }
+
         foreach (var track in clip.PropertyTracks)
         {
             if (track.Curve.State == SceneAnimationChannelState.Keyed && track.Curve.Times.Count > 0)
                 result = Math.Max(result, track.Curve.Times[^1]);
             if (track.Curve.Spline is { } spline) result = Math.Max(result, spline.StopSeconds);
         }
+
         if (clip.DurationSeconds is null)
             foreach (var track in clip.MatrixTracks)
             {
                 result = Math.Max(result, track.CurveDurationSeconds);
                 if (track.Times.Count > 0) result = Math.Max(result, track.Times[^1]);
             }
+
         return result;
     }
 }

@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Workflows;
 
 /// <summary>Retains one registered pane's last message together with its borrowed validity authority.</summary>
 internal sealed class WorkflowStatusEntry
 {
     /// <summary>Stores the accepted message and its originating reporter without taking source ownership.</summary>
-    /// <param name="message">The immutable display message.</param><param name="reporter">Its captured validity authority.</param>
+    /// <param name="message">The immutable display message.</param>
+    /// <param name="reporter">Its captured validity authority.</param>
     internal WorkflowStatusEntry(WorkflowStatusMessage message, WorkflowStatusReporter reporter)
     {
         Message = message;

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>Stencil-test enablement, reference, masks and outcome operations as unsigned 32-bit declarations.</summary>
@@ -10,5 +11,12 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="DepthFailOperation">The operation when stencil passes but an enabled depth test fails.</param>
 /// <param name="PassOperation">The operation when stencil passes and depth passes or is disabled.</param>
 /// <param name="Enabled">Whether stencil testing is enabled; a disabled test keeps its fields.</param>
-public sealed record BlenderPackageStencilTestManifest(string Compare, uint Reference, uint ReadMask, uint WriteMask,
-    string FailOperation, string DepthFailOperation, string PassOperation, bool Enabled);
+public sealed record BlenderPackageStencilTestManifest(
+    string Compare,
+    uint Reference,
+    uint ReadMask,
+    uint WriteMask,
+    string FailOperation,
+    string DepthFailOperation,
+    string PassOperation,
+    bool Enabled);

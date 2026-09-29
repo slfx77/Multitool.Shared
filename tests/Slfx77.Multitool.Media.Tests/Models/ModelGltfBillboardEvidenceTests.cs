@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -15,6 +16,12 @@ public sealed class ModelGltfBillboardEvidenceTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("mt-glb-billboard-evidence-").FullName;
 
+    /// <summary>Removes only the generated files in this fixture's dedicated temporary directory.</summary>
+    public void Dispose()
+    {
+        Directory.Delete(_directory, true);
+    }
+
     /// <summary>Repeated reader evidence fits the original budget and round-trips exactly in an actual written GLB.</summary>
     [Fact]
     public async Task RepeatedLongEvidenceIsStoredOnceByThePublishedWriter()
@@ -28,7 +35,8 @@ public sealed class ModelGltfBillboardEvidenceTests : IDisposable
         var environment = await writer.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
         var plan = writer.Plan(source, environment, options, TestContext.Current.CancellationToken);
         var output = Path.Combine(_directory, "repeated.glb");
-        var result = await writer.WriteAsync(new(plan, output), TestContext.Current.CancellationToken);
+        var result =
+            await writer.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         var graph = ModelRoot.Load(output);
         var carrier = JsonNode.Parse(graph.GetJsonPreview())!["extras"]!["multitoolBillboard"]!;
@@ -45,6 +53,7 @@ public sealed class ModelGltfBillboardEvidenceTests : IDisposable
             Assert.Equal(evidence, Resolve(carrier, declaration, "facingEvidence"));
             Assert.Equal("ReverseEngineered", declaration["facingProvenance"]!.GetValue<string>());
         }
+
         Assert.Equal(count, graph.LogicalNodes.Count(node => node.Name == "same"));
         var inline = carrier.DeepClone().AsObject();
         inline.Remove("schemaVersion");
@@ -55,10 +64,12 @@ public sealed class ModelGltfBillboardEvidenceTests : IDisposable
             declaration.Remove("facingEvidenceRef");
             declaration["facingEvidence"] = evidence;
         }
+
         var storedBytes = Encoding.UTF8.GetByteCount(carrier.ToJsonString());
         var inlineBytes = Encoding.UTF8.GetByteCount(inline.ToJsonString());
         Assert.True(storedBytes * 5L < inlineBytes);
-        TestContext.Current.TestOutputHelper!.WriteLine($"Billboard carrier UTF-8 bytes: references={storedBytes}, equivalent inline={inlineBytes}.");
+        TestContext.Current.TestOutputHelper!.WriteLine(
+            $"Billboard carrier UTF-8 bytes: references={storedBytes}, equivalent inline={inlineBytes}.");
         Assert.All(source.Nodes, node => Assert.Equal(evidence, node.Billboard!.FacingEvidence));
     }
 
@@ -69,8 +80,10 @@ public sealed class ModelGltfBillboardEvidenceTests : IDisposable
         var first = "  Case κ " + new string('a', 128);
         var second = first.ToLowerInvariant();
         var third = first.Trim();
-        var source = Document([Billboard(first, second), Billboard(new string(first.ToCharArray()), third),
-            Billboard(second, third)]);
+        var source = Document([
+            Billboard(first, second), Billboard(new string(first.ToCharArray()), third),
+            Billboard(second, third)
+        ]);
         var graph = Apply(source);
         var carrier = graph.Extras!["multitoolBillboard"]!;
         var table = carrier["evidence"]!.AsArray();
@@ -85,6 +98,7 @@ public sealed class ModelGltfBillboardEvidenceTests : IDisposable
             Assert.Equal(source.Nodes[index].Billboard!.FacingEvidence, Resolve(carrier, stored, "facingEvidence"));
             Assert.Equal(source.Nodes[index].Billboard!.ScheduleEvidence, Resolve(carrier, stored, "scheduleEvidence"));
         }
+
         Assert.Equal(carrier.ToJsonString(), Apply(source).Extras!["multitoolBillboard"]!.ToJsonString());
     }
 
@@ -133,42 +147,55 @@ public sealed class ModelGltfBillboardEvidenceTests : IDisposable
         Assert.Same(original, graph.Extras);
     }
 
-    /// <summary>Removes only the generated files in this fixture's dedicated temporary directory.</summary>
-    public void Dispose() => Directory.Delete(_directory, recursive: true);
-
     /// <summary>Resolves a version-two reference or the compatible inline field without changing its text.</summary>
-    /// <param name="carrier">The complete billboard carrier.</param><param name="source">One node's declaration.</param>
-    /// <param name="field">The original evidence field name.</param><returns>The exact text, or null when absent.</returns>
-    private static string? Resolve(JsonNode carrier, JsonNode source, string field) =>
-        source[field + "Ref"] is { } reference
-            ? carrier["evidence"]![reference.GetValue<int>()]!.GetValue<string>() : source[field]?.GetValue<string>();
+    /// <param name="carrier">The complete billboard carrier.</param>
+    /// <param name="source">One node's declaration.</param>
+    /// <param name="field">The original evidence field name.</param>
+    /// <returns>The exact text, or null when absent.</returns>
+    private static string? Resolve(JsonNode carrier, JsonNode source, string field)
+    {
+        return source[field + "Ref"] is { } reference
+            ? carrier["evidence"]![reference.GetValue<int>()]!.GetValue<string>()
+            : source[field]?.GetValue<string>();
+    }
 
     /// <summary>Creates a typed camera-facing declaration with exact reader evidence.</summary>
-    /// <param name="facing">Optional source-facing evidence.</param><param name="schedule">Optional scheduling evidence.</param>
+    /// <param name="facing">Optional source-facing evidence.</param>
+    /// <param name="schedule">Optional scheduling evidence.</param>
     /// <returns>A source-coordinate declaration whose other semantics stay unchanged.</returns>
-    private static SceneBillboard Billboard(string? facing, string? schedule = null) =>
-        new(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero, rawMode: null,
-            front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.Camera, lockedAxisFrame: null,
+    private static SceneBillboard Billboard(string? facing, string? schedule = null)
+    {
+        return new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero, null,
+            Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.Camera, null,
             facingProvenance: SceneValueProvenance.ReverseEngineered, facingEvidence: facing,
             scheduleProvenance: SceneValueProvenance.Authored, scheduleEvidence: schedule);
+    }
 
     /// <summary>Builds repeated placements without conflating their duplicate labels or copying geometry per node.</summary>
-    /// <param name="billboards">The source declarations in stable node order.</param><returns>A complete portable document.</returns>
+    /// <param name="billboards">The source declarations in stable node order.</param>
+    /// <returns>A complete portable document.</returns>
     private static ModelDocument Document(IEnumerable<SceneBillboard> billboards)
     {
         var nodes = billboards.Select(billboard => new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)
             { Billboard = billboard }).ToArray();
-        return new("fixture", "billboard evidence", [new SceneDefinition("scene", Enumerable.Range(0, nodes.Length))],
-            nodes, [new SceneMesh("mesh", [new ScenePrimitive("triangle", [
-                new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2])])],
-            units: new(1, SceneValueProvenance.Authored),
-            sourceBasis: new(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded));
+        return new ModelDocument("fixture", "billboard evidence",
+            [new SceneDefinition("scene", Enumerable.Range(0, nodes.Length))],
+            nodes, [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle", [
+                        new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                        new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                        new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                    ], [0, 1, 2])
+                ])
+            ],
+            units: new SceneUnits(1, SceneValueProvenance.Authored),
+            sourceBasis: new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded));
     }
 
     /// <summary>Runs the production atomic carrier builder with no unrelated fidelity rows.</summary>
-    /// <param name="source">The original immutable source.</param><returns>The graph holding the completed carriers.</returns>
+    /// <param name="source">The original immutable source.</param>
+    /// <returns>The graph holding the completed carriers.</returns>
     private static ModelRoot Apply(ModelDocument source)
     {
         var graph = ModelRoot.CreateModel();

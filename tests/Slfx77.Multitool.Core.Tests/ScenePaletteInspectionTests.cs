@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Inspection;
 using Xunit;
@@ -77,15 +78,24 @@ public sealed class ScenePaletteInspectionTests
     }
 
     /// <summary>Creates unresolved indexed content; palette binding never fabricates pixel bytes.</summary>
-    private static SceneImage Image(int? palette) => new("same", new SceneImageSource("IMG",
-        new SceneTextureDescriptor(channels: SceneTextureChannels.Indexed), null,
-        missingReason: "source unavailable", paletteIndex: palette));
+    private static SceneImage Image(int? palette)
+    {
+        return new SceneImage("same", new SceneImageSource("IMG",
+            new SceneTextureDescriptor(channels: SceneTextureChannels.Indexed), null,
+            missingReason: "source unavailable", paletteIndex: palette));
+    }
 
     /// <summary>Creates an explicitly interpreted palette whose raw color remains reader-owned evidence.</summary>
-    private static ScenePalette Palette(string name) => new(name, ScenePaletteEncoding.Rgb8, "PAL", null,
-        [new(1, 2, 3, 255)], new("reader", SceneValueProvenance.Authored));
+    private static ScenePalette Palette(string name)
+    {
+        return new ScenePalette(name, ScenePaletteEncoding.Rgb8, "PAL", null,
+            [new ScenePaletteEntry(1, 2, 3, 255)], new ScenePaletteRule("reader", SceneValueProvenance.Authored));
+    }
 
     /// <summary>Creates one independent palette and image domain without decoding source data.</summary>
-    private static ModelDocument Document(IEnumerable<ScenePalette> palettes, IEnumerable<SceneImage> images) =>
-        new("fixture", "same", [new("scene", [])], [], [], images: images, palettes: palettes);
+    private static ModelDocument Document(IEnumerable<ScenePalette> palettes, IEnumerable<SceneImage> images)
+    {
+        return new ModelDocument("fixture", "same", [new SceneDefinition("scene", [])], [], [], images: images,
+            palettes: palettes);
+    }
 }

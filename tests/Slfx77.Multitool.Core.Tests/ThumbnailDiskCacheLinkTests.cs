@@ -87,9 +87,17 @@ public sealed class ThumbnailDiskCacheLinkTests
     /// <summary>Creates an actual filesystem link or records the host's missing link privilege as a validation gap.</summary>
     private static void CreateLink(string path, string target)
     {
-        try { File.CreateSymbolicLink(path, target); }
-        catch (UnauthorizedAccessException) { Assert.Skip("Creating symbolic links is not permitted on this host."); }
+        try
+        {
+            File.CreateSymbolicLink(path, target);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            Assert.Skip("Creating symbolic links is not permitted on this host.");
+        }
         catch (IOException error) when (OperatingSystem.IsWindows() && (error.HResult & 0xffff) == 1314)
-        { Assert.Skip("Windows has not granted this process the symbolic-link privilege."); }
+        {
+            Assert.Skip("Windows has not granted this process the symbolic-link privilege.");
+        }
     }
 }

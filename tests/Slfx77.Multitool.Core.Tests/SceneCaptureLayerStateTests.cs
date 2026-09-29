@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -15,7 +16,8 @@ public sealed class SceneCaptureLayerStateTests
     [Fact]
     public void LegacyJsonBytesAndRoundTripRemainUnchanged()
     {
-        const string expected = """{"version":1,"sceneIndex":0,"width":320,"height":200,"camera":{"position":[0,0,5],"forward":[0,0,-1],"right":[1,0,0],"up":[0,1,0]},"lens":{"kind":"orthographic","verticalExtent":2,"near":1,"far":10},"background":[0,0,0],"lightDirection":[0,1,0],"ambient":[1,1,1],"lightIntensity":1,"wireframe":false,"clipIndex":3,"clipTimeSeconds":0.25,"presentationTimeSeconds":5.5}""";
+        const string expected =
+            """{"version":1,"sceneIndex":0,"width":320,"height":200,"camera":{"position":[0,0,5],"forward":[0,0,-1],"right":[1,0,0],"up":[0,1,0]},"lens":{"kind":"orthographic","verticalExtent":2,"near":1,"far":10},"background":[0,0,0],"lightDirection":[0,1,0],"ambient":[1,1,1],"lightIntensity":1,"wireframe":false,"clipIndex":3,"clipTimeSeconds":0.25,"presentationTimeSeconds":5.5}""";
         var json = SceneCaptureStateJson.ToJson(Create(clipIndex: 3, clipTime: .25f));
         Assert.Equal(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(json));
         var restored = SceneCaptureStateJson.FromJson(json);
@@ -64,8 +66,8 @@ public sealed class SceneCaptureLayerStateTests
     [Fact]
     public void LayeredAndLegacySelectionRemainMutuallyExclusive()
     {
-        Assert.Throws<ArgumentException>(() => Create([], clipIndex: 0));
-        Assert.Throws<ArgumentException>(() => Create([new(1, .5f)], clipIndex: 3, clipTime: .25f));
+        Assert.Throws<ArgumentException>(() => Create([], 0));
+        Assert.Throws<ArgumentException>(() => Create([new SceneAnimationLayer(1, .5f)], 3, .25f));
         Assert.Throws<ArgumentOutOfRangeException>(() => Create([], clipTime: .25f));
     }
 
@@ -83,10 +85,15 @@ public sealed class SceneCaptureLayerStateTests
     [InlineData(0, 0f, float.NaN)]
     [InlineData(0, 0f, float.PositiveInfinity)]
     [InlineData(0, 0f, float.NegativeInfinity)]
-    public void InvalidLayerDomainsReject(int index, float time, float weight) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => Create([new(index, time, weight)]));
+    public void InvalidLayerDomainsReject(int index, float time, float weight)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Create([new SceneAnimationLayer(index, time, weight)]));
+    }
 
-    /// <summary>Lazy layer admission stops at the first excess row and disposes the producer without publishing a partial state.</summary>
+    /// <summary>
+    ///     Lazy layer admission stops at the first excess row and disposes the producer without publishing a partial
+    ///     state.
+    /// </summary>
     [Fact]
     public void BoundsLazyLayerEnumerationAndDisposesIt()
     {
@@ -112,7 +119,8 @@ public sealed class SceneCaptureLayerStateTests
         Assert.Equal(SceneCaptureState.MaximumAnimationLayers, restored.AnimationLayers!.Count);
         Assert.All(restored.AnimationLayers, layer => Assert.Equal(row, layer));
         var node = JsonNode.Parse(json)!;
-        node["animationLayers"]!.AsArray().Add(new JsonObject { ["clipIndex"] = 0, ["timeSeconds"] = 0, ["weight"] = 1 });
+        node["animationLayers"]!.AsArray()
+            .Add(new JsonObject { ["clipIndex"] = 0, ["timeSeconds"] = 0, ["weight"] = 1 });
         Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(node.ToJsonString()));
     }
 
@@ -138,16 +146,25 @@ public sealed class SceneCaptureLayerStateTests
     [Fact]
     public void LayeredSchemaRejectsMissingUnknownDuplicateAndMismatchedVersionFields()
     {
-        var json = SceneCaptureStateJson.ToJson(Create([new(0, .5f, .25f)]));
+        var json = SceneCaptureStateJson.ToJson(Create([new SceneAnimationLayer(0, .5f, .25f)]));
         var missing = JsonNode.Parse(json)!;
         missing.AsObject().Remove("animationLayers");
         Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(missing.ToJsonString()));
-        Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(json.Replace("\"version\":2", "\"version\":1", StringComparison.Ordinal)));
-        Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(json.Replace("\"version\":2", "\"version\":3", StringComparison.Ordinal)));
-        Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(json.Replace("\"version\":2", "\"version\":2,\"version\":2", StringComparison.Ordinal)));
-        Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(json.Replace("\"version\":2", "\"version\":2,\"sourcePath\":\"ignored\"", StringComparison.Ordinal)));
-        Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(json.Replace("\"weight\":0.25", "\"weight\":0.25,\"weight\":1", StringComparison.Ordinal)));
-        Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(json.Replace("\"weight\":0.25", "\"weight\":0.25,\"loop\":true", StringComparison.Ordinal)));
+        Assert.Throws<FormatException>(() =>
+            SceneCaptureStateJson.FromJson(json.Replace("\"version\":2", "\"version\":1", StringComparison.Ordinal)));
+        Assert.Throws<FormatException>(() =>
+            SceneCaptureStateJson.FromJson(json.Replace("\"version\":2", "\"version\":3", StringComparison.Ordinal)));
+        Assert.Throws<FormatException>(() =>
+            SceneCaptureStateJson.FromJson(json.Replace("\"version\":2", "\"version\":2,\"version\":2",
+                StringComparison.Ordinal)));
+        Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(json.Replace("\"version\":2",
+            "\"version\":2,\"sourcePath\":\"ignored\"", StringComparison.Ordinal)));
+        Assert.Throws<FormatException>(() =>
+            SceneCaptureStateJson.FromJson(json.Replace("\"weight\":0.25", "\"weight\":0.25,\"weight\":1",
+                StringComparison.Ordinal)));
+        Assert.Throws<FormatException>(() =>
+            SceneCaptureStateJson.FromJson(json.Replace("\"weight\":0.25", "\"weight\":0.25,\"loop\":true",
+                StringComparison.Ordinal)));
         var missingWeight = JsonNode.Parse(json)!;
         missingWeight["animationLayers"]![0]!.AsObject().Remove("weight");
         Assert.Throws<FormatException>(() => SceneCaptureStateJson.FromJson(missingWeight.ToJsonString()));
@@ -178,10 +195,14 @@ public sealed class SceneCaptureLayerStateTests
     /// <param name="clipIndex">Optional legacy clip index, mutually exclusive with layers.</param>
     /// <param name="clipTime">Legacy clip-local time, zero when no legacy clip is selected.</param>
     /// <returns>A bounded capture specification using exactly representable numeric components.</returns>
-    private static SceneCaptureState Create(IEnumerable<SceneAnimationLayer>? layers = null, int? clipIndex = null, float clipTime = 0) =>
-        new(0, 320, 200, CameraPose.FromBasis(new Vector3(0, 0, 5), new Vector3(0, 0, -1), Vector3.UnitX, Vector3.UnitY),
+    private static SceneCaptureState Create(IEnumerable<SceneAnimationLayer>? layers = null, int? clipIndex = null,
+        float clipTime = 0)
+    {
+        return new SceneCaptureState(0, 320, 200,
+            CameraPose.FromBasis(new Vector3(0, 0, 5), new Vector3(0, 0, -1), Vector3.UnitX, Vector3.UnitY),
             CameraLens.Orthographic(2, 1, 10), Vector3.Zero, Vector3.UnitY, Vector3.One, 1, false,
-            clipIndex, clipTime, 5.5, animationLayers: layers);
+            clipIndex, clipTime, 5.5, layers);
+    }
 
     /// <summary>Observes requested rows and disposal from bounded capture admission.</summary>
     /// <param name="count">Maximum rows available to the consumer.</param>

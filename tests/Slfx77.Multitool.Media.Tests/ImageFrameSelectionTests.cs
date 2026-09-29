@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Png;
@@ -53,7 +54,7 @@ public sealed class ImageFrameSelectionTests
     [Fact]
     public void WebpMetadataLayoutRetainsSafeEarlierPrefix()
     {
-        using var input = new MemoryStream(Animation("webp-metadata"), writable: false);
+        using var input = new MemoryStream(Animation("webp-metadata"), false);
         var policy = new ImageFramePolicy(2, 2, 4, 48);
         var token = TestContext.Current.CancellationToken;
         var info = ImageFrameDecoder.InspectFrames(input, policy, token);
@@ -67,7 +68,10 @@ public sealed class ImageFrameSelectionTests
         Assert.Equal(0, input.Position);
     }
 
-    /// <summary>Metadata and selected decoding read only buffered image prefixes rather than copying a large unused encoded tail.</summary>
+    /// <summary>
+    ///     Metadata and selected decoding read only buffered image prefixes rather than copying a large unused encoded
+    ///     tail.
+    /// </summary>
     /// <param name="operation">The public metadata or image operation to exercise.</param>
     [Theory]
     [InlineData("fits")]
@@ -78,7 +82,8 @@ public sealed class ImageFrameSelectionTests
     {
         using var image = new Image<Rgba32>(1, 1, new Rgba32(255, 0, 0, 255));
         using var encoded = new MemoryStream();
-        if (operation == "inspect-static") image.SaveAsBmp(encoded); else image.SaveAsPng(encoded);
+        if (operation == "inspect-static") image.SaveAsBmp(encoded);
+        else image.SaveAsPng(encoded);
         using var input = new ImageFrameReadCountStream(encoded.ToArray(), 1024 * 1024);
         var token = TestContext.Current.CancellationToken;
         var policy = new ImageFramePolicy(1, 1, 2, 16);
@@ -87,22 +92,27 @@ public sealed class ImageFrameSelectionTests
             case "fits": Assert.True(ImageFrameDecoder.Fits(input, 1, 1, token)); break;
             case "decode": _ = ImageFrameDecoder.Decode(input, 1, 1, token); break;
             case "frame": _ = ImageFrameDecoder.DecodeFrame(input, 0, policy, token); break;
-            case "inspect-static": Assert.Equal(1, ImageFrameDecoder.InspectFrames(input, policy, token).FrameCount); break;
+            case "inspect-static":
+                Assert.Equal(1, ImageFrameDecoder.InspectFrames(input, policy, token).FrameCount); break;
             default: throw new ArgumentOutOfRangeException(nameof(operation));
         }
+
         Assert.InRange(input.BytesRead, 1, input.Length / 2);
         Assert.Equal(0, input.Position);
         Assert.True(input.CanRead);
     }
 
-    /// <summary>Uniform classic TIFF pages honor byte order and a nonzero encoded origin without reading an invalid later directory.</summary>
+    /// <summary>
+    ///     Uniform classic TIFF pages honor byte order and a nonzero encoded origin without reading an invalid later
+    ///     directory.
+    /// </summary>
     /// <param name="littleEndian">Whether the TIFF uses Intel rather than Motorola byte order.</param>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void TiffSelectedPrefixMasksOnlyItsFinalPointer(bool littleEndian)
     {
-        var encoded = Tiff(littleEndian, secondWidth: 1);
+        var encoded = Tiff(littleEndian, 1);
         using var input = new MemoryStream();
         input.Write(new byte[11]);
         input.Write(encoded);
@@ -137,7 +147,7 @@ public sealed class ImageFrameSelectionTests
     {
         var policy = new ImageFramePolicy(4, 4, 4, 128);
         var token = TestContext.Current.CancellationToken;
-        using var input = new MemoryStream(Tiff(littleEndian: true, secondWidth: 2), writable: false);
+        using var input = new MemoryStream(Tiff(true, 2), false);
         var info = ImageFrameDecoder.InspectFrames(input, policy, token);
         Assert.Equal(1, info.FrameCount);
         Assert.Equal(ImageFrameInspectionStatus.UnsupportedLayout, info.Status);
@@ -147,7 +157,7 @@ public sealed class ImageFrameSelectionTests
         Assert.Equal(0, input.Position);
 
         byte[] bigTiff = [73, 73, 43, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-        using var large = new MemoryStream(bigTiff, writable: false);
+        using var large = new MemoryStream(bigTiff, false);
         var unsupported = ImageFrameDecoder.InspectFrames(large, policy, token);
         Assert.Equal(ImageFrameInspectionStatus.UnsupportedLayout, unsupported.Status);
         Assert.Equal(0, unsupported.FrameCount);
@@ -163,9 +173,10 @@ public sealed class ImageFrameSelectionTests
     [InlineData(1, 64, 1, ImageFrameInspectionStatus.FrameLimit)]
     [InlineData(4, 24, 1, ImageFrameInspectionStatus.MemoryLimit)]
     [InlineData(4, 23, 0, ImageFrameInspectionStatus.MemoryLimit)]
-    public void ExplicitLimitsBoundSelectablePrefix(int frames, long bytes, int count, ImageFrameInspectionStatus status)
+    public void ExplicitLimitsBoundSelectablePrefix(int frames, long bytes, int count,
+        ImageFrameInspectionStatus status)
     {
-        using var input = new MemoryStream(Animation("gif"), writable: false);
+        using var input = new MemoryStream(Animation("gif"), false);
         var policy = new ImageFramePolicy(2, 2, frames, bytes);
         var info = ImageFrameDecoder.InspectFrames(input, policy, TestContext.Current.CancellationToken);
         Assert.Equal(count, info.FrameCount);
@@ -179,7 +190,7 @@ public sealed class ImageFrameSelectionTests
     [Fact]
     public void SelectedIndexAndBudgetAreEnforced()
     {
-        using var input = new MemoryStream(Animation("gif"), writable: false);
+        using var input = new MemoryStream(Animation("gif"), false);
         var token = TestContext.Current.CancellationToken;
         var enough = new ImageFramePolicy(2, 2, 4, 64);
         var shortBudget = new ImageFramePolicy(2, 2, 4, 24);
@@ -200,7 +211,7 @@ public sealed class ImageFrameSelectionTests
             44, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 68, 1, 0,
             44, 0, 0, 0, 0, 0, 0, 1, 0, 0, 2, 2, 76, 1, 0, 59
         ];
-        using var input = new MemoryStream(bytes, writable: false);
+        using var input = new MemoryStream(bytes, false);
         var token = TestContext.Current.CancellationToken;
         var policy = new ImageFramePolicy(1, 1, 4, 24);
         Assert.True(ImageFrameDecoder.Fits(input, 1, 1, token));
@@ -223,9 +234,11 @@ public sealed class ImageFrameSelectionTests
         using var input = new ThumbnailCancelAfterReadStream(Animation("gif"), canceled);
         var policy = new ImageFramePolicy(2, 2, 4, 64);
         if (inspect)
-            Assert.ThrowsAny<OperationCanceledException>(() => ImageFrameDecoder.InspectFrames(input, policy, canceled.Token));
+            Assert.ThrowsAny<OperationCanceledException>(() =>
+                ImageFrameDecoder.InspectFrames(input, policy, canceled.Token));
         else
-            Assert.ThrowsAny<OperationCanceledException>(() => ImageFrameDecoder.DecodeFrame(input, 1, policy, canceled.Token));
+            Assert.ThrowsAny<OperationCanceledException>(() =>
+                ImageFrameDecoder.DecodeFrame(input, 1, policy, canceled.Token));
         Assert.True(input.ReadCount > 0);
         Assert.Equal(0, input.Position);
         Assert.True(input.CanRead);
@@ -255,6 +268,7 @@ public sealed class ImageFrameSelectionTests
                 break;
             default: throw new ArgumentOutOfRangeException(nameof(format));
         }
+
         var bytes = encoded.ToArray();
         return format == "webp-metadata" ? AddWebpMetadata(bytes) : bytes;
     }
@@ -269,7 +283,8 @@ public sealed class ImageFrameSelectionTests
             var end = checked(position + 8 + length + (length & 1));
             if (source.AsSpan(position, 4).SequenceEqual("ANMF"u8))
             {
-                ReadOnlySpan<byte> packet = "<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"/></x:xmpmeta>"u8;
+                var packet =
+                    "<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"/></x:xmpmeta>"u8;
                 var chunkLength = 8 + packet.Length + (packet.Length & 1);
                 var result = new byte[source.Length + chunkLength];
                 source.AsSpan(0, end).CopyTo(result);
@@ -281,8 +296,10 @@ public sealed class ImageFrameSelectionTests
                 BinaryPrimitives.WriteUInt32LittleEndian(result.AsSpan(4), (uint)result.Length - 8);
                 return result;
             }
+
             position = end;
         }
+
         throw new InvalidDataException("Fixture encoder omitted its animation frames.");
     }
 
@@ -300,7 +317,8 @@ public sealed class ImageFrameSelectionTests
     }
 
     /// <summary>Writes a classic TIFF IFD with inline scalar fields and a single grayscale strip.</summary>
-    private static void WritePage(byte[] bytes, int offset, ushort width, uint pixelOffset, uint next, bool littleEndian)
+    private static void WritePage(byte[] bytes, int offset, ushort width, uint pixelOffset, uint next,
+        bool littleEndian)
     {
         Write16(bytes.AsSpan(offset), 9, littleEndian);
         ushort[] tags = [256, 257, 258, 259, 262, 273, 277, 278, 279];
@@ -315,6 +333,7 @@ public sealed class ImageFrameSelectionTests
             if (isOffset) Write32(field[8..], values[i], littleEndian);
             else Write16(field[8..], (ushort)values[i], littleEndian);
         }
+
         Write32(bytes.AsSpan(offset + 110), next, littleEndian);
     }
 

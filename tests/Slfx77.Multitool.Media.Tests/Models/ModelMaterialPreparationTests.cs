@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -11,9 +12,14 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 public sealed class ModelMaterialPreparationTests
 {
     private const string Code = "fixture.texture-interpretation-required";
-    private const string Reason = "Texture selection and alpha classification require the source reader's pixel preparation.";
 
-    /// <summary>Both document and direct material planning reject the requirement before inspecting present or missing image pixels.</summary>
+    private const string Reason =
+        "Texture selection and alpha classification require the source reader's pixel preparation.";
+
+    /// <summary>
+    ///     Both document and direct material planning reject the requirement before inspecting present or missing image
+    ///     pixels.
+    /// </summary>
     /// <param name="missingImage">Whether the source image has an explicit missing reason instead of encoded bytes.</param>
     [Theory]
     [InlineData(false)]
@@ -22,7 +28,8 @@ public sealed class ModelMaterialPreparationTests
     {
         var document = Document(missingImage, true);
         var writer = new ModelGlbWriter();
-        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
+        var environment =
+            await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
 
         var error = Assert.Throws<NotSupportedException>(() =>
@@ -39,12 +46,13 @@ public sealed class ModelMaterialPreparationTests
     public async Task RetainedRecipeCannotBypassRequiredPreparation()
     {
         var writer = new ModelGlbWriter();
-        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
+        var environment =
+            await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
         var options = new ModelConvertOptions();
-        var admitted = Assert.IsType<ModelGlbPlan>(writer.Plan(Document(false, false, validImage: true), environment, options,
+        var admitted = Assert.IsType<ModelGlbPlan>(writer.Plan(Document(false, false, true), environment, options,
             TestContext.Current.CancellationToken));
         Assert.True(admitted.IsSupported, string.Join(" ", admitted.Limitations));
-        var retained = new ModelGlbPlan(Document(false, true, validImage: true), (ModelGlbEnvironment)environment, options,
+        var retained = new ModelGlbPlan(Document(false, true, true), (ModelGlbEnvironment)environment, options,
             admitted.Coordinates, admitted.Layers, admitted.Draw,
             admitted.Materials.ToDictionary(pair => pair.Key, pair => pair.Value),
             admitted.Images.ToDictionary(pair => pair.Key, pair => pair.Value), admitted.AffineNodes,
@@ -88,7 +96,7 @@ public sealed class ModelMaterialPreparationTests
         ];
         return new ModelDocument("fixture", "pending material", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle", vertices, [0, 1, 2], materialIndex: 0)])],
+            [new SceneMesh("mesh", [new ScenePrimitive("triangle", vertices, [0, 1, 2], 0)])],
             [material], [image], [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)],
             units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,

@@ -24,8 +24,10 @@ public sealed class ModelWriterMemoryUsageTests
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
-    public void NegativeMeasurementIsRejected(int counter) =>
+    public void NegativeMeasurementIsRejected(int counter)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() => new ModelWriterMemoryUsage(
             counter == 0 ? -1 : null, counter == 1 ? -1 : null,
             counter == 2 ? -1 : null, counter == 3 ? -1 : null));
+    }
 }

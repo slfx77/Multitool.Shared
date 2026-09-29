@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Xunit;
 
@@ -38,12 +39,14 @@ public sealed class SceneAnimationMetadataTests
     {
         foreach (var rate in new[] { 0d, -1, double.NaN, double.PositiveInfinity, double.NegativeInfinity })
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationTiming(framesPerSecond: rate));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationTiming(rate));
             Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationTiming(rawRate: rate));
         }
+
         Assert.Throws<ArgumentException>(() => new SceneAnimationTiming(rawRateUnit: ""));
         Assert.Throws<ArgumentException>(() => new SceneAnimationTiming(rawRateUnit: "\t\r\n "));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneAnimationTiming(provenance: (SceneValueProvenance)999));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneAnimationTiming(provenance: (SceneValueProvenance)999));
     }
 
     /// <summary>Event strings retain exact source code units and signed times, including malformed UTF-16 and empty strings.</summary>
@@ -57,6 +60,7 @@ public sealed class SceneAnimationMetadataTests
             Assert.Same(text, item.Text);
             Assert.Equal(text.ToCharArray(), item.Text.ToCharArray());
         }
+
         Assert.Equal(BitConverter.SingleToInt32Bits(-0.0f),
             BitConverter.SingleToInt32Bits(new SceneAnimationEvent(-0.0f, "event").TimeSeconds));
         Assert.Throws<ArgumentNullException>(() => new SceneAnimationEvent(0, null!));

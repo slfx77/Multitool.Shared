@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 using Vortice.Direct3D12;
 using Xunit;
+using Range = Vortice.Direct3D12.Range;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
@@ -9,25 +11,27 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 public sealed class ShaderSharedRootTests
 {
     private const string WindowsReason = "Shared-root tests require Windows D3D12 and D3DCompiler.";
+
     private const string InitialCompute = """
-        cbuffer Custom : register(b7, space2) { uint Value; };
-        RWByteAddressBuffer Output : register(u3, space5);
-        [numthreads(4, 1, 1)]
-        void main(uint3 thread : SV_DispatchThreadID)
-        {
-            Output.Store(thread.x * 4, Value + thread.x * 11);
-        }
-        """;
+                                          cbuffer Custom : register(b7, space2) { uint Value; };
+                                          RWByteAddressBuffer Output : register(u3, space5);
+                                          [numthreads(4, 1, 1)]
+                                          void main(uint3 thread : SV_DispatchThreadID)
+                                          {
+                                              Output.Store(thread.x * 4, Value + thread.x * 11);
+                                          }
+                                          """;
+
     private const string FollowingCompute = """
-        cbuffer Custom : register(b7, space2) { uint Value; };
-        RWByteAddressBuffer Output : register(u3, space5);
-        [numthreads(4, 1, 1)]
-        void main(uint3 thread : SV_DispatchThreadID)
-        {
-            uint offset = thread.x * 4;
-            Output.Store(offset, Output.Load(offset) + Value);
-        }
-        """;
+                                            cbuffer Custom : register(b7, space2) { uint Value; };
+                                            RWByteAddressBuffer Output : register(u3, space5);
+                                            [numthreads(4, 1, 1)]
+                                            void main(uint3 thread : SV_DispatchThreadID)
+                                            {
+                                                uint offset = thread.x * 4;
+                                                Output.Store(offset, Output.Load(offset) + Value);
+                                            }
+                                            """;
 
     /// <summary>Gets whether the native Windows contract can run; device failures are never treated as skips.</summary>
     public static bool IsWindows => OperatingSystem.IsWindows();
@@ -168,7 +172,8 @@ public sealed class ShaderSharedRootTests
             HeapProperties.DefaultHeapProperties, HeapFlags.None,
             ResourceDescription.Buffer(16, ResourceFlags.AllowUnorderedAccess), ResourceStates.UnorderedAccess));
         var readback = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(
-            HeapProperties.ReadbackHeapProperties, HeapFlags.None, ResourceDescription.Buffer(16), ResourceStates.CopyDest));
+            HeapProperties.ReadbackHeapProperties, HeapFlags.None, ResourceDescription.Buffer(16),
+            ResourceStates.CopyDest));
         fixture.Commands.SetComputeRootSignature(first.RootSignature);
         fixture.Commands.SetPipelineState(first.GetPipeline(0));
         fixture.Commands.SetComputeRoot32BitConstant(0, 37, 0);
@@ -189,7 +194,10 @@ public sealed class ShaderSharedRootTests
             ReadOnlySpan<uint> expected = [137, 148, 159, 170];
             Assert.True(actual.SequenceEqual(expected));
         }
-        finally { readback.Unmap(0, new Vortice.Direct3D12.Range(0, 0)); }
+        finally
+        {
+            readback.Unmap(0, new Range(0, 0));
+        }
 
         first.Dispose();
         first.Dispose();
@@ -210,20 +218,28 @@ public sealed class ShaderSharedRootTests
 
     /// <summary>Declares one shared custom ABI without relying on the stock scene renderer's root layout.</summary>
     /// <returns>Constants at b7/space2 and an unordered-access view at u3/space5.</returns>
-    private static VersionedRootSignatureDescription ComputeRoot() => new(new RootSignatureDescription1(
-        RootSignatureFlags.None,
-        [new RootParameter1(new RootConstants(7, 2, 1), ShaderVisibility.All),
-         new RootParameter1(RootParameterType.UnorderedAccessView,
-             new RootDescriptor1(3, 5, RootDescriptorFlags.DataVolatile), ShaderVisibility.All)], []));
+    private static VersionedRootSignatureDescription ComputeRoot()
+    {
+        return new VersionedRootSignatureDescription(new RootSignatureDescription1(
+            RootSignatureFlags.None,
+            [
+                new RootParameter1(new RootConstants(7, 2, 1), ShaderVisibility.All),
+                new RootParameter1(RootParameterType.UnorderedAccessView,
+                    new RootDescriptor1(3, 5, RootDescriptorFlags.DataVolatile), ShaderVisibility.All)
+            ], []));
+    }
 
     /// <summary>Compiles one bounded compute stage against the exact borrowed shared root.</summary>
     /// <param name="root">The root object retained through every dependent family's retirement.</param>
     /// <param name="source">Complete compute source with the declared custom register spaces.</param>
     /// <returns>The caller's compute declaration ready for synchronous pipeline creation.</returns>
-    private static ComputePipelineStateDescription ComputeDescription(ID3D12RootSignature root, string source) => new()
+    private static ComputePipelineStateDescription ComputeDescription(ID3D12RootSignature root, string source)
     {
-        RootSignature = root,
-        ComputeShader = ShaderCompiler.CompileSource(new ShaderSource("shared-root-fixture.hlsl", source),
-            "main", "cs_5_1", cancellationToken: TestContext.Current.CancellationToken)
-    };
+        return new ComputePipelineStateDescription
+        {
+            RootSignature = root,
+            ComputeShader = ShaderCompiler.CompileSource(new ShaderSource("shared-root-fixture.hlsl", source),
+                "main", "cs_5_1", cancellationToken: TestContext.Current.CancellationToken)
+        };
+    }
 }

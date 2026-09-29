@@ -7,6 +7,7 @@ namespace Slfx77.Multitool.Core.Tests;
 public sealed class SceneImageSourceTests
 {
     private static readonly int[] RepeatedInputIndices = [0, 0];
+
     private static readonly byte[] Png = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aGZkAAAAASUVORK5CYII=");
 
@@ -20,12 +21,13 @@ public sealed class SceneImageSourceTests
         var standard = new SceneStandardImagePayload(new SceneImagePayload("DDS", [1, 2, 3]),
             new SceneTextureDescriptor(4, 4, channels: SceneTextureChannels.Rg, compression: "BC5", layout: "linear"),
             "exact block relayout", "synthetic reader admission evidence");
-        var transform = new SceneNormalZReconstruction(provenance: SceneValueProvenance.ReverseEngineered, evidence: "fixture");
+        var transform =
+            new SceneNormalZReconstruction(provenance: SceneValueProvenance.ReverseEngineered, evidence: "fixture");
         SceneImageDisplayTransform[] transforms = [transform];
         var location = new SceneSourceLocation("archive-entry", "texture", 9, 4);
         var source = new SceneImageSource("DDX", descriptor, original, location, standard, transforms,
             origin: SceneImageOrigin.PlatformCompanion);
-        transforms[0] = new SceneNormalZReconstruction(inputSigned: true);
+        transforms[0] = new SceneNormalZReconstruction(true);
 
         Assert.Same(original, source.Original);
         Assert.Same(descriptor, source.Descriptor);
@@ -46,18 +48,30 @@ public sealed class SceneImageSourceTests
     public void StandardPayloadRejectsKnownDimensionAndMipLosses()
     {
         var descriptor = new SceneTextureDescriptor(4, 4, mipLevels:
-            [new(0, SceneTextureMipPresence.Authored, 4, 4), new(1, SceneTextureMipPresence.Missing, 2, 2)]);
+        [
+            new SceneTextureMip(0, SceneTextureMipPresence.Authored, 4, 4),
+            new SceneTextureMip(1, SceneTextureMipPresence.Missing, 2, 2)
+        ]);
         var original = new SceneImagePayload("DDX", [1]);
         var standardBytes = new SceneImagePayload("DDS", [2]);
-        SceneStandardImagePayload Standard(SceneTextureDescriptor result) => new(standardBytes, result, "relayout", "fixture");
+
+        SceneStandardImagePayload Standard(SceneTextureDescriptor result)
+        {
+            return new SceneStandardImagePayload(standardBytes, result, "relayout", "fixture");
+        }
+
         Assert.Throws<ArgumentException>(() => new SceneImageSource("DDX", descriptor, original,
             standardPayload: Standard(new SceneTextureDescriptor(2, 2))));
         Assert.Throws<ArgumentException>(() => new SceneImageSource("DDX", descriptor, original,
             standardPayload: Standard(new SceneTextureDescriptor(4, 4))));
         Assert.Throws<ArgumentException>(() => new SceneImageSource("DDX", descriptor, original,
             standardPayload: Standard(new SceneTextureDescriptor(4, 4, mipLevels:
-                [new(0, SceneTextureMipPresence.Authored, 4, 4), new(1, SceneTextureMipPresence.Authored, 2, 2)]))));
-        Assert.Throws<ArgumentException>(() => new SceneStandardImagePayload(standardBytes, descriptor, "relayout", " "));
+            [
+                new SceneTextureMip(0, SceneTextureMipPresence.Authored, 4, 4),
+                new SceneTextureMip(1, SceneTextureMipPresence.Authored, 2, 2)
+            ]))));
+        Assert.Throws<ArgumentException>(() =>
+            new SceneStandardImagePayload(standardBytes, descriptor, "relayout", " "));
     }
 
     /// <summary>Recovery bytes and their loss counters remain separate from both original data and lossless claims.</summary>
@@ -70,13 +84,15 @@ public sealed class SceneImageSourceTests
             "Three source blocks were unavailable.", recovered, new SceneTextureDescriptor(1, 1));
         var source = new SceneImageSource("DDX", new SceneTextureDescriptor(1, 1), original, derivation: derivation);
 
-        SceneValidation.ValidateStructure(Document(new SceneImage("damaged", source)), TestContext.Current.CancellationToken);
+        SceneValidation.ValidateStructure(Document(new SceneImage("damaged", source)),
+            TestContext.Current.CancellationToken);
         Assert.Same(original, source.Original);
         Assert.Null(source.StandardPayload);
         Assert.Same(recovered, source.Derivation!.Payload);
         Assert.Equal("{\"missingBlocks\":3}", source.Derivation.DetailsJson);
         Assert.Throws<ArgumentException>(() => new SceneImageDerivation("recovery", [], payload: recovered));
-        Assert.Throws<ArgumentException>(() => new SceneImageDerivation("recovery", [], descriptor: new SceneTextureDescriptor()));
+        Assert.Throws<ArgumentException>(() =>
+            new SceneImageDerivation("recovery", [], descriptor: new SceneTextureDescriptor()));
     }
 
     /// <summary>Source bytes cannot reach a PNG-only writer or evaluator merely because their container is named PNG.</summary>
@@ -89,8 +105,10 @@ public sealed class SceneImageSourceTests
         var image = SourceImage(container);
         var document = Document(image);
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new ScenePoseEvaluator(document, TestContext.Current.CancellationToken));
         Assert.Throws<InvalidOperationException>(() => image.CopyContent());
         Assert.Equal(0, image.ByteLength);
         Assert.NotNull(image.Source!.Original);
@@ -100,7 +118,8 @@ public sealed class SceneImageSourceTests
     [Fact]
     public void MissingAndDerivedImagesDoNotInventOriginalBytes()
     {
-        var missing = new SceneImageSource("DDS", new SceneTextureDescriptor(), null, missingReason: "Companion not found.");
+        var missing = new SceneImageSource("DDS", new SceneTextureDescriptor(), null,
+            missingReason: "Companion not found.");
         Assert.Null(missing.Original);
         Assert.Equal("Companion not found.", missing.MissingReason);
         Assert.ThrowsAny<ArgumentException>(() => new SceneImageSource("DDS", new SceneTextureDescriptor(), null));
@@ -111,7 +130,8 @@ public sealed class SceneImageSourceTests
         Assert.Null(generated.Original);
         Assert.Null(generated.MissingReason);
         Assert.Same(produced, generated.Derivation);
-        SceneValidation.ValidateStructure(Document(new SceneImage("missing", missing), new SceneImage("generated", generated)),
+        SceneValidation.ValidateStructure(
+            Document(new SceneImage("missing", missing), new SceneImage("generated", generated)),
             TestContext.Current.CancellationToken);
     }
 
@@ -126,9 +146,11 @@ public sealed class SceneImageSourceTests
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
         Assert.Equal(RepeatedInputIndices, derived.Source!.Derivation!.InputImageIndices);
         Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(
-            Document(SourceImage("PNG", new SceneImageDerivation("stale", [1]))), TestContext.Current.CancellationToken));
+            Document(SourceImage("PNG", new SceneImageDerivation("stale", [1]))),
+            TestContext.Current.CancellationToken));
         Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(
-            Document(SourceImage("PNG", new SceneImageDerivation("self", [0]))), TestContext.Current.CancellationToken));
+            Document(SourceImage("PNG", new SceneImageDerivation("self", [0]))),
+            TestContext.Current.CancellationToken));
         Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(Document(
             SourceImage("PNG", new SceneImageDerivation("one", [1])),
             SourceImage("PNG", new SceneImageDerivation("two", [0]))), TestContext.Current.CancellationToken));
@@ -140,13 +162,16 @@ public sealed class SceneImageSourceTests
     {
         var payload = new SceneImagePayload("PNG", Png);
         var descriptor = new SceneTextureDescriptor(1, 1);
-        var images = Enumerable.Range(0, 4096).Select(index => new SceneImage("same", new SceneImageSource("PNG", descriptor,
+        var images = Enumerable.Range(0, 4096).Select(index => new SceneImage("same", new SceneImageSource("PNG",
+            descriptor,
             payload, derivation: index == 4095 ? null : new SceneImageDerivation("link", [index + 1])))).ToArray();
         var document = Document(images);
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
-        var failure = Assert.Throws<OperationCanceledException>(() => SceneValidation.ValidateStructure(document, canceled.Token));
+        var failure =
+            Assert.Throws<OperationCanceledException>(() =>
+                SceneValidation.ValidateStructure(document, canceled.Token));
         Assert.Equal(canceled.Token, failure.CancellationToken);
     }
 
@@ -156,11 +181,23 @@ public sealed class SceneImageSourceTests
     {
         var transformRows = 0;
         var transformsDisposed = false;
+
         IEnumerable<SceneImageDisplayTransform> Transforms()
         {
-            try { while (true) { transformRows++; yield return new SceneNormalZReconstruction(); } }
-            finally { transformsDisposed = true; }
+            try
+            {
+                while (true)
+                {
+                    transformRows++;
+                    yield return new SceneNormalZReconstruction();
+                }
+            }
+            finally
+            {
+                transformsDisposed = true;
+            }
         }
+
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneImageSource("PNG", new SceneTextureDescriptor(),
             new SceneImagePayload("PNG", Png), displayTransforms: Transforms()));
         Assert.Equal(SceneImageSource.MaximumDisplayTransforms + 1, transformRows);
@@ -168,11 +205,23 @@ public sealed class SceneImageSourceTests
 
         var inputRows = 0;
         var inputsDisposed = false;
+
         IEnumerable<int> Inputs()
         {
-            try { while (true) { inputRows++; yield return 0; } }
-            finally { inputsDisposed = true; }
+            try
+            {
+                while (true)
+                {
+                    inputRows++;
+                    yield return 0;
+                }
+            }
+            finally
+            {
+                inputsDisposed = true;
+            }
         }
+
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneImageDerivation("unbounded", Inputs()));
         Assert.Equal(SceneImageDerivation.MaximumInputs + 1, inputRows);
         Assert.True(inputsDisposed);
@@ -191,11 +240,14 @@ public sealed class SceneImageSourceTests
     }
 
     /// <summary>Creates owned encoded source state without pretending its bytes have undergone format validation.</summary>
-    /// <param name="container">The declared source family.</param><param name="derivation">Optional reference graph.</param>
+    /// <param name="container">The declared source family.</param>
+    /// <param name="derivation">Optional reference graph.</param>
     /// <returns>A source image whose strict interpretation requires explicit lowering.</returns>
-    private static SceneImage SourceImage(string container, SceneImageDerivation? derivation = null) =>
-        new("source", new SceneImageSource(container, new SceneTextureDescriptor(1, 1),
+    private static SceneImage SourceImage(string container, SceneImageDerivation? derivation = null)
+    {
+        return new SceneImage("source", new SceneImageSource(container, new SceneTextureDescriptor(1, 1),
             new SceneImagePayload(container, Png), derivation: derivation));
+    }
 
     /// <summary>Places exact images into an otherwise valid untextured triangle document.</summary>
     /// <param name="images">The image domain, including unreferenced images that must still validate.</param>

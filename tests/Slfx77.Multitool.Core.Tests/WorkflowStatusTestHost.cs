@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Workflows;
 
 namespace Slfx77.Multitool.Core.Tests;
@@ -10,7 +11,10 @@ internal sealed class WorkflowStatusTestHost
     private readonly Queue<Action> _queue = new();
 
     /// <summary>Creates the actual status controller with observable display calls and explicit queue admission.</summary>
-    internal WorkflowStatusTestHost() => Controller = new(PaneIds, _queue.Enqueue, Published.Add, () => Closing);
+    internal WorkflowStatusTestHost()
+    {
+        Controller = new WorkflowStatusController(PaneIds, _queue.Enqueue, Published.Add, () => Closing);
+    }
 
     /// <summary>Gets the production controller under test.</summary>
     internal WorkflowStatusController Controller { get; }

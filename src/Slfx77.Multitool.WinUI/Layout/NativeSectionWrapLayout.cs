@@ -1,18 +1,19 @@
-using Microsoft.UI.Xaml.Controls;
 using Windows.Foundation;
+using Microsoft.UI.Xaml.Controls;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Layout;
 
 /// <summary>Wraps a small collection of native section items at their complete natural sizes.</summary>
 /// <remarks>
-/// Intended for short section selectors, not virtualized asset catalogs. Every pass visits all
-/// retained native children. Each row uses its tallest measured child, preserving font scaling
-/// and mixed item heights without shrinking labels. An item wider than the host remains at its
-/// natural width; callers must provide enough width for their widest individual section.
-/// No children, templates, fonts or selection state are created, replaced or retained by this layout.
-/// The partial declaration supports the C#/WinRT generated native exposure metadata.
+///     Intended for short section selectors, not virtualized asset catalogs. Every pass visits all
+///     retained native children. Each row uses its tallest measured child, preserving font scaling
+///     and mixed item heights without shrinking labels. An item wider than the host remains at its
+///     natural width; callers must provide enough width for their widest individual section.
+///     No children, templates, fonts or selection state are created, replaced or retained by this layout.
+///     The partial declaration supports the C#/WinRT generated native exposure metadata.
 /// </remarks>
-[WinRT.GeneratedWinRTExposedType]
+[GeneratedWinRTExposedType]
 public sealed partial class NativeSectionWrapLayout : NonVirtualizingLayout
 {
     /// <summary>Measures complete native items and accumulates natural-width rows under the host's width constraint.</summary>
@@ -39,10 +40,12 @@ public sealed partial class NativeSectionWrapLayout : NonVirtualizingLayout
                 rowWidth = 0;
                 rowHeight = 0;
             }
+
             rowWidth += desired.Width;
             rowHeight = Math.Max(rowHeight, desired.Height);
             rowHasItems = true;
         }
+
         return new Size(Math.Max(measuredWidth, rowWidth), measuredHeight + rowHeight);
     }
 
@@ -70,6 +73,7 @@ public sealed partial class NativeSectionWrapLayout : NonVirtualizingLayout
                 rowHeight = Math.Max(rowHeight, desired.Height);
                 end++;
             }
+
             var left = 0.0;
             for (var index = start; index < end; index++)
             {
@@ -78,9 +82,11 @@ public sealed partial class NativeSectionWrapLayout : NonVirtualizingLayout
                 child.Arrange(new Rect(left, top, desiredWidth, rowHeight));
                 left += desiredWidth;
             }
+
             top += rowHeight;
             start = end;
         }
+
         return finalSize;
     }
 }

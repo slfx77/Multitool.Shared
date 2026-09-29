@@ -33,11 +33,13 @@ internal static class SceneBillboardFacing
     /// <param name="origin">The current node origin, including inherited presentation.</param>
     /// <param name="camera">The actual camera basis and eye for either projection type.</param>
     /// <returns>A row-vector camera-facing orientation.</returns>
-    internal static Matrix4x4 Target(SceneBillboardMode mode, Vector3 origin, CameraFrame camera) =>
-        mode == SceneBillboardMode.CameraPlane
+    internal static Matrix4x4 Target(SceneBillboardMode mode, Vector3 origin, CameraFrame camera)
+    {
+        return mode == SceneBillboardMode.CameraPlane
             ? Basis(camera.Pose.Right, camera.Pose.Up, -camera.Pose.Forward)
             : Matrix4x4.CreateRotationY((float)Math.Atan2(
                 (double)camera.Pose.Position.X - origin.X, (double)camera.Pose.Position.Z - origin.Z));
+    }
 
     /// <summary>Verifies that a camera correction preserves metric lengths and handedness.</summary>
     /// <param name="matrix">The combined inherited world correction.</param>
@@ -81,9 +83,14 @@ internal static class SceneBillboardFacing
     }
 
     /// <summary>Places orthonormal world axes in a row-vector affine orientation.</summary>
-    /// <param name="right">The +X direction.</param><param name="up">The +Y direction.</param>
-    /// <param name="front">The +Z direction.</param><returns>An untranslated affine matrix.</returns>
-    private static Matrix4x4 Basis(Vector3 right, Vector3 up, Vector3 front) => new(
-        right.X, right.Y, right.Z, 0, up.X, up.Y, up.Z, 0,
-        front.X, front.Y, front.Z, 0, 0, 0, 0, 1);
+    /// <param name="right">The +X direction.</param>
+    /// <param name="up">The +Y direction.</param>
+    /// <param name="front">The +Z direction.</param>
+    /// <returns>An untranslated affine matrix.</returns>
+    private static Matrix4x4 Basis(Vector3 right, Vector3 up, Vector3 front)
+    {
+        return new Matrix4x4(
+            right.X, right.Y, right.Z, 0, up.X, up.Y, up.Z, 0,
+            front.X, front.Y, front.Z, 0, 0, 0, 0, 1);
+    }
 }

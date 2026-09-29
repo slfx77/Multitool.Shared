@@ -12,8 +12,13 @@ public sealed class SequentialOperationTests
     private static readonly int[] ThreeIndices = [0, 1, 2];
     private static readonly int[] SingleInput = [7];
     private static readonly string[] StartedTrace = ["start-0", "decode-0"];
-    private static readonly string[] CompletedTrace = ["start-0", "decode-0", "return-0", "complete-0",
-        "start-1", "decode-1", "return-1", "complete-1"];
+
+    private static readonly string[] CompletedTrace =
+    [
+        "start-0", "decode-0", "return-0", "complete-0",
+        "start-1", "decode-1", "return-1", "complete-1"
+    ];
+
     private static readonly string[] ResultNames = ["result-0", "result-1"];
     private static readonly bool[] MixedResults = [true, false, true];
 
@@ -44,6 +49,7 @@ public sealed class SequentialOperationTests
                 {
                     await Task.Yield();
                 }
+
                 order.Enqueue($"return-{input}");
                 return $"result-{input}";
             }
@@ -121,7 +127,7 @@ public sealed class SequentialOperationTests
         {
             if (input == 1) return false;
             await File.WriteAllBytesAsync(Path.Combine(directory.Root, $"{input}.bin"),
-                new byte[] { checked((byte)(input + 17)) }, token);
+                new[] { checked((byte)(input + 17)) }, token);
             return true;
         });
         var request = new SequentialOperationRequest<int, bool>(ThreeIndices, completed: observed.Add);
@@ -155,6 +161,7 @@ public sealed class SequentialOperationTests
                 File.WriteAllBytes(path, new byte[] { 42, 77 });
                 return Task.FromResult(true);
             }
+
             cancellation.Cancel();
             return Task.FromResult(false);
         });
@@ -228,7 +235,10 @@ public sealed class SequentialOperationTests
         Assert.Equal(0, Assert.Single(observed).Index);
     }
 
-    /// <summary>Cancellation in the final completion observer remains cancellation while that delivered result stays observable.</summary>
+    /// <summary>
+    ///     Cancellation in the final completion observer remains cancellation while that delivered result stays
+    ///     observable.
+    /// </summary>
     [Fact]
     public async Task FinalCompletionObserverCancellationPreventsSuccessfulTaskResult()
     {
@@ -250,7 +260,10 @@ public sealed class SequentialOperationTests
         Assert.True(completed.Result);
     }
 
-    /// <summary>An unexpected asynchronous adapter failure stops later items and retains its exact exception and prior observation.</summary>
+    /// <summary>
+    ///     An unexpected asynchronous adapter failure stops later items and retains its exact exception and prior
+    ///     observation.
+    /// </summary>
     [Fact]
     public async Task UnexpectedHandlerFailurePropagatesWithoutInventedItemResult()
     {

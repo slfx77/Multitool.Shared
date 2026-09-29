@@ -11,8 +11,10 @@ using Xunit;
 namespace Slfx77.Multitool.Media.Tests.Validation;
 
 /// <summary>Runs the real, restored Khronos glTF Validator. Opt in with MULTITOOL_GLTF_VALIDATOR_TESTS=1.</summary>
-/// <remarks>When opted in, a missing or wrong validator FAILS these tests rather than skipping them, so an enabled run
-/// can never pass without validating. Restore the validator with <see cref="KhronosGltfValidator.RestoreCommand" />.</remarks>
+/// <remarks>
+///     When opted in, a missing or wrong validator FAILS these tests rather than skipping them, so an enabled run
+///     can never pass without validating. Restore the validator with <see cref="KhronosGltfValidator.RestoreCommand" />.
+/// </remarks>
 public sealed class KhronosGltfValidatorInstalledTests
 {
     /// <summary>The opt-in environment variable.</summary>
@@ -50,7 +52,8 @@ public sealed class KhronosGltfValidatorInstalledTests
     {
         var validator = await RequireValidatorAsync();
         var corrupted = CreateTriangleGlb().AsMemory(0, 40);
-        var report = await KhronosGltfValidator.ValidateBytesAsync(validator, corrupted, TestContext.Current.CancellationToken);
+        var report =
+            await KhronosGltfValidator.ValidateBytesAsync(validator, corrupted, TestContext.Current.CancellationToken);
         Assert.True(report.NumErrors > 0);
         Assert.NotEqual(0, report.ExitCode);
         Assert.Contains(report.Messages, message => message.Severity == GltfValidationSeverity.Error);

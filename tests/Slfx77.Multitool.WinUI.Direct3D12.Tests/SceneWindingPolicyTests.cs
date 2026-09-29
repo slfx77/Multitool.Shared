@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Models;
@@ -7,7 +8,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
-/// <summary>Checks reflected presentation, source front-face policy and final-world inspection filters independently of a GPU.</summary>
+/// <summary>
+///     Checks reflected presentation, source front-face policy and final-world inspection filters independently of a
+///     GPU.
+/// </summary>
 public sealed class SceneWindingPolicyTests
 {
     /// <summary>Facing reflections compose with pre-facing reflection instead of ignoring either or counting both twice.</summary>
@@ -23,17 +27,23 @@ public sealed class SceneWindingPolicyTests
     {
         var pose = Matrix4x4.CreateScale(poseReflection ? -2 : 2, 3, 4) * Matrix4x4.CreateRotationY(.7f);
         var correction = Matrix4x4.CreateScale(facingReflection ? -1 : 1, 1, 1) *
-            Matrix4x4.CreateRotationX(.4f) * Matrix4x4.CreateTranslation(8, 9, 10);
+                         Matrix4x4.CreateRotationX(.4f) * Matrix4x4.CreateTranslation(8, 9, 10);
         var sign = SceneWindingPolicy.RigidSign(pose, correction);
         Assert.Equal(expected, sign);
         Assert.Equal(expected < 0, SceneWindingPolicy.CompensatesReflection(null, false, sign));
-        Assert.Equal(expected < 0, SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.AuthoredFront), false, sign));
-        Assert.False(SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.DrawnWinding), false, sign));
-        Assert.Equal(expected < 0, SceneWindingPolicy.CompensatesReflection(null, false, sign, doubleSided: true));
-        Assert.Equal(expected < 0, SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.AuthoredFront),
-            false, sign, doubleSided: true));
-        Assert.False(SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.DrawnWinding),
-            false, sign, doubleSided: true));
+        Assert.Equal(expected < 0,
+            SceneWindingPolicy.CompensatesReflection(new SceneReflectedFaces(SceneReflectedFaceRule.AuthoredFront),
+                false, sign));
+        Assert.False(
+            SceneWindingPolicy.CompensatesReflection(new SceneReflectedFaces(SceneReflectedFaceRule.DrawnWinding),
+                false, sign));
+        Assert.Equal(expected < 0, SceneWindingPolicy.CompensatesReflection(null, false, sign, true));
+        Assert.Equal(expected < 0, SceneWindingPolicy.CompensatesReflection(
+            new SceneReflectedFaces(SceneReflectedFaceRule.AuthoredFront),
+            false, sign, true));
+        Assert.False(SceneWindingPolicy.CompensatesReflection(
+            new SceneReflectedFaces(SceneReflectedFaceRule.DrawnWinding),
+            false, sign, true));
     }
 
     /// <summary>A determinant too small for float storage remains oriented, while exact singularity remains singular.</summary>
@@ -63,27 +73,36 @@ public sealed class SceneWindingPolicyTests
         {
             var filter = SceneWindingPolicy.RasterFaces(requested, compensated);
             var shaderAdmits = filter == InspectionTriangleFaces.Both ||
-                (filter == InspectionTriangleFaces.Front ? shaderFront : !shaderFront);
+                               (filter == InspectionTriangleFaces.Front ? shaderFront : !shaderFront);
             var geometricAdmits = requested == InspectionTriangleFaces.Both ||
-                (requested == InspectionTriangleFaces.Front ? drawnFront : !drawnFront);
+                                  (requested == InspectionTriangleFaces.Front ? drawnFront : !drawnFront);
             Assert.Equal(geometricAdmits, shaderAdmits);
         }
     }
 
-    /// <summary>Single-sided skinning retains its existing authored-front boundary; two-sided draws need no culling compensation.</summary>
+    /// <summary>
+    ///     Single-sided skinning retains its existing authored-front boundary; two-sided draws need no culling
+    ///     compensation.
+    /// </summary>
     [Fact]
     public void SkinnedWindingDoesNotInventPerTriangleOrientation()
     {
         Assert.False(SceneWindingPolicy.CompensatesReflection(null, true, -1));
-        Assert.False(SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.DrawnWinding), true, -1));
+        Assert.False(
+            SceneWindingPolicy.CompensatesReflection(new SceneReflectedFaces(SceneReflectedFaceRule.DrawnWinding), true,
+                -1));
         Assert.Throws<NotSupportedException>(() =>
-            SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.AuthoredFront), true, -1));
+            SceneWindingPolicy.CompensatesReflection(new SceneReflectedFaces(SceneReflectedFaceRule.AuthoredFront),
+                true, -1));
         Assert.Throws<NotSupportedException>(() =>
-            SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.AuthoredFront), true, -1, doubleSided: false));
-        Assert.False(SceneWindingPolicy.CompensatesReflection(null, true, -1, doubleSided: true));
-        Assert.False(SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.DrawnWinding),
-            true, -1, doubleSided: true));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneWindingPolicy.RasterFaces((InspectionTriangleFaces)99, false));
+            SceneWindingPolicy.CompensatesReflection(new SceneReflectedFaces(SceneReflectedFaceRule.AuthoredFront),
+                true, -1));
+        Assert.False(SceneWindingPolicy.CompensatesReflection(null, true, -1, true));
+        Assert.False(SceneWindingPolicy.CompensatesReflection(
+            new SceneReflectedFaces(SceneReflectedFaceRule.DrawnWinding),
+            true, -1, true));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SceneWindingPolicy.RasterFaces((InspectionTriangleFaces)99, false));
     }
 
     /// <summary>Two-sided authored-front skins expose their final drawn side to both shading and front/back inspection.</summary>
@@ -98,8 +117,9 @@ public sealed class SceneWindingPolicyTests
     [InlineData(1, true)]
     public void TwoSidedSkinsKeepInspectionOnFinalGeometricFaces(int geometricSign, bool drawnFront)
     {
-        var compensated = SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.AuthoredFront),
-            true, geometricSign, doubleSided: true);
+        var compensated = SceneWindingPolicy.CompensatesReflection(
+            new SceneReflectedFaces(SceneReflectedFaceRule.AuthoredFront),
+            true, geometricSign, true);
 
         Assert.False(compensated);
         var shaderFront = drawnFront != compensated;
@@ -109,9 +129,9 @@ public sealed class SceneWindingPolicyTests
             var filter = SceneWindingPolicy.RasterFaces(requested, compensated);
             Assert.Equal(requested, filter);
             var shaderAdmits = filter == InspectionTriangleFaces.Both ||
-                (filter == InspectionTriangleFaces.Front ? shaderFront : !shaderFront);
+                               (filter == InspectionTriangleFaces.Front ? shaderFront : !shaderFront);
             var geometricAdmits = requested == InspectionTriangleFaces.Both ||
-                (requested == InspectionTriangleFaces.Front ? drawnFront : !drawnFront);
+                                  (requested == InspectionTriangleFaces.Front ? drawnFront : !drawnFront);
             Assert.Equal(geometricAdmits, shaderAdmits);
         }
     }

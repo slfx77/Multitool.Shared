@@ -62,7 +62,8 @@ public sealed class MapViewportStateTests
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new MapViewportState(default, 0, 100, 100));
         Assert.Throws<ArgumentOutOfRangeException>(() => new MapViewportState(default, 1, double.NaN, 100));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MapViewportState(new MapPoint(double.PositiveInfinity, 0), 1, 100, 100));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MapViewportState(new MapPoint(double.PositiveInfinity, 0), 1, 100, 100));
         Assert.Throws<ArgumentOutOfRangeException>(() => MapViewportState.Fit(default, 100, 100));
         var view = new MapViewportState(default, 1, 100, 100);
         Assert.Throws<ArgumentOutOfRangeException>(() => view.ZoomAt(default, double.NaN));

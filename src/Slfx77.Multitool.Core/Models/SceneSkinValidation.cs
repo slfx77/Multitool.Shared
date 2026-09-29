@@ -8,8 +8,10 @@ internal static class SceneSkinValidation
     /// <summary>Checks each palette and primitive once, then validates instance and scene bindings.</summary>
     /// <param name="document">A document whose hierarchy and primitive vertex domains are already validated.</param>
     /// <param name="cancellationToken">Cancellation observed throughout palette and vertex traversal.</param>
-    /// <param name="requireLegacyInterpretation">Whether inverse binds and normalized, nonnegative, distinct
-    /// nonzero joint contributions are required by the consuming writer or renderer.</param>
+    /// <param name="requireLegacyInterpretation">
+    ///     Whether inverse binds and normalized, nonnegative, distinct
+    ///     nonzero joint contributions are required by the consuming writer or renderer.
+    /// </param>
     /// <exception cref="InvalidDataException">A palette, influence domain or requested legacy interpretation is invalid.</exception>
     /// <exception cref="OperationCanceledException">Validation was canceled.</exception>
     internal static void Validate(ModelDocument document, CancellationToken cancellationToken,
@@ -23,6 +25,7 @@ internal static class SceneSkinValidation
             commonRoots[index] = ValidatePalette(document.Skins[index], hierarchy, document.Nodes.Count,
                 requireLegacyInterpretation, cancellationToken);
         }
+
         var maximumJoints = new int[document.Meshes.Count];
         var fullySkinned = new bool[document.Meshes.Count];
         for (var mesh = 0; mesh < document.Meshes.Count; mesh++)
@@ -37,10 +40,13 @@ internal static class SceneSkinValidation
                     fullySkinned[mesh] = false;
                     continue;
                 }
+
                 maximumJoints[mesh] = Math.Max(maximumJoints[mesh],
-                    ValidateInfluences(influences, primitive.Vertices.Count, requireLegacyInterpretation, cancellationToken));
+                    ValidateInfluences(influences, primitive.Vertices.Count, requireLegacyInterpretation,
+                        cancellationToken));
             }
         }
+
         var rootBindings = new Dictionary<int, HashSet<int>>();
         for (var nodeIndex = 0; nodeIndex < document.Nodes.Count; nodeIndex++)
         {
@@ -54,10 +60,12 @@ internal static class SceneSkinValidation
                 if (!fullySkinned[mesh]) Fail("Every primitive of a skin instance must provide vertex influences.");
                 RequireIndex(maximumJoints[mesh], document.Skins[skin].JointNodeIndices.Count, "vertex skin joint");
             }
+
             var root = hierarchy.Roots[nodeIndex];
             if (!rootBindings.TryGetValue(root, out var used)) rootBindings[root] = used = [];
             used.Add(skin);
         }
+
         foreach (var scene in document.Scenes)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -68,7 +76,8 @@ internal static class SceneSkinValidation
                 foreach (var skin in used)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    if (!roots.Contains(commonRoots[skin])) Fail("A skin instance and its joints must belong to the same scene.");
+                    if (!roots.Contains(commonRoots[skin]))
+                        Fail("A skin instance and its joints must belong to the same scene.");
                 }
             }
         }
@@ -89,7 +98,8 @@ internal static class SceneSkinValidation
         if (requireLegacyInterpretation && jointLocal)
             Fail("Joint-local identity skins require explicit lowering before legacy consumption.");
         if (skin.JointNodeIndices.Count == 0 ||
-            (skin.JointNodeIndices.Count != skin.InverseBindMatrices.Count && !(jointLocal && skin.InverseBindMatrices.Count == 0)))
+            (skin.JointNodeIndices.Count != skin.InverseBindMatrices.Count &&
+             !(jointLocal && skin.InverseBindMatrices.Count == 0)))
             Fail(jointLocal
                 ? "A joint-local skin requires a nonempty joint palette and either no inverse binds or one identity per joint."
                 : "A skin requires a nonempty joint palette and one inverse bind matrix per joint.");
@@ -109,11 +119,13 @@ internal static class SceneSkinValidation
                 if (jointLocal && !matrix.IsIdentity)
                     Fail("Joint-local identity skins cannot contain a nonidentity inverse bind matrix.");
             }
+
             if (commonRoot < 0) commonRoot = hierarchy.Roots[joint];
             else if (commonRoot != hierarchy.Roots[joint]) Fail("A skin's joints must share a common ancestor.");
             if (skin.SkeletonRootNodeIndex is { } root && !hierarchy.Contains(root, joint))
                 Fail("The authored skeleton root must contain every joint.");
         }
+
         return commonRoot;
     }
 
@@ -147,13 +159,16 @@ internal static class SceneSkinValidation
                     Fail(requireLegacyInterpretation
                         ? "Skin influences require nonnegative indices and finite nonnegative weights."
                         : "Skin influences require nonnegative indices and finite weights.");
-                if (weight > 0 && used is not null && !used.Add(joint)) Fail("A vertex cannot contain repeated nonzero weights for one joint.");
+                if (weight > 0 && used is not null && !used.Add(joint))
+                    Fail("A vertex cannot contain repeated nonzero weights for one joint.");
                 maximum = Math.Max(maximum, joint);
                 if (requireLegacyInterpretation) sum += weight;
             }
+
             if (requireLegacyInterpretation && Math.Abs(sum - 1) > 0.0001)
                 Fail("Each vertex's skin weights must sum to one within 0.0001 tolerance.");
         }
+
         return maximum;
     }
 }

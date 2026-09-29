@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers;
 
 namespace Slfx77.Multitool.Core.Tests.Maps;
@@ -6,9 +7,9 @@ namespace Slfx77.Multitool.Core.Tests.Maps;
 /// <summary>Exposes borrowed image metadata independently of pixel access for coverage admission tests.</summary>
 internal sealed class MapRasterCoverageTestMemory : MemoryManager<byte>
 {
+    private readonly Action? _access;
     private readonly int _length;
     private readonly byte[]? _pixels;
-    private readonly Action? _access;
 
     /// <summary>Creates a metadata-only buffer, or a small real buffer with a deterministic access callback.</summary>
     /// <param name="length">The declared memory length without requiring a corresponding allocation.</param>
@@ -37,12 +38,19 @@ internal sealed class MapRasterCoverageTestMemory : MemoryManager<byte>
     /// <param name="elementIndex">Unused pin offset.</param>
     /// <returns>No handle is returned.</returns>
     /// <exception cref="NotSupportedException">Pinning is not part of this test input.</exception>
-    public override MemoryHandle Pin(int elementIndex = 0) => throw new NotSupportedException();
+    public override MemoryHandle Pin(int elementIndex = 0)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Requires no cleanup because this fixture never provides a pinned handle.</summary>
-    public override void Unpin() { }
+    public override void Unpin()
+    {
+    }
 
     /// <summary>Retains no unmanaged resources or transferred source ownership.</summary>
     /// <param name="disposing">Whether deterministic disposal was requested.</param>
-    protected override void Dispose(bool disposing) { }
+    protected override void Dispose(bool disposing)
+    {
+    }
 }

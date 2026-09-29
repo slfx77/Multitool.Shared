@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -23,14 +24,16 @@ public sealed class BlendBindProjectionWriteTests
         var path = Path.Combine(tree.OutputDirectory, "projection.zip");
         await ModelBlendWriter.WritePackageAsync(plan, path, TestContext.Current.CancellationToken);
         using var package = new BlendTestPackage(path);
-        Assert.Equal(BlenderPackageManifest.BindProjectionPackageVersion, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(BlenderPackageManifest.BindProjectionPackageVersion,
+            package.Root.GetProperty("packageVersion").GetInt32());
         var skin = package.Root.GetProperty("skins")[0];
         Assert.Equal(1.000004f, skin.GetProperty("inverseBinds")[0][0].GetSingle());
         var projected = skin.GetProperty("bindProjection");
         Assert.Equal(1f, projected.GetProperty("restMatrices")[0][0].GetSingle());
         Assert.Equal(projection.JointWorldMatrices[0],
             projected.GetProperty("jointWorldMatrices")[0].EnumerateArray().Select(static value => value.GetDouble()));
-        Assert.Equal(projection.MaximumAllowedErrorMeters, projected.GetProperty("maximumAllowedErrorMeters").GetDouble());
+        Assert.Equal(projection.MaximumAllowedErrorMeters,
+            projected.GetProperty("maximumAllowedErrorMeters").GetDouble());
         Assert.Equal(1.000004f, document.Skins[0].InverseBindMatrices[0].M11);
         Assert.Throws<ArgumentException>(() => new BlenderPackageRequest(document, plan.Options, plan.Fidelity,
             plan.Recipe.ImagePacking));
@@ -40,7 +43,8 @@ public sealed class BlendBindProjectionWriteTests
     /// <param name="summary">The synthetic process's retained output, with absent or invalid measured evidence.</param>
     [Theory]
     [InlineData("Blender exited without a measurement.")]
-    [InlineData("{\"schema\":\"multitool.blender-import/1\",\"bindProjectionErrors\":[{\"skinIndex\":0,\"maximumErrorMeters\":0.001}]}")]
+    [InlineData(
+        "{\"schema\":\"multitool.blender-import/1\",\"bindProjectionErrors\":[{\"skinIndex\":0,\"maximumErrorMeters\":0.001}]}")]
     public async Task InvalidMeasurementPreservesExistingOutput(string summary)
     {
         using var tree = new BlendTestTree();
@@ -56,7 +60,8 @@ public sealed class BlendBindProjectionWriteTests
                 return Task.FromResult(new BlenderRunResult(string.Empty, summary, null));
             }
         };
-        var plan = writer.Plan(NearRigidDocument(), BlendTestDocuments.LocatedEnvironment(tree.CreateExecutable("tool")),
+        var plan = writer.Plan(NearRigidDocument(),
+            BlendTestDocuments.LocatedEnvironment(tree.CreateExecutable("tool")),
             BlendTestWriter.Options(overwrite: true), TestContext.Current.CancellationToken);
         var output = Path.Combine(tree.OutputDirectory, "retained.blend");
         var original = "BLENDER-v500 original"u8.ToArray();
@@ -82,21 +87,25 @@ public sealed class BlendBindProjectionWriteTests
             {
                 File.WriteAllBytes(staged, "BLENDER-v500 measured"u8.ToArray());
                 return Task.FromResult(new BlenderRunResult(string.Empty,
-                    "{\"schema\":\"multitool.blender-import/1\",\"bindProjectionErrors\":[{\"skinIndex\":0,\"maximumErrorMeters\":0.0001}]}", null));
+                    "{\"schema\":\"multitool.blender-import/1\",\"bindProjectionErrors\":[{\"skinIndex\":0,\"maximumErrorMeters\":0.0001}]}",
+                    null));
             }
         };
-        var plan = writer.Plan(NearRigidDocument(), BlendTestDocuments.LocatedEnvironment(tree.CreateExecutable("tool")),
+        var plan = writer.Plan(NearRigidDocument(),
+            BlendTestDocuments.LocatedEnvironment(tree.CreateExecutable("tool")),
             BlendTestWriter.Options(), TestContext.Current.CancellationToken);
         var originalRow = plan.Fidelity.Rows.Single(static row => row.FeatureId == "bind");
         Assert.NotEqual(measured, originalRow.Bounds!.ObservedError);
         var output = Path.Combine(tree.OutputDirectory, "measured.blend");
-        var result = await writer.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken);
+        var result =
+            await writer.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         var row = result.Fidelity.Rows.Single(static value => value.FeatureId == "bind");
         Assert.Equal(BlendReasonCodes.BindProjected, row.ReasonCode);
         Assert.Equal(ModelFidelityOutcome.Approximated, row.Outcome);
         Assert.Equal(measured, row.Bounds!.ObservedError);
-        Assert.Equal(originalRow.Bounds.ObservedError, plan.Fidelity.Rows.Single(static value => value.FeatureId == "bind").Bounds!.ObservedError);
+        Assert.Equal(originalRow.Bounds.ObservedError,
+            plan.Fidelity.Rows.Single(static value => value.FeatureId == "bind").Bounds!.ObservedError);
         Assert.True(File.Exists(output));
     }
 

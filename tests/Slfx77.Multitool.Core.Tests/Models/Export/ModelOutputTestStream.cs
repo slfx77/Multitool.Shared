@@ -3,15 +3,15 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Observes probe reads and exact stream retirement without owning the source fixture.</summary>
 internal sealed class ModelOutputTestStream : MemoryStream
 {
-    private readonly Action? _onRead;
     private readonly Action _onDispose;
+    private readonly Action? _onRead;
     private bool _disposed;
 
     /// <summary>Creates a read-only owned probe stream over the fixture payload.</summary>
     /// <param name="bytes">The fixture's stable bytes.</param>
     /// <param name="onRead">An optional cancellation or failure action after each successful read.</param>
     /// <param name="onDispose">The retirement observer, invoked once.</param>
-    internal ModelOutputTestStream(byte[] bytes, Action? onRead, Action onDispose) : base(bytes, writable: false)
+    internal ModelOutputTestStream(byte[] bytes, Action? onRead, Action onDispose) : base(bytes, false)
     {
         _onRead = onRead;
         _onDispose = onDispose;

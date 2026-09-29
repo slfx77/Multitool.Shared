@@ -59,7 +59,8 @@ public sealed class ProcessMemoryWatchdogTests
     public async Task EqualityIsAcceptedAndLaterReadingsRetainIndependentPeaks()
     {
         var samples = new Queue<ProcessMemorySnapshot>([
-            new(200, 100, 60), new(250, 70, 100), new(225, 80, 80),
+            new ProcessMemorySnapshot(200, 100, 60), new ProcessMemorySnapshot(250, 70, 100),
+            new ProcessMemorySnapshot(225, 80, 80)
         ]);
         var watchdog = new ProcessMemoryWatchdog();
         await watchdog.ObserveAsync(() => samples.Count == 0, samples.Dequeue, 100, 200,
@@ -74,7 +75,9 @@ public sealed class ProcessMemoryWatchdogTests
     [Fact]
     public async Task LaterPressureIsObserved()
     {
-        var samples = new Queue<ProcessMemorySnapshot>([new(250, 50, 60), new(0, 55, 65)]);
+        var samples = new Queue<ProcessMemorySnapshot>([
+            new ProcessMemorySnapshot(250, 50, 60), new ProcessMemorySnapshot(0, 55, 65)
+        ]);
         var watchdog = new ProcessMemoryWatchdog();
         await Assert.ThrowsAsync<ProcessMemoryLimitException>(() => watchdog.ObserveAsync(() => false,
             samples.Dequeue, null, 200, FastPoll, TestContext.Current.CancellationToken));
@@ -139,7 +142,7 @@ public sealed class ProcessMemoryWatchdogTests
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var watchdog = new ProcessMemoryWatchdog();
-        var operation = watchdog.ObserveAsync(() => false, () => new(500, 50, 60), 100, 200,
+        var operation = watchdog.ObserveAsync(() => false, () => new ProcessMemorySnapshot(500, 50, 60), 100, 200,
             ProcessMemoryWatchdog.DefaultPollInterval, cancellation.Token);
         Assert.False(operation.IsCompleted);
         await cancellation.CancelAsync();
@@ -156,7 +159,11 @@ public sealed class ProcessMemoryWatchdogTests
         var watchdog = new ProcessMemoryWatchdog();
         var samples = 0;
         var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => watchdog.ObserveAsync(() => false,
-            () => { samples++; return new(500, 50, 60); }, 100, 200, FastPoll, cancellation.Token));
+            () =>
+            {
+                samples++;
+                return new ProcessMemorySnapshot(500, 50, 60);
+            }, 100, 200, FastPoll, cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Equal(0, samples);
     }
@@ -166,7 +173,8 @@ public sealed class ProcessMemoryWatchdogTests
     public async Task InstancesCannotObserveTwoExecutions()
     {
         var watchdog = new ProcessMemoryWatchdog();
-        await watchdog.ObserveAsync(() => true, () => default, null, 200, FastPoll, TestContext.Current.CancellationToken);
+        await watchdog.ObserveAsync(() => true, () => default, null, 200, FastPoll,
+            TestContext.Current.CancellationToken);
         await Assert.ThrowsAsync<InvalidOperationException>(() => watchdog.ObserveAsync(() => true,
             () => default, null, 200, FastPoll, TestContext.Current.CancellationToken));
     }

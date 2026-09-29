@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 using Vortice.Direct3D;
 using Vortice.Direct3D12;
 using Vortice.DXGI;
 using Xunit;
+using Range = Vortice.Direct3D12.Range;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
@@ -11,37 +13,44 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 public sealed class ShaderPassGpuTests
 {
     private const string WindowsReason = "Native pass recording requires Windows D3D12.";
+
     private const string ComputeSource = """
-        cbuffer PassConstants : register(b7, space2) { uint Stage; };
-        RWByteAddressBuffer Values : register(u3, space5);
-        [numthreads(4, 1, 1)]
-        void main(uint3 thread : SV_DispatchThreadID)
-        {
-            uint offset = thread.x * 4;
-            if (Stage == 0) Values.Store(offset, 42 + thread.x);
-            else Values.Store(offset, Values.Load(offset) * 3 + thread.x);
-        }
-        """;
+                                         cbuffer PassConstants : register(b7, space2) { uint Stage; };
+                                         RWByteAddressBuffer Values : register(u3, space5);
+                                         [numthreads(4, 1, 1)]
+                                         void main(uint3 thread : SV_DispatchThreadID)
+                                         {
+                                             uint offset = thread.x * 4;
+                                             if (Stage == 0) Values.Store(offset, 42 + thread.x);
+                                             else Values.Store(offset, Values.Load(offset) * 3 + thread.x);
+                                         }
+                                         """;
 
     /// <summary>Gets whether actual Windows native calls are available; native failures are not skipped.</summary>
     public static bool IsWindows => OperatingSystem.IsWindows();
 
-    /// <summary>Orders two dependent UAV dispatches, copies their results and restores the caller after declaration arrays are mutated.</summary>
+    /// <summary>
+    ///     Orders two dependent UAV dispatches, copies their results and restores the caller after declaration arrays are
+    ///     mutated.
+    /// </summary>
     [Fact(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
     public void ChainedComputeUsesFrozenDeclarationsAndProducesFencedReadback()
     {
         using var fixture = new ShaderPipelineGpuFixture();
         var pipelines = fixture.Own(new ShaderPipelineResources(fixture.Device, 1));
         pipelines.Initialize(new VersionedRootSignatureDescription(new RootSignatureDescription1(
-            RootSignatureFlags.None,
-            [new RootParameter1(new RootConstants(7, 2, 1), ShaderVisibility.All),
-             new RootParameter1(RootParameterType.UnorderedAccessView,
-                 new RootDescriptor1(3, 5, RootDescriptorFlags.DataVolatile), ShaderVisibility.All)], [])),
+                RootSignatureFlags.None,
+                [
+                    new RootParameter1(new RootConstants(7, 2, 1), ShaderVisibility.All),
+                    new RootParameter1(RootParameterType.UnorderedAccessView,
+                        new RootDescriptor1(3, 5, RootDescriptorFlags.DataVolatile), ShaderVisibility.All)
+                ], [])),
             cancellationToken: TestContext.Current.CancellationToken);
         var pipeline = pipelines.CreateCompute(0, new ComputePipelineStateDescription
         {
             RootSignature = pipelines.RootSignature,
-            ComputeShader = ShaderCompiler.CompileSource(new ShaderSource("passes.hlsl", ComputeSource), "main", "cs_5_1",
+            ComputeShader = ShaderCompiler.CompileSource(new ShaderSource("passes.hlsl", ComputeSource), "main",
+                "cs_5_1",
                 cancellationToken: TestContext.Current.CancellationToken)
         }, TestContext.Current.CancellationToken);
         var output = CreateBuffer(fixture, HeapProperties.DefaultHeapProperties, ResourceStates.Common,
@@ -52,16 +61,19 @@ public sealed class ShaderPassGpuTests
         ShaderPassUse[] secondUse = [new(0, ResourceStates.UnorderedAccess)];
         ShaderPassUse[] copyUse = [new(0, ResourceStates.CopySource), new(1, ResourceStates.CopyDest)];
         string[] dependency = ["seed"];
-        ShaderPassDefinition[] passes = [new("seed", firstUse, []), new("accumulate", secondUse, dependency),
-            new("copy", copyUse, ["accumulate"])];
+        ShaderPassDefinition[] passes =
+        [
+            new("seed", firstUse, []), new("accumulate", secondUse, dependency),
+            new("copy", copyUse, ["accumulate"])
+        ];
         var plan = new ShaderPassPlan(declarations, passes);
         Assert.Equal(2, plan.ResourceCount);
-        declarations[0] = new(17, uint.MaxValue, ResourceStates.RenderTarget);
-        firstUse[0] = new(91, ResourceStates.CopyDest);
-        secondUse[0] = new(92, ResourceStates.CopyDest);
-        copyUse[0] = new(93, ResourceStates.CopyDest);
+        declarations[0] = new ShaderPassResource(17, uint.MaxValue, ResourceStates.RenderTarget);
+        firstUse[0] = new ShaderPassUse(91, ResourceStates.CopyDest);
+        secondUse[0] = new ShaderPassUse(92, ResourceStates.CopyDest);
+        copyUse[0] = new ShaderPassUse(93, ResourceStates.CopyDest);
         dependency[0] = "missing";
-        passes[0] = new("changed", [], []);
+        passes[0] = new ShaderPassDefinition("changed", [], []);
         ShaderPassResourceBinding[] native = [new(output), new(readback)];
         var bindings = plan.Bind(native);
         native[0] = native[1];
@@ -96,16 +108,23 @@ public sealed class ShaderPassGpuTests
             uint[] expected = [126, 130, 134, 138];
             Assert.Equal(expected, mapped.ToArray());
         }
-        finally { readback.Unmap(0, new Vortice.Direct3D12.Range(0, 0)); }
+        finally
+        {
+            readback.Unmap(0, new Range(0, 0));
+        }
     }
 
-    /// <summary>Transitions individual texture mips independently and reuses the plan after its successful baseline restoration.</summary>
+    /// <summary>
+    ///     Transitions individual texture mips independently and reuses the plan after its successful baseline
+    ///     restoration.
+    /// </summary>
     [Fact(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
     public void DistinctMipCopiesPreserveBytesAcrossRepeatedRecording()
     {
         using var fixture = new ShaderPipelineGpuFixture();
         var description = ResourceDescription.Texture2D(Format.R8G8B8A8_UNorm, 4, 4, 1, 2);
-        var texture = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.DefaultHeapProperties,
+        var texture = fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(
+            HeapProperties.DefaultHeapProperties,
             HeapFlags.None, description, ResourceStates.CopyDest));
         var footprints = new PlacedSubresourceFootPrint[2];
         var rows = new uint[2];
@@ -118,14 +137,30 @@ public sealed class ShaderPassGpuTests
         var textureBinding = new ShaderPassResourceBinding(texture);
         Assert.Equal(2u, textureBinding.SubresourceCount);
         var plan = new ShaderPassPlan(
-            [new(0, 0, ResourceStates.CopyDest), new(0, 1, ResourceStates.CopyDest),
-             new(1, 0, ResourceStates.GenericRead), new(2, 0, ResourceStates.CopyDest)],
-            [new("upload mip zero", [new(0, ResourceStates.CopyDest), new(2, ResourceStates.GenericRead)], []),
-             new("copy mip zero", [new(0, ResourceStates.CopySource), new(3, ResourceStates.CopyDest)], ["upload mip zero"]),
-             new("upload mip one", [new(1, ResourceStates.CopyDest), new(2, ResourceStates.GenericRead)], ["copy mip zero"]),
-             new("copy mip one", [new(1, ResourceStates.CopySource), new(3, ResourceStates.CopyDest)], ["upload mip one"])]);
+            [
+                new ShaderPassResource(0, 0, ResourceStates.CopyDest),
+                new ShaderPassResource(0, 1, ResourceStates.CopyDest),
+                new ShaderPassResource(1, 0, ResourceStates.GenericRead),
+                new ShaderPassResource(2, 0, ResourceStates.CopyDest)
+            ],
+            [
+                new ShaderPassDefinition("upload mip zero",
+                    [new ShaderPassUse(0, ResourceStates.CopyDest), new ShaderPassUse(2, ResourceStates.GenericRead)],
+                    []),
+                new ShaderPassDefinition("copy mip zero",
+                    [new ShaderPassUse(0, ResourceStates.CopySource), new ShaderPassUse(3, ResourceStates.CopyDest)],
+                    ["upload mip zero"]),
+                new ShaderPassDefinition("upload mip one",
+                    [new ShaderPassUse(1, ResourceStates.CopyDest), new ShaderPassUse(2, ResourceStates.GenericRead)],
+                    ["copy mip zero"]),
+                new ShaderPassDefinition("copy mip one",
+                    [new ShaderPassUse(1, ResourceStates.CopySource), new ShaderPassUse(3, ResourceStates.CopyDest)],
+                    ["upload mip one"])
+            ]);
         Assert.Equal(3, plan.ResourceCount);
-        var bindings = plan.Bind([textureBinding, new(upload), new(readback)]);
+        var bindings = plan.Bind([
+            textureBinding, new ShaderPassResourceBinding(upload), new ShaderPassResourceBinding(readback)
+        ]);
         var order = new List<int>();
         for (var repetition = 0; repetition < 2; repetition++)
             bindings.Record(fixture.Commands, order, (commands, index, log) =>
@@ -156,11 +191,16 @@ public sealed class ShaderPassGpuTests
         var original = new ShaderPassResourceBinding(buffer);
         var repeated = new ShaderPassResourceBinding(alias);
         Assert.Equal(1u, original.SubresourceCount);
-        var duplicate = new ShaderPassPlan([new(0, 0, ResourceStates.Common), new(1, 0, ResourceStates.Common)],
-            [new("copy", [new(0, ResourceStates.CopySource), new(1, ResourceStates.CopySource)], [])]);
+        var duplicate = new ShaderPassPlan(
+            [new ShaderPassResource(0, 0, ResourceStates.Common), new ShaderPassResource(1, 0, ResourceStates.Common)],
+            [
+                new ShaderPassDefinition("copy",
+                    [new ShaderPassUse(0, ResourceStates.CopySource), new ShaderPassUse(1, ResourceStates.CopySource)],
+                    [])
+            ]);
         Assert.Throws<ArgumentException>(() => duplicate.Bind([original, repeated]));
-        var pastEnd = new ShaderPassPlan([new(0, 1, ResourceStates.Common)],
-            [new("copy", [new(0, ResourceStates.CopySource)], [])]);
+        var pastEnd = new ShaderPassPlan([new ShaderPassResource(0, 1, ResourceStates.Common)],
+            [new ShaderPassDefinition("copy", [new ShaderPassUse(0, ResourceStates.CopySource)], [])]);
         Assert.Throws<ArgumentException>(() => pastEnd.Bind([original]));
         var valid = SinglePassPlan();
         Assert.Throws<ArgumentException>(() => valid.Bind([]));
@@ -176,13 +216,19 @@ public sealed class ShaderPassGpuTests
         using var fixture = new ShaderPipelineGpuFixture();
         var buffer = CreateBuffer(fixture, HeapProperties.DefaultHeapProperties, ResourceStates.Common);
         var binding = new ShaderPassResourceBinding(buffer);
-        ResourceStates[] unsupported = [ResourceStates.RenderTarget, ResourceStates.DepthRead,
-            ResourceStates.DepthWrite, ResourceStates.UnorderedAccess, ResourceStates.ResolveSource, ResourceStates.ResolveDest];
+        ResourceStates[] unsupported =
+        [
+            ResourceStates.RenderTarget, ResourceStates.DepthRead,
+            ResourceStates.DepthWrite, ResourceStates.UnorderedAccess, ResourceStates.ResolveSource,
+            ResourceStates.ResolveDest
+        ];
         foreach (var state in unsupported)
         {
-            var plan = new ShaderPassPlan([new(0, 0, ResourceStates.Common)], [new("unsupported", [new(0, state)], [])]);
+            var plan = new ShaderPassPlan([new ShaderPassResource(0, 0, ResourceStates.Common)],
+                [new ShaderPassDefinition("unsupported", [new ShaderPassUse(0, state)], [])]);
             Assert.Throws<ArgumentException>(() => plan.Bind([binding]));
         }
+
         _ = SinglePassPlan().Bind([binding]);
     }
 
@@ -215,7 +261,7 @@ public sealed class ShaderPassGpuTests
     public void HardwareBindingsCannotBeRecordedOrCombinedWithWarpDevice()
     {
         using var fixture = new ShaderPipelineGpuFixture();
-        using var factory = Vortice.DXGI.DXGI.CreateDXGIFactory2<IDXGIFactory4>(false);
+        using var factory = DXGI.CreateDXGIFactory2<IDXGIFactory4>(false);
         using var adapter = factory.EnumWarpAdapter<IDXGIAdapter>();
         D3D12.D3D12CreateDevice(adapter, FeatureLevel.Level_11_0, out ID3D12Device? created).CheckError();
         using var warp = created ?? throw new InvalidOperationException("WARP did not return a device.");
@@ -225,9 +271,15 @@ public sealed class ShaderPassGpuTests
         using var warpBuffer = warp.CreateCommittedResource<ID3D12Resource>(HeapProperties.DefaultHeapProperties,
             HeapFlags.None, ResourceDescription.Buffer(16), ResourceStates.Common);
         var hardwareBinding = new ShaderPassResourceBinding(hardwareBuffer);
-        var mixed = new ShaderPassPlan([new(0, 0, ResourceStates.Common), new(1, 0, ResourceStates.Common)],
-            [new("copy", [new(0, ResourceStates.CopySource), new(1, ResourceStates.CopySource)], [])]);
-        Assert.Throws<ArgumentException>(() => mixed.Bind([hardwareBinding, new(warpBuffer)]));
+        var mixed = new ShaderPassPlan(
+            [new ShaderPassResource(0, 0, ResourceStates.Common), new ShaderPassResource(1, 0, ResourceStates.Common)],
+            [
+                new ShaderPassDefinition("copy",
+                    [new ShaderPassUse(0, ResourceStates.CopySource), new ShaderPassUse(1, ResourceStates.CopySource)],
+                    [])
+            ]);
+        Assert.Throws<ArgumentException>(() =>
+            mixed.Bind([hardwareBinding, new ShaderPassResourceBinding(warpBuffer)]));
         var bindings = SinglePassPlan().Bind([hardwareBinding]);
         using var allocator = warp.CreateCommandAllocator<ID3D12CommandAllocator>(CommandListType.Direct);
         using var commands = warp.CreateCommandList<ID3D12GraphicsCommandList>(0, CommandListType.Direct, allocator);
@@ -248,10 +300,12 @@ public sealed class ShaderPassGpuTests
     {
         using var fixture = new ShaderPipelineGpuFixture();
         var buffer = CreateBuffer(fixture, HeapProperties.DefaultHeapProperties, ResourceStates.Common);
-        var plan = new ShaderPassPlan([new(0, 0, ResourceStates.Common)],
-            [new("first", [new(0, ResourceStates.CopySource)], []),
-             new("last", [new(0, ResourceStates.CopySource)], ["first"])]);
-        var bindings = plan.Bind([new(buffer)]);
+        var plan = new ShaderPassPlan([new ShaderPassResource(0, 0, ResourceStates.Common)],
+        [
+            new ShaderPassDefinition("first", [new ShaderPassUse(0, ResourceStates.CopySource)], []),
+            new ShaderPassDefinition("last", [new ShaderPassUse(0, ResourceStates.CopySource)], ["first"])
+        ]);
+        var bindings = plan.Bind([new ShaderPassResourceBinding(buffer)]);
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         if (failure == 0) canceled.Cancel();
         var called = new List<int>();
@@ -271,8 +325,11 @@ public sealed class ShaderPassGpuTests
 
     /// <summary>Creates a one-resource pass for identity and lifecycle checks without compiling shaders.</summary>
     /// <returns>A caller-ordered copy-source use restoring the original Common state.</returns>
-    private static ShaderPassPlan SinglePassPlan() => new([new(0, 0, ResourceStates.Common)],
-        [new("copy", [new(0, ResourceStates.CopySource)], [])]);
+    private static ShaderPassPlan SinglePassPlan()
+    {
+        return new ShaderPassPlan([new ShaderPassResource(0, 0, ResourceStates.Common)],
+            [new ShaderPassDefinition("copy", [new ShaderPassUse(0, ResourceStates.CopySource)], [])]);
+    }
 
     /// <summary>Allocates a bounded buffer and immediately transfers its lifetime to the GPU fixture.</summary>
     /// <param name="fixture">Owner retained until the submission has retired.</param>
@@ -282,9 +339,11 @@ public sealed class ShaderPassGpuTests
     /// <param name="flags">Optional unordered-access capability for compute output.</param>
     /// <returns>A borrowed buffer whose disposal belongs to the fixture.</returns>
     private static ID3D12Resource CreateBuffer(ShaderPipelineGpuFixture fixture, HeapProperties heap,
-        ResourceStates state, ulong bytes = 16, ResourceFlags flags = ResourceFlags.None) =>
-        fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(heap, HeapFlags.None,
+        ResourceStates state, ulong bytes = 16, ResourceFlags flags = ResourceFlags.None)
+    {
+        return fixture.Own(fixture.Device.CreateCommittedResource<ID3D12Resource>(heap, HeapFlags.None,
             ResourceDescription.Buffer(bytes, flags), state));
+    }
 
     /// <summary>Fills only meaningful mip bytes with distinct patterns while clearing driver-required row padding.</summary>
     /// <param name="upload">Borrowed mapped upload resource.</param>
@@ -300,12 +359,15 @@ public sealed class ShaderPassGpuTests
         {
             mapped.Clear();
             for (var mip = 0; mip < footprints.Length; mip++)
-                for (uint row = 0; row < rows[mip]; row++)
-                    for (ulong column = 0; column < rowBytes[mip]; column++)
-                        mapped[checked((int)(footprints[mip].Offset + row * footprints[mip].Footprint.RowPitch + column))] =
-                            checked((byte)(10UL + (ulong)mip * 50 + row * 9UL + column));
+            for (uint row = 0; row < rows[mip]; row++)
+            for (ulong column = 0; column < rowBytes[mip]; column++)
+                mapped[checked((int)(footprints[mip].Offset + row * footprints[mip].Footprint.RowPitch + column))] =
+                    checked((byte)(10UL + (ulong)mip * 50 + row * 9UL + column));
         }
-        finally { upload.Unmap(0); }
+        finally
+        {
+            upload.Unmap(0);
+        }
     }
 
     /// <summary>Compares all meaningful bytes of both copied mips after the fixture has proven GPU completion.</summary>
@@ -321,11 +383,14 @@ public sealed class ShaderPassGpuTests
         try
         {
             for (var mip = 0; mip < footprints.Length; mip++)
-                for (uint row = 0; row < rows[mip]; row++)
-                    for (ulong column = 0; column < rowBytes[mip]; column++)
-                        Assert.Equal(checked((byte)(10UL + (ulong)mip * 50 + row * 9UL + column)),
-                            mapped[checked((int)(footprints[mip].Offset + row * footprints[mip].Footprint.RowPitch + column))]);
+            for (uint row = 0; row < rows[mip]; row++)
+            for (ulong column = 0; column < rowBytes[mip]; column++)
+                Assert.Equal(checked((byte)(10UL + (ulong)mip * 50 + row * 9UL + column)),
+                    mapped[checked((int)(footprints[mip].Offset + row * footprints[mip].Footprint.RowPitch + column))]);
         }
-        finally { readback.Unmap(0, new Vortice.Direct3D12.Range(0, 0)); }
+        finally
+        {
+            readback.Unmap(0, new Range(0, 0));
+        }
     }
 }

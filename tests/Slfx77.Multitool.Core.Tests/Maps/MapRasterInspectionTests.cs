@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Media;
@@ -20,11 +21,11 @@ public sealed class MapRasterInspectionTests
             Placement(domain, 0, bounds, Coverage(255, 255)),
             Placement(domain, 1, bounds, Coverage(0, 255))
         ], cancellationToken: TestContext.Current.CancellationToken);
-        var hole = Assert.Single(provider.Query(Context(.25, .5), cancellationToken: TestContext.Current.CancellationToken));
+        var hole = Assert.Single(provider.Query(Context(.25, .5), TestContext.Current.CancellationToken));
         Assert.Equal(0, hole.Target.OccurrenceIndex);
         Assert.Equal(InspectionHitKind.RasterPixel, hole.Kind);
         Assert.Null(hole.PrimitiveIndex);
-        var foreground = Assert.Single(provider.Query(Context(1.25, .5), cancellationToken: TestContext.Current.CancellationToken));
+        var foreground = Assert.Single(provider.Query(Context(1.25, .5), TestContext.Current.CancellationToken));
         Assert.Equal(1, foreground.Target.OccurrenceIndex);
         Assert.Equal(InspectionHitKind.RasterPixel, foreground.Kind);
     }
@@ -42,7 +43,7 @@ public sealed class MapRasterInspectionTests
             Placement(domain, 2, bounds, Coverage(1)),
             Placement(domain, 3, bounds, Coverage(254))
         ], cancellationToken: TestContext.Current.CancellationToken);
-        var hits = provider.Query(Context(.5, .5), cancellationToken: TestContext.Current.CancellationToken);
+        var hits = provider.Query(Context(.5, .5), TestContext.Current.CancellationToken);
         Assert.Equal([3, 2, 1], hits.Select(hit => hit.Target.OccurrenceIndex));
         Assert.All(hits, hit => Assert.Equal(InspectionHitKind.RasterPixel, hit.Kind));
     }
@@ -54,8 +55,9 @@ public sealed class MapRasterInspectionTests
         var domain = Domain(2);
         var bounds = new MapRectangle(0, 0, 1, 1);
         var provider = new MapRasterInspection(domain, bounds,
-            [Placement(domain, 0, bounds, Coverage(255)), Placement(domain, 1, bounds, null)], cancellationToken: TestContext.Current.CancellationToken);
-        var hits = provider.Query(Context(.5, .5), cancellationToken: TestContext.Current.CancellationToken);
+            [Placement(domain, 0, bounds, Coverage(255)), Placement(domain, 1, bounds, null)],
+            cancellationToken: TestContext.Current.CancellationToken);
+        var hits = provider.Query(Context(.5, .5), TestContext.Current.CancellationToken);
         Assert.Equal([1, 0], hits.Select(hit => hit.Target.OccurrenceIndex));
         Assert.Equal(InspectionHitKind.Bounds, hits[0].Kind);
         Assert.Equal(InspectionHitKind.RasterPixel, hits[1].Kind);
@@ -67,11 +69,12 @@ public sealed class MapRasterInspectionTests
     {
         var domain = Domain(1);
         var provider = new MapRasterInspection(domain, new MapRectangle(0, 0, 4, 2),
-            [Placement(domain, 0, new MapRectangle(-2, 0, 4, 2), Coverage(255, 0))], cancellationToken: TestContext.Current.CancellationToken);
-        Assert.Empty(provider.Query(Context(.5, 1), cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Empty(provider.Query(Context(-.01, 1, 10), cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Empty(provider.Query(Context(4, 1, 10), cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Empty(provider.Query(Context(1, 2, 10), cancellationToken: TestContext.Current.CancellationToken));
+            [Placement(domain, 0, new MapRectangle(-2, 0, 4, 2), Coverage(255, 0))],
+            cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Empty(provider.Query(Context(.5, 1), TestContext.Current.CancellationToken));
+        Assert.Empty(provider.Query(Context(-.01, 1, 10), TestContext.Current.CancellationToken));
+        Assert.Empty(provider.Query(Context(4, 1, 10), TestContext.Current.CancellationToken));
+        Assert.Empty(provider.Query(Context(1, 2, 10), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Padding is explicitly a fallback, does not occlude, and never searches inside a transparent hole.</summary>
@@ -85,12 +88,16 @@ public sealed class MapRasterInspectionTests
             Placement(domain, 0, clip, Coverage(255)),
             Placement(domain, 1, new MapRectangle(1, 1, 2, 2), Coverage(0, 255))
         ], cancellationToken: TestContext.Current.CancellationToken);
-        var padded = provider.Query(Context(3.1, 2, .2), cancellationToken: TestContext.Current.CancellationToken);
+        var padded = provider.Query(Context(3.1, 2, .2), TestContext.Current.CancellationToken);
         Assert.Equal([1, 0], padded.Select(hit => hit.Target.OccurrenceIndex));
         Assert.Equal(InspectionHitKind.Bounds, padded[0].Kind);
         Assert.Equal(InspectionHitKind.RasterPixel, padded[1].Kind);
-        Assert.Equal(0, Assert.Single(provider.Query(Context(.9, 2, .2), cancellationToken: TestContext.Current.CancellationToken)).Target.OccurrenceIndex);
-        Assert.Equal(0, Assert.Single(provider.Query(Context(1.9, 2, 10), cancellationToken: TestContext.Current.CancellationToken)).Target.OccurrenceIndex);
+        Assert.Equal(0,
+            Assert.Single(provider.Query(Context(.9, 2, .2), TestContext.Current.CancellationToken)).Target
+                .OccurrenceIndex);
+        Assert.Equal(0,
+            Assert.Single(provider.Query(Context(1.9, 2, 10), TestContext.Current.CancellationToken)).Target
+                .OccurrenceIndex);
     }
 
     /// <summary>Hidden layers and fully clipped art cannot occlude visible occurrences.</summary>
@@ -102,11 +109,14 @@ public sealed class MapRasterInspectionTests
         var provider = new MapRasterInspection(domain, bounds,
         [
             Placement(domain, 0, bounds, Coverage(255)),
-            new(new InspectionTarget(domain, 1), "hidden", bounds, Coverage(255)),
+            new MapRasterInspectionPlacement(new InspectionTarget(domain, 1), "hidden", bounds, Coverage(255)),
             Placement(domain, 2, new MapRectangle(10, 10, 2, 2), Coverage(255))
         ], cancellationToken: TestContext.Current.CancellationToken);
-        Assert.Equal(0, Assert.Single(provider.Query(Context(.5, .5, 100), cancellationToken: TestContext.Current.CancellationToken)).Target.OccurrenceIndex);
-        Assert.Empty(provider.Query(new MapInspectionContext(new MapPoint(.5, .5), 0, new HashSet<string>()), cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Equal(0,
+            Assert.Single(provider.Query(Context(.5, .5, 100), TestContext.Current.CancellationToken)).Target
+                .OccurrenceIndex);
+        Assert.Empty(provider.Query(new MapInspectionContext(new MapPoint(.5, .5), 0, new HashSet<string>()),
+            TestContext.Current.CancellationToken));
     }
 
     /// <summary>Repeated art shares masks but not target identity; repeated fragments of one target return once.</summary>
@@ -121,9 +131,10 @@ public sealed class MapRasterInspectionTests
             Placement(domain, 0, bounds, shared), Placement(domain, 1, bounds, shared),
             Placement(domain, 1, bounds, shared)
         };
-        var provider = new MapRasterInspection(domain, bounds, placements, cancellationToken: TestContext.Current.CancellationToken);
+        var provider = new MapRasterInspection(domain, bounds, placements,
+            cancellationToken: TestContext.Current.CancellationToken);
         placements[2] = Placement(domain, 0, bounds, Coverage(255));
-        var hits = provider.Query(Context(.5, .5), cancellationToken: TestContext.Current.CancellationToken);
+        var hits = provider.Query(Context(.5, .5), TestContext.Current.CancellationToken);
         Assert.Same(domain, provider.Domain);
         Assert.Equal([1, 0], hits.Select(hit => hit.Target.OccurrenceIndex));
         Assert.All(hits, hit => Assert.Same(domain, hit.Target.Domain));
@@ -141,7 +152,7 @@ public sealed class MapRasterInspectionTests
             Placement(domain, 1, bounds, Coverage(255)),
             Placement(domain, 1, new MapRectangle(2, 0, 2, 4), Coverage(255))
         ], cancellationToken: TestContext.Current.CancellationToken);
-        var hit = Assert.Single(provider.Query(Context(1.9, 1, .2), cancellationToken: TestContext.Current.CancellationToken));
+        var hit = Assert.Single(provider.Query(Context(1.9, 1, .2), TestContext.Current.CancellationToken));
         Assert.Equal(1, hit.Target.OccurrenceIndex);
         Assert.Equal(InspectionHitKind.RasterPixel, hit.Kind);
     }
@@ -153,7 +164,9 @@ public sealed class MapRasterInspectionTests
         var domain = Domain(100);
         var bounds = new MapRectangle(0, 0, 1, 1);
         var placements = Enumerable.Range(0, 100).Select(index => Placement(domain, index, bounds, null)).ToArray();
-        var hits = new MapRasterInspection(domain, bounds, placements, cancellationToken: TestContext.Current.CancellationToken).Query(Context(.5, .5), cancellationToken: TestContext.Current.CancellationToken);
+        var hits = new MapRasterInspection(domain, bounds, placements,
+                cancellationToken: TestContext.Current.CancellationToken)
+            .Query(Context(.5, .5), TestContext.Current.CancellationToken);
         Assert.Equal(MapRasterInspection.MaximumResults, hits.Count);
         Assert.Equal(99, hits[0].Target.OccurrenceIndex);
         Assert.Equal(36, hits[^1].Target.OccurrenceIndex);
@@ -166,13 +179,18 @@ public sealed class MapRasterInspectionTests
         var domain = Domain(1);
         var bounds = new MapRectangle(0, 0, 1, 1);
         var placement = Placement(domain, 0, bounds, Coverage(255));
-        Assert.Throws<ArgumentException>(() => new MapRasterInspection(Domain(1), bounds, [placement], cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MapRasterInspection(domain, default, [placement], cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MapRasterInspectionPlacement(placement.Target, "visible", default));
+        Assert.Throws<ArgumentException>(() => new MapRasterInspection(Domain(1), bounds, [placement],
+            cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new MapRasterInspection(domain, default, [placement],
+            cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MapRasterInspectionPlacement(placement.Target, "visible", default));
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
-        Assert.Throws<OperationCanceledException>(() => new MapRasterInspection(domain, bounds, [placement], cancellationToken: canceled.Token));
-        var provider = new MapRasterInspection(domain, bounds, [placement], cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Throws<OperationCanceledException>(() =>
+            new MapRasterInspection(domain, bounds, [placement], cancellationToken: canceled.Token));
+        var provider = new MapRasterInspection(domain, bounds, [placement],
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Throws<OperationCanceledException>(() => provider.Query(Context(.5, .5), canceled.Token));
     }
 
@@ -186,17 +204,21 @@ public sealed class MapRasterInspectionTests
         Assert.Equal(2, mask.StorageBytes);
         var first = Placement(domain, 0, bounds, mask);
         var shared = Placement(domain, 1, bounds, mask);
-        var provider = new MapRasterInspection(domain, bounds, [first, shared], maximumCoverageBytes: 2, cancellationToken: TestContext.Current.CancellationToken);
-        Assert.Equal(2, provider.Query(Context(.5, .5), cancellationToken: TestContext.Current.CancellationToken).Count);
+        var provider =
+            new MapRasterInspection(domain, bounds, [first, shared], 2, TestContext.Current.CancellationToken);
+        Assert.Equal(2, provider.Query(Context(.5, .5), TestContext.Current.CancellationToken).Count);
         var separate = Placement(domain, 1, bounds, Coverage(128, 128, 128, 128, 128));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            new MapRasterInspection(domain, bounds, [first, separate], maximumCoverageBytes: 3, cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MapRasterInspection(domain, bounds, [first], maximumCoverageBytes: 0, cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MapRasterInspection(domain, bounds, [], maximumCoverageBytes: -1, cancellationToken: TestContext.Current.CancellationToken));
+            new MapRasterInspection(domain, bounds, [first, separate], 3, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MapRasterInspection(domain, bounds, [first], 0, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MapRasterInspection(domain, bounds, [], -1, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentOutOfRangeException>(() => new MapRasterInspection(domain, bounds, [],
-            maximumCoverageBytes: MapRasterInspection.MaximumCoverageBytes + 1, cancellationToken: TestContext.Current.CancellationToken));
+            MapRasterInspection.MaximumCoverageBytes + 1, TestContext.Current.CancellationToken));
         Assert.Single(new MapRasterInspection(domain, bounds,
-            [Placement(domain, 0, bounds, null)], maximumCoverageBytes: 0, cancellationToken: TestContext.Current.CancellationToken).Query(Context(.5, .5), cancellationToken: TestContext.Current.CancellationToken));
+                [Placement(domain, 0, bounds, null)], 0, TestContext.Current.CancellationToken)
+            .Query(Context(.5, .5), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Builds exact, independent RGBA alpha fixtures with irrelevant color values.</summary>
@@ -206,23 +228,37 @@ public sealed class MapRasterInspectionTests
     {
         var rgba = new byte[alpha.Length * 4];
         for (var index = 0; index < alpha.Length; index++) rgba[index * 4 + 3] = alpha[index];
-        return MapRasterCoverage.Create(new DecodedImage(alpha.Length, 1, rgba), cancellationToken: TestContext.Current.CancellationToken);
+        return MapRasterCoverage.Create(new DecodedImage(alpha.Length, 1, rgba),
+            cancellationToken: TestContext.Current.CancellationToken);
     }
 
     /// <summary>Creates a distinct source mapping with original occurrence ordinals.</summary>
-    /// <param name="count">The target count.</param><returns>A fresh source identity.</returns>
-    private static InspectionDomain Domain(int count) => new(new object(), 1, new object(), new object(), new object(), count);
+    /// <param name="count">The target count.</param>
+    /// <returns>A fresh source identity.</returns>
+    private static InspectionDomain Domain(int count)
+    {
+        return new InspectionDomain(new object(), 1, new object(), new object(), new object(), count);
+    }
 
     /// <summary>Builds one visible source occurrence without assigning identity from artwork.</summary>
-    /// <param name="domain">The original source mapping.</param><param name="index">The source ordinal.</param>
-    /// <param name="bounds">The full image footprint.</param><param name="coverage">Optional source alpha.</param>
+    /// <param name="domain">The original source mapping.</param>
+    /// <param name="index">The source ordinal.</param>
+    /// <param name="bounds">The full image footprint.</param>
+    /// <param name="coverage">Optional source alpha.</param>
     /// <returns>The immutable placement.</returns>
     private static MapRasterInspectionPlacement Placement(InspectionDomain domain, int index, MapRectangle bounds,
-        MapRasterCoverage? coverage) => new(new InspectionTarget(domain, index), "visible", bounds, coverage);
+        MapRasterCoverage? coverage)
+    {
+        return new MapRasterInspectionPlacement(new InspectionTarget(domain, index), "visible", bounds, coverage);
+    }
 
     /// <summary>Creates a query with one visible application-supplied layer.</summary>
-    /// <param name="x">Map X.</param><param name="y">Map Y.</param><param name="tolerance">Fallback padding.</param>
+    /// <param name="x">Map X.</param>
+    /// <param name="y">Map Y.</param>
+    /// <param name="tolerance">Fallback padding.</param>
     /// <returns>The copied query context.</returns>
-    private static MapInspectionContext Context(double x, double y, double tolerance = 0) =>
-        new(new MapPoint(x, y), tolerance, new HashSet<string> { "visible" });
+    private static MapInspectionContext Context(double x, double y, double tolerance = 0)
+    {
+        return new MapInspectionContext(new MapPoint(x, y), tolerance, new HashSet<string> { "visible" });
+    }
 }

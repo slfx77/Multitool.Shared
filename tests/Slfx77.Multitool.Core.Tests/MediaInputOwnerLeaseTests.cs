@@ -3,7 +3,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Checks shared immutable-input ownership through decoder replacement, final drain, retries and concurrent release.</summary>
+/// <summary>
+///     Checks shared immutable-input ownership through decoder replacement, final drain, retries and concurrent
+///     release.
+/// </summary>
 public sealed class MediaInputOwnerLeaseTests
 {
     /// <summary>The original no-lease path still snapshots and disposes prerequisites once in their supplied order.</summary>
@@ -95,12 +98,19 @@ public sealed class MediaInputOwnerLeaseTests
             Assert.True(rootRelease.IsCompletedSuccessfully);
             await rootRelease;
         }
-        finally { drain.TrySetResult(); }
+        finally
+        {
+            drain.TrySetResult();
+        }
+
         await retirement.WaitAsync(TestContext.Current.CancellationToken);
         Assert.Equal(["file", "source"], history);
     }
 
-    /// <summary>Failed final lease retirement preserves the failed prerequisite and later source while previously released references stay inert.</summary>
+    /// <summary>
+    ///     Failed final lease retirement preserves the failed prerequisite and later source while previously released
+    ///     references stay inert.
+    /// </summary>
     [Fact]
     public async Task FinalLeaseRetriesOnlyUnfinishedPrerequisites()
     {
@@ -177,14 +187,21 @@ public sealed class MediaInputOwnerLeaseTests
         {
             for (var count = 0; count < 16; count++) Assert.Same(retirement, lease.DisposeAsync().AsTask());
         }
-        finally { drain.TrySetResult(); }
+        finally
+        {
+            drain.TrySetResult();
+        }
+
         await retirement.WaitAsync(TestContext.Current.CancellationToken);
         Assert.Equal(1, file.Calls);
         await lease.DisposeAsync();
         Assert.Equal(1, file.Calls);
     }
 
-    /// <summary>Root retirement and acquisition share one boundary: either a live lease retains input or acquisition fails before release.</summary>
+    /// <summary>
+    ///     Root retirement and acquisition share one boundary: either a live lease retains input or acquisition fails
+    ///     before release.
+    /// </summary>
     [Fact]
     public async Task AcquireRacingRootDisposalCannotReturnAnUnretainedLease()
     {
@@ -197,8 +214,14 @@ public sealed class MediaInputOwnerLeaseTests
             var acquire = Task.Run(async () =>
             {
                 await start.Task.WaitAsync(TestContext.Current.CancellationToken);
-                try { return owner.AcquireLease(); }
-                catch (ObjectDisposedException) { return null; }
+                try
+                {
+                    return owner.AcquireLease();
+                }
+                catch (ObjectDisposedException)
+                {
+                    return null;
+                }
             }, TestContext.Current.CancellationToken);
             var retire = Task.Run(async () =>
             {
@@ -212,6 +235,7 @@ public sealed class MediaInputOwnerLeaseTests
                 Assert.Equal(0, file.Calls);
                 await lease.DisposeAsync();
             }
+
             Assert.Equal(1, file.Calls);
             Assert.Throws<ObjectDisposedException>(() => owner.AcquireLease());
         }

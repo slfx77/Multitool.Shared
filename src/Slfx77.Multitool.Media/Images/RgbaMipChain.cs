@@ -4,10 +4,10 @@ namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Generates bounded RGBA8 mip levels with area-weighted filtering and explicit color interpretation.</summary>
 /// <remarks>
-/// RGB color uses the sRGB transfer function when requested; alpha and data channels are averaged linearly.
-/// Filtering retains straight-alpha channels independently and does not renormalize normal-map vectors.
-/// Odd-sized source edges contribute their complete area. Work is linear in the source pixel count;
-/// retained allocation is the additional mip payload plus a bounded level list and color lookup table.
+///     RGB color uses the sRGB transfer function when requested; alpha and data channels are averaged linearly.
+///     Filtering retains straight-alpha channels independently and does not renormalize normal-map vectors.
+///     Odd-sized source edges contribute their complete area. Work is linear in the source pixel count;
+///     retained allocation is the additional mip payload plus a bounded level list and color lookup table.
 /// </remarks>
 public static class RgbaMipChain
 {
@@ -28,6 +28,7 @@ public static class RgbaMipChain
             height = Math.Max(1, height / 2);
             result = checked(result + (long)width * height * 4);
         }
+
         return result;
     }
 
@@ -35,7 +36,10 @@ public static class RgbaMipChain
     /// <param name="source">The borrowed base image; its pixels must remain stable until this call completes.</param>
     /// <param name="srgb">Whether RGB is decoded to linear light before averaging and encoded back to sRGB afterward.</param>
     /// <param name="maximumAdditionalBytes">The inclusive nonnegative budget for all newly generated RGBA8 levels.</param>
-    /// <param name="cancellationToken">Cancellation observed before allocation, on every output row and at bounded pixel intervals.</param>
+    /// <param name="cancellationToken">
+    ///     Cancellation observed before allocation, on every output row and at bounded pixel
+    ///     intervals.
+    /// </param>
     /// <returns>A read-only level list containing the same source at index zero and independently owned generated images.</returns>
     /// <exception cref="ArgumentNullException">The source is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The budget is negative.</exception>
@@ -68,6 +72,7 @@ public static class RgbaMipChain
             previous = new DecodedImage(width, height, pixels);
             levels.Add(previous);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return levels.AsReadOnly();
     }
@@ -113,11 +118,12 @@ public static class RgbaMipChain
                         alpha += pixels[offset + 3] / 255.0 * weight;
                     }
                 }
+
                 var target = (y * width + x) * 4;
                 destination[target] = Encode(red / area, colorLookup is not null);
                 destination[target + 1] = Encode(green / area, colorLookup is not null);
                 destination[target + 2] = Encode(blue / area, colorLookup is not null);
-                destination[target + 3] = Encode(alpha / area, srgb: false);
+                destination[target + 3] = Encode(alpha / area, false);
             }
         }
     }
@@ -132,6 +138,7 @@ public static class RgbaMipChain
             var encoded = index / 255.0;
             values[index] = encoded <= 0.04045 ? encoded / 12.92 : Math.Pow((encoded + 0.055) / 1.055, 2.4);
         }
+
         return values;
     }
 
@@ -139,7 +146,10 @@ public static class RgbaMipChain
     /// <param name="value">The encoded source byte.</param>
     /// <param name="colorLookup">Optional sRGB decoding values.</param>
     /// <returns>A normalized linear channel.</returns>
-    private static double Decode(byte value, double[]? colorLookup) => colorLookup is null ? value / 255.0 : colorLookup[value];
+    private static double Decode(byte value, double[]? colorLookup)
+    {
+        return colorLookup is null ? value / 255.0 : colorLookup[value];
+    }
 
     /// <summary>Encodes a filtered linear channel, rounds to the nearest byte and clamps floating-point boundary error.</summary>
     /// <param name="value">The finite normalized weighted average.</param>

@@ -17,6 +17,7 @@ internal sealed class DiskCacheKey
 
     /// <summary>The fixed lowercase digest used as a safe filename.</summary>
     internal string Digest { get; }
+
     /// <summary>The privately owned digest used for shard selection and entry verification.</summary>
     internal ReadOnlySpan<byte> DigestBytes => _digest;
 }

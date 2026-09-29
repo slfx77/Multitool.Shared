@@ -1,9 +1,9 @@
 using System.Runtime.InteropServices;
+using Windows.System;
+using Windows.UI.Core;
 using Microsoft.UI;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
-using Windows.System;
-using Windows.UI.Core;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
@@ -23,8 +23,10 @@ internal static partial class NativeSceneCameraFocus
     /// <summary>Checks physical thread key state so a release outside the viewport cannot leave movement held.</summary>
     /// <param name="key">Previously admitted virtual key.</param>
     /// <returns>Whether the current input thread still reports the key down.</returns>
-    internal static bool IsKeyDown(VirtualKey key) =>
-        (InputKeyboardSource.GetKeyStateForCurrentThread(key) & CoreVirtualKeyStates.Down) != 0;
+    internal static bool IsKeyDown(VirtualKey key)
+    {
+        return (InputKeyboardSource.GetKeyStateForCurrentThread(key) & CoreVirtualKeyStates.Down) != 0;
+    }
 
     /// <summary>Gets the current foreground native window without changing activation or focus.</summary>
     /// <returns>The foreground window handle, or zero during a native activation transition.</returns>

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -16,10 +17,16 @@ public sealed class NativeSceneAnimationAdmissionTests
         var token = TestContext.Current.CancellationToken;
         var document = new ModelDocument("fixture", "properties", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))], [],
-            animations: [new SceneAnimation("clip", [],
-                transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0], [1, 0, 0])],
-                propertyTracks: [new ScenePropertyTrack(new(ScenePropertyKind.NodeVisibility, 0),
-                    new SceneCurve(1, [0], [0], SceneInterpolation.Step))])]);
+            animations:
+            [
+                new SceneAnimation("clip", [],
+                    transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0], [1, 0, 0])],
+                    propertyTracks:
+                    [
+                        new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0),
+                            new SceneCurve(1, [0], [0], SceneInterpolation.Step))
+                    ])
+            ]);
         var evaluator = new ScenePoseEvaluator(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(pose, 0, 0, token);
@@ -39,12 +46,21 @@ public sealed class NativeSceneAnimationAdmissionTests
     public void UnsupportedLightingStillRefuses(ScenePropertyKind kind, bool unlit)
     {
         var curve = kind == ScenePropertyKind.MaterialEmissiveStrength
-            ? new SceneCurve(1, [0], [1]) : new SceneCurve(3, [0], [1, 1, 1]);
+            ? new SceneCurve(1, [0], [1])
+            : new SceneCurve(3, [0], [1, 1, 1]);
         var document = new ModelDocument("fixture", "properties", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity)], [],
-            materials: [new SceneMaterial("material", Vector4.One, unlit: unlit)],
-            animations: [new SceneAnimation("clip", [], propertyTracks:
-                [new ScenePropertyTrack(new(kind, 0), curve), new(new(ScenePropertyKind.MaterialAlpha, 0), new(1, [0], [.5f]))])]);
-        Assert.Throws<NotSupportedException>(() => NativeSceneAnimationAdmission.Validate(document, TestContext.Current.CancellationToken));
+            [new SceneMaterial("material", Vector4.One, unlit: unlit)],
+            animations:
+            [
+                new SceneAnimation("clip", [], propertyTracks:
+                [
+                    new ScenePropertyTrack(new ScenePropertyTarget(kind, 0), curve),
+                    new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialAlpha, 0),
+                        new SceneCurve(1, [0], [.5f]))
+                ])
+            ]);
+        Assert.Throws<NotSupportedException>(() =>
+            NativeSceneAnimationAdmission.Validate(document, TestContext.Current.CancellationToken));
     }
 }

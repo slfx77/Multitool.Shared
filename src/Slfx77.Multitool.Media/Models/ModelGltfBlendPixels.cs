@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Images;
 
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Prepares bounded opaque sRGB PNGs for explicitly selected source-blend equations.</summary>
-/// <remarks>Input RGB is sRGB and alpha is a linear fraction. The source remains borrowed and unchanged.
-/// Nonlinear operations do not commute with filtering; material admission must classify that separately.
-/// Quantization evidence covers stored texels using the same float32 transfer as shared vertex-color preparation.</remarks>
+/// <remarks>
+///     Input RGB is sRGB and alpha is a linear fraction. The source remains borrowed and unchanged.
+///     Nonlinear operations do not commute with filtering; material admission must classify that separately.
+///     Quantization evidence covers stored texels using the same float32 transfer as shared vertex-color preparation.
+/// </remarks>
 internal static class ModelGltfBlendPixels
 {
     /// <summary>Transforms independent stored pixels, measures their linear error and encodes a separately owned PNG.</summary>
@@ -29,12 +32,14 @@ internal static class ModelGltfBlendPixels
         ArgumentNullException.ThrowIfNull(source);
         cancellationToken.ThrowIfCancellationRequested();
         if (!Enum.IsDefined(recipe)) throw new ArgumentOutOfRangeException(nameof(recipe));
-        if (recipe == ModelGltfBlendPixelRecipe.OneMinusAlpha && (!float.IsFinite(alphaFactor) || alphaFactor is < 0 or > 1))
+        if (recipe == ModelGltfBlendPixelRecipe.OneMinusAlpha &&
+            (!float.IsFinite(alphaFactor) || alphaFactor is < 0 or > 1))
             throw new ArgumentOutOfRangeException(nameof(alphaFactor));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumWorkingBytes);
         var required = RequiredWorkingBytes(source.Width, source.Height);
         if (required > maximumWorkingBytes)
-            throw new InvalidDataException("Blend pixel preparation exceeds its working-byte budget before allocation.");
+            throw new InvalidDataException(
+                "Blend pixel preparation exceeds its working-byte budget before allocation.");
 
         var output = new byte[source.Pixels.Length];
         var input = source.Pixels.Span;
@@ -63,15 +68,17 @@ internal static class ModelGltfBlendPixels
                     var restored = ModelGltfVertexColors.ToLinear(encoded / 255f);
                     maximumError = Math.Max(maximumError, Math.Abs(restored - target));
                 }
+
                 output[offset + 3] = 255;
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         var png = PngExporter.Encode(new DecodedImage(source.Width, source.Height, output), cancellationToken);
         if (png.LongLength > MaximumPngBytes(source.Width, source.Height))
             throw new InvalidDataException("The derived blend PNG exceeds its admitted encoded-output bound.");
         cancellationToken.ThrowIfCancellationRequested();
-        return new(png, maximumError, required);
+        return new ModelGltfBlendPixelResult(png, maximumError, required);
     }
 
     /// <summary>Calculates conservative simultaneous retention for pixels, encoder buffers and complete PNG output.</summary>
@@ -107,7 +114,10 @@ internal static class ModelGltfBlendPixels
         return png;
     }
 
-    /// <summary>Encodes admitted linear color with the shared image pipeline's standard sRGB transfer and half-up byte rounding.</summary>
+    /// <summary>
+    ///     Encodes admitted linear color with the shared image pipeline's standard sRGB transfer and half-up byte
+    ///     rounding.
+    /// </summary>
     /// <param name="linear">A finite unit-range linear component.</param>
     /// <returns>The nearest sRGB byte, clamped only for floating-point boundary error.</returns>
     private static byte Encode(double linear)

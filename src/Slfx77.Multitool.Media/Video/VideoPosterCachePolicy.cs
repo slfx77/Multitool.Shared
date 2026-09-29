@@ -1,8 +1,10 @@
 namespace Slfx77.Multitool.Media.Video;
 
 /// <summary>Identifies a format adapter's immutable pixel options and versioned poster behavior.</summary>
-/// <remarks>The adapter passes the same options to decoding. All fields are bounded machine identifiers;
-/// display language, logging and source generations do not belong here.</remarks>
+/// <remarks>
+///     The adapter passes the same options to decoding. All fields are bounded machine identifiers;
+///     display language, logging and source generations do not belong here.
+/// </remarks>
 public sealed class VideoPosterCachePolicy
 {
     /// <summary>Retains the exact versioned policy fields without normalizing existing cache identities.</summary>
@@ -26,21 +28,26 @@ public sealed class VideoPosterCachePolicy
 
     /// <summary>Gets the serialization domain used by the adapter's prior or current cache entries.</summary>
     public string KeySchema { get; }
+
     /// <summary>Gets the decoder, variant and admission revision.</summary>
     public string DecoderRecipe { get; }
+
     /// <summary>Gets the bounded effective pixel-option identity captured by the decoder callback.</summary>
     public string PixelOptions { get; }
+
     /// <summary>Gets the selection and fitting recipe.</summary>
     public string PosterRecipe { get; }
 
     /// <summary>Validates a bounded machine field without allowing lossy encoding or changing its exact bytes.</summary>
-    /// <param name="value">The retained policy field.</param><param name="maximum">Its maximum character count.</param>
+    /// <param name="value">The retained policy field.</param>
+    /// <param name="maximum">Its maximum character count.</param>
     /// <param name="parameterName">The public argument name used for failures.</param>
     /// <exception cref="ArgumentException">The field violates its machine-identity bounds.</exception>
     private static void Validate(string value, int maximum, string parameterName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value, parameterName);
         if (value.Length > maximum || value.Any(character => character < 0x20 || character > 0x7e))
-            throw new ArgumentException("Poster policy fields require bounded printable ASCII machine values.", parameterName);
+            throw new ArgumentException("Poster policy fields require bounded printable ASCII machine values.",
+                parameterName);
     }
 }

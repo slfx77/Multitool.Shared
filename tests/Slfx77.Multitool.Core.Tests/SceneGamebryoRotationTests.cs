@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Xunit;
@@ -41,9 +42,11 @@ public sealed class SceneGamebryoRotationTests
     [InlineData(10, -1)]
     [InlineData(13, 1)]
     [InlineData(20, 1)]
-    public void EndpointAndExactKeySamplesHold(float seconds, float x) =>
+    public void EndpointAndExactKeySamplesHold(float seconds, float x)
+    {
         AssertPoint(new Vector3(x, 0, 0),
             Sample(Rotation([2, 10, 13], [0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1]), seconds));
+    }
 
     /// <summary>A single key supplies a held normalized rotation without requiring a neighboring segment.</summary>
     [Fact]
@@ -92,10 +95,10 @@ public sealed class SceneGamebryoRotationTests
     public void AntipodalMidpointRefusesAnUndefinedRotation()
     {
         var evaluator = CreateEvaluator(Rotation([2, 10], [0, 0, 0, 1, 0, 0, 0, -1]));
-        var pose = evaluator.CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
-        evaluator.EvaluateClip(pose, 0, 2, cancellationToken: TestContext.Current.CancellationToken);
+        var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
+        evaluator.EvaluateClip(pose, 0, 2, TestContext.Current.CancellationToken);
         Assert.Throws<ArithmeticException>(() => evaluator.EvaluateClip(pose, 0, 6,
-            cancellationToken: TestContext.Current.CancellationToken));
+            TestContext.Current.CancellationToken));
         Assert.Equal(2, pose.SampleTimeSeconds);
         Assert.Equal(Vector3.UnitX, pose.GetWorldPositions(0).Span[1]);
     }
@@ -123,9 +126,14 @@ public sealed class SceneGamebryoRotationTests
     public void MorphWeightsRejectThePolicy()
     {
         var target = new SceneMorphTarget("target", [Vector3.Zero, Vector3.Zero, Vector3.Zero]);
-        var source = Single([new SceneAnimation("morph", [new SceneMorphTrack(0, 1, [0], [1],
-            SceneInterpolation.GamebryoCounterWarpedNlerp)])], Triangle(targets: [target]));
-        Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(source, TestContext.Current.CancellationToken));
+        var source = Single([
+            new SceneAnimation("morph", [
+                new SceneMorphTrack(0, 1, [0], [1],
+                    SceneInterpolation.GamebryoCounterWarpedNlerp)
+            ])
+        ], Triangle(targets: [target]));
+        Assert.Throws<InvalidDataException>(() =>
+            new ScenePoseEvaluator(source, TestContext.Current.CancellationToken));
     }
 
     /// <summary>The new policy reuses unit-key validation instead of accepting raw nonunit or nonfinite engine values.</summary>
@@ -135,8 +143,10 @@ public sealed class SceneGamebryoRotationTests
     [InlineData(0.5f)]
     [InlineData(float.NaN)]
     [InlineData(float.PositiveInfinity)]
-    public void KeysStillRequireFiniteUnitRotations(float w) =>
+    public void KeysStillRequireFiniteUnitRotations(float w)
+    {
         Assert.Throws<InvalidDataException>(() => CreateEvaluator(Rotation([0], [0, 0, 0, w])));
+    }
 
     /// <summary>Canceled rotation sampling cannot change the last published pose or bypass direct-sampler cancellation.</summary>
     /// <param name="interpolation">Either the new policy or the existing direct Slerp branch.</param>
@@ -148,11 +158,11 @@ public sealed class SceneGamebryoRotationTests
         var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [2, 10],
             [0, 0, 0, 1, 0, 0, 1, 0], interpolation);
         var evaluator = CreateEvaluator(track);
-        var pose = evaluator.CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
-        evaluator.EvaluateClip(pose, 0, 2, cancellationToken: TestContext.Current.CancellationToken);
+        var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
+        evaluator.EvaluateClip(pose, 0, 2, TestContext.Current.CancellationToken);
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => evaluator.EvaluateClip(pose, 0, 4, cancellationToken: cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() => evaluator.EvaluateClip(pose, 0, 4, cancellation.Token));
         Assert.Throws<OperationCanceledException>(() => ScenePoseChannel.SampleRotation(track, 4, cancellation.Token));
         Assert.Equal(2, pose.SampleTimeSeconds);
         Assert.Equal(Vector3.UnitX, pose.GetWorldPositions(0).Span[1]);
@@ -162,14 +172,20 @@ public sealed class SceneGamebryoRotationTests
     /// <param name="times">Authored absolute key times.</param>
     /// <param name="values">Authored XYZW components in key order.</param>
     /// <returns>A keyed track using only the explicitly named new policy.</returns>
-    private static SceneTransformTrack Rotation(float[] times, float[] values) =>
-        new(0, SceneTransformProperty.Rotation, times, values, SceneInterpolation.GamebryoCounterWarpedNlerp);
+    private static SceneTransformTrack Rotation(float[] times, float[] values)
+    {
+        return new SceneTransformTrack(0, SceneTransformProperty.Rotation, times, values,
+            SceneInterpolation.GamebryoCounterWarpedNlerp);
+    }
 
     /// <summary>Prepares a public evaluator over one explicitly authored TRS triangle.</summary>
     /// <param name="track">The exact source track to validate.</param>
     /// <returns>The direct Core evaluator, without an export or test-side sampler.</returns>
-    private static ScenePoseEvaluator CreateEvaluator(SceneTransformTrack track) =>
-        new(Single([new SceneAnimation("rotation", [], transformTracks: [track])]), TestContext.Current.CancellationToken);
+    private static ScenePoseEvaluator CreateEvaluator(SceneTransformTrack track)
+    {
+        return new ScenePoseEvaluator(Single([new SceneAnimation("rotation", [], transformTracks: [track])]),
+            TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Observes the public evaluator's deformed unit-X vertex.</summary>
     /// <param name="track">The source rotation policy and keys.</param>
@@ -178,14 +194,16 @@ public sealed class SceneGamebryoRotationTests
     private static Vector3 Sample(SceneTransformTrack track, float seconds)
     {
         var evaluator = CreateEvaluator(track);
-        var pose = evaluator.CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
-        evaluator.EvaluateClip(pose, 0, seconds, cancellationToken: TestContext.Current.CancellationToken);
+        var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
+        evaluator.EvaluateClip(pose, 0, seconds, TestContext.Current.CancellationToken);
         return pose.GetWorldPositions(0).Span[1];
     }
 
     /// <summary>Allows only the rounding of normalized Float32 quaternions and their resulting matrix products.</summary>
     /// <param name="expected">An independent literal geometric control.</param>
     /// <param name="actual">The direct evaluator's position.</param>
-    private static void AssertPoint(Vector3 expected, Vector3 actual) =>
+    private static void AssertPoint(Vector3 expected, Vector3 actual)
+    {
         Assert.True(Vector3.Distance(expected, actual) < 0.000002f, $"Expected {expected}, actual {actual}.");
+    }
 }

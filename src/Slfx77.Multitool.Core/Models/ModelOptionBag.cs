@@ -20,8 +20,10 @@ public static class ModelOptionBag
                     pair.Value is null || pair.Value.Length > 32768 ||
                     (characters += pair.Key.Length + pair.Value.Length) > 1024 * 1024 ||
                     !copy.TryAdd(pair.Key, pair.Value))
-                    throw new ArgumentException("Model options contain an invalid, duplicate or oversized entry.", nameof(values));
+                    throw new ArgumentException("Model options contain an invalid, duplicate or oversized entry.",
+                        nameof(values));
             }
+
         return new ReadOnlyDictionary<string, string>(copy);
     }
 }

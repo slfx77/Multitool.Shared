@@ -3,15 +3,19 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Presentation;
 
 /// <summary>Borrowed collision queries in the caller's current document and coordinate system.</summary>
-/// <remarks>Implementations must reject obsolete source or pose work and observe cancellation during
-/// expensive queries. Heights are signed dot products with the supplied normalized world-up axis.
-/// A missing ceiling or wall implementation is explicitly independent from ground support.</remarks>
+/// <remarks>
+///     Implementations must reject obsolete source or pose work and observe cancellation during
+///     expensive queries. Heights are signed dot products with the supplied normalized world-up axis.
+///     A missing ceiling or wall implementation is explicitly independent from ground support.
+/// </remarks>
 public interface ICameraCollisionProvider
 {
     /// <summary>Whether actual ground geometry can be sampled; required to offer walk and jump.</summary>
     bool CanSampleGround { get; }
+
     /// <summary>Whether overhead surfaces can constrain jumping and rising steps.</summary>
     bool CanSampleCeiling { get; }
+
     /// <summary>Whether horizontal displacement can be constrained by walls or obstacles.</summary>
     bool CanResolveHorizontal { get; }
 

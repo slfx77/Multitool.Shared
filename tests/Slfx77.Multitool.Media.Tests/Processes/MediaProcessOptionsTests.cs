@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Slfx77.Multitool.Media.Processes;
 using Xunit;
 
@@ -27,8 +26,10 @@ public sealed class MediaProcessOptionsTests
     [InlineData(0)]
     [InlineData(-1)]
     [InlineData(64 * 1024 * 1024 + 1)]
-    public void InvalidCaptureBoundsAreRejected(int maximum) =>
+    public void InvalidCaptureBoundsAreRejected(int maximum)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() => new MediaProcessOptions(maximum));
+    }
 
     /// <summary>The grace must be positive and representable by the existing bounded wait contract.</summary>
     /// <param name="milliseconds">An invalid timeout duration.</param>
@@ -36,20 +37,28 @@ public sealed class MediaProcessOptionsTests
     [InlineData(0d)]
     [InlineData(-1d)]
     [InlineData(4294967295d)]
-    public void InvalidCompletionGraceIsRejected(double milliseconds) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MediaProcessOptions(completionGrace: TimeSpan.FromMilliseconds(milliseconds)));
+    public void InvalidCompletionGraceIsRejected(double milliseconds)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MediaProcessOptions(completionGrace: TimeSpan.FromMilliseconds(milliseconds)));
+    }
 
     /// <summary>A diagnostic name cannot be empty or whitespace-only.</summary>
     /// <param name="name">An invalid diagnostic label.</param>
     [Theory]
     [InlineData("")]
     [InlineData(" \t")]
-    public void EmptyDiagnosticNameIsRejected(string name) =>
+    public void EmptyDiagnosticNameIsRejected(string name)
+    {
         Assert.Throws<ArgumentException>(() => new MediaProcessOptions(diagnosticName: name));
+    }
 
     /// <summary>A null label is rejected separately from a valid captured string.</summary>
     [Fact]
-    public void NullDiagnosticNameIsRejected() => Assert.Throws<ArgumentNullException>(() => new MediaProcessOptions(diagnosticName: null!));
+    public void NullDiagnosticNameIsRejected()
+    {
+        Assert.Throws<ArgumentNullException>(() => new MediaProcessOptions(diagnosticName: null!));
+    }
 
     /// <summary>Diagnostic labels admit the exact bounded length and reject a single extra character.</summary>
     [Fact]
@@ -80,7 +89,7 @@ public sealed class MediaProcessOptionsTests
     public async Task StdinRedirectionIsRejectedBeforeLaunch()
     {
         using var fixture = new MediaProcessFixture();
-        ProcessStartInfo info = fixture.Command("exit 0;", "exit 0");
+        var info = fixture.Command("exit 0;", "exit 0");
         info.RedirectStandardInput = true;
         await Assert.ThrowsAsync<ArgumentException>(() => MediaProcessRunner.RunAsync(info,
             new MediaProcessOptions(64), TestContext.Current.CancellationToken));

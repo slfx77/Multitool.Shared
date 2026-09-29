@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Shares bounded palette text and source-range admission without interpreting native data.</summary>
@@ -28,17 +29,19 @@ internal static class ScenePaletteValidation
     {
         if (location is null) return 0;
         if (byteLength is { } actual && location.ByteLength is { } declared && actual != declared)
-            throw new ArgumentException("The palette source extent must match its retained content length.", nameof(location));
-        long characters = Text(location.SourceIdentity, nameof(location), ScenePalette.MaximumNameCharacters);
+            throw new ArgumentException("The palette source extent must match its retained content length.",
+                nameof(location));
+        var characters = Text(location.SourceIdentity, nameof(location), ScenePalette.MaximumNameCharacters);
         if (location.ElementIdentity is { } element)
-            characters += Text(element, nameof(location), ScenePalette.MaximumNameCharacters, allowBlank: true);
+            characters += Text(element, nameof(location), ScenePalette.MaximumNameCharacters, true);
         if (location.AssetReference is { } asset)
         {
             characters += Text(asset.SourceId, nameof(location), ScenePalette.MaximumNameCharacters);
-            characters += Text(asset.Path, nameof(location), ScenePalette.MaximumNameCharacters, allowBlank: true);
+            characters += Text(asset.Path, nameof(location), ScenePalette.MaximumNameCharacters, true);
             if (asset.OccurrenceId is { } occurrence)
                 characters += Text(occurrence, nameof(location), ScenePalette.MaximumNameCharacters);
         }
+
         return characters;
     }
 }

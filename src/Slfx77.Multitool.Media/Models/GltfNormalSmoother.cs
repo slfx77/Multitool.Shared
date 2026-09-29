@@ -1,4 +1,5 @@
 // Owned AWE adaptation under the repository's 0BSD license; see NOTICE.md for source provenance.
+
 using System.Numerics;
 using System.Runtime.InteropServices;
 using SharpGLTF.Schema2;
@@ -6,8 +7,10 @@ using SharpGLTF.Schema2;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Averages normals at quantized coincident positions within each glTF primitive.</summary>
-/// <remarks>Split vertices keep their positions, UVs, colors, indices and identities. Every duplicate
-/// vertex contributes its authored normal once; primitives never share smoothing groups.</remarks>
+/// <remarks>
+///     Split vertices keep their positions, UVs, colors, indices and identities. Every duplicate
+///     vertex contributes its authored normal once; primitives never share smoothing groups.
+/// </remarks>
 public static class GltfNormalSmoother
 {
     /// <summary>Positions are quantized to this many units per axis before grouping.</summary>
@@ -16,14 +19,16 @@ public static class GltfNormalSmoother
     /// <summary>Smooths normals in place without welding vertices or changing non-normal attributes.</summary>
     /// <param name="model">An exclusively owned graph with readable positions and writable matching normal accessors.</param>
     /// <param name="cancellationToken">Cancellation observed while visiting meshes, primitives, groups and vertices.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="model"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="model" /> is null.</exception>
     /// <exception cref="OperationCanceledException">Cancellation was requested; earlier normal changes can remain.</exception>
-    /// <remarks>Each axis uses MathF.Round(position * 1024), including its midpoint-to-even behavior.
-    /// Groups with one vertex or a summed normal length at most 0.001 retain their authored normals.
-    /// Primitives missing positions or normals are skipped. Work and temporary storage are O(vertices)
-    /// per primitive, with expected constant-time dictionary lookup. Bounds are refreshed after any
-    /// mutation, including cancellation; SharpGLTF's synchronous bounds refresh cannot be interrupted.
-    /// Callers must retain exclusive access until this method returns or throws.</remarks>
+    /// <remarks>
+    ///     Each axis uses MathF.Round(position * 1024), including its midpoint-to-even behavior.
+    ///     Groups with one vertex or a summed normal length at most 0.001 retain their authored normals.
+    ///     Primitives missing positions or normals are skipped. Work and temporary storage are O(vertices)
+    ///     per primitive, with expected constant-time dictionary lookup. Bounds are refreshed after any
+    ///     mutation, including cancellation; SharpGLTF's synchronous bounds refresh cannot be interrupted.
+    ///     Callers must retain exclusive access until this method returns or throws.
+    /// </remarks>
     public static void SmoothNormals(ModelRoot model, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(model);

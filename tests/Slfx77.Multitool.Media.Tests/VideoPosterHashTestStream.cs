@@ -4,8 +4,8 @@ namespace Slfx77.Multitool.Media.Tests;
 internal sealed class VideoPosterHashTestStream : Stream
 {
     private readonly byte[] _bytes;
-    private readonly bool _seekable;
     private readonly int _maximumRead;
+    private readonly bool _seekable;
     private long _position;
 
     /// <summary>Borrows a small mutable byte fixture and optionally reports a separate seekable length.</summary>
@@ -24,28 +24,40 @@ internal sealed class VideoPosterHashTestStream : Stream
 
     /// <summary>Gets or sets metadata used only by seekable fixtures.</summary>
     internal long ReportedLength { get; set; }
+
     /// <summary>Gets the count of actual stream read calls, including EOF reads.</summary>
     internal int ReadCalls { get; private set; }
+
     /// <summary>Gets the largest requested read buffer.</summary>
     internal int LargestRequest { get; private set; }
+
     /// <summary>Gets the actual number of returned bytes.</summary>
     internal int BytesRead { get; private set; }
+
     /// <summary>Gets whether the operation closed this owned stream.</summary>
     internal bool Disposed { get; private set; }
+
     /// <summary>Gets or sets a callback invoked after a successful nonempty read.</summary>
     internal Action? AfterRead { get; set; }
+
     /// <summary>Gets or sets a secondary cleanup failure without preventing observable closure.</summary>
     internal Exception? DisposalFailure { get; set; }
+
     /// <summary>Gets or sets a callback invoked once after closure and before any configured cleanup failure.</summary>
     internal Action? AfterDispose { get; set; }
+
     /// <summary>Reports the test stream's remaining read lifetime.</summary>
     public override bool CanRead => !Disposed;
+
     /// <summary>Reports the configured seek capability.</summary>
     public override bool CanSeek => !Disposed && _seekable;
+
     /// <summary>Disallows writes through the borrowed fixture stream.</summary>
     public override bool CanWrite => false;
+
     /// <summary>Provides declared length only for seekable inputs.</summary>
     public override long Length => _seekable ? ReportedLength : throw new NotSupportedException();
+
     /// <summary>Exposes position only for seekable inputs; negative assignment is refused.</summary>
     public override long Position
     {
@@ -59,7 +71,8 @@ internal sealed class VideoPosterHashTestStream : Stream
     }
 
     /// <summary>Copies at most one configured short block and records the real request size.</summary>
-    /// <param name="buffer">Caller-owned destination.</param><returns>The actual count, including zero at EOF.</returns>
+    /// <param name="buffer">Caller-owned destination.</param>
+    /// <returns>The actual count, including zero at EOF.</returns>
     public override int Read(Span<byte> buffer)
     {
         ObjectDisposedException.ThrowIf(Disposed, this);
@@ -74,12 +87,18 @@ internal sealed class VideoPosterHashTestStream : Stream
     }
 
     /// <summary>Preserves the standard array-overload slice while using the same observable reader.</summary>
-    /// <param name="buffer">Destination array.</param><param name="offset">First destination byte.</param>
-    /// <param name="count">Requested count.</param><returns>The actual returned byte count.</returns>
-    public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+    /// <param name="buffer">Destination array.</param>
+    /// <param name="offset">First destination byte.</param>
+    /// <param name="count">Requested count.</param>
+    /// <returns>The actual returned byte count.</returns>
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        return Read(buffer.AsSpan(offset, count));
+    }
 
     /// <summary>Checks the exact request token before reading and permits a callback to cancel immediately afterward.</summary>
-    /// <param name="buffer">Destination memory.</param><param name="cancellationToken">Read cancellation.</param>
+    /// <param name="buffer">Destination memory.</param>
+    /// <param name="cancellationToken">Read cancellation.</param>
     /// <returns>A synchronously completed actual short read.</returns>
     public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
     {
@@ -88,25 +107,39 @@ internal sealed class VideoPosterHashTestStream : Stream
     }
 
     /// <summary>Moves the independent test cursor using the declared seekable extent.</summary>
-    /// <param name="offset">Signed displacement.</param><param name="origin">Reference position.</param>
+    /// <param name="offset">Signed displacement.</param>
+    /// <param name="origin">Reference position.</param>
     /// <returns>The new cursor.</returns>
     public override long Seek(long offset, SeekOrigin origin)
     {
-        Position = checked(offset + (origin switch
+        Position = checked(offset + origin switch
         {
             SeekOrigin.Begin => 0, SeekOrigin.Current => Position, SeekOrigin.End => Length,
             _ => throw new ArgumentOutOfRangeException(nameof(origin))
-        }));
+        });
         return Position;
     }
 
     /// <summary>Requires no flushing because the fixture has no writable state.</summary>
-    public override void Flush() { }
-    /// <summary>Rejects resizing the borrowed fixture.</summary><param name="value">Ignored length.</param>
-    public override void SetLength(long value) => throw new NotSupportedException();
-    /// <summary>Rejects writing the borrowed fixture.</summary><param name="buffer">Ignored bytes.</param>
-    /// <param name="offset">Ignored offset.</param><param name="count">Ignored count.</param>
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public override void Flush()
+    {
+    }
+
+    /// <summary>Rejects resizing the borrowed fixture.</summary>
+    /// <param name="value">Ignored length.</param>
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException();
+    }
+
+    /// <summary>Rejects writing the borrowed fixture.</summary>
+    /// <param name="buffer">Ignored bytes.</param>
+    /// <param name="offset">Ignored offset.</param>
+    /// <param name="count">Ignored count.</param>
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Records exact owner closure and optionally exposes a secondary cleanup failure.</summary>
     /// <param name="disposing">Whether managed resources are being released.</param>

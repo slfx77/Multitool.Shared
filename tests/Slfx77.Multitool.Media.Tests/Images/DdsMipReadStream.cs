@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Tests;
 
 /// <summary>Provides small stored regions inside a seekable logical source while recording actual decoder reads.</summary>
 internal sealed class DdsMipReadStream : Stream
 {
-    private readonly long _length;
     private readonly (long Offset, byte[] Bytes)[] _regions;
     private long _position;
 
@@ -13,30 +13,40 @@ internal sealed class DdsMipReadStream : Stream
     /// <param name="regions">Small test-owned byte regions at explicit absolute offsets.</param>
     internal DdsMipReadStream(long length, params (long Offset, byte[] Bytes)[] regions)
     {
-        _length = length;
+        Length = length;
         _regions = regions;
     }
 
     /// <summary>The exact offset and actual count returned by each source read.</summary>
     internal List<(long Offset, int Count)> Reads { get; } = [];
+
     /// <summary>The maximum caller-requested read span, independent of short-read behavior.</summary>
     internal int MaximumRequest { get; private set; }
+
     /// <summary>Limits individual reads to exercise short-read handling.</summary>
     internal int MaximumRead { get; set; } = int.MaxValue;
+
     /// <summary>Simulates a source ending earlier than its advertised length.</summary>
     internal long ReadableLength { get; set; } = long.MaxValue;
+
     /// <summary>Runs immediately after a successful source read, allowing deterministic cancellation or failure.</summary>
     internal Action? AfterRead { get; set; }
+
     /// <summary>Whether the source owner has disposed this stream.</summary>
     internal bool Disposed { get; private set; }
+
     /// <inheritdoc />
     public override bool CanRead => !Disposed;
+
     /// <inheritdoc />
     public override bool CanSeek => !Disposed;
+
     /// <inheritdoc />
     public override bool CanWrite => false;
+
     /// <inheritdoc />
-    public override long Length => _length;
+    public override long Length { get; }
+
     /// <inheritdoc />
     public override long Position
     {
@@ -53,7 +63,7 @@ internal sealed class DdsMipReadStream : Stream
     {
         ObjectDisposedException.ThrowIf(Disposed, this);
         MaximumRequest = Math.Max(MaximumRequest, buffer.Length);
-        var remaining = Math.Max(0, Math.Min(_length, ReadableLength) - _position);
+        var remaining = Math.Max(0, Math.Min(Length, ReadableLength) - _position);
         var count = (int)Math.Min(remaining, Math.Min(buffer.Length, MaximumRead));
         if (count == 0) return 0;
         buffer[..count].Clear();
@@ -64,6 +74,7 @@ internal sealed class DdsMipReadStream : Stream
             if (first < last)
                 bytes.AsSpan((int)(first - offset), (int)(last - first)).CopyTo(buffer[(int)(first - _position)..]);
         }
+
         Reads.Add((_position, count));
         _position += count;
         AfterRead?.Invoke();
@@ -71,7 +82,11 @@ internal sealed class DdsMipReadStream : Stream
     }
 
     /// <summary>Routes ordinary array reads through the same observed span path.</summary>
-    public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        return Read(buffer.AsSpan(offset, count));
+    }
+
     /// <summary>Changes the cursor relative to the requested origin without allocating skipped bytes.</summary>
     public override long Seek(long offset, SeekOrigin origin)
     {
@@ -79,18 +94,29 @@ internal sealed class DdsMipReadStream : Stream
         {
             SeekOrigin.Begin => offset,
             SeekOrigin.Current => _position + offset,
-            SeekOrigin.End => _length + offset,
+            SeekOrigin.End => Length + offset,
             _ => throw new ArgumentOutOfRangeException(nameof(origin))
         });
         return _position;
     }
 
     /// <summary>Rejects unsupported writes to the test-owned source.</summary>
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException();
+    }
+
     /// <summary>Rejects changes to the test-declared logical extent.</summary>
-    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException();
+    }
+
     /// <summary>Has no buffered writes to flush.</summary>
-    public override void Flush() { }
+    public override void Flush()
+    {
+    }
+
     /// <summary>Records source disposal so decoder ownership is observable.</summary>
     protected override void Dispose(bool disposing)
     {

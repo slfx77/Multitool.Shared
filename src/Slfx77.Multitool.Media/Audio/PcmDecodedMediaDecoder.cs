@@ -3,11 +3,14 @@ using Slfx77.Multitool.Core.Media;
 namespace Slfx77.Multitool.Media.Audio;
 
 /// <summary>Adapts an existing normalized PCM source to coordinated decoded-media ownership and timing.</summary>
-/// <remarks>The shared session serializes calls. Construction transfers ownership only on success; disposal releases dependent owners only after the PCM source drains successfully.</remarks>
+/// <remarks>
+///     The shared session serializes calls. Construction transfers ownership only on success; disposal releases
+///     dependent owners only after the PCM source drains successfully.
+/// </remarks>
 public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder
 {
-    private readonly IAudioSource _source;
     private readonly IAsyncDisposable[] _retainedOwners;
+    private readonly IAudioSource _source;
     private long _nextFrame;
     private bool _readFailed;
     private Task? _retirement;
@@ -36,9 +39,12 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder
         if (source.FrameCount is { } frames) ArgumentOutOfRangeException.ThrowIfGreaterThan(_nextFrame, frames);
         Selection = new DecodedMediaTrackSelection(null, trackId);
         Description = new DecodedMediaDescription(
-            [new DecodedMediaTrack(trackId, DecodedMediaKind.Audio, codec, true,
-                NativeIndex: 0, Audio: new DecodedAudioFormat(source.SampleRate, source.Channels))],
-            timelineOrigin, source.FrameCount is { } length ? MediaSampleTime.FromFrames(length, source.SampleRate) : null,
+            [
+                new DecodedMediaTrack(trackId, DecodedMediaKind.Audio, codec, true,
+                    NativeIndex: 0, Audio: new DecodedAudioFormat(source.SampleRate, source.Channels))
+            ],
+            timelineOrigin,
+            source.FrameCount is { } length ? MediaSampleTime.FromFrames(length, source.SampleRate) : null,
             seekable?.SeekKind ?? DecodedMediaSeekKind.None);
         _retainedOwners = [.. retainedOwners];
         _source = source;
@@ -69,7 +75,8 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder
         CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(_retirement is not null, this);
-        if (_readFailed) throw new InvalidOperationException("The PCM cursor must be repositioned after a failed read.");
+        if (_readFailed)
+            throw new InvalidOperationException("The PCM cursor must be repositioned after a failed read.");
         var start = _nextFrame;
         try
         {
@@ -102,31 +109,37 @@ public sealed class PcmDecodedMediaDecoder : IDecodedMediaDecoder
         ArgumentNullException.ThrowIfNull(request);
         ObjectDisposedException.ThrowIf(_retirement is not null, this);
         cancellationToken.ThrowIfCancellationRequested();
-        if (request.Selection != Selection) throw new NotSupportedException("The PCM source has one fixed audio track.");
+        if (request.Selection != Selection)
+            throw new NotSupportedException("The PCM source has one fixed audio track.");
         ArgumentOutOfRangeException.ThrowIfLessThan(request.Position, Description.TimelineOrigin);
         var elapsed = request.Position - Description.TimelineOrigin;
         // The advertised endpoint is quantized to native ticks; mapping that endpoint back
         // through floor division must still reach EOF instead of the preceding frame.
         var requested = _source.FrameCount is { } length &&
                         elapsed >= MediaSampleTime.FromFrames(length, _source.SampleRate)
-            ? length : MediaSampleTime.ToFrame(elapsed, _source.SampleRate);
+            ? length
+            : MediaSampleTime.ToFrame(elapsed, _source.SampleRate);
         if (_source is ISeekableAudioSource { SeekKind: not DecodedMediaSeekKind.None } seekable)
         {
             var actual = await seekable.SeekAsync(requested, cancellationToken).ConfigureAwait(false);
-            if (actual < 0 || _source.FrameCount is { } limit && actual > limit)
+            if (actual < 0 || (_source.FrameCount is { } limit && actual > limit))
                 throw new InvalidDataException("The PCM decoder returned an invalid seek position.");
             _nextFrame = actual;
             _readFailed = false;
         }
         else if (requested != _nextFrame || _readFailed)
             throw new NotSupportedException("The PCM source cannot reposition its sample cursor.");
+
         return new DecodedMediaPosition(
             Description.TimelineOrigin + MediaSampleTime.FromFrames(_nextFrame, _source.SampleRate), Selection);
     }
 
     /// <summary>Rejects new calls and drains the PCM source before releasing dependent owners.</summary>
     /// <returns>The same retirement task on every call, including any retained failure.</returns>
-    public ValueTask DisposeAsync() => new(_retirement ??= RetireAsync());
+    public ValueTask DisposeAsync()
+    {
+        return new ValueTask(_retirement ??= RetireAsync());
+    }
 
     /// <summary>Releases prerequisites only after the source proves its decoder work has retired.</summary>
     /// <returns>Completion of source and lease retirement, stopping before dependent release on a failure.</returns>

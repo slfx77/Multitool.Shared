@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Models.Inspection;
@@ -89,10 +90,12 @@ public sealed class ModelInfoResolvedFidelityTests
         var reader = new ModelConversionTestReader();
         var writer = new ModelFidelityResolverTestWriter();
         var input = ModelInputItem.ContainerEntry(source.Add("unsupported.mesh", "UNS1"u8.ToArray()),
-            Path.Combine(Path.GetTempPath(), "multitool-resolved-info-fixture", "source.archive"), explicitlyNamed: true);
+            Path.Combine(Path.GetTempPath(), "multitool-resolved-info-fixture", "source.archive"),
+            explicitlyNamed: true);
         var request = new ModelInfoRequest(input,
             _ => throw new InvalidOperationException("Unsupported content must not create a cache."),
-            _ => throw new InvalidOperationException("Unsupported content must not estimate a full read."), resolveFidelity: true);
+            _ => throw new InvalidOperationException("Unsupported content must not estimate a full read."),
+            resolveFidelity: true);
 
         var result = await Operation(reader, writer).ExecuteAsync(request, TestContext.Current.CancellationToken);
 
@@ -106,7 +109,10 @@ public sealed class ModelInfoResolvedFidelityTests
         Assert.Equal(0, source.SourceDisposals);
     }
 
-    /// <summary>Pixel-free inspection never invokes an available resolver and keeps pending fidelity in the existing JSON schema.</summary>
+    /// <summary>
+    ///     Pixel-free inspection never invokes an available resolver and keeps pending fidelity in the existing JSON
+    ///     schema.
+    /// </summary>
     [Fact]
     public async Task DefaultInspectionPreservesPendingReportAndExistingSchema()
     {
@@ -130,7 +136,7 @@ public sealed class ModelInfoResolvedFidelityTests
         Assert.Equal(0, writer.Inner.WriteCalls);
         using var stream = new MemoryStream();
         using (var output = new Utf8JsonWriter(stream))
-            ModelInfoJsonFormatter.Write(output, result, verbose: true, cancellationToken: TestContext.Current.CancellationToken);
+            ModelInfoJsonFormatter.Write(output, result, true, TestContext.Current.CancellationToken);
         using var json = JsonDocument.Parse(stream.ToArray());
         Assert.Equal("multitool.mesh-info/1", json.RootElement.GetProperty("schema").GetString());
         Assert.False(json.RootElement.TryGetProperty("resolveFidelity", out _));
@@ -148,7 +154,8 @@ public sealed class ModelInfoResolvedFidelityTests
         var second = new ModelFidelityResolverTestWriter("blend");
 
         var result = await Operation(reader, first, second).ExecuteAsync(
-            new(Input(source), _ => cache, Estimate, resolveFidelity: true), TestContext.Current.CancellationToken);
+            new ModelInfoRequest(Input(source), _ => cache, Estimate, resolveFidelity: true),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelInfoStatus.Completed, result.Status);
         Assert.Equal(1, result.ExitCode);
@@ -166,7 +173,10 @@ public sealed class ModelInfoResolvedFidelityTests
         AssertRetired(source, cache, result);
     }
 
-    /// <summary>Cancellation after a resolver produces evidence still cancels inspection and retires input/cache before returning.</summary>
+    /// <summary>
+    ///     Cancellation after a resolver produces evidence still cancels inspection and retires input/cache before
+    ///     returning.
+    /// </summary>
     [Fact]
     public async Task CancellationDuringResolutionRetiresOwnershipAndStopsLaterWriters()
     {
@@ -186,7 +196,7 @@ public sealed class ModelInfoResolvedFidelityTests
         var second = new ModelFidelityResolverTestWriter("blend");
 
         var result = await Operation(reader, first, second).ExecuteAsync(
-            new(Input(source), _ => cache, Estimate, resolveFidelity: true), cancellation.Token);
+            new ModelInfoRequest(Input(source), _ => cache, Estimate, resolveFidelity: true), cancellation.Token);
 
         Assert.Equal(ModelInfoStatus.Canceled, result.Status);
         Assert.Equal(130, result.ExitCode);
@@ -212,7 +222,8 @@ public sealed class ModelInfoResolvedFidelityTests
         };
         var writer = new ModelFidelityResolverTestWriter();
         var result = await Operation(new ModelConversionTestReader(), writer).ExecuteAsync(
-            new(Input(source), _ => cache, Estimate, resolveFidelity: true), TestContext.Current.CancellationToken);
+            new ModelInfoRequest(Input(source), _ => cache, Estimate, resolveFidelity: true),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelInfoStatus.Completed, result.Status);
         Assert.Equal(1, result.ExitCode);
@@ -230,29 +241,40 @@ public sealed class ModelInfoResolvedFidelityTests
     /// <summary>Creates an exact archive occurrence backed by the existing tiny in-memory source fixture.</summary>
     /// <param name="source">Borrowed fixture source.</param>
     /// <returns>A resolved input without creating filesystem content.</returns>
-    private static ModelInputItem Input(ModelOutputTestSource source) => ModelInputItem.ContainerEntry(
-        source.Add("nested/same.mesh", occurrence: "entry:resolved"),
-        Path.Combine(Path.GetTempPath(), "multitool-resolved-info-fixture", "source.archive"), explicitlyNamed: true);
+    private static ModelInputItem Input(ModelOutputTestSource source)
+    {
+        return ModelInputItem.ContainerEntry(
+            source.Add("nested/same.mesh", occurrence: "entry:resolved"),
+            Path.Combine(Path.GetTempPath(), "multitool-resolved-info-fixture", "source.archive"),
+            explicitlyNamed: true);
+    }
 
     /// <summary>Uses real registry/lifetime processing with adequate deterministic memory observations.</summary>
     /// <param name="reader">The content-recognizing fixture reader.</param>
     /// <param name="writers">Implemented writer registrations in dispatch order.</param>
     /// <returns>A portable inspection operation without real host memory admission dependencies.</returns>
-    private static ModelInfoOperation Operation(IModelSourceReader reader, params IModelWriter[] writers) =>
-        new(new ModelSourceRegistry([reader]), new ModelWriterRegistry(writers),
-            new ModelMemoryGate(() => new ModelMemorySample(8L * 1024 * 1024 * 1024, 64 * 1024 * 1024, 32 * 1024 * 1024)));
+    private static ModelInfoOperation Operation(IModelSourceReader reader, params IModelWriter[] writers)
+    {
+        return new ModelInfoOperation(new ModelSourceRegistry([reader]), new ModelWriterRegistry(writers),
+            new ModelMemoryGate(() =>
+                new ModelMemorySample(8L * 1024 * 1024 * 1024, 64 * 1024 * 1024, 32 * 1024 * 1024)));
+    }
 
     /// <summary>Reports the fixture's actual retained source bytes without invented external companion allocations.</summary>
     /// <param name="input">Exact source occurrence.</param>
     /// <returns>A bounded source estimate admitted by the deterministic memory fixture.</returns>
-    private static ModelMemoryEstimate Estimate(ModelInputItem input) =>
-        new(input.Source.Length ?? 0, 0, "The fixture has no external companion allocations.");
+    private static ModelMemoryEstimate Estimate(ModelInputItem input)
+    {
+        return new ModelMemoryEstimate(input.Source.Length ?? 0, 0,
+            "The fixture has no external companion allocations.");
+    }
 
     /// <summary>Checks completed ownership retirement while preserving the caller's borrowed source.</summary>
     /// <param name="source">Observed input owner.</param>
     /// <param name="cache">Fresh full-read cache scope.</param>
     /// <param name="result">Retired operation result.</param>
-    private static void AssertRetired(ModelOutputTestSource source, ModelConversionTestCache cache, ModelInfoResult result)
+    private static void AssertRetired(ModelOutputTestSource source, ModelConversionTestCache cache,
+        ModelInfoResult result)
     {
         Assert.Equal(2, source.Opened.Count);
         Assert.Equal(2, source.StreamDisposals);

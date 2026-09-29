@@ -2,9 +2,14 @@ using System.Numerics;
 
 namespace Slfx77.Multitool.Core.Presentation;
 
-/// <summary>Creates a finite orthographic isometric portrait using explicit actor axes and an optional resolved face region.</summary>
-/// <remarks>Work and auxiliary storage are constant: only fixed camera objects and eight bound corners are used.
-/// The caller supplies the idle pose, resolved equipment, appearance and any fallback indication.</remarks>
+/// <summary>
+///     Creates a finite orthographic isometric portrait using explicit actor axes and an optional resolved face
+///     region.
+/// </summary>
+/// <remarks>
+///     Work and auxiliary storage are constant: only fixed camera objects and eight bound corners are used.
+///     The caller supplies the idle pose, resolved equipment, appearance and any fallback indication.
+/// </remarks>
 public static class PortraitFraming
 {
     /// <summary>Centers a resolved face and contains its region while retaining full composed-actor depth.</summary>
@@ -13,15 +18,23 @@ public static class PortraitFraming
     /// <param name="up">Nonzero actor-up reference, orthogonalized against facing without assuming game axes.</param>
     /// <param name="aspectRatio">Positive finite output width divided by height.</param>
     /// <param name="minimumRadius">Positive finite minimum framing radius in document units.</param>
-    /// <param name="region">Optional adapter-resolved face and head-and-shoulders region, including oriented geometry bounds when supplied.</param>
+    /// <param name="region">
+    ///     Optional adapter-resolved face and head-and-shoulders region, including oriented geometry bounds
+    ///     when supplied.
+    /// </param>
     /// <returns>An orthographic frame, or a full-actor frame when no face region was supplied.</returns>
     /// <exception cref="ArgumentException">Bounds, axes, aspect or minimum radius are invalid.</exception>
-    /// <exception cref="ArithmeticException">Float32 cannot represent the required crop, centered anchor or complete depth interval.</exception>
-    /// <remarks>The eye lies at 45 degrees azimuth toward facing crossed with up and at
-    /// atan(1 / sqrt(2)) elevation (approximately 35.264 degrees) above the actor's horizontal plane.
-    /// The crop has ten percent padding and is symmetric about the face, not the region's center.
-    /// Clipping includes full actor, equipment and supplied region bounds even when the crop excludes their screen area.
-    /// A null region explicitly fits the full actor; it does not invent an anatomical anchor.</remarks>
+    /// <exception cref="ArithmeticException">
+    ///     Float32 cannot represent the required crop, centered anchor or complete depth
+    ///     interval.
+    /// </exception>
+    /// <remarks>
+    ///     The eye lies at 45 degrees azimuth toward facing crossed with up and at
+    ///     atan(1 / sqrt(2)) elevation (approximately 35.264 degrees) above the actor's horizontal plane.
+    ///     The crop has ten percent padding and is symmetric about the face, not the region's center.
+    ///     Clipping includes full actor, equipment and supplied region bounds even when the crop excludes their screen area.
+    ///     A null region explicitly fits the full actor; it does not invent an anatomical anchor.
+    /// </remarks>
     public static CameraFrame Create(Bounds3 fullActorBounds, Vector3 facing, Vector3 up,
         float aspectRatio, double minimumRadius, PortraitRegion? region = null)
     {
@@ -62,9 +75,12 @@ public static class PortraitFraming
     /// <param name="actor">Complete composed-actor bounds.</param>
     /// <param name="region">Explicit anatomical region and its face point.</param>
     /// <returns>The finite union, without requiring an adapter's padded region to lie inside tight mesh bounds.</returns>
-    private static Bounds3 IncludeRegion(Bounds3 actor, PortraitRegion region) =>
-        new(Vector3.Min(Vector3.Min(actor.Minimum, region.HeadAndShouldersBounds.Minimum), region.FaceAnchor),
+    private static Bounds3 IncludeRegion(Bounds3 actor, PortraitRegion region)
+    {
+        return new Bounds3(
+            Vector3.Min(Vector3.Min(actor.Minimum, region.HeadAndShouldersBounds.Minimum), region.FaceAnchor),
             Vector3.Max(Vector3.Max(actor.Maximum, region.HeadAndShouldersBounds.Maximum), region.FaceAnchor));
+    }
 
     /// <summary>Fits every projected region corner symmetrically about the face using the actual retained camera basis.</summary>
     /// <param name="region">Resolved face and region to fit.</param>
@@ -82,6 +98,7 @@ public static class PortraitFraming
             halfWidth = Math.Max(halfWidth, Math.Abs(RelativeDot(corner, region.FaceAnchor, pose.Right)));
             halfHeight = Math.Max(halfHeight, Math.Abs(RelativeDot(corner, region.FaceAnchor, pose.Up)));
         }
+
         return CameraMath.Scalar(2.2 * Math.Max(halfHeight, halfWidth / aspect));
     }
 
@@ -99,10 +116,12 @@ public static class PortraitFraming
         {
             var clip = Project(frame, region.FramingCorner(index));
             if (Math.Abs(clip.X) > 1 || Math.Abs(clip.Y) > 1)
-                throw new ArithmeticException("The finite portrait transform cannot contain the requested face region.");
+                throw new ArithmeticException(
+                    "The finite portrait transform cannot contain the requested face region.");
             var depth = Project(frame, Corner(depthBounds, index));
             if (depth.Z < 0 || depth.Z > 1)
-                throw new ArithmeticException("The finite portrait clipping interval cannot contain the complete actor.");
+                throw new ArithmeticException(
+                    "The finite portrait clipping interval cannot contain the complete actor.");
         }
     }
 
@@ -123,16 +142,20 @@ public static class PortraitFraming
     /// <param name="origin">Finite reference point.</param>
     /// <param name="axis">Unit projection direction.</param>
     /// <returns>The double-precision signed component.</returns>
-    private static double RelativeDot(Vector3 point, Vector3 origin, Vector3 axis) =>
-        ((double)point.X - origin.X) * axis.X + ((double)point.Y - origin.Y) * axis.Y +
-        ((double)point.Z - origin.Z) * axis.Z;
+    private static double RelativeDot(Vector3 point, Vector3 origin, Vector3 axis)
+    {
+        return ((double)point.X - origin.X) * axis.X + ((double)point.Y - origin.Y) * axis.Y +
+               ((double)point.Z - origin.Z) * axis.Z;
+    }
 
     /// <summary>Reads one of eight corners without allocating a corner array.</summary>
     /// <param name="bounds">Immutable finite bounds.</param>
     /// <param name="index">Corner bit mask from zero through seven.</param>
     /// <returns>The corner selected by the X, Y and Z mask bits.</returns>
-    private static Vector3 Corner(Bounds3 bounds, int index) =>
-        new((index & 1) == 0 ? bounds.Minimum.X : bounds.Maximum.X,
+    private static Vector3 Corner(Bounds3 bounds, int index)
+    {
+        return new Vector3((index & 1) == 0 ? bounds.Minimum.X : bounds.Maximum.X,
             (index & 2) == 0 ? bounds.Minimum.Y : bounds.Maximum.Y,
             (index & 4) == 0 ? bounds.Minimum.Z : bounds.Maximum.Z);
+    }
 }

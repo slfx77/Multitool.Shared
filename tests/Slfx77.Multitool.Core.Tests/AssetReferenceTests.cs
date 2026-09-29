@@ -51,8 +51,10 @@ public sealed class AssetReferenceTests
     [InlineData("")]
     [InlineData(" ")]
     [InlineData("\t\r\n")]
-    public void BlankOccurrenceTokensAreRejected(string token) =>
+    public void BlankOccurrenceTokensAreRejected(string token)
+    {
         Assert.Throws<ArgumentException>(() => new AssetReference("source", "same", token));
+    }
 
     /// <summary>Record equality and dictionary lookup include exact occurrence identity while retaining legacy null equality.</summary>
     [Fact]

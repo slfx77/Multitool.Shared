@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 using Vortice.Direct3D12;
 using Xunit;
@@ -9,7 +10,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 public sealed class ShaderDescriptorHeapTests
 {
     private const string WindowsReason = "Native descriptor heap tests require Windows D3D12.";
-    private const DescriptorHeapType ResourceType = DescriptorHeapType.ConstantBufferViewShaderResourceViewUnorderedAccessView;
+
+    private const DescriptorHeapType ResourceType =
+        DescriptorHeapType.ConstantBufferViewShaderResourceViewUnorderedAccessView;
 
     /// <summary>Gets whether native Windows calls can execute; actual device failures remain test failures.</summary>
     public static bool IsWindows => OperatingSystem.IsWindows();
@@ -28,10 +31,14 @@ public sealed class ShaderDescriptorHeapTests
         using var device = ShaderPipelineGpuFixture.CreateDevice();
         foreach (var capacity in new[] { -1, 0, 1_000_001 })
             Assert.Throws<ArgumentOutOfRangeException>(() => new ShaderDescriptorHeap(device, ResourceType, capacity));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ShaderDescriptorHeap(device, DescriptorHeapType.Sampler, 2049));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ShaderDescriptorHeap(device, (DescriptorHeapType)int.MaxValue, 1));
-        Assert.Throws<ArgumentException>(() => new ShaderDescriptorHeap(device, DescriptorHeapType.RenderTargetView, 1));
-        Assert.Throws<ArgumentException>(() => new ShaderDescriptorHeap(device, DescriptorHeapType.DepthStencilView, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new ShaderDescriptorHeap(device, DescriptorHeapType.Sampler, 2049));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new ShaderDescriptorHeap(device, (DescriptorHeapType)int.MaxValue, 1));
+        Assert.Throws<ArgumentException>(() =>
+            new ShaderDescriptorHeap(device, DescriptorHeapType.RenderTargetView, 1));
+        Assert.Throws<ArgumentException>(() =>
+            new ShaderDescriptorHeap(device, DescriptorHeapType.DepthStencilView, 1));
 
         using var smallest = new ShaderDescriptorHeap(device, ResourceType, 1);
         using var largest = new ShaderDescriptorHeap(device, ResourceType, 1_000_000);
@@ -87,12 +94,12 @@ public sealed class ShaderDescriptorHeapTests
         Assert.Equal(2, table.Index);
         Assert.Equal(3, table.Count);
         Assert.True(table.Generation > prefix.Generation);
-        Assert.Equal(cpuBase + 2UL * increment, (ulong)table.Cpu().Ptr);
-        Assert.Equal(cpuBase + 4UL * increment, (ulong)table.Cpu(2).Ptr);
+        Assert.Equal(cpuBase + 2UL * increment, table.Cpu().Ptr);
+        Assert.Equal(cpuBase + 4UL * increment, table.Cpu(2).Ptr);
         Assert.Equal(gpuBase + 2UL * increment, table.Gpu().Ptr);
         Assert.Equal(gpuBase + 4UL * increment, table.Gpu(2).Ptr);
         Assert.Equal(5, tail.Index);
-        Assert.Equal((ulong)table.Cpu(2).Ptr + increment, (ulong)tail.Cpu().Ptr);
+        Assert.Equal((ulong)table.Cpu(2).Ptr + increment, tail.Cpu().Ptr);
         Assert.Equal(table.Gpu(2).Ptr + increment, tail.Gpu().Ptr);
         Assert.Throws<ArgumentOutOfRangeException>(() => table.Cpu(-1));
         Assert.Throws<ArgumentOutOfRangeException>(() => table.Cpu(3));
@@ -148,12 +155,12 @@ public sealed class ShaderDescriptorHeapTests
     public void CpuOnlyHeapRejectsGpuHandles()
     {
         using var device = ShaderPipelineGpuFixture.CreateDevice();
-        using var heap = new ShaderDescriptorHeap(device, DescriptorHeapType.RenderTargetView, 2, shaderVisible: false);
+        using var heap = new ShaderDescriptorHeap(device, DescriptorHeapType.RenderTargetView, 2, false);
         heap.Initialize(TestContext.Current.CancellationToken);
         using var range = heap.Allocate(2);
         var increment = device.GetDescriptorHandleIncrementSize(DescriptorHeapType.RenderTargetView);
-        Assert.NotEqual(0UL, (ulong)range.Cpu().Ptr);
-        Assert.Equal((ulong)range.Cpu().Ptr + increment, (ulong)range.Cpu(1).Ptr);
+        Assert.NotEqual(0UL, range.Cpu().Ptr);
+        Assert.Equal((ulong)range.Cpu().Ptr + increment, range.Cpu(1).Ptr);
         Assert.Throws<InvalidOperationException>(() => range.Gpu());
         Assert.Throws<InvalidOperationException>(() => range.Gpu(1));
         Assert.Equal(2, heap.AllocatedCount);
@@ -238,7 +245,8 @@ public sealed class ShaderDescriptorHeapTests
                 failures[index] = Record.Exception(operations[index]);
         }) { IsBackground = true };
         worker.Start();
-        Assert.True(worker.Join(TimeSpan.FromSeconds(10)), "The bounded foreign-thread descriptor checks did not finish.");
+        Assert.True(worker.Join(TimeSpan.FromSeconds(10)),
+            "The bounded foreign-thread descriptor checks did not finish.");
         foreach (var failure in failures) Assert.IsType<InvalidOperationException>(failure);
     }
 }

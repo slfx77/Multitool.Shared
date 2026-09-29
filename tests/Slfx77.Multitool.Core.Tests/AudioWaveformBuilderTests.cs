@@ -12,8 +12,10 @@ public sealed class AudioWaveformBuilderTests
     public void OppositePhaseStereoRemainsVisible()
     {
         var builder = new AudioWaveformBuilder(48000, 2, 8, new AudioWaveformOptions(4));
-        builder.Append([0.75f, -0.75f, 0.75f, -0.75f, 0.75f, -0.75f, 0.75f, -0.75f,
-            0.75f, -0.75f, 0.75f, -0.75f, 0.75f, -0.75f, 0.75f, -0.75f], TestContext.Current.CancellationToken);
+        builder.Append([
+            0.75f, -0.75f, 0.75f, -0.75f, 0.75f, -0.75f, 0.75f, -0.75f,
+            0.75f, -0.75f, 0.75f, -0.75f, 0.75f, -0.75f, 0.75f, -0.75f
+        ], TestContext.Current.CancellationToken);
         var result = builder.Complete();
         Assert.Equal(4, result.BinCount);
         Assert.Equal(2, result.FramesPerBin);
@@ -29,7 +31,8 @@ public sealed class AudioWaveformBuilderTests
     public void SineWaveBinsPreserveSignedExtrema()
     {
         var builder = new AudioWaveformBuilder(8, 1, 8, new AudioWaveformOptions(4));
-        builder.Append(Enumerable.Range(0, 8).Select(frame => (float)Math.Sin(frame * Math.PI / 2)).ToArray(), TestContext.Current.CancellationToken);
+        builder.Append(Enumerable.Range(0, 8).Select(frame => (float)Math.Sin(frame * Math.PI / 2)).ToArray(),
+            TestContext.Current.CancellationToken);
         var result = builder.Complete();
         for (var bin = 0; bin < 4; bin++)
         {
@@ -62,20 +65,21 @@ public sealed class AudioWaveformBuilderTests
         const int frames = 997;
         const int channels = 3;
         var samples = Enumerable.Range(0, frames * channels)
-            .Select(index => ((index * 17 % 257) - 128) / 128f).ToArray();
+            .Select(index => (index * 17 % 257 - 128) / 128f).ToArray();
         var builder = new AudioWaveformBuilder(100, channels, options: new AudioWaveformOptions(6));
         for (var offset = 0; offset < samples.Length; offset += 21)
-            builder.Append(samples.AsSpan(offset, Math.Min(21, samples.Length - offset)), TestContext.Current.CancellationToken);
+            builder.Append(samples.AsSpan(offset, Math.Min(21, samples.Length - offset)),
+                TestContext.Current.CancellationToken);
         var result = builder.Complete();
         Assert.True(builder.Compactions > 1);
         Assert.InRange(result.BinCount, 1, 6);
         for (var bin = 0; bin < result.BinCount; bin++)
-            for (var channel = 0; channel < channels; channel++)
-            {
-                var values = Enumerable.Range((int)(bin * result.FramesPerBin), (int)result.GetBinFrameCount(bin))
-                    .Select(frame => samples[frame * channels + channel]).ToArray();
-                Assert.Equal(new AudioWaveformPeak(values.Min(), values.Max()), result.GetPeak(bin, channel));
-            }
+        for (var channel = 0; channel < channels; channel++)
+        {
+            var values = Enumerable.Range((int)(bin * result.FramesPerBin), (int)result.GetBinFrameCount(bin))
+                .Select(frame => samples[frame * channels + channel]).ToArray();
+            Assert.Equal(new AudioWaveformPeak(values.Min(), values.Max()), result.GetPeak(bin, channel));
+        }
     }
 
     /// <summary>Previous snapshots and appended caller memory cannot change after later appends or compactions.</summary>
@@ -102,7 +106,8 @@ public sealed class AudioWaveformBuilderTests
     public void MalformedAmplitudesAreSanitizedAndReported()
     {
         var builder = new AudioWaveformBuilder(1000, 1, 6, new AudioWaveformOptions(6));
-        builder.Append([float.NaN, float.PositiveInfinity, float.NegativeInfinity, -2f, 3f, -0.5f], TestContext.Current.CancellationToken);
+        builder.Append([float.NaN, float.PositiveInfinity, float.NegativeInfinity, -2f, 3f, -0.5f],
+            TestContext.Current.CancellationToken);
         var result = builder.Complete();
         Assert.Equal(3, result.NonFiniteSamples);
         Assert.Equal(2, result.ClippedSamples);

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Xunit;
 
@@ -26,11 +27,14 @@ public sealed class ScenePaletteDocumentTests
         Assert.True(disposed);
     }
 
-    /// <summary>Repeated immutable expanded-entry storage is charged per document occurrence without allocating hundreds of MiB.</summary>
+    /// <summary>
+    ///     Repeated immutable expanded-entry storage is charged per document occurrence without allocating hundreds of
+    ///     MiB.
+    /// </summary>
     [Fact]
     public void AggregateDataBudgetIncludesExpandedEntriesAtItsExactBoundary()
     {
-        var palette = Palette(entries: Enumerable.Repeat(new ScenePaletteEntry(1, 2, 3, 255), ScenePalette.MaximumEntries));
+        var palette = Palette(Enumerable.Repeat(new ScenePaletteEntry(1, 2, 3, 255), ScenePalette.MaximumEntries));
         const long paletteBytes = 4L * ScenePalette.MaximumEntries;
         var count = checked((int)(ModelDocument.MaximumPaletteDataBytes / paletteBytes));
         Assert.Equal(ModelDocument.MaximumPaletteDataBytes, count * paletteBytes);
@@ -93,14 +97,19 @@ public sealed class ScenePaletteDocumentTests
     }
 
     /// <summary>Creates one bounded palette object reused across document occurrences to keep admission tests small.</summary>
-    private static ScenePalette Palette(IEnumerable<ScenePaletteEntry>? entries = null, string? evidence = null) =>
-        new("p", ScenePaletteEncoding.Unknown, "COL", null, entries ?? [],
+    private static ScenePalette Palette(IEnumerable<ScenePaletteEntry>? entries = null, string? evidence = null)
+    {
+        return new ScenePalette("p", ScenePaletteEncoding.Unknown, "COL", null, entries ?? [],
             new ScenePaletteRule("r", SceneValueProvenance.Authored, evidence));
+    }
 
     /// <summary>Builds the smallest structurally valid scene containing the requested palette and native-state domains.</summary>
-    private static ModelDocument Document(IEnumerable<ScenePalette> palettes, IEnumerable<SceneNativeState>? states = null) =>
-        new("fixture", "palette admission", [new SceneDefinition("scene", [])], [], [],
+    private static ModelDocument Document(IEnumerable<ScenePalette> palettes,
+        IEnumerable<SceneNativeState>? states = null)
+    {
+        return new ModelDocument("fixture", "palette admission", [new SceneDefinition("scene", [])], [], [],
             nativeStates: states, palettes: palettes);
+    }
 
     /// <summary>Exposes the exact first excessive occurrence and verifies disposal when document admission fails.</summary>
     private static IEnumerable<ScenePalette> Repeat(ScenePalette palette, Action produced, Action disposed)
@@ -113,6 +122,9 @@ public sealed class ScenePaletteDocumentTests
                 yield return palette;
             }
         }
-        finally { disposed(); }
+        finally
+        {
+            disposed();
+        }
     }
 }

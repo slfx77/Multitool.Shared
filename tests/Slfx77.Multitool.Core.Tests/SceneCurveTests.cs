@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Xunit;
 
@@ -34,6 +35,7 @@ public sealed class SceneCurveTests
             curve.Sample(instant, sample, TestContext.Current.CancellationToken);
             Assert.Equal(2, sample[0]);
         }
+
         foreach (var instant in new[] { 1f, 20f })
         {
             curve.Sample(instant, sample, TestContext.Current.CancellationToken);
@@ -64,7 +66,8 @@ public sealed class SceneCurveTests
     public void TbcDelegatesOriginalBoundaryTangents()
     {
         var curve = new SceneCurve(1, [-1, 3], [0, 4], SceneInterpolation.Tbc, staticValue: [99],
-            tbcParameters: [new(0, 0, 0), new(0, 0, 0)], tbcEndpoints: new([8], [-4]));
+            tbcParameters: [new SceneTbcParameters(0, 0, 0), new SceneTbcParameters(0, 0, 0)],
+            tbcEndpoints: new SceneTbcEndpointTangents([8], [-4]));
         Span<float> sample = stackalloc float[1];
 
         curve.Sample(1, sample, TestContext.Current.CancellationToken);
@@ -96,7 +99,7 @@ public sealed class SceneCurveTests
     [Fact]
     public void QuantizedSplineRetainsItsEncodedPayload()
     {
-        var spline = new SceneBSplineCurve(1, 1, -2, 2, new short[] { short.MinValue, short.MaxValue }, 5, -2);
+        var spline = new SceneBSplineCurve(1, 1, -2, 2, new[] { short.MinValue, short.MaxValue }, 5, -2);
         var curve = new SceneCurve(1, [], [], SceneInterpolation.BSpline, spline: spline);
         Span<float> actual = stackalloc float[1];
         Span<float> expected = stackalloc float[1];
@@ -106,6 +109,7 @@ public sealed class SceneCurveTests
             curve.Sample(seconds, actual, TestContext.Current.CancellationToken);
             Assert.Equal(expected[0], actual[0]);
         }
+
         Assert.True(curve.Spline!.IsQuantized);
         Assert.Equal(short.MinValue, curve.Spline.QuantizedControlPoints[0]);
         Assert.Empty(curve.Values);
@@ -138,7 +142,8 @@ public sealed class SceneCurveTests
     public void ConstantPreservesExactNumericVector()
     {
         var negativeZero = BitConverter.Int32BitsToSingle(int.MinValue);
-        var curve = new SceneCurve(4, [], [], state: SceneAnimationChannelState.Constant, staticValue: [0, negativeZero, 0, 0]);
+        var curve = new SceneCurve(4, [], [], state: SceneAnimationChannelState.Constant,
+            staticValue: [0, negativeZero, 0, 0]);
         Span<float> sample = stackalloc float[4];
         curve.Sample(-100, sample, TestContext.Current.CancellationToken);
         Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(sample[1]));
@@ -155,11 +160,12 @@ public sealed class SceneCurveTests
     public void SignedSourceRequiresExplicitDocumentClock(bool spline)
     {
         var curve = spline
-            ? new SceneCurve(1, [], [], SceneInterpolation.BSpline, spline: new(1, 1, -1, 1, [2f, 4]))
+            ? new SceneCurve(1, [], [], SceneInterpolation.BSpline, spline: new SceneBSplineCurve(1, 1, -1, 1, [2f, 4]))
             : new SceneCurve(1, [-1, 1], [2, 4]);
 
         SceneCurveValidation.Validate(curve, true, TestContext.Current.CancellationToken);
-        Assert.Throws<InvalidDataException>(() => SceneCurveValidation.Validate(curve, false, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneCurveValidation.Validate(curve, false, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Malformed widths, states, key layouts and source-payload combinations are rejected before sampling.</summary>
@@ -168,18 +174,24 @@ public sealed class SceneCurveTests
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneCurve(0, [0], [1]));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneCurve(5, [0], [1]));
-        Assert.Throws<InvalidDataException>(() => new SceneCurve(1, [], [], state: SceneAnimationChannelState.NotDriven));
-        Assert.Throws<InvalidDataException>(() => new SceneCurve(1, [], [], state: SceneAnimationChannelState.Constant));
-        Assert.Throws<InvalidDataException>(() => new SceneCurve(1, [0], [1], state: SceneAnimationChannelState.Constant, staticValue: [1]));
-        Assert.Throws<InvalidDataException>(() => new SceneCurve(4, [0], [0, 0, 0, 1], SceneInterpolation.GamebryoCounterWarpedNlerp));
+        Assert.Throws<InvalidDataException>(() =>
+            new SceneCurve(1, [], [], state: SceneAnimationChannelState.NotDriven));
+        Assert.Throws<InvalidDataException>(() =>
+            new SceneCurve(1, [], [], state: SceneAnimationChannelState.Constant));
+        Assert.Throws<InvalidDataException>(() =>
+            new SceneCurve(1, [0], [1], state: SceneAnimationChannelState.Constant, staticValue: [1]));
+        Assert.Throws<InvalidDataException>(() =>
+            new SceneCurve(4, [0], [0, 0, 0, 1], SceneInterpolation.GamebryoCounterWarpedNlerp));
         Assert.Throws<InvalidDataException>(() => new SceneCurve(1, [0, 0], [1, 2]));
         Assert.Throws<InvalidDataException>(() => new SceneCurve(2, [0], [1]));
         Assert.Throws<InvalidDataException>(() => new SceneCurve(1, [0], [float.NaN]));
         Assert.Throws<InvalidDataException>(() => new SceneCurve(1, [0], [0, 1, 0], SceneInterpolation.CubicSpline));
-        Assert.Throws<InvalidDataException>(() => new SceneCurve(1, [], [], SceneInterpolation.BSpline, spline: new(1, 2, 0, 1, [1f, 2, 3, 4])));
+        Assert.Throws<InvalidDataException>(() => new SceneCurve(1, [], [], SceneInterpolation.BSpline,
+            spline: new SceneBSplineCurve(1, 2, 0, 1, [1f, 2, 3, 4])));
         Assert.Throws<InvalidDataException>(() => new SceneCurve(1, [0, 1], [1, 2], SceneInterpolation.Tbc,
-            tbcParameters: [new(0, 0, 0), new(0, 0, 0)]));
-        Assert.Throws<InvalidDataException>(() => new SceneCurve(1, [0], [1], tbcParameters: [new(0, 0, 0)]));
+            tbcParameters: [new SceneTbcParameters(0, 0, 0), new SceneTbcParameters(0, 0, 0)]));
+        Assert.Throws<InvalidDataException>(() =>
+            new SceneCurve(1, [0], [1], tbcParameters: [new SceneTbcParameters(0, 0, 0)]));
     }
 
     /// <summary>Cancellation and invalid sample arguments cannot partially change caller storage.</summary>
@@ -192,8 +204,10 @@ public sealed class SceneCurveTests
         cancellation.Cancel();
 
         Assert.Throws<OperationCanceledException>(() => curve.Sample(float.NaN, destination, cancellation.Token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => curve.Sample(float.NaN, destination, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => curve.Sample(0, destination.AsSpan(0, 1), TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            curve.Sample(float.NaN, destination, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            curve.Sample(0, destination.AsSpan(0, 1), TestContext.Current.CancellationToken));
         Assert.Equal(91, destination[0]);
         Assert.Equal(92, destination[1]);
         Assert.Equal(93, destination[2]);

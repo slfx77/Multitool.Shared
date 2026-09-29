@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
@@ -52,7 +53,7 @@ public sealed class ImageThumbnailDecoderTests
             44, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 76, 1, 0, 59
         ];
         if (breakLaterFrame) encoded[39] = 0;
-        using var input = new MemoryStream(encoded, writable: false);
+        using var input = new MemoryStream(encoded, false);
 
         Assert.True(ImageThumbnailDecoder.Fits(input, 1, 1, TestContext.Current.CancellationToken));
         var image = ImageThumbnailDecoder.Decode(input, 1, 1, TestContext.Current.CancellationToken);
@@ -73,12 +74,13 @@ public sealed class ImageThumbnailDecoderTests
     [InlineData(65536, 65536, int.MaxValue, int.MaxValue)]
     public void OversizedHeaderNeverReachesPixelDecoding(int width, int height, int maximumPixels, int maximumEdge)
     {
-        using var input = new MemoryStream(BitmapHeader(width, height), writable: false);
+        using var input = new MemoryStream(BitmapHeader(width, height), false);
         var token = TestContext.Current.CancellationToken;
 
         Assert.False(ImageThumbnailDecoder.Fits(input, maximumPixels, maximumEdge, token));
         Assert.Equal(0, input.Position);
-        Assert.Throws<NotSupportedException>(() => ImageThumbnailDecoder.Decode(input, maximumPixels, maximumEdge, token));
+        Assert.Throws<NotSupportedException>(() =>
+            ImageThumbnailDecoder.Decode(input, maximumPixels, maximumEdge, token));
         Assert.Equal(0, input.Position);
         Assert.True(input.CanRead);
     }
@@ -87,7 +89,7 @@ public sealed class ImageThumbnailDecoderTests
     [Fact]
     public void TruncatedAdmittedFrameKeepsItsDecoderFailure()
     {
-        using var input = new MemoryStream(BitmapHeader(2, 2), writable: false);
+        using var input = new MemoryStream(BitmapHeader(2, 2), false);
 
         Assert.True(ImageThumbnailDecoder.Fits(input, 4, 2, TestContext.Current.CancellationToken));
         Assert.ThrowsAny<ImageFormatException>(() =>
@@ -107,9 +109,11 @@ public sealed class ImageThumbnailDecoderTests
         using var input = new ThumbnailCancelAfterReadStream(BitmapHeader(2, 2), cancellation);
 
         if (identifyOnly)
-            Assert.ThrowsAny<OperationCanceledException>(() => ImageThumbnailDecoder.Fits(input, 4, 2, cancellation.Token));
+            Assert.ThrowsAny<OperationCanceledException>(() =>
+                ImageThumbnailDecoder.Fits(input, 4, 2, cancellation.Token));
         else
-            Assert.ThrowsAny<OperationCanceledException>(() => ImageThumbnailDecoder.Decode(input, 4, 2, cancellation.Token));
+            Assert.ThrowsAny<OperationCanceledException>(() =>
+                ImageThumbnailDecoder.Decode(input, 4, 2, cancellation.Token));
 
         Assert.True(input.ReadCount > 0);
         Assert.Equal(0, input.Position);
@@ -124,7 +128,8 @@ public sealed class ImageThumbnailDecoderTests
         cancellation.Cancel();
         using var input = new ThumbnailCancelAfterReadStream(BitmapHeader(2, 2), cancellation);
 
-        Assert.ThrowsAny<OperationCanceledException>(() => ImageThumbnailDecoder.Decode(input, 4, 2, cancellation.Token));
+        Assert.ThrowsAny<OperationCanceledException>(() =>
+            ImageThumbnailDecoder.Decode(input, 4, 2, cancellation.Token));
         Assert.ThrowsAny<OperationCanceledException>(() => ImageThumbnailDecoder.Fits(input, 4, 2, cancellation.Token));
         Assert.Equal(0, input.ReadCount);
         Assert.Equal(0, input.Position);

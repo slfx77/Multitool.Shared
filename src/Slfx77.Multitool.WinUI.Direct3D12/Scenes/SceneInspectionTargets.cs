@@ -2,51 +2,47 @@ using System.Buffers.Binary;
 using Slfx77.Multitool.Core.Lifetime;
 using Vortice.Direct3D12;
 using Vortice.DXGI;
+using Range = Vortice.Direct3D12.Range;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Owns a fixed two-by-two integer picking target, matching depth and one bounded reusable readback.</summary>
-/// <remarks>Register this owner before preparation. The caller begins and ends one frame on this target using
-/// the borrowed device, clears both targets before each node, and records consecutive per-node copies on that
-/// same recorder. No queue or submission is owned here. The caller proves retirement before disposal, including
-/// failed recordings and uncertain waits. Resource alignment, two descriptor increments and one returned result
-/// array share the budget; managed object headers and opaque driver overhead are excluded.</remarks>
+/// <remarks>
+///     Register this owner before preparation. The caller begins and ends one frame on this target using
+///     the borrowed device, clears both targets before each node, and records consecutive per-node copies on that
+///     same recorder. No queue or submission is owned here. The caller proves retirement before disposal, including
+///     failed recordings and uncertain waits. Resource alignment, two descriptor increments and one returned result
+///     array share the budget; managed object headers and opaque driver overhead are excluded.
+/// </remarks>
 /// <param name="device">The exact device whose lifetime encloses this target and every readback operation.</param>
 internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3D12RenderTarget, IDisposable
 {
     private const uint Edge = 2;
     private const ulong PixelBytes = 16;
-    private readonly RetiredResourceDisposal _targetsCleanup = new();
     private readonly RetiredResourceDisposal _readbackCleanup = new();
-    private ID3D12Resource? _color;
-    private ID3D12Resource? _depth;
-    private ID3D12Resource? _readback;
-    private ID3D12DescriptorHeap? _colorTargets;
-    private ID3D12DescriptorHeap? _depthTargets;
-    private PlacedSubresourceFootPrint _footprint;
-    private ulong _slotStride;
-    private ulong _readbackAllocationBytes;
-    private ulong _recordingFence;
-    private int _mappedLength;
+    private readonly RetiredResourceDisposal _targetsCleanup = new();
     private int _capacitySlots;
-    private int _slots;
-    private int _recordedSlots;
-    private bool _targetsReady;
-    private bool _ready;
-    private bool _readAttempted;
+    private ID3D12Resource? _color;
+    private ID3D12DescriptorHeap? _colorTargets;
+    private ID3D12Resource? _depth;
+    private ID3D12DescriptorHeap? _depthTargets;
     private bool _faulted;
+    private PlacedSubresourceFootPrint _footprint;
+    private int _mappedLength;
+    private bool _readAttempted;
+    private ID3D12Resource? _readback;
+    private ulong _readbackAllocationBytes;
+    private bool _ready;
+    private int _recordedSlots;
+    private ulong _recordingFence;
+    private int _slots;
+    private ulong _slotStride;
     private bool _stopping;
+    private bool _targetsReady;
 
-    /// <summary>The exact borrowed graphics owner used by BeginFrame and EndFrame.</summary>
-    public Direct3D12Device Device => device;
-    /// <summary>The fixed two-pixel physical width preserving a complete raster derivative quad.</summary>
-    public uint PixelWidth => Edge;
-    /// <summary>The fixed two-pixel physical height preserving a complete raster derivative quad.</summary>
-    public uint PixelHeight => Edge;
-    /// <summary>The color state restored by the shared device after its single submitted frame.</summary>
-    public ResourceStates RestingState => ResourceStates.Common;
     /// <summary>The admitted aligned native allocations, descriptor increments and requested CPU result payload.</summary>
     internal ulong AllocationBytes { get; private set; }
+
     /// <summary>The borrowed D32 depth descriptor, valid until this owner's retirement.</summary>
     internal CpuDescriptorHandle DepthTarget
     {
@@ -57,6 +53,44 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
         }
     }
 
+    /// <summary>The exact borrowed graphics owner used by BeginFrame and EndFrame.</summary>
+    public Direct3D12Device Device => device;
+
+    /// <summary>The fixed two-pixel physical width preserving a complete raster derivative quad.</summary>
+    public uint PixelWidth => Edge;
+
+    /// <summary>The fixed two-pixel physical height preserving a complete raster derivative quad.</summary>
+    public uint PixelHeight => Edge;
+
+    /// <summary>The color state restored by the shared device after its single submitted frame.</summary>
+    public ResourceStates RestingState => ResourceStates.Common;
+
+    /// <summary>Returns the exact fixed integer color buffer and matching RTV while preparation remains valid.</summary>
+    /// <returns>Borrowed resources used by the same device's BeginFrame/EndFrame pair.</returns>
+    /// <exception cref="InvalidOperationException">Preparation failed or the owner cannot be reused.</exception>
+    public (ID3D12Resource Buffer, CpuDescriptorHandle Target) CurrentTarget()
+    {
+        VerifyReady();
+        return (_color!, _colorTargets!.GetCPUDescriptorHandleForHeapStart());
+    }
+
+    /// <summary>Releases only after caller-proven GPU retirement and retains every failed release for explicit retry.</summary>
+    /// <exception cref="AggregateException">A resource release failed and remains owned.</exception>
+    public void Dispose()
+    {
+        device.VerifyAccess();
+        _stopping = true;
+        _ready = false;
+        _readbackCleanup.Dispose();
+        _readback = null;
+        _targetsCleanup.Dispose();
+        _color = null;
+        _depth = null;
+        _colorTargets = null;
+        _depthTargets = null;
+        AllocationBytes = 0;
+    }
+
     /// <summary>Admits complete picking storage and resets an operation only after all preceding GPU work drains.</summary>
     /// <param name="slots">Positive number of node copies to record consecutively on the next frame.</param>
     /// <param name="maximumBytes">Combined allocation and result-array ceiling, including retained readback capacity.</param>
@@ -64,8 +98,10 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
     /// <exception cref="InvalidOperationException">The adapter, frame state or previous native failure prevents reuse.</exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
     /// <exception cref="OverflowException">Native footprint or managed result arithmetic is unrepresentable.</exception>
-    /// <remarks>Growing or shrinking readback releases the drained previous buffer before allocating its replacement.
-    /// Successful reuse creates no additional cleanup registrations; failed owners remain retained for retirement.</remarks>
+    /// <remarks>
+    ///     Growing or shrinking readback releases the drained previous buffer before allocating its replacement.
+    ///     Successful reuse creates no additional cleanup registrations; failed owners remain retained for retirement.
+    /// </remarks>
     internal unsafe void Prepare(int slots, ulong maximumBytes)
     {
         device.VerifyAccess();
@@ -73,8 +109,16 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
         if (_faulted) throw new InvalidOperationException("Failed inspection storage must retire before replacement.");
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(slots);
         ArgumentOutOfRangeException.ThrowIfZero(maximumBytes);
-        try { device.PrepareResourceUpdates(); }
-        catch { _faulted = true; throw; }
+        try
+        {
+            device.PrepareResourceUpdates();
+        }
+        catch
+        {
+            _faulted = true;
+            throw;
+        }
+
         _ready = false;
 
         var colorDescription = ResourceDescription.Texture2D(Format.R32G32B32A32_UInt, Edge, Edge,
@@ -85,11 +129,13 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
         var dsvBytes = device.Device.GetDescriptorHandleIncrementSize(DescriptorHeapType.DepthStencilView);
         if (rtvBytes == 0 || dsvBytes == 0)
             throw new InvalidOperationException("The adapter rejected inspection target descriptors.");
-        var fixedBytes = checked(AllocationSize(colorDescription) + AllocationSize(depthDescription) + rtvBytes + dsvBytes);
+        var fixedBytes =
+            checked(AllocationSize(colorDescription) + AllocationSize(depthDescription) + rtvBytes + dsvBytes);
         PlacedSubresourceFootPrint footprint = default;
         uint rows = 0;
         ulong rowBytes = 0;
-        device.Device.GetCopyableFootprints(colorDescription, 0, 1, 0, &footprint, &rows, &rowBytes, out var footprintBytes);
+        device.Device.GetCopyableFootprints(colorDescription, 0, 1, 0, &footprint, &rows, &rowBytes,
+            out var footprintBytes);
         if (rows != Edge || rowBytes != Edge * PixelBytes || footprint.Offset != 0 ||
             footprint.Footprint.Width != Edge || footprint.Footprint.Height != Edge || footprint.Footprint.Depth != 1 ||
             footprint.Footprint.Format != Format.R32G32B32A32_UInt || footprint.Footprint.RowPitch < rowBytes ||
@@ -106,10 +152,11 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
         if (requestedAllocation < logicalBytes)
             throw new InvalidOperationException("The adapter returned a short inspection readback allocation.");
         var reuse = _readback is not null && _capacitySlots >= slots && _slotStride == slotStride &&
-            checked(fixedBytes + _readbackAllocationBytes + resultBytes) <= maximumBytes;
+                    checked(fixedBytes + _readbackAllocationBytes + resultBytes) <= maximumBytes;
         var total = checked(fixedBytes + (reuse ? _readbackAllocationBytes : requestedAllocation) + resultBytes);
         if (total > maximumBytes)
-            throw new ArgumentOutOfRangeException(nameof(maximumBytes), "Inspection targets, readback and results exceed their allocation budget.");
+            throw new ArgumentOutOfRangeException(nameof(maximumBytes),
+                "Inspection targets, readback and results exceed their allocation budget.");
 
         try
         {
@@ -128,6 +175,7 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
                 _capacitySlots = slots;
                 _mappedLength = checked((int)logicalBytes);
             }
+
             _footprint = footprint;
             _slotStride = slotStride;
             _slots = slots;
@@ -137,7 +185,11 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
             AllocationBytes = total;
             _ready = true;
         }
-        catch { _faulted = true; throw; }
+        catch
+        {
+            _faulted = true;
+            throw;
+        }
     }
 
     /// <summary>Copies the whole derivative quad into the next aligned node slot and restores RenderTarget state.</summary>
@@ -152,7 +204,8 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
         device.VerifyRecording(commands);
         if ((uint)slot >= (uint)_slots) throw new ArgumentOutOfRangeException(nameof(slot));
         if (slot != _recordedSlots || _readAttempted)
-            throw new InvalidOperationException("Inspection copies must record each prepared slot once in consecutive order.");
+            throw new InvalidOperationException(
+                "Inspection copies must record each prepared slot once in consecutive order.");
         if (slot == 0) _recordingFence = device.LastSignaledFence;
         else if (device.LastSignaledFence != _recordingFence)
             throw new InvalidOperationException("Inspection slots must share one native frame recording.");
@@ -161,11 +214,16 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
             var destination = _footprint;
             destination.Offset = checked(destination.Offset + (ulong)slot * _slotStride);
             commands.ResourceBarrierTransition(_color!, ResourceStates.RenderTarget, ResourceStates.CopySource);
-            commands.CopyTextureRegion(new TextureCopyLocation(_readback!, destination), 0, 0, 0, new TextureCopyLocation(_color!, 0));
+            commands.CopyTextureRegion(new TextureCopyLocation(_readback!, destination), 0, 0, 0,
+                new TextureCopyLocation(_color!));
             commands.ResourceBarrierTransition(_color!, ResourceStates.CopySource, ResourceStates.RenderTarget);
             _recordedSlots++;
         }
-        catch { _faulted = true; throw; }
+        catch
+        {
+            _faulted = true;
+            throw;
+        }
     }
 
     /// <summary>Proves fresh healthy GPU completion and reads the requested parity pixel from every node slot.</summary>
@@ -183,7 +241,8 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
         if ((uint)pixelX >= Edge) throw new ArgumentOutOfRangeException(nameof(pixelX));
         if ((uint)pixelY >= Edge) throw new ArgumentOutOfRangeException(nameof(pixelY));
         if (_recordedSlots != _slots || _readAttempted)
-            throw new InvalidOperationException("Inspection readback requires every prepared copy and one read attempt.");
+            throw new InvalidOperationException(
+                "Inspection readback requires every prepared copy and one read attempt.");
         try
         {
             device.PrepareResourceUpdates();
@@ -191,7 +250,12 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
                 device.LastCompletedFence == ulong.MaxValue || device.Device.DeviceRemovedReason.Failure)
                 throw new InvalidOperationException("Inspection copies lack a fresh healthy completed GPU fence.");
         }
-        catch { _faulted = true; throw; }
+        catch
+        {
+            _faulted = true;
+            throw;
+        }
+
         _readAttempted = true;
         cancellationToken.ThrowIfCancellationRequested();
         var pixels = new SceneInspectionPixel[_slots];
@@ -204,27 +268,28 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     var offset = checked((int)(_footprint.Offset + (ulong)slot * _slotStride +
-                        (ulong)pixelY * _footprint.Footprint.RowPitch + (ulong)pixelX * PixelBytes));
+                                               (ulong)pixelY * _footprint.Footprint.RowPitch +
+                                               (ulong)pixelX * PixelBytes));
                     var value = mapped.Slice(offset, (int)PixelBytes);
                     pixels[slot] = SceneInspectionPixel.Decode(BinaryPrimitives.ReadUInt32LittleEndian(value),
-                        BinaryPrimitives.ReadUInt32LittleEndian(value[4..]), BinaryPrimitives.ReadUInt32LittleEndian(value[8..]),
+                        BinaryPrimitives.ReadUInt32LittleEndian(value[4..]),
+                        BinaryPrimitives.ReadUInt32LittleEndian(value[8..]),
                         BinaryPrimitives.ReadUInt32LittleEndian(value[12..]));
                 }
+
                 cancellationToken.ThrowIfCancellationRequested();
                 return pixels;
             }
-            finally { _readback.Unmap(0, new Vortice.Direct3D12.Range(0, 0)); }
+            finally
+            {
+                _readback.Unmap(0, new Range(0, 0));
+            }
         }
-        catch (Exception failure) when (failure is not OperationCanceledException) { _faulted = true; throw; }
-    }
-
-    /// <summary>Returns the exact fixed integer color buffer and matching RTV while preparation remains valid.</summary>
-    /// <returns>Borrowed resources used by the same device's BeginFrame/EndFrame pair.</returns>
-    /// <exception cref="InvalidOperationException">Preparation failed or the owner cannot be reused.</exception>
-    public (ID3D12Resource Buffer, CpuDescriptorHandle Target) CurrentTarget()
-    {
-        VerifyReady();
-        return (_color!, _colorTargets!.GetCPUDescriptorHandleForHeapStart());
+        catch (Exception failure) when (failure is not OperationCanceledException)
+        {
+            _faulted = true;
+            throw;
+        }
     }
 
     /// <summary>Registers fixed color, depth and descriptors before any later native initialization can fail.</summary>
@@ -236,13 +301,13 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
             HeapFlags.None, colorDescription, RestingState);
         _targetsCleanup.Add(_color, "inspection integer color target");
         _depth = device.Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.DefaultHeapProperties,
-            HeapFlags.None, depthDescription, ResourceStates.DepthWrite, new ClearValue(Format.D32_Float, 1f, 0));
+            HeapFlags.None, depthDescription, ResourceStates.DepthWrite, new ClearValue(Format.D32_Float, 1f));
         _targetsCleanup.Add(_depth, "inspection depth target");
         _colorTargets = device.Device.CreateDescriptorHeap<ID3D12DescriptorHeap>(new DescriptorHeapDescription
-        { Type = DescriptorHeapType.RenderTargetView, DescriptorCount = 1 });
+            { Type = DescriptorHeapType.RenderTargetView, DescriptorCount = 1 });
         _targetsCleanup.Add(_colorTargets, "inspection color descriptor");
         _depthTargets = device.Device.CreateDescriptorHeap<ID3D12DescriptorHeap>(new DescriptorHeapDescription
-        { Type = DescriptorHeapType.DepthStencilView, DescriptorCount = 1 });
+            { Type = DescriptorHeapType.DepthStencilView, DescriptorCount = 1 });
         _targetsCleanup.Add(_depthTargets, "inspection depth descriptor");
         device.Device.CreateRenderTargetView(_color, null, _colorTargets.GetCPUDescriptorHandleForHeapStart());
         device.Device.CreateDepthStencilView(_depth, new DepthStencilViewDescription
@@ -275,22 +340,5 @@ internal sealed class SceneInspectionTargets(Direct3D12Device device) : IDirect3
         ObjectDisposedException.ThrowIf(_stopping, this);
         if (!_ready || _faulted || !device.IsInitialized)
             throw new InvalidOperationException("Inspection storage is not prepared for use.");
-    }
-
-    /// <summary>Releases only after caller-proven GPU retirement and retains every failed release for explicit retry.</summary>
-    /// <exception cref="AggregateException">A resource release failed and remains owned.</exception>
-    public void Dispose()
-    {
-        device.VerifyAccess();
-        _stopping = true;
-        _ready = false;
-        _readbackCleanup.Dispose();
-        _readback = null;
-        _targetsCleanup.Dispose();
-        _color = null;
-        _depth = null;
-        _colorTargets = null;
-        _depthTargets = null;
-        AllocationBytes = 0;
     }
 }

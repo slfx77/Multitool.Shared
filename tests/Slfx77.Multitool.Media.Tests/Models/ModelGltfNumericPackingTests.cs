@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
 using Xunit;
@@ -28,9 +29,12 @@ public sealed class ModelGltfNumericPackingTests
         Assert.Null(admitted);
         Assert.Equal(5, output.Width);
         Assert.Equal(SceneInterpolation.Linear, output.Interpolation);
-        Assert.Equal(new float[] { 0, .5f, 1.5f, 2 }, output.Times);
-        Assert.Equal(new float[] { -2, 3, 4, .25f, 42, -1, 4, 5, .25f, 42,
-            1, 6, 7, .75f, 42, 2, 7, 8, .75f, 42 }, output.Values);
+        Assert.Equal(new[] { 0, .5f, 1.5f, 2 }, output.Times);
+        Assert.Equal(new[]
+        {
+            -2, 3, 4, .25f, 42, -1, 4, 5, .25f, 42,
+            1, 6, 7, .75f, 42, 2, 7, 8, .75f, 42
+        }, output.Values);
         Assert.Equal(4, keys);
         Assert.Equal(576, bytes);
         Assert.Equal((plannedKeys, plannedBytes, plannedError), (keys, bytes, error));
@@ -46,7 +50,11 @@ public sealed class ModelGltfNumericPackingTests
     public void FourComponentValuesAreReorderedWithoutNormalizationOrSignCorrection()
     {
         var curve = new ModelGltfNumericCurve([0, 1], [2, -4, 6, -8, -2, 4, -6, 8], 4, SceneInterpolation.Linear);
-        var output = ModelGltfNumericPacking.Build([new(curve, 3, 0), new(curve, 2, 1), new(curve, 1, 2), new(curve, 0, 3)],
+        var output = ModelGltfNumericPacking.Build(
+            [
+                new ModelGltfNumericComponent(curve, 3, 0), new ModelGltfNumericComponent(curve, 2, 1),
+                new ModelGltfNumericComponent(curve, 1, 2), new ModelGltfNumericComponent(curve, 0, 3)
+            ],
             4, null, true, TestContext.Current.CancellationToken, out _, out _, out _)!;
         Assert.Equal(new float[] { -8, 6, -4, 2, 8, -6, 4, -2 }, output.Values);
         Assert.Equal(SceneInterpolation.Linear, output.Interpolation);
@@ -60,11 +68,12 @@ public sealed class ModelGltfNumericPackingTests
             [999, 888, 0, 5, 1, 0, 1, 0, 1, 5, -2, 0, -2, 0, -1, 5, 999, 888],
             2, SceneInterpolation.CubicSpline);
         var linear = new ModelGltfNumericCurve([.5f, 1.5f], [9, 10], 1, SceneInterpolation.Linear);
-        var output = ModelGltfNumericPacking.Build([new(cubic, 0, 0), new(linear, 0, 1)],
+        var output = ModelGltfNumericPacking.Build(
+            [new ModelGltfNumericComponent(cubic, 0, 0), new ModelGltfNumericComponent(linear, 0, 1)],
             3, [0, 0, 3], true, TestContext.Current.CancellationToken, out _, out _, out var error)!;
 
         Assert.Equal(SceneInterpolation.CubicSpline, output.Interpolation);
-        Assert.Equal(new float[] { 0, .5f, 1, 1.5f, 2 }, output.Times);
+        Assert.Equal(new[] { 0, .5f, 1, 1.5f, 2 }, output.Times);
         Assert.InRange(error, 0, ModelGltfNumericPacking.DefaultAllowedError);
         float[] expected = [0, .5f, 1, 0, -1];
         for (var key = 0; key < output.Times.Count; key++)
@@ -75,6 +84,7 @@ public sealed class ModelGltfNumericPackingTests
             Assert.Equal(0, Value(output, key, 0, 2));
             Assert.Equal(0, Value(output, key, 2, 2));
         }
+
         Assert.Equal(1, Value(output, 2, 0, 0));
         Assert.Equal(-2, Value(output, 2, 2, 0));
         Assert.Equal(0, Value(output, 0, 0, 0));
@@ -91,13 +101,15 @@ public sealed class ModelGltfNumericPackingTests
     {
         var step = new ModelGltfNumericCurve([0, 1], [7, 0, 7, 1], 2, SceneInterpolation.Step);
         var linear = new ModelGltfNumericCurve([0, 1], [0, 1], 1, SceneInterpolation.Linear);
-        var output = ModelGltfNumericPacking.Build([new(step, 0, 0), new(linear, 0, 1)], 2, null, true,
+        var output = ModelGltfNumericPacking.Build(
+            [new ModelGltfNumericComponent(step, 0, 0), new ModelGltfNumericComponent(linear, 0, 1)], 2, null, true,
             TestContext.Current.CancellationToken, out _, out _, out _)!;
         Assert.Equal(SceneInterpolation.Linear, output.Interpolation);
         Assert.Equal(new float[] { 7, 0, 7, 1 }, output.Values);
 
         var error = Assert.Throws<NotSupportedException>(() => ModelGltfNumericPacking.Build(
-            [new(step, 1, 0), new(linear, 0, 1)], 2, null, false, TestContext.Current.CancellationToken,
+            [new ModelGltfNumericComponent(step, 1, 0), new ModelGltfNumericComponent(linear, 0, 1)], 2, null, false,
+            TestContext.Current.CancellationToken,
             out _, out _, out _));
         Assert.Contains("STEP and continuous", error.Message, StringComparison.Ordinal);
     }
@@ -111,17 +123,20 @@ public sealed class ModelGltfNumericPackingTests
     {
         var curve = new ModelGltfNumericCurve([0, 1], [0, 1], 1, SceneInterpolation.Linear);
         var token = TestContext.Current.CancellationToken;
-        _ = ModelGltfNumericPacking.Build([new(curve, 0, 0)], 1, null, emit, token,
+        _ = ModelGltfNumericPacking.Build([new ModelGltfNumericComponent(curve, 0, 0)], 1, null, emit, token,
             out var keys, out var bytes, out _, maximumWorkingBytes: 208);
         Assert.Equal(2, keys);
         Assert.Equal(208, bytes);
-        Assert.Throws<NotSupportedException>(() => ModelGltfNumericPacking.Build([new(curve, 0, 0)],
+        Assert.Throws<NotSupportedException>(() => ModelGltfNumericPacking.Build(
+            [new ModelGltfNumericComponent(curve, 0, 0)],
             1, null, emit, token, out _, out _, out _, maximumWorkingBytes: 207));
 
         var offset = new ModelGltfNumericCurve([.5f, 1.5f], [0, 1], 1, SceneInterpolation.Linear);
-        Assert.Throws<NotSupportedException>(() => ModelGltfNumericPacking.Build([new(curve, 0, 0), new(offset, 0, 1)],
+        Assert.Throws<NotSupportedException>(() => ModelGltfNumericPacking.Build(
+            [new ModelGltfNumericComponent(curve, 0, 0), new ModelGltfNumericComponent(offset, 0, 1)],
             2, null, emit, token, out _, out _, out _, maximumKeys: 2));
-        Assert.Throws<NotSupportedException>(() => ModelGltfNumericPacking.Build([new(curve, 0, 0)],
+        Assert.Throws<NotSupportedException>(() => ModelGltfNumericPacking.Build(
+            [new ModelGltfNumericComponent(curve, 0, 0)],
             int.MaxValue, null, emit, token, out _, out _, out _));
     }
 
@@ -136,7 +151,7 @@ public sealed class ModelGltfNumericPackingTests
         _ = ModelGltfNumericPacking.Build(components, 2, null, false, token, out _, out _, out var error);
         Assert.True(error > 0);
         Assert.Throws<NotSupportedException>(() => ModelGltfNumericPacking.Build(components, 2, null,
-            false, token, out _, out _, out _, allowedError: 0));
+            false, token, out _, out _, out _, 0));
     }
 
     /// <summary>Cancellation propagates before publication while all borrowed curve and rest buffers remain unchanged.</summary>
@@ -152,7 +167,8 @@ public sealed class ModelGltfNumericPackingTests
         var curve = new ModelGltfNumericCurve(times, values, 1, SceneInterpolation.Linear);
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => ModelGltfNumericPacking.Build([new(curve, 0, 0)], 2,
+        Assert.Throws<OperationCanceledException>(() => ModelGltfNumericPacking.Build(
+            [new ModelGltfNumericComponent(curve, 0, 0)], 2,
             rest, emit, cancellation.Token, out _, out _, out _));
         Assert.Equal(new float[] { 0, 1 }, times);
         Assert.Equal(new float[] { -2, 4 }, values);
@@ -164,7 +180,8 @@ public sealed class ModelGltfNumericPackingTests
     public void DuplicateOutputComponentsRefuse()
     {
         var curve = new ModelGltfNumericCurve([0, 1], [0, 1], 1, SceneInterpolation.Linear);
-        Assert.Throws<InvalidDataException>(() => ModelGltfNumericPacking.Build([new(curve, 0, 0), new(curve, 0, 0)],
+        Assert.Throws<InvalidDataException>(() => ModelGltfNumericPacking.Build(
+            [new ModelGltfNumericComponent(curve, 0, 0), new ModelGltfNumericComponent(curve, 0, 0)],
             2, null, true, TestContext.Current.CancellationToken, out _, out _, out _));
     }
 
@@ -174,6 +191,8 @@ public sealed class ModelGltfNumericPackingTests
     /// <param name="part">Incoming zero, value one, or outgoing two.</param>
     /// <param name="component">The complete output component identity.</param>
     /// <returns>The emitted finite Float32 scalar.</returns>
-    private static float Value(ModelGltfNumericCurve curve, int key, int part, int component) =>
-        curve.Values[(key * 3 + part) * curve.Width + component];
+    private static float Value(ModelGltfNumericCurve curve, int key, int part, int component)
+    {
+        return curve.Values[(key * 3 + part) * curve.Width + component];
+    }
 }

@@ -18,7 +18,10 @@ internal sealed class ModelMemoryTimeProvider : TimeProvider
     }
 
     /// <summary>Returns a stable wall clock consistent with the manual monotonic clock.</summary>
-    public override DateTimeOffset GetUtcNow() => DateTimeOffset.UnixEpoch.AddTicks(GetTimestamp());
+    public override DateTimeOffset GetUtcNow()
+    {
+        return DateTimeOffset.UnixEpoch.AddTicks(GetTimestamp());
+    }
 
     /// <summary>Registers an owned timer without running callbacks inline during registration.</summary>
     public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
@@ -39,6 +42,7 @@ internal sealed class ModelMemoryTimeProvider : TimeProvider
                 if (_timers.Any(timer => timer.DueTicks != long.MaxValue)) return;
                 changed = _changed.Task;
             }
+
             await changed.WaitAsync(cancellationToken).ConfigureAwait(false);
         }
     }
@@ -55,6 +59,7 @@ internal sealed class ModelMemoryTimeProvider : TimeProvider
             foreach (var timer in due)
                 timer.DueTicks = timer.PeriodTicks > 0 ? checked(_ticks + timer.PeriodTicks) : long.MaxValue;
         }
+
         foreach (var timer in due) timer.Callback(timer.State);
     }
 
@@ -71,8 +76,9 @@ internal sealed class ModelMemoryTimeProvider : TimeProvider
             timer.PeriodTicks = period.Ticks;
             _timers.Add(timer);
             changed = _changed;
-            _changed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            _changed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         }
+
         changed.TrySetResult();
         return true;
     }

@@ -1,13 +1,16 @@
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains reader work required before a source material has an executable interpretation.</summary>
-/// <remarks>Inspection may carry encoded candidates without resolving texture choice or pixel-dependent alpha.
-/// A writer or renderer must not treat the material's ordinary summary as the completed interpretation.
-/// This value describes required work; it does not retain a decoder, callback or source owner.</remarks>
+/// <remarks>
+///     Inspection may carry encoded candidates without resolving texture choice or pixel-dependent alpha.
+///     A writer or renderer must not treat the material's ordinary summary as the completed interpretation.
+///     This value describes required work; it does not retain a decoder, callback or source owner.
+/// </remarks>
 public sealed class SceneMaterialPreparationRequirement
 {
     /// <summary>The inclusive UTF-16 character limit for the invariant requirement identifier.</summary>
     public const int MaximumCodeLength = 128;
+
     /// <summary>The inclusive UTF-16 character limit for the explanation.</summary>
     public const int MaximumReasonLength = 4096;
 
@@ -28,6 +31,7 @@ public sealed class SceneMaterialPreparationRequirement
 
     /// <summary>The exact invariant reader-defined requirement identifier.</summary>
     public string Code { get; }
+
     /// <summary>The unresolved interpretation; its presence is not permission to assume a default.</summary>
     public string Reason { get; }
 }

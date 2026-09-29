@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
@@ -32,16 +33,19 @@ public sealed class BlendPropertyAnimationTests
         var width = Width(kind);
         var visibility = kind == ScenePropertyKind.NodeVisibility;
         float[] values = width == 3 ? [.125f, .25f, .5f, .75f, .5f, .25f] : visibility ? [1, 0] : [.25f, .75f];
-        var curve = new SceneCurve(width, [0, 2], values, visibility ? SceneInterpolation.Step : SceneInterpolation.Linear,
+        var curve = new SceneCurve(width, [0, 2], values,
+            visibility ? SceneInterpolation.Step : SceneInterpolation.Linear,
             staticValue: values.Take(width));
         var target = new ScenePropertyTarget(kind, 1, IsLayer(kind) ? 1 : -1);
-        var track = new ScenePropertyTrack(target, curve, sourcePolicy: new(7, SceneValueProvenance.Authored, "property source"));
+        var track = new ScenePropertyTrack(target, curve,
+            sourcePolicy: new SceneAnimationTrackSourcePolicy(7, SceneValueProvenance.Authored, "property source"));
         var clip = new SceneAnimation("same", [], propertyTracks: [track], durationSeconds: 2);
         var document = Document([clip]);
         var original = curve.Values.ToArray();
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, document);
-        Assert.DoesNotContain(plan.Fidelity.Rows, row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
+        Assert.DoesNotContain(plan.Fidelity.Rows,
+            row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
         using var package = await BlendTestPackage.WriteAsync(tree, document);
         Assert.Equal(4, package.Root.GetProperty("packageVersion").GetInt32());
         var exported = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
@@ -53,7 +57,8 @@ public sealed class BlendPropertyAnimationTests
         var declaration = Assert.Single(exported.GetProperty("metadata").GetProperty("channels").EnumerateArray());
         AssertIdentity(declaration, target, 0, width);
         Assert.Equal("Keyed", declaration.GetProperty("state").GetString());
-        Assert.Equal(curve.StaticValue, declaration.GetProperty("staticValue").EnumerateArray().Select(value => value.GetSingle()));
+        Assert.Equal(curve.StaticValue,
+            declaration.GetProperty("staticValue").EnumerateArray().Select(value => value.GetSingle()));
         Assert.Equal("property source", declaration.GetProperty("sourcePolicy").GetProperty("evidence").GetString());
         Assert.Equal(original, curve.Values);
         Assert.Same(track, document.Animations[0].PropertyTracks[0]);
@@ -67,11 +72,16 @@ public sealed class BlendPropertyAnimationTests
     {
         var tracks = new ScenePropertyTrack[]
         {
-            new(new(ScenePropertyKind.LayerOffsetU, 0, 0), new(1, [0, 1], [0, .25f])),
-            new(new(ScenePropertyKind.LayerOffsetU, 0, 1), new(1, [.25f, 2], [.5f, .75f])),
-            new(new(ScenePropertyKind.LayerOffsetU, 1, 0), new(1, [.5f, 1.5f], [-.25f, .125f]))
+            new(new ScenePropertyTarget(ScenePropertyKind.LayerOffsetU, 0, 0), new SceneCurve(1, [0, 1], [0, .25f])),
+            new(new ScenePropertyTarget(ScenePropertyKind.LayerOffsetU, 0, 1),
+                new SceneCurve(1, [.25f, 2], [.5f, .75f])),
+            new(new ScenePropertyTarget(ScenePropertyKind.LayerOffsetU, 1, 0),
+                new SceneCurve(1, [.5f, 1.5f], [-.25f, .125f]))
         };
-        var document = Document([new("same", [], propertyTracks: tracks), new("same", [], propertyTracks: [tracks[2]])]);
+        var document = Document([
+            new SceneAnimation("same", [], propertyTracks: tracks),
+            new SceneAnimation("same", [], propertyTracks: [tracks[2]])
+        ]);
         Assert.Equal(document.Materials[0].Name, document.Materials[1].Name);
         Assert.Same(document.Materials[0].Layers[0], document.Materials[0].Layers[1]);
         using var tree = new BlendTestTree();
@@ -90,7 +100,10 @@ public sealed class BlendPropertyAnimationTests
                 Assert.Equal(track.Curve.Times, Read(package, channels[index], "times"));
                 Assert.Equal(track.Curve.Values, Read(package, channels[index], "values"));
             }
-            Assert.Equal(channels.Length, channels.Select(channel => channel.GetProperty("values").GetProperty("path").GetString()).Distinct().Count());
+
+            Assert.Equal(channels.Length,
+                channels.Select(channel => channel.GetProperty("values").GetProperty("path").GetString()).Distinct()
+                    .Count());
         }
     }
 
@@ -98,10 +111,12 @@ public sealed class BlendPropertyAnimationTests
     [Fact]
     public async Task ConstantPropertyRetainsItsDeclarationAndSingleHeldKey()
     {
-        var curve = new SceneCurve(3, [], [], state: SceneAnimationChannelState.Constant, staticValue: [.25f, .5f, .75f]);
-        var track = new ScenePropertyTrack(new(ScenePropertyKind.MaterialBaseColor, 0), curve);
+        var curve = new SceneCurve(3, [], [], state: SceneAnimationChannelState.Constant,
+            staticValue: [.25f, .5f, .75f]);
+        var track = new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialBaseColor, 0), curve);
         using var tree = new BlendTestTree();
-        using var package = await BlendTestPackage.WriteAsync(tree, Document([new("same", [], propertyTracks: [track])]));
+        using var package = await BlendTestPackage.WriteAsync(tree,
+            Document([new SceneAnimation("same", [], propertyTracks: [track])]));
         var clip = package.Root.GetProperty("animations")[0];
         var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
         Assert.Equal("Step", channel.GetProperty("interpolation").GetString());
@@ -114,7 +129,10 @@ public sealed class BlendPropertyAnimationTests
         Assert.Empty(curve.Values);
     }
 
-    /// <summary>Numeric source tangents and spline controls use existing conversion while all original payloads remain immutable.</summary>
+    /// <summary>
+    ///     Numeric source tangents and spline controls use existing conversion while all original payloads remain
+    ///     immutable.
+    /// </summary>
     /// <param name="policy">The source numeric interpolation policy.</param>
     [Theory]
     [InlineData(SceneInterpolation.Hermite)]
@@ -123,11 +141,13 @@ public sealed class BlendPropertyAnimationTests
     public async Task SourceInterpolationConvertsWithoutReplacingItsDeclarations(SceneInterpolation policy)
     {
         var curve = SourceCurve(policy);
-        var track = new ScenePropertyTrack(new(ScenePropertyKind.MaterialEmissiveStrength, 1), curve);
+        var track = new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialEmissiveStrength, 1),
+            curve);
         var originalValues = curve.Values.ToArray();
         var originalControls = curve.Spline?.ControlPoints.ToArray();
         using var tree = new BlendTestTree();
-        using var package = await BlendTestPackage.WriteAsync(tree, Document([new("same", [], propertyTracks: [track])]));
+        using var package = await BlendTestPackage.WriteAsync(tree,
+            Document([new SceneAnimation("same", [], propertyTracks: [track])]));
         var clip = package.Root.GetProperty("animations")[0];
         var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
         Assert.Equal("CubicSpline", channel.GetProperty("interpolation").GetString());
@@ -138,14 +158,20 @@ public sealed class BlendPropertyAnimationTests
         if (policy == SceneInterpolation.Tbc)
         {
             Assert.Equal(3, metadata.GetProperty("tbcParameters").GetArrayLength());
-            Assert.Equal(curve.TbcEndpoints!.StartOutgoing, metadata.GetProperty("tbcEndpoints").GetProperty("startOutgoing").EnumerateArray().Select(value => value.GetSingle()));
-            Assert.Equal(curve.TbcEndpoints.EndIncoming, metadata.GetProperty("tbcEndpoints").GetProperty("endIncoming").EnumerateArray().Select(value => value.GetSingle()));
+            Assert.Equal(curve.TbcEndpoints!.StartOutgoing,
+                metadata.GetProperty("tbcEndpoints").GetProperty("startOutgoing").EnumerateArray()
+                    .Select(value => value.GetSingle()));
+            Assert.Equal(curve.TbcEndpoints.EndIncoming,
+                metadata.GetProperty("tbcEndpoints").GetProperty("endIncoming").EnumerateArray()
+                    .Select(value => value.GetSingle()));
         }
+
         if (policy == SceneInterpolation.BSpline)
         {
             Assert.Equal(3, metadata.GetProperty("spline").GetProperty("degree").GetInt32());
             Assert.Equal(originalControls, curve.Spline!.ControlPoints);
         }
+
         Assert.Equal(originalValues, curve.Values);
     }
 
@@ -156,10 +182,10 @@ public sealed class BlendPropertyAnimationTests
         var curve = new SceneCurve(1, [-1, 1], [-.25f, .75f]);
         var outer = new SceneAnimationClock(-1, 1, -1, 1, SceneAnimationCycle.Clamp);
         var inner = new SceneAnimationClock(.5f, 0, -1, 1, SceneAnimationCycle.Clamp);
-        var track = new ScenePropertyTrack(new(ScenePropertyKind.LayerOffsetV, 1, 1), curve, inner,
-            new(11, SceneValueProvenance.Authored, "nested property clocks"));
+        var track = new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.LayerOffsetV, 1, 1), curve, inner,
+            new SceneAnimationTrackSourcePolicy(11, SceneValueProvenance.Authored, "nested property clocks"));
         var source = new SceneAnimation("same", [], propertyTracks: [track], durationSeconds: 2, clock: outer,
-            events: [new(.75f, "original event")]);
+            events: [new SceneAnimationEvent(.75f, "original event")]);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, Document([source]));
         var clip = package.Root.GetProperty("animations")[0];
@@ -173,8 +199,10 @@ public sealed class BlendPropertyAnimationTests
         BlendClockAnimationTests.AssertClock(outer, metadata.GetProperty("clock"));
         var declaration = Assert.Single(metadata.GetProperty("channels").EnumerateArray());
         BlendClockAnimationTests.AssertClock(inner, declaration.GetProperty("clock"));
-        Assert.Equal("nested property clocks", declaration.GetProperty("sourcePolicy").GetProperty("evidence").GetString());
-        Assert.Equal("original event", Assert.Single(metadata.GetProperty("events").EnumerateArray()).GetProperty("text").GetString());
+        Assert.Equal("nested property clocks",
+            declaration.GetProperty("sourcePolicy").GetProperty("evidence").GetString());
+        Assert.Equal("original event",
+            Assert.Single(metadata.GetProperty("events").EnumerateArray()).GetProperty("text").GetString());
         Assert.Equal(-1, curve.Times[0]);
         Assert.Equal(-.25f, curve.Values[0]);
         Assert.Same(inner, track.Clock);
@@ -187,9 +215,13 @@ public sealed class BlendPropertyAnimationTests
     {
         var curve = new SceneCurve(1, [0, .5f], [1, 0], SceneInterpolation.Step);
         var clock = new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Loop);
-        var track = new ScenePropertyTrack(new(ScenePropertyKind.NodeVisibility, 0), curve, clock);
-        var ordinary = new ScenePropertyTrack(new(ScenePropertyKind.MaterialAlpha, 1), new(1, [0, 1], [.25f, .75f]));
-        var document = Document([new("same", [], propertyTracks: [ordinary]), new("same", [], propertyTracks: [track])]);
+        var track = new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0), curve, clock);
+        var ordinary = new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialAlpha, 1),
+            new SceneCurve(1, [0, 1], [.25f, .75f]));
+        var document = Document([
+            new SceneAnimation("same", [], propertyTracks: [ordinary]),
+            new SceneAnimation("same", [], propertyTracks: [track])
+        ]);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, document);
         var clip = package.Root.GetProperty("animations")[1];
@@ -198,11 +230,15 @@ public sealed class BlendPropertyAnimationTests
         Assert.Equal("Step", channel.GetProperty("interpolation").GetString());
         var output = ReadCurve(package, channel);
         Assert.All(output.Values, value => Assert.True(value is 0 or 1));
-        foreach (var time in new[] { 0f, .25f, .5f, .75f, .9375f, 1f }) AssertSample(curve, output, clock.Map(time), time);
+        foreach (var time in new[] { 0f, .25f, .5f, .75f, .9375f, 1f })
+            AssertSample(curve, output, clock.Map(time), time);
         Assert.Same(clock, track.Clock);
     }
 
-    /// <summary>Unsupported active bindings reject the whole request, including ordinary preceding clips, before file creation.</summary>
+    /// <summary>
+    ///     Unsupported active bindings reject the whole request, including ordinary preceding clips, before file
+    ///     creation.
+    /// </summary>
     /// <param name="failure">The unsupported native binding or a clock window beyond Float32 time.</param>
     [Theory]
     [InlineData("ambient")]
@@ -224,22 +260,35 @@ public sealed class BlendPropertyAnimationTests
             "environment mask" => SceneTextureLayerRole.EnvironmentMask,
             _ => SceneTextureLayerRole.BaseColor
         };
-        var curve = Width(kind) == 3 ? new SceneCurve(3, [0, 1], [.25f, .5f, .75f, .5f, .25f, .125f]) :
-            new SceneCurve(1, [0, 1], [1, 0], kind == ScenePropertyKind.NodeVisibility ? SceneInterpolation.Step : SceneInterpolation.Linear);
-        var track = new ScenePropertyTrack(new(kind, 0, IsLayer(kind) ? 0 : -1), curve,
+        var curve = Width(kind) == 3
+            ? new SceneCurve(3, [0, 1], [.25f, .5f, .75f, .5f, .25f, .125f])
+            : new SceneCurve(1, [0, 1], [1, 0],
+                kind == ScenePropertyKind.NodeVisibility ? SceneInterpolation.Step : SceneInterpolation.Linear);
+        var track = new ScenePropertyTrack(new ScenePropertyTarget(kind, 0, IsLayer(kind) ? 0 : -1), curve,
             failure == "clock window" ? BlendClockAnimationTests.UnrepresentableClock() : null);
-        var ordinary = new ScenePropertyTrack(new(ScenePropertyKind.MaterialAlpha, 1), new(1, [0, 1], [.25f, .75f]));
-        var material = Material(role, failure == "unlit specular", failure == "Lambert specular" ? SceneLightingModel.Lambert : SceneLightingModel.MetallicRoughness);
-        var document = Document([new("same", [], propertyTracks: [ordinary]), new("same", [], propertyTracks: [track])], material);
+        var ordinary = new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialAlpha, 1),
+            new SceneCurve(1, [0, 1], [.25f, .75f]));
+        var material = Material(role, failure == "unlit specular",
+            failure == "Lambert specular" ? SceneLightingModel.Lambert : SceneLightingModel.MetallicRoughness);
+        var document =
+            Document(
+            [
+                new SceneAnimation("same", [], propertyTracks: [ordinary]),
+                new SceneAnimation("same", [], propertyTracks: [track])
+            ], material);
         var token = TestContext.Current.CancellationToken;
         SceneValidation.ValidateStructure(document, token);
         using var tree = new BlendTestTree();
-        Assert.Throws<NotSupportedException>(() => BlendAdmission.Plan(document, BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(), token));
-        var request = new BlenderPackageRequest(document, BlendTestDocuments.Options(), new ModelFidelityReport([], token),
+        Assert.Throws<NotSupportedException>(() => BlendAdmission.Plan(document,
+            BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(), token));
+        var request = new BlenderPackageRequest(document, BlendTestDocuments.Options(),
+            new ModelFidelityReport([], token),
             document.Images.Select(static _ => BlenderPackageImagePacking.Original));
         var path = Path.Combine(tree.OutputDirectory, "unsupported-property.zip");
-        var manifestError = Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, token));
-        var writeError = await Assert.ThrowsAsync<NotSupportedException>(() => BlenderPackageWriter.WriteAsync(request, path, cancellationToken: token));
+        var manifestError =
+            Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, token));
+        var writeError = await Assert.ThrowsAsync<NotSupportedException>(() =>
+            BlenderPackageWriter.WriteAsync(request, path, cancellationToken: token));
         Assert.Equal(manifestError.Message, writeError.Message);
         Assert.False(File.Exists(path));
         Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
@@ -263,7 +312,8 @@ public sealed class BlendPropertyAnimationTests
         var inverseSourceAlpha = BlendTestDocuments.Term(1, -1, SceneBlendInput.SourceAlpha);
 
         var error = Assert.Throws<NotSupportedException>(() => BlendAdmission.Plan(
-            SpecularDocument(BlendTestDocuments.Pair(sourceColor, one), token), BlendTestDocuments.UnlocatedEnvironment(),
+            SpecularDocument(BlendTestDocuments.Pair(sourceColor, one), token),
+            BlendTestDocuments.UnlocatedEnvironment(),
             BlendTestDocuments.Options(), token));
         Assert.Contains("lit closure", error.Message, StringComparison.Ordinal);
         BlendAdmission.Plan(SpecularDocument(BlendTestDocuments.Pair(sourceAlpha, inverseSourceAlpha), token),
@@ -301,20 +351,22 @@ public sealed class BlendPropertyAnimationTests
         var blend = BlendTestDocuments.Pair(BlendTestDocuments.Term(sourceConstant, sourceScale, sourceInput),
             BlendTestDocuments.Term(destinationConstant, destinationScale, destinationInput), clamp: true);
         Assert.Equal(admitted, BlendAdmission.DrawsLitClosure(BlendGraphCompiler.Compile(blend)));
-        Action plan = () => BlendAdmission.Plan(SpecularDocument(blend, token), BlendTestDocuments.UnlocatedEnvironment(),
+        Action plan = () => BlendAdmission.Plan(SpecularDocument(blend, token),
+            BlendTestDocuments.UnlocatedEnvironment(),
             BlendTestDocuments.Options(), token);
         if (admitted)
             plan();
         else
-            Assert.Contains("lit closure", Assert.Throws<NotSupportedException>(plan).Message, StringComparison.Ordinal);
+            Assert.Contains("lit closure", Assert.Throws<NotSupportedException>(plan).Message,
+                StringComparison.Ordinal);
     }
 
     /// <summary>A validated one-clip document animating material 0's specular color under the given blend.</summary>
     private static ModelDocument SpecularDocument(SceneBlendState blend, CancellationToken token)
     {
-        var track = new ScenePropertyTrack(new(ScenePropertyKind.MaterialSpecularColor, 0),
+        var track = new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialSpecularColor, 0),
             new SceneCurve(3, [0, 1], [.25f, .5f, .75f, .5f, .25f, .125f]));
-        var document = Document([new("specular", [], propertyTracks: [track])], Material(blend: blend));
+        var document = Document([new SceneAnimation("specular", [], propertyTracks: [track])], Material(blend: blend));
         SceneValidation.ValidateStructure(document, token);
         return document;
     }
@@ -324,15 +376,16 @@ public sealed class BlendPropertyAnimationTests
     public async Task CancelledPropertyPackageCreatesNoOutput()
     {
         var curve = new SceneCurve(1, [0, 1], [.25f, .75f]);
-        var track = new ScenePropertyTrack(new(ScenePropertyKind.MaterialAlpha, 0), curve);
-        var document = Document([new("same", [], propertyTracks: [track])]);
+        var track = new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialAlpha, 0), curve);
+        var document = Document([new SceneAnimation("same", [], propertyTracks: [track])]);
         var request = new BlenderPackageRequest(document, BlendTestDocuments.Options(),
             new ModelFidelityReport([], TestContext.Current.CancellationToken),
             document.Images.Select(static _ => BlenderPackageImagePacking.Original));
         using var tree = new BlendTestTree();
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => BlenderPackageWriter.BuildManifest(request, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            BlenderPackageWriter.BuildManifest(request, cancellation.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => BlenderPackageWriter.WriteAsync(request,
             Path.Combine(tree.OutputDirectory, "cancelled-property.zip"), cancellationToken: cancellation.Token));
         Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
@@ -342,35 +395,54 @@ public sealed class BlendPropertyAnimationTests
 
     /// <summary>Retains the existing numeric source invariant rather than inventing a property-level undriven state.</summary>
     [Fact]
-    public void NumericPropertyCurvesDoNotInventNotDrivenState() =>
-        Assert.Throws<InvalidDataException>(() => new SceneCurve(1, [], [], state: SceneAnimationChannelState.NotDriven));
+    public void NumericPropertyCurvesDoNotInventNotDrivenState()
+    {
+        Assert.Throws<InvalidDataException>(() =>
+            new SceneCurve(1, [], [], state: SceneAnimationChannelState.NotDriven));
+    }
 
     /// <summary>Creates duplicate material labels and layer objects with a separate three-node parent chain.</summary>
-    private static ModelDocument Document(SceneAnimation[] clips, SceneMaterial? first = null) =>
-        BlendTestDocuments.Single(new ScenePrimitive("same", BlendTestDocuments.Triangle(), [0, 1, 2], materialIndex: 0),
-            materials: [first ?? Material(), Material()], images: [BlendTestScenes.PngImage("same")],
-            samplers: [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)], animations: clips,
-            nodes: [new("same", Matrix4x4.Identity, children: [1]), new("same", Matrix4x4.Identity, children: [2]),
-                new("same", Matrix4x4.Identity, meshIndex: 0)], units: new(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
+    private static ModelDocument Document(SceneAnimation[] clips, SceneMaterial? first = null)
+    {
+        return BlendTestDocuments.Single(
+            new ScenePrimitive("same", BlendTestDocuments.Triangle(), [0, 1, 2], 0),
+            [first ?? Material(), Material()], [BlendTestScenes.PngImage("same")],
+            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)], clips,
+            nodes:
+            [
+                new SceneNode("same", Matrix4x4.Identity, [1]), new SceneNode("same", Matrix4x4.Identity, [2]),
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)
+            ], units: new SceneUnits(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
+    }
 
     /// <summary>Uses one immutable layer twice so occurrence identity cannot be replaced by binding equality.</summary>
     private static SceneMaterial Material(SceneTextureLayerRole role = SceneTextureLayerRole.BaseColor,
-        bool unlit = false, SceneLightingModel lighting = SceneLightingModel.MetallicRoughness, SceneBlendState? blend = null)
+        bool unlit = false, SceneLightingModel lighting = SceneLightingModel.MetallicRoughness,
+        SceneBlendState? blend = null)
     {
         var layer = BlendTestScenes.Layer(role);
         return SceneMaterial.FromSource("same", new SceneMaterialSource(Vector4.One, unlit, lighting, [layer, layer]),
-            blend is null ? null : new SceneRenderState(blend: blend));
+            blend is null ? null : new SceneRenderState(blend));
     }
 
     /// <summary>Creates well-conditioned scalar polynomials with independently meaningful source declarations.</summary>
-    private static SceneCurve SourceCurve(SceneInterpolation interpolation) => interpolation switch
+    private static SceneCurve SourceCurve(SceneInterpolation interpolation)
     {
-        SceneInterpolation.Hermite => new(1, [0, 1, 2], [0, 1, 1, .5f, 3, -.5f, -1, 2, 0], interpolation),
-        SceneInterpolation.Tbc => new(1, [0, 1, 2], [1, 3, 2], interpolation,
-            tbcParameters: [new(0, 0, 0), new(.25f, -.25f, .5f), new(0, 0, 0)],
-            tbcEndpoints: new([2], [-1])),
-        _ => new(1, [], [], SceneInterpolation.BSpline, spline: new(3, 1, 0, 2, [1, 2, 4, 3]))
-    };
+        return interpolation switch
+        {
+            SceneInterpolation.Hermite =>
+                new SceneCurve(1, [0, 1, 2], [0, 1, 1, .5f, 3, -.5f, -1, 2, 0], interpolation),
+            SceneInterpolation.Tbc => new SceneCurve(1, [0, 1, 2], [1, 3, 2], interpolation,
+                tbcParameters:
+                [
+                    new SceneTbcParameters(0, 0, 0), new SceneTbcParameters(.25f, -.25f, .5f),
+                    new SceneTbcParameters(0, 0, 0)
+                ],
+                tbcEndpoints: new SceneTbcEndpointTangents([2], [-1])),
+            _ => new SceneCurve(1, [], [], SceneInterpolation.BSpline,
+                spline: new SceneBSplineCurve(3, 1, 0, 2, [1, 2, 4, 3]))
+        };
+    }
 
     /// <summary>Checks node and material namespaces independently of their coincident integer labels.</summary>
     private static void AssertIdentity(JsonElement channel, ScenePropertyTarget target, int ordinal, int width)
@@ -378,7 +450,8 @@ public sealed class BlendPropertyAnimationTests
         Assert.Equal("property-tracks", channel.GetProperty("sourceDomain").GetString());
         Assert.Equal(ordinal, channel.GetProperty("sourceTrack").GetInt32());
         Assert.Equal(target.Kind.ToString(), channel.GetProperty("property").GetString());
-        Assert.Equal(target.Kind == ScenePropertyKind.NodeVisibility ? target.Index : -1, channel.GetProperty("node").GetInt32());
+        Assert.Equal(target.Kind == ScenePropertyKind.NodeVisibility ? target.Index : -1,
+            channel.GetProperty("node").GetInt32());
         Assert.Equal(0, channel.GetProperty("componentOffset").GetInt32());
         Assert.Equal(width, channel.GetProperty("width").GetInt32());
         var serialized = channel.GetProperty("target");
@@ -388,20 +461,34 @@ public sealed class BlendPropertyAnimationTests
     }
 
     /// <summary>Distinguishes exact layer occurrence targets from material and node targets.</summary>
-    private static bool IsLayer(ScenePropertyKind kind) => kind is ScenePropertyKind.LayerOffsetU or ScenePropertyKind.LayerOffsetV or
-        ScenePropertyKind.LayerScaleU or ScenePropertyKind.LayerScaleV or ScenePropertyKind.LayerRotation;
+    private static bool IsLayer(ScenePropertyKind kind)
+    {
+        return kind is ScenePropertyKind.LayerOffsetU or ScenePropertyKind.LayerOffsetV or
+            ScenePropertyKind.LayerScaleU or ScenePropertyKind.LayerScaleV or ScenePropertyKind.LayerRotation;
+    }
 
     /// <summary>Uses the published component domains rather than inferring width from payload length.</summary>
-    private static int Width(ScenePropertyKind kind) => kind is ScenePropertyKind.MaterialBaseColor or ScenePropertyKind.MaterialSpecularColor or
-        ScenePropertyKind.MaterialEmissiveColor or ScenePropertyKind.MaterialAmbientColor ? 3 : 1;
+    private static int Width(ScenePropertyKind kind)
+    {
+        return kind is ScenePropertyKind.MaterialBaseColor or ScenePropertyKind.MaterialSpecularColor or
+            ScenePropertyKind.MaterialEmissiveColor or ScenePropertyKind.MaterialAmbientColor
+            ? 3
+            : 1;
+    }
 
     /// <summary>Reads the actual archive entry referenced by one channel.</summary>
-    private static float[] Read(BlendTestPackage package, JsonElement channel, string name) =>
-        package.Floats(channel.GetProperty(name).GetProperty("path").GetString()!);
+    private static float[] Read(BlendTestPackage package, JsonElement channel, string name)
+    {
+        return package.Floats(channel.GetProperty(name).GetProperty("path").GetString()!);
+    }
 
     /// <summary>Reconstructs the numeric output through the independent public curve evaluator.</summary>
-    private static SceneCurve ReadCurve(BlendTestPackage package, JsonElement channel) => new(channel.GetProperty("width").GetInt32(),
-        Read(package, channel, "times"), Read(package, channel, "values"), Enum.Parse<SceneInterpolation>(channel.GetProperty("interpolation").GetString()!));
+    private static SceneCurve ReadCurve(BlendTestPackage package, JsonElement channel)
+    {
+        return new SceneCurve(channel.GetProperty("width").GetInt32(),
+            Read(package, channel, "times"), Read(package, channel, "values"),
+            Enum.Parse<SceneInterpolation>(channel.GetProperty("interpolation").GetString()!));
+    }
 
     /// <summary>Uses source sampling only for regression, independently of writer conversion and admission.</summary>
     private static void AssertSample(SceneCurve source, SceneCurve output, float sourceTime, float outputTime)

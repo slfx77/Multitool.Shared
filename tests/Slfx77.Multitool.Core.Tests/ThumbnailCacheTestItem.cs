@@ -7,6 +7,7 @@ internal sealed class ThumbnailCacheTestItem : ThumbnailItem<int>
 {
     /// <summary>Gets the test metadata caption.</summary>
     public override string Caption => "thumbnail";
+
     /// <summary>Gets the test's absence of an application provenance badge.</summary>
     public override string Badge => string.Empty;
 }

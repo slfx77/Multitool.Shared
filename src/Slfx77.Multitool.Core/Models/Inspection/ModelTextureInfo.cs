@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models.Inspection;
 
 /// <summary>Retains encoded texture metadata without retaining images, descriptors, or encoded payloads.</summary>
@@ -38,36 +39,55 @@ public sealed class ModelTextureInfo
 
     /// <summary>The image's exact document index; duplicate labels remain separate entries.</summary>
     public int Index { get; }
+
     /// <summary>The original image label.</summary>
     public string Name { get; }
+
     /// <summary>The original width, or null when unknown.</summary>
     public int? Width { get; }
+
     /// <summary>The original height, or null when unknown.</summary>
     public int? Height { get; }
+
     /// <summary>The stored sample bits per pixel, independent of encoded file length and padding.</summary>
     public double? BitsPerPixel { get; }
+
     /// <summary>The original stored channels, without display-channel reconstruction.</summary>
     public SceneTextureChannels Channels { get; }
+
     /// <summary>The stored sample compression, or null when unknown; container compression is separate.</summary>
     public string? Compression { get; }
-    /// <summary>The reader's explicit missing-content reason, or null; absent original bytes alone do not imply missing content.</summary>
+
+    /// <summary>
+    ///     The reader's explicit missing-content reason, or null; absent original bytes alone do not imply missing
+    ///     content.
+    /// </summary>
     public string? MissingReason { get; }
+
     /// <summary>The original container, independent of lossless or generated replacement containers.</summary>
     public string? Container { get; }
+
     /// <summary>The original storage layout, or null when unknown.</summary>
     public string? Layout { get; }
+
     /// <summary>An owned list of immutable declared mip rows, preserving gaps and each presence classification.</summary>
     public IReadOnlyList<SceneTextureMip> MipLevels { get; }
+
     /// <summary>The source color-space declaration, including Unknown, or null without metadata.</summary>
     public SceneColorSpace? ColorSpace { get; }
+
     /// <summary>The evidence category for the original color-space declaration, or null without metadata.</summary>
     public SceneValueProvenance? ColorSpaceProvenance { get; }
+
     /// <summary>The reader's color-space evidence, preserved verbatim.</summary>
     public string? ColorSpaceEvidence { get; }
+
     /// <summary>The lowercase original content SHA-256 digest, or null when no original payload exists.</summary>
     public string? Sha256 { get; }
+
     /// <summary>The exact document palette ordinal; duplicate palette labels remain independent identities.</summary>
     public int? PaletteIndex { get; }
+
     /// <summary>The bound palette's original label, or null without a palette binding or containing document.</summary>
     public string? Palette { get; }
 }

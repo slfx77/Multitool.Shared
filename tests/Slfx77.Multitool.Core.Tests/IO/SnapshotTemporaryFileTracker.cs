@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.IO;
 
 namespace Slfx77.Multitool.Core.Tests.IO;
@@ -16,11 +17,15 @@ internal sealed class SnapshotTemporaryFileTracker
     internal void Observe()
     {
         foreach (var path in Paths())
-            if (!_existing.Contains(path)) _observed.Add(path);
+            if (!_existing.Contains(path))
+                _observed.Add(path);
     }
 
     /// <summary>Lists only this implementation's distinctive temporary-file prefix.</summary>
     /// <returns>The currently visible snapshot paths.</returns>
-    private static IEnumerable<string> Paths() => Directory.EnumerateFiles(Path.GetTempPath(),
-        SeekableInputSnapshot.TemporaryFilePrefix + "*.tmp", SearchOption.TopDirectoryOnly);
+    private static IEnumerable<string> Paths()
+    {
+        return Directory.EnumerateFiles(Path.GetTempPath(),
+            SeekableInputSnapshot.TemporaryFilePrefix + "*.tmp", SearchOption.TopDirectoryOnly);
+    }
 }

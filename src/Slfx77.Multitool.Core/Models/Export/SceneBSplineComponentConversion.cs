@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models.Export;
 
-/// <summary>Converts raw B-spline components to analytic STEP, LINEAR or CUBICSPLINE keys with continuous precision bounds.</summary>
-/// <remarks>The reference is the exact-real B-spline on the original decoded Float32 controls.
-/// Bounds include analytic basis conversion, emitted Float32 values and derivatives, and rational-knot time displacement.
-/// Destination playback clocks, interpolation arithmetic and quaternion normalization require separate admission.
-/// Signed source times and all one-through-four component amplitudes remain unchanged in meaning.</remarks>
+/// <summary>
+///     Converts raw B-spline components to analytic STEP, LINEAR or CUBICSPLINE keys with continuous precision
+///     bounds.
+/// </summary>
+/// <remarks>
+///     The reference is the exact-real B-spline on the original decoded Float32 controls.
+///     Bounds include analytic basis conversion, emitted Float32 values and derivatives, and rational-knot time
+///     displacement.
+///     Destination playback clocks, interpolation arithmetic and quaternion normalization require separate admission.
+///     Signed source times and all one-through-four component amplitudes remain unchanged in meaning.
+/// </remarks>
 public static class SceneBSplineComponentConversion
 {
     /// <summary>The maximum derived key count for one conversion; destinations may impose a smaller aggregate budget.</summary>
@@ -15,13 +22,19 @@ public static class SceneBSplineComponentConversion
     /// <param name="curve">One through four unnormalized numeric components over a finite increasing signed source domain.</param>
     /// <param name="cancellationToken">Cancels before admission and during the constant-scratch analytic span traversal.</param>
     /// <returns>The absolute conversion error, conservative relative-error denominator and exact derived key count.</returns>
-    /// <remarks>Magnitude is at least one and uses lower bounds on absolute analytic Bezier control components,
-    /// retaining the transform scale precision convention. All widths, including four, remain numeric:
-    /// quaternion normalization and sign handling belong exclusively to the rotation conversion path.</remarks>
+    /// <remarks>
+    ///     Magnitude is at least one and uses lower bounds on absolute analytic Bezier control components,
+    ///     retaining the transform scale precision convention. All widths, including four, remain numeric:
+    ///     quaternion normalization and sign handling belong exclusively to the rotation conversion path.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">The source curve is null.</exception>
-    /// <exception cref="OperationCanceledException">Conversion is canceled; the source is unchanged and no partial output is published.</exception>
+    /// <exception cref="OperationCanceledException">
+    ///     Conversion is canceled; the source is unchanged and no partial output is
+    ///     published.
+    /// </exception>
     /// <exception cref="NotSupportedException">The key-count, Float32 value or timeline domain cannot be represented.</exception>
-    public static (double Error, double Magnitude, int KeyCount) Analyze(SceneBSplineCurve curve, CancellationToken cancellationToken = default)
+    public static (double Error, double Magnitude, int KeyCount) Analyze(SceneBSplineCurve curve,
+        CancellationToken cancellationToken = default)
     {
         var count = NumericKeyCount(curve, cancellationToken);
         var analysis = Traverse(curve, null, null, cancellationToken);
@@ -32,10 +45,15 @@ public static class SceneBSplineComponentConversion
     /// <param name="curve">One through four unchanged source components; signed times remain available to a later clock stage.</param>
     /// <param name="cancellationToken">Cancels before allocation and during construction of unpublished output.</param>
     /// <returns>Owned key times and numeric components with STEP for degree zero, LINEAR for one, and CUBICSPLINE otherwise.</returns>
-    /// <remarks>Key count and flattened value extent are checked before either output buffer is allocated.
-    /// Four-component values are never normalized or hemisphere-adjusted.</remarks>
+    /// <remarks>
+    ///     Key count and flattened value extent are checked before either output buffer is allocated.
+    ///     Four-component values are never normalized or hemisphere-adjusted.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">The source curve is null.</exception>
-    /// <exception cref="OperationCanceledException">Conversion is canceled; the source is unchanged and no partial output is published.</exception>
+    /// <exception cref="OperationCanceledException">
+    ///     Conversion is canceled; the source is unchanged and no partial output is
+    ///     published.
+    /// </exception>
     /// <exception cref="NotSupportedException">The key-count, Float32 value or timeline domain cannot be represented.</exception>
     /// <exception cref="OverflowException">The flattened derived value extent exceeds the managed array domain.</exception>
     public static (float[] Times, float[] Values, SceneInterpolation Interpolation) Lower(
@@ -82,17 +100,20 @@ public static class SceneBSplineComponentConversion
         var maximumTimeError = 0d;
         var maximumSpeed = 0d;
         var magnitude = 1d;
-        var originalInterval = Math.BitDecrement(Math.BitDecrement((double)curve.StopSeconds - curve.StartSeconds) / spans);
+        var originalInterval =
+            Math.BitDecrement(Math.BitDecrement((double)curve.StopSeconds - curve.StartSeconds) / spans);
         for (var span = 0; span < spans; span++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var start = SceneBSplineTimeline.Time(curve, span, spans);
             var end = SceneBSplineTimeline.Time(curve, span + 1, spans);
             if (!float.IsFinite(start) || !float.IsFinite(end) || end <= start)
-                throw new NotSupportedException("Spline knots collapse or overflow in Float32 seconds; no keys are deduplicated.");
+                throw new NotSupportedException(
+                    "Spline knots collapse or overflow in Float32 seconds; no keys are deduplicated.");
             if (curve.Degree == 0 && (!SceneBSplineTimeline.IsExact(curve, start, span, spans) ||
-                !SceneBSplineTimeline.IsExact(curve, end, span + 1, spans)))
-                throw new NotSupportedException("A discontinuous spline knot is not exactly representable in Float32 seconds.");
+                                      !SceneBSplineTimeline.IsExact(curve, end, span + 1, spans)))
+                throw new NotSupportedException(
+                    "A discontinuous spline knot is not exactly representable in Float32 seconds.");
             maximumTimeError = Math.Max(maximumTimeError, Math.Max(SceneBSplineTimeline.ErrorBound(curve, span, spans),
                 SceneBSplineTimeline.ErrorBound(curve, span + 1, spans)));
             SceneBSplineSegments.GetCubicBezierSpan(curve, span, points, errors, cancellationToken);
@@ -106,7 +127,9 @@ public static class SceneBSplineComponentConversion
                 var first = Number(points[component]);
                 var last = curve.Degree == 0 ? first : Number(next[lastOffset + component]);
                 var outgoing = cubic ? Derivative(points[width + component] - points[component], interval) : 0;
-                var incoming = cubic ? Derivative(points[3 * width + component] - points[2 * width + component], interval) : 0;
+                var incoming = cubic
+                    ? Derivative(points[3 * width + component] - points[2 * width + component], interval)
+                    : 0;
                 if (values is not null)
                 {
                     var stride = cubic ? width * 3 : width;
@@ -118,16 +141,23 @@ public static class SceneBSplineComponentConversion
                         values[(span + 1) * stride + component] = incoming;
                     }
                 }
+
                 if (curve.Degree == 0) continue;
                 var firstError = AddError(first, points[component], errors[component]);
                 var lastError = AddError(last, points[3 * width + component], errors[3 * width + component]);
-                var oneError = cubic ? TangentError(first, outgoing, interval, points[width + component], errors[width + component]) : 0;
-                var twoError = cubic ? TangentError(last, -incoming, interval, points[2 * width + component], errors[2 * width + component]) : 0;
+                var oneError = cubic
+                    ? TangentError(first, outgoing, interval, points[width + component], errors[width + component])
+                    : 0;
+                var twoError = cubic
+                    ? TangentError(last, -incoming, interval, points[2 * width + component],
+                        errors[2 * width + component])
+                    : 0;
                 pointErrors[component] = firstError;
                 pointErrors[width + component] = oneError;
                 pointErrors[2 * width + component] = twoError;
                 pointErrors[3 * width + component] = lastError;
             }
+
             if (curve.Degree != 0)
             {
                 for (var point = 0; point < 4; point++)
@@ -140,24 +170,36 @@ public static class SceneBSplineComponentConversion
                         magnitude = Math.Max(magnitude, LowerAbsolute(points[offset], errors[offset]));
                     }
                 }
+
                 for (var point = 0; point < 3; point++)
                 {
                     for (var component = 0; component < width; component++)
                     {
                         var offset = point * width + component;
-                        deltas[component] = Up(Up(Math.Abs(points[offset + width] - points[offset])) + Up(errors[offset] + errors[offset + width]));
+                        deltas[component] = Up(Up(Math.Abs(points[offset + width] - points[offset])) +
+                                               Up(errors[offset] + errors[offset + width]));
                     }
-                    maximumSpeed = Math.Max(maximumSpeed, UpperQuotient(UpperProduct(3, Norm(deltas[..width])), originalInterval));
+
+                    maximumSpeed = Math.Max(maximumSpeed,
+                        UpperQuotient(UpperProduct(3, Norm(deltas[..width])), originalInterval));
                 }
             }
-            if (times is not null) { times[span] = start; times[span + 1] = end; }
+
+            if (times is not null)
+            {
+                times[span] = start;
+                times[span + 1] = end;
+            }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
-        return (curve.Degree == 0 ? 0 : Up(maximumShapeError + UpperProduct(maximumSpeed, maximumTimeError)), magnitude);
+        return (curve.Degree == 0 ? 0 : Up(maximumShapeError + UpperProduct(maximumSpeed, maximumTimeError)),
+            magnitude);
     }
 
     /// <summary>Bounds a reconstructed cubic control including arithmetic used to assess the exact emitted derivative.</summary>
-    private static double TangentError(float endpoint, float tangent, double interval, double original, double sourceError)
+    private static double TangentError(float endpoint, float tangent, double interval, double original,
+        double sourceError)
     {
         var product = interval * tangent;
         var offset = product / 3;
@@ -168,7 +210,10 @@ public static class SceneBSplineComponentConversion
     }
 
     /// <summary>Bounds the absolute difference from one enclosed source control, rounding each error operation upward.</summary>
-    private static double AddError(double output, double source, double sourceError) => Up(Up(Math.Abs(output - source)) + sourceError);
+    private static double AddError(double output, double source, double sourceError)
+    {
+        return Up(Up(Math.Abs(output - source)) + sourceError);
+    }
 
     /// <summary>Bounds a component-error vector's Euclidean norm without squaring subnormal magnitudes to zero.</summary>
     /// <param name="components">Finite nonnegative component bounds.</param>
@@ -186,10 +231,14 @@ public static class SceneBSplineComponentConversion
             var ratio = UpperQuotient(component, scale);
             squared = Up(squared + UpperProduct(ratio, ratio));
         }
+
         return UpperProduct(scale, Up(Math.Sqrt(squared)));
     }
 
-    /// <summary>Bounds the absolute magnitude of an exact source component from below for conservative relative-error division.</summary>
+    /// <summary>
+    ///     Bounds the absolute magnitude of an exact source component from below for conservative relative-error
+    ///     division.
+    /// </summary>
     /// <param name="center">The extracted finite component center.</param>
     /// <param name="error">Its conservative nonnegative absolute error.</param>
     /// <returns>A nonnegative lower bound; uncertain sign yields zero.</returns>
@@ -221,7 +270,8 @@ public static class SceneBSplineComponentConversion
     private static float Number(double value)
     {
         var result = (float)value;
-        if (!float.IsFinite(result)) throw new NotSupportedException("A spline value cannot be represented as a finite Float32 key.");
+        if (!float.IsFinite(result))
+            throw new NotSupportedException("A spline value cannot be represented as a finite Float32 key.");
         return result;
     }
 
@@ -231,7 +281,8 @@ public static class SceneBSplineComponentConversion
         var value = 3 * difference / interval;
         var result = Number(value);
 #pragma warning disable S1244 // These are exact representational-zero predicates, not approximate equality comparisons.
-        if (value != 0 && result == 0) throw new NotSupportedException("A spline derivative underflows Float32 seconds.");
+        if (value != 0 && result == 0)
+            throw new NotSupportedException("A spline derivative underflows Float32 seconds.");
 #pragma warning restore S1244
         return result;
     }
@@ -242,5 +293,8 @@ public static class SceneBSplineComponentConversion
 #pragma warning restore S1244
 
     /// <summary>Bounds one binary64 arithmetic rounding by the larger adjacent spacing.</summary>
-    private static double Ulp(double value) => Math.Max(Math.Abs(Math.BitIncrement(value) - value), Math.Abs(value - Math.BitDecrement(value)));
+    private static double Ulp(double value)
+    {
+        return Math.Max(Math.Abs(Math.BitIncrement(value) - value), Math.Abs(value - Math.BitDecrement(value)));
+    }
 }

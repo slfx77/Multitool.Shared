@@ -1,6 +1,6 @@
+using SixLabors.ImageSharp;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Images;
-using SixLabors.ImageSharp;
 
 namespace Slfx77.Multitool.Media.Models.Import;
 
@@ -15,15 +15,18 @@ internal static class GlbImageReader
         {
             context.Check();
             var content = image.Content;
-            var metadata = GlbJson.Metadata(GlbJson.At(context.Root, "images", image.LogicalIndex), image.LogicalIndex, context);
+            var metadata = GlbJson.Metadata(GlbJson.At(context.Root, "images", image.LogicalIndex), image.LogicalIndex,
+                context);
             if (content.IsDds)
             {
                 result.Add(DdsSceneImageDecoder.Decode(content.Content, image.Name ?? "", metadata,
                     context.Limits.MaximumImagePixels, context.Budget.Add, context.CancellationToken));
                 continue;
             }
+
             if (!content.IsPng && !content.IsJpg)
-                throw new NotSupportedException("Only embedded PNG, JPEG and supported two-dimensional DDS glTF images are currently represented.");
+                throw new NotSupportedException(
+                    "Only embedded PNG, JPEG and supported two-dimensional DDS glTF images are currently represented.");
             var info = Image.Identify(content.Content.Span);
             var pixels = checked((long)info.Width * info.Height);
             if (pixels <= 0 || pixels > context.Limits.MaximumImagePixels)
@@ -37,6 +40,7 @@ internal static class GlbImageReader
             context.Check();
             result.Add(new SceneImage(image.Name ?? "", encoded, metadata));
         }
+
         return result;
     }
 }

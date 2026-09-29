@@ -37,11 +37,12 @@ public sealed class ShaderBytecodePackTests
         Assert.Equal(expected, ShaderBytecodePack.ComputeFingerprint(sources, keys, Contract));
         Assert.Equal(expected, ShaderBytecodePack.ComputeFingerprint(sources.Reverse(), keys.Reverse(), Contract));
         Assert.False(expected.SequenceEqual(ShaderBytecodePack.ComputeFingerprint(
-            [sources[0], new(sources[1].Key, sources[1].Value + "\n")], keys, Contract)));
+            [sources[0], new KeyValuePair<string, string>(sources[1].Key, sources[1].Value + "\n")], keys, Contract)));
         Assert.False(expected.SequenceEqual(ShaderBytecodePack.ComputeFingerprint(
-            [new("renamed.hlsli", sources[0].Value), sources[1]], keys, Contract)));
+            [new KeyValuePair<string, string>("renamed.hlsli", sources[0].Value), sources[1]], keys, Contract)));
         Assert.False(expected.SequenceEqual(ShaderBytecodePack.ComputeFingerprint(sources, [FirstKey], Contract)));
-        Assert.False(expected.SequenceEqual(ShaderBytecodePack.ComputeFingerprint(sources, keys, Contract + "-changed")));
+        Assert.False(
+            expected.SequenceEqual(ShaderBytecodePack.ComputeFingerprint(sources, keys, Contract + "-changed")));
     }
 
     /// <summary>Reads frozen donor records and owns their payloads independently of the caller's borrowed input.</summary>
@@ -92,7 +93,10 @@ public sealed class ShaderBytecodePackTests
         Assert.Equal(173, outputBuffer.ToArray().Length);
     }
 
-    /// <summary>Rejects every truncated prefix, including short reads inside keys, payloads and digests, without taking the stream.</summary>
+    /// <summary>
+    ///     Rejects every truncated prefix, including short reads inside keys, payloads and digests, without taking the
+    ///     stream.
+    /// </summary>
     [Fact]
     public void EveryTruncatedPrefixFailsClosedOnForwardOnlyInput()
     {
@@ -133,7 +137,8 @@ public sealed class ShaderBytecodePackTests
             case "count": BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(44), 4097); break;
             case "key-length": BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(48), 16 * 1024 + 1); break;
             case "utf8": bytes[52] = 0xFF; break;
-            case "bytecode-length": BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(66), 64 * 1024 * 1024 + 1); break;
+            case "bytecode-length":
+                BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(66), 64 * 1024 * 1024 + 1); break;
             case "dxbc": bytes[70] ^= 1; break;
             case "payload": bytes[74] ^= 1; break;
             case "digest": bytes[78] ^= 1; break;
@@ -142,6 +147,7 @@ public sealed class ShaderBytecodePackTests
             case "trailing": bytes = [.. bytes, 0]; break;
             default: throw new ArgumentOutOfRangeException(nameof(field));
         }
+
         using var input = new ForwardOnlyStream(bytes);
         Assert.Throws<InvalidDataException>(() => ShaderBytecodePack.Read(input,
             Convert.FromHexString(FingerprintHex), [FirstKey, SecondKey]));
@@ -152,13 +158,15 @@ public sealed class ShaderBytecodePackTests
     [Fact]
     public void InventoryAndExpectedFingerprintMustMatchExactly()
     {
-        foreach (var keys in new string[][] { [FirstKey], [FirstKey, "other|main|vs_5_1|"], [FirstKey, SecondKey, "extra"] })
+        foreach (var keys in new string[][]
+                     { [FirstKey], [FirstKey, "other|main|vs_5_1|"], [FirstKey, SecondKey, "extra"] })
         {
             using var input = new MemoryStream(Convert.FromHexString(PackHex));
             Assert.Throws<InvalidDataException>(() => ShaderBytecodePack.Read(input,
                 Convert.FromHexString(FingerprintHex), keys));
             Assert.True(input.CanRead);
         }
+
         using var duplicate = new MemoryStream(Convert.FromHexString(PackHex));
         Assert.Throws<ArgumentException>(() => ShaderBytecodePack.Read(duplicate,
             Convert.FromHexString(FingerprintHex), [FirstKey, FirstKey]));
@@ -179,5 +187,4 @@ public sealed class ShaderBytecodePackTests
             Convert.FromHexString(FingerprintHex), new Dictionary<string, byte[]> { [FirstKey] = [0, 1, 2, 3] }));
         Assert.True(output.CanWrite);
     }
-
 }

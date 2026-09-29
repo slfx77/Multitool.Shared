@@ -20,6 +20,7 @@ public sealed class SceneGltfBuilderTests
     private static readonly float[] HalfWeights = [0.5f, 0];
     private static readonly float[] QuarterWeights = [0.25f, 0];
     private static readonly float[] TwoKeyTimes = [0, 1];
+
     /// <summary>Exercises primitive metadata with the same reflection-disabled JSON setting used by portable applications.</summary>
     [Fact]
     public void SceneMetadataSerializationWorksWithoutReflection()
@@ -54,7 +55,8 @@ public sealed class SceneGltfBuilderTests
         Assert.Equal(4, restored.LogicalNodes.Count);
         Assert.Equal(2, restored.LogicalMeshes.Count);
         Assert.Same(restored.LogicalNodes[1], restored.LogicalNodes[0].VisualParent);
-        Assert.Equal(ExpectedChildren, restored.LogicalNodes[1].VisualChildren.Select(static node => node.LogicalIndex));
+        Assert.Equal(ExpectedChildren,
+            restored.LogicalNodes[1].VisualChildren.Select(static node => node.LogicalIndex));
         Assert.Same(restored.LogicalMeshes[0], restored.LogicalNodes[0].Mesh);
         Assert.Same(restored.LogicalMeshes[0], restored.LogicalNodes[2].Mesh);
         Assert.Same(restored.LogicalMeshes[1], restored.LogicalNodes[3].Mesh);
@@ -108,7 +110,8 @@ public sealed class SceneGltfBuilderTests
         Assert.Equal(AlphaMode.BLEND, restored.LogicalMaterials[1].Alpha);
         Assert.True(restored.LogicalMaterials[0].DoubleSided);
         Assert.Equal("additive-original", restored.LogicalMaterials[1].Extras!["nativePolicy"]!.GetValue<string>());
-        Assert.NotNull(JsonNode.Parse(restored.GetJsonPreview())!["materials"]![0]!["extensions"]!["KHR_materials_unlit"]);
+        Assert.NotNull(
+            JsonNode.Parse(restored.GetJsonPreview())!["materials"]![0]!["extensions"]!["KHR_materials_unlit"]);
     }
 
     /// <summary>Duplicate names cannot redirect animation; every explicitly addressed instance keeps its timing.</summary>
@@ -143,7 +146,10 @@ public sealed class SceneGltfBuilderTests
         weights[23] = 1;
         var source = new ModelDocument("fixture", "many", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [primitive])],
-            animations: [new SceneAnimation("step", [new SceneMorphTrack(0, 12, [0, 1], weights, SceneInterpolation.Step)])]);
+            animations:
+            [
+                new SceneAnimation("step", [new SceneMorphTrack(0, 12, [0, 1], weights, SceneInterpolation.Step)])
+            ]);
         var restored = RoundTrip(source);
         var sampler = restored.LogicalAnimations[0].FindMorphChannel(restored.LogicalNodes[0]).GetMorphSampler();
         Assert.Equal(12, restored.LogicalMeshes[0].Primitives[0].MorphTargetsCount);
@@ -180,7 +186,8 @@ public sealed class SceneGltfBuilderTests
         image.CopyContent()[0] = 0;
         nodes.Clear();
         var restored = RoundTrip(scene);
-        Assert.Equal(Vector3.Zero, restored.LogicalMeshes[0].Primitives[0].GetVertexAccessor("POSITION").AsVector3Array()[0]);
+        Assert.Equal(Vector3.Zero,
+            restored.LogicalMeshes[0].Primitives[0].GetVertexAccessor("POSITION").AsVector3Array()[0]);
         Assert.Equal(new uint[] { 0, 1, 2 }, restored.LogicalMeshes[0].Primitives[0].GetIndices());
         Assert.Equal(Png(), restored.LogicalImages[0].Content.Content.ToArray());
         Assert.Equal(TwoKeyTimes, restored.LogicalAnimations[0].FindMorphChannel(restored.LogicalNodes[0])
@@ -198,15 +205,20 @@ public sealed class SceneGltfBuilderTests
     {
         SceneNode[] nodes = fault switch
         {
-            "cycle" => [new("a", Matrix4x4.Identity, [1]), new("b", Matrix4x4.Identity, [0])],
-            "duplicate-parent" => [new("a", Matrix4x4.Identity, [2]), new("b", Matrix4x4.Identity, [2]), new("c", Matrix4x4.Identity)],
-            "root-is-child" => [new("a", Matrix4x4.Identity, [1]), new("b", Matrix4x4.Identity)],
-            "bad-mesh" => [new("a", Matrix4x4.Identity, meshIndex: 7)],
-            _ => [new("a", Matrix4x4.CreateTranslation(float.NaN, 0, 0))]
+            "cycle" => [new SceneNode("a", Matrix4x4.Identity, [1]), new SceneNode("b", Matrix4x4.Identity, [0])],
+            "duplicate-parent" =>
+            [
+                new SceneNode("a", Matrix4x4.Identity, [2]), new SceneNode("b", Matrix4x4.Identity, [2]),
+                new SceneNode("c", Matrix4x4.Identity)
+            ],
+            "root-is-child" => [new SceneNode("a", Matrix4x4.Identity, [1]), new SceneNode("b", Matrix4x4.Identity)],
+            "bad-mesh" => [new SceneNode("a", Matrix4x4.Identity, meshIndex: 7)],
+            _ => [new SceneNode("a", Matrix4x4.CreateTranslation(float.NaN, 0, 0))]
         };
         var roots = fault == "root-is-child" ? new[] { 1 } : Array.Empty<int>();
         var scene = new ModelDocument("fixture", "bad", [new SceneDefinition("scene", roots)], nodes, []);
-        Assert.Throws<InvalidDataException>(() => SceneGltfBuilder.Build(scene, GltfExportIntent.Viewer, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneGltfBuilder.Build(scene, GltfExportIntent.Viewer, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Malformed key domains fail instead of dropping keys or inventing interpolation.</summary>
@@ -227,7 +239,8 @@ public sealed class SceneGltfBuilderTests
         var track = new SceneMorphTrack(0, targetCount, times, weights, interpolation);
         var scene = new ModelDocument("fixture", "bad", fixture.Scenes, fixture.Nodes, fixture.Meshes,
             fixture.Materials, fixture.Images, fixture.Samplers, [new SceneAnimation("bad", [track])]);
-        Assert.Throws<InvalidDataException>(() => SceneGltfBuilder.Build(scene, GltfExportIntent.Viewer, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneGltfBuilder.Build(scene, GltfExportIntent.Viewer, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Refuses metadata collisions and does not mutate caller-owned metadata when building.</summary>
@@ -237,10 +250,12 @@ public sealed class SceneGltfBuilderTests
         var fixture = CreateFixture();
         var collision = new ModelDocument("fixture", "collision", fixture.Scenes, fixture.Nodes, fixture.Meshes,
             fixture.Materials, fixture.Images, fixture.Samplers, extrasJson: "{\"multitoolSceneSource\":42}");
-        Assert.Throws<InvalidDataException>(() => SceneGltfBuilder.Build(collision, GltfExportIntent.Viewer, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneGltfBuilder.Build(collision, GltfExportIntent.Viewer, TestContext.Current.CancellationToken));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => SceneGltfBuilder.Build(fixture, GltfExportIntent.Viewer, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            SceneGltfBuilder.Build(fixture, GltfExportIntent.Viewer, cancellation.Token));
         Assert.Equal("{\"nativeDocument\":17}", fixture.ExtrasJson);
     }
 
@@ -256,7 +271,8 @@ public sealed class SceneGltfBuilderTests
     public void InvalidGeometryCannotBeDroppedOrClamped(string fault)
     {
         var vertices = Vertices();
-        if (fault == "non-finite-position") vertices[0] = vertices[0] with { Position = new Vector3(float.PositiveInfinity) };
+        if (fault == "non-finite-position")
+            vertices[0] = vertices[0] with { Position = new Vector3(float.PositiveInfinity) };
         if (fault == "zero-normal") vertices[0] = vertices[0] with { Normal = Vector3.Zero };
         if (fault == "scaled-normal") vertices[0] = vertices[0] with { Normal = Vector3.UnitZ * 2 };
         int[] indices = fault switch
@@ -270,7 +286,8 @@ public sealed class SceneGltfBuilderTests
             morphTargets: targets);
         var scene = new ModelDocument("fixture", "bad", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [primitive])]);
-        Assert.Throws<InvalidDataException>(() => SceneGltfBuilder.Build(scene, GltfExportIntent.Viewer, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneGltfBuilder.Build(scene, GltfExportIntent.Viewer, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Promotes the reserved unsigned-short maximum even when the vertex domain fits in sixteen bits.</summary>
@@ -279,7 +296,8 @@ public sealed class SceneGltfBuilderTests
     [InlineData(65535, EncodingType.UNSIGNED_INT)]
     public void IndexEncodingReservesPrimitiveRestartValues(int maximumIndex, EncodingType expectedEncoding)
     {
-        var vertices = Enumerable.Repeat(new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero), 65536).ToArray();
+        var vertices = Enumerable.Repeat(new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero), 65536)
+            .ToArray();
         vertices[1] = vertices[1] with { Position = Vector3.UnitX };
         vertices[maximumIndex] = vertices[maximumIndex] with { Position = Vector3.UnitY };
         var primitive = new ScenePrimitive("boundary", vertices, [0, 1, maximumIndex]);
@@ -299,17 +317,23 @@ public sealed class SceneGltfBuilderTests
     }
 
     /// <summary>Creates distinct coincident vertices whose source identities affect both color and deformation.</summary>
-    private static SceneVertex[] Vertices() =>
-    [
-        new(Vector3.Zero, Vector3.UnitZ, new Vector4(0.12345f, 0.2f, 0.3f, 1), Vector2.Zero),
-        new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-        new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY),
-        new(Vector3.Zero, Vector3.UnitZ, new Vector4(0.9f, 0.8f, 0.7f, 1), new Vector2(0.5f))
-    ];
+    private static SceneVertex[] Vertices()
+    {
+        return
+        [
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, new Vector4(0.12345f, 0.2f, 0.3f, 1), Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY),
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, new Vector4(0.9f, 0.8f, 0.7f, 1), new Vector2(0.5f))
+        ];
+    }
 
     /// <summary>Returns independently encoded one-pixel PNG bytes whose exact payload must survive export.</summary>
-    private static byte[] Png() => Convert.FromBase64String(
-        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==");
+    private static byte[] Png()
+    {
+        return Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==");
+    }
 
     /// <summary>Assembles a fixture with explicit expected identities, sampling and independent animation timing.</summary>
     private static ModelDocument CreateFixture()
@@ -322,24 +346,38 @@ public sealed class SceneGltfBuilderTests
         var first = new ScenePrimitive("draw", Vertices(), [0, 1, 2, 3, 2, 1], 0,
             SceneColorEncoding.UnsignedShortNormalized, targets, "{\"nativePrimitive\":9}");
         var second = new ScenePrimitive("draw", Vertices(), [0, 2, 1, 3, 1, 2], 1, morphTargets: targets);
-        var parent = Matrix4x4.CreateScale(2) * Matrix4x4.CreateRotationZ(MathF.PI / 2) * Matrix4x4.CreateTranslation(10, 0, 0);
+        var parent = Matrix4x4.CreateScale(2) * Matrix4x4.CreateRotationZ(MathF.PI / 2) *
+                     Matrix4x4.CreateTranslation(10, 0, 0);
         return new ModelDocument("fixture", "same",
             [new SceneDefinition("first", [1, 3]), new SceneDefinition("second", [1])],
-            [new SceneNode("same", Matrix4x4.CreateTranslation(1, 0, 0), meshIndex: 0, extrasJson: "{\"nativeNode\":\"kept\"}"),
-             new SceneNode("parent", parent, [0, 2]),
-             new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
-             new SceneNode("same", Matrix4x4.Identity, meshIndex: 1)],
+            [
+                new SceneNode("same", Matrix4x4.CreateTranslation(1, 0, 0), meshIndex: 0,
+                    extrasJson: "{\"nativeNode\":\"kept\"}"),
+                new SceneNode("parent", parent, [0, 2]),
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 1)
+            ],
             [new SceneMesh("same", [first]), new SceneMesh("same", [second])],
-            [new SceneMaterial("same", Vector4.One, new SceneTextureBinding(0, 0), SceneAlphaMode.Mask, 0.4f, true),
-             new SceneMaterial("same", new Vector4(0.5f), new SceneTextureBinding(0, 1), SceneAlphaMode.Blend,
-                 extrasJson: "{\"nativePolicy\":\"additive-original\"}")],
+            [
+                new SceneMaterial("same", Vector4.One, new SceneTextureBinding(0, 0), SceneAlphaMode.Mask, 0.4f, true),
+                new SceneMaterial("same", new Vector4(0.5f), new SceneTextureBinding(0, 1), SceneAlphaMode.Blend,
+                    extrasJson: "{\"nativePolicy\":\"additive-original\"}")
+            ],
             [new SceneImage("same", Png())],
-            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, SceneTextureFilter.Nearest, SceneTextureFilter.Nearest),
-             new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge, SceneTextureFilter.Linear, SceneTextureFilter.Linear)],
-            [new SceneAnimation("move",
-                [new SceneMorphTrack(0, 2, [0, 1, 2], [0, 0, 1, 0, 0, 1]),
-                 new SceneMorphTrack(2, 2, [0, 2, 4], [0, 0, 1, 0, 0, 1]),
-                 new SceneMorphTrack(3, 2, [0, 10, 20], [0, 0, 1, 0, 0, 1])])],
+            [
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, SceneTextureFilter.Nearest,
+                    SceneTextureFilter.Nearest),
+                new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge, SceneTextureFilter.Linear,
+                    SceneTextureFilter.Linear)
+            ],
+            [
+                new SceneAnimation("move",
+                [
+                    new SceneMorphTrack(0, 2, [0, 1, 2], [0, 0, 1, 0, 0, 1]),
+                    new SceneMorphTrack(2, 2, [0, 2, 4], [0, 0, 1, 0, 0, 1]),
+                    new SceneMorphTrack(3, 2, [0, 10, 20], [0, 0, 1, 0, 0, 1])
+                ])
+            ],
             sourceIdentity: "fixture:exact-record", extrasJson: "{\"nativeDocument\":17}");
     }
 }

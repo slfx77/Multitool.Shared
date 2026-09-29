@@ -1,23 +1,30 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Converts independent XYZ scalar axes to continuously certified glTF quaternion keys.</summary>
-/// <remarks>Adaptive polynomial subdivision retains complete angle windings. Acceptance combines a
-/// quaternion curvature theorem, the existing quaternion chord/slerp certificate, source arithmetic and
-/// rounded key-time displacement. STEP discontinuities retain their exact source knots; mixed varying
-/// STEP and continuous axes are refused because one glTF sampler cannot express both policies.</remarks>
+/// <remarks>
+///     Adaptive polynomial subdivision retains complete angle windings. Acceptance combines a
+///     quaternion curvature theorem, the existing quaternion chord/slerp certificate, source arithmetic and
+///     rounded key-time displacement. STEP discontinuities retain their exact source knots; mixed varying
+///     STEP and continuous axes are refused because one glTF sampler cannot express both policies.
+/// </remarks>
 internal static class ModelGltfEulerRotation
 {
     /// <summary>The output and clock-expansion key cap shared with existing adaptive quaternion conversion.</summary>
     internal const int MaximumKeys = ModelGltfQuaternionSpline.MaximumKeys;
+
     private const int MaximumDepth = 32;
     private const int MaximumCertificateNodes = 4_194_304;
     private static readonly double AllowedRadians = Math.BitDecrement(Math.BitDecrement(Math.PI) / 3600);
 
-    /// <summary>Counts continuously certified output keys while retaining only bounded numeric preparation and recursion scratch.</summary>
+    /// <summary>
+    ///     Counts continuously certified output keys while retaining only bounded numeric preparation and recursion
+    ///     scratch.
+    /// </summary>
     /// <param name="track">The immutable XYZ axes and source identity; clocks are applied in a subsequent shared stage.</param>
     /// <param name="token">Cancels numeric preparation, every certificate node and counting.</param>
     /// <returns>The admitted key count and at most 0.05-degree source-time error, or a concrete refusal.</returns>
@@ -27,11 +34,20 @@ internal static class ModelGltfEulerRotation
         {
             var prepared = ModelGltfEulerPreparation.Create(track, token);
             var output = Traverse(prepared, null, null, token);
-            return new(true, output.Count, output.MaximumErrorRadians, null);
+            return new ModelGltfQuaternionSplineAnalysis(true, output.Count, output.MaximumErrorRadians, null);
         }
-        catch (NotSupportedException exception) { return new(false, 0, 0, exception.Message); }
-        catch (ArithmeticException exception) { return new(false, 0, 0, exception.Message); }
-        catch (InvalidDataException exception) { return new(false, 0, 0, exception.Message); }
+        catch (NotSupportedException exception)
+        {
+            return new ModelGltfQuaternionSplineAnalysis(false, 0, 0, exception.Message);
+        }
+        catch (ArithmeticException exception)
+        {
+            return new ModelGltfQuaternionSplineAnalysis(false, 0, 0, exception.Message);
+        }
+        catch (InvalidDataException exception)
+        {
+            return new ModelGltfQuaternionSplineAnalysis(false, 0, 0, exception.Message);
+        }
     }
 
     /// <summary>Emits exactly the keys admitted by the same deterministic continuous traversal.</summary>
@@ -50,7 +66,10 @@ internal static class ModelGltfEulerRotation
         var emitted = Traverse(prepared, times, values, token);
         if (analysis.Count != emitted.Count)
             throw new InvalidDataException("Euler admission and emission produced different output key counts.");
-        return (prepared.Curve.Interpolation == SceneInterpolation.Step ? SceneInterpolation.Step : SceneInterpolation.Linear,
+        return (
+            prepared.Curve.Interpolation == SceneInterpolation.Step
+                ? SceneInterpolation.Step
+                : SceneInterpolation.Linear,
             times, values);
     }
 
@@ -65,7 +84,8 @@ internal static class ModelGltfEulerRotation
     {
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(prepared.SourceErrorRadians) || prepared.SourceErrorRadians >= AllowedRadians)
-            throw new NotSupportedException("Euler source conversion and runtime arithmetic exhaust the 0.05-degree stage allowance.");
+            throw new NotSupportedException(
+                "Euler source conversion and runtime arithmetic exhaust the 0.05-degree stage allowance.");
         var output = new ModelGltfQuaternionSplineOutput(times, values);
         var curve = prepared.Curve;
         if (curve.Interpolation == SceneInterpolation.Step)
@@ -73,11 +93,15 @@ internal static class ModelGltfEulerRotation
             for (var key = 0; key < curve.Times.Count; key++)
             {
                 token.ThrowIfCancellationRequested();
-                output.Add(curve.Times[key], ModelGltfEulerMath.Held(curve.Values[key * 3], curve.Values[key * 3 + 1], curve.Values[key * 3 + 2]));
+                output.Add(curve.Times[key],
+                    ModelGltfEulerMath.Held(curve.Values[key * 3], curve.Values[key * 3 + 1],
+                        curve.Values[key * 3 + 2]));
             }
+
             output.MaximumErrorRadians = prepared.SourceErrorRadians;
             return output;
         }
+
         Span<Bound> controls = stackalloc Bound[12];
         Span<Bound> quaternion = stackalloc Bound[4];
         var maximumSpeed = 0d;
@@ -88,6 +112,7 @@ internal static class ModelGltfEulerRotation
             maximumSpeed = Math.Max(maximumSpeed, ModelGltfEulerMath.Speed(controls,
                 Bound.Exact(curve.Times[span + 1]) - Bound.Exact(curve.Times[span])));
         }
+
         if (!double.IsFinite(maximumSpeed))
             throw new NotSupportedException("Euler rotation has no finite source angular-speed bound.");
         var certificateNodes = 0;
@@ -100,9 +125,11 @@ internal static class ModelGltfEulerRotation
                 ModelGltfEulerMath.Quaternion(controls[..3], quaternion);
                 output.Add(curve.Times[0], ModelGltfQuaternionSpline.RoundQuaternion(quaternion));
             }
+
             EmitSpan(controls, Bound.Exact(curve.Times[span]), Bound.Exact(curve.Times[span + 1]),
                 maximumSpeed, prepared.SourceErrorRadians, 0, output, ref certificateNodes, token);
         }
+
         return output;
     }
 
@@ -117,7 +144,8 @@ internal static class ModelGltfEulerRotation
     /// <param name="certificateNodes">Aggregate bounded proof work.</param>
     /// <param name="token">Cancels each proof node before any output publication.</param>
     private static void EmitSpan(ReadOnlySpan<Bound> controls, Bound start, Bound stop, double maximumSpeed,
-        double sourceError, int depth, ModelGltfQuaternionSplineOutput output, ref int certificateNodes, CancellationToken token)
+        double sourceError, int depth, ModelGltfQuaternionSplineOutput output, ref int certificateNodes,
+        CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (++certificateNodes > MaximumCertificateNodes)
@@ -133,19 +161,21 @@ internal static class ModelGltfEulerRotation
             chord[4 + component] = (Bound.Exact(2) * chord[component] + chord[12 + component]) / Bound.Exact(3);
             chord[8 + component] = (chord[component] + Bound.Exact(2) * chord[12 + component]) / Bound.Exact(3);
         }
+
         var endpoint = ModelGltfQuaternionSpline.RoundQuaternion(chord.Slice(12, 4));
         var curvature = ModelGltfEulerMath.CurvatureError(controls);
         var geometry = ModelGltfQuaternionSpline.GeometryError(chord, output.LastValue, endpoint, 1e-12);
         var displacement = Math.Max((Bound.Exact(output.LastTime) - start).Magnitude(),
             (Bound.Exact(roundedStop) - stop).Magnitude());
         var total = Bound.Exact(sourceError) + Bound.Exact(curvature) + Bound.Exact(geometry) +
-            Bound.Exact(maximumSpeed) * Bound.Exact(displacement);
+                    Bound.Exact(maximumSpeed) * Bound.Exact(displacement);
         if (double.IsFinite(total.High) && total.High <= AllowedRadians)
         {
             output.MaximumErrorRadians = Math.Max(output.MaximumErrorRadians, total.High);
             output.Add(roundedStop, endpoint);
             return;
         }
+
         if (depth >= MaximumDepth)
             throw new NotSupportedException("Euler conversion cannot certify 0.05 degrees within 32 subdivisions.");
         Span<Bound> left = stackalloc Bound[12];

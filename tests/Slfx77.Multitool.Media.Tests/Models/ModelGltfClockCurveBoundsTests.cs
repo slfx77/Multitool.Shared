@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: 0BSD
-using Xunit;
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
+using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
@@ -45,6 +46,7 @@ public sealed class ModelGltfClockCurveBoundsTests
             var change = Math.Abs(4 * second * (1 - second) - 4 * first * (1 - first));
             Assert.True(change <= result.AbsoluteComponentError);
         }
+
         Assert.InRange(result.AbsoluteComponentError, 0.04, 0.040001);
     }
 
@@ -75,8 +77,10 @@ public sealed class ModelGltfClockCurveBoundsTests
         var omega = Math.Acos(w);
         var first = 0.4;
         var second = first + perturbation / duration;
-        var firstAngle = 2 * Math.Atan2(z * Math.Sin(first * omega), Math.Sin((1 - first) * omega) + w * Math.Sin(first * omega));
-        var secondAngle = 2 * Math.Atan2(z * Math.Sin(second * omega), Math.Sin((1 - second) * omega) + w * Math.Sin(second * omega));
+        var firstAngle = 2 * Math.Atan2(z * Math.Sin(first * omega),
+            Math.Sin((1 - first) * omega) + w * Math.Sin(first * omega));
+        var secondAngle = 2 * Math.Atan2(z * Math.Sin(second * omega),
+            Math.Sin((1 - second) * omega) + w * Math.Sin(second * omega));
         var observed = Math.Abs(secondAngle - firstAngle) * 180 / Math.PI;
 
         Assert.InRange(observed, 0.00005, 0.00006);
@@ -107,10 +111,13 @@ public sealed class ModelGltfClockCurveBoundsTests
         for (var index = 0; index < 100; index++)
         {
             var time = index / 100d;
-            var first = 2 * Math.Atan2(secondLength * Math.Sin(time * Math.PI / 2), firstLength * Math.Cos(time * Math.PI / 2));
-            var second = 2 * Math.Atan2(secondLength * Math.Sin((time + delta) * Math.PI / 2), firstLength * Math.Cos((time + delta) * Math.PI / 2));
+            var first = 2 * Math.Atan2(secondLength * Math.Sin(time * Math.PI / 2),
+                firstLength * Math.Cos(time * Math.PI / 2));
+            var second = 2 * Math.Atan2(secondLength * Math.Sin((time + delta) * Math.PI / 2),
+                firstLength * Math.Cos((time + delta) * Math.PI / 2));
             Assert.True(Math.Abs(second - first) * 180 / Math.PI <= result.AngularErrorDegrees);
         }
+
         Assert.InRange(result.AngularErrorDegrees, 0, 0.1);
     }
 
@@ -119,8 +126,11 @@ public sealed class ModelGltfClockCurveBoundsTests
     public void CubicRotationConditioningUsesReachedInterval()
     {
         // With zero tangents and opposite endpoint signs, the raw cubic passes through zero halfway.
-        float[] values = [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
-                          0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0];
+        float[] values =
+        [
+            0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0
+        ];
         var bounds = new ModelGltfClockCurveBounds([0, 1], values, 4, SceneInterpolation.CubicSpline, true,
             TestContext.Current.CancellationToken);
         Assert.True(double.IsPositiveInfinity(bounds.Error(0, 1, 0.00001,

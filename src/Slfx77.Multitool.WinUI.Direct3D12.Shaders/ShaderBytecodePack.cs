@@ -6,9 +6,11 @@ using System.Text;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 
 /// <summary>A deterministic, fingerprinted inventory of owned DXBC bytecode.</summary>
-/// <remarks>The binary format and fingerprint domain retain compatibility with BMTDXBC1 format 1.
-/// The caller supplies source identities, compiler policy and the required permutation inventory;
-/// this type does not discover application resources, compile shaders or publish files.</remarks>
+/// <remarks>
+///     The binary format and fingerprint domain retain compatibility with BMTDXBC1 format 1.
+///     The caller supplies source identities, compiler policy and the required permutation inventory;
+///     this type does not discover application resources, compile shaders or publish files.
+/// </remarks>
 public sealed class ShaderBytecodePack
 {
     private const int FormatVersion = 1;
@@ -57,9 +59,11 @@ public sealed class ShaderBytecodePack
     /// <param name="permutationKeys">Exact compiler permutation keys.</param>
     /// <param name="compilerContract">Caller-defined compiler version, flags and API contract.</param>
     /// <returns>A newly allocated 32-byte fingerprint.</returns>
-    /// <remarks>Sources and keys are sorted ordinally before hashing. The historical Bethesda domain
-    /// string is intentional: changing it would invalidate existing compatible packs. Names, source text,
-    /// keys and the compiler contract are encoded as strict UTF-8 with little-endian byte-length prefixes.</remarks>
+    /// <remarks>
+    ///     Sources and keys are sorted ordinally before hashing. The historical Bethesda domain
+    ///     string is intentional: changing it would invalidate existing compatible packs. Names, source text,
+    ///     keys and the compiler contract are encoded as strict UTF-8 with little-endian byte-length prefixes.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">An input sequence, source name/text or permutation key is null.</exception>
     /// <exception cref="ArgumentException">The compiler contract is null, empty or whitespace.</exception>
     /// <exception cref="EncoderFallbackException">Text contains invalid UTF-16.</exception>
@@ -96,10 +100,12 @@ public sealed class ShaderBytecodePack
     /// <param name="output">Writable destination, which need not support seeking.</param>
     /// <param name="fingerprint">Exact 32-byte source, inventory and compiler fingerprint.</param>
     /// <param name="entries">Caller-owned DXBC arrays, serialized in ordinal key order without mutation.</param>
-    /// <remarks>Limits are 4096 entries, 16 KiB per UTF-8 key, 64 MiB per bytecode entry and 512 MiB
-    /// of combined key/bytecode payload. The DXBC signature and an entry digest protect the container;
-    /// they do not validate shader execution. Failure may leave partial output; atomic publication belongs
-    /// to the caller. Input arrays and inventory must remain stable until this method returns.</remarks>
+    /// <remarks>
+    ///     Limits are 4096 entries, 16 KiB per UTF-8 key, 64 MiB per bytecode entry and 512 MiB
+    ///     of combined key/bytecode payload. The DXBC signature and an entry digest protect the container;
+    ///     they do not validate shader execution. Failure may leave partial output; atomic publication belongs
+    ///     to the caller. Input arrays and inventory must remain stable until this method returns.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">A required argument or bytecode array is null.</exception>
     /// <exception cref="ArgumentException">The fingerprint has the wrong length or a key is blank.</exception>
     /// <exception cref="InvalidDataException">An entry or the pack exceeds a limit, or bytecode lacks the DXBC signature.</exception>
@@ -162,9 +168,11 @@ public sealed class ShaderBytecodePack
     /// <param name="expectedFingerprint">Exact 32-byte fingerprint computed by the caller.</param>
     /// <param name="expectedKeys">Complete expected inventory, without blank or duplicate keys.</param>
     /// <returns>A pack owning copies of the validated bytecode, independent of the input stream.</returns>
-    /// <remarks>Consumes through the end of the stream and rejects trailing bytes. Format limits match
-    /// <see cref="Write"/>; a seekable stream's remaining length must additionally fit within 512 MiB.
-    /// Failures propagate to the caller, which owns any source-compilation or application refusal policy.</remarks>
+    /// <remarks>
+    ///     Consumes through the end of the stream and rejects trailing bytes. Format limits match
+    ///     <see cref="Write" />; a seekable stream's remaining length must additionally fit within 512 MiB.
+    ///     Failures propagate to the caller, which owns any source-compilation or application refusal policy.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">A required argument is null.</exception>
     /// <exception cref="ArgumentException">The fingerprint length or expected inventory is invalid.</exception>
     /// <exception cref="InvalidDataException">The pack is stale, corrupt, truncated, oversized or has a different inventory.</exception>

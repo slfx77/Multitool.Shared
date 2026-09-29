@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
@@ -15,8 +16,10 @@ public sealed class ModelGltfAffineMeasurementTests
     {
         var mesh = Mesh(2);
         var before = Document([new SceneNode("original", Matrix4x4.Identity, meshIndex: 0)], [0], mesh);
-        var after = Document([new SceneNode("original", Matrix4x4.Identity, meshIndex: 0),
-            new SceneNode("helper", Matrix4x4.CreateTranslation(3, 4, 0), [0])], [1], mesh);
+        var after = Document([
+            new SceneNode("original", Matrix4x4.Identity, meshIndex: 0),
+            new SceneNode("helper", Matrix4x4.CreateTranslation(3, 4, 0), [0])
+        ], [1], mesh);
 
         var error = ModelGltfAffineMeasurement.Measure(before, after, 2.5, TestContext.Current.CancellationToken);
 
@@ -35,11 +38,13 @@ public sealed class ModelGltfAffineMeasurementTests
     {
         var influences = new SceneSkinInfluences(5,
             [0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4],
-            [.125f, .125f, .125f, .125f, .5f, .125f, .125f, .125f, .125f, .5f,
-                .125f, .125f, .125f, .125f, .5f]);
-        var mesh = Mesh(10, influences: influences);
+            [
+                .125f, .125f, .125f, .125f, .5f, .125f, .125f, .125f, .125f, .5f,
+                .125f, .125f, .125f, .125f, .5f
+            ]);
+        var mesh = Mesh(10, influences);
         var skin = new SceneSkin("rig", [2, 3, 4, 5, 6],
-            Enumerable.Repeat(Matrix4x4.Identity, 5), skeletonRootNodeIndex: 1);
+            Enumerable.Repeat(Matrix4x4.Identity, 5), 1);
         var nodes = new List<SceneNode>
         {
             new("placement", Matrix4x4.CreateScale(100), meshIndex: 0, skinIndex: bound ? 0 : null),
@@ -74,8 +79,10 @@ public sealed class ModelGltfAffineMeasurementTests
         float[]? weights = nodeOverride ? [.75f] : null;
         var original = new SceneNode("morphed", Matrix4x4.Identity, meshIndex: 0, morphWeights: weights);
         var before = Document([original], [0], mesh);
-        var after = Document([new SceneNode("morphed", Matrix4x4.Identity, meshIndex: 0, morphWeights: weights),
-            new SceneNode("helper", Matrix4x4.CreateScale(2, 1, 1), [0])], [1], mesh);
+        var after = Document([
+            new SceneNode("morphed", Matrix4x4.Identity, meshIndex: 0, morphWeights: weights),
+            new SceneNode("helper", Matrix4x4.CreateScale(2, 1, 1), [0])
+        ], [1], mesh);
 
         var error = ModelGltfAffineMeasurement.Measure(before, after, 1, TestContext.Current.CancellationToken);
 
@@ -111,7 +118,8 @@ public sealed class ModelGltfAffineMeasurementTests
     [Fact]
     public void UnloweredAbsoluteMorphRejectsMeasurement()
     {
-        var target = new SceneMorphTarget("absolute", [], absolutePositions: Enumerable.Repeat(new Vector3(8, 0, 0), 3));
+        var target =
+            new SceneMorphTarget("absolute", [], absolutePositions: Enumerable.Repeat(new Vector3(8, 0, 0), 3));
         var mesh = Mesh(2, target: target, weights: [1]);
         var source = Document([new SceneNode("placement", Matrix4x4.Identity, meshIndex: 0)], [0], mesh);
 
@@ -126,7 +134,7 @@ public sealed class ModelGltfAffineMeasurementTests
         var node = new SceneNode("node", Matrix4x4.Identity);
         var source = Document([node], [0]);
         Assert.Throws<OperationCanceledException>(() => ModelGltfAffineMeasurement.Measure(source, source, 1,
-            new CancellationToken(canceled: true)));
+            new CancellationToken(true)));
 
         var oversized = Document(Enumerable.Repeat(node, 65_537), [0]);
         Assert.Throws<InvalidDataException>(() => ModelGltfAffineMeasurement.Measure(oversized, oversized, 1,
@@ -142,11 +150,16 @@ public sealed class ModelGltfAffineMeasurementTests
     private static SceneMesh Mesh(float x, SceneSkinInfluences? influences = null,
         SceneMorphTarget? target = null, IEnumerable<float>? weights = null)
     {
-        SceneVertex[] vertices = [new(new Vector3(x, 0, 0), Vector3.UnitX, Vector4.One, Vector2.Zero),
+        SceneVertex[] vertices =
+        [
+            new(new Vector3(x, 0, 0), Vector3.UnitX, Vector4.One, Vector2.Zero),
             new(new Vector3(x, 1, 0), Vector3.UnitX, Vector4.One, Vector2.UnitX),
-            new(new Vector3(x, 0, 1), Vector3.UnitX, Vector4.One, Vector2.UnitY)];
-        return new SceneMesh("triangle", [new ScenePrimitive("triangle", vertices, [0, 1, 2],
-            morphTargets: target is null ? null : [target], skinInfluences: influences)], morphWeights: weights);
+            new(new Vector3(x, 0, 1), Vector3.UnitX, Vector4.One, Vector2.UnitY)
+        ];
+        return new SceneMesh("triangle", [
+            new ScenePrimitive("triangle", vertices, [0, 1, 2],
+                morphTargets: target is null ? null : [target], skinInfluences: influences)
+        ], morphWeights: weights);
     }
 
     /// <summary>Snapshots scene membership while sharing exact prepared mesh and skin objects across before and after graphs.</summary>
@@ -156,6 +169,9 @@ public sealed class ModelGltfAffineMeasurementTests
     /// <param name="skins">The unchanged skin palettes, when supplied.</param>
     /// <returns>A source or factored graph with identical source identity and no unrelated rendering state.</returns>
     private static ModelDocument Document(IEnumerable<SceneNode> nodes, IEnumerable<int> roots, SceneMesh? mesh = null,
-        IEnumerable<SceneSkin>? skins = null) => new("fixture", "affine measurement", [new SceneDefinition("scene", roots)],
+        IEnumerable<SceneSkin>? skins = null)
+    {
+        return new ModelDocument("fixture", "affine measurement", [new SceneDefinition("scene", roots)],
             nodes, mesh is null ? [] : [mesh], skins: skins, sourceIdentity: "generation:2/occurrence:3");
+    }
 }

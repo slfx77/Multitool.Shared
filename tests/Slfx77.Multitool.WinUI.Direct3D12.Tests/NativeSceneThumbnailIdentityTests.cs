@@ -10,12 +10,18 @@ using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
-/// <summary>Checks native thumbnail recipe separation and exact immutable capture inputs without graphics or source decoding.</summary>
+/// <summary>
+///     Checks native thumbnail recipe separation and exact immutable capture inputs without graphics or source
+///     decoding.
+/// </summary>
 public sealed class NativeSceneThumbnailIdentityTests
 {
     private const int MaximumLayers = (ThumbnailCacheKey.MaximumIdentityBytes - 512) / 12;
 
-    /// <summary>Equivalent independently constructed requests produce the same identity under different number-formatting cultures.</summary>
+    /// <summary>
+    ///     Equivalent independently constructed requests produce the same identity under different number-formatting
+    ///     cultures.
+    /// </summary>
     /// <param name="cultureName">The alternate current culture used during identity construction.</param>
     [Theory]
     [InlineData("en-US")]
@@ -75,12 +81,15 @@ public sealed class NativeSceneThumbnailIdentityTests
         var original = Request();
         var changed = changedField switch
         {
-            "width" => Request(width: 97),
+            "width" => Request(97),
             "height" => Request(height: 129),
-            "camera position" => Request(appearance: Appearance(camera: new CameraPose(new Vector3(2, 2, 3), -Vector3.UnitZ, Vector3.UnitY))),
-            "camera direction" => Request(appearance: Appearance(camera: new CameraPose(new Vector3(1, 2, 3), -Vector3.UnitX, Vector3.UnitY))),
-            "camera roll" => Request(appearance: Appearance(camera: new CameraPose(new Vector3(1, 2, 3), -Vector3.UnitZ, Vector3.UnitX))),
-            "saved right basis" => Request(appearance: Appearance(camera: CameraPose.FromBasis(new Vector3(1, 2, 3),
+            "camera position" => Request(
+                appearance: Appearance(new CameraPose(new Vector3(2, 2, 3), -Vector3.UnitZ, Vector3.UnitY))),
+            "camera direction" => Request(
+                appearance: Appearance(new CameraPose(new Vector3(1, 2, 3), -Vector3.UnitX, Vector3.UnitY))),
+            "camera roll" => Request(
+                appearance: Appearance(new CameraPose(new Vector3(1, 2, 3), -Vector3.UnitZ, Vector3.UnitX))),
+            "saved right basis" => Request(appearance: Appearance(CameraPose.FromBasis(new Vector3(1, 2, 3),
                 -Vector3.UnitZ, new Vector3(MathF.BitIncrement(1), 0, 0), Vector3.UnitY))),
             "projection" => Request(appearance: Appearance(lens: CameraLens.Orthographic(1.1f, 0.25f, 100))),
             "extent" => Request(appearance: Appearance(lens: CameraLens.Perspective(1.2f, 0.25f, 100))),
@@ -127,6 +136,7 @@ public sealed class NativeSceneThumbnailIdentityTests
             case "count": changed = [original[0]]; break;
             default: throw new ArgumentOutOfRangeException(nameof(changedField));
         }
+
         var key = SourceKey("same source");
         Assert.NotEqual(Create(key, Request(layers: original)), Create(key, Request(layers: changed)));
     }
@@ -137,7 +147,8 @@ public sealed class NativeSceneThumbnailIdentityTests
     {
         var key = SourceKey("same source");
         Assert.NotEqual(Create(key, Request()), Create(key, Request(layers: [])));
-        Assert.NotEqual(Create(key, Request(clipIndex: 0)), Create(key, Request(layers: [new(0, 1.125f)])));
+        Assert.NotEqual(Create(key, Request(clipIndex: 0)),
+            Create(key, Request(layers: [new SceneAnimationLayer(0, 1.125f)])));
         SceneAnimationLayer[] source = [new(0, 1, 0.25f), new(1, 2, 0.75f)];
         var request = Request(layers: source);
         var expected = Create(key, request);
@@ -145,7 +156,10 @@ public sealed class NativeSceneThumbnailIdentityTests
         Assert.Equal(expected, Create(key, request));
     }
 
-    /// <summary>Adapter-owned source, occurrence, scene, companion and custom framing semantics remain part of the full identity.</summary>
+    /// <summary>
+    ///     Adapter-owned source, occurrence, scene, companion and custom framing semantics remain part of the full
+    ///     identity.
+    /// </summary>
     [Fact]
     public void CallerIdentitySeparatesSourceAndCustomFramingSemantics()
     {
@@ -178,10 +192,13 @@ public sealed class NativeSceneThumbnailIdentityTests
         var oversized = new SceneAnimationLayer[MaximumLayers + 1];
         admitted.CopyTo(oversized, 0);
         oversized[^1] = new SceneAnimationLayer(1, 2, 0.25f);
-        Assert.NotNull(NativeSceneThumbnailIdentity.Create(key, Request(layers: admitted), TestContext.Current.CancellationToken));
-        Assert.Null(NativeSceneThumbnailIdentity.Create(key, Request(layers: oversized), TestContext.Current.CancellationToken));
+        Assert.NotNull(NativeSceneThumbnailIdentity.Create(key, Request(layers: admitted),
+            TestContext.Current.CancellationToken));
+        Assert.Null(NativeSceneThumbnailIdentity.Create(key, Request(layers: oversized),
+            TestContext.Current.CancellationToken));
         oversized[^1] = new SceneAnimationLayer(2, 3, 0.75f);
-        Assert.Null(NativeSceneThumbnailIdentity.Create(key, Request(layers: oversized), TestContext.Current.CancellationToken));
+        Assert.Null(NativeSceneThumbnailIdentity.Create(key, Request(layers: oversized),
+            TestContext.Current.CancellationToken));
     }
 
     /// <summary>Cancellation takes precedence over both normal identity work and the oversized-list persistence bypass.</summary>
@@ -209,7 +226,7 @@ public sealed class NativeSceneThumbnailIdentityTests
             throw new InvalidOperationException("The thumbnail cache fixture escaped its owned temporary root.");
         try
         {
-            var request = Request(width: 1, height: 1);
+            var request = Request(1, 1);
             var source = SourceKey("source/occurrence/recipe");
             var oldKey = LegacyKey(source, request);
             var current = Create(source, request);
@@ -227,81 +244,119 @@ public sealed class NativeSceneThumbnailIdentityTests
         }
         finally
         {
-            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+            if (Directory.Exists(root)) Directory.Delete(root, true);
         }
     }
 
     /// <summary>Builds a baseline immutable capture request with independently selectable common pixel inputs.</summary>
-    /// <param name="width">Output width.</param><param name="height">Output height.</param>
+    /// <param name="width">Output width.</param>
+    /// <param name="height">Output height.</param>
     /// <param name="appearance">Optional replacement camera and lighting.</param>
-    /// <param name="backgroundAlpha">Straight output clear alpha.</param><param name="ignoreOutputAlpha">Whether to force opaque displayed output.</param>
-    /// <param name="clipIndex">Optional original single clip.</param><param name="time">Independent effect time.</param>
-    /// <param name="loop">Whether single clip time wraps.</param><param name="layers">Optional ordered explicit layers.</param>
-    /// <param name="frameCamera">Optional adapter-owned camera callback.</param><param name="measureBounds">Optional adapter-owned bounds callback.</param>
-    /// <param name="frameFromRest">Whether framing uses authored rest geometry.</param><param name="changeBudgets">Whether only allocation limits differ.</param>
+    /// <param name="backgroundAlpha">Straight output clear alpha.</param>
+    /// <param name="ignoreOutputAlpha">Whether to force opaque displayed output.</param>
+    /// <param name="clipIndex">Optional original single clip.</param>
+    /// <param name="time">Independent effect time.</param>
+    /// <param name="loop">Whether single clip time wraps.</param>
+    /// <param name="layers">Optional ordered explicit layers.</param>
+    /// <param name="frameCamera">Optional adapter-owned camera callback.</param>
+    /// <param name="measureBounds">Optional adapter-owned bounds callback.</param>
+    /// <param name="frameFromRest">Whether framing uses authored rest geometry.</param>
+    /// <param name="changeBudgets">Whether only allocation limits differ.</param>
     /// <returns>The validated request whose callbacks must not run during hashing.</returns>
-    private static NativeSceneCaptureRequest Request(int width = 96, int height = 128, NativeSceneAppearance? appearance = null,
+    private static NativeSceneCaptureRequest Request(int width = 96, int height = 128,
+        NativeSceneAppearance? appearance = null,
         float backgroundAlpha = 0.25f, bool ignoreOutputAlpha = false, int? clipIndex = null, double time = 1.125,
         bool loop = true, IReadOnlyList<SceneAnimationLayer>? layers = null,
         Func<Bounds3?, float, CameraFrame>? frameCamera = null,
         Func<ScenePoseWorkspace, CancellationToken, Bounds3?>? measureBounds = null,
-        bool frameFromRest = false, bool changeBudgets = false) => new(width, height, appearance ?? Appearance())
+        bool frameFromRest = false, bool changeBudgets = false)
     {
-        BackgroundAlpha = backgroundAlpha, IgnoreOutputAlpha = ignoreOutputAlpha, ClipIndex = clipIndex,
-        TimeSeconds = time, LoopClip = loop, AnimationLayers = layers, FrameCamera = frameCamera,
-        MeasureBounds = measureBounds, FrameFromRestPose = frameFromRest,
-        Preparation = changeBudgets ? new NativeScenePreparationOptions(12345, 678, 90123) : new NativeScenePreparationOptions(256 * 1024 * 1024, 16 * 1024 * 1024, 256 * 1024 * 1024),
-        Limits = changeBudgets ? new NativeSceneLimits(1, 2, 3, 4) : new NativeSceneLimits(256UL * 1024 * 1024, 512UL * 1024 * 1024, 256UL * 1024 * 1024),
-        MaximumTargetBytes = changeBudgets ? 12345 : 256L * 1024 * 1024,
-        MaximumReadbackBytes = changeBudgets ? 67890 : 512L * 1024 * 1024
-    };
+        return new NativeSceneCaptureRequest(width, height, appearance ?? Appearance())
+        {
+            BackgroundAlpha = backgroundAlpha, IgnoreOutputAlpha = ignoreOutputAlpha, ClipIndex = clipIndex,
+            TimeSeconds = time, LoopClip = loop, AnimationLayers = layers, FrameCamera = frameCamera,
+            MeasureBounds = measureBounds, FrameFromRestPose = frameFromRest,
+            Preparation = changeBudgets
+                ? new NativeScenePreparationOptions(12345, 678, 90123)
+                : new NativeScenePreparationOptions(256 * 1024 * 1024, 16 * 1024 * 1024, 256 * 1024 * 1024),
+            Limits = changeBudgets
+                ? new NativeSceneLimits(1, 2, 3, 4)
+                : new NativeSceneLimits(256UL * 1024 * 1024, 512UL * 1024 * 1024, 256UL * 1024 * 1024),
+            MaximumTargetBytes = changeBudgets ? 12345 : 256L * 1024 * 1024,
+            MaximumReadbackBytes = changeBudgets ? 67890 : 512L * 1024 * 1024
+        };
+    }
 
     /// <summary>Builds a finite baseline camera and nontrivial lighting without introducing source-owned interpretation.</summary>
-    /// <param name="camera">Optional pose.</param><param name="lens">Optional lens.</param>
-    /// <param name="background">Optional background RGB.</param><param name="lightDirection">Optional light direction.</param>
-    /// <param name="lightIntensity">Directional intensity.</param><param name="ambient">Optional ambient RGB.</param>
+    /// <param name="camera">Optional pose.</param>
+    /// <param name="lens">Optional lens.</param>
+    /// <param name="background">Optional background RGB.</param>
+    /// <param name="lightDirection">Optional light direction.</param>
+    /// <param name="lightIntensity">Directional intensity.</param>
+    /// <param name="ambient">Optional ambient RGB.</param>
     /// <param name="wireframe">Whether to draw triangle edges.</param>
     /// <returns>The immutable native appearance.</returns>
     private static NativeSceneAppearance Appearance(CameraPose? camera = null, CameraLens? lens = null,
         Vector3? background = null, Vector3? lightDirection = null, float lightIntensity = 0.75f,
-        Vector3? ambient = null, bool wireframe = false) => new(
-        camera ?? new CameraPose(new Vector3(1, 2, 3), -Vector3.UnitZ, Vector3.UnitY),
-        lens ?? CameraLens.Perspective(1.1f, 0.25f, 100), background ?? new Vector3(0.1f, 0.2f, 0.3f),
-        lightDirection ?? Vector3.UnitZ, lightIntensity, ambient ?? new Vector3(0.1f, 0.2f, 0.3f), wireframe);
+        Vector3? ambient = null, bool wireframe = false)
+    {
+        return new NativeSceneAppearance(
+            camera ?? new CameraPose(new Vector3(1, 2, 3), -Vector3.UnitZ, Vector3.UnitY),
+            lens ?? CameraLens.Perspective(1.1f, 0.25f, 100), background ?? new Vector3(0.1f, 0.2f, 0.3f),
+            lightDirection ?? Vector3.UnitZ, lightIntensity, ambient ?? new Vector3(0.1f, 0.2f, 0.3f), wireframe);
+    }
 
     /// <summary>Provides a framing callback that proves identity generation never invokes application work.</summary>
-    /// <param name="bounds">Unused borrowed framing bounds.</param><param name="aspect">Unused output aspect.</param>
+    /// <param name="bounds">Unused borrowed framing bounds.</param>
+    /// <param name="aspect">Unused output aspect.</param>
     /// <returns>No frame; executing this callback is a test failure.</returns>
-    private static CameraFrame UnusedFrameCamera(Bounds3? bounds, float aspect) => throw new InvalidOperationException("Identity must not execute framing.");
+    private static CameraFrame UnusedFrameCamera(Bounds3? bounds, float aspect)
+    {
+        throw new InvalidOperationException("Identity must not execute framing.");
+    }
 
     /// <summary>Provides a bounds callback that proves identity generation never accesses source pose memory.</summary>
-    /// <param name="pose">Unused borrowed pose.</param><param name="token">Unused callback lifetime.</param>
+    /// <param name="pose">Unused borrowed pose.</param>
+    /// <param name="token">Unused callback lifetime.</param>
     /// <returns>No bounds; executing this callback is a test failure.</returns>
-    private static Bounds3? UnusedBounds(ScenePoseWorkspace pose, CancellationToken token) => throw new InvalidOperationException("Identity must not measure bounds.");
+    private static Bounds3? UnusedBounds(ScenePoseWorkspace pose, CancellationToken token)
+    {
+        throw new InvalidOperationException("Identity must not measure bounds.");
+    }
 
     /// <summary>Hashes an adapter-owned canonical source and recipe marker.</summary>
-    /// <param name="identity">Exact test adapter input.</param><returns>The immutable caller key.</returns>
-    private static ThumbnailCacheKey SourceKey(string identity) => new(Encoding.UTF8.GetBytes(identity));
+    /// <param name="identity">Exact test adapter input.</param>
+    /// <returns>The immutable caller key.</returns>
+    private static ThumbnailCacheKey SourceKey(string identity)
+    {
+        return new ThumbnailCacheKey(Encoding.UTF8.GetBytes(identity));
+    }
 
     /// <summary>Requires an admitted native identity for one bounded ordinary request.</summary>
-    /// <param name="key">The caller source/recipe identity.</param><param name="request">The immutable capture state.</param>
+    /// <param name="key">The caller source/recipe identity.</param>
+    /// <param name="request">The immutable capture state.</param>
     /// <returns>The nonnull completed key.</returns>
-    private static ThumbnailCacheKey Create(ThumbnailCacheKey key, NativeSceneCaptureRequest request) =>
-        Assert.IsType<ThumbnailCacheKey>(NativeSceneThumbnailIdentity.Create(key, request, TestContext.Current.CancellationToken));
+    private static ThumbnailCacheKey Create(ThumbnailCacheKey key, NativeSceneCaptureRequest request)
+    {
+        return Assert.IsType<ThumbnailCacheKey>(
+            NativeSceneThumbnailIdentity.Create(key, request, TestContext.Current.CancellationToken));
+    }
 
     /// <summary>Reproduces the exact previous producer framing so a real persisted entry exercises the revision boundary.</summary>
-    /// <param name="key">The caller digest.</param><param name="request">The old width/height inputs.</param>
+    /// <param name="key">The caller digest.</param>
+    /// <param name="request">The old width/height inputs.</param>
     /// <returns>The previous v1 producer key.</returns>
     private static ThumbnailCacheKey LegacyKey(ThumbnailCacheKey key, NativeSceneCaptureRequest request)
     {
         using var identity = new MemoryStream();
-        using (var writer = new BinaryWriter(identity, Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(identity, Encoding.UTF8, true))
         {
             writer.Write("shared-native-scene-thumbnail-v1");
             writer.Write(key.Digest);
             writer.Write(request.Width);
             writer.Write(request.Height);
         }
+
         return new ThumbnailCacheKey(identity.ToArray());
     }
 }

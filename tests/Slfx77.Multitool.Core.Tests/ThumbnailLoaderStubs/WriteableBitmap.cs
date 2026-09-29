@@ -14,6 +14,7 @@ public sealed class WriteableBitmap : ImageSource
 
     /// <summary>Gets the image width passed to the presentation boundary.</summary>
     public int PixelWidth { get; }
+
     /// <summary>Gets the image height passed to the presentation boundary.</summary>
     public int PixelHeight { get; }
 }

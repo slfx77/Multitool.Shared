@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
@@ -23,7 +24,7 @@ public sealed class ModelGltfAffineFactorizationTests
     public void ReconstructsRotatedUnequalScale()
     {
         var source = Matrix4x4.CreateRotationX(0.6f) * Matrix4x4.CreateScale(2, 0.5f, 3) *
-            Matrix4x4.CreateRotationY(-0.45f) * Matrix4x4.CreateTranslation(-3, 2, 0.125f);
+                     Matrix4x4.CreateRotationY(-0.45f) * Matrix4x4.CreateTranslation(-3, 2, 0.125f);
         AssertFactorization(source);
     }
 
@@ -35,7 +36,7 @@ public sealed class ModelGltfAffineFactorizationTests
         var (child, parent, _) = AssertFactorization(source);
         Assert.True(source.GetDeterminant() < 0);
         var scaleDeterminant = (double)child.Scale.X * child.Scale.Y * child.Scale.Z *
-            parent.Scale.X * parent.Scale.Y * parent.Scale.Z;
+                               parent.Scale.X * parent.Scale.Y * parent.Scale.Z;
         Assert.True(scaleDeterminant < 0);
     }
 
@@ -57,7 +58,8 @@ public sealed class ModelGltfAffineFactorizationTests
         var expected = AssertFactorization(source);
         for (var iteration = 0; iteration < 4; iteration++)
         {
-            Assert.True(ModelGltfAffineFactorization.TryFactor(source, out var child, out var parent, out var residual));
+            Assert.True(
+                ModelGltfAffineFactorization.TryFactor(source, out var child, out var parent, out var residual));
             Assert.Equal(expected.Child, child);
             Assert.Equal(expected.Parent, parent);
             Assert.Equal(expected.Error, residual);
@@ -133,6 +135,7 @@ public sealed class ModelGltfAffineFactorizationTests
                 Assert.InRange(Math.Abs(storedProduct[index] - expected[index]), 0, tolerance);
             }
         }
+
         Assert.Equal(measured, reported, 12);
         Assert.InRange(reported, 0, tolerance);
         return (child, parent, reported);
@@ -142,13 +145,14 @@ public sealed class ModelGltfAffineFactorizationTests
     /// <param name="value">One returned factor, whose scale signs and rotation axes are intentionally unrestricted.</param>
     private static void AssertValidTrs(SceneTrs value)
     {
-        Assert.True(float.IsFinite(value.Translation.X) && float.IsFinite(value.Translation.Y) && float.IsFinite(value.Translation.Z));
+        Assert.True(float.IsFinite(value.Translation.X) && float.IsFinite(value.Translation.Y) &&
+                    float.IsFinite(value.Translation.Z));
         Assert.True(float.IsFinite(value.Scale.X) && float.IsFinite(value.Scale.Y) && float.IsFinite(value.Scale.Z));
         Assert.NotEqual(0, value.Scale.X);
         Assert.NotEqual(0, value.Scale.Y);
         Assert.NotEqual(0, value.Scale.Z);
         Assert.True(float.IsFinite(value.Rotation.X) && float.IsFinite(value.Rotation.Y) &&
-            float.IsFinite(value.Rotation.Z) && float.IsFinite(value.Rotation.W));
+                    float.IsFinite(value.Rotation.Z) && float.IsFinite(value.Rotation.W));
         Assert.InRange(value.Rotation.LengthSquared(), 0.99999f, 1.00001f);
         Assert.All(Elements(value.ToMatrix()), static component => Assert.True(double.IsFinite(component)));
     }
@@ -167,7 +171,12 @@ public sealed class ModelGltfAffineFactorizationTests
     /// <summary>Promotes the exact stored float32 matrix elements into independent double values in row-major order.</summary>
     /// <param name="matrix">The typed source, reconstructed or factor matrix.</param>
     /// <returns>Sixteen promoted components without matrix multiplication or decomposition.</returns>
-    private static double[] Elements(Matrix4x4 matrix) =>
-        [matrix.M11, matrix.M12, matrix.M13, matrix.M14, matrix.M21, matrix.M22, matrix.M23, matrix.M24,
-         matrix.M31, matrix.M32, matrix.M33, matrix.M34, matrix.M41, matrix.M42, matrix.M43, matrix.M44];
+    private static double[] Elements(Matrix4x4 matrix)
+    {
+        return
+        [
+            matrix.M11, matrix.M12, matrix.M13, matrix.M14, matrix.M21, matrix.M22, matrix.M23, matrix.M24,
+            matrix.M31, matrix.M32, matrix.M33, matrix.M34, matrix.M41, matrix.M42, matrix.M43, matrix.M44
+        ];
+    }
 }

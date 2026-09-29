@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models.Composition;
 
 /// <summary>Rebases immutable mesh and material resources without changing source appearance or duplicating geometry.</summary>
-/// <remarks>The composer validates source domains and admits aggregate output budgets before calling these helpers.
-/// Rebasing changes only document-relative resource indices; it does not establish renderer support or lower features.</remarks>
+/// <remarks>
+///     The composer validates source domains and admits aggregate output budgets before calling these helpers.
+///     Rebasing changes only document-relative resource indices; it does not establish renderer support or lower features.
+/// </remarks>
 internal static class ModelCompositionResources
 {
     /// <summary>Rebases every ordinary and source-layer texture binding while preserving exact material declarations.</summary>
@@ -32,7 +35,8 @@ internal static class ModelCompositionResources
             RenderState = source.RenderState,
             NormalTexture = Binding(source.NormalTexture, imageOffset, samplerOffset, cancellationToken),
             NormalScale = source.NormalScale,
-            MetallicRoughnessTexture = Binding(source.MetallicRoughnessTexture, imageOffset, samplerOffset, cancellationToken),
+            MetallicRoughnessTexture =
+                Binding(source.MetallicRoughnessTexture, imageOffset, samplerOffset, cancellationToken),
             MetallicFactor = source.MetallicFactor,
             RoughnessFactor = source.RoughnessFactor,
             IndexOfRefraction = source.IndexOfRefraction,
@@ -86,7 +90,8 @@ internal static class ModelCompositionResources
         {
             cancellationToken.ThrowIfCancellationRequested();
             yield return primitive.WithMaterialIndex(primitive.MaterialIndex is { } index
-                ? checked(index + materialOffset) : null);
+                ? checked(index + materialOffset)
+                : null);
         }
     }
 
@@ -125,7 +130,8 @@ internal static class ModelCompositionResources
         foreach (var layer in source)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            yield return new SceneTextureLayer(layer.Role, Binding(layer.Binding, imageOffset, samplerOffset, cancellationToken),
+            yield return new SceneTextureLayer(layer.Role,
+                Binding(layer.Binding, imageOffset, samplerOffset, cancellationToken),
                 layer.Swizzle, layer.ColorOp, layer.AlphaOp, layer.ResultScale, layer.Constant, layer.ClampResult);
         }
     }

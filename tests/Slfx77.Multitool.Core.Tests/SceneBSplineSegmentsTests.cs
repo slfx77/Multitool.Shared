@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Xunit;
@@ -42,7 +43,10 @@ public sealed class SceneBSplineSegmentsTests
         Assert.Equal(QuadraticControls, output);
     }
 
-    /// <summary>A four-control clamped cubic already is Bézier and retains control-major vector ordering and destination tails.</summary>
+    /// <summary>
+    ///     A four-control clamped cubic already is Bézier and retains control-major vector ordering and destination
+    ///     tails.
+    /// </summary>
     [Fact]
     public void ClampedCubicVectorRetainsControlOrdering()
     {
@@ -69,7 +73,10 @@ public sealed class SceneBSplineSegmentsTests
         Assert.Equal(3 * (first[3] - first[2]), 3 * (last[1] - last[0]));
     }
 
-    /// <summary>A fully interior uniform cubic span uses neighboring controls with sixth and third weights, independent of endpoint repetition.</summary>
+    /// <summary>
+    ///     A fully interior uniform cubic span uses neighboring controls with sixth and third weights, independent of
+    ///     endpoint repetition.
+    /// </summary>
     [Fact]
     public void InteriorSpanUsesUniformCubicWeights()
     {
@@ -79,7 +86,10 @@ public sealed class SceneBSplineSegmentsTests
         for (var index = 0; index < output.Length; index++) Assert.Equal(InteriorControls[index], output[index], 12);
     }
 
-    /// <summary>Compact controls retain the original Float32 decode before any double basis conversion, including signed-short minimum.</summary>
+    /// <summary>
+    ///     Compact controls retain the original Float32 decode before any double basis conversion, including signed-short
+    ///     minimum.
+    /// </summary>
     [Fact]
     public void CompactControlsUseOriginalDecodeAndCompleteComponents()
     {
@@ -98,7 +108,10 @@ public sealed class SceneBSplineSegmentsTests
         }
     }
 
-    /// <summary>Outward error bounds enclose exact rational elevated controls even when thirds cannot be represented by double.</summary>
+    /// <summary>
+    ///     Outward error bounds enclose exact rational elevated controls even when thirds cannot be represented by
+    ///     double.
+    /// </summary>
     [Fact]
     public void ErrorBoundsEncloseExactRationalControlsWithoutAnEpsilonAllowance()
     {
@@ -110,8 +123,10 @@ public sealed class SceneBSplineSegmentsTests
             SceneBSplineSegments.GetCubicBezierSpan(curve, 0, output, errors, TestContext.Current.CancellationToken);
             var exact = BinaryFraction(magnitude);
             for (var control = 0; control < 4; control++)
-                AssertEnclosesFraction(output[control], errors[control], exact.Numerator * control, exact.Denominator * 3);
+                AssertEnclosesFraction(output[control], errors[control], exact.Numerator * control,
+                    exact.Denominator * 3);
         }
+
         float[] controls = [float.MaxValue, -float.MaxValue, float.MaxValue, -float.MaxValue];
         var cancellation = new SceneBSplineCurve(3, 1, 0, 1, controls);
         SceneBSplineSegments.GetCubicBezierSpan(cancellation, 0, output, errors, TestContext.Current.CancellationToken);
@@ -130,13 +145,15 @@ public sealed class SceneBSplineSegmentsTests
         var centerOnly = new double[4];
         double[] output = [1, 2, 3, 4];
         double[] errors = [1, 2, 3, 4];
-        Assert.Throws<OperationCanceledException>(() => SceneBSplineSegments.GetCubicBezierSpan(curve, 0, output, errors,
+        Assert.Throws<OperationCanceledException>(() => SceneBSplineSegments.GetCubicBezierSpan(curve, 0, output,
+            errors,
             new CancellationToken(true)));
         Assert.Equal(UnchangedDestination, output);
         Assert.Equal(UnchangedDestination, errors);
         Assert.Throws<ArgumentException>(() => SceneBSplineSegments.GetCubicBezierSpan(curve, 0, output, output,
             TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => SceneBSplineSegments.GetCubicBezierSpan(curve, 0, output, errors.AsSpan(0, 3),
+        Assert.Throws<ArgumentException>(() => SceneBSplineSegments.GetCubicBezierSpan(curve, 0, output,
+            errors.AsSpan(0, 3),
             TestContext.Current.CancellationToken));
         Assert.Equal(UnchangedDestination, output);
         Assert.Equal(UnchangedDestination, errors);
@@ -168,7 +185,8 @@ public sealed class SceneBSplineSegmentsTests
     /// <param name="error">The claimed nonnegative absolute error.</param>
     /// <param name="numerator">The exact expected value's numerator.</param>
     /// <param name="denominator">The exact expected value's positive denominator.</param>
-    private static void AssertEnclosesFraction(double center, double error, BigInteger numerator, BigInteger denominator)
+    private static void AssertEnclosesFraction(double center, double error, BigInteger numerator,
+        BigInteger denominator)
     {
         Assert.True(double.IsFinite(center) && double.IsFinite(error) && error >= 0);
         var actual = BinaryFraction(center);
@@ -194,8 +212,9 @@ public sealed class SceneBSplineSegmentsTests
             mantissa |= 1UL << 52;
             power = exponent - 1023 - 52;
         }
+
         var numerator = new BigInteger(mantissa);
-        if ((bits >> 63) != 0) numerator = -numerator;
+        if (bits >> 63 != 0) numerator = -numerator;
         return power >= 0 ? (numerator << power, BigInteger.One) : (numerator, BigInteger.One << -power);
     }
 }

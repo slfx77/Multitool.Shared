@@ -32,26 +32,37 @@ internal sealed class SceneNormalState
 
     /// <summary>Original-order normal outputs for every selected instance.</summary>
     internal Vector3[][] Normals { get; }
+
     /// <summary>Raw forward-transformed authored tangents; empty outer storage when the complete domain has none.</summary>
     internal Vector3[][] Tangents { get; }
+
     /// <summary>Raw forward-transformed authored bitangents with the same optional storage and pose lifetime.</summary>
     internal Vector3[][] Bitangents { get; }
+
     /// <summary>Value diagnostics whose indices match the normal outputs.</summary>
     internal SceneNormalDiagnostic[] Diagnostics { get; }
+
     /// <summary>The successful normal publication ordinal.</summary>
     internal long Version { get; set; }
+
     /// <summary>The exact successful pose version sampled into this bank.</summary>
     internal long PoseVersion { get; set; }
+
     /// <summary>The exact borrowed presentation used for joint palettes, or null for ordinary pose evaluation.</summary>
     internal ScenePresentationWorkspace? Presentation { get; set; }
+
     /// <summary>The successful camera presentation sampled into this bank; zero for ordinary pose evaluation.</summary>
     internal long PresentationVersion { get; set; }
+
     /// <summary>The original sampled clip, or null for rest or an explicit layered pose.</summary>
     internal int? ClipIndex { get; set; }
+
     /// <summary>Whether this result was evaluated from an explicit animation blend.</summary>
     internal bool IsLayeredPose { get; set; }
+
     /// <summary>The unchanged absolute pose sample time.</summary>
     internal float SampleTimeSeconds { get; set; }
+
     /// <summary>The source clip's authored duration, without a new loop or clamp policy.</summary>
     internal float? AuthoredDurationSeconds { get; set; }
 }

@@ -25,11 +25,15 @@ public static class FfmpegVideoProbe
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(input);
         var start = CreateStartInfo(executablePath);
-        foreach (var argument in new[] { "-v", "error", "-select_streams", "v:0", "-show_entries",
-                     "stream=index,width,height,duration:format=duration", "-of", "json", input.Path })
+        foreach (var argument in new[]
+                 {
+                     "-v", "error", "-select_streams", "v:0", "-show_entries",
+                     "stream=index,width,height,duration:format=duration", "-of", "json", input.Path
+                 })
             start.ArgumentList.Add(argument);
         var result = await MediaProcessRunner.RunAsync(start,
-            new MediaProcessOptions(MaximumJsonBytes, diagnosticName: "Video probe"), cancellationToken).ConfigureAwait(false);
+                new MediaProcessOptions(MaximumJsonBytes, diagnosticName: "Video probe"), cancellationToken)
+            .ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         if (result.ExitCode != 0)
             throw new InvalidDataException($"Video probe exited with code {result.ExitCode}. {result.StandardError}");
@@ -41,7 +45,8 @@ public static class FfmpegVideoProbe
     /// <param name="cancellationToken">Cancels before and after the bounded parse.</param>
     /// <returns>The sole selected stream, or null when its array is empty.</returns>
     /// <exception cref="InvalidDataException">The envelope, selected stream or duration is invalid.</exception>
-    internal static FfmpegVideoProbeResult? Parse(ReadOnlyMemory<byte> utf8, CancellationToken cancellationToken = default)
+    internal static FfmpegVideoProbeResult? Parse(ReadOnlyMemory<byte> utf8,
+        CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (utf8.IsEmpty || utf8.Length > MaximumJsonBytes)
@@ -62,7 +67,8 @@ public static class FfmpegVideoProbe
             var width = Integer(stream, "width");
             var height = Integer(stream, "height");
             if (index < 0 || width <= 0 || height <= 0 || (long)width * height > VideoPoster.MaximumSourcePixels)
-                throw new InvalidDataException("Video probe stream identity or dimensions exceed the admitted profile.");
+                throw new InvalidDataException(
+                    "Video probe stream identity or dimensions exceed the admitted profile.");
             var duration = Duration(stream);
             if (Property(root, "format", out var format))
             {
@@ -71,6 +77,7 @@ public static class FfmpegVideoProbe
                 var containerDuration = Duration(format);
                 duration ??= containerDuration;
             }
+
             cancellationToken.ThrowIfCancellationRequested();
             return new FfmpegVideoProbeResult(index, width, height, duration);
         }
@@ -82,12 +89,14 @@ public static class FfmpegVideoProbe
     }
 
     /// <summary>Reads one integral metadata field without accepting rounded or string-encoded indices and dimensions.</summary>
-    /// <param name="element">The stream object.</param><param name="name">The requested machine field.</param>
+    /// <param name="element">The stream object.</param>
+    /// <param name="name">The requested machine field.</param>
     /// <returns>The exact signed 32-bit integer; admission applies its semantic bounds separately.</returns>
     /// <exception cref="InvalidDataException">The field is missing, duplicated or not an integer.</exception>
     private static int Integer(JsonElement element, string name)
     {
-        if (!Property(element, name, out var value) || value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out var number))
+        if (!Property(element, name, out var value) || value.ValueKind != JsonValueKind.Number ||
+            !value.TryGetInt32(out var number))
             throw new InvalidDataException("Video probe omitted a valid " + name + ".");
         return number;
     }
@@ -123,12 +132,18 @@ public static class FfmpegVideoProbe
         while (position < text.Length && text[position] is not 'e' and not 'E')
         {
             var character = text[position++];
-            if (character == '.' && !point) { point = true; continue; }
+            if (character == '.' && !point)
+            {
+                point = true;
+                continue;
+            }
+
             if (character is < '0' or > '9')
                 throw new InvalidDataException("Video probe duration contains invalid decimal syntax.");
             digits[digitCount++] = character;
             if (point) fractionalDigits++;
         }
+
         if (digitCount == 0) throw new InvalidDataException("Video probe duration has no decimal digits.");
         var exponent = 0;
         if (position < text.Length)
@@ -145,10 +160,12 @@ public static class FfmpegVideoProbe
                 // A 64-digit mantissa cannot offset an exponent magnitude of 1000.
                 exponent = Math.Min(1000, exponent * 10 + character - '0');
             }
+
             if (position == firstExponentDigit)
                 throw new InvalidDataException("Video probe duration has no exponent digits.");
             if (exponentNegative) exponent = -exponent;
         }
+
         var mantissa = BigInteger.Parse(digits[..digitCount], NumberStyles.None, CultureInfo.InvariantCulture);
         if (negative && mantissa != BigInteger.Zero)
             throw new InvalidDataException("Video probe duration cannot be negative.");
@@ -167,7 +184,8 @@ public static class FfmpegVideoProbe
     }
 
     /// <summary>Obtains a unique known property without silently selecting one of two conflicting values.</summary>
-    /// <param name="element">A validated object.</param><param name="name">The exact machine field name.</param>
+    /// <param name="element">A validated object.</param>
+    /// <param name="name">The exact machine field name.</param>
     /// <param name="value">The borrowed field value, or default when absent.</param>
     /// <returns>Whether the field occurs exactly once.</returns>
     /// <exception cref="InvalidDataException">The requested field appears more than once.</exception>
@@ -182,6 +200,7 @@ public static class FfmpegVideoProbe
             found = true;
             value = property.Value;
         }
+
         return found;
     }
 

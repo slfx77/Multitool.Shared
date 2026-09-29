@@ -7,7 +7,8 @@ namespace Slfx77.Multitool.Core.Maps;
 public sealed class MapInspectionDetails
 {
     /// <summary>Copies bounded property text without retaining application records or mutable collections.</summary>
-    public MapInspectionDetails(string displayName, IReadOnlyList<KeyValuePair<string, string>> properties, MapRectangle? bounds = null)
+    public MapInspectionDetails(string displayName, IReadOnlyList<KeyValuePair<string, string>> properties,
+        MapRectangle? bounds = null)
     {
         ArgumentNullException.ThrowIfNull(displayName);
         if (bounds is { } extent) MapValidation.Rectangle(extent, nameof(bounds));
@@ -17,14 +18,17 @@ public sealed class MapInspectionDetails
             if (property.Key is null || property.Value is null)
                 throw new ArgumentException("Inspection property names and values cannot be null.", nameof(properties));
         }
+
         DisplayName = displayName;
         Bounds = bounds;
     }
 
     /// <summary>Gets the resolved human-readable title.</summary>
     public string DisplayName { get; }
+
     /// <summary>Gets copied display properties in provider order.</summary>
     public IReadOnlyList<KeyValuePair<string, string>> Properties { get; }
+
     /// <summary>Gets optional map bounds for highlighting or framing.</summary>
     public MapRectangle? Bounds { get; }
 
@@ -32,9 +36,11 @@ public sealed class MapInspectionDetails
     /// <param name="target">The current map selection already authorized by its provider and source owner.</param>
     /// <returns>A bounded immutable document borrowing the same target and domain, without navigation links.</returns>
     /// <exception cref="ArgumentNullException">The target is null.</exception>
-    /// <remarks>Legacy captions and values are already resolved display text and remain raw expressions.
-    /// The caller refreshes them after a language change. This method does not authorize selection,
-    /// acquire a source, infer references, or change the map's separate highlight bounds.</remarks>
+    /// <remarks>
+    ///     Legacy captions and values are already resolved display text and remain raw expressions.
+    ///     The caller refreshes them after a language change. This method does not authorize selection,
+    ///     acquire a source, infer references, or change the map's separate highlight bounds.
+    /// </remarks>
     public StructuredDocument ToDocument(InspectionTarget target)
     {
         ArgumentNullException.ThrowIfNull(target);

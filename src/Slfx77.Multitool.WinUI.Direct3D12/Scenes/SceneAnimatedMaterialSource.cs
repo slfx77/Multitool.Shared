@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Admits the exact source-material subset whose animated factors and layer identities match native maps.</summary>
-/// <remarks>Only exact alpha state, ordinary counterclockwise back-face or disabled culling, and unique,
-/// untinted modulation maps are supported. Other source raster state, material approximation and ordered
-/// layer programs still require explicit lowering.</remarks>
+/// <remarks>
+///     Only exact alpha state, ordinary counterclockwise back-face or disabled culling, and unique,
+///     untinted modulation maps are supported. Other source raster state, material approximation and ordered
+///     layer programs still require explicit lowering.
+/// </remarks>
 internal static class SceneAnimatedMaterialSource
 {
     /// <summary>Prevents property-enabled pose validation from admitting unsupported source material interpretation.</summary>
@@ -24,6 +27,7 @@ internal static class SceneAnimatedMaterialSource
                 throw Unsupported(materialIndex, "source render state requires explicit native interpretation");
             return;
         }
+
         if (source.RequiredPreparation is { } preparation)
             throw Unsupported(materialIndex, $"source preparation [{preparation.Code}]: {preparation.Reason}");
         var state = material.RenderState;
@@ -32,15 +36,18 @@ internal static class SceneAnimatedMaterialSource
             state.FrontFace is not (null or SceneFaceWinding.CounterClockwise) ||
             state.DrawOrder is not null || state.VertexColorUse is not null ||
             state.ViewAngleOpacity is not null || !SceneMaterialAlphaSummary.Derive(state).IsExact)
-            throw Unsupported(materialIndex, "source render state requires exact alpha state and ordinary counterclockwise back-face or disabled culling without other raster declarations");
+            throw Unsupported(materialIndex,
+                "source render state requires exact alpha state and ordinary counterclockwise back-face or disabled culling without other raster declarations");
         var summary = SceneMaterialSummary.Derive(material.Name, source, state, material.ExtrasJson);
         if (summary.Issues.Count != 0)
-            throw Unsupported(materialIndex, $"source material lowering for {summary.Issues[0].Feature}: {summary.Issues[0].Description}");
+            throw Unsupported(materialIndex,
+                $"source material lowering for {summary.Issues[0].Feature}: {summary.Issues[0].Description}");
         if (source.BaseColor != material.BaseColor ||
             (source.SpecularColor ?? material.SpecularColorFactor) != material.SpecularColorFactor ||
             (source.EmissiveColor ?? material.EmissiveFactor) != material.EmissiveFactor ||
             (source.EmissiveMultiplier ?? material.EmissiveStrength) != material.EmissiveStrength)
-            throw Unsupported(materialIndex, "source factors differ from their portable defaults and require animated factor lowering");
+            throw Unsupported(materialIndex,
+                "source factors differ from their portable defaults and require animated factor lowering");
         for (var index = 0; index < source.Layers.Count; index++)
         {
             var layer = source.Layers[index];
@@ -71,6 +78,7 @@ internal static class SceneAnimatedMaterialSource
                 throw new NotSupportedException($"Native texture role {role} has multiple source layer occurrences.");
             found = index;
         }
+
         if (found < 0 || Binding(material, role) != binding || material.Layers[found].Binding != binding)
             throw new NotSupportedException($"Native texture role {role} has no exact source layer binding.");
         return found;
@@ -80,18 +88,21 @@ internal static class SceneAnimatedMaterialSource
     /// <param name="material">The source-retaining portable material summary.</param>
     /// <param name="role">The exact declared source purpose.</param>
     /// <returns>The corresponding native map, or null when absent or unsupported.</returns>
-    private static SceneTextureBinding? Binding(SceneMaterial material, SceneTextureLayerRole role) => role switch
+    private static SceneTextureBinding? Binding(SceneMaterial material, SceneTextureLayerRole role)
     {
-        SceneTextureLayerRole.BaseColor => material.Texture,
-        SceneTextureLayerRole.Normal => material.NormalTexture,
-        SceneTextureLayerRole.Occlusion => material.OcclusionTexture,
-        SceneTextureLayerRole.MetallicRoughness => material.MetallicRoughnessTexture,
-        SceneTextureLayerRole.Specular => material.SpecularTexture,
-        SceneTextureLayerRole.Glow => material.EmissiveTexture,
-        SceneTextureLayerRole.SpecularColor => material.SpecularColorTexture,
-        SceneTextureLayerRole.Transmission => material.TransmissionTexture,
-        _ => null
-    };
+        return role switch
+        {
+            SceneTextureLayerRole.BaseColor => material.Texture,
+            SceneTextureLayerRole.Normal => material.NormalTexture,
+            SceneTextureLayerRole.Occlusion => material.OcclusionTexture,
+            SceneTextureLayerRole.MetallicRoughness => material.MetallicRoughnessTexture,
+            SceneTextureLayerRole.Specular => material.SpecularTexture,
+            SceneTextureLayerRole.Glow => material.EmissiveTexture,
+            SceneTextureLayerRole.SpecularColor => material.SpecularColorTexture,
+            SceneTextureLayerRole.Transmission => material.TransmissionTexture,
+            _ => null
+        };
+    }
 
     /// <summary>Requires sample-times-accumulator algebra in every channel consumed by this native role.</summary>
     /// <param name="layer">The immutable source equation and native map role.</param>
@@ -113,6 +124,7 @@ internal static class SceneAnimatedMaterialSource
             var component = projection.GetComponent(channel);
             if (!component.UsesSource || component.Multiplier != 1) return false;
         }
+
         return true;
     }
 
@@ -120,6 +132,8 @@ internal static class SceneAnimatedMaterialSource
     /// <param name="materialIndex">The original selected material identity.</param>
     /// <param name="reason">The concrete unsupported source operation.</param>
     /// <returns>An explicit native-admission failure.</returns>
-    private static NotSupportedException Unsupported(int materialIndex, string reason) =>
-        new($"Native scene material {materialIndex} requires {reason}.");
+    private static NotSupportedException Unsupported(int materialIndex, string reason)
+    {
+        return new NotSupportedException($"Native scene material {materialIndex} requires {reason}.");
+    }
 }

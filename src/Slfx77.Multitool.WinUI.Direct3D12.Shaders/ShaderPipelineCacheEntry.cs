@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Vortice.Direct3D12;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Shaders;

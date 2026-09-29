@@ -23,18 +23,6 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// </remarks>
 public sealed class NativeSceneInputTests
 {
-    /// <summary>A source owner that counts its releases and can be made to fail.</summary>
-    private sealed class RecordingOwner(Exception? failure = null) : IAsyncDisposable
-    {
-        public int Releases { get; private set; }
-
-        public ValueTask DisposeAsync()
-        {
-            Releases++;
-            return failure is null ? ValueTask.CompletedTask : ValueTask.FromException(failure);
-        }
-    }
-
     /// <summary>A one-scene document, the smallest thing the constructor will accept.</summary>
     private static ModelDocument Document(int scenes = 1)
     {
@@ -42,12 +30,16 @@ public sealed class NativeSceneInputTests
             .Select(index => new SceneDefinition($"scene{index}", [0])).ToList();
         return new ModelDocument("test", "input", definitions,
             [new SceneNode("root", Matrix4x4.Identity, meshIndex: 0)],
-            [new SceneMesh("mesh", [new ScenePrimitive("p", [
-                new SceneVertex(Vector3.Zero, Vector3.UnitY, Vector4.One, Vector2.Zero),
-                new SceneVertex(Vector3.UnitX, Vector3.UnitY, Vector4.One, Vector2.Zero),
-                new SceneVertex(Vector3.UnitZ, Vector3.UnitY, Vector4.One, Vector2.Zero)
-            ], [0, 1, 2], 0)])],
-            [new SceneMaterial("m", Vector4.One, null)], [], []);
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("p", [
+                        new SceneVertex(Vector3.Zero, Vector3.UnitY, Vector4.One, Vector2.Zero),
+                        new SceneVertex(Vector3.UnitX, Vector3.UnitY, Vector4.One, Vector2.Zero),
+                        new SceneVertex(Vector3.UnitZ, Vector3.UnitY, Vector4.One, Vector2.Zero)
+                    ], [0, 1, 2], 0)
+                ])
+            ],
+            [new SceneMaterial("m", Vector4.One)], [], []);
     }
 
     [Fact]
@@ -120,8 +112,7 @@ public sealed class NativeSceneInputTests
         var owner = new RecordingOwner(failure);
         var input = new NativeSceneInput(Document(), 0, owner);
 
-        var thrown = await Assert.ThrowsAsync<NativeSceneCleanupException>(
-            async () => await input.DisposeAsync());
+        var thrown = await Assert.ThrowsAsync<NativeSceneCleanupException>(async () => await input.DisposeAsync());
 
         Assert.Same(failure, thrown.CleanupFailure);
         Assert.Same(input, thrown.FailedInput);
@@ -136,10 +127,8 @@ public sealed class NativeSceneInputTests
         var owner = new RecordingOwner(new InvalidOperationException("no"));
         var input = new NativeSceneInput(Document(), 0, owner);
 
-        var first = await Assert.ThrowsAsync<NativeSceneCleanupException>(
-            async () => await input.DisposeAsync());
-        var second = await Assert.ThrowsAsync<NativeSceneCleanupException>(
-            async () => await input.DisposeAsync());
+        var first = await Assert.ThrowsAsync<NativeSceneCleanupException>(async () => await input.DisposeAsync());
+        var second = await Assert.ThrowsAsync<NativeSceneCleanupException>(async () => await input.DisposeAsync());
 
         Assert.Same(first, second);
         Assert.Equal(1, owner.Releases);
@@ -165,8 +154,7 @@ public sealed class NativeSceneInputTests
         // Taking it and then throwing would leak the lease with no handle left to release it.
         var owner = new RecordingOwner();
 
-        Assert.Throws<ArgumentOutOfRangeException>(
-            () => new NativeSceneInput(Document(), sceneIndex, owner));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new NativeSceneInput(Document(), sceneIndex, owner));
 
         await owner.DisposeAsync();
         Assert.Equal(1, owner.Releases);
@@ -183,7 +171,7 @@ public sealed class NativeSceneInputTests
     {
         // Without this, the range check could be "index must be zero" and every case above would
         // still pass.
-        Assert.Equal(1, new NativeSceneInput(Document(scenes: 2), 1).SceneIndex);
+        Assert.Equal(1, new NativeSceneInput(Document(2), 1).SceneIndex);
     }
 
     [Fact]
@@ -224,5 +212,17 @@ public sealed class NativeSceneInputTests
         Assert.Collection(aggregate.InnerExceptions,
             first => Assert.Same(preparation, first),
             second => Assert.Same(cleanup, second));
+    }
+
+    /// <summary>A source owner that counts its releases and can be made to fail.</summary>
+    private sealed class RecordingOwner(Exception? failure = null) : IAsyncDisposable
+    {
+        public int Releases { get; private set; }
+
+        public ValueTask DisposeAsync()
+        {
+            Releases++;
+            return failure is null ? ValueTask.CompletedTask : ValueTask.FromException(failure);
+        }
     }
 }

@@ -16,6 +16,7 @@ public sealed class SceneDrawOrder
 
     /// <summary>The source draw priority, including negative priorities.</summary>
     public int Priority { get; }
+
     /// <summary>The explicit ordering within that priority.</summary>
     public SceneDrawSort Sort { get; }
 }

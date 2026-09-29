@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models.Inspection;
 
 /// <summary>Identifies the original model node behind one selected direct or composed scene node.</summary>
-/// <remarks>This retains immutable metadata only. It does not authorize navigation, acquire a source lease,
-/// resolve a filesystem path or make a saved inspection observation current.</remarks>
+/// <remarks>
+///     This retains immutable metadata only. It does not authorize navigation, acquire a source lease,
+///     resolve a filesystem path or make a saved inspection observation current.
+/// </remarks>
 public sealed class ModelInspectionSource
 {
     /// <summary>Retains the source indices after the resolver validates the exact source and placement mapping.</summary>

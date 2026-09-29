@@ -10,7 +10,10 @@ public sealed class ModelReadContext
     /// <param name="nativeDetail">The explicitly requested native byte retention level.</param>
     /// <param name="appOptions">Opaque application strings copied into a bounded immutable ordinal snapshot.</param>
     /// <param name="companionResolver">Borrowed resolver; null uses existing retained-source sibling/basename resolution.</param>
-    /// <param name="purpose">Conversion by default; inspection retains encoded images, while preview prepares display pixels without requiring known physical units.</param>
+    /// <param name="purpose">
+    ///     Conversion by default; inspection retains encoded images, while preview prepares display pixels
+    ///     without requiring known physical units.
+    /// </param>
     /// <exception cref="ArgumentException">The input is unreadable, positioned past its start, or an option/detail is invalid.</exception>
     public ModelReadContext(ModelSourceItem item, Stream input, IModelReadCacheScope cacheScope,
         ModelNativeDetail nativeDetail = ModelNativeDetail.Metadata,
@@ -35,16 +38,25 @@ public sealed class ModelReadContext
 
     /// <summary>The exact retained occurrence associated with this read.</summary>
     public ModelSourceItem Item { get; }
+
     /// <summary>The borrowed native input; the operation opens and disposes it once around the read.</summary>
     public Stream Input { get; }
+
     /// <summary>The borrowed per-item cache scope; never a global cache or source owner.</summary>
     public IModelReadCacheScope CacheScope { get; }
+
     /// <summary>The native raw-byte retention policy.</summary>
     public ModelNativeDetail NativeDetail { get; }
-    /// <summary>The read's purpose; inspection retains encoded images, while preview prepares pixels and may retain unknown physical units.</summary>
+
+    /// <summary>
+    ///     The read's purpose; inspection retains encoded images, while preview prepares pixels and may retain unknown
+    ///     physical units.
+    /// </summary>
     public ModelReadPurpose Purpose { get; }
+
     /// <summary>Immutable opaque application options, interpreted only by the application's reader.</summary>
     public IReadOnlyDictionary<string, string> AppOptions { get; }
+
     /// <summary>The borrowed resolver; all returned source owners stay retained by its caller.</summary>
     public ModelCompanionResolver CompanionResolver { get; }
 
@@ -53,7 +65,7 @@ public sealed class ModelReadContext
         string name, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var entries = await Slfx77.Multitool.Core.Assets.CompanionResolver.FindAsync(owner.Source, owner.Reference, name, cancellationToken)
+        var entries = await Assets.CompanionResolver.FindAsync(owner.Source, owner.Reference, name, cancellationToken)
             .ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         var items = new ModelSourceItem[entries.Count];
@@ -62,6 +74,7 @@ public sealed class ModelReadContext
             cancellationToken.ThrowIfCancellationRequested();
             items[index] = new ModelSourceItem(owner.Source, entries[index]);
         }
+
         return Array.AsReadOnly(items);
     }
 }

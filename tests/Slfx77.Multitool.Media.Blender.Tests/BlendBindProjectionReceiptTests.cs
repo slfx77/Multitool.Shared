@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
@@ -17,12 +18,16 @@ public sealed class BlendBindProjectionReceiptTests
     public void NoProjectionsReturnOriginalResolvedReport()
     {
         var plan = BlendAdmission.Plan(BlendTestScenes.Skinned(Matrix4x4.Identity),
-            BlendTestDocuments.UnlocatedEnvironment(), BlendTestWriter.Options(), TestContext.Current.CancellationToken);
+            BlendTestDocuments.UnlocatedEnvironment(), BlendTestWriter.Options(),
+            TestContext.Current.CancellationToken);
         Assert.Null(Assert.Single(plan.Recipe.BindProjections));
         Assert.Same(plan.Fidelity, Resolve(plan, "ordinary Blender logs, no summary"));
     }
 
-    /// <summary>Only projected rows receive actual scaled-meter evidence; row order, reasons and the original plan remain unchanged.</summary>
+    /// <summary>
+    ///     Only projected rows receive actual scaled-meter evidence; row order, reasons and the original plan remain
+    ///     unchanged.
+    /// </summary>
     /// <param name="scale">The output scale applied to the admitted meter budget.</param>
     [Theory]
     [InlineData(1d)]
@@ -33,13 +38,15 @@ public sealed class BlendBindProjectionReceiptTests
         var firstError = .0001 * scale;
         var secondError = .0004 * scale;
         var original = plan.Fidelity.Rows.ToArray();
-        var output = "Blender 4.5\n{\"unrelated\":true}\n" + Summary(Record(2, secondError) + "," + Record(0, firstError)) + "\nBlender quit\n";
+        var output = "Blender 4.5\n{\"unrelated\":true}\n" +
+                     Summary(Record(2, secondError) + "," + Record(0, firstError)) + "\nBlender quit\n";
         var result = Resolve(plan, output);
         Assert.NotSame(plan.Fidelity, result);
         Assert.Equal(original.Length, result.Rows.Count);
         for (var index = 0; index < original.Length; index++)
         {
-            var before = original[index]; var after = result.Rows[index];
+            var before = original[index];
+            var after = result.Rows[index];
             Assert.Same(before, plan.Fidelity.Rows[index]);
             Assert.Equal(before.Target, after.Target);
             Assert.Equal(before.FeatureId, after.FeatureId);
@@ -50,6 +57,7 @@ public sealed class BlendBindProjectionReceiptTests
                 Assert.Same(before, after);
                 continue;
             }
+
             var expected = before.Target.Index == 0 ? firstError : secondError;
             Assert.Equal(expected, after.Bounds!.ObservedError);
             Assert.NotEqual(before.Bounds!.ObservedError, after.Bounds.ObservedError);
@@ -69,7 +77,8 @@ public sealed class BlendBindProjectionReceiptTests
         var maximum = plan.Recipe.BindProjections[0]!.MaximumAllowedErrorMeters;
         Assert.True(plan.Recipe.BindProjections[0]!.MaximumErrorMeters < maximum);
         var result = Resolve(plan, Summary(Record(0, maximum) + "," + Record(2, 0)));
-        Assert.Equal(maximum, Assert.Single(result.Rows, row => row.Target == new SceneElementRef(SceneElementKind.Skin, 0) &&
+        Assert.Equal(maximum, Assert.Single(result.Rows, row =>
+            row.Target == new SceneElementRef(SceneElementKind.Skin, 0) &&
             row.FeatureId == "bind").Bounds!.ObservedError);
     }
 
@@ -127,8 +136,10 @@ public sealed class BlendBindProjectionReceiptTests
     [InlineData("{\"skinIndex\":0,\"maximumErrorMeters\":null}")]
     [InlineData("{\"skinIndex\":0,\"skinIndex\":0,\"maximumErrorMeters\":0}")]
     [InlineData("{\"skinIndex\":0,\"maximumErrorMeters\":0,\"maximumErrorMeters\":0}")]
-    public void InvalidErrorRecordRejectsReceipt(string record) =>
+    public void InvalidErrorRecordRejectsReceipt(string record)
+    {
         Assert.Throws<InvalidDataException>(() => Resolve(Plan(), Summary(record + "," + Record(2, 0))));
+    }
 
     /// <summary>Missing or repeated records cannot be mistaken for a complete per-skin validation.</summary>
     [Fact]
@@ -137,7 +148,8 @@ public sealed class BlendBindProjectionReceiptTests
         var plan = Plan();
         Assert.Throws<InvalidDataException>(() => Resolve(plan, Summary("")));
         Assert.Throws<InvalidDataException>(() => Resolve(plan, Summary(Record(0, 0))));
-        Assert.Throws<InvalidDataException>(() => Resolve(plan, Summary(Record(0, 0) + "," + Record(0, 0) + "," + Record(2, 0))));
+        Assert.Throws<InvalidDataException>(() =>
+            Resolve(plan, Summary(Record(0, 0) + "," + Record(0, 0) + "," + Record(2, 0))));
     }
 
     /// <summary>Runtime evidence cannot repair a missing, renamed, nonapproximated or differently bounded planned bind row.</summary>
@@ -154,17 +166,20 @@ public sealed class BlendBindProjectionReceiptTests
     {
         var plan = Plan();
         var rows = plan.Fidelity.Rows.ToList();
-        var index = rows.FindIndex(row => row.Target == new SceneElementRef(SceneElementKind.Skin, 0) && row.FeatureId == "bind");
+        var index = rows.FindIndex(row =>
+            row.Target == new SceneElementRef(SceneElementKind.Skin, 0) && row.FeatureId == "bind");
         var row = rows[index];
         if (fault == "missing") rows.RemoveAt(index);
-        else rows[index] = new ModelFidelityRow(row.Target, fault == "feature" ? "other" : row.FeatureId,
-            fault == "outcome" ? ModelFidelityOutcome.Converted : row.Outcome,
-            fault == "reason" ? BlendReasonCodes.BindHelperEmpty : row.ReasonCode, row.Description,
-            new ModelFidelityBounds(fault == "domain" ? "angle" : "position", "m",
-                fault == "budget" ? .001 : row.Bounds!.MaximumError,
-                fault == "analytic" ? .0004 : row.Bounds!.ObservedError));
+        else
+            rows[index] = new ModelFidelityRow(row.Target, fault == "feature" ? "other" : row.FeatureId,
+                fault == "outcome" ? ModelFidelityOutcome.Converted : row.Outcome,
+                fault == "reason" ? BlendReasonCodes.BindHelperEmpty : row.ReasonCode, row.Description,
+                new ModelFidelityBounds(fault == "domain" ? "angle" : "position", "m",
+                    fault == "budget" ? .001 : row.Bounds!.MaximumError,
+                    fault == "analytic" ? .0004 : row.Bounds!.ObservedError));
         var changed = new BlendWritePlan(plan.Document, plan.BlendEnvironment, plan.Options,
-            new ModelFidelityReport(rows, TestContext.Current.CancellationToken), plan.Recipe, TestContext.Current.CancellationToken);
+            new ModelFidelityReport(rows, TestContext.Current.CancellationToken), plan.Recipe,
+            TestContext.Current.CancellationToken);
         Assert.Throws<InvalidDataException>(() => Resolve(changed, Summary(Record(0, 0) + "," + Record(2, 0))));
     }
 
@@ -194,21 +209,31 @@ public sealed class BlendBindProjectionReceiptTests
             new BlenderRunResult("", Summary(Record(0, 0) + "," + Record(2, 0)), null), canceled.Token));
     }
 
-    /// <summary>Plans two near-rigid static skins through production admission, with an unprojected skin between their indices.</summary>
+    /// <summary>
+    ///     Plans two near-rigid static skins through production admission, with an unprojected skin between their
+    ///     indices.
+    /// </summary>
     private static BlendWritePlan Plan(double scale = 1)
     {
         var nearRigid = Matrix4x4.CreateScale(1.000001f);
         var influences = new SceneSkinInfluences(1, [0, 0, 0], [1f, 1f, 1f]);
         var source = BlendTestDocuments.Single(
-            primitive: new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), [0, 1, 2], skinInfluences: influences),
-            nodes: [new SceneNode("first", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0),
+            new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), [0, 1, 2], skinInfluences: influences),
+            nodes:
+            [
+                new SceneNode("first", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0),
                 new SceneNode("first joint", Matrix4x4.Identity),
                 new SceneNode("second", Matrix4x4.Identity, meshIndex: 0, skinIndex: 2),
-                new SceneNode("second joint", Matrix4x4.Identity)],
-            skins: [new SceneSkin("first", [1], [nearRigid]), new SceneSkin("rigid", [1], [Matrix4x4.Identity]),
-                new SceneSkin("second", [3], [nearRigid])], units: BlendTestScenes.NifUnits, basis: BlendTestScenes.ZUp);
+                new SceneNode("second joint", Matrix4x4.Identity)
+            ],
+            skins:
+            [
+                new SceneSkin("first", [1], [nearRigid]), new SceneSkin("rigid", [1], [Matrix4x4.Identity]),
+                new SceneSkin("second", [3], [nearRigid])
+            ], units: BlendTestScenes.NifUnits, basis: BlendTestScenes.ZUp);
         SceneValidation.ValidateStructure(source, TestContext.Current.CancellationToken);
-        var plan = BlendAdmission.Plan(source, BlendTestDocuments.UnlocatedEnvironment(), BlendTestWriter.Options(scale: scale),
+        var plan = BlendAdmission.Plan(source, BlendTestDocuments.UnlocatedEnvironment(),
+            BlendTestWriter.Options(scale),
             TestContext.Current.CancellationToken);
         Assert.Equal(3, plan.Recipe.BindProjections.Count);
         Assert.NotNull(plan.Recipe.BindProjections[0]);
@@ -218,13 +243,22 @@ public sealed class BlendBindProjectionReceiptTests
     }
 
     /// <summary>Resolves a synthetic stdout receipt without starting Blender or touching output files.</summary>
-    private static ModelFidelityReport Resolve(BlendWritePlan plan, string output) =>
-        BlendBindProjectionReceipt.Resolve(plan, new BlenderRunResult("", output, null), TestContext.Current.CancellationToken);
+    private static ModelFidelityReport Resolve(BlendWritePlan plan, string output)
+    {
+        return BlendBindProjectionReceipt.Resolve(plan, new BlenderRunResult("", output, null),
+            TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Builds the additive one-line schema around caller-supplied record JSON.</summary>
-    private static string Summary(string records) => "{\"schema\":\"" + Schema + "\",\"bindProjectionErrors\":[" + records + "]}";
+    private static string Summary(string records)
+    {
+        return "{\"schema\":\"" + Schema + "\",\"bindProjectionErrors\":[" + records + "]}";
+    }
 
     /// <summary>Formats one exact skin identity and meter measurement independently of current UI culture.</summary>
-    private static string Record(int skin, double error) => string.Create(CultureInfo.InvariantCulture,
-        $"{{\"skinIndex\":{skin},\"maximumErrorMeters\":{error:R}}}");
+    private static string Record(int skin, double error)
+    {
+        return string.Create(CultureInfo.InvariantCulture,
+            $"{{\"skinIndex\":{skin},\"maximumErrorMeters\":{error:R}}}");
+    }
 }

@@ -3,16 +3,18 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Two complete pose/normal pairs with one coherent publication and a monotonically increasing revision.</summary>
-/// <remarks>Read and evaluate sequentially. Active output references and memory are borrowed until the
-/// next successful sample; copy values for historical use. Failure or cancellation leaves the active
-/// pair and revision unchanged, including when the inactive pose has already published internally.
-/// Each component retains its own local version; use Revision to invalidate renderer sample caches.</remarks>
+/// <remarks>
+///     Read and evaluate sequentially. Active output references and memory are borrowed until the
+///     next successful sample; copy values for historical use. Failure or cancellation leaves the active
+///     pair and revision unchanged, including when the inactive pose has already published internally.
+///     Each component retains its own local version; use Revision to invalidate renderer sample caches.
+/// </remarks>
 public sealed class SceneSampleWorkspace
 {
-    private SceneSamplePair? _published;
-    private SceneSamplePair _working;
-    private SceneSamplePair? _spare;
     private int _evaluating;
+    private SceneSamplePair? _published;
+    private SceneSamplePair? _spare;
+    private SceneSamplePair _working;
 
     /// <summary>Owns two preflighted pairs without sampling or publishing either one.</summary>
     /// <param name="owner">The only evaluator admitted by this workspace.</param>
@@ -34,20 +36,27 @@ public sealed class SceneSampleWorkspace
 
     /// <summary>Gets the exact immutable source retained by the sample evaluator.</summary>
     public ModelDocument Document => Owner.Document;
+
     /// <summary>Gets the exact selected source scene shared by both pairs.</summary>
     public int SceneIndex { get; }
+
     /// <summary>Gets all four component payload counts, retaining their documented header and borrowed-storage exclusions.</summary>
     public long BufferByteCount { get; }
+
     /// <summary>Gets whether a complete pair has been published.</summary>
     public bool HasSample => _published is not null;
+
     /// <summary>Gets the successful joint-publication count, independent of the recycled pairs' local versions.</summary>
     public long Revision => _published?.Revision ?? 0;
+
     /// <summary>Gets the active position workspace, which cannot be resampled through an external evaluator.</summary>
     /// <exception cref="InvalidOperationException">No complete sample has been published.</exception>
     public ScenePoseWorkspace Pose => RequirePublished().Pose;
+
     /// <summary>Gets the active normal workspace, coherently bound to the active pose and its current version.</summary>
     /// <exception cref="InvalidOperationException">No complete sample has been published.</exception>
     public SceneNormalWorkspace Normals => RequirePublished().Normals;
+
     /// <summary>Gets the normal condition policy retained by both pairs.</summary>
     public double MinimumReciprocalCondition => Owner.MinimumReciprocalCondition;
 
@@ -76,11 +85,16 @@ public sealed class SceneSampleWorkspace
     }
 
     /// <summary>Releases admission after success, cancellation or failure.</summary>
-    internal void EndEvaluation() => Volatile.Write(ref _evaluating, 0);
+    internal void EndEvaluation()
+    {
+        Volatile.Write(ref _evaluating, 0);
+    }
 
     /// <summary>Rejects output access before the first complete sample.</summary>
     /// <returns>The active coherent pair for the serialized caller.</returns>
     /// <exception cref="InvalidOperationException">No complete pair has been published.</exception>
-    private SceneSamplePair RequirePublished() =>
-        _published ?? throw new InvalidOperationException("No complete scene sample has been published.");
+    private SceneSamplePair RequirePublished()
+    {
+        return _published ?? throw new InvalidOperationException("No complete scene sample has been published.");
+    }
 }

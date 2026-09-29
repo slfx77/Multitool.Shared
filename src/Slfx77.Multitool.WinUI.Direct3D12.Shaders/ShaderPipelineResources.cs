@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
-using Slfx77.Multitool.Core.Lifetime;
+
 using System.Diagnostics.CodeAnalysis;
+using Slfx77.Multitool.Core.Lifetime;
 using Vortice.Direct3D;
 using Vortice.Direct3D12;
 
@@ -8,24 +9,24 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 
 /// <summary>Owns a bounded pipeline family and either its root signature or a dependency on another family's root.</summary>
 /// <remarks>
-/// The caller retains this owner before initialization and keeps the borrowed device alive until disposal succeeds.
-/// All access is on the creating thread. This class neither submits work nor proves GPU retirement: callers must
-/// drain every recorded/submitted user, or establish device removal, before disposal. Handles returned here are
-/// borrowed and must not be disposed separately. Layouts, shader stages, formats and render state are application
-/// declarations; no scene ABI, fallback shader, permutation cache or implicit command binding is imposed.
+///     The caller retains this owner before initialization and keeps the borrowed device alive until disposal succeeds.
+///     All access is on the creating thread. This class neither submits work nor proves GPU retirement: callers must
+///     drain every recorded/submitted user, or establish device removal, before disposal. Handles returned here are
+///     borrowed and must not be disposed separately. Layouts, shader stages, formats and render state are application
+///     declarations; no scene ABI, fallback shader, permutation cache or implicit command binding is imposed.
 /// </remarks>
 public sealed class ShaderPipelineResources : IDisposable
 {
     private readonly ID3D12Device _device;
-    private readonly int _threadId = Environment.CurrentManagedThreadId;
-    private readonly RetiredResourceDisposal _resources = new();
     private readonly ID3D12PipelineState?[] _pipelines;
     private readonly bool[] _published;
-    private ID3D12RootSignature? _rootSignature;
-    private ShaderPipelineResources? _sharedRootOwner;
+    private readonly RetiredResourceDisposal _resources = new();
+    private readonly int _threadId = Environment.CurrentManagedThreadId;
     private int _dependentFamilies;
     private bool _initializationAttempted;
     private bool _initialized;
+    private ID3D12RootSignature? _rootSignature;
+    private ShaderPipelineResources? _sharedRootOwner;
     private bool _stopping;
 
     /// <summary>Registers every release slot before any native allocation can fail.</summary>
@@ -46,6 +47,7 @@ public sealed class ShaderPipelineResources : IDisposable
             var slot = index;
             _resources.Add(() => ReleasePipeline(slot), "shader pipeline");
         }
+
         _resources.Add(ReleaseRootSignature, "shader root signature", 1);
     }
 
@@ -64,13 +66,35 @@ public sealed class ShaderPipelineResources : IDisposable
         }
     }
 
+    /// <summary>Disposes caller-retired pipelines before their root; failed releases remain owned for retry.</summary>
+    /// <exception cref="InvalidOperationException">Disposal is attempted on another thread.</exception>
+    /// <exception cref="AggregateException">
+    ///     A native release failed or dependent families still retain the root;
+    ///     retain this owner and retry after those resources are retired and released.
+    /// </exception>
+    public void Dispose()
+    {
+        VerifyAccess();
+        _stopping = true;
+        _resources.Dispose();
+    }
+
     /// <summary>Serializes the supplied layout and creates its checked native root signature once.</summary>
     /// <param name="description">Borrowed complete root declaration, including registers, spaces, flags and samplers.</param>
     /// <param name="nodeMask">Explicit native device-node mask; zero selects the default node.</param>
-    /// <param name="cancellationToken">Checked before allocation and after native creation; native calls cannot be interrupted.</param>
-    /// <exception cref="InvalidOperationException">Initialization was attempted before, access is on another thread, or serialization fails.</exception>
+    /// <param name="cancellationToken">
+    ///     Checked before allocation and after native creation; native calls cannot be
+    ///     interrupted.
+    /// </param>
+    /// <exception cref="InvalidOperationException">
+    ///     Initialization was attempted before, access is on another thread, or
+    ///     serialization fails.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">Disposal has begun.</exception>
-    /// <exception cref="OperationCanceledException">Cancellation prevents publication; any allocated handle remains owned for disposal.</exception>
+    /// <exception cref="OperationCanceledException">
+    ///     Cancellation prevents publication; any allocated handle remains owned for
+    ///     disposal.
+    /// </exception>
     public void Initialize(VersionedRootSignatureDescription description, uint nodeMask = 0,
         CancellationToken cancellationToken = default)
     {
@@ -87,16 +111,24 @@ public sealed class ShaderPipelineResources : IDisposable
             var result = _device.SerializeRootSignature(description, out signature, out errors);
             if (result.Failure || signature is null)
                 throw new InvalidOperationException($"Root-signature serialization failed ({result}): " +
-                    (errors?.AsString() ?? "No root-signature diagnostic blob was returned."));
+                                                    (errors?.AsString() ??
+                                                     "No root-signature diagnostic blob was returned."));
             cancellationToken.ThrowIfCancellationRequested();
             _rootSignature = _device.CreateRootSignature(nodeMask, signature);
             cancellationToken.ThrowIfCancellationRequested();
         }
         finally
         {
-            try { errors?.Dispose(); }
-            finally { signature?.Dispose(); }
+            try
+            {
+                errors?.Dispose();
+            }
+            finally
+            {
+                signature?.Dispose();
+            }
         }
+
         _initialized = true;
     }
 
@@ -105,15 +137,18 @@ public sealed class ShaderPipelineResources : IDisposable
     /// <param name="cancellationToken">Checked before acquiring the dependency; no native allocation occurs.</param>
     /// <exception cref="ArgumentNullException">The root owner is null.</exception>
     /// <exception cref="ArgumentException">The owner is this family, borrows another root, or uses a different device object.</exception>
-    /// <exception cref="InvalidOperationException">Either owner is on another thread, the parent is uninitialized, or this family was initialized before.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Either owner is on another thread, the parent is uninitialized, or this
+    ///     family was initialized before.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">Either owner has begun disposal.</exception>
     /// <exception cref="OperationCanceledException">Cancellation prevents attachment and leaves initialization available.</exception>
     /// <remarks>
-    /// The parent cannot release its root while this dependency remains. This family releases the dependency only
-    /// after all its pipelines are released, including retry after a failed release. Existing children remain usable
-    /// after an early parent disposal fails; new attachments are rejected. Releasing the last dependency does not
-    /// dispose the parent or prove GPU retirement. The caller retires each family and retries parent disposal explicitly.
-    /// Borrowing from another dependent family is rejected, keeping ownership a direct root with independent children.
+    ///     The parent cannot release its root while this dependency remains. This family releases the dependency only
+    ///     after all its pipelines are released, including retry after a failed release. Existing children remain usable
+    ///     after an early parent disposal fails; new attachments are rejected. Releasing the last dependency does not
+    ///     dispose the parent or prove GPU retirement. The caller retires each family and retries parent disposal explicitly.
+    ///     Borrowing from another dependent family is rejected, keeping ownership a direct root with independent children.
     /// </remarks>
     public void InitializeSharedRoot(ShaderPipelineResources rootOwner, CancellationToken cancellationToken = default)
     {
@@ -122,10 +157,12 @@ public sealed class ShaderPipelineResources : IDisposable
         ObjectDisposedException.ThrowIf(_stopping, this);
         cancellationToken.ThrowIfCancellationRequested();
         if (_initializationAttempted) throw new InvalidOperationException("Root-signature initialization is one-shot.");
-        if (ReferenceEquals(rootOwner, this)) throw new ArgumentException("A family cannot borrow its own root.", nameof(rootOwner));
+        if (ReferenceEquals(rootOwner, this))
+            throw new ArgumentException("A family cannot borrow its own root.", nameof(rootOwner));
         rootOwner.VerifyReady();
         if (!ReferenceEquals(_device, rootOwner._device))
-            throw new ArgumentException("Shared roots require the exact same borrowed device object.", nameof(rootOwner));
+            throw new ArgumentException("Shared roots require the exact same borrowed device object.",
+                nameof(rootOwner));
         if (rootOwner._sharedRootOwner is not null)
             throw new ArgumentException("Shared roots require a direct signature owner.", nameof(rootOwner));
         if (rootOwner._dependentFamilies == int.MaxValue)
@@ -141,14 +178,19 @@ public sealed class ShaderPipelineResources : IDisposable
 
     /// <summary>Creates one graphics pipeline using the caller's complete stage and fixed-function declaration.</summary>
     /// <param name="slot">An unallocated slot in this owner's explicit capacity.</param>
-    /// <param name="description">Borrowed synchronous description referring to this exact root; stages, input layout,
-    /// topology, blend/depth/raster state, target formats, samples and flags pass through unchanged.</param>
+    /// <param name="description">
+    ///     Borrowed synchronous description referring to this exact root; stages, input layout,
+    ///     topology, blend/depth/raster state, target formats, samples and flags pass through unchanged.
+    /// </param>
     /// <param name="cancellationToken">Checked before and after native creation without interrupting driver work.</param>
     /// <returns>A borrowed published PSO; depth-only pipelines may omit the pixel stage and color attachments.</returns>
     /// <exception cref="ArgumentException">The description refers to a different root-signature owner.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The slot exceeds the fixed capacity.</exception>
     /// <exception cref="InvalidOperationException">The owner is unavailable, the thread differs, or the slot is occupied.</exception>
-    /// <exception cref="OperationCanceledException">Cancellation prevents publication; a completed native allocation remains owned.</exception>
+    /// <exception cref="OperationCanceledException">
+    ///     Cancellation prevents publication; a completed native allocation remains
+    ///     owned.
+    /// </exception>
     public ID3D12PipelineState CreateGraphics(int slot, GraphicsPipelineStateDescription description,
         CancellationToken cancellationToken = default)
     {
@@ -168,7 +210,10 @@ public sealed class ShaderPipelineResources : IDisposable
     /// <exception cref="ArgumentException">The declaration refers to a foreign root signature.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The slot exceeds the fixed capacity.</exception>
     /// <exception cref="InvalidOperationException">The owner is unavailable, the thread differs, or the slot is occupied.</exception>
-    /// <exception cref="OperationCanceledException">Cancellation prevents publication while preserving ownership of completed work.</exception>
+    /// <exception cref="OperationCanceledException">
+    ///     Cancellation prevents publication while preserving ownership of completed
+    ///     work.
+    /// </exception>
     public ID3D12PipelineState CreateCompute(int slot, ComputePipelineStateDescription description,
         CancellationToken cancellationToken = default)
     {
@@ -187,7 +232,8 @@ public sealed class ShaderPipelineResources : IDisposable
     /// <exception cref="InvalidOperationException">The owner is unavailable or the slot was never published.</exception>
     public ID3D12PipelineState GetPipeline(int slot)
     {
-        if (!TryGetPipeline(slot, out var pipeline)) throw new InvalidOperationException("The pipeline slot has not been published.");
+        if (!TryGetPipeline(slot, out var pipeline))
+            throw new InvalidOperationException("The pipeline slot has not been published.");
         return pipeline;
     }
 
@@ -217,7 +263,8 @@ public sealed class ShaderPipelineResources : IDisposable
         ValidateSlot(slot);
         if (!ReferenceEquals(root, _rootSignature))
             throw new ArgumentException("Pipeline creation requires this owner's exact root signature.", nameof(root));
-        if (_pipelines[slot] is not null) throw new InvalidOperationException("The pipeline slot is already allocated.");
+        if (_pipelines[slot] is not null)
+            throw new InvalidOperationException("The pipeline slot is already allocated.");
     }
 
     /// <summary>Checks the explicit fixed allocation domain.</summary>
@@ -265,17 +312,7 @@ public sealed class ShaderPipelineResources : IDisposable
         {
             _rootSignature?.Dispose();
         }
-        _rootSignature = null;
-    }
 
-    /// <summary>Disposes caller-retired pipelines before their root; failed releases remain owned for retry.</summary>
-    /// <exception cref="InvalidOperationException">Disposal is attempted on another thread.</exception>
-    /// <exception cref="AggregateException">A native release failed or dependent families still retain the root;
-    /// retain this owner and retry after those resources are retired and released.</exception>
-    public void Dispose()
-    {
-        VerifyAccess();
-        _stopping = true;
-        _resources.Dispose();
+        _rootSignature = null;
     }
 }

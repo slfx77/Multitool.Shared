@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Preserves named component-curve tension, continuity and bias without imposing a source-specific range.</summary>
@@ -21,8 +22,10 @@ public sealed class SceneTbcParameters
 
     /// <summary>The unchanged finite source tension.</summary>
     public float Tension { get; }
+
     /// <summary>The unchanged finite source continuity.</summary>
     public float Continuity { get; }
+
     /// <summary>The unchanged finite source bias.</summary>
     public float Bias { get; }
 }

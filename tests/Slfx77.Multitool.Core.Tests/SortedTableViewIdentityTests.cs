@@ -25,7 +25,7 @@ public sealed class SortedTableViewIdentityTests
             Assert.Contains(view.Cast<object?>(), item => ReferenceEquals(item, selected));
         };
 
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Name), true);
 
         Assert.Equal([first, second, selected], view.Cast<object?>());
         Assert.Equal([selected, first, second], source);
@@ -49,7 +49,7 @@ public sealed class SortedTableViewIdentityTests
         var events = new List<NotifyCollectionChangedEventArgs>();
         view.CollectionChanged += (_, change) => events.Add(change);
 
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Name), true);
 
         Assert.Equal([first, second], view.Cast<object?>());
         Assert.Equal(NotifyCollectionChangedAction.Reset, Assert.Single(events).Action);
@@ -63,7 +63,7 @@ public sealed class SortedTableViewIdentityTests
         var other = new SortedTableTestRow("clip10");
         var queue = new SortedTableTestQueue();
         using var view = new SortedTableView(new object[] { selected, other }, queue.TryEnqueue, () => selected);
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Name), true);
         var events = new List<NotifyCollectionChangedEventArgs>();
         view.CollectionChanged += (_, change) => events.Add(change);
 
@@ -91,7 +91,7 @@ public sealed class SortedTableViewIdentityTests
         var events = new List<NotifyCollectionChangedEventArgs>();
         view.CollectionChanged += (_, change) => events.Add(change);
 
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Name), true);
         Assert.Equal([repeated, repeated, sameName, later], view.Cast<object?>());
         Assert.Equal(1, repeated.ObserverCount);
 

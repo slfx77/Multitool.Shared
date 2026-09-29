@@ -5,13 +5,20 @@ using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Media.Models;
 using Xunit;
+using Image = SixLabors.ImageSharp.Image;
 
 namespace Slfx77.Multitool.Media.Tests;
 
-/// <summary>Checks exact DDS16 level-zero preparation and actual registered GLB publication without admitting RGBA8 rewriting.</summary>
+/// <summary>
+///     Checks exact DDS16 level-zero preparation and actual registered GLB publication without admitting RGBA8
+///     rewriting.
+/// </summary>
 public sealed class ModelGltfRgba16ImageTests
 {
-    /// <summary>Original, reader-standard and explicitly derived DDS selections retain every low bit and transparent RGB value.</summary>
+    /// <summary>
+    ///     Original, reader-standard and explicitly derived DDS selections retain every low bit and transparent RGB
+    ///     value.
+    /// </summary>
     /// <param name="selection">The source ownership route selecting the DDS payload.</param>
     [Theory]
     [InlineData("original")]
@@ -31,7 +38,7 @@ public sealed class ModelGltfRgba16ImageTests
         Assert.Equal((2, 1), (plan.Width, plan.Height));
         Assert.Equal(64, plan.Dds!.BitsPerPixel);
 
-        var result = ModelGltfImages.Apply(plan, plan.RequiredWorkingBytes, retainPreparedPixels: true, token);
+        var result = ModelGltfImages.Apply(plan, plan.RequiredWorkingBytes, true, token);
 
         AssertPng(result.Image.CopyContent());
         Assert.Null(result.PreparedPixels);
@@ -46,7 +53,8 @@ public sealed class ModelGltfRgba16ImageTests
         Assert.Null(mips.Bounds);
         Assert.All(result.Fidelity, row => Assert.Equal(new SceneElementRef(SceneElementKind.Image, 5), row.Target));
         if (selection == "standard")
-            Assert.Equal(ModelFidelityOutcome.Converted, Assert.Single(result.Fidelity, row => row.FeatureId == "representation").Outcome);
+            Assert.Equal(ModelFidelityOutcome.Converted,
+                Assert.Single(result.Fidelity, row => row.FeatureId == "representation").Outcome);
         if (selection == "derived")
         {
             var derivation = Assert.Single(result.Fidelity, row => row.FeatureId == "derivation");
@@ -56,7 +64,10 @@ public sealed class ModelGltfRgba16ImageTests
         }
     }
 
-    /// <summary>The complete high-precision plan succeeds at its stated budget and rejects one byte less before publishing output.</summary>
+    /// <summary>
+    ///     The complete high-precision plan succeeds at its stated budget and rejects one byte less before publishing
+    ///     output.
+    /// </summary>
     [Fact]
     public void ExactWorkingBudgetAdmitsRgba16AndOneByteLessFails()
     {
@@ -72,7 +83,10 @@ public sealed class ModelGltfRgba16ImageTests
         Assert.Equal(fixture.Dds, fixture.Selected.CopyContent());
     }
 
-    /// <summary>A supported precise PNG recipe still rejects requests for an eight-bit preparation instead of returning quantized pixels.</summary>
+    /// <summary>
+    ///     A supported precise PNG recipe still rejects requests for an eight-bit preparation instead of returning
+    ///     quantized pixels.
+    /// </summary>
     [Fact]
     public void PreparePixelsRemainsAnExplicitPrecisionRefusal()
     {
@@ -82,12 +96,16 @@ public sealed class ModelGltfRgba16ImageTests
         Assert.True(plan.IsSupported, plan.Description);
         Assert.False(plan.CanPreparePixels);
         Assert.Equal("image.dds-higher-precision", plan.PixelLimitationCode);
-        Assert.Throws<NotSupportedException>(() => ModelGltfImages.PreparePixels(plan, plan.RequiredPixelWorkingBytes, token));
-        Assert.Null(ModelGltfImages.Apply(plan, plan.RequiredWorkingBytes, retainPreparedPixels: true, token).PreparedPixels);
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfImages.PreparePixels(plan, plan.RequiredPixelWorkingBytes, token));
+        Assert.Null(ModelGltfImages.Apply(plan, plan.RequiredWorkingBytes, true, token).PreparedPixels);
         Assert.Equal(fixture.Dds, fixture.Selected.CopyContent());
     }
 
-    /// <summary>Cancellation takes precedence over planning, precision refusal and conversion without changing source ownership.</summary>
+    /// <summary>
+    ///     Cancellation takes precedence over planning, precision refusal and conversion without changing source
+    ///     ownership.
+    /// </summary>
     [Fact]
     public void PreCancellationNeverPreparesOrMutatesDds16()
     {
@@ -96,12 +114,17 @@ public sealed class ModelGltfRgba16ImageTests
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
         Assert.Throws<OperationCanceledException>(() => ModelGltfImages.Plan(fixture.Image, 0, cancellation.Token));
-        Assert.Throws<OperationCanceledException>(() => ModelGltfImages.Apply(plan, plan.RequiredWorkingBytes, cancellation.Token));
-        Assert.Throws<OperationCanceledException>(() => ModelGltfImages.PreparePixels(plan, plan.RequiredPixelWorkingBytes, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfImages.Apply(plan, plan.RequiredWorkingBytes, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfImages.PreparePixels(plan, plan.RequiredPixelWorkingBytes, cancellation.Token));
         Assert.Equal(fixture.Dds, fixture.Selected.CopyContent());
     }
 
-    /// <summary>The public registered writer emits an actually bound sixteen-bit PNG while reporting its PNG-only lower-mip policy.</summary>
+    /// <summary>
+    ///     The public registered writer emits an actually bound sixteen-bit PNG while reporting its PNG-only lower-mip
+    ///     policy.
+    /// </summary>
     /// <returns>Completion after GLB readback and removal of the uniquely owned temporary output.</returns>
     [Fact]
     public async Task PublicGlbWriterPublishesBoundPng16WithResolvedFidelity()
@@ -124,7 +147,8 @@ public sealed class ModelGltfRgba16ImageTests
             Assert.Equal(0, result.Fidelity.PendingCount);
             AssertPixelFidelity(result.Fidelity.Rows.Where(row => row.Target.Kind == SceneElementKind.Image).ToArray());
             Assert.Contains(result.Fidelity.Rows, row => row.ReasonCode == "image.lower-mips-omitted" &&
-                row.Outcome == ModelFidelityOutcome.Degraded && row.Bounds is null);
+                                                         row.Outcome == ModelFidelityOutcome.Degraded &&
+                                                         row.Bounds is null);
 
             var graph = ModelRoot.Load(output);
             var material = Assert.Single(Assert.Single(graph.LogicalMeshes).Primitives).Material;
@@ -137,7 +161,10 @@ public sealed class ModelGltfRgba16ImageTests
             Assert.DoesNotContain(graph.LogicalImages, image => image.Content.IsDds);
             Assert.Equal(fixture.Dds, fixture.Selected.CopyContent());
         }
-        finally { RemoveOwnedDirectory(directory); }
+        finally
+        {
+            RemoveOwnedDirectory(directory);
+        }
     }
 
     /// <summary>Checks resolved pixel conversion without accepting a claim that source samples were decoded to RGBA8.</summary>
@@ -157,7 +184,7 @@ public sealed class ModelGltfRgba16ImageTests
     {
         Assert.Equal(16, png[24]);
         Assert.Equal(6, png[25]);
-        using var pixels = SixLabors.ImageSharp.Image.Load<Rgba64>(png);
+        using var pixels = Image.Load<Rgba64>(png);
         Assert.Equal(2, pixels.Width);
         Assert.Equal(1, pixels.Height);
         Assert.Equal(new Rgba64(0x1200, 0x8000, 0xffff, 0), pixels[0, 0]);
@@ -174,13 +201,14 @@ public sealed class ModelGltfRgba16ImageTests
         var selected = new SceneImagePayload("DDS", dds);
         var descriptor = new SceneTextureDescriptor(2, 1, bitsPerPixel: 64, channels: SceneTextureChannels.Rgba,
             alphaMeaning: SceneAlphaMeaning.Straight, layout: "linear");
-        byte[] original = selection == "original" ? dds : [9, 8, 7, 6];
+        var original = selection == "original" ? dds : [9, 8, 7, 6];
         var originalPayload = selection == "original" ? selected : new SceneImagePayload("private-layout", original);
         var source = selection switch
         {
             "original" => new SceneImageSource("DDS", descriptor, originalPayload),
             "standard" => new SceneImageSource("private-layout", new SceneTextureDescriptor(2, 1), originalPayload,
-                standardPayload: new SceneStandardImagePayload(selected, descriptor, "Exact uncompressed samples", "Synthetic same-sample source")),
+                standardPayload: new SceneStandardImagePayload(selected, descriptor, "Exact uncompressed samples",
+                    "Synthetic same-sample source")),
             "derived" => new SceneImageSource("private-layout", new SceneTextureDescriptor(2, 1), originalPayload,
                 derivation: new SceneImageDerivation("fixture-output", [], reason: "Original equivalence is unbounded",
                     payload: selected, descriptor: descriptor), origin: SceneImageOrigin.Derived),
@@ -190,17 +218,30 @@ public sealed class ModelGltfRgba16ImageTests
     }
 
     /// <summary>Binds the source image to an actual triangle using material one, leaving material zero unused.</summary>
-    /// <param name="image">The DDS source image requiring precise preparation.</param><returns>A small complete writer input.</returns>
-    private static ModelDocument Document(SceneImage image) => new("dds16", "precise writer fixture",
-        [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
-        [new SceneMesh("mesh", [new ScenePrimitive("triangle",
-            [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], 1)])],
-        [new SceneMaterial("unused", Vector4.One), new SceneMaterial("bound", Vector4.One, new SceneTextureBinding(0, 0))],
-        [image], [new SceneSampler()], units: new SceneUnits(1, SceneValueProvenance.Authored),
-        sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
-            provenance: SceneValueProvenance.Authored));
+    /// <param name="image">The DDS source image requiring precise preparation.</param>
+    /// <returns>A small complete writer input.</returns>
+    private static ModelDocument Document(SceneImage image)
+    {
+        return new ModelDocument("dds16", "precise writer fixture",
+            [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle",
+                    [
+                        new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                        new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                        new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                    ], [0, 1, 2], 1)
+                ])
+            ],
+            [
+                new SceneMaterial("unused", Vector4.One),
+                new SceneMaterial("bound", Vector4.One, new SceneTextureBinding(0, 0))
+            ],
+            [image], [new SceneSampler()], units: new SceneUnits(1, SceneValueProvenance.Authored),
+            sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
+                provenance: SceneValueProvenance.Authored));
+    }
 
     /// <summary>Removes only the uniquely created directory directly beneath the process temporary root.</summary>
     /// <param name="directory">The exact owned test output directory.</param>
@@ -211,6 +252,6 @@ public sealed class ModelGltfRgba16ImageTests
         if (!string.Equals(Path.GetDirectoryName(resolved), temporary, StringComparison.OrdinalIgnoreCase) ||
             !Path.GetFileName(resolved).StartsWith("mt-model-dds16-", StringComparison.Ordinal))
             throw new InvalidOperationException("Refusing to delete a directory outside this test's ownership.");
-        Directory.Delete(resolved, recursive: true);
+        Directory.Delete(resolved, true);
     }
 }

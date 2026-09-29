@@ -12,8 +12,10 @@ internal static class BlendTestPng
     internal static ReadOnlySpan<byte> Signature => [137, 80, 78, 71, 13, 10, 26, 10];
 
     /// <summary>Encodes one straight-alpha pixel deterministically.</summary>
-    /// <param name="red">The red sample.</param><param name="green">The green sample.</param>
-    /// <param name="blue">The blue sample.</param><param name="alpha">The alpha sample.</param>
+    /// <param name="red">The red sample.</param>
+    /// <param name="green">The green sample.</param>
+    /// <param name="blue">The blue sample.</param>
+    /// <param name="alpha">The alpha sample.</param>
     /// <returns>A valid PNG whose bytes depend only on the four samples.</returns>
     internal static byte[] Create(byte red, byte green, byte blue, byte alpha = 255)
     {
@@ -53,6 +55,7 @@ internal static class BlendTestPng
             a = (a + value) % 65521;
             b = (b + a) % 65521;
         }
+
         return (b << 16) | a;
     }
 
@@ -72,6 +75,7 @@ internal static class BlendTestPng
             for (var k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1;
             table[n] = c;
         }
+
         return table;
     }
 }

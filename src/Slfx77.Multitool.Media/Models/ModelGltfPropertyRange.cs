@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Interval = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
@@ -28,11 +29,13 @@ internal static class ModelGltfPropertyRange
                 Check(Interval.Exact(value), minimum, maximum);
                 if (!cubic || key + 1 == curve.Times.Count) continue;
                 var next = offset + 3 * curve.Width;
-                var duration = (Interval.Exact(curve.Times[key + 1]) - Interval.Exact(curve.Times[key])) / Interval.Exact(3);
+                var duration = (Interval.Exact(curve.Times[key + 1]) - Interval.Exact(curve.Times[key])) /
+                               Interval.Exact(3);
                 var outgoing = curve.Values[offset + curve.Width];
                 var incoming = curve.Values[next - curve.Width];
                 if (outgoing != 0) Check(Interval.Exact(value) + duration * Interval.Exact(outgoing), minimum, maximum);
-                if (incoming != 0) Check(Interval.Exact(curve.Values[next]) - duration * Interval.Exact(incoming), minimum, maximum);
+                if (incoming != 0)
+                    Check(Interval.Exact(curve.Values[next]) - duration * Interval.Exact(incoming), minimum, maximum);
             }
         }
     }
@@ -40,8 +43,10 @@ internal static class ModelGltfPropertyRange
     /// <summary>Refuses unproved bounds instead of depending on renderer clamping or numeric overflow.</summary>
     private static void Check(Interval value, double minimum, double maximum)
     {
-        if (value.Low < minimum || value.High > maximum || !double.IsFinite(value.Low) || !double.IsFinite(value.High) ||
+        if (value.Low < minimum || value.High > maximum || !double.IsFinite(value.Low) ||
+            !double.IsFinite(value.High) ||
             value.Low < -float.MaxValue || value.High > float.MaxValue)
-            throw new NotSupportedException("The complete animated property cannot be certified within its finite target domain.");
+            throw new NotSupportedException(
+                "The complete animated property cannot be certified within its finite target domain.");
     }
 }

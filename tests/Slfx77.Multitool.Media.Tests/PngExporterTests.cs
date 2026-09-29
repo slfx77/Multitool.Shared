@@ -9,7 +9,10 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks normalized PNG pixels, borrowed memory and destination commit behavior.</summary>
 public sealed class PngExporterTests
 {
-    /// <summary>Prepared PNG publication preserves the source bytes and requires explicit permission to replace existing output.</summary>
+    /// <summary>
+    ///     Prepared PNG publication preserves the source bytes and requires explicit permission to replace existing
+    ///     output.
+    /// </summary>
     [Fact]
     public async Task EncodedPublicationPreservesBytesAndExistingOutputOnFailure()
     {
@@ -34,7 +37,10 @@ public sealed class PngExporterTests
             Assert.Equal(encoded, await File.ReadAllBytesAsync(path, token));
             Assert.Equal(path, Assert.Single(Directory.GetFiles(root)));
         }
-        finally { RemoveFixture(root); }
+        finally
+        {
+            RemoveFixture(root);
+        }
     }
 
     /// <summary>Encoding preserves row order, alpha, transparent RGB and a sliced caller-owned pixel buffer.</summary>
@@ -68,7 +74,7 @@ public sealed class PngExporterTests
             byte[] capturePixels = [21, 43, 65, 87];
             var image = new DecodedImage(1, 1, capturePixels);
             await Assert.ThrowsAsync<IOException>(() => PngExporter.SavePngAsync(image, path,
-                overwrite: false, TestContext.Current.CancellationToken));
+                false, TestContext.Current.CancellationToken));
             Assert.Equal(original, await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
             using var cancellation = new CancellationTokenSource();
             cancellation.Cancel();
@@ -80,7 +86,10 @@ public sealed class PngExporterTests
             Assert.Equal(new Rgba32(21, 43, 65, 87), result[0, 0]);
             Assert.Equal(path, Assert.Single(Directory.GetFiles(root)));
         }
-        finally { RemoveFixture(root); }
+        finally
+        {
+            RemoveFixture(root);
+        }
     }
 
     /// <summary>Cancellation during native encoder writes reaches the caller without disposing its stream or pixels.</summary>
@@ -98,7 +107,10 @@ public sealed class PngExporterTests
         Assert.Equal(original, pixels);
     }
 
-    /// <summary>A failure or cancellation while reading borrowed pixels preserves the destination and releases the staged file.</summary>
+    /// <summary>
+    ///     A failure or cancellation while reading borrowed pixels preserves the destination and releases the staged
+    ///     file.
+    /// </summary>
     /// <param name="cancel">Whether pixel access cancels encoding instead of throwing a source failure.</param>
     /// <returns>Completion after checking publication, temporary cleanup and retained pixel ownership.</returns>
     [Theory]
@@ -142,7 +154,10 @@ public sealed class PngExporterTests
             Assert.Equal(previous, await File.ReadAllBytesAsync(path, token));
             Assert.Equal(path, Assert.Single(Directory.GetFiles(root)));
         }
-        finally { RemoveFixture(root); }
+        finally
+        {
+            RemoveFixture(root);
+        }
     }
 
     /// <summary>Additive-art baking keeps its brightest channel as alpha and encodes that alpha explicitly.</summary>
@@ -165,6 +180,6 @@ public sealed class PngExporterTests
         var expected = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "multitool-png-tests"));
         if (!string.Equals(Path.GetDirectoryName(Path.GetFullPath(root)), expected, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("PNG fixture escaped its temporary root.");
-        Directory.Delete(root, recursive: true);
+        Directory.Delete(root, true);
     }
 }

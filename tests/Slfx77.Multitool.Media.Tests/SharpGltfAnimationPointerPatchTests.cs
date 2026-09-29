@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: 0BSD
+
+using System.Globalization;
 using System.Numerics;
 using System.Text;
 using System.Text.Json;
+using SharpGLTF.Reflection;
 using SharpGLTF.Schema2;
 using SharpGLTF.Validation;
 using Xunit;
@@ -13,34 +16,45 @@ public sealed class SharpGltfAnimationPointerPatchTests
 {
     private const string PointerExtension = "KHR_animation_pointer";
     private const string BaseColorPath = "/materials/0/pbrMetallicRoughness/baseColorFactor";
-    private const string TransformPath = "/materials/0/pbrMetallicRoughness/baseColorTexture/extensions/KHR_texture_transform/";
+
+    private const string TransformPath =
+        "/materials/0/pbrMetallicRoughness/baseColorTexture/extensions/KHR_texture_transform/";
+
     private const string StrengthPath = "/materials/0/extensions/KHR_materials_emissive_strength/emissiveStrength";
     private const string SpecularPath = "/materials/0/extensions/KHR_materials_specular/specularColorFactor";
 
     /// <summary>Scalar cubic derivatives and non-unit key intervals survive storage without runtime sampler assumptions.</summary>
     [Fact]
     public void ScalarCubicPointerRoundTrips()
-        => AssertCubicRoundTrip(StrengthPath, DimensionType.SCALAR, 2f, 3f, 4f, .25f, -.5f);
+    {
+        AssertCubicRoundTrip(StrengthPath, DimensionType.SCALAR, 2f, 3f, 4f, .25f, -.5f);
+    }
 
     /// <summary>Texture-transform pairs retain numeric component order and signed derivatives.</summary>
     [Fact]
     public void Vector2CubicPointerRoundTrips()
-        => AssertCubicRoundTrip(TransformPath + "offset", DimensionType.VEC2,
+    {
+        AssertCubicRoundTrip(TransformPath + "offset", DimensionType.VEC2,
             new Vector2(-2, 3), new Vector2(4, -5), new Vector2(6, 7), new Vector2(.25f, -.5f), new Vector2(-.75f, 1));
+    }
 
     /// <summary>Emissive RGB stays a numeric vector rather than receiving direction normalization.</summary>
     [Fact]
     public void Vector3CubicPointerRoundTrips()
-        => AssertCubicRoundTrip("/materials/0/emissiveFactor", DimensionType.VEC3,
+    {
+        AssertCubicRoundTrip("/materials/0/emissiveFactor", DimensionType.VEC3,
             new Vector3(.1f, .2f, .3f), new Vector3(.2f, .4f, .6f), new Vector3(.3f, .5f, .7f),
             new Vector3(.01f, -.02f, .03f), new Vector3(-.03f, .02f, -.01f));
+    }
 
     /// <summary>RGBA values with non-unit lengths and signed tangents never enter quaternion conversion.</summary>
     [Fact]
     public void Vector4CubicPointerRoundTripsWithoutNormalization()
-        => AssertCubicRoundTrip(BaseColorPath, DimensionType.VEC4,
+    {
+        AssertCubicRoundTrip(BaseColorPath, DimensionType.VEC4,
             new Vector4(.25f, .5f, .75f, 1), new Vector4(.5f, .75f, 1, .25f), new Vector4(.75f, 1, .25f, .5f),
             new Vector4(.01f, -.02f, .03f, -.04f), new Vector4(-.04f, .03f, -.02f, .01f));
+    }
 
     /// <summary>Spec-defined defaults remain valid pointer targets when their enclosing material or extension object exists.</summary>
     /// <param name="path">A complete mutable property whose default is omitted from serialized JSON.</param>
@@ -55,23 +69,26 @@ public sealed class SharpGltfAnimationPointerPatchTests
     public void OmittedDefaultFieldsKeepTheirExistingBackingObjects(string path)
     {
         var model = Fixture();
-        SharpGLTF.Reflection.FieldInfo.Verify(model, path);
+        FieldInfo.Verify(model, path);
         AssertOmittedDefault(model, path);
         var animation = model.CreateAnimation("default field");
         if (path == BaseColorPath)
-            animation.DangerousCreatePointerChannel(path, new Dictionary<float, Vector4> { [0] = Vector4.One, [1] = new(.5f) });
+            animation.DangerousCreatePointerChannel(path,
+                new Dictionary<float, Vector4> { [0] = Vector4.One, [1] = new(.5f) });
         else if (path is StrengthPath || path.EndsWith("/rotation", StringComparison.Ordinal))
             animation.DangerousCreatePointerChannel(path, new Dictionary<float, float> { [0] = 1, [1] = 2 });
         else if (path.StartsWith(TransformPath, StringComparison.Ordinal))
-            animation.DangerousCreatePointerChannel(path, new Dictionary<float, Vector2> { [0] = Vector2.Zero, [1] = Vector2.One });
+            animation.DangerousCreatePointerChannel(path,
+                new Dictionary<float, Vector2> { [0] = Vector2.Zero, [1] = Vector2.One });
         else
-            animation.DangerousCreatePointerChannel(path, new Dictionary<float, Vector3> { [0] = Vector3.Zero, [1] = Vector3.One });
+            animation.DangerousCreatePointerChannel(path,
+                new Dictionary<float, Vector3> { [0] = Vector3.Zero, [1] = Vector3.One });
         model.UseAnimationPointer();
 
         var restored = RoundTrip(model);
 
         Assert.Equal(path, Assert.Single(Assert.Single(restored.LogicalAnimations).Channels).TargetPointerPath);
-        SharpGLTF.Reflection.FieldInfo.Verify(restored, path);
+        FieldInfo.Verify(restored, path);
         AssertOmittedDefault(restored, path);
         Assert.Contains(PointerExtension, restored.ExtensionsRequired);
     }
@@ -109,11 +126,12 @@ public sealed class SharpGltfAnimationPointerPatchTests
         var animation = model.CreateAnimation("explicit opt out");
         Assert.Throws<ArgumentException>(() => animation.DangerousCreatePointerChannel<Vector4>(BaseColorPath,
             new Dictionary<float, (Vector4, Vector4, Vector4)> { [0] = (Vector4.Zero, Vector4.One, Vector4.Zero) }));
-        Assert.Throws<ArgumentException>(() => animation.DangerousCreatePointerChannel<float>(StrengthPath, ScalarKeys()));
+        Assert.Throws<ArgumentException>(() =>
+            animation.DangerousCreatePointerChannel<float>(StrengthPath, ScalarKeys()));
         Assert.Empty(animation.Channels);
         Assert.Empty(model.LogicalAccessors);
 
-        animation.DangerousCreatePointerChannel<float>(StrengthPath, ScalarKeys(), verifyBackingFieldExists: false);
+        animation.DangerousCreatePointerChannel(StrengthPath, ScalarKeys(), false);
 
         Assert.Equal(StrengthPath, Assert.Single(animation.Channels).TargetPointerPath);
         Assert.Equal(2, model.LogicalAccessors.Count);
@@ -157,38 +175,50 @@ public sealed class SharpGltfAnimationPointerPatchTests
         Assert.Null(transform.TextureCoordinateOverride);
         material.IndexOfRefraction = 1.4f;
         var animation = model.CreateAnimation("ensured defaults");
-        animation.DangerousCreatePointerChannel(SpecularPath, new Dictionary<float, Vector3> { [0] = Vector3.One, [1] = new(.5f) });
+        animation.DangerousCreatePointerChannel(SpecularPath,
+            new Dictionary<float, Vector3> { [0] = Vector3.One, [1] = new(.5f) });
         animation.DangerousCreatePointerChannel(StrengthPath, new Dictionary<float, float> { [0] = 1, [1] = 2 });
-        animation.DangerousCreatePointerChannel(TransformPath + "offset", new Dictionary<float, Vector2> { [0] = Vector2.Zero, [1] = Vector2.One });
-        animation.DangerousCreatePointerChannel(TransformPath + "scale", new Dictionary<float, Vector2> { [0] = Vector2.One, [1] = new(2) });
-        animation.DangerousCreatePointerChannel(TransformPath + "rotation", new Dictionary<float, float> { [0] = 0, [1] = .5f });
+        animation.DangerousCreatePointerChannel(TransformPath + "offset",
+            new Dictionary<float, Vector2> { [0] = Vector2.Zero, [1] = Vector2.One });
+        animation.DangerousCreatePointerChannel(TransformPath + "scale",
+            new Dictionary<float, Vector2> { [0] = Vector2.One, [1] = new(2) });
+        animation.DangerousCreatePointerChannel(TransformPath + "rotation",
+            new Dictionary<float, float> { [0] = 0, [1] = .5f });
         model.UseAnimationPointer();
-        string[] targetedExtensions = ["KHR_materials_specular", "KHR_materials_emissive_strength", "KHR_texture_transform"];
-        foreach (var extension in targetedExtensions) model.UseExtension(extension, required: false);
+        string[] targetedExtensions =
+            ["KHR_materials_specular", "KHR_materials_emissive_strength", "KHR_texture_transform"];
+        foreach (var extension in targetedExtensions) model.UseExtension(extension, false);
         var optional = RoundTrip(model);
         foreach (var extension in targetedExtensions)
         {
             Assert.Contains(extension, optional.ExtensionsUsed);
             Assert.DoesNotContain(extension, optional.ExtensionsRequired);
         }
+
         foreach (var extension in targetedExtensions)
         {
             model.UseExtension(extension);
-            model.UseExtension(extension, required: false);
+            model.UseExtension(extension, false);
         }
 
         var restored = RoundTrip(model);
 
-        foreach (var path in new[] { SpecularPath, StrengthPath, TransformPath + "offset", TransformPath + "scale", TransformPath + "rotation" })
+        foreach (var path in new[]
+                 {
+                     SpecularPath, StrengthPath, TransformPath + "offset", TransformPath + "scale",
+                     TransformPath + "rotation"
+                 })
         {
-            SharpGLTF.Reflection.FieldInfo.Verify(restored, path);
+            FieldInfo.Verify(restored, path);
             AssertOmittedDefault(restored, path);
         }
+
         foreach (var extension in targetedExtensions)
         {
             Assert.Contains(extension, restored.ExtensionsUsed);
             Assert.Contains(extension, restored.ExtensionsRequired);
         }
+
         Assert.Contains(PointerExtension, restored.ExtensionsRequired);
         Assert.Contains("KHR_materials_ior", restored.ExtensionsUsed);
         Assert.DoesNotContain("KHR_materials_ior", restored.ExtensionsRequired);
@@ -202,22 +232,22 @@ public sealed class SharpGltfAnimationPointerPatchTests
         var model = BoundMaterialFixture();
         var material = model.LogicalMaterials[0];
         var color = material.FindChannel("BaseColor")!.Value;
-        color.Color = new(.2f, .4f, .6f, .8f);
+        color.Color = new Vector4(.2f, .4f, .6f, .8f);
         material.FindChannel("MetallicRoughness")!.Value.SetFactor("MetallicFactor", .3f);
         material.FindChannel("MetallicRoughness")!.Value.SetFactor("RoughnessFactor", .7f);
         var emissive = material.FindChannel("Emissive")!.Value;
         emissive.SetFactor("EmissiveStrength", 3);
-        emissive.Color = new(.1f, .2f, .3f, 1);
+        emissive.Color = new Vector4(.1f, .2f, .3f, 1);
         material.EnsureSpecularExtension();
         var specular = material.FindChannel("SpecularColor")!.Value;
-        specular.Color = new(.6f, .5f, .4f, 1);
+        specular.Color = new Vector4(.6f, .5f, .4f, 1);
         specular.SetTexture(2, color.Texture);
         material.FindChannel("SpecularFactor")!.Value.SetFactor("SpecularFactor", .75f);
         material.IndexOfRefraction = 1.4f;
         material.Alpha = AlphaMode.MASK;
         material.AlphaCutoff = .35f;
         material.DoubleSided = true;
-        color.SetTransform(new(.1f, -.2f), new(2, 3), .4f, texCoordOverride: 3);
+        color.SetTransform(new Vector2(.1f, -.2f), new Vector2(2, 3), .4f, 3);
         var transform = color.TextureTransform;
         var texture = color.Texture;
         var sampler = texture.Sampler;
@@ -232,13 +262,15 @@ public sealed class SharpGltfAnimationPointerPatchTests
         Assert.Same(sampler, color.TextureSampler);
         Assert.Same(image, color.Texture.PrimaryImage);
         using var after = JsonDocument.Parse(model.GetJsonPreview());
-        Assert.Equal(before.RootElement.GetProperty("materials").GetRawText(), after.RootElement.GetProperty("materials").GetRawText());
+        Assert.Equal(before.RootElement.GetProperty("materials").GetRawText(),
+            after.RootElement.GetProperty("materials").GetRawText());
 
         var restored = RoundTrip(model);
 
         using var reloaded = JsonDocument.Parse(restored.GetJsonPreview());
         foreach (var property in new[] { "materials", "textures", "samplers" })
-            Assert.Equal(before.RootElement.GetProperty(property).GetRawText(), reloaded.RootElement.GetProperty(property).GetRawText());
+            Assert.Equal(before.RootElement.GetProperty(property).GetRawText(),
+                reloaded.RootElement.GetProperty(property).GetRawText());
         var restoredColor = restored.LogicalMaterials[0].FindChannel("BaseColor")!.Value;
         Assert.Equal(image.Content.Content.ToArray(), restoredColor.Texture.PrimaryImage.Content.Content.ToArray());
         Assert.Equal(1, restoredColor.TextureCoordinate);
@@ -255,7 +287,8 @@ public sealed class SharpGltfAnimationPointerPatchTests
         material.InitializePBRMetallicRoughness();
         var before = model.GetJsonPreview();
 
-        Assert.Throws<InvalidOperationException>(() => material.FindChannel("BaseColor")!.Value.EnsureTextureTransform());
+        Assert.Throws<InvalidOperationException>(() =>
+            material.FindChannel("BaseColor")!.Value.EnsureTextureTransform());
 
         Assert.Equal(before, model.GetJsonPreview());
         Assert.Empty(model.LogicalTextures);
@@ -294,9 +327,12 @@ public sealed class SharpGltfAnimationPointerPatchTests
 
     /// <summary>Serializes original numeric tuples and independently checks channel JSON and decoded accessor values.</summary>
     /// <typeparam name="T">An ordinary scalar or numeric vector type.</typeparam>
-    /// <param name="path">The exact mutable property pointer.</param><param name="dimensions">Expected accessor shape.</param>
-    /// <param name="first">First numeric value.</param><param name="middle">Interior numeric value.</param>
-    /// <param name="last">Last numeric value.</param><param name="outgoing">Explicit outgoing derivative.</param>
+    /// <param name="path">The exact mutable property pointer.</param>
+    /// <param name="dimensions">Expected accessor shape.</param>
+    /// <param name="first">First numeric value.</param>
+    /// <param name="middle">Interior numeric value.</param>
+    /// <param name="last">Last numeric value.</param>
+    /// <param name="outgoing">Explicit outgoing derivative.</param>
     /// <param name="incoming">Explicit incoming derivative.</param>
     private static void AssertCubicRoundTrip<T>(string path, DimensionType dimensions, T first, T middle, T last,
         T outgoing, T incoming) where T : struct
@@ -327,22 +363,30 @@ public sealed class SharpGltfAnimationPointerPatchTests
         Assert.False(output.Normalized);
         Assert.Equal(9, output.Count);
         Assert.Equal(original, sampler.GetCubicKeys().ToArray());
-        Assert.Equal(original, keys.OrderBy(static pair => pair.Key).Select(static pair => (pair.Key, pair.Value)).ToArray());
+        Assert.Equal(original,
+            keys.OrderBy(static pair => pair.Key).Select(static pair => (pair.Key, pair.Value)).ToArray());
         Assert.Contains(PointerExtension, restored.ExtensionsUsed);
         Assert.Contains(PointerExtension, restored.ExtensionsRequired);
         var target = animationJson.GetProperty("channels")[0].GetProperty("target");
         Assert.Equal("pointer", target.GetProperty("path").GetString());
         Assert.False(target.TryGetProperty("node", out _));
-        Assert.Equal(path, target.GetProperty("extensions").GetProperty(PointerExtension).GetProperty("pointer").GetString());
+        Assert.Equal(path,
+            target.GetProperty("extensions").GetProperty(PointerExtension).GetProperty("pointer").GetString());
     }
 
     /// <summary>Uses strict write/read defaults rather than sanitizing or evaluating the dependency's cubic runtime sampler.</summary>
-    /// <param name="model">A complete in-memory pointer fixture.</param><returns>The serialized and reloaded model.</returns>
-    private static ModelRoot RoundTrip(ModelRoot model) => ModelRoot.ParseGLB(
-        model.WriteGLB(new WriteSettings { Validation = ValidationMode.Strict }), new ReadSettings { Validation = ValidationMode.Strict });
+    /// <param name="model">A complete in-memory pointer fixture.</param>
+    /// <returns>The serialized and reloaded model.</returns>
+    private static ModelRoot RoundTrip(ModelRoot model)
+    {
+        return ModelRoot.ParseGLB(
+            model.WriteGLB(new WriteSettings { Validation = ValidationMode.Strict }),
+            new ReadSettings { Validation = ValidationMode.Strict });
+    }
 
     /// <summary>Verifies that a default final property is absent while all its enclosing JSON objects remain present.</summary>
-    /// <param name="model">The original or reloaded model.</param><param name="path">The complete pointer.</param>
+    /// <param name="model">The original or reloaded model.</param>
+    /// <param name="path">The complete pointer.</param>
     private static void AssertOmittedDefault(ModelRoot model, string path)
     {
         using var json = JsonDocument.Parse(model.GetJsonPreview());
@@ -350,31 +394,35 @@ public sealed class SharpGltfAnimationPointerPatchTests
         var current = json.RootElement;
         for (var index = 0; index + 1 < parts.Length; index++)
             current = current.ValueKind == JsonValueKind.Array
-                ? current[int.Parse(parts[index], System.Globalization.CultureInfo.InvariantCulture)] : current.GetProperty(parts[index]);
+                ? current[int.Parse(parts[index], CultureInfo.InvariantCulture)]
+                : current.GetProperty(parts[index]);
         Assert.False(current.TryGetProperty(parts[^1], out _));
     }
 
     /// <summary>Provides ordinary derivative tuples with unused boundary derivatives already zero.</summary>
     /// <returns>Two independent source keys.</returns>
-    private static Dictionary<float, (float TangentIn, float Value, float TangentOut)> ScalarKeys() =>
-        new() { [0] = (0, 1, .25f), [2] = (-.5f, 2, 0) };
+    private static Dictionary<float, (float TangentIn, float Value, float TangentOut)> ScalarKeys()
+    {
+        return new Dictionary<float, (float TangentIn, float Value, float TangentOut)>
+            { [0] = (0, 1, .25f), [2] = (-.5f, 2, 0) };
+    }
 
     /// <summary>Loads real enclosing texture/material extension objects whose scalar/vector defaults are omitted.</summary>
     /// <returns>A valid strict material fixture with one inline PNG and no animation or accessor data.</returns>
     private static ModelRoot Fixture()
     {
         const string json = """
-            {
-              "asset": { "version": "2.0" },
-              "extensionsUsed": ["KHR_texture_transform", "KHR_materials_specular", "KHR_materials_emissive_strength"],
-              "materials": [{
-                "pbrMetallicRoughness": { "baseColorTexture": { "index": 0, "extensions": { "KHR_texture_transform": {} } } },
-                "extensions": { "KHR_materials_specular": {}, "KHR_materials_emissive_strength": {} }
-              }],
-              "textures": [{ "source": 0 }],
-              "images": [{ "uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==" }]
-            }
-            """;
+                            {
+                              "asset": { "version": "2.0" },
+                              "extensionsUsed": ["KHR_texture_transform", "KHR_materials_specular", "KHR_materials_emissive_strength"],
+                              "materials": [{
+                                "pbrMetallicRoughness": { "baseColorTexture": { "index": 0, "extensions": { "KHR_texture_transform": {} } } },
+                                "extensions": { "KHR_materials_specular": {}, "KHR_materials_emissive_strength": {} }
+                              }],
+                              "textures": [{ "source": 0 }],
+                              "images": [{ "uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==" }]
+                            }
+                            """;
         var files = new Dictionary<string, ArraySegment<byte>> { ["fixture.gltf"] = Encoding.UTF8.GetBytes(json) };
         return ReadContext.CreateFromDictionary(files).ReadSchema2("fixture.gltf");
     }

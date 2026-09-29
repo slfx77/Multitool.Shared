@@ -30,7 +30,13 @@ public sealed class SceneFidelityValidationTests
         if (fault == "negative-weight") weights[0] = -.25f;
         if (fault == "nan-weight") weights[0] = float.NaN;
         if (fault == "duplicate-weighted-joint") joints[1] = 0;
-        if (fault == "zero-weight-out-of-domain") { joints[0] = 2; weights[0] = 0; weights[1] = 1; }
+        if (fault == "zero-weight-out-of-domain")
+        {
+            joints[0] = 2;
+            weights[0] = 0;
+            weights[1] = 1;
+        }
+
         if (fault == "negative-joint") joints[0] = -1;
         var influences = new SceneSkinInfluences(fault == "zero-stride" ? 0 : 2,
             fault == "short-buffer" ? joints[..5] : joints, weights);
@@ -39,10 +45,14 @@ public sealed class SceneFidelityValidationTests
         var skin = new SceneSkin("duplicate", palette, binds, fault == "wrong-skeleton-root" ? 0 : 2);
         int[] roots = fault == "joints-outside-scene" ? [3] : [2, 3];
         var scene = new ModelDocument("fixture", "invalid-skin", [new SceneDefinition("scene", roots)],
-            [new SceneNode("duplicate", Matrix4x4.Identity), new SceneNode("duplicate", Matrix4x4.Identity),
-             new SceneNode("armature", Matrix4x4.Identity, [0, 1]), new SceneNode("instance", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
+            [
+                new SceneNode("duplicate", Matrix4x4.Identity), new SceneNode("duplicate", Matrix4x4.Identity),
+                new SceneNode("armature", Matrix4x4.Identity, [0, 1]),
+                new SceneNode("instance", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)
+            ],
             [new SceneMesh("mesh", [Triangle(influences)])], skins: [skin]);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(scene, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(scene, TestContext.Current.CancellationToken));
         Assert.Equal(weights, influences.Weights);
         Assert.Equal(palette, skin.JointNodeIndices);
     }
@@ -57,10 +67,16 @@ public sealed class SceneFidelityValidationTests
         float[] weights = [.25f, .75f, .25f, .75f, .25f, .75f];
         var skin = new SceneSkin("same", palette, binds, 2);
         var influences = new SceneSkinInfluences(2, joints, weights);
-        palette[0] = 99; binds[0] = Matrix4x4.Identity; joints[0] = 99; weights[0] = 99;
+        palette[0] = 99;
+        binds[0] = Matrix4x4.Identity;
+        joints[0] = 99;
+        weights[0] = 99;
         var scene = new ModelDocument("fixture", "owned", [new SceneDefinition("same", [2, 3])],
-            [new SceneNode("same", Matrix4x4.Identity), new SceneNode("same", Matrix4x4.Identity),
-             new SceneNode("same", Matrix4x4.Identity, [0, 1]), new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
+            [
+                new SceneNode("same", Matrix4x4.Identity), new SceneNode("same", Matrix4x4.Identity),
+                new SceneNode("same", Matrix4x4.Identity, [0, 1]),
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)
+            ],
             [new SceneMesh("same", [Triangle(influences)])], skins: [skin]);
         SceneValidation.Validate(scene, TestContext.Current.CancellationToken);
         Assert.Equal(1, skin.JointNodeIndices[0]);
@@ -83,18 +99,31 @@ public sealed class SceneFidelityValidationTests
     {
         var trs = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
         var node = fault == "matrix-only-base" ? new SceneNode("same", Matrix4x4.Identity) : new SceneNode("same", trs);
-        var property = fault == "nonunit-rotation" ? SceneTransformProperty.Rotation : SceneTransformProperty.Translation;
+        var property = fault == "nonunit-rotation"
+            ? SceneTransformProperty.Rotation
+            : SceneTransformProperty.Translation;
         float[] values = fault == "nonunit-rotation" ? [0, 0, 0, 2, 0, 0, 0, 2] : [0, 0, 0, 2, 0, 0];
         var cubic = fault is "short-cubic" or "nan-tangent";
-        if (fault == "nan-tangent") { values = new float[18]; values[0] = float.NaN; }
+        if (fault == "nan-tangent")
+        {
+            values = new float[18];
+            values[0] = float.NaN;
+        }
+
         var track = new SceneTransformTrack(fault == "invalid-target" ? 99 : 0, property, [0, 2], values,
             cubic ? SceneInterpolation.CubicSpline : SceneInterpolation.Linear);
-        var matrix = new SceneMatrixTrack(0, [0, 2], [Matrix4x4.Identity, Matrix4x4.Identity], SceneMatrixInterpolation.NextKey);
-        SceneTransformTrack[] transforms = fault == "duplicate-component" ? [track, track] : fault == "duplicate-matrix" ? [] : [track];
-        SceneMatrixTrack[] matrices = fault switch { "matrix-and-component" => [matrix], "duplicate-matrix" => [matrix, matrix], _ => [] };
+        var matrix = new SceneMatrixTrack(0, [0, 2], [Matrix4x4.Identity, Matrix4x4.Identity],
+            SceneMatrixInterpolation.NextKey);
+        SceneTransformTrack[] transforms = fault == "duplicate-component" ? [track, track] :
+            fault == "duplicate-matrix" ? [] : [track];
+        SceneMatrixTrack[] matrices = fault switch
+        {
+            "matrix-and-component" => [matrix], "duplicate-matrix" => [matrix, matrix], _ => []
+        };
         var scene = new ModelDocument("fixture", "invalid-animation", [new SceneDefinition("scene", [0])], [node], [],
             animations: [new SceneAnimation("same", [], transformTracks: transforms, matrixTracks: matrices)]);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(scene, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(scene, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Cubic quaternion tangents are derivatives, not rotations that must have unit length.</summary>
@@ -102,8 +131,10 @@ public sealed class SceneFidelityValidationTests
     public void NonunitQuaternionTangentsRemainValidAuthoredDerivatives()
     {
         var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, 2],
-            [0, 0, 4, 0, 0, 0, 0, 1, 0, 0, 2, 0,
-             0, 0, -3, 0, 0, 0, 1, 0, 0, 0, 5, 0], SceneInterpolation.CubicSpline);
+        [
+            0, 0, 4, 0, 0, 0, 0, 1, 0, 0, 2, 0,
+            0, 0, -3, 0, 0, 0, 1, 0, 0, 0, 5, 0
+        ], SceneInterpolation.CubicSpline);
         var scene = new ModelDocument("fixture", "tangents", [new SceneDefinition("scene", [0])],
             [new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))], [],
             animations: [new SceneAnimation("same", [], transformTracks: [track])]);
@@ -113,8 +144,13 @@ public sealed class SceneFidelityValidationTests
     }
 
     /// <summary>Geometry is independent of the skin failures under test.</summary>
-    private static ScenePrimitive Triangle(SceneSkinInfluences influences) => new("triangle",
-        [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-         new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-         new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], skinInfluences: influences);
+    private static ScenePrimitive Triangle(SceneSkinInfluences influences)
+    {
+        return new ScenePrimitive("triangle",
+        [
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+        ], [0, 1, 2], skinInfluences: influences);
+    }
 }

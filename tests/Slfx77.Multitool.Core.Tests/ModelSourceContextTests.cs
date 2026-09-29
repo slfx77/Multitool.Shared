@@ -5,10 +5,16 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Tests borrowing against real source leases and exact companion occurrences without creating another source owner.</summary>
+/// <summary>
+///     Tests borrowing against real source leases and exact companion occurrences without creating another source
+///     owner.
+/// </summary>
 public sealed class ModelSourceContextTests
 {
-    /// <summary>Retiring a browser snapshot leaves the operation's original source usable until its existing lease is released.</summary>
+    /// <summary>
+    ///     Retiring a browser snapshot leaves the operation's original source usable until its existing lease is
+    ///     released.
+    /// </summary>
     [Fact]
     public async Task ItemAndContextBorrowTheRetainedSnapshotWithoutReplacingItsOwner()
     {
@@ -38,12 +44,19 @@ public sealed class ModelSourceContextTests
             Assert.True(probe.Content.SequenceEqual("MDL1"u8));
             Assert.Equal(77, input.ReadByte());
         }
-        finally { await lease.DisposeAsync(); }
+        finally
+        {
+            await lease.DisposeAsync();
+        }
+
         await Assert.ThrowsAsync<ObjectDisposedException>(async () =>
             await source.OpenReadAsync(occurrence, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Default lookup preserves every matching sibling occurrence and opens the original source using its complete token.</summary>
+    /// <summary>
+    ///     Default lookup preserves every matching sibling occurrence and opens the original source using its complete
+    ///     token.
+    /// </summary>
     [Fact]
     public async Task DefaultCompanionsKeepAmbiguousOccurrencesAndBorrowTheSameSource()
     {
@@ -75,14 +88,18 @@ public sealed class ModelSourceContextTests
         Assert.Equal(0, cache.Disposals);
     }
 
-    /// <summary>An application resolver may return already-retained external companions while keeping its token and exact owner.</summary>
+    /// <summary>
+    ///     An application resolver may return already-retained external companions while keeping its token and exact
+    ///     owner.
+    /// </summary>
     [Fact]
     public async Task CustomCompanionResolverRetainsExternalIdentityAndOriginalToken()
     {
         var owner = new AssetReference("models", "file.nif", "record:5");
         var texture = new AssetReference("textures", "file.dds", "record:8");
         await using var modelSource = new OccurrenceAssetTestSource("models", StringComparer.Ordinal, (owner, [1]));
-        await using var textureSource = new OccurrenceAssetTestSource("textures", StringComparer.Ordinal, (texture, [2]));
+        await using var textureSource =
+            new OccurrenceAssetTestSource("textures", StringComparer.Ordinal, (texture, [2]));
         var item = new ModelSourceItem(modelSource, new AssetEntry(owner, 1));
         var companion = new ModelSourceItem(textureSource, new AssetEntry(texture, 1));
         await using var input = await item.OpenReadAsync(TestContext.Current.CancellationToken);
@@ -137,18 +154,23 @@ public sealed class ModelSourceContextTests
         Assert.True(input.CanRead);
     }
 
-    /// <summary>Foreign sources, invalid length, unsupported native detail and non-start streams fail without taking ownership.</summary>
+    /// <summary>
+    ///     Foreign sources, invalid length, unsupported native detail and non-start streams fail without taking
+    ///     ownership.
+    /// </summary>
     [Fact]
     public async Task InvalidReadDependenciesFailWithoutDisposingBorrowedResources()
     {
         var reference = new AssetReference("source", "model.nif", "row:1");
         await using var source = new OccurrenceAssetTestSource("source", StringComparer.Ordinal, (reference, [1, 2]));
-        Assert.Throws<ArgumentException>(() => new ModelSourceItem(source, new AssetEntry(new("other", "model.nif"), 2)));
+        Assert.Throws<ArgumentException>(() =>
+            new ModelSourceItem(source, new AssetEntry(new AssetReference("other", "model.nif"), 2)));
         Assert.Throws<ArgumentOutOfRangeException>(() => new ModelSourceItem(source, new AssetEntry(reference, -1)));
         var item = new ModelSourceItem(source, new AssetEntry(reference, 2));
         await using var input = await item.OpenReadAsync(TestContext.Current.CancellationToken);
         await using var cache = new CacheScope();
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ModelReadContext(item, input, cache, (ModelNativeDetail)99));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new ModelReadContext(item, input, cache, (ModelNativeDetail)99));
         Assert.Throws<ArgumentNullException>(() => new ModelReadContext(item, input, null!));
         input.Position = 1;
         Assert.Throws<ArgumentException>(() => new ModelReadContext(item, input, cache));
@@ -162,7 +184,12 @@ public sealed class ModelSourceContextTests
     {
         /// <summary>The number of explicit owner releases.</summary>
         internal int Disposals { get; private set; }
+
         /// <summary>Records caller-owned cleanup; contexts and readers must not invoke it.</summary>
-        public ValueTask DisposeAsync() { Disposals++; return ValueTask.CompletedTask; }
+        public ValueTask DisposeAsync()
+        {
+            Disposals++;
+            return ValueTask.CompletedTask;
+        }
     }
 }

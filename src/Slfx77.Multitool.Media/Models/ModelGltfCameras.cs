@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -23,27 +24,34 @@ internal static class ModelGltfCameras
             var converted = factor is { } scale ? Scale(camera, scale) : null;
             if (converted is null)
             {
-                const string description = "Camera distances have no finite, nondegenerate representation after the requested coordinate conversion.";
+                const string description =
+                    "Camera distances have no finite, nondegenerate representation after the requested coordinate conversion.";
                 limitations.Add(description);
-                yield return new(new(SceneElementKind.Camera, index), "camera/lens", ModelFidelityOutcome.Degraded,
+                yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Camera, index), "camera/lens",
+                    ModelFidelityOutcome.Degraded,
                     "camera.scaled-lens-unrepresentable", description);
                 continue;
             }
+
             var identity = factor == 1;
-            yield return new(new(SceneElementKind.Camera, index), "camera/lens",
+            yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Camera, index), "camera/lens",
                 identity ? ModelFidelityOutcome.Exact : ModelFidelityOutcome.Converted,
                 identity ? "camera.lens-retained" : "camera.distance-units-converted",
                 "Camera order, names, projection kind, nullable perspective aspect/far fields and camera/lens extras are retained. " +
                 "Clip distances and orthographic magnitudes use the actual stored coordinate factor once; node instance scale does not alter the lens. " +
                 "Field of view and aspect are unchanged. Coordinate fidelity separately records unit-factor rounding.",
-                identity ? null : new ModelFidelityBounds("binary64 rounding of scaled camera distances",
-                    "output-coordinate units", MaximumUlp(converted)));
+                identity
+                    ? null
+                    : new ModelFidelityBounds("binary64 rounding of scaled camera distances",
+                        "output-coordinate units", MaximumUlp(converted)));
         }
+
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             if (source.Nodes[index].CameraIndex is null) continue;
-            yield return new(new(SceneElementKind.Node, index), "camera/binding", ModelFidelityOutcome.Exact,
+            yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "camera/binding",
+                ModelFidelityOutcome.Exact,
                 "camera.indexed-placement-retained",
                 "The original camera index and camera-placement extras remain on this node. Its authored transform and ancestry use the existing transform and coordinate conversion paths.");
         }
@@ -60,7 +68,8 @@ internal static class ModelGltfCameras
         foreach (var camera in source.Cameras)
         {
             token.ThrowIfCancellationRequested();
-            yield return Scale(camera, factor) ?? throw new InvalidDataException("The scaled camera lens is not representable.");
+            yield return Scale(camera, factor) ??
+                         throw new InvalidDataException("The scaled camera lens is not representable.");
         }
     }
 
@@ -75,19 +84,24 @@ internal static class ModelGltfCameras
         {
             var near = perspective.NearPlane * factor;
             var far = perspective.FarPlane * factor;
-            if (!double.IsFinite(near) || near <= 0 || far is { } end && (!double.IsFinite(end) || end <= near)) return null;
-            return new(camera.Name, perspective: new(perspective.VerticalFieldOfViewRadians, near, far,
+            if (!double.IsFinite(near) || near <= 0 ||
+                (far is { } end && (!double.IsFinite(end) || end <= near))) return null;
+            return new SceneCamera(camera.Name, new ScenePerspectiveCamera(perspective.VerticalFieldOfViewRadians, near,
+                far,
                 perspective.AspectRatio, perspective.ExtrasJson), extrasJson: camera.ExtrasJson);
         }
+
         var orthographic = camera.Orthographic!;
         var x = orthographic.XMagnitude * factor;
         var y = orthographic.YMagnitude * factor;
         var start = orthographic.NearPlane * factor;
         var finish = orthographic.FarPlane * factor;
         if (!double.IsFinite(x) || x == 0 || !double.IsFinite(y) || y == 0 ||
-            !double.IsFinite(start) || start < 0 || orthographic.NearPlane != 0 && start == 0 ||
+            !double.IsFinite(start) || start < 0 || (orthographic.NearPlane != 0 && start == 0) ||
             !double.IsFinite(finish) || finish <= start) return null;
-        return new(camera.Name, orthographic: new(x, y, start, finish, orthographic.ExtrasJson), extrasJson: camera.ExtrasJson);
+        return new SceneCamera(camera.Name,
+            orthographic: new SceneOrthographicCamera(x, y, start, finish, orthographic.ExtrasJson),
+            extrasJson: camera.ExtrasJson);
     }
 
     /// <summary>Bounds each multiplication's binary64 rounding by one adjacent representable spacing.</summary>

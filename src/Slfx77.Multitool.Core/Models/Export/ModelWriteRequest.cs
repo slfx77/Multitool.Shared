@@ -14,7 +14,8 @@ public sealed class ModelWriteRequest
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
         if (!Path.IsPathFullyQualified(outputPath) ||
             !StringComparer.OrdinalIgnoreCase.Equals(Path.GetExtension(outputPath), "." + plan.Options.Format))
-            throw new ArgumentException("A model output requires an absolute path with the selected format's extension.", nameof(outputPath));
+            throw new ArgumentException(
+                "A model output requires an absolute path with the selected format's extension.", nameof(outputPath));
         Plan = plan;
         OutputPath = Path.GetFullPath(outputPath);
         Progress = progress;
@@ -22,8 +23,10 @@ public sealed class ModelWriteRequest
 
     /// <summary>The source-bound plan; no replacement document can be supplied at write time.</summary>
     public ModelWritePlan Plan { get; }
+
     /// <summary>The normalized absolute final destination.</summary>
     public string OutputPath { get; }
+
     /// <summary>The optional borrowed progress sink.</summary>
     public IProgress<ModelWriteProgress>? Progress { get; }
 }

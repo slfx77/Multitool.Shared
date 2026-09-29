@@ -1,14 +1,18 @@
 namespace Slfx77.Multitool.Core.Media;
 
 /// <summary>An independently owned progressive PCM envelope with explicit time coverage and channel identity.</summary>
-/// <remarks>Bins use source frames, never a playback clock. All bins except the last cover FramesPerBin frames.
-/// Consumers replace earlier snapshots rather than retaining an unbounded history.</remarks>
+/// <remarks>
+///     Bins use source frames, never a playback clock. All bins except the last cover FramesPerBin frames.
+///     Consumers replace earlier snapshots rather than retaining an unbounded history.
+/// </remarks>
 public sealed class AudioWaveformEnvelope
 {
     /// <summary>The maximum supported channel count, matching the portable PCM exporter.</summary>
     public const int MaximumChannels = 32;
+
     /// <summary>The maximum number of time bins accepted from processing or future persistent storage.</summary>
     public const int MaximumBins = 16384;
+
     private readonly AudioWaveformPeak[] _peaks;
 
     /// <summary>Validates and copies one bounded snapshot, including dimensions before allocating storage.</summary>
@@ -43,7 +47,8 @@ public sealed class AudioWaveformEnvelope
         foreach (var peak in peaks)
             if (!float.IsFinite(peak.Minimum) || !float.IsFinite(peak.Maximum) ||
                 peak.Minimum < -1 || peak.Maximum > 1 || peak.Minimum > peak.Maximum)
-                throw new ArgumentException("Waveform amplitudes must be ordered finite values between -1 and 1.", nameof(peaks));
+                throw new ArgumentException("Waveform amplitudes must be ordered finite values between -1 and 1.",
+                    nameof(peaks));
         SampleRate = sampleRate;
         Channels = channels;
         DeclaredFrameCount = declaredFrameCount;
@@ -57,26 +62,36 @@ public sealed class AudioWaveformEnvelope
 
     /// <summary>The PCM sample rate in source frames per second.</summary>
     public int SampleRate { get; }
+
     /// <summary>The preserved channel count.</summary>
     public int Channels { get; }
+
     /// <summary>The initial decoder declaration, retained even when the final length differs.</summary>
     public long? DeclaredFrameCount { get; }
+
     /// <summary>The complete frames actually inspected so far.</summary>
     public long ProcessedFrames { get; }
+
     /// <summary>The uniform bin width before truncating the final bin to its actual coverage.</summary>
     public long FramesPerBin { get; }
+
     /// <summary>Whether end of stream was reached successfully; cancellation does not create a final envelope.</summary>
     public bool IsFinal { get; }
+
     /// <summary>The actual final duration, or a declaration not yet disproven by observed frames; otherwise unknown.</summary>
     public long? TotalFrames => IsFinal ? ProcessedFrames
         : DeclaredFrameCount is { } expected && expected >= ProcessedFrames ? expected : null;
+
     /// <summary>Whether observed frames disprove the declaration, or completed decoding has a different length.</summary>
     public bool HasFrameCountMismatch => DeclaredFrameCount is { } expected &&
-        (ProcessedFrames > expected || IsFinal && ProcessedFrames != expected);
+                                         (ProcessedFrames > expected || (IsFinal && ProcessedFrames != expected));
+
     /// <summary>The number of nonfinite samples replaced by silence.</summary>
     public long NonFiniteSamples { get; }
+
     /// <summary>The number of finite out-of-range samples clipped to normalized amplitudes.</summary>
     public long ClippedSamples { get; }
+
     /// <summary>The number of occupied time bins; silence still occupies bins and an empty source does not.</summary>
     public int BinCount => _peaks.Length / Channels;
 

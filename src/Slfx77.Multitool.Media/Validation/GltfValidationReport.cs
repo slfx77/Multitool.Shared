@@ -25,10 +25,13 @@ public sealed record GltfValidationReport(
     /// <param name="policy">The caller's rule for which issues fail validation.</param>
     /// <returns>Whether the report satisfies the policy.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The policy is not a defined value.</exception>
-    public bool Passes(GltfValidationPolicy policy) => policy switch
+    public bool Passes(GltfValidationPolicy policy)
     {
-        GltfValidationPolicy.ErrorsFail => ExitCode == 0 && NumErrors == 0,
-        GltfValidationPolicy.ErrorsAndWarningsFail => ExitCode == 0 && NumErrors == 0 && NumWarnings == 0,
-        _ => throw new ArgumentOutOfRangeException(nameof(policy))
-    };
+        return policy switch
+        {
+            GltfValidationPolicy.ErrorsFail => ExitCode == 0 && NumErrors == 0,
+            GltfValidationPolicy.ErrorsAndWarningsFail => ExitCode == 0 && NumErrors == 0 && NumWarnings == 0,
+            _ => throw new ArgumentOutOfRangeException(nameof(policy))
+        };
+    }
 }

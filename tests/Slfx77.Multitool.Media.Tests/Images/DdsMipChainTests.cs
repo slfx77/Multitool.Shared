@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using System.Text;
 using Slfx77.Multitool.Core.Models;
@@ -11,6 +12,7 @@ namespace Slfx77.Multitool.Media.Tests;
 public sealed class DdsMipChainTests
 {
     private static readonly int[] HalvedAxisSizes = [8, 4, 2, 1];
+
     /// <summary>Metadata reads only the DX10 header and preserves the embedded DDS origin and exact source declarations.</summary>
     [Fact]
     public void InspectionReadsOnlyHeadersAndRestoresEmbeddedOrigin()
@@ -37,7 +39,8 @@ public sealed class DdsMipChainTests
         Assert.Equal(SceneAlphaMeaning.Opaque, info.AlphaMode);
         Assert.Equal(DdsImageFormatIds.Bc1Srgb, info.FormatId);
         Assert.Equal(new[] { (0, 8, 4, 16L, 148L, 16L), (1, 4, 2, 8L, 164L, 8L), (2, 2, 1, 8L, 172L, 8L) },
-            info.Levels.Select(level => (level.Level, level.Width, level.Height, level.RowPitch, level.EncodedOffset, level.EncodedLength)));
+            info.Levels.Select(level => (level.Level, level.Width, level.Height, level.RowPitch, level.EncodedOffset,
+                level.EncodedLength)));
     }
 
     /// <summary>Each block family decodes the selected authored bytes while never reading the larger preceding level.</summary>
@@ -51,7 +54,7 @@ public sealed class DdsMipChainTests
     {
         var blockBytes = code is "DXT1" or "ATI1" ? 8 : 16;
         var header = BlockHeader(9, 5, 3, code);
-        var selected = Block(code, green: true);
+        var selected = Block(code, true);
         using var stream = new DdsMipReadStream(128 + 8 * blockBytes, (0, header), (128 + 6 * blockBytes, selected));
 
         var image = DdsImageDecoder.DecodeLevel(stream, 1, cancellationToken: TestContext.Current.CancellationToken);
@@ -59,7 +62,8 @@ public sealed class DdsMipChainTests
         Assert.Equal(4, image.Width);
         Assert.Equal(2, image.Height);
         for (var pixel = 0; pixel < 8; pixel++)
-            Assert.Equal(new byte[] { (byte)red, (byte)green, (byte)blue, 255 }, image.Pixels.Slice(pixel * 4, 4).ToArray());
+            Assert.Equal(new byte[] { (byte)red, (byte)green, (byte)blue, 255 },
+                image.Pixels.Slice(pixel * 4, 4).ToArray());
         Assert.Equal(128 + blockBytes, stream.Reads.Sum(read => read.Count));
         Assert.All(stream.Reads.Where(read => read.Offset >= 128),
             read => Assert.InRange(read.Offset, 128 + 6 * blockBytes, 128 + 7 * blockBytes - 1));
@@ -82,8 +86,10 @@ public sealed class DdsMipChainTests
         var image = DdsImageDecoder.DecodeLevel(stream, 1, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(new byte[] { 25, 0, 0, 255, 0, 125, 0, 255 }, image.Pixels.ToArray());
-        Assert.Equal(DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray(),
-            DdsImageDecoder.DecodeLevel(stream, 0, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray());
+        Assert.Equal(
+            DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray(),
+            DdsImageDecoder.DecodeLevel(stream, 0, cancellationToken: TestContext.Current.CancellationToken).Pixels
+                .ToArray());
         Assert.Equal(original, bytes);
         Assert.Equal(0, stream.Position);
     }
@@ -101,7 +107,8 @@ public sealed class DdsMipChainTests
         Assert.Equal(HalvedAxisSizes, info.Levels.Select(level => Math.Max(level.Width, level.Height)));
         Assert.All(info.Levels, level => Assert.Equal(1, Math.Min(level.Width, level.Height)));
         Assert.Equal(new byte[] { 9, 8, 7, 6 },
-            DdsImageDecoder.DecodeLevel(stream, 3, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray());
+            DdsImageDecoder.DecodeLevel(stream, 3, cancellationToken: TestContext.Current.CancellationToken).Pixels
+                .ToArray());
     }
 
     /// <summary>Unspecified mip counts do not infer extra levels from trailing bytes.</summary>
@@ -121,11 +128,13 @@ public sealed class DdsMipChainTests
     [Fact]
     public void TruncatedChainRetainsLegacyTopLevelCompatibility()
     {
-        byte[] bytes = [.. BlockHeader(4, 4, 3, "DXT1"), .. Block("DXT1", green: true)];
+        byte[] bytes = [.. BlockHeader(4, 4, 3, "DXT1"), .. Block("DXT1", true)];
         Assert.Equal(3u, DdsImageDecoder.Inspect(bytes, TestContext.Current.CancellationToken).DeclaredMipCount);
-        Assert.Equal(64, DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.Length);
+        Assert.Equal(64,
+            DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.Length);
         using var stream = new DdsMipReadStream(bytes.Length + 5, (5, bytes)) { Position = 5 };
-        Assert.Throws<InvalidDataException>(() => DdsImageDecoder.InspectMipChain(stream, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsImageDecoder.InspectMipChain(stream, TestContext.Current.CancellationToken));
         Assert.Equal(5, stream.Position);
         Assert.False(stream.Disposed);
     }
@@ -147,11 +156,15 @@ public sealed class DdsMipChainTests
         Assert.Equal(134, stream.Reads.Sum(read => read.Count));
         Assert.InRange(stream.MaximumRequest, 1, 128);
         Write(header, 28, 2);
-        Assert.Throws<NotSupportedException>(() => DdsImageDecoder.InspectMipChain(stream, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            DdsImageDecoder.InspectMipChain(stream, TestContext.Current.CancellationToken));
         Assert.Equal(0, stream.Position);
     }
 
-    /// <summary>A tiny authored mip after more than two gigabytes is addressable without buffering or decoding preceding levels.</summary>
+    /// <summary>
+    ///     A tiny authored mip after more than two gigabytes is addressable without buffering or decoding preceding
+    ///     levels.
+    /// </summary>
     [Fact]
     public void LargeOffsetsDoNotRequireLargePayloadAllocations()
     {
@@ -162,10 +175,11 @@ public sealed class DdsMipChainTests
             (128 + payloadLength - 4, new byte[] { 3, 5, 7, 11 }));
         var info = DdsImageDecoder.InspectMipChain(stream, TestContext.Current.CancellationToken);
         Assert.True(info.Levels[^1].EncodedOffset > int.MaxValue);
-        Assert.Throws<InvalidDataException>(() => DdsImageDecoder.DecodeLevel(stream, 0, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsImageDecoder.DecodeLevel(stream, 0, cancellationToken: TestContext.Current.CancellationToken));
         stream.Reads.Clear();
 
-        var image = DdsImageDecoder.DecodeLevel(stream, 29, maximumDecodedBytes: 4, cancellationToken: TestContext.Current.CancellationToken);
+        var image = DdsImageDecoder.DecodeLevel(stream, 29, 4, TestContext.Current.CancellationToken);
 
         Assert.Equal(new byte[] { 3, 5, 7, 11 }, image.Pixels.ToArray());
         Assert.Equal(132, stream.Reads.Sum(read => read.Count));
@@ -180,8 +194,8 @@ public sealed class DdsMipChainTests
         const int blocksWide = (width + 3) / 4;
         var payload = new byte[blocksWide * 16 * 2];
         for (var row = 0; row < 2; row++)
-            for (var block = 0; block < blocksWide; block++)
-                Block("DXT5", green: row == 0).CopyTo(payload, (row * blocksWide + block) * 16);
+        for (var block = 0; block < blocksWide; block++)
+            Block("DXT5", row == 0).CopyTo(payload, (row * blocksWide + block) * 16);
         var header = BlockHeader(width, 5, 1, "DXT5");
         using var stream = new DdsMipReadStream(128 + payload.Length, (0, header), (128, payload));
 
@@ -209,7 +223,8 @@ public sealed class DdsMipChainTests
             if (!duringPixels || stream.Reads[^1].Offset >= 135) cancellation.Cancel();
         };
 
-        Assert.Throws<OperationCanceledException>(() => DdsImageDecoder.DecodeLevel(stream, 0, cancellationToken: cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            DdsImageDecoder.DecodeLevel(stream, 0, cancellationToken: cancellation.Token));
 
         Assert.Equal(7, stream.Position);
         Assert.False(stream.Disposed);
@@ -221,14 +236,19 @@ public sealed class DdsMipChainTests
     {
         var header = PackedHeader(2, 1, 1, 32);
         using var stream = new DdsMipReadStream(141, (5, header)) { Position = 5 };
-        Assert.Throws<InvalidDataException>(() => DdsImageDecoder.DecodeLevel(stream, 0, 7, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsImageDecoder.DecodeLevel(stream, 0, 7, TestContext.Current.CancellationToken));
         Assert.Equal(128, stream.Reads.Sum(read => read.Count));
-        Assert.Throws<ArgumentOutOfRangeException>(() => DdsImageDecoder.DecodeLevel(stream, -1, cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => DdsImageDecoder.DecodeLevel(stream, 0, 0, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            DdsImageDecoder.DecodeLevel(stream, -1, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            DdsImageDecoder.DecodeLevel(stream, 0, 0, TestContext.Current.CancellationToken));
         stream.ReadableLength = 135;
-        Assert.Throws<InvalidDataException>(() => DdsImageDecoder.DecodeLevel(stream, 0, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsImageDecoder.DecodeLevel(stream, 0, cancellationToken: TestContext.Current.CancellationToken));
         stream.AfterRead = () => throw new IOException("Fixture read failure.");
-        Assert.Throws<IOException>(() => DdsImageDecoder.InspectMipChain(stream, TestContext.Current.CancellationToken));
+        Assert.Throws<IOException>(() =>
+            DdsImageDecoder.InspectMipChain(stream, TestContext.Current.CancellationToken));
         Assert.Equal(5, stream.Position);
         Assert.False(stream.Disposed);
     }
@@ -248,7 +268,8 @@ public sealed class DdsMipChainTests
         Write(header, 140, 1);
         Write(header, offset, value);
         using var stream = new DdsMipReadStream(152, (0, header));
-        Assert.Throws<NotSupportedException>(() => DdsImageDecoder.InspectMipChain(stream, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            DdsImageDecoder.InspectMipChain(stream, TestContext.Current.CancellationToken));
         Assert.Equal(0, stream.Position);
     }
 
@@ -303,9 +324,13 @@ public sealed class DdsMipChainTests
             if (code == "DXT3") bytes.AsSpan(0, 8).Fill(255);
             if (code == "DXT5") bytes[0] = 255;
         }
+
         return bytes;
     }
 
     /// <summary>Writes a little-endian fixture header field.</summary>
-    private static void Write(byte[] bytes, int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(offset), value);
+    private static void Write(byte[] bytes, int offset, uint value)
+    {
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(offset), value);
+    }
 }

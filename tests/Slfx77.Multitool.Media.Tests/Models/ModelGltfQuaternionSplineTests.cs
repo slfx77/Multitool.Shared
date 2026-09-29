@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
 using Xunit;
@@ -40,9 +41,11 @@ public sealed class ModelGltfQuaternionSplineTests
     }
 
     /// <summary>Every emitted interval encloses the exact stationary errors of a normalized planar source line.</summary>
-    /// <remarks>This oracle solves all extrema rather than checking only a time grid. With source
-    /// (z,w)=(u,2-u), phi'(u)=2/(2u²-4u+4). Subtracting the emitted slerp's constant angular slope
-    /// therefore gives a quadratic whose real roots, together with interval endpoints, exhaust the extrema.</remarks>
+    /// <remarks>
+    ///     This oracle solves all extrema rather than checking only a time grid. With source
+    ///     (z,w)=(u,2-u), phi'(u)=2/(2u²-4u+4). Subtracting the emitted slerp's constant angular slope
+    ///     therefore gives a quadratic whose real roots, together with interval endpoints, exhaust the extrema.
+    /// </remarks>
     [Fact]
     public void CertificateEnclosesAnalyticExtremaIncludingRoundedTimes()
     {
@@ -70,10 +73,12 @@ public sealed class ModelGltfQuaternionSplineTests
             var discriminant = 16 - 8 * (4 - 2 / slope);
             if (discriminant < 0) continue;
             var root = Math.Sqrt(discriminant);
-            var lower = (4 - root) / 4; var upper = (4 + root) / 4;
+            var lower = (4 - root) / 4;
+            var upper = (4 + root) / 4;
             if (lower >= a && lower <= b) actualMaximum = Math.Max(actualMaximum, Error(lower, a, b, first, last));
             if (upper >= a && upper <= b) actualMaximum = Math.Max(actualMaximum, Error(upper, a, b, first, last));
         }
+
         Assert.True(actualMaximum > 0);
         Assert.InRange(actualMaximum, 0, analysis.MaximumErrorRadians);
         Assert.Equal(LinearControls, curve.ControlPoints);
@@ -88,7 +93,8 @@ public sealed class ModelGltfQuaternionSplineTests
         var second = ModelGltfQuaternionSpline.Analyze(curve, TestContext.Current.CancellationToken);
         Assert.True(first.IsSupported, first.Reason);
         Assert.Equal(first, second);
-        Assert.Equal(first.KeyCount, ModelGltfQuaternionSpline.Emit(curve, TestContext.Current.CancellationToken).Times.Length);
+        Assert.Equal(first.KeyCount,
+            ModelGltfQuaternionSpline.Emit(curve, TestContext.Current.CancellationToken).Times.Length);
         Assert.Equal(CompactControls, curve.QuantizedControlPoints);
         Assert.Empty(curve.ControlPoints);
     }
@@ -124,11 +130,14 @@ public sealed class ModelGltfQuaternionSplineTests
         var analysis = ModelGltfQuaternionSpline.Analyze(curve, TestContext.Current.CancellationToken);
         Assert.False(analysis.IsSupported);
         Assert.False(string.IsNullOrWhiteSpace(analysis.Reason));
-        Assert.Throws<NotSupportedException>(() => ModelGltfQuaternionSpline.Emit(curve, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGltfQuaternionSpline.Emit(curve, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>A signed domain converts in its own source time. Only a clocked channel can present one, because
-    /// document validation rejects signed times without a clock, and the clock stage retimes these keys afterwards.</summary>
+    /// <summary>
+    ///     A signed domain converts in its own source time. Only a clocked channel can present one, because
+    ///     document validation rejects signed times without a clock, and the clock stage retimes these keys afterwards.
+    /// </summary>
     [Fact]
     public void SignedDomainEmitsKeysInItsOwnSourceTime()
     {
@@ -139,7 +148,8 @@ public sealed class ModelGltfQuaternionSplineTests
         Assert.Equal(-1f, output.Times[0]);
         Assert.Equal(1f, output.Times[^1]);
         Assert.Equal(analysis.KeyCount, output.Times.Length);
-        for (var index = 1; index < output.Times.Length; index++) Assert.True(output.Times[index] > output.Times[index - 1]);
+        for (var index = 1; index < output.Times.Length; index++)
+            Assert.True(output.Times[index] > output.Times[index - 1]);
     }
 
     /// <summary>Cancellation is not relabeled as an unsupported source curve.</summary>

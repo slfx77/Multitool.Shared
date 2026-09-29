@@ -132,14 +132,18 @@ public sealed class CameraFrameTests
         Assert.Equal(-Vector3.UnitY, pose.Up);
     }
 
-    /// <summary>Checks that undefined camera bases fail explicitly instead of returning NaNs or selecting an arbitrary up axis.</summary>
+    /// <summary>
+    ///     Checks that undefined camera bases fail explicitly instead of returning NaNs or selecting an arbitrary up
+    ///     axis.
+    /// </summary>
     [Fact]
     public void UndefinedBasisIsRejected()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new CameraPose(Vector3.Zero, Vector3.Zero, Vector3.UnitY));
         Assert.Throws<ArgumentOutOfRangeException>(() => new CameraPose(Vector3.Zero, Vector3.UnitY, Vector3.UnitY));
         Assert.Throws<ArgumentOutOfRangeException>(() => new CameraPose(Vector3.Zero, Vector3.UnitY, -Vector3.UnitY));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new CameraPose(new Vector3(float.NaN), Vector3.UnitZ, Vector3.UnitY));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new CameraPose(new Vector3(float.NaN), Vector3.UnitZ, Vector3.UnitY));
         Assert.Throws<ArgumentOutOfRangeException>(() => CameraPose.LookAt(Vector3.One, Vector3.One, Vector3.UnitY));
     }
 
@@ -157,9 +161,12 @@ public sealed class CameraFrameTests
         var lens = CameraLens.Orthographic(1, 1, 10);
         Assert.Throws<ArgumentOutOfRangeException>(() => new CameraFrame(pose, lens, 0));
         Assert.Throws<ArgumentOutOfRangeException>(() => new CameraFrame(pose, lens, float.NaN));
-        Assert.Throws<ArithmeticException>(() => new CameraFrame(pose, CameraLens.Orthographic(float.MaxValue, 1, 10), 2));
-        Assert.Throws<ArithmeticException>(() => new CameraFrame(pose, CameraLens.Orthographic(float.MaxValue, 1, 10), 1));
-        Assert.Throws<ArithmeticException>(() => new CameraFrame(pose, CameraLens.Orthographic(float.Epsilon, 1, 10), 1));
+        Assert.Throws<ArithmeticException>(() =>
+            new CameraFrame(pose, CameraLens.Orthographic(float.MaxValue, 1, 10), 2));
+        Assert.Throws<ArithmeticException>(() =>
+            new CameraFrame(pose, CameraLens.Orthographic(float.MaxValue, 1, 10), 1));
+        Assert.Throws<ArithmeticException>(() =>
+            new CameraFrame(pose, CameraLens.Orthographic(float.Epsilon, 1, 10), 1));
     }
 
     /// <summary>Checks normalized viewport bounds before ray creation.</summary>

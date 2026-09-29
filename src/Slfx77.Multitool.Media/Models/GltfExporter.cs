@@ -18,7 +18,7 @@ public static class GltfExporter
     public static byte[] Encode(GltfDocument document, CancellationToken cancellationToken = default)
     {
         using var buffer = new MemoryStream();
-        Write(document, buffer, leaveOpen: true, cancellationToken);
+        Write(document, buffer, true, cancellationToken);
         return buffer.ToArray();
     }
 
@@ -54,23 +54,39 @@ public static class GltfExporter
     {
         ArgumentNullException.ThrowIfNull(document);
         return Publish(outputDirectory, stem, overwrite,
-            (stream, token) => Write(document, stream, leaveOpen: true, token), cancellationToken);
+            (stream, token) => Write(document, stream, true, token), cancellationToken);
     }
 
-    /// <summary>Publishes to the exact preplanned filename, preserving its extension spelling and shared model staging convention.</summary>
+    /// <summary>
+    ///     Publishes to the exact preplanned filename, preserving its extension spelling and shared model staging
+    ///     convention.
+    /// </summary>
     /// <param name="document">The complete stable glTF graph, borrowed through encoding.</param>
-    /// <param name="outputPath">An absolute final filename whose extension is .glb, compared without case folding the path itself.</param>
+    /// <param name="outputPath">
+    ///     An absolute final filename whose extension is .glb, compared without case folding the path
+    ///     itself.
+    /// </param>
     /// <param name="overwrite">Whether replacement is authorized at the final move.</param>
     /// <param name="cancellationToken">Cancels before publication; a completed move remains successful.</param>
     /// <returns>The exact normalized destination after its sibling stage is closed and moved.</returns>
-    /// <exception cref="ArgumentException">The destination is relative, has a different extension or contains a nonportable stem.</exception>
-    /// <exception cref="IOException">Encoding or publication fails, including an existing destination when replacement is disabled.</exception>
+    /// <exception cref="ArgumentException">
+    ///     The destination is relative, has a different extension or contains a nonportable
+    ///     stem.
+    /// </exception>
+    /// <exception cref="IOException">
+    ///     Encoding or publication fails, including an existing destination when replacement is
+    ///     disabled.
+    /// </exception>
     /// <exception cref="AggregateException">Both publication and cleanup of the owned stage fail.</exception>
-    /// <remarks>The model operation owns skip classification. This method shares encoding and atomic publication
-    /// with legacy Save callers; it does not create an additional exporter or a second complete encoded byte array.</remarks>
+    /// <remarks>
+    ///     The model operation owns skip classification. This method shares encoding and atomic publication
+    ///     with legacy Save callers; it does not create an additional exporter or a second complete encoded byte array.
+    /// </remarks>
     public static string SaveToPath(GltfDocument document, string outputPath, bool overwrite = false,
-        CancellationToken cancellationToken = default) =>
-        SaveToPathWithLength(document, outputPath, overwrite, cancellationToken).Path;
+        CancellationToken cancellationToken = default)
+    {
+        return SaveToPathWithLength(document, outputPath, overwrite, cancellationToken).Path;
+    }
 
     /// <summary>Records the encoded stage length before publication so successful output needs no later filesystem lookup.</summary>
     /// <param name="document">The complete borrowed graph.</param>
@@ -86,14 +102,15 @@ public static class GltfExporter
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
         if (!Path.IsPathFullyQualified(outputPath) ||
             !StringComparer.OrdinalIgnoreCase.Equals(Path.GetExtension(outputPath), ".glb"))
-            throw new ArgumentException("A planned GLB destination must be an absolute .glb filename.", nameof(outputPath));
+            throw new ArgumentException("A planned GLB destination must be an absolute .glb filename.",
+                nameof(outputPath));
         ValidateStem(Path.GetFileNameWithoutExtension(outputPath));
         var output = Path.GetFullPath(outputPath);
         long bytes = 0;
         var published = PublishFile(output, Path.GetFileName(output), overwrite,
             (stream, token) =>
             {
-                Write(document, stream, leaveOpen: true, token);
+                Write(document, stream, true, token);
                 bytes = stream.Length;
             }, cancellationToken);
         return (published, bytes);
@@ -106,10 +123,15 @@ public static class GltfExporter
     /// <param name="overwrite">Whether an existing completed GLB may be replaced at the commit point.</param>
     /// <param name="cancellationToken">Cancels between bounded writes and before the atomic file commit.</param>
     /// <returns>The absolute path of the completed, byte-identical GLB.</returns>
-    /// <remarks>The producer owns GLB validation. This boundary applies the same filename and publication rules as document export.</remarks>
-    public static string SaveEncoded(ReadOnlyMemory<byte> encoded, string outputDirectory, string stem, bool overwrite = false,
-        CancellationToken cancellationToken = default) =>
-        Publish(outputDirectory, stem, overwrite, (stream, token) =>
+    /// <remarks>
+    ///     The producer owns GLB validation. This boundary applies the same filename and publication rules as document
+    ///     export.
+    /// </remarks>
+    public static string SaveEncoded(ReadOnlyMemory<byte> encoded, string outputDirectory, string stem,
+        bool overwrite = false,
+        CancellationToken cancellationToken = default)
+    {
+        return Publish(outputDirectory, stem, overwrite, (stream, token) =>
         {
             const int chunkBytes = 64 * 1024;
             for (var offset = 0; offset < encoded.Length;)
@@ -119,8 +141,10 @@ public static class GltfExporter
                 stream.Write(encoded.Span.Slice(offset, length));
                 offset += length;
             }
+
             token.ThrowIfCancellationRequested();
         }, cancellationToken);
+    }
 
     /// <summary>Publishes an exact encoded GLB stream through bounded staging without parsing or rewriting its bytes.</summary>
     /// <param name="encoded">Readable borrowed input starting at its current cursor; it is never rewound or disposed.</param>
@@ -137,9 +161,11 @@ public static class GltfExporter
     /// <exception cref="IOException">Reading, staging or publication fails.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is observed before publication.</exception>
     /// <exception cref="AggregateException">The operation and cleanup of its owned temporary both fail.</exception>
-    /// <remarks>The producer owns GLB validation and keeps the source alive and stable until this task completes.
-    /// Seeking is unnecessary. Failure may advance the input cursor but preserves any existing output; successful
-    /// publication is final even if cancellation is requested afterward.</remarks>
+    /// <remarks>
+    ///     The producer owns GLB validation and keeps the source alive and stable until this task completes.
+    ///     Seeking is unnecessary. Failure may advance the input cursor but preserves any existing output; successful
+    ///     publication is final even if cancellation is requested afterward.
+    /// </remarks>
     public static async Task<string> SaveEncodedAsync(Stream encoded, long expectedLength, string outputDirectory,
         string stem, bool overwrite = false, CancellationToken cancellationToken = default)
     {
@@ -162,7 +188,8 @@ public static class GltfExporter
     /// <param name="write">Writes a complete payload to the borrowed temporary stream or throws.</param>
     /// <param name="cancellationToken">Cancellation checked before output creation and before commit.</param>
     /// <returns>The absolute committed destination; earlier failures leave an existing destination intact.</returns>
-    private static string Publish(string outputDirectory, string stem, bool overwrite, Action<Stream, CancellationToken> write,
+    private static string Publish(string outputDirectory, string stem, bool overwrite,
+        Action<Stream, CancellationToken> write,
         CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
@@ -195,7 +222,7 @@ public static class GltfExporter
             {
                 owned = true;
                 write(stream, cancellationToken);
-                stream.Flush(flushToDisk: true);
+                stream.Flush(true);
             }
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -207,15 +234,21 @@ public static class GltfExporter
         {
             if (owned)
             {
-                try { File.Delete(temporary); }
+                try
+                {
+                    File.Delete(temporary);
+                }
                 catch (Exception cleanup) when (cleanup is not
-                    (OutOfMemoryException or StackOverflowException or AccessViolationException))
+                                                    (OutOfMemoryException or StackOverflowException
+                                                    or AccessViolationException))
                 {
                     // Preserve an original fatal failure instead of disguising it as a recoverable aggregate.
                     if (failure is not (OutOfMemoryException or StackOverflowException or AccessViolationException))
-                        throw new AggregateException("GLB publication and owned staging cleanup both failed.", failure, cleanup);
+                        throw new AggregateException("GLB publication and owned staging cleanup both failed.", failure,
+                            cleanup);
                 }
             }
+
             throw;
         }
     }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json.Nodes;
 using Slfx77.Multitool.Core.Models;
 
@@ -18,17 +19,23 @@ internal static class ModelGltfEulerMetadata
         foreach (var track in clip.EulerRotationTracks)
         {
             token.ThrowIfCancellationRequested();
-            var amount = 1024 + ModelGltfCurveMetadata.Reservation(track.X) + ModelGltfCurveMetadata.Reservation(track.Y) +
-                ModelGltfCurveMetadata.Reservation(track.Z) + (long)(track.SourcePolicy?.Evidence?.Length ?? 0) * 6;
+            var amount = 1024 + ModelGltfCurveMetadata.Reservation(track.X) +
+                         ModelGltfCurveMetadata.Reservation(track.Y) +
+                         ModelGltfCurveMetadata.Reservation(track.Z) +
+                         (long)(track.SourcePolicy?.Evidence?.Length ?? 0) * 6;
             if (amount > ModelGltfCarriers.MaximumMetadataBytes - bytes)
                 throw new NotSupportedException("The GLB Euler metadata exceeds the four MiB carrier budget.");
             bytes += amount;
             ModelGltfAnimationMetadata.RequireUnicodeText(track.SourcePolicy?.Evidence, token);
         }
+
         return bytes;
     }
 
-    /// <summary>Copies independent axis interpretations and exact target/controller identity without inventing authored quaternion keys.</summary>
+    /// <summary>
+    ///     Copies independent axis interpretations and exact target/controller identity without inventing authored
+    ///     quaternion keys.
+    /// </summary>
     /// <param name="clip">The unchanged source clip.</param>
     /// <param name="token">Cancels rows, axes and tangent declarations before publication.</param>
     /// <returns>One original-indexed Euler descriptor per source track.</returns>
@@ -49,10 +56,12 @@ internal static class ModelGltfEulerMetadata
             if (track.SourcePolicy is { } policy)
                 row["sourcePolicy"] = new JsonObject
                 {
-                    ["priority"] = policy.Priority, ["provenance"] = policy.Provenance.ToString(), ["evidence"] = policy.Evidence
+                    ["priority"] = policy.Priority, ["provenance"] = policy.Provenance.ToString(),
+                    ["evidence"] = policy.Evidence
                 };
             result.Add(row);
         }
+
         return result;
     }
 

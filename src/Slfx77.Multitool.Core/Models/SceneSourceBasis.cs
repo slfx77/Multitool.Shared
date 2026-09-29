@@ -3,9 +3,11 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains exact source coordinate directions and their provenance without applying a basis conversion.</summary>
-/// <remarks>This is document coordinate metadata, distinct from the per-node animation correction in
-/// <see cref="SceneTransformBasis"/>. Directions may be non-unit and nonorthogonal. An optional authored
-/// right direction preserves a complete basis, including source formats such as Granny; it is never derived.</remarks>
+/// <remarks>
+///     This is document coordinate metadata, distinct from the per-node animation correction in
+///     <see cref="SceneTransformBasis" />. Directions may be non-unit and nonorthogonal. An optional authored
+///     right direction preserves a complete basis, including source formats such as Granny; it is never derived.
+/// </remarks>
 public sealed class SceneSourceBasis
 {
     /// <summary>Creates immutable basis metadata while rejecting missing pairs and degenerate direction sets.</summary>
@@ -16,7 +18,10 @@ public sealed class SceneSourceBasis
     /// <param name="provenance">The evidence category supporting the declared coordinate interpretation.</param>
     /// <param name="evidence">Optional exact evidence, retained without trimming or rewriting.</param>
     /// <param name="right">An optional exact authored third direction; requires an independent up/forward pair.</param>
-    /// <exception cref="ArgumentException">Only one primary direction is present, right lacks the pair, or directions are degenerate.</exception>
+    /// <exception cref="ArgumentException">
+    ///     Only one primary direction is present, right lacks the pair, or directions are
+    ///     degenerate.
+    /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">A direction is zero or nonfinite, or an enum value is undefined.</exception>
     public SceneSourceBasis(Vector3? up, Vector3? forward, SceneHandedness handedness = SceneHandedness.Unknown,
         bool normalizedByReader = false, SceneValueProvenance provenance = SceneValueProvenance.Unknown,
@@ -27,7 +32,8 @@ public sealed class SceneSourceBasis
         if (up.HasValue != forward.HasValue)
             throw new ArgumentException("Up and forward directions must be supplied together.", nameof(forward));
         if (right.HasValue && !up.HasValue)
-            throw new ArgumentException("An authored right direction requires up and forward directions.", nameof(right));
+            throw new ArgumentException("An authored right direction requires up and forward directions.",
+                nameof(right));
         ValidateDirection(up, nameof(up));
         ValidateDirection(forward, nameof(forward));
         ValidateDirection(right, nameof(right));
@@ -47,16 +53,22 @@ public sealed class SceneSourceBasis
 
     /// <summary>The exact up vector; null means it has not been established.</summary>
     public Vector3? Up { get; }
+
     /// <summary>The exact forward vector; null accompanies an unknown up direction.</summary>
     public Vector3? Forward { get; }
+
     /// <summary>The optional exact authored right vector, never reconstructed from the other directions.</summary>
     public Vector3? Right { get; }
+
     /// <summary>The stated source orientation, independent of coordinate magnitudes and provenance.</summary>
     public SceneHandedness Handedness { get; }
+
     /// <summary>Records reader-reported normalization already performed; this type does not transform geometry.</summary>
     public bool NormalizedByReader { get; }
+
     /// <summary>The evidence category for the declared source coordinate interpretation.</summary>
     public SceneValueProvenance Provenance { get; }
+
     /// <summary>Optional immutable evidence supplied by the reader without text normalization.</summary>
     public string? Evidence { get; }
 
@@ -65,7 +77,8 @@ public sealed class SceneSourceBasis
     {
         if (direction is not { } value) return;
         if (!float.IsFinite(value.X) || !float.IsFinite(value.Y) || !float.IsFinite(value.Z) || value == Vector3.Zero)
-            throw new ArgumentOutOfRangeException(parameterName, "A declared basis direction must be finite and nonzero.");
+            throw new ArgumentOutOfRangeException(parameterName,
+                "A declared basis direction must be finite and nonzero.");
     }
 
     /// <summary>Rejects collinear axes and a coplanar third axis using double intermediates without modifying source values.</summary>
@@ -77,6 +90,7 @@ public sealed class SceneSourceBasis
         if (crossX == 0 && crossY == 0 && crossZ == 0)
             throw new ArgumentException("Up and forward directions must be independent.", nameof(forward));
         if (right is { } actualRight && crossX * actualRight.X + crossY * actualRight.Y + crossZ * actualRight.Z == 0)
-            throw new ArgumentException("The authored right direction must complete a nondegenerate basis.", nameof(right));
+            throw new ArgumentException("The authored right direction must complete a nondegenerate basis.",
+                nameof(right));
     }
 }

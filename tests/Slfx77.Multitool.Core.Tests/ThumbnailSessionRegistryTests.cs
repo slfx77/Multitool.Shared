@@ -49,6 +49,7 @@ public sealed class ThumbnailSessionRegistryTests
             // Cancellation of the test does not release its ownership of the source drain.
             if (retirement is not null) await retirement.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
         }
+
         registry.CompleteRetirement(older);
         Assert.Equal(new CacheStatistics(1, 4, 0, 0, 1), registry.Statistics);
         await current.DisposeAsync();
@@ -76,6 +77,7 @@ public sealed class ThumbnailSessionRegistryTests
                 Assert.True(source.Cache.TryGet(index, out _));
                 await source.DisposeAsync();
             }
+
             var expected = new CacheStatistics(0, 0, sourceCount, sourceCount, sourceCount);
             Assert.Equal(expected, registry.Statistics);
             foreach (var source in sources)
@@ -98,6 +100,7 @@ public sealed class ThumbnailSessionRegistryTests
                 await Task.WhenAll(observe, retire).WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
                 Assert.Equal(expected, registry.Statistics);
             }
+
             Assert.Equal(0, registry.TrimToBytes(0));
         }
         finally
@@ -109,11 +112,17 @@ public sealed class ThumbnailSessionRegistryTests
     /// <summary>Creates a real source worker with an optional blocking work callback for retirement tests.</summary>
     /// <param name="work">The callback needed by the test, or an idle callback when no work is queued.</param>
     /// <returns>A production session owned and drained by the calling test.</returns>
-    private static ThumbnailSession<int> CreateSession(Action<ThumbnailSession<int>, ThumbnailItem<int>>? work = null) =>
-        new(static (_, _, _) => null, work ?? (static (_, _) => { }), TestContext.Current.CancellationToken);
+    private static ThumbnailSession<int> CreateSession(Action<ThumbnailSession<int>, ThumbnailItem<int>>? work = null)
+    {
+        return new ThumbnailSession<int>(static (_, _, _) => null, work ?? (static (_, _) => { }),
+            TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Creates a one-row image with a precise four-byte-per-pixel cache charge.</summary>
     /// <param name="width">The pixel count in the image row.</param>
     /// <returns>An image-only thumbnail without additional diagnostics.</returns>
-    private static ThumbnailContent Image(int width) => new(new DecodedImage(width, 1, new byte[4 * width]));
+    private static ThumbnailContent Image(int width)
+    {
+        return new ThumbnailContent(new DecodedImage(width, 1, new byte[4 * width]));
+    }
 }

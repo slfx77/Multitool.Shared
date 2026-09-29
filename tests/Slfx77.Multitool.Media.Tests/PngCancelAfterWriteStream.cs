@@ -5,7 +5,8 @@ namespace Slfx77.Multitool.Media.Tests;
 internal sealed class PngCancelAfterWriteStream(CancellationTokenSource cancellation) : MemoryStream
 {
     /// <summary>Cancels after a synchronous header or chunk reaches the destination.</summary>
-    /// <param name="buffer">The encoded bytes.</param><param name="offset">The first byte.</param>
+    /// <param name="buffer">The encoded bytes.</param>
+    /// <param name="offset">The first byte.</param>
     /// <param name="count">The number of bytes to retain.</param>
     public override void Write(byte[] buffer, int offset, int count)
     {
@@ -25,7 +26,8 @@ internal sealed class PngCancelAfterWriteStream(CancellationTokenSource cancella
     /// <param name="buffer">The encoder's current output chunk.</param>
     /// <param name="cancellationToken">Cancellation applied to this physical write.</param>
     /// <returns>Completion after the bytes are retained and cancellation is signaled.</returns>
-    public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+    public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer,
+        CancellationToken cancellationToken = default)
     {
         await base.WriteAsync(buffer, cancellationToken).ConfigureAwait(false);
         cancellation.Cancel();
@@ -37,6 +39,8 @@ internal sealed class PngCancelAfterWriteStream(CancellationTokenSource cancella
     /// <param name="count">The number of bytes.</param>
     /// <param name="cancellationToken">Cancellation applied to the physical write.</param>
     /// <returns>Completion after the bytes are written and cancellation is signaled.</returns>
-    public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
-        WriteAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+    public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+    {
+        return WriteAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+    }
 }

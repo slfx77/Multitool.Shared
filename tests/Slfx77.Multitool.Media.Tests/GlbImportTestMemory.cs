@@ -22,7 +22,10 @@ internal sealed class GlbImportTestMemory(byte[] bytes) : MemoryManager<byte>
     /// <param name="elementIndex">Unused requested byte offset.</param>
     /// <returns>No handle is produced.</returns>
     /// <exception cref="NotSupportedException">This test owner does not support pinning.</exception>
-    public override MemoryHandle Pin(int elementIndex = 0) => throw new NotSupportedException();
+    public override MemoryHandle Pin(int elementIndex = 0)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Completes the memory-owner contract without native resources.</summary>
     public override void Unpin()

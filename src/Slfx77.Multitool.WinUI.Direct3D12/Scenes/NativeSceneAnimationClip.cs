@@ -1,8 +1,10 @@
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Maps one original animation index to its caller-supplied, optional playback interval.</summary>
-/// <remarks>Names, displayed order and channel key times never determine identity or duration.
-/// Null and zero retain valid source metadata but cannot create a ranged playback session.</remarks>
+/// <remarks>
+///     Names, displayed order and channel key times never determine identity or duration.
+///     Null and zero retain valid source metadata but cannot create a ranged playback session.
+/// </remarks>
 public sealed class NativeSceneAnimationClip
 {
     /// <summary>Retains an exact animation index and authored or explicitly chosen interval.</summary>
@@ -20,6 +22,7 @@ public sealed class NativeSceneAnimationClip
 
     /// <summary>Gets the original document animation index, independent of duplicate names.</summary>
     public int ClipIndex { get; }
+
     /// <summary>Gets the explicit interval end without deriving a duration from keys or names.</summary>
     public float? IntervalEndSeconds { get; }
 
@@ -52,7 +55,11 @@ public sealed class NativeSceneAnimationClip
     /// <param name="seconds">Successful source time inside this interval.</param>
     /// <param name="duration">The already validated duration of this exact interval.</param>
     /// <returns>The bounded displayed time; the source endpoint maps to the exact duration ticks.</returns>
-    internal TimeSpan ToPosition(float seconds, TimeSpan duration) => seconds >= IntervalEndSeconds!.Value
-        ? duration : TimeSpan.FromTicks((long)Math.Clamp(Math.Round((double)seconds * TimeSpan.TicksPerSecond,
-            MidpointRounding.ToEven), 0, duration.Ticks));
+    internal TimeSpan ToPosition(float seconds, TimeSpan duration)
+    {
+        return seconds >= IntervalEndSeconds!.Value
+            ? duration
+            : TimeSpan.FromTicks((long)Math.Clamp(Math.Round((double)seconds * TimeSpan.TicksPerSecond,
+                MidpointRounding.ToEven), 0, duration.Ticks));
+    }
 }

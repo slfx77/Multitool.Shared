@@ -39,12 +39,14 @@ public sealed class SceneGlbInputMemoryTests
         var original = GlbImportFixture.Scene();
         var png = PngExporter.WritePngToMemory(1, 1, [17, 89, 241, 255]);
         var source = new ModelDocument("fixture", "owned", original.Scenes, original.Nodes, original.Meshes,
-            materials: [new SceneMaterial("image", Vector4.One, new SceneTextureBinding(0, 0))],
-            images: [new SceneImage("pixel", png)],
-            samplers: [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)],
-            animations: [new SceneAnimation("move", [], transformTracks:
-                [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 2], [2, 0, 0, 6, 0, 0])])],
-            defaultSceneIndex: 1);
+            [new SceneMaterial("image", Vector4.One, new SceneTextureBinding(0, 0))],
+            [new SceneImage("pixel", png)],
+            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)],
+            [
+                new SceneAnimation("move", [], transformTracks:
+                    [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 2], [2, 0, 0, 6, 0, 0])])
+            ],
+            1);
         var encoded = GlbImportFixture.Encode(source);
         var backing = new byte[encoded.Length + 29];
         encoded.CopyTo(backing, 13);
@@ -79,7 +81,8 @@ public sealed class SceneGlbInputMemoryTests
         var smallAllocated = MeasureImport(small, token);
         var largeAllocated = MeasureImport(large, token);
         var growth = largeAllocated - smallAllocated;
-        TestContext.Current.TestOutputHelper!.WriteLine($"Unused BIN growth: {largeBytes - 4} source bytes, {growth} allocated bytes.");
+        TestContext.Current.TestOutputHelper!.WriteLine(
+            $"Unused BIN growth: {largeBytes - 4} source bytes, {growth} allocated bytes.");
         // Half a BIN plus 256 KiB allows parser/JSON bookkeeping changes while detecting another 8 MiB clone.
         Assert.InRange(growth, 0, (largeBytes - 4L) * 3 / 2 + 256 * 1024);
     }

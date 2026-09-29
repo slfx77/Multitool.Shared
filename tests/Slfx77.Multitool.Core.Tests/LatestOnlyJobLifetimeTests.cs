@@ -9,20 +9,29 @@ public sealed class LatestOnlyJobLifetimeTests
 {
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(30);
 
-    /// <summary>One worker bounds pixel-producing preparation while obsolete queued requests retire without entering their factory.</summary>
+    /// <summary>
+    ///     One worker bounds pixel-producing preparation while obsolete queued requests retire without entering their
+    ///     factory.
+    /// </summary>
     [Fact]
     public async Task SinglePreparationSlotSkipsSupersededQueuedRequest()
     {
         var token = TestContext.Current.CancellationToken;
-        await using var job = new LatestOnlyJob(maximumConcurrency: 1);
+        await using var job = new LatestOnlyJob(1);
         var release = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
         var calls = new ConcurrentQueue<string>();
         var applied = new ConcurrentQueue<int>();
         var old = job.RunOnContextAsync(async _ =>
         {
             calls.Enqueue("old-start");
-            try { return await release.Task.WaitAsync(token); }
-            finally { calls.Enqueue("old-end"); }
+            try
+            {
+                return await release.Task.WaitAsync(token);
+            }
+            finally
+            {
+                calls.Enqueue("old-end");
+            }
         }, applied.Enqueue, token);
         var skipped = job.RunOnContextAsync(_ =>
         {
@@ -104,7 +113,10 @@ public sealed class LatestOnlyJobLifetimeTests
         }
     }
 
-    /// <summary>Both disposal entry points prevent context and worker factories from starting, without changing the legacy silent-rejection contract.</summary>
+    /// <summary>
+    ///     Both disposal entry points prevent context and worker factories from starting, without changing the legacy
+    ///     silent-rejection contract.
+    /// </summary>
     /// <param name="synchronousFirst">Whether synchronous disposal closes admission before asynchronous retirement.</param>
     [Theory]
     [InlineData(false)]
@@ -112,7 +124,7 @@ public sealed class LatestOnlyJobLifetimeTests
     public async Task RetiredJobSilentlyRejectsNewContextAndWorkerRequests(bool synchronousFirst)
     {
         var token = TestContext.Current.CancellationToken;
-        await using var job = new LatestOnlyJob(maximumConcurrency: 1);
+        await using var job = new LatestOnlyJob(1);
         if (synchronousFirst) job.Dispose();
         await job.DisposeAsync();
         var entered = 0;
@@ -133,7 +145,7 @@ public sealed class LatestOnlyJobLifetimeTests
     public async Task ConcurrentShutdownDrainsRunningAndQueuedAdmissions()
     {
         var token = TestContext.Current.CancellationToken;
-        await using var job = new LatestOnlyJob(maximumConcurrency: 1);
+        await using var job = new LatestOnlyJob(1);
         var release = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
         var firstShutdownEntered = new TaskCompletionSource<Task>(TaskCreationOptions.RunContinuationsAsynchronously);
         var secondShutdownEntered = new TaskCompletionSource<Task>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -177,12 +189,15 @@ public sealed class LatestOnlyJobLifetimeTests
         }
     }
 
-    /// <summary>A predecessor callback may close the job while its replacement is being admitted; neither request escapes the drain.</summary>
+    /// <summary>
+    ///     A predecessor callback may close the job while its replacement is being admitted; neither request escapes the
+    ///     drain.
+    /// </summary>
     [Fact]
     public async Task ReentrantShutdownDuringReplacementCancellationRetainsBothRequests()
     {
         var token = TestContext.Current.CancellationToken;
-        await using var job = new LatestOnlyJob(maximumConcurrency: 1);
+        await using var job = new LatestOnlyJob(1);
         // Inline completion deliberately makes the predecessor retire inside its own cancellation callback.
         var release = new TaskCompletionSource<int>();
         var reentered = new TaskCompletionSource<Task>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -218,7 +233,11 @@ public sealed class LatestOnlyJobLifetimeTests
                     return Task.FromResult(2);
                 }, applied.Enqueue, token);
             }
-            finally { SynchronizationContext.SetSynchronizationContext(context); }
+            finally
+            {
+                SynchronizationContext.SetSynchronizationContext(context);
+            }
+
             var retirement = await reentered.Task.WaitAsync(Deadline, token);
             Assert.True(retirementPendingInsideAdmission);
             Assert.False(replacementEntered);
@@ -237,7 +256,7 @@ public sealed class LatestOnlyJobLifetimeTests
     public async Task ShutdownCancellationFailureDoesNotSkipDrainage()
     {
         var token = TestContext.Current.CancellationToken;
-        var job = new LatestOnlyJob(maximumConcurrency: 1);
+        var job = new LatestOnlyJob(1);
         var release = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
         var failure = new IOException("Cancellation callback failed.");
         var applied = new ConcurrentQueue<int>();
@@ -279,7 +298,7 @@ public sealed class LatestOnlyJobLifetimeTests
     public async Task CurrentFailuresDoNotPoisonBoundedPreparation()
     {
         var token = TestContext.Current.CancellationToken;
-        await using var job = new LatestOnlyJob(maximumConcurrency: 1);
+        await using var job = new LatestOnlyJob(1);
         var decodeFailure = new InvalidDataException("Current decode failed.");
         var applyFailure = new IOException("Current publication failed.");
         var applied = new ConcurrentQueue<int>();

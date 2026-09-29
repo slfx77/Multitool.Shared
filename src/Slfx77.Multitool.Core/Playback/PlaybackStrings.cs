@@ -11,5 +11,7 @@ public static class PlaybackStrings
     /// <param name="pseudoLocalize">Whether to expand text for layout testing.</param>
     /// <returns>A view of the common cached resources.</returns>
     public static IStringCatalog Create(CultureInfo? culture = null, bool pseudoLocalize = false)
-        => SharedStrings.Create(culture, pseudoLocalize);
+    {
+        return SharedStrings.Create(culture, pseudoLocalize);
+    }
 }

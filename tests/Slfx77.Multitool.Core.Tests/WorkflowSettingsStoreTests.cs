@@ -13,7 +13,7 @@ public sealed class WorkflowSettingsStoreTests : IDisposable
     /// <summary>Deletes only this test instance's generated temporary directory.</summary>
     public void Dispose()
     {
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
+        if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
     }
 
     /// <summary>A removed migrated value stays removed across store instances and later legacy changes.</summary>

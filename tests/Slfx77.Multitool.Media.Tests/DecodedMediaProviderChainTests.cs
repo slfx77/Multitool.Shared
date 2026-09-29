@@ -17,10 +17,19 @@ public sealed class DecodedMediaProviderChainTests
         var providers = new List<IMediaDecoderProvider>
         {
             new DecodedMediaProviderTestProvider("ffmpeg", (actual, _) =>
-            { Assert.Same(input, actual); calls.Add("ffmpeg"); return ValueTask.FromResult<IDecodedMediaDecoder?>(null); }),
+            {
+                Assert.Same(input, actual);
+                calls.Add("ffmpeg");
+                return ValueTask.FromResult<IDecodedMediaDecoder?>(null);
+            }),
             new DecodedMediaProviderTestProvider("game", (actual, _) =>
-            { Assert.Same(input, actual); calls.Add("game"); return ValueTask.FromResult<IDecodedMediaDecoder?>(decoder); }),
-            new DecodedMediaProviderTestProvider("unused", (_, _) => throw new InvalidOperationException("Fallback continued after success."))
+            {
+                Assert.Same(input, actual);
+                calls.Add("game");
+                return ValueTask.FromResult<IDecodedMediaDecoder?>(decoder);
+            }),
+            new DecodedMediaProviderTestProvider("unused",
+                (_, _) => throw new InvalidOperationException("Fallback continued after success."))
         };
         var chain = new DecodedMediaProviderChain(providers);
         providers.Clear();
@@ -35,7 +44,8 @@ public sealed class DecodedMediaProviderChainTests
         Assert.Equal(4, audio.FrameCount);
         Assert.All(samples, value => Assert.Equal(0.1f, value));
         var selection = new DecodedMediaTrackSelection(null, "audio");
-        var position = await owned.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromSeconds(5), selection), TestContext.Current.CancellationToken);
+        var position = await owned.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromSeconds(5), selection),
+            TestContext.Current.CancellationToken);
         Assert.Equal(selection, position.Selection);
         Assert.Equal(selection, owned.Selection);
         await Task.WhenAll(owned.DisposeAsync().AsTask(), owned.DisposeAsync().AsTask());
@@ -54,8 +64,11 @@ public sealed class DecodedMediaProviderChainTests
         var lifetime = new DecodedMediaProviderTestLifetime();
         var chain = new DecodedMediaProviderChain([
             new DecodedMediaProviderTestProvider("first", (_, _) => throw expected),
-            new DecodedMediaProviderTestProvider("unused", (_, _) => throw new InvalidOperationException("Unexpected fallback."))]);
-        var failure = await Record.ExceptionAsync(() => chain.OpenAsync(Input(), lifetime, TestContext.Current.CancellationToken).AsTask());
+            new DecodedMediaProviderTestProvider("unused",
+                (_, _) => throw new InvalidOperationException("Unexpected fallback."))
+        ]);
+        var failure = await Record.ExceptionAsync(() =>
+            chain.OpenAsync(Input(), lifetime, TestContext.Current.CancellationToken).AsTask());
         Assert.Same(expected, failure);
         Assert.Equal(1, lifetime.Attempts);
     }
@@ -66,12 +79,14 @@ public sealed class DecodedMediaProviderChainTests
     {
         var empty = new DecodedMediaProviderChain([]);
         var declined = new DecodedMediaProviderTestLifetime();
-        await Assert.ThrowsAsync<NotSupportedException>(() => empty.OpenAsync(Input(), declined, TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            empty.OpenAsync(Input(), declined, TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(1, declined.Attempts);
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
         var canceled = new DecodedMediaProviderTestLifetime();
-        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => empty.OpenAsync(null!, canceled, cancellation.Token).AsTask());
+        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            empty.OpenAsync(null!, canceled, cancellation.Token).AsTask());
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         Assert.Equal(1, canceled.Attempts);
     }
@@ -83,13 +98,16 @@ public sealed class DecodedMediaProviderChainTests
         using var cancellation = new CancellationTokenSource();
         var decoder = new DecodedMediaTestDecoder();
         var lifetime = new DecodedMediaProviderTestLifetime(_ => Assert.Equal(1, decoder.Disposals));
-        var chain = new DecodedMediaProviderChain([new DecodedMediaProviderTestProvider("late", (_, token) =>
-        {
-            Assert.Equal(cancellation.Token, token);
-            cancellation.Cancel();
-            return ValueTask.FromResult<IDecodedMediaDecoder?>(decoder);
-        })]);
-        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => chain.OpenAsync(Input(), lifetime, cancellation.Token).AsTask());
+        var chain = new DecodedMediaProviderChain([
+            new DecodedMediaProviderTestProvider("late", (_, token) =>
+            {
+                Assert.Equal(cancellation.Token, token);
+                cancellation.Cancel();
+                return ValueTask.FromResult<IDecodedMediaDecoder?>(decoder);
+            })
+        ]);
+        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            chain.OpenAsync(Input(), lifetime, cancellation.Token).AsTask());
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         Assert.Equal(1, decoder.Disposals);
         Assert.Equal(1, lifetime.Attempts);
@@ -101,16 +119,26 @@ public sealed class DecodedMediaProviderChainTests
     {
         using var cancellation = new CancellationTokenSource();
         var cleanup = new IOException("decoder still has outstanding work");
-        var decoder = new DecodedMediaProviderTestDecoder(attempt => { if (attempt == 1) throw cleanup; });
+        var decoder = new DecodedMediaProviderTestDecoder(attempt =>
+        {
+            if (attempt == 1) throw cleanup;
+        });
         var lifetime = new DecodedMediaProviderTestLifetime(_ => Assert.Equal(2, decoder.Attempts));
-        var chain = new DecodedMediaProviderChain([new DecodedMediaProviderTestProvider("late", (_, _) =>
-        { cancellation.Cancel(); return ValueTask.FromResult<IDecodedMediaDecoder?>(decoder); })]);
-        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => chain.OpenAsync(Input(), lifetime, cancellation.Token).AsTask());
+        var chain = new DecodedMediaProviderChain([
+            new DecodedMediaProviderTestProvider("late", (_, _) =>
+            {
+                cancellation.Cancel();
+                return ValueTask.FromResult<IDecodedMediaDecoder?>(decoder);
+            })
+        ]);
+        var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            chain.OpenAsync(Input(), lifetime, cancellation.Token).AsTask());
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         Assert.Equal(0, lifetime.Attempts);
         Assert.Same(cleanup, failure.Data[DecodedMediaProviderChain.CleanupFailureDataKey]);
         var retained = Assert.IsType<OwnedMediaDecoder>(failure.Data[DecodedMediaProviderChain.RetirementDataKey]);
-        await Assert.ThrowsAsync<ObjectDisposedException>(() => retained.ReadVideoAsync(TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<ObjectDisposedException>(() =>
+            retained.ReadVideoAsync(TestContext.Current.CancellationToken).AsTask());
         await retained.DisposeAsync();
         Assert.Equal(2, decoder.Attempts);
         Assert.Equal(1, lifetime.Attempts);
@@ -125,12 +153,18 @@ public sealed class DecodedMediaProviderChainTests
         var decoder = new DecodedMediaTestDecoder();
         var cleanup = new IOException("input release failed");
         var lifetime = new DecodedMediaProviderTestLifetime(attempt =>
-        { Assert.Equal(1, decoder.Disposals); if (attempt == 1) throw cleanup; });
-        var chain = new DecodedMediaProviderChain([new DecodedMediaProviderTestProvider("one", (_, _) => ValueTask.FromResult<IDecodedMediaDecoder?>(decoder))]);
+        {
+            Assert.Equal(1, decoder.Disposals);
+            if (attempt == 1) throw cleanup;
+        });
+        var chain = new DecodedMediaProviderChain([
+            new DecodedMediaProviderTestProvider("one", (_, _) => ValueTask.FromResult<IDecodedMediaDecoder?>(decoder))
+        ]);
         var owned = await chain.OpenAsync(Input(), lifetime, TestContext.Current.CancellationToken);
         var failure = await Assert.ThrowsAsync<IOException>(() => owned.DisposeAsync().AsTask());
         Assert.Same(cleanup, failure);
-        await Assert.ThrowsAsync<ObjectDisposedException>(() => owned.ReadAudioAsync(new float[2], TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<ObjectDisposedException>(() =>
+            owned.ReadAudioAsync(new float[2], TestContext.Current.CancellationToken).AsTask());
         await owned.DisposeAsync();
         Assert.Equal(1, decoder.Disposals);
         Assert.Equal(2, lifetime.Attempts);
@@ -142,12 +176,19 @@ public sealed class DecodedMediaProviderChainTests
     {
         var original = new InvalidDataException("corrupt header");
         var cleanup = new IOException("input remains retained");
-        var lifetime = new DecodedMediaProviderTestLifetime(attempt => { if (attempt == 1) throw cleanup; });
-        var chain = new DecodedMediaProviderChain([new DecodedMediaProviderTestProvider("broken", (_, _) => throw original)]);
-        var failure = await Assert.ThrowsAsync<InvalidDataException>(() => chain.OpenAsync(Input(), lifetime, TestContext.Current.CancellationToken).AsTask());
+        var lifetime = new DecodedMediaProviderTestLifetime(attempt =>
+        {
+            if (attempt == 1) throw cleanup;
+        });
+        var chain = new DecodedMediaProviderChain([
+            new DecodedMediaProviderTestProvider("broken", (_, _) => throw original)
+        ]);
+        var failure = await Assert.ThrowsAsync<InvalidDataException>(() =>
+            chain.OpenAsync(Input(), lifetime, TestContext.Current.CancellationToken).AsTask());
         Assert.Same(original, failure);
         Assert.Same(cleanup, failure.Data[DecodedMediaProviderChain.CleanupFailureDataKey]);
-        var retirement = Assert.IsAssignableFrom<IAsyncDisposable>(failure.Data[DecodedMediaProviderChain.RetirementDataKey]);
+        var retirement =
+            Assert.IsAssignableFrom<IAsyncDisposable>(failure.Data[DecodedMediaProviderChain.RetirementDataKey]);
         Assert.Same(lifetime, retirement);
         await retirement.DisposeAsync();
         Assert.Equal(2, lifetime.Attempts);
@@ -159,11 +200,17 @@ public sealed class DecodedMediaProviderChainTests
     {
         var original = new InvalidDataException("priming failed");
         var cleanup = new IOException("partial decoder still active");
-        var partial = new DecodedMediaProviderTestDecoder(attempt => { if (attempt == 1) throw cleanup; });
+        var partial = new DecodedMediaProviderTestDecoder(attempt =>
+        {
+            if (attempt == 1) throw cleanup;
+        });
         original.Data[IMediaDecoderProvider.PartialDecoderDataKey] = partial;
         var lifetime = new DecodedMediaProviderTestLifetime(_ => Assert.Equal(2, partial.Attempts));
-        var chain = new DecodedMediaProviderChain([new DecodedMediaProviderTestProvider("partial", (_, _) => throw original)]);
-        var failure = await Assert.ThrowsAsync<InvalidDataException>(() => chain.OpenAsync(Input(), lifetime, TestContext.Current.CancellationToken).AsTask());
+        var chain = new DecodedMediaProviderChain([
+            new DecodedMediaProviderTestProvider("partial", (_, _) => throw original)
+        ]);
+        var failure = await Assert.ThrowsAsync<InvalidDataException>(() =>
+            chain.OpenAsync(Input(), lifetime, TestContext.Current.CancellationToken).AsTask());
         Assert.Same(original, failure);
         Assert.Equal(0, lifetime.Attempts);
         Assert.Same(cleanup, failure.Data[DecodedMediaProviderChain.CleanupFailureDataKey]);
@@ -177,13 +224,18 @@ public sealed class DecodedMediaProviderChainTests
     [Fact]
     public void InvalidRegistrationsAreRejected()
     {
-        var valid = new DecodedMediaProviderTestProvider("same", (_, _) => ValueTask.FromResult<IDecodedMediaDecoder?>(null));
+        var valid = new DecodedMediaProviderTestProvider("same",
+            (_, _) => ValueTask.FromResult<IDecodedMediaDecoder?>(null));
         Assert.Throws<ArgumentException>(() => new DecodedMediaProviderChain([valid, valid]));
         Assert.Throws<ArgumentException>(() => new DecodedMediaProviderChain([null!]));
-        Assert.Throws<ArgumentException>(() => new DecodedMediaProviderChain([new DecodedMediaProviderTestProvider(" ", (_, _) => default)]));
+        Assert.Throws<ArgumentException>(() =>
+            new DecodedMediaProviderChain([new DecodedMediaProviderTestProvider(" ", (_, _) => default)]));
     }
 
     /// <summary>Creates portable prepared-file context without opening a file in these ownership-only tests.</summary>
     /// <returns>An immutable input description.</returns>
-    private static MediaDecoderInput Input() => new(Path.Combine(Path.GetTempPath(), "prepared-media.bin"), "movie.vid");
+    private static MediaDecoderInput Input()
+    {
+        return new MediaDecoderInput(Path.Combine(Path.GetTempPath(), "prepared-media.bin"), "movie.vid");
+    }
 }

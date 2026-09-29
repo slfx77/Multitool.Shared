@@ -18,10 +18,12 @@ public sealed class DecodedMediaTimeline
         foreach (var extent in snapshot)
         {
             if (extent is null || string.IsNullOrWhiteSpace(extent.TrackId) || !identities.Add(extent.TrackId))
-                throw new ArgumentException("Timeline extents require unique nonblank occurrence identities.", nameof(extents));
+                throw new ArgumentException("Timeline extents require unique nonblank occurrence identities.",
+                    nameof(extents));
             complete &= extent.IsComplete;
             if (extent.EndExclusive is { } end) latest = Math.Max(latest, end.Ticks);
         }
+
         TimelineOrigin = timelineOrigin;
         Extents = Array.AsReadOnly(snapshot);
         if (complete) Duration = TimeSpan.FromTicks(checked((long)((Int128)latest - timelineOrigin.Ticks)));
@@ -29,8 +31,10 @@ public sealed class DecodedMediaTimeline
 
     /// <summary>The original source origin, retained even when the first nonempty track starts later.</summary>
     public TimeSpan TimelineOrigin { get; }
+
     /// <summary>Owned occurrence extents in the supplied source order.</summary>
     public IReadOnlyList<DecodedMediaTrackExtent> Extents { get; }
+
     /// <summary>The verified maximum sample end minus origin, or null while any source track is incomplete.</summary>
     /// <remarks>Empty complete tracks contribute zero span; an entirely empty complete source has duration zero.</remarks>
     public TimeSpan? Duration { get; }

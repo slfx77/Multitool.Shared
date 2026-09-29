@@ -8,8 +8,10 @@ public sealed class SceneVertexColorUse
     /// <summary>Records shader interpretation without baking it into original vertex or attribute buffers.</summary>
     /// <param name="source">The material term receiving vertex RGB.</param>
     /// <param name="lighting">The active vertex-color lighting terms.</param>
-    /// <param name="neutralScale">Per-component multipliers applied after the declared attribute interpretation;
-    /// source values and color-space conversion remain separate.</param>
+    /// <param name="neutralScale">
+    ///     Per-component multipliers applied after the declared attribute interpretation;
+    ///     source values and color-space conversion remain separate.
+    /// </param>
     /// <param name="useAlphaForOpacity">Whether vertex alpha affects opacity, independent of RGB routing.</param>
     /// <exception cref="ArgumentOutOfRangeException">An enum is undefined or a scale component is nonfinite.</exception>
     public SceneVertexColorUse(SceneVertexColorSource source, SceneVertexLightingMode lighting,
@@ -28,10 +30,13 @@ public sealed class SceneVertexColorUse
 
     /// <summary>The source of material RGB terms.</summary>
     public SceneVertexColorSource Source { get; }
+
     /// <summary>The enabled lighting contributions.</summary>
     public SceneVertexLightingMode Lighting { get; }
+
     /// <summary>Exact finite component scaling; signed and HDR factors are not clamped.</summary>
     public Vector4 NeutralScale { get; }
+
     /// <summary>Whether vertex alpha affects opacity rather than only other source behavior.</summary>
     public bool UseAlphaForOpacity { get; }
 }

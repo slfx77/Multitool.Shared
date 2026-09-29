@@ -5,15 +5,15 @@ namespace Slfx77.Multitool.Core.Playback;
 /// <summary>Exposes a sequential, length-bounded producer view without transferring ownership of its output file.</summary>
 internal sealed class PreparedMediaWriteStream : Stream
 {
-    private readonly Stream _output;
-    private readonly long _expectedLength;
     private readonly CancellationToken _cancellationToken;
+    private readonly long _expectedLength;
+    private readonly Stream _output;
     private readonly object _sync = new();
-    private long _written;
     private bool _active;
     private bool _closed;
-    private ExceptionDispatchInfo? _failure;
     private TaskCompletionSource? _drained;
+    private ExceptionDispatchInfo? _failure;
+    private long _written;
 
     /// <summary>Retains the owning preparation's writable file and exact encoded-length contract.</summary>
     /// <param name="output">The underlying file, which this view never disposes.</param>
@@ -33,49 +33,85 @@ internal sealed class PreparedMediaWriteStream : Stream
     public override bool CanSeek => false;
 
     /// <summary>Gets whether new writes remain admitted.</summary>
-    public override bool CanWrite { get { lock (_sync) return !_closed && _failure is null; } }
+    public override bool CanWrite
+    {
+        get
+        {
+            lock (_sync) return !_closed && _failure is null;
+        }
+    }
 
     /// <summary>Gets the number of bytes in successfully completed writes.</summary>
-    public override long Length { get { lock (_sync) return _written; } }
+    public override long Length
+    {
+        get
+        {
+            lock (_sync) return _written;
+        }
+    }
 
     /// <summary>Gets the completed sequential position; assigning a position is unsupported.</summary>
-    public override long Position { get => Length; set => throw new NotSupportedException(); }
+    public override long Position
+    {
+        get => Length;
+        set => throw new NotSupportedException();
+    }
 
     /// <summary>Flushes completed writes without closing the owned file.</summary>
-    public override void Flush() => Perform(default, flush: true);
+    public override void Flush()
+    {
+        Perform(default, true);
+    }
 
     /// <summary>Flushes with both producer and preparation cancellation.</summary>
     /// <param name="cancellationToken">An optional additional caller cancellation token.</param>
     /// <returns>Completion of the underlying flush.</returns>
-    public override Task FlushAsync(CancellationToken cancellationToken) =>
-        PerformAsync(default, flush: true, cancellationToken).AsTask();
+    public override Task FlushAsync(CancellationToken cancellationToken)
+    {
+        return PerformAsync(default, true, cancellationToken).AsTask();
+    }
 
     /// <summary>Rejects reading from the write-only producer view.</summary>
     /// <param name="buffer">The unused destination array.</param>
     /// <param name="offset">The unused destination offset.</param>
     /// <param name="count">The unused requested count.</param>
     /// <returns>No bytes are returned.</returns>
-    public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Rejects repositioning, which would invalidate the sequential payload bound.</summary>
     /// <param name="offset">The unused requested offset.</param>
     /// <param name="origin">The unused seek origin.</param>
     /// <returns>No position is returned.</returns>
-    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+    public override long Seek(long offset, SeekOrigin origin)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Rejects direct length changes so disk growth occurs only through admitted writes.</summary>
     /// <param name="value">The unused requested length.</param>
-    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Writes an exact array slice after checking the complete write against the remaining allowance.</summary>
     /// <param name="buffer">The borrowed source array.</param>
     /// <param name="offset">The first source byte.</param>
     /// <param name="count">The requested byte count.</param>
-    public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        Write(buffer.AsSpan(offset, count));
+    }
 
     /// <summary>Writes borrowed bytes without permitting even a partial excess write.</summary>
     /// <param name="buffer">The complete next sequential block.</param>
-    public override void Write(ReadOnlySpan<byte> buffer) => Perform(buffer, flush: false);
+    public override void Write(ReadOnlySpan<byte> buffer)
+    {
+        Perform(buffer, false);
+    }
 
     /// <summary>Writes an array slice asynchronously within the exact remaining allowance.</summary>
     /// <param name="buffer">The borrowed source array.</param>
@@ -83,15 +119,19 @@ internal sealed class PreparedMediaWriteStream : Stream
     /// <param name="count">The requested byte count.</param>
     /// <param name="cancellationToken">An optional additional caller cancellation token.</param>
     /// <returns>Completion of this sequential write.</returns>
-    public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
-        WriteAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+    public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+    {
+        return WriteAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+    }
 
     /// <summary>Writes borrowed memory asynchronously with preparation cancellation and exact-length enforcement.</summary>
     /// <param name="buffer">The next sequential block, borrowed until the returned task completes.</param>
     /// <param name="cancellationToken">An optional additional caller cancellation token.</param>
     /// <returns>Completion after the admitted write finishes.</returns>
-    public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default) =>
-        PerformAsync(buffer, flush: false, cancellationToken);
+    public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+    {
+        return PerformAsync(buffer, false, cancellationToken);
+    }
 
     /// <summary>Retires the borrowed view without disposing the file owned by preparation.</summary>
     /// <param name="disposing">Whether disposal was explicitly requested.</param>
@@ -137,7 +177,8 @@ internal sealed class PreparedMediaWriteStream : Stream
             ObjectDisposedException.ThrowIf(_closed, this);
             _cancellationToken.ThrowIfCancellationRequested();
             _failure?.Throw();
-            if (_active) throw new InvalidOperationException("Prepared media producers must await each output operation.");
+            if (_active)
+                throw new InvalidOperationException("Prepared media producers must await each output operation.");
             if (count > _expectedLength - _written)
                 throw new InvalidDataException("The producer exceeded its expected encoded length.");
             _active = true;
@@ -170,8 +211,15 @@ internal sealed class PreparedMediaWriteStream : Stream
             if (flush) _output.Flush();
             else _output.Write(buffer);
         }
-        catch (Exception error) { failure = error; throw; }
-        finally { EndOperation(buffer.Length, failure); }
+        catch (Exception error)
+        {
+            failure = error;
+            throw;
+        }
+        finally
+        {
+            EndOperation(buffer.Length, failure);
+        }
     }
 
     /// <summary>Runs one asynchronous operation with linked cancellation only when the caller supplies a distinct token.</summary>
@@ -187,12 +235,20 @@ internal sealed class PreparedMediaWriteStream : Stream
         try
         {
             using var linked = cancellationToken.CanBeCanceled && cancellationToken != _cancellationToken
-                ? CancellationTokenSource.CreateLinkedTokenSource(_cancellationToken, cancellationToken) : null;
+                ? CancellationTokenSource.CreateLinkedTokenSource(_cancellationToken, cancellationToken)
+                : null;
             var token = linked?.Token ?? _cancellationToken;
             if (flush) await _output.FlushAsync(token).ConfigureAwait(false);
             else await _output.WriteAsync(buffer, token).ConfigureAwait(false);
         }
-        catch (Exception error) { failure = error; throw; }
-        finally { EndOperation(buffer.Length, failure); }
+        catch (Exception error)
+        {
+            failure = error;
+            throw;
+        }
+        finally
+        {
+            EndOperation(buffer.Length, failure);
+        }
     }
 }

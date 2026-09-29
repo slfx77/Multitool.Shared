@@ -4,28 +4,33 @@ using Slfx77.Multitool.Core.Browsing;
 namespace Slfx77.Multitool.Core.Documents;
 
 /// <summary>Reads and searches bounded original byte windows through one serialized lazy source stream.</summary>
-/// <remarks>The browser session remains the source owner. This preview owns only its transferred dependency lease
-/// and one stream. Source replacement, reader retirement and individual calls cancel work; retirement drains every
-/// admitted operation before releasing the stream and lease. Failed stream retirement retains both for an explicit retry.</remarks>
+/// <remarks>
+///     The browser session remains the source owner. This preview owns only its transferred dependency lease
+///     and one stream. Source replacement, reader retirement and individual calls cancel work; retirement drains every
+///     admitted operation before releasing the stream and lease. Failed stream retirement retains both for an explicit
+///     retry.
+/// </remarks>
 public sealed class AssetContentReader : IAsyncDisposable
 {
     /// <summary>The largest page and underlying read request, in bytes.</summary>
     public const int MaximumReadBytes = 65_536;
+
     /// <summary>The inclusive byte-pattern limit for bounded first-match searches.</summary>
     public const int MaximumPatternBytes = 4096;
+
     private readonly BrowserLease _lease;
-    private readonly SemaphoreSlim _operationGate;
     private readonly CancellationTokenSource _lifetime;
+    private readonly SemaphoreSlim _operationGate;
     private readonly object _stateGate = new();
+    private int _activeOperations;
+    private Task? _disposeTask;
+    private TaskCompletionSource? _drained;
+    private bool _fullyRetired;
+    private long _position;
+    private bool _retiring;
     private Stream? _stream;
     private CancellationTokenSource? _streamCancellation;
-    private long _position;
     private bool _streamUnusable;
-    private bool _retiring;
-    private bool _fullyRetired;
-    private int _activeOperations;
-    private TaskCompletionSource? _drained;
-    private Task? _disposeTask;
 
     /// <summary>Validates a preview dependency and takes ownership only after successful construction.</summary>
     /// <param name="lease">An acquired existing browser lease; the caller retains it if construction fails.</param>
@@ -66,14 +71,41 @@ public sealed class AssetContentReader : IAsyncDisposable
 
     /// <summary>The unchanged nonnegative declared original byte length.</summary>
     public long Length { get; }
+
     /// <summary>The unchanged original source/path/occurrence identity.</summary>
     public AssetReference Reference { get; }
+
     /// <summary>The captured source-retirement token, which remains safe to inspect after this reader is disposed.</summary>
     public CancellationToken SourceCancellation { get; }
 
+    /// <summary>Cancels and drains admitted operations before closing the stream and releasing the preview lease.</summary>
+    /// <returns>The shared retirement attempt. If stream disposal fails, a later call retries it while retaining its lease.</returns>
+    /// <remarks>
+    ///     New reads are rejected from the first call onward. A failed stream release never releases the source
+    ///     underneath that stream; callers must retain this reader until a subsequent retirement succeeds.
+    /// </remarks>
+    public ValueTask DisposeAsync()
+    {
+        TaskCompletionSource completion;
+        Task drain;
+        lock (_stateGate)
+        {
+            if (_disposeTask is { IsCompleted: false } || _fullyRetired) return new ValueTask(_disposeTask!);
+            _retiring = true;
+            drain = _activeOperations == 0
+                ? Task.CompletedTask
+                : (_drained ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)).Task;
+            completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            _disposeTask = completion.Task;
+        }
+
+        _ = RetireAsync(drain, completion);
+        return new ValueTask(completion.Task);
+    }
+
     /// <summary>Reads an exact bounded window, shortening only at the declared asset end.</summary>
-    /// <param name="offset">Original byte offset from zero through <see cref="Length"/>.</param>
-    /// <param name="count">Requested byte count from zero through <see cref="MaximumReadBytes"/>.</param>
+    /// <param name="offset">Original byte offset from zero through <see cref="Length" />.</param>
+    /// <param name="count">Requested byte count from zero through <see cref="MaximumReadBytes" />.</param>
     /// <param name="cancellationToken">Cancels this operation without retiring other callers or the reader.</param>
     /// <returns>An independently owned page containing min(count, remaining) original bytes.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The requested offset or count is invalid.</exception>
@@ -113,17 +145,20 @@ public sealed class AssetContentReader : IAsyncDisposable
     }
 
     /// <summary>Finds the first exact byte pattern at or after an offset without retaining a match list or complete payload.</summary>
-    /// <param name="pattern">One through <see cref="MaximumPatternBytes"/> bytes, copied before the first asynchronous wait.</param>
-    /// <param name="startOffset">Original search start from zero through <see cref="Length"/>; no wrapping is performed.</param>
+    /// <param name="pattern">One through <see cref="MaximumPatternBytes" /> bytes, copied before the first asynchronous wait.</param>
+    /// <param name="startOffset">Original search start from zero through <see cref="Length" />; no wrapping is performed.</param>
     /// <param name="cancellationToken">Cancels positioning, reads and bounded pattern comparisons.</param>
     /// <returns>The first original matching offset, including matches across buffers, or null.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The offset or pattern length is outside its admitted range.</exception>
     /// <exception cref="IOException">The source ends before the declared range.</exception>
     /// <exception cref="ObjectDisposedException">Reader retirement has begun.</exception>
     /// <exception cref="OperationCanceledException">The call, snapshot or reader lifetime is canceled.</exception>
-    /// <remarks>Streaming prefix matching costs O(bytes scanned + pattern length), with one 64 KiB buffer and
-    /// O(pattern length) prefix state. Seeking a forward-only source backward reopens it and replays bounded reads.</remarks>
-    public async Task<long?> FindAsync(ReadOnlyMemory<byte> pattern, long startOffset, CancellationToken cancellationToken = default)
+    /// <remarks>
+    ///     Streaming prefix matching costs O(bytes scanned + pattern length), with one 64 KiB buffer and
+    ///     O(pattern length) prefix state. Seeking a forward-only source backward reopens it and replays bounded reads.
+    /// </remarks>
+    public async Task<long?> FindAsync(ReadOnlyMemory<byte> pattern, long startOffset,
+        CancellationToken cancellationToken = default)
     {
         RequireOffset(startOffset);
         if (pattern.Length is < 1 or > MaximumPatternBytes) throw new ArgumentOutOfRangeException(nameof(pattern));
@@ -156,6 +191,7 @@ public sealed class AssetContentReader : IAsyncDisposable
                     return blockOffset + index + 1 - needle.Length;
                 }
             }
+
             operation.Token.ThrowIfCancellationRequested();
             return null;
         }
@@ -170,27 +206,6 @@ public sealed class AssetContentReader : IAsyncDisposable
             operation.Dispose();
             EndOperation();
         }
-    }
-
-    /// <summary>Cancels and drains admitted operations before closing the stream and releasing the preview lease.</summary>
-    /// <returns>The shared retirement attempt. If stream disposal fails, a later call retries it while retaining its lease.</returns>
-    /// <remarks>New reads are rejected from the first call onward. A failed stream release never releases the source
-    /// underneath that stream; callers must retain this reader until a subsequent retirement succeeds.</remarks>
-    public ValueTask DisposeAsync()
-    {
-        TaskCompletionSource completion;
-        Task drain;
-        lock (_stateGate)
-        {
-            if (_disposeTask is { IsCompleted: false } || _fullyRetired) return new ValueTask(_disposeTask!);
-            _retiring = true;
-            drain = _activeOperations == 0 ? Task.CompletedTask :
-                (_drained ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)).Task;
-            completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            _disposeTask = completion.Task;
-        }
-        _ = RetireAsync(drain, completion);
-        return new ValueTask(completion.Task);
     }
 
     /// <summary>Links one call to the existing source and retirement lifetime before it can enter the serial queue.</summary>
@@ -220,7 +235,7 @@ public sealed class AssetContentReader : IAsyncDisposable
     /// <summary>Opens lazily, seeks where supported, or replays forward-only sources in bounded discard chunks.</summary>
     private async Task PositionAsync(long offset, CancellationToken cancellationToken)
     {
-        if (_streamUnusable || _stream is { CanSeek: false } && offset < _position)
+        if (_streamUnusable || (_stream is { CanSeek: false } && offset < _position))
             await RetireStreamAsync().ConfigureAwait(false);
         if (_stream is null) await OpenStreamAsync(cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
@@ -232,6 +247,7 @@ public sealed class AssetContentReader : IAsyncDisposable
             cancellationToken.ThrowIfCancellationRequested();
             return;
         }
+
         if (_position == offset) return;
         var discard = new byte[MaximumReadBytes];
         while (_position < offset)
@@ -242,17 +258,22 @@ public sealed class AssetContentReader : IAsyncDisposable
         }
     }
 
-    /// <summary>Forwards call cancellation only during opening so canceling an old call cannot poison a successfully cached stream.</summary>
+    /// <summary>
+    ///     Forwards call cancellation only during opening so canceling an old call cannot poison a successfully cached
+    ///     stream.
+    /// </summary>
     private async Task OpenStreamAsync(CancellationToken cancellationToken)
     {
         var streamCancellation = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
-        Task forwardedCancellation = Task.CompletedTask;
-        var registration = cancellationToken.UnsafeRegister(_ => forwardedCancellation = streamCancellation.CancelAsync(), null);
+        var forwardedCancellation = Task.CompletedTask;
+        var registration =
+            cancellationToken.UnsafeRegister(_ => forwardedCancellation = streamCancellation.CancelAsync(), null);
         var transferred = false;
         try
         {
-            var stream = await _lease.Snapshot.Source.OpenReadAsync(Reference, streamCancellation.Token).ConfigureAwait(false)
-                ?? throw new IOException("The asset source returned no readable stream.");
+            var stream = await _lease.Snapshot.Source.OpenReadAsync(Reference, streamCancellation.Token)
+                             .ConfigureAwait(false)
+                         ?? throw new IOException("The asset source returned no readable stream.");
             _stream = stream;
             _streamCancellation = streamCancellation;
             transferred = true;
@@ -263,9 +284,16 @@ public sealed class AssetContentReader : IAsyncDisposable
         finally
         {
             await registration.DisposeAsync().ConfigureAwait(false);
-            try { await forwardedCancellation.ConfigureAwait(false); }
-            finally { if (!transferred) streamCancellation.Dispose(); }
+            try
+            {
+                await forwardedCancellation.ConfigureAwait(false);
+            }
+            finally
+            {
+                if (!transferred) streamCancellation.Dispose();
+            }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -297,6 +325,7 @@ public sealed class AssetContentReader : IAsyncDisposable
             if (pattern[index] == pattern[matched]) matched++;
             prefix[index] = matched;
         }
+
         return prefix;
     }
 
@@ -317,26 +346,44 @@ public sealed class AssetContentReader : IAsyncDisposable
         Exception? cancellationFailure = null;
         try
         {
-            try { await _lifetime.CancelAsync().ConfigureAwait(false); }
-            catch (Exception exception) { cancellationFailure = exception; }
+            try
+            {
+                await _lifetime.CancelAsync().ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                cancellationFailure = exception;
+            }
+
             await drain.ConfigureAwait(false);
-            try { await RetireStreamAsync().ConfigureAwait(false); }
+            try
+            {
+                await RetireStreamAsync().ConfigureAwait(false);
+            }
             catch (Exception exception)
             {
                 if (cancellationFailure is not null) throw new AggregateException(cancellationFailure, exception);
                 throw;
             }
-            try { await _lease.DisposeAsync().ConfigureAwait(false); }
+
+            try
+            {
+                await _lease.DisposeAsync().ConfigureAwait(false);
+            }
             finally
             {
                 _lifetime.Dispose();
                 _operationGate.Dispose();
                 lock (_stateGate) _fullyRetired = true;
             }
+
             if (cancellationFailure is not null) completion.TrySetException(cancellationFailure);
             else completion.TrySetResult();
         }
-        catch (Exception exception) { completion.TrySetException(exception); }
+        catch (Exception exception)
+        {
+            completion.TrySetException(exception);
+        }
     }
 
     /// <summary>Rejects positions outside the declared asset without opening or seeking a source stream.</summary>

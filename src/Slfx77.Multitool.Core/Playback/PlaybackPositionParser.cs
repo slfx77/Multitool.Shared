@@ -10,8 +10,14 @@ public static class PlaybackPositionParser
 
     /// <summary>Reads seconds, minutes:seconds, or hours:minutes:seconds with an optional decimal fraction.</summary>
     /// <param name="text">ASCII digits with colon separators and up to seven fractional second digits after a period.</param>
-    /// <param name="position">The exact tick position on success, or zero when the text is invalid or exceeds <see cref="TimeSpan.MaxValue"/>.</param>
-    /// <returns>Whether the bounded text represents a nonnegative elapsed time. Signs, exponent notation, and incomplete components are rejected.</returns>
+    /// <param name="position">
+    ///     The exact tick position on success, or zero when the text is invalid or exceeds
+    ///     <see cref="TimeSpan.MaxValue" />.
+    /// </param>
+    /// <returns>
+    ///     Whether the bounded text represents a nonnegative elapsed time. Signs, exponent notation, and incomplete
+    ///     components are rejected.
+    /// </returns>
     public static bool TryParse(ReadOnlySpan<char> text, out TimeSpan position)
     {
         position = TimeSpan.Zero;
@@ -36,7 +42,7 @@ public static class PlaybackPositionParser
 
         var period = text.IndexOf('.');
         var whole = period >= 0 ? text[..period] : text;
-        if (!TryWhole(whole, out var seconds) || firstColon >= 0 && seconds >= 60 ||
+        if (!TryWhole(whole, out var seconds) || (firstColon >= 0 && seconds >= 60) ||
             !AddTicks(ref ticks, seconds, TimeSpan.TicksPerSecond)) return false;
         if (period >= 0)
         {
@@ -58,8 +64,13 @@ public static class PlaybackPositionParser
     {
         foreach (var character in text)
         {
-            if (character is < '0' or > '9') { value = 0; return false; }
+            if (character is < '0' or > '9')
+            {
+                value = 0;
+                return false;
+            }
         }
+
         return long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value);
     }
 

@@ -20,7 +20,8 @@ public sealed class GltfValidatorRuntimeTests
     [InlineData("macos", Architecture.X64, "osx-x64")]
     [InlineData("macos", Architecture.Arm64, "osx-x64")]
     [InlineData("freebsd", Architecture.X64, null)]
-    public void PayloadTableFollowsTheProcessArchitecture(string operatingSystem, Architecture architecture, string? expected)
+    public void PayloadTableFollowsTheProcessArchitecture(string operatingSystem, Architecture architecture,
+        string? expected)
     {
         Assert.Equal(expected, GltfValidatorRuntime.GetRuntimeIdentifier(operatingSystem, architecture));
     }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Vortice.Direct3D12;
 
 namespace Slfx77.Multitool.NativeRendering.Sample;
@@ -14,7 +15,16 @@ internal sealed class TriangleColorResource(uint color) : IDisposable
     internal uint Color { get; } = color;
 
     /// <summary>Gets the borrowed native buffer while its enclosing cache entry owns it.</summary>
-    internal ID3D12Resource Buffer => _buffer ?? throw new InvalidOperationException("The color buffer is not available.");
+    internal ID3D12Resource Buffer =>
+        _buffer ?? throw new InvalidOperationException("The color buffer is not available.");
+
+    /// <summary>Releases the buffer only after the caller proves all its GPU users have retired.</summary>
+    /// <remarks>A failed native disposal leaves the handle available for another attempt.</remarks>
+    public void Dispose()
+    {
+        _buffer?.Dispose();
+        _buffer = null;
+    }
 
     /// <summary>Creates and fills the buffer once, retaining any partial allocation for retryable cleanup.</summary>
     /// <param name="device">The existing borrowed device, used only inside the admitted frame callback.</param>
@@ -25,15 +35,14 @@ internal sealed class TriangleColorResource(uint color) : IDisposable
         _buffer = device.CreateCommittedResource<ID3D12Resource>(HeapProperties.UploadHeapProperties, HeapFlags.None,
             ResourceDescription.Buffer(256), ResourceStates.GenericRead);
         var data = _buffer.Map<uint>(0, 64);
-        try { data.Clear(); data[0] = Color; }
-        finally { _buffer.Unmap(0); }
-    }
-
-    /// <summary>Releases the buffer only after the caller proves all its GPU users have retired.</summary>
-    /// <remarks>A failed native disposal leaves the handle available for another attempt.</remarks>
-    public void Dispose()
-    {
-        _buffer?.Dispose();
-        _buffer = null;
+        try
+        {
+            data.Clear();
+            data[0] = Color;
+        }
+        finally
+        {
+            _buffer.Unmap(0);
+        }
     }
 }

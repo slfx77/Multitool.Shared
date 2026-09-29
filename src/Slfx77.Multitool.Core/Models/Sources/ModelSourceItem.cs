@@ -3,8 +3,10 @@ using Slfx77.Multitool.Core.Assets;
 namespace Slfx77.Multitool.Core.Models.Sources;
 
 /// <summary>Pairs immutable occurrence metadata with the exact already-retained source that resolves it.</summary>
-/// <remarks>This is a borrowed view, not a session or lease. Its caller must retain the existing source owner
-/// (for example a BrowserLease) through probing, reading, companion use and disposal of all opened streams.</remarks>
+/// <remarks>
+///     This is a borrowed view, not a session or lease. Its caller must retain the existing source owner
+///     (for example a BrowserLease) through probing, reading, companion use and disposal of all opened streams.
+/// </remarks>
 public sealed class ModelSourceItem
 {
     /// <summary>Retains the complete reference without resolving or falling back to a path match.</summary>
@@ -25,10 +27,13 @@ public sealed class ModelSourceItem
 
     /// <summary>The borrowed source instance; this view never disposes it.</summary>
     public IAssetSource Source { get; }
+
     /// <summary>The original immutable metadata, including container provenance.</summary>
     public AssetEntry Entry { get; }
+
     /// <summary>The complete original occurrence, passed unchanged to the retained source.</summary>
     public AssetReference Reference => Entry.Reference;
+
     /// <summary>The declared decoded source length when known.</summary>
     public long? Length => Entry.Length;
 

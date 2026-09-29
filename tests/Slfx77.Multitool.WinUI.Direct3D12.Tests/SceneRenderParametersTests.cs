@@ -129,7 +129,7 @@ public sealed class SceneRenderParametersTests
         var matrix = Matrix4x4.Identity;
         matrix.M33 = float.NaN;
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => Build(viewProjection: matrix));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Build(matrix));
         Assert.Throws<ArgumentOutOfRangeException>(() => Build(eye: new Vector3(0f, float.NaN, 0f)));
     }
 

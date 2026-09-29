@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
-using Slfx77.Multitool.Media.Blender.Package;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
@@ -23,7 +23,9 @@ public sealed class BlendClockAnimationTests
         var inner = new SceneAnimationClock(1, -16777216, 0, 4, SceneAnimationCycle.Clamp);
         var track = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 4],
             [0, 0, 0, 4 * slope, 0, 0], clock: inner);
-        var source = Document([new("shallow clock", [], transformTracks: [track], durationSeconds: 4, clock: outer)]);
+        var source = Document([
+            new SceneAnimation("shallow clock", [], transformTracks: [track], durationSeconds: 4, clock: outer)
+        ]);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
@@ -47,7 +49,9 @@ public sealed class BlendClockAnimationTests
         var track = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, .5f, 1],
             [0, 0, 0, 3, 0, 0, 7, 0, 0], SceneInterpolation.Step, inner);
         var before = track.Values.ToArray();
-        var source = Document([new("clock", [], transformTracks: [track], durationSeconds: 2, clock: outer)]);
+        var source = Document([
+            new SceneAnimation("clock", [], transformTracks: [track], durationSeconds: 2, clock: outer)
+        ]);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
@@ -56,7 +60,7 @@ public sealed class BlendClockAnimationTests
         var output = ReadCurve(package, channel);
         var original = new SceneCurve(3, track.Times, track.Values, track.Interpolation);
         foreach (var time in SampleTimes.Concat(Boundaries.SelectMany(value =>
-            new[] { Math.Max(0, MathF.BitDecrement(value)), value, Math.Min(2, MathF.BitIncrement(value)) })))
+                     new[] { Math.Max(0, MathF.BitDecrement(value)), value, Math.Min(2, MathF.BitIncrement(value)) })))
             AssertSample(original, output, inner.Map(outer.Map(time)), time, 0);
         var metadata = clip.GetProperty("metadata");
         AssertClock(outer, metadata.GetProperty("clock"));
@@ -78,16 +82,18 @@ public sealed class BlendClockAnimationTests
         var controller = new SceneAnimationClock(-.5f, 1.5f, 0, 2, SceneAnimationCycle.Clamp);
         var original = policy switch
         {
-            SceneInterpolation.BSpline => BlendBSplineAnimationTests.Track(SceneTransformProperty.Rotation, BlendBSplineAnimationTests.RotationSpline(false)),
+            SceneInterpolation.BSpline => BlendBSplineAnimationTests.Track(SceneTransformProperty.Rotation,
+                BlendBSplineAnimationTests.RotationSpline(false)),
             SceneInterpolation.GamebryoCounterWarpedNlerp => BlendGamebryoAnimationTests.Track(),
             _ => BlendQuaternionPolynomialTests.SafeTrack(policy)
         };
         var track = WithClock(original, controller);
         var valuesBefore = track.Values.ToArray();
-        var source = Document([new("clock", [], transformTracks: [track], durationSeconds: 2)]);
+        var source = Document([new SceneAnimation("clock", [], transformTracks: [track], durationSeconds: 2)]);
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, source);
-        Assert.DoesNotContain(plan.Fidelity.Rows, row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
+        Assert.DoesNotContain(plan.Fidelity.Rows,
+            row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         var clip = package.Root.GetProperty("animations")[0];
         var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
@@ -103,10 +109,14 @@ public sealed class BlendClockAnimationTests
             Assert.True(Matrix4x4.Decompose(pose.LocalMatrices.Span[0], out _, out var expected, out _));
             var actual = new float[4];
             output.Sample(time, actual, TestContext.Current.CancellationToken);
-            Assert.InRange(BlendQuaternionPolynomialTests.AngleDegrees(expected, new(actual[0], actual[1], actual[2], actual[3])), 0, .1);
+            Assert.InRange(
+                BlendQuaternionPolynomialTests.AngleDegrees(expected,
+                    new Quaternion(actual[0], actual[1], actual[2], actual[3])), 0, .1);
             if (policy is SceneInterpolation.CubicSpline or SceneInterpolation.Hermite)
-                AssertSample(BlendQuaternionPolynomialTests.RawCurve(track), output, controller.Map(time), time, .00001f);
+                AssertSample(BlendQuaternionPolynomialTests.RawCurve(track), output, controller.Map(time), time,
+                    .00001f);
         }
+
         var declaration = clip.GetProperty("metadata").GetProperty("channels")[0];
         Assert.Equal(policy.ToString(), declaration.GetProperty("interpolation").GetString());
         AssertClock(controller, declaration.GetProperty("clock"));
@@ -116,7 +126,10 @@ public sealed class BlendClockAnimationTests
         Assert.Same(controller, track.Clock);
     }
 
-    /// <summary>Hermite translation, independent Euler axes and scalar spline morphs keep distinct controller clocks and source domains.</summary>
+    /// <summary>
+    ///     Hermite translation, independent Euler axes and scalar spline morphs keep distinct controller clocks and
+    ///     source domains.
+    /// </summary>
     [Fact]
     public async Task MixedNumericDomainsKeepIndependentClocks()
     {
@@ -127,16 +140,20 @@ public sealed class BlendClockAnimationTests
             [0, 0, 0, 0, 0, 0, .5f, 0, 0, -.25f, 0, 0, 1, 2, 3, 0, 0, 0], SceneInterpolation.Hermite, translationClock);
         var angle = new SceneCurve(1, [0, .5f, 2], [0, .25f, .75f]);
         var held = new SceneCurve(1, [], [], state: SceneAnimationChannelState.Constant, staticValue: [0]);
-        var weight = new SceneCurve(1, [], [], SceneInterpolation.BSpline, spline: new SceneBSplineCurve(2, 1, 0, 2, [0f, .25f, 1]));
+        var weight = new SceneCurve(1, [], [], SceneInterpolation.BSpline,
+            spline: new SceneBSplineCurve(2, 1, 0, 2, [0f, .25f, 1]));
         var clip = new SceneAnimation("mixed", [], transformTracks: [translation], durationSeconds: 2, clock: outer,
-            eulerRotationTracks: [new(1, SceneEulerOrder.Xyz, angle, held, held, scalarClock)],
-            morphTargetTracks: [new(0, 0, weight, scalarClock)]);
+            eulerRotationTracks: [new SceneEulerRotationTrack(1, SceneEulerOrder.Xyz, angle, held, held, scalarClock)],
+            morphTargetTracks: [new SceneMorphTargetTrack(0, 0, weight, scalarClock)]);
         var primitive = new ScenePrimitive("same", BlendTestDocuments.Triangle(), [0, 1, 2],
-            morphTargets: [new("same", [Vector3.UnitZ, Vector3.Zero, Vector3.Zero])]);
+            morphTargets: [new SceneMorphTarget("same", [Vector3.UnitZ, Vector3.Zero, Vector3.Zero])]);
         var source = BlendTestDocuments.Single(primitive, animations: [clip],
-            nodes: [new("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0),
-                new("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))],
-            units: new(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
+            nodes:
+            [
+                new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0),
+                new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))
+            ],
+            units: new SceneUnits(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         var channels = package.Root.GetProperty("animations")[0].GetProperty("channels").EnumerateArray().ToArray();
@@ -151,13 +168,18 @@ public sealed class BlendClockAnimationTests
             var output = ReadCurve(package, channel);
             foreach (var time in SampleTimes) AssertSample(original, output, clock.Map(outer.Map(time)), time, .00001f);
         }
-        Assert.Equal(1, package.Root.GetProperty("meshes")[0].GetProperty("primitives")[0].GetProperty("morphs").GetArrayLength());
+
+        Assert.Equal(1,
+            package.Root.GetProperty("meshes")[0].GetProperty("primitives")[0].GetProperty("morphs").GetArrayLength());
         Assert.Same(translationClock, translation.Clock);
         Assert.Same(scalarClock, clip.MorphTargetTracks[0].Clock);
         Assert.Same(weight.Spline, clip.MorphTargetTracks[0].Weight.Spline);
     }
 
-    /// <summary>A clocked clip without an authored duration plays over its clocks' own declared window, the GLB writer's window.</summary>
+    /// <summary>
+    ///     A clocked clip without an authored duration plays over its clocks' own declared window, the GLB writer's
+    ///     window.
+    /// </summary>
     /// <param name="matrix">Uses a matrix rather than a transform channel.</param>
     [Theory]
     [InlineData(false)]
@@ -170,8 +192,9 @@ public sealed class BlendClockAnimationTests
         var source = Document([clip]);
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, source);
-        Assert.DoesNotContain(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0)), row => row.Outcome == ModelFidelityOutcome.Dropped);
-        var window = BlendFidelityRows.Single(plan, BlendFidelityRows.Animation(0), "playback-window");
+        Assert.DoesNotContain(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation()),
+            row => row.Outcome == ModelFidelityOutcome.Dropped);
+        var window = BlendFidelityRows.Single(plan, BlendFidelityRows.Animation(), "playback-window");
         BlendFidelityRows.Expect(window, ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationClockWindow);
         Assert.Contains("not an inferred playback period", window.Description, StringComparison.Ordinal);
         using var package = await BlendTestPackage.WriteAsync(tree, source);
@@ -185,12 +208,15 @@ public sealed class BlendClockAnimationTests
             var original = new SceneCurve(3, clip.TransformTracks[0].Times, clip.TransformTracks[0].Values);
             foreach (var time in SampleTimes) AssertSample(original, output, clock.Map(time), time, .00001f);
         }
+
         Assert.Null(source.Animations[0].DurationSeconds);
         Assert.Same(clock, matrix ? clip.MatrixTracks[0].Clock : clip.TransformTracks[0].Clock);
     }
 
-    /// <summary>Controls: an authored duration still wins without a window row, and a window beyond Float32 time drops the
-    /// complete legacy clip with the GLB writer's own reason.</summary>
+    /// <summary>
+    ///     Controls: an authored duration still wins without a window row, and a window beyond Float32 time drops the
+    ///     complete legacy clip with the GLB writer's own reason.
+    /// </summary>
     /// <param name="matrix">Uses a matrix rather than a transform channel.</param>
     [Theory]
     [InlineData(false)]
@@ -201,16 +227,19 @@ public sealed class BlendClockAnimationTests
         var authored = Document([ClockedClip(matrix, clock, 3)]);
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, authored);
-        Assert.DoesNotContain(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0)), row => row.Outcome == ModelFidelityOutcome.Dropped);
-        Assert.Empty(BlendFidelityRows.Matching(plan, BlendFidelityRows.Animation(0), "playback-window"));
+        Assert.DoesNotContain(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation()),
+            row => row.Outcome == ModelFidelityOutcome.Dropped);
+        Assert.Empty(BlendFidelityRows.Matching(plan, BlendFidelityRows.Animation(), "playback-window"));
         using (var package = await BlendTestPackage.WriteAsync(tree, authored, name: "authored.zip"))
-            Assert.Equal(3, Assert.Single(package.Root.GetProperty("animations").EnumerateArray()).GetProperty("durationSeconds").GetSingle());
+            Assert.Equal(3,
+                Assert.Single(package.Root.GetProperty("animations").EnumerateArray()).GetProperty("durationSeconds")
+                    .GetSingle());
 
         var slow = UnrepresentableClock();
         var refused = ClockedClip(matrix, slow, null);
         var source = Document([refused]);
         plan = await BlendTestWriter.PlanAsync(tree, source);
-        var rows = BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0));
+        var rows = BlendFidelityRows.Of(plan, BlendFidelityRows.Animation());
         var clip = Assert.Single(rows, row => row.FeatureId == "clip");
         Assert.Contains(SceneClockConversion.UnrepresentableWindowMessage, clip.Description, StringComparison.Ordinal);
         Assert.All(rows, row => Assert.Equal(ModelFidelityOutcome.Dropped, row.Outcome));
@@ -219,20 +248,25 @@ public sealed class BlendClockAnimationTests
         Assert.Same(slow, matrix ? refused.MatrixTracks[0].Clock : refused.TransformTracks[0].Clock);
     }
 
-    /// <summary>Track clocks with no common multiple within 64 repetitions are admitted over the longest extent, as the GLB
-    /// writer admits them, and the window row says that repeating the action restarts every track together.</summary>
+    /// <summary>
+    ///     Track clocks with no common multiple within 64 repetitions are admitted over the longest extent, as the GLB
+    ///     writer admits them, and the window row says that repeating the action restarts every track together.
+    /// </summary>
     [Fact]
     public async Task IncommensurateTrackClocksShareTheGlbWindow()
     {
         var one = new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Loop);
         var irrational = new SceneAnimationClock(1, 0, 0, .70710677f, SceneAnimationCycle.Loop);
-        var first = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0], clock: one);
-        var second = new SceneTransformTrack(0, SceneTransformProperty.Scale, [0, .5f], [1, 1, 1, 2, 2, 2], clock: irrational);
-        var source = Document([new("incommensurate", [], transformTracks: [first, second])]);
+        var first = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0],
+            clock: one);
+        var second = new SceneTransformTrack(0, SceneTransformProperty.Scale, [0, .5f], [1, 1, 1, 2, 2, 2],
+            clock: irrational);
+        var source = Document([new SceneAnimation("incommensurate", [], transformTracks: [first, second])]);
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, source);
-        Assert.DoesNotContain(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0)), row => row.Outcome == ModelFidelityOutcome.Dropped);
-        var window = BlendFidelityRows.Single(plan, BlendFidelityRows.Animation(0), "playback-window");
+        Assert.DoesNotContain(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation()),
+            row => row.Outcome == ModelFidelityOutcome.Dropped);
+        var window = BlendFidelityRows.Single(plan, BlendFidelityRows.Animation(), "playback-window");
         Assert.Contains("no common multiple within 64 repetitions", window.Description, StringComparison.Ordinal);
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         var exported = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
@@ -240,22 +274,28 @@ public sealed class BlendClockAnimationTests
         var channels = exported.GetProperty("channels").EnumerateArray().ToArray();
         Assert.Equal(2, channels.Length);
         var original = new SceneCurve(3, second.Times, second.Values);
-        var scale = ReadCurve(package, Assert.Single(channels, channel => channel.GetProperty("property").GetString() == "Scale"));
+        var scale = ReadCurve(package,
+            Assert.Single(channels, channel => channel.GetProperty("property").GetString() == "Scale"));
         // Sample away from the inner Loop wrap at 0.70710677 s: two keys one Float32 step apart there.
-        foreach (var time in new[] { 0f, .125f, .5f, .75f, .875f }) AssertSample(original, scale, irrational.Map(time), time, .00001f);
+        foreach (var time in new[] { 0f, .125f, .5f, .75f, .875f })
+            AssertSample(original, scale, irrational.Map(time), time, .00001f);
     }
 
-    /// <summary>An inexact controller clock within the imperceptible time tier is packaged as smooth affine spans, not held
-    /// runs narrower than Blender's key search, and its time and induced value error are reported.</summary>
+    /// <summary>
+    ///     An inexact controller clock within the imperceptible time tier is packaged as smooth affine spans, not held
+    ///     runs narrower than Blender's key search, and its time and induced value error are reported.
+    /// </summary>
     /// <param name="phase">The Loop phase: 0 is exact (Part A); 0.1 rounds the clock's output.</param>
-    /// <remarks>A LINEAR translation rises by one unit between 0.5 and 0.501 s of source time (1000 per second) under
-    /// <c>Loop(1, phase, 0, 1)</c>. With phase 0.1 one Float32 spacing of source time near 0.5 s, 2^-24 s, moves it by
-    /// 6e-5, sixty times the 1e-6 allowance, and without the tier the ramp would be about 33,600 held runs one or two
-    /// output Float32 steps wide (the Part B port's count): within the key budget, but each interval about 1e-6 frame,
-    /// far below Blender's 1e-4-frame key search. With the tier the only interval below that search is the one-step Loop
-    /// wrap bridge; the retiming row reports the induced value error above the allowance within its tier bound, and a
-    /// time row reports the certified time error of 2^-24 s within 2^-11 s. Control: phase 0 is exact, so there is no
-    /// time row and the retiming row is Converted.</remarks>
+    /// <remarks>
+    ///     A LINEAR translation rises by one unit between 0.5 and 0.501 s of source time (1000 per second) under
+    ///     <c>Loop(1, phase, 0, 1)</c>. With phase 0.1 one Float32 spacing of source time near 0.5 s, 2^-24 s, moves it by
+    ///     6e-5, sixty times the 1e-6 allowance, and without the tier the ramp would be about 33,600 held runs one or two
+    ///     output Float32 steps wide (the Part B port's count): within the key budget, but each interval about 1e-6 frame,
+    ///     far below Blender's 1e-4-frame key search. With the tier the only interval below that search is the one-step Loop
+    ///     wrap bridge; the retiming row reports the induced value error above the allowance within its tier bound, and a
+    ///     time row reports the certified time error of 2^-24 s within 2^-11 s. Control: phase 0 is exact, so there is no
+    ///     time row and the retiming row is Converted.
+    /// </remarks>
     [Theory]
     [InlineData(0f)]
     [InlineData(.1f)]
@@ -268,7 +308,8 @@ public sealed class BlendClockAnimationTests
         var source = Document([clip]);
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, source);
-        Assert.DoesNotContain(plan.Fidelity.Rows, row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
+        Assert.DoesNotContain(plan.Fidelity.Rows,
+            row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
         const string feature = "animation/transform-tracks/0/0/clock-retiming";
         var retiming = Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == feature);
         var time = plan.Fidelity.Rows.SingleOrDefault(row => row.FeatureId == feature + "/time");
@@ -276,10 +317,12 @@ public sealed class BlendClockAnimationTests
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         var channel = Assert.Single(package.Root.GetProperty("animations")[0].GetProperty("channels").EnumerateArray());
         var times = package.Floats(channel.GetProperty("times").GetProperty("path").GetString()!);
-        var narrow = Enumerable.Range(0, times.Length - 1).Where(index => ((double)times[index + 1] - times[index]) * 32 < 1e-4).ToArray();
+        var narrow = Enumerable.Range(0, times.Length - 1)
+            .Where(index => ((double)times[index + 1] - times[index]) * 32 < 1e-4).ToArray();
         var emittedValues = package.Floats(channel.GetProperty("values").GetProperty("path").GetString()!);
         var narrowEvidence = string.Join(Environment.NewLine, narrow.Select(index =>
-            FormattableString.Invariant($"keys {index}/{index + 1}: time {times[index]:R} -> {times[index + 1]:R}; X {emittedValues[index * 3]:R} -> {emittedValues[(index + 1) * 3]:R}; adjacent {MathF.BitIncrement(times[index]).Equals(times[index + 1])}")));
+            FormattableString.Invariant(
+                $"keys {index}/{index + 1}: time {times[index]:R} -> {times[index + 1]:R}; X {emittedValues[index * 3]:R} -> {emittedValues[(index + 1) * 3]:R}; adjacent {MathF.BitIncrement(times[index]).Equals(times[index + 1])}")));
         Assert.True(narrow.Length <= 2,
             $"Expected at most two narrow intervals; found {narrow.Length} among {times.Length} keys.{Environment.NewLine}{narrowEvidence}");
         Assert.All(narrow, index => Assert.Equal(MathF.BitIncrement(times[index]), times[index + 1]));
@@ -289,12 +332,14 @@ public sealed class BlendClockAnimationTests
             BlendFidelityRows.Expect(retiming, ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationClockCurves);
             return;
         }
+
         Assert.NotNull(time);
         BlendFidelityRows.Expect(time, ModelFidelityOutcome.Approximated, BlendReasonCodes.AnimationClockTime);
         var timeBounds = Assert.IsType<ModelFidelityBounds>(time.Bounds);
         Assert.Equal("seconds", timeBounds.Unit);
         Assert.Equal(SceneClockPrecision.ImperceptibleTimeSeconds, timeBounds.MaximumError);
-        Assert.InRange(Assert.IsType<double>(timeBounds.ObservedError), Math.ScaleB(1, -25), Math.ScaleB(1, -24) * (1 + 1e-6));
+        Assert.InRange(Assert.IsType<double>(timeBounds.ObservedError), Math.ScaleB(1, -25),
+            Math.ScaleB(1, -24) * (1 + 1e-6));
         BlendFidelityRows.Expect(retiming, ModelFidelityOutcome.Approximated, BlendReasonCodes.AnimationClockCurves);
         var bounds = Assert.IsType<ModelFidelityBounds>(retiming.Bounds);
         Assert.Equal("ratio", bounds.Unit);
@@ -313,32 +358,69 @@ public sealed class BlendClockAnimationTests
     }
 
     /// <summary>A controller clock whose window exceeds the Float32 range: 1e-40 source seconds per output second.</summary>
-    internal static SceneAnimationClock UnrepresentableClock() => new(1e-40f, 0, 0, 1, SceneAnimationCycle.Clamp);
+    internal static SceneAnimationClock UnrepresentableClock()
+    {
+        return new SceneAnimationClock(1e-40f, 0, 0, 1, SceneAnimationCycle.Clamp);
+    }
 
     /// <summary>Builds one clocked translation or affine matrix clip with an optional authored duration.</summary>
-    private static SceneAnimation ClockedClip(bool matrix, SceneAnimationClock clock, float? duration) => matrix
-        ? new SceneAnimation("clock", [], durationSeconds: duration,
-            matrixTracks: [new(0, [0, 1], [Matrix4x4.Identity, Matrix4x4.CreateTranslation(1, 0, 0)], SceneMatrixInterpolation.LinearClamped, clock: clock)])
-        : new SceneAnimation("clock", [], durationSeconds: duration,
-            transformTracks: [new(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0], clock: clock)]);
+    private static SceneAnimation ClockedClip(bool matrix, SceneAnimationClock clock, float? duration)
+    {
+        return matrix
+            ? new SceneAnimation("clock", [], durationSeconds: duration,
+                matrixTracks:
+                [
+                    new SceneMatrixTrack(0, [0, 1], [Matrix4x4.Identity, Matrix4x4.CreateTranslation(1, 0, 0)],
+                        SceneMatrixInterpolation.LinearClamped, clock: clock)
+                ])
+            : new SceneAnimation("clock", [], durationSeconds: duration,
+                transformTracks:
+                [
+                    new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0],
+                        clock: clock)
+                ]);
+    }
 
-    /// <summary>Shares the parented native fixture, including reversed clocks and distinct partial channels for clip restoration.</summary>
-    internal static ModelDocument NativeDocument() => new("fixture", "native clocks", [new("same", [0])],
-        [new("same", new SceneTrs(new(2, -.5f, 1), Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .3f), new(1.25f, .75f, 1)), children: [1]),
-            new("same", new SceneTrs(new(1, 2, 3), Quaternion.CreateFromAxisAngle(Vector3.UnitY, .6f), new(.5f, 2, 1.25f)), meshIndex: 0)],
-        [new("same", [new("same", BlendTestDocuments.Triangle(), [0, 1, 2])])], animations:
-        [
-            new("same", [], durationSeconds: 2.125f, clock: new(1, .25f, 0, 1.5f, SceneAnimationCycle.Reverse), transformTracks:
+    /// <summary>
+    ///     Shares the parented native fixture, including reversed clocks and distinct partial channels for clip
+    ///     restoration.
+    /// </summary>
+    internal static ModelDocument NativeDocument()
+    {
+        return new ModelDocument("fixture", "native clocks", [new SceneDefinition("same", [0])],
             [
-                WithClock(BlendQuaternionPolynomialTests.SafeTrack(SceneInterpolation.Hermite, 1), new(-.5f, 1.5f, 0, 2, SceneAnimationCycle.Clamp)),
-                new(1, SceneTransformProperty.Translation, [], [], state: SceneAnimationChannelState.Constant, staticValue: [-.5f, 1, .25f])
-            ]),
-            new("same", [], durationSeconds: 2.125f, clock: new(-1, 1.75f, 0, 2, SceneAnimationCycle.Clamp), transformTracks:
+                new SceneNode("same",
+                    new SceneTrs(new Vector3(2, -.5f, 1), Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .3f),
+                        new Vector3(1.25f, .75f, 1)), [1]),
+                new SceneNode("same",
+                    new SceneTrs(new Vector3(1, 2, 3), Quaternion.CreateFromAxisAngle(Vector3.UnitY, .6f),
+                        new Vector3(.5f, 2, 1.25f)),
+                    meshIndex: 0)
+            ],
+            [new SceneMesh("same", [new ScenePrimitive("same", BlendTestDocuments.Triangle(), [0, 1, 2])])], animations:
             [
-                WithClock(BlendGamebryoAnimationTests.Track(1, reverse: true), new(1, 0, 0, 2, SceneAnimationCycle.Clamp)),
-                new(1, SceneTransformProperty.Scale, [], [], state: SceneAnimationChannelState.Constant, staticValue: [1.25f, .75f, 1.5f])
-            ])
-        ], units: new(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp);
+                new SceneAnimation("same", [], durationSeconds: 2.125f,
+                    clock: new SceneAnimationClock(1, .25f, 0, 1.5f, SceneAnimationCycle.Reverse),
+                    transformTracks:
+                    [
+                        WithClock(BlendQuaternionPolynomialTests.SafeTrack(SceneInterpolation.Hermite, 1),
+                            new SceneAnimationClock(-.5f, 1.5f, 0, 2, SceneAnimationCycle.Clamp)),
+                        new SceneTransformTrack(1, SceneTransformProperty.Translation, [], [],
+                            state: SceneAnimationChannelState.Constant,
+                            staticValue: [-.5f, 1, .25f])
+                    ]),
+                new SceneAnimation("same", [], durationSeconds: 2.125f,
+                    clock: new SceneAnimationClock(-1, 1.75f, 0, 2, SceneAnimationCycle.Clamp),
+                    transformTracks:
+                    [
+                        WithClock(BlendGamebryoAnimationTests.Track(1, true),
+                            new SceneAnimationClock(1, 0, 0, 2, SceneAnimationCycle.Clamp)),
+                        new SceneTransformTrack(1, SceneTransformProperty.Scale, [], [],
+                            state: SceneAnimationChannelState.Constant,
+                            staticValue: [1.25f, .75f, 1.5f])
+                    ])
+            ], units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp);
+    }
 
     /// <summary>Checks every original clock field without identifying controllers by their display labels.</summary>
     internal static void AssertClock(SceneAnimationClock expected, JsonElement actual)
@@ -351,22 +433,33 @@ public sealed class BlendClockAnimationTests
     }
 
     /// <summary>Copies a declaration only to attach its explicitly authored source controller.</summary>
-    private static SceneTransformTrack WithClock(SceneTransformTrack source, SceneAnimationClock clock) => new(source.NodeIndex,
-        source.Property, source.Times, source.Values, source.Interpolation, clock, spline: source.Spline, sourcePolicy: source.SourcePolicy);
+    private static SceneTransformTrack WithClock(SceneTransformTrack source, SceneAnimationClock clock)
+    {
+        return new SceneTransformTrack(source.NodeIndex,
+            source.Property, source.Times, source.Values, source.Interpolation, clock, spline: source.Spline,
+            sourcePolicy: source.SourcePolicy);
+    }
 
     /// <summary>Builds an unambiguous local orientation reference with one mesh owner.</summary>
-    private static ModelDocument Document(SceneAnimation[] clips) => BlendTestDocuments.Single(animations: clips,
-        nodes: [new("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
-        units: new(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
+    private static ModelDocument Document(SceneAnimation[] clips)
+    {
+        return BlendTestDocuments.Single(animations: clips,
+            nodes: [new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
+            units: new SceneUnits(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
+    }
 
     /// <summary>Reconstructs emitted component interpolation directly from the independent archive streams.</summary>
-    private static SceneCurve ReadCurve(BlendTestPackage package, JsonElement channel) => new(channel.GetProperty("width").GetInt32(),
-        package.Floats(channel.GetProperty("times").GetProperty("path").GetString()!),
-        package.Floats(channel.GetProperty("values").GetProperty("path").GetString()!),
-        Enum.Parse<SceneInterpolation>(channel.GetProperty("interpolation").GetString()!));
+    private static SceneCurve ReadCurve(BlendTestPackage package, JsonElement channel)
+    {
+        return new SceneCurve(channel.GetProperty("width").GetInt32(),
+            package.Floats(channel.GetProperty("times").GetProperty("path").GetString()!),
+            package.Floats(channel.GetProperty("values").GetProperty("path").GetString()!),
+            Enum.Parse<SceneInterpolation>(channel.GetProperty("interpolation").GetString()!));
+    }
 
     /// <summary>Checks emitted numeric components against sampling the unchanged source after its exact nested clocks.</summary>
-    private static void AssertSample(SceneCurve source, SceneCurve output, float sourceTime, float outputTime, float tolerance)
+    private static void AssertSample(SceneCurve source, SceneCurve output, float sourceTime, float outputTime,
+        float tolerance)
     {
         var expected = new float[source.ComponentCount];
         var actual = new float[source.ComponentCount];

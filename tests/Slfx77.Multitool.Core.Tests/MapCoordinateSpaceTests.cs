@@ -47,8 +47,10 @@ public sealed class MapCoordinateSpaceTests
     public void InvalidCoordinateMappingsAreRejected()
     {
         Assert.Throws<ArgumentException>(() => new MapCoordinateSpace("world", null, "units", Vector3.Zero));
-        Assert.Throws<ArgumentException>(() => new MapCoordinateSpace("world", null, "units", Vector3.Zero, Vector3.UnitX, Vector3.UnitX * 2));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MapCoordinateSpace("world", null, "units", new Vector3(float.NaN), Vector3.UnitX, Vector3.UnitY));
+        Assert.Throws<ArgumentException>(() =>
+            new MapCoordinateSpace("world", null, "units", Vector3.Zero, Vector3.UnitX, Vector3.UnitX * 2));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MapCoordinateSpace("world", null, "units", new Vector3(float.NaN), Vector3.UnitX, Vector3.UnitY));
         var coordinates = new MapCoordinateSpace("world", null, "units", Vector3.Zero, Vector3.UnitX, Vector3.UnitY);
         Assert.False(coordinates.TryToWorld(new MapPoint(double.MaxValue, 0), out _));
         Assert.False(coordinates.TryFromWorld(new Vector3(float.NaN), out _));

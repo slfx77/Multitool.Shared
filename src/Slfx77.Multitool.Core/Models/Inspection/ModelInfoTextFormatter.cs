@@ -14,22 +14,28 @@ public static class ModelInfoTextFormatter
     /// <param name="verbose">Includes basis, layers, native/coverage counts, texture metadata and every fidelity row.</param>
     /// <param name="cancellationToken">Cancels between metadata rows.</param>
     /// <exception cref="OperationCanceledException">The output was canceled; already written text remains.</exception>
-    /// <remarks>Names containing whitespace are JSON-quoted within texture rows. Unknown values are question marks;
-    /// control characters are escaped so source labels cannot inject lines. IO failures propagate.</remarks>
+    /// <remarks>
+    ///     Names containing whitespace are JSON-quoted within texture rows. Unknown values are question marks;
+    ///     control characters are escaped so source labels cannot inject lines. IO failures propagate.
+    /// </remarks>
     public static void Write(TextWriter destination, ModelInfoResult result, bool verbose = false,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(destination); ArgumentNullException.ThrowIfNull(result);
+        ArgumentNullException.ThrowIfNull(destination);
+        ArgumentNullException.ThrowIfNull(result);
         cancellationToken.ThrowIfCancellationRequested();
         Line(destination, "file", result.File);
         if (result.Document is { } document)
         {
-            Line(destination, "format", document.Format + (result.FormatEvidence is null ? "" : " | " + result.FormatEvidence));
+            Line(destination, "format",
+                document.Format + (result.FormatEvidence is null ? "" : " | " + result.FormatEvidence));
             var units = document.Units;
-            Line(destination, "units", units is null ? "Unknown" :
-                (units.Provenance == SceneValueProvenance.Unknown ? "Unknown" :
-                    units.MetersPerUnit.ToString("R", CultureInfo.InvariantCulture) + " m per unit") +
-                " | " + units.Provenance + " | " + (units.Evidence ?? "?"));
+            Line(destination, "units", units is null
+                ? "Unknown"
+                : (units.Provenance == SceneValueProvenance.Unknown
+                      ? "Unknown"
+                      : units.MetersPerUnit.ToString("R", CultureInfo.InvariantCulture) + " m per unit") +
+                  " | " + units.Provenance + " | " + (units.Evidence ?? "?"));
             Line(destination, "vertices", Number(document.Vertices));
             Line(destination, "faces", Number(document.Faces));
             Line(destination, "isAnimated", document.IsAnimated ? "true" : "false");
@@ -40,24 +46,37 @@ public static class ModelInfoTextFormatter
             foreach (var texture in document.Textures)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                destination.Write("  "); destination.Write(Name(texture.Name));
-                if (texture.MissingReason is not null) { destination.WriteLine(" missing"); continue; }
+                destination.Write("  ");
+                destination.Write(Name(texture.Name));
+                if (texture.MissingReason is not null)
+                {
+                    destination.WriteLine(" missing");
+                    continue;
+                }
+
                 destination.Write(' ');
-                destination.Write(texture.Width is null && texture.Height is null ? "?" : Number(texture.Width) + "x" + Number(texture.Height));
+                destination.Write(texture.Width is null && texture.Height is null
+                    ? "?"
+                    : Number(texture.Width) + "x" + Number(texture.Height));
                 destination.Write(' ');
                 destination.Write(texture.BitsPerPixel is null ? "?" : Number(texture.BitsPerPixel) + "bpp");
                 destination.Write(' ');
-                destination.Write(Channels(texture.Channels)); destination.Write(' ');
+                destination.Write(Channels(texture.Channels));
+                destination.Write(' ');
                 destination.WriteLine(Name(texture.Compression ?? "?"));
             }
+
             foreach (var preparation in document.MaterialPreparationRequirements)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 Line(destination, "material[" + Number(preparation.MaterialIndex) + "].preparation",
                     preparation.Requirement.Code + " | " + preparation.Requirement.Reason);
             }
-            Line(destination, "fidelity", result.Writers.Count == 0 ? "none registered or selected" :
-                string.Join(" | ", result.Writers.Select(WriterSummary)));
+
+            Line(destination, "fidelity",
+                result.Writers.Count == 0
+                    ? "none registered or selected"
+                    : string.Join(" | ", result.Writers.Select(WriterSummary)));
             foreach (var writer in result.Writers)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -69,8 +88,10 @@ public static class ModelInfoTextFormatter
                     _ => "not located"
                 });
             }
+
             if (verbose) WriteDetails(destination, result, document, cancellationToken);
         }
+
         if (result.Status != ModelInfoStatus.Completed) Line(destination, "status", result.Status.ToString());
         if (result.Reason is not null) Line(destination, "reason", result.Reason);
         if (result.CleanupFailure is not null) Line(destination, "cleanupFailure", result.CleanupFailure);
@@ -86,25 +107,32 @@ public static class ModelInfoTextFormatter
         Line(destination, "occurrenceId", result.Reference.OccurrenceId);
         Line(destination, "provenance", result.Provenance);
         var basis = document.Basis;
-        Line(destination, "basis", basis is null ? "Unknown" :
-            $"up {Vector(basis.Up)} | forward {Vector(basis.Forward)} | right {Vector(basis.Right)} | {basis.Handedness} | {basis.Provenance}");
+        Line(destination, "basis",
+            basis is null
+                ? "Unknown"
+                : $"up {Vector(basis.Up)} | forward {Vector(basis.Forward)} | right {Vector(basis.Right)} | {basis.Handedness} | {basis.Provenance}");
         if (basis is not null)
         {
             Line(destination, "basis.normalizedByReader", basis.NormalizedByReader ? "true" : "false");
             Line(destination, "basis.evidence", basis.Evidence);
         }
+
         Line(destination, "nativeStates", Number(document.NativeStateCount));
         Line(destination, "layers", Number(document.Layers.Count));
         foreach (var layer in document.Layers)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            Line(destination, "layer", $"{layer.Id} | {layer.Label} | default {(layer.DefaultOn ? "on" : "off")} | {Number(layer.Members.Count)} members | {layer.SourceKind} | exclusive {layer.ExclusiveGroup ?? "?"}");
+            Line(destination, "layer",
+                $"{layer.Id} | {layer.Label} | default {(layer.DefaultOn ? "on" : "off")} | {Number(layer.Members.Count)} members | {layer.SourceKind} | exclusive {layer.ExclusiveGroup ?? "?"}");
         }
+
         if (result.Coverage is { } coverage)
         {
-            Line(destination, "sourceCoverage", $"total {Number(coverage.TotalCount)}, typed {Number(coverage.TypedCount)}, native {Number(coverage.NativeOnlyCount)}, dropped {Number(coverage.DroppedCount)}");
+            Line(destination, "sourceCoverage",
+                $"total {Number(coverage.TotalCount)}, typed {Number(coverage.TypedCount)}, native {Number(coverage.NativeOnlyCount)}, dropped {Number(coverage.DroppedCount)}");
             Line(destination, "sourceCoverage.evidence", coverage.CensusEvidence);
         }
+
         foreach (var texture in document.Textures)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -113,13 +141,16 @@ public static class ModelInfoTextFormatter
             Line(destination, key + ".layout", texture.Layout);
             Line(destination, key + ".declaredMipLevels", Number(texture.MipLevels.Count));
             foreach (var mip in texture.MipLevels)
-                Line(destination, key + ".mip[" + Number(mip.Level) + "]", $"{mip.Presence} | {Number(mip.Width)}x{Number(mip.Height)}x{Number(mip.Depth)}");
+                Line(destination, key + ".mip[" + Number(mip.Level) + "]",
+                    $"{mip.Presence} | {Number(mip.Width)}x{Number(mip.Height)}x{Number(mip.Depth)}");
             Line(destination, key + ".colorSpace", (texture.ColorSpace?.ToString() ?? "?") + " | " +
-                (texture.ColorSpaceProvenance?.ToString() ?? "?") + " | " + (texture.ColorSpaceEvidence ?? "?"));
+                                                   (texture.ColorSpaceProvenance?.ToString() ?? "?") + " | " +
+                                                   (texture.ColorSpaceEvidence ?? "?"));
             Line(destination, key + ".palette", texture.Palette);
             Line(destination, key + ".sha256", texture.Sha256 is { } hash ? hash[..Math.Min(16, hash.Length)] : null);
             if (texture.MissingReason is not null) Line(destination, key + ".missingReason", texture.MissingReason);
         }
+
         foreach (var writer in result.Writers)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -128,45 +159,78 @@ public static class ModelInfoTextFormatter
                 Line(destination, writer.Format + ".executable", writer.ExecutablePath);
                 Line(destination, writer.Format + ".version", writer.ExecutableVersion?.ToString());
             }
+
             if (writer.Fidelity is not { } fidelity) continue;
             foreach (var row in fidelity.Rows)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var target = row.Target;
-                var identity = $"{target.Kind}/{Number(target.Index)}/{Number(target.PrimitiveIndex)}/{Number(target.MorphTargetIndex)}";
-                Line(destination, writer.Format + ".fidelity", $"{identity} | {row.FeatureId} | {row.Outcome?.ToString() ?? "pending"} | {row.ReasonCode} | {row.Description}");
+                var identity =
+                    $"{target.Kind}/{Number(target.Index)}/{Number(target.PrimitiveIndex)}/{Number(target.MorphTargetIndex)}";
+                Line(destination, writer.Format + ".fidelity",
+                    $"{identity} | {row.FeatureId} | {row.Outcome?.ToString() ?? "pending"} | {row.ReasonCode} | {row.Description}");
                 if (row.Bounds is { } bounds)
-                    Line(destination, writer.Format + ".bound", $"{bounds.Domain} | observed {Number(bounds.ObservedError)} | maximum {Number(bounds.MaximumError)} {bounds.Unit}");
+                    Line(destination, writer.Format + ".bound",
+                        $"{bounds.Domain} | observed {Number(bounds.ObservedError)} | maximum {Number(bounds.MaximumError)} {bounds.Unit}");
             }
         }
     }
 
     /// <summary>Reports every defined fidelity class and pending count, or the explicit writer failure.</summary>
-    private static string WriterSummary(ModelInfoWriterResult result) => result.Fidelity is not { } fidelity
-        ? result.Format + " unavailable: " + (result.Failure ?? "No admission report.")
-        : result.Format + " " + string.Join(", ", Enum.GetValues<ModelFidelityOutcome>().Select(outcome =>
-            outcome.ToString().ToLowerInvariant() + " " + Number(fidelity.Count(outcome)))) + ", pending " + Number(fidelity.PendingCount);
+    private static string WriterSummary(ModelInfoWriterResult result)
+    {
+        return result.Fidelity is not { } fidelity
+            ? result.Format + " unavailable: " + (result.Failure ?? "No admission report.")
+            : result.Format + " " + string.Join(", ", Enum.GetValues<ModelFidelityOutcome>().Select(outcome =>
+                  outcome.ToString().ToLowerInvariant() + " " + Number(fidelity.Count(outcome)))) + ", pending " +
+              Number(fidelity.PendingCount);
+    }
 
     /// <summary>Maps source channel declarations to invariant stored-channel labels without reconstructing channels.</summary>
-    internal static string Channels(SceneTextureChannels channels) => channels switch
+    internal static string Channels(SceneTextureChannels channels)
     {
-        SceneTextureChannels.R => "R", SceneTextureChannels.Rg => "RG", SceneTextureChannels.Rgb => "RGB",
-        SceneTextureChannels.Rgba => "RGBA", SceneTextureChannels.Luminance => "L",
-        SceneTextureChannels.LuminanceAlpha => "LA", SceneTextureChannels.Indexed => "Indexed", _ => "?"
-    };
+        return channels switch
+        {
+            SceneTextureChannels.R => "R", SceneTextureChannels.Rg => "RG", SceneTextureChannels.Rgb => "RGB",
+            SceneTextureChannels.Rgba => "RGBA", SceneTextureChannels.Luminance => "L",
+            SceneTextureChannels.LuminanceAlpha => "LA", SceneTextureChannels.Indexed => "Indexed", _ => "?"
+        };
+    }
+
     /// <summary>Writes one escaped field while preserving the caller's newline convention.</summary>
     private static void Line(TextWriter destination, string key, string? value)
-    { destination.Write(key); destination.Write(": "); destination.WriteLine(ModelTextOutput.Escape(value)); }
+    {
+        destination.Write(key);
+        destination.Write(": ");
+        destination.WriteLine(ModelTextOutput.Escape(value));
+    }
+
     /// <summary>Formats nullable scalars independently of the current UI culture.</summary>
-    private static string Number(object? value) => value is null ? "?" : Convert.ToString(value, CultureInfo.InvariantCulture) ?? "?";
+    private static string Number(object? value)
+    {
+        return value is null ? "?" : Convert.ToString(value, CultureInfo.InvariantCulture) ?? "?";
+    }
+
     /// <summary>Formats a source vector without culture-dependent delimiters or precision loss.</summary>
-    private static string Vector(Vector3? value) => value is { } vector
-        ? FormattableString.Invariant($"{vector.X:R},{vector.Y:R},{vector.Z:R}") : "?";
+    private static string Vector(Vector3? value)
+    {
+        return value is { } vector
+            ? FormattableString.Invariant($"{vector.X:R},{vector.Y:R},{vector.Z:R}")
+            : "?";
+    }
+
     /// <summary>Quotes ambiguous texture labels as one field, without interpreting their contents.</summary>
-    /// <remarks>Escapes exactly as the default JSON serializer writes a string, but through <see cref="JsonEncodedText" />,
-    /// which needs no reflection metadata: a trimmed consumer disables reflection-based serialization, and a
-    /// backslash-separated source path (every NIF texture) would otherwise throw here.</remarks>
-    private static string Name(string value) => value.Length == 0 || value.Any(character => char.IsWhiteSpace(character) || char.IsControl(character) ||
-        char.GetUnicodeCategory(character) == UnicodeCategory.Format || character is '"' or '\\')
-        ? "\"" + JsonEncodedText.Encode(value).Value + "\"" : value;
+    /// <remarks>
+    ///     Escapes exactly as the default JSON serializer writes a string, but through <see cref="JsonEncodedText" />,
+    ///     which needs no reflection metadata: a trimmed consumer disables reflection-based serialization, and a
+    ///     backslash-separated source path (every NIF texture) would otherwise throw here.
+    /// </remarks>
+    private static string Name(string value)
+    {
+        return value.Length == 0 || value.Any(character => char.IsWhiteSpace(character) || char.IsControl(character) ||
+                                                           char.GetUnicodeCategory(character) ==
+                                                           UnicodeCategory.Format || character is '"' or '\\')
+            ? "\"" + JsonEncodedText.Encode(value).Value + "\""
+            : value;
+    }
 }

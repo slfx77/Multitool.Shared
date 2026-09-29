@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using System.Text.Json.Nodes;
 using Slfx77.Multitool.Core.Models;
@@ -6,7 +7,10 @@ using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Admits declared animation clocks explicitly and carries clocks, nonvisual timing and text events by original clip index.</summary>
+/// <summary>
+///     Admits declared animation clocks explicitly and carries clocks, nonvisual timing and text events by original
+///     clip index.
+/// </summary>
 internal static class ModelGltfAnimationMetadata
 {
     /// <summary>The versioned root carrier for source animation timing and ordered text events.</summary>
@@ -15,8 +19,10 @@ internal static class ModelGltfAnimationMetadata
     /// <summary>Finds unlowered Squad curves before the direct graph path can interpret quaternion inner points as keys.</summary>
     /// <param name="clip">The original clip, including any ordinary channels beside Squad.</param>
     /// <param name="token">Cancels between source declarations.</param>
-    /// <returns>True when the clip still carries a Squad track; the model writer lowers it, under either normalization policy,
-    /// through <see cref="ModelGltfGamebryoSquadRotation"/>.</returns>
+    /// <returns>
+    ///     True when the clip still carries a Squad track; the model writer lowers it, under either normalization policy,
+    ///     through <see cref="ModelGltfGamebryoSquadRotation" />.
+    /// </returns>
     internal static bool HasGamebryoSquad(SceneAnimation clip, CancellationToken token)
     {
         foreach (var track in clip.TransformTracks)
@@ -24,6 +30,7 @@ internal static class ModelGltfAnimationMetadata
             token.ThrowIfCancellationRequested();
             if (track.Interpolation == SceneInterpolation.GamebryoSquad) return true;
         }
+
         return false;
     }
 
@@ -34,7 +41,8 @@ internal static class ModelGltfAnimationMetadata
     /// <param name="outputFactor">Source-unit and requested output-scale factor for local curve bounds.</param>
     /// <param name="limitations">Receives reasons that prevent publication rather than silently changing playback.</param>
     /// <param name="token">Cancels traversal of track declarations.</param>
-    internal static IEnumerable<ModelFidelityRow> Plan(SceneAnimation clip, int index, double outputFactor, ModelGltfSplineBudget splineBudget, List<string> limitations,
+    internal static IEnumerable<ModelFidelityRow> Plan(SceneAnimation clip, int index, double outputFactor,
+        ModelGltfSplineBudget splineBudget, List<string> limitations,
         CancellationToken token)
     {
         var target = new SceneElementRef(SceneElementKind.Animation, index);
@@ -43,44 +51,60 @@ internal static class ModelGltfAnimationMetadata
             token.ThrowIfCancellationRequested();
             var channel = clip.TransformTracks[track];
             var clocked = clip.Clock is not null || channel.Clock is not null;
-            foreach (var row in ModelGltfTransformChannels.Plan(channel, clocked, index, track, outputFactor, splineBudget, limitations, token)) yield return row;
+            foreach (var row in ModelGltfTransformChannels.Plan(channel, clocked, index, track, outputFactor,
+                         splineBudget, limitations, token)) yield return row;
         }
+
         for (var track = 0; track < clip.MorphTracks.Count; track++)
         {
             token.ThrowIfCancellationRequested();
             var morph = clip.MorphTracks[track];
             if (ModelGltfSourceCurves.IsSource(morph.Interpolation))
-                yield return ModelGltfSourceCurves.Plan(morph.Times, morph.Weights, morph.TargetCount, morph.Interpolation,
+                yield return ModelGltfSourceCurves.Plan(morph.Times, morph.Weights, morph.TargetCount,
+                    morph.Interpolation,
                     morph.TbcParameters, morph.TbcEndpoints, index, track, "morph-tracks", limitations, token);
         }
+
         for (var track = 0; track < clip.MorphTargetTracks.Count; track++)
         {
             token.ThrowIfCancellationRequested();
             if (!IsUnicodeText(clip.MorphTargetTracks[track].SourcePolicy?.Evidence, token))
-                yield return InvalidTextRow(target, "animation/morph-target-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/source-policy", limitations);
+                yield return InvalidTextRow(target,
+                    "animation/morph-target-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/source-policy",
+                    limitations);
         }
+
         for (var track = 0; track < clip.EulerRotationTracks.Count; track++)
         {
             token.ThrowIfCancellationRequested();
             if (!IsUnicodeText(clip.EulerRotationTracks[track].SourcePolicy?.Evidence, token))
-                yield return InvalidTextRow(target, "animation/euler-rotation-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/source-policy", limitations);
+                yield return InvalidTextRow(target,
+                    "animation/euler-rotation-tracks/" + track.ToString(CultureInfo.InvariantCulture) +
+                    "/source-policy", limitations);
         }
-        foreach (var row in ModelGltfClockLowering.Plan(clip, index, splineBudget, limitations, token, outputFactor)) yield return row;
+
+        foreach (var row in ModelGltfClockLowering.Plan(clip, index, splineBudget, limitations, token, outputFactor))
+            yield return row;
         for (var track = 0; track < clip.MatrixTracks.Count; track++)
         {
             token.ThrowIfCancellationRequested();
             if (clip.MatrixTracks[track].Clock is not null)
-                yield return MatrixClockRow(target, "animation/matrix-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/clock", limitations);
+                yield return MatrixClockRow(target,
+                    "animation/matrix-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/clock", limitations);
         }
-        if (clip.Timing is not null || clip.Events.Count != 0 || clip.Clock is not null || HasChannelMetadata(clip, token))
+
+        if (clip.Timing is not null || clip.Events.Count != 0 || clip.Clock is not null ||
+            HasChannelMetadata(clip, token))
         {
             if (!IsUnicodeText(clip.Name, token))
                 yield return InvalidTextRow(target, "animation/name", limitations);
         }
+
         if (clip.Timing is { } timing)
             yield return !IsUnicodeText(timing.RawRateUnit, token) || !IsUnicodeText(timing.Evidence, token)
                 ? InvalidTextRow(target, "animation/timing", limitations)
-                : new(target, "animation/timing", ModelFidelityOutcome.Metadata, "animation.timing-metadata",
+                : new ModelFidelityRow(target, "animation/timing", ModelFidelityOutcome.Metadata,
+                    "animation.timing-metadata",
                     "The declared frame rate, original rate/unit, provenance and evidence are retained in source-indexed root metadata. They do not change standard GLB key times.");
         if (clip.Events.Count != 0)
         {
@@ -90,31 +114,41 @@ internal static class ModelGltfAnimationMetadata
                 token.ThrowIfCancellationRequested();
                 valid &= IsUnicodeText(item.Text, token);
             }
-            yield return !valid ? InvalidTextRow(target, "animation/events", limitations)
-                : new(target, "animation/events", ModelFidelityOutcome.Metadata, "animation.events-metadata",
+
+            yield return !valid
+                ? InvalidTextRow(target, "animation/events", limitations)
+                : new ModelFidelityRow(target, "animation/events", ModelFidelityOutcome.Metadata,
+                    "animation.events-metadata",
                     "Every text event retains its original ordinal, source time and text in root metadata. Standard GLB playback does not execute these events.");
         }
     }
 
     /// <summary>Finds source transform or morph declarations retained by the shared animation carrier.</summary>
-    internal static bool HasChannelMetadata(SceneAnimation clip, CancellationToken token) =>
-        ModelGltfTransformChannels.HasMetadata(clip, token) || ModelGltfMorphChannels.HasMetadata(clip, token) ||
-        clip.MorphTargetTracks.Count != 0 || clip.PropertyTracks.Count != 0 || clip.EulerRotationTracks.Count != 0;
+    internal static bool HasChannelMetadata(SceneAnimation clip, CancellationToken token)
+    {
+        return ModelGltfTransformChannels.HasMetadata(clip, token) || ModelGltfMorphChannels.HasMetadata(clip, token) ||
+               clip.MorphTargetTracks.Count != 0 || clip.PropertyTracks.Count != 0 ||
+               clip.EulerRotationTracks.Count != 0;
+    }
 
     /// <summary>Blocks publication of a matrix-track clock, which the clock stage does not lower.</summary>
     private static ModelFidelityRow MatrixClockRow(SceneElementRef target, string feature, List<string> limitations)
     {
-        const string reason = "Declared matrix-track clocks require explicit timeline lowering, which this writer does not provide for matrix channels; unchanged source keys would not preserve their playback behavior.";
+        const string reason =
+            "Declared matrix-track clocks require explicit timeline lowering, which this writer does not provide for matrix channels; unchanged source keys would not preserve their playback behavior.";
         limitations.Add(reason);
-        return new(target, feature, ModelFidelityOutcome.Degraded, "animation.clock-unsupported", reason);
+        return new ModelFidelityRow(target, feature, ModelFidelityOutcome.Degraded, "animation.clock-unsupported",
+            reason);
     }
 
     /// <summary>Reports source text that ordinary JSON cannot preserve without replacing an unpaired UTF-16 code unit.</summary>
     private static ModelFidelityRow InvalidTextRow(SceneElementRef target, string feature, List<string> limitations)
     {
-        const string reason = "Animation metadata contains unpaired UTF-16 code units. The GLB JSON carrier cannot retain those units exactly and does not replace them silently.";
+        const string reason =
+            "Animation metadata contains unpaired UTF-16 code units. The GLB JSON carrier cannot retain those units exactly and does not replace them silently.";
         limitations.Add(reason);
-        return new(target, feature, ModelFidelityOutcome.Degraded, "animation.text-unsupported", reason);
+        return new ModelFidelityRow(target, feature, ModelFidelityOutcome.Degraded, "animation.text-unsupported",
+            reason);
     }
 
     /// <summary>Checks paired UTF-16 without normalization or replacement, accepting null as an absent optional field.</summary>
@@ -132,6 +166,7 @@ internal static class ModelGltfAnimationMetadata
                 return false;
             index++;
         }
+
         return true;
     }
 
@@ -139,7 +174,8 @@ internal static class ModelGltfAnimationMetadata
     internal static void RequireUnicodeText(string? text, CancellationToken token)
     {
         if (!IsUnicodeText(text, token))
-            throw new NotSupportedException("The GLB animation metadata carrier cannot preserve unpaired UTF-16 code units.");
+            throw new NotSupportedException(
+                "The GLB animation metadata carrier cannot preserve unpaired UTF-16 code units.");
     }
 
     /// <summary>Rejects newly declared behavior or metadata on the legacy path that has no model-writer carrier.</summary>
@@ -154,7 +190,8 @@ internal static class ModelGltfAnimationMetadata
             if (HasGamebryoSquad(clip, token))
                 throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
                     $"Animation {index} declares Gamebryo Squad; its nested FastNormalize curve requires the model writer's certified lowering before direct publication."));
-            if (clip.EulerRotationTracks.Count != 0 || clip.PropertyTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
+            if (clip.EulerRotationTracks.Count != 0 || clip.PropertyTracks.Count != 0 ||
+                clip.MorphTargetTracks.Count != 0)
                 throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
                     $"Animation {index} declares Euler rotation, property or per-target morph tracks that the scene GLB builder cannot preserve; explicit collection lowering is required."));
             if (clip.Clock is not null || clip.Timing is not null || clip.Events.Count != 0)
@@ -164,10 +201,12 @@ internal static class ModelGltfAnimationMetadata
             {
                 token.ThrowIfCancellationRequested();
                 if (track.Clock is not null) throw UnsupportedTrackClock(index);
-                if (ModelGltfTransformChannels.HasMetadata(track) || track.Spline is not null || track.Interpolation == SceneInterpolation.BSpline)
+                if (ModelGltfTransformChannels.HasMetadata(track) || track.Spline is not null ||
+                    track.Interpolation == SceneInterpolation.BSpline)
                     throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
                         $"Animation {index} declares transform-channel states, fallback data or source interpolation requiring explicit model-writer admission and lowering."));
             }
+
             foreach (var track in clip.MorphTracks)
             {
                 token.ThrowIfCancellationRequested();
@@ -176,6 +215,7 @@ internal static class ModelGltfAnimationMetadata
                     throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
                         $"Animation {index} declares source morph tangents requiring explicit model-writer conversion."));
             }
+
             foreach (var track in clip.MatrixTracks)
             {
                 token.ThrowIfCancellationRequested();
@@ -185,14 +225,20 @@ internal static class ModelGltfAnimationMetadata
     }
 
     /// <summary>Identifies the original clip when direct export would discard a declared per-track playback clock.</summary>
-    private static NotSupportedException UnsupportedTrackClock(int index) => new(string.Create(CultureInfo.InvariantCulture,
-        $"Animation {index} has a track clock that requires explicit GLB timeline lowering; unchanged keys cannot be written."));
+    private static NotSupportedException UnsupportedTrackClock(int index)
+    {
+        return new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+            $"Animation {index} has a track clock that requires explicit GLB timeline lowering; unchanged keys cannot be written."));
+    }
 
     /// <summary>Conservatively reserves every metadata byte before allocating the JSON tree, without truncating text.</summary>
     /// <param name="source">The original immutable animation declarations.</param>
     /// <param name="token">Cancels per clip and event.</param>
     /// <returns>A bounded reservation for the root carrier, zero when no metadata is declared.</returns>
-    internal static long Reservation(ModelDocument source, CancellationToken token) => Reservation(source, null, token);
+    internal static long Reservation(ModelDocument source, CancellationToken token)
+    {
+        return Reservation(source, null, token);
+    }
 
     /// <summary>Reserves original metadata plus clip identities newly required by static exclusive omissions.</summary>
     /// <param name="source">Original immutable clips and metadata strings.</param>
@@ -206,7 +252,8 @@ internal static class ModelGltfAnimationMetadata
         {
             token.ThrowIfCancellationRequested();
             if (!ModelGltfExclusiveMorphs.Affects(clip, layers, token) &&
-                clip.Timing is null && clip.Events.Count == 0 && clip.Clock is null && !HasChannelMetadata(clip, token)) continue;
+                clip.Timing is null && clip.Events.Count == 0 && clip.Clock is null &&
+                !HasChannelMetadata(clip, token)) continue;
             Add(ref bytes, 512);
             if (ModelGltfClockLowering.HasClock(clip, token)) Add(ref bytes, 512);
             Add(ref bytes, ModelGltfTransformChannels.Reservation(clip, token));
@@ -224,6 +271,7 @@ internal static class ModelGltfAnimationMetadata
                 RequireUnicodeText(timing.RawRateUnit, token);
                 RequireUnicodeText(timing.Evidence, token);
             }
+
             foreach (var item in clip.Events)
             {
                 token.ThrowIfCancellationRequested();
@@ -231,6 +279,7 @@ internal static class ModelGltfAnimationMetadata
                 RequireUnicodeText(item.Text, token);
             }
         }
+
         return bytes == 0 ? 0 : bytes + 128;
     }
 
@@ -242,11 +291,17 @@ internal static class ModelGltfAnimationMetadata
         bytes += amount;
     }
 
-    /// <summary>Copies clocks, rate declarations and every event exactly, preserving duplicate names and equal-time event order.</summary>
+    /// <summary>
+    ///     Copies clocks, rate declarations and every event exactly, preserving duplicate names and equal-time event
+    ///     order.
+    /// </summary>
     /// <param name="source">The original document whose standard channels were admitted and retimed separately.</param>
     /// <param name="token">Cancels per clip and event before carrier publication.</param>
     /// <returns>A versioned source-indexed carrier, or null for legacy documents without the new metadata.</returns>
-    internal static JsonObject? Create(ModelDocument source, CancellationToken token) => Create(source, null, token);
+    internal static JsonObject? Create(ModelDocument source, CancellationToken token)
+    {
+        return Create(source, null, token);
+    }
 
     /// <summary>Retains original clip and track metadata while mapping only the selected playback clips to output indices.</summary>
     /// <param name="source">Original clips, including the omitted exclusive alternatives.</param>
@@ -287,10 +342,13 @@ internal static class ModelGltfAnimationMetadata
                 {
                     token.ThrowIfCancellationRequested();
                     var item = clip.Events[ordinal];
-                    events.Add(new JsonObject { ["ordinal"] = ordinal, ["timeSeconds"] = item.TimeSeconds, ["text"] = item.Text });
+                    events.Add(new JsonObject
+                        { ["ordinal"] = ordinal, ["timeSeconds"] = item.TimeSeconds, ["text"] = item.Text });
                 }
+
                 row["events"] = events;
             }
+
             if (ModelGltfTransformChannels.HasMetadata(clip, token))
                 row["transformTracks"] = ModelGltfTransformChannels.Create(clip, token);
             if (ModelGltfMorphChannels.HasMetadata(clip, token))
@@ -303,6 +361,7 @@ internal static class ModelGltfAnimationMetadata
                 row["eulerRotationTracks"] = ModelGltfEulerMetadata.Create(clip, token);
             clips.Add(row);
         }
+
         return clips.Count == 0 ? null : new JsonObject { ["version"] = 1, ["clips"] = clips };
     }
 }

@@ -3,29 +3,41 @@ using System.Runtime.InteropServices;
 namespace Slfx77.Multitool.WinUI.Playback.MediaFoundation;
 
 /// <summary>Provides the narrow unmanaged Media Foundation calls used by an independent native PCM cursor.</summary>
-/// <remarks>Signatures and vtable slots follow Windows SDK 10.0.26100.0 mfapi.h, mfidl.h, mfobjects.h and
-/// mfreadwrite.h. Callers establish their COM apartment, balance startup, and retain valid interface pointers.
-/// Returned interface pointers own one reference. Native failures retain their HRESULT; this layer makes no codec-fallback decision.</remarks>
+/// <remarks>
+///     Signatures and vtable slots follow Windows SDK 10.0.26100.0 mfapi.h, mfidl.h, mfobjects.h and
+///     mfreadwrite.h. Callers establish their COM apartment, balance startup, and retain valid interface pointers.
+///     Returned interface pointers own one reference. Native failures retain their HRESULT; this layer makes no
+///     codec-fallback decision.
+/// </remarks>
 internal static unsafe partial class MfNative
 {
     /// <summary>The media type's major-kind GUID attribute.</summary>
     internal static readonly Guid MajorType = new("48eba18e-f8c9-4687-bf11-0a74c9f96a8f");
+
     /// <summary>The media type's encoding-subtype GUID attribute.</summary>
     internal static readonly Guid Subtype = new("f7e34c9a-42e8-4714-b74b-cb29d72c35e5");
+
     /// <summary>The UINT32 audio channel-count attribute.</summary>
     internal static readonly Guid AudioChannels = new("37e48bf5-645e-4c5b-89de-ada9e29b696a");
+
     /// <summary>The UINT32 audio frames-per-second attribute.</summary>
     internal static readonly Guid AudioRate = new("5faeeae7-0290-4c31-9e8a-c534f68d9dba");
+
     /// <summary>The UINT32 bytes-per-interleaved-frame attribute.</summary>
     internal static readonly Guid AudioBlockAlignment = new("322de230-9eeb-43bd-ab7a-ff412251541d");
+
     /// <summary>The UINT32 bits-per-channel-sample attribute.</summary>
     internal static readonly Guid AudioBitsPerSample = new("f2deb57f-40fa-4764-aa33-ed4f2d1ff669");
+
     /// <summary>The stream descriptor's authored language string attribute.</summary>
     internal static readonly Guid Language = new("00af2180-bdc2-423c-abca-f503593bc121");
+
     /// <summary>The presentation descriptor's declared UINT64 duration in 100-nanosecond units.</summary>
     internal static readonly Guid Duration = new("6c990d33-bb8e-477a-8598-0d5d96fcd88a");
+
     /// <summary>The audio major-media-type identifier.</summary>
     internal static readonly Guid AudioMajor = new("73647561-0000-0010-8000-00aa00389b71");
+
     /// <summary>The IEEE floating-point audio subtype, using WAVE_FORMAT_IEEE_FLOAT.</summary>
     internal static readonly Guid FloatSubtype = new("00000003-0000-0010-8000-00aa00389b71");
 
@@ -36,10 +48,16 @@ internal static unsafe partial class MfNative
     private static readonly Guid ExtendedReader = new("7b981cf0-560e-4116-9875-b099895f23d7");
 
     /// <summary>Acquires one full Media Foundation initialization reference for the owning cursor.</summary>
-    internal static void Startup() => Marshal.ThrowExceptionForHR(MFStartup(0x00020070, 0));
+    internal static void Startup()
+    {
+        Marshal.ThrowExceptionForHR(MFStartup(0x00020070, 0));
+    }
 
     /// <summary>Releases one successful startup reference after native sources, readers and callbacks drain.</summary>
-    internal static void Shutdown() => Marshal.ThrowExceptionForHR(MFShutdown());
+    internal static void Shutdown()
+    {
+        Marshal.ThrowExceptionForHR(MFShutdown());
+    }
 
     /// <summary>Resolves an absolute file path to an owned IMFMediaSource without creating an interactive player.</summary>
     /// <param name="path">The immutable prepared file retained by the caller throughout native opening and use.</param>
@@ -49,19 +67,23 @@ internal static unsafe partial class MfNative
     internal static nint OpenSource(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        if (!Path.IsPathFullyQualified(path)) throw new ArgumentException("Native media requires an absolute prepared file path.", nameof(path));
+        if (!Path.IsPathFullyQualified(path))
+            throw new ArgumentException("Native media requires an absolute prepared file path.", nameof(path));
         var resolver = RequireOwned(MFCreateSourceResolver(out var created), created);
         nint resolved = 0;
         try
         {
-            int objectType = -1;
+            var objectType = -1;
             fixed (char* url = path)
-                Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, char*, uint, nint, int*, nint*, int>)Table(resolver)[3])(
-                    resolver, url, 1, 0, &objectType, &resolved));
-            if (objectType != 0 || resolved == 0) throw new InvalidDataException("The source resolver did not return a media source.");
+                Marshal.ThrowExceptionForHR(
+                    ((delegate* unmanaged[Stdcall]<nint, char*, uint, nint, int*, nint*, int>)Table(resolver)[3])(
+                        resolver, url, 1, 0, &objectType, &resolved));
+            if (objectType != 0 || resolved == 0)
+                throw new InvalidDataException("The source resolver did not return a media source.");
             var iid = MediaSourceInterface;
             nint source = 0;
-            var result = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)Table(resolved)[0])(resolved, &iid, &source);
+            var result =
+                ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)Table(resolved)[0])(resolved, &iid, &source);
             return RequireOwned(result, source);
         }
         finally
@@ -72,7 +94,8 @@ internal static unsafe partial class MfNative
     }
 
     /// <summary>Obtains the source's owned presentation descriptor for exact stream enumeration.</summary>
-    /// <param name="source">A live borrowed IMFMediaSource.</param><returns>An owned IMFPresentationDescriptor.</returns>
+    /// <param name="source">A live borrowed IMFMediaSource.</param>
+    /// <returns>An owned IMFPresentationDescriptor.</returns>
     internal static nint CreatePresentation(nint source)
     {
         nint value = 0;
@@ -81,20 +104,23 @@ internal static unsafe partial class MfNative
     }
 
     /// <summary>Reads the number of source stream descriptors without selecting or decoding a stream.</summary>
-    /// <param name="presentation">A live borrowed IMFPresentationDescriptor.</param><returns>The native descriptor count.</returns>
+    /// <param name="presentation">A live borrowed IMFPresentationDescriptor.</param>
+    /// <returns>The native descriptor count.</returns>
     internal static uint StreamCount(nint presentation)
     {
         uint value = 0;
-        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint*, int>)Table(presentation)[33])(presentation, &value));
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, uint*, int>)Table(presentation)[33])(presentation, &value));
         return value;
     }
 
     /// <summary>Obtains one exact source descriptor by its source-wide collection index.</summary>
-    /// <param name="presentation">A live borrowed IMFPresentationDescriptor.</param><param name="index">The source-wide descriptor index.</param>
+    /// <param name="presentation">A live borrowed IMFPresentationDescriptor.</param>
+    /// <param name="index">The source-wide descriptor index.</param>
     /// <returns>An owned IMFStreamDescriptor; its current presentation-selected flag is not changed.</returns>
     internal static nint StreamDescriptor(nint presentation, uint index)
     {
-        int selected = 0;
+        var selected = 0;
         nint value = 0;
         var result = ((delegate* unmanaged[Stdcall]<nint, uint, int*, nint*, int>)Table(presentation)[34])(
             presentation, index, &selected, &value);
@@ -102,16 +128,19 @@ internal static unsafe partial class MfNative
     }
 
     /// <summary>Reads a source descriptor's native identifier, distinct from its collection index.</summary>
-    /// <param name="descriptor">A live borrowed IMFStreamDescriptor.</param><returns>The source's native stream identifier.</returns>
+    /// <param name="descriptor">A live borrowed IMFStreamDescriptor.</param>
+    /// <returns>The source's native stream identifier.</returns>
     internal static uint StreamId(nint descriptor)
     {
         uint value = 0;
-        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint*, int>)Table(descriptor)[33])(descriptor, &value));
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, uint*, int>)Table(descriptor)[33])(descriptor, &value));
         return value;
     }
 
     /// <summary>Obtains the descriptor's owned media-type handler for original encoding inspection.</summary>
-    /// <param name="descriptor">A live borrowed IMFStreamDescriptor.</param><returns>An owned IMFMediaTypeHandler.</returns>
+    /// <param name="descriptor">A live borrowed IMFStreamDescriptor.</param>
+    /// <returns>An owned IMFMediaTypeHandler.</returns>
     internal static nint MediaTypeHandler(nint descriptor)
     {
         nint value = 0;
@@ -120,7 +149,8 @@ internal static unsafe partial class MfNative
     }
 
     /// <summary>Obtains the original current type without configuring a decoder.</summary>
-    /// <param name="handler">A live borrowed IMFMediaTypeHandler.</param><returns>An owned IMFMediaType.</returns>
+    /// <param name="handler">A live borrowed IMFMediaTypeHandler.</param>
+    /// <returns>An owned IMFMediaType.</returns>
     internal static nint CurrentType(nint handler)
     {
         nint value = 0;
@@ -129,16 +159,19 @@ internal static unsafe partial class MfNative
     }
 
     /// <summary>Counts offered source types without requiring the handler to have selected a current type.</summary>
-    /// <param name="handler">A live borrowed IMFMediaTypeHandler.</param><returns>The exact supported-type count.</returns>
+    /// <param name="handler">A live borrowed IMFMediaTypeHandler.</param>
+    /// <returns>The exact supported-type count.</returns>
     internal static uint OfferedTypeCount(nint handler)
     {
         uint value = 0;
-        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint*, int>)Table(handler)[4])(handler, &value));
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, uint*, int>)Table(handler)[4])(handler, &value));
         return value;
     }
 
     /// <summary>Obtains one explicitly offered media type without selecting it or configuring a decoder.</summary>
-    /// <param name="handler">A live borrowed IMFMediaTypeHandler.</param><param name="index">An index validated against its offered count.</param>
+    /// <param name="handler">A live borrowed IMFMediaTypeHandler.</param>
+    /// <param name="index">An index validated against its offered count.</param>
     /// <returns>An owned IMFMediaType requiring release.</returns>
     internal static nint OfferedType(nint handler, uint index)
     {
@@ -148,55 +181,69 @@ internal static unsafe partial class MfNative
     }
 
     /// <summary>Reads an exact GUID attribute, preserving native missing-attribute and type-mismatch errors.</summary>
-    /// <param name="attributes">A borrowed IMFAttributes-derived interface.</param><param name="key">The required attribute key.</param>
+    /// <param name="attributes">A borrowed IMFAttributes-derived interface.</param>
+    /// <param name="key">The required attribute key.</param>
     /// <returns>The unchanged GUID value.</returns>
     internal static Guid GetGuid(nint attributes, Guid key)
     {
         Guid value = default;
-        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, Guid*, Guid*, int>)Table(attributes)[10])(attributes, &key, &value));
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, Guid*, Guid*, int>)Table(attributes)[10])(attributes, &key, &value));
         return value;
     }
 
     /// <summary>Reads an exact UINT32 attribute without supplying an invented format default.</summary>
-    /// <param name="attributes">A borrowed IMFAttributes-derived interface.</param><param name="key">The required attribute key.</param>
+    /// <param name="attributes">A borrowed IMFAttributes-derived interface.</param>
+    /// <param name="key">The required attribute key.</param>
     /// <returns>The unchanged unsigned value.</returns>
     internal static uint GetUInt32(nint attributes, Guid key)
     {
         uint value = 0;
-        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, Guid*, uint*, int>)Table(attributes)[7])(attributes, &key, &value));
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, Guid*, uint*, int>)Table(attributes)[7])(attributes, &key, &value));
         return value;
     }
 
     /// <summary>Reads an exact UINT64 attribute while preserving missing-value and native type-mismatch errors.</summary>
-    /// <param name="attributes">A borrowed IMFAttributes-derived interface.</param><param name="key">The required attribute key.</param>
+    /// <param name="attributes">A borrowed IMFAttributes-derived interface.</param>
+    /// <param name="key">The required attribute key.</param>
     /// <returns>The unchanged unsigned value, whose units are defined by the requested attribute.</returns>
     internal static ulong GetUInt64(nint attributes, Guid key)
     {
         ulong value = 0;
-        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, Guid*, ulong*, int>)Table(attributes)[8])(attributes, &key, &value));
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, Guid*, ulong*, int>)Table(attributes)[8])(attributes, &key, &value));
         return value;
     }
 
     /// <summary>Reads a bounded source string without asking native code to allocate an unbounded result.</summary>
-    /// <param name="attributes">A borrowed IMFAttributes-derived interface.</param><param name="key">The required string key.</param>
+    /// <param name="attributes">A borrowed IMFAttributes-derived interface.</param>
+    /// <param name="key">The required string key.</param>
     /// <returns>The exact string, including an intentionally empty value.</returns>
-    /// <exception cref="InvalidDataException">The attribute exceeds 4096 UTF-16 characters or changes beyond the reserved buffer.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     The attribute exceeds 4096 UTF-16 characters or changes beyond the reserved
+    ///     buffer.
+    /// </exception>
     internal static string GetString(nint attributes, Guid key)
     {
         uint length = 0;
-        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, Guid*, uint*, int>)Table(attributes)[11])(attributes, &key, &length));
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, Guid*, uint*, int>)Table(attributes)[11])(attributes, &key, &length));
         if (length > 4096) throw new InvalidDataException("The native media attribute exceeds the bounded text limit.");
         var buffer = new char[checked((int)length + 1)];
         uint written = 0;
         fixed (char* text = buffer)
-            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, Guid*, char*, uint, uint*, int>)Table(attributes)[12])(
-                attributes, &key, text, (uint)buffer.Length, &written));
-        if (written > length) throw new InvalidDataException("The native media attribute changed beyond its reserved buffer.");
+            Marshal.ThrowExceptionForHR(
+                ((delegate* unmanaged[Stdcall]<nint, Guid*, char*, uint, uint*, int>)Table(attributes)[12])(
+                    attributes, &key, text, (uint)buffer.Length, &written));
+        if (written > length)
+            throw new InvalidDataException("The native media attribute changed beyond its reserved buffer.");
         return new string(buffer, 0, (int)written);
     }
 
     /// <summary>Creates float32 interleaved output at the exact original sample rate and channel count.</summary>
-    /// <param name="rate">Original audio frames per second, without resampling.</param><param name="channels">Original channels, without downmixing.</param>
+    /// <param name="rate">Original audio frames per second, without resampling.</param>
+    /// <param name="channels">Original channels, without downmixing.</param>
     /// <returns>An owned IMFMediaType; the source reader still decides whether it supports this conversion.</returns>
     /// <exception cref="ArgumentOutOfRangeException">Rate or channel count is zero.</exception>
     /// <exception cref="OverflowException">The requested format's native byte-rate attributes cannot fit UINT32.</exception>
@@ -218,7 +265,11 @@ internal static unsafe partial class MfNative
             SetUInt32(type, AudioAverageBytes, averageBytes);
             return type;
         }
-        catch { Release(type); throw; }
+        catch
+        {
+            Release(type);
+            throw;
+        }
     }
 
     /// <summary>Creates an asynchronous source reader borrowing the supplied source and unmanaged callback.</summary>
@@ -233,31 +284,43 @@ internal static unsafe partial class MfNative
         try
         {
             var key = AsyncCallback;
-            Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, Guid*, nint, int>)Table(attributes)[27])(attributes, &key, callback));
+            Marshal.ThrowExceptionForHR(
+                ((delegate* unmanaged[Stdcall]<nint, Guid*, nint, int>)Table(attributes)[27])(attributes, &key,
+                    callback));
             SetUInt32(attributes, DisconnectSource, 1);
             return RequireOwned(MFCreateSourceReaderFromMediaSource(source, attributes, out var reader), reader);
         }
-        finally { Release(attributes); }
+        finally
+        {
+            Release(attributes);
+        }
     }
 
     /// <summary>Selects or deselects a source-reader stream without replacing its native collection identity.</summary>
-    /// <param name="reader">A borrowed IMFSourceReader.</param><param name="index">Native stream index or a documented reader sentinel.</param>
+    /// <param name="reader">A borrowed IMFSourceReader.</param>
+    /// <param name="index">Native stream index or a documented reader sentinel.</param>
     /// <param name="selected">Whether future read requests may use that stream.</param>
-    internal static void Select(nint reader, uint index, bool selected) => Marshal.ThrowExceptionForHR(
-        ((delegate* unmanaged[Stdcall]<nint, uint, int, int>)Table(reader)[4])(reader, index, selected ? 1 : 0));
+    internal static void Select(nint reader, uint index, bool selected)
+    {
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, uint, int, int>)Table(reader)[4])(reader, index, selected ? 1 : 0));
+    }
 
     /// <summary>Obtains the first original type for an exact reader stream before PCM conversion.</summary>
-    /// <param name="reader">A borrowed IMFSourceReader.</param><param name="index">The source-wide reader stream index.</param>
+    /// <param name="reader">A borrowed IMFSourceReader.</param>
+    /// <param name="index">The source-wide reader stream index.</param>
     /// <returns>An owned IMFMediaType for native media-type index zero.</returns>
     internal static nint NativeType(nint reader, uint index)
     {
         nint value = 0;
-        var result = ((delegate* unmanaged[Stdcall]<nint, uint, uint, nint*, int>)Table(reader)[5])(reader, index, 0, &value);
+        var result =
+            ((delegate* unmanaged[Stdcall]<nint, uint, uint, nint*, int>)Table(reader)[5])(reader, index, 0, &value);
         return RequireOwned(result, value);
     }
 
     /// <summary>Obtains the negotiated reader type so the caller can verify actual PCM output.</summary>
-    /// <param name="reader">A borrowed IMFSourceReader.</param><param name="index">The selected source-wide reader stream index.</param>
+    /// <param name="reader">A borrowed IMFSourceReader.</param>
+    /// <param name="index">The selected source-wide reader stream index.</param>
     /// <returns>An owned IMFMediaType describing current output.</returns>
     internal static nint CurrentReaderType(nint reader, uint index)
     {
@@ -267,26 +330,41 @@ internal static unsafe partial class MfNative
     }
 
     /// <summary>Requests the supplied output type without silently changing its rate or channel attributes.</summary>
-    /// <param name="reader">A borrowed IMFSourceReader.</param><param name="index">The selected source-wide stream index.</param>
+    /// <param name="reader">A borrowed IMFSourceReader.</param>
+    /// <param name="index">The selected source-wide stream index.</param>
     /// <param name="type">A borrowed IMFMediaType; native negotiation retains any necessary reference.</param>
-    internal static void SetType(nint reader, uint index, nint type) => Marshal.ThrowExceptionForHR(
-        ((delegate* unmanaged[Stdcall]<nint, uint, uint*, nint, int>)Table(reader)[7])(reader, index, null, type));
+    internal static void SetType(nint reader, uint index, nint type)
+    {
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, uint, uint*, nint, int>)Table(reader)[7])(reader, index, null, type));
+    }
 
     /// <summary>Queues one asynchronous sample request; the registered callback owns its completion observation.</summary>
-    /// <param name="reader">A borrowed reader created with an asynchronous callback.</param><param name="index">The selected source-wide stream index.</param>
-    internal static void RequestRead(nint reader, uint index) => Marshal.ThrowExceptionForHR(
-        ((delegate* unmanaged[Stdcall]<nint, uint, uint, uint*, uint*, long*, nint*, int>)Table(reader)[9])(
-            reader, index, 0, null, null, null, null));
+    /// <param name="reader">A borrowed reader created with an asynchronous callback.</param>
+    /// <param name="index">The selected source-wide stream index.</param>
+    internal static void RequestRead(nint reader, uint index)
+    {
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, uint, uint, uint*, uint*, long*, nint*, int>)Table(reader)[9])(
+                reader, index, 0, null, null, null, null));
+    }
 
     /// <summary>Requests cancellation of pending stream reads; the owner still waits for the native flush callback.</summary>
-    /// <param name="reader">A borrowed asynchronous IMFSourceReader.</param><param name="index">A stream index or all-streams sentinel.</param>
-    internal static void Flush(nint reader, uint index) => Marshal.ThrowExceptionForHR(
-        ((delegate* unmanaged[Stdcall]<nint, uint, int>)Table(reader)[10])(reader, index));
+    /// <param name="reader">A borrowed asynchronous IMFSourceReader.</param>
+    /// <param name="index">A stream index or all-streams sentinel.</param>
+    internal static void Flush(nint reader, uint index)
+    {
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, uint, int>)Table(reader)[10])(reader, index));
+    }
 
     /// <summary>Shuts down the explicitly owned source after its reader and callbacks have been drained.</summary>
     /// <param name="source">The live IMFMediaSource whose ownership remains with the caller until release.</param>
-    internal static void ShutdownSource(nint source) => Marshal.ThrowExceptionForHR(
-        ((delegate* unmanaged[Stdcall]<nint, int>)Table(source)[12])(source));
+    internal static void ShutdownSource(nint source)
+    {
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, int>)Table(source)[12])(source));
+    }
 
     /// <summary>Obtains an owned extended reader for inspection before the first sample request.</summary>
     internal static nint ExtendedSourceReader(nint reader)
@@ -306,18 +384,30 @@ internal static unsafe partial class MfNative
         var result = ((delegate* unmanaged[Stdcall]<nint, uint, uint, Guid*, nint*, int>)Table(extendedReader)[16])(
             extendedReader, stream, index, &actualCategory, &value);
         category = actualCategory;
-        if (result == unchecked((int)0xC00D36BF)) { Release(value); return 0; }
+        if (result == unchecked((int)0xC00D36BF))
+        {
+            Release(value);
+            return 0;
+        }
+
         return RequireOwned(result, value);
     }
 
     /// <summary>Identifies the loaded module containing an actual COM method without calling that method.</summary>
     /// <returns>The module path, bounded loaded PE headers and method offset; no native reference escapes.</returns>
-    internal static (string Path, byte[] Headers, uint MethodOffset, ulong LoadedBase)? MethodModule(nint instance, int slot)
+    internal static (string Path, byte[] Headers, uint MethodOffset, ulong LoadedBase)? MethodModule(nint instance,
+        int slot)
     {
         var address = (nint)Table(instance)[slot];
         if (address == 0 || GetModuleHandleExW(4, address, out var module) == 0) return null;
-        try { return ModuleEvidence(module, address); }
-        finally { _ = FreeLibrary(module); }
+        try
+        {
+            return ModuleEvidence(module, address);
+        }
+        finally
+        {
+            _ = FreeLibrary(module);
+        }
     }
 
     /// <summary>Observes an already-loaded pipeline DLL, without loading a replacement or probing registrations.</summary>
@@ -326,13 +416,20 @@ internal static unsafe partial class MfNative
         fixed (char* text = name)
         {
             if (GetModuleHandleExW(0, (nint)text, out var module) == 0) return null;
-            try { return ModuleEvidence(module, 0); }
-            finally { _ = FreeLibrary(module); }
+            try
+            {
+                return ModuleEvidence(module, 0);
+            }
+            finally
+            {
+                _ = FreeLibrary(module);
+            }
         }
     }
 
     /// <summary>Copies at most one page of PE headers while the loader reference is held, rejecting unusual layouts.</summary>
-    private static (string Path, byte[] Headers, uint MethodOffset, ulong LoadedBase)? ModuleEvidence(nint module, nint method)
+    private static (string Path, byte[] Headers, uint MethodOffset, ulong LoadedBase)? ModuleEvidence(nint module,
+        nint method)
     {
         var name = new char[32768];
         uint length;
@@ -345,11 +442,11 @@ internal static unsafe partial class MfNative
         if (magic is not (0x10b or 0x20b)) return null;
         var headerSize = Marshal.ReadInt32(module, optional + 60);
         var imageSize = (uint)Marshal.ReadInt32(module, optional + 56);
-        var offset = method == 0 ? 0UL : (ulong)(nuint)method - (ulong)(nuint)module;
+        var offset = method == 0 ? 0UL : (nuint)method - (ulong)(nuint)module;
         if (headerSize < optional + 68 || headerSize > 4096 || offset >= imageSize) return null;
         var headers = new byte[headerSize];
         Marshal.Copy(module, headers, 0, headers.Length);
-        return (new string(name, 0, (int)length), headers, (uint)offset, (ulong)(nuint)module);
+        return (new string(name, 0, (int)length), headers, (uint)offset, (nuint)module);
     }
 
     /// <summary>Reads an event's operation status without confusing it with the status of the attribute call itself.</summary>
@@ -357,22 +454,26 @@ internal static unsafe partial class MfNative
     /// <returns>The event's exact HRESULT, including a failure for the callback owner to propagate.</returns>
     internal static int EventStatus(nint mediaEvent)
     {
-        int status = 0;
-        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, int*, int>)Table(mediaEvent)[35])(mediaEvent, &status));
+        var status = 0;
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, int*, int>)Table(mediaEvent)[35])(mediaEvent, &status));
         return status;
     }
 
     /// <summary>Reads the native sample size before any contiguous-buffer allocation is requested.</summary>
-    /// <param name="sample">A borrowed IMFSample retained from the native callback.</param><returns>The total payload byte count.</returns>
+    /// <param name="sample">A borrowed IMFSample retained from the native callback.</param>
+    /// <returns>The total payload byte count.</returns>
     internal static uint SampleLength(nint sample)
     {
         uint value = 0;
-        Marshal.ThrowExceptionForHR(((delegate* unmanaged[Stdcall]<nint, uint*, int>)Table(sample)[45])(sample, &value));
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, uint*, int>)Table(sample)[45])(sample, &value));
         return value;
     }
 
     /// <summary>Obtains one contiguous buffer only after the caller has admitted the sample's bounded total length.</summary>
-    /// <param name="sample">A borrowed, size-validated IMFSample.</param><returns>An owned IMFMediaBuffer, potentially allocated by native conversion.</returns>
+    /// <param name="sample">A borrowed, size-validated IMFSample.</param>
+    /// <returns>An owned IMFMediaBuffer, potentially allocated by native conversion.</returns>
     internal static nint SampleBuffer(nint sample)
     {
         nint value = 0;
@@ -382,7 +483,8 @@ internal static unsafe partial class MfNative
 
     /// <summary>Locks a retained buffer for a bounded copy and reports its current payload length.</summary>
     /// <param name="buffer">A borrowed IMFMediaBuffer which outlives the matching unlock.</param>
-    /// <param name="data">Borrowed bytes valid only until <see cref="Unlock" />.</param><param name="currentLength">Bytes of initialized payload.</param>
+    /// <param name="data">Borrowed bytes valid only until <see cref="Unlock" />.</param>
+    /// <param name="currentLength">Bytes of initialized payload.</param>
     /// <exception cref="InvalidDataException">Native lock results exceed the buffer capacity or omit nonempty data.</exception>
     internal static void Lock(nint buffer, out nint data, out uint currentLength)
     {
@@ -396,18 +498,25 @@ internal static unsafe partial class MfNative
             Unlock(buffer);
             throw new InvalidDataException("The native media buffer returned inconsistent lock bounds.");
         }
+
         data = (nint)pointer;
         currentLength = length;
     }
 
     /// <summary>Ends a successful buffer lock before its reference or owning sample can be released.</summary>
     /// <param name="buffer">The same borrowed IMFMediaBuffer passed to a successful lock.</param>
-    internal static void Unlock(nint buffer) => Marshal.ThrowExceptionForHR(
-        ((delegate* unmanaged[Stdcall]<nint, int>)Table(buffer)[4])(buffer));
+    internal static void Unlock(nint buffer)
+    {
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, int>)Table(buffer)[4])(buffer));
+    }
 
     /// <summary>Acquires a caller-owned reference while a callback's borrowed pointer is still valid.</summary>
     /// <param name="instance">A live borrowed IUnknown-derived interface.</param>
-    internal static void AddRef(nint instance) => ((delegate* unmanaged[Stdcall]<nint, uint>)Table(instance)[1])(instance);
+    internal static void AddRef(nint instance)
+    {
+        ((delegate* unmanaged[Stdcall]<nint, uint>)Table(instance)[1])(instance);
+    }
 
     /// <summary>Releases one owned interface reference; a null pointer represents no ownership.</summary>
     /// <param name="instance">An owned IUnknown-derived interface or zero.</param>
@@ -417,15 +526,22 @@ internal static unsafe partial class MfNative
     }
 
     /// <summary>Writes one GUID attribute on an owned configuration object.</summary>
-    private static void SetGuid(nint attributes, Guid key, Guid value) => Marshal.ThrowExceptionForHR(
-        ((delegate* unmanaged[Stdcall]<nint, Guid*, Guid*, int>)Table(attributes)[24])(attributes, &key, &value));
+    private static void SetGuid(nint attributes, Guid key, Guid value)
+    {
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, Guid*, Guid*, int>)Table(attributes)[24])(attributes, &key, &value));
+    }
 
     /// <summary>Writes one UINT32 attribute on an owned configuration object.</summary>
-    private static void SetUInt32(nint attributes, Guid key, uint value) => Marshal.ThrowExceptionForHR(
-        ((delegate* unmanaged[Stdcall]<nint, Guid*, uint, int>)Table(attributes)[21])(attributes, &key, value));
+    private static void SetUInt32(nint attributes, Guid key, uint value)
+    {
+        Marshal.ThrowExceptionForHR(
+            ((delegate* unmanaged[Stdcall]<nint, Guid*, uint, int>)Table(attributes)[21])(attributes, &key, value));
+    }
 
     /// <summary>Returns a valid interface vtable without creating a runtime COM wrapper or taking ownership.</summary>
-    /// <param name="instance">A live, correctly typed borrowed interface pointer.</param><returns>The borrowed native vtable.</returns>
+    /// <param name="instance">A live, correctly typed borrowed interface pointer.</param>
+    /// <returns>The borrowed native vtable.</returns>
     private static void** Table(nint instance)
     {
         if (instance == 0) throw new ArgumentNullException(nameof(instance));
@@ -433,7 +549,8 @@ internal static unsafe partial class MfNative
     }
 
     /// <summary>Transfers a successful native out-reference or retires it before propagating the original HRESULT failure.</summary>
-    /// <param name="result">The native factory or interface-query HRESULT.</param><param name="instance">Its initialized out-reference.</param>
+    /// <param name="result">The native factory or interface-query HRESULT.</param>
+    /// <param name="instance">Its initialized out-reference.</param>
     /// <returns>The successful owned nonnull interface.</returns>
     private static nint RequireOwned(int result, nint instance)
     {
@@ -442,6 +559,7 @@ internal static unsafe partial class MfNative
             Release(instance);
             Marshal.ThrowExceptionForHR(result);
         }
+
         if (instance == 0) throw new InvalidDataException("Media Foundation returned a null successful interface.");
         return instance;
     }

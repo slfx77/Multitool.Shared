@@ -47,7 +47,8 @@ public sealed class DocumentSectionTests
             links: [reference], incoming: [reference], properties: [property], sections: [section]);
         Assert.Same(section, Assert.Single(document.Sections));
         Assert.Throws<ArgumentOutOfRangeException>(() => new StructuredDocument(Domain(), DocumentText.Raw("source"),
-            facts: facts, links: [reference], incoming: [reference], properties: [property, property], sections: [section]));
+            facts: facts, links: [reference], incoming: [reference], properties: [property, property],
+            sections: [section]));
     }
 
     /// <summary>An empty section still requires its header row and cannot bypass a full existing document budget.</summary>
@@ -140,7 +141,8 @@ public sealed class DocumentSectionTests
         Assert.True(linesDisposed);
         var sectionsDisposed = false;
         var section = new DocumentSection(DocumentText.Raw("group"), []);
-        var sectionFailure = Assert.Throws<InvalidDataException>(() => new StructuredDocument(Domain(), DocumentText.Raw("source"),
+        var sectionFailure = Assert.Throws<InvalidDataException>(() => new StructuredDocument(Domain(),
+            DocumentText.Raw("source"),
             sections: FailAfter(section, () => sectionsDisposed = true)));
         Assert.Equal("Synthetic row failure.", sectionFailure.Message);
         Assert.True(sectionsDisposed);
@@ -156,10 +158,14 @@ public sealed class DocumentSectionTests
         Assert.Throws<ArgumentNullException>(() => new DocumentSection(DocumentText.Raw("group"), null!));
         Assert.Throws<ArgumentException>(() => new DocumentSection(DocumentText.Raw("group"), [null!]));
         Assert.Throws<ArgumentException>(() => new DocumentSection(DocumentText.Raw("group"), [], [null!]));
-        Assert.Throws<ArgumentException>(() => new StructuredDocument(Domain(), DocumentText.Raw("source"), sections: [null!]));
+        Assert.Throws<ArgumentException>(() =>
+            new StructuredDocument(Domain(), DocumentText.Raw("source"), sections: [null!]));
     }
 
-    /// <summary>Titles, field labels and resource lines follow live catalogs while raw values and lines retain exact source text.</summary>
+    /// <summary>
+    ///     Titles, field labels and resource lines follow live catalogs while raw values and lines retain exact source
+    ///     text.
+    /// </summary>
     [Fact]
     public void SectionLocalizationDoesNotChangeSourceValues()
     {
@@ -183,20 +189,29 @@ public sealed class DocumentSectionTests
 
     /// <summary>Creates a stable property for count and ownership tests.</summary>
     /// <returns>An immutable raw name/value row.</returns>
-    private static DocumentProperty Property() => new(DocumentText.Raw("name"), DocumentText.Raw("value"));
+    private static DocumentProperty Property()
+    {
+        return new DocumentProperty(DocumentText.Raw("name"), DocumentText.Raw("value"));
+    }
 
     /// <summary>Creates a fresh exact source domain without introducing another owner.</summary>
     /// <returns>A binding with two possible source occurrences.</returns>
-    private static InspectionDomain Domain() => new(new object(), 1, new object(), new object(), new object(), 2);
+    private static InspectionDomain Domain()
+    {
+        return new InspectionDomain(new object(), 1, new object(), new object(), new object(), 2);
+    }
 
     /// <summary>Creates a real English catalog with optional pseudo-localization.</summary>
     /// <param name="pseudo">Whether display labels receive the shared expansion treatment.</param>
     /// <returns>A catalog that does not affect raw source expressions.</returns>
-    private static StringCatalog Catalog(bool pseudo) => new(
-        new Dictionary<string, IReadOnlyDictionary<string, string>>
-        {
-            ["en-US"] = new Dictionary<string, string> { ["section"] = "Properties", ["field"] = "Name" }
-        }, CultureInfo.GetCultureInfo("en-US"), pseudo);
+    private static StringCatalog Catalog(bool pseudo)
+    {
+        return new StringCatalog(
+            new Dictionary<string, IReadOnlyDictionary<string, string>>
+            {
+                ["en-US"] = new Dictionary<string, string> { ["section"] = "Properties", ["field"] = "Name" }
+            }, CultureInfo.GetCultureInfo("en-US"), pseudo);
+    }
 
     /// <summary>Produces immutable rows indefinitely while exposing the bounded consumer's progress and disposal.</summary>
     /// <typeparam name="T">The immutable section or property type.</typeparam>
@@ -208,9 +223,16 @@ public sealed class DocumentSectionTests
     {
         try
         {
-            while (true) { yielded(); yield return row; }
+            while (true)
+            {
+                yielded();
+                yield return row;
+            }
         }
-        finally { disposed(); }
+        finally
+        {
+            disposed();
+        }
     }
 
     /// <summary>Yields one row and then exposes an original producer failure and deterministic iterator cleanup.</summary>
@@ -220,7 +242,14 @@ public sealed class DocumentSectionTests
     /// <returns>A lazy source that fails before it can complete.</returns>
     private static IEnumerable<T> FailAfter<T>(T row, Action disposed)
     {
-        try { yield return row; throw new InvalidDataException("Synthetic row failure."); }
-        finally { disposed(); }
+        try
+        {
+            yield return row;
+            throw new InvalidDataException("Synthetic row failure.");
+        }
+        finally
+        {
+            disposed();
+        }
     }
 }

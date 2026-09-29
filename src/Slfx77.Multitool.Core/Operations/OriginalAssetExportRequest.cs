@@ -9,5 +9,10 @@ namespace Slfx77.Multitool.Core.Operations;
 /// <param name="RelativePath">An already planned relative output path; this operation does not rename collisions.</param>
 /// <param name="OutputRoot">The output directory selected by the invoking workflow.</param>
 /// <param name="Progress">Optional observations after successful block writes, before final publication.</param>
-public sealed record OriginalAssetExportRequest(IAssetSource Source, AssetReference Reference, long ExpectedLength,
-    string RelativePath, string OutputRoot, IProgress<OriginalAssetExportProgress>? Progress = null);
+public sealed record OriginalAssetExportRequest(
+    IAssetSource Source,
+    AssetReference Reference,
+    long ExpectedLength,
+    string RelativePath,
+    string OutputRoot,
+    IProgress<OriginalAssetExportProgress>? Progress = null);

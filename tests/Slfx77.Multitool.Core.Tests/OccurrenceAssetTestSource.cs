@@ -6,8 +6,8 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Resolves complete synthetic references to independently owned bytes without any path-only fallback.</summary>
 internal sealed class OccurrenceAssetTestSource : IAssetSource
 {
-    private readonly Dictionary<AssetReference, byte[]> _payloads;
     private readonly AssetEntry[] _entries;
+    private readonly Dictionary<AssetReference, byte[]> _payloads;
     private bool _disposed;
 
     /// <summary>Clones fixture payloads and rejects foreign or duplicate complete identities.</summary>
@@ -32,14 +32,17 @@ internal sealed class OccurrenceAssetTestSource : IAssetSource
         }
     }
 
-    /// <summary>The exact fixture source identity.</summary>
-    public string Id { get; }
-    /// <summary>A display label independent of asset identity.</summary>
-    public string DisplayName => "Strict occurrence source";
-    /// <summary>The source's path comparison policy.</summary>
-    public StringComparer PathComparer { get; }
     /// <summary>The number of successfully resolved payload opens.</summary>
     internal int Opens { get; private set; }
+
+    /// <summary>The exact fixture source identity.</summary>
+    public string Id { get; }
+
+    /// <summary>A display label independent of asset identity.</summary>
+    public string DisplayName => "Strict occurrence source";
+
+    /// <summary>The source's path comparison policy.</summary>
+    public StringComparer PathComparer { get; }
 
     /// <summary>Enumerates every original occurrence beneath the requested path without deduplicating names.</summary>
     /// <param name="prefix">An optional source-relative directory.</param>
@@ -59,6 +62,7 @@ internal sealed class OccurrenceAssetTestSource : IAssetSource
             cancellationToken.ThrowIfCancellationRequested();
             if (AssetPath.IsWithin(entry.Reference.Path, normalized, PathComparer)) yield return entry;
         }
+
         await Task.CompletedTask.ConfigureAwait(false);
     }
 
@@ -80,7 +84,7 @@ internal sealed class OccurrenceAssetTestSource : IAssetSource
         if (!_payloads.TryGetValue(reference, out var payload))
             throw new FileNotFoundException("The fixture occurrence is unknown.", reference.Path);
         Opens++;
-        return ValueTask.FromResult<Stream>(new MemoryStream(payload, writable: false));
+        return ValueTask.FromResult<Stream>(new MemoryStream(payload, false));
     }
 
     /// <summary>Rejects future operations while existing read streams retain their independent lifetimes.</summary>

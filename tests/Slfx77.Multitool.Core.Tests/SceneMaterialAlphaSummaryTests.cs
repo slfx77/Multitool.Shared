@@ -28,8 +28,8 @@ public sealed class SceneMaterialAlphaSummaryTests
     {
         var equation = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.One,
             SceneBlendOperation.ReverseSubtract, false);
-        var blend = new SceneBlendState(equation, equation, enabled: false);
-        var test = new SceneAlphaTest(SceneCompareFunction.Never, 999, 999, enabled: false);
+        var blend = new SceneBlendState(equation, equation, false);
+        var test = new SceneAlphaTest(SceneCompareFunction.Never, 999, 999, false);
         var state = new SceneRenderState(blend, test);
         var summary = SceneMaterialAlphaSummary.Derive(state);
         Assert.Equal(SceneAlphaMode.Opaque, summary.Mode);
@@ -346,7 +346,7 @@ public sealed class SceneMaterialAlphaSummaryTests
     {
         var mask = SceneMaterialAlphaSummary.Derive(new SceneRenderState(
             alphaTest: new SceneAlphaTest(SceneCompareFunction.GreaterEqual, .25)));
-        var blend = SceneMaterialAlphaSummary.Derive(new SceneRenderState(blend: StandardBlend()));
+        var blend = SceneMaterialAlphaSummary.Derive(new SceneRenderState(StandardBlend()));
         Assert.Equal(SceneAlphaMode.Mask, mask.Mode);
         Assert.Equal(.25f, mask.Cutoff);
         Assert.False(mask.IsExact);
@@ -359,30 +359,42 @@ public sealed class SceneMaterialAlphaSummaryTests
     /// <summary>Builds a blend-only source declaration with an explicitly disabled independent alpha test.</summary>
     /// <param name="blend">The source blend declaration under test.</param>
     /// <returns>The alpha summary without any missing declaration.</returns>
-    private static SceneMaterialAlphaSummary Derive(SceneBlendState blend) =>
-        SceneMaterialAlphaSummary.Derive(new SceneRenderState(blend,
+    private static SceneMaterialAlphaSummary Derive(SceneBlendState blend)
+    {
+        return SceneMaterialAlphaSummary.Derive(new SceneRenderState(blend,
             new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false)));
+    }
 
     /// <summary>Builds a test-only declaration with explicitly disabled blending.</summary>
     /// <param name="test">The independent alpha comparison under test.</param>
     /// <returns>The alpha summary without any missing declaration.</returns>
-    private static SceneMaterialAlphaSummary DeriveTest(SceneAlphaTest test) =>
-        SceneMaterialAlphaSummary.Derive(new SceneRenderState(
+    private static SceneMaterialAlphaSummary DeriveTest(SceneAlphaTest test)
+    {
+        return SceneMaterialAlphaSummary.Derive(new SceneRenderState(
             new SceneBlendState(new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero),
-                new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero), enabled: false), test));
+                new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero), false), test));
+    }
 
     /// <summary>Constructs separate RGB and alpha equations for standard nonpremultiplied transparency.</summary>
     /// <param name="clamp">Whether both equations explicitly clamp their final outputs.</param>
     /// <returns>The normalized standard blend profile.</returns>
-    private static SceneBlendState StandardBlend(bool clamp = true) =>
-        new(new SceneBlendEquation(SourceAlpha(), InverseSourceAlpha(), clamp: clamp),
+    private static SceneBlendState StandardBlend(bool clamp = true)
+    {
+        return new SceneBlendState(new SceneBlendEquation(SourceAlpha(), InverseSourceAlpha(), clamp: clamp),
             new SceneBlendEquation(SceneBlendTerm.One, InverseSourceAlpha(), clamp: clamp));
+    }
 
     /// <summary>Creates a factor equal to the source alpha in every used component.</summary>
     /// <returns>The exact affine source-alpha factor.</returns>
-    private static SceneBlendTerm SourceAlpha() => new(Vector4.Zero, Vector4.One, SceneBlendInput.SourceAlpha);
+    private static SceneBlendTerm SourceAlpha()
+    {
+        return new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.SourceAlpha);
+    }
 
     /// <summary>Creates a factor equal to one minus source alpha in every used component.</summary>
     /// <returns>The exact affine inverse-source-alpha factor.</returns>
-    private static SceneBlendTerm InverseSourceAlpha() => new(Vector4.One, -Vector4.One, SceneBlendInput.SourceAlpha);
+    private static SceneBlendTerm InverseSourceAlpha()
+    {
+        return new SceneBlendTerm(Vector4.One, -Vector4.One, SceneBlendInput.SourceAlpha);
+    }
 }

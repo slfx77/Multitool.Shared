@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
@@ -11,10 +12,13 @@ public sealed class BlendOutputCommitTests : IDisposable
     private readonly string _directory = Directory.CreateTempSubdirectory("multitool-blend-commit-").FullName;
     private readonly ModelFidelityReport _report = new([]);
 
-    /// <inheritdoc />
-    public void Dispose() => Directory.Delete(_directory, recursive: true);
-
     private string Output => Path.Combine(_directory, "model.blend");
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        Directory.Delete(_directory, true);
+    }
 
     private string Stage(byte[] content)
     {
@@ -52,7 +56,8 @@ public sealed class BlendOutputCommitTests : IDisposable
     public void CommitMovesAValidStagedFile()
     {
         var staged = Stage("BLENDER-v500 body"u8.ToArray());
-        var result = BlendOutputCommit.Commit(staged, Output, overwrite: false, _report, "", cancellationToken: TestContext.Current.CancellationToken);
+        var result = BlendOutputCommit.Commit(staged, Output, false, _report, "",
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         Assert.Equal(17, result.BytesWritten);
         Assert.True(File.Exists(Output));
@@ -67,7 +72,8 @@ public sealed class BlendOutputCommitTests : IDisposable
     public void RejectedStagedFilesAreDeleted(byte[] content)
     {
         var staged = Stage(content);
-        var error = Assert.Throws<InvalidDataException>(() => BlendOutputCommit.Commit(staged, Output, false, _report, "stderr tail", cancellationToken: TestContext.Current.CancellationToken));
+        var error = Assert.Throws<InvalidDataException>(() => BlendOutputCommit.Commit(staged, Output, false, _report,
+            "stderr tail", cancellationToken: TestContext.Current.CancellationToken));
         Assert.Contains("stderr tail", error.Message, StringComparison.Ordinal);
         Assert.False(File.Exists(staged));
         Assert.False(File.Exists(Output));
@@ -79,7 +85,8 @@ public sealed class BlendOutputCommitTests : IDisposable
     {
         File.WriteAllText(Output, "existing");
         var staged = Stage("BLENDER-v500"u8.ToArray());
-        var result = BlendOutputCommit.Commit(staged, Output, overwrite: false, _report, "", cancellationToken: TestContext.Current.CancellationToken);
+        var result = BlendOutputCommit.Commit(staged, Output, false, _report, "",
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(ModelItemOutcome.Skipped, result.Outcome);
         Assert.Equal(BlendOutputCommit.AppearedDuringRun, result.Reason);
         Assert.Equal(0, result.BytesWritten);
@@ -93,7 +100,8 @@ public sealed class BlendOutputCommitTests : IDisposable
     {
         File.WriteAllText(Output, "existing");
         var staged = Stage("BLENDER-v500"u8.ToArray());
-        var result = BlendOutputCommit.Commit(staged, Output, overwrite: true, _report, "", cancellationToken: TestContext.Current.CancellationToken);
+        var result = BlendOutputCommit.Commit(staged, Output, true, _report, "",
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         Assert.Equal("BLENDER-v500", File.ReadAllText(Output));
     }
@@ -126,7 +134,8 @@ public sealed class BlendOutputCommitTests : IDisposable
                 "test.pending", "The required evidence is not available.")
         ]);
 
-        Assert.Throws<ArgumentException>(() => BlendOutputCommit.Commit(staged, Output, true, pending, "", cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => BlendOutputCommit.Commit(staged, Output, true, pending, "",
+            cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal("prior", File.ReadAllText(Output));
         Assert.False(File.Exists(staged));
@@ -134,7 +143,10 @@ public sealed class BlendOutputCommitTests : IDisposable
 
     /// <summary>A missing staged file is an explicit rejection, never a silent success.</summary>
     [Fact]
-    public void MissingStagedFileIsRejected() =>
+    public void MissingStagedFileIsRejected()
+    {
         Assert.Throws<InvalidDataException>(() =>
-            BlendOutputCommit.Commit(BlendOutputCommit.CreateStagedPath(Output), Output, false, _report, "", cancellationToken: TestContext.Current.CancellationToken));
+            BlendOutputCommit.Commit(BlendOutputCommit.CreateStagedPath(Output), Output, false, _report, "",
+                cancellationToken: TestContext.Current.CancellationToken));
+    }
 }

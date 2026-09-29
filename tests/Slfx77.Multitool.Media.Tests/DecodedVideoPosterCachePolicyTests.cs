@@ -24,7 +24,8 @@ public sealed class DecodedVideoPosterCachePolicyTests
         var first = Track();
         Assert.NotEqual(Policy(first).PixelOptions, Policy(first with { NativeIndex = 2 }).PixelOptions);
         Assert.NotEqual(Policy(first).PixelOptions, Policy(first with { NativeId = "other-stream" }).PixelOptions);
-        Assert.NotEqual(Policy(first).DecoderRecipe, Policy(first, identity: new("changed-decoder"u8)).DecoderRecipe);
+        Assert.NotEqual(Policy(first).DecoderRecipe,
+            Policy(first, identity: new ThumbnailCacheKey("changed-decoder"u8)).DecoderRecipe);
     }
 
     /// <summary>The poster position, display aspect and decoding options all contribute to persisted pixel identity.</summary>
@@ -33,9 +34,10 @@ public sealed class DecodedVideoPosterCachePolicyTests
     {
         var first = Track();
         var original = Policy(first).PixelOptions;
-        Assert.NotEqual(original, Policy(first, origin: TimeSpan.FromSeconds(7)).PixelOptions);
+        Assert.NotEqual(original, Policy(first, TimeSpan.FromSeconds(7)).PixelOptions);
         Assert.NotEqual(original, Policy(first, duration: TimeSpan.FromSeconds(3)).PixelOptions);
-        Assert.NotEqual(original, Policy(first with { Video = new(4, 2, 4, 4, (1, 2)) }).PixelOptions);
+        Assert.NotEqual(original,
+            Policy(first with { Video = new DecodedVideoFormat(4, 2, 4, 4, (1, 2)) }).PixelOptions);
         Assert.NotEqual(original, Policy(first with { Revision = "2" }).PixelOptions);
         Assert.NotEqual(original, Policy(first with { Platform = "different" }).PixelOptions);
     }
@@ -46,10 +48,13 @@ public sealed class DecodedVideoPosterCachePolicyTests
     {
         var first = Track();
         var duplicate = first with { Id = "other-adapter-id" };
-        var description = new DecodedMediaDescription([first, duplicate], TimeSpan.Zero, null, DecodedMediaSeekKind.Replay);
-        Assert.Throws<ArgumentException>(() => DecodedVideoPosterCachePolicy.Create(new("decoder"u8), description, first));
+        var description =
+            new DecodedMediaDescription([first, duplicate], TimeSpan.Zero, null, DecodedMediaSeekKind.Replay);
+        Assert.Throws<ArgumentException>(() =>
+            DecodedVideoPosterCachePolicy.Create(new ThumbnailCacheKey("decoder"u8), description, first));
         description = description with { Tracks = [duplicate] };
-        Assert.Throws<ArgumentException>(() => DecodedVideoPosterCachePolicy.Create(new("decoder"u8), description, first));
+        Assert.Throws<ArgumentException>(() =>
+            DecodedVideoPosterCachePolicy.Create(new ThumbnailCacheKey("decoder"u8), description, first));
     }
 
     /// <summary>Temporary paths and generated native playback IDs are never substitutes for stable original track identity.</summary>
@@ -63,13 +68,20 @@ public sealed class DecodedVideoPosterCachePolicyTests
     }
 
     /// <summary>Builds one declared original video occurrence with non-square display geometry.</summary>
-    private static DecodedMediaTrack Track() => new("adapter-id", DecodedMediaKind.Video, "rawvideo", true,
-        NativeIndex: 1, NativeId: "stream-one", Label: "Video", Revision: "1", Platform: "fixture",
-        Video: new(4, 2, 8, 2, (2, 1)));
+    private static DecodedMediaTrack Track()
+    {
+        return new DecodedMediaTrack("adapter-id", DecodedMediaKind.Video, "rawvideo", true,
+            NativeIndex: 1, NativeId: "stream-one", Label: "Video", Revision: "1", Platform: "fixture",
+            Video: new DecodedVideoFormat(4, 2, 8, 2, (2, 1)));
+    }
 
     /// <summary>Creates the real policy from a self-consistent one-track catalog and optional changed decoding inputs.</summary>
     private static VideoPosterCachePolicy Policy(DecodedMediaTrack track, TimeSpan? origin = null,
-        TimeSpan? duration = null, ThumbnailCacheKey? identity = null) => DecodedVideoPosterCachePolicy.Create(
-            identity ?? new("decoder"u8), new([track], origin ?? TimeSpan.FromSeconds(2),
+        TimeSpan? duration = null, ThumbnailCacheKey? identity = null)
+    {
+        return DecodedVideoPosterCachePolicy.Create(
+            identity ?? new ThumbnailCacheKey("decoder"u8), new DecodedMediaDescription([track],
+                origin ?? TimeSpan.FromSeconds(2),
                 duration ?? TimeSpan.FromSeconds(5), DecodedMediaSeekKind.Replay), track);
+    }
 }

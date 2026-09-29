@@ -29,14 +29,16 @@ public sealed class SceneTangentBasisTests
     [Fact]
     public void FiveInfluencesUseTheCompletePaletteForBothDirections()
     {
-        var source = Skinned([Matrix4x4.CreateScale(1, 2, 3), Matrix4x4.CreateScale(2, 3, 4),
-            Matrix4x4.CreateScale(3, 4, 5), Matrix4x4.CreateScale(4, 5, 6), Matrix4x4.CreateScale(-2, -3, 4)],
+        var source = Skinned([
+                Matrix4x4.CreateScale(1, 2, 3), Matrix4x4.CreateScale(2, 3, 4),
+                Matrix4x4.CreateScale(3, 4, 5), Matrix4x4.CreateScale(4, 5, 6), Matrix4x4.CreateScale(-2, -3, 4)
+            ],
             [4, 0, 3, 1, 2], [.5f, .125f, .125f, .125f, .125f], Vector3.UnitZ);
         var original = source.Meshes[0].Primitives[0];
-        var primitive = new ScenePrimitive("skin", original.Vertices, original.Indices, materialIndex: 0,
+        var primitive = new ScenePrimitive("skin", original.Vertices, original.Indices, 0,
             skinInfluences: original.SkinInfluences, tangents: Tangents(1));
         var document = new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
-            [new SceneMesh("mesh", [primitive])], materials: source.Materials, skins: source.Skins);
+            [new SceneMesh("mesh", [primitive])], source.Materials, skins: source.Skins);
         var result = Evaluate(document);
         Assert.Equal(new Vector3(.25f, 0, 0), result.Normals.GetWorldTangents(0).Span[0]);
         Assert.Equal(new Vector3(0, .25f, 0), result.Normals.GetWorldBitangents(0).Span[0]);
@@ -76,7 +78,8 @@ public sealed class SceneTangentBasisTests
     {
         var target = new SceneMorphTarget("position", [Vector3.Zero, new Vector3(0, 0, 50), Vector3.Zero]);
         var token = TestContext.Current.CancellationToken;
-        var evaluator = new SceneSampleEvaluator(RigidBasis(Matrix4x4.Identity, target, unlit: true), cancellationToken: token);
+        var evaluator =
+            new SceneSampleEvaluator(RigidBasis(Matrix4x4.Identity, target, true), cancellationToken: token);
         var sample = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(sample, 0, 1, token);
         Assert.Equal(SceneNormalStatus.Unlit, sample.Normals.GetStatus(0));
@@ -105,7 +108,8 @@ public sealed class SceneTangentBasisTests
         };
         var target = new SceneMorphTarget("basis", new Vector3[3], tangentDeltas: Enumerable.Repeat(delta, 3));
         var token = TestContext.Current.CancellationToken;
-        var evaluator = new SceneSampleEvaluator(RigidBasis(Matrix4x4.CreateScale(4, 1, 1), target), cancellationToken: token);
+        var evaluator =
+            new SceneSampleEvaluator(RigidBasis(Matrix4x4.CreateScale(4, 1, 1), target), cancellationToken: token);
         var sample = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(sample, 0, 1, token);
         Assert.Equal(SceneNormalStatus.Defined, sample.Normals.GetStatus(0));
@@ -148,7 +152,7 @@ public sealed class SceneTangentBasisTests
         var tangent = output.GetWorldTangents(0);
         var bitangent = output.GetWorldBitangents(0);
         poses.EvaluateClip(pose, 0, 1, token);
-        Assert.Throws<OperationCanceledException>(() => normals.Evaluate(pose, output, new CancellationToken(canceled: true)));
+        Assert.Throws<OperationCanceledException>(() => normals.Evaluate(pose, output, new CancellationToken(true)));
         Assert.Equal(1, output.PoseVersion);
         Assert.Equal(1, output.Version);
         Assert.Equal(Vector3.UnitX, tangent.Span[0]);
@@ -180,12 +184,18 @@ public sealed class SceneTangentBasisTests
     /// <summary>Creates three repeated authored tangents while preserving their source sign.</summary>
     /// <param name="sign">Positive or negative one.</param>
     /// <returns>The owned exact vertex-parallel tangent domain.</returns>
-    private static SceneTangents Tangents(float sign) => new(Enumerable.Repeat(new Vector4(1, 0, 0, sign), 3));
+    private static SceneTangents Tangents(float sign)
+    {
+        return new SceneTangents(Enumerable.Repeat(new Vector4(1, 0, 0, sign), 3));
+    }
 
     /// <summary>Creates a target that turns N from Z to Y and T from X to Z.</summary>
     /// <returns>Parallel authored position, normal and tangent deltas.</returns>
-    private static SceneMorphTarget DirectionTarget() => new("directions", new Vector3[3],
-        Enumerable.Repeat(new Vector3(0, 1, -1), 3), Enumerable.Repeat(new Vector3(-1, 0, 1), 3));
+    private static SceneMorphTarget DirectionTarget()
+    {
+        return new SceneMorphTarget("directions", new Vector3[3],
+            Enumerable.Repeat(new Vector3(0, 1, -1), 3), Enumerable.Repeat(new Vector3(-1, 0, 1), 3));
+    }
 
     /// <summary>Creates one rigid triangle with optional absolute morph animation and authored tangent basis.</summary>
     /// <param name="matrix">Exact rigid world transform.</param>
@@ -193,10 +203,20 @@ public sealed class SceneTangentBasisTests
     /// <param name="unlit">Whether geometry explicitly bypasses normal lighting.</param>
     /// <param name="sign">Unchanged source tangent handedness.</param>
     /// <returns>A complete normalized source consumed by actual shared evaluators and exporters.</returns>
-    private static ModelDocument RigidBasis(Matrix4x4 matrix, SceneMorphTarget? target = null, bool unlit = false, float sign = 1) =>
-        new("fixture", "basis", [new SceneDefinition("scene", [0])], [new SceneNode("mesh", matrix, meshIndex: 0)],
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle", Vertices(Vector3.UnitZ), [0, 1, 2], materialIndex: 0,
-                morphTargets: target is null ? [] : [target], tangents: Tangents(sign))])],
-            materials: [new SceneMaterial("material", Vector4.One, unlit: unlit)],
-            animations: target is null ? [] : [new SceneAnimation("morph", [new SceneMorphTrack(0, 1, [0, 1], [0, 1])])]);
+    private static ModelDocument RigidBasis(Matrix4x4 matrix, SceneMorphTarget? target = null, bool unlit = false,
+        float sign = 1)
+    {
+        return new ModelDocument("fixture", "basis", [new SceneDefinition("scene", [0])],
+            [new SceneNode("mesh", matrix, meshIndex: 0)],
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle", Vertices(Vector3.UnitZ), [0, 1, 2], 0,
+                        morphTargets: target is null ? [] : [target], tangents: Tangents(sign))
+                ])
+            ],
+            [new SceneMaterial("material", Vector4.One, unlit: unlit)],
+            animations: target is null
+                ? []
+                : [new SceneAnimation("morph", [new SceneMorphTrack(0, 1, [0, 1], [0, 1])])]);
+    }
 }

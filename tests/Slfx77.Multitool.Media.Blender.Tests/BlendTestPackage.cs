@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
+using System.Text;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -7,7 +8,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Reads a written package v2 independently of the writer: raw zip entries, little-endian streams and the manifest JSON.</summary>
+/// <summary>
+///     Reads a written package v2 independently of the writer: raw zip entries, little-endian streams and the
+///     manifest JSON.
+/// </summary>
 internal sealed class BlendTestPackage : IDisposable
 {
     private readonly ZipArchive _archive;
@@ -18,7 +22,7 @@ internal sealed class BlendTestPackage : IDisposable
     {
         Path = path;
         Bytes = File.ReadAllBytes(path);
-        _archive = new ZipArchive(new MemoryStream(Bytes, writable: false), ZipArchiveMode.Read);
+        _archive = new ZipArchive(new MemoryStream(Bytes, false), ZipArchiveMode.Read);
         Manifest = JsonDocument.Parse(Read("manifest.json"));
     }
 
@@ -41,14 +45,26 @@ internal sealed class BlendTestPackage : IDisposable
     internal IReadOnlyList<ZipArchiveEntry> Entries => _archive.Entries;
 
     /// <summary>The manifest text as UTF-8.</summary>
-    internal string ManifestText => System.Text.Encoding.UTF8.GetString(Read("manifest.json"));
+    internal string ManifestText => Encoding.UTF8.GetString(Read("manifest.json"));
+
+    /// <summary>Releases the archive and manifest.</summary>
+    public void Dispose()
+    {
+        Manifest.Dispose();
+        _archive.Dispose();
+    }
 
     /// <summary>The conventional stream entry name (plan §1.10).</summary>
-    internal static string Stream(int mesh, int primitive, string name) =>
-        $"streams/mesh_{mesh:D4}_prim_{primitive:D4}.{name}.bin";
+    internal static string Stream(int mesh, int primitive, string name)
+    {
+        return $"streams/mesh_{mesh:D4}_prim_{primitive:D4}.{name}.bin";
+    }
 
     /// <summary>Whether an entry exists.</summary>
-    internal bool Has(string name) => _archive.GetEntry(name) is not null;
+    internal bool Has(string name)
+    {
+        return _archive.GetEntry(name) is not null;
+    }
 
     /// <summary>Reads one entry completely.</summary>
     internal byte[] Read(string name)
@@ -94,24 +110,18 @@ internal sealed class BlendTestPackage : IDisposable
     {
         var writer = BlendTestWriter.Create(tree);
         var environment = await BlendTestWriter.NullEnvironmentAsync(writer);
-        var plan = writer.Plan(document, environment, options ?? BlendTestWriter.Options(), TestContext.Current.CancellationToken);
+        var plan = writer.Plan(document, environment, options ?? BlendTestWriter.Options(),
+            TestContext.Current.CancellationToken);
         return await WriteAsync(plan, System.IO.Path.Combine(tree.OutputDirectory, name));
     }
 
     /// <summary>Writes an already admitted plan's package through the writer's static package entry point.</summary>
-    /// <param name="plan">A plan produced by <see cref="ModelBlendWriter.Plan"/>.</param>
+    /// <param name="plan">A plan produced by <see cref="ModelBlendWriter.Plan" />.</param>
     /// <param name="path">The fully qualified destination zip, which must not exist.</param>
     /// <returns>The readable package.</returns>
     internal static async Task<BlendTestPackage> WriteAsync(ModelWritePlan plan, string path)
     {
         await ModelBlendWriter.WritePackageAsync(plan, path, TestContext.Current.CancellationToken);
         return new BlendTestPackage(path);
-    }
-
-    /// <summary>Releases the archive and manifest.</summary>
-    public void Dispose()
-    {
-        Manifest.Dispose();
-        _archive.Dispose();
     }
 }

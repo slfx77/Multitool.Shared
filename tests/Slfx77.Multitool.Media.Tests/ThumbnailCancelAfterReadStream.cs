@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Tests;
 
 /// <summary>Cancels image preparation after one physical encoded read while retaining ordinary seek and disposal behavior.</summary>
@@ -10,7 +11,10 @@ internal sealed class ThumbnailCancelAfterReadStream : MemoryStream
     /// <param name="bytes">The encoded fixture storage.</param>
     /// <param name="cancellation">The signal set after every physical read.</param>
     public ThumbnailCancelAfterReadStream(byte[] bytes, CancellationTokenSource cancellation)
-        : base(bytes, writable: false) => _cancellation = cancellation;
+        : base(bytes, false)
+    {
+        _cancellation = cancellation;
+    }
 
     /// <summary>Gets the number of completed physical reads, including zero-byte end reads.</summary>
     public int ReadCount { get; private set; }
@@ -33,7 +37,10 @@ internal sealed class ThumbnailCancelAfterReadStream : MemoryStream
     /// <param name="offset">The first destination index.</param>
     /// <param name="count">The maximum requested byte count.</param>
     /// <returns>The bytes copied before cancellation is signaled.</returns>
-    public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        return Read(buffer.AsSpan(offset, count));
+    }
 
     /// <summary>Checks request cancellation and reads fixture bytes without losing the test's cancellation boundary.</summary>
     /// <param name="buffer">The decoder's borrowed destination.</param>
@@ -51,6 +58,8 @@ internal sealed class ThumbnailCancelAfterReadStream : MemoryStream
     /// <param name="count">The maximum requested byte count.</param>
     /// <param name="cancellationToken">The decoder's request token.</param>
     /// <returns>Completion after the physical read and cancellation signal.</returns>
-    public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
-        ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+    public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+    {
+        return ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+    }
 }

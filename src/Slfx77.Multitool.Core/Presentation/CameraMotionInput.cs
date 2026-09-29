@@ -30,14 +30,19 @@ public readonly record struct CameraMotionInput
 
     /// <summary>Right, world-up and forward movement axes.</summary>
     public Vector3 Movement { get; }
+
     /// <summary>Yaw-right and pitch-up angles in radians.</summary>
     public Vector2 LookRadians { get; }
+
     /// <summary>Device-normalized speed adjustment notches.</summary>
     public float ScrollSteps { get; }
+
     /// <summary>Whether the faster movement modifier is held.</summary>
     public bool Boost { get; }
+
     /// <summary>Whether the slower movement modifier is held.</summary>
     public bool Slow { get; }
+
     /// <summary>Whether jump is held for this sample.</summary>
     public bool Jump { get; }
 }

@@ -4,7 +4,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Checks additive source-facing contracts, exact evidence retention, and rejection of unrepresentable legacy rules.</summary>
+/// <summary>
+///     Checks additive source-facing contracts, exact evidence retention, and rejection of unrepresentable legacy
+///     rules.
+/// </summary>
 public sealed class SceneBillboardContractTests
 {
     /// <summary>The original constructor keeps its runtime signature, named arguments, defaults and existing enum values.</summary>
@@ -13,11 +16,12 @@ public sealed class SceneBillboardContractTests
     {
         Assert.NotNull(typeof(SceneBillboard).GetConstructor([
             typeof(SceneBillboardAim?), typeof(Vector3?), typeof(bool?), typeof(Vector3), typeof(Vector3),
-            typeof(ulong?), typeof(Vector3?), typeof(Vector3?), typeof(SceneBillboardRoll?)]));
+            typeof(ulong?), typeof(Vector3?), typeof(Vector3?), typeof(SceneBillboardRoll?)
+        ]));
         var minimal = new SceneBillboard(SceneBillboardAim.CameraPlane, null, null, Vector3.Zero, Vector3.Zero);
-        var named = new SceneBillboard(aim: SceneBillboardAim.CameraPlane, lockedAxis: null, rigid: true,
-            pivot: Vector3.Zero, anchor: Vector3.Zero, rawMode: null, front: Vector3.UnitZ,
-            up: Vector3.UnitY, roll: SceneBillboardRoll.Camera);
+        var named = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true,
+            Vector3.Zero, Vector3.Zero, null, Vector3.UnitZ,
+            Vector3.UnitY, SceneBillboardRoll.Camera);
         Assert.Null(minimal.LockedAxisFrame);
         Assert.Null(minimal.Reflection);
         Assert.Null(minimal.PlaneFallbackCosine);
@@ -29,7 +33,8 @@ public sealed class SceneBillboardContractTests
         Assert.Null(minimal.ScheduleEvidence);
         Assert.Equal(0, (int)SceneBillboardRoll.Camera);
         Assert.Equal(1, (int)SceneBillboardRoll.FixedUp);
-        Assert.Equal(SceneBillboardMode.CameraPlane, SceneNodePresentation.FromSourceBillboard(named, Basis()).Billboard);
+        Assert.Equal(SceneBillboardMode.CameraPlane,
+            SceneNodePresentation.FromSourceBillboard(named, Basis()).Billboard);
     }
 
     /// <summary>All additions retain exact values, including non-unit vectors, signed zero, and untrimmed evidence.</summary>
@@ -40,7 +45,7 @@ public sealed class SceneBillboardContractTests
         const string schedule = "\tanimated locals → facing → descendants\n";
         var reflection = new Vector3(float.Epsilon, -0f, float.MaxValue);
         var source = new SceneBillboard(SceneBillboardAim.CameraPosition, null, true,
-            new(3, 4, 5), new(6, 7, 8), ulong.MaxValue, 2 * Vector3.UnitZ, 3 * Vector3.UnitY,
+            new Vector3(3, 4, 5), new Vector3(6, 7, 8), ulong.MaxValue, 2 * Vector3.UnitZ, 3 * Vector3.UnitY,
             SceneBillboardRoll.CameraSwung, null, reflection, .75, -0d, Math.Acos(.75),
             SceneValueProvenance.ReverseEngineered, facing, SceneValueProvenance.Authored, schedule);
         Assert.Equal(new Vector3(3, 4, 5), source.Pivot);
@@ -52,7 +57,8 @@ public sealed class SceneBillboardContractTests
         Assert.Equal(reflection, source.Reflection);
         Assert.Equal(BitConverter.SingleToInt32Bits(-0f), BitConverter.SingleToInt32Bits(source.Reflection!.Value.Y));
         Assert.Equal(.75, source.PlaneFallbackCosine);
-        Assert.Equal(BitConverter.DoubleToInt64Bits(-0d), BitConverter.DoubleToInt64Bits(source.UnfacedDistanceSquared!.Value));
+        Assert.Equal(BitConverter.DoubleToInt64Bits(-0d),
+            BitConverter.DoubleToInt64Bits(source.UnfacedDistanceSquared!.Value));
         Assert.Equal(Math.Acos(.75), source.PlaneFallbackEdge);
         Assert.Equal(SceneValueProvenance.ReverseEngineered, source.FacingProvenance);
         Assert.Equal(SceneValueProvenance.Authored, source.ScheduleProvenance);
@@ -60,12 +66,16 @@ public sealed class SceneBillboardContractTests
         Assert.Same(schedule, source.ScheduleEvidence);
     }
 
-    /// <summary>Node locks turn an independent local axis while document locks replace orientation with a declared front/up pair.</summary>
+    /// <summary>
+    ///     Node locks turn an independent local axis while document locks replace orientation with a declared front/up
+    ///     pair.
+    /// </summary>
     [Fact]
     public void ExplicitFramesPreserveTheirDifferentCoordinateSemantics()
     {
         var node = WithFrame(SceneBillboardAxisFrame.Node, 7 * Vector3.UnitY, false, Vector3.UnitZ, null);
-        var document = WithFrame(SceneBillboardAxisFrame.Document, 9 * Vector3.UnitX, true, Vector3.UnitZ, Vector3.UnitY);
+        var document = WithFrame(SceneBillboardAxisFrame.Document, 9 * Vector3.UnitX, true, Vector3.UnitZ,
+            Vector3.UnitY);
         var unresolved = WithFrame(SceneBillboardAxisFrame.Node, Vector3.UnitY, false, null, null);
         Assert.Equal(SceneBillboardAxisFrame.Node, node.LockedAxisFrame);
         Assert.Equal(7 * Vector3.UnitY, node.LockedAxis);
@@ -177,10 +187,11 @@ public sealed class SceneBillboardContractTests
     [Fact]
     public void NewDirectionsAndEnumsAreValidated()
     {
-        foreach (var invalid in new[] { Vector3.Zero, new Vector3(float.NaN, 0, 0), new Vector3(0, float.PositiveInfinity, 0) })
+        foreach (var invalid in new[]
+                     { Vector3.Zero, new Vector3(float.NaN, 0, 0), new Vector3(0, float.PositiveInfinity, 0) })
             Assert.Equal("reflection", Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBillboard(
                 SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero, null, Vector3.UnitZ,
-                Vector3.UnitY, SceneBillboardRoll.Camera, null, reflection: invalid)).ParamName);
+                Vector3.UnitY, SceneBillboardRoll.Camera, null, invalid)).ParamName);
         Assert.Equal("lockedAxisFrame", Assert.Throws<ArgumentOutOfRangeException>(() =>
             WithFrame((SceneBillboardAxisFrame)99, Vector3.UnitY, true, Vector3.UnitZ, Vector3.UnitY)).ParamName);
         Assert.Equal("facingProvenance", Assert.Throws<ArgumentOutOfRangeException>(() => new SceneBillboard(
@@ -196,13 +207,17 @@ public sealed class SceneBillboardContractTests
     public void LegacyDerivationDoesNotDiscardNewFacingBehavior()
     {
         var reflected = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
-            null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.Camera, null, reflection: Vector3.UnitX);
+            null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.Camera, null, Vector3.UnitX);
         var nodeUp = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
             front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.NodeUp);
         var cameraSwung = new SceneBillboard(SceneBillboardAim.CameraPosition, null, true, Vector3.Zero, Vector3.Zero,
             front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.CameraSwung);
-        foreach (var source in new[] { reflected, nodeUp, cameraSwung, WithThresholds(1), WithThresholds(null, 0),
-            WithThresholds(1, edge: 0), WithFrame(SceneBillboardAxisFrame.Node, Vector3.UnitY, false, Vector3.UnitZ, Vector3.UnitY) })
+        foreach (var source in new[]
+                 {
+                     reflected, nodeUp, cameraSwung, WithThresholds(1), WithThresholds(null, 0),
+                     WithThresholds(1, edge: 0),
+                     WithFrame(SceneBillboardAxisFrame.Node, Vector3.UnitY, false, Vector3.UnitZ, Vector3.UnitY)
+                 })
             Assert.Throws<NotSupportedException>(() => SceneNodePresentation.FromSourceBillboard(source, Basis()));
         var evidenceOnly = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
             null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.Camera, null,
@@ -213,21 +228,36 @@ public sealed class SceneBillboardContractTests
     }
 
     /// <summary>Creates a frame fixture with caller-controlled directions and no unrelated roll rule.</summary>
-    /// <param name="frame">The lock's coordinate frame.</param><param name="axis">The declared lock.</param>
-    /// <param name="rigid">The replacement or turn policy.</param><param name="front">The optional node front.</param>
-    /// <param name="up">The optional node up.</param><returns>The validated exact source declaration.</returns>
-    private static SceneBillboard WithFrame(SceneBillboardAxisFrame frame, Vector3? axis, bool? rigid, Vector3? front, Vector3? up) =>
-        new(SceneBillboardAim.CameraPosition, axis, rigid, Vector3.Zero, Vector3.Zero, null, front, up, null, frame);
+    /// <param name="frame">The lock's coordinate frame.</param>
+    /// <param name="axis">The declared lock.</param>
+    /// <param name="rigid">The replacement or turn policy.</param>
+    /// <param name="front">The optional node front.</param>
+    /// <param name="up">The optional node up.</param>
+    /// <returns>The validated exact source declaration.</returns>
+    private static SceneBillboard WithFrame(SceneBillboardAxisFrame frame, Vector3? axis, bool? rigid, Vector3? front,
+        Vector3? up)
+    {
+        return new SceneBillboard(SceneBillboardAim.CameraPosition, axis, rigid, Vector3.Zero, Vector3.Zero, null,
+            front, up, null,
+            frame);
+    }
 
     /// <summary>Creates an unlocked position-facing fixture for independent threshold validation.</summary>
-    /// <param name="cosine">The plane-fallback cosine.</param><param name="distanceSquared">The unfaced radius squared.</param>
-    /// <param name="edge">The reader's angular bound.</param><returns>The validated exact threshold declaration.</returns>
-    private static SceneBillboard WithThresholds(double? cosine, double? distanceSquared = null, double? edge = null) =>
-        new(SceneBillboardAim.CameraPosition, null, true, Vector3.Zero, Vector3.Zero, null,
+    /// <param name="cosine">The plane-fallback cosine.</param>
+    /// <param name="distanceSquared">The unfaced radius squared.</param>
+    /// <param name="edge">The reader's angular bound.</param>
+    /// <returns>The validated exact threshold declaration.</returns>
+    private static SceneBillboard WithThresholds(double? cosine, double? distanceSquared = null, double? edge = null)
+    {
+        return new SceneBillboard(SceneBillboardAim.CameraPosition, null, true, Vector3.Zero, Vector3.Zero, null,
             Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.NodeUp, null,
             planeFallbackCosine: cosine, unfacedDistanceSquared: distanceSquared, planeFallbackEdge: edge);
+    }
 
     /// <summary>Supplies the exact existing normalized legacy convention without a basis conversion.</summary>
     /// <returns>A right-handed Y-up, Z-front coordinate declaration.</returns>
-    private static SceneSourceBasis Basis() => new(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded);
+    private static SceneSourceBasis Basis()
+    {
+        return new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded);
+    }
 }

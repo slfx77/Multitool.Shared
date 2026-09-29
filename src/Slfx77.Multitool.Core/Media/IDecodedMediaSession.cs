@@ -1,8 +1,10 @@
 namespace Slfx77.Multitool.Core.Media;
 
 /// <summary>Owns serialized decoding, selected tracks and bounded retained samples for native playback.</summary>
-/// <remarks>Callers dispose every returned sample. Disposal cancels and drains reads, seeks and outstanding
-/// samples before releasing the decoder. Newer seeks invalidate samples from every older generation.</remarks>
+/// <remarks>
+///     Callers dispose every returned sample. Disposal cancels and drains reads, seeks and outstanding
+///     samples before releasing the decoder. Newer seeks invalidate samples from every older generation.
+/// </remarks>
 public interface IDecodedMediaSession : IAsyncDisposable
 {
     /// <summary>The immutable source and track description.</summary>
@@ -29,5 +31,6 @@ public interface IDecodedMediaSession : IAsyncDisposable
     /// <param name="request">Requested tracks and timestamp.</param>
     /// <param name="cancellationToken">Cancels repositioning.</param>
     /// <returns>The decoder's actual aligned position and successful generation.</returns>
-    ValueTask<DecodedMediaSeekResult> SeekAsync(DecodedMediaSeekRequest request, CancellationToken cancellationToken = default);
+    ValueTask<DecodedMediaSeekResult> SeekAsync(DecodedMediaSeekRequest request,
+        CancellationToken cancellationToken = default);
 }

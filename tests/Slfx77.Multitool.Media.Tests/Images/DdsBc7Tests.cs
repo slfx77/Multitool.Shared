@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Images;
 using Xunit;
@@ -18,7 +19,8 @@ public sealed class DdsBc7Tests
     {
         var header = Bc7TestInputs.Header(3, 2, format: format);
         var info = DdsImageDecoder.InspectHeader(header, TestContext.Current.CancellationToken);
-        Assert.Equal((3, 2, 148, 16, 16), (info.Width, info.Height, info.EncodedOffset, info.EncodedLength, info.RowPitch));
+        Assert.Equal((3, 2, 148, 16, 16),
+            (info.Width, info.Height, info.EncodedOffset, info.EncodedLength, info.RowPitch));
         Assert.Equal("BC7", info.Compression);
         Assert.Equal("RGBA", info.StoredChannels);
         Assert.Equal(colorSpace, info.ColorSpace);
@@ -135,7 +137,8 @@ public sealed class DdsBc7Tests
         var header = Bc7TestInputs.Header(4, 4);
         using var stream = new DdsMipReadStream(164, (0, header));
 
-        Assert.Throws<InvalidDataException>(() => DdsImageDecoder.Decode(stream, 63, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsImageDecoder.Decode(stream, 63, TestContext.Current.CancellationToken));
 
         Assert.Equal(0, stream.Position);
         Assert.False(stream.Disposed);
@@ -152,7 +155,8 @@ public sealed class DdsBc7Tests
     {
         var header = Bc7TestInputs.Header(4, 4, format: format);
         byte[] content = [.. header, .. new byte[16]];
-        Assert.Throws<NotSupportedException>(() => DdsImageDecoder.InspectHeader(header, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            DdsImageDecoder.InspectHeader(header, TestContext.Current.CancellationToken));
         Assert.Throws<NotSupportedException>(() => DdsImageDecoder.Decode(content,
             cancellationToken: TestContext.Current.CancellationToken));
     }

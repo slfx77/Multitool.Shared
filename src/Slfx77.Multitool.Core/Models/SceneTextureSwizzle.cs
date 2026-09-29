@@ -3,8 +3,10 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains independent component selectors for a texture layer's RGBA input.</summary>
-/// <remarks>For example, repeating Red and repeating Alpha are distinct declarations even for a scalar mask.
-/// No role-based channel choice, inversion, color conversion, or normalization is performed.</remarks>
+/// <remarks>
+///     For example, repeating Red and repeating Alpha are distinct declarations even for a scalar mask.
+///     No role-based channel choice, inversion, color conversion, or normalization is performed.
+/// </remarks>
 public sealed record SceneTextureSwizzle
 {
     /// <summary>Creates an explicit selection for each component of the texture layer input.</summary>
@@ -58,14 +60,17 @@ public sealed record SceneTextureSwizzle
     /// <param name="channel">The validated stored channel or constant selector.</param>
     /// <returns>The selected sample component, zero, or one.</returns>
     /// <exception cref="InvalidDataException">The selector is undefined.</exception>
-    private static float Select(Vector4 sampledTexture, SceneTextureChannel channel) => channel switch
+    private static float Select(Vector4 sampledTexture, SceneTextureChannel channel)
     {
-        SceneTextureChannel.Red => sampledTexture.X,
-        SceneTextureChannel.Green => sampledTexture.Y,
-        SceneTextureChannel.Blue => sampledTexture.Z,
-        SceneTextureChannel.Alpha => sampledTexture.W,
-        SceneTextureChannel.Zero => 0,
-        SceneTextureChannel.One => 1,
-        _ => throw new InvalidDataException("The texture channel selector is undefined.")
-    };
+        return channel switch
+        {
+            SceneTextureChannel.Red => sampledTexture.X,
+            SceneTextureChannel.Green => sampledTexture.Y,
+            SceneTextureChannel.Blue => sampledTexture.Z,
+            SceneTextureChannel.Alpha => sampledTexture.W,
+            SceneTextureChannel.Zero => 0,
+            SceneTextureChannel.One => 1,
+            _ => throw new InvalidDataException("The texture channel selector is undefined.")
+        };
+    }
 }

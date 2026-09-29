@@ -88,7 +88,8 @@ public sealed class Bc1BlockInspectorTests
     {
         var block = Block(0, 1, 3u << (texel * 2));
 
-        Assert.Equal(expected, Bc1BlockInspector.UsesTransparency(block, width, height, TestContext.Current.CancellationToken));
+        Assert.Equal(expected,
+            Bc1BlockInspector.UsesTransparency(block, width, height, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Stored block stride and row-major placement correctly reach later blocks and partial final rows.</summary>
@@ -107,13 +108,15 @@ public sealed class Bc1BlockInspectorTests
     [InlineData(5, 5, 3, 0, true)]
     [InlineData(5, 5, 3, 1, false)]
     [InlineData(5, 5, 3, 4, false)]
-    public void FindsLaterBlocksAndHonorsTheirImageCoordinates(int width, int height, int blockIndex, int texel, bool expected)
+    public void FindsLaterBlocksAndHonorsTheirImageCoordinates(int width, int height, int blockIndex, int texel,
+        bool expected)
     {
-        var blockCount = ((width + 3) / 4) * ((height + 3) / 4);
+        var blockCount = (width + 3) / 4 * ((height + 3) / 4);
         var source = new byte[blockCount * 8];
         Block(0, 1, 3u << (texel * 2)).CopyTo(source, blockIndex * 8);
 
-        Assert.Equal(expected, Bc1BlockInspector.UsesTransparency(source, width, height, TestContext.Current.CancellationToken));
+        Assert.Equal(expected,
+            Bc1BlockInspector.UsesTransparency(source, width, height, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Required extent validation completes before a transparent prefix can cause an early successful return.</summary>
@@ -173,11 +176,16 @@ public sealed class Bc1BlockInspectorTests
         cancellation.Cancel();
         var source = Block(0, 1, uint.MaxValue);
 
-        Assert.Throws<OperationCanceledException>(() => Bc1BlockInspector.UsesTransparency(source, 4, 4, cancellation.Token));
-        Assert.Throws<OperationCanceledException>(() => Bc1BlockInspector.UsesTransparency([], 0, 0, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            Bc1BlockInspector.UsesTransparency(source, 4, 4, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            Bc1BlockInspector.UsesTransparency([], 0, 0, cancellation.Token));
     }
 
-    /// <summary>Selected numerical blocks agree with existing standard BC1 alpha behavior while inspection itself never decodes pixels.</summary>
+    /// <summary>
+    ///     Selected numerical blocks agree with existing standard BC1 alpha behavior while inspection itself never
+    ///     decodes pixels.
+    /// </summary>
     /// <param name="width">The bounded fixture width within one stored block.</param>
     /// <param name="height">The bounded fixture height within one stored block.</param>
     /// <param name="selectors">The literal stored selector word.</param>

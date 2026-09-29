@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 
 namespace Slfx77.Multitool.Core.Models;
@@ -7,7 +8,8 @@ namespace Slfx77.Multitool.Core.Models;
 internal static class ScenePositionDeformation
 {
     /// <summary>Adds ordered relative target deltas to the original vertex before any skin or world transformation.</summary>
-    /// <param name="primitive">Immutable source primitive.</param><param name="vertex">Exact source vertex index.</param>
+    /// <param name="primitive">Immutable source primitive.</param>
+    /// <param name="vertex">Exact source vertex index.</param>
     /// <param name="weights">This node instance's complete target weights.</param>
     /// <param name="cancellationToken">Cancellation checked during large target domains.</param>
     /// <returns>The finite morphed local position.</returns>
@@ -25,14 +27,17 @@ internal static class ScenePositionDeformation
             y += (double)weights[target] * delta.Y;
             z += (double)weights[target] * delta.Z;
         }
+
         var result = new Vector3((float)x, (float)y, (float)z);
-        if (!SceneValidation.IsFinite(result)) throw new ArithmeticException("Morph deformation produced a non-finite position.");
+        if (!SceneValidation.IsFinite(result))
+            throw new ArithmeticException("Morph deformation produced a non-finite position.");
         return result;
     }
 
     /// <summary>Accumulates every linear influence without normalizing weights or applying the mesh node transform again.</summary>
     /// <param name="position">Morphed position in the source primitive's domain.</param>
-    /// <param name="influences">Unmodified source slots and weights.</param><param name="vertex">Exact source vertex index.</param>
+    /// <param name="influences">Unmodified source slots and weights.</param>
+    /// <param name="vertex">Exact source vertex index.</param>
     /// <param name="palette">Inverse-bind times joint-world matrices for this instance's skin.</param>
     /// <param name="cancellationToken">Cancellation checked during the complete influence vector.</param>
     /// <returns>The weighted world position; the caller checks finite representability.</returns>
@@ -47,10 +52,14 @@ internal static class ScenePositionDeformation
             var weight = influences.Weights[offset + slot];
             if (weight == 0) continue;
             var matrix = palette[influences.JointIndices[offset + slot]];
-            x += weight * ((double)position.X * matrix.M11 + (double)position.Y * matrix.M21 + (double)position.Z * matrix.M31 + matrix.M41);
-            y += weight * ((double)position.X * matrix.M12 + (double)position.Y * matrix.M22 + (double)position.Z * matrix.M32 + matrix.M42);
-            z += weight * ((double)position.X * matrix.M13 + (double)position.Y * matrix.M23 + (double)position.Z * matrix.M33 + matrix.M43);
+            x += weight * ((double)position.X * matrix.M11 + (double)position.Y * matrix.M21 +
+                           (double)position.Z * matrix.M31 + matrix.M41);
+            y += weight * ((double)position.X * matrix.M12 + (double)position.Y * matrix.M22 +
+                           (double)position.Z * matrix.M32 + matrix.M42);
+            z += weight * ((double)position.X * matrix.M13 + (double)position.Y * matrix.M23 +
+                           (double)position.Z * matrix.M33 + matrix.M43);
         }
+
         return new Vector3((float)x, (float)y, (float)z);
     }
 }

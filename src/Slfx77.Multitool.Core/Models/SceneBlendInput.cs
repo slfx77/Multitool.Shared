@@ -1,8 +1,10 @@
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Selects the component expression used by an affine blend factor.</summary>
-/// <remarks>Colors retain their supplied numeric domain. This vocabulary does not apply gamma conversion,
-/// premultiplication, fixed-point quantization, or an implicit clamp.</remarks>
+/// <remarks>
+///     Colors retain their supplied numeric domain. This vocabulary does not apply gamma conversion,
+///     premultiplication, fixed-point quantization, or an implicit clamp.
+/// </remarks>
 public enum SceneBlendInput
 {
     /// <summary>Zero in every component, leaving only the factor's constant.</summary>

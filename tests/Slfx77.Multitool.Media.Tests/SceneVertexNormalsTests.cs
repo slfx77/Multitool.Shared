@@ -13,9 +13,14 @@ public sealed class SceneVertexNormalsTests
     [Fact]
     public void ZeroNormalUsesItsIncidentTriangle()
     {
-        SceneVertex[] vertices = [Vertex(Vector3.Zero, Vector3.Zero), Vertex(Vector3.UnitX, Vector3.UnitZ), Vertex(Vector3.UnitY, Vector3.UnitZ)];
+        SceneVertex[] vertices =
+        [
+            Vertex(Vector3.Zero, Vector3.Zero), Vertex(Vector3.UnitX, Vector3.UnitZ),
+            Vertex(Vector3.UnitY, Vector3.UnitZ)
+        ];
         var original = vertices.ToArray();
-        Assert.Equal(1, SceneVertexNormals.NormalizeAndRepair(vertices, [0, 1, 2], TestContext.Current.CancellationToken));
+        Assert.Equal(1,
+            SceneVertexNormals.NormalizeAndRepair(vertices, [0, 1, 2], TestContext.Current.CancellationToken));
         Assert.Equal(Vector3.UnitZ, vertices[0].Normal);
         Assert.Equal(original[1], vertices[1]);
         Assert.Equal(original[2], vertices[2]);
@@ -29,9 +34,11 @@ public sealed class SceneVertexNormalsTests
         SceneVertex[] vertices =
         [
             Vertex(Vector3.Zero, Vector3.Zero), Vertex(new Vector3(2, 0, 0), Vector3.UnitZ),
-            Vertex(new Vector3(0, 2, 0), Vector3.UnitZ), Vertex(Vector3.UnitZ, Vector3.UnitY), Vertex(Vector3.UnitX, Vector3.UnitY)
+            Vertex(new Vector3(0, 2, 0), Vector3.UnitZ), Vertex(Vector3.UnitZ, Vector3.UnitY),
+            Vertex(Vector3.UnitX, Vector3.UnitY)
         ];
-        Assert.Equal(1, SceneVertexNormals.NormalizeAndRepair(vertices, [0, 1, 2, 0, 3, 4], TestContext.Current.CancellationToken));
+        Assert.Equal(1,
+            SceneVertexNormals.NormalizeAndRepair(vertices, [0, 1, 2, 0, 3, 4], TestContext.Current.CancellationToken));
         Near(Vector3.Normalize(new Vector3(0, 1, 4)), vertices[0].Normal);
     }
 
@@ -41,10 +48,13 @@ public sealed class SceneVertexNormalsTests
     {
         SceneVertex[] vertices =
         [
-            Vertex(Vector3.Zero, Vector3.Zero), Vertex(Vector3.UnitX, Vector3.UnitZ), Vertex(Vector3.UnitY, Vector3.UnitZ),
-            Vertex(Vector3.Zero, Vector3.Zero), Vertex(Vector3.UnitZ, Vector3.UnitY), Vertex(Vector3.UnitX, Vector3.UnitY)
+            Vertex(Vector3.Zero, Vector3.Zero), Vertex(Vector3.UnitX, Vector3.UnitZ),
+            Vertex(Vector3.UnitY, Vector3.UnitZ),
+            Vertex(Vector3.Zero, Vector3.Zero), Vertex(Vector3.UnitZ, Vector3.UnitY),
+            Vertex(Vector3.UnitX, Vector3.UnitY)
         ];
-        Assert.Equal(2, SceneVertexNormals.NormalizeAndRepair(vertices, [0, 1, 2, 3, 4, 5], TestContext.Current.CancellationToken));
+        Assert.Equal(2,
+            SceneVertexNormals.NormalizeAndRepair(vertices, [0, 1, 2, 3, 4, 5], TestContext.Current.CancellationToken));
         Assert.Equal(Vector3.UnitZ, vertices[0].Normal);
         Assert.Equal(Vector3.UnitY, vertices[3].Normal);
         Assert.Equal(vertices[0].Position, vertices[3].Position);
@@ -61,11 +71,15 @@ public sealed class SceneVertexNormalsTests
             Vertex(Vector3.UnitY, -Vector3.UnitZ)
         ];
         var before = Bytes(vertices);
-        Assert.Equal(0, SceneVertexNormals.NormalizeAndRepair(vertices, [0, 1, 2], TestContext.Current.CancellationToken));
+        Assert.Equal(0,
+            SceneVertexNormals.NormalizeAndRepair(vertices, [0, 1, 2], TestContext.Current.CancellationToken));
         Assert.Equal(before, Bytes(vertices));
     }
 
-    /// <summary>Finite very large and very small nonzero directions are normalized without treating squared-length overflow or underflow as missing art.</summary>
+    /// <summary>
+    ///     Finite very large and very small nonzero directions are normalized without treating squared-length overflow or
+    ///     underflow as missing art.
+    /// </summary>
     /// <param name="magnitude">The common finite component magnitude.</param>
     [Theory]
     [InlineData(float.MaxValue)]
@@ -79,7 +93,10 @@ public sealed class SceneVertexNormalsTests
         Near(Vector3.Normalize(new Vector3(1, 1, -1)), vertices[0].Normal);
     }
 
-    /// <summary>Double subtraction and area calculations preserve triangles whose Float32 differences overflow or whose products underflow.</summary>
+    /// <summary>
+    ///     Double subtraction and area calculations preserve triangles whose Float32 differences overflow or whose
+    ///     products underflow.
+    /// </summary>
     /// <param name="huge">Whether the fixture spans both signs of the maximum finite coordinate or one minimum subnormal step.</param>
     [Theory]
     [InlineData(false)]
@@ -94,7 +111,8 @@ public sealed class SceneVertexNormalsTests
             Vertex(new Vector3(magnitude, minimum, 0), Vector3.Zero),
             Vertex(new Vector3(minimum, magnitude, 0), Vector3.Zero)
         ];
-        Assert.Equal(3, SceneVertexNormals.NormalizeAndRepair(vertices, [0, 1, 2], TestContext.Current.CancellationToken));
+        Assert.Equal(3,
+            SceneVertexNormals.NormalizeAndRepair(vertices, [0, 1, 2], TestContext.Current.CancellationToken));
         Assert.All(vertices, vertex => Assert.Equal(Vector3.UnitZ, vertex.Normal));
     }
 
@@ -106,7 +124,11 @@ public sealed class SceneVertexNormalsTests
     [InlineData("unreferenced")]
     public void UnresolvedZeroNormalsDoNotInventADirection(string kind)
     {
-        SceneVertex[] vertices = [Vertex(Vector3.Zero, Vector3.Zero), Vertex(Vector3.UnitX, 2 * Vector3.UnitZ), Vertex(Vector3.UnitY, Vector3.UnitZ)];
+        SceneVertex[] vertices =
+        [
+            Vertex(Vector3.Zero, Vector3.Zero), Vertex(Vector3.UnitX, 2 * Vector3.UnitZ),
+            Vertex(Vector3.UnitY, Vector3.UnitZ)
+        ];
         int[] indices = kind switch
         {
             "opposing" => [0, 1, 2, 0, 2, 1],
@@ -114,7 +136,8 @@ public sealed class SceneVertexNormalsTests
             _ => []
         };
         var before = Bytes(vertices);
-        Assert.Throws<InvalidDataException>(() => SceneVertexNormals.NormalizeAndRepair(vertices, indices, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneVertexNormals.NormalizeAndRepair(vertices, indices, TestContext.Current.CancellationToken));
         Assert.Equal(before, Bytes(vertices));
     }
 
@@ -126,7 +149,11 @@ public sealed class SceneVertexNormalsTests
     [InlineData("outside")]
     public void InvalidIndicesDoNotPartiallyNormalizeVertices(string kind)
     {
-        SceneVertex[] vertices = [Vertex(Vector3.Zero, 2 * Vector3.UnitZ), Vertex(Vector3.UnitX, Vector3.UnitZ), Vertex(Vector3.UnitY, Vector3.UnitZ)];
+        SceneVertex[] vertices =
+        [
+            Vertex(Vector3.Zero, 2 * Vector3.UnitZ), Vertex(Vector3.UnitX, Vector3.UnitZ),
+            Vertex(Vector3.UnitY, Vector3.UnitZ)
+        ];
         int[] indices = kind switch
         {
             "incomplete" => [0, 1],
@@ -134,7 +161,8 @@ public sealed class SceneVertexNormalsTests
             _ => [0, 1, 3]
         };
         var before = Bytes(vertices);
-        Assert.Throws<InvalidDataException>(() => SceneVertexNormals.NormalizeAndRepair(vertices, indices, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneVertexNormals.NormalizeAndRepair(vertices, indices, TestContext.Current.CancellationToken));
         Assert.Equal(before, Bytes(vertices));
     }
 
@@ -148,10 +176,13 @@ public sealed class SceneVertexNormalsTests
     [InlineData(true, float.NegativeInfinity)]
     public void NonfiniteInputsFailBeforePublication(bool position, float value)
     {
-        var bad = position ? Vertex(new Vector3(value, 0, 0), Vector3.UnitZ) : Vertex(Vector3.Zero, new Vector3(0, value, 0));
+        var bad = position
+            ? Vertex(new Vector3(value, 0, 0), Vector3.UnitZ)
+            : Vertex(Vector3.Zero, new Vector3(0, value, 0));
         SceneVertex[] vertices = [Vertex(Vector3.Zero, 2 * Vector3.UnitZ), bad];
         var before = Bytes(vertices);
-        Assert.Throws<InvalidDataException>(() => SceneVertexNormals.NormalizeAndRepair(vertices, [], TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneVertexNormals.NormalizeAndRepair(vertices, [], TestContext.Current.CancellationToken));
         Assert.Equal(before, Bytes(vertices));
     }
 
@@ -159,25 +190,40 @@ public sealed class SceneVertexNormalsTests
     [Fact]
     public void CancellationDoesNotPublishChanges()
     {
-        SceneVertex[] vertices = [Vertex(Vector3.Zero, Vector3.Zero), Vertex(Vector3.UnitX, 2 * Vector3.UnitZ), Vertex(Vector3.UnitY, Vector3.UnitZ)];
+        SceneVertex[] vertices =
+        [
+            Vertex(Vector3.Zero, Vector3.Zero), Vertex(Vector3.UnitX, 2 * Vector3.UnitZ),
+            Vertex(Vector3.UnitY, Vector3.UnitZ)
+        ];
         var before = Bytes(vertices);
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        var error = Assert.Throws<OperationCanceledException>(() => SceneVertexNormals.NormalizeAndRepair(vertices, [0, 1, 2], cancellation.Token));
+        var error = Assert.Throws<OperationCanceledException>(() =>
+            SceneVertexNormals.NormalizeAndRepair(vertices, [0, 1, 2], cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Equal(before, Bytes(vertices));
     }
 
     /// <summary>Creates a source vertex whose non-normal fields detect unintended replacement or clearing.</summary>
-    /// <param name="position">The source coordinate.</param><param name="normal">The source direction.</param><returns>The prepared vertex.</returns>
-    private static SceneVertex Vertex(Vector3 position, Vector3 normal) => new(position, normal, new Vector4(.1f, .2f, .3f, .4f), new Vector2(.25f, .75f));
+    /// <param name="position">The source coordinate.</param>
+    /// <param name="normal">The source direction.</param>
+    /// <returns>The prepared vertex.</returns>
+    private static SceneVertex Vertex(Vector3 position, Vector3 normal)
+    {
+        return new SceneVertex(position, normal, new Vector4(.1f, .2f, .3f, .4f), new Vector2(.25f, .75f));
+    }
 
     /// <summary>Copies the complete source bytes to check signed-zero preservation and failure atomicity.</summary>
-    /// <param name="vertices">The source vertex array.</param><returns>The owned byte snapshot.</returns>
-    private static byte[] Bytes(SceneVertex[] vertices) => MemoryMarshal.AsBytes(vertices.AsSpan()).ToArray();
+    /// <param name="vertices">The source vertex array.</param>
+    /// <returns>The owned byte snapshot.</returns>
+    private static byte[] Bytes(SceneVertex[] vertices)
+    {
+        return MemoryMarshal.AsBytes(vertices.AsSpan()).ToArray();
+    }
 
     /// <summary>Checks both the expected direction and the exact tolerance required by Shared scene validation.</summary>
-    /// <param name="expected">The independently derived unit direction.</param><param name="actual">The prepared normal.</param>
+    /// <param name="expected">The independently derived unit direction.</param>
+    /// <param name="actual">The prepared normal.</param>
     private static void Near(Vector3 expected, Vector3 actual)
     {
         Assert.InRange(Vector3.Distance(expected, actual), 0, 0.000001f);

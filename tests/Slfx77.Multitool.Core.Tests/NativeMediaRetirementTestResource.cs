@@ -5,6 +5,7 @@ internal sealed class NativeMediaRetirementTestResource(Func<ValueTask>? release
 {
     /// <summary>The observed release attempts.</summary>
     internal int DisposeCalls { get; private set; }
+
     /// <summary>Records an actual release request before invoking the controlled stage.</summary>
     public ValueTask DisposeAsync()
     {

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Diagnostics;
 using System.Numerics;
 using System.Text;
@@ -12,18 +13,98 @@ using Xunit;
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
 /// <summary>Compares reopened Blender constraints with the ideal normalized billboard contract.</summary>
-/// <remarks>This qualifies saved native evaluation for the literal fixture; it is not a source-engine Float32 oracle,
-/// a general rendering certificate or evidence for degenerate camera and sheared-transform cases.</remarks>
+/// <remarks>
+///     This qualifies saved native evaluation for the literal fixture; it is not a source-engine Float32 oracle,
+///     a general rendering certificate or evidence for degenerate camera and sheared-transform cases.
+/// </remarks>
 public sealed class BlendTypedBillboardIntegrationTests
 {
-    /// <summary>Evaluates typed facing, declared fallbacks, changing handedness, animation and nesting without custom Python playback state.</summary>
-    /// <remarks>One synthetic package and two bounded background processes cover every observation. The second process
-    /// disables automatic script execution and never imports the importer, installs callbacks or registers driver functions.</remarks>
+    private const string ReadbackScript = """
+                                          import bpy
+                                          import json
+                                          import math
+                                          import sys
+                                          from mathutils import Matrix, Vector
+
+                                          blend_path, samples_path, receipt_path = sys.argv[sys.argv.index("--") + 1:]
+                                          original_namespace = set(bpy.app.driver_namespace)
+                                          bpy.ops.wm.open_mainfile(filepath=blend_path)
+                                          scene = bpy.context.scene
+                                          root = next(obj for obj in scene.objects if "mt_root_matrix" in obj)
+                                          target = scene.objects[scene["mt_billboard_target"]]
+                                          objects = sorted((obj for obj in scene.objects if obj.type == "MESH" and "mt_node_index" in obj
+                                                            and obj.get("mt_primitive_index") == 0), key=lambda obj: obj["mt_node_index"])
+                                          with open(samples_path, encoding="utf-8") as stream:
+                                              samples = json.load(stream)
+                                          result = {
+                                              "background": bpy.app.background,
+                                              "version": list(bpy.app.version),
+                                              "autoexec": bpy.context.preferences.filepaths.use_scripts_auto_execute,
+                                              "callbackCount": sum(len(getattr(bpy.app.handlers, name)) for name in
+                                                                   ("frame_change_pre", "frame_change_post", "depsgraph_update_pre", "depsgraph_update_post")),
+                                              "customDriverNamespace": sorted(set(bpy.app.driver_namespace) - original_namespace),
+                                              "constraintCount": sum(len(obj.constraints) for obj in scene.objects),
+                                              "allDriversSimpleAndValid": True,
+                                              "samples": []
+                                          }
+                                          for sample_index, sample in enumerate(samples):
+                                              # Set the target from the supplied normalized camera, not from a view inferred by Blender.
+                                              # Euler assignment avoids matrix_world's intermediate quaternion decomposition near a gimbal set.
+                                              right = Vector(sample["right"])
+                                              up = Vector(sample["up"])
+                                              front = -Vector(sample["forward"])
+                                              basis = Matrix((right, up, front)).transposed()
+                                              target.location = root.matrix_world @ Vector(sample["position"])
+                                              target.rotation_mode = "XYZ"
+                                              target.rotation_euler = (root.matrix_world.to_3x3().normalized() @ basis).to_euler("XYZ")
+                                              target.scale = (1, 1, 1)
+                                              frame = sample["seconds"] * 32
+                                              scene.frame_set(math.floor(frame), subframe=frame - math.floor(frame))
+                                              graph = bpy.context.evaluated_depsgraph_get()
+                                              graph.update()
+                                              document_from_world = root.evaluated_get(graph).matrix_world.inverted()
+                                              for obj in objects:
+                                                  node = obj["mt_node_index"]
+                                                  evaluated = obj.evaluated_get(graph)
+                                                  matrix = document_from_world @ evaluated.matrix_world
+                                                  mesh = evaluated.to_mesh()
+                                                  try:
+                                                      vertices = [list(matrix @ vertex.co) for vertex in mesh.vertices]
+                                                  finally:
+                                                      evaluated.to_mesh_clear()
+                                                  determinant = matrix.to_3x3().determinant()
+                                                  result["samples"].append({
+                                                      "sample": sample_index, "node": node,
+                                                      "matrix": [float(value) for row in matrix.transposed() for value in row],
+                                                      "determinantSign": 1 if determinant > 0 else -1 if determinant < 0 else 0,
+                                                      "vertices": vertices
+                                                  })
+                                              for obj in scene.objects:
+                                                  if obj.animation_data is not None:
+                                                      for channel in obj.animation_data.drivers:
+                                                          driver = channel.driver
+                                                          result["allDriversSimpleAndValid"] &= bool(driver.is_simple_expression and driver.is_valid)
+                                          payload = json.dumps(result, separators=(",", ":"), allow_nan=False)
+                                          assert len(payload.encode("utf-8")) <= 131072, "Readback exceeded its bounded receipt"
+                                          with open(receipt_path, "w", encoding="utf-8") as stream:
+                                              stream.write(payload)
+                                          """;
+
+    /// <summary>
+    ///     Evaluates typed facing, declared fallbacks, changing handedness, animation and nesting without custom Python
+    ///     playback state.
+    /// </summary>
+    /// <remarks>
+    ///     One synthetic package and two bounded background processes cover every observation. The second process
+    ///     disables automatic script execution and never imports the importer, installs callbacks or registers driver
+    ///     functions.
+    /// </remarks>
     [Fact(Explicit = true)]
     public async Task ReopenedNativeConstraintsFollowTypedFacingAcrossCameraChangesAndReseeks()
     {
         var executable = Environment.GetEnvironmentVariable("MULTITOOL_BLENDER_PATH");
-        Assert.SkipWhen(string.IsNullOrWhiteSpace(executable), "Set MULTITOOL_BLENDER_PATH to run actual headless Blender 5.1 integration.");
+        Assert.SkipWhen(string.IsNullOrWhiteSpace(executable),
+            "Set MULTITOOL_BLENDER_PATH to run actual headless Blender 5.1 integration.");
         Assert.NotNull(executable);
         Assert.True(Path.IsPathFullyQualified(executable) && File.Exists(executable));
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
@@ -56,10 +137,13 @@ public sealed class BlendTypedBillboardIntegrationTests
             UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true
         };
-        foreach (var argument in new[] { "--background", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
-                     "--python", scriptPath, "--", blendPath, samplesPath, receiptPath })
+        foreach (var argument in new[]
+                 {
+                     "--background", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
+                     "--python", scriptPath, "--", blendPath, samplesPath, receiptPath
+                 })
             start.ArgumentList.Add(argument);
-        var limits = new MediaProcessOptions(maximumStandardOutputBytes: 64 * 1024, diagnosticName: "Blender typed billboard readback")
+        var limits = new MediaProcessOptions(64 * 1024, diagnosticName: "Blender typed billboard readback")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
         };
@@ -77,75 +161,121 @@ public sealed class BlendTypedBillboardIntegrationTests
     {
         var plane = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
             front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.NodeUp);
-        var lockedNode = new SceneBillboard(SceneBillboardAim.CameraPosition, Vector3.UnitY, false, Vector3.Zero, Vector3.Zero,
+        var lockedNode = new SceneBillboard(SceneBillboardAim.CameraPosition, Vector3.UnitY, false, Vector3.Zero,
+            Vector3.Zero,
             null, Vector3.UnitZ, Vector3.UnitY, null, SceneBillboardAxisFrame.Node);
-        var swung = new SceneBillboard(SceneBillboardAim.CameraPosition, null, true, new(.25f, -.3f, .1f), new(.2f, .1f, -.15f),
+        var swung = new SceneBillboard(SceneBillboardAim.CameraPosition, null, true, new Vector3(.25f, -.3f, .1f),
+            new Vector3(.2f, .1f, -.15f),
             front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.CameraSwung);
         var lockedDocument = new SceneBillboard(SceneBillboardAim.CameraPosition, Vector3.UnitY, true,
-            new(-.2f, .15f, .1f), new(.15f, -.2f, .25f), null, Vector3.UnitZ, Vector3.UnitY, null,
-            SceneBillboardAxisFrame.Document, reflection: Vector3.UnitX);
-        var nested = new SceneBillboard(SceneBillboardAim.CameraPosition, null, true, new(.1f, .2f, 0), new(.1f, -.1f, .2f),
+            new Vector3(-.2f, .15f, .1f), new Vector3(.15f, -.2f, .25f), null, Vector3.UnitZ, Vector3.UnitY, null,
+            SceneBillboardAxisFrame.Document, Vector3.UnitX);
+        var nested = new SceneBillboard(SceneBillboardAim.CameraPosition, null, true, new Vector3(.1f, .2f, 0),
+            new Vector3(.1f, -.1f, .2f),
             front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.CameraSwung);
-        var fallback = new SceneBillboard(SceneBillboardAim.CameraPosition, null, true, new(.4f, -.3f, .2f), new(.75f, .5f, -.25f),
-            null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.CameraSwung, null, reflection: Vector3.UnitX,
-            planeFallbackCosine: .9, unfacedDistanceSquared: 4);
+        var fallback = new SceneBillboard(SceneBillboardAim.CameraPosition, null, true, new Vector3(.4f, -.3f, .2f),
+            new Vector3(.75f, .5f, -.25f),
+            null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.CameraSwung, null, Vector3.UnitX,
+            .9, 4);
         SceneNode[] nodes =
         [
-            new("animated parent", new SceneTrs(new(2, -1, .5f), Quaternion.CreateFromAxisAngle(Vector3.UnitY, .2f), new(1.25f)), [1, 2, 3]),
-            new("plane node-up", new SceneTrs(new(-4, 0, 0), Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .15f), new(1.5f)), [5], meshIndex: 0)
+            new("animated parent",
+                new SceneTrs(new Vector3(2, -1, .5f), Quaternion.CreateFromAxisAngle(Vector3.UnitY, .2f),
+                    new Vector3(1.25f)), [1, 2, 3]),
+            new("plane node-up",
+                    new SceneTrs(new Vector3(-4, 0, 0), Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .15f),
+                        new Vector3(1.5f)), [5], 0)
                 { Billboard = plane },
-            new("node lock", new SceneTrs(Vector3.Zero, Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .3f), new(.8f, 1.1f, 1.4f)), meshIndex: 0)
+            new("node lock",
+                    new SceneTrs(Vector3.Zero, Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .3f),
+                        new Vector3(.8f, 1.1f, 1.4f)), meshIndex: 0)
                 { Billboard = lockedNode },
-            new("swung", new SceneTrs(new(4, 0, 0), Quaternion.CreateFromAxisAngle(Vector3.UnitZ, -.4f), new(.7f, 1.3f, 1)), meshIndex: 0)
+            new("swung",
+                    new SceneTrs(new Vector3(4, 0, 0), Quaternion.CreateFromAxisAngle(Vector3.UnitZ, -.4f),
+                        new Vector3(.7f, 1.3f, 1)), meshIndex: 0)
                 { Billboard = swung },
-            new("document lock reflected", new SceneTrs(new(0, 4, 1), Quaternion.CreateFromAxisAngle(Vector3.UnitY, .1f), new(1.1f, .8f, 1.4f)), meshIndex: 0)
+            new("document lock reflected",
+                    new SceneTrs(new Vector3(0, 4, 1), Quaternion.CreateFromAxisAngle(Vector3.UnitY, .1f),
+                        new Vector3(1.1f, .8f, 1.4f)), meshIndex: 0)
                 { Billboard = lockedDocument },
-            new("nested swung", new SceneTrs(new(.5f, .2f, 2), Quaternion.Identity, new(.6f)), meshIndex: 0)
+            new("nested swung", new SceneTrs(new Vector3(.5f, .2f, 2), Quaternion.Identity, new Vector3(.6f)),
+                    meshIndex: 0)
                 { Billboard = nested },
-            new("cone and near-ball", new SceneTrs(new(0, -4, 0), Quaternion.CreateFromAxisAngle(Vector3.UnitY, .35f), new(1.2f, .8f, 1.1f)), meshIndex: 0)
+            new("cone and near-ball",
+                    new SceneTrs(new Vector3(0, -4, 0), Quaternion.CreateFromAxisAngle(Vector3.UnitY, .35f),
+                        new Vector3(1.2f, .8f, 1.1f)), meshIndex: 0)
                 { Billboard = fallback },
-            new("changing node handedness", new SceneTrs(new(-5, 4, 1), Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .2f), new(-.9f, 1.1f, 1.4f)), meshIndex: 0)
+            new("changing node handedness",
+                    new SceneTrs(new Vector3(-5, 4, 1), Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .2f),
+                        new Vector3(-.9f, 1.1f, 1.4f)), meshIndex: 0)
                 { Billboard = lockedNode },
-            Additional("plane camera", new(-8, 3, 0), SceneBillboardAim.CameraPlane, true, SceneBillboardRoll.Camera),
-            Additional("plane fixed up", new(-8, 0, 0), SceneBillboardAim.CameraPlane, true, SceneBillboardRoll.FixedUp,
+            Additional("plane camera", new Vector3(-8, 3, 0), SceneBillboardAim.CameraPlane, true,
+                SceneBillboardRoll.Camera),
+            Additional("plane fixed up", new Vector3(-8, 0, 0), SceneBillboardAim.CameraPlane, true,
+                SceneBillboardRoll.FixedUp,
                 -Vector3.UnitX, Vector3.UnitY),
-            Additional("position fixed up", new(-8, -3, 0), SceneBillboardAim.CameraPosition, true, SceneBillboardRoll.FixedUp),
-            Additional("plane minimum arc", new(-12, 3, 0), SceneBillboardAim.CameraPlane, false, null),
-            Additional("position minimum arc", new(-12, 0, 0), SceneBillboardAim.CameraPosition, false, null),
-            Additional("position node up", new(-12, -3, 0), SceneBillboardAim.CameraPosition, true, SceneBillboardRoll.NodeUp)
+            Additional("position fixed up", new Vector3(-8, -3, 0), SceneBillboardAim.CameraPosition, true,
+                SceneBillboardRoll.FixedUp),
+            Additional("plane minimum arc", new Vector3(-12, 3, 0), SceneBillboardAim.CameraPlane, false, null),
+            Additional("position minimum arc", new Vector3(-12, 0, 0), SceneBillboardAim.CameraPosition, false, null),
+            Additional("position node up", new Vector3(-12, -3, 0), SceneBillboardAim.CameraPosition, true,
+                SceneBillboardRoll.NodeUp)
         ];
         var primitive = new ScenePrimitive("triangle",
         [
-            new(new(-.7f, -.4f, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero),
-            new(new(.8f, -.2f, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-            new(new(.1f, .9f, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+            new SceneVertex(new Vector3(-.7f, -.4f, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(new Vector3(.8f, -.2f, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new SceneVertex(new Vector3(.1f, .9f, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         ], [0, 1, 2]);
-        return new ModelDocument("fixture", "typed native billboards", [new SceneDefinition("scene", [0, 4, 6, 7, 8, 9, 10, 11, 12, 13])], nodes,
+        return new ModelDocument("fixture", "typed native billboards",
+            [new SceneDefinition("scene", [0, 4, 6, 7, 8, 9, 10, 11, 12, 13])], nodes,
             [new SceneMesh("asymmetric triangle", [primitive])], animations:
-            [new SceneAnimation("independent source rotations", [], durationSeconds: 1, transformTracks:
-                [new SceneTransformTrack(7, SceneTransformProperty.Scale, [0, .5f, 1],
-                    [-.9f, 1.1f, 1.4f, .9f, 1.1f, 1.4f, -.9f, 1.1f, 1.4f], SceneInterpolation.Step)], eulerRotationTracks:
-                [Rotation(0, true, .2f, .65f), Rotation(1, false, .15f, .6f),
-                    Rotation(2, false, .3f, .8f), Rotation(4, true, .1f, .7f), Rotation(7, false, .2f, .65f)])],
+            [
+                new SceneAnimation("independent source rotations", [], durationSeconds: 1, transformTracks:
+                    [
+                        new SceneTransformTrack(7, SceneTransformProperty.Scale, [0, .5f, 1],
+                            [-.9f, 1.1f, 1.4f, .9f, 1.1f, 1.4f, -.9f, 1.1f, 1.4f], SceneInterpolation.Step)
+                    ], eulerRotationTracks:
+                    [
+                        Rotation(0, true, .2f, .65f), Rotation(1, false, .15f, .6f),
+                        Rotation(2, false, .3f, .8f), Rotation(4, true, .1f, .7f), Rotation(7, false, .2f, .65f)
+                    ])
+            ],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp);
     }
 
-    /// <summary>Places each remaining construction in the same saved-file fixture, with independent orthogonal scale and rotation.</summary>
-    /// <param name="name">Readable construction identity.</param><param name="position">Document-space placement.</param>
-    /// <param name="aim">Declared target direction.</param><param name="rigid">Whether roll is reconstructed.</param>
-    /// <param name="roll">Declared roll, absent for minimum arcs.</param><param name="front">Optional nondefault local front.</param>
-    /// <param name="up">Optional nondefault roll reference.</param><returns>The source node using the shared asymmetric triangle.</returns>
+    /// <summary>
+    ///     Places each remaining construction in the same saved-file fixture, with independent orthogonal scale and
+    ///     rotation.
+    /// </summary>
+    /// <param name="name">Readable construction identity.</param>
+    /// <param name="position">Document-space placement.</param>
+    /// <param name="aim">Declared target direction.</param>
+    /// <param name="rigid">Whether roll is reconstructed.</param>
+    /// <param name="roll">Declared roll, absent for minimum arcs.</param>
+    /// <param name="front">Optional nondefault local front.</param>
+    /// <param name="up">Optional nondefault roll reference.</param>
+    /// <returns>The source node using the shared asymmetric triangle.</returns>
     private static SceneNode Additional(string name, Vector3 position, SceneBillboardAim aim, bool rigid,
-        SceneBillboardRoll? roll, Vector3? front = null, Vector3? up = null) =>
-        new(name, new SceneTrs(position, Quaternion.CreateFromAxisAngle(Vector3.UnitY, .31f), new(.9f, 1.2f, 1.4f)), meshIndex: 0)
+        SceneBillboardRoll? roll, Vector3? front = null, Vector3? up = null)
+    {
+        return new SceneNode(name,
+            new SceneTrs(position, Quaternion.CreateFromAxisAngle(Vector3.UnitY, .31f), new Vector3(.9f, 1.2f, 1.4f)),
+            meshIndex: 0)
         {
-            Billboard = new(aim, null, rigid, Vector3.Zero, Vector3.Zero,
+            Billboard = new SceneBillboard(aim, null, rigid, Vector3.Zero, Vector3.Zero,
                 front: front ?? Vector3.UnitZ, up: up ?? Vector3.UnitY, roll: roll)
         };
+    }
 
-    /// <summary>Creates an exactly linear authored Euler rotation so quaternion curve approximation does not mask facing errors.</summary>
-    /// <param name="node">Original node identity.</param><param name="aroundY">True animates local Y; false animates local Z.</param>
-    /// <param name="start">Initial angle in radians.</param><param name="stop">Final angle in radians.</param>
+    /// <summary>
+    ///     Creates an exactly linear authored Euler rotation so quaternion curve approximation does not mask facing
+    ///     errors.
+    /// </summary>
+    /// <param name="node">Original node identity.</param>
+    /// <param name="aroundY">True animates local Y; false animates local Z.</param>
+    /// <param name="start">Initial angle in radians.</param>
+    /// <param name="stop">Final angle in radians.</param>
     /// <returns>The source rotation channel over one second.</returns>
     private static SceneEulerRotationTrack Rotation(int node, bool aroundY, float start, float stop)
     {
@@ -159,26 +289,34 @@ public sealed class BlendTypedBillboardIntegrationTests
     /// <returns>Fifteen observations, including repeated states and nonboundary cone/near-ball controls.</returns>
     private static (float Seconds, CameraFrame Camera)[] Samples()
     {
-        var a = Frame(new(12, -8, 11), new(-.3f, .5f, -1), Vector3.UnitY);
-        var b = Frame(new(-9, 7, 8), new(.4f, -.2f, -1), Vector3.UnitX);
-        var c = Frame(new(5, 12, 9), new(-.2f, -.4f, -1), new(.3f, 1, .2f));
+        var a = Frame(new Vector3(12, -8, 11), new Vector3(-.3f, .5f, -1), Vector3.UnitY);
+        var b = Frame(new Vector3(-9, 7, 8), new Vector3(.4f, -.2f, -1), Vector3.UnitX);
+        var c = Frame(new Vector3(5, 12, 9), new Vector3(-.2f, -.4f, -1), new Vector3(.3f, 1, .2f));
         var anchor = new Vector3(.75f, -3.5f, -.25f);
         var plane = Frame(anchor + new Vector3(1, 0, 10), -Vector3.UnitZ, Vector3.UnitY);
         var face = Frame(anchor + new Vector3(6, 0, 8), -Vector3.UnitZ, Vector3.UnitY);
         var nearPlane = Frame(anchor + new Vector3(0, 0, .5f), -Vector3.UnitZ, Vector3.UnitY);
         var nearFace = Frame(anchor + new Vector3(.5f, .25f, .25f), -Vector3.UnitZ, Vector3.UnitY);
-        return [(0, a), (.5f, a), (1, a), (1, b), (1, a), (.25f, b), (0, a), (.5f, c), (.5f, a),
-            (.5f, plane), (.5f, face), (.5f, nearPlane), (1, nearFace), (.5f, plane), (.5f, face)];
+        return
+        [
+            (0, a), (.5f, a), (1, a), (1, b), (1, a), (.25f, b), (0, a), (.5f, c), (.5f, a),
+            (.5f, plane), (.5f, face), (.5f, nearPlane), (1, nearFace), (.5f, plane), (.5f, face)
+        ];
     }
 
     /// <summary>Creates an explicitly normalized camera without inferring its pose from a source game.</summary>
-    /// <param name="eye">Document-space eye.</param><param name="forward">Viewing direction.</param><param name="up">Roll reference.</param>
+    /// <param name="eye">Document-space eye.</param>
+    /// <param name="forward">Viewing direction.</param>
+    /// <param name="up">Roll reference.</param>
     /// <returns>The immutable pose and ordinary perspective lens used by the ideal oracle.</returns>
-    private static CameraFrame Frame(Vector3 eye, Vector3 forward, Vector3 up) =>
-        new(new CameraPose(eye, forward, up), CameraLens.Perspective(1, .1f, 100), 1);
+    private static CameraFrame Frame(Vector3 eye, Vector3 forward, Vector3 up)
+    {
+        return new CameraFrame(new CameraPose(eye, forward, up), CameraLens.Perspective(1, .1f, 100), 1);
+    }
 
     /// <summary>Writes the same normalized camera requests consumed by the C# oracle and independent Blender process.</summary>
-    /// <param name="path">Owned temporary request file.</param><param name="samples">Ordered observations.</param>
+    /// <param name="path">Owned temporary request file.</param>
+    /// <param name="samples">Ordered observations.</param>
     /// <param name="token">Cancellation for bounded serialization and file publication.</param>
     private static async Task WriteSamplesAsync(string path, IReadOnlyList<(float Seconds, CameraFrame Camera)> samples,
         CancellationToken token)
@@ -198,13 +336,17 @@ public sealed class BlendTypedBillboardIntegrationTests
                 WriteVector(json, "forward", camera.Pose.Forward);
                 json.WriteEndObject();
             }
+
             json.WriteEndArray();
         }
+
         await File.WriteAllBytesAsync(path, bytes.ToArray(), token);
     }
 
     /// <summary>Stores one exact Float32 camera vector without reflection-based serialization.</summary>
-    /// <param name="json">The borrowed writer.</param><param name="name">Stable request property.</param><param name="value">Normalized or positional vector.</param>
+    /// <param name="json">The borrowed writer.</param>
+    /// <param name="name">Stable request property.</param>
+    /// <param name="value">Normalized or positional vector.</param>
     private static void WriteVector(Utf8JsonWriter json, string name, Vector3 value)
     {
         json.WriteStartArray(name);
@@ -215,8 +357,10 @@ public sealed class BlendTypedBillboardIntegrationTests
     }
 
     /// <summary>Compares evaluated geometry and transforms to Core's explicitly ideal normalized facing contract.</summary>
-    /// <param name="source">The original immutable scene.</param><param name="samples">The exact requested cameras and times.</param>
-    /// <param name="receipt">Saved-file observations from the separate Blender process.</param><param name="token">Cancellation for source evaluation.</param>
+    /// <param name="source">The original immutable scene.</param>
+    /// <param name="samples">The exact requested cameras and times.</param>
+    /// <param name="receipt">Saved-file observations from the separate Blender process.</param>
+    /// <param name="token">Cancellation for source evaluation.</param>
     private static void AssertReceipt(ModelDocument source, (float Seconds, CameraFrame Camera)[] samples,
         JsonElement receipt, CancellationToken token)
     {
@@ -246,8 +390,11 @@ public sealed class BlendTypedBillboardIntegrationTests
                 Assert.Equal(sampleIndex, row.GetProperty("sample").GetInt32());
                 Assert.Equal(node, row.GetProperty("node").GetInt32());
                 var world = presentation.GetWorldTransform(node);
-                float[] expected = [world.M11, world.M12, world.M13, world.M14, world.M21, world.M22, world.M23, world.M24,
-                    world.M31, world.M32, world.M33, world.M34, world.M41, world.M42, world.M43, world.M44];
+                float[] expected =
+                [
+                    world.M11, world.M12, world.M13, world.M14, world.M21, world.M22, world.M23, world.M24,
+                    world.M31, world.M32, world.M33, world.M34, world.M41, world.M42, world.M43, world.M44
+                ];
                 AssertNear(expected, row.GetProperty("matrix"), .0003f, $"sample {sampleIndex}, node {node}, matrix");
                 Assert.Equal(Math.Sign(world.GetDeterminant()), row.GetProperty("determinantSign").GetInt32());
                 if (node == 6)
@@ -259,11 +406,13 @@ public sealed class BlendTypedBillboardIntegrationTests
                     if (sampleIndex is 9 or 10 or 13 or 14)
                     {
                         var actualMatrix = row.GetProperty("matrix");
-                        var front = Vector3.Normalize(new Vector3(actualMatrix[8].GetSingle(), actualMatrix[9].GetSingle(), actualMatrix[10].GetSingle()));
+                        var front = Vector3.Normalize(new Vector3(actualMatrix[8].GetSingle(),
+                            actualMatrix[9].GetSingle(), actualMatrix[10].GetSingle()));
                         var desired = sampleIndex is 9 or 13 ? Vector3.UnitZ : new Vector3(.6f, 0, .8f);
                         Assert.InRange(Vector3.Distance(desired, front), 0, .0003f);
                     }
                 }
+
                 if (node == 7)
                     Assert.Equal(seconds >= .5f && seconds < 1 ? 1 : -1, row.GetProperty("determinantSign").GetInt32());
                 var vertices = row.GetProperty("vertices");
@@ -276,6 +425,7 @@ public sealed class BlendTypedBillboardIntegrationTests
                 }
             }
         }
+
         foreach (var (first, repeated) in new[] { (0, 6), (1, 8), (2, 4), (9, 13), (10, 14) })
             for (var nodeOffset = 0; nodeOffset < drawableCount; nodeOffset++)
             {
@@ -287,8 +437,10 @@ public sealed class BlendTypedBillboardIntegrationTests
     }
 
     /// <summary>Checks finite saved values with an explicit Float32 constraint/storage allowance and useful failure identity.</summary>
-    /// <param name="expected">Ideal contract components.</param><param name="actual">Actual evaluated native components.</param>
-    /// <param name="tolerance">Absolute fixture-space allowance.</param><param name="identity">Original observation and owner.</param>
+    /// <param name="expected">Ideal contract components.</param>
+    /// <param name="actual">Actual evaluated native components.</param>
+    /// <param name="tolerance">Absolute fixture-space allowance.</param>
+    /// <param name="identity">Original observation and owner.</param>
     private static void AssertNear(ReadOnlySpan<float> expected, JsonElement actual, float tolerance, string identity)
     {
         Assert.Equal(expected.Length, actual.GetArrayLength());
@@ -299,75 +451,4 @@ public sealed class BlendTypedBillboardIntegrationTests
                 $"{identity}, component {component}: expected {expected[component]:R}, actual {value:R}, allowance {tolerance:R}");
         }
     }
-
-    private const string ReadbackScript = """
-        import bpy
-        import json
-        import math
-        import sys
-        from mathutils import Matrix, Vector
-
-        blend_path, samples_path, receipt_path = sys.argv[sys.argv.index("--") + 1:]
-        original_namespace = set(bpy.app.driver_namespace)
-        bpy.ops.wm.open_mainfile(filepath=blend_path)
-        scene = bpy.context.scene
-        root = next(obj for obj in scene.objects if "mt_root_matrix" in obj)
-        target = scene.objects[scene["mt_billboard_target"]]
-        objects = sorted((obj for obj in scene.objects if obj.type == "MESH" and "mt_node_index" in obj
-                          and obj.get("mt_primitive_index") == 0), key=lambda obj: obj["mt_node_index"])
-        with open(samples_path, encoding="utf-8") as stream:
-            samples = json.load(stream)
-        result = {
-            "background": bpy.app.background,
-            "version": list(bpy.app.version),
-            "autoexec": bpy.context.preferences.filepaths.use_scripts_auto_execute,
-            "callbackCount": sum(len(getattr(bpy.app.handlers, name)) for name in
-                                 ("frame_change_pre", "frame_change_post", "depsgraph_update_pre", "depsgraph_update_post")),
-            "customDriverNamespace": sorted(set(bpy.app.driver_namespace) - original_namespace),
-            "constraintCount": sum(len(obj.constraints) for obj in scene.objects),
-            "allDriversSimpleAndValid": True,
-            "samples": []
-        }
-        for sample_index, sample in enumerate(samples):
-            # Set the target from the supplied normalized camera, not from a view inferred by Blender.
-            # Euler assignment avoids matrix_world's intermediate quaternion decomposition near a gimbal set.
-            right = Vector(sample["right"])
-            up = Vector(sample["up"])
-            front = -Vector(sample["forward"])
-            basis = Matrix((right, up, front)).transposed()
-            target.location = root.matrix_world @ Vector(sample["position"])
-            target.rotation_mode = "XYZ"
-            target.rotation_euler = (root.matrix_world.to_3x3().normalized() @ basis).to_euler("XYZ")
-            target.scale = (1, 1, 1)
-            frame = sample["seconds"] * 32
-            scene.frame_set(math.floor(frame), subframe=frame - math.floor(frame))
-            graph = bpy.context.evaluated_depsgraph_get()
-            graph.update()
-            document_from_world = root.evaluated_get(graph).matrix_world.inverted()
-            for obj in objects:
-                node = obj["mt_node_index"]
-                evaluated = obj.evaluated_get(graph)
-                matrix = document_from_world @ evaluated.matrix_world
-                mesh = evaluated.to_mesh()
-                try:
-                    vertices = [list(matrix @ vertex.co) for vertex in mesh.vertices]
-                finally:
-                    evaluated.to_mesh_clear()
-                determinant = matrix.to_3x3().determinant()
-                result["samples"].append({
-                    "sample": sample_index, "node": node,
-                    "matrix": [float(value) for row in matrix.transposed() for value in row],
-                    "determinantSign": 1 if determinant > 0 else -1 if determinant < 0 else 0,
-                    "vertices": vertices
-                })
-            for obj in scene.objects:
-                if obj.animation_data is not None:
-                    for channel in obj.animation_data.drivers:
-                        driver = channel.driver
-                        result["allDriversSimpleAndValid"] &= bool(driver.is_simple_expression and driver.is_valid)
-        payload = json.dumps(result, separators=(",", ":"), allow_nan=False)
-        assert len(payload.encode("utf-8")) <= 131072, "Readback exceeded its bounded receipt"
-        with open(receipt_path, "w", encoding="utf-8") as stream:
-            stream.write(payload)
-        """;
 }

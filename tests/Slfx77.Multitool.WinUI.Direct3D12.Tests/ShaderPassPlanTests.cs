@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 using Vortice.Direct3D12;
 using Xunit;
@@ -12,9 +13,12 @@ public sealed class ShaderPassPlanTests
     [Fact]
     public void NamesRemainCallerOrderedAndIndicesAreBounded()
     {
-        var plan = new ShaderPassPlan([new(0, 0, ResourceStates.Common)],
-            [new("second alphabetically", [new(0, ResourceStates.CopySource)], []),
-             new("first alphabetically", [new(0, ResourceStates.CopySource)], ["second alphabetically"])]);
+        var plan = new ShaderPassPlan([new ShaderPassResource(0, 0, ResourceStates.Common)],
+        [
+            new ShaderPassDefinition("second alphabetically", [new ShaderPassUse(0, ResourceStates.CopySource)], []),
+            new ShaderPassDefinition("first alphabetically", [new ShaderPassUse(0, ResourceStates.CopySource)],
+                ["second alphabetically"])
+        ]);
         Assert.Equal(2, plan.PassCount);
         Assert.Equal("second alphabetically", plan.GetPassName(0));
         Assert.Equal("first alphabetically", plan.GetPassName(1));
@@ -30,17 +34,21 @@ public sealed class ShaderPassPlanTests
     [InlineData(null)]
     public void BlankPassNamesAreRejected(string? name)
     {
-        Assert.ThrowsAny<ArgumentException>(() => new ShaderPassPlan([new(0, 0, ResourceStates.Common)],
-            [new(name!, [new(0, ResourceStates.CopySource)], [])]));
+        Assert.ThrowsAny<ArgumentException>(() => new ShaderPassPlan(
+            [new ShaderPassResource(0, 0, ResourceStates.Common)],
+            [new ShaderPassDefinition(name!, [new ShaderPassUse(0, ResourceStates.CopySource)], [])]));
     }
 
     /// <summary>Rejects duplicate pass names instead of choosing one dependency target implicitly.</summary>
     [Fact]
     public void DuplicatePassNamesAreRejected()
     {
-        Assert.ThrowsAny<ArgumentException>(() => new ShaderPassPlan([new(0, 0, ResourceStates.Common)],
-            [new("copy", [new(0, ResourceStates.CopySource)], []),
-             new("copy", [new(0, ResourceStates.CopySource)], [])]));
+        Assert.ThrowsAny<ArgumentException>(() => new ShaderPassPlan(
+            [new ShaderPassResource(0, 0, ResourceStates.Common)],
+            [
+                new ShaderPassDefinition("copy", [new ShaderPassUse(0, ResourceStates.CopySource)], []),
+                new ShaderPassDefinition("copy", [new ShaderPassUse(0, ResourceStates.CopySource)], [])
+            ]));
     }
 
     /// <summary>Rejects self, missing, repeated and forward dependencies without silently sorting the submitted passes.</summary>
@@ -60,9 +68,13 @@ public sealed class ShaderPassPlanTests
             _ => []
         };
         string[] secondDependencies = kind == 2 ? ["first", "first"] : ["first"];
-        Assert.ThrowsAny<ArgumentException>(() => new ShaderPassPlan([new(0, 0, ResourceStates.Common)],
-            [new("first", [new(0, ResourceStates.CopySource)], firstDependencies),
-             new("second", [new(0, ResourceStates.CopySource)], secondDependencies)]));
+        Assert.ThrowsAny<ArgumentException>(() => new ShaderPassPlan(
+            [new ShaderPassResource(0, 0, ResourceStates.Common)],
+            [
+                new ShaderPassDefinition("first", [new ShaderPassUse(0, ResourceStates.CopySource)], firstDependencies),
+                new ShaderPassDefinition("second", [new ShaderPassUse(0, ResourceStates.CopySource)],
+                    secondDependencies)
+            ]));
     }
 
     /// <summary>Rejects duplicate declarations of one physical subresource even when their resting states agree.</summary>
@@ -70,16 +82,21 @@ public sealed class ShaderPassPlanTests
     public void DuplicateSubresourceDeclarationsAreRejected()
     {
         Assert.ThrowsAny<ArgumentException>(() => new ShaderPassPlan(
-            [new(0, 0, ResourceStates.Common), new(0, 0, ResourceStates.Common)],
-            [new("copy", [new(0, ResourceStates.CopySource)], [])]));
+            [new ShaderPassResource(0, 0, ResourceStates.Common), new ShaderPassResource(0, 0, ResourceStates.Common)],
+            [new ShaderPassDefinition("copy", [new ShaderPassUse(0, ResourceStates.CopySource)], [])]));
     }
 
     /// <summary>Rejects repeated use entries instead of silently merging conflicting resource declarations.</summary>
     [Fact]
     public void DuplicateUsesAreRejected()
     {
-        Assert.ThrowsAny<ArgumentException>(() => new ShaderPassPlan([new(0, 0, ResourceStates.Common)],
-            [new("copy", [new(0, ResourceStates.CopySource), new(0, ResourceStates.CopySource)], [])]));
+        Assert.ThrowsAny<ArgumentException>(() => new ShaderPassPlan(
+            [new ShaderPassResource(0, 0, ResourceStates.Common)],
+            [
+                new ShaderPassDefinition("copy",
+                    [new ShaderPassUse(0, ResourceStates.CopySource), new ShaderPassUse(0, ResourceStates.CopySource)],
+                    [])
+            ]));
     }
 
     /// <summary>Rejects use indices outside the flattened declared subresource list.</summary>
@@ -89,8 +106,9 @@ public sealed class ShaderPassPlanTests
     [InlineData(1)]
     public void InvalidUseIndicesAreRejected(int index)
     {
-        Assert.ThrowsAny<ArgumentException>(() => new ShaderPassPlan([new(0, 0, ResourceStates.Common)],
-            [new("copy", [new(index, ResourceStates.CopySource)], [])]));
+        Assert.ThrowsAny<ArgumentException>(() => new ShaderPassPlan(
+            [new ShaderPassResource(0, 0, ResourceStates.Common)],
+            [new ShaderPassDefinition("copy", [new ShaderPassUse(index, ResourceStates.CopySource)], [])]));
     }
 
     /// <summary>Rejects read/write combinations, multiple writers and unknown state bits in both baselines and uses.</summary>
@@ -107,24 +125,33 @@ public sealed class ShaderPassPlanTests
             1 => ResourceStates.UnorderedAccess | ResourceStates.RenderTarget,
             _ => unchecked((ResourceStates)0x80000000)
         };
-        Assert.ThrowsAny<ArgumentException>(() => new ShaderPassPlan([new(0, 0, ResourceStates.Common)],
-            [new("invalid use", [new(0, state)], [])]));
-        Assert.ThrowsAny<ArgumentException>(() => new ShaderPassPlan([new(0, 0, state)],
-            [new("invalid baseline", [new(0, ResourceStates.CopySource)], [])]));
+        Assert.ThrowsAny<ArgumentException>(() => new ShaderPassPlan(
+            [new ShaderPassResource(0, 0, ResourceStates.Common)],
+            [new ShaderPassDefinition("invalid use", [new ShaderPassUse(0, state)], [])]));
+        Assert.ThrowsAny<ArgumentException>(() => new ShaderPassPlan([new ShaderPassResource(0, 0, state)],
+            [new ShaderPassDefinition("invalid baseline", [new ShaderPassUse(0, ResourceStates.CopySource)], [])]));
     }
 
     /// <summary>Admits combined read-only states and independent mips of the same physical resource.</summary>
     [Fact]
     public void ReadOnlyCombinationsAndDistinctMipsAreSupported()
     {
-        var reads = ResourceStates.PixelShaderResource | ResourceStates.NonPixelShaderResource | ResourceStates.CopySource;
-        var plan = new ShaderPassPlan([new(0, 0, ResourceStates.Common), new(0, 1, ResourceStates.Common)],
-            [new("read both", [new(0, reads), new(1, ResourceStates.CopySource)], [])]);
+        var reads = ResourceStates.PixelShaderResource | ResourceStates.NonPixelShaderResource |
+                    ResourceStates.CopySource;
+        var plan = new ShaderPassPlan(
+            [new ShaderPassResource(0, 0, ResourceStates.Common), new ShaderPassResource(0, 1, ResourceStates.Common)],
+            [
+                new ShaderPassDefinition("read both",
+                    [new ShaderPassUse(0, reads), new ShaderPassUse(1, ResourceStates.CopySource)], [])
+            ]);
         Assert.Equal(1, plan.PassCount);
         Assert.Equal("read both", plan.GetPassName(0));
     }
 
-    /// <summary>Copies caller-owned pass and dependency arrays instead of retaining a mutable navigation or execution declaration.</summary>
+    /// <summary>
+    ///     Copies caller-owned pass and dependency arrays instead of retaining a mutable navigation or execution
+    ///     declaration.
+    /// </summary>
     [Fact]
     public void CallerMutationDoesNotRenameCompiledPasses()
     {
@@ -133,10 +160,10 @@ public sealed class ShaderPassPlanTests
         ShaderPassDefinition[] passes = [new("first", uses, []), new("second", uses, dependencies)];
         ShaderPassResource[] resources = [new(0, 0, ResourceStates.Common)];
         var plan = new ShaderPassPlan(resources, passes);
-        resources[0] = new(-1, uint.MaxValue, unchecked((ResourceStates)0x80000000));
-        uses[0] = new(-1, ResourceStates.RenderTarget | ResourceStates.CopySource);
+        resources[0] = new ShaderPassResource(-1, uint.MaxValue, unchecked((ResourceStates)0x80000000));
+        uses[0] = new ShaderPassUse(-1, ResourceStates.RenderTarget | ResourceStates.CopySource);
         dependencies[0] = "missing";
-        passes[0] = new("changed", [], []);
+        passes[0] = new ShaderPassDefinition("changed", [], []);
         Assert.Equal("first", plan.GetPassName(0));
         Assert.Equal("second", plan.GetPassName(1));
     }

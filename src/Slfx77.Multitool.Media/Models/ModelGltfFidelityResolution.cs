@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -29,7 +30,8 @@ internal sealed class ModelGltfFidelityResolution
     internal void Replace(ModelFidelityRow row)
     {
         var key = (row.Target, row.FeatureId);
-        if (!_rows.ContainsKey(key)) throw new InvalidDataException("GLB preparation returned an unplanned fidelity feature.");
+        if (!_rows.ContainsKey(key))
+            throw new InvalidDataException("GLB preparation returned an unplanned fidelity feature.");
         _rows[key] = row;
     }
 
@@ -40,7 +42,8 @@ internal sealed class ModelGltfFidelityResolution
     internal ModelFidelityReport Complete(CancellationToken token)
     {
         var result = new ModelFidelityReport(_planned.Rows.Select(row => _rows[(row.Target, row.FeatureId)]), token);
-        if (result.PendingCount != 0) throw new InvalidDataException("GLB preparation left unresolved fidelity measurements.");
+        if (result.PendingCount != 0)
+            throw new InvalidDataException("GLB preparation left unresolved fidelity measurements.");
         return result;
     }
 }

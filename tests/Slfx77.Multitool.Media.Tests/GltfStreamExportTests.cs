@@ -6,7 +6,19 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks the encoded-stream GLB boundary's filename policy, borrowed ownership and staged publication.</summary>
 public sealed class GltfStreamExportTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(Path.GetTempPath(), "multitool-glb-stream-tests", Guid.NewGuid().ToString("N"));
+    private readonly string _directory =
+        Path.Combine(Path.GetTempPath(), "multitool-glb-stream-tests", Guid.NewGuid().ToString("N"));
+
+    /// <summary>Removes only this test's unique directory after verifying its absolute containment in the owned root.</summary>
+    public void Dispose()
+    {
+        var root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "multitool-glb-stream-tests")) +
+                   Path.DirectorySeparatorChar;
+        var directory = Path.GetFullPath(_directory);
+        if (!directory.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Fixture escaped its owned temporary root.");
+        if (Directory.Exists(directory)) Directory.Delete(directory, true);
+    }
 
     /// <summary>Existing GLB bytes publish exactly from a nonzero cursor, with replacement permitted only explicitly.</summary>
     /// <returns>Completion after exact bytes, final filename and source ownership are checked.</returns>
@@ -16,7 +28,7 @@ public sealed class GltfStreamExportTests : IDisposable
         var encoded = GlbImportFixture.Encode(GlbImportFixture.Scene());
         var wrapped = new byte[encoded.Length + 13];
         encoded.CopyTo(wrapped, 13);
-        using var source = new MemoryStream(wrapped, writable: false);
+        using var source = new MemoryStream(wrapped, false);
         source.Position = 13;
         Directory.CreateDirectory(_directory);
         var destination = Path.Combine(_directory, "model copy.v2.glb");
@@ -24,14 +36,15 @@ public sealed class GltfStreamExportTests : IDisposable
 
         await Assert.ThrowsAsync<IOException>(() => GltfExporter.SaveEncodedAsync(source, encoded.Length,
             _directory, "model copy.v2", cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Equal(new byte[] { 7, 11 }, await File.ReadAllBytesAsync(destination, TestContext.Current.CancellationToken));
+        Assert.Equal(new byte[] { 7, 11 },
+            await File.ReadAllBytesAsync(destination, TestContext.Current.CancellationToken));
         Assert.True(source.CanRead);
         Assert.Equal(source.Length, source.Position);
         Assert.Single(Directory.GetFiles(_directory));
 
         source.Position = 13;
         var result = await GltfExporter.SaveEncodedAsync(source, encoded.Length,
-            _directory, "model copy.v2", overwrite: true, cancellationToken: TestContext.Current.CancellationToken);
+            _directory, "model copy.v2", true, TestContext.Current.CancellationToken);
         Assert.Equal(destination, result);
         Assert.Equal(encoded, await File.ReadAllBytesAsync(result, TestContext.Current.CancellationToken));
         Assert.True(source.CanRead);
@@ -93,12 +106,14 @@ public sealed class GltfStreamExportTests : IDisposable
             CancelAfterRead = failure == "cancel" ? cancellation : null
         };
         var expectedLength = failure == "short" ? 5 : failure == "excess" ? 3 : 4;
-        var execution = GltfExporter.SaveEncodedAsync(source, expectedLength, _directory, "kept", true, cancellation.Token);
+        var execution =
+            GltfExporter.SaveEncodedAsync(source, expectedLength, _directory, "kept", true, cancellation.Token);
         if (failure == "short") await Assert.ThrowsAsync<EndOfStreamException>(() => execution);
         else if (failure == "excess") await Assert.ThrowsAsync<InvalidDataException>(() => execution);
         else if (failure == "read") Assert.Same(readFailure, await Assert.ThrowsAsync<IOException>(() => execution));
         else await Assert.ThrowsAnyAsync<OperationCanceledException>(() => execution);
-        Assert.Equal(new byte[] { 17, 29 }, await File.ReadAllBytesAsync(output, TestContext.Current.CancellationToken));
+        Assert.Equal(new byte[] { 17, 29 },
+            await File.ReadAllBytesAsync(output, TestContext.Current.CancellationToken));
         Assert.Single(Directory.GetFiles(_directory));
         Assert.Equal(0, source.Disposals);
     }
@@ -124,15 +139,5 @@ public sealed class GltfStreamExportTests : IDisposable
             invalid == "length" ? -1 : 8, directory, stem, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(0, source.Reads);
         Assert.False(Directory.Exists(_directory));
-    }
-
-    /// <summary>Removes only this test's unique directory after verifying its absolute containment in the owned root.</summary>
-    public void Dispose()
-    {
-        var root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "multitool-glb-stream-tests")) + Path.DirectorySeparatorChar;
-        var directory = Path.GetFullPath(_directory);
-        if (!directory.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Fixture escaped its owned temporary root.");
-        if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
     }
 }

@@ -1,11 +1,15 @@
 using System.Collections.Concurrent;
-using Xunit;
 using Slfx77.Multitool.Core.Concurrency;
+using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
 public sealed class LatestOnlyJobTests
 {
+    // This is a worker-start guard, not a scheduling-performance assertion. The complete corpus
+    // suite can legitimately keep the shared pool busy for longer than five seconds.
+    private static readonly TimeSpan WorkerStartTimeout = TimeSpan.FromSeconds(30);
+
     /// <summary>A source retirement cancels publication even when its worker finishes normally.</summary>
     [Fact]
     public async Task SourceCancellationPreventsAnObsoleteResultFromApplying()
@@ -16,17 +20,18 @@ public sealed class LatestOnlyJobTests
         using var release = new ManualResetEventSlim();
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var applied = false;
-        var work = job.RunAsync(_ => { started.SetResult(); release.Wait(token); return true; }, value => applied = value, source.Token);
+        var work = job.RunAsync(_ =>
+        {
+            started.SetResult();
+            release.Wait(token);
+            return true;
+        }, value => applied = value, source.Token);
         await started.Task.WaitAsync(WorkerStartTimeout, token);
         await source.CancelAsync();
         release.Set();
         await work;
         Assert.False(applied);
     }
-
-    // This is a worker-start guard, not a scheduling-performance assertion. The complete corpus
-    // suite can legitimately keep the shared pool busy for longer than five seconds.
-    private static readonly TimeSpan WorkerStartTimeout = TimeSpan.FromSeconds(30);
 
     /// <summary>Unbounded default preparation preserves overlap while publishing only the newest result.</summary>
     [Fact]
@@ -179,7 +184,10 @@ public sealed class LatestOnlyJobTests
         }
     }
 
-    /// <summary>A folder scan admitted while direct-file preparation is suspended retains publication rights when the older clear completes.</summary>
+    /// <summary>
+    ///     A folder scan admitted while direct-file preparation is suspended retains publication rights when the older
+    ///     clear completes.
+    /// </summary>
     [Fact]
     public async Task NewerWorkerRequestSupersedesWaitingContextPreparation()
     {
@@ -265,7 +273,10 @@ public sealed class LatestOnlyJobTests
         }
     }
 
-    /// <summary>Cancellation or disposal suppresses a suspended preparation that ignores cancellation; only cancellation permits a later request.</summary>
+    /// <summary>
+    ///     Cancellation or disposal suppresses a suspended preparation that ignores cancellation; only cancellation
+    ///     permits a later request.
+    /// </summary>
     /// <param name="dispose">Whether to end the job lifetime instead of cancelling its current request.</param>
     [Theory]
     [InlineData(false)]
@@ -350,7 +361,10 @@ public sealed class LatestOnlyJobTests
         Assert.Empty(applied);
     }
 
-    /// <summary>A linked source lifetime can cancel context-bound preparation without relying on decoder or cleanup cooperation.</summary>
+    /// <summary>
+    ///     A linked source lifetime can cancel context-bound preparation without relying on decoder or cleanup
+    ///     cooperation.
+    /// </summary>
     [Fact]
     public async Task SourceCancellationPreventsWaitingContextPublication()
     {
@@ -374,7 +388,10 @@ public sealed class LatestOnlyJobTests
         }
     }
 
-    /// <summary>An already-canceled owning lifetime skips preparation and publication without preventing a subsequent independent request.</summary>
+    /// <summary>
+    ///     An already-canceled owning lifetime skips preparation and publication without preventing a subsequent
+    ///     independent request.
+    /// </summary>
     [Fact]
     public async Task SourceCanceledBeforeAdmissionSkipsContextPreparation()
     {

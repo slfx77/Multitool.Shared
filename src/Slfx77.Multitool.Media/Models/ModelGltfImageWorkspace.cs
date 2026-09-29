@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -6,22 +7,29 @@ using Slfx77.Multitool.Media.Images;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Coordinates one synchronous GLB lowering pass's image outputs, borrowed source references and private pixel cache.</summary>
-/// <remarks>The parent plan owns all input documents and source lifetimes. This workspace acquires no source owner and
-/// is not a concurrent cache. Returned decoded images must not be retained by callers beyond ReleasePixels.</remarks>
+/// <summary>
+///     Coordinates one synchronous GLB lowering pass's image outputs, borrowed source references and private pixel
+///     cache.
+/// </summary>
+/// <remarks>
+///     The parent plan owns all input documents and source lifetimes. This workspace acquires no source owner and
+///     is not a concurrent cache. Returned decoded images must not be retained by callers beyond ReleasePixels.
+/// </remarks>
 internal sealed class ModelGltfImageWorkspace
 {
     private const int EncodedReservationMultiplier = 4;
-    private readonly ModelGlbPlan _plan;
-    private readonly long _maximumWorkingBytes;
-    private readonly List<SceneImage> _outputImages;
-    private readonly List<ModelFidelityRow> _fidelity;
-    private readonly Dictionary<int, DecodedImage> _pixels;
+
     private readonly Dictionary<(int OriginalIndex, ModelGltfBlendPixelRecipe Recipe, float AlphaFactor),
         (int OutputImageIndex, double MaximumLinearError)> _blendImages;
+
     private readonly Dictionary<int, int> _brightnessAlphaImages;
-    private readonly bool[] _needsPixels;
     private readonly bool[] _derivedSources;
+    private readonly List<ModelFidelityRow> _fidelity;
+    private readonly long _maximumWorkingBytes;
+    private readonly bool[] _needsPixels;
+    private readonly List<SceneImage> _outputImages;
+    private readonly Dictionary<int, DecodedImage> _pixels;
+    private readonly ModelGlbPlan _plan;
     private long _encodedReservation;
     private long _pixelBytes;
     private int _preparedSourceImages;
@@ -32,7 +40,8 @@ internal sealed class ModelGltfImageWorkspace
     /// <param name="cancellationToken">Cancels source-payload accounting before any preparation collections are created.</param>
     /// <exception cref="ArgumentOutOfRangeException">The byte budget is not positive.</exception>
     /// <exception cref="InvalidDataException">Already retained source-image payloads exceed the budget.</exception>
-    internal ModelGltfImageWorkspace(ModelGlbPlan plan, long maximumWorkingBytes, CancellationToken cancellationToken = default)
+    internal ModelGltfImageWorkspace(ModelGlbPlan plan, long maximumWorkingBytes,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumWorkingBytes);
@@ -45,8 +54,10 @@ internal sealed class ModelGltfImageWorkspace
             cancellationToken.ThrowIfCancellationRequested();
             retained = checked(retained + ModelGltfImages.RetainedBytes(image));
         }
+
         if (retained > maximumWorkingBytes)
-            throw new InvalidDataException("All retained source image payloads exceed the aggregate image budget, including unused images.");
+            throw new InvalidDataException(
+                "All retained source image payloads exceed the aggregate image budget, including unused images.");
         _plan = plan;
         _maximumWorkingBytes = maximumWorkingBytes;
         RetainedSourceBytes = retained;
@@ -63,19 +74,30 @@ internal sealed class ModelGltfImageWorkspace
 
     /// <summary>Prepared ordinary images in ImageMap order, followed by explicitly appended material-specific derived images.</summary>
     internal IReadOnlyList<SceneImage> OutputImages { get; }
-    /// <summary>Resolved original image rows from PrepareImages; material-specific normal rows are returned by AddPreparedNormal.</summary>
+
+    /// <summary>
+    ///     Resolved original image rows from PrepareImages; material-specific normal rows are returned by
+    ///     AddPreparedNormal.
+    /// </summary>
     internal IReadOnlyList<ModelFidelityRow> Fidelity { get; }
+
     /// <summary>All original document image payloads, including unselected content and retained lower levels.</summary>
     internal long RetainedSourceBytes { get; }
+
     /// <summary>Current source bytes, four encoded-payload equivalents per output and retained decoded RGBA bytes.</summary>
     internal long ReservedWorkingBytes => checked(RetainedSourceBytes + _encodedReservation + _pixelBytes);
 
-    /// <summary>Prepares only selected images in their exact compact output order, retaining completed work across a failed later image.</summary>
+    /// <summary>
+    ///     Prepares only selected images in their exact compact output order, retaining completed work across a failed
+    ///     later image.
+    /// </summary>
     /// <param name="cancellationToken">Cancels each original image's admission and shared conversion.</param>
     /// <exception cref="InvalidDataException">The map is inconsistent or aggregate working-byte admission fails.</exception>
     /// <exception cref="NotSupportedException">A selected source image cannot be prepared.</exception>
-    /// <remarks>Repeated successful calls are observational. Each active helper budget is added conservatively to all
-    /// existing reservations; completed output also reserves subsequent graph and encoding copies before the next item.</remarks>
+    /// <remarks>
+    ///     Repeated successful calls are observational. Each active helper budget is added conservatively to all
+    ///     existing reservations; completed output also reserves subsequent graph and encoding copies before the next item.
+    /// </remarks>
     internal void PrepareImages(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -88,7 +110,8 @@ internal sealed class ModelGltfImageWorkspace
             if (_plan.Draw.ImageMap[original] != _preparedSourceImages || _outputImages.Count != _preparedSourceImages)
                 throw new InvalidDataException("The selected image map is not in the recorded compact output order.");
             var encodedBound = image.Recipe == "png-copy" ? image.Content.Length : image.MaximumPngBytes;
-            var retainPixels = _needsPixels[original] && image.CanPreparePixels && image.Recipe != "png-copy" && !_pixels.ContainsKey(original);
+            var retainPixels = _needsPixels[original] && image.CanPreparePixels && image.Recipe != "png-copy" &&
+                               !_pixels.ContainsKey(original);
             var futurePixels = retainPixels ? checked((long)image.Width * image.Height * 4) : 0;
             var required = Math.Max(image.RequiredWorkingBytes,
                 checked(EncodedReservationMultiplier * encodedBound + futurePixels));
@@ -101,10 +124,16 @@ internal sealed class ModelGltfImageWorkspace
         }
     }
 
-    /// <summary>Returns cached private RGBA8 preparation for one original planned image without guessing an opaque replacement.</summary>
+    /// <summary>
+    ///     Returns cached private RGBA8 preparation for one original planned image without guessing an opaque
+    ///     replacement.
+    /// </summary>
     /// <param name="originalIndex">The original document image identity, never an output image index.</param>
     /// <param name="cancellationToken">Cancels admission and any first-use decoding.</param>
-    /// <returns>Borrowed cached prepared pixels, or null only for an explicit pixel-preparation limitation such as sixteen-bit PNG/DDS.</returns>
+    /// <returns>
+    ///     Borrowed cached prepared pixels, or null only for an explicit pixel-preparation limitation such as sixteen-bit
+    ///     PNG/DDS.
+    /// </returns>
     /// <exception cref="InvalidDataException">The original image lacks a matching plan or exceeds aggregate admission.</exception>
     /// <exception cref="NotSupportedException">The complete source-image recipe is unsupported.</exception>
     internal DecodedImage? GetPixels(int originalIndex, CancellationToken cancellationToken = default)
@@ -114,7 +143,8 @@ internal sealed class ModelGltfImageWorkspace
         if (!image.IsSupported) throw new NotSupportedException(image.Description);
         if (!image.CanPreparePixels) return null;
         if (_pixels.TryGetValue(originalIndex, out var cached)) return cached;
-        var prepared = ModelGltfImages.PreparePixels(image, Available(image.RequiredPixelWorkingBytes), cancellationToken);
+        var prepared =
+            ModelGltfImages.PreparePixels(image, Available(image.RequiredPixelWorkingBytes), cancellationToken);
         CachePixels(originalIndex, prepared.Image);
         return prepared.Image;
     }
@@ -122,8 +152,14 @@ internal sealed class ModelGltfImageWorkspace
     /// <summary>Appends an independently encoded normal image after shared green conversion and optional scalar packing.</summary>
     /// <param name="normalPlan">The exact material-indexed normal/companion sampling decision.</param>
     /// <param name="cancellationToken">Cancels source preparation, channel conversion and PNG encoding.</param>
-    /// <returns>The appended compact output image index and resolved rows with the normal plan's exact fixed feature identities.</returns>
-    /// <exception cref="NotSupportedException">A sampling domain or required source precision cannot be represented by the shared pixel path.</exception>
+    /// <returns>
+    ///     The appended compact output image index and resolved rows with the normal plan's exact fixed feature
+    ///     identities.
+    /// </returns>
+    /// <exception cref="NotSupportedException">
+    ///     A sampling domain or required source precision cannot be represented by the
+    ///     shared pixel path.
+    /// </exception>
     /// <exception cref="InvalidDataException">A required image is unplanned or aggregate working memory is insufficient.</exception>
     internal (int OutputImageIndex, IReadOnlyList<ModelFidelityRow> Fidelity) AddPreparedNormal(
         ModelGltfNormalMapPlan normalPlan, CancellationToken cancellationToken = default)
@@ -135,14 +171,16 @@ internal sealed class ModelGltfImageWorkspace
         if (!normalPlan.RequiresPixelChanges)
             return (ImageMapRemap(normalPlan.Normal).ImageIndex, normalPlan.Fidelity);
         var normal = GetPixels(normalPlan.Normal.ImageIndex, cancellationToken) ??
-            throw new NotSupportedException("The normal image requires a higher-precision or otherwise unsupported pixel path.");
+                     throw new NotSupportedException(
+                         "The normal image requires a higher-precision or otherwise unsupported pixel path.");
         DecodedImage? scalar = null;
         if (normalPlan.Specular is { } companion)
             scalar = GetPixels(companion.ImageIndex, cancellationToken) ??
-                throw new NotSupportedException("The scalar companion requires a higher-precision or otherwise unsupported pixel path.");
+                     throw new NotSupportedException(
+                         "The scalar companion requires a higher-precision or otherwise unsupported pixel path.");
         var image = ImagePlan(normalPlan.Normal.ImageIndex);
         var required = checked(8L * normal.Pixels.Length + (scalar?.Pixels.Length ?? 0) +
-            6L * image.MaximumPngBytes + 8L * 1024 * 1024);
+                               6L * image.MaximumPngBytes + 8L * 1024 * 1024);
         var merged = ModelGltfNormalMaps.Apply(normalPlan, normal, scalar, Available(required), cancellationToken);
         var encoded = PngExporter.Encode(merged.Image, cancellationToken);
         if (encoded.LongLength > image.MaximumPngBytes)
@@ -160,7 +198,10 @@ internal sealed class ModelGltfImageWorkspace
     /// <param name="originalIndex">The exact original document image identity.</param>
     /// <param name="recipe">The admitted stored-texel equation; sampling fidelity is handled by material admission.</param>
     /// <param name="alphaFactor">The inverse-alpha multiplier, ignored by the other pixel equations.</param>
-    /// <param name="cancellationToken">Cancels source preparation, conversion and encoding before publication to this workspace.</param>
+    /// <param name="cancellationToken">
+    ///     Cancels source preparation, conversion and encoding before publication to this
+    ///     workspace.
+    /// </param>
     /// <returns>The compact appended output index and measured stored-texel linear quantization error.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The recipe or inverse-alpha factor is invalid.</exception>
     /// <exception cref="InvalidDataException">The source identity is unplanned or the aggregate byte budget is exceeded.</exception>
@@ -171,14 +212,16 @@ internal sealed class ModelGltfImageWorkspace
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!Enum.IsDefined(recipe)) throw new ArgumentOutOfRangeException(nameof(recipe));
-        if (recipe == ModelGltfBlendPixelRecipe.OneMinusAlpha && (!float.IsFinite(alphaFactor) || alphaFactor is < 0 or > 1))
+        if (recipe == ModelGltfBlendPixelRecipe.OneMinusAlpha &&
+            (!float.IsFinite(alphaFactor) || alphaFactor is < 0 or > 1))
             throw new ArgumentOutOfRangeException(nameof(alphaFactor));
         var image = ImagePlan(originalIndex);
         var key = (originalIndex, recipe, alphaFactor);
         if (_blendImages.TryGetValue(key, out var cached)) return cached;
         PrepareImages(cancellationToken);
         var pixels = GetPixels(originalIndex, cancellationToken) ??
-            throw new NotSupportedException("The blend image requires a higher-precision or otherwise unsupported pixel path.");
+                     throw new NotSupportedException(
+                         "The blend image requires a higher-precision or otherwise unsupported pixel path.");
         var required = ModelGltfBlendPixels.RequiredWorkingBytes(pixels.Width, pixels.Height);
         var prepared = ModelGltfBlendPixels.Apply(pixels, recipe, alphaFactor, Available(required), cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
@@ -197,8 +240,11 @@ internal sealed class ModelGltfImageWorkspace
     /// <exception cref="InvalidDataException">The source is unplanned, unselected or exceeds aggregate allocation bounds.</exception>
     /// <exception cref="NotSupportedException">The image requires unsupported precision or decoding.</exception>
     /// <exception cref="OperationCanceledException">Preparation was canceled before a complete output was appended.</exception>
-    /// <remarks>This preserves the existing approximation: original alpha is replaced, not multiplied.
-    /// The shared PNG fallback owns its transient decoder buffers; cached source pixels and ordinary PNGs remain unchanged.</remarks>
+    /// <remarks>
+    ///     This preserves the existing approximation: original alpha is replaced, not multiplied.
+    ///     The shared PNG fallback owns its transient decoder buffers; cached source pixels and ordinary PNGs remain
+    ///     unchanged.
+    /// </remarks>
     internal int AddBrightnessAlphaImage(int originalIndex, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -206,14 +252,17 @@ internal sealed class ModelGltfImageWorkspace
         if (_brightnessAlphaImages.TryGetValue(originalIndex, out var cached)) return cached;
         if (!image.IsSupported) throw new NotSupportedException(image.Description);
         if (!image.CanPreparePixels)
-            throw new NotSupportedException("The brightness-to-alpha image requires a higher-precision or otherwise unsupported pixel path.");
+            throw new NotSupportedException(
+                "The brightness-to-alpha image requires a higher-precision or otherwise unsupported pixel path.");
         var ordinaryIndex = _plan.Draw.ImageMap[originalIndex];
         if (ordinaryIndex < 0)
-            throw new InvalidDataException("Brightness-to-alpha preparation requires a selected ordinary output image.");
+            throw new InvalidDataException(
+                "Brightness-to-alpha preparation requires a selected ordinary output image.");
         PrepareImages(cancellationToken);
         var required = checked(8L * image.Width * image.Height * 4 + 6L * image.MaximumPngBytes + 8L * 1024 * 1024);
         _ = Available(required);
-        var encoded = PngExporter.BakeBrightnessIntoAlpha(_outputImages[ordinaryIndex].CopyContent(), cancellationToken);
+        var encoded =
+            PngExporter.BakeBrightnessIntoAlpha(_outputImages[ordinaryIndex].CopyContent(), cancellationToken);
         if (encoded.LongLength > image.MaximumPngBytes)
             throw new InvalidDataException("The brightness-to-alpha PNG exceeds its admitted encoded-output bound.");
         cancellationToken.ThrowIfCancellationRequested();
@@ -255,7 +304,10 @@ internal sealed class ModelGltfImageWorkspace
         _pixelBytes = 0;
     }
 
-    /// <summary>Marks blend sources, normal rewrites and sRGB primary-color base bindings for reuse of their first decoded pixels.</summary>
+    /// <summary>
+    ///     Marks blend sources, normal rewrites and sRGB primary-color base bindings for reuse of their first decoded
+    ///     pixels.
+    /// </summary>
     /// <param name="plan">The immutable selected primitive and material plans.</param>
     /// <param name="token">Cancels between selected materials and primitives.</param>
     /// <returns>One demand bit per original image; no source pixels are read or decoded.</returns>
@@ -271,17 +323,19 @@ internal sealed class ModelGltfImageWorkspace
             needed[normal.Normal.ImageIndex] = true;
             if (normal.Specular is { } scalar) needed[scalar.ImageIndex] = true;
         }
+
         foreach (var meshIndex in plan.Draw.UsedMeshIndices)
-            foreach (var primitiveIndex in plan.Draw.KeptPrimitiveIndices[meshIndex])
-            {
-                token.ThrowIfCancellationRequested();
-                var primitive = plan.Document.Meshes[meshIndex].Primitives[primitiveIndex];
-                if (primitive.PrimaryColorAttributeIndex is not { } attribute ||
-                    primitive.Attributes[attribute].ColorSpace != SceneColorSpace.Srgb ||
-                    primitive.MaterialIndex is not { } materialIndex ||
-                    plan.Materials[materialIndex].PortableMaterial.Texture is not { } texture) continue;
-                needed[texture.ImageIndex] = true;
-            }
+        foreach (var primitiveIndex in plan.Draw.KeptPrimitiveIndices[meshIndex])
+        {
+            token.ThrowIfCancellationRequested();
+            var primitive = plan.Document.Meshes[meshIndex].Primitives[primitiveIndex];
+            if (primitive.PrimaryColorAttributeIndex is not { } attribute ||
+                primitive.Attributes[attribute].ColorSpace != SceneColorSpace.Srgb ||
+                primitive.MaterialIndex is not { } materialIndex ||
+                plan.Materials[materialIndex].PortableMaterial.Texture is not { } texture) continue;
+            needed[texture.ImageIndex] = true;
+        }
+
         token.ThrowIfCancellationRequested();
         return needed;
     }
@@ -305,7 +359,8 @@ internal sealed class ModelGltfImageWorkspace
         if (originalIndex < 0 || originalIndex >= _plan.Document.Images.Count ||
             !_plan.Images.TryGetValue(originalIndex, out var image) || image.SourceImageIndex != originalIndex ||
             !ReferenceEquals(image.Source, _plan.Document.Images[originalIndex]))
-            throw new InvalidDataException("The requested original image has no matching source-bound preparation plan.");
+            throw new InvalidDataException(
+                "The requested original image has no matching source-bound preparation plan.");
         return image;
     }
 
@@ -333,6 +388,7 @@ internal sealed class ModelGltfImageWorkspace
     private void RequireTotal(long bytes)
     {
         if (bytes > _maximumWorkingBytes)
-            throw new InvalidDataException("Aggregate source, PNG-copy, decoded-pixel and active-helper image memory exceeds the working-byte budget.");
+            throw new InvalidDataException(
+                "Aggregate source, PNG-copy, decoded-pixel and active-helper image memory exceeds the working-byte budget.");
     }
 }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 // Adapted from AWE Multitool; see NOTICE.md for source provenance.
+
 using Slfx77.Multitool.Core.Assets;
 
 namespace Slfx77.Multitool.Core.Operations;
@@ -18,13 +19,15 @@ internal static class OriginalAssetExportPath
         ArgumentException.ThrowIfNullOrEmpty(outputRoot);
         ArgumentException.ThrowIfNullOrEmpty(relativePath);
         var relative = AssetPath.Normalize(relativePath);
-        if (relative.Length == 0) throw new ArgumentException("An export needs a relative filename.", nameof(relativePath));
+        if (relative.Length == 0)
+            throw new ArgumentException("An export needs a relative filename.", nameof(relativePath));
         var root = Path.GetFullPath(outputRoot);
         var destination = Path.GetFullPath(Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar)));
         var prefix = Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar;
         var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         if (!destination.StartsWith(prefix, comparison))
-            throw new InvalidDataException($"Entry '{relativePath}' resolves outside the output directory and was refused.");
+            throw new InvalidDataException(
+                $"Entry '{relativePath}' resolves outside the output directory and was refused.");
         return (root, relative, destination);
     }
 

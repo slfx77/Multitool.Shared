@@ -10,9 +10,12 @@ namespace Slfx77.Multitool.WinUI.Localization;
 /// <remarks>Construct, bind, change language, and dispose on the window's UI thread.</remarks>
 public sealed class LocalizationController : IDisposable
 {
-    private readonly ConditionalWeakTable<DependencyObject, Dictionary<DependencyProperty, DisplayBinding>> _targets = new();
     private readonly List<WeakReference<DisplayBinding>> _bindings = [];
     private readonly string[] _resourcePropertyKeys;
+
+    private readonly ConditionalWeakTable<DependencyObject, Dictionary<DependencyProperty, DisplayBinding>> _targets =
+        new();
+
     private bool _disposed;
 
     /// <summary>Subscribes to the language service owned by the same window.</summary>
@@ -29,13 +32,27 @@ public sealed class LocalizationController : IDisposable
     /// <summary>The window's selected display language; machine formatting cultures are unchanged.</summary>
     public DisplayLanguage Language { get; }
 
+    /// <summary>Detaches all surviving observers after the window has drained its source and settings work.</summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        Language.Changed -= OnLanguageChanged;
+        foreach (var weak in _bindings)
+            if (weak.TryGetTarget(out var binding))
+                binding.Detach();
+        _bindings.Clear();
+    }
+
     /// <summary>Binds a key and copied arguments to an existing display property.</summary>
     /// <param name="target">The existing control or detached flyout item.</param>
     /// <param name="property">The display dependency property.</param>
     /// <param name="key">The invariant resource key.</param>
     /// <param name="arguments">Captured values; only explicit ResourceArgument values are translated.</param>
     public void Bind(DependencyObject target, DependencyProperty property, string key, params object?[] arguments)
-        => Bind(target, property, CreateResourceRenderer(key, arguments));
+    {
+        Bind(target, property, CreateResourceRenderer(key, arguments));
+    }
 
     /// <summary>Binds a pure display formatter without rerunning its source operation.</summary>
     /// <param name="target">The existing control.</param>
@@ -52,10 +69,11 @@ public sealed class LocalizationController : IDisposable
         var properties = _targets.GetOrCreateValue(target);
         if (!properties.TryGetValue(property, out var binding))
         {
-            binding = new(target, property);
+            binding = new DisplayBinding(target, property);
             properties.Add(property, binding);
-            _bindings.Add(new(binding));
+            _bindings.Add(new WeakReference<DisplayBinding>(binding));
         }
+
         binding.Set(render);
         binding.Apply(Language.Catalog);
         Localization.ApplyPending(target);
@@ -68,7 +86,9 @@ public sealed class LocalizationController : IDisposable
     /// <exception cref="ArgumentException">The key is blank or the item uses unsupported content or templates.</exception>
     /// <exception cref="ObjectDisposedException">This window's controller has retired.</exception>
     public void BindChoice(ComboBoxItem item, string key, params object?[] arguments)
-        => BindChoice(item, CreateResourceRenderer(key, arguments));
+    {
+        BindChoice(item, CreateResourceRenderer(key, arguments));
+    }
 
     /// <summary>Binds one selector caption in place so closed selections refresh without selection notifications.</summary>
     /// <param name="item">An existing item containing a TextBlock, a plain string, or no content.</param>
@@ -97,7 +117,8 @@ public sealed class LocalizationController : IDisposable
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(property);
         Localization.ClearPending(target, property);
-        if (_targets.TryGetValue(target, out var properties) && properties.TryGetValue(property, out var binding)) binding.Clear();
+        if (_targets.TryGetValue(target, out var properties) && properties.TryGetValue(property, out var binding))
+            binding.Clear();
         target.SetValue(property, value);
     }
 
@@ -107,16 +128,22 @@ public sealed class LocalizationController : IDisposable
     /// <param name="fallback">The value for an unregistered property.</param>
     /// <param name="catalog">Optional explicit catalog for legacy invariant caption matching.</param>
     /// <returns>The retained resource value or fallback.</returns>
-    public string Resolve(DependencyObject target, DependencyProperty property, string fallback, IStringCatalog? catalog = null)
-        => _targets.TryGetValue(target, out var properties) && properties.TryGetValue(property, out var binding)
-            ? binding.Resolve(catalog ?? Language.Catalog, fallback) : fallback;
+    public string Resolve(DependencyObject target, DependencyProperty property, string fallback,
+        IStringCatalog? catalog = null)
+    {
+        return _targets.TryGetValue(target, out var properties) && properties.TryGetValue(property, out var binding)
+            ? binding.Resolve(catalog ?? Language.Catalog, fallback)
+            : fallback;
+    }
 
     /// <summary>Registers semicolon-separated Property=Resource declarations from authored XAML.</summary>
     /// <param name="target">The existing resource target.</param>
     /// <param name="declarations">Explicit display-only mappings.</param>
     /// <exception cref="ArgumentException">A declaration or property is unsupported.</exception>
     public void BindKeys(DependencyObject target, string declarations)
-        => VisitKeyDeclarations(target, declarations, (property, key) => Bind(target, property, key));
+    {
+        VisitKeyDeclarations(target, declarations, (property, key) => Bind(target, property, key));
+    }
 
     /// <summary>Captures resource values once for both owned and not-yet-owned declarations.</summary>
     /// <param name="key">The nonblank invariant resource key.</param>
@@ -129,9 +156,11 @@ public sealed class LocalizationController : IDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         ArgumentNullException.ThrowIfNull(arguments);
         var captured = (object?[])arguments.Clone();
-        return catalog => captured.Length == 0 ? catalog.GetString(key)
+        return catalog => captured.Length == 0
+            ? catalog.GetString(key)
             : catalog.Format(key, captured.Select(value => value is ResourceArgument resource
-                ? catalog.GetString(resource.Key) : value).ToArray());
+                ? catalog.GetString(resource.Key)
+                : value).ToArray());
     }
 
     /// <summary>Uses one parser and property vocabulary for immediate and deferred XAML declarations.</summary>
@@ -146,10 +175,12 @@ public sealed class LocalizationController : IDisposable
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(declarations);
         ArgumentNullException.ThrowIfNull(bind);
-        foreach (var pair in declarations.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (var pair in declarations.Split(';',
+                     StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var separator = pair.IndexOf('=');
-            if (separator <= 0 || separator == pair.Length - 1) throw new ArgumentException("A display binding requires Property=Resource.", nameof(declarations));
+            if (separator <= 0 || separator == pair.Length - 1)
+                throw new ArgumentException("A display binding requires Property=Resource.", nameof(declarations));
             bind(DisplayProperty.Resolve(target, pair[..separator]), pair[(separator + 1)..]);
         }
     }
@@ -161,17 +192,8 @@ public sealed class LocalizationController : IDisposable
     {
         var prefix = uid + ".";
         foreach (var key in _resourcePropertyKeys)
-            if (key.StartsWith(prefix, StringComparison.Ordinal)) Bind(target, DisplayProperty.Resolve(target, key[prefix.Length..]), key);
-    }
-
-    /// <summary>Detaches all surviving observers after the window has drained its source and settings work.</summary>
-    public void Dispose()
-    {
-        if (_disposed) return;
-        _disposed = true;
-        Language.Changed -= OnLanguageChanged;
-        foreach (var weak in _bindings) if (weak.TryGetTarget(out var binding)) binding.Detach();
-        _bindings.Clear();
+            if (key.StartsWith(prefix, StringComparison.Ordinal))
+                Bind(target, DisplayProperty.Resolve(target, key[prefix.Length..]), key);
     }
 
     /// <summary>Refreshes live properties from one immutable catalog snapshot and prunes collected controls.</summary>
@@ -181,6 +203,7 @@ public sealed class LocalizationController : IDisposable
     {
         var catalog = Language.Catalog;
         for (var index = _bindings.Count - 1; index >= 0; index--)
-            if (!_bindings[index].TryGetTarget(out var binding) || !binding.Apply(catalog)) _bindings.RemoveAt(index);
+            if (!_bindings[index].TryGetTarget(out var binding) || !binding.Apply(catalog))
+                _bindings.RemoveAt(index);
     }
 }

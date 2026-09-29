@@ -36,7 +36,7 @@ public sealed class SortedTableViewPublicationTests
             order.Add("complete");
         };
 
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Name), true);
 
         Assert.Equal(["move", "move", "complete"], order);
         Assert.Equal([selected, first, second], source);
@@ -44,7 +44,10 @@ public sealed class SortedTableViewPublicationTests
         Assert.False(view.IsUpdating);
     }
 
-    /// <summary>A silent sort changes the projection without either notification, while a later no-op public rebuild completes once.</summary>
+    /// <summary>
+    ///     A silent sort changes the projection without either notification, while a later no-op public rebuild completes
+    ///     once.
+    /// </summary>
     [Fact]
     public void SilentRebuildDoesNotPublishCompletion()
     {
@@ -61,18 +64,21 @@ public sealed class SortedTableViewPublicationTests
             completions++;
         };
 
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true, raiseChanged: false);
+        view.SetSort(nameof(SortedTableTestRow.Name), true, false);
         Assert.Equal([first, second], view.Cast<object?>());
         Assert.Equal(0, collections);
         Assert.Equal(0, completions);
         Assert.False(view.IsUpdating);
 
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Name), true);
         Assert.Equal(0, collections);
         Assert.Equal(1, completions);
     }
 
-    /// <summary>A consumer retains hidden logical focus through reset and restores the exact row only after the filter exposes it.</summary>
+    /// <summary>
+    ///     A consumer retains hidden logical focus through reset and restores the exact row only after the filter exposes
+    ///     it.
+    /// </summary>
     [Fact]
     public void CompletionRestoresHiddenLogicalSelectionByReference()
     {
@@ -108,7 +114,7 @@ public sealed class SortedTableViewPublicationTests
         Assert.Same(selected, logicalSelection);
         Assert.Same(other, Assert.Single(view.Cast<object?>()));
 
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Name), true);
         Assert.Null(visibleSelection);
         Assert.Same(selected, logicalSelection);
         view.SetRowFilter(null);
@@ -131,7 +137,7 @@ public sealed class SortedTableViewPublicationTests
         var source = new ObservableCollection<object?> { moving, other };
         var queue = new SortedTableTestQueue();
         using var view = new SortedTableView(source, queue.TryEnqueue, static () => null);
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true, raiseChanged: false);
+        view.SetSort(nameof(SortedTableTestRow.Name), true, false);
         var laterQueued = false;
         var snapshots = new List<object?[]>();
         view.CollectionChanged += (_, _) =>
@@ -183,7 +189,7 @@ public sealed class SortedTableViewPublicationTests
         view.Dispose();
         queue.Drain();
         view.SetRowFilter(static _ => true);
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Name), true);
 
         Assert.Equal(0, notifications);
         Assert.False(view.IsUpdating);
@@ -271,6 +277,7 @@ public sealed class SortedTableViewPublicationTests
             queue.Drain();
         }
         else view.SetRowFilter(null);
+
         Assert.False(view.IsUpdating);
         Assert.Equal(1, collections);
         Assert.Equal(1, completions);

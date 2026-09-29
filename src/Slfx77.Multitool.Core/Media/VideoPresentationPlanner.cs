@@ -19,7 +19,8 @@ public static class VideoPresentationPlanner
     /// <returns>The plan, whose budget is the sample count times the sample bytes at the chosen scale.</returns>
     /// <exception cref="ArgumentNullException">The format or the options are null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The options, the canvas or the rasterization scale are invalid.</exception>
-    public static VideoPresentationPlan Plan(DecodedVideoFormat format, double viewportWidthDips, double viewportHeightDips,
+    public static VideoPresentationPlan Plan(DecodedVideoFormat format, double viewportWidthDips,
+        double viewportHeightDips,
         double rasterizationScale, bool filteringEnabled, VideoPresentationOptions options)
     {
         ArgumentNullException.ThrowIfNull(format);
@@ -32,15 +33,18 @@ public static class VideoPresentationPlanner
         var anamorphic = (long)format.DisplayWidth * height != (long)format.DisplayHeight * width;
         var scale = filteringEnabled || anamorphic
             ? 0
-            : VideoPresentationFit.ComputeIntegerScale(width, height, viewportWidthDips, viewportHeightDips, rasterizationScale);
+            : VideoPresentationFit.ComputeIntegerScale(width, height, viewportWidthDips, viewportHeightDips,
+                rasterizationScale);
         if (scale < 1)
         {
             return new VideoPresentationPlan(1, false, null, null, BufferedBytes(options, width, height, 1));
         }
 
         scale = VideoPresentationFit.ClampToBudget(width, height, scale, options.MaximumScaledFrameBytes);
-        var (presenterWidth, presenterHeight) = VideoPresentationFit.PresenterSizeDips(width, height, scale, rasterizationScale);
-        return new VideoPresentationPlan(scale, true, presenterWidth, presenterHeight, BufferedBytes(options, width, height, scale));
+        var (presenterWidth, presenterHeight) =
+            VideoPresentationFit.PresenterSizeDips(width, height, scale, rasterizationScale);
+        return new VideoPresentationPlan(scale, true, presenterWidth, presenterHeight,
+            BufferedBytes(options, width, height, scale));
     }
 
     /// <summary>The retained-byte budget: the sample count times one sample's stored-plus-scaled bytes, with no slack.</summary>
@@ -48,6 +52,8 @@ public static class VideoPresentationPlanner
     /// <param name="width">The positive stored canvas width in pixels.</param>
     /// <param name="height">The positive stored canvas height in pixels.</param>
     /// <param name="scale">The positive whole scale the bridge applies.</param>
-    private static long BufferedBytes(VideoPresentationOptions options, int width, int height, int scale) =>
-        checked(options.MaximumBufferedSamples * VideoPresentationFit.SampleBytes(width, height, scale));
+    private static long BufferedBytes(VideoPresentationOptions options, int width, int height, int scale)
+    {
+        return checked(options.MaximumBufferedSamples * VideoPresentationFit.SampleBytes(width, height, scale));
+    }
 }

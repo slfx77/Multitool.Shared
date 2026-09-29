@@ -14,10 +14,13 @@ internal sealed class BrowserHierarchyFilterTestItem
 
     /// <summary>The display field refreshed independently of node identity.</summary>
     internal string Name { get; set; }
+
     /// <summary>The adapter's current cached children; tests may supply invalid data deliberately.</summary>
     internal IReadOnlyList<BrowserHierarchyFilterTestItem> Children { get; set; }
+
     /// <summary>The expansion intent owned by the caller.</summary>
     internal bool Expanded { get; set; }
+
     /// <summary>Eligibility independent of search and ancestor context.</summary>
     internal bool Eligible { get; set; } = true;
 }

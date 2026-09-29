@@ -28,7 +28,7 @@ public sealed class VideoPosterContentHashTests
     public async Task NonseekableExactCapReadsEofAndRewindsSnapshotOnly()
     {
         byte[] bytes = [1, 2, 3, 4, 5, 6, 7, 8];
-        using var input = new VideoPosterHashTestStream(bytes, seekable: false, maximumRead: 4);
+        using var input = new VideoPosterHashTestStream(bytes, false, 4);
         using var snapshot = new MemoryStream();
         var digest = await VideoPosterContentHash.ReadAsync(input, snapshot, 8, TestContext.Current.CancellationToken);
         Assert.Equal(SHA256.HashData(bytes), digest);
@@ -43,7 +43,7 @@ public sealed class VideoPosterContentHashTests
     [Fact]
     public async Task EmptyNonseekableInputIsValid()
     {
-        using var input = new VideoPosterHashTestStream([], seekable: false);
+        using var input = new VideoPosterHashTestStream([], false);
         using var snapshot = new MemoryStream();
         var digest = await VideoPosterContentHash.ReadAsync(input, snapshot, TestContext.Current.CancellationToken);
         Assert.Equal(SHA256.HashData(Array.Empty<byte>()), digest);
@@ -56,7 +56,7 @@ public sealed class VideoPosterContentHashTests
     public async Task NonseekableOverflowIsRejectedWithoutWritingExcess()
     {
         byte[] bytes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-        using var input = new VideoPosterHashTestStream(bytes, seekable: false, maximumRead: 4);
+        using var input = new VideoPosterHashTestStream(bytes, false, 4);
         using var snapshot = new MemoryStream();
         await Assert.ThrowsAsync<NotSupportedException>(() => VideoPosterContentHash.ReadAsync(
             input, snapshot, 8, TestContext.Current.CancellationToken).AsTask());
@@ -70,7 +70,8 @@ public sealed class VideoPosterContentHashTests
     public async Task KnownOversizeLengthDeclinesWithoutReading()
     {
         Assert.Equal(512L * 1024 * 1024, VideoPosterContentHash.MaximumSnapshotBytes);
-        using var input = new VideoPosterHashTestStream([1], reportedLength: VideoPosterContentHash.MaximumSnapshotBytes + 1);
+        using var input =
+            new VideoPosterHashTestStream([1], reportedLength: VideoPosterContentHash.MaximumSnapshotBytes + 1);
         using var snapshot = new MemoryStream();
         await Assert.ThrowsAsync<NotSupportedException>(() => VideoPosterContentHash.ReadAsync(
             input, snapshot, TestContext.Current.CancellationToken).AsTask());
@@ -82,7 +83,7 @@ public sealed class VideoPosterContentHashTests
     [Fact]
     public async Task NonseekableInputRequiresSnapshot()
     {
-        using var input = new VideoPosterHashTestStream([1], seekable: false);
+        using var input = new VideoPosterHashTestStream([1], false);
         await Assert.ThrowsAsync<ArgumentException>(() => VideoPosterContentHash.ReadAsync(
             input, null, TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(0, input.ReadCalls);
@@ -117,7 +118,7 @@ public sealed class VideoPosterContentHashTests
     public async Task CancellationAfterReadPreservesCallerTokenAndBorrowedOwners()
     {
         using var cancellation = new CancellationTokenSource();
-        using var input = new VideoPosterHashTestStream([1, 2, 3], seekable: false, maximumRead: 1)
+        using var input = new VideoPosterHashTestStream([1, 2, 3], false, 1)
         {
             AfterRead = cancellation.Cancel
         };
@@ -136,7 +137,7 @@ public sealed class VideoPosterContentHashTests
     {
         var bytes = new byte[VideoPosterContentHash.BufferBytes * 2 + 7];
         bytes[^1] = 91;
-        using var input = new VideoPosterHashTestStream(bytes, seekable: false);
+        using var input = new VideoPosterHashTestStream(bytes, false);
         using var snapshot = new MemoryStream();
         var digest = await VideoPosterContentHash.ReadAsync(input, snapshot, TestContext.Current.CancellationToken);
         Assert.Equal(SHA256.HashData(bytes), digest);

@@ -12,6 +12,7 @@ public sealed class ModelSourceRegistration
 
     /// <summary>The original exact registered identifier, unaffected by later reader mutation.</summary>
     public string FormatId { get; }
+
     /// <summary>The application-owned reader instance.</summary>
     public IModelSourceReader Reader { get; }
 }

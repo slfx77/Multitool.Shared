@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using Slfx77.Multitool.Media.Images;
 using Xunit;
@@ -16,8 +17,11 @@ public sealed class DdsRgba16DecodeTests
     [InlineData(3u)]
     public void ExactSamplesRemainOwnedAndUnchanged(uint alphaMode)
     {
-        byte[] pixels = [0x00, 0x12, 0x01, 0x12, 0xff, 0xff, 0x00, 0x00,
-            0x00, 0x80, 0x01, 0x80, 0x01, 0x00, 0x34, 0x12];
+        byte[] pixels =
+        [
+            0x00, 0x12, 0x01, 0x12, 0xff, 0xff, 0x00, 0x00,
+            0x00, 0x80, 0x01, 0x80, 0x01, 0x00, 0x34, 0x12
+        ];
         var header = Header(2, 1, 1);
         Write(header, 144, alphaMode);
         byte[] encoded = [.. header, .. pixels];
@@ -135,7 +139,10 @@ public sealed class DdsRgba16DecodeTests
         Assert.Equal(0, stream.Position);
     }
 
-    /// <summary>Exact budgets admit output while insufficient budgets, truncated reads and read failures retain source ownership.</summary>
+    /// <summary>
+    ///     Exact budgets admit output while insufficient budgets, truncated reads and read failures retain source
+    ///     ownership.
+    /// </summary>
     [Fact]
     public void FailurePathsRestorePositionAndRetainSource()
     {
@@ -143,7 +150,8 @@ public sealed class DdsRgba16DecodeTests
         var token = TestContext.Current.CancellationToken;
         Assert.Throws<InvalidDataException>(() => DdsImageDecoder.DecodeRgba16(encoded, 7, token));
         Assert.Throws<ArgumentOutOfRangeException>(() => DdsImageDecoder.DecodeRgba16(encoded, 0, token));
-        Assert.Throws<InvalidDataException>(() => DdsImageDecoder.DecodeRgba16(encoded.AsSpan(0, encoded.Length - 1), 8, token));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsImageDecoder.DecodeRgba16(encoded.AsSpan(0, encoded.Length - 1), 8, token));
         using var stream = new DdsMipReadStream(5 + encoded.Length, (5, encoded)) { Position = 5 };
         Assert.Throws<InvalidDataException>(() => DdsImageDecoder.DecodeRgba16Level(stream, 0, 7, token));
         Assert.Equal(148, stream.Reads.Sum(read => read.Count));
@@ -158,7 +166,10 @@ public sealed class DdsRgba16DecodeTests
         Assert.False(stream.Disposed);
     }
 
-    /// <summary>Cancellation before any access and immediately after header or sample reads leaves no borrowed source ownership.</summary>
+    /// <summary>
+    ///     Cancellation before any access and immediately after header or sample reads leaves no borrowed source
+    ///     ownership.
+    /// </summary>
     /// <param name="when">Zero cancels before access; one after a header read; two after the first sample read.</param>
     [Theory]
     [InlineData(0)]
@@ -175,7 +186,8 @@ public sealed class DdsRgba16DecodeTests
             if (when == 1 || stream.Reads[^1].Offset >= 157) cancellation.Cancel();
         };
 
-        Assert.Throws<OperationCanceledException>(() => DdsImageDecoder.DecodeRgba16Level(stream, 0, 8, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            DdsImageDecoder.DecodeRgba16Level(stream, 0, 8, cancellation.Token));
 
         Assert.Equal(9, stream.Position);
         Assert.False(stream.Disposed);
@@ -221,11 +233,19 @@ public sealed class DdsRgba16DecodeTests
     {
         var bytes = new byte[148];
         "DDS "u8.CopyTo(bytes);
-        Write(bytes, 4, 124); Write(bytes, 8, levels > 1 ? 0x21007u : 0x1007u);
-        Write(bytes, 12, (uint)height); Write(bytes, 16, (uint)width); Write(bytes, 28, levels);
-        Write(bytes, 76, 32); Write(bytes, 80, 4); "DX10"u8.CopyTo(bytes.AsSpan(84));
+        Write(bytes, 4, 124);
+        Write(bytes, 8, levels > 1 ? 0x21007u : 0x1007u);
+        Write(bytes, 12, (uint)height);
+        Write(bytes, 16, (uint)width);
+        Write(bytes, 28, levels);
+        Write(bytes, 76, 32);
+        Write(bytes, 80, 4);
+        "DX10"u8.CopyTo(bytes.AsSpan(84));
         Write(bytes, 108, levels > 1 ? 0x401008u : 0x1000u);
-        Write(bytes, 128, 11); Write(bytes, 132, 3); Write(bytes, 140, 1); Write(bytes, 144, 1);
+        Write(bytes, 128, 11);
+        Write(bytes, 132, 3);
+        Write(bytes, 140, 1);
+        Write(bytes, 144, 1);
         return bytes;
     }
 
@@ -233,6 +253,8 @@ public sealed class DdsRgba16DecodeTests
     /// <param name="bytes">Mutable fixture header storage.</param>
     /// <param name="offset">The documented field offset.</param>
     /// <param name="value">The exact little-endian field value.</param>
-    private static void Write(byte[] bytes, int offset, uint value) =>
+    private static void Write(byte[] bytes, int offset, uint value)
+    {
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(offset, 4), value);
+    }
 }

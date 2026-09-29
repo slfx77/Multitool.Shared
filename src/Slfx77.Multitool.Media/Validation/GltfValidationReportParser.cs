@@ -4,10 +4,10 @@ namespace Slfx77.Multitool.Media.Validation;
 
 /// <summary>Parses Khronos glTF Validator reports strictly, treating every inconsistency as an infrastructure error.</summary>
 /// <remarks>
-/// The measured 2.0.0-dev.3.10 behavior this enforces: the report always carries the four counters, the messages
-/// array and the truncated flag; each counter equals the number of messages of its severity, truncated or not; and
-/// the process exits nonzero exactly when at least one error is reported. A report that breaks any of these did not
-/// come from a working validator run, so it is refused instead of being read as a pass or a fail.
+///     The measured 2.0.0-dev.3.10 behavior this enforces: the report always carries the four counters, the messages
+///     array and the truncated flag; each counter equals the number of messages of its severity, truncated or not; and
+///     the process exits nonzero exactly when at least one error is reported. A report that breaks any of these did not
+///     come from a working validator run, so it is refused instead of being read as a pass or a fail.
 /// </remarks>
 internal static class GltfValidationReportParser
 {
@@ -29,6 +29,7 @@ internal static class GltfValidationReportParser
             throw new InvalidDataException(
                 $"The glTF Validator exited with code {exitCode} without printing a report.{Diagnostic(standardError)}");
         }
+
         try
         {
             return ParseDocument(utf8Json, exitCode, standardError);
@@ -70,12 +71,14 @@ internal static class GltfValidationReportParser
             counts[(int)message.Severity]++;
             messages.Add(message);
         }
+
         if (counts[0] != numErrors || counts[1] != numWarnings || counts[2] != numInfos || counts[3] != numHints)
         {
             throw new InvalidDataException(
                 $"The glTF Validator report counts {numErrors}/{numWarnings}/{numInfos}/{numHints} errors/warnings/" +
                 $"infos/hints but lists {counts[0]}/{counts[1]}/{counts[2]}/{counts[3]} messages.");
         }
+
         if (exitCode == 0 && numErrors > 0)
             throw new InvalidDataException($"The glTF Validator exited with code 0 but reported {numErrors} error(s).");
         if (exitCode != 0 && numErrors == 0)
@@ -101,8 +104,10 @@ internal static class GltfValidationReportParser
     /// <param name="element">The message value.</param>
     /// <param name="index">Its position, used in error messages.</param>
     /// <returns>The parsed message.</returns>
-    /// <exception cref="InvalidDataException">A field is missing, of the wrong type, out of range or not readable as
-    /// Unicode text.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     A field is missing, of the wrong type, out of range or not readable as
+    ///     Unicode text.
+    /// </exception>
     private static GltfValidationMessage ParseMessage(JsonElement element, int index)
     {
         var context = $"glTF Validator report message {index}";
@@ -122,6 +127,7 @@ internal static class GltfValidationReportParser
             offset = GltfValidatorJson.Integer(offsetElement, "offset", context);
             if (offset < 0) throw new InvalidDataException($"{context} has a negative offset.");
         }
+
         return new GltfValidationMessage(code, (GltfValidationSeverity)severity, text, pointer, offset);
     }
 

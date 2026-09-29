@@ -4,9 +4,9 @@ namespace Slfx77.Multitool.Core.Browsing;
 /// <remarks>Optional tracing observes ownership only; it does not create another source or session.</remarks>
 public sealed class ObservedBrowserLease : IAsyncDisposable
 {
+    private readonly object _gate = new();
     private readonly BrowserLease _lease;
     private readonly Action<string, object>? _trace;
-    private readonly object _gate = new();
     private Task? _release;
 
     /// <summary>Accepts an already acquired lease after the optional acquisition observation succeeds.</summary>
@@ -31,6 +31,7 @@ public sealed class ObservedBrowserLease : IAsyncDisposable
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _release = completion.Task;
         }
+
         _ = ReleaseAsync(completion);
         return new ValueTask(completion.Task);
     }
@@ -45,6 +46,9 @@ public sealed class ObservedBrowserLease : IAsyncDisposable
             _trace?.Invoke("native-source-released", new { sourceGeneration = _lease.Snapshot.Generation });
             completion.TrySetResult();
         }
-        catch (Exception exception) { completion.TrySetException(exception); }
+        catch (Exception exception)
+        {
+            completion.TrySetException(exception);
+        }
     }
 }

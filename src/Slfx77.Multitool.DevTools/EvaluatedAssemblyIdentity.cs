@@ -10,5 +10,13 @@ namespace Slfx77.Multitool.DevTools;
 /// <param name="KeyFile">Evaluated compiler/originator key file, resolved against its project.</param>
 /// <param name="KeyContainer">A machine key container that this source-only analyzer does not access.</param>
 /// <param name="Unsupported">Any evaluated flag or conflicting key configuration that cannot be reproduced.</param>
-internal sealed record EvaluatedAssemblyIdentity(string AssemblyVersion, string Version, bool GenerateVersion,
-    bool SignAssembly, bool PublicSign, bool? DelaySign, string KeyFile, string KeyContainer, string? Unsupported);
+internal sealed record EvaluatedAssemblyIdentity(
+    string AssemblyVersion,
+    string Version,
+    bool GenerateVersion,
+    bool SignAssembly,
+    bool PublicSign,
+    bool? DelaySign,
+    string KeyFile,
+    string KeyContainer,
+    string? Unsupported);

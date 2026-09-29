@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: 0BSD
 // Adapted from AWE Multitool; see NOTICE.md for source provenance.
+
 namespace Slfx77.Multitool.Core.Operations;
 
 /// <summary>Copies one original asset with a bounded copy buffer and commits without overwriting existing output.</summary>
-/// <remarks>The source is borrowed. Callers retain a BrowserLease or equivalent owner until completion and
-/// supply an export token independently of preview or source replacement. Source decoding costs remain
-/// the adapter's responsibility; output checks enumerate directory entries. The caller-selected root is trusted;
-/// existing linked descendants are refused. Checks do not exclude concurrent directory replacement.</remarks>
-public sealed class OriginalAssetExportOperation : IExecutableOperation<OriginalAssetExportRequest, OriginalAssetExportResult>
+/// <remarks>
+///     The source is borrowed. Callers retain a BrowserLease or equivalent owner until completion and
+///     supply an export token independently of preview or source replacement. Source decoding costs remain
+///     the adapter's responsibility; output checks enumerate directory entries. The caller-selected root is trusted;
+///     existing linked descendants are refused. Checks do not exclude concurrent directory replacement.
+/// </remarks>
+public sealed class
+    OriginalAssetExportOperation : IExecutableOperation<OriginalAssetExportRequest, OriginalAssetExportResult>
 {
     /// <summary>Streams, validates and hashes the payload before publishing its planned output.</summary>
     /// <param name="request">The retained source, expected length, planned output and optional progress sink.</param>
@@ -31,7 +35,8 @@ public sealed class OriginalAssetExportOperation : IExecutableOperation<Original
         var directory = Path.GetDirectoryName(destination)!;
         OriginalAssetExportPath.EnsureDirectory(root, directory);
         OriginalAssetExportPath.RefuseExisting(destination);
-        await using var input = await request.Source.OpenReadAsync(request.Reference, cancellationToken).ConfigureAwait(false);
+        await using var input =
+            await request.Source.OpenReadAsync(request.Reference, cancellationToken).ConfigureAwait(false);
         try
         {
             var result = await StagedStreamExport.WriteAsync(input, destination, request.ExpectedLength,
@@ -43,7 +48,8 @@ public sealed class OriginalAssetExportOperation : IExecutableOperation<Original
                     OriginalAssetExportPath.EnsureDirectory(root, directory);
                     OriginalAssetExportPath.RefuseExisting(destination);
                 }, cancellationToken: cancellationToken).ConfigureAwait(false);
-            return new OriginalAssetExportResult(request.Reference, relative, destination, result.BytesWritten, result.Sha256!);
+            return new OriginalAssetExportResult(request.Reference, relative, destination, result.BytesWritten,
+                result.Sha256!);
         }
         catch (EndOfStreamException error)
         {

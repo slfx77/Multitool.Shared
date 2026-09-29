@@ -5,8 +5,10 @@ public enum ModelLayerSelectionMode
 {
     /// <summary>Use source default-on layers and report omitted alternatives.</summary>
     Default,
+
     /// <summary>Retain every alternative with the default state first.</summary>
     All,
+
     /// <summary>Select the exact ordinal IDs supplied with the selection.</summary>
     Explicit
 }

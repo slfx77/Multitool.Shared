@@ -11,9 +11,11 @@ public sealed class MapShape
     /// <param name="stroke">Straight-alpha RGBA components between zero and one.</param>
     /// <param name="fill">Optional fill for closed primitives; polylines cannot be filled.</param>
     /// <param name="strokeWidth">Nonnegative width in device-independent pixels, independent of map zoom.</param>
-    public MapShape(MapShapeKind kind, IReadOnlyList<MapPoint> points, Vector4 stroke, Vector4? fill = null, float strokeWidth = 1)
+    public MapShape(MapShapeKind kind, IReadOnlyList<MapPoint> points, Vector4 stroke, Vector4? fill = null,
+        float strokeWidth = 1)
     {
-        if (kind is < MapShapeKind.Polyline or > MapShapeKind.Ellipse) throw new ArgumentOutOfRangeException(nameof(kind));
+        if (kind is < MapShapeKind.Polyline or > MapShapeKind.Ellipse)
+            throw new ArgumentOutOfRangeException(nameof(kind));
         ArgumentNullException.ThrowIfNull(points);
         var validCount = kind switch
         {
@@ -21,7 +23,8 @@ public sealed class MapShape
             MapShapeKind.Polygon => points.Count >= 3,
             _ => points.Count == 2
         };
-        if (!validCount) throw new ArgumentException("The point count does not match the map primitive.", nameof(points));
+        if (!validCount)
+            throw new ArgumentException("The point count does not match the map primitive.", nameof(points));
         if (kind == MapShapeKind.Polyline && fill.HasValue)
             throw new ArgumentException("An open polyline cannot carry a fill.", nameof(fill));
         MapValidation.Color(stroke, nameof(stroke));
@@ -41,12 +44,16 @@ public sealed class MapShape
 
     /// <summary>Gets the primitive interpretation.</summary>
     public MapShapeKind Kind { get; }
+
     /// <summary>Gets copied read-only map points.</summary>
     public IReadOnlyList<MapPoint> Points { get; }
+
     /// <summary>Gets straight-alpha stroke color.</summary>
     public Vector4 Stroke { get; }
+
     /// <summary>Gets optional straight-alpha fill color.</summary>
     public Vector4? Fill { get; }
+
     /// <summary>Gets stroke width in device-independent pixels.</summary>
     public float StrokeWidth { get; }
 }

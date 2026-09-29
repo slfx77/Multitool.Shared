@@ -23,8 +23,10 @@ public sealed class AssetContentPage
 
     /// <summary>The exact original byte offset, including the complete length for an empty final page.</summary>
     public long Offset { get; }
+
     /// <summary>The complete asset length against which the page was read.</summary>
     public long TotalLength { get; }
+
     /// <summary>The independently owned original bytes, unaffected by subsequent reads or reader retirement.</summary>
     public ReadOnlyMemory<byte> Bytes => _bytes;
 }

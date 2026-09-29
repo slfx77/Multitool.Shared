@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Slfx77.Multitool.Core.Assets;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Models.Sources;
 using Xunit;
@@ -10,10 +11,14 @@ public sealed class ModelInputExpansionTests
 {
     private readonly string _directory = Path.GetFullPath(Path.Combine(Path.GetTempPath(),
         "multitool-model-expansion-" + Guid.NewGuid().ToString("N")));
+
     private int _sequenceDisposals;
     private int _sequenceYields;
 
-    /// <summary>A source prefix is removed using its own comparer while nested output paths are excluded at directory boundaries.</summary>
+    /// <summary>
+    ///     A source prefix is removed using its own comparer while nested output paths are excluded at directory
+    ///     boundaries.
+    /// </summary>
     [Fact]
     public async Task DirectoryMapsPrefixAndExcludesOnlyNestedOutputSubtree()
     {
@@ -84,7 +89,10 @@ public sealed class ModelInputExpansionTests
         AssertMetadataOnly(source);
     }
 
-    /// <summary>Container expansion preserves duplicate paths with distinct resource-language occurrences and complete provenance.</summary>
+    /// <summary>
+    ///     Container expansion preserves duplicate paths with distinct resource-language occurrences and complete
+    ///     provenance.
+    /// </summary>
     [Fact]
     public async Task ContainerPreservesResourceLanguageOccurrencesAndFullEntryPaths()
     {
@@ -93,7 +101,8 @@ public sealed class ModelInputExpansionTests
         var french = source.Add("resources/actor.nif", "type=10;name=actor;language=1036;offset=128", "PE .rsrc fr-FR");
         source.Add("outside/actor.nif");
         var items = await CollectAsync(ModelInputExpansion.ContainerAsync(source, At("game.exe"),
-            sourcePrefix: "resources", explicitlyNamed: true, cancellationToken: TestContext.Current.CancellationToken));
+            sourcePrefix: "resources", explicitlyNamed: true,
+            cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(2, items.Count);
         Assert.Same(english, items[0].Source.Entry);
@@ -111,14 +120,17 @@ public sealed class ModelInputExpansionTests
         AssertMetadataOnly(source);
     }
 
-    /// <summary>The application predicate selects occurrences from original metadata without opening content or stripping directories.</summary>
+    /// <summary>
+    ///     The application predicate selects occurrences from original metadata without opening content or stripping
+    ///     directories.
+    /// </summary>
     [Fact]
     public async Task ContainerPredicateSelectsOriginalMetadata()
     {
         await using var source = new ModelExpansionTestSource();
         source.Add("models/body.nif", "entry-1");
         var selected = source.Add("models/body.nif", "entry-2");
-        var inspected = new List<Slfx77.Multitool.Core.Assets.AssetEntry>();
+        var inspected = new List<AssetEntry>();
         var items = await CollectAsync(ModelInputExpansion.ContainerAsync(source, At("archive.bsa"), entry =>
         {
             inspected.Add(entry);
@@ -155,14 +167,19 @@ public sealed class ModelInputExpansionTests
         AssertMetadataOnly(source);
     }
 
-    /// <summary>An asynchronous request retains exact options and input order while normalizing only physical output/report paths.</summary>
+    /// <summary>
+    ///     An asynchronous request retains exact options and input order while normalizing only physical output/report
+    ///     paths.
+    /// </summary>
     [Fact]
     public async Task RequestSnapshotsExactOptionsPathsAndBorrowedInputs()
     {
         await using var source = new ModelExpansionTestSource();
         var first = ModelInputItem.File(new ModelSourceItem(source, source.Add("first.nif")), At("input/first.nif"));
-        var second = ModelInputItem.ContainerEntry(new ModelSourceItem(source, source.Add("models/second.nif", "entry-2")), At("archive.bsa"));
-        var options = new ModelConvertOptions("blend", scale: 2, overwrite: true,
+        var second =
+            ModelInputItem.ContainerEntry(new ModelSourceItem(source, source.Add("models/second.nif", "entry-2")),
+                At("archive.bsa"));
+        var options = new ModelConvertOptions("blend", 2, true,
             writerOptions: new Dictionary<string, string> { ["executable"] = "custom-blender" });
         var request = await ModelInputExpansion.CreateRequestAsync(
             SequenceAsync([first, second], TestContext.Current.CancellationToken),
@@ -186,7 +203,8 @@ public sealed class ModelInputExpansionTests
     [Fact]
     public async Task NullExpansionIsRejected()
     {
-        await Assert.ThrowsAsync<ArgumentNullException>(() => ModelInputExpansion.CreateRequestAsync(null!, At("output"),
+        await Assert.ThrowsAsync<ArgumentNullException>(() => ModelInputExpansion.CreateRequestAsync(null!,
+            At("output"),
             cancellationToken: TestContext.Current.CancellationToken));
     }
 
@@ -272,6 +290,7 @@ public sealed class ModelInputExpansionTests
                 _sequenceYields++;
                 yield return item!;
             }
+
             await Task.CompletedTask;
         }
         finally
@@ -296,6 +315,7 @@ public sealed class ModelInputExpansionTests
                 _sequenceYields++;
                 yield return item;
             }
+
             await Task.CompletedTask;
         }
         finally
@@ -307,6 +327,9 @@ public sealed class ModelInputExpansionTests
     /// <summary>Returns an absolute fixture path without creating directories or files.</summary>
     /// <param name="relative">The portable fixture-relative path.</param>
     /// <returns>A normalized path beneath the test's unique temporary root.</returns>
-    private string At(string relative) => Path.GetFullPath(Path.Combine(_directory,
-        relative.Replace('/', Path.DirectorySeparatorChar)));
+    private string At(string relative)
+    {
+        return Path.GetFullPath(Path.Combine(_directory,
+            relative.Replace('/', Path.DirectorySeparatorChar)));
+    }
 }

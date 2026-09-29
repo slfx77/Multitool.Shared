@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json;
 
 namespace Slfx77.Multitool.Media.Models.Import;

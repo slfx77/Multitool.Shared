@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using Slfx77.Multitool.Core.Models;
 using Xunit;
@@ -45,7 +46,7 @@ public sealed class SceneAttributeStreamTests
     public void DoesNotInferColorSpaceOrRewriteSemantics()
     {
         var stream = new SceneAttributeStream("COLOR_0", " Native Vertex RGBA ", SceneAttributeDomain.Vertex,
-            SceneAttributeComponentType.UInt8, 4, 1, new byte[] { 128, 128, 128, 255 }, normalized: true);
+            SceneAttributeComponentType.UInt8, 4, 1, new byte[] { 128, 128, 128, 255 }, true);
 
         Assert.Equal(" Native Vertex RGBA ", stream.Semantic);
         Assert.Equal(SceneColorSpace.Unknown, stream.ColorSpace);
@@ -97,7 +98,7 @@ public sealed class SceneAttributeStreamTests
         var content = new byte[unnormalized.ComponentByteSize];
         Array.Fill(content, byte.MaxValue);
         var stream = new SceneAttributeStream("integer", "native.scalar", SceneAttributeDomain.Vertex,
-            type, 1, 1, content, normalized: true);
+            type, 1, 1, content, true);
 
         Assert.True(stream.Normalized);
         Assert.Equal(content, stream.CopyContent());
@@ -112,7 +113,7 @@ public sealed class SceneAttributeStreamTests
     {
         Assert.Equal("normalized", Assert.Throws<ArgumentException>(() =>
             new SceneAttributeStream("float", "native.scalar", SceneAttributeDomain.Vertex,
-                type, 1, 0, ReadOnlySpan<byte>.Empty, normalized: true)).ParamName);
+                type, 1, 0, ReadOnlySpan<byte>.Empty, true)).ParamName);
     }
 
     /// <summary>Opaque float attributes preserve NaN payloads, signed zero and infinity rather than sanitizing values.</summary>

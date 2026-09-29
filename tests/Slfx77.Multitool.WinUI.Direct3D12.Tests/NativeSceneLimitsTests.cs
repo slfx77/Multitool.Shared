@@ -18,8 +18,8 @@ public sealed class NativeSceneLimitsTests
     public void EachAllowanceReachesItsOwnBudgetField()
     {
         // Distinct values ensure that swapping any two independently enforced budgets changes the result.
-        var limits = new NativeSceneLimits(geometryBytes: 11, textureBytes: 22, depthBytes: 33,
-            inspectionBytes: 44, presentedNormalBytes: 55, transmissionBytes: 66, multisampleColorBytes: 77);
+        var limits = new NativeSceneLimits(11, 22, 33,
+            44, 55, 66, 77);
 
         Assert.Equal(11ul, limits.GeometryBytes);
         Assert.Equal(22ul, limits.TextureBytes);
@@ -39,7 +39,10 @@ public sealed class NativeSceneLimitsTests
         Assert.Equal(77ul, budget.MultisampleColorBytes);
     }
 
-    /// <summary>Zero disables each allocation while three-argument callers retain bounded inspection and transmission defaults.</summary>
+    /// <summary>
+    ///     Zero disables each allocation while three-argument callers retain bounded inspection and transmission
+    ///     defaults.
+    /// </summary>
     [Fact]
     public void ZeroIsAdmittedAsAnAllowanceThatPermitsNothing()
     {

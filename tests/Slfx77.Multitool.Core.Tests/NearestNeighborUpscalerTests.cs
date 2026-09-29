@@ -27,15 +27,18 @@ public sealed class NearestNeighborUpscalerTests
     {
         var source = new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 };
         var copied = new byte[source.Length];
-        NearestNeighborUpscaler.Upscale(source, 2, 1, 1, copied, swapRedBlue: false, cancellationToken: TestContext.Current.CancellationToken);
+        NearestNeighborUpscaler.Upscale(source, 2, 1, 1, copied, false, TestContext.Current.CancellationToken);
         Assert.Equal(source, copied);
 
         var swapped = new byte[source.Length];
-        NearestNeighborUpscaler.Upscale(source, 2, 1, 1, swapped, swapRedBlue: true, cancellationToken: TestContext.Current.CancellationToken);
+        NearestNeighborUpscaler.Upscale(source, 2, 1, 1, swapped, true, TestContext.Current.CancellationToken);
         Assert.Equal(new byte[] { 3, 2, 1, 4, 7, 6, 5, 8 }, swapped);
     }
 
-    /// <summary>Every destination pixel of a 2x2 source enlarged three times equals the source pixel it came from, at the tightly packed row stride.</summary>
+    /// <summary>
+    ///     Every destination pixel of a 2x2 source enlarged three times equals the source pixel it came from, at the
+    ///     tightly packed row stride.
+    /// </summary>
     /// <param name="swapRedBlue">Whether the replicated pixels also exchange their first and third channels.</param>
     [Theory]
     [InlineData(false)]
@@ -52,7 +55,8 @@ public sealed class NearestNeighborUpscalerTests
         }
 
         var destination = new byte[NearestNeighborUpscaler.ScaledByteCount(width, height, scale)];
-        NearestNeighborUpscaler.Upscale(source, width, height, scale, destination, swapRedBlue, cancellationToken: TestContext.Current.CancellationToken);
+        NearestNeighborUpscaler.Upscale(source, width, height, scale, destination, swapRedBlue,
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(6 * 6 * 4, destination.Length);
         var stride = scale * width * 4;
@@ -76,7 +80,7 @@ public sealed class NearestNeighborUpscalerTests
     {
         var source = new byte[] { 200, 100, 50, 0, 200, 100, 50, 128 };
         var destination = new byte[NearestNeighborUpscaler.ScaledByteCount(2, 1, 2)];
-        NearestNeighborUpscaler.Upscale(source, 2, 1, 2, destination, swapRedBlue: true, cancellationToken: TestContext.Current.CancellationToken);
+        NearestNeighborUpscaler.Upscale(source, 2, 1, 2, destination, true, TestContext.Current.CancellationToken);
 
         var expectedRow = new byte[] { 50, 100, 200, 0, 50, 100, 200, 0, 50, 100, 200, 128, 50, 100, 200, 128 };
         Assert.Equal(expectedRow, destination.AsSpan(0, 16).ToArray());
@@ -90,15 +94,23 @@ public sealed class NearestNeighborUpscalerTests
         var source = new byte[2 * 2 * 4];
         var destination = new byte[NearestNeighborUpscaler.ScaledByteCount(2, 2, 2)];
 
-        var shortSource = Assert.Throws<ArgumentException>(() => NearestNeighborUpscaler.Upscale(new byte[15], 2, 2, 2, new byte[64], false, cancellationToken: TestContext.Current.CancellationToken));
+        var shortSource = Assert.Throws<ArgumentException>(() =>
+            NearestNeighborUpscaler.Upscale(new byte[15], 2, 2, 2, new byte[64], false,
+                TestContext.Current.CancellationToken));
         Assert.Equal("rgba", shortSource.ParamName);
-        var shortDestination = Assert.Throws<ArgumentException>(() => NearestNeighborUpscaler.Upscale(source, 2, 2, 2, new byte[63], false, cancellationToken: TestContext.Current.CancellationToken));
+        var shortDestination = Assert.Throws<ArgumentException>(() =>
+            NearestNeighborUpscaler.Upscale(source, 2, 2, 2, new byte[63], false,
+                TestContext.Current.CancellationToken));
         Assert.Equal("destination", shortDestination.ParamName);
-        var longDestination = Assert.Throws<ArgumentException>(() => NearestNeighborUpscaler.Upscale(source, 2, 2, 2, new byte[65], false, cancellationToken: TestContext.Current.CancellationToken));
+        var longDestination = Assert.Throws<ArgumentException>(() =>
+            NearestNeighborUpscaler.Upscale(source, 2, 2, 2, new byte[65], false,
+                TestContext.Current.CancellationToken));
         Assert.Equal("destination", longDestination.ParamName);
-        Assert.Throws<ArgumentOutOfRangeException>(() => NearestNeighborUpscaler.Upscale(source, 2, 2, 0, destination, false, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            NearestNeighborUpscaler.Upscale(source, 2, 2, 0, destination, false,
+                TestContext.Current.CancellationToken));
 
-        NearestNeighborUpscaler.Upscale(source, 2, 2, 2, destination, false, cancellationToken: TestContext.Current.CancellationToken);
+        NearestNeighborUpscaler.Upscale(source, 2, 2, 2, destination, false, TestContext.Current.CancellationToken);
     }
 
     /// <summary>The scaled byte count is exact for a real canvas and refuses to wrap for an impossible one.</summary>

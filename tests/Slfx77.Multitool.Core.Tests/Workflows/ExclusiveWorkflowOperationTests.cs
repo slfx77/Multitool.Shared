@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Workflows;
 using Xunit;
 
@@ -21,29 +22,48 @@ public sealed class ExclusiveWorkflowOperationTests
         {
             starts++;
             Assert.True(operation!.IsBusy);
-            Assert.True(operation.RunAsync(() => { calls++; return Task.CompletedTask; }).IsCompletedSuccessfully);
+            Assert.True(operation.RunAsync(() =>
+            {
+                calls++;
+                return Task.CompletedTask;
+            }).IsCompletedSuccessfully);
         }, () =>
         {
             completed++;
             Assert.False(operation!.IsBusy);
         }, error => throw new InvalidOperationException("Unexpected action failure.", error));
 
-        var pending = operation.RunAsync(() => { calls++; return release.Task; });
+        var pending = operation.RunAsync(() =>
+        {
+            calls++;
+            return release.Task;
+        });
         Assert.True(operation.IsBusy);
         Assert.False(pending.IsCompleted);
-        await operation.RunAsync(() => { calls++; return Task.CompletedTask; });
+        await operation.RunAsync(() =>
+        {
+            calls++;
+            return Task.CompletedTask;
+        });
         Assert.Equal(1, calls);
         release.SetResult();
         await pending.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         Assert.False(operation.IsBusy);
-        await operation.RunAsync(() => { calls++; return Task.CompletedTask; });
+        await operation.RunAsync(() =>
+        {
+            calls++;
+            return Task.CompletedTask;
+        });
         await operation.DisposeAsync();
         Assert.Equal(2, calls);
         Assert.Equal(2, starts);
         Assert.Equal(2, completed);
     }
 
-    /// <summary>Starting callbacks see published ownership, so reentrant shutdown waits even for an uncancelable admitted picker.</summary>
+    /// <summary>
+    ///     Starting callbacks see published ownership, so reentrant shutdown waits even for an uncancelable admitted
+    ///     picker.
+    /// </summary>
     /// <returns>Completion after the caller releases the original action and both completion markers settle.</returns>
     [Fact]
     public async Task ReentrantShutdownInStartingCallbackDrainsTheAdmittedAction()
@@ -56,12 +76,20 @@ public sealed class ExclusiveWorkflowOperationTests
         operation = new ExclusiveWorkflowOperation(() => shutdown = operation!.DisposeAsync().AsTask(),
             () => completed++, error => throw new InvalidOperationException("Unexpected action failure.", error));
 
-        var pending = operation.RunAsync(() => { calls++; return release.Task; });
+        var pending = operation.RunAsync(() =>
+        {
+            calls++;
+            return release.Task;
+        });
         Assert.NotNull(shutdown);
         Assert.Same(shutdown, operation.DisposeAsync().AsTask());
         Assert.False(shutdown.IsCompleted);
         Assert.False(release.Task.IsCompleted);
-        await operation.RunAsync(() => { calls++; return Task.CompletedTask; });
+        await operation.RunAsync(() =>
+        {
+            calls++;
+            return Task.CompletedTask;
+        });
         Assert.Equal(1, calls);
         release.SetResult();
         await pending.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
@@ -70,7 +98,10 @@ public sealed class ExclusiveWorkflowOperationTests
         Assert.Equal(0, completed);
     }
 
-    /// <summary>Starting, synchronous picker and asynchronous operation failures keep admission closed until original-error reporting returns.</summary>
+    /// <summary>
+    ///     Starting, synchronous picker and asynchronous operation failures keep admission closed until original-error
+    ///     reporting returns.
+    /// </summary>
     /// <param name="failurePoint">The callback or action boundary that fails.</param>
     /// <returns>Completion after the failure is reported and normal idle presentation returns.</returns>
     [Theory]
@@ -95,12 +126,25 @@ public sealed class ExclusiveWorkflowOperationTests
         {
             Assert.Same(failure, error);
             Assert.True(operation!.IsBusy);
-            Assert.True(operation.RunAsync(() => { calls++; return Task.CompletedTask; }).IsCompletedSuccessfully);
+            Assert.True(operation.RunAsync(() =>
+            {
+                calls++;
+                return Task.CompletedTask;
+            }).IsCompletedSuccessfully);
             reports++;
         });
         Func<Task> action = failurePoint == "asynchronous"
-            ? async () => { calls++; await Task.Yield(); throw failure; }
-            : () => { calls++; throw failure; };
+            ? async () =>
+            {
+                calls++;
+                await Task.Yield();
+                throw failure;
+            }
+            : () =>
+            {
+                calls++;
+                throw failure;
+            };
 
         await operation.RunAsync(action).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         await operation.DisposeAsync();
@@ -109,7 +153,10 @@ public sealed class ExclusiveWorkflowOperationTests
         Assert.Equal(1, completed);
     }
 
-    /// <summary>A failed diagnostic sink and failed idle refresh preserve all original errors without escaping the awaited command.</summary>
+    /// <summary>
+    ///     A failed diagnostic sink and failed idle refresh preserve all original errors without escaping the awaited
+    ///     command.
+    /// </summary>
     /// <returns>Completion after command success and the containing retirement's aggregate are observed.</returns>
     [Fact]
     public async Task ReportingAndCompletionFailuresRemainObservableAtRetirement()
@@ -118,7 +165,11 @@ public sealed class ExclusiveWorkflowOperationTests
         var reportingFailure = new InvalidOperationException("reporting failed");
         var completionFailure = new InvalidOperationException("idle refresh failed");
         var operation = new ExclusiveWorkflowOperation(() => { }, () => throw completionFailure,
-            error => { Assert.Same(failure, error); throw reportingFailure; });
+            error =>
+            {
+                Assert.Same(failure, error);
+                throw reportingFailure;
+            });
 
         await operation.RunAsync(() => throw failure);
         var shutdown = operation.DisposeAsync().AsTask();
@@ -132,7 +183,10 @@ public sealed class ExclusiveWorkflowOperationTests
         Assert.False(operation.IsBusy);
     }
 
-    /// <summary>Late action errors join shutdown accounting without calling retired presentation or the live diagnostic callback.</summary>
+    /// <summary>
+    ///     Late action errors join shutdown accounting without calling retired presentation or the live diagnostic
+    ///     callback.
+    /// </summary>
     /// <returns>Completion after the pending action returns its original failure.</returns>
     [Fact]
     public async Task FailureAfterRetirementIsRetainedWithoutLiveCallbacks()
@@ -200,6 +254,7 @@ public sealed class ExclusiveWorkflowOperationTests
                 Assert.False(shutdown.IsCompleted);
                 throw completionFailure;
             }
+
             shutdown = operation!.DisposeAsync().AsTask();
             Assert.False(shutdown.IsCompleted);
         }, error => throw new InvalidOperationException("Unexpected action failure.", error));

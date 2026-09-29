@@ -18,7 +18,7 @@ public sealed class SortedTablePathNotificationTests
         var second = new SortedTablePathTestRow(new SortedTableTestRow("clip2"));
         var queue = new SortedTableTestQueue();
         using var view = new SortedTableView(new object[] { second, first }, queue.TryEnqueue, static () => null);
-        view.SetSort(path, ascending: true);
+        view.SetSort(path, true);
         Assert.Equal([first, second], view.Cast<object?>());
 
         first.ReplaceChild(new SortedTableTestRow("clip3"));
@@ -41,7 +41,7 @@ public sealed class SortedTablePathNotificationTests
         var second = new SortedTablePathTestRow(new SortedTableTestRow("clip2"));
         var queue = new SortedTableTestQueue();
         using var view = new SortedTableView(new object[] { second, first }, queue.TryEnqueue, static () => null);
-        view.SetSort(" Child . . Name ", ascending: true);
+        view.SetSort(" Child . . Name ", true);
 
         first.Notify("Unrelated");
         child.Rename("clip3");

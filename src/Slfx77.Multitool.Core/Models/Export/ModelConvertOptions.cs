@@ -24,12 +24,16 @@ public sealed class ModelConvertOptions
 
     /// <summary>The exact writer ID, also used as its lowercase filename extension.</summary>
     public string Format { get; }
+
     /// <summary>The finite positive multiplier of output meters, not a replacement source unit declaration.</summary>
     public double Scale { get; }
+
     /// <summary>Whether complete model outputs may replace existing destination files.</summary>
     public bool Overwrite { get; }
+
     /// <summary>The owned session-independent layer policy.</summary>
     public ModelLayerSelection Layers { get; }
+
     /// <summary>The bounded immutable option bag that only the selected writer interprets.</summary>
     public IReadOnlyDictionary<string, string> WriterOptions { get; }
 }

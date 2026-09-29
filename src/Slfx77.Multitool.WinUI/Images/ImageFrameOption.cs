@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: 0BSD
+
 using Microsoft.UI.Xaml;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Images;
 
 /// <summary>Describes one admitted source frame without retaining pixels or a decoder.</summary>
 /// <remarks>The partial declaration supports generated C#/WinRT exposure for XAML.</remarks>
-[WinRT.GeneratedWinRTExposedType]
-public sealed partial class ImageFrameOption : DependencyObject
+[GeneratedWinRTExposedType]
+public sealed class ImageFrameOption : DependencyObject
 {
     /// <summary>The live-localized caption used by the closed selector and its native menu.</summary>
     public static readonly DependencyProperty LabelProperty = DependencyProperty.Register(

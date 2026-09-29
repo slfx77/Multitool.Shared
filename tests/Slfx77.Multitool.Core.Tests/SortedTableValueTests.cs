@@ -20,10 +20,10 @@ public sealed class SortedTableValueTests
         using var view = new SortedTableView(
             new object[] { mega, kilo, middle, small, equal, giga }, queue.TryEnqueue, static () => null);
 
-        view.SetSort(nameof(SortedTableTestRow.Display), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Display), true);
         Assert.Equal([small, kilo, equal, middle, mega, giga], view.Cast<object?>());
 
-        view.SetSort(nameof(SortedTableTestRow.Display), ascending: false);
+        view.SetSort(nameof(SortedTableTestRow.Display), false);
         Assert.Equal([giga, mega, middle, kilo, equal, small], view.Cast<object?>());
     }
 
@@ -39,12 +39,13 @@ public sealed class SortedTableValueTests
         var minutes = new SortedTableTestRow("minutes") { Display = "2:00" };
         var queue = new SortedTableTestQueue();
         using var view = new SortedTableView(
-            new object[] { hour, seconds, belowHour, equalHour, aboveHour, minutes }, queue.TryEnqueue, static () => null);
+            new object[] { hour, seconds, belowHour, equalHour, aboveHour, minutes }, queue.TryEnqueue,
+            static () => null);
 
-        view.SetSort(nameof(SortedTableTestRow.Display), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Display), true);
         Assert.Equal([seconds, minutes, belowHour, hour, equalHour, aboveHour], view.Cast<object?>());
 
-        view.SetSort(nameof(SortedTableTestRow.Display), ascending: false);
+        view.SetSort(nameof(SortedTableTestRow.Display), false);
         Assert.Equal([aboveHour, hour, equalHour, belowHour, minutes, seconds], view.Cast<object?>());
     }
 
@@ -61,10 +62,10 @@ public sealed class SortedTableValueTests
         var queue = new SortedTableTestQueue();
         using var view = new SortedTableView(new object[] { later, first }, queue.TryEnqueue, static () => null);
 
-        view.SetSort(path, ascending: true);
+        view.SetSort(path, true);
         Assert.Equal([later, first], view.Cast<object?>());
 
-        view.SetSort(path, ascending: false);
+        view.SetSort(path, false);
         Assert.Equal([later, first], view.Cast<object?>());
     }
 
@@ -77,11 +78,12 @@ public sealed class SortedTableValueTests
         var first = new SortedTableTestRow("first") { Child = new SortedTableTestRow("clip2") };
         var equal = new SortedTableTestRow("equal") { Child = new SortedTableTestRow("CLIP2") };
         var queue = new SortedTableTestQueue();
-        using var view = new SortedTableView(new object[] { later, missing, first, equal }, queue.TryEnqueue, static () => null);
+        using var view = new SortedTableView(new object[] { later, missing, first, equal }, queue.TryEnqueue,
+            static () => null);
 
-        view.SetSort("Child.Name", ascending: true);
+        view.SetSort("Child.Name", true);
         Assert.Equal([missing, first, equal, later], view.Cast<object?>());
-        view.SetSort("Child.Name", ascending: false);
+        view.SetSort("Child.Name", false);
         Assert.Equal([later, first, equal, missing], view.Cast<object?>());
         Assert.Equal("clip10", TablePropertyValue.Get(later, " Child . . Name "));
         Assert.Null(TablePropertyValue.Get(missing, "Child.Name"));

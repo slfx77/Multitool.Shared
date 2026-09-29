@@ -8,6 +8,7 @@ public sealed class BrowserTypeFilterSelectionTests
 {
     private static readonly string[] RefreshedOrder = ["audio", "image", "video"];
     private static readonly string[] OriginalOrder = ["image", "audio"];
+
     /// <summary>Type descriptions reject missing identities, missing localization keys and negative counts.</summary>
     [Fact]
     public void OptionsValidateTheirImmutableValues()
@@ -71,7 +72,7 @@ public sealed class BrowserTypeFilterSelectionTests
         var selection = new BrowserTypeFilterSelection();
         selection.ReplaceOptions([Option("image"), Option("audio")]);
         selection.SelectAll(false);
-        selection.ReplaceOptions([Option("audio"), Option("image"), Option("new")], resetSelection: true);
+        selection.ReplaceOptions([Option("audio"), Option("image"), Option("new")], true);
         Assert.True(selection.AllSelected);
         Assert.True(selection.SelectedIds.SetEquals(["image", "audio", "new"]));
     }
@@ -81,7 +82,10 @@ public sealed class BrowserTypeFilterSelectionTests
     public void IdentitiesAreOrdinalAndUnknownWritesAreRejected()
     {
         var selection = new BrowserTypeFilterSelection();
-        selection.ReplaceOptions([new("image", "Shared.Label", 1), new("IMAGE", "Shared.Label", 2)]);
+        selection.ReplaceOptions([
+            new BrowserTypeFilterOption("image", "Shared.Label", 1),
+            new BrowserTypeFilterOption("IMAGE", "Shared.Label", 2)
+        ]);
         selection.SetSelected("image", false);
         Assert.True(selection.IsSelected("IMAGE"));
         Assert.False(selection.IsSelected("Image"));
@@ -163,7 +167,7 @@ public sealed class BrowserTypeFilterSelectionTests
         selection.ReplaceOptions([Option("image"), Option("audio")]);
         var options = selection.Options;
         var selected = selection.SelectedIds;
-        selection.ReplaceOptions([Option("image"), Option("audio")], resetSelection: true);
+        selection.ReplaceOptions([Option("image"), Option("audio")], true);
         selection.SetSelected("audio", true);
         selection.SelectAll(true);
         Assert.Equal(1, notifications);
@@ -184,11 +188,11 @@ public sealed class BrowserTypeFilterSelectionTests
         selection.SetSelected("image", false);
         var notifications = 0;
         selection.Changed += (_, _) => notifications++;
-        selection.ReplaceOptions([new("image", "Renamed", 1), Option("audio")]);
+        selection.ReplaceOptions([new BrowserTypeFilterOption("image", "Renamed", 1), Option("audio")]);
         Assert.Equal("Renamed", selection.Options[0].LabelKey);
-        selection.ReplaceOptions([new("image", "Renamed", long.MaxValue), Option("audio")]);
+        selection.ReplaceOptions([new BrowserTypeFilterOption("image", "Renamed", long.MaxValue), Option("audio")]);
         Assert.Equal(long.MaxValue, selection.Options[0].Count);
-        selection.ReplaceOptions([Option("audio"), new("image", "Renamed", long.MaxValue)]);
+        selection.ReplaceOptions([Option("audio"), new BrowserTypeFilterOption("image", "Renamed", long.MaxValue)]);
         Assert.Equal(3, notifications);
         Assert.Equal("audio", selection.Options[0].Id);
         Assert.Equal("audio", Assert.Single(selection.SelectedIds));
@@ -257,7 +261,10 @@ public sealed class BrowserTypeFilterSelectionTests
     /// <param name="id">Ordinal fixture identity.</param>
     /// <param name="count">Nonnegative fixture item count.</param>
     /// <returns>A new description whose label key derives from its identity.</returns>
-    private static BrowserTypeFilterOption Option(string id, long count = 1) => new(id, "Type." + id, count);
+    private static BrowserTypeFilterOption Option(string id, long count = 1)
+    {
+        return new BrowserTypeFilterOption(id, "Type." + id, count);
+    }
 
     /// <summary>Yields one valid option before simulating a lazy adapter enumeration failure.</summary>
     /// <returns>A finite failing option sequence.</returns>

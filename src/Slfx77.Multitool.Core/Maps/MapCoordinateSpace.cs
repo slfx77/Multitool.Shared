@@ -6,13 +6,16 @@ namespace Slfx77.Multitool.Core.Maps;
 /// <remarks>Axes retain their scale and direction; no implicit axis flip or conversion of units is applied.</remarks>
 public sealed class MapCoordinateSpace
 {
-    private readonly double _horizontalLengthSquared;
-    private readonly double _verticalLengthSquared;
     private readonly double _axisDot;
     private readonly double _determinant;
+    private readonly double _horizontalLengthSquared;
+    private readonly double _verticalLengthSquared;
 
     /// <summary>Retains stable world/cell identifiers and either a complete independent plane basis or no world mapping.</summary>
-    /// <exception cref="ArgumentException">An identifier is empty, the optional basis is incomplete, or its axes are dependent.</exception>
+    /// <exception cref="ArgumentException">
+    ///     An identifier is empty, the optional basis is incomplete, or its axes are
+    ///     dependent.
+    /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">A supplied vector is not finite.</exception>
     public MapCoordinateSpace(string worldId, string? cellId, string units,
         Vector3? worldOrigin = null, Vector3? horizontalAxis = null, Vector3? verticalAxis = null)
@@ -35,6 +38,7 @@ public sealed class MapCoordinateSpace
                 _determinant <= _horizontalLengthSquared * _verticalLengthSquared * 1e-12)
                 throw new ArgumentException("The map axes must be nonzero and independent.", nameof(verticalAxis));
         }
+
         WorldId = worldId;
         CellId = cellId;
         Units = units;
@@ -45,16 +49,22 @@ public sealed class MapCoordinateSpace
 
     /// <summary>Gets the adapter-defined world identity; it is not a display label.</summary>
     public string WorldId { get; }
+
     /// <summary>Gets an optional identity distinguishing local cell coordinate frames.</summary>
     public string? CellId { get; }
+
     /// <summary>Gets the explicitly supplied map-unit identifier.</summary>
     public string Units { get; }
+
     /// <summary>Gets the optional world position of map coordinate zero.</summary>
     public Vector3? WorldOrigin { get; }
+
     /// <summary>Gets world displacement corresponding to one horizontal map unit.</summary>
     public Vector3? HorizontalAxis { get; }
+
     /// <summary>Gets world displacement corresponding to one vertical map unit.</summary>
     public Vector3? VerticalAxis { get; }
+
     /// <summary>Gets whether the adapter supplied a complete world mapping.</summary>
     public bool HasWorldMapping => WorldOrigin.HasValue;
 
@@ -102,7 +112,8 @@ public sealed class MapCoordinateSpace
     internal bool TryMoveInPlane(Vector3 world, MapPoint destination, out Vector3 moved)
     {
         moved = world;
-        if (!double.IsFinite(destination.X) || !double.IsFinite(destination.Y) || !TryFromWorld(world, out var current)) return false;
+        if (!double.IsFinite(destination.X) || !double.IsFinite(destination.Y) ||
+            !TryFromWorld(world, out var current)) return false;
         if (destination == current) return true;
         var horizontal = HorizontalAxis!.Value;
         var vertical = VerticalAxis!.Value;
@@ -117,13 +128,19 @@ public sealed class MapCoordinateSpace
     }
 
     /// <summary>Compares explicit frame identities and mapping values without equating unrelated source generations.</summary>
-    public bool HasSameFrame(MapCoordinateSpace other) => other is not null &&
-        string.Equals(WorldId, other.WorldId, StringComparison.Ordinal) &&
-        string.Equals(CellId, other.CellId, StringComparison.Ordinal) &&
-        string.Equals(Units, other.Units, StringComparison.Ordinal) &&
-        WorldOrigin == other.WorldOrigin && HorizontalAxis == other.HorizontalAxis && VerticalAxis == other.VerticalAxis;
+    public bool HasSameFrame(MapCoordinateSpace other)
+    {
+        return other is not null &&
+               string.Equals(WorldId, other.WorldId, StringComparison.Ordinal) &&
+               string.Equals(CellId, other.CellId, StringComparison.Ordinal) &&
+               string.Equals(Units, other.Units, StringComparison.Ordinal) &&
+               WorldOrigin == other.WorldOrigin && HorizontalAxis == other.HorizontalAxis &&
+               VerticalAxis == other.VerticalAxis;
+    }
 
     /// <summary>Accumulates Float32 basis products in double precision to avoid intermediate overflow.</summary>
-    private static double Dot(Vector3 left, Vector3 right) =>
-        (double)left.X * right.X + (double)left.Y * right.Y + (double)left.Z * right.Z;
+    private static double Dot(Vector3 left, Vector3 right)
+    {
+        return (double)left.X * right.X + (double)left.Y * right.Y + (double)left.Z * right.Z;
+    }
 }

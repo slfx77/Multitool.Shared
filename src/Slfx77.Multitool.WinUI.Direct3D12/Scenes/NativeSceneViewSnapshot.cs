@@ -16,30 +16,54 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <param name="Position">Last successful complete sample time.</param>
 /// <param name="IsPlaying">Whether explicit playback is advancing.</param>
 /// <param name="Failure">Current source, sampling or native failure, if any.</param>
-/// <param name="RetainedCleanupFailures">Reported cleanup failures retained by this view; native/source owners stay retained when their release is incomplete.</param>
-/// <remarks>This snapshot does not acquire source ownership. Document names and source labels are not
-/// request identity; an inspection provider must additionally retain its exact source/snapshot domain.</remarks>
-public sealed record NativeSceneViewSnapshot(NativeSceneViewState State, long RequestIdentity,
-    ModelDocument? Document, int? SceneIndex, long SampleRevision, long PresentedRevision,
-    long PresentationGeneration, CameraFrame? PresentedCamera, int? ClipIndex, float Position,
-    bool IsPlaying, Exception? Failure, int RetainedCleanupFailures)
+/// <param name="RetainedCleanupFailures">
+///     Reported cleanup failures retained by this view; native/source owners stay
+///     retained when their release is incomplete.
+/// </param>
+/// <remarks>
+///     This snapshot does not acquire source ownership. Document names and source labels are not
+///     request identity; an inspection provider must additionally retain its exact source/snapshot domain.
+/// </remarks>
+public sealed record NativeSceneViewSnapshot(
+    NativeSceneViewState State,
+    long RequestIdentity,
+    ModelDocument? Document,
+    int? SceneIndex,
+    long SampleRevision,
+    long PresentedRevision,
+    long PresentationGeneration,
+    CameraFrame? PresentedCamera,
+    int? ClipIndex,
+    float Position,
+    bool IsPlaying,
+    Exception? Failure,
+    int RetainedCleanupFailures)
 {
     /// <summary>Gets the current controller's exact live, ready, visible presentation admission for Play.</summary>
     public bool CanPlay { get; init; }
+
     /// <summary>Gets whether the active visible source has a current acknowledged native image available for capture.</summary>
     public bool CanCapture { get; init; }
+
     /// <summary>Gets the actual configured clock interval, or null after an unrestricted paused Seek or rest sample.</summary>
     public float? PlaybackIntervalEndSeconds { get; init; }
+
     /// <summary>Gets the actual configured loop policy, or null when no playback interval is configured.</summary>
     public bool? PlaybackLoop { get; init; }
+
     /// <summary>Gets successful absolute presentation time; automatic clip loops retain effect phases.</summary>
     public double PresentationTimeSeconds { get; init; }
+
     /// <summary>Gets the immutable concurrent-clip selection, or null for single-clip/rest mode.</summary>
-    /// <remarks>Use PresentationTimeSeconds for this mode; Position and ClipIndex retain their legacy meaning.
-    /// The policy and committed time can reconstruct layers without exposing a reused sample buffer.</remarks>
+    /// <remarks>
+    ///     Use PresentationTimeSeconds for this mode; Position and ClipIndex retain their legacy meaning.
+    ///     The policy and committed time can reconstruct layers without exposing a reused sample buffer.
+    /// </remarks>
     public SceneAnimationTimeline? AnimationTimeline { get; init; }
+
     /// <summary>Gets whether this exact source request remains current and uncanceled before queued notifications run.</summary>
     public bool IsSourceCurrent { get; init; }
+
     /// <summary>Gets the current appearance's triangle-edge mode without exposing a mutable renderer.</summary>
     public bool Wireframe { get; init; }
 }

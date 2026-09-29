@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Collections;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
@@ -11,7 +12,10 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks exact posed landmarks, document identity and bounded ownership independently of format metadata.</summary>
 public sealed class PortraitAnatomyBindingTests
 {
-    /// <summary>Horizontal mouth corners use their paired midpoint in rest and animated poses without changing eye-derived facing.</summary>
+    /// <summary>
+    ///     Horizontal mouth corners use their paired midpoint in rest and animated poses without changing eye-derived
+    ///     facing.
+    /// </summary>
     [Fact]
     public void MouthCornersUseTheirMidpointAndTheExactPublishedPose()
     {
@@ -20,8 +24,8 @@ public sealed class PortraitAnatomyBindingTests
         landmarks[4] = new Vector3(-4, 0, 1);
         var source = Source(landmarks);
         var evaluator = new ScenePoseEvaluator(source);
-        var pose = evaluator.CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
-        evaluator.EvaluateRest(pose, cancellationToken: TestContext.Current.CancellationToken);
+        var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
+        evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
         int[] region = [6, 6];
         var binding = PortraitAnatomyBinding.FromMouthCorners(source, 1, 2, 3, 4, 5, region);
         region[0] = region[1] = 7;
@@ -33,25 +37,29 @@ public sealed class PortraitAnatomyBindingTests
         Near(Vector3.Normalize(new Vector3(1, 2, 0)), rest.Up);
         Assert.Equal([6], binding.RegionNodeIndices);
         Assert.Equal(1, pose.Version);
-        evaluator.EvaluateClip(pose, 0, 1, cancellationToken: TestContext.Current.CancellationToken);
+        evaluator.EvaluateClip(pose, 0, 1, TestContext.Current.CancellationToken);
         var animated = binding.MeasureFrame(pose, TestContext.Current.CancellationToken);
         Near(new Vector3(5, 4, -1.5f), animated.Region.FaceAnchor);
         Near(Vector3.UnitX, animated.Facing);
         Near(Vector3.Normalize(new Vector3(0, 2, -1)), animated.Up);
-        evaluator.EvaluateRest(pose, cancellationToken: TestContext.Current.CancellationToken);
+        evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
         Assert.Equal(new Vector3(-.5f, 1, 1), rest.Region.FaceAnchor);
         Near(new Vector3(5, 4, -1.5f), animated.Region.FaceAnchor);
     }
 
-    /// <summary>The mouth-corner factory preserves exact source identity, published-pose requirements and cancellation ownership.</summary>
+    /// <summary>
+    ///     The mouth-corner factory preserves exact source identity, published-pose requirements and cancellation
+    ///     ownership.
+    /// </summary>
     [Fact]
     public void MouthCornerBindingRetainsPoseAdmissionAndCancellation()
     {
         var source = Source();
         var binding = PortraitAnatomyBinding.FromMouthCorners(source, 1, 2, 3, 4, 5, [6]);
-        var pose = new ScenePoseEvaluator(source).CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
+        var pose = new ScenePoseEvaluator(source).CreateWorkspace(0, TestContext.Current.CancellationToken);
         Assert.Throws<ArgumentNullException>(() => binding.MeasureFrame(null!, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidOperationException>(() => binding.MeasureFrame(pose, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidOperationException>(() =>
+            binding.MeasureFrame(pose, TestContext.Current.CancellationToken));
         Assert.False(pose.HasPose);
         var wrongSource = Assert.Throws<ArgumentException>(() => binding.MeasureFrame(RestPose(Source()),
             TestContext.Current.CancellationToken));
@@ -91,7 +99,11 @@ public sealed class PortraitAnatomyBindingTests
     {
         var source = Source();
         int[] indices = [1, 2, 3, 4, 5];
-        string[] names = ["headNodeIndex", "leftEyeNodeIndex", "rightEyeNodeIndex", "leftMouthCornerNodeIndex", "rightMouthCornerNodeIndex"];
+        string[] names =
+        [
+            "headNodeIndex", "leftEyeNodeIndex", "rightEyeNodeIndex", "leftMouthCornerNodeIndex",
+            "rightMouthCornerNodeIndex"
+        ];
         indices[slot] = invalidIndex;
 
         var error = Assert.Throws<ArgumentOutOfRangeException>(() => PortraitAnatomyBinding.FromMouthCorners(source,
@@ -119,7 +131,8 @@ public sealed class PortraitAnatomyBindingTests
         landmarks[4] = new Vector3(-2, 2, 1);
         var degenerate = Source(landmarks);
         var binding = PortraitAnatomyBinding.FromMouthCorners(degenerate, 1, 2, 3, 4, 5, [6]);
-        Assert.Throws<InvalidDataException>(() => binding.MeasureFrame(RestPose(degenerate), TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            binding.MeasureFrame(RestPose(degenerate), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Explicit landmark indices determine the center and axes while only requested indexed geometry frames them.</summary>
@@ -151,12 +164,12 @@ public sealed class PortraitAnatomyBindingTests
     {
         var source = Source();
         var evaluator = new ScenePoseEvaluator(source);
-        var pose = evaluator.CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
-        evaluator.EvaluateRest(pose, cancellationToken: TestContext.Current.CancellationToken);
+        var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
+        evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
         var binding = Binding(source);
         var rest = binding.MeasureFrame(pose, TestContext.Current.CancellationToken);
 
-        evaluator.EvaluateClip(pose, 0, 1, cancellationToken: TestContext.Current.CancellationToken);
+        evaluator.EvaluateClip(pose, 0, 1, TestContext.Current.CancellationToken);
         var animated = binding.MeasureFrame(pose, TestContext.Current.CancellationToken);
 
         Near(new Vector3(5, 4, -2), animated.Region.FaceAnchor);
@@ -164,8 +177,8 @@ public sealed class PortraitAnatomyBindingTests
         Near(Vector3.UnitY, animated.Up);
         Near(new Vector3(3, 0, -4), animated.Region.HeadAndShouldersBounds.Minimum);
         Near(new Vector3(6, 7, 0), animated.Region.HeadAndShouldersBounds.Maximum);
-        evaluator.EvaluateRest(pose, cancellationToken: TestContext.Current.CancellationToken);
-        evaluator.EvaluateClip(pose, 0, .5f, cancellationToken: TestContext.Current.CancellationToken);
+        evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
+        evaluator.EvaluateClip(pose, 0, .5f, TestContext.Current.CancellationToken);
         Assert.Equal(new Vector3(0, 1, 1), rest.Region.FaceAnchor);
         Assert.Equal(new Vector3(-2, -3, -1), rest.Region.HeadAndShouldersBounds.Minimum);
         Assert.Equal(new Vector3(2, 4, 2), rest.Region.HeadAndShouldersBounds.Maximum);
@@ -183,7 +196,8 @@ public sealed class PortraitAnatomyBindingTests
         var binding = Binding(original);
         var replacementPose = RestPose(replacement);
 
-        var error = Assert.Throws<ArgumentException>(() => binding.MeasureFrame(replacementPose, TestContext.Current.CancellationToken));
+        var error = Assert.Throws<ArgumentException>(() =>
+            binding.MeasureFrame(replacementPose, TestContext.Current.CancellationToken));
 
         Assert.Equal("pose", error.ParamName);
         Assert.Equal(new Vector3(0, 1, 1), Binding(replacement).MeasureFrame(replacementPose,
@@ -197,10 +211,11 @@ public sealed class PortraitAnatomyBindingTests
     {
         var source = Source();
         var binding = Binding(source);
-        var pose = new ScenePoseEvaluator(source).CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
+        var pose = new ScenePoseEvaluator(source).CreateWorkspace(0, TestContext.Current.CancellationToken);
 
         Assert.Throws<ArgumentNullException>(() => binding.MeasureFrame(null!, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidOperationException>(() => binding.MeasureFrame(pose, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidOperationException>(() =>
+            binding.MeasureFrame(pose, TestContext.Current.CancellationToken));
 
         Assert.False(pose.HasPose);
         Assert.Equal(0, pose.Version);
@@ -225,7 +240,8 @@ public sealed class PortraitAnatomyBindingTests
     {
         var source = Source();
         int[] indices = [1, 2, 3, 4, 5];
-        string[] names = ["headNodeIndex", "leftEyeNodeIndex", "rightEyeNodeIndex", "upperLipNodeIndex", "lowerLipNodeIndex"];
+        string[] names =
+            ["headNodeIndex", "leftEyeNodeIndex", "rightEyeNodeIndex", "upperLipNodeIndex", "lowerLipNodeIndex"];
         indices[slot] = invalidIndex;
 
         var error = Assert.Throws<ArgumentOutOfRangeException>(() => new PortraitAnatomyBinding(source,
@@ -245,7 +261,8 @@ public sealed class PortraitAnatomyBindingTests
         Assert.Throws<ArgumentException>(() => Binding(source, []));
         Assert.Throws<ArgumentOutOfRangeException>(() => Binding(source, [-1]));
         Assert.Throws<ArgumentOutOfRangeException>(() => Binding(source, [source.Nodes.Count]));
-        Assert.Throws<ArgumentOutOfRangeException>(() => Binding(source, Enumerable.Repeat(6, source.Nodes.Count + 1).ToArray()));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Binding(source, Enumerable.Repeat(6, source.Nodes.Count + 1).ToArray()));
         Assert.Throws<ArgumentOutOfRangeException>(() => Binding(source,
             new MisreportedCollection(Enumerable.Repeat(6, source.Nodes.Count + 1))));
         Assert.Throws<ArgumentException>(() => Binding(source, new MisreportedCollection([])));
@@ -267,16 +284,21 @@ public sealed class PortraitAnatomyBindingTests
         {
             case "coincident-eyes": landmarks[2] = landmarks[1]; break;
             case "coincident-levels": landmarks[3] = landmarks[4] = new Vector3(0, 2, 1); break;
-            case "parallel-axes": landmarks[1] = new Vector3(0, 3, 1); landmarks[2] = new Vector3(0, 1, 1); break;
+            case "parallel-axes":
+                landmarks[1] = new Vector3(0, 3, 1);
+                landmarks[2] = new Vector3(0, 1, 1);
+                break;
             case "head-at-face": landmarks[0] = new Vector3(0, 1, 1); break;
             case "inward": (landmarks[1], landmarks[2]) = (landmarks[2], landmarks[1]); break;
             case "tangent": landmarks[0] = new Vector3(1, 1, 1); break;
             default: throw new ArgumentOutOfRangeException(nameof(problem));
         }
+
         var source = Source(landmarks);
         var pose = RestPose(source);
 
-        Assert.Throws<InvalidDataException>(() => Binding(source).MeasureFrame(pose, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            Binding(source).MeasureFrame(pose, TestContext.Current.CancellationToken));
 
         Assert.Equal(1, pose.Version);
     }
@@ -319,19 +341,26 @@ public sealed class PortraitAnatomyBindingTests
     /// <summary>Creates the exact explicit landmark binding used by the independent fixtures.</summary>
     /// <param name="source">The retained immutable source document.</param>
     /// <returns>A binding selecting only the rigid face-region instance.</returns>
-    private static PortraitAnatomyBinding Binding(ModelDocument source) => Binding(source, [6]);
+    private static PortraitAnatomyBinding Binding(ModelDocument source)
+    {
+        return Binding(source, [6]);
+    }
 
     /// <summary>Creates a binding with caller-controlled region input for ownership and admission tests.</summary>
     /// <param name="source">The retained immutable source document.</param>
     /// <param name="regionNodes">The exact region entries to copy.</param>
     /// <returns>The constructed binding, unless an input is intentionally invalid.</returns>
-    private static PortraitAnatomyBinding Binding(ModelDocument source, IReadOnlyCollection<int> regionNodes) =>
-        new(source, 1, 2, 3, 4, 5, regionNodes);
+    private static PortraitAnatomyBinding Binding(ModelDocument source, IReadOnlyCollection<int> regionNodes)
+    {
+        return new PortraitAnatomyBinding(source, 1, 2, 3, 4, 5, regionNodes);
+    }
 
     /// <summary>Supplies asymmetric lip anchors whose facial mean differs from the selected geometry's bounds center.</summary>
     /// <returns>Head, left eye, right eye, upper lip and lower lip points in exact node order.</returns>
-    private static Vector3[] Landmarks() =>
-        [Vector3.Zero, new(1, 2, 1), new(-1, 2, 1), new(0, 1, 1), new(0, -1, 1)];
+    private static Vector3[] Landmarks()
+    {
+        return [Vector3.Zero, new(1, 2, 1), new(-1, 2, 1), new(0, 1, 1), new(0, -1, 1)];
+    }
 
     /// <summary>Builds repeated labels, sibling landmarks, an excluded mesh descendant and a known animated rigid region.</summary>
     /// <param name="landmarks">Optional replacement head and facial points for invalid-relationship tests.</param>
@@ -345,11 +374,13 @@ public sealed class PortraitAnatomyBindingTests
         };
         nodes.AddRange(landmarks.Select(point => new SceneNode("same",
             new SceneTrs(point, Quaternion.Identity, Vector3.One))));
-        nodes.Add(new SceneNode("same", Matrix4x4.Identity, [7], meshIndex: 0));
+        nodes.Add(new SceneNode("same", Matrix4x4.Identity, [7], 0));
         nodes.Add(new SceneNode("same", Matrix4x4.CreateTranslation(new Vector3(100)), meshIndex: 1));
         Vector3[] points = [new(-2, -3, -1), new(2, -3, -1), new(0, 4, 2), new(1000)];
-        var mesh = new SceneMesh("same", [new ScenePrimitive("same", points.Select(point =>
-            new SceneVertex(point, Vector3.UnitZ, Vector4.One, Vector2.Zero)), [0, 1, 2])]);
+        var mesh = new SceneMesh("same", [
+            new ScenePrimitive("same", points.Select(point =>
+                new SceneVertex(point, Vector3.UnitZ, Vector4.One, Vector2.Zero)), [0, 1, 2])
+        ]);
         var clip = new SceneAnimation("same", [], transformTracks:
         [
             new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 2], [0, 0, 0, 8, 6, -4]),
@@ -365,8 +396,8 @@ public sealed class PortraitAnatomyBindingTests
     private static ScenePoseWorkspace RestPose(ModelDocument source)
     {
         var evaluator = new ScenePoseEvaluator(source);
-        var pose = evaluator.CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
-        evaluator.EvaluateRest(pose, cancellationToken: TestContext.Current.CancellationToken);
+        var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
+        evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
         return pose;
     }
 
@@ -377,17 +408,26 @@ public sealed class PortraitAnatomyBindingTests
 
         /// <summary>Retains a finite test sequence while deliberately advertising a different entry count.</summary>
         /// <param name="entries">The actual sequence visited by constructor admission.</param>
-        internal MisreportedCollection(IEnumerable<int> entries) => _entries = entries;
+        internal MisreportedCollection(IEnumerable<int> entries)
+        {
+            _entries = entries;
+        }
 
         /// <summary>Gets the deliberately inaccurate count used to challenge actual-row admission.</summary>
         public int Count => 1;
 
         /// <summary>Enumerates the actual rows rather than the advertised count.</summary>
         /// <returns>An enumerator over the retained finite test sequence.</returns>
-        public IEnumerator<int> GetEnumerator() => _entries.GetEnumerator();
+        public IEnumerator<int> GetEnumerator()
+        {
+            return _entries.GetEnumerator();
+        }
 
         /// <summary>Provides the nongeneric collection enumeration contract.</summary>
         /// <returns>The same actual test-row enumerator.</returns>
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
     }
 }

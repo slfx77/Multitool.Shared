@@ -8,14 +8,18 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks final resource ownership, complete binding compaction and invalid/canceled input handling.</summary>
 public sealed class ModelGltfResourcesTests
 {
-    /// <summary>Unused original normal images disappear while all seven bindings, independent sampling and immutable image identity survive.</summary>
+    /// <summary>
+    ///     Unused original normal images disappear while all seven bindings, independent sampling and immutable image
+    ///     identity survive.
+    /// </summary>
     [Fact]
     public void CompactionRetainsUsedIdentitiesAndAllSevenBindingPolicies()
     {
         SceneImage[] images =
         [
             new("orphan original normal", new byte[] { 1 }), new("duplicate", new byte[] { 2 }),
-            new("unused", new byte[] { 3 }), new("prepared normal", new byte[] { 4 }), new("duplicate", new byte[] { 2 })
+            new("unused", new byte[] { 3 }), new("prepared normal", new byte[] { 4 }),
+            new("duplicate", new byte[] { 2 })
         ];
         SceneSampler[] samplers =
         [
@@ -24,16 +28,26 @@ public sealed class ModelGltfResourcesTests
             new(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
             new(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.Repeat)
         ];
-        var normal = new SceneTextureBinding(3, 2) { TextureCoordinateSet = 1, Transform = new(new(.25f, .5f), new(2, 3), .75f) };
-        var specular = new SceneTextureBinding(3, 0) { TextureCoordinateSet = 2, Transform = new(new(.5f, .75f), new(3, 4), .5f) };
-        var material = new SceneMaterial("complete", new(.1f, .2f, .3f, .4f), new SceneTextureBinding(4, 2),
+        var normal = new SceneTextureBinding(3, 2)
+        {
+            TextureCoordinateSet = 1,
+            Transform = new SceneTextureTransform(new Vector2(.25f, .5f), new Vector2(2, 3), .75f)
+        };
+        var specular = new SceneTextureBinding(3, 0)
+        {
+            TextureCoordinateSet = 2,
+            Transform = new SceneTextureTransform(new Vector2(.5f, .75f), new Vector2(3, 4), .5f)
+        };
+        var material = new SceneMaterial("complete", new Vector4(.1f, .2f, .3f, .4f), new SceneTextureBinding(4, 2),
             SceneAlphaMode.Mask, .375f, true, false)
         {
             NormalTexture = normal, NormalScale = .25f,
-            MetallicRoughnessTexture = new(1, 0), MetallicFactor = .5f, RoughnessFactor = .75f,
-            SpecularTexture = specular, SpecularFactor = .625f, SpecularColorTexture = new(4, 2), SpecularColorFactor = new(1, 2, 3),
-            OcclusionTexture = new(1, 2), OcclusionStrength = .875f,
-            EmissiveTexture = new(4, 0), EmissiveFactor = new(.1f, .2f, .3f), EmissiveStrength = 9, IndexOfRefraction = 1.75f
+            MetallicRoughnessTexture = new SceneTextureBinding(1, 0), MetallicFactor = .5f, RoughnessFactor = .75f,
+            SpecularTexture = specular, SpecularFactor = .625f, SpecularColorTexture = new SceneTextureBinding(4, 2),
+            SpecularColorFactor = new Vector3(1, 2, 3),
+            OcclusionTexture = new SceneTextureBinding(1, 2), OcclusionStrength = .875f,
+            EmissiveTexture = new SceneTextureBinding(4, 0), EmissiveFactor = new Vector3(.1f, .2f, .3f),
+            EmissiveStrength = 9, IndexOfRefraction = 1.75f
         };
 
         var result = ModelGltfResources.Compact([material], images, samplers, TestContext.Current.CancellationToken);
@@ -69,21 +83,31 @@ public sealed class ModelGltfResourcesTests
         Assert.Equal(specular, material.SpecularTexture);
     }
 
-    /// <summary>Invalid indices and cancellation fail without changing source lists; a material with no sampled maps produces empty domains.</summary>
+    /// <summary>
+    ///     Invalid indices and cancellation fail without changing source lists; a material with no sampled maps produces
+    ///     empty domains.
+    /// </summary>
     [Fact]
     public void InvalidOrCanceledCompactionCannotReturnMisboundResources()
     {
         SceneImage[] images = [new("source", new byte[] { 1 })];
         SceneSampler[] samplers = [new(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)];
-        foreach (var binding in new[] { new SceneTextureBinding(-1, 0), new SceneTextureBinding(1, 0), new SceneTextureBinding(0, -1), new SceneTextureBinding(0, 1) })
+        foreach (var binding in new[]
+                 {
+                     new SceneTextureBinding(-1, 0), new SceneTextureBinding(1, 0), new SceneTextureBinding(0, -1),
+                     new SceneTextureBinding(0, 1)
+                 })
         {
             var invalid = new SceneMaterial("invalid", Vector4.One, binding);
-            Assert.Throws<ArgumentException>(() => ModelGltfResources.Compact([invalid], images, samplers, TestContext.Current.CancellationToken));
+            Assert.Throws<ArgumentException>(() =>
+                ModelGltfResources.Compact([invalid], images, samplers, TestContext.Current.CancellationToken));
             Assert.Equal(binding, invalid.Texture);
         }
+
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => ModelGltfResources.Compact([], images, samplers, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfResources.Compact([], images, samplers, cancellation.Token));
         var source = new SceneMaterial("no maps", Vector4.One);
         var empty = ModelGltfResources.Compact([source], images, samplers, TestContext.Current.CancellationToken);
         Assert.Empty(empty.Images);

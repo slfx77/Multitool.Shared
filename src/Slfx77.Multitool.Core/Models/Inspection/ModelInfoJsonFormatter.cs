@@ -13,12 +13,15 @@ public static class ModelInfoJsonFormatter
     /// <param name="verbose">Includes source census rows, layers, basis and every fidelity row.</param>
     /// <param name="cancellationToken">Cancels between metadata records; partial JSON is not rolled back.</param>
     /// <exception cref="OperationCanceledException">Output was canceled.</exception>
-    /// <remarks>Geometry, image bytes, writer plans and failed-disposal handles are never serialized.
-    /// Text metadata and individual rows retain their existing contract limits; collections flush incrementally.</remarks>
+    /// <remarks>
+    ///     Geometry, image bytes, writer plans and failed-disposal handles are never serialized.
+    ///     Text metadata and individual rows retain their existing contract limits; collections flush incrementally.
+    /// </remarks>
     public static void Write(Utf8JsonWriter destination, ModelInfoResult result, bool verbose = false,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(destination); ArgumentNullException.ThrowIfNull(result);
+        ArgumentNullException.ThrowIfNull(destination);
+        ArgumentNullException.ThrowIfNull(result);
         cancellationToken.ThrowIfCancellationRequested();
         destination.WriteStartObject();
         destination.WriteString("schema", "multitool.mesh-info/1");
@@ -43,7 +46,8 @@ public static class ModelInfoJsonFormatter
             destination.WritePropertyName("units");
             if (document.Units is { } units) Serialize(destination, units, ModelInfoJsonContext.Default.SceneUnits);
             else destination.WriteNullValue();
-            destination.WriteBoolean("unitsEstablished", document.Units is { Provenance: not SceneValueProvenance.Unknown });
+            destination.WriteBoolean("unitsEstablished",
+                document.Units is { Provenance: not SceneValueProvenance.Unknown });
             destination.WriteNumber("vertices", document.Vertices);
             destination.WriteNumber("faces", document.Faces);
             destination.WriteBoolean("isAnimated", document.IsAnimated);
@@ -56,6 +60,7 @@ public static class ModelInfoJsonFormatter
                 cancellationToken.ThrowIfCancellationRequested();
                 Serialize(destination, texture, ModelInfoJsonContext.Default.ModelTextureInfo);
             }
+
             destination.WriteEndArray();
             if (document.MaterialPreparationRequirements.Count > 0)
             {
@@ -65,10 +70,13 @@ public static class ModelInfoJsonFormatter
                     cancellationToken.ThrowIfCancellationRequested();
                     Serialize(destination, preparation, ModelInfoJsonContext.Default.ModelMaterialPreparationInfo);
                 }
+
                 destination.WriteEndArray();
             }
+
             if (verbose) WriteDocumentDetails(destination, document, cancellationToken);
         }
+
         WriteCoverage(destination, result, verbose, cancellationToken);
         WriteWriters(destination, result, verbose, cancellationToken);
         destination.WritePropertyName("memory");
@@ -80,7 +88,8 @@ public static class ModelInfoJsonFormatter
     }
 
     /// <summary>Writes basis and exact layer membership incrementally, preserving source defaults and ordering.</summary>
-    private static void WriteDocumentDetails(Utf8JsonWriter destination, ModelInfoDocument document, CancellationToken cancellationToken)
+    private static void WriteDocumentDetails(Utf8JsonWriter destination, ModelInfoDocument document,
+        CancellationToken cancellationToken)
     {
         destination.WriteNumber("nativeStateCount", document.NativeStateCount);
         destination.WritePropertyName("basis");
@@ -91,28 +100,43 @@ public static class ModelInfoJsonFormatter
         {
             cancellationToken.ThrowIfCancellationRequested();
             destination.WriteStartObject();
-            destination.WriteString("id", layer.Id); destination.WriteString("label", layer.Label);
-            destination.WriteBoolean("defaultOn", layer.DefaultOn); destination.WriteString("sourceKind", layer.SourceKind);
+            destination.WriteString("id", layer.Id);
+            destination.WriteString("label", layer.Label);
+            destination.WriteBoolean("defaultOn", layer.DefaultOn);
+            destination.WriteString("sourceKind", layer.SourceKind);
             destination.WriteString("exclusiveGroup", layer.ExclusiveGroup);
             destination.WriteStartArray("members");
             foreach (var member in layer.Members)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                destination.WriteNumberValue(member); FlushIfNeeded(destination);
+                destination.WriteNumberValue(member);
+                FlushIfNeeded(destination);
             }
-            destination.WriteEndArray(); destination.WriteEndObject(); FlushIfNeeded(destination);
+
+            destination.WriteEndArray();
+            destination.WriteEndObject();
+            FlushIfNeeded(destination);
         }
+
         destination.WriteEndArray();
     }
 
     /// <summary>Writes the independent census denominator and, when requested, every source classification.</summary>
-    private static void WriteCoverage(Utf8JsonWriter destination, ModelInfoResult result, bool verbose, CancellationToken cancellationToken)
+    private static void WriteCoverage(Utf8JsonWriter destination, ModelInfoResult result, bool verbose,
+        CancellationToken cancellationToken)
     {
         destination.WritePropertyName("coverage");
-        if (result.Coverage is not { } coverage) { destination.WriteNullValue(); return; }
+        if (result.Coverage is not { } coverage)
+        {
+            destination.WriteNullValue();
+            return;
+        }
+
         destination.WriteStartObject();
-        destination.WriteNumber("total", coverage.TotalCount); destination.WriteNumber("typed", coverage.TypedCount);
-        destination.WriteNumber("nativeOnly", coverage.NativeOnlyCount); destination.WriteNumber("dropped", coverage.DroppedCount);
+        destination.WriteNumber("total", coverage.TotalCount);
+        destination.WriteNumber("typed", coverage.TypedCount);
+        destination.WriteNumber("nativeOnly", coverage.NativeOnlyCount);
+        destination.WriteNumber("dropped", coverage.DroppedCount);
         destination.WriteString("evidence", coverage.CensusEvidence);
         if (verbose)
         {
@@ -122,6 +146,7 @@ public static class ModelInfoJsonFormatter
                 cancellationToken.ThrowIfCancellationRequested();
                 Serialize(destination, element, ModelInfoJsonContext.Default.ModelSourceElement);
             }
+
             destination.WriteEndArray();
             destination.WriteStartArray("classifications");
             foreach (var row in coverage.Classifications)
@@ -129,19 +154,23 @@ public static class ModelInfoJsonFormatter
                 cancellationToken.ThrowIfCancellationRequested();
                 Serialize(destination, row, ModelInfoJsonContext.Default.ModelSourceClassification);
             }
+
             destination.WriteEndArray();
         }
+
         destination.WriteEndObject();
     }
 
     /// <summary>Writes each selected writer's independent status, complete counts and optional detailed feature rows.</summary>
-    private static void WriteWriters(Utf8JsonWriter destination, ModelInfoResult result, bool verbose, CancellationToken cancellationToken)
+    private static void WriteWriters(Utf8JsonWriter destination, ModelInfoResult result, bool verbose,
+        CancellationToken cancellationToken)
     {
         destination.WriteStartArray("writers");
         foreach (var writer in result.Writers)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            destination.WriteStartObject(); destination.WriteString("format", writer.Format);
+            destination.WriteStartObject();
+            destination.WriteString("format", writer.Format);
             destination.WriteString("failure", writer.Failure);
             destination.WriteString("executablePath", writer.ExecutablePath);
             destination.WriteString("executableVersion", writer.ExecutableVersion?.ToString());
@@ -167,19 +196,30 @@ public static class ModelInfoJsonFormatter
                         cancellationToken.ThrowIfCancellationRequested();
                         Serialize(destination, row, ModelInfoJsonContext.Default.ModelFidelityRow);
                     }
+
                     destination.WriteEndArray();
                 }
+
                 destination.WriteEndObject();
             }
-            destination.WriteEndObject(); FlushIfNeeded(destination);
+
+            destination.WriteEndObject();
+            FlushIfNeeded(destination);
         }
+
         destination.WriteEndArray();
     }
 
     /// <summary>Serializes one bounded leaf using generated metadata and drains accumulated output periodically.</summary>
     private static void Serialize<T>(Utf8JsonWriter destination, T value, JsonTypeInfo<T> metadata)
-    { JsonSerializer.Serialize(destination, value, metadata); FlushIfNeeded(destination); }
+    {
+        JsonSerializer.Serialize(destination, value, metadata);
+        FlushIfNeeded(destination);
+    }
+
     /// <summary>Bounds collection buffering without closing or replacing the caller's JSON writer.</summary>
     private static void FlushIfNeeded(Utf8JsonWriter destination)
-    { if (destination.BytesPending >= 64 * 1024) destination.Flush(); }
+    {
+        if (destination.BytesPending >= 64 * 1024) destination.Flush();
+    }
 }

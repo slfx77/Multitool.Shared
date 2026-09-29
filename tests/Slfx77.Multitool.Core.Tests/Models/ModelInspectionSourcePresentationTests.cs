@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using System.Numerics;
 using Slfx77.Multitool.Core.Documents;
@@ -25,9 +26,13 @@ public sealed class ModelInspectionSourcePresentationTests
     {
         var lens = new ScenePerspectiveCamera(.8123456789012345, .12500000000000003,
             implicitLens ? null : 400, implicitLens ? null : 1.75, "{\"scope\":\"lens\"}");
-        var model = new ModelDocument("fixture", "model", [new("scene", [0])],
-            [new("same", Matrix4x4.CreateScale(3), cameraIndex: 1)], [],
-            cameras: [new("same", new(1, .5)), new("same", lens, extrasJson: "{\"scope\":\"camera\"}")]);
+        var model = new ModelDocument("fixture", "model", [new SceneDefinition("scene", [0])],
+            [new SceneNode("same", Matrix4x4.CreateScale(3), cameraIndex: 1)], [],
+            cameras:
+            [
+                new SceneCamera("same", new ScenePerspectiveCamera(1, .5)),
+                new SceneCamera("same", lens, extrasJson: "{\"scope\":\"camera\"}")
+            ]);
         var detail = Details(model);
         var rows = Section(detail, "Authored camera").Properties;
         Assert.Equal("1", Value(rows, "Index"));
@@ -39,7 +44,7 @@ public sealed class ModelInspectionSourcePresentationTests
         Assert.Equal(implicitLens ? "Determined by viewport" : "1.75", Value(rows, "Aspect ratio"));
         Assert.Equal("camera", Value(Section(detail, "Camera metadata").Properties, "scope"));
         Assert.Equal("lens", Value(Section(detail, "Lens metadata").Properties, "scope"));
-        var pseudo = SharedStrings.Create(CultureInfo.GetCultureInfo("fr-FR"), pseudoLocalize: true);
+        var pseudo = SharedStrings.Create(CultureInfo.GetCultureInfo("fr-FR"), true);
         var near = Assert.Single(rows, row => row.Name.Resolve(English) == "Near plane (source units)");
         Assert.Equal(near.Value.Resolve(English), near.Value.Resolve(pseudo));
         Assert.NotEqual(near.Name.Resolve(English), near.Name.Resolve(pseudo));
@@ -51,10 +56,10 @@ public sealed class ModelInspectionSourcePresentationTests
     [Fact]
     public void OrthographicDetailsDoNotClampOrConvertAuthoredDistances()
     {
-        var model = new ModelDocument("fixture", "model", [new("scene", [0])],
-            [new("node", Matrix4x4.Identity, cameraIndex: 0)], [],
+        var model = new ModelDocument("fixture", "model", [new SceneDefinition("scene", [0])],
+            [new SceneNode("node", Matrix4x4.Identity, cameraIndex: 0)], [],
             units: new SceneUnits(.01, SceneValueProvenance.Authored),
-            cameras: [new("ortho", orthographic: new(-2.125, 3.25, 0, 25))]);
+            cameras: [new SceneCamera("ortho", orthographic: new SceneOrthographicCamera(-2.125, 3.25, 0, 25))]);
         var rows = Section(Details(model), "Authored camera").Properties;
         Assert.Equal("Orthographic", Value(rows, "Projection"));
         Assert.Equal("-2.125", Value(rows, "Horizontal half-extent (source units)"));
@@ -67,23 +72,31 @@ public sealed class ModelInspectionSourcePresentationTests
     [Fact]
     public void CameraDetailsRejectAbsentReferenceAndAmbiguousProjection()
     {
-        var missing = new ModelDocument("fixture", "model", [new("scene", [0])],
-            [new("node", Matrix4x4.Identity, cameraIndex: 0)], []);
+        var missing = new ModelDocument("fixture", "model", [new SceneDefinition("scene", [0])],
+            [new SceneNode("node", Matrix4x4.Identity, cameraIndex: 0)], []);
         Assert.Throws<InvalidDataException>(() => Details(missing));
-        var ambiguous = new ModelDocument("fixture", "model", [new("scene", [0])],
-            [new("node", Matrix4x4.Identity, cameraIndex: 0)], [],
-            cameras: [new("invalid", new(1, .1), new(1, 1, 0, 10))]);
+        var ambiguous = new ModelDocument("fixture", "model", [new SceneDefinition("scene", [0])],
+            [new SceneNode("node", Matrix4x4.Identity, cameraIndex: 0)], [],
+            cameras:
+            [
+                new SceneCamera("invalid", new ScenePerspectiveCamera(1, .1), new SceneOrthographicCamera(1, 1, 0, 10))
+            ]);
         Assert.Throws<InvalidDataException>(() => Details(ambiguous));
     }
 
-    /// <summary>Repeated model instances show original references while keeping their distinct picked targets and composition indices.</summary>
+    /// <summary>
+    ///     Repeated model instances show original references while keeping their distinct picked targets and composition
+    ///     indices.
+    /// </summary>
     [Fact]
     public void DuplicatePlacementsShowOriginalModelWithoutChangingPickedDomain()
     {
         var model = Source();
         var composition = ModelSceneComposer.Compose("level",
-            [new("first", model, Matrix4x4.CreateTranslation(100, 0, 0)),
-             new("second", model, Matrix4x4.CreateTranslation(200, 0, 0))],
+            [
+                new ModelScenePlacement("first", model, Matrix4x4.CreateTranslation(100, 0, 0)),
+                new ModelScenePlacement("second", model, Matrix4x4.CreateTranslation(200, 0, 0))
+            ],
             SceneUnits.Unknown, cancellationToken: TestContext.Current.CancellationToken);
         var domain = Domain(composition.Document);
         for (var placement = 0; placement < 2; placement++)
@@ -92,14 +105,17 @@ public sealed class ModelInspectionSourcePresentationTests
             var composedIndex = composition.Placements[placement].NodeOffset;
             Assert.True(ModelInspectionSourceResolver.TryResolve(composition.Document, composition, domain, target,
                 composedIndex, domain.SourceIdentity, domain.SourceGeneration, out var source));
-            var detail = ModelInspectionSourcePresentation.Create(source!, domain, target, TestContext.Current.CancellationToken);
+            var detail =
+                ModelInspectionSourcePresentation.Create(source!, domain, target,
+                    TestContext.Current.CancellationToken);
             Assert.Same(domain, detail.Domain);
             Assert.Same(target, detail.Target);
             Assert.Equal("same-node", detail.Title.Resolve(English));
             Assert.Equal("original-model", Value(detail.Facts, "Source model"));
             Assert.Equal("original:42", Value(detail.Facts, "Source identity"));
             Assert.Equal("0", Value(detail.Facts, "Original node index"));
-            Assert.Equal(composedIndex.ToString(CultureInfo.InvariantCulture), Value(detail.Facts, "Composed node index"));
+            Assert.Equal(composedIndex.ToString(CultureInfo.InvariantCulture),
+                Value(detail.Facts, "Composed node index"));
             Assert.Equal(placement == 0 ? "first" : "second", Value(detail.Facts, "Placement identity"));
             Assert.Equal("1.25, 2.5, 3.75, 1", Value(Section(detail, "Authored local transform").Properties, "Row 3"));
             Assert.Equal("1", Value(Section(detail, "Original node references").Properties, "Child 0 node index"));
@@ -119,7 +135,7 @@ public sealed class ModelInspectionSourcePresentationTests
     {
         var model = Source();
         var detail = Details(model);
-        var pseudo = SharedStrings.Create(CultureInfo.GetCultureInfo("fr-FR"), pseudoLocalize: true);
+        var pseudo = SharedStrings.Create(CultureInfo.GetCultureInfo("fr-FR"), true);
         Assert.NotEqual(detail.Caption!.Resolve(English), detail.Caption.Resolve(pseudo));
         foreach (var row in detail.Facts)
         {
@@ -127,6 +143,7 @@ public sealed class ModelInspectionSourcePresentationTests
             if (row.Value.Resolve(English) != "None")
                 Assert.Equal(row.Value.Resolve(English), row.Value.Resolve(pseudo));
         }
+
         var transform = Section(detail, "Authored local transform");
         foreach (var row in transform.Properties)
             Assert.Equal(row.Value.Resolve(English), row.Value.Resolve(pseudo));
@@ -167,22 +184,26 @@ public sealed class ModelInspectionSourcePresentationTests
     {
         var matrix = Matrix4x4.Identity;
         if (failure == "transform") matrix.M11 = float.NaN;
-        var node = new SceneNode("node", matrix, children: failure == "child" ? [9] : [],
-            meshIndex: failure == "mesh" ? 9 : 0, skinIndex: failure == "skin" ? 9 : 0);
+        var node = new SceneNode("node", matrix, failure == "child" ? [9] : [],
+            failure == "mesh" ? 9 : 0, skinIndex: failure == "skin" ? 9 : 0);
         var skin = new SceneSkin("skin", failure == "joint" ? [9] : [0], [Matrix4x4.Identity],
-            skeletonRootNodeIndex: failure == "skeleton" ? 9 : 0);
+            failure == "skeleton" ? 9 : 0);
         var primitive = new ScenePrimitive("primitive", Vertices(), failure == "triangles" ? [0, 1] : [0, 1, 2],
-            materialIndex: failure == "material" ? 9 : 0);
+            failure == "material" ? 9 : 0);
         var model = new ModelDocument("test", "model", [new SceneDefinition("scene", [0])], [node],
             [new SceneMesh("mesh", [primitive])], [new SceneMaterial("material", Vector4.One)], skins: [skin]);
         Assert.Throws<InvalidDataException>(() => Details(model));
     }
 
-    /// <summary>Oversized metadata remains discoverable through an explicit omission row without parsing or dumping its payload.</summary>
+    /// <summary>
+    ///     Oversized metadata remains discoverable through an explicit omission row without parsing or dumping its
+    ///     payload.
+    /// </summary>
     [Fact]
     public void OversizedMetadataIsExplicitAndDoesNotPreventBoundedNodeDetails()
     {
-        var json = "{\"large\":\"" + new string('x', ModelInspectionSourcePresentation.MaximumMetadataCharacters) + "\"}";
+        var json = "{\"large\":\"" + new string('x', ModelInspectionSourcePresentation.MaximumMetadataCharacters) +
+                   "\"}";
         var model = new ModelDocument("test", "model", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, extrasJson: json)], []);
         var detail = Details(model);
@@ -198,22 +219,27 @@ public sealed class ModelInspectionSourcePresentationTests
     {
         const string prefix = "{\"value\":\"";
         const string suffix = "\"}";
-        var json = prefix + new string('x', ModelInspectionSourcePresentation.MaximumMetadataCharacters - prefix.Length - suffix.Length) + suffix;
+        var json = prefix + new string('x',
+            ModelInspectionSourcePresentation.MaximumMetadataCharacters - prefix.Length - suffix.Length) + suffix;
         var primitive = new ScenePrimitive("primitive", Vertices(), [0, 1, 2], extrasJson: json);
         var scopeCount = ModelInspectionSourcePresentation.MaximumAggregateMetadataCharacters /
-            ModelInspectionSourcePresentation.MaximumMetadataCharacters;
+                         ModelInspectionSourcePresentation.MaximumMetadataCharacters;
         var model = new ModelDocument("test", "model", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", Enumerable.Repeat(primitive, scopeCount + 1))]);
         var detail = Details(model);
         for (var index = 0; index < scopeCount; index++)
-            Assert.Equal("value", Assert.Single(Section(detail, $"Primitive {index} metadata").Properties).Name.Resolve(English));
+            Assert.Equal("value",
+                Assert.Single(Section(detail, $"Primitive {index} metadata").Properties).Name.Resolve(English));
         var omitted = Assert.Single(Section(detail, $"Primitive {scopeCount} metadata").Properties);
         Assert.Equal("Metadata display limit", omitted.Name.Resolve(English));
         Assert.Contains("0-character display limit", omitted.Value.Resolve(English), StringComparison.Ordinal);
     }
 
-    /// <summary>Node reference rows share the document budget and cancellation does not return a partially populated detail view.</summary>
+    /// <summary>
+    ///     Node reference rows share the document budget and cancellation does not return a partially populated detail
+    ///     view.
+    /// </summary>
     [Fact]
     public void ExcessiveRowsForeignTargetsAndCancellationPreventPublication()
     {
@@ -225,33 +251,52 @@ public sealed class ModelInspectionSourcePresentationTests
         Assert.Throws<ArgumentException>(() => ModelInspectionSourcePresentation.Create(source, domain,
             new InspectionTarget(Domain(model), 0), TestContext.Current.CancellationToken));
         Assert.Throws<OperationCanceledException>(() => ModelInspectionSourcePresentation.Create(source, domain,
-            new InspectionTarget(domain, 0), new CancellationToken(canceled: true)));
+            new InspectionTarget(domain, 0), new CancellationToken(true)));
     }
 
     /// <summary>Creates an original model with a mesh, a joint, metadata and source provenance for presentation checks.</summary>
     /// <returns>A valid immutable scene with stable source-local references.</returns>
-    private static ModelDocument Source() => new("original-format", "original-model", [new SceneDefinition("scene", [0])],
-        [new SceneNode("same-node", Matrix4x4.CreateTranslation(1.25f, 2.5f, 3.75f), children: [1], meshIndex: 0,
-            skinIndex: 0, extrasJson: "{\"key\":\"001 {unchanged}\",\"number\":1.25,\"nested\":{\"deep\":\"hidden-json-value\"},\"array\":[1,2]}"),
-         new SceneNode("same-node", Matrix4x4.Identity)],
-        [new SceneMesh("mesh", [new ScenePrimitive("primitive", Vertices(), [0, 1, 2], materialIndex: 0,
-            skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]))])],
-        [new SceneMaterial("source-material", Vector4.One)], sourceIdentity: "original:42",
-        skins: [new SceneSkin("skin", [1], [Matrix4x4.Identity], skeletonRootNodeIndex: 1)],
-        diagnostics: [new SceneDiagnostic("source.warning", DocumentText.Raw("original warning {value}"))])
-        { SourceProvenance = new SceneSourceProvenance("models/source.mesh", new string('a', 64)) };
+    private static ModelDocument Source()
+    {
+        return new ModelDocument("original-format", "original-model", [new SceneDefinition("scene", [0])],
+                [
+                    new SceneNode("same-node", Matrix4x4.CreateTranslation(1.25f, 2.5f, 3.75f), [1], 0,
+                        skinIndex: 0,
+                        extrasJson:
+                        "{\"key\":\"001 {unchanged}\",\"number\":1.25,\"nested\":{\"deep\":\"hidden-json-value\"},\"array\":[1,2]}"),
+                    new SceneNode("same-node", Matrix4x4.Identity)
+                ],
+                [
+                    new SceneMesh("mesh", [
+                        new ScenePrimitive("primitive", Vertices(), [0, 1, 2], 0,
+                            skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]))
+                    ])
+                ],
+                [new SceneMaterial("source-material", Vector4.One)], sourceIdentity: "original:42",
+                skins: [new SceneSkin("skin", [1], [Matrix4x4.Identity], 1)],
+                diagnostics: [new SceneDiagnostic("source.warning", DocumentText.Raw("original warning {value}"))])
+            { SourceProvenance = new SceneSourceProvenance("models/source.mesh", new string('a', 64)) };
+    }
 
     /// <summary>Supplies a finite triangle without unrelated rendering inputs.</summary>
     /// <returns>Three source vertices in authored order.</returns>
-    private static SceneVertex[] Vertices() =>
-        [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-         new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-         new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)];
+    private static SceneVertex[] Vertices()
+    {
+        return
+        [
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
+        ];
+    }
 
     /// <summary>Creates a direct-model domain with two provider occurrences whose mapping remains provider-owned.</summary>
     /// <param name="model">The exact source catalog.</param>
     /// <returns>A new current inspection identity.</returns>
-    private static InspectionDomain Domain(ModelDocument model) => new(new object(), 7, model, new object(), new object(), 2);
+    private static InspectionDomain Domain(ModelDocument model)
+    {
+        return new InspectionDomain(new object(), 7, model, new object(), new object(), 2);
+    }
 
     /// <summary>Creates a direct-source detail view using the caller's test cancellation token.</summary>
     /// <param name="model">The original source model.</param>
@@ -267,13 +312,17 @@ public sealed class ModelInspectionSourcePresentationTests
     /// <param name="document">The complete presentation.</param>
     /// <param name="title">The expected display caption.</param>
     /// <returns>The uniquely matching section.</returns>
-    private static DocumentSection Section(StructuredDocument document, string title) =>
-        Assert.Single(document.Sections, section => section.Title.Resolve(English) == title);
+    private static DocumentSection Section(StructuredDocument document, string title)
+    {
+        return Assert.Single(document.Sections, section => section.Title.Resolve(English) == title);
+    }
 
     /// <summary>Finds the invariant value under one independently expected English field caption.</summary>
     /// <param name="rows">The copied presentation rows.</param>
     /// <param name="name">The expected field caption.</param>
     /// <returns>The displayed value for the uniquely matching field.</returns>
-    private static string Value(IEnumerable<DocumentProperty> rows, string name) =>
-        Assert.Single(rows, row => row.Name.Resolve(English) == name).Value.Resolve(English);
+    private static string Value(IEnumerable<DocumentProperty> rows, string name)
+    {
+        return Assert.Single(rows, row => row.Name.Resolve(English) == name).Value.Resolve(English);
+    }
 }

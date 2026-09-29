@@ -17,40 +17,61 @@ internal sealed class NativeSceneCameraGesture
     internal NativeSceneCameraGesture(NativeSceneCameraInputDomain domain, long binding, uint pointerId,
         int button, bool pan, Point position, long cameraCommand)
     {
-        Domain = domain; Binding = binding; PointerId = pointerId; Button = button; Pan = pan;
-        Press = position; Last = position; CameraCommand = cameraCommand;
+        Domain = domain;
+        Binding = binding;
+        PointerId = pointerId;
+        Button = button;
+        Pan = pan;
+        Press = position;
+        Last = position;
+        CameraCommand = cameraCommand;
         Dragged = button != 1;
-        Width = domain.Panel.ActualWidth; Height = domain.Panel.ActualHeight;
+        Width = domain.Panel.ActualWidth;
+        Height = domain.Panel.ActualHeight;
         Surface = domain.Session.Surface!;
-        PixelWidth = Surface.PixelWidth; PixelHeight = Surface.PixelHeight;
+        PixelWidth = Surface.PixelWidth;
+        PixelHeight = Surface.PixelHeight;
     }
 
     /// <summary>Gets the exact admitted source/native owner.</summary>
     internal NativeSceneCameraInputDomain Domain { get; }
+
     /// <summary>Gets the input binding generation.</summary>
     internal long Binding { get; }
+
     /// <summary>Gets the native pointer identifier.</summary>
     internal uint PointerId { get; }
+
     /// <summary>Gets the initiating mouse-button mask.</summary>
     internal int Button { get; }
+
     /// <summary>Gets whether this press selected pan.</summary>
     internal bool Pan { get; }
+
     /// <summary>Gets the original press point, retained even after movement returns to it.</summary>
     internal Point Press { get; }
+
     /// <summary>Gets or sets the most recently applied gesture position.</summary>
     internal Point Last { get; set; }
+
     /// <summary>Gets or sets sticky drag classification; middle/right presses begin as drags and can never click.</summary>
     internal bool Dragged { get; set; }
+
     /// <summary>Gets the pre-press camera authority for stationary click admission.</summary>
     internal long CameraCommand { get; }
+
     /// <summary>Gets the actual surface owner at press time; an equal-sized replacement is still a different domain.</summary>
     internal INativeViewportSurface Surface { get; }
+
     /// <summary>Gets the allocated layout width at press time.</summary>
     internal double Width { get; }
+
     /// <summary>Gets the allocated layout height at press time.</summary>
     internal double Height { get; }
+
     /// <summary>Gets the actual surface width at press time.</summary>
     internal uint PixelWidth { get; }
+
     /// <summary>Gets the actual surface height at press time.</summary>
     internal uint PixelHeight { get; }
 }

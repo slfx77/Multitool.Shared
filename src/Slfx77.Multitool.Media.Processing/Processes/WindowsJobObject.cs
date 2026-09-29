@@ -6,8 +6,10 @@ using System.Runtime.Versioning;
 namespace Slfx77.Multitool.Media.Processes;
 
 /// <summary>Owns a Windows job containing one launched process and its subsequently created descendants.</summary>
-/// <remarks>Assign immediately after <see cref="Process.Start()"/>. Processes created before assignment are not
-/// retroactively captured. Closing this owner ends the job even when the original process has already exited.</remarks>
+/// <remarks>
+///     Assign immediately after <see cref="Process.Start()" />. Processes created before assignment are not
+///     retroactively captured. Closing this owner ends the job even when the original process has already exited.
+/// </remarks>
 [SupportedOSPlatform("windows")]
 public sealed class WindowsJobObject : IDisposable
 {
@@ -16,7 +18,16 @@ public sealed class WindowsJobObject : IDisposable
 
     /// <summary>Takes ownership only after limits and assignment both succeeded.</summary>
     /// <param name="handle">The assigned job's sole owned handle.</param>
-    private WindowsJobObject(SafeJobObjectHandle handle) => _handle = handle;
+    private WindowsJobObject(SafeJobObjectHandle handle)
+    {
+        _handle = handle;
+    }
+
+    /// <summary>Closes the sole job handle, ending remaining associated processes without checking parent liveness.</summary>
+    public void Dispose()
+    {
+        lock (_sync) _handle.Dispose();
+    }
 
     /// <summary>Configures and assigns a noninherited job, failing closed if setup or assignment fails.</summary>
     /// <param name="process">The exact newly started, caller-owned process.</param>
@@ -27,7 +38,8 @@ public sealed class WindowsJobObject : IDisposable
     public static WindowsJobObject Assign(Process process, long? maximumMemoryBytes)
     {
         ArgumentNullException.ThrowIfNull(process);
-        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Windows job objects require Windows.");
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("Windows job objects require Windows.");
         var limits = CreateLimits(maximumMemoryBytes);
         SafeJobObjectHandle? handle = null;
         try
@@ -47,13 +59,14 @@ public sealed class WindowsJobObject : IDisposable
             handle?.Dispose();
             try
             {
-                if (!process.HasExited) process.Kill(entireProcessTree: true);
+                if (!process.HasExited) process.Kill(true);
             }
             catch (Exception error) when (error is InvalidOperationException or Win32Exception or NotSupportedException)
             {
                 // The caller's cleanup still owns the exact process and must retry termination as appropriate.
                 // Never return a usable unsandboxed process after failed job setup.
             }
+
             throw;
         }
     }
@@ -86,14 +99,11 @@ public sealed class WindowsJobObject : IDisposable
                 if (!WindowsJobNativeMethods.TerminateJobObject(_handle, 1))
                     throw NativeFailure("terminate the owned process job");
             }
-            finally { _handle.Dispose(); }
+            finally
+            {
+                _handle.Dispose();
+            }
         }
-    }
-
-    /// <summary>Closes the sole job handle, ending remaining associated processes without checking parent liveness.</summary>
-    public void Dispose()
-    {
-        lock (_sync) _handle.Dispose();
     }
 
     /// <summary>Creates native limits without permitting breakaway or handle inheritance.</summary>
@@ -106,21 +116,26 @@ public sealed class WindowsJobObject : IDisposable
         {
             BasicLimitInformation = new JobBasicLimitInformation
             {
-                LimitFlags = WindowsJobNativeMethods.KillOnJobClose | WindowsJobNativeMethods.DieOnUnhandledException,
-            },
+                LimitFlags = WindowsJobNativeMethods.KillOnJobClose | WindowsJobNativeMethods.DieOnUnhandledException
+            }
         };
         if (maximumMemoryBytes is { } maximum)
         {
             if ((ulong)maximum > nuint.MaxValue) throw new ArgumentOutOfRangeException(nameof(maximumMemoryBytes));
-            information.BasicLimitInformation.LimitFlags |= WindowsJobNativeMethods.ProcessMemory | WindowsJobNativeMethods.JobMemory;
+            information.BasicLimitInformation.LimitFlags |=
+                WindowsJobNativeMethods.ProcessMemory | WindowsJobNativeMethods.JobMemory;
             information.ProcessMemoryLimit = (nuint)maximum;
             information.JobMemoryLimit = (nuint)maximum;
         }
+
         return information;
     }
 
     /// <summary>Captures the last P/Invoke error before any cleanup call can replace it.</summary>
-    /// <param name="operation">The native operation that failed.</param><returns>The original native error with context.</returns>
-    private static Win32Exception NativeFailure(string operation) =>
-        new(Marshal.GetLastPInvokeError(), "Could not " + operation + ".");
+    /// <param name="operation">The native operation that failed.</param>
+    /// <returns>The original native error with context.</returns>
+    private static Win32Exception NativeFailure(string operation)
+    {
+        return new Win32Exception(Marshal.GetLastPInvokeError(), "Could not " + operation + ".");
+    }
 }

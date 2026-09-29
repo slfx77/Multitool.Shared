@@ -1,23 +1,19 @@
+using Windows.Foundation;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.WinUI.Localization;
-using Windows.Foundation;
 
 namespace Slfx77.Multitool.WinUI.Shell;
 
 /// <summary>Provides the common AWT-derived window layout around capability-registered application content.</summary>
-/// <remarks>The host window owns its sources, localization controller, destination registration and native title-bar integration.</remarks>
+/// <remarks>
+///     The host window owns its sources, localization controller, destination registration and native title-bar
+///     integration.
+/// </remarks>
 public sealed partial class ApplicationShell : UserControl
 {
-    private ContentPresenter? _titleActionsPresenter;
-    private ContentPresenter? _trailingTitleActionsPresenter;
-    private bool _titleLayoutSubscribed;
-    private TextBlock? _nativeTitleText;
-    private double _unconstrainedTitleMaxWidth;
-    private bool _titleWidthConstrained;
-
     /// <summary>The application-specific title; branding is separate from translated navigation.</summary>
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
         nameof(Title), typeof(string), typeof(ApplicationShell), new PropertyMetadata("Multitool", OnTitleChanged));
@@ -32,11 +28,23 @@ public sealed partial class ApplicationShell : UserControl
 
     /// <summary>Optional domain navigation controls aligned with the current sidebar boundary.</summary>
     public static readonly DependencyProperty TitleActionsProperty = DependencyProperty.Register(
-        nameof(TitleActions), typeof(object), typeof(ApplicationShell), new PropertyMetadata(null, OnTitleActionsChanged));
+        nameof(TitleActions), typeof(object), typeof(ApplicationShell),
+        new PropertyMetadata(null, OnTitleActionsChanged));
 
-    /// <summary>Optional trailing actions hosted in the native right header before its reserved drag region and caption controls.</summary>
+    /// <summary>
+    ///     Optional trailing actions hosted in the native right header before its reserved drag region and caption
+    ///     controls.
+    /// </summary>
     public static readonly DependencyProperty TrailingTitleActionsProperty = DependencyProperty.Register(
-        nameof(TrailingTitleActions), typeof(object), typeof(ApplicationShell), new PropertyMetadata(null, OnTitleActionsChanged));
+        nameof(TrailingTitleActions), typeof(object), typeof(ApplicationShell),
+        new PropertyMetadata(null, OnTitleActionsChanged));
+
+    private TextBlock? _nativeTitleText;
+    private ContentPresenter? _titleActionsPresenter;
+    private bool _titleLayoutSubscribed;
+    private bool _titleWidthConstrained;
+    private ContentPresenter? _trailingTitleActionsPresenter;
+    private double _unconstrainedTitleMaxWidth;
 
     /// <summary>Creates the shared native navigation, title bar, workspace presenter and collapsed empty status row.</summary>
     public ApplicationShell()
@@ -120,9 +128,9 @@ public sealed partial class ApplicationShell : UserControl
 
     /// <summary>Requests that retained controls dismiss transient UI before a host switches navigation destinations.</summary>
     /// <remarks>
-    /// Raised synchronously on the UI thread before consuming windows' navigation handlers.
-    /// Subscribers dismiss only their own popups and detach when their control's lifetime ends;
-    /// the notification does not stop playback, release sources or replace workspace controls.
+    ///     Raised synchronously on the UI thread before consuming windows' navigation handlers.
+    ///     Subscribers dismiss only their own popups and detach when their control's lifetime ends;
+    ///     the notification does not stop playback, release sources or replace workspace controls.
     /// </remarks>
     public event EventHandler? DismissTransientUiRequested;
 
@@ -131,7 +139,7 @@ public sealed partial class ApplicationShell : UserControl
     public void BindLocalization(LocalizationController localization)
     {
         ArgumentNullException.ThrowIfNull(localization);
-        Slfx77.Multitool.WinUI.Localization.Localization.SetContext(this, localization);
+        Localization.Localization.SetContext(this, localization);
         localization.Bind(ExploreGroup, ContentControl.ContentProperty, catalog =>
             SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString("Explore.Title"));
         localization.Bind(PreferencesItem, ContentControl.ContentProperty, catalog =>
@@ -142,19 +150,25 @@ public sealed partial class ApplicationShell : UserControl
     /// <param name="sender">This shell's native navigation control.</param>
     /// <param name="args">The native selection change; applications continue to own its destination routing.</param>
     private void OnNavigationSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
-        => DismissTransientUiRequested?.Invoke(this, EventArgs.Empty);
+    {
+        DismissTransientUiRequested?.Invoke(this, EventArgs.Empty);
+    }
 
     /// <summary>Adapts the existing object-valued title actions without creating a second window or remounting the workspace.</summary>
     /// <param name="sender">The shell whose application-supplied title actions changed.</param>
     /// <param name="args">The former and current content values owned by the host.</param>
     private static void OnTitleActionsChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
-        => ((ApplicationShell)sender).ApplyTitleActions();
+    {
+        ((ApplicationShell)sender).ApplyTitleActions();
+    }
 
     /// <summary>Refreshes the native displayed title while retaining the complete public branding value.</summary>
     /// <param name="sender">The shell whose application title changed.</param>
     /// <param name="args">The previous and current title dependency-property values.</param>
     private static void OnTitleChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
-        => ((ApplicationShell)sender).UpdateTitleAlignment();
+    {
+        ((ApplicationShell)sender).UpdateTitleAlignment();
+    }
 
     /// <summary>Retains one presenter for arbitrary host content and leaves an empty native title bar compact.</summary>
     private void ApplyTitleActions()
@@ -190,7 +204,10 @@ public sealed partial class ApplicationShell : UserControl
     /// <summary>Adjusts only leading content spacing after native title or sidebar layout changes.</summary>
     /// <param name="sender">The shell receiving the completed layout notification.</param>
     /// <param name="args">The framework layout notification.</param>
-    private void OnTitleLayoutUpdated(object? sender, object args) => UpdateTitleAlignment();
+    private void OnTitleLayoutUpdated(object? sender, object args)
+    {
+        UpdateTitleAlignment();
+    }
 
     /// <summary>Observes title geometry only while this shell is mounted.</summary>
     /// <param name="sender">The mounted shell.</param>
@@ -217,14 +234,18 @@ public sealed partial class ApplicationShell : UserControl
 
     /// <summary>Aligns navigation with the sidebar while the stock title bar retains caption insets and drag-region ownership.</summary>
     /// <remarks>
-    /// A compact sidebar hides only the native displayed title when leading navigation is present, preserving the icon and public title.
-    /// In minimal mode the icon may occupy more width than a closed zero-width pane; leading actions follow that branding without overlap.
-    /// Measurements use the arranged presenter rather than fixed icon, title or caption pixel widths. A half-DIP tolerance prevents layout churn.
+    ///     A compact sidebar hides only the native displayed title when leading navigation is present, preserving the icon and
+    ///     public title.
+    ///     In minimal mode the icon may occupy more width than a closed zero-width pane; leading actions follow that branding
+    ///     without overlap.
+    ///     Measurements use the arranged presenter rather than fixed icon, title or caption pixel widths. A half-DIP tolerance
+    ///     prevents layout churn.
     /// </remarks>
     private void UpdateTitleAlignment()
     {
         if (WindowTitleBar is null || MainNavigation is null) return;
-        var hasNavigation = TitleActions is not null && TitleActions is not FrameworkElement { Visibility: Visibility.Collapsed };
+        var hasNavigation = TitleActions is not null &&
+                            TitleActions is not FrameworkElement { Visibility: Visibility.Collapsed };
         var sidebarWidth = 0d;
         if (MainNavigation.IsPaneOpen)
         {
@@ -234,6 +255,7 @@ public sealed partial class ApplicationShell : UserControl
         {
             sidebarWidth = MainNavigation.CompactPaneLength;
         }
+
         var displayedTitle = !hasNavigation || sidebarWidth >= MainNavigation.OpenPaneLength ? Title : string.Empty;
         if (WindowTitleBar.Title != displayedTitle) WindowTitleBar.Title = displayedTitle;
         if (!hasNavigation)
@@ -243,8 +265,10 @@ public sealed partial class ApplicationShell : UserControl
             {
                 inactivePresenter.Margin = default;
             }
+
             return;
         }
+
         if (_titleActionsPresenter is not { IsLoaded: true } presenter) return;
 
         var currentLeft = presenter.TransformToVisual(this).TransformPoint(new Point()).X;
@@ -265,9 +289,11 @@ public sealed partial class ApplicationShell : UserControl
                     _unconstrainedTitleMaxWidth = nativeTitle.MaxWidth;
                     _titleWidthConstrained = true;
                 }
+
                 nativeTitle.MaxWidth = maximumTitleWidth;
             }
         }
+
         var desiredMargin = Math.Max(0, sidebarWidth - unpaddedLeft);
         if (Math.Abs(presenter.Margin.Left - desiredMargin) >= 0.5)
         {
@@ -293,6 +319,7 @@ public sealed partial class ApplicationShell : UserControl
                 }
             }
         }
+
         return null;
     }
 
@@ -310,7 +337,9 @@ public sealed partial class ApplicationShell : UserControl
     private void OnStatusChanged(DependencyObject sender, DependencyProperty property)
     {
         StatusMessage.Visibility = string.IsNullOrEmpty(StatusMessage.Text) ? Visibility.Collapsed : Visibility.Visible;
-        StatusRow.Visibility = StatusMessage.Visibility == Visibility.Visible || ProgressPanel.Visibility == Visibility.Visible
-            ? Visibility.Visible : Visibility.Collapsed;
+        StatusRow.Visibility = StatusMessage.Visibility == Visibility.Visible ||
+                               ProgressPanel.Visibility == Visibility.Visible
+            ? Visibility.Visible
+            : Visibility.Collapsed;
     }
 }

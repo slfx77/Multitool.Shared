@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Security.Cryptography;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
@@ -21,10 +22,13 @@ public sealed class ScenePaletteDumpTests
         var palette = new ScenePalette(" same ", ScenePaletteEncoding.Vga6, " Native.Palette ", original,
             [new ScenePaletteEntry(0, 124, 252, 0), new ScenePaletteEntry(4, 8, 12, 255)],
             new ScenePaletteRule("vga6.shift.left2", SceneValueProvenance.ReverseEngineered, " A\uD800B "),
-            location, [1, 0], new ScenePaletteRule("source.transparent.indices", SceneValueProvenance.Authored, " indices\r\n "),
-            [new ScenePaletteTable(" duplicate ", " native.index8 ", " Native.Map ", tableBytes, tableLocation,
-                new ScenePaletteRule("source.map.lookup", SceneValueProvenance.Assumed, " table evidence ")),
-             new ScenePaletteTable(" duplicate ", "opaque", "Native.Map", [])]);
+            location, [1, 0],
+            new ScenePaletteRule("source.transparent.indices", SceneValueProvenance.Authored, " indices\r\n "),
+            [
+                new ScenePaletteTable(" duplicate ", " native.index8 ", " Native.Map ", tableBytes, tableLocation,
+                    new ScenePaletteRule("source.map.lookup", SceneValueProvenance.Assumed, " table evidence ")),
+                new ScenePaletteTable(" duplicate ", "opaque", "Native.Map", [])
+            ]);
 
         using var json = ModelDumpJsonTestHelper.Dump(Document(palette));
         var actual = json.RootElement.GetProperty("document").GetProperty("palettes")[0];
@@ -34,7 +38,8 @@ public sealed class ScenePaletteDumpTests
         AssertLocation(actual.GetProperty("location"), " palette:4 ", 29, original.Length);
         Assert.True(actual.GetProperty("hasOriginalContent").GetBoolean());
         Assert.Equal(original.Length, actual.GetProperty("originalByteLength").GetInt32());
-        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(original)), actual.GetProperty("originalSha256").GetString());
+        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(original)),
+            actual.GetProperty("originalSha256").GetString());
         Assert.Equal(original, actual.GetProperty("originalContent").GetBytesFromBase64());
         var entries = actual.GetProperty("entries");
         Assert.Equal(2, entries.GetArrayLength());
@@ -47,7 +52,8 @@ public sealed class ScenePaletteDumpTests
         Assert.Equal(new byte[] { 0x20, 0, 0x41, 0, 0, 0xD8, 0x42, 0, 0x20, 0 },
             expansion.GetProperty("evidence").GetProperty("codeUnits").GetBytesFromBase64());
         int[] expectedTransparentIndices = [1, 0];
-        Assert.Equal(expectedTransparentIndices, ModelDumpJsonTestHelper.Integers(actual.GetProperty("transparentIndices")));
+        Assert.Equal(expectedTransparentIndices,
+            ModelDumpJsonTestHelper.Integers(actual.GetProperty("transparentIndices")));
         var transparency = actual.GetProperty("transparencyRule");
         Assert.Equal("source.transparent.indices", transparency.GetProperty("id").GetString());
         Assert.Equal("Authored", transparency.GetProperty("provenance").GetString());
@@ -59,7 +65,8 @@ public sealed class ScenePaletteDumpTests
         Assert.Equal(" Native.Map ", tables[0].GetProperty("container").GetString());
         AssertLocation(tables[0].GetProperty("location"), " table:9 ", 53, tableBytes.Length);
         Assert.Equal(tableBytes.Length, tables[0].GetProperty("byteLength").GetInt32());
-        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(tableBytes)), tables[0].GetProperty("sha256").GetString());
+        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(tableBytes)),
+            tables[0].GetProperty("sha256").GetString());
         Assert.Equal(tableBytes, tables[0].GetProperty("content").GetBytesFromBase64());
         var interpretation = tables[0].GetProperty("interpretation");
         Assert.Equal("source.map.lookup", interpretation.GetProperty("id").GetString());
@@ -68,7 +75,8 @@ public sealed class ScenePaletteDumpTests
         Assert.Equal(" duplicate ", tables[1].GetProperty("name").GetString());
         Assert.Equal("opaque", tables[1].GetProperty("encoding").GetString());
         Assert.Equal(0, tables[1].GetProperty("byteLength").GetInt32());
-        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(Array.Empty<byte>())), tables[1].GetProperty("sha256").GetString());
+        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(Array.Empty<byte>())),
+            tables[1].GetProperty("sha256").GetString());
         Assert.Empty(tables[1].GetProperty("content").GetBytesFromBase64());
         Assert.Equal(JsonValueKind.Null, tables[1].GetProperty("location").ValueKind);
         Assert.Equal(JsonValueKind.Null, tables[1].GetProperty("interpretation").ValueKind);
@@ -94,7 +102,8 @@ public sealed class ScenePaletteDumpTests
         Assert.Equal(JsonValueKind.Null, palettes[0].GetProperty("originalContent").ValueKind);
         Assert.Equal(JsonValueKind.Null, palettes[0].GetProperty("originalSha256").ValueKind);
         Assert.Equal(string.Empty, palettes[1].GetProperty("originalContent").GetString());
-        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(Array.Empty<byte>())), palettes[1].GetProperty("originalSha256").GetString());
+        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(Array.Empty<byte>())),
+            palettes[1].GetProperty("originalSha256").GetString());
         foreach (var palette in palettes.EnumerateArray())
         {
             Assert.Equal(0, palette.GetProperty("originalByteLength").GetInt32());
@@ -125,7 +134,9 @@ public sealed class ScenePaletteDumpTests
         Assert.True(output.CanWrite);
         using var json = JsonDocument.Parse(output.ToArray());
         var palette = json.RootElement.GetProperty("document").GetProperty("palettes")[0];
-        var content = table ? palette.GetProperty("auxiliaryTables")[0].GetProperty("content") : palette.GetProperty("originalContent");
+        var content = table
+            ? palette.GetProperty("auxiliaryTables")[0].GetProperty("content")
+            : palette.GetProperty("originalContent");
         Assert.Equal(bytes, content.GetBytesFromBase64());
     }
 
@@ -152,14 +163,18 @@ public sealed class ScenePaletteDumpTests
     private static ModelDocument Document(params ScenePalette[] palettes)
     {
         var scene = ScenePoseTestScenes.Single();
-        return new ModelDocument("fixture", "palette dump", scene.Scenes, scene.Nodes, scene.Meshes, palettes: palettes);
+        return new ModelDocument("fixture", "palette dump", scene.Scenes, scene.Nodes, scene.Meshes,
+            palettes: palettes);
     }
 
     /// <summary>Places one large opaque block in the selected source-owned byte domain.</summary>
-    private static ModelDocument PayloadDocument(byte[] bytes, bool table) =>
-        Document(new ScenePalette("large", ScenePaletteEncoding.Unknown, "opaque", table ? null : bytes.AsMemory(), [],
+    private static ModelDocument PayloadDocument(byte[] bytes, bool table)
+    {
+        return Document(new ScenePalette("large", ScenePaletteEncoding.Unknown, "opaque",
+            table ? null : bytes.AsMemory(), [],
             new ScenePaletteRule("source.unknown", SceneValueProvenance.Unknown),
             auxiliaryTables: table ? [new ScenePaletteTable("large", "opaque", "opaque", bytes)] : null));
+    }
 
     /// <summary>Checks each integer channel in retained entry order without applying an expansion rule.</summary>
     private static void AssertEntry(JsonElement entry, byte red, byte green, byte blue, byte alpha)

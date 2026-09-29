@@ -28,38 +28,53 @@ internal sealed class FfmpegFrameHashPacket
 
     /// <summary>The exact stream time base and decoded format.</summary>
     internal FfmpegFrameHashHeader Header { get; }
+
     /// <summary>The original signed integer decode timestamp.</summary>
     internal long DecodeTimestamp { get; }
+
     /// <summary>The original signed integer presentation timestamp.</summary>
     internal long PresentationTimestamp { get; }
+
     /// <summary>The original positive integer presentation duration; no frame-rate estimate is substituted.</summary>
     internal long Duration { get; }
+
     /// <summary>The exact number of associated bytes to read from the raw pipe.</summary>
     internal int ByteCount { get; }
+
     /// <summary>The original hexadecimal SHA-256 association.</summary>
     internal string Sha256 { get; }
 
     /// <summary>Converts the exact rational start to ticks by integer truncation toward zero.</summary>
     /// <returns>The presentation time at the TimeSpan boundary.</returns>
     /// <exception cref="OverflowException">The exact timestamp lies outside TimeSpan.</exception>
-    internal TimeSpan GetPresentationTime() => TimeSpan.FromTicks(ToTicks(PresentationTimestamp));
+    internal TimeSpan GetPresentationTime()
+    {
+        return TimeSpan.FromTicks(ToTicks(PresentationTimestamp));
+    }
 
     /// <summary>Converts the exact rational endpoint without overflowing a 64-bit timestamp sum.</summary>
     /// <returns>The exclusive presentation endpoint at the TimeSpan boundary.</returns>
     /// <exception cref="OverflowException">The exact endpoint lies outside TimeSpan.</exception>
-    internal TimeSpan GetEndTime() => TimeSpan.FromTicks(ToTicks((Int128)PresentationTimestamp + Duration));
+    internal TimeSpan GetEndTime()
+    {
+        return TimeSpan.FromTicks(ToTicks((Int128)PresentationTimestamp + Duration));
+    }
 
     /// <summary>Subtracts converted endpoints so contiguous non-tick-aligned samples do not accumulate rounding drift.</summary>
     /// <returns>The exact endpoint difference at the TimeSpan boundary.</returns>
     /// <exception cref="OverflowException">A timestamp, endpoint or interval lies outside TimeSpan.</exception>
-    internal TimeSpan GetDuration() => GetEndTime() - GetPresentationTime();
+    internal TimeSpan GetDuration()
+    {
+        return GetEndTime() - GetPresentationTime();
+    }
 
     /// <summary>Verifies the exact bounded raw bytes before a decoder publishes the associated timing.</summary>
     /// <param name="payload">One complete packet read from the separate raw pipe.</param>
     /// <exception cref="InvalidDataException">The byte count or SHA-256 differs from the metadata pipe.</exception>
     internal void VerifyPayload(ReadOnlySpan<byte> payload)
     {
-        if (payload.Length != ByteCount) throw new InvalidDataException("FFmpeg raw packet length differs from framehash metadata.");
+        if (payload.Length != ByteCount)
+            throw new InvalidDataException("FFmpeg raw packet length differs from framehash metadata.");
         Span<byte> actual = stackalloc byte[32];
         SHA256.HashData(payload, actual);
         if (!CryptographicOperations.FixedTimeEquals(actual, _digest))
@@ -69,6 +84,9 @@ internal sealed class FfmpegFrameHashPacket
     /// <summary>Performs exact intermediate arithmetic and rounds only at the presentation boundary.</summary>
     /// <param name="units">An authored timestamp or timestamp-plus-duration.</param>
     /// <returns>Signed ticks truncated toward zero.</returns>
-    private long ToTicks(Int128 units) => checked((long)(units * Header.TimeBaseNumerator * TimeSpan.TicksPerSecond /
-        Header.TimeBaseDenominator));
+    private long ToTicks(Int128 units)
+    {
+        return checked((long)(units * Header.TimeBaseNumerator * TimeSpan.TicksPerSecond /
+                              Header.TimeBaseDenominator));
+    }
 }

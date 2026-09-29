@@ -1,5 +1,8 @@
 using System.Collections;
 using System.Globalization;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.Foundation;
+using Windows.UI;
 using CommunityToolkit.WinUI.Controls;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -10,8 +13,6 @@ using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.WinUI.Localization;
-using Windows.ApplicationModel.DataTransfer;
-using Windows.Foundation;
 using static Slfx77.Multitool.WinUI.Tables.FileTableBehavior;
 
 namespace Slfx77.Multitool.WinUI.Tables;
@@ -28,18 +29,18 @@ internal sealed class TableState : IDisposable
     private readonly Grid _host;
     private readonly List<GridSplitter> _splitters = [];
     private bool _ascending = true;
+    private bool _changingSource;
     private bool _enabled;
     private Grid? _header;
     private ListViewBase? _listView;
+    private LocalizationController? _localization;
     private Predicate<object?>? _rowFilter;
     private SortedTableView? _sortedView;
     private string? _sortProperty;
     private IList? _sourceItems;
     private bool _started;
-    private bool _syncQueued;
-    private bool _changingSource;
-    private LocalizationController? _localization;
     private IStringCatalog _strings = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
+    private bool _syncQueued;
 
     /// <summary>Borrows a native host; mounting attaches interactions to its current header and item view.</summary>
     /// <param name="host">The existing native table host.</param>
@@ -53,6 +54,12 @@ internal sealed class TableState : IDisposable
 
     /// <summary>The borrowed owner's callback after a successful projection publication; released on disable.</summary>
     public Action? ProjectionChangedHandler { get; set; }
+
+    /// <summary>Releases owned subscriptions; borrowed source rows remain caller-owned.</summary>
+    public void Dispose()
+    {
+        Disable();
+    }
 
     /// <summary>Subscribes to mounting and starts immediately when the host is already loaded.</summary>
     public void Enable()
@@ -71,7 +78,10 @@ internal sealed class TableState : IDisposable
         }
     }
 
-    /// <summary>Unsubscribes native handlers, removes owned splitters and returns the original source before disposing its projection.</summary>
+    /// <summary>
+    ///     Unsubscribes native handlers, removes owned splitters and returns the original source before disposing its
+    ///     projection.
+    /// </summary>
     private void Disable()
     {
         if (!_enabled)
@@ -109,23 +119,30 @@ internal sealed class TableState : IDisposable
                 _changingSource = false;
             }
         }
+
         _sourceItems = null;
     }
-
-    /// <summary>Releases owned subscriptions; borrowed source rows remain caller-owned.</summary>
-    public void Dispose() => Disable();
 
     /// <summary>Starts interaction subscriptions when the retained host is mounted.</summary>
     /// <param name="sender">The existing object raising the notification.</param>
     /// <param name="e">The current native or collection notification.</param>
-    private void Host_Loaded(object sender, RoutedEventArgs e) => Start();
+    private void Host_Loaded(object sender, RoutedEventArgs e)
+    {
+        Start();
+    }
 
     /// <summary>Detaches mounted interaction callbacks while retaining sort and source state.</summary>
     /// <param name="sender">The existing object raising the notification.</param>
     /// <param name="e">The current native or collection notification.</param>
-    private void Host_Unloaded(object sender, RoutedEventArgs e) => Stop();
+    private void Host_Unloaded(object sender, RoutedEventArgs e)
+    {
+        Stop();
+    }
 
-    /// <summary>Uses explicit native composition or legacy descendant discovery, then attaches mounted localization, sizing, sorting and copy handlers.</summary>
+    /// <summary>
+    ///     Uses explicit native composition or legacy descendant discovery, then attaches mounted localization, sizing,
+    ///     sorting and copy handlers.
+    /// </summary>
     private void Start()
     {
         if (_started)
@@ -134,10 +151,10 @@ internal sealed class TableState : IDisposable
         }
 
         _listView = GetItemsView(_host) ?? _host.Children.OfType<ListViewBase>().FirstOrDefault()
-                    ?? FindDescendant<ListViewBase>(_host);
+            ?? FindDescendant<ListViewBase>(_host);
         _header = GetHeader(_host) ?? _host.Children.OfType<Grid>()
-                      .FirstOrDefault(grid => grid.ColumnDefinitions.Count > 1)
-                  ?? FindDescendant<Grid>(_host, grid => grid.ColumnDefinitions.Count > 1 && !GetIsRow(grid));
+                .FirstOrDefault(grid => grid.ColumnDefinitions.Count > 1)
+            ?? FindDescendant<Grid>(_host, grid => grid.ColumnDefinitions.Count > 1 && !GetIsRow(grid));
 
         if (_listView == null || _header == null || _header.ColumnDefinitions.Count < 2)
         {
@@ -145,7 +162,7 @@ internal sealed class TableState : IDisposable
         }
 
         _started = true;
-        _localization = Slfx77.Multitool.WinUI.Localization.Localization.GetContext(_host);
+        _localization = Localization.Localization.GetContext(_host);
         RefreshStringCatalog();
         RegisterHeaders();
         if (_localization is not null) _localization.Language.Changed += DisplayLanguage_Changed;
@@ -216,8 +233,9 @@ internal sealed class TableState : IDisposable
                 continue;
             }
 
-            var label = (_localization?.Resolve(button, ContentControl.ContentProperty, button.Content?.ToString() ?? property,
-                GetEnglishCatalog(_host)) ?? button.Content?.ToString() ?? property)
+            var label = (_localization?.Resolve(button, ContentControl.ContentProperty,
+                    button.Content?.ToString() ?? property,
+                    GetEnglishCatalog(_host)) ?? button.Content?.ToString() ?? property)
                 .TrimEnd()
                 .TrimEnd('▲', '▼')
                 .TrimEnd();
@@ -250,7 +268,7 @@ internal sealed class TableState : IDisposable
                 VerticalAlignment = VerticalAlignment.Stretch,
                 ResizeDirection = GridSplitter.GridResizeDirection.Columns,
                 ResizeBehavior = GridSplitter.GridResizeBehavior.CurrentAndNext,
-                Background = new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0)),
+                Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0)),
                 IsTabStop = true,
                 IsDoubleTapEnabled = true
             };
@@ -303,12 +321,12 @@ internal sealed class TableState : IDisposable
             return;
         }
 
-        var desiredWidth = MeasureColumnContents(_header, columnIndex, includeSortGlyph: true);
+        var desiredWidth = MeasureColumnContents(_header, columnIndex, true);
         foreach (var row in DescendantsAndSelf(_listView).OfType<Grid>().Where(GetIsRow))
         {
             desiredWidth = Math.Max(
                 desiredWidth,
-                MeasureColumnContents(row, columnIndex, includeSortGlyph: false));
+                MeasureColumnContents(row, columnIndex, false));
         }
 
         desiredWidth = Math.Max(desiredWidth, MeasureSourceContents(columnIndex));
@@ -493,12 +511,18 @@ internal sealed class TableState : IDisposable
     /// <summary>Coalesces row-width synchronization after a header width changes.</summary>
     /// <param name="sender">The existing object raising the notification.</param>
     /// <param name="property">The invariant public-property path or changed dependency property.</param>
-    private void ColumnWidthChanged(DependencyObject sender, DependencyProperty property) => QueueColumnSync();
+    private void ColumnWidthChanged(DependencyObject sender, DependencyProperty property)
+    {
+        QueueColumnSync();
+    }
 
     /// <summary>Coalesces row-width synchronization after native header layout changes.</summary>
     /// <param name="sender">The existing object raising the notification.</param>
     /// <param name="e">The current native or collection notification.</param>
-    private void Header_SizeChanged(object sender, SizeChangedEventArgs e) => QueueColumnSync();
+    private void Header_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        QueueColumnSync();
+    }
 
     /// <summary>Requests column synchronization for a newly bound native container outside the recycle queue.</summary>
     /// <param name="sender">The existing object raising the notification.</param>
@@ -619,7 +643,7 @@ internal sealed class TableState : IDisposable
             action => _host.DispatcherQueue.TryEnqueue(() => action()), () => _listView?.SelectedItem);
         try
         {
-            if (_sortProperty is { } property) replacement.SetSort(property, _ascending, raiseChanged: false);
+            if (_sortProperty is { } property) replacement.SetSort(property, _ascending, false);
             if (_rowFilter is not null) replacement.SetRowFilter(_rowFilter);
         }
         catch
@@ -643,6 +667,7 @@ internal sealed class TableState : IDisposable
         {
             _changingSource = false;
         }
+
         UpdateHeaderIndicators();
         RefreshSplitterText();
         QueueColumnSync();
@@ -650,7 +675,8 @@ internal sealed class TableState : IDisposable
     }
 
     /// <summary>Forwards completed publication after native selection events have left the guarded interval.</summary>
-    /// <param name="sender">The current shared projection.</param><param name="args">The completed update.</param>
+    /// <param name="sender">The current shared projection.</param>
+    /// <param name="args">The completed update.</param>
     private void Projection_Changed(object? sender, EventArgs args)
     {
         if (!_changingSource && ReferenceEquals(sender, _sortedView)) ProjectionChangedHandler?.Invoke();
@@ -728,9 +754,12 @@ internal sealed class TableState : IDisposable
     }
 
     /// <summary>Captures the shared vocabulary using the mounted owner's current culture and pseudo-language choice.</summary>
-    private void RefreshStringCatalog() => _strings = _localization is null
-        ? SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"))
-        : SharedStrings.Create(_localization.Language.Culture, _localization.Language.IsPseudoLocalized);
+    private void RefreshStringCatalog()
+    {
+        _strings = _localization is null
+            ? SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"))
+            : SharedStrings.Create(_localization.Language.Culture, _localization.Language.IsPseudoLocalized);
+    }
 
     /// <summary>Refreshes existing splitter labels after a language change without changing column widths.</summary>
     private void RefreshSplitterText()
@@ -750,7 +779,9 @@ internal sealed class TableState : IDisposable
         {
             var active = string.Equals(registration.Property, _sortProperty, StringComparison.Ordinal);
             var glyph = _ascending ? "▲" : "▼";
-            var label = (_localization?.Resolve(registration.Button, ContentControl.ContentProperty, registration.Label) ?? registration.Label);
+            var label =
+                _localization?.Resolve(registration.Button, ContentControl.ContentProperty, registration.Label) ??
+                registration.Label;
             registration.Button.Content = active ? $"{label} {glyph}" : label;
             ToolTipService.SetToolTip(registration.Button, _strings.Format("Table.SortBy", label));
             var sortedDescriptionKey = _ascending ? "Table.SortedAscending" : "Table.SortedDescending";
@@ -849,10 +880,15 @@ internal sealed class TableState : IDisposable
 
     /// <summary>Identifies native controls eligible for displayed text or check-state copying.</summary>
     /// <param name="element">The current native object, if present.</param>
-    private static bool IsTextualElement(DependencyObject element) =>
-        element is TextBlock or TextBox or ToggleButton or ContentControl;
+    private static bool IsTextualElement(DependencyObject element)
+    {
+        return element is TextBlock or TextBox or ToggleButton or ContentControl;
+    }
 
-    /// <summary>Returns displayed native text or the original English check-state token, then searches descendants when needed.</summary>
+    /// <summary>
+    ///     Returns displayed native text or the original English check-state token, then searches descendants when
+    ///     needed.
+    /// </summary>
     /// <param name="element">The current native object, if present.</param>
     private static string? GetDisplayedString(DependencyObject? element)
     {
@@ -891,13 +927,16 @@ internal sealed class TableState : IDisposable
 
     /// <summary>Reads text directly from a native text or string-content control without descending.</summary>
     /// <param name="element">The current native object, if present.</param>
-    private static string? GetDisplayedStringDirect(DependencyObject element) => element switch
+    private static string? GetDisplayedStringDirect(DependencyObject element)
     {
-        TextBlock textBlock => textBlock.Text,
-        TextBox textBox => textBox.Text,
-        ContentControl { Content: string content } => content,
-        _ => null
-    };
+        return element switch
+        {
+            TextBlock textBlock => textBlock.Text,
+            TextBox textBox => textBox.Text,
+            ContentControl { Content: string content } => content,
+            _ => null
+        };
+    }
 
     /// <summary>Places the exact captured cell text on the system clipboard.</summary>
     /// <param name="value">The existing row reference or display text.</param>
@@ -907,7 +946,6 @@ internal sealed class TableState : IDisposable
         package.SetText(value);
         Clipboard.SetContent(package);
     }
-
 
 
     /// <summary>Finds the first matching native descendant in depth-first visual order, excluding the supplied root.</summary>
@@ -957,12 +995,4 @@ internal sealed class TableState : IDisposable
             }
         }
     }
-
-
-
-
-
-
-
-
 }

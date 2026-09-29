@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text;
 using System.Text.Json;
@@ -14,8 +15,10 @@ internal static class ModelCompositionMetadata
     /// <summary>Bounds repeated source text before serialization, including hostile source labels or evidence strings.</summary>
     /// <param name="placements">The already bounded placement list.</param>
     /// <exception cref="NotSupportedException">Original metadata exceeds the composition carrier's source-text budget.</exception>
-    /// <remarks>JSON escaping uses at most six bytes per UTF-16 code unit. Fixed fields and indexed ranges add
-    /// less than two KiB per admitted placement; the resulting sixteen MiB cap is checked before publication.</remarks>
+    /// <remarks>
+    ///     JSON escaping uses at most six bytes per UTF-16 code unit. Fixed fields and indexed ranges add
+    ///     less than two KiB per admitted placement; the resulting sixteen MiB cap is checked before publication.
+    /// </remarks>
     internal static void Admit(IReadOnlyList<ModelScenePlacement> placements)
     {
         long characters = 0;
@@ -23,9 +26,10 @@ internal static class ModelCompositionMetadata
         {
             var source = placement.Model;
             characters += placement.Identity.Length + (long)source.SourceFormat.Length + source.Name.Length +
-                (source.SourceIdentity?.Length ?? 0) + (source.ExtrasJson?.Length ?? 0) +
-                (source.SourceProvenance?.RelativePath.Length ?? 0) + (source.SourceProvenance?.Sha256.Length ?? 0) +
-                (source.Units?.Evidence?.Length ?? 0) + (source.SourceBasis?.Evidence?.Length ?? 0);
+                          (source.SourceIdentity?.Length ?? 0) + (source.ExtrasJson?.Length ?? 0) +
+                          (source.SourceProvenance?.RelativePath.Length ?? 0) +
+                          (source.SourceProvenance?.Sha256.Length ?? 0) +
+                          (source.Units?.Evidence?.Length ?? 0) + (source.SourceBasis?.Evidence?.Length ?? 0);
             if (characters > MaximumSourceCharacters)
                 throw new NotSupportedException("Original composition metadata exceeds one Mi UTF-16 characters.");
         }
@@ -53,12 +57,15 @@ internal static class ModelCompositionMetadata
                 if (buffer.Length > MaximumOutputBytes)
                     throw new NotSupportedException("Composition source metadata exceeds sixteen MiB.");
             }
+
             writer.WriteEndArray();
             writer.WriteEndObject();
             writer.WriteEndObject();
             writer.Flush();
         }
-        if (buffer.Length > MaximumOutputBytes) throw new NotSupportedException("Composition source metadata exceeds sixteen MiB.");
+
+        if (buffer.Length > MaximumOutputBytes)
+            throw new NotSupportedException("Composition source metadata exceeds sixteen MiB.");
         token.ThrowIfCancellationRequested();
         return Encoding.UTF8.GetString(buffer.GetBuffer(), 0, checked((int)buffer.Length));
     }
@@ -83,6 +90,7 @@ internal static class ModelCompositionMetadata
             writer.WriteEndObject();
         }
         else writer.WriteNullValue();
+
         Units(writer, source.Units);
         Basis(writer, source.SourceBasis);
         writer.WriteNumber("selectedScene", map.Placement.SceneIndex);
@@ -116,7 +124,12 @@ internal static class ModelCompositionMetadata
     private static void Units(Utf8JsonWriter writer, SceneUnits? units)
     {
         writer.WritePropertyName("sourceUnits");
-        if (units is null) { writer.WriteNullValue(); return; }
+        if (units is null)
+        {
+            writer.WriteNullValue();
+            return;
+        }
+
         writer.WriteStartObject();
         writer.WriteNumber("metersPerUnit", units.MetersPerUnit);
         writer.WriteString("provenance", units.Provenance.ToString());
@@ -128,7 +141,12 @@ internal static class ModelCompositionMetadata
     private static void Basis(Utf8JsonWriter writer, SceneSourceBasis? basis)
     {
         writer.WritePropertyName("sourceBasis");
-        if (basis is null) { writer.WriteNullValue(); return; }
+        if (basis is null)
+        {
+            writer.WriteNullValue();
+            return;
+        }
+
         writer.WriteStartObject();
         Vector(writer, "up", basis.Up);
         Vector(writer, "forward", basis.Forward);
@@ -144,7 +162,12 @@ internal static class ModelCompositionMetadata
     private static void Vector(Utf8JsonWriter writer, string name, Vector3? value)
     {
         writer.WritePropertyName(name);
-        if (value is not { } vector) { writer.WriteNullValue(); return; }
+        if (value is not { } vector)
+        {
+            writer.WriteNullValue();
+            return;
+        }
+
         writer.WriteStartArray();
         writer.WriteNumberValue(vector.X);
         writer.WriteNumberValue(vector.Y);

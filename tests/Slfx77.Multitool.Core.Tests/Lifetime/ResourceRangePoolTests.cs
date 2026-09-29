@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Lifetime;
 using Xunit;
 
@@ -31,7 +32,10 @@ public sealed class ResourceRangePoolTests
         Assert.Equal(int.MaxValue, whole.Count);
     }
 
-    /// <summary>Rejected requests leave ownership unchanged, while successful reuse advances generations and preserves peak usage.</summary>
+    /// <summary>
+    ///     Rejected requests leave ownership unchanged, while successful reuse advances generations and preserves peak
+    ///     usage.
+    /// </summary>
     [Fact]
     public void AllocationStatisticsAndGenerationsSurviveRejectedRequests()
     {
@@ -71,7 +75,10 @@ public sealed class ResourceRangePoolTests
         Assert.Equal(5, pool.PeakAllocatedCount);
     }
 
-    /// <summary>Fragmented capacity cannot satisfy a contiguous request; released neighbors coalesce and the first fitting span wins.</summary>
+    /// <summary>
+    ///     Fragmented capacity cannot satisfy a contiguous request; released neighbors coalesce and the first fitting
+    ///     span wins.
+    /// </summary>
     [Fact]
     public void FragmentedRangesCoalesceForCompleteReuse()
     {
@@ -105,7 +112,10 @@ public sealed class ResourceRangePoolTests
         Assert.Equal(12, pool.PeakAllocatedCount);
     }
 
-    /// <summary>Only a live lease from the exact pool validates; null, foreign and released leases are rejected without mutation.</summary>
+    /// <summary>
+    ///     Only a live lease from the exact pool validates; null, foreign and released leases are rejected without
+    ///     mutation.
+    /// </summary>
     [Fact]
     public void ValidationRejectsNullForeignAndReleasedLeases()
     {
@@ -148,7 +158,10 @@ public sealed class ResourceRangePoolTests
         Assert.Equal(1, pool.AllocationCount);
     }
 
-    /// <summary>Closing the owner invalidates every borrowed lease, retains historical statistics and tolerates later same-thread disposal.</summary>
+    /// <summary>
+    ///     Closing the owner invalidates every borrowed lease, retains historical statistics and tolerates later
+    ///     same-thread disposal.
+    /// </summary>
     [Fact]
     public void PoolDisposalInvalidatesBorrowedLeasesAndPreservesHistory()
     {
@@ -243,7 +256,10 @@ public sealed class ResourceRangePoolTests
         Assert.False(retirement.HasPending);
     }
 
-    /// <summary>Definite abandonment makes a retained range releasable without a fence, but classification alone does not return it.</summary>
+    /// <summary>
+    ///     Definite abandonment makes a retained range releasable without a fence, but classification alone does not
+    ///     return it.
+    /// </summary>
     [Fact]
     public void AbandonedRangeBecomesReusableOnlyWhenRetirementDrainsIt()
     {

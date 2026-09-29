@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Models.Sources;
 
@@ -25,7 +26,8 @@ public sealed class ModelDumpRequest
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(createCache);
         ArgumentNullException.ThrowIfNull(estimateMemory);
-        if (!output.CanWrite) throw new ArgumentException("The model dump destination must be writable.", nameof(output));
+        if (!output.CanWrite)
+            throw new ArgumentException("The model dump destination must be writable.", nameof(output));
         Input = input;
         Output = output;
         CreateCache = createCache;
@@ -37,18 +39,25 @@ public sealed class ModelDumpRequest
 
     /// <summary>The exact borrowed input occurrence; the operation never disposes its source owner.</summary>
     public ModelInputItem Input { get; }
+
     /// <summary>The borrowed UTF-8 destination, never closed, rewound or truncated by the operation.</summary>
     public Stream Output { get; }
+
     /// <summary>The fresh exclusively acquired cache factory.</summary>
     public Func<ModelInputItem, IModelReadCacheScope> CreateCache { get; }
+
     /// <summary>The explained complete source and companion estimate.</summary>
     public Func<ModelInputItem, ModelMemoryEstimate> EstimateMemory { get; }
+
     /// <summary>Whether the reader must retain full native bytes alongside its typed metadata.</summary>
     public bool IncludeNative { get; }
+
     /// <summary>The corresponding reader retention level; all returned native state is serialized.</summary>
     public ModelNativeDetail NativeDetail => IncludeNative ? ModelNativeDetail.Full : ModelNativeDetail.Metadata;
+
     /// <summary>The owned bounded reader-option snapshot.</summary>
     public IReadOnlyDictionary<string, string> AppOptions { get; }
+
     /// <summary>The optional borrowed companion resolver.</summary>
     public ModelCompanionResolver? CompanionResolver { get; }
 }

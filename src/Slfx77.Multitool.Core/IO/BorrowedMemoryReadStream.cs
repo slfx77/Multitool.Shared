@@ -1,21 +1,25 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.IO;
 
 /// <summary>Provides an independent bounded cursor over borrowed memory without copying its payload.</summary>
 /// <remarks>
-/// The caller keeps the memory and any memory manager alive and unchanged while reads are active.
-/// Disposal drops this cursor's borrowed reference without disposing its memory owner. Different cursors
-/// have independent positions; operations on the same cursor, including disposal, must not overlap.
+///     The caller keeps the memory and any memory manager alive and unchanged while reads are active.
+///     Disposal drops this cursor's borrowed reference without disposing its memory owner. Different cursors
+///     have independent positions; operations on the same cursor, including disposal, must not overlap.
 /// </remarks>
 public sealed class BorrowedMemoryReadStream : Stream
 {
+    private bool _disposed;
     private ReadOnlyMemory<byte> _memory;
     private int _position;
-    private bool _disposed;
 
     /// <summary>Borrows exactly the supplied memory, including a slice or memory-manager-backed range.</summary>
     /// <param name="memory">The caller-owned range exposed through this cursor.</param>
-    public BorrowedMemoryReadStream(ReadOnlyMemory<byte> memory) => _memory = memory;
+    public BorrowedMemoryReadStream(ReadOnlyMemory<byte> memory)
+    {
+        _memory = memory;
+    }
 
     /// <summary>Whether the cursor remains available for reading.</summary>
     public override bool CanRead => !_disposed;
@@ -101,10 +105,12 @@ public sealed class BorrowedMemoryReadStream : Stream
     /// <param name="buffer">The destination whose length bounds the read.</param>
     /// <param name="cancellationToken">Cancels this read before changing its position.</param>
     /// <returns>The completed read or cancellation result.</returns>
-    public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
-        cancellationToken.IsCancellationRequested
+    public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+    {
+        return cancellationToken.IsCancellationRequested
             ? ValueTask.FromCanceled<int>(cancellationToken)
             : ValueTask.FromResult(Read(buffer.Span));
+    }
 
     /// <summary>Moves only this cursor within its declared range.</summary>
     /// <param name="offset">The displacement from the selected origin.</param>
@@ -123,11 +129,15 @@ public sealed class BorrowedMemoryReadStream : Stream
             _ => throw new ArgumentException("Unknown seek origin.", nameof(origin))
         };
         long position;
-        try { position = checked(start + offset); }
+        try
+        {
+            position = checked(start + offset);
+        }
         catch (OverflowException exception)
         {
             throw new IOException("The seek extends beyond the borrowed byte range.", exception);
         }
+
         if (position < 0 || position > _memory.Length)
             throw new IOException("The seek extends beyond the borrowed byte range.");
         _position = (int)position;
@@ -135,20 +145,28 @@ public sealed class BorrowedMemoryReadStream : Stream
     }
 
     /// <summary>Checks cursor lifetime; borrowed memory has no output buffer to flush.</summary>
-    public override void Flush() => ThrowIfDisposed();
+    public override void Flush()
+    {
+        ThrowIfDisposed();
+    }
 
     /// <summary>Rejects changing the borrowed range's extent.</summary>
     /// <param name="value">The unsupported requested length.</param>
     /// <exception cref="NotSupportedException">The range is read-only.</exception>
-    public override void SetLength(long value) => throw new NotSupportedException("The borrowed byte range is read-only.");
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException("The borrowed byte range is read-only.");
+    }
 
     /// <summary>Rejects writing through the borrowed read-only cursor.</summary>
     /// <param name="buffer">The unsupported source array.</param>
     /// <param name="offset">The unsupported source index.</param>
     /// <param name="count">The unsupported byte count.</param>
     /// <exception cref="NotSupportedException">The range is read-only.</exception>
-    public override void Write(byte[] buffer, int offset, int count) =>
+    public override void Write(byte[] buffer, int offset, int count)
+    {
         throw new NotSupportedException("The borrowed byte range is read-only.");
+    }
 
     /// <summary>Releases this cursor's memory reference without disposing or changing caller-owned bytes.</summary>
     /// <param name="disposing">Whether explicit managed disposal was requested.</param>
@@ -161,5 +179,8 @@ public sealed class BorrowedMemoryReadStream : Stream
 
     /// <summary>Rejects operations after this independent cursor has closed.</summary>
     /// <exception cref="ObjectDisposedException">The cursor is disposed.</exception>
-    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
+    private void ThrowIfDisposed()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+    }
 }

@@ -23,34 +23,53 @@ public static class FfmpegMediaProbe
     /// <param name="borrowedImmutableInputPath">Fully qualified immutable input retained by the caller through completion.</param>
     /// <param name="cancellationToken">Cancels execution and parsing; callers supply any overall deadline through this token.</param>
     /// <returns>Detected streams and nullable timing, without asserting that an installed decoder supports a recognized codec.</returns>
-    /// <exception cref="InvalidDataException">The process fails or metadata exceeds limits or violates the declared field grammar.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     The process fails or metadata exceeds limits or violates the declared field
+    ///     grammar.
+    /// </exception>
     /// <exception cref="OperationCanceledException">The caller cancels probing or parsing.</exception>
     public static async ValueTask<FfmpegMediaProbeResult> ReadAsync(string ffprobePath,
         string borrowedImmutableInputPath, CancellationToken cancellationToken = default)
     {
-        var result = await RunAsync(ffprobePath, borrowedImmutableInputPath, verifyInputAccess: false,
+        var result = await RunAsync(ffprobePath, borrowedImmutableInputPath, false,
             cancellationToken).ConfigureAwait(false);
-        return InterpretResult(result, allowUnrecognized: false, cancellationToken)!;
+        return InterpretResult(result, false, cancellationToken)!;
     }
 
     /// <summary>Attempts recognition while allowing another codec provider to inspect an explicitly unrecognized input.</summary>
     /// <param name="ffprobePath">Explicit fully qualified ffprobe executable; no discovery or installation occurs.</param>
-    /// <param name="borrowedImmutableInputPath">The caller-retained immutable file, opened for read access before invoking ffprobe.</param>
+    /// <param name="borrowedImmutableInputPath">
+    ///     The caller-retained immutable file, opened for read access before invoking
+    ///     ffprobe.
+    /// </param>
     /// <param name="cancellationToken">Cancels file admission, execution or parsing; operational failures remain errors.</param>
-    /// <returns>Recognized metadata, or null only for an explicit unrecognized-format diagnostic with valid JSON and no detected streams.</returns>
-    /// <remarks>A null result does not prove that the input is valid: malformed unknown containers may also be unrecognized.
-    /// Nonzero exits with recognized streams, malformed JSON, missing files, access errors and cancellation never become null.</remarks>
-    /// <exception cref="InvalidDataException">Probe output is malformed, oversized, or fails without the admitted unrecognized-input evidence.</exception>
+    /// <returns>
+    ///     Recognized metadata, or null only for an explicit unrecognized-format diagnostic with valid JSON and no
+    ///     detected streams.
+    /// </returns>
+    /// <remarks>
+    ///     A null result does not prove that the input is valid: malformed unknown containers may also be unrecognized.
+    ///     Nonzero exits with recognized streams, malformed JSON, missing files, access errors and cancellation never become
+    ///     null.
+    /// </remarks>
+    /// <exception cref="InvalidDataException">
+    ///     Probe output is malformed, oversized, or fails without the admitted
+    ///     unrecognized-input evidence.
+    /// </exception>
     public static async ValueTask<FfmpegMediaProbeResult?> TryReadAsync(string ffprobePath,
         string borrowedImmutableInputPath, CancellationToken cancellationToken = default)
     {
-        var result = await RunAsync(ffprobePath, borrowedImmutableInputPath, verifyInputAccess: true,
+        var result = await RunAsync(ffprobePath, borrowedImmutableInputPath, true,
             cancellationToken).ConfigureAwait(false);
-        return InterpretResult(result, allowUnrecognized: true, cancellationToken);
+        return InterpretResult(result, true, cancellationToken);
     }
 
-    /// <summary>Executes the shared probe profile and optionally verifies readable immutable-file access before process creation.</summary>
-    /// <param name="ffprobePath">The exact executable path.</param><param name="inputPath">The borrowed input path.</param>
+    /// <summary>
+    ///     Executes the shared probe profile and optionally verifies readable immutable-file access before process
+    ///     creation.
+    /// </summary>
+    /// <param name="ffprobePath">The exact executable path.</param>
+    /// <param name="inputPath">The borrowed input path.</param>
     /// <param name="verifyInputAccess">Whether a read/share-read handle must remain open through process retirement.</param>
     /// <param name="cancellationToken">Cancels admission and the owned process.</param>
     /// <returns>The completed bounded process result.</returns>
@@ -59,14 +78,18 @@ public static class FfmpegMediaProbe
     {
         cancellationToken.ThrowIfCancellationRequested();
         var start = CreateStartInfo(ffprobePath, inputPath);
-        using var retainedRead = verifyInputAccess ? File.Open(inputPath, FileMode.Open, FileAccess.Read, FileShare.Read) : null;
+        using var retainedRead = verifyInputAccess
+            ? File.Open(inputPath, FileMode.Open, FileAccess.Read, FileShare.Read)
+            : null;
         cancellationToken.ThrowIfCancellationRequested();
         return await MediaProcessRunner.RunAsync(start,
-            new MediaProcessOptions(MaximumJsonBytes, diagnosticName: "Media probe"), cancellationToken).ConfigureAwait(false);
+                new MediaProcessOptions(MaximumJsonBytes, diagnosticName: "Media probe"), cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <summary>Interprets process status without hiding recognized-stream errors behind a codec fallback.</summary>
-    /// <param name="result">The completed process output.</param><param name="allowUnrecognized">Whether explicit absent recognition can return null.</param>
+    /// <param name="result">The completed process output.</param>
+    /// <param name="allowUnrecognized">Whether explicit absent recognition can return null.</param>
     /// <param name="cancellationToken">Cancels interpretation with caller identity.</param>
     /// <returns>Parsed metadata or an admitted absence of recognition.</returns>
     /// <exception cref="InvalidDataException">The process fails without complete unrecognized-input evidence.</exception>
@@ -81,7 +104,10 @@ public static class FfmpegMediaProbe
         throw new InvalidDataException($"Media probe exited with code {result.ExitCode}. {result.StandardError}");
     }
 
-    /// <summary>Recognizes ffprobe's single invariant unrecognized-input diagnostic without swallowing unrelated operational messages.</summary>
+    /// <summary>
+    ///     Recognizes ffprobe's single invariant unrecognized-input diagnostic without swallowing unrelated operational
+    ///     messages.
+    /// </summary>
     /// <param name="diagnostic">The bounded original stderr text.</param>
     /// <returns>Whether stderr contains only the exact standalone or path-prefixed recognition failure.</returns>
     private static bool HasUnrecognizedDiagnostic(string diagnostic)
@@ -93,7 +119,8 @@ public static class FfmpegMediaProbe
     }
 
     /// <summary>Accepts only bounded valid object JSON with absent or empty streams after an explicit recognition failure.</summary>
-    /// <param name="utf8">The completed bounded response.</param><param name="cancellationToken">Cancels before and after parsing.</param>
+    /// <param name="utf8">The completed bounded response.</param>
+    /// <param name="cancellationToken">Cancels before and after parsing.</param>
     /// <returns>Whether no stream was recognized; malformed envelopes and metadata remain failures.</returns>
     /// <exception cref="InvalidDataException">JSON or supplied envelope/timing fields are malformed.</exception>
     private static bool HasNoRecognizedStreams(ReadOnlyMemory<byte> utf8, CancellationToken cancellationToken)
@@ -114,13 +141,15 @@ public static class FfmpegMediaProbe
                     throw new InvalidDataException("Unrecognized media probe streams must be an array.");
                 if (streams.GetArrayLength() != 0) return false;
             }
+
             if (Property(root, "format", out var format))
             {
                 if (format.ValueKind != JsonValueKind.Object)
                     throw new InvalidDataException("Unrecognized media probe format must be an object.");
-                _ = Seconds(format, "start_time", signed: true);
-                _ = Seconds(format, "duration", signed: false);
+                _ = Seconds(format, "start_time", true);
+                _ = Seconds(format, "duration", false);
             }
+
             cancellationToken.ThrowIfCancellationRequested();
             return true;
         }
@@ -142,9 +171,12 @@ public static class FfmpegMediaProbe
         if (!Path.IsPathFullyQualified(inputPath))
             throw new ArgumentException("The probe input path must be fully qualified.", nameof(inputPath));
         var start = FfmpegVideoProbe.CreateStartInfo(ffprobePath);
-        foreach (var argument in new[] { "-v", "error", "-show_entries",
+        foreach (var argument in new[]
+                 {
+                     "-v", "error", "-show_entries",
                      "stream=index,id,codec_type,codec_name,sample_rate,channels,width,height,coded_width,coded_height,sample_aspect_ratio,time_base,start_pts,start_time,duration_ts,duration,r_frame_rate,avg_frame_rate:stream_disposition=default:stream_tags=language:format=start_time,duration,format_name",
-                     "-of", "json", "-i", inputPath })
+                     "-of", "json", "-i", inputPath
+                 })
             start.ArgumentList.Add(argument);
         return start;
     }
@@ -154,7 +186,8 @@ public static class FfmpegMediaProbe
     /// <param name="cancellationToken">Cancels before parsing and between streams.</param>
     /// <returns>An immutable metadata snapshot independent of the borrowed response memory.</returns>
     /// <exception cref="InvalidDataException">JSON, identities, types, ratios or timing are malformed or exceed limits.</exception>
-    internal static FfmpegMediaProbeResult Parse(ReadOnlyMemory<byte> utf8, CancellationToken cancellationToken = default)
+    internal static FfmpegMediaProbeResult Parse(ReadOnlyMemory<byte> utf8,
+        CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (utf8.IsEmpty || utf8.Length > MaximumJsonBytes)
@@ -177,16 +210,19 @@ public static class FfmpegMediaProbe
                 if (rawIndex is not { } index || index < 0 || index > int.MaxValue || !indices.Add((int)index))
                     throw new InvalidDataException("Media probe stream indices must be unique nonnegative integers.");
                 var durationTimestamp = Integer(stream, "duration_ts");
-                if (durationTimestamp < 0) throw new InvalidDataException("Media probe duration_ts cannot be negative.");
+                if (durationTimestamp < 0)
+                    throw new InvalidDataException("Media probe duration_ts cannot be negative.");
                 tracks.Add(new FfmpegMediaProbeTrack((int)index, Text(stream, "codec_type"), Text(stream, "codec_name"),
-                    PositiveInteger(stream, "sample_rate", allowString: true), PositiveInteger(stream, "channels"),
+                    PositiveInteger(stream, "sample_rate", true), PositiveInteger(stream, "channels"),
                     PositiveInteger(stream, "width"), PositiveInteger(stream, "height"),
                     PositiveInteger(stream, "coded_width"), PositiveInteger(stream, "coded_height"),
                     Ratio(stream, "sample_aspect_ratio", ':'), Ratio(stream, "time_base", '/'),
-                    Integer(stream, "start_pts"), durationTimestamp, Seconds(stream, "start_time", signed: true),
-                    Seconds(stream, "duration", signed: false), Ratio(stream, "r_frame_rate", '/'),
-                    Ratio(stream, "avg_frame_rate", '/'), DefaultDisposition(stream), Text(stream, "id", allowEmpty: true), Language(stream)));
+                    Integer(stream, "start_pts"), durationTimestamp, Seconds(stream, "start_time", true),
+                    Seconds(stream, "duration", false), Ratio(stream, "r_frame_rate", '/'),
+                    Ratio(stream, "avg_frame_rate", '/'), DefaultDisposition(stream), Text(stream, "id", true),
+                    Language(stream)));
             }
+
             TimeSpan? startTime = null;
             TimeSpan? duration = null;
             string? formatName = null;
@@ -194,10 +230,11 @@ public static class FfmpegMediaProbe
             {
                 if (format.ValueKind != JsonValueKind.Object)
                     throw new InvalidDataException("Media probe container metadata must be an object.");
-                startTime = Seconds(format, "start_time", signed: true);
-                duration = Seconds(format, "duration", signed: false);
+                startTime = Seconds(format, "start_time", true);
+                duration = Seconds(format, "duration", false);
                 formatName = Text(format, "format_name");
             }
+
             cancellationToken.ThrowIfCancellationRequested();
             return new FfmpegMediaProbeResult(tracks, startTime, duration, formatName);
         }
@@ -209,7 +246,8 @@ public static class FfmpegMediaProbe
     }
 
     /// <summary>Reads a unique property without silently selecting conflicting duplicate values.</summary>
-    /// <param name="element">A validated object.</param><param name="name">Exact machine property name.</param>
+    /// <param name="element">A validated object.</param>
+    /// <param name="name">Exact machine property name.</param>
     /// <param name="value">Borrowed property value when present.</param>
     /// <returns>Whether the property is present exactly once.</returns>
     /// <exception cref="InvalidDataException">The requested property is duplicated.</exception>
@@ -224,33 +262,42 @@ public static class FfmpegMediaProbe
             found = true;
             value = property.Value;
         }
+
         return found;
     }
 
     /// <summary>Recognizes only the probe's explicit unknown forms without treating malformed values as missing.</summary>
-    /// <param name="element">A validated object.</param><param name="name">Exact property name.</param>
+    /// <param name="element">A validated object.</param>
+    /// <param name="name">Exact property name.</param>
     /// <param name="value">A borrowed known value when present.</param>
     /// <returns>Whether a non-null, non-N/A value is available.</returns>
-    private static bool Available(JsonElement element, string name, out JsonElement value) =>
-        Property(element, name, out value) && value.ValueKind != JsonValueKind.Null &&
-        !(value.ValueKind == JsonValueKind.String && value.ValueEquals("N/A"));
+    private static bool Available(JsonElement element, string name, out JsonElement value)
+    {
+        return Property(element, name, out value) && value.ValueKind != JsonValueKind.Null &&
+               !(value.ValueKind == JsonValueKind.String && value.ValueEquals("N/A"));
+    }
 
     /// <summary>Copies bounded machine strings without deriving codec availability from recognized names.</summary>
-    /// <param name="element">The stream object.</param><param name="name">The machine property.</param>
+    /// <param name="element">The stream object.</param>
+    /// <param name="name">The machine property.</param>
     /// <param name="allowEmpty">Whether optional uninterpreted source tags may retain an explicitly empty value.</param>
     /// <returns>The reported text, or null for absent, null or N/A metadata.</returns>
-    /// <exception cref="InvalidDataException">A present field is not a bounded string or is empty when nonempty text is required.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     A present field is not a bounded string or is empty when nonempty text is
+    ///     required.
+    /// </exception>
     private static string? Text(JsonElement element, string name, bool allowEmpty = false)
     {
         if (!Available(element, name, out var value)) return null;
         var text = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
-        if (text is null || text.Length > MaximumMetadataTextCharacters || !allowEmpty && text.Length == 0)
+        if (text is null || text.Length > MaximumMetadataTextCharacters || (!allowEmpty && text.Length == 0))
             throw new InvalidDataException("Media probe has invalid " + name + " text.");
         return text;
     }
 
     /// <summary>Reads exact numeric timestamp fields; only sample-rate metadata separately permits digit strings.</summary>
-    /// <param name="element">The stream or disposition object.</param><param name="name">The integral property.</param>
+    /// <param name="element">The stream or disposition object.</param>
+    /// <param name="name">The integral property.</param>
     /// <returns>An exact signed integer, or null for unavailable metadata.</returns>
     /// <exception cref="InvalidDataException">The field is not a representable JSON integer.</exception>
     private static long? Integer(JsonElement element, string name)
@@ -262,7 +309,8 @@ public static class FfmpegMediaProbe
     }
 
     /// <summary>Reads nullable positive dimensions or audio geometry; reported zero means unknown, never a default.</summary>
-    /// <param name="element">The stream object.</param><param name="name">The integral property.</param>
+    /// <param name="element">The stream object.</param>
+    /// <param name="name">The integral property.</param>
     /// <param name="allowString">Whether ffprobe's decimal digit-string encoding is admitted.</param>
     /// <returns>A positive 32-bit value, or null when absent, zero or explicitly unknown.</returns>
     /// <exception cref="InvalidDataException">A present value is negative, out of range or not an integer.</exception>
@@ -279,13 +327,15 @@ public static class FfmpegMediaProbe
         }
         else if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt64(out number))
             throw new InvalidDataException("Media probe has invalid " + name + " integer metadata.");
+
         if (number < 0 || number > int.MaxValue)
             throw new InvalidDataException("Media probe has out-of-range " + name + " metadata.");
         return number == 0 ? null : (int)number;
     }
 
     /// <summary>Preserves exact positive ratios and recognizes ffprobe's zero-valued unknown ratios.</summary>
-    /// <param name="element">The stream object.</param><param name="name">The rational property.</param>
+    /// <param name="element">The stream object.</param>
+    /// <param name="name">The rational property.</param>
     /// <param name="separator">The required ratio separator, colon for SAR and slash for time/rate.</param>
     /// <returns>The unreduced positive source pair, or null for absent or zero-valued unknown metadata.</returns>
     /// <exception cref="InvalidDataException">The ratio has invalid grammar, sign, bounds or a positive numerator over zero.</exception>
@@ -295,8 +345,10 @@ public static class FfmpegMediaProbe
         if (text is null) return null;
         var position = text.IndexOf(separator);
         if (text.Length > 41 || position <= 0 || position == text.Length - 1 ||
-            !long.TryParse(text.AsSpan(0, position), NumberStyles.None, CultureInfo.InvariantCulture, out var numerator) ||
-            !long.TryParse(text.AsSpan(position + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var denominator))
+            !long.TryParse(text.AsSpan(0, position), NumberStyles.None, CultureInfo.InvariantCulture,
+                out var numerator) ||
+            !long.TryParse(text.AsSpan(position + 1), NumberStyles.None, CultureInfo.InvariantCulture,
+                out var denominator))
             throw new InvalidDataException("Media probe has invalid " + name + " rational metadata.");
         if (numerator == 0) return null;
         if (denominator == 0) throw new InvalidDataException("Media probe rational denominator cannot be zero.");
@@ -304,7 +356,8 @@ public static class FfmpegMediaProbe
     }
 
     /// <summary>Reuses the first-video probe's exact decimal parser; signed starts truncate toward zero, durations floor.</summary>
-    /// <param name="element">The stream or container object.</param><param name="name">The decimal-seconds field.</param>
+    /// <param name="element">The stream or container object.</param>
+    /// <param name="name">The decimal-seconds field.</param>
     /// <param name="signed">Whether negative timeline starts are valid; their absolute magnitude must fit TimeSpan.MaxValue.</param>
     /// <returns>Nullable representable timing; integer timestamp/time-base fields remain authoritative when supplied.</returns>
     /// <exception cref="InvalidDataException">Decimal text is malformed, overlong, out of range or a duration is negative.</exception>
@@ -317,7 +370,7 @@ public static class FfmpegMediaProbe
             throw new InvalidDataException("Media probe has invalid " + name + " decimal seconds.");
         var negative = signed && text[0] == '-';
         var magnitude = negative ? text[1..] : text;
-        if (magnitude.Length == 0 || negative && magnitude[0] is '+' or '-')
+        if (magnitude.Length == 0 || (negative && magnitude[0] is '+' or '-'))
             throw new InvalidDataException("Media probe decimal seconds has invalid sign or digits.");
         var ticks = FfmpegVideoProbe.DurationTicks(magnitude);
         return TimeSpan.FromTicks(negative ? -ticks : ticks);
@@ -350,6 +403,6 @@ public static class FfmpegMediaProbe
         if (!Property(stream, "tags", out var tags)) return null;
         if (tags.ValueKind != JsonValueKind.Object)
             throw new InvalidDataException("Media probe stream tags must be an object.");
-        return Text(tags, "language", allowEmpty: true);
+        return Text(tags, "language", true);
     }
 }

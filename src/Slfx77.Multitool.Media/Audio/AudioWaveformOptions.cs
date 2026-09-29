@@ -16,7 +16,8 @@ public sealed class AudioWaveformOptions
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumBins, 2);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(maximumBins, AudioWaveformEnvelope.MaximumBins);
-        if ((maximumBins & 1) != 0) throw new ArgumentOutOfRangeException(nameof(maximumBins), "Bin capacity must be even.");
+        if ((maximumBins & 1) != 0)
+            throw new ArgumentOutOfRangeException(nameof(maximumBins), "Bin capacity must be even.");
         ArgumentOutOfRangeException.ThrowIfLessThan(readBufferFrames, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(readBufferFrames, 65536);
         MaximumBins = maximumBins;
@@ -25,6 +26,7 @@ public sealed class AudioWaveformOptions
 
     /// <summary>The fixed maximum occupied-bin count, independent of source length.</summary>
     public int MaximumBins { get; }
+
     /// <summary>The fixed maximum frames requested from one PCM decoder read.</summary>
     public int ReadBufferFrames { get; }
 }

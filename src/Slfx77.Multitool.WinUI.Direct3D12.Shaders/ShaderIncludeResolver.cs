@@ -32,12 +32,13 @@ internal sealed class ShaderIncludeResolver : CallbackBase, Include
     {
         try
         {
-            if (_provider is null) throw new FileNotFoundException("No shader include provider was supplied.", fileName);
+            if (_provider is null)
+                throw new FileNotFoundException("No shader include provider was supplied.", fileName);
             var parent = parentStream is null ? _rootName : _sources[parentStream];
             var source = _provider.Load(fileName, parent);
             ArgumentException.ThrowIfNullOrWhiteSpace(source.Name);
             ArgumentNullException.ThrowIfNull(source.Text);
-            var stream = new MemoryStream(Encoding.UTF8.GetBytes(source.Text), writable: false);
+            var stream = new MemoryStream(Encoding.UTF8.GetBytes(source.Text), false);
             _sources.Add(stream, source.Name);
             return stream;
         }

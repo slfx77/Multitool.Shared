@@ -41,8 +41,8 @@ public sealed class BrowserFilterControllerTests
     [InlineData("\u00A0")]
     public void EmptySearchSkipsFieldsButRetainsPredicate(string query)
     {
-        using var controller = new BrowserFilterController<BrowserFilterTestItem>(
-            _ => throw new InvalidOperationException("An empty query must not enumerate fields."));
+        using var controller = new BrowserFilterController<BrowserFilterTestItem>(_ =>
+            throw new InvalidOperationException("An empty query must not enumerate fields."));
         var accepted = new BrowserFilterTestItem("accepted");
         controller.ReplaceItems([accepted, new BrowserFilterTestItem("rejected", eligible: false)]);
         controller.SetFilter(query, item => item.Eligible);
@@ -375,7 +375,8 @@ public sealed class BrowserFilterControllerTests
     public void VisibleCollectionCannotBeMutatedByConsumers()
     {
         using var controller = new BrowserFilterController<BrowserFilterTestItem>(Fields);
-        Assert.Throws<NotSupportedException>(() => ((IList)controller.VisibleItems).Add(new BrowserFilterTestItem("foreign")));
+        Assert.Throws<NotSupportedException>(() =>
+            ((IList)controller.VisibleItems).Add(new BrowserFilterTestItem("foreign")));
         Assert.Equal(0, controller.SourceCount);
         Assert.Empty(controller.VisibleItems);
     }
@@ -400,7 +401,10 @@ public sealed class BrowserFilterControllerTests
         Assert.Throws<ObjectDisposedException>(() => controller.ReplaceItems([]));
     }
 
-    /// <summary>Even a failing disposal observer cannot leave item ownership retained or make disposal retry its notifications.</summary>
+    /// <summary>
+    ///     Even a failing disposal observer cannot leave item ownership retained or make disposal retry its
+    ///     notifications.
+    /// </summary>
     [Fact]
     public void DisposalNotificationFailureLeavesDisposalCommitted()
     {
@@ -421,7 +425,10 @@ public sealed class BrowserFilterControllerTests
     /// <summary>Provides the fixture's two independent fields without creating new item objects.</summary>
     /// <param name="item">The original item whose metadata is requested.</param>
     /// <returns>Display name and nullable path in adapter-defined order.</returns>
-    private static IEnumerable<string?> Fields(BrowserFilterTestItem item) => [item.Name, item.Path];
+    private static IEnumerable<string?> Fields(BrowserFilterTestItem item)
+    {
+        return [item.Name, item.Path];
+    }
 
     /// <summary>Models a deferred adapter enumeration that fails after yielding an unmatched field.</summary>
     /// <returns>An enumerable whose later iteration throws an input failure.</returns>

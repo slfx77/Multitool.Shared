@@ -1,18 +1,21 @@
+using Windows.UI;
 using Microsoft.UI;
 using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
-using Windows.UI;
 
 namespace Slfx77.Multitool.WinUI.Shell;
 
-/// <summary>Connects the native TitleBar and backdrop, and keeps system caption colors consistent with the app's selected theme.</summary>
+/// <summary>
+///     Connects the native TitleBar and backdrop, and keeps system caption colors consistent with the app's selected
+///     theme.
+/// </summary>
 /// <remarks>The host retains its sizing and placement policy and disposes this adapter when the window closes.</remarks>
 public sealed class WindowChrome : IDisposable
 {
-    private Window? _window;
     private ApplicationShell? _shell;
+    private Window? _window;
 
     /// <summary>Connects an existing window to its shared shell without replacing its content.</summary>
     /// <param name="window">The application window that owns native lifetime.</param>
@@ -43,6 +46,7 @@ public sealed class WindowChrome : IDisposable
             _shell.ActualThemeChanged -= OnThemeChanged;
             _shell.TitleBar.SizeChanged -= OnTitleBarSizeChanged;
         }
+
         _shell = null;
         _window = null;
     }
@@ -50,15 +54,24 @@ public sealed class WindowChrome : IDisposable
     /// <summary>Refreshes existing caption buttons after the shared root's actual theme changes.</summary>
     /// <param name="sender">The retained shell whose inherited theme changed.</param>
     /// <param name="args">The framework theme-change notification.</param>
-    private void OnThemeChanged(FrameworkElement sender, object args) => UpdateCaptionColors();
+    private void OnThemeChanged(FrameworkElement sender, object args)
+    {
+        UpdateCaptionColors();
+    }
 
     /// <summary>Aligns system caption buttons when native title content changes between compact and interactive heights.</summary>
     /// <param name="sender">The retained native title bar.</param>
     /// <param name="args">Its previous and current arranged size.</param>
-    private void OnTitleBarSizeChanged(object sender, SizeChangedEventArgs args) => UpdateCaptionHeight();
+    private void OnTitleBarSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        UpdateCaptionHeight();
+    }
 
     /// <summary>Matches the system caption height to WinUI's 32-DIP compact or 48-DIP interactive title bar.</summary>
-    /// <remarks>Windows supplies caption metrics; unsupported customization and unarranged content retain the platform default.</remarks>
+    /// <remarks>
+    ///     Windows supplies caption metrics; unsupported customization and unarranged content retain the platform
+    ///     default.
+    /// </remarks>
     private void UpdateCaptionHeight()
     {
         if (_window is null || _shell is null || _shell.TitleBar.ActualHeight <= 0
@@ -74,7 +87,8 @@ public sealed class WindowChrome : IDisposable
     {
         if (_window is null || _shell is null) return;
         var dark = _shell.ActualTheme == ElementTheme.Dark
-            || (_shell.ActualTheme == ElementTheme.Default && Application.Current.RequestedTheme == ApplicationTheme.Dark);
+                   || (_shell.ActualTheme == ElementTheme.Default &&
+                       Application.Current.RequestedTheme == ApplicationTheme.Dark);
         var channel = dark ? byte.MaxValue : (byte)0;
         var foreground = dark ? Colors.White : Colors.Black;
         var titleBar = _window.AppWindow.TitleBar;

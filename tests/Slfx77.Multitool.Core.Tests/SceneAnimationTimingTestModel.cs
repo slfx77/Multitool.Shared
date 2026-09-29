@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 
@@ -18,8 +19,10 @@ internal static class SceneAnimationTimingTestModel
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         ];
-        var mesh = new SceneMesh("morph", [new ScenePrimitive("triangle", vertices, [0, 1, 2],
-            morphTargets: [new SceneMorphTarget("target", [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ])])]);
+        var mesh = new SceneMesh("morph", [
+            new ScenePrimitive("triangle", vertices, [0, 1, 2],
+                morphTargets: [new SceneMorphTarget("target", [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ])])
+        ]);
         var morph = new SceneMorphTrack(0, 1, [0, 1], [0, 1],
             clock: new SceneAnimationClock(2, -.5f, -1, 2, SceneAnimationCycle.Clamp));
         var transform = new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 2, 3],
@@ -31,12 +34,17 @@ internal static class SceneAnimationTimingTestModel
             clock: new SceneAnimationClock(.5f, 1.25f, -3, 4, SceneAnimationCycle.Reverse),
             timing: new SceneAnimationTiming(30000d / 1001, 1001d / 30, "milliseconds/frame",
                 SceneValueProvenance.ReverseEngineered, " source rate retained\r\nwithout resampling "),
-            events: events ?? [new SceneAnimationEvent(2, "step\r\n"), new SceneAnimationEvent(-.5f, "start"),
+            events: events ??
+            [
+                new SceneAnimationEvent(2, "step\r\n"), new SceneAnimationEvent(-.5f, "start"),
                 new SceneAnimationEvent(2, "step\r\n"), new SceneAnimationEvent(-0f, ""),
-                new SceneAnimationEvent(1, "A\uD800B")]);
+                new SceneAnimationEvent(1, "A\uD800B")
+            ]);
         return new ModelDocument("timing.fixture", "original", [new SceneDefinition("scene", [0, 1, 2])],
-            [new SceneNode("morph", Matrix4x4.Identity, meshIndex: 0),
-                new SceneNode("components", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One)),
-                new SceneNode("matrix", Matrix4x4.Identity)], [mesh], animations: [clip]);
+        [
+            new SceneNode("morph", Matrix4x4.Identity, meshIndex: 0),
+            new SceneNode("components", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One)),
+            new SceneNode("matrix", Matrix4x4.Identity)
+        ], [mesh], animations: [clip]);
     }
 }

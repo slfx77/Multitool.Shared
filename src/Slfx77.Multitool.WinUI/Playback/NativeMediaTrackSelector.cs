@@ -4,26 +4,29 @@ using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.WinUI.Localization;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Presents borrowed track descriptions and requests explicit changes without owning media or its clock.</summary>
-/// <remarks>Use on the UI thread. The source owner confirms changes through <see cref="SetTracks" />;
-/// a request never silently changes the confirmed selection. Language updates retain the existing choice controls.</remarks>
-[WinRT.GeneratedWinRTExposedType]
+/// <remarks>
+///     Use on the UI thread. The source owner confirms changes through <see cref="SetTracks" />;
+///     a request never silently changes the confirmed selection. Language updates retain the existing choice controls.
+/// </remarks>
+[GeneratedWinRTExposedType]
 public sealed partial class NativeMediaTrackSelector : UserControl
 {
+    private readonly ComboBox _audio = CreateChoices("Playback.Tracks.Audio");
     private readonly DropDownButton _button = new() { MinWidth = 0, VerticalAlignment = VerticalAlignment.Center };
     private readonly Flyout _flyout = new();
-    private readonly ComboBox _audio = CreateChoices("Playback.Tracks.Audio");
     private readonly ComboBox _video = CreateChoices("Playback.Tracks.Video");
-    private DecodedMediaTrack[] _tracks = [];
+    private bool _canChange;
+    private bool _canDisableVideo = true;
+    private bool _isBusy;
     private DecodedMediaTrackSelection _selection = new(null, null);
     private IStringCatalog _strings = SharedStrings.Create();
+    private DecodedMediaTrack[] _tracks = [];
     private bool _updating;
-    private bool _canChange;
-    private bool _isBusy;
-    private bool _canDisableVideo = true;
 
     /// <summary>Creates one retained flyout containing only the media kinds present in the source.</summary>
     public NativeMediaTrackSelector()
@@ -44,19 +47,25 @@ public sealed partial class NativeMediaTrackSelector : UserControl
     /// <summary>Whether a kind has alternatives, including unsupported occurrences, or an omitted kind can be enabled.</summary>
     /// <remarks>An ordinary source with one selected audio and one selected video track does not need a toolbar.</remarks>
     public bool HasChoices => _tracks.Count(track => track.Kind == DecodedMediaKind.Audio) > 1
-        || _tracks.Count(track => track.Kind == DecodedMediaKind.Video) > 1
-        || (_selection.AudioTrackId is null && _selection.VideoTrackId is not null
-            && _tracks.Any(track => track.Kind == DecodedMediaKind.Audio && track.IsSupported))
-        || (_selection.VideoTrackId is null && _selection.AudioTrackId is not null
-            && _tracks.Any(track => track.Kind == DecodedMediaKind.Video && track.IsSupported));
+                              || _tracks.Count(track => track.Kind == DecodedMediaKind.Video) > 1
+                              || (_selection.AudioTrackId is null && _selection.VideoTrackId is not null
+                                                                  && _tracks.Any(track =>
+                                                                      track.Kind == DecodedMediaKind.Audio &&
+                                                                      track.IsSupported))
+                              || (_selection.VideoTrackId is null && _selection.AudioTrackId is not null
+                                                                  && _tracks.Any(track =>
+                                                                      track.Kind == DecodedMediaKind.Video &&
+                                                                      track.IsSupported));
 
     /// <summary>Requests a supported selection after a user changes a choice; the owner must confirm or reject it.</summary>
     public event EventHandler<DecodedMediaTrackSelection>? TrackSelectionRequested;
 
     /// <summary>Publishes source-owned track state without raising a selection request or touching playback.</summary>
     /// <param name="tracks">Actual source occurrences, copied for stable presentation until the next publication.</param>
-    /// <param name="selection">The confirmed selection, including an occurrence which has become unsupported;
-    /// both identifiers may be null while opening or for an empty or unavailable source.</param>
+    /// <param name="selection">
+    ///     The confirmed selection, including an occurrence which has become unsupported;
+    ///     both identifiers may be null while opening or for an empty or unavailable source.
+    /// </param>
     /// <param name="canChange">Whether the owning playback path currently supports explicit track changes.</param>
     /// <param name="isBusy">Whether an owning operation is preparing a selection and further requests must wait.</param>
     /// <param name="canDisableVideo">Whether the backend permits disabling selected video while retaining audio.</param>
@@ -73,8 +82,10 @@ public sealed partial class NativeMediaTrackSelector : UserControl
         {
             if (track is null || string.IsNullOrWhiteSpace(track.Id) || !identities.Add(track.Id)
                 || !Enum.IsDefined(track.Kind))
-                throw new ArgumentException("Tracks require unique nonblank identities and a known media kind.", nameof(tracks));
+                throw new ArgumentException("Tracks require unique nonblank identities and a known media kind.",
+                    nameof(tracks));
         }
+
         ValidateSelection(snapshot, selection.AudioTrackId, DecodedMediaKind.Audio);
         ValidateSelection(snapshot, selection.VideoTrackId, DecodedMediaKind.Video);
         _updating = true;
@@ -87,6 +98,7 @@ public sealed partial class NativeMediaTrackSelector : UserControl
                 Populate(_audio, DecodedMediaKind.Audio);
                 Populate(_video, DecodedMediaKind.Video);
             }
+
             _selection = selection;
             _canChange = canChange;
             _isBusy = isBusy;
@@ -96,7 +108,10 @@ public sealed partial class NativeMediaTrackSelector : UserControl
             if (!HasChoices) DismissTransientUi();
             Visibility = HasChoices ? Visibility.Visible : Visibility.Collapsed;
         }
-        finally { _updating = false; }
+        finally
+        {
+            _updating = false;
+        }
     }
 
     /// <summary>Closes the borrowed choices when their owning preview leaves its pane or replaces its player.</summary>
@@ -133,7 +148,8 @@ public sealed partial class NativeMediaTrackSelector : UserControl
     private static void ValidateSelection(DecodedMediaTrack[] tracks, string? id, DecodedMediaKind kind)
     {
         if (id is not null && !tracks.Any(track => track.Id == id && track.Kind == kind))
-            throw new ArgumentException("A selected track must be an existing occurrence of its media kind.", nameof(id));
+            throw new ArgumentException("A selected track must be an existing occurrence of its media kind.",
+                nameof(id));
     }
 
     /// <summary>Replaces choices only when the source descriptions change, retaining unsupported occurrences for inspection.</summary>
@@ -149,6 +165,7 @@ public sealed partial class NativeMediaTrackSelector : UserControl
             AutomationProperties.SetAutomationId(item, $"Playback.Tracks.{kind}.{track.Id}");
             choices.Items.Add(item);
         }
+
         choices.Visibility = choices.Items.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -187,9 +204,17 @@ public sealed partial class NativeMediaTrackSelector : UserControl
             ? _selection with { AudioTrackId = track?.Id }
             : _selection with { VideoTrackId = track?.Id };
         _updating = true;
-        try { RestoreSelection(); }
-        finally { _updating = false; }
-        if (!_canChange || _isBusy || item is null || !item.IsEnabled || track is { IsSupported: false } || requested == _selection
+        try
+        {
+            RestoreSelection();
+        }
+        finally
+        {
+            _updating = false;
+        }
+
+        if (!_canChange || _isBusy || item is null || !item.IsEnabled || track is { IsSupported: false } ||
+            requested == _selection
             || requested is { AudioTrackId: null, VideoTrackId: null }) return;
         TrackSelectionRequested?.Invoke(this, requested);
     }
@@ -212,7 +237,8 @@ public sealed partial class NativeMediaTrackSelector : UserControl
     /// <param name="kind">The kind used for the shared caption fallback.</param>
     private void RefreshKindText(ComboBox choices, DecodedMediaKind kind)
     {
-        var kindName = _strings.GetString(kind == DecodedMediaKind.Audio ? "Playback.Tracks.Audio" : "Playback.Tracks.Video");
+        var kindName =
+            _strings.GetString(kind == DecodedMediaKind.Audio ? "Playback.Tracks.Audio" : "Playback.Tracks.Video");
         choices.Header = kindName;
         AutomationProperties.SetName(choices, kindName);
         var descriptions = new List<string>();
@@ -223,26 +249,35 @@ public sealed partial class NativeMediaTrackSelector : UserControl
                 ComboBoxCaption.SetText(item, _strings.GetString("Playback.Tracks.None"));
                 continue;
             }
+
             var label = string.IsNullOrWhiteSpace(track.Label)
-                ? _strings.Format("Playback.Tracks.Fallback", kindName, track.NativeIndex?.ToString(_strings.Culture) ?? track.Id)
+                ? _strings.Format("Playback.Tracks.Fallback", kindName,
+                    track.NativeIndex?.ToString(_strings.Culture) ?? track.Id)
                 : track.Label;
-            var codec = string.IsNullOrWhiteSpace(track.Codec) ? _strings.GetString("Playback.Tracks.UnknownCodec") : track.Codec;
-            if (!string.IsNullOrWhiteSpace(track.Revision)) codec = _strings.Format("Playback.Tracks.CodecRevision", codec, track.Revision);
-            var caption = string.Join(" · ", new[] { label, track.Language, codec }.Where(value => !string.IsNullOrWhiteSpace(value)));
+            var codec = string.IsNullOrWhiteSpace(track.Codec)
+                ? _strings.GetString("Playback.Tracks.UnknownCodec")
+                : track.Codec;
+            if (!string.IsNullOrWhiteSpace(track.Revision))
+                codec = _strings.Format("Playback.Tracks.CodecRevision", codec, track.Revision);
+            var caption = string.Join(" · ",
+                new[] { label, track.Language, codec }.Where(value => !string.IsNullOrWhiteSpace(value)));
             var details = _strings.Format("Playback.Tracks.Identity", caption, track.Id);
             if (!string.IsNullOrWhiteSpace(track.Platform)) details += Environment.NewLine + track.Platform;
             if (!track.IsSupported)
             {
                 var reason = string.IsNullOrWhiteSpace(track.UnsupportedReason)
-                    ? _strings.GetString("Playback.Tracks.Unsupported") : track.UnsupportedReason;
+                    ? _strings.GetString("Playback.Tracks.Unsupported")
+                    : track.UnsupportedReason;
                 details += Environment.NewLine + reason;
                 caption = _strings.Format("Playback.Tracks.Unavailable", caption);
             }
+
             ComboBoxCaption.SetText(item, caption);
             AutomationProperties.SetHelpText(item, details);
             ToolTipService.SetToolTip(item, details);
             descriptions.Add(details);
         }
+
         // A disabled option may not receive pointer or keyboard focus. Its explanation remains available on the selector.
         var help = string.Join(Environment.NewLine + Environment.NewLine, descriptions);
         AutomationProperties.SetHelpText(choices, help);

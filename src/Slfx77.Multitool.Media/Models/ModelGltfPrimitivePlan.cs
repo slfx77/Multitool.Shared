@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
@@ -17,8 +18,10 @@ internal sealed class ModelGltfPrimitivePlan
 
     /// <summary>Combined original-indexed geometry and color evidence, including pending shading measurements.</summary>
     internal IReadOnlyList<ModelFidelityRow> Fidelity { get; }
+
     /// <summary>Whether geometry and selected primary-color application are supported before any image preparation.</summary>
     internal bool IsSupported => Limitation is null;
+
     /// <summary>The explicit executable failure, independent of fidelity row reason-code spelling.</summary>
     internal string? Limitation { get; }
 }

@@ -4,6 +4,12 @@ namespace Slfx77.Multitool.WinUI.Playback;
 /// <param name="Version">Monotonic source request identity.</param>
 /// <param name="RequestedPosition">Native elapsed position requested before decoder alignment.</param>
 /// <param name="ActualPosition">Aligned native elapsed position, or null while decoding seeks.</param>
-/// <param name="IsReady">Whether every selected track completed a native deferral at or beyond the target, or reached real end of stream.</param>
-internal sealed record NativeDecodedStartingState(long Version, TimeSpan RequestedPosition,
-    TimeSpan? ActualPosition, bool IsReady);
+/// <param name="IsReady">
+///     Whether every selected track completed a native deferral at or beyond the target, or reached real
+///     end of stream.
+/// </param>
+internal sealed record NativeDecodedStartingState(
+    long Version,
+    TimeSpan RequestedPosition,
+    TimeSpan? ActualPosition,
+    bool IsReady);

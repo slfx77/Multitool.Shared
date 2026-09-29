@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains an authored frequency, phase and signed source interval without rewriting animation keys.</summary>
-/// <remarks>A clip clock can feed a track clock: each maps its input independently. Missing native controller clocks
-/// remain absent rather than being represented by reversed sentinel ranges. Mapping has constant time and space costs.</remarks>
+/// <remarks>
+///     A clip clock can feed a track clock: each maps its input independently. Missing native controller clocks
+///     remain absent rather than being represented by reversed sentinel ranges. Mapping has constant time and space costs.
+/// </remarks>
 public sealed class SceneAnimationClock
 {
     /// <summary>Copies a finite ordered clock, preserving zero and negative frequencies and signed time origins.</summary>
@@ -31,12 +34,16 @@ public sealed class SceneAnimationClock
 
     /// <summary>The exact finite multiplier, without imposing a playback direction or a nonzero speed.</summary>
     public float Frequency { get; }
+
     /// <summary>The exact finite source phase added after frequency scaling.</summary>
     public float PhaseSeconds { get; }
+
     /// <summary>The inclusive signed source start.</summary>
     public float StartSeconds { get; }
+
     /// <summary>The signed source stop; excluded for nondegenerate looping and included otherwise.</summary>
     public float StopSeconds { get; }
+
     /// <summary>The authored interval traversal policy.</summary>
     public SceneAnimationCycle Cycle { get; }
 
@@ -44,10 +51,12 @@ public sealed class SceneAnimationClock
     /// <param name="seconds">Finite input time, including signed output from an upstream clock.</param>
     /// <returns>A finite source time; a zero-length interval always returns its authored start.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The input is nonfinite.</exception>
-    /// <remarks>Double intermediates avoid Float32 product and interval overflow. Looping uses positive modulo;
-    /// if final Float32 rounding reaches the excluded stop, the preceding representable value is returned.
-    /// Reverse traversal holds neither endpoint beyond its ordinary turnaround instant. Repeated or backward calls
-    /// produce the same result and never accumulate a correction into the source clock.</remarks>
+    /// <remarks>
+    ///     Double intermediates avoid Float32 product and interval overflow. Looping uses positive modulo;
+    ///     if final Float32 rounding reaches the excluded stop, the preceding representable value is returned.
+    ///     Reverse traversal holds neither endpoint beyond its ordinary turnaround instant. Repeated or backward calls
+    ///     produce the same result and never accumulate a correction into the source clock.
+    /// </remarks>
     public float Map(float seconds)
     {
         if (!float.IsFinite(seconds)) throw new ArgumentOutOfRangeException(nameof(seconds));
@@ -62,6 +71,7 @@ public sealed class SceneAnimationClock
             if (mapped >= StopSeconds) return MathF.BitDecrement(StopSeconds);
             return Math.Max(StartSeconds, mapped);
         }
+
         var offset = PositiveModulo(local - StartSeconds, length * 2);
         var reverse = offset <= length ? StartSeconds + offset : StopSeconds - (offset - length);
         return (float)Math.Clamp(reverse, StartSeconds, StopSeconds);

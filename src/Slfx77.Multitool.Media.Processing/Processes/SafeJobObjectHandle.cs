@@ -6,8 +6,13 @@ namespace Slfx77.Multitool.Media.Processes;
 internal sealed class SafeJobObjectHandle : SafeHandleZeroOrMinusOneIsInvalid
 {
     /// <summary>Creates the empty owner required by the native return-value marshaller.</summary>
-    public SafeJobObjectHandle() : base(ownsHandle: true) { }
+    public SafeJobObjectHandle() : base(true)
+    {
+    }
 
     /// <inheritdoc />
-    protected override bool ReleaseHandle() => WindowsJobNativeMethods.CloseHandle(handle);
+    protected override bool ReleaseHandle()
+    {
+        return WindowsJobNativeMethods.CloseHandle(handle);
+    }
 }

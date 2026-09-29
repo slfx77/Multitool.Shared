@@ -26,7 +26,9 @@ public interface IModelWriter
     /// <param name="request">The exact plan, destination and optional progress sink; the caller retains input leases.</param>
     /// <param name="cancellationToken">Cancels conversion, subprocesses and staging before publication.</param>
     /// <returns>A committed or skipped result with resolved fidelity; failures propagate to the shared operation.</returns>
-    /// <remarks>Retire all writer work before returning. Cancellation preserves committed outputs and removes
-    /// owned staging files. A writer consumes the document directly, never another writer's output.</remarks>
+    /// <remarks>
+    ///     Retire all writer work before returning. Cancellation preserves committed outputs and removes
+    ///     owned staging files. A writer consumes the document directly, never another writer's output.
+    /// </remarks>
     Task<ModelWriteResult> WriteAsync(ModelWriteRequest request, CancellationToken cancellationToken = default);
 }

@@ -21,24 +21,34 @@ public sealed class ModelConvertReportWriterTests
             layers: new ModelLayerSelection(ModelLayerSelectionMode.Explicit, ["authored"]),
             writerOptions: new Dictionary<string, string> { ["quality"] = "exact" }));
         var coverage = new ModelSourceCoverage(sourceItem.Reference, "Original header block table",
-            [new("block:0", "Node"), new("block:1", "NativeState"), new("block:2", "Unknown")],
-            [new("block:2", ModelSourceCoverageKind.Dropped, "Unsupported payload"),
-             new("block:0", ModelSourceCoverageKind.Typed),
-             new("block:1", ModelSourceCoverageKind.NativeOnly, "Retained native values")],
+            [
+                new ModelSourceElement("block:0", "Node"), new ModelSourceElement("block:1", "NativeState"),
+                new ModelSourceElement("block:2", "Unknown")
+            ],
+            [
+                new ModelSourceClassification("block:2", ModelSourceCoverageKind.Dropped, "Unsupported payload"),
+                new ModelSourceClassification("block:0", ModelSourceCoverageKind.Typed),
+                new ModelSourceClassification("block:1", ModelSourceCoverageKind.NativeOnly, "Retained native values")
+            ],
             TestContext.Current.CancellationToken);
         var fidelity = new ModelFidelityReport([
-            new(new(SceneElementKind.MorphTarget, 2, 3, 4), "positions", ModelFidelityOutcome.Approximated,
-                "quantization-bound", "Measured position error", new("output position", "meters", 0.01, 0.001)),
-            new(new(SceneElementKind.Material, 5), "texture", null, "decode-pending", "Awaiting decoder")],
+                new ModelFidelityRow(new SceneElementRef(SceneElementKind.MorphTarget, 2, 3, 4), "positions",
+                    ModelFidelityOutcome.Approximated,
+                    "quantization-bound", "Measured position error",
+                    new ModelFidelityBounds("output position", "meters", 0.01, 0.001)),
+                new ModelFidelityRow(new SceneElementRef(SceneElementKind.Material, 5), "texture", null,
+                    "decode-pending", "Awaiting decoder")
+            ],
             TestContext.Current.CancellationToken);
-        var memory = new ModelMemoryUsage(new(4096, 256, "Fixture source plus companion allowance"),
+        var memory = new ModelMemoryUsage(new ModelMemoryEstimate(4096, 256, "Fixture source plus companion allowance"),
             null, 500, 6L * 1024 * 1024 * 1024, TimeSpan.FromSeconds(5));
         var result = new ModelConversionItemResult(item, ModelItemOutcome.Failed, "Texture decode failed", 0,
-            new(coverage), new(fidelity), memory, TimeSpan.FromSeconds(7.5), "Cache retirement failed");
+            new ModelCoverageSummary(coverage), new ModelFidelitySummary(fidelity), memory, TimeSpan.FromSeconds(7.5),
+            "Cache retirement failed");
         using var output = new ModelReportTestStream();
         await using (var writer = new ModelConvertReportWriter(output, plan))
         {
-            await writer.WriteItemAsync(new(result, coverage, fidelity));
+            await writer.WriteItemAsync(new ModelConversionDetail(result, coverage, fidelity));
             Assert.True(output.Length > 0);
             await writer.CompleteAsync(Final(plan, [result]));
         }
@@ -51,11 +61,13 @@ public sealed class ModelConvertReportWriterTests
         Assert.Equal(1, root.GetProperty("version").GetInt32());
         Assert.Equal(0.5, root.GetProperty("options").GetProperty("scale").GetDouble());
         Assert.Equal("Explicit", root.GetProperty("options").GetProperty("layers").GetProperty("mode").GetString());
-        Assert.Equal("exact", root.GetProperty("options").GetProperty("writerOptions").GetProperty("quality").GetString());
+        Assert.Equal("exact",
+            root.GetProperty("options").GetProperty("writerOptions").GetProperty("quality").GetString());
         var json = root.GetProperty("items")[0];
         Assert.Equal(sourceItem.Reference.SourceId, json.GetProperty("source").GetProperty("sourceId").GetString());
         Assert.Equal(sourceItem.Reference.Path, json.GetProperty("source").GetProperty("path").GetString());
-        Assert.Equal(sourceItem.Reference.OccurrenceId, json.GetProperty("source").GetProperty("occurrenceId").GetString());
+        Assert.Equal(sourceItem.Reference.OccurrenceId,
+            json.GetProperty("source").GetProperty("occurrenceId").GetString());
         Assert.Equal(sourceItem.Entry.Provenance, json.GetProperty("provenance").GetString());
         Assert.Equal(input.RelativePath, json.GetProperty("relativePath").GetString());
         Assert.Equal(input.PhysicalInputPath, json.GetProperty("physicalInputPath").GetString());
@@ -74,7 +86,8 @@ public sealed class ModelConvertReportWriterTests
         Assert.Equal(3, feature.GetProperty("target").GetProperty("primitiveIndex").GetInt32());
         Assert.Equal(4, feature.GetProperty("target").GetProperty("morphTargetIndex").GetInt32());
         Assert.Equal(0.001, feature.GetProperty("bounds").GetProperty("observedError").GetDouble());
-        Assert.Equal(JsonValueKind.Null, json.GetProperty("fidelity").GetProperty("rows")[1].GetProperty("outcome").ValueKind);
+        Assert.Equal(JsonValueKind.Null,
+            json.GetProperty("fidelity").GetProperty("rows")[1].GetProperty("outcome").ValueKind);
         Assert.Equal(1, json.GetProperty("fidelity").GetProperty("pending").GetInt32());
         Assert.Equal(JsonValueKind.Null, json.GetProperty("memory").GetProperty("peakPrivateBytes").ValueKind);
         Assert.Equal(5, json.GetProperty("memory").GetProperty("admissionWaitSeconds").GetDouble());
@@ -91,8 +104,8 @@ public sealed class ModelConvertReportWriterTests
         var result = new ModelConversionItemResult(item, ModelItemOutcome.Canceled, "Canceled by caller");
         using var output = new MemoryStream();
         await using var writer = new ModelConvertReportWriter(output, plan);
-        await writer.WriteItemAsync(new(result));
-        await writer.CompleteAsync(new(plan, [result], true, false, TimeSpan.FromSeconds(2),
+        await writer.WriteItemAsync(new ModelConversionDetail(result));
+        await writer.CompleteAsync(new ModelConvertResult(plan, [result], true, false, TimeSpan.FromSeconds(2),
             At("not-yet-published.json"), null, "Presentation callback failed"));
 
         using var document = JsonDocument.Parse(output.ToArray());
@@ -118,14 +131,15 @@ public sealed class ModelConvertReportWriterTests
         var plan = Plan([item]);
         var rows = new List<ModelFidelityRow>();
         for (var index = 0; index < 512; index++)
-            rows.Add(new(new(SceneElementKind.Node, index), "node", ModelFidelityOutcome.Exact,
+            rows.Add(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "node",
+                ModelFidelityOutcome.Exact,
                 "exact-node", new string('x', 4096)));
         var fidelity = new ModelFidelityReport(rows, TestContext.Current.CancellationToken);
         var result = new ModelConversionItemResult(item, ModelItemOutcome.Converted, null, 100,
-            fidelity: new(fidelity));
+            fidelity: new ModelFidelitySummary(fidelity));
         using var output = new ModelReportTestStream();
         await using var writer = new ModelConvertReportWriter(output, plan);
-        await writer.WriteItemAsync(new(result, Fidelity: fidelity));
+        await writer.WriteItemAsync(new ModelConversionDetail(result, Fidelity: fidelity));
 
         Assert.True(output.Length > 2 * 1024 * 1024);
         Assert.True(output.WriteCount > 20);
@@ -144,16 +158,19 @@ public sealed class ModelConvertReportWriterTests
         var item = Item(source);
         var plan = Plan([item]);
         var coverage = new ModelSourceCoverage(item.Input.Source.Reference, "Fixture census",
-            [new("block:0", "Node")], [new("block:0", ModelSourceCoverageKind.Typed)],
+            [new ModelSourceElement("block:0", "Node")],
+            [new ModelSourceClassification("block:0", ModelSourceCoverageKind.Typed)],
             TestContext.Current.CancellationToken);
         var fidelity = new ModelFidelityReport([
-            new(new(SceneElementKind.Document), "document", ModelFidelityOutcome.Exact, "exact", "Retained")],
+                new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "document",
+                    ModelFidelityOutcome.Exact, "exact", "Retained")
+            ],
             TestContext.Current.CancellationToken);
         var result = new ModelConversionItemResult(item, ModelItemOutcome.Failed, "Interrupted report details",
-            coverage: new(coverage), fidelity: new(fidelity));
+            coverage: new ModelCoverageSummary(coverage), fidelity: new ModelFidelitySummary(fidelity));
         using var output = new MemoryStream();
         await using var writer = new ModelConvertReportWriter(output, plan);
-        await writer.WriteItemAsync(new(result));
+        await writer.WriteItemAsync(new ModelConversionDetail(result));
         await writer.CompleteAsync(Final(plan, [result]));
 
         using var document = JsonDocument.Parse(output.ToArray());
@@ -175,12 +192,13 @@ public sealed class ModelConvertReportWriterTests
         var final = Final(plan, [result]);
         using var output = new MemoryStream();
         var writer = new ModelConvertReportWriter(output, plan);
-        await writer.WriteItemAsync(new(result));
+        await writer.WriteItemAsync(new ModelConversionDetail(result));
         await writer.CompleteAsync(final);
         var length = output.Length;
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => writer.CompleteAsync(final));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => writer.WriteItemAsync(new(result)).AsTask());
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            writer.WriteItemAsync(new ModelConversionDetail(result)).AsTask());
         Assert.Equal(length, output.Length);
         await writer.DisposeAsync();
         await writer.DisposeAsync();
@@ -199,8 +217,9 @@ public sealed class ModelConvertReportWriterTests
         using var output = new ModelReportTestStream();
         var writer = new ModelConvertReportWriter(output, plan);
         output.FailWrites = true;
-        await Assert.ThrowsAsync<IOException>(() => writer.WriteItemAsync(new(result)).AsTask());
-        await Assert.ThrowsAsync<InvalidOperationException>(() => writer.WriteItemAsync(new(result)).AsTask());
+        await Assert.ThrowsAsync<IOException>(() => writer.WriteItemAsync(new ModelConversionDetail(result)).AsTask());
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            writer.WriteItemAsync(new ModelConversionDetail(result)).AsTask());
         await Assert.ThrowsAsync<InvalidOperationException>(() => writer.CompleteAsync(Final(plan, [result])));
         await writer.DisposeAsync();
         Assert.True(output.CanWrite);
@@ -236,14 +255,19 @@ public sealed class ModelConvertReportWriterTests
         var request = new ModelOutputRequest(items.Select(item => item.Input), At("output"), options,
             At("report.json"), TestContext.Current.CancellationToken);
         return new ModelOutputPlan(request, items, null, new ModelWriterContractTestEnvironment(),
-            [], [new("fixture-warning", "A fixture warning", 0)]);
+            [], [new ModelPlanIssue("fixture-warning", "A fixture warning", 0)]);
     }
 
     /// <summary>Creates ordinary compact final accounting without assuming report publication has already succeeded.</summary>
-    private static ModelConvertResult Final(ModelOutputPlan plan, List<ModelConversionItemResult> items) =>
-        new(plan, items, false, false, TimeSpan.FromSeconds(10), null, null);
+    private static ModelConvertResult Final(ModelOutputPlan plan, List<ModelConversionItemResult> items)
+    {
+        return new ModelConvertResult(plan, items, false, false, TimeSpan.FromSeconds(10), null, null);
+    }
 
     /// <summary>Supplies absolute synthetic paths; these report tests never access them.</summary>
-    private static string At(string relative) => Path.GetFullPath(Path.Combine(Path.GetTempPath(),
-        "multitool-report-fixture", relative.Replace('/', Path.DirectorySeparatorChar)));
+    private static string At(string relative)
+    {
+        return Path.GetFullPath(Path.Combine(Path.GetTempPath(),
+            "multitool-report-fixture", relative.Replace('/', Path.DirectorySeparatorChar)));
+    }
 }

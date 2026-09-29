@@ -7,9 +7,11 @@ using Xunit;
 namespace Slfx77.Multitool.Media.Tests;
 
 /// <summary>Exercises authored tangent export against the written accessors rather than the builder's internals.</summary>
-/// <remarks>The reason the tangent channel exists is that a source authoring a basis must keep exactly that
-/// basis. These cases pin the two halves of that: what is authored reaches TANGENT unchanged, and a
-/// primitive authoring none produces an output indistinguishable from before the channel existed.</remarks>
+/// <remarks>
+///     The reason the tangent channel exists is that a source authoring a basis must keep exactly that
+///     basis. These cases pin the two halves of that: what is authored reaches TANGENT unchanged, and a
+///     primitive authoring none produces an output indistinguishable from before the channel existed.
+/// </remarks>
 public sealed class SceneGltfTangentTests
 {
     private static readonly Vector4[] Authored =
@@ -61,9 +63,11 @@ public sealed class SceneGltfTangentTests
     }
 
     /// <summary>A tangent-free primitive keeps the exact vertex stride it had before the channel existed.</summary>
-    /// <remarks>The interleaved stride is the thing at risk: appending an attribute must not widen or
-    /// reorder the vertex for sources that author none. Asserting the buffer view's stride and total
-    /// length checks the encoding itself rather than the accessor's interpretation of it.</remarks>
+    /// <remarks>
+    ///     The interleaved stride is the thing at risk: appending an attribute must not widen or
+    ///     reorder the vertex for sources that author none. Asserting the buffer view's stride and total
+    ///     length checks the encoding itself rather than the accessor's interpretation of it.
+    /// </remarks>
     [Theory]
     [InlineData(SceneColorEncoding.FloatingPoint, 48)]
     [InlineData(SceneColorEncoding.UnsignedByteNormalized, 36)]
@@ -99,16 +103,26 @@ public sealed class SceneGltfTangentTests
             SceneGltfBuilder.Build(scene, GltfExportIntent.Viewer, TestContext.Current.CancellationToken));
     }
 
-    private static MeshPrimitive Primitive(SceneTangents? tangents, SceneColorEncoding encoding) =>
-        SceneGltfBuilder.Build(Document(tangents, encoding), GltfExportIntent.Viewer,
+    private static MeshPrimitive Primitive(SceneTangents? tangents, SceneColorEncoding encoding)
+    {
+        return SceneGltfBuilder.Build(Document(tangents, encoding), GltfExportIntent.Viewer,
             TestContext.Current.CancellationToken).Model.LogicalMeshes[0].Primitives[0];
+    }
 
-    private static ModelDocument Document(SceneTangents? tangents, SceneColorEncoding encoding) =>
-        new("fixture", "tangents", [new SceneDefinition("scene", [0])],
+    private static ModelDocument Document(SceneTangents? tangents, SceneColorEncoding encoding)
+    {
+        return new ModelDocument("fixture", "tangents", [new SceneDefinition("scene", [0])],
             [new SceneNode("instance", Matrix4x4.Identity, meshIndex: 0)],
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle",
-                [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                 new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                 new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)],
-                [0, 1, 2], colorEncoding: encoding, tangents: tangents)])]);
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle",
+                        [
+                            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                        ],
+                        [0, 1, 2], colorEncoding: encoding, tangents: tangents)
+                ])
+            ]);
+    }
 }

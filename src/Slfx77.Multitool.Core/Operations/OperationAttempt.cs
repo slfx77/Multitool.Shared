@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Operations;
 
 /// <summary>Retains either an operation's normal result or its original recoverable failure.</summary>
 /// <typeparam name="TResult">The unchanged result type; a successful result may itself be null or false.</typeparam>
-/// <remarks>This container does not own or dispose the value or exception. Callers use <see cref="IsSuccess" />
-/// to distinguish a completed operation from a failed attempt, independently of the value's meaning.</remarks>
+/// <remarks>
+///     This container does not own or dispose the value or exception. Callers use <see cref="IsSuccess" />
+///     to distinguish a completed operation from a failed attempt, independently of the value's meaning.
+/// </remarks>
 public sealed class OperationAttempt<TResult>
 {
     /// <summary>Stores the outcome selected by one of the immutable factories.</summary>
@@ -28,7 +31,10 @@ public sealed class OperationAttempt<TResult>
     /// <summary>Retains a normal return without copying or interpreting its value.</summary>
     /// <param name="value">The successful handler result, including any legitimate null or false.</param>
     /// <returns>An immutable successful attempt with no failure.</returns>
-    internal static OperationAttempt<TResult> Succeeded(TResult value) => new(value, null);
+    internal static OperationAttempt<TResult> Succeeded(TResult value)
+    {
+        return new OperationAttempt<TResult>(value, null);
+    }
 
     /// <summary>Retains an accepted failure without replacing or wrapping its original exception.</summary>
     /// <param name="failure">The nonnull original operation failure.</param>
@@ -37,6 +43,6 @@ public sealed class OperationAttempt<TResult>
     internal static OperationAttempt<TResult> Failed(Exception failure)
     {
         ArgumentNullException.ThrowIfNull(failure);
-        return new(default, failure);
+        return new OperationAttempt<TResult>(default, failure);
     }
 }

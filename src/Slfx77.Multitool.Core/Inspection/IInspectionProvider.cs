@@ -2,8 +2,10 @@ namespace Slfx77.Multitool.Core.Inspection;
 
 /// <summary>Produces owned scalar inspection results under one stable source/target domain.</summary>
 /// <typeparam name="TContext">Provider-specific borrowed query context, whose lifetime belongs to the caller.</typeparam>
-/// <remarks>Providers define geometry, visibility, ranking and resource admission. This contract adds
-/// no clock, source lease, asynchronous dispatch, observer or selection mutation.</remarks>
+/// <remarks>
+///     Providers define geometry, visibility, ranking and resource admission. This contract adds
+///     no clock, source lease, asynchronous dispatch, observer or selection mutation.
+/// </remarks>
 public interface IInspectionProvider<in TContext>
 {
     /// <summary>Gets the exact stable identity and selectable occurrence domain.</summary>

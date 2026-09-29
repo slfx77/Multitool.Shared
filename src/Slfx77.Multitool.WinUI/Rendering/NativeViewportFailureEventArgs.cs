@@ -7,6 +7,7 @@ public sealed class NativeViewportFailureEventArgs(string operation, Exception e
 {
     /// <summary>Gets the failed operation.</summary>
     public string Operation { get; } = operation;
+
     /// <summary>Gets the observed exception.</summary>
     public Exception Exception { get; } = exception;
 }

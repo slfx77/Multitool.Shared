@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Security.Cryptography;
 using Slfx77.Multitool.Core.Assets;
 using Slfx77.Multitool.Core.Models;
@@ -20,7 +21,8 @@ public sealed class ScenePaletteTests
         var first = new ScenePaletteTable("HTBL", "native.bytes", "palette.col", [8, 9]);
         var second = new ScenePaletteTable("HTBL", "native.bytes", "palette.col", [10]);
         ScenePaletteTable[] tables = [first, second];
-        var expansion = new ScenePaletteRule("bmt.expand-vga6", SceneValueProvenance.ReverseEngineered, "Engine shift, not inferred.");
+        var expansion = new ScenePaletteRule("bmt.expand-vga6", SceneValueProvenance.ReverseEngineered,
+            "Engine shift, not inferred.");
         var transparency = new ScenePaletteRule("bmt.index-key", SceneValueProvenance.Authored);
         var location = new SceneSourceLocation("palette.col", byteOffset: 17, byteLength: original.Length);
         var palette = new ScenePalette("same label", ScenePaletteEncoding.X555, "palette.col", original,
@@ -60,7 +62,8 @@ public sealed class ScenePaletteTests
         byte[] bytes = [0, 255, 1, 254];
         var expectedHash = Convert.ToHexStringLower(SHA256.HashData(bytes));
         var location = new SceneSourceLocation("source", "HICL", 64, bytes.Length);
-        var rule = new ScenePaletteRule("native.ramp", SceneValueProvenance.Assumed, "Measured indices remain provisional.");
+        var rule = new ScenePaletteRule("native.ramp", SceneValueProvenance.Assumed,
+            "Measured indices remain provisional.");
         var table = new ScenePaletteTable(" HICL ", "xngine.u8", "COL", bytes, location, rule);
         bytes[0] = 9;
         var copy = table.CopyContent();
@@ -77,13 +80,16 @@ public sealed class ScenePaletteTests
         Assert.Equal(SceneValueProvenance.Assumed, table.Interpretation!.Provenance);
     }
 
-    /// <summary>Missing originals remain distinguishable from retained empty payloads, and empty transparency remains unspecified.</summary>
+    /// <summary>
+    ///     Missing originals remain distinguishable from retained empty payloads, and empty transparency remains
+    ///     unspecified.
+    /// </summary>
     [Fact]
     public void AbsentAndExplicitlyEmptyOriginalsRemainDistinct()
     {
         var location = new SceneSourceLocation("missing", byteOffset: 10, byteLength: 27);
-        var missing = Palette(original: null, location: location);
-        var empty = Palette(original: ReadOnlyMemory<byte>.Empty);
+        var missing = Palette(null, location: location);
+        var empty = Palette(ReadOnlyMemory<byte>.Empty);
 
         Assert.False(missing.HasOriginalContent);
         Assert.Null(missing.OriginalSha256);
@@ -198,10 +204,12 @@ public sealed class ScenePaletteTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new ScenePalette("name", (ScenePaletteEncoding)99,
             "COL", null, [], Rule()));
         Assert.Throws<ArgumentOutOfRangeException>(() => new ScenePaletteRule("rule", (SceneValueProvenance)99));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ScenePaletteRule(new string('r', 257), SceneValueProvenance.Authored));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new ScenePaletteRule(new string('r', 257), SceneValueProvenance.Authored));
         Assert.Throws<ArgumentOutOfRangeException>(() => new ScenePaletteRule("rule", SceneValueProvenance.Authored,
             new string('e', ScenePaletteRule.MaximumEvidenceCharacters + 1)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ScenePaletteTable("HTBL", new string('e', 257), "COL", []));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new ScenePaletteTable("HTBL", new string('e', 257), "COL", []));
         Assert.Throws<ArgumentOutOfRangeException>(() => new ScenePalette(new string('n', 4097),
             ScenePaletteEncoding.Unknown, "COL", null, [], Rule()));
         Assert.Throws<ArgumentException>(() => new ScenePaletteTable(" ", "native", "COL", []));
@@ -212,13 +220,22 @@ public sealed class ScenePaletteTests
     private static ScenePalette Palette(ReadOnlyMemory<byte>? original = null,
         IEnumerable<ScenePaletteEntry>? entries = null, SceneSourceLocation? location = null,
         IEnumerable<int>? transparentIndices = null, ScenePaletteRule? transparencyRule = null,
-        IEnumerable<ScenePaletteTable>? auxiliaryTables = null) =>
-        new("palette", ScenePaletteEncoding.Unknown, "COL", original,
-            entries ?? [new(1, 2, 3, 255), new(4, 5, 6, 128), new(7, 8, 9, 255)], Rule(),
+        IEnumerable<ScenePaletteTable>? auxiliaryTables = null)
+    {
+        return new ScenePalette("palette", ScenePaletteEncoding.Unknown, "COL", original,
+            entries ??
+            [
+                new ScenePaletteEntry(1, 2, 3, 255), new ScenePaletteEntry(4, 5, 6, 128),
+                new ScenePaletteEntry(7, 8, 9, 255)
+            ], Rule(),
             location, transparentIndices, transparencyRule, auxiliaryTables);
+    }
 
     /// <summary>Supplies explicit uncertainty rather than inferring an expansion from source storage labels.</summary>
-    private static ScenePaletteRule Rule() => new("reader.expansion", SceneValueProvenance.Unknown);
+    private static ScenePaletteRule Rule()
+    {
+        return new ScenePaletteRule("reader.expansion", SceneValueProvenance.Unknown);
+    }
 
     /// <summary>Produces a potentially unbounded sequence with observable enumeration and guaranteed cleanup.</summary>
     private static IEnumerable<T> Repeat<T>(T value, Action produced, Action disposed)
@@ -231,6 +248,9 @@ public sealed class ScenePaletteTests
                 yield return value;
             }
         }
-        finally { disposed(); }
+        finally
+        {
+            disposed();
+        }
     }
 }

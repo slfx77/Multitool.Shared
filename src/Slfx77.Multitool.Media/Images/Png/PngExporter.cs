@@ -10,12 +10,15 @@ using Slfx77.Multitool.Media.IO;
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Shares ImageSharp PNG encoding and the applications' image normalization helpers.</summary>
-/// <remarks>Normalized inputs remain borrowed until encoding completes. Encoding never mutates or
-/// disposes their pixel memory. RGBA8 encoding borrows the original buffer; RGBA16 encoding owns one
-/// complete Rgba64 image to interpret little-endian samples independently of machine byte order. File output writes to a
-/// sibling temporary file without allocating another complete PNG in this wrapper. ImageSharp 3.1.12
-/// still buffers compressed IDAT data internally, so total encoder memory is not bounded by row width.
-/// The explicit memory-returning APIs additionally retain a complete encoded PNG.</remarks>
+/// <remarks>
+///     Normalized inputs remain borrowed until encoding completes. Encoding never mutates or
+///     disposes their pixel memory. RGBA8 encoding borrows the original buffer; RGBA16 encoding owns one
+///     complete Rgba64 image to interpret little-endian samples independently of machine byte order. File output writes to
+///     a
+///     sibling temporary file without allocating another complete PNG in this wrapper. ImageSharp 3.1.12
+///     still buffers compressed IDAT data internally, so total encoder memory is not bounded by row width.
+///     The explicit memory-returning APIs additionally retain a complete encoded PNG.
+/// </remarks>
 public static class PngExporter
 {
     /// <summary>Publishes an already encoded PNG without changing its bytes or allocating another complete payload.</summary>
@@ -24,14 +27,16 @@ public static class PngExporter
     /// <param name="overwrite">Whether a completed output may replace an existing destination.</param>
     /// <param name="cancellationToken">Cancellation during bounded copying and before publication.</param>
     /// <returns>Completion after the shared staged writer commits the exact payload.</returns>
-    /// <remarks>The producer owns PNG validation. The shared stream publisher owns its 64 KiB buffer and temporary file;
-    /// no decode/re-encode cycle changes source metadata, palettes or ancillary chunks.</remarks>
+    /// <remarks>
+    ///     The producer owns PNG validation. The shared stream publisher owns its 64 KiB buffer and temporary file;
+    ///     no decode/re-encode cycle changes source metadata, palettes or ancillary chunks.
+    /// </remarks>
     public static async Task SaveEncodedAsync(byte[] encoded, string path, bool overwrite = true,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(encoded);
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        using var source = new MemoryStream(encoded, writable: false);
+        using var source = new MemoryStream(encoded, false);
         await StagedStreamExport.WriteAsync(source, path, encoded.LongLength, overwrite,
             cancellationToken: cancellationToken).ConfigureAwait(false);
     }
@@ -64,7 +69,8 @@ public static class PngExporter
         var expected = (long)width * height * 4;
         if (rgbaPixels.Length != expected)
             throw new ArgumentException(
-                $"Expected {expected} bytes of RGBA for a {width}x{height} image, got {rgbaPixels.Length}.", nameof(rgbaPixels));
+                $"Expected {expected} bytes of RGBA for a {width}x{height} image, got {rgbaPixels.Length}.",
+                nameof(rgbaPixels));
         SavePngAsync(new DecodedImage(width, height, rgbaPixels), outputPath).GetAwaiter().GetResult();
     }
 
@@ -85,8 +91,10 @@ public static class PngExporter
     /// <returns>Owned complete PNG bytes with exactly sixteen bits per channel, including transparent RGB.</returns>
     /// <exception cref="ArgumentNullException">The image is null.</exception>
     /// <exception cref="OperationCanceledException">Cancellation prevents a completed result from being returned.</exception>
-    /// <remarks>Uses one encoder worker, one owned Rgba64 image and the complete encoded output buffer.
-    /// ImageSharp's compressed-IDAT workspace is an additional external allocation.</remarks>
+    /// <remarks>
+    ///     Uses one encoder worker, one owned Rgba64 image and the complete encoded output buffer.
+    ///     ImageSharp's compressed-IDAT workspace is an additional external allocation.
+    /// </remarks>
     public static byte[] Encode(Rgba16Image image, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(image);
@@ -117,11 +125,13 @@ public static class PngExporter
     /// <param name="destination">A writable caller-owned stream; failures may leave a partial stream payload.</param>
     /// <param name="cancellationToken">Cancellation checked by ImageSharp while encoding and writing.</param>
     /// <returns>Completion after encoding; the caller retains the open destination.</returns>
-    public static async Task WriteAsync(DecodedImage image, Stream destination, CancellationToken cancellationToken = default)
+    public static async Task WriteAsync(DecodedImage image, Stream destination,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(image);
         ArgumentNullException.ThrowIfNull(destination);
-        if (!destination.CanWrite) throw new ArgumentException("The PNG destination must be writable.", nameof(destination));
+        if (!destination.CanWrite)
+            throw new ArgumentException("The PNG destination must be writable.", nameof(destination));
         cancellationToken.ThrowIfCancellationRequested();
         // The wrapper exposes ImageSharp's required mutable view only inside this read-only encoding
         // operation. It borrows the memory and is never passed to a pixel-processing API.
@@ -139,13 +149,17 @@ public static class PngExporter
     /// <exception cref="ArgumentException">The destination is not writable.</exception>
     /// <exception cref="IOException">The destination cannot accept encoded bytes.</exception>
     /// <exception cref="OperationCanceledException">Copying or encoding is canceled.</exception>
-    /// <remarks>Call from a processing worker: copying is synchronous and the encoder is limited to one worker.
-    /// One complete Rgba64 image is retained in addition to ImageSharp's compressed-IDAT workspace.</remarks>
-    public static async Task WriteAsync(Rgba16Image image, Stream destination, CancellationToken cancellationToken = default)
+    /// <remarks>
+    ///     Call from a processing worker: copying is synchronous and the encoder is limited to one worker.
+    ///     One complete Rgba64 image is retained in addition to ImageSharp's compressed-IDAT workspace.
+    /// </remarks>
+    public static async Task WriteAsync(Rgba16Image image, Stream destination,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(image);
         ArgumentNullException.ThrowIfNull(destination);
-        if (!destination.CanWrite) throw new ArgumentException("The PNG destination must be writable.", nameof(destination));
+        if (!destination.CanWrite)
+            throw new ArgumentException("The PNG destination must be writable.", nameof(destination));
         cancellationToken.ThrowIfCancellationRequested();
         var configuration = Configuration.Default.Clone();
         configuration.MaxDegreeOfParallelism = 1;
@@ -162,7 +176,8 @@ public static class PngExporter
                     if ((x & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
                     var sample = source[(x * 8)..];
                     row[x] = new Rgba64(BinaryPrimitives.ReadUInt16LittleEndian(sample),
-                        BinaryPrimitives.ReadUInt16LittleEndian(sample[2..]), BinaryPrimitives.ReadUInt16LittleEndian(sample[4..]),
+                        BinaryPrimitives.ReadUInt16LittleEndian(sample[2..]),
+                        BinaryPrimitives.ReadUInt16LittleEndian(sample[4..]),
                         BinaryPrimitives.ReadUInt16LittleEndian(sample[6..]));
                 }
             }
@@ -181,7 +196,10 @@ public static class PngExporter
     /// <summary>Returns PNG input unchanged, otherwise decodes by content and re-encodes to PNG.</summary>
     /// <param name="encoded">The source bytes, whose filename or extension is not trusted.</param>
     /// <returns>The original array for PNG input, or a newly encoded PNG.</returns>
-    public static byte[] EnsurePng(byte[] encoded) => EnsurePng(encoded, CancellationToken.None);
+    public static byte[] EnsurePng(byte[] encoded)
+    {
+        return EnsurePng(encoded, CancellationToken.None);
+    }
 
     /// <summary>Retains exact PNG input or normalizes another recognized image with cancellable decoding and encoding.</summary>
     /// <param name="encoded">Unchanged complete input bytes; the same array is returned for a PNG signature.</param>
@@ -190,15 +208,17 @@ public static class PngExporter
     /// <exception cref="ArgumentNullException">The input array is null.</exception>
     /// <exception cref="ImageFormatException">A non-PNG image or one of its frames is malformed or unsupported.</exception>
     /// <exception cref="OperationCanceledException">The request was canceled before the result is returned.</exception>
-    /// <remarks>PNG passthrough checks only the signature, as before. Non-PNG conversion preserves the
-    /// existing non-generic ImageSharp decode, all frames, metadata and default PNG encoding policy.
-    /// It does not resize, impose a thumbnail policy or restrict conversion to the first frame.</remarks>
+    /// <remarks>
+    ///     PNG passthrough checks only the signature, as before. Non-PNG conversion preserves the
+    ///     existing non-generic ImageSharp decode, all frames, metadata and default PNG encoding policy.
+    ///     It does not resize, impose a thumbnail policy or restrict conversion to the first frame.
+    /// </remarks>
     public static byte[] EnsurePng(byte[] encoded, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(encoded);
         cancellationToken.ThrowIfCancellationRequested();
         if (IsPng(encoded)) return encoded;
-        using var source = new MemoryStream(encoded, writable: false);
+        using var source = new MemoryStream(encoded, false);
         using var buffer = new MemoryStream();
         NormalizeAsync(source, buffer, cancellationToken).GetAwaiter().GetResult();
         cancellationToken.ThrowIfCancellationRequested();
@@ -208,19 +228,27 @@ public static class PngExporter
     }
 
     /// <summary>Copies original PNG bytes or normalizes another image directly from a borrowed seekable stream.</summary>
-    /// <param name="source">Readable, seekable encoded input at its first image byte; its cursor is consumed and it stays open.</param>
+    /// <param name="source">
+    ///     Readable, seekable encoded input at its first image byte; its cursor is consumed and it stays
+    ///     open.
+    /// </param>
     /// <param name="cancellationToken">Cancels signature reads, decoding, encoding and result completion.</param>
     /// <returns>Owned PNG bytes, preserving every original byte for a PNG signature.</returns>
     /// <exception cref="ArgumentNullException">The source is null.</exception>
-    /// <exception cref="NotSupportedException">The source cannot read and seek, or original PNG bytes exceed the managed array limit.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     The source cannot read and seek, or original PNG bytes exceed the managed array
+    ///     limit.
+    /// </exception>
     /// <exception cref="IOException">The source changes length or cannot be read.</exception>
     /// <exception cref="ImageFormatException">A non-PNG image or one of its frames is malformed or unsupported.</exception>
     /// <exception cref="OperationCanceledException">The request was canceled before the result is returned.</exception>
-    /// <remarks>Call on a processing worker: decoding is synchronous with cancellation at source reads.
-    /// The caller serializes access and keeps source bytes stable. PNG passthrough checks only the signature,
-    /// including ancillary and trailing bytes unchanged. Other formats retain all frames, metadata and the
-    /// existing non-generic pixel type; no thumbnail policy is applied. Decoder pixels and complete output
-    /// PNG remain allocated, but no complete non-PNG encoded-input copy is staged.</remarks>
+    /// <remarks>
+    ///     Call on a processing worker: decoding is synchronous with cancellation at source reads.
+    ///     The caller serializes access and keeps source bytes stable. PNG passthrough checks only the signature,
+    ///     including ancillary and trailing bytes unchanged. Other formats retain all frames, metadata and the
+    ///     existing non-generic pixel type; no thumbnail policy is applied. Decoder pixels and complete output
+    ///     PNG remain allocated, but no complete non-PNG encoded-input copy is staged.
+    /// </remarks>
     public static byte[] EnsurePng(Stream source, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -231,7 +259,7 @@ public static class PngExporter
         var length = source.Length;
         if (origin < 0 || origin > length) throw new IOException("The source cursor is outside its declared extent.");
         Span<byte> header = stackalloc byte[8];
-        var read = source.ReadAtLeast(header, header.Length, throwOnEndOfStream: false);
+        var read = source.ReadAtLeast(header, header.Length, false);
         cancellationToken.ThrowIfCancellationRequested();
         source.Position = origin;
         byte[] result;
@@ -244,6 +272,7 @@ public static class PngExporter
             cancellationToken.ThrowIfCancellationRequested();
             result = buffer.ToArray();
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         if (source.Length != length) throw new IOException("The encoded image changed length while reading.");
         return result;
@@ -254,21 +283,25 @@ public static class PngExporter
     /// <returns>An RGBA PNG retaining full alpha precision, including palette-image inputs.</returns>
     /// <remarks>This approximation affects exported artwork only. Native additive rendering keeps the source art.</remarks>
     public static byte[] BakeBrightnessIntoAlpha(byte[] encoded)
-        => BakeBrightnessIntoAlpha(encoded, CancellationToken.None);
+    {
+        return BakeBrightnessIntoAlpha(encoded, CancellationToken.None);
+    }
 
     /// <summary>Replaces alpha with max(R,G,B), ignoring authored alpha, with cancellable image processing.</summary>
     /// <param name="encoded">Encoded source artwork; the array is never modified.</param>
     /// <param name="cancellationToken">Cancellation observed during decoding, pixel rows and encoding.</param>
     /// <returns>An owned RGBA PNG preserving RGB and replacing alpha at full eight-bit precision.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="encoded"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="encoded" /> is null.</exception>
     /// <exception cref="OperationCanceledException">Cancellation was requested; source bytes remain unchanged.</exception>
-    /// <remarks>This existing additive-art approximation is for interchange export. Original alpha is
-    /// deliberately not multiplied into brightness. Native additive rendering must retain the source art.</remarks>
+    /// <remarks>
+    ///     This existing additive-art approximation is for interchange export. Original alpha is
+    ///     deliberately not multiplied into brightness. Native additive rendering must retain the source art.
+    /// </remarks>
     public static byte[] BakeBrightnessIntoAlpha(byte[] encoded, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(encoded);
         cancellationToken.ThrowIfCancellationRequested();
-        using var source = new MemoryStream(encoded, writable: false);
+        using var source = new MemoryStream(encoded, false);
         using var image = Image.LoadAsync<Rgba32>(source, cancellationToken).GetAwaiter().GetResult();
         cancellationToken.ThrowIfCancellationRequested();
         image.ProcessPixelRows(accessor =>
@@ -319,13 +352,17 @@ public static class PngExporter
             if (length > int.MaxValue - 12 || length + 12L > png.Length - offset) return true;
             offset += 12 + (int)length;
         }
+
         return true;
     }
 
     /// <summary>Decodes content and determines whether any pixel has alpha below 255.</summary>
     /// <param name="encoded">The source image bytes.</param>
     /// <returns>Whether at least one pixel is not fully opaque.</returns>
-    public static bool HasTransparentPixel(byte[] encoded) => HasTransparentPixel(encoded, CancellationToken.None);
+    public static bool HasTransparentPixel(byte[] encoded)
+    {
+        return HasTransparentPixel(encoded, CancellationToken.None);
+    }
 
     /// <summary>Uses shared alpha analysis to determine whether a decoded root-frame pixel is nonopaque.</summary>
     /// <param name="encoded">Original encoded bytes, borrowed without mutation.</param>
@@ -334,8 +371,10 @@ public static class PngExporter
     /// <exception cref="ArgumentNullException">The encoded array is null.</exception>
     /// <exception cref="ImageFormatException">The image or any decoded frame is malformed or unsupported.</exception>
     /// <exception cref="OperationCanceledException">The request was canceled.</exception>
-    public static bool HasTransparentPixel(byte[] encoded, CancellationToken cancellationToken) =>
-        ImageAlphaAnalyzer.AnalyzeEncoded(encoded, cancellationToken).HasTransparency;
+    public static bool HasTransparentPixel(byte[] encoded, CancellationToken cancellationToken)
+    {
+        return ImageAlphaAnalyzer.AnalyzeEncoded(encoded, cancellationToken).HasTransparency;
+    }
 
     /// <summary>Normalizes a non-PNG image using the original complete-frame, native-pixel-type ImageSharp path.</summary>
     /// <param name="source">Borrowed readable, seekable encoded input at its first image byte; its cursor is consumed.</param>
@@ -366,7 +405,8 @@ public static class PngExporter
     /// <param name="overwrite">Whether the final rename may replace a completed file.</param>
     /// <param name="cancellationToken">Cancellation checked before destination creation and immediately before commit.</param>
     /// <returns>Completion after committing the destination and removing any uncommitted temporary file.</returns>
-    private static async Task SaveCoreAsync(DecodedImage image, string path, bool overwrite, CancellationToken cancellationToken)
+    private static async Task SaveCoreAsync(DecodedImage image, string path, bool overwrite,
+        CancellationToken cancellationToken)
     {
         await StagedStreamExport.WriteGeneratedAsync(path,
             (output, token) => WriteAsync(image, output, token), overwrite,

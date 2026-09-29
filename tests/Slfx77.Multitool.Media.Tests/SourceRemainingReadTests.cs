@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Media.IO;
 using Xunit;
 
@@ -11,7 +12,7 @@ public sealed class SourceRemainingReadTests
     [Fact]
     public void RemainingRangeMatchesTheExistingCompletePayloadTranscript()
     {
-        using var input = new SourceReadBoundedTestStream([9, 8, 1, 2, 3], maximumRead: 2);
+        using var input = new SourceReadBoundedTestStream([9, 8, 1, 2, 3], 2);
         input.Position = 2;
         using var actual = new SourceReadFingerprint(TestContext.Current.CancellationToken);
         using var expected = new SourceReadFingerprint(TestContext.Current.CancellationToken);
@@ -31,13 +32,16 @@ public sealed class SourceRemainingReadTests
         Assert.Equal(9, input.ReadByte());
     }
 
-    /// <summary>Cancellation of the independent transcript lifetime stops a partial read before publication without closing input.</summary>
+    /// <summary>
+    ///     Cancellation of the independent transcript lifetime stops a partial read before publication without closing
+    ///     input.
+    /// </summary>
     [Fact]
     public void SeparateFingerprintCancellationPreventsRemainingReadsAndRecording()
     {
         using var cancellation = new CancellationTokenSource();
         using var fingerprint = new SourceReadFingerprint(cancellation.Token);
-        using var input = new SourceReadBoundedTestStream([1, 2, 3, 4], maximumRead: 2,
+        using var input = new SourceReadBoundedTestStream([1, 2, 3, 4], 2,
             cancelAfterFirstRead: cancellation);
         var operationToken = TestContext.Current.CancellationToken;
 

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
@@ -24,9 +25,11 @@ public sealed class BlendChannelStateTests
         using var tree = new BlendTestTree();
         var track = kind switch
         {
-            "constant-bspline-label" => new SceneTransformTrack(0, SceneTransformProperty.Translation, [], [], SceneInterpolation.BSpline,
+            "constant-bspline-label" => new SceneTransformTrack(0, SceneTransformProperty.Translation, [], [],
+                SceneInterpolation.BSpline,
                 state: SceneAnimationChannelState.Constant, staticValue: [4, 5, 6]),
-            "not-driven-bspline-label" => new SceneTransformTrack(0, SceneTransformProperty.Translation, [], [], SceneInterpolation.BSpline,
+            "not-driven-bspline-label" => new SceneTransformTrack(0, SceneTransformProperty.Translation, [], [],
+                SceneInterpolation.BSpline,
                 state: SceneAnimationChannelState.NotDriven),
             "constant" => new SceneTransformTrack(0, SceneTransformProperty.Translation, [], [],
                 state: SceneAnimationChannelState.Constant, staticValue: [4, 5, 6]),
@@ -38,14 +41,17 @@ public sealed class BlendChannelStateTests
                 spline: new SceneBSplineCurve(3, 3, 0, 1, SplineControls))
         };
         var baseline = BlendTestScenes.Animated();
-        var source = new ModelDocument(baseline.SourceFormat, baseline.Name, baseline.Scenes, baseline.Nodes, baseline.Meshes,
+        var source = new ModelDocument(baseline.SourceFormat, baseline.Name, baseline.Scenes, baseline.Nodes,
+            baseline.Meshes,
             animations: [baseline.Animations[0], new SceneAnimation("clip", [], transformTracks: [track])],
             units: baseline.Units, sourceBasis: baseline.SourceBasis);
         var plan = await BlendTestWriter.PlanAsync(tree, source);
-        Assert.Equal("clip", Assert.Single(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0))).FeatureId);
+        Assert.Equal("clip", Assert.Single(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation())).FeatureId);
         var rows = BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(1));
         Assert.Equal(kind == "spline" ? 3 : 2, rows.Count);
-        var suffix = kind is "constant" or "not-driven" or "constant-bspline-label" or "not-driven-bspline-label" ? "state" : kind;
+        var suffix = kind is "constant" or "not-driven" or "constant-bspline-label" or "not-driven-bspline-label"
+            ? "state"
+            : kind;
         var declaration = Assert.Single(rows, row => row.FeatureId.EndsWith("/" + suffix, StringComparison.Ordinal));
         Assert.Equal("animation/transform-tracks/0/" + suffix, declaration.FeatureId);
         if (kind is "constant" or "constant-bspline-label" or "fallback" or "spline")
@@ -56,8 +62,10 @@ public sealed class BlendChannelStateTests
         }
         else
         {
-            Assert.All(rows, row => BlendFidelityRows.Expect(row, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b));
+            Assert.All(rows,
+                row => BlendFidelityRows.Expect(row, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b));
         }
+
         Assert.Same(track, source.Animations[1].TransformTracks[0]);
     }
 }

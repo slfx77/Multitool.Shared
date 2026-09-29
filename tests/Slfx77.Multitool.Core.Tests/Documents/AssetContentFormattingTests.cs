@@ -7,7 +7,10 @@ namespace Slfx77.Multitool.Core.Tests.Documents;
 /// <summary>Checks source-byte advancement, safe display and exact bounded search conversion.</summary>
 public sealed class AssetContentFormattingTests
 {
-    /// <summary>Bounded lookbehind recovers an earlier valid UTF-8 start without moving a boundary or interpreting malformed sequences.</summary>
+    /// <summary>
+    ///     Bounded lookbehind recovers an earlier valid UTF-8 start without moving a boundary or interpreting malformed
+    ///     sequences.
+    /// </summary>
     [Fact]
     public void Utf8AlignmentPreservesContainingRuneAndExactBoundaries()
     {
@@ -17,8 +20,10 @@ public sealed class AssetContentFormattingTests
         foreach (var offset in new long[] { 0, 1, 5, 6 })
             Assert.Equal(offset, AssetContentFormatting.AlignTextOffset(bytes, 0, offset, AssetContentEncoding.Utf8));
         Assert.Equal(101, AssetContentFormatting.AlignTextOffset(bytes, 100, 104, AssetContentEncoding.Utf8));
-        Assert.Equal(2, AssetContentFormatting.AlignTextOffset(new byte[] { 0xE0, 0x80, 0x80 }, 0, 2, AssetContentEncoding.Utf8));
-        Assert.Equal(2, AssetContentFormatting.AlignTextOffset(new byte[] { 0xF0, 0x9F, 0x98 }, 0, 2, AssetContentEncoding.Utf8));
+        Assert.Equal(2,
+            AssetContentFormatting.AlignTextOffset(new byte[] { 0xE0, 0x80, 0x80 }, 0, 2, AssetContentEncoding.Utf8));
+        Assert.Equal(2,
+            AssetContentFormatting.AlignTextOffset(new byte[] { 0xF0, 0x9F, 0x98 }, 0, 2, AssetContentEncoding.Utf8));
     }
 
     /// <summary>UTF-16 lookbehind aligns both code units and pairs, preserving complete characters after a backward page jump.</summary>
@@ -44,11 +49,15 @@ public sealed class AssetContentFormattingTests
     public void AlignmentRemainsBoundedAndWithinItsInput()
     {
         Assert.Equal(3, AssetContentFormatting.AlignTextOffset(new byte[8], 0, 3, AssetContentEncoding.Latin1));
-        Assert.Equal(3, AssetContentFormatting.AlignTextOffset(new byte[2], 3, 3, AssetContentEncoding.Utf16LittleEndian));
+        Assert.Equal(3,
+            AssetContentFormatting.AlignTextOffset(new byte[2], 3, 3, AssetContentEncoding.Utf16LittleEndian));
         Assert.Equal(0, AssetContentFormatting.AlignTextOffset([], 0, 0, AssetContentEncoding.Utf8));
-        Assert.Throws<ArgumentOutOfRangeException>(() => AssetContentFormatting.AlignTextOffset(new byte[9], 0, 4, AssetContentEncoding.Utf8));
-        Assert.Throws<ArgumentOutOfRangeException>(() => AssetContentFormatting.AlignTextOffset(new byte[4], 8, 7, AssetContentEncoding.Utf8));
-        Assert.Throws<ArgumentOutOfRangeException>(() => AssetContentFormatting.AlignTextOffset(new byte[4], 8, 13, AssetContentEncoding.Utf8));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            AssetContentFormatting.AlignTextOffset(new byte[9], 0, 4, AssetContentEncoding.Utf8));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            AssetContentFormatting.AlignTextOffset(new byte[4], 8, 7, AssetContentEncoding.Utf8));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            AssetContentFormatting.AlignTextOffset(new byte[4], 8, 13, AssetContentEncoding.Utf8));
     }
 
     /// <summary>Hex rows retain large source offsets and expose controls as dots rather than display commands.</summary>
@@ -90,7 +99,8 @@ public sealed class AssetContentFormattingTests
     {
         var bytes = AssetContentFormatting.EncodeSearchPattern("A😀Z", encoding);
         var first = AssetContentFormatting.FormatText(bytes, 0, encoding, 4);
-        var second = AssetContentFormatting.FormatText(bytes.AsSpan(first.ConsumedByteCount), first.ConsumedByteCount, encoding, 4);
+        var second = AssetContentFormatting.FormatText(bytes.AsSpan(first.ConsumedByteCount), first.ConsumedByteCount,
+            encoding, 4);
         Assert.Equal("A😀", first.Text);
         Assert.Equal(6, first.ConsumedByteCount);
         Assert.Equal("Z", second.Text);
@@ -99,7 +109,10 @@ public sealed class AssetContentFormattingTests
         Assert.False(second.HadInvalidBytes);
     }
 
-    /// <summary>Explicit offsets inside an encoded character retain evidence of the partial bytes instead of silently skipping them.</summary>
+    /// <summary>
+    ///     Explicit offsets inside an encoded character retain evidence of the partial bytes instead of silently skipping
+    ///     them.
+    /// </summary>
     [Fact]
     public void ArbitraryOffsetsMarkIncompleteCharactersAndRealignUtf16()
     {
@@ -113,23 +126,29 @@ public sealed class AssetContentFormattingTests
         Assert.Equal("�😀Z", odd.Text);
         Assert.Equal(7, odd.ConsumedByteCount);
         Assert.True(odd.HadInvalidBytes);
-        var lowSurrogate = AssetContentFormatting.FormatText(utf16.AsSpan(4), 4, AssetContentEncoding.Utf16LittleEndian);
+        var lowSurrogate =
+            AssetContentFormatting.FormatText(utf16.AsSpan(4), 4, AssetContentEncoding.Utf16LittleEndian);
         Assert.Equal("�Z", lowSurrogate.Text);
         Assert.True(lowSurrogate.HadInvalidBytes);
     }
 
-    /// <summary>Malformed and truncated input is explicit, while valid layout controls stay readable and bidi controls are neutralized.</summary>
+    /// <summary>
+    ///     Malformed and truncated input is explicit, while valid layout controls stay readable and bidi controls are
+    ///     neutralized.
+    /// </summary>
     [Fact]
     public void ReplacementsDistinguishInvalidBytesFromValidControls()
     {
-        var malformed = AssetContentFormatting.FormatText(new byte[] { 0xFF, 0x41, 0xE2, 0x82 }, 0, AssetContentEncoding.Utf8);
+        var malformed =
+            AssetContentFormatting.FormatText(new byte[] { 0xFF, 0x41, 0xE2, 0x82 }, 0, AssetContentEncoding.Utf8);
         Assert.Equal("�A�", malformed.Text);
         Assert.Equal(4, malformed.ConsumedByteCount);
         Assert.True(malformed.HadInvalidBytes);
         var oddTail = AssetContentFormatting.FormatText(new byte[] { 0x41 }, 0, AssetContentEncoding.Utf16LittleEndian);
         Assert.Equal("�", oddTail.Text);
         Assert.True(oddTail.HadInvalidBytes);
-        var controls = AssetContentFormatting.FormatText(Encoding.UTF8.GetBytes("\0\r\n\t\u202Etext"), 0, AssetContentEncoding.Utf8);
+        var controls = AssetContentFormatting.FormatText(Encoding.UTF8.GetBytes("\0\r\n\t\u202Etext"), 0,
+            AssetContentEncoding.Utf8);
         Assert.Equal("�\r\n\t�text", controls.Text);
         Assert.False(controls.HadInvalidBytes);
         var latin = AssetContentFormatting.FormatText(new byte[] { 0xE9, 0x85 }, 0, AssetContentEncoding.Latin1);
@@ -163,24 +182,38 @@ public sealed class AssetContentFormattingTests
         var page = AssetContentFormatting.FormatText(bytes, 0, AssetContentEncoding.Utf8, 65_532);
         Assert.Equal(65_532, page.ConsumedByteCount);
         Assert.Equal(65_532, page.Text.Length);
-        Assert.Equal(new AssetContentTextPage("", 0, false), AssetContentFormatting.FormatText(bytes, 0, AssetContentEncoding.Utf8, 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => AssetContentFormatting.FormatText(bytes, 0, AssetContentEncoding.Utf8, 65_533));
-        Assert.Throws<ArgumentOutOfRangeException>(() => AssetContentFormatting.FormatText(bytes, 0, (AssetContentEncoding)99));
+        Assert.Equal(new AssetContentTextPage("", 0, false),
+            AssetContentFormatting.FormatText(bytes, 0, AssetContentEncoding.Utf8, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            AssetContentFormatting.FormatText(bytes, 0, AssetContentEncoding.Utf8, 65_533));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            AssetContentFormatting.FormatText(bytes, 0, (AssetContentEncoding)99));
     }
 
-    /// <summary>Literal search encoding stays exact, emits no BOM, and never changes unmappable text into an ASCII question mark.</summary>
+    /// <summary>
+    ///     Literal search encoding stays exact, emits no BOM, and never changes unmappable text into an ASCII question
+    ///     mark.
+    /// </summary>
     [Fact]
     public void SearchEncodingIsStrictAndBounded()
     {
-        Assert.Equal(new byte[] { 0xC3, 0xA9 }, AssetContentFormatting.EncodeSearchPattern("é", AssetContentEncoding.Utf8));
-        Assert.Equal(new byte[] { 0xE9, 0 }, AssetContentFormatting.EncodeSearchPattern("é", AssetContentEncoding.Utf16LittleEndian));
-        Assert.Equal(new byte[] { 0, 0xE9 }, AssetContentFormatting.EncodeSearchPattern("é", AssetContentEncoding.Utf16BigEndian));
+        Assert.Equal(new byte[] { 0xC3, 0xA9 },
+            AssetContentFormatting.EncodeSearchPattern("é", AssetContentEncoding.Utf8));
+        Assert.Equal(new byte[] { 0xE9, 0 },
+            AssetContentFormatting.EncodeSearchPattern("é", AssetContentEncoding.Utf16LittleEndian));
+        Assert.Equal(new byte[] { 0, 0xE9 },
+            AssetContentFormatting.EncodeSearchPattern("é", AssetContentEncoding.Utf16BigEndian));
         Assert.Equal(new byte[] { 0xE9 }, AssetContentFormatting.EncodeSearchPattern("é", AssetContentEncoding.Latin1));
-        Assert.Throws<EncoderFallbackException>(() => AssetContentFormatting.EncodeSearchPattern("😀", AssetContentEncoding.Latin1));
-        Assert.Throws<EncoderFallbackException>(() => AssetContentFormatting.EncodeSearchPattern("\uD800", AssetContentEncoding.Utf8));
-        Assert.Throws<ArgumentException>(() => AssetContentFormatting.EncodeSearchPattern("", AssetContentEncoding.Utf8));
-        Assert.Throws<ArgumentException>(() => AssetContentFormatting.EncodeSearchPattern(new string('a', 4097), AssetContentEncoding.Utf8));
-        Assert.Equal(4096, AssetContentFormatting.EncodeSearchPattern(new string('é', 2048), AssetContentEncoding.Utf8).Length);
+        Assert.Throws<EncoderFallbackException>(() =>
+            AssetContentFormatting.EncodeSearchPattern("😀", AssetContentEncoding.Latin1));
+        Assert.Throws<EncoderFallbackException>(() =>
+            AssetContentFormatting.EncodeSearchPattern("\uD800", AssetContentEncoding.Utf8));
+        Assert.Throws<ArgumentException>(() =>
+            AssetContentFormatting.EncodeSearchPattern("", AssetContentEncoding.Utf8));
+        Assert.Throws<ArgumentException>(() =>
+            AssetContentFormatting.EncodeSearchPattern(new string('a', 4097), AssetContentEncoding.Utf8));
+        Assert.Equal(4096,
+            AssetContentFormatting.EncodeSearchPattern(new string('é', 2048), AssetContentEncoding.Utf8).Length);
     }
 
     /// <summary>Hexadecimal search accepts exact byte groups but rejects partial bytes, decorations and oversized patterns.</summary>

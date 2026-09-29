@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models.Catalog;
 
 /// <summary>Owns a bounded conditional writer description without a plan, executable or document.</summary>
@@ -20,6 +21,7 @@ public sealed class ModelWriterFormatMetadata
 
     /// <summary>The exact declared writer-format label.</summary>
     public string DisplayName { get; }
+
     /// <summary>The immutable conditional writer admission table.</summary>
     public IReadOnlyList<ModelStaticAdmissionRule> AdmissionRules { get; }
 }

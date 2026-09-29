@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json.Serialization;
 
 namespace Slfx77.Multitool.Media.Blender.Package;
@@ -10,7 +11,12 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="Channels">Native channels in deterministic source order.</param>
 /// <param name="Metadata">Bounded original source declarations; events and policies remain data, not executable callbacks.</param>
 /// <param name="Extras">The original object-shaped extras.</param>
-public sealed record BlenderPackageAnimationManifest(int SourceIndex, string Name, float DurationSeconds,
+public sealed record BlenderPackageAnimationManifest(
+    int SourceIndex,
+    string Name,
+    float DurationSeconds,
     IReadOnlyList<BlenderPackageAnimationChannelManifest> Channels,
-    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Metadata,
-    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Extras);
+    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))]
+    string? Metadata,
+    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))]
+    string? Extras);

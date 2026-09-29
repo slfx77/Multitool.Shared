@@ -3,10 +3,12 @@ using Slfx77.Multitool.Core.Media;
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Decodes bounded BC4/BC5 UNORM storage into raw red/green channels in independently owned RGBA8 pixels.</summary>
-/// <remarks>Blocks are stored left to right, then top to bottom, including complete blocks at partial image edges.
-/// BC4 writes red with zero green and blue; BC5 writes red and green with zero blue. Both write opaque alpha.
-/// Normal reconstruction, specular merging, color-space conversion, signed normalization and container/platform
-/// interpretation are outside this decoder. The borrowed input must remain unchanged until decoding returns.</remarks>
+/// <remarks>
+///     Blocks are stored left to right, then top to bottom, including complete blocks at partial image edges.
+///     BC4 writes red with zero green and blue; BC5 writes red and green with zero blue. Both write opaque alpha.
+///     Normal reconstruction, specular merging, color-space conversion, signed normalization and container/platform
+///     interpretation are outside this decoder. The borrowed input must remain unchanged until decoding returns.
+/// </remarks>
 public static class Bc4Bc5Decoder
 {
     private const int ComponentCount = 4;
@@ -32,13 +34,21 @@ public static class Bc4Bc5Decoder
     /// <param name="height">The positive decoded height.</param>
     /// <param name="format">The explicit unsigned BC4/BC5 layout; no signed format is implicitly admitted.</param>
     /// <param name="maximumDecodedBytes">The positive inclusive byte budget for the newly allocated RGBA8 pixels.</param>
-    /// <param name="cancellationToken">Cancels before admission/allocation, on each block row, every 256 blocks and before return.</param>
+    /// <param name="cancellationToken">
+    ///     Cancels before admission/allocation, on each block row, every 256 blocks and before
+    ///     return.
+    /// </param>
     /// <returns>A top-left-origin straight-alpha RGBA8 image whose pixel buffer does not alias the input.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A dimension or budget is not positive, or the format is unknown.</exception>
-    /// <exception cref="InvalidDataException">The encoded extent is inexact, or decoded storage exceeds its budget or array limit.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     The encoded extent is inexact, or decoded storage exceeds its budget or array
+    ///     limit.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Decoding was canceled; no partially decoded image is returned.</exception>
-    /// <remarks>The output allocation is exactly four bytes per visible texel. Temporary storage consists only of
-    /// fixed-size channel blocks; encoded input is not copied and edge padding is never exposed as image pixels.</remarks>
+    /// <remarks>
+    ///     The output allocation is exactly four bytes per visible texel. Temporary storage consists only of
+    ///     fixed-size channel blocks; encoded input is not copied and edge padding is never exposed as image pixels.
+    /// </remarks>
     public static DecodedImage Decode(ReadOnlySpan<byte> pixels, int width, int height, Bc4Bc5Format format,
         long maximumDecodedBytes = 256L * 1024 * 1024, CancellationToken cancellationToken = default)
     {
@@ -52,7 +62,8 @@ public static class Bc4Bc5Decoder
         if (decodedLength > maximumDecodedBytes)
             throw new InvalidDataException("The decoded BC4/BC5 image exceeds the decoded-pixel budget.");
         if (pixels.Length != encodedLength)
-            throw new InvalidDataException("BC4/BC5 encoded bytes must exactly match the declared image's complete blocks.");
+            throw new InvalidDataException(
+                "BC4/BC5 encoded bytes must exactly match the declared image's complete blocks.");
 
         cancellationToken.ThrowIfCancellationRequested();
         var rgba = new byte[decodedLength];
@@ -87,6 +98,7 @@ public static class Bc4Bc5Decoder
                 }
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new DecodedImage(width, height, rgba);
     }
@@ -95,10 +107,13 @@ public static class Bc4Bc5Decoder
     /// <param name="format">The declared storage format.</param>
     /// <returns>Eight bytes for BC4 UNORM or sixteen for BC5 UNORM.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The format is not an implemented UNORM layout.</exception>
-    private static int GetBlockBytes(Bc4Bc5Format format) => format switch
+    private static int GetBlockBytes(Bc4Bc5Format format)
     {
-        Bc4Bc5Format.Bc4Unorm => 8,
-        Bc4Bc5Format.Bc5Unorm => 16,
-        _ => throw new ArgumentOutOfRangeException(nameof(format), format, "The BC4/BC5 UNORM format is unknown.")
-    };
+        return format switch
+        {
+            Bc4Bc5Format.Bc4Unorm => 8,
+            Bc4Bc5Format.Bc5Unorm => 16,
+            _ => throw new ArgumentOutOfRangeException(nameof(format), format, "The BC4/BC5 UNORM format is unknown.")
+        };
+    }
 }

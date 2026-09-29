@@ -20,12 +20,15 @@ public sealed class SceneMatrixExportFidelityTests
     [InlineData(SceneMatrixInterpolation.LinearExtrapolatedEnd, "LINEAR_EXTRAPOLATED_END", GltfExportIntent.Viewer)]
     [InlineData(SceneMatrixInterpolation.PreviousKey, "STEP_PREVIOUS", GltfExportIntent.InterchangeWithMatrixSidecar)]
     [InlineData(SceneMatrixInterpolation.NextKey, "STEP_NEXT", GltfExportIntent.InterchangeWithMatrixSidecar)]
-    [InlineData(SceneMatrixInterpolation.LinearClamped, "LINEAR_CLAMPED", GltfExportIntent.InterchangeWithMatrixSidecar)]
-    [InlineData(SceneMatrixInterpolation.LinearExtrapolatedEnd, "LINEAR_EXTRAPOLATED_END", GltfExportIntent.InterchangeWithMatrixSidecar)]
-    public void MatrixOnlyClipRetainsExactBinaryMatricesAndPolicy(SceneMatrixInterpolation policy, string expectedPolicy,
+    [InlineData(SceneMatrixInterpolation.LinearClamped, "LINEAR_CLAMPED",
+        GltfExportIntent.InterchangeWithMatrixSidecar)]
+    [InlineData(SceneMatrixInterpolation.LinearExtrapolatedEnd, "LINEAR_EXTRAPOLATED_END",
+        GltfExportIntent.InterchangeWithMatrixSidecar)]
+    public void MatrixOnlyClipRetainsExactBinaryMatricesAndPolicy(SceneMatrixInterpolation policy,
+        string expectedPolicy,
         GltfExportIntent intent)
     {
-        var source = Fixture(policy, mixed: false, portableRest: intent != GltfExportIntent.Viewer);
+        var source = Fixture(policy, false, intent != GltfExportIntent.Viewer);
         var model = RoundTrip(source, intent);
         Assert.Empty(model.LogicalAnimations);
         if (intent == GltfExportIntent.Viewer)
@@ -43,6 +46,7 @@ public sealed class SceneMatrixExportFidelityTests
             Assert.Equal(Matrix4x4.CreateTranslation(7, -3, 2), model.LogicalNodes[0].LocalMatrix);
             Assert.Null(model.Extras!["multitoolNodeMatrices"]);
         }
+
         var extension = model.Extras!["multitoolMatrixAnimations"]!;
         Assert.Equal(1, extension["version"]!.GetValue<int>());
         var clip = Assert.Single(extension["clips"]!.AsArray())!;
@@ -59,7 +63,8 @@ public sealed class SceneMatrixExportFidelityTests
         Assert.Equal(source.Animations[0].MatrixTracks[0].Matrices, output);
         Assert.Equal(new Vector3(8, 4, 0), Vector3.Transform(new Vector3(1, 1, 0), output[0]));
         Assert.Equal(new Vector3(13, 3, 0), Vector3.Transform(new Vector3(1, 1, 0), output[1]));
-        Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source, GltfExportIntent.Interchange, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            SceneGltfBuilder.Build(source, GltfExportIntent.Interchange, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Source clip indices remain distinct from actual standard animation indices when labels repeat.</summary>
@@ -69,8 +74,8 @@ public sealed class SceneMatrixExportFidelityTests
     [InlineData(GltfExportIntent.InterchangeWithMatrixSidecar)]
     public void MixedClipsRetainSourceAndStandardIndexAssociations(GltfExportIntent intent)
     {
-        var model = RoundTrip(Fixture(SceneMatrixInterpolation.LinearClamped, mixed: true,
-            portableRest: intent != GltfExportIntent.Viewer), intent);
+        var model = RoundTrip(Fixture(SceneMatrixInterpolation.LinearClamped, true,
+            intent != GltfExportIntent.Viewer), intent);
         Assert.Equal(2, model.LogicalAnimations.Count);
         var clips = model.Extras!["multitoolMatrixAnimations"]!["clips"]!.AsArray();
         Assert.Equal(2, clips.Count);
@@ -92,7 +97,7 @@ public sealed class SceneMatrixExportFidelityTests
     [InlineData(false)]
     public void MatrixSidecarInterchangeRejectsNonportableRestTransforms(bool withAnimation)
     {
-        var source = Fixture(SceneMatrixInterpolation.PreviousKey, mixed: false);
+        var source = Fixture(SceneMatrixInterpolation.PreviousKey, false);
         if (!withAnimation)
             source = new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes);
         Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source,
@@ -110,7 +115,7 @@ public sealed class SceneMatrixExportFidelityTests
         Assert.Equal(0, (int)GltfExportIntent.Viewer);
         Assert.Equal(1, (int)GltfExportIntent.Interchange);
         Assert.Equal(2, (int)GltfExportIntent.InterchangeWithMatrixSidecar);
-        var source = Fixture(SceneMatrixInterpolation.LinearClamped, mixed: true, portableRest: true);
+        var source = Fixture(SceneMatrixInterpolation.LinearClamped, true, true);
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneGltfBuilder.Build(source, (GltfExportIntent)99,
             TestContext.Current.CancellationToken));
         using var canceled = new CancellationTokenSource();
@@ -120,7 +125,8 @@ public sealed class SceneMatrixExportFidelityTests
         var graph = SceneGltfBuilder.Build(source, GltfExportIntent.InterchangeWithMatrixSidecar,
             TestContext.Current.CancellationToken);
         Assert.Equal(GltfExportIntent.InterchangeWithMatrixSidecar, graph.Intent);
-        Assert.Throws<ArgumentOutOfRangeException>(() => new GltfDocument(graph.Model, "fixture", "unknown", (GltfExportIntent)99));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new GltfDocument(graph.Model, "fixture", "unknown", (GltfExportIntent)99));
     }
 
     /// <summary>Matrix geometry includes a shear and a singular negative scale that cannot safely be decomposed.</summary>
@@ -131,25 +137,39 @@ public sealed class SceneMatrixExportFidelityTests
     private static ModelDocument Fixture(SceneMatrixInterpolation policy, bool mixed, bool portableRest = false)
     {
         var first = Matrix4x4.Identity;
-        first.M12 = 3; first.M41 = 7;
+        first.M12 = 3;
+        first.M41 = 7;
         var last = Matrix4x4.Identity;
-        last.M11 = 0; last.M22 = -2; last.M12 = 5; last.M41 = 13;
+        last.M11 = 0;
+        last.M22 = -2;
+        last.M12 = 5;
+        last.M41 = 13;
         var matrix = new SceneMatrixTrack(0, [1, 3], [first, last], policy);
         var transform = new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 6], [0, 0, 0, 6, 0, 0]);
-        var firstClip = new SceneAnimation("same", [], "{\"nativeClip\":17}", matrixTracks: [matrix], durationSeconds: 9);
+        var firstClip =
+            new SceneAnimation("same", [], "{\"nativeClip\":17}", matrixTracks: [matrix], durationSeconds: 9);
         SceneAnimation[] clips = mixed
-            ? [firstClip, new SceneAnimation("same", [], transformTracks: [transform]),
-               new SceneAnimation("same", [], transformTracks: [transform], matrixTracks: [matrix])]
+            ?
+            [
+                firstClip, new SceneAnimation("same", [], transformTracks: [transform]),
+                new SceneAnimation("same", [], transformTracks: [transform], matrixTracks: [matrix])
+            ]
             : [firstClip];
         return new ModelDocument("fixture", "matrix", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("same", portableRest ? Matrix4x4.CreateTranslation(7, -3, 2) : first),
-             new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))], [], animations: clips);
+        [
+            new SceneNode("same", portableRest ? Matrix4x4.CreateTranslation(7, -3, 2) : first),
+            new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))
+        ], [], animations: clips);
     }
 
     /// <summary>All assertions inspect the actual binary graph after parsing.</summary>
     /// <param name="source">The authored fixture.</param>
     /// <param name="intent">The explicit matrix-capable export intent.</param>
     /// <returns>The re-read GLB graph, including embedded sidecar accessors.</returns>
-    private static ModelRoot RoundTrip(ModelDocument source, GltfExportIntent intent) => ModelRoot.ParseGLB(GltfExporter.Encode(
-        SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken));
+    private static ModelRoot RoundTrip(ModelDocument source, GltfExportIntent intent)
+    {
+        return ModelRoot.ParseGLB(GltfExporter.Encode(
+            SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken),
+            TestContext.Current.CancellationToken));
+    }
 }

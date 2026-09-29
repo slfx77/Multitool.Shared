@@ -3,15 +3,19 @@ using Slfx77.Multitool.Core.Media;
 namespace Slfx77.Multitool.Core.Caching;
 
 /// <summary>Persists bounded thumbnail pixels independently of browser generations and native controls.</summary>
-/// <remarks>Sixteen digest shards receive equal byte and entry quotas. Their shared storage engine
-/// coordinates processes, recovers interrupted mutations and evicts least-recent entries without
-/// borrowing unused capacity from other shards. Existing thumbnail files remain compatible.</remarks>
+/// <remarks>
+///     Sixteen digest shards receive equal byte and entry quotas. Their shared storage engine
+///     coordinates processes, recovers interrupted mutations and evicts least-recent entries without
+///     borrowing unused capacity from other shards. Existing thumbnail files remain compatible.
+/// </remarks>
 public sealed class ThumbnailDiskCache
 {
     /// <summary>The initial per-application limit, including internal metadata and temporary entries.</summary>
     public const long DefaultMaximumBytes = 512L * 1024 * 1024;
+
     /// <summary>The initial metadata and entry-count bound across all shards.</summary>
     public const int DefaultMaximumEntries = 16384;
+
     private readonly BoundedDiskCache<DecodedImage> _storage;
 
     /// <summary>Opens a dedicated cache directory with recorded, process-consistent quota settings.</summary>
@@ -32,12 +36,16 @@ public sealed class ThumbnailDiskCache
 
     /// <summary>The absolute directory owned by this cache.</summary>
     public string StoragePath => _storage.StoragePath;
+
     /// <summary>The total logical file-byte ceiling.</summary>
     public long MaximumBytes => _storage.MaximumBytes;
+
     /// <summary>The total entry-count ceiling.</summary>
     public int MaximumEntries => _storage.MaximumEntries;
+
     /// <summary>The recovery scans performed by this instance.</summary>
     public long RecoveryScans => _storage.RecoveryScans;
+
     /// <summary>The latest optional storage failure without an exception or source reference.</summary>
     public string? LastError => _storage.LastError;
 
@@ -69,5 +77,8 @@ public sealed class ThumbnailDiskCache
     /// <param name="cancellationToken">Cancels between shard operations; cleared shards remain cleared.</param>
     /// <exception cref="IOException">An entry cannot be removed or a lease remains unavailable.</exception>
     /// <exception cref="InvalidDataException">An owned lease contains unexpected data.</exception>
-    public void Clear(CancellationToken cancellationToken = default) => _storage.Clear(cancellationToken);
+    public void Clear(CancellationToken cancellationToken = default)
+    {
+        _storage.Clear(cancellationToken);
+    }
 }

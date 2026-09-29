@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Slfx77.Multitool.Core.Localization;
 
 namespace Slfx77.Multitool.Core.Settings;
 
@@ -106,7 +107,7 @@ public sealed class PreferencesStore : IDisposable
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            File.Move(temporary, _path, overwrite: true);
+            File.Move(temporary, _path, true);
         }
         finally
         {
@@ -126,7 +127,7 @@ public sealed class PreferencesStore : IDisposable
     private static void ValidateLanguage(string language)
     {
         ArgumentNullException.ThrowIfNull(language);
-        if (language.Length > 0 && !string.Equals(language, Localization.DisplayLanguage.PseudoLanguage,
+        if (language.Length > 0 && !string.Equals(language, DisplayLanguage.PseudoLanguage,
                 StringComparison.OrdinalIgnoreCase)) _ = CultureInfo.GetCultureInfo(language);
     }
 }

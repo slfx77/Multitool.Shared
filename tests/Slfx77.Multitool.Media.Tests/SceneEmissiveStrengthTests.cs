@@ -61,6 +61,7 @@ public sealed class SceneEmissiveStrengthTests
             Assert.Equal(SceneTextureFilter.Nearest, restored.Samplers[binding.SamplerIndex].MagFilter);
         }
         else Assert.Null(material.EmissiveTexture);
+
         var secondPass = Import(GlbImportFixture.Encode(restored));
         Assert.Equal(strength, secondPass.Materials[0].EmissiveStrength);
         Assert.Equal(material.EmissiveFactor, secondPass.Materials[0].EmissiveFactor);
@@ -145,32 +146,45 @@ public sealed class SceneEmissiveStrengthTests
     }
 
     /// <summary>Reads actual GLB bytes with test cancellation propagated to the production importer.</summary>
-    private static ModelDocument Import(byte[] bytes) => SceneGlbImporter.Read(bytes, "emission",
-        cancellationToken: TestContext.Current.CancellationToken);
+    private static ModelDocument Import(byte[] bytes)
+    {
+        return SceneGlbImporter.Read(bytes, "emission",
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Replaces only the material extension while keeping valid geometry and image storage intact.</summary>
-    private static byte[] EditExtension(byte[] bytes, JsonNode? payload) => GlbImportFixture.Edit(bytes, root =>
+    private static byte[] EditExtension(byte[] bytes, JsonNode? payload)
     {
-        root["extensionsUsed"] = new JsonArray(Extension);
-        root["materials"]![0]!["extensions"] = new JsonObject { [Extension] = payload };
-    });
+        return GlbImportFixture.Edit(bytes, root =>
+        {
+            root["extensionsUsed"] = new JsonArray(Extension);
+            root["materials"]![0]!["extensions"] = new JsonObject { [Extension] = payload };
+        });
+    }
 
     /// <summary>Creates one lit triangle with optional emissive artwork and distinct wrapping modes.</summary>
     /// <param name="strength">The authored unitless emission multiplier.</param>
     /// <param name="mapped">Whether to bind the fixture image as emissive artwork.</param>
     /// <param name="factor">Optional RGB override; null uses a nonuniform bounded color.</param>
     /// <returns>A fully representable portable scene whose scalar and texture cannot mask each other's loss.</returns>
-    private static ModelDocument Document(float strength, bool mapped = false, Vector3? factor = null) => new("fixture", "emission",
-        [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
-        [GlbImportFixture.Mesh()],
-        [new SceneMaterial("emission", Vector4.One, unlit: false)
-        {
-            LightingModel = SceneLightingModel.MetallicRoughness,
-            EmissiveFactor = factor ?? new Vector3(.25f, .5f, .75f),
-            EmissiveStrength = strength,
-            EmissiveTexture = mapped ? new SceneTextureBinding(0, 0) : null
-        }],
-        [new SceneImage("emission", PngExporter.WritePngToMemory(1, 1, [17, 89, 241, 255]))],
-        [new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat,
-            SceneTextureFilter.Nearest, SceneTextureFilter.Nearest)]);
+    private static ModelDocument Document(float strength, bool mapped = false, Vector3? factor = null)
+    {
+        return new ModelDocument("fixture", "emission",
+            [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
+            [GlbImportFixture.Mesh()],
+            [
+                new SceneMaterial("emission", Vector4.One, unlit: false)
+                {
+                    LightingModel = SceneLightingModel.MetallicRoughness,
+                    EmissiveFactor = factor ?? new Vector3(.25f, .5f, .75f),
+                    EmissiveStrength = strength,
+                    EmissiveTexture = mapped ? new SceneTextureBinding(0, 0) : null
+                }
+            ],
+            [new SceneImage("emission", PngExporter.WritePngToMemory(1, 1, [17, 89, 241, 255]))],
+            [
+                new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat,
+                    SceneTextureFilter.Nearest, SceneTextureFilter.Nearest)
+            ]);
+    }
 }

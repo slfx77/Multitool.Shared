@@ -5,20 +5,22 @@ using Microsoft.UI.Xaml.Media;
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Places an existing native transport below its video surface without deriving or replacing the media element.</summary>
-/// <remarks>Presenter names and direct-parent relationships are verified against Microsoft.WindowsAppSDK.WinUI 2.3.6.
-/// An optional presenter box sizes the three row-0 parts to an exact device-pixel size for pixel-perfect video.</remarks>
+/// <remarks>
+///     Presenter names and direct-parent relationships are verified against Microsoft.WindowsAppSDK.WinUI 2.3.6.
+///     An optional presenter box sizes the three row-0 parts to an exact device-pixel size for pixel-perfect video.
+/// </remarks>
 internal sealed class NativeVideoLayout : IDisposable
 {
     private readonly MediaPlayerElement _element;
     private readonly long _templateToken;
+    private bool _isAudioOnly;
     private Grid? _layout;
+    private Image? _poster;
+    private (double Width, double Height)? _presenterSize;
+    private Grid? _timedText;
     private ContentPresenter? _transport;
     private FrameworkElement? _video;
-    private Image? _poster;
-    private Grid? _timedText;
-    private bool _isAudioOnly;
     private double _videoContentHeight = double.NaN;
-    private (double Width, double Height)? _presenterSize;
 
     /// <summary>Observes native template lifetime while retaining the same element, player and transport controls.</summary>
     /// <param name="element">The existing native element owned by the shared preview.</param>
@@ -29,10 +31,6 @@ internal sealed class NativeVideoLayout : IDisposable
         _element.Unloaded += OnUnloaded;
         _templateToken = _element.RegisterPropertyChangedCallback(Control.TemplateProperty, OnTemplateChanged);
     }
-
-    /// <summary>Raised after a newly applied native template has been located and its rows arranged.</summary>
-    /// <remarks>The transport row has a measured height from this point, so a presentation fit can be planned.</remarks>
-    internal event Action? TemplateArranged;
 
     /// <summary>Retains the SDK's original single-row composition for audio-only presentation.</summary>
     internal bool IsAudioOnly
@@ -59,8 +57,10 @@ internal sealed class NativeVideoLayout : IDisposable
     }
 
     /// <summary>The exact size, in DIPs, given to the video, poster and timed-text parts, or null to fill the video row.</summary>
-    /// <remarks>A box is centered in row 0 with layout rounding on, so a size computed from device pixels lands on whole
-    /// device pixels. The element's Stretch must be Uniform while a box is applied; None would draw at the DIP size.</remarks>
+    /// <remarks>
+    ///     A box is centered in row 0 with layout rounding on, so a size computed from device pixels lands on whole
+    ///     device pixels. The element's Stretch must be Uniform while a box is applied; None would draw at the DIP size.
+    /// </remarks>
     internal (double Width, double Height)? PresenterSize
     {
         get => _presenterSize;
@@ -84,6 +84,10 @@ internal sealed class NativeVideoLayout : IDisposable
         _element.UnregisterPropertyChangedCallback(Control.TemplateProperty, _templateToken);
         ForgetTemplate();
     }
+
+    /// <summary>Raised after a newly applied native template has been located and its rows arranged.</summary>
+    /// <remarks>The transport row has a measured height from this point, so a presentation fit can be planned.</remarks>
+    internal event Action? TemplateArranged;
 
     /// <summary>Arranges the initial native template after it has entered its visual owner.</summary>
     /// <param name="sender">The retained media element.</param>
@@ -145,12 +149,16 @@ internal sealed class NativeVideoLayout : IDisposable
         var root = VisualTreeHelper.GetChild(_element, 0);
         if (ReferenceEquals(root, _layout)) return true;
         if (root is not Grid { Name: "LayoutRoot" } layout
-            || layout.Children.OfType<ContentPresenter>().SingleOrDefault(item => item.Name == "TransportControlsPresenter") is not { } transport
-            || layout.Children.OfType<FrameworkElement>().SingleOrDefault(item => item.Name == "MediaPlayerPresenter") is not { } video
+            || layout.Children.OfType<ContentPresenter>()
+                .SingleOrDefault(item => item.Name == "TransportControlsPresenter") is not { } transport
+            || layout.Children.OfType<FrameworkElement>()
+                .SingleOrDefault(item => item.Name == "MediaPlayerPresenter") is not { } video
             || layout.Children.OfType<Image>().SingleOrDefault(item => item.Name == "PosterImage") is not { } poster
-            || layout.Children.OfType<Grid>().SingleOrDefault(item => item.Name == "TimedTextSourcePresenter") is not { } timedText)
+            || layout.Children.OfType<Grid>().SingleOrDefault(item => item.Name == "TimedTextSourcePresenter") is not
+                { } timedText)
         {
-            throw new InvalidOperationException("The native media template does not expose the supported presenter layout.");
+            throw new InvalidOperationException(
+                "The native media template does not expose the supported presenter layout.");
         }
 
         _layout = layout;
@@ -186,7 +194,7 @@ internal sealed class NativeVideoLayout : IDisposable
     /// <summary>Sizes and centers the three row-0 parts to the presenter box, or lets them fill the row as the SDK does.</summary>
     private void ApplyPresenter()
     {
-        foreach (var part in new FrameworkElement?[] { _video, _poster, _timedText })
+        foreach (var part in new[] { _video, _poster, _timedText })
         {
             if (part is null) continue;
             if (_presenterSize is { } size)

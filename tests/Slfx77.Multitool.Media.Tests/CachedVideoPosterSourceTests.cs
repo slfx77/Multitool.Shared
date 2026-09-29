@@ -21,7 +21,7 @@ public sealed class CachedVideoPosterSourceTests
         await using var fixture = new CachedVideoPosterFixture();
         byte[] bytes = [11, 22, 33, 44];
         var expected = bytes.ToArray();
-        var input = new VideoPosterHashTestStream(bytes, seekable, maximumRead: 2);
+        var input = new VideoPosterHashTestStream(bytes, seekable, 2);
         await using var source = Source(input);
         FileStream? snapshot = null;
 
@@ -37,14 +37,17 @@ public sealed class CachedVideoPosterSourceTests
             {
                 Assert.Throws<IOException>(() =>
                 {
-                    using var unexpected = new FileStream(snapshot.Name, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                    using var unexpected = new FileStream(snapshot.Name, FileMode.Open, FileAccess.Read,
+                        FileShare.ReadWrite);
                 });
             }
             else
             {
                 Assert.False(File.Exists(snapshot.Name));
-                Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(snapshot.SafeFileHandle));
+                Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite,
+                    File.GetUnixFileMode(snapshot.SafeFileHandle));
             }
+
             Array.Fill(bytes, (byte)99);
         }, async (stream, _, token) =>
         {
@@ -64,7 +67,9 @@ public sealed class CachedVideoPosterSourceTests
         Assert.False(Directory.Exists(Path.GetDirectoryName(snapshot.Name)));
         var key = VideoPosterCacheIdentity.Create(source.Reference, "item.media", SHA256.HashData(expected), 8, 8,
             fixture.Policy, TestContext.Current.CancellationToken);
-        Assert.NotNull(fixture.Cache.TryOpen(TestContext.Current.CancellationToken)!.TryRead(key, TestContext.Current.CancellationToken));
+        Assert.NotNull(
+            fixture.Cache.TryOpen(TestContext.Current.CancellationToken)!.TryRead(key,
+                TestContext.Current.CancellationToken));
         Assert.All(bytes, static value => Assert.Equal((byte)99, value));
     }
 
@@ -74,12 +79,13 @@ public sealed class CachedVideoPosterSourceTests
     {
         await using var fixture = new CachedVideoPosterFixture();
         var inputs = new List<VideoPosterHashTestStream>();
-        await using var source = new CachedVideoPosterTestSource(new AssetReference("archive", "item.media", "entry:1"), () =>
-        {
-            var input = new VideoPosterHashTestStream([7, 8], seekable: false);
-            inputs.Add(input);
-            return input;
-        });
+        await using var source = new CachedVideoPosterTestSource(new AssetReference("archive", "item.media", "entry:1"),
+            () =>
+            {
+                var input = new VideoPosterHashTestStream([7, 8], false);
+                inputs.Add(input);
+                return input;
+            });
         var validations = 0;
         var decodes = 0;
         Func<Stream, CancellationToken, ValueTask> validate = (stream, token) =>
@@ -113,7 +119,7 @@ public sealed class CachedVideoPosterSourceTests
     public async Task SourceReplacementCancelsPublicationButRetainsActiveOwners()
     {
         await using var fixture = new CachedVideoPosterFixture();
-        var input = new VideoPosterHashTestStream([1, 2], seekable: false);
+        var input = new VideoPosterHashTestStream([1, 2], false);
         var source = Source(input);
         await using var session = new BrowserSession();
         await session.ReplaceAsync(source, TestContext.Current.CancellationToken);
@@ -134,7 +140,8 @@ public sealed class CachedVideoPosterSourceTests
                 TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             if (ReferenceEquals(completed, operation)) await operation;
             Assert.True(started.Task.IsCompletedSuccessfully);
-            await session.ReplaceAsync(new FolderAssetSource(Path.GetDirectoryName(fixture.InputPath)!), TestContext.Current.CancellationToken);
+            await session.ReplaceAsync(new FolderAssetSource(Path.GetDirectoryName(fixture.InputPath)!),
+                TestContext.Current.CancellationToken);
             Assert.True(token.IsCancellationRequested);
             Assert.False(operation.IsCompleted);
             Assert.False(input.Disposed);
@@ -143,9 +150,16 @@ public sealed class CachedVideoPosterSourceTests
         finally
         {
             release.TrySetResult();
-            try { await operation; }
-            catch (Exception exception) { operationFailure = exception; }
+            try
+            {
+                await operation;
+            }
+            catch (Exception exception)
+            {
+                operationFailure = exception;
+            }
         }
+
         var failure = Assert.IsAssignableFrom<OperationCanceledException>(operationFailure);
         Assert.Equal(token, failure.CancellationToken);
         Assert.True(input.Disposed);
@@ -155,21 +169,25 @@ public sealed class CachedVideoPosterSourceTests
         Assert.Empty(Directory.EnumerateFiles(fixture.CachePath, "*.thumb", SearchOption.AllDirectories));
     }
 
-    /// <summary>Primary cancellation survives a later owned-stream disposal failure instead of becoming an unrelated I/O error.</summary>
+    /// <summary>
+    ///     Primary cancellation survives a later owned-stream disposal failure instead of becoming an unrelated I/O
+    ///     error.
+    /// </summary>
     [Fact]
     public async Task CopyCancellationPreservesTokenDespiteCleanupFailure()
     {
         await using var fixture = new CachedVideoPosterFixture();
         using var cancellation = new CancellationTokenSource();
         var cleanup = new IOException("Expected synthetic disposal failure.");
-        var input = new VideoPosterHashTestStream([1, 2, 3], seekable: false, maximumRead: 1)
+        var input = new VideoPosterHashTestStream([1, 2, 3], false, 1)
         {
             AfterRead = cancellation.Cancel, DisposalFailure = cleanup
         };
         await using var source = Source(input);
         var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Read(fixture, source,
             (_, _) => throw new InvalidOperationException("Copy cancellation must precede validation."),
-            (_, _, _) => throw new InvalidOperationException("Copy cancellation must precede decode."), cancellation.Token).AsTask());
+            (_, _, _) => throw new InvalidOperationException("Copy cancellation must precede decode."),
+            cancellation.Token).AsTask());
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         Assert.Same(cleanup, failure.Data["CachedVideoPoster.CleanupFailure"]);
         Assert.True(input.Disposed);
@@ -188,7 +206,7 @@ public sealed class CachedVideoPosterSourceTests
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var expected = new InvalidDataException("Expected decoder failure before cleanup.");
         var cleanup = new IOException("Expected secondary cleanup failure.");
-        var input = new VideoPosterHashTestStream([1, 2], seekable: false)
+        var input = new VideoPosterHashTestStream([1, 2], false)
         {
             DisposalFailure = cleanup,
             AfterDispose = cancelDuringDisposal ? cancellation.Cancel : null
@@ -197,7 +215,11 @@ public sealed class CachedVideoPosterSourceTests
         FileStream? snapshot = null;
 
         var failure = await Assert.ThrowsAsync<InvalidDataException>(() => Read(fixture, source,
-            (stream, _) => { snapshot = Assert.IsType<FileStream>(stream); return ValueTask.CompletedTask; },
+            (stream, _) =>
+            {
+                snapshot = Assert.IsType<FileStream>(stream);
+                return ValueTask.CompletedTask;
+            },
             (_, _, _) => FailDecoder(expected), cancellation.Token).AsTask());
 
         Assert.Same(expected, failure);
@@ -218,13 +240,17 @@ public sealed class CachedVideoPosterSourceTests
     {
         await using var fixture = new CachedVideoPosterFixture();
         var expected = new IOException("Expected cleanup-only failure.");
-        var input = new VideoPosterHashTestStream([1, 2], seekable: false) { DisposalFailure = expected };
+        var input = new VideoPosterHashTestStream([1, 2], false) { DisposalFailure = expected };
         await using var source = Source(input);
         FileStream? snapshot = null;
         var decoded = false;
 
         var failure = await Assert.ThrowsAsync<IOException>(() => Read(fixture, source,
-            (stream, _) => { snapshot = Assert.IsType<FileStream>(stream); return ValueTask.CompletedTask; },
+            (stream, _) =>
+            {
+                snapshot = Assert.IsType<FileStream>(stream);
+                return ValueTask.CompletedTask;
+            },
             (_, _, _) =>
             {
                 decoded = true;
@@ -241,7 +267,10 @@ public sealed class CachedVideoPosterSourceTests
         Assert.False(Directory.Exists(Path.GetDirectoryName(snapshot.Name)));
     }
 
-    /// <summary>Cancellation first raised by disposal prevents pixel publication and retains any cleanup failure as its inner error.</summary>
+    /// <summary>
+    ///     Cancellation first raised by disposal prevents pixel publication and retains any cleanup failure as its inner
+    ///     error.
+    /// </summary>
     /// <param name="cleanupFails">Whether the same disposal also fails after requesting cancellation.</param>
     [Theory]
     [InlineData(false)]
@@ -251,7 +280,7 @@ public sealed class CachedVideoPosterSourceTests
         await using var fixture = new CachedVideoPosterFixture();
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var cleanup = new IOException("Expected failure after disposal cancellation.");
-        var input = new VideoPosterHashTestStream([1, 2], seekable: false)
+        var input = new VideoPosterHashTestStream([1, 2], false)
         {
             AfterDispose = cancellation.Cancel,
             DisposalFailure = cleanupFails ? cleanup : null
@@ -261,7 +290,11 @@ public sealed class CachedVideoPosterSourceTests
         var decoded = false;
 
         var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Read(fixture, source,
-            (stream, _) => { snapshot = Assert.IsType<FileStream>(stream); return ValueTask.CompletedTask; },
+            (stream, _) =>
+            {
+                snapshot = Assert.IsType<FileStream>(stream);
+                return ValueTask.CompletedTask;
+            },
             (_, _, token) =>
             {
                 Assert.False(token.IsCancellationRequested);
@@ -296,7 +329,8 @@ public sealed class CachedVideoPosterSourceTests
             {
                 snapshotPath = Assert.IsType<FileStream>(stream).Name;
                 await cancellation.CancelAsync();
-            }, (_, _, _) => throw new InvalidOperationException("Canceled validation must prevent decode."), cancellation.Token).AsTask());
+            }, (_, _, _) => throw new InvalidOperationException("Canceled validation must prevent decode."),
+            cancellation.Token).AsTask());
         Assert.Equal(cancellation.Token, failure.CancellationToken);
         Assert.NotNull(snapshotPath);
         Assert.False(File.Exists(snapshotPath));
@@ -326,12 +360,16 @@ public sealed class CachedVideoPosterSourceTests
     public async Task DecoderFailureRetiresProtectedSnapshot()
     {
         await using var fixture = new CachedVideoPosterFixture();
-        var input = new VideoPosterHashTestStream([1], seekable: false);
+        var input = new VideoPosterHashTestStream([1], false);
         await using var source = Source(input);
         string? snapshotPath = null;
         var expected = new NotSupportedException("Expected synthetic decoder decline.");
         var failure = await Assert.ThrowsAsync<NotSupportedException>(() => Read(fixture, source,
-            (stream, _) => { snapshotPath = Assert.IsType<FileStream>(stream).Name; return ValueTask.CompletedTask; },
+            (stream, _) =>
+            {
+                snapshotPath = Assert.IsType<FileStream>(stream).Name;
+                return ValueTask.CompletedTask;
+            },
             (_, _, _) => throw expected, TestContext.Current.CancellationToken).AsTask());
         Assert.Same(expected, failure);
         Assert.NotNull(snapshotPath);
@@ -345,20 +383,33 @@ public sealed class CachedVideoPosterSourceTests
     /// <returns>No result; the supplied failure is always thrown.</returns>
     /// <exception cref="Exception">The supplied decoder failure.</exception>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static ValueTask<DecodedImage?> FailDecoder(Exception failure) => throw failure;
+    private static ValueTask<DecodedImage?> FailDecoder(Exception failure)
+    {
+        throw failure;
+    }
 
     /// <summary>Creates a single exact archive-shaped occurrence over one transferred stream.</summary>
-    /// <param name="input">The stream whose disposal the test observes.</param><returns>A caller-owned source.</returns>
-    private static CachedVideoPosterTestSource Source(Stream input) =>
-        new(new AssetReference("archive", "nested/item.media", "entry:00000001"), () => input);
+    /// <param name="input">The stream whose disposal the test observes.</param>
+    /// <returns>A caller-owned source.</returns>
+    private static CachedVideoPosterTestSource Source(Stream input)
+    {
+        return new CachedVideoPosterTestSource(new AssetReference("archive", "nested/item.media", "entry:00000001"),
+            () => input);
+    }
 
     /// <summary>Invokes the arbitrary-source overload with existing isolated cache ownership and versioned fixture policy.</summary>
-    /// <param name="fixture">Existing cache fixture.</param><param name="source">Caller-owned arbitrary source.</param>
-    /// <param name="validate">Borrowing format gate.</param><param name="decode">Borrowing decoder.</param>
-    /// <param name="token">Complete request lifetime.</param><returns>Owned pixels after cleanup.</returns>
+    /// <param name="fixture">Existing cache fixture.</param>
+    /// <param name="source">Caller-owned arbitrary source.</param>
+    /// <param name="validate">Borrowing format gate.</param>
+    /// <param name="decode">Borrowing decoder.</param>
+    /// <param name="token">Complete request lifetime.</param>
+    /// <returns>Owned pixels after cleanup.</returns>
     private static ValueTask<DecodedImage?> Read(CachedVideoPosterFixture fixture, CachedVideoPosterTestSource source,
         Func<Stream, CancellationToken, ValueTask> validate,
-        Func<Stream, int, CancellationToken, ValueTask<DecodedImage?>> decode, CancellationToken token) =>
-        CachedVideoPoster.ReadAsync((IAssetSource)source, source.Reference, "item.media", 8, fixture.Policy, fixture.Cache,
+        Func<Stream, int, CancellationToken, ValueTask<DecodedImage?>> decode, CancellationToken token)
+    {
+        return CachedVideoPoster.ReadAsync(source, source.Reference, "item.media", 8, fixture.Policy,
+            fixture.Cache,
             validate, decode, token);
+    }
 }

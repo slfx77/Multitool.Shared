@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Collections;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
@@ -66,7 +67,7 @@ public sealed class SceneQuaternionComponentConversionTests
             TestContext.Current.CancellationToken);
         Assert.Equal(SceneInterpolation.Step, result.Interpolation);
         Assert.Equal(new float[] { 17 }, result.Times);
-        Assert.InRange(Angle(new(2, -3, 4, -5), Component(result, 0)), 0, .0001);
+        Assert.InRange(Angle(new Quaternion(2, -3, 4, -5), Component(result, 0)), 0, .0001);
         Assert.True(result.Values[0] > 0 && result.Values[1] < 0 && result.Values[2] > 0 && result.Values[3] < 0);
     }
 
@@ -75,9 +76,12 @@ public sealed class SceneQuaternionComponentConversionTests
     public void AntipodalKeysAndSubsequentNegativeDotUseContinuousEquivalentSigns()
     {
         float[] times = [0, .25f, 1, 4];
-        var nearHalfTurn = Quaternion.CreateFromAxisAngle(Vector3.Normalize(new(1, 2, -3)), MathF.PI - .0001f);
-        float[] values = [0, 0, 0, 1, 0, 0, 0, -1,
-            nearHalfTurn.X, nearHalfTurn.Y, nearHalfTurn.Z, nearHalfTurn.W, 0, 0, 0, -1];
+        var nearHalfTurn = Quaternion.CreateFromAxisAngle(Vector3.Normalize(new Vector3(1, 2, -3)), MathF.PI - .0001f);
+        float[] values =
+        [
+            0, 0, 0, 1, 0, 0, 0, -1,
+            nearHalfTurn.X, nearHalfTurn.Y, nearHalfTurn.Z, nearHalfTurn.W, 0, 0, 0, -1
+        ];
         var result = SceneQuaternionComponentConversion.Lower(times, values, SceneInterpolation.Linear,
             TestContext.Current.CancellationToken);
         Assert.Equal(new float[] { 0, 0, 0, 1 }, result.Values[..4]);
@@ -137,7 +141,8 @@ public sealed class SceneQuaternionComponentConversionTests
             SceneInterpolation.Step, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() => SceneQuaternionComponentConversion.Lower([float.NaN], [0, 0, 0, 1],
             SceneInterpolation.Step, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => SceneQuaternionComponentConversion.Lower([1, 1], [0, 0, 0, 1, 0, 0, 0, 1],
+        Assert.Throws<ArgumentException>(() => SceneQuaternionComponentConversion.Lower([1, 1],
+            [0, 0, 0, 1, 0, 0, 0, 1],
             SceneInterpolation.Linear, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneQuaternionComponentConversion.Lower([0], [0, 0, 0, 1],
             SceneInterpolation.CubicSpline, TestContext.Current.CancellationToken));
@@ -154,6 +159,7 @@ public sealed class SceneQuaternionComponentConversionTests
             times[key] = key;
             values[key * 4 + (key % 2 == 0 ? 3 : 0)] = 1;
         }
+
         var error = Assert.Throws<NotSupportedException>(() => SceneQuaternionComponentConversion.Lower(times,
             values, SceneInterpolation.Linear, TestContext.Current.CancellationToken));
         Assert.Contains("65,536", error.Message, StringComparison.Ordinal);
@@ -188,25 +194,34 @@ public sealed class SceneQuaternionComponentConversionTests
                     SceneQuaternionComponentConversion.MaximumAngularErrorDegrees);
             }
         }
+
         Assert.InRange(Angle(Source(times, values, interpolation, times[0]), Component(result, 0)), 0, .0001);
-        Assert.InRange(Angle(Source(times, values, interpolation, times[^1]), Component(result, float.MaxValue)), 0, .0001);
+        Assert.InRange(Angle(Source(times, values, interpolation, times[^1]), Component(result, float.MaxValue)), 0,
+            .0001);
     }
 
     /// <summary>Calls the actual Core ordinary quaternion sampler, including its authored-amplitude Slerp behavior.</summary>
-    private static Quaternion Source(float[] times, float[] values, SceneInterpolation interpolation, float time) =>
-        ScenePoseChannel.SampleRotation(new(0, SceneTransformProperty.Rotation, times, values, interpolation), time,
+    private static Quaternion Source(float[] times, float[] values, SceneInterpolation interpolation, float time)
+    {
+        return ScenePoseChannel.SampleRotation(
+            new SceneTransformTrack(0, SceneTransformProperty.Rotation, times, values, interpolation),
+            time,
             TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Models a destination's four scalar Float32 curves followed by quaternion normalization.</summary>
-    private static Quaternion Component((float[] Times, float[] Values, SceneInterpolation Interpolation) result, float time)
+    private static Quaternion Component((float[] Times, float[] Values, SceneInterpolation Interpolation) result,
+        float time)
     {
         var upper = Array.FindIndex(result.Times, key => key > time);
         var lower = upper < 0 ? result.Times.Length - 1 : Math.Max(0, upper - 1);
         var offset = lower * 4;
-        var first = new Quaternion(result.Values[offset], result.Values[offset + 1], result.Values[offset + 2], result.Values[offset + 3]);
+        var first = new Quaternion(result.Values[offset], result.Values[offset + 1], result.Values[offset + 2],
+            result.Values[offset + 3]);
         if (upper <= 0 || result.Interpolation == SceneInterpolation.Step) return first;
         offset = upper * 4;
-        var last = new Quaternion(result.Values[offset], result.Values[offset + 1], result.Values[offset + 2], result.Values[offset + 3]);
+        var last = new Quaternion(result.Values[offset], result.Values[offset + 1], result.Values[offset + 2],
+            result.Values[offset + 3]);
         var amount = (time - result.Times[lower]) / (result.Times[upper] - result.Times[lower]);
         return first * (1 - amount) + last * amount;
     }
@@ -218,7 +233,12 @@ public sealed class SceneQuaternionComponentConversionTests
         double[] b = [last.X, last.Y, last.Z, last.W];
         var firstNorm = Math.Sqrt(a.Sum(value => value * value));
         var lastNorm = Math.Sqrt(b.Sum(value => value * value));
-        for (var component = 0; component < 4; component++) { a[component] /= firstNorm; b[component] /= lastNorm; }
+        for (var component = 0; component < 4; component++)
+        {
+            a[component] /= firstNorm;
+            b[component] /= lastNorm;
+        }
+
         var sign = a.Zip(b).Sum(pair => pair.First * pair.Second) < 0 ? -1 : 1;
         var difference = 0d;
         var sum = 0d;
@@ -227,6 +247,7 @@ public sealed class SceneQuaternionComponentConversionTests
             difference += Math.Pow(a[component] - sign * b[component], 2);
             sum += Math.Pow(a[component] + sign * b[component], 2);
         }
+
         return 4 * Math.Atan2(Math.Sqrt(difference), Math.Sqrt(sum)) * 180 / Math.PI;
     }
 
@@ -235,8 +256,10 @@ public sealed class SceneQuaternionComponentConversionTests
     {
         /// <summary>The number of observed accesses.</summary>
         internal int Reads { get; private set; }
+
         /// <inheritdoc />
         public int Count => values.Length;
+
         /// <inheritdoc />
         public float this[int index]
         {
@@ -246,9 +269,17 @@ public sealed class SceneQuaternionComponentConversionTests
                 return values[index];
             }
         }
+
         /// <inheritdoc />
-        public IEnumerator<float> GetEnumerator() => ((IEnumerable<float>)values).GetEnumerator();
+        public IEnumerator<float> GetEnumerator()
+        {
+            return ((IEnumerable<float>)values).GetEnumerator();
+        }
+
         /// <inheritdoc />
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
     }
 }

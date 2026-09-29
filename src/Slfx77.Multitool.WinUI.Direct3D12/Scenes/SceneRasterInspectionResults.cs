@@ -24,11 +24,14 @@ internal static class SceneRasterInspectionResults
     /// <exception cref="InvalidOperationException">The pose is unpublished or changes, or the result limit is exceeded.</exception>
     /// <exception cref="ArithmeticException">Rendered depth cannot recover finite forward world-space evidence.</exception>
     /// <exception cref="OperationCanceledException">Resolution is canceled; no partial result collection is published.</exception>
-    /// <remarks>Callers serialize sampling and source retirement. Version checks detect changes but are not locks.
-    /// Time is O(instances + candidates + hits log hits); auxiliary storage is O(candidates + hits).
-    /// Each candidate was rasterized independently, so no nearest global depth removes opaque objects behind it.
-    /// Recovered points describe raster coverage, including wire edges, rather than a second continuous CPU intersection.</remarks>
-    internal static IReadOnlyList<InspectionResult> Resolve(SceneTriangleInspectionProvider provider, ScenePoseWorkspace pose,
+    /// <remarks>
+    ///     Callers serialize sampling and source retirement. Version checks detect changes but are not locks.
+    ///     Time is O(instances + candidates + hits log hits); auxiliary storage is O(candidates + hits).
+    ///     Each candidate was rasterized independently, so no nearest global depth removes opaque objects behind it.
+    ///     Recovered points describe raster coverage, including wire edges, rather than a second continuous CPU intersection.
+    /// </remarks>
+    internal static IReadOnlyList<InspectionResult> Resolve(SceneTriangleInspectionProvider provider,
+        ScenePoseWorkspace pose,
         IReadOnlyList<SceneInspectionCandidate> candidates, IReadOnlyList<SceneInspectionPixel> pixels,
         CameraFrame camera, SceneInspectionLocation location, int maximumResults, CancellationToken cancellationToken)
     {
@@ -40,9 +43,11 @@ internal static class SceneRasterInspectionResults
         ArgumentOutOfRangeException.ThrowIfNegative(maximumResults);
         cancellationToken.ThrowIfCancellationRequested();
         if (candidates.Count != pixels.Count)
-            throw new ArgumentException("Raster candidates and pixel results must have identical counts.", nameof(pixels));
+            throw new ArgumentException("Raster candidates and pixel results must have identical counts.",
+                nameof(pixels));
         if (!ReferenceEquals(provider.Document, pose.Document) || provider.SceneIndex != pose.SceneIndex)
-            throw new ArgumentException("Raster results require the exact provider document and selected scene.", nameof(pose));
+            throw new ArgumentException("Raster results require the exact provider document and selected scene.",
+                nameof(pose));
         if (!pose.HasPose) throw new InvalidOperationException("Raster results require a complete published pose.");
         var version = pose.Version;
         ValidateLayout(provider, pose, cancellationToken);
@@ -62,8 +67,10 @@ internal static class SceneRasterInspectionResults
                 BitConverter.SingleToUInt32Bits(original.Depth), 0);
             if (pixel.InstancePlusOne == 0) continue;
             var instanceIndex = (long)pixel.InstancePlusOne - 1;
-            if (instanceIndex < candidate.FirstInstance || instanceIndex >= (long)candidate.FirstInstance + candidate.InstanceCount)
-                throw new InvalidDataException("The raster instance identity is outside its candidate's original range.");
+            if (instanceIndex < candidate.FirstInstance ||
+                instanceIndex >= (long)candidate.FirstInstance + candidate.InstanceCount)
+                throw new InvalidDataException(
+                    "The raster instance identity is outside its candidate's original range.");
             var instance = pose.Instances[(int)instanceIndex];
             var primitive = provider.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
             var triangleIndex = (long)pixel.TrianglePlusOne - 1;
@@ -71,34 +78,42 @@ internal static class SceneRasterInspectionResults
                 throw new InvalidDataException("The raster triangle identity is outside its original primitive.");
             var point = camera.Unproject(location.Center, pixel.Depth);
             var distance = ((double)point.X - ray.Origin.X) * ray.Direction.X +
-                ((double)point.Y - ray.Origin.Y) * ray.Direction.Y +
-                ((double)point.Z - ray.Origin.Z) * ray.Direction.Z;
+                           ((double)point.Y - ray.Origin.Y) * ray.Direction.Y +
+                           ((double)point.Z - ray.Origin.Z) * ray.Direction.Z;
             if (!double.IsFinite(distance) || distance < 0)
                 throw new ArithmeticException("The raster position has no finite nonnegative ray distance.");
             if (results.Count == maximumResults)
-                throw new InvalidOperationException("Raster inspection result budget exceeded; results are not truncated.");
+                throw new InvalidOperationException(
+                    "Raster inspection result budget exceeded; results are not truncated.");
             if (results.Count == results.Capacity)
                 results.Capacity = (int)Math.Min(maximumResults, Math.Max(4L, 2L * results.Capacity));
             results.Add((new InspectionResult(new InspectionTarget(provider.Domain, candidate.TargetIndex),
-                InspectionHitKind.RasterizedTriangle, distance, point, instance.PrimitiveIndex, (int)triangleIndex),
+                    InspectionHitKind.RasterizedTriangle, distance, point, instance.PrimitiveIndex, (int)triangleIndex),
                 candidate.EnclosesOrigin));
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         results.Sort(CompareResults);
         cancellationToken.ThrowIfCancellationRequested();
-        if (pose.Version != version) throw new InvalidOperationException("The pose changed during raster result resolution.");
+        if (pose.Version != version)
+            throw new InvalidOperationException("The pose changed during raster result resolution.");
         var owned = new InspectionResult[results.Count];
         for (var index = 0; index < owned.Length; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             owned[index] = results[index].Result;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
-        if (pose.Version != version) throw new InvalidOperationException("The pose changed before raster result publication.");
+        if (pose.Version != version)
+            throw new InvalidOperationException("The pose changed before raster result publication.");
         return Array.AsReadOnly(owned);
     }
 
-    /// <summary>Checks the provider's complete node order and every original primitive tuple without borrowing position buffers.</summary>
+    /// <summary>
+    ///     Checks the provider's complete node order and every original primitive tuple without borrowing position
+    ///     buffers.
+    /// </summary>
     /// <param name="provider">The exact source occurrence mapping.</param>
     /// <param name="pose">The selected complete instance layout.</param>
     /// <param name="cancellationToken">Cancellation checked for every original instance.</param>
@@ -111,19 +126,23 @@ internal static class SceneRasterInspectionResults
             cancellationToken.ThrowIfCancellationRequested();
             var node = provider.Document.Nodes[nodeIndex];
             if (node.MeshIndex is not { } meshIndex)
-                throw new ArgumentException("The raster provider target is not an original mesh node.", nameof(provider));
+                throw new ArgumentException("The raster provider target is not an original mesh node.",
+                    nameof(provider));
             var count = provider.Document.Meshes[meshIndex].Primitives.Count;
             for (var primitive = 0; primitive < count; primitive++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (next >= pose.Instances.Count ||
                     pose.Instances[next] != new ScenePoseInstance(nodeIndex, meshIndex, primitive, node.SkinIndex))
-                    throw new ArgumentException("The raster pose's original instance layout differs from the provider.", nameof(pose));
+                    throw new ArgumentException("The raster pose's original instance layout differs from the provider.",
+                        nameof(pose));
                 next++;
             }
         }
+
         if (next != pose.Instances.Count)
-            throw new ArgumentException("The raster pose includes instances outside the provider mapping.", nameof(pose));
+            throw new ArgumentException("The raster pose includes instances outside the provider mapping.",
+                nameof(pose));
     }
 
     /// <summary>Checks one exact complete node range and rejects repeated target declarations before accepting even a miss.</summary>
@@ -136,16 +155,20 @@ internal static class SceneRasterInspectionResults
     {
         if ((uint)candidate.TargetIndex >= (uint)provider.NodeIndices.Count ||
             provider.NodeIndices[candidate.TargetIndex] != candidate.NodeIndex || !targets.Add(candidate.TargetIndex))
-            throw new ArgumentException("A raster candidate has a foreign or duplicate original target.", nameof(candidate));
+            throw new ArgumentException("A raster candidate has a foreign or duplicate original target.",
+                nameof(candidate));
         if (candidate.FirstInstance < 0 || candidate.InstanceCount <= 0 ||
             (long)candidate.FirstInstance + candidate.InstanceCount > pose.Instances.Count)
-            throw new ArgumentException("A raster candidate has an invalid original instance range.", nameof(candidate));
+            throw new ArgumentException("A raster candidate has an invalid original instance range.",
+                nameof(candidate));
         var end = candidate.FirstInstance + candidate.InstanceCount;
         if (pose.Instances[candidate.FirstInstance].NodeIndex != candidate.NodeIndex ||
             pose.Instances[end - 1].NodeIndex != candidate.NodeIndex ||
-            (candidate.FirstInstance > 0 && pose.Instances[candidate.FirstInstance - 1].NodeIndex == candidate.NodeIndex) ||
+            (candidate.FirstInstance > 0 &&
+             pose.Instances[candidate.FirstInstance - 1].NodeIndex == candidate.NodeIndex) ||
             (end < pose.Instances.Count && pose.Instances[end].NodeIndex == candidate.NodeIndex))
-            throw new ArgumentException("A raster candidate does not cover its complete original node range.", nameof(candidate));
+            throw new ArgumentException("A raster candidate does not cover its complete original node range.",
+                nameof(candidate));
     }
 
     /// <summary>Preserves external-hit preference and stable source ordering without excluding farther opaque placements.</summary>
@@ -158,6 +181,8 @@ internal static class SceneRasterInspectionResults
         var enclosing = left.EnclosesOrigin.CompareTo(right.EnclosesOrigin);
         if (enclosing != 0) return enclosing;
         var distance = left.Result.Distance!.Value.CompareTo(right.Result.Distance!.Value);
-        return distance != 0 ? distance : left.Result.Target.OccurrenceIndex.CompareTo(right.Result.Target.OccurrenceIndex);
+        return distance != 0
+            ? distance
+            : left.Result.Target.OccurrenceIndex.CompareTo(right.Result.Target.OccurrenceIndex);
     }
 }

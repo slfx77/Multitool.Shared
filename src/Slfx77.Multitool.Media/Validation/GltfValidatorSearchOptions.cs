@@ -2,16 +2,17 @@ namespace Slfx77.Multitool.Media.Validation;
 
 /// <summary>Immutable settings for one Khronos glTF Validator search.</summary>
 /// <remarks>
-/// The search stops at the first hit: the explicit path, else the first nonblank environment variable; the
-/// per-user payload for this runtime identifier; the legacy candidates; then PATH. An invalid override or payload
-/// ends the search instead of falling through. <see cref="ReadEnvironment" />, <see cref="PathVariable" /> and
-/// <see cref="CacheRootOverride" /> replace process-wide state and exist for tests and hosts that isolate it.
+///     The search stops at the first hit: the explicit path, else the first nonblank environment variable; the
+///     per-user payload for this runtime identifier; the legacy candidates; then PATH. An invalid override or payload
+///     ends the search instead of falling through. <see cref="ReadEnvironment" />, <see cref="PathVariable" /> and
+///     <see cref="CacheRootOverride" /> replace process-wide state and exist for tests and hosts that isolate it.
 /// </remarks>
 public sealed class GltfValidatorSearchOptions
 {
     /// <summary>Environment variable names read in order; the first nonblank value is the override.</summary>
     /// <remarks>Defaults to <see cref="KhronosGltfValidator.DefaultEnvironmentVariable" /> alone.</remarks>
-    public IReadOnlyList<string> EnvironmentVariables { get; init; } = [KhronosGltfValidator.DefaultEnvironmentVariable];
+    public IReadOnlyList<string> EnvironmentVariables { get; init; } =
+        [KhronosGltfValidator.DefaultEnvironmentVariable];
 
     /// <summary>A caller-selected executable that, when nonblank, replaces every environment variable.</summary>
     public string? ExplicitPath { get; init; }
@@ -22,8 +23,10 @@ public sealed class GltfValidatorSearchOptions
     /// <summary>Whether PATH is searched for gltf_validator.exe (Windows) or gltf_validator (elsewhere).</summary>
     public bool SearchPath { get; init; } = true;
 
-    /// <summary>Whether a probed candidate must report the pinned version; otherwise it is accepted with
-    /// <see cref="GltfValidatorLocation.MatchesPin" /> false.</summary>
+    /// <summary>
+    ///     Whether a probed candidate must report the pinned version; otherwise it is accepted with
+    ///     <see cref="GltfValidatorLocation.MatchesPin" /> false.
+    /// </summary>
     public bool RequirePinnedVersion { get; init; } = true;
 
     /// <summary>The cancellation deadline for each candidate's version probe.</summary>

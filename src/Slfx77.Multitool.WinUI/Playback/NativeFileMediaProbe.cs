@@ -13,12 +13,16 @@ public static class NativeFileMediaProbe
     /// <exception cref="InvalidDataException">Windows rejects the source or reports inconsistent media metadata.</exception>
     /// <exception cref="TimeoutException">Opening does not finish within the native operation's 20-second deadline.</exception>
     /// <exception cref="OperationCanceledException">The caller cancels; its original token is preserved.</exception>
-    /// <remarks>No codec support is inferred from the filename. This reports tracks resolved by the installed Windows
-    /// media stack, not a complete inventory of unsupported container tracks. The caller owns any snapshot or source lease.</remarks>
+    /// <remarks>
+    ///     No codec support is inferred from the filename. This reports tracks resolved by the installed Windows
+    ///     media stack, not a complete inventory of unsupported container tracks. The caller owns any snapshot or source
+    ///     lease.
+    /// </remarks>
     public static async Task<MediaFileMetadata> ReadAsync(string borrowedImmutablePath,
         CancellationToken cancellationToken = default)
     {
-        var result = await NativeFileMediaOperation.ReadAsync(borrowedImmutablePath, null, cancellationToken).ConfigureAwait(false);
+        var result = await NativeFileMediaOperation.ReadAsync(borrowedImmutablePath, null, cancellationToken)
+            .ConfigureAwait(false);
         return result.Metadata;
     }
 }

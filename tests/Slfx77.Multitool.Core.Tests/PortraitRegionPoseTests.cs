@@ -48,6 +48,7 @@ public sealed class PortraitRegionPoseTests
             Assert.InRange(projected.Y, -1, 1);
             Assert.InRange(projected.Z, 0, 1);
         }
+
         AssertFullDepth(frame, fullBounds);
     }
 
@@ -56,16 +57,17 @@ public sealed class PortraitRegionPoseTests
     public void OrientedRegionRetainsItsSnapshotAfterSubsequentPosePublications()
     {
         var evaluator = new ScenePoseEvaluator(DiagonalScene(false));
-        var pose = evaluator.CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
-        evaluator.EvaluateRest(pose, cancellationToken: TestContext.Current.CancellationToken);
+        var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
+        evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
         var anchor = new Vector3(3, 7, -2);
-        var region = PortraitRegion.FromPose(pose, anchor, [0], Vector3.UnitZ, Vector3.UnitY, TestContext.Current.CancellationToken);
+        var region = PortraitRegion.FromPose(pose, anchor, [0], Vector3.UnitZ, Vector3.UnitY,
+            TestContext.Current.CancellationToken);
         var fullBounds = new Bounds3(new Vector3(-100), new Vector3(100));
         var before = PortraitFraming.Create(fullBounds, Vector3.UnitZ, Vector3.UnitY, 1, .01, region);
         var minimum = region.HeadAndShouldersBounds.Minimum;
         var maximum = region.HeadAndShouldersBounds.Maximum;
-        evaluator.EvaluateClip(pose, 0, .5f, cancellationToken: TestContext.Current.CancellationToken);
-        evaluator.EvaluateClip(pose, 0, 1, cancellationToken: TestContext.Current.CancellationToken);
+        evaluator.EvaluateClip(pose, 0, .5f, TestContext.Current.CancellationToken);
+        evaluator.EvaluateClip(pose, 0, 1, TestContext.Current.CancellationToken);
 
         var after = PortraitFraming.Create(fullBounds, Vector3.UnitZ, Vector3.UnitY, 1, .01, region);
         var moved = PortraitRegion.FromPose(pose, anchor + new Vector3(40, 0, 0), [0],
@@ -87,13 +89,19 @@ public sealed class PortraitRegionPoseTests
         var target = new SceneMorphTarget("same", [Vector3.UnitX, Vector3.UnitX, Vector3.UnitX, new Vector3(1000)]);
         var mesh = new SceneMesh("same", [new ScenePrimitive("same", vertices, [0, 2, 1], morphTargets: [target])]);
         var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [1])],
-            [new SceneNode("same", new SceneTrs(Vector3.UnitX, Quaternion.Identity, Vector3.One), meshIndex: 0),
-             new SceneNode("same", Matrix4x4.CreateScale(2, 3, 1), [0])], [mesh],
-            animations: [new SceneAnimation("same", [new SceneMorphTrack(0, 1, [0, 1], [0, 1])],
-                transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [1, 0, 0, 5, 0, 0])])]);
+            [
+                new SceneNode("same", new SceneTrs(Vector3.UnitX, Quaternion.Identity, Vector3.One), meshIndex: 0),
+                new SceneNode("same", Matrix4x4.CreateScale(2, 3, 1), [0])
+            ], [mesh],
+            animations:
+            [
+                new SceneAnimation("same", [new SceneMorphTrack(0, 1, [0, 1], [0, 1])],
+                    transformTracks:
+                    [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [1, 0, 0, 5, 0, 0])])
+            ]);
         var evaluator = new ScenePoseEvaluator(source);
-        var pose = evaluator.CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
-        evaluator.EvaluateClip(pose, 0, .5f, cancellationToken: TestContext.Current.CancellationToken);
+        var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
+        evaluator.EvaluateClip(pose, 0, .5f, TestContext.Current.CancellationToken);
         var anchor = new Vector3(7.25f, 2, .5f);
 
         var region = PortraitRegion.FromPose(pose, anchor, [0], TestContext.Current.CancellationToken);
@@ -102,7 +110,7 @@ public sealed class PortraitRegionPoseTests
         Near(new Vector3(7, 0, 0), region.HeadAndShouldersBounds.Minimum);
         Near(new Vector3(9, 3, 0), region.HeadAndShouldersBounds.Maximum);
         Assert.True(pose.GetWorldPositions(0).Span[3].X > 1000);
-        evaluator.EvaluateRest(pose, cancellationToken: TestContext.Current.CancellationToken);
+        evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
         Near(new Vector3(7, 0, 0), region.HeadAndShouldersBounds.Minimum);
         Near(new Vector3(9, 3, 0), region.HeadAndShouldersBounds.Maximum);
     }
@@ -126,12 +134,15 @@ public sealed class PortraitRegionPoseTests
         var influences = new SceneSkinInfluences(count,
             selectedInfluences.JointIndices.Concat(otherInfluences.JointIndices),
             selectedInfluences.Weights.Concat(otherInfluences.Weights));
-        var vertices = Vertices().Concat(Vertices().Select(vertex => vertex with { Position = vertex.Position + new Vector3(1000) }));
-        var mesh = new SceneMesh("same", [new ScenePrimitive("same", vertices, [0, 1, 2, 3, 4, 5], skinInfluences: influences)]);
+        var vertices = Vertices()
+            .Concat(Vertices().Select(vertex => vertex with { Position = vertex.Position + new Vector3(1000) }));
+        var mesh = new SceneMesh("same",
+            [new ScenePrimitive("same", vertices, [0, 1, 2, 3, 4, 5], skinInfluences: influences)]);
         var nodes = joints.Select(index => new SceneNode("same", Matrix4x4.CreateTranslation(index, 0, 0))).ToList();
         nodes.Add(new SceneNode("same", Matrix4x4.Identity, joints));
         nodes.Add(new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0));
-        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [count, count + 1])], nodes, [mesh],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [count, count + 1])], nodes,
+            [mesh],
             skins: [new SceneSkin("same", joints, Enumerable.Repeat(Matrix4x4.Identity, count), count)]);
         var pose = RestPose(source);
 
@@ -149,14 +160,19 @@ public sealed class PortraitRegionPoseTests
     public void DuplicateNamesAndSharedMeshRetainDistinctInstancePalettes()
     {
         var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [2, 3, 4])],
-            [new SceneNode("same", Matrix4x4.CreateTranslation(10, 0, 0)),
-             new SceneNode("same", Matrix4x4.CreateTranslation(100, 0, 0)),
-             new SceneNode("same", Matrix4x4.Identity, [0, 1]),
-             new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0),
-             new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 1)],
+            [
+                new SceneNode("same", Matrix4x4.CreateTranslation(10, 0, 0)),
+                new SceneNode("same", Matrix4x4.CreateTranslation(100, 0, 0)),
+                new SceneNode("same", Matrix4x4.Identity, [0, 1]),
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0),
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 1)
+            ],
             [Triangle(Influences([0], [1]))],
-            skins: [new SceneSkin("same", [0], [Matrix4x4.Identity], 0),
-                new SceneSkin("same", [1], [Matrix4x4.CreateTranslation(-50, 0, 0)], 1)]);
+            skins:
+            [
+                new SceneSkin("same", [0], [Matrix4x4.Identity], 0),
+                new SceneSkin("same", [1], [Matrix4x4.CreateTranslation(-50, 0, 0)], 1)
+            ]);
         var pose = RestPose(source);
 
         var first = PortraitRegion.FromPose(pose, Vector3.Zero, [0], TestContext.Current.CancellationToken);
@@ -169,7 +185,8 @@ public sealed class PortraitRegionPoseTests
         Near(new Vector3(51, 1, 0), second.HeadAndShouldersBounds.Maximum);
         Near(new Vector3(10, 0, 0), both.HeadAndShouldersBounds.Minimum);
         Near(new Vector3(51, 1, 0), both.HeadAndShouldersBounds.Maximum);
-        Assert.Throws<InvalidDataException>(() => PortraitRegion.FromPose(pose, Vector3.Zero, [3], TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            PortraitRegion.FromPose(pose, Vector3.Zero, [3], TestContext.Current.CancellationToken));
     }
 
     /// <summary>Rigid mesh nodes require explicit inclusion; selecting an ancestor does not infer descendant anatomy.</summary>
@@ -177,8 +194,10 @@ public sealed class PortraitRegionPoseTests
     public void RigidNodesAreExplicitAndRepeatedSelectionsDoNotEnlargeBounds()
     {
         var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [0])],
-            [new SceneNode("same", Matrix4x4.CreateTranslation(10, 0, 0), [1], meshIndex: 0),
-             new SceneNode("same", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0)], [Triangle()]);
+        [
+            new SceneNode("same", Matrix4x4.CreateTranslation(10, 0, 0), [1], 0),
+            new SceneNode("same", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0)
+        ], [Triangle()]);
         var pose = RestPose(source);
 
         var parent = PortraitRegion.FromPose(pose, Vector3.Zero, [0, 0], TestContext.Current.CancellationToken);
@@ -198,11 +217,14 @@ public sealed class PortraitRegionPoseTests
     public void NodesWithoutGeometryAreRejected()
     {
         var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [0, 1])],
-            [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
-             new SceneNode("same", Matrix4x4.CreateTranslation(10, 20, 30))], [Triangle()]);
+        [
+            new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
+            new SceneNode("same", Matrix4x4.CreateTranslation(10, 20, 30))
+        ], [Triangle()]);
         var pose = RestPose(source);
 
-        Assert.Throws<InvalidDataException>(() => PortraitRegion.FromPose(pose, Vector3.Zero, [1], TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            PortraitRegion.FromPose(pose, Vector3.Zero, [1], TestContext.Current.CancellationToken));
     }
 
     /// <summary>Every requested node is validated before returning bounds, including nodes after valid geometry.</summary>
@@ -225,18 +247,22 @@ public sealed class PortraitRegionPoseTests
     {
         var pose = RestPose(Single());
 
-        Assert.Throws<ArgumentNullException>(() => PortraitRegion.FromPose(null!, Vector3.Zero, [0], TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentNullException>(() => PortraitRegion.FromPose(pose, Vector3.Zero, null!, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => PortraitRegion.FromPose(pose, Vector3.Zero, [], TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentNullException>(() =>
+            PortraitRegion.FromPose(null!, Vector3.Zero, [0], TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentNullException>(() =>
+            PortraitRegion.FromPose(pose, Vector3.Zero, null!, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            PortraitRegion.FromPose(pose, Vector3.Zero, [], TestContext.Current.CancellationToken));
     }
 
     /// <summary>Allocation without a successful evaluation cannot supply a partially initialized portrait region.</summary>
     [Fact]
     public void UnpublishedPoseIsRejectedWithoutPublishing()
     {
-        var pose = new ScenePoseEvaluator(Single()).CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
+        var pose = new ScenePoseEvaluator(Single()).CreateWorkspace(0, TestContext.Current.CancellationToken);
 
-        Assert.Throws<InvalidOperationException>(() => PortraitRegion.FromPose(pose, Vector3.Zero, [0], TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidOperationException>(() =>
+            PortraitRegion.FromPose(pose, Vector3.Zero, [0], TestContext.Current.CancellationToken));
 
         Assert.False(pose.HasPose);
         Assert.Equal(0, pose.Version);
@@ -248,12 +274,15 @@ public sealed class PortraitRegionPoseTests
     public void PreCancellationLeavesPublishedWorkspaceUnchanged()
     {
         var target = new SceneMorphTarget("same", [Vector3.UnitY, Vector3.UnitY, Vector3.UnitY]);
-        var source = Single([new SceneAnimation("same", [new SceneMorphTrack(0, 1, [0, 1], [0, 1])],
-            transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 4, 0, 0])])],
+        var source = Single([
+                new SceneAnimation("same", [new SceneMorphTrack(0, 1, [0, 1], [0, 1])],
+                    transformTracks:
+                    [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 4, 0, 0])])
+            ],
             Triangle(targets: [target]));
         var evaluator = new ScenePoseEvaluator(source);
-        var pose = evaluator.CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
-        evaluator.EvaluateClip(pose, 0, .5f, cancellationToken: TestContext.Current.CancellationToken);
+        var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
+        evaluator.EvaluateClip(pose, 0, .5f, TestContext.Current.CancellationToken);
         var positions = pose.GetWorldPositions(0);
         var expectedPositions = positions.ToArray();
         var local = pose.LocalMatrices.ToArray();
@@ -264,7 +293,8 @@ public sealed class PortraitRegionPoseTests
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
 
-        var error = Assert.Throws<OperationCanceledException>(() => PortraitRegion.FromPose(pose, Vector3.Zero, [0], canceled.Token));
+        var error = Assert.Throws<OperationCanceledException>(() =>
+            PortraitRegion.FromPose(pose, Vector3.Zero, [0], canceled.Token));
         Assert.Throws<OperationCanceledException>(() => PortraitRegion.FromPose(pose, Vector3.Zero,
             [0], Vector3.UnitZ, Vector3.UnitY, canceled.Token));
 
@@ -278,7 +308,7 @@ public sealed class PortraitRegionPoseTests
         Assert.Equal(local, pose.LocalMatrices.ToArray());
         Assert.Equal(world, pose.WorldMatrices.ToArray());
         Assert.Equal(weights, pose.GetMorphWeights(0).ToArray());
-        evaluator.EvaluateRest(pose, cancellationToken: TestContext.Current.CancellationToken);
+        evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
         Assert.Equal(version + 1, pose.Version);
         Assert.Equal(Vector3.UnitX, pose.GetWorldPositions(0).Span[1]);
     }
@@ -289,8 +319,8 @@ public sealed class PortraitRegionPoseTests
     private static ScenePoseWorkspace RestPose(ModelDocument source)
     {
         var evaluator = new ScenePoseEvaluator(source);
-        var pose = evaluator.CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
-        evaluator.EvaluateRest(pose, cancellationToken: TestContext.Current.CancellationToken);
+        var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
+        evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
         return pose;
     }
 
@@ -307,8 +337,10 @@ public sealed class PortraitRegionPoseTests
         var vertices = components.Select(value => new SceneVertex(
             RotateAxes(anchor + right * value.X + up * value.Y + forward * value.Z, rotated),
             Vector3.UnitZ, Vector4.One, Vector2.Zero));
-        return Single([new SceneAnimation("same", [], transformTracks:
-            [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 40, 0, 0])])],
+        return Single([
+                new SceneAnimation("same", [], transformTracks:
+                    [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 40, 0, 0])])
+            ],
             new SceneMesh("same", [new ScenePrimitive("same", vertices, [0, 1, 2, 0, 2, 3])]));
     }
 
@@ -331,5 +363,8 @@ public sealed class PortraitRegionPoseTests
     /// <param name="value">Vector expressed in the original game axes.</param>
     /// <param name="rotated">Whether to apply the permutation.</param>
     /// <returns>The original or consistently rotated vector.</returns>
-    private static Vector3 RotateAxes(Vector3 value, bool rotated) => rotated ? new Vector3(value.Z, value.X, value.Y) : value;
+    private static Vector3 RotateAxes(Vector3 value, bool rotated)
+    {
+        return rotated ? new Vector3(value.Z, value.X, value.Y) : value;
+    }
 }

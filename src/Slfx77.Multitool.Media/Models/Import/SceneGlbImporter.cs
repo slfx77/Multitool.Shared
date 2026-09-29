@@ -1,5 +1,7 @@
 using System.Text.Json;
 using SharpGLTF.Schema2;
+using SharpGLTF.Validation;
+using SixLabors.ImageSharp;
 using Slfx77.Multitool.Core.IO;
 using Slfx77.Multitool.Core.Models;
 
@@ -9,8 +11,10 @@ namespace Slfx77.Multitool.Media.Models.Import;
 public static class SceneGlbImporter
 {
     /// <summary>Copies admitted source data into the existing normalized scene contracts.</summary>
-    /// <param name="bytes">The complete self-contained GLB. Keep these bytes unchanged and their memory owner alive
-    /// for this synchronous call; the caller may change or release them after it returns.</param>
+    /// <param name="bytes">
+    ///     The complete self-contained GLB. Keep these bytes unchanged and their memory owner alive
+    ///     for this synchronous call; the caller may change or release them after it returns.
+    /// </param>
     /// <param name="name">The caller's document label, independent of source index identity.</param>
     /// <param name="sourceIdentity">Optional exact source identity, never inferred from node names.</param>
     /// <param name="limits">Optional bounded import limits; null selects the documented defaults.</param>
@@ -19,31 +23,40 @@ public static class SceneGlbImporter
     /// <exception cref="InvalidDataException">Input is malformed or exceeds its admitted budget.</exception>
     /// <exception cref="NotSupportedException">An authored feature cannot be represented faithfully.</exception>
     /// <exception cref="OperationCanceledException">Import was canceled before a document was returned.</exception>
-    /// <remarks>The input is borrowed without a whole-file copy; the returned scene retains no input memory or stream.
-    /// PNG payloads are retained; embedded JPEG and supported DDS mip pixels become owned PNGs. External files and
-    /// network resources are never read. Unknown extensions and unsupported topology are explicit failures.
-    /// Admitted KHR_mesh_quantization samples expand to their declared float values while node, skin and texture
-    /// transforms remain separate; morph directions retain their delta magnitudes rather than being normalized.
-    /// SharpGLTF's synchronous schema validation is bounded by the admitted source/accessor sizes and is
-    /// followed by cancellation checks; it does not expose an interruptible validation callback.</remarks>
+    /// <remarks>
+    ///     The input is borrowed without a whole-file copy; the returned scene retains no input memory or stream.
+    ///     PNG payloads are retained; embedded JPEG and supported DDS mip pixels become owned PNGs. External files and
+    ///     network resources are never read. Unknown extensions and unsupported topology are explicit failures.
+    ///     Admitted KHR_mesh_quantization samples expand to their declared float values while node, skin and texture
+    ///     transforms remain separate; morph directions retain their delta magnitudes rather than being normalized.
+    ///     SharpGLTF's synchronous schema validation is bounded by the admitted source/accessor sizes and is
+    ///     followed by cancellation checks; it does not expose an interruptible validation callback.
+    /// </remarks>
     public static ModelDocument Read(ReadOnlyMemory<byte> bytes, string name, string? sourceIdentity = null,
         SceneGlbImportLimits? limits = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(name);
-        limits ??= new SceneGlbImportLimits(); limits.Validate();
+        limits ??= new SceneGlbImportLimits();
+        limits.Validate();
         cancellationToken.ThrowIfCancellationRequested();
-        if (bytes.Length > limits.MaximumInputBytes) throw new InvalidDataException("GLB input exceeds its byte limit.");
-        try { return ReadCore(bytes, name, sourceIdentity, limits, cancellationToken); }
+        if (bytes.Length > limits.MaximumInputBytes)
+            throw new InvalidDataException("GLB input exceeds its byte limit.");
+        try
+        {
+            return ReadCore(bytes, name, sourceIdentity, limits, cancellationToken);
+        }
         catch (Exception error) when (error is JsonException or FormatException or OverflowException or
-            ArgumentException or InvalidOperationException or IndexOutOfRangeException or KeyNotFoundException or
-            SharpGLTF.Validation.ModelException or SixLabors.ImageSharp.UnknownImageFormatException or
-            SixLabors.ImageSharp.InvalidImageContentException)
+                                          ArgumentException or InvalidOperationException or IndexOutOfRangeException
+                                          or KeyNotFoundException or
+                                          ModelException or UnknownImageFormatException or
+                                          InvalidImageContentException)
         {
             throw new InvalidDataException("Invalid GLB scene: " + error.Message, error);
         }
         catch (NotImplementedException error)
         {
-            throw new NotSupportedException("The patched glTF reader does not implement this accessor representation.", error);
+            throw new NotSupportedException("The patched glTF reader does not implement this accessor representation.",
+                error);
         }
     }
 
@@ -55,8 +68,9 @@ public static class SceneGlbImporter
         var jsonBytes = GlbSourceAdmission.JsonChunk(source, limits);
         using var json = JsonDocument.Parse(jsonBytes, new JsonDocumentOptions { MaxDepth = 64 });
         GlbSourceAdmission.Validate(json.RootElement, limits, cancellationToken);
-        var context = ReadContext.Create(static _ => throw new NotSupportedException("External GLB resource access is disabled."));
-        context.Validation = SharpGLTF.Validation.ValidationMode.Strict;
+        var context = ReadContext.Create(static _ =>
+            throw new NotSupportedException("External GLB resource access is disabled."));
+        context.Validation = ValidationMode.Strict;
         using var stream = new BorrowedMemoryReadStream(source);
         var model = context.ReadBinarySchema2(stream);
         cancellationToken.ThrowIfCancellationRequested();
@@ -75,12 +89,15 @@ public static class SceneGlbImporter
         {
             read.Check();
             scenes.Add(new SceneDefinition(GlbJson.Name(scene, ""),
-                GlbJson.Array(scene, "nodes").Select(static node => node.GetInt32()), GlbJson.Metadata(scene, scenes.Count, read)));
+                GlbJson.Array(scene, "nodes").Select(static node => node.GetInt32()),
+                GlbJson.Metadata(scene, scenes.Count, read)));
         }
+
         var animations = GlbNativeAnimationReader.Read(read, GlbAnimationReader.Read(read));
         nodes = GlbNativeNodeReader.Apply(read, nodes, animations);
         var document = new ModelDocument("glTF2", name, scenes, nodes, meshes, materials, images, samplers, animations,
-            GlbJson.Int(read.Root, "scene", 0), identity, "{\"glTF\":" + read.Root.GetRawText() + "}", skins, cameras: cameras);
+            GlbJson.Int(read.Root, "scene", 0), identity, "{\"glTF\":" + read.Root.GetRawText() + "}", skins,
+            cameras: cameras);
         SceneValidation.ValidatePose(document, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return document;

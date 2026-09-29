@@ -4,8 +4,14 @@ namespace Slfx77.Multitool.Media.Processes;
 public sealed class StreamingMediaProcessOptions
 {
     /// <summary>Creates immutable process completion and active-read policies.</summary>
-    /// <param name="completionGrace">Grace after consumer-observed stdout EOF, or after parent exit during an active read; null selects thirty seconds.</param>
-    /// <param name="readTimeout">Optional deadline for one outstanding stdout read. Null allows slow decoding until cancellation; no timer runs between reads.</param>
+    /// <param name="completionGrace">
+    ///     Grace after consumer-observed stdout EOF, or after parent exit during an active read;
+    ///     null selects thirty seconds.
+    /// </param>
+    /// <param name="readTimeout">
+    ///     Optional deadline for one outstanding stdout read. Null allows slow decoding until
+    ///     cancellation; no timer runs between reads.
+    /// </param>
     /// <param name="diagnosticName">A nonblank diagnostic label of at most 128 UTF-16 characters.</param>
     /// <exception cref="ArgumentException">The diagnostic label is invalid.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A deadline is nonpositive or exceeds the supported timer range.</exception>

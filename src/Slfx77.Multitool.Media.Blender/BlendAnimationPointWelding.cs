@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Blender;
@@ -11,14 +12,21 @@ internal static class BlendAnimationPointWelding
 
     /// <summary>Requires position, morph-position and complete ordered influence correspondence at each shared point.</summary>
     /// <param name="primitive">A structurally validated primitive with explicit skin influences.</param>
-    /// <param name="influences">The lanes compared at each shared point: the lanes the package writes
-    /// (<see cref="BlendSkinLaneLowering"/>), or the source lanes of a primitive the admission refuses.</param>
+    /// <param name="influences">
+    ///     The lanes compared at each shared point: the lanes the package writes
+    ///     (<see cref="BlendSkinLaneLowering" />), or the source lanes of a primitive the admission refuses.
+    /// </param>
     /// <param name="token">Cancels sorting and group traversal without publishing a partial qualification.</param>
-    /// <remarks>Distinct point identities are never merged by position. Sparse and unused source point IDs do not
-    /// determine allocation size. Normal, UV, color and tangent seams remain per corner; source arrays are unchanged.
-    /// The only welded copies whose written lanes differ from their source lanes are the ones the lowering chose and
-    /// measured; every other disagreement refuses exactly as before.</remarks>
-    /// <exception cref="NotSupportedException">Scratch exceeds its bound or one source point would acquire competing deformation.</exception>
+    /// <remarks>
+    ///     Distinct point identities are never merged by position. Sparse and unused source point IDs do not
+    ///     determine allocation size. Normal, UV, color and tangent seams remain per corner; source arrays are unchanged.
+    ///     The only welded copies whose written lanes differ from their source lanes are the ones the lowering chose and
+    ///     measured; every other disagreement refuses exactly as before.
+    /// </remarks>
+    /// <exception cref="NotSupportedException">
+    ///     Scratch exceeds its bound or one source point would acquire competing
+    ///     deformation.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Qualification was canceled.</exception>
     internal static void Validate(ScenePrimitive primitive, SceneSkinInfluences influences, CancellationToken token)
     {
@@ -40,6 +48,7 @@ internal static class BlendAnimationPointWelding
                 representative = vertex;
                 continue;
             }
+
             if (primitive.Vertices[vertex].Position != primitive.Vertices[representative].Position)
                 throw Conflict(point, representative, vertex, "positions");
             foreach (var morph in primitive.MorphTargets)
@@ -49,6 +58,7 @@ internal static class BlendAnimationPointWelding
                 if (positions[vertex] != positions[representative])
                     throw Conflict(point, representative, vertex, "morph positions");
             }
+
             var lanes = influences.InfluencesPerVertex;
             var offset = vertex * lanes;
             var first = representative * lanes;
@@ -75,6 +85,7 @@ internal static class BlendAnimationPointWelding
             if ((vertex & 4095) == 0) token.ThrowIfCancellationRequested();
             current[vertex] = vertex;
         }
+
         Span<int> counts = stackalloc int[256];
         for (var shift = 0; shift < 32; shift += 8)
         {
@@ -84,6 +95,7 @@ internal static class BlendAnimationPointWelding
                 if ((index & 4095) == 0) token.ThrowIfCancellationRequested();
                 counts[(points[current[index]] >> shift) & 255]++;
             }
+
             var offset = 0;
             for (var bucket = 0; bucket < counts.Length; bucket++)
             {
@@ -91,14 +103,17 @@ internal static class BlendAnimationPointWelding
                 counts[bucket] = offset;
                 offset += size;
             }
+
             for (var index = 0; index < current.Length; index++)
             {
                 if ((index & 4095) == 0) token.ThrowIfCancellationRequested();
                 var vertex = current[index];
                 next[counts[(points[vertex] >> shift) & 255]++] = vertex;
             }
+
             (current, next) = (next, current);
         }
+
         return current;
     }
 
@@ -108,6 +123,9 @@ internal static class BlendAnimationPointWelding
     /// <param name="vertex">The conflicting primitive vertex.</param>
     /// <param name="data">The incompatible deformation channel.</param>
     /// <returns>A refusal identifying the source correspondence that cannot be welded.</returns>
-    private static NotSupportedException Conflict(int point, int first, int vertex, string data) =>
-        new(FormattableString.Invariant($"Animated Blender point {point}: vertices {first} and {vertex} must agree on {data}; source deformation is not averaged."));
+    private static NotSupportedException Conflict(int point, int first, int vertex, string data)
+    {
+        return new NotSupportedException(FormattableString.Invariant(
+            $"Animated Blender point {point}: vertices {first} and {vertex} must agree on {data}; source deformation is not averaged."));
+    }
 }

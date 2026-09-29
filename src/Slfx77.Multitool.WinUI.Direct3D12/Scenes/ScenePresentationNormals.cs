@@ -4,21 +4,26 @@ using Slfx77.Multitool.Media.Models;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Retains bounded camera-dependent normal buffers for the renderer's two alternating pose identities.</summary>
-/// <remarks>The renderer serializes calls and owns these buffers; borrowed source normal publications remain unchanged.
-/// The budget reserves both pose identities up front, including each workspace's transactional banks.</remarks>
+/// <remarks>
+///     The renderer serializes calls and owns these buffers; borrowed source normal publications remain unchanged.
+///     The budget reserves both pose identities up front, including each workspace's transactional banks.
+/// </remarks>
 internal sealed class ScenePresentationNormals
 {
     private readonly SceneNormalEvaluator _evaluator;
-    private readonly long _workspaceBudget;
-    private readonly ScenePoseWorkspace _firstPose;
     private readonly SceneNormalWorkspace _firstNormals;
-    private ScenePoseWorkspace? _secondPose;
+    private readonly ScenePoseWorkspace _firstPose;
+    private readonly long _workspaceBudget;
     private SceneNormalWorkspace? _secondNormals;
+    private ScenePoseWorkspace? _secondPose;
 
     /// <summary>Allocates one camera-dependent workspace and reserves equal capacity for an alternate sample pair.</summary>
     /// <param name="pose">The initial exact pose identity.</param>
     /// <param name="minimumReciprocalCondition">The caller's existing normal policy, retained unchanged.</param>
-    /// <param name="maximumBytes">Total numeric payload budget for both owned workspaces, excluding borrowed inputs and headers.</param>
+    /// <param name="maximumBytes">
+    ///     Total numeric payload budget for both owned workspaces, excluding borrowed inputs and
+    ///     headers.
+    /// </param>
     internal ScenePresentationNormals(ScenePoseWorkspace pose, double minimumReciprocalCondition,
         long maximumBytes = SceneNormalEvaluator.DefaultMaxBufferBytes)
     {
@@ -44,11 +49,13 @@ internal sealed class ScenePresentationNormals
         else
         {
             if (_secondPose is not null)
-                throw new InvalidOperationException("Presented normals require the renderer's two fixed pose identities.");
+                throw new InvalidOperationException(
+                    "Presented normals require the renderer's two fixed pose identities.");
             normals = _evaluator.CreateWorkspace(pose, _workspaceBudget, cancellationToken);
             _secondPose = pose;
             _secondNormals = normals;
         }
+
         _evaluator.EvaluatePresentation(pose, normals, presentation, cancellationToken);
         return normals;
     }

@@ -5,9 +5,9 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Requests cancellation during a predictable source-key read.</summary>
 internal sealed class SceneKeyOrderTestTimes : IReadOnlyList<float>
 {
-    private readonly IReadOnlyList<float> _times;
-    private readonly CancellationTokenSource _cancellation;
     private readonly int _cancelIndex;
+    private readonly CancellationTokenSource _cancellation;
+    private readonly IReadOnlyList<float> _times;
 
     /// <summary>Wraps source times with a deterministic cancellation point.</summary>
     /// <param name="times">The source times to expose unchanged.</param>
@@ -44,5 +44,8 @@ internal sealed class SceneKeyOrderTestTimes : IReadOnlyList<float>
     }
 
     /// <inheritdoc />
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
 }

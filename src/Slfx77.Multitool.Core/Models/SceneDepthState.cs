@@ -1,8 +1,10 @@
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains independent depth-test, depth-write, comparison and bias declarations.</summary>
-/// <remarks>Disabled tests do not erase the other fields. Comparison uses incoming depth on the left and
-/// stored depth on the right. Coordinate reversal and bias conversion require explicit backend handling.</remarks>
+/// <remarks>
+///     Disabled tests do not erase the other fields. Comparison uses incoming depth on the left and
+///     stored depth on the right. Coordinate reversal and bias conversion require explicit backend handling.
+/// </remarks>
 public sealed class SceneDepthState
 {
     /// <summary>Creates immutable depth state without imposing a graphics API's defaults.</summary>
@@ -27,12 +29,16 @@ public sealed class SceneDepthState
 
     /// <summary>Whether the comparison is enabled.</summary>
     public bool Test { get; }
+
     /// <summary>The retained write request, including when depth testing is disabled.</summary>
     public bool Write { get; }
+
     /// <summary>The comparison between incoming and stored depth in the declared depth domain.</summary>
     public SceneCompareFunction Compare { get; }
+
     /// <summary>The exact constant bias; a backend must admit or explicitly convert its units.</summary>
     public double ConstantBias { get; }
+
     /// <summary>The exact slope bias; a backend must admit or explicitly convert its units.</summary>
     public double SlopeBias { get; }
 }

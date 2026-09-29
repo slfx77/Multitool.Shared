@@ -7,6 +7,9 @@ namespace Slfx77.Multitool.Media.Models.Import;
 /// <summary>Preserves standard glTF color spaces, texture identities and explicit material parameters.</summary>
 internal static class GlbMaterialReader
 {
+    /// <summary>Supplies a stable empty object for optional material subobjects.</summary>
+    private static JsonElement EmptyObject { get; } = CreateEmpty();
+
     /// <summary>Copies every authored sampler and appends one explicit binding for absent glTF samplers.</summary>
     internal static IReadOnlyList<SceneSampler> ReadSamplers(GlbImportContext context)
     {
@@ -14,9 +17,11 @@ internal static class GlbMaterialReader
         foreach (var sampler in GlbJson.Array(context.Root, "samplers"))
         {
             context.Check();
-            result.Add(new SceneSampler(Wrap(GlbJson.Int(sampler, "wrapS", 10497)), Wrap(GlbJson.Int(sampler, "wrapT", 10497)),
+            result.Add(new SceneSampler(Wrap(GlbJson.Int(sampler, "wrapS", 10497)),
+                Wrap(GlbJson.Int(sampler, "wrapT", 10497)),
                 MinFilter(sampler), MagFilter(sampler)));
         }
+
         result.Add(new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat));
         return result;
     }
@@ -30,14 +35,21 @@ internal static class GlbMaterialReader
         {
             context.Check();
             var pbr = material.TryGetProperty("pbrMetallicRoughness", out var authored) ? authored : EmptyObject;
-            var extensions = material.TryGetProperty("extensions", out var extensionObject) ? extensionObject : EmptyObject;
+            var extensions = material.TryGetProperty("extensions", out var extensionObject)
+                ? extensionObject
+                : EmptyObject;
             var unlit = extensions.TryGetProperty("KHR_materials_unlit", out _);
             var specular = extensions.TryGetProperty("KHR_materials_specular", out var spec) ? spec : EmptyObject;
-            var emissive = extensions.TryGetProperty("KHR_materials_emissive_strength", out var emission) ? emission : EmptyObject;
-            var transmission = extensions.TryGetProperty(GlbMaterialTransmissionReader.ExtensionName, out var transmitted)
-                ? transmitted : EmptyObject;
+            var emissive = extensions.TryGetProperty("KHR_materials_emissive_strength", out var emission)
+                ? emission
+                : EmptyObject;
+            var transmission =
+                extensions.TryGetProperty(GlbMaterialTransmissionReader.ExtensionName, out var transmitted)
+                    ? transmitted
+                    : EmptyObject;
             var alpha = material.TryGetProperty("alphaMode", out var mode) ? mode.GetString() : "OPAQUE";
-            var value = new SceneMaterial(GlbJson.Name(material, ""), GlbJson.Vector4(pbr, "baseColorFactor", Vector4.One),
+            var value = new SceneMaterial(GlbJson.Name(material, ""),
+                GlbJson.Vector4(pbr, "baseColorFactor", Vector4.One),
                 Binding(pbr, "baseColorTexture", context, defaultSampler), alpha switch
                 {
                     "OPAQUE" => SceneAlphaMode.Opaque, "MASK" => SceneAlphaMode.Mask, "BLEND" => SceneAlphaMode.Blend,
@@ -64,21 +76,22 @@ internal static class GlbMaterialReader
                 EmissiveFactor = GlbJson.Vector3(material, "emissiveFactor", Vector3.Zero),
                 EmissiveStrength = GlbJson.Float(emissive, "emissiveStrength", 1)
             };
-            if (unlit && (value.HasLightingMaps || value.EmissiveFactor != Vector3.Zero || value.SpecularColorFactor != Vector3.One))
-                throw new NotSupportedException("Unlit glTF materials with authored lighting channels cannot be retained by SceneMaterial yet.");
+            if (unlit && (value.HasLightingMaps || value.EmissiveFactor != Vector3.Zero ||
+                          value.SpecularColorFactor != Vector3.One))
+                throw new NotSupportedException(
+                    "Unlit glTF materials with authored lighting channels cannot be retained by SceneMaterial yet.");
             value = GlbNativePresentationReader.ReadMaterial(material, value, context);
             result.Add(textureAnimationMaterials.Contains(result.Count)
-                ? GlbAnimatedMaterialReader.RetainLayers(value, context) : value);
+                ? GlbAnimatedMaterialReader.RetainLayers(value, context)
+                : value);
         }
+
         // glTF's implicit material is lit white with metallic=1 and roughness=1; Core's absent binding
         // has a different rendering default, so unbound primitives receive this explicit surface.
         result.Add(new SceneMaterial("", Vector4.One, unlit: false)
-        { LightingModel = SceneLightingModel.MetallicRoughness, MetallicFactor = 1, RoughnessFactor = 1 });
+            { LightingModel = SceneLightingModel.MetallicRoughness, MetallicFactor = 1, RoughnessFactor = 1 });
         return result;
     }
-
-    /// <summary>Supplies a stable empty object for optional material subobjects.</summary>
-    private static JsonElement EmptyObject { get; } = CreateEmpty();
 
     /// <summary>Owns the empty element while returning its parser's rented buffers immediately.</summary>
     private static JsonElement CreateEmpty()
@@ -88,7 +101,8 @@ internal static class GlbMaterialReader
     }
 
     /// <summary>Resolves an exact texture occurrence to its image and sampler, accepting only represented UV behavior.</summary>
-    private static SceneTextureBinding? Binding(JsonElement owner, string name, GlbImportContext context, int defaultSampler)
+    private static SceneTextureBinding? Binding(JsonElement owner, string name, GlbImportContext context,
+        int defaultSampler)
     {
         if (!owner.TryGetProperty(name, out var binding)) return null;
         var coordinates = GlbJson.Int(binding, "texCoord", 0);
@@ -96,11 +110,12 @@ internal static class GlbMaterialReader
         var textureIndex = binding.GetProperty("index").GetInt32();
         var texture = GlbJson.At(context.Root, "textures", textureIndex);
         var usesDds = texture.TryGetProperty("extensions", out var extensions) &&
-            extensions.TryGetProperty("MSFT_texture_dds", out _);
+                      extensions.TryGetProperty("MSFT_texture_dds", out _);
         var image = usesDds
             ? extensions.GetProperty("MSFT_texture_dds").GetProperty("source").GetInt32()
             : texture.GetProperty("source").GetInt32();
-        if ((uint)image >= (uint)context.Model.LogicalImages.Count) throw new InvalidDataException("Invalid glTF texture image index.");
+        if ((uint)image >= (uint)context.Model.LogicalImages.Count)
+            throw new InvalidDataException("Invalid glTF texture image index.");
         if (usesDds && !context.Model.LogicalImages[image].Content.IsDds)
             throw new InvalidDataException("MSFT_texture_dds must reference a DDS image.");
         return new SceneTextureBinding(image, GlbJson.Int(texture, "sampler", defaultSampler))
@@ -109,14 +124,20 @@ internal static class GlbMaterialReader
 
     /// <summary>Reads one optional normal or occlusion texture multiplier.</summary>
     private static float TextureFactor(JsonElement owner, string texture, string name, float fallback)
-        => owner.TryGetProperty(texture, out var value) ? GlbJson.Float(value, name, fallback) : fallback;
+    {
+        return owner.TryGetProperty(texture, out var value) ? GlbJson.Float(value, name, fallback) : fallback;
+    }
 
     /// <summary>Preserves each glTF wrap mode without silently clamping or repeating.</summary>
-    private static SceneTextureWrap Wrap(int value) => value switch
+    private static SceneTextureWrap Wrap(int value)
     {
-        10497 => SceneTextureWrap.Repeat, 33071 => SceneTextureWrap.ClampToEdge, 33648 => SceneTextureWrap.MirroredRepeat,
-        _ => throw new InvalidDataException("Unknown glTF texture wrapping mode.")
-    };
+        return value switch
+        {
+            10497 => SceneTextureWrap.Repeat, 33071 => SceneTextureWrap.ClampToEdge,
+            33648 => SceneTextureWrap.MirroredRepeat,
+            _ => throw new InvalidDataException("Unknown glTF texture wrapping mode.")
+        };
+    }
 
     /// <summary>Preserves each minification policy, including independent texel and mip-level interpolation.</summary>
     private static SceneTextureFilter MinFilter(JsonElement sampler)

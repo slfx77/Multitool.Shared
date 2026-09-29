@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -49,7 +50,7 @@ public sealed class BlendTypedBillboardClassificationTests
     {
         SceneBillboard[] unsupported =
         [
-            new(null, null, null, Vector3.Zero, Vector3.Zero, rawMode: 67),
+            new(null, null, null, Vector3.Zero, Vector3.Zero, 67),
             new(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
                 front: new Vector3(1, 0, 1), up: Vector3.UnitY, roll: SceneBillboardRoll.Camera),
             new(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
@@ -75,7 +76,7 @@ public sealed class BlendTypedBillboardClassificationTests
     {
         var source = new SceneBillboard(SceneBillboardAim.CameraPosition, null, true, Vector3.Zero, Vector3.Zero,
             null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.CameraSwung, null,
-            reflection: -Vector3.UnitY, planeFallbackCosine: .25, unfacedDistanceSquared: .5);
+            -Vector3.UnitY, .25, .5);
         Assert.Equal(BlendTypedBillboardKind.PositionCameraSwung, BlendBillboardConstraints.ExtendedKind(source));
         Assert.False(BlendBillboardConstraints.ReplacesRotation(new SceneNode("node", Matrix4x4.Identity)
             { Billboard = source }, Matrix4x4.Identity));
@@ -86,9 +87,10 @@ public sealed class BlendTypedBillboardClassificationTests
     public async Task UnsupportedExtendedDeclarationKeepsVersionFive()
     {
         var source = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
-            null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.Camera, null, reflection: new Vector3(1, 1, 0));
+            null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.Camera, null, new Vector3(1, 1, 0));
         var document = Document(source);
-        var plan = BlendAdmission.Plan(document, BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(),
+        var plan = BlendAdmission.Plan(document, BlendTestDocuments.UnlocatedEnvironment(),
+            BlendTestDocuments.Options(),
             TestContext.Current.CancellationToken);
         Assert.Equal(BlendReasonCodes.BillboardUnresolved,
             Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "billboard").ReasonCode);
@@ -120,9 +122,13 @@ public sealed class BlendTypedBillboardClassificationTests
             null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.Camera, null,
             facingProvenance: SceneValueProvenance.ReverseEngineered, facingEvidence: facing,
             scheduleProvenance: SceneValueProvenance.ReverseEngineered, scheduleEvidence: schedule);
-        var document = Document(source, [new SceneAnimation("move", [], transformTracks:
-            [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0])], durationSeconds: 1)]);
-        var plan = BlendAdmission.Plan(document, BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(),
+        var document = Document(source, [
+            new SceneAnimation("move", [], transformTracks:
+                [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0])],
+                durationSeconds: 1)
+        ]);
+        var plan = BlendAdmission.Plan(document, BlendTestDocuments.UnlocatedEnvironment(),
+            BlendTestDocuments.Options(),
             TestContext.Current.CancellationToken);
         var order = Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "presentation/animation-order");
         Assert.Contains(schedule, order.Description, StringComparison.Ordinal);
@@ -134,29 +140,50 @@ public sealed class BlendTypedBillboardClassificationTests
     }
 
     /// <summary>Creates one declaration for every implemented kind, without unrelated thresholds or source assumptions.</summary>
-    /// <param name="kind">The case's literal expected construction.</param><returns>The corresponding valid declaration.</returns>
+    /// <param name="kind">The case's literal expected construction.</param>
+    /// <returns>The corresponding valid declaration.</returns>
     private static SceneBillboard Declaration(string kind)
     {
-        if (kind == "NodeLocked") return new(SceneBillboardAim.CameraPosition, -Vector3.UnitY, false,
-            Vector3.Zero, Vector3.Zero, null, Vector3.UnitZ, null, null, SceneBillboardAxisFrame.Node);
-        if (kind == "DocumentLocked") return new(SceneBillboardAim.CameraPosition, new Vector3(1, 2, 3), true,
-            Vector3.Zero, Vector3.Zero, null, Vector3.UnitZ, -Vector3.UnitY, null, SceneBillboardAxisFrame.Document);
+        if (kind == "NodeLocked")
+            return new SceneBillboard(SceneBillboardAim.CameraPosition, -Vector3.UnitY, false,
+                Vector3.Zero, Vector3.Zero, null, Vector3.UnitZ, null, null, SceneBillboardAxisFrame.Node);
+        if (kind == "DocumentLocked")
+            return new SceneBillboard(SceneBillboardAim.CameraPosition, new Vector3(1, 2, 3), true,
+                Vector3.Zero, Vector3.Zero, null, Vector3.UnitZ, -Vector3.UnitY, null,
+                SceneBillboardAxisFrame.Document);
         var plane = kind.StartsWith("Plane", StringComparison.Ordinal);
         var minimumArc = kind.EndsWith("MinimumArc", StringComparison.Ordinal);
-        var roll = minimumArc ? (SceneBillboardRoll?)null : kind.EndsWith("NodeUp", StringComparison.Ordinal)
-            ? SceneBillboardRoll.NodeUp : kind.EndsWith("FixedUp", StringComparison.Ordinal)
-            ? SceneBillboardRoll.FixedUp : plane ? SceneBillboardRoll.Camera : SceneBillboardRoll.CameraSwung;
-        return new(plane ? SceneBillboardAim.CameraPlane : SceneBillboardAim.CameraPosition, null, !minimumArc,
-            Vector3.Zero, Vector3.Zero, front: -3 * Vector3.UnitX, up: minimumArc ? null : 2 * Vector3.UnitZ, roll: roll);
+        var roll = minimumArc
+            ? (SceneBillboardRoll?)null
+            : kind.EndsWith("NodeUp", StringComparison.Ordinal)
+                ? SceneBillboardRoll.NodeUp
+                : kind.EndsWith("FixedUp", StringComparison.Ordinal)
+                    ? SceneBillboardRoll.FixedUp
+                    : plane
+                        ? SceneBillboardRoll.Camera
+                        : SceneBillboardRoll.CameraSwung;
+        return new SceneBillboard(plane ? SceneBillboardAim.CameraPlane : SceneBillboardAim.CameraPosition, null,
+            !minimumArc,
+            Vector3.Zero, Vector3.Zero, front: -3 * Vector3.UnitX, up: minimumArc ? null : 2 * Vector3.UnitZ,
+            roll: roll);
     }
 
     /// <summary>Builds a portable triangle fixture with optional animation and either typed or legacy presentation.</summary>
     /// <param name="billboard">The typed rule; null selects the legacy camera-plane presentation.</param>
-    /// <param name="animations">Optional source clips.</param><returns>A structurally complete document.</returns>
-    private static ModelDocument Document(SceneBillboard? billboard, SceneAnimation[]? animations = null) =>
-        new("fixture", "typed billboards", [new SceneDefinition("scene", [0])],
-            [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0,
-                presentation: billboard is null ? new(billboard: SceneBillboardMode.CameraPlane) : null) { Billboard = billboard }],
+    /// <param name="animations">Optional source clips.</param>
+    /// <returns>A structurally complete document.</returns>
+    private static ModelDocument Document(SceneBillboard? billboard, SceneAnimation[]? animations = null)
+    {
+        return new ModelDocument("fixture", "typed billboards", [new SceneDefinition("scene", [0])],
+            [
+                new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0,
+                        presentation: billboard is null
+                            ? new SceneNodePresentation(billboard: SceneBillboardMode.CameraPlane)
+                            : null)
+                    { Billboard = billboard }
+            ],
             [new SceneMesh("mesh", [new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), [0, 1, 2])])],
-            animations: animations, units: new(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp);
+            animations: animations, units: new SceneUnits(1, SceneValueProvenance.Authored),
+            sourceBasis: BlendTestScenes.YUp);
+    }
 }

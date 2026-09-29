@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
 
@@ -33,21 +34,24 @@ internal static class GlbCameraReader
                 var lens = new ScenePerspectiveCamera(Number(perspectiveJson, "yfov"), Number(perspectiveJson, "znear"),
                     OptionalNumber(perspectiveJson, "zfar"), OptionalNumber(perspectiveJson, "aspectRatio"),
                     GlbJson.Metadata(perspectiveJson, index, context));
-                result.Add(new SceneCamera(name, perspective: lens, extrasJson: extras));
+                result.Add(new SceneCamera(name, lens, extrasJson: extras));
             }
             else
             {
-                var lens = new SceneOrthographicCamera(Number(orthographicJson, "xmag"), Number(orthographicJson, "ymag"),
+                var lens = new SceneOrthographicCamera(Number(orthographicJson, "xmag"),
+                    Number(orthographicJson, "ymag"),
                     Number(orthographicJson, "znear"), Number(orthographicJson, "zfar"),
                     GlbJson.Metadata(orthographicJson, index, context));
                 result.Add(new SceneCamera(name, orthographic: lens, extrasJson: extras));
             }
         }
+
         return result;
     }
 
     /// <summary>Reads a required finite double without replacing unusual but legal source lens values.</summary>
-    /// <param name="owner">The exact source lens object.</param><param name="name">The required numeric member.</param>
+    /// <param name="owner">The exact source lens object.</param>
+    /// <param name="name">The required numeric member.</param>
     /// <returns>The original finite double value.</returns>
     /// <exception cref="InvalidDataException">The field is not a finite representable number.</exception>
     private static double Number(JsonElement owner, string name)
@@ -59,8 +63,11 @@ internal static class GlbCameraReader
     }
 
     /// <summary>Preserves absence of viewport-dependent aspect or infinite perspective far plane.</summary>
-    /// <param name="owner">The exact source lens object.</param><param name="name">The optional numeric member.</param>
+    /// <param name="owner">The exact source lens object.</param>
+    /// <param name="name">The optional numeric member.</param>
     /// <returns>The finite authored value or null when the member is absent.</returns>
     private static double? OptionalNumber(JsonElement owner, string name)
-        => owner.TryGetProperty(name, out _) ? Number(owner, name) : null;
+    {
+        return owner.TryGetProperty(name, out _) ? Number(owner, name) : null;
+    }
 }

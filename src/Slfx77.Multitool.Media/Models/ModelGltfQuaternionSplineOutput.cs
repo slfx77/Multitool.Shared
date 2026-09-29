@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 
 namespace Slfx77.Multitool.Media.Models;
@@ -19,14 +20,18 @@ internal sealed class ModelGltfQuaternionSplineOutput(float[]? times, float[]? v
         if (Count >= ModelGltfQuaternionSpline.MaximumKeys)
             throw new NotSupportedException("Quaternion spline conversion exceeds 1,048,576 output keys.");
         if (Count > 0 && !(time > LastTime))
-            throw new NotSupportedException("Quaternion spline boundaries collapse to a nonincreasing Float32 key time.");
+            throw new NotSupportedException(
+                "Quaternion spline boundaries collapse to a nonincreasing Float32 key time.");
         if (times is not null && values is not null)
         {
             times[Count] = time;
             var offset = Count * 4;
-            values[offset] = value.X; values[offset + 1] = value.Y;
-            values[offset + 2] = value.Z; values[offset + 3] = value.W;
+            values[offset] = value.X;
+            values[offset + 1] = value.Y;
+            values[offset + 2] = value.Z;
+            values[offset + 3] = value.W;
         }
+
         Count++;
         LastTime = time;
         LastValue = value;

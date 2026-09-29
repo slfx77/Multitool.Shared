@@ -1,8 +1,10 @@
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains typed source raster and shader state independently of a portable material summary.</summary>
-/// <remarks>Null fields are undeclared, not inferred engine defaults. A writer must explicitly admit or lower
-/// this state; its presence alone never claims an existing renderer can reproduce the source.</remarks>
+/// <remarks>
+///     Null fields are undeclared, not inferred engine defaults. A writer must explicitly admit or lower
+///     this state; its presence alone never claims an existing renderer can reproduce the source.
+/// </remarks>
 public sealed class SceneRenderState
 {
     /// <summary>Retains independent immutable source states without reducing blending and alpha testing to one mode.</summary>
@@ -22,30 +24,46 @@ public sealed class SceneRenderState
         SceneVertexColorUse? vertexColorUse = null, SceneViewAngleOpacity? viewAngleOpacity = null)
     {
         if (cull is { } mode && !Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(cull));
-        if (frontFace is { } winding && !Enum.IsDefined(winding)) throw new ArgumentOutOfRangeException(nameof(frontFace));
+        if (frontFace is { } winding && !Enum.IsDefined(winding))
+            throw new ArgumentOutOfRangeException(nameof(frontFace));
         if (cull is SceneCullMode.Front or SceneCullMode.Back && frontFace is null)
-            throw new ArgumentException("Orientation-specific culling requires an explicit front-face winding.", nameof(frontFace));
-        Blend = blend; AlphaTest = alphaTest; Depth = depth; Stencil = stencil;
-        Cull = cull; FrontFace = frontFace; DrawOrder = drawOrder;
-        VertexColorUse = vertexColorUse; ViewAngleOpacity = viewAngleOpacity;
+            throw new ArgumentException("Orientation-specific culling requires an explicit front-face winding.",
+                nameof(frontFace));
+        Blend = blend;
+        AlphaTest = alphaTest;
+        Depth = depth;
+        Stencil = stencil;
+        Cull = cull;
+        FrontFace = frontFace;
+        DrawOrder = drawOrder;
+        VertexColorUse = vertexColorUse;
+        ViewAngleOpacity = viewAngleOpacity;
     }
 
     /// <summary>Separate source RGB/alpha equations, or no declaration.</summary>
     public SceneBlendState? Blend { get; }
+
     /// <summary>The independent alpha test, or no declaration.</summary>
     public SceneAlphaTest? AlphaTest { get; }
+
     /// <summary>The source depth behavior, or no declaration.</summary>
     public SceneDepthState? Depth { get; }
+
     /// <summary>The source stencil and orientation behavior, or no declaration.</summary>
     public SceneStencilState? Stencil { get; }
+
     /// <summary>The explicitly culled faces, or no declaration.</summary>
     public SceneCullMode? Cull { get; }
+
     /// <summary>The source front-face winding, before any coordinate lowering.</summary>
     public SceneFaceWinding? FrontFace { get; }
+
     /// <summary>Authored relative ordering, or no declaration.</summary>
     public SceneDrawOrder? DrawOrder { get; }
+
     /// <summary>Source vertex-color interpretation, or no declaration.</summary>
     public SceneVertexColorUse? VertexColorUse { get; }
+
     /// <summary>Source view-angle opacity interpretation, or no declaration.</summary>
     public SceneViewAngleOpacity? ViewAngleOpacity { get; }
 }

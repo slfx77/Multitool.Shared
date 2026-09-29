@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using SharpGLTF.Schema2;
 using Slfx77.Multitool.Core.Models;
@@ -14,6 +15,18 @@ public sealed class ModelGlbTangentTests : IDisposable
     private static readonly SceneElementRef Target = new(SceneElementKind.Primitive, 0, 0);
     private readonly string _directory = Directory.CreateTempSubdirectory("mt-model-glb-tangent-").FullName;
 
+    /// <summary>Removes only this test's unique directory after validating its temporary-root boundary.</summary>
+    public void Dispose()
+    {
+        var resolved = Path.GetFullPath(_directory);
+        var root = Path.GetFullPath(Path.GetTempPath())
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
+            !Path.GetFileName(resolved).StartsWith("mt-model-glb-tangent-", StringComparison.Ordinal))
+            throw new InvalidOperationException("Refusing to remove a directory outside this test's ownership.");
+        Directory.Delete(resolved, true);
+    }
+
     /// <summary>Half-precision directions export with a measured angular bound and unchanged handedness and vertex identity.</summary>
     /// <param name="handedness">Either exact authored orientation sign.</param>
     [Theory]
@@ -22,7 +35,8 @@ public sealed class ModelGlbTangentTests : IDisposable
     public async Task HalfPrecisionDirectionsNormalizeWithoutChangingOtherChannels(float handedness)
     {
         var halfDirection = new Vector4((float)(Half).6f, (float)(Half).8f, 0, handedness);
-        Assert.True(MathF.Abs(new Vector3(halfDirection.X, halfDirection.Y, halfDirection.Z).LengthSquared() - 1) > .0001f);
+        Assert.True(MathF.Abs(new Vector3(halfDirection.X, halfDirection.Y, halfDirection.Z).LengthSquared() - 1) >
+                    .0001f);
         Vector4[] tangents = [halfDirection, new(-0f, 1, 0, -handedness), new(1, 0, 0, handedness)];
         var source = Primitive(tangents);
         var token = TestContext.Current.CancellationToken;
@@ -53,14 +67,18 @@ public sealed class ModelGlbTangentTests : IDisposable
             Assert.InRange(new Vector3(value.X, value.Y, value.Z).LengthSquared(), .999999f, 1.000001f);
             Assert.Equal(tangents[index].W, value.W);
         }
+
         Assert.True(exported[0].X > 0 && exported[0].Y > 0);
         Assert.Equal(0f, exported[0].Z);
         Assert.Equal(tangents[1], exported[1]);
         Assert.Equal(BitConverter.SingleToInt32Bits(-0f), BitConverter.SingleToInt32Bits(exported[1].X));
         Assert.Equal(tangents[2], exported[2]);
-        Assert.Equal(source.Vertices.Select(vertex => vertex.Position), output.GetVertexAccessor("POSITION").AsVector3Array());
-        Assert.Equal(source.Vertices.Select(vertex => vertex.Normal), output.GetVertexAccessor("NORMAL").AsVector3Array());
-        Assert.Equal(source.Vertices.Select(vertex => vertex.TexCoord), output.GetVertexAccessor("TEXCOORD_0").AsVector2Array());
+        Assert.Equal(source.Vertices.Select(vertex => vertex.Position),
+            output.GetVertexAccessor("POSITION").AsVector3Array());
+        Assert.Equal(source.Vertices.Select(vertex => vertex.Normal),
+            output.GetVertexAccessor("NORMAL").AsVector3Array());
+        Assert.Equal(source.Vertices.Select(vertex => vertex.TexCoord),
+            output.GetVertexAccessor("TEXCOORD_0").AsVector2Array());
         uint[] indices = [0, 1, 2];
         Assert.Equal(indices, output.GetIndices());
         Assert.Equal(tangents, source.Tangents!.Values);
@@ -96,7 +114,10 @@ public sealed class ModelGlbTangentTests : IDisposable
         Assert.All(source.Tangents!.Values, value => Assert.Equal(tangent, value));
     }
 
-    /// <summary>The existing strict tolerance remains byte-preserving instead of introducing changes to previously admitted tangents.</summary>
+    /// <summary>
+    ///     The existing strict tolerance remains byte-preserving instead of introducing changes to previously admitted
+    ///     tangents.
+    /// </summary>
     [Fact]
     public async Task PreviouslyAcceptedDirectionsRemainExact()
     {
@@ -118,10 +139,11 @@ public sealed class ModelGlbTangentTests : IDisposable
     /// <summary>Writes through the real registry and reparses the resulting strict GLB with SharpGLTF validation enabled.</summary>
     /// <param name="primitive">The complete source primitive with parallel tangent and optional morph streams.</param>
     /// <returns>The planned and completed fidelity plus the actual encoded output graph.</returns>
-    private async Task<(ModelGlbPlan Plan, ModelWriteResult Result, ModelRoot Graph)> WriteAsync(ScenePrimitive primitive)
+    private async Task<(ModelGlbPlan Plan, ModelWriteResult Result, ModelRoot Graph)> WriteAsync(
+        ScenePrimitive primitive)
     {
-        var source = new ModelDocument("fixture", "tangents", [new("scene", [0])],
-            [new("node", Matrix4x4.Identity, meshIndex: 0)], [new("mesh", [primitive])],
+        var source = new ModelDocument("fixture", "tangents", [new SceneDefinition("scene", [0])],
+            [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [primitive])],
             [new SceneMaterial("surface", Vector4.One)],
             units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
@@ -133,7 +155,7 @@ public sealed class ModelGlbTangentTests : IDisposable
         var plan = Assert.IsType<ModelGlbPlan>(registry.Plan(source, environment, options, token));
         Assert.True(plan.IsSupported);
         var output = Path.Combine(_directory, "tangents.glb");
-        var result = await registry.WriteAsync(new(plan, output), token);
+        var result = await registry.WriteAsync(new ModelWriteRequest(plan, output), token);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         Assert.Equal(0, result.Fidelity.PendingCount);
         Assert.Equal(plan.Fidelity.Rows.Count, result.Fidelity.Rows.Count);
@@ -145,24 +167,19 @@ public sealed class ModelGlbTangentTests : IDisposable
     /// <param name="tangents">Three original tangent values, copied by the owning tangent contract.</param>
     /// <param name="morph">An optional original tangent morph, retained without modification.</param>
     /// <returns>A primitive requiring no image or material preparation.</returns>
-    private static ScenePrimitive Primitive(Vector4[] tangents, SceneMorphTarget? morph = null) =>
-        new("triangle", [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-            new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], materialIndex: 0,
+    private static ScenePrimitive Primitive(Vector4[] tangents, SceneMorphTarget? morph = null)
+    {
+        return new ScenePrimitive("triangle", [
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+            ], [0, 1, 2], 0,
             morphTargets: morph is null ? null : [morph], tangents: new SceneTangents(tangents));
+    }
 
     /// <summary>Selects the one source-indexed tangent row independently of any other geometry evidence.</summary>
-    private static ModelFidelityRow TangentRow(IReadOnlyList<ModelFidelityRow> rows) =>
-        Assert.Single(rows, row => row.Target == Target && row.FeatureId == "geometry/tangents");
-
-    /// <summary>Removes only this test's unique directory after validating its temporary-root boundary.</summary>
-    public void Dispose()
+    private static ModelFidelityRow TangentRow(IReadOnlyList<ModelFidelityRow> rows)
     {
-        var resolved = Path.GetFullPath(_directory);
-        var root = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
-        if (!resolved.StartsWith(root, StringComparison.OrdinalIgnoreCase) ||
-            !Path.GetFileName(resolved).StartsWith("mt-model-glb-tangent-", StringComparison.Ordinal))
-            throw new InvalidOperationException("Refusing to remove a directory outside this test's ownership.");
-        Directory.Delete(resolved, recursive: true);
+        return Assert.Single(rows, row => row.Target == Target && row.FeatureId == "geometry/tangents");
     }
 }

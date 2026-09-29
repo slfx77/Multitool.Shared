@@ -3,7 +3,10 @@ using System.Text;
 namespace Slfx77.Multitool.Core.IO;
 
 /// <summary>Reads bounded metadata ranges from borrowed bytes or a borrowed seekable payload.</summary>
-/// <remarks>The caller owns stream lifetime and position restoration. Stream offsets are relative to its captured incoming position.</remarks>
+/// <remarks>
+///     The caller owns stream lifetime and position restoration. Stream offsets are relative to its captured incoming
+///     position.
+/// </remarks>
 public readonly ref struct BorrowedBinaryReader
 {
     private readonly ReadOnlySpan<byte> _data;
@@ -79,7 +82,10 @@ public readonly ref struct BorrowedBinaryReader
     public CancellationToken CancellationToken => _cancellationToken;
 
     /// <summary>Observes caller cancellation without touching the source.</summary>
-    public void CheckCancellation() => _cancellationToken.ThrowIfCancellationRequested();
+    public void CheckCancellation()
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+    }
 
     /// <summary>Reads only the requested metadata bytes, tolerating partial underlying reads.</summary>
     /// <param name="offset">The payload-relative byte offset.</param>
@@ -131,6 +137,7 @@ public readonly ref struct BorrowedBinaryReader
             offset += count;
             length -= count;
         }
+
         var result = text.ToString();
         return trim ? result.Trim() : result;
     }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
@@ -13,9 +14,14 @@ public sealed class BlendMatrixClockTests
     private static readonly float[] SampleTimes = [0, .125f, .3125f, .5f, .75f, 1, 1.375f, 1.5f, 1.75f, 1.875f, 2];
     private static readonly float[] Boundaries = [0, .75f, 1.5f, 1.75f, 2];
     private static readonly int[] NativeClipOrder = [0, 1, 0];
-    private static readonly float[] NativeSampleTimes = [0, .1875f, .4375f, .8125f, 1.0625f, 1.4375f, 1.75f, 2, .3125f, 1.25f];
 
-    /// <summary>All matrix policies preserve signed source domains, reversed time, repeated native knots and exact boundary ownership.</summary>
+    private static readonly float[] NativeSampleTimes =
+        [0, .1875f, .4375f, .8125f, 1.0625f, 1.4375f, 1.75f, 2, .3125f, 1.25f];
+
+    /// <summary>
+    ///     All matrix policies preserve signed source domains, reversed time, repeated native knots and exact boundary
+    ///     ownership.
+    /// </summary>
     /// <param name="policy">The original matrix selection or interpolation policy.</param>
     /// <param name="cycle">The outer clock traversal mode, before the negative-rate controller.</param>
     [Theory]
@@ -34,7 +40,8 @@ public sealed class BlendMatrixClockTests
     [InlineData(SceneMatrixInterpolation.QuadraticGranny2, SceneAnimationCycle.Loop)]
     [InlineData(SceneMatrixInterpolation.QuadraticGranny2, SceneAnimationCycle.Reverse)]
     [InlineData(SceneMatrixInterpolation.QuadraticGranny2, SceneAnimationCycle.Clamp)]
-    public async Task MatrixPoliciesPreserveComposedClockSampling(SceneMatrixInterpolation policy, SceneAnimationCycle cycle)
+    public async Task MatrixPoliciesPreserveComposedClockSampling(SceneMatrixInterpolation policy,
+        SceneAnimationCycle cycle)
     {
         var outer = new SceneAnimationClock(1, 0, -.5f, 1.5f, cycle);
         var inner = new SceneAnimationClock(-1, .5f, -1, 1.5f, SceneAnimationCycle.Clamp);
@@ -45,7 +52,8 @@ public sealed class BlendMatrixClockTests
         var source = Document([clip]);
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, source);
-        Assert.DoesNotContain(plan.Fidelity.Rows, row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
+        Assert.DoesNotContain(plan.Fidelity.Rows,
+            row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         var exported = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
         Assert.Equal(2, exported.GetProperty("durationSeconds").GetSingle());
@@ -58,18 +66,20 @@ public sealed class BlendMatrixClockTests
         var values = Read(package, channel, "values");
         Assert.InRange(times[0], 0, 2);
         Assert.InRange(times[^1], 0, 2);
-        if (channel.TryGetProperty("segmentInterpolations", out var segments) && segments.ValueKind == JsonValueKind.Array)
+        if (channel.TryGetProperty("segmentInterpolations", out var segments) &&
+            segments.ValueKind == JsonValueKind.Array)
             Assert.Equal(times.Length - 1, segments.GetArrayLength());
         var sampler = new SceneMatrixCurve(track, TestContext.Current.CancellationToken);
         var tolerance = policy is SceneMatrixInterpolation.PreviousKey or SceneMatrixInterpolation.NextKey ? 0 : .00005;
         foreach (var time in SampleTimes.Concat(Boundaries.SelectMany(value => new[]
-            { Math.Max(0, MathF.BitDecrement(value)), value, Math.Min(2, MathF.BitIncrement(value)) })))
+                     { Math.Max(0, MathF.BitDecrement(value)), value, Math.Min(2, MathF.BitIncrement(value)) })))
         {
             var expected = BlendMatrixAnimationTests.Components(sampler.Sample(inner.Map(outer.Map(time))));
             var actual = Sample(channel, times, values, time);
             for (var component = 0; component < 16; component++)
                 Assert.InRange(actual[component], expected[component] - tolerance, expected[component] + tolerance);
         }
+
         AssertMetadata(clip, exported.GetProperty("metadata"));
         Assert.Equal(originalTimes, track.Times);
         Assert.Equal(originalMatrices, track.Matrices);
@@ -88,10 +98,12 @@ public sealed class BlendMatrixClockTests
         Assert.Equal(0, singular.GetDeterminant());
         var outer = new SceneAnimationClock(outerHeld ? 0 : 1, outerHeld ? .5f : 0, 0, 2, SceneAnimationCycle.Reverse);
         var inner = new SceneAnimationClock(outerHeld ? -1 : 0, outerHeld ? .5f : 0, -1, 1, SceneAnimationCycle.Clamp);
-        var track = new SceneMatrixTrack(0, [-1, 0, 1], [Matrix4x4.Identity, singular, BlendMatrixAnimationTests.Asymmetric(2)],
+        var track = new SceneMatrixTrack(0, [-1, 0, 1],
+            [Matrix4x4.Identity, singular, BlendMatrixAnimationTests.Asymmetric(2)],
             SceneMatrixInterpolation.LinearClamped, clock: inner);
         using var tree = new BlendTestTree();
-        using var package = await BlendTestPackage.WriteAsync(tree, Document([new("held", [], matrixTracks: [track], durationSeconds: 2, clock: outer)]));
+        using var package = await BlendTestPackage.WriteAsync(tree,
+            Document([new SceneAnimation("held", [], matrixTracks: [track], durationSeconds: 2, clock: outer)]));
         var channel = Assert.Single(package.Root.GetProperty("animations")[0].GetProperty("channels").EnumerateArray());
         var times = Read(package, channel, "times");
         var values = Read(package, channel, "values");
@@ -101,7 +113,10 @@ public sealed class BlendMatrixClockTests
         Assert.Equal(singular, track.Matrices[1]);
     }
 
-    /// <summary>Separates package retiming from native evaluation using exactly the saved-file fixture, clip order and readback instants.</summary>
+    /// <summary>
+    ///     Separates package retiming from native evaluation using exactly the saved-file fixture, clip order and
+    ///     readback instants.
+    /// </summary>
     [Fact]
     public async Task NativeFixtureSerializedCurvesMatchSourceAtReadbackTimes()
     {
@@ -136,15 +151,19 @@ public sealed class BlendMatrixClockTests
                         var error = Math.Abs(actual[component] - expected[component]);
                         if (error <= maximum) continue;
                         maximum = error;
-                        worst = $"clip={clipIndex}, node={track.NodeIndex}, sourceTrack={ordinal}, outputTime={time:R}, " +
+                        worst =
+                            $"clip={clipIndex}, node={track.NodeIndex}, sourceTrack={ordinal}, outputTime={time:R}, " +
                             $"sourceTime={sourceTime:R}, component={component}, expected={expected[component]:R}, emitted={actual[component]:R}, " +
                             $"sourcePolicy={track.Interpolation}, emittedPolicy={channel.GetProperty("interpolation").GetString()}";
                     }
                 }
             }
         }
-        TestContext.Current.TestOutputHelper?.WriteLine($"Native-fixture serialized curve maximum={maximum:G9}; {worst}");
-        Assert.True(maximum <= .00005, $"Serialized matrix curves exceed the source comparison tolerance: {maximum:G9}; {worst}");
+
+        TestContext.Current.TestOutputHelper?.WriteLine(
+            $"Native-fixture serialized curve maximum={maximum:G9}; {worst}");
+        Assert.True(maximum <= .00005,
+            $"Serialized matrix curves exceed the source comparison tolerance: {maximum:G9}; {worst}");
     }
 
     /// <summary>A matrix clock without an authored duration plays over its own Loop period, the clocks' declared window.</summary>
@@ -152,12 +171,18 @@ public sealed class BlendMatrixClockTests
     public async Task MissingDurationPlaysOverTheMatrixClockWindow()
     {
         // The Loop stays inside the signed knots [-1, 1.5], so every reached source time selects an authored key.
-        var clocked = Track(SceneMatrixInterpolation.NextKey, 0, new(1, 0, -1, 1.5f, SceneAnimationCycle.Loop));
-        var supported = new SceneMatrixTrack(0, [0, 2], [Matrix4x4.Identity, BlendMatrixAnimationTests.Asymmetric(1)], SceneMatrixInterpolation.LinearClamped);
-        var source = Document([new("same", [], matrixTracks: [clocked]), new("same", [], matrixTracks: [supported], durationSeconds: 2)]);
+        var clocked = Track(SceneMatrixInterpolation.NextKey, 0,
+            new SceneAnimationClock(1, 0, -1, 1.5f, SceneAnimationCycle.Loop));
+        var supported = new SceneMatrixTrack(0, [0, 2], [Matrix4x4.Identity, BlendMatrixAnimationTests.Asymmetric(1)],
+            SceneMatrixInterpolation.LinearClamped);
+        var source = Document([
+            new SceneAnimation("same", [], matrixTracks: [clocked]),
+            new SceneAnimation("same", [], matrixTracks: [supported], durationSeconds: 2)
+        ]);
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, source);
-        Assert.DoesNotContain(plan.Fidelity.Rows, row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
+        Assert.DoesNotContain(plan.Fidelity.Rows,
+            row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         var clips = package.Root.GetProperty("animations").EnumerateArray().ToArray();
         Assert.Equal([0, 1], clips.Select(clip => clip.GetProperty("sourceIndex").GetInt32()));
@@ -166,16 +191,23 @@ public sealed class BlendMatrixClockTests
         Assert.Same(clocked, source.Animations[0].MatrixTracks[0]);
     }
 
-    /// <summary>A matrix clock window beyond Float32 time keeps the complete legacy matrix clip dropped while preserving later clip identities.</summary>
+    /// <summary>
+    ///     A matrix clock window beyond Float32 time keeps the complete legacy matrix clip dropped while preserving later
+    ///     clip identities.
+    /// </summary>
     [Fact]
     public async Task UnrepresentableWindowKeepsLegacyWholeClipOmission()
     {
         var clocked = Track(SceneMatrixInterpolation.NextKey, 0, BlendClockAnimationTests.UnrepresentableClock());
-        var supported = new SceneMatrixTrack(0, [0, 2], [Matrix4x4.Identity, BlendMatrixAnimationTests.Asymmetric(1)], SceneMatrixInterpolation.LinearClamped);
-        var source = Document([new("same", [], matrixTracks: [clocked]), new("same", [], matrixTracks: [supported], durationSeconds: 2)]);
+        var supported = new SceneMatrixTrack(0, [0, 2], [Matrix4x4.Identity, BlendMatrixAnimationTests.Asymmetric(1)],
+            SceneMatrixInterpolation.LinearClamped);
+        var source = Document([
+            new SceneAnimation("same", [], matrixTracks: [clocked]),
+            new SceneAnimation("same", [], matrixTracks: [supported], durationSeconds: 2)
+        ]);
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, source);
-        var dropped = BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0));
+        var dropped = BlendFidelityRows.Of(plan, BlendFidelityRows.Animation());
         Assert.Contains(dropped, row => row.FeatureId == "clip" && row.Outcome == ModelFidelityOutcome.Dropped);
         Assert.All(dropped, row => Assert.Equal(ModelFidelityOutcome.Dropped, row.Outcome));
         using var package = await BlendTestPackage.WriteAsync(tree, source);
@@ -189,25 +221,42 @@ public sealed class BlendMatrixClockTests
     internal static ModelDocument NativeDocument()
     {
         var parent = new SceneMatrixTrack(1, [-1, -.25f, .75f, 1.5f],
-            [BlendMatrixAnimationTests.Asymmetric(-1), BlendMatrixAnimationTests.Asymmetric(0), Singular(), BlendMatrixAnimationTests.Asymmetric(1)],
-            SceneMatrixInterpolation.QuadraticGranny2, 3, new(-1, 1.5f, -1, 2, SceneAnimationCycle.Clamp),
-            new(7, SceneValueProvenance.Authored, "native parent matrix clock"));
+            [
+                BlendMatrixAnimationTests.Asymmetric(-1), BlendMatrixAnimationTests.Asymmetric(0), Singular(),
+                BlendMatrixAnimationTests.Asymmetric(1)
+            ],
+            SceneMatrixInterpolation.QuadraticGranny2, 3,
+            new SceneAnimationClock(-1, 1.5f, -1, 2, SceneAnimationCycle.Clamp),
+            new SceneAnimationTrackSourcePolicy(7, SceneValueProvenance.Authored, "native parent matrix clock"));
         var child = new SceneMatrixTrack(2, [-1, .25f, 1.5f],
-            [BlendMatrixAnimationTests.Asymmetric(.25f), BlendMatrixAnimationTests.Asymmetric(-.5f), BlendMatrixAnimationTests.Asymmetric(.75f)],
-            SceneMatrixInterpolation.LinearExtrapolatedEnd, clock: new(.5f, -.25f, -1, 2, SceneAnimationCycle.Clamp),
-            sourcePolicy: new(7, SceneValueProvenance.Authored, "native child matrix clock"));
-        var alternate = Track(SceneMatrixInterpolation.NextKey, 1, new(-1, .5f, -1, 2, SceneAnimationCycle.Clamp));
+            [
+                BlendMatrixAnimationTests.Asymmetric(.25f), BlendMatrixAnimationTests.Asymmetric(-.5f),
+                BlendMatrixAnimationTests.Asymmetric(.75f)
+            ],
+            SceneMatrixInterpolation.LinearExtrapolatedEnd,
+            clock: new SceneAnimationClock(.5f, -.25f, -1, 2, SceneAnimationCycle.Clamp),
+            sourcePolicy: new SceneAnimationTrackSourcePolicy(7, SceneValueProvenance.Authored,
+                "native child matrix clock"));
+        var alternate = Track(SceneMatrixInterpolation.NextKey, 1,
+            new SceneAnimationClock(-1, .5f, -1, 2, SceneAnimationCycle.Clamp));
         SceneAnimation[] clips =
         [
-            new("same", [], matrixTracks: [parent, child], durationSeconds: 2, clock: new(1, .25f, 0, 2, SceneAnimationCycle.Reverse)),
-            new("same", [], matrixTracks: [alternate], durationSeconds: 2, clock: new(1, .125f, -.5f, 1.5f, SceneAnimationCycle.Loop))
+            new("same", [], matrixTracks: [parent, child], durationSeconds: 2,
+                clock: new SceneAnimationClock(1, .25f, 0, 2, SceneAnimationCycle.Reverse)),
+            new("same", [], matrixTracks: [alternate], durationSeconds: 2,
+                clock: new SceneAnimationClock(1, .125f, -.5f, 1.5f, SceneAnimationCycle.Loop))
         ];
-        return new("fixture", "matrix controller clocks", [new("same", [0])],
-            [new("same", BlendMatrixAnimationTests.Asymmetric(.125f), children: [1]),
-                new("same", new SceneTrs(new(1, 2, 3), Quaternion.CreateFromAxisAngle(Vector3.UnitY, .4f), new(1, 2, .5f)), children: [2]),
-                new("same", BlendMatrixAnimationTests.Asymmetric(-.25f), meshIndex: 0)],
-            [new("same", [new("same", BlendTestDocuments.Triangle(), [0, 1, 2])])], animations: clips,
-            units: new(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp);
+        return new ModelDocument("fixture", "matrix controller clocks", [new SceneDefinition("same", [0])],
+            [
+                new SceneNode("same", BlendMatrixAnimationTests.Asymmetric(.125f), [1]),
+                new SceneNode("same",
+                    new SceneTrs(new Vector3(1, 2, 3), Quaternion.CreateFromAxisAngle(Vector3.UnitY, .4f),
+                        new Vector3(1, 2, .5f)), [2]),
+                new SceneNode("same", BlendMatrixAnimationTests.Asymmetric(-.25f), meshIndex: 0)
+            ],
+            [new SceneMesh("same", [new ScenePrimitive("same", BlendTestDocuments.Triangle(), [0, 1, 2])])],
+            animations: clips,
+            units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp);
     }
 
     /// <summary>Checks original selectors, signed/repeated times and clock descriptors by their stored source-track ordinals.</summary>
@@ -223,9 +272,11 @@ public sealed class BlendMatrixClockTests
             var track = source.MatrixTracks[declaration.GetProperty("sourceTrack").GetInt32()];
             Assert.Equal(track.NodeIndex, declaration.GetProperty("node").GetInt32());
             Assert.Equal(track.Interpolation.ToString(), declaration.GetProperty("interpolation").GetString());
-            Assert.Equal(track.Times, declaration.GetProperty("sourceTimes").EnumerateArray().Select(value => value.GetSingle()));
+            Assert.Equal(track.Times,
+                declaration.GetProperty("sourceTimes").EnumerateArray().Select(value => value.GetSingle()));
             Assert.Equal(track.CurveDurationSeconds, declaration.GetProperty("curveDurationSeconds").GetSingle());
-            Assert.Equal(track.SourcePolicy!.Evidence, declaration.GetProperty("sourcePolicy").GetProperty("evidence").GetString());
+            Assert.Equal(track.SourcePolicy!.Evidence,
+                declaration.GetProperty("sourcePolicy").GetProperty("evidence").GetString());
             BlendClockAnimationTests.AssertClock(track.Clock!, declaration.GetProperty("clock"));
         }
     }
@@ -234,25 +285,45 @@ public sealed class BlendMatrixClockTests
     private static SceneMatrixTrack Track(SceneMatrixInterpolation policy, int node, SceneAnimationClock clock)
     {
         float[] times = policy is SceneMatrixInterpolation.PreviousKey or SceneMatrixInterpolation.LinearClamped
-            ? [-1, -.25f, .75f, 1.5f] : [-1, -.25f, .75f, .75f, 1.5f];
-        var matrices = times.Select((_, index) => index == 2 ? Singular() : BlendMatrixAnimationTests.Asymmetric(index - 1)).ToArray();
-        return new(node, times, matrices, policy, policy == SceneMatrixInterpolation.QuadraticGranny2 ? 3 : 0, clock,
-            new(7, SceneValueProvenance.Authored, "original matrix clock knots"));
+            ? [-1, -.25f, .75f, 1.5f]
+            : [-1, -.25f, .75f, .75f, 1.5f];
+        var matrices = times
+            .Select((_, index) => index == 2 ? Singular() : BlendMatrixAnimationTests.Asymmetric(index - 1)).ToArray();
+        return new SceneMatrixTrack(node, times, matrices, policy,
+            policy == SceneMatrixInterpolation.QuadraticGranny2 ? 3 : 0, clock,
+            new SceneAnimationTrackSourcePolicy(7, SceneValueProvenance.Authored, "original matrix clock knots"));
     }
 
     /// <summary>Retains shear and translation while deliberately losing one affine rank.</summary>
-    private static Matrix4x4 Singular() => new(0, 0, 0, 0, .375f, 1.5f, .25f, 0, .125f, -.25f, .75f, 0, 2, -.5f, 1, 1);
+    private static Matrix4x4 Singular()
+    {
+        return new Matrix4x4(0, 0, 0, 0, .375f, 1.5f, .25f, 0, .125f, -.25f, .75f, 0, 2, -.5f, 1, 1);
+    }
 
     /// <summary>Provides a rest transform that a full source matrix must replace completely.</summary>
-    private static ModelDocument Document(SceneAnimation[] clips) => BlendTestDocuments.Single(animations: clips,
-        nodes: [new("same", new SceneTrs(new(1, 2, 3), Quaternion.CreateFromAxisAngle(Vector3.UnitY, .4f), new(1, 2, .5f)), meshIndex: 0)],
-        units: new(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
+    private static ModelDocument Document(SceneAnimation[] clips)
+    {
+        return BlendTestDocuments.Single(animations: clips,
+            nodes:
+            [
+                new SceneNode("same",
+                    new SceneTrs(new Vector3(1, 2, 3), Quaternion.CreateFromAxisAngle(Vector3.UnitY, .4f),
+                        new Vector3(1, 2, .5f)),
+                    meshIndex: 0)
+            ],
+            units: new SceneUnits(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
+    }
 
     /// <summary>Reads the actual numeric archive stream through its manifest identity.</summary>
-    private static float[] Read(BlendTestPackage package, JsonElement channel, string property) =>
-        package.Floats(channel.GetProperty(property).GetProperty("path").GetString()!);
+    private static float[] Read(BlendTestPackage package, JsonElement channel, string property)
+    {
+        return package.Floats(channel.GetProperty(property).GetProperty("path").GetString()!);
+    }
 
-    /// <summary>Independently evaluates mixed-policy numeric matrix curves, including their local linear discontinuity bridges.</summary>
+    /// <summary>
+    ///     Independently evaluates mixed-policy numeric matrix curves, including their local linear discontinuity
+    ///     bridges.
+    /// </summary>
     private static double[] Sample(JsonElement channel, float[] times, float[] values, float time)
     {
         var policy = channel.GetProperty("interpolation").GetString();
@@ -261,20 +332,30 @@ public sealed class BlendMatrixClockTests
         var offset = cubic ? 16 : 0;
         var left = 0;
         while (left + 1 < times.Length && times[left + 1] <= time) left++;
-        if (left + 1 < times.Length && channel.TryGetProperty("segmentInterpolations", out var segments) && segments.ValueKind == JsonValueKind.Array)
+        if (left + 1 < times.Length && channel.TryGetProperty("segmentInterpolations", out var segments) &&
+            segments.ValueKind == JsonValueKind.Array)
             policy = segments[left].GetString();
         var result = new double[16];
         for (var component = 0; component < 16; component++)
         {
             var a = values[left * stride + offset + component];
-            if (left + 1 == times.Length || time <= times[left] || policy == "Step") { result[component] = a; continue; }
+            if (left + 1 == times.Length || time <= times[left] || policy == "Step")
+            {
+                result[component] = a;
+                continue;
+            }
+
             var b = values[(left + 1) * stride + offset + component];
             var duration = (double)times[left + 1] - times[left];
             var u = (time - times[left]) / duration;
-            result[component] = policy == "Linear" ? a * (1 - u) + b * u :
-                (2 * u * u * u - 3 * u * u + 1) * a + (u * u * u - 2 * u * u + u) * duration * values[left * stride + 32 + component] +
-                (-2 * u * u * u + 3 * u * u) * b + (u * u * u - u * u) * duration * values[(left + 1) * stride + component];
+            result[component] = policy == "Linear"
+                ? a * (1 - u) + b * u
+                : (2 * u * u * u - 3 * u * u + 1) * a +
+                  (u * u * u - 2 * u * u + u) * duration * values[left * stride + 32 + component] +
+                  (-2 * u * u * u + 3 * u * u) * b +
+                  (u * u * u - u * u) * duration * values[(left + 1) * stride + component];
         }
+
         return result;
     }
 }

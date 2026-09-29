@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Records measured transparency in straight-alpha pixels rather than a format's declared alpha channel.</summary>

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
 using Xunit;
@@ -42,19 +43,21 @@ public sealed class ModelNumericBSplineTests
             {
                 var inverse = 1 - amount;
                 var expected = inverse * inverse * inverse * controls[component] +
-                    3 * inverse * inverse * amount * controls[width + component] +
-                    3 * inverse * amount * amount * controls[2 * width + component] +
-                    amount * amount * amount * controls[3 * width + component];
+                               3 * inverse * inverse * amount * controls[width + component] +
+                               3 * inverse * amount * amount * controls[2 * width + component] +
+                               amount * amount * amount * controls[3 * width + component];
                 var square = amount * amount;
                 var cube = square * amount;
                 var actual = (2 * cube - 3 * square + 1) * output.Values[width + component] +
-                    (cube - 2 * square + amount) * 4 * output.Values[2 * width + component] +
-                    (-2 * cube + 3 * square) * output.Values[4 * width + component] +
-                    (cube - square) * 4 * output.Values[3 * width + component];
+                             (cube - 2 * square + amount) * 4 * output.Values[2 * width + component] +
+                             (-2 * cube + 3 * square) * output.Values[4 * width + component] +
+                             (cube - square) * 4 * output.Values[3 * width + component];
                 squaredError += (actual - expected) * (actual - expected);
             }
+
             Assert.InRange(Math.Sqrt(squaredError), 0, analysis.Error);
         }
+
         Assert.Equal(controls, curve.ControlPoints);
     }
 
@@ -75,7 +78,10 @@ public sealed class ModelNumericBSplineTests
     }
 
     /// <summary>Provides integer controls whose cubic derivatives over four seconds are exactly representable.</summary>
-    private static float[] Controls(int width) => width == 2
-        ? [2, -4, 5, -1, -3, 8, -10, 12]
-        : [2, -4, 6, -8, 5, -1, 3, -7, -3, 8, -5, 9, -10, 12, -14, 16];
+    private static float[] Controls(int width)
+    {
+        return width == 2
+            ? [2, -4, 5, -1, -3, 8, -10, 12]
+            : [2, -4, 6, -8, 5, -1, 3, -7, -3, 8, -5, 9, -10, 12, -14, 16];
+    }
 }

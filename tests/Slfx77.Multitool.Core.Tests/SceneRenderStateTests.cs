@@ -28,15 +28,15 @@ public sealed class SceneRenderStateTests
     public void ExplicitlyDisabledStatesRemainPresent()
     {
         var blend = new SceneBlendState(new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.One),
-            new SceneBlendEquation(SceneBlendTerm.Zero, SceneBlendTerm.One), enabled: false);
-        var alpha = new SceneAlphaTest(SceneCompareFunction.Never, 128, 128, enabled: false);
+            new SceneBlendEquation(SceneBlendTerm.Zero, SceneBlendTerm.One), false);
+        var alpha = new SceneAlphaTest(SceneCompareFunction.Never, 128, 128, false);
         var depth = new SceneDepthState(false, true, SceneCompareFunction.GreaterEqual, -1, 2);
         var stencilTest = new SceneStencilTest(SceneCompareFunction.Never, 7, 0xF0, 0x0F,
             passOperation: SceneStencilOperation.Replace, enabled: false);
         var stencil = new SceneStencilState(SceneStencilDrawMode.Both, stencilTest);
         var angle = new SceneViewAngleOpacity(.75, .25, -1, 4, enabled: false);
-        var state = new SceneRenderState(blend: blend, alphaTest: alpha, depth: depth, stencil: stencil,
-            cull: SceneCullMode.None, viewAngleOpacity: angle);
+        var state = new SceneRenderState(blend, alpha, depth, stencil,
+            SceneCullMode.None, viewAngleOpacity: angle);
         Assert.Same(blend, state.Blend);
         Assert.False(blend.Enabled);
         Assert.Same(SceneBlendTerm.One, blend.ColorEquation.DestinationFactor);
@@ -89,7 +89,10 @@ public sealed class SceneRenderStateTests
             provenance: (SceneValueProvenance)255));
     }
 
-    /// <summary>Blending and testing coexist without changing portable alpha defaults; strict consumers reject the unlowered source state.</summary>
+    /// <summary>
+    ///     Blending and testing coexist without changing portable alpha defaults; strict consumers reject the unlowered
+    ///     source state.
+    /// </summary>
     [Fact]
     public void SourceRenderStateIsRetainedWithoutInventingPortableSummary()
     {
@@ -105,8 +108,10 @@ public sealed class SceneRenderStateTests
         materialInput.Clear();
 
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new ScenePoseEvaluator(document, TestContext.Current.CancellationToken));
         Assert.Same(material, Assert.Single(document.Materials));
         Assert.Same(state, material.RenderState);
         Assert.Same(blend, state.Blend);
@@ -128,12 +133,17 @@ public sealed class SceneRenderStateTests
         var material = new SceneMaterial("declared", Vector4.One) { RenderState = new SceneRenderState() };
         var document = Document([material]);
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new ScenePoseEvaluator(document, TestContext.Current.CancellationToken));
         Assert.NotNull(material.RenderState);
     }
 
-    /// <summary>Existing portable material defaults remain accepted without requiring source state or changing lighting factors.</summary>
+    /// <summary>
+    ///     Existing portable material defaults remain accepted without requiring source state or changing lighting
+    ///     factors.
+    /// </summary>
     [Fact]
     public void PortableMaterialDefaultsRemainLegacyValid()
     {
@@ -172,7 +182,8 @@ public sealed class SceneRenderStateTests
         };
         var document = Document([material]);
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
         Assert.Equal(color, material.BaseColor);
         Assert.Equal(emission, material.EmissiveFactor);
         Assert.Equal(3.5f, material.EmissiveStrength);
@@ -190,12 +201,14 @@ public sealed class SceneRenderStateTests
             NormalTexture = new SceneTextureBinding(0, 0)
         };
         var basis = Document([material]);
-        var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFioAAAAASUVORK5CYII=");
+        var png = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFioAAAAASUVORK5CYII=");
         var document = new ModelDocument("fixture", "lighting", basis.Scenes, basis.Nodes, basis.Meshes,
             basis.Materials, [new SceneImage("normal", png)],
             [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
         Assert.True(material.HasLightingMaps);
         Assert.True(material.Unlit);
         Assert.Equal(new SceneTextureBinding(0, 0), material.NormalTexture);
@@ -223,9 +236,9 @@ public sealed class SceneRenderStateTests
     {
         var scale = new Vector4(-1, 2, .5f, 4);
         var rgbIgnored = new SceneVertexColorUse(SceneVertexColorSource.Ignore,
-            SceneVertexLightingMode.EmissiveAmbientDiffuse, scale, useAlphaForOpacity: true);
+            SceneVertexLightingMode.EmissiveAmbientDiffuse, scale, true);
         var emissive = new SceneVertexColorUse(SceneVertexColorSource.Emissive,
-            SceneVertexLightingMode.Emissive, scale, useAlphaForOpacity: false);
+            SceneVertexLightingMode.Emissive, scale, false);
         scale.X = 100;
         Assert.Equal(SceneVertexColorSource.Ignore, rgbIgnored.Source);
         Assert.True(rgbIgnored.UseAlphaForOpacity);
@@ -237,12 +250,15 @@ public sealed class SceneRenderStateTests
             SceneVertexLightingMode.EmissiveAmbientDiffuse, new Vector4(1, 1, 1, float.NaN)));
     }
 
-    /// <summary>View-angle ramps preserve reversed spans, signed multipliers and reader-specific degeneracy policy without angle conversion.</summary>
+    /// <summary>
+    ///     View-angle ramps preserve reversed spans, signed multipliers and reader-specific degeneracy policy without
+    ///     angle conversion.
+    /// </summary>
     [Fact]
     public void ViewAngleOpacityRetainsExactRampAndEvidence()
     {
         var ramp = new SceneViewAngleOpacity(.875, -.125, 2.5, -.25,
-            absoluteDot: false, degenerateSpanTolerance: 1e-6, degenerateWeight: .75,
+            false, degenerateSpanTolerance: 1e-6, degenerateWeight: .75,
             provenance: SceneValueProvenance.ReverseEngineered, evidence: " verified source ramp ");
         var state = new SceneRenderState(viewAngleOpacity: ramp);
         Assert.Same(ramp, state.ViewAngleOpacity);
@@ -258,16 +274,20 @@ public sealed class SceneRenderStateTests
         Assert.Equal(" verified source ramp ", ramp.Evidence);
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneViewAngleOpacity(double.NaN, 1, 0, 1));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneViewAngleOpacity(0, 1, 0, double.PositiveInfinity));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneViewAngleOpacity(0, 1, 0, 1, degenerateSpanTolerance: -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneViewAngleOpacity(0, 1, 0, 1, degenerateSpanTolerance: -1));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneViewAngleOpacity(0, 1, 0, 1, degenerateWeight: 1.25));
     }
 
     /// <summary>Creates one complete triangle with an explicitly referenced material and copied root collections.</summary>
     /// <param name="materials">The material source collection that the document must snapshot.</param>
     /// <returns>A complete model with valid geometry and material index zero.</returns>
-    private static ModelDocument Document(IEnumerable<SceneMaterial> materials) => new("fixture", "render state",
-        [new SceneDefinition("scene", [0])],
-        [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
-        [new SceneMesh("mesh", [new ScenePrimitive("triangle", ScenePoseTestScenes.Vertices(), [0, 1, 2], materialIndex: 0)])],
-        materials);
+    private static ModelDocument Document(IEnumerable<SceneMaterial> materials)
+    {
+        return new ModelDocument("fixture", "render state",
+            [new SceneDefinition("scene", [0])],
+            [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
+            [new SceneMesh("mesh", [new ScenePrimitive("triangle", ScenePoseTestScenes.Vertices(), [0, 1, 2], 0)])],
+            materials);
+    }
 }

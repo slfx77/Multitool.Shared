@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Collections.ObjectModel;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -28,32 +29,47 @@ internal sealed class ModelGlbPlan : ModelWritePlan
         IEnumerable<string> limitations, CancellationToken cancellationToken)
         : base(document, environment, options, fidelity, cancellationToken)
     {
-        Coordinates = coordinates; Layers = layers; Draw = draw;
-        Materials = new ReadOnlyDictionary<int, ModelGltfMaterialPlan>(new Dictionary<int, ModelGltfMaterialPlan>(materials));
+        Coordinates = coordinates;
+        Layers = layers;
+        Draw = draw;
+        Materials = new ReadOnlyDictionary<int, ModelGltfMaterialPlan>(
+            new Dictionary<int, ModelGltfMaterialPlan>(materials));
         Images = new ReadOnlyDictionary<int, ModelGltfImagePlan>(new Dictionary<int, ModelGltfImagePlan>(images));
-        AffineNodes = new ReadOnlyDictionary<int, ModelGltfAffineNode>(new Dictionary<int, ModelGltfAffineNode>(affineNodes));
+        AffineNodes =
+            new ReadOnlyDictionary<int, ModelGltfAffineNode>(new Dictionary<int, ModelGltfAffineNode>(affineNodes));
         Limitations = Array.AsReadOnly(limitations.Distinct(StringComparer.Ordinal).ToArray());
     }
 
     /// <summary>The exact source-coordinate preparation recipe.</summary>
     internal ModelGltfCoordinateResult Coordinates { get; }
+
     /// <summary>The source-bound scene and layer choices.</summary>
     internal ModelGltfLayerPlan Layers { get; }
+
     /// <summary>The original-to-output resource maps and retained primitive indices.</summary>
     internal ModelGltfDrawPlan Draw { get; }
+
     /// <summary>The source-indexed material recipes, including explicit limitations.</summary>
     internal IReadOnlyDictionary<int, ModelGltfMaterialPlan> Materials { get; }
+
     /// <summary>The source-indexed sampled image recipes.</summary>
     internal IReadOnlyDictionary<int, ModelGltfImagePlan> Images { get; }
+
     /// <summary>Static two-TRS recipes retaining original node and skin-palette identities.</summary>
     internal IReadOnlyDictionary<int, ModelGltfAffineNode> AffineNodes { get; }
+
     /// <summary>Reasons that prevent producing output without an unimplemented conversion.</summary>
     internal IReadOnlyList<string> Limitations { get; }
+
     /// <summary>Whether every metadata-only prerequisite is supported; pixel failures remain possible.</summary>
     internal bool IsSupported => Limitations.Count == 0;
-    /// <summary>The measured displacement of each drawn primitive's signed-lane lowering
-    /// (<see cref="ModelGltfSignedLanes.Measure"/>), keyed by original mesh and primitive index; measured once at admission
-    /// so geometry application reports the same bound as planning.</summary>
+
+    /// <summary>
+    ///     The measured displacement of each drawn primitive's signed-lane lowering
+    ///     (<see cref="ModelGltfSignedLanes.Measure" />), keyed by original mesh and primitive index; measured once at
+    ///     admission
+    ///     so geometry application reports the same bound as planning.
+    /// </summary>
     internal IReadOnlyDictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence> SignedLanes { get; init; } =
         new Dictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence>();
 }

@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
-using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Inspection;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Xunit;
+using SceneDrawOrder = Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneDrawOrder;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
@@ -18,11 +20,16 @@ public sealed class SceneMaterialDrawStateTests
         var material = Material();
         var clip = new SceneAnimation("clip", [], propertyTracks:
         [
-            new(new(ScenePropertyKind.MaterialBaseColor, 0), new(3, [0, 2], [-2, 0, 4, 2, 4, 8])),
-            new(new(ScenePropertyKind.MaterialAlpha, 0), new(1, [0, 4], [0, 1])),
-            new(new(ScenePropertyKind.MaterialSpecularColor, 0), new(3, [0], [2, .5f, 3])),
-            new(new(ScenePropertyKind.MaterialEmissiveColor, 0), new(3, [0, 2], [0, 1, 2, 2, 3, 4])),
-            new(new(ScenePropertyKind.MaterialEmissiveStrength, 0), new(1, [0], [3]))
+            new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialBaseColor, 0),
+                new SceneCurve(3, [0, 2], [-2, 0, 4, 2, 4, 8])),
+            new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialAlpha, 0),
+                new SceneCurve(1, [0, 4], [0, 1])),
+            new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialSpecularColor, 0),
+                new SceneCurve(3, [0], [2, .5f, 3])),
+            new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialEmissiveColor, 0),
+                new SceneCurve(3, [0, 2], [0, 1, 2, 2, 3, 4])),
+            new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialEmissiveStrength, 0),
+                new SceneCurve(1, [0], [3]))
         ]);
         var document = Document([material], [clip]);
         NativeSceneAnimationAdmission.Validate(document, token);
@@ -50,14 +57,19 @@ public sealed class SceneMaterialDrawStateTests
     public void LayeredSamplesRetainMaterialIdentityAndRestContribution()
     {
         var token = TestContext.Current.CancellationToken;
-        var document = Document([Material(), Material()], [new("alpha", [], propertyTracks:
-            [new(new(ScenePropertyKind.MaterialAlpha, 1), new(1, [0], [0]))])]);
+        var document = Document([Material(), Material()], [
+            new SceneAnimation("alpha", [], propertyTracks:
+            [
+                new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialAlpha, 1),
+                    new SceneCurve(1, [0], [0]))
+            ])
+        ]);
         var evaluator = new ScenePoseEvaluator(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
-        evaluator.EvaluateLayers(pose, [new(0, 0, .25f)], 0, token);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0, .25f)], 0, token);
         Assert.Equal(1, SceneMaterialDrawState.Read(pose, 0).BaseColor.W);
         Assert.Equal(.75f, SceneMaterialDrawState.Read(pose, 1).BaseColor.W);
-        evaluator.EvaluateLayers(pose, [new(0, 0)], 0, token);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0)], 0, token);
         Assert.Equal(0, SceneMaterialDrawState.Read(pose, 1).BaseColor.W);
     }
 
@@ -66,11 +78,15 @@ public sealed class SceneMaterialDrawStateTests
     public void EmissionOverflowIsRejectedBeforeNativeStaging()
     {
         var token = TestContext.Current.CancellationToken;
-        var document = Document([Material()], [new("overflow", [], propertyTracks:
-        [
-            new(new(ScenePropertyKind.MaterialEmissiveColor, 0), new(3, [0], [float.MaxValue, 1, 1])),
-            new(new(ScenePropertyKind.MaterialEmissiveStrength, 0), new(1, [0], [2]))
-        ])]);
+        var document = Document([Material()], [
+            new SceneAnimation("overflow", [], propertyTracks:
+            [
+                new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialEmissiveColor, 0),
+                    new SceneCurve(3, [0], [float.MaxValue, 1, 1])),
+                new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialEmissiveStrength, 0),
+                    new SceneCurve(1, [0], [2]))
+            ])
+        ]);
         var evaluator = new ScenePoseEvaluator(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(pose, 0, 0, token);
@@ -90,7 +106,8 @@ public sealed class SceneMaterialDrawStateTests
         var pose = evaluator.CreateWorkspace(0, token);
         Assert.Throws<InvalidOperationException>(() => SceneMaterialDrawState.Read(pose, null));
         evaluator.EvaluateRest(pose, token);
-        Assert.Equal(new SceneMaterialDrawState(Vector4.One, Vector3.Zero, Vector3.One), SceneMaterialDrawState.Read(pose, null));
+        Assert.Equal(new SceneMaterialDrawState(Vector4.One, Vector3.Zero, Vector3.One),
+            SceneMaterialDrawState.Read(pose, null));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
         Assert.Throws<OperationCanceledException>(() => SceneMaterialDrawState.Validate(pose, cancellation.Token));
@@ -103,26 +120,34 @@ public sealed class SceneMaterialDrawStateTests
         var token = TestContext.Current.CancellationToken;
         var geometry = Document([Material()], []);
         var document = new ModelDocument("fixture", "visibility", [new SceneDefinition("scene", [0, 2])],
-            [new SceneNode("parent", Matrix4x4.Identity, children: [1]),
-             new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
-             new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)], geometry.Meshes, geometry.Materials,
-            animations: [new("visibility", [], propertyTracks:
-                [new(new(ScenePropertyKind.NodeVisibility, 0), new(1, [0, 1], [0, 1], SceneInterpolation.Step))])]);
+            [
+                new SceneNode("parent", Matrix4x4.Identity, [1]),
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)
+            ], geometry.Meshes, geometry.Materials,
+            animations:
+            [
+                new SceneAnimation("visibility", [], propertyTracks:
+                [
+                    new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0),
+                        new SceneCurve(1, [0, 1], [0, 1], SceneInterpolation.Step))
+                ])
+            ]);
         var evaluator = new ScenePoseEvaluator(document, token);
         var pose = evaluator.CreateWorkspace(0, token);
         var presentation = new ScenePresentationWorkspace(document, 0, token);
-        var order = new Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneDrawOrder(pose, presentation);
+        var order = new SceneDrawOrder(pose, presentation);
         var parameters = new SceneRenderParameters(Matrix4x4.Identity, Vector3.Zero, Vector3.UnitZ,
             Vector3.Zero, Vector3.UnitZ, 1, Vector3.One);
         evaluator.EvaluateClip(pose, 0, 0, token);
         presentation.Update(pose, null, token);
-        order.Update(parameters, presentation, cancellationToken: TestContext.Current.CancellationToken);
+        order.Update(parameters, presentation, TestContext.Current.CancellationToken);
         Assert.Equal([1], order.Indices.ToArray());
         Assert.False(SceneSelectionGeometry.TryGetBounds(pose, 1, presentation, out _, token));
         Assert.True(SceneSelectionGeometry.TryGetBounds(pose, 2, presentation, out _, token));
         evaluator.EvaluateClip(pose, 0, 1, token);
         presentation.Update(pose, null, token);
-        order.Update(parameters, presentation, cancellationToken: TestContext.Current.CancellationToken);
+        order.Update(parameters, presentation, TestContext.Current.CancellationToken);
         Assert.Equal([0, 1], order.Indices.ToArray());
         Assert.True(SceneSelectionGeometry.TryGetBounds(pose, 1, presentation, out _, token));
     }
@@ -135,10 +160,16 @@ public sealed class SceneMaterialDrawStateTests
     public void PropertyTracksDoNotAdmitUnsupportedStaticLighting(bool sourceLighting)
     {
         var material = sourceLighting
-            ? new SceneMaterial("source lighting", Vector4.One, unlit: false) { LightingModel = SceneLightingModel.Phong }
+            ? new SceneMaterial("source lighting", Vector4.One, unlit: false)
+                { LightingModel = SceneLightingModel.Phong }
             : new SceneMaterial("unlit emission", Vector4.One) { EmissiveFactor = Vector3.One };
-        var document = Document([material], [new("unrelated visibility", [], propertyTracks:
-            [new(new(ScenePropertyKind.NodeVisibility, 0), new(1, [0], [1], SceneInterpolation.Step))])]);
+        var document = Document([material], [
+            new SceneAnimation("unrelated visibility", [], propertyTracks:
+            [
+                new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0),
+                    new SceneCurve(1, [0], [1], SceneInterpolation.Step))
+            ])
+        ]);
         var token = TestContext.Current.CancellationToken;
         SceneValidation.ValidateStructure(document, token);
         NativeSceneAnimationAdmission.Validate(document, token);
@@ -147,23 +178,33 @@ public sealed class SceneMaterialDrawStateTests
 
     /// <summary>Creates an explicitly lit portable material consumed by every implemented factor path.</summary>
     /// <returns>A fresh material with a repeated label and nonzero authored emission.</returns>
-    private static SceneMaterial Material() => new("same", Vector4.One, unlit: false)
+    private static SceneMaterial Material()
     {
-        LightingModel = SceneLightingModel.MetallicRoughness,
-        EmissiveFactor = new Vector3(.25f),
-        EmissiveStrength = 2
-    };
+        return new SceneMaterial("same", Vector4.One, unlit: false)
+        {
+            LightingModel = SceneLightingModel.MetallicRoughness,
+            EmissiveFactor = new Vector3(.25f),
+            EmissiveStrength = 2
+        };
+    }
 
     /// <summary>Creates one selected primitive so material preflight visits a real draw domain.</summary>
     /// <param name="materials">Original material identities, including duplicate labels.</param>
     /// <param name="clips">Immutable numeric property clips.</param>
     /// <returns>The exact normalized source shared by evaluator, admission and draw-state checks.</returns>
-    private static ModelDocument Document(SceneMaterial[] materials, SceneAnimation[] clips) => new("fixture", "material",
-        [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
-        [new SceneMesh("mesh", [new ScenePrimitive("triangle",
-        [
-            new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-            new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
-        ], [0, 1, 2], 0)])], materials: materials, animations: clips);
+    private static ModelDocument Document(SceneMaterial[] materials, SceneAnimation[] clips)
+    {
+        return new ModelDocument("fixture", "material",
+            [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle",
+                    [
+                        new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                        new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                        new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                    ], [0, 1, 2], 0)
+                ])
+            ], materials, animations: clips);
+    }
 }

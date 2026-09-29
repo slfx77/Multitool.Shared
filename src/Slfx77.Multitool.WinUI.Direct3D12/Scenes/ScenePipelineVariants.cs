@@ -22,12 +22,15 @@ internal static class ScenePipelineVariants
         if (alphaMode is < SceneAlphaMode.Opaque or > SceneAlphaMode.Additive)
             throw new ArgumentOutOfRangeException(nameof(alphaMode));
         return (wireframe ? 32 : 0) + (sky ? 16 : 0) + (int)alphaMode * 4 +
-            (doubleSided ? 2 : 0) + (flipWinding ? 1 : 0);
+               (doubleSided ? 2 : 0) + (flipWinding ? 1 : 0);
     }
 
     /// <summary>Preserves material sidedness for surfaces while exposing every edge in wireframe mode.</summary>
     /// <param name="doubleSided">Whether the source material retains back-facing surfaces.</param>
     /// <param name="wireframe">Whether triangle edges replace filled surfaces.</param>
     /// <returns>True only for filled, single-sided material draws.</returns>
-    internal static bool ShouldCullBackFaces(bool doubleSided, bool wireframe) => !doubleSided && !wireframe;
+    internal static bool ShouldCullBackFaces(bool doubleSided, bool wireframe)
+    {
+        return !doubleSided && !wireframe;
+    }
 }

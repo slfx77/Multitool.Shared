@@ -1,10 +1,11 @@
 using System.Runtime.ExceptionServices;
-using Microsoft.Graphics.Canvas;
-using Slfx77.Multitool.Core.Media;
-using Slfx77.Multitool.Media.Video;
 using Windows.Graphics.DirectX;
 using Windows.Media.Core;
 using Windows.Media.Playback;
+using Microsoft.Graphics.Canvas;
+using Microsoft.UI;
+using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Media.Video;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
@@ -12,23 +13,26 @@ namespace Slfx77.Multitool.WinUI.Playback;
 internal sealed class NativeFileMediaOperation : IDisposable
 {
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(20);
-    private readonly object _gate = new();
-    private readonly TaskCompletionSource<NativeFileMediaResult> _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private readonly int? _cellPixels;
     private readonly CancellationToken _cancellationToken;
-    private MediaPlayer? _player;
-    private MediaSource? _source;
-    private MediaPlaybackItem? _item;
-    private NativeMediaTrackSupport? _trackSupport;
-    private CanvasDevice? _device;
-    private CanvasRenderTarget? _surface;
-    private MediaFileMetadata? _metadata;
-    private int _width;
-    private int _height;
-    private bool _frameAvailable;
+    private readonly int? _cellPixels;
+
+    private readonly TaskCompletionSource<NativeFileMediaResult> _completion =
+        new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    private readonly object _gate = new();
     private bool _captureReady;
-    private bool _seeking;
+    private CanvasDevice? _device;
     private bool _disposed;
+    private bool _frameAvailable;
+    private int _height;
+    private MediaPlaybackItem? _item;
+    private MediaFileMetadata? _metadata;
+    private MediaPlayer? _player;
+    private bool _seeking;
+    private MediaSource? _source;
+    private CanvasRenderTarget? _surface;
+    private NativeMediaTrackSupport? _trackSupport;
+    private int _width;
 
     /// <summary>Creates only managed ownership state; native initialization follows inside the caller's disposal scope.</summary>
     private NativeFileMediaOperation(int? cellPixels, CancellationToken cancellationToken)
@@ -37,12 +41,55 @@ internal sealed class NativeFileMediaOperation : IDisposable
         _cancellationToken = cancellationToken;
     }
 
+    /// <summary>Whether retirement or an already committed result prohibits further native work.</summary>
+    private bool Inactive => _disposed || _completion.Task.IsCompleted;
+
+    /// <summary>Drains the active event/copy gate, rejects late callbacks and closes every native source and graphics owner.</summary>
+    /// <remarks>
+    ///     Native disposal occurs outside the gate so a native close waiting for a late callback cannot deadlock it.
+    ///     Synchronous decoder/GPU calls must finish before their resources are released; the deadline cancels managed waits.
+    /// </remarks>
+    public void Dispose()
+    {
+        lock (_gate)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            _captureReady = false;
+        }
+
+        Exception? failure = null;
+        if (_trackSupport is { } trackSupport) Release(trackSupport.Dispose, ref failure);
+        if (_player is { } player)
+        {
+            Release(() => player.MediaOpened -= OnOpened, ref failure);
+            Release(() => player.MediaFailed -= OnFailed, ref failure);
+            Release(() => player.MediaEnded -= OnEnded, ref failure);
+            Release(() => player.VideoFrameAvailable -= OnFrame, ref failure);
+            Release(() => player.PlaybackSession.SeekCompleted -= OnSeekCompleted, ref failure);
+            Release(() => player.Source = null, ref failure);
+            Release(player.Dispose, ref failure);
+        }
+
+        if (_source is { } source) Release(source.Dispose, ref failure);
+        if (_surface is { } surface) Release(surface.Dispose, ref failure);
+        if (_device is { } device) Release(device.Dispose, ref failure);
+        _item = null;
+        _trackSupport = null;
+        _source = null;
+        _player = null;
+        _surface = null;
+        _device = null;
+        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
     /// <summary>Runs one bounded native operation and releases all source owners before publishing its result.</summary>
     /// <param name="path">The caller-retained immutable absolute file path.</param>
     /// <param name="cellPixels">Null for metadata only, otherwise the already validated poster dimension bound.</param>
     /// <param name="cancellationToken">The original caller cancellation token.</param>
     /// <returns>Only managed metadata and owned pixels; all native resources have been disposed.</returns>
-    internal static async Task<NativeFileMediaResult> ReadAsync(string path, int? cellPixels, CancellationToken cancellationToken)
+    internal static async Task<NativeFileMediaResult> ReadAsync(string path, int? cellPixels,
+        CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         if (!Path.IsPathFullyQualified(path) || !Uri.TryCreate(path, UriKind.Absolute, out var uri) || !uri.IsFile)
@@ -105,8 +152,8 @@ internal sealed class NativeFileMediaOperation : IDisposable
                 var session = sender.PlaybackSession;
                 var width = checked((int)session.NaturalVideoWidth);
                 var height = checked((int)session.NaturalVideoHeight);
-                var audioCount = checked((int)_item!.AudioTracks.Count);
-                var videoCount = checked((int)_item.VideoTracks.Count);
+                var audioCount = checked(_item!.AudioTracks.Count);
+                var videoCount = checked(_item.VideoTracks.Count);
                 var duration = _source!.Duration;
                 if (duration is null && session.NaturalDuration > TimeSpan.Zero) duration = session.NaturalDuration;
                 if (duration < TimeSpan.Zero || audioCount + (long)videoCount == 0)
@@ -119,6 +166,7 @@ internal sealed class NativeFileMediaOperation : IDisposable
                     Complete(null);
                     return;
                 }
+
                 PrepareSurface(width, height, _cellPixels.Value);
                 var position = VideoPosterPosition.GetDefaultPosition(duration, session.CanSeek);
                 if (position > TimeSpan.Zero)
@@ -136,9 +184,13 @@ internal sealed class NativeFileMediaOperation : IDisposable
                         return;
                     }
                 }
+
                 sender.Play();
             }
-            catch (Exception error) { Fail(error); }
+            catch (Exception error)
+            {
+                Fail(error);
+            }
         }
     }
 
@@ -146,7 +198,8 @@ internal sealed class NativeFileMediaOperation : IDisposable
     private void PrepareSurface(int width, int height, int maximum)
     {
         if (width <= 0 || height <= 0 || (long)width * height > VideoPoster.MaximumSourcePixels)
-            throw new InvalidDataException("Native video dimensions are unavailable or exceed the shared poster source-pixel limit.");
+            throw new InvalidDataException(
+                "Native video dimensions are unavailable or exceed the shared poster source-pixel limit.");
         var scale = Math.Min(1d, maximum / (double)Math.Max(width, height));
         _width = Math.Max(1, (int)Math.Floor(width * scale));
         _height = Math.Max(1, (int)Math.Floor(height * scale));
@@ -155,7 +208,7 @@ internal sealed class NativeFileMediaOperation : IDisposable
         _surface = new CanvasRenderTarget(_device, _width, _height, 96,
             DirectXPixelFormat.B8G8R8A8UIntNormalized, CanvasAlphaMode.Ignore);
         using var drawing = _surface.CreateDrawingSession();
-        drawing.Clear(Microsoft.UI.Colors.Black);
+        drawing.Clear(Colors.Black);
     }
 
     /// <summary>Admits subsequent frame notifications only after the requested native seek has completed.</summary>
@@ -177,8 +230,14 @@ internal sealed class NativeFileMediaOperation : IDisposable
             if (Inactive) return;
             _frameAvailable = true;
             if (!_captureReady || _seeking) return;
-            try { CopyFrame(sender); }
-            catch (Exception error) { Fail(error); }
+            try
+            {
+                CopyFrame(sender);
+            }
+            catch (Exception error)
+            {
+                Fail(error);
+            }
         }
     }
 
@@ -197,6 +256,7 @@ internal sealed class NativeFileMediaOperation : IDisposable
             (pixels[offset], pixels[offset + 2]) = (pixels[offset + 2], pixels[offset]);
             pixels[offset + 3] = byte.MaxValue;
         }
+
         _cancellationToken.ThrowIfCancellationRequested();
         Complete(new DecodedImage(_width, _height, pixels));
     }
@@ -220,7 +280,7 @@ internal sealed class NativeFileMediaOperation : IDisposable
             if (Inactive) return;
             var message = $"Windows media decoding failed ({args.Error}): {args.ErrorMessage}";
             Fail((Exception?)NativeMediaUnsupportedException.TryCreate((int)args.Error, args.ExtendedErrorCode, message)
-                ?? new InvalidDataException(message, args.ExtendedErrorCode));
+                 ?? new InvalidDataException(message, args.ExtendedErrorCode));
         }
     }
 
@@ -233,9 +293,6 @@ internal sealed class NativeFileMediaOperation : IDisposable
             Fail(error);
         }
     }
-
-    /// <summary>Whether retirement or an already committed result prohibits further native work.</summary>
-    private bool Inactive => _disposed || _completion.Task.IsCompleted;
 
     /// <summary>Publishes managed output asynchronously so disposal never runs inline within a native event callback.</summary>
     private void Complete(DecodedImage? poster)
@@ -251,45 +308,16 @@ internal sealed class NativeFileMediaOperation : IDisposable
         _completion.TrySetException(error);
     }
 
-    /// <summary>Drains the active event/copy gate, rejects late callbacks and closes every native source and graphics owner.</summary>
-    /// <remarks>Native disposal occurs outside the gate so a native close waiting for a late callback cannot deadlock it.
-    /// Synchronous decoder/GPU calls must finish before their resources are released; the deadline cancels managed waits.</remarks>
-    public void Dispose()
-    {
-        lock (_gate)
-        {
-            if (_disposed) return;
-            _disposed = true;
-            _captureReady = false;
-        }
-        Exception? failure = null;
-        if (_trackSupport is { } trackSupport) Release(trackSupport.Dispose, ref failure);
-        if (_player is { } player)
-        {
-            Release(() => player.MediaOpened -= OnOpened, ref failure);
-            Release(() => player.MediaFailed -= OnFailed, ref failure);
-            Release(() => player.MediaEnded -= OnEnded, ref failure);
-            Release(() => player.VideoFrameAvailable -= OnFrame, ref failure);
-            Release(() => player.PlaybackSession.SeekCompleted -= OnSeekCompleted, ref failure);
-            Release(() => player.Source = null, ref failure);
-            Release(player.Dispose, ref failure);
-        }
-        if (_source is { } source) Release(source.Dispose, ref failure);
-        if (_surface is { } surface) Release(surface.Dispose, ref failure);
-        if (_device is { } device) Release(device.Dispose, ref failure);
-        _item = null;
-        _trackSupport = null;
-        _source = null;
-        _player = null;
-        _surface = null;
-        _device = null;
-        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
-    }
-
     /// <summary>Attempts every independent release while preserving the first cleanup failure and its original stack.</summary>
     private static void Release(Action release, ref Exception? failure)
     {
-        try { release(); }
-        catch (Exception error) { failure ??= error; }
+        try
+        {
+            release();
+        }
+        catch (Exception error)
+        {
+            failure ??= error;
+        }
     }
 }

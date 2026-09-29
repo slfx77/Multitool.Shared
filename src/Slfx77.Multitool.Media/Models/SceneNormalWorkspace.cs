@@ -5,17 +5,17 @@ namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Caller-owned transactional normal buffers bound to one exact evaluator and pose workspace.</summary>
 /// <remarks>
-/// Borrowed output memory expires on the next successful normal evaluation. Copy it for historical use.
-/// The owner must serialize pose, optional presentation and normal evaluation, and reads of all workspaces.
-/// Version checks detect completed intervening updates but do not make concurrent reads safe.
-/// A failed or canceled normal evaluation preserves every published value and version number.
+///     Borrowed output memory expires on the next successful normal evaluation. Copy it for historical use.
+///     The owner must serialize pose, optional presentation and normal evaluation, and reads of all workspaces.
+///     Version checks detect completed intervening updates but do not make concurrent reads safe.
+///     A failed or canceled normal evaluation preserves every published value and version number.
 /// </remarks>
 public sealed class SceneNormalWorkspace
 {
-    private SceneNormalState? _published;
-    private SceneNormalState _working;
-    private SceneNormalState? _spare;
     private int _evaluating;
+    private SceneNormalState? _published;
+    private SceneNormalState? _spare;
+    private SceneNormalState _working;
 
     /// <summary>Allocates preflighted banks, exact index-reference masks and palette scratch storage.</summary>
     /// <param name="owner">The only normal evaluator admitted by this workspace.</param>
@@ -42,12 +42,14 @@ public sealed class SceneNormalWorkspace
                 references[vertex] = 1;
             }
         }
+
         Palettes = new Matrix4x4[Document.Skins.Count][];
         for (var skin = 0; skin < Palettes.Length; skin++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             Palettes[skin] = new Matrix4x4[Document.Skins[skin].JointNodeIndices.Count];
         }
+
         var hasTangents = Instances.Any(instance =>
             Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Tangents is not null);
         _working = new SceneNormalState(pose, hasTangents, cancellationToken);
@@ -56,32 +58,63 @@ public sealed class SceneNormalWorkspace
 
     /// <summary>The exact immutable document retained by the bound pose workspace.</summary>
     public ModelDocument Document => Pose.Document;
+
     /// <summary>The exact selected scene index of the bound pose workspace.</summary>
     public int SceneIndex => Pose.SceneIndex;
+
     /// <summary>The identical instance list used by pose positions, without copying, renaming or reordering.</summary>
     public IReadOnlyList<ScenePoseInstance> Instances => Pose.Instances;
-    /// <summary>Both numeric output banks, diagnostic arrays, reference masks and palette scratch; excludes managed headers and borrowed storage.</summary>
+
+    /// <summary>
+    ///     Both numeric output banks, diagnostic arrays, reference masks and palette scratch; excludes managed headers
+    ///     and borrowed storage.
+    /// </summary>
     public long BufferByteCount { get; }
+
     /// <summary>Whether one complete normal result has been published, including unlit or diagnostic draws.</summary>
     public bool HasNormals => _published is not null;
+
     /// <summary>The number of successful normal publications, independent of the source pose's version.</summary>
     public long Version => _published?.Version ?? 0;
+
     /// <summary>The exact pose version from which the current normal output was computed; zero before publication.</summary>
     public long PoseVersion => _published?.PoseVersion ?? 0;
-    /// <summary>The exact presentation used for camera-affected joint palettes; null for ordinary evaluation or before publication.</summary>
+
+    /// <summary>
+    ///     The exact presentation used for camera-affected joint palettes; null for ordinary evaluation or before
+    ///     publication.
+    /// </summary>
     public ScenePresentationWorkspace? Presentation => _published?.Presentation;
+
     /// <summary>The exact presentation version used for joint palettes; zero for ordinary evaluation or before publication.</summary>
     public long PresentationVersion => _published?.PresentationVersion ?? 0;
+
     /// <summary>The exact sampled clip, or null for rest or before publication.</summary>
     public int? ClipIndex => _published?.ClipIndex;
+
     /// <summary>Whether the published normals belong to an explicitly layered pose.</summary>
     public bool IsLayeredPose => _published?.IsLayeredPose == true;
+
     /// <summary>The unmodified absolute pose sample time; zero before publication.</summary>
     public float SampleTimeSeconds => _published?.SampleTimeSeconds ?? 0;
+
     /// <summary>The unmodified authored clip duration, or null for rest, absent duration or before publication.</summary>
     public float? AuthoredDurationSeconds => _published?.AuthoredDurationSeconds;
+
     /// <summary>The explicit condition policy used for every result in this workspace.</summary>
     public double MinimumReciprocalCondition => Owner.MinimumReciprocalCondition;
+
+    /// <summary>The exact normal evaluator that owns this workspace.</summary>
+    internal SceneNormalEvaluator Owner { get; }
+
+    /// <summary>The exact pose workspace admitted by this workspace.</summary>
+    internal ScenePoseWorkspace Pose { get; }
+
+    /// <summary>One immutable byte mask per instance for unique referenced vertices.</summary>
+    internal byte[][] References { get; }
+
+    /// <summary>Private Float32 inverse-bind times joint-world scratch, rebuilt before each evaluation.</summary>
+    internal Matrix4x4[][] Palettes { get; }
 
     /// <summary>Returns original-order world-space normals; unused, unlit, surface-derived and flagged-draw entries are zero.</summary>
     /// <param name="instanceIndex">An exact index into the same instance list as pose positions.</param>
@@ -96,9 +129,15 @@ public sealed class SceneNormalWorkspace
 
     /// <summary>Returns raw world tangents from the same absolute pose as the normal result.</summary>
     /// <param name="instanceIndex">Exact selected instance index shared with pose positions.</param>
-    /// <returns>Empty memory without authored tangents; otherwise original-order borrowed vectors, valid until next publication.</returns>
-    /// <remarks>No normalization or Gram-Schmidt is applied. Unused vertices and unavailable nonfinite
-    /// tangent bases are zero; flat primitives retain zero entries because authored tangents are ignored; tangent-only arithmetic failure leaves valid geometric normals intact.</remarks>
+    /// <returns>
+    ///     Empty memory without authored tangents; otherwise original-order borrowed vectors, valid until next
+    ///     publication.
+    /// </returns>
+    /// <remarks>
+    ///     No normalization or Gram-Schmidt is applied. Unused vertices and unavailable nonfinite
+    ///     tangent bases are zero; flat primitives retain zero entries because authored tangents are ignored; tangent-only
+    ///     arithmetic failure leaves valid geometric normals intact.
+    /// </remarks>
     public ReadOnlyMemory<Vector3> GetWorldTangents(int instanceIndex)
     {
         RequireInstance(instanceIndex);
@@ -109,9 +148,11 @@ public sealed class SceneNormalWorkspace
     /// <summary>Returns raw world bitangents computed from the morphed local cross(normal,tangent) and authored sign.</summary>
     /// <param name="instanceIndex">Exact selected instance index shared with pose positions.</param>
     /// <returns>Empty memory without authored tangents; otherwise borrowed vectors paired with GetWorldTangents.</returns>
-    /// <remarks>Consumers independently normalize and guard their basis. Nonfinite tangent arithmetic
-    /// zeros both basis vectors at that vertex; flat primitives retain zero entries. Other absent morph directions
-    /// never trigger reconstruction from positions.</remarks>
+    /// <remarks>
+    ///     Consumers independently normalize and guard their basis. Nonfinite tangent arithmetic
+    ///     zeros both basis vectors at that vertex; flat primitives retain zero entries. Other absent morph directions
+    ///     never trigger reconstruction from positions.
+    /// </remarks>
     public ReadOnlyMemory<Vector3> GetWorldBitangents(int instanceIndex)
     {
         RequireInstance(instanceIndex);
@@ -120,7 +161,7 @@ public sealed class SceneNormalWorkspace
     }
 
     /// <summary>Returns the draw outcome paired with the current workspace pose metadata and exact source instance.</summary>
-    /// <param name="instanceIndex">An exact index into <see cref="Instances"/>.</param>
+    /// <param name="instanceIndex">An exact index into <see cref="Instances" />.</param>
     /// <returns>A value diagnostic; retain the accompanying instance and pose metadata when retaining it.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The instance index is outside the selected domain.</exception>
     /// <exception cref="InvalidOperationException">No complete normal result has been published.</exception>
@@ -133,16 +174,10 @@ public sealed class SceneNormalWorkspace
     /// <summary>Returns the deterministic complete-draw status from the current diagnostic.</summary>
     /// <param name="instanceIndex">An exact selected draw index.</param>
     /// <returns>Defined, surface-derived, explicit unlit bypass, or the first referenced failure in vertex order.</returns>
-    public SceneNormalStatus GetStatus(int instanceIndex) => GetDiagnostic(instanceIndex).Status;
-
-    /// <summary>The exact normal evaluator that owns this workspace.</summary>
-    internal SceneNormalEvaluator Owner { get; }
-    /// <summary>The exact pose workspace admitted by this workspace.</summary>
-    internal ScenePoseWorkspace Pose { get; }
-    /// <summary>One immutable byte mask per instance for unique referenced vertices.</summary>
-    internal byte[][] References { get; }
-    /// <summary>Private Float32 inverse-bind times joint-world scratch, rebuilt before each evaluation.</summary>
-    internal Matrix4x4[][] Palettes { get; }
+    public SceneNormalStatus GetStatus(int instanceIndex)
+    {
+        return GetDiagnostic(instanceIndex).Status;
+    }
 
     /// <summary>Admits one normal evaluation while leaving the published bank readable by the serialized owner.</summary>
     /// <returns>The private working bank.</returns>
@@ -165,7 +200,10 @@ public sealed class SceneNormalWorkspace
     }
 
     /// <summary>Releases normal evaluation admission on success, cancellation or failure.</summary>
-    internal void EndEvaluation() => Volatile.Write(ref _evaluating, 0);
+    internal void EndEvaluation()
+    {
+        Volatile.Write(ref _evaluating, 0);
+    }
 
     /// <summary>Rejects an index before any borrowed instance buffer is exposed.</summary>
     /// <param name="instanceIndex">The proposed selected draw index.</param>
@@ -176,6 +214,8 @@ public sealed class SceneNormalWorkspace
 
     /// <summary>Requires one complete normal evaluation before returning any output.</summary>
     /// <returns>The currently published bank.</returns>
-    private SceneNormalState RequirePublished() =>
-        _published ?? throw new InvalidOperationException("No complete normal result has been published.");
+    private SceneNormalState RequirePublished()
+    {
+        return _published ?? throw new InvalidOperationException("No complete normal result has been published.");
+    }
 }

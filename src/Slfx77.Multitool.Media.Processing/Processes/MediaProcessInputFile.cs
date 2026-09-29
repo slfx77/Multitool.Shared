@@ -4,17 +4,17 @@ namespace Slfx77.Multitool.Media.Processes;
 
 /// <summary>Owns a bounded temporary copy that a child process can reopen and seek by pathname.</summary>
 /// <remarks>
-/// The caller supplies an already protected source and awaits every child reader before disposing this owner.
-/// Copying does not provide an atomic observation of arbitrary concurrent source changes or protect against
-/// interference by the same user. Windows retains a read-only FileShare.Read handle; Unix uses a private
-/// directory and user-only file permissions. Temporary disk usage is bounded independently from managed memory.
+///     The caller supplies an already protected source and awaits every child reader before disposing this owner.
+///     Copying does not provide an atomic observation of arbitrary concurrent source changes or protect against
+///     interference by the same user. Windows retains a read-only FileShare.Read handle; Unix uses a private
+///     directory and user-only file permissions. Temporary disk usage is bounded independently from managed memory.
 /// </remarks>
 public sealed class MediaProcessInputFile : IAsyncDisposable
 {
     private const int CopyBufferBytes = 64 * 1024;
-    private readonly FileStream _readHandle;
     private readonly string _directory;
     private readonly object _disposeGate = new();
+    private readonly FileStream _readHandle;
     private Task? _disposeTask;
 
     /// <summary>Publishes a flushed file whose retained read handle already protects ordinary Windows sharing.</summary>
@@ -36,6 +36,22 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
     /// <summary>Gets the number of bytes copied from the caller's original position through end of stream.</summary>
     public long Length { get; }
 
+    /// <summary>Closes the retained read handle and removes only this owner's exact file and empty directory.</summary>
+    /// <returns>The same cleanup completion for repeated or concurrent disposal calls, including its failure.</returns>
+    /// <exception cref="IOException">A child still holds incompatible access or temporary storage cannot be removed.</exception>
+    /// <remarks>
+    ///     No child is terminated here. Await owned processes before disposal; unexpected directory entries remain
+    ///     intact.
+    /// </remarks>
+    public ValueTask DisposeAsync()
+    {
+        lock (_disposeGate)
+        {
+            _disposeTask ??= CleanupAsync(null, _readHandle, Path, _directory);
+            return new ValueTask(_disposeTask);
+        }
+    }
+
     /// <summary>Copies a borrowed seekable source from its current position without buffering the entire payload.</summary>
     /// <param name="borrowedInput">Readable, seekable, already protected input; remains open and is advanced by copying.</param>
     /// <param name="maximumBytes">Inclusive nonnegative temporary-file byte limit; zero admits only an empty remainder.</param>
@@ -46,20 +62,25 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
     /// <exception cref="IOException">Temporary storage, copying, flushing or publication fails.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is observed, using the caller's token.</exception>
     /// <remarks>
-    /// Uses one 64 KiB copy buffer plus fixed stream buffers. Reads at most maximumBytes + 1 bytes to distinguish
-    /// an exact boundary from overflow, and never writes the extra byte. Input position is not restored on failure.
-    /// Filesystem calls and stream implementations retain their own cancellation and blocking behavior.
-    /// Failed creation attempts exact-file and empty-directory cleanup; an additional cleanup error is attached
-    /// to the original exception's Data under MediaProcessInputFile.CleanupFailure.
+    ///     Uses one 64 KiB copy buffer plus fixed stream buffers. Reads at most maximumBytes + 1 bytes to distinguish
+    ///     an exact boundary from overflow, and never writes the extra byte. Input position is not restored on failure.
+    ///     Filesystem calls and stream implementations retain their own cancellation and blocking behavior.
+    ///     Failed creation attempts exact-file and empty-directory cleanup; an additional cleanup error is attached
+    ///     to the original exception's Data under MediaProcessInputFile.CleanupFailure.
     /// </remarks>
     public static ValueTask<MediaProcessInputFile> CreateAsync(Stream borrowedInput, long maximumBytes,
-        CancellationToken cancellationToken = default) =>
-        CreateAsync(borrowedInput, maximumBytes, temporaryParent: null, cancellationToken);
+        CancellationToken cancellationToken = default)
+    {
+        return CreateAsync(borrowedInput, maximumBytes, null, cancellationToken);
+    }
 
     /// <summary>Allows portable tests to identify exact failed-copy leftovers inside their own temporary parent.</summary>
     /// <param name="borrowedInput">Borrowed protected source.</param>
     /// <param name="maximumBytes">Inclusive nonnegative copied-byte ceiling.</param>
-    /// <param name="temporaryParent">Existing caller-owned directory on the system temporary filesystem, or null for production.</param>
+    /// <param name="temporaryParent">
+    ///     Existing caller-owned directory on the system temporary filesystem, or null for
+    ///     production.
+    /// </param>
     /// <param name="cancellationToken">The request lifetime.</param>
     /// <returns>A flushed child-readable input owner; the supplied parent is never deleted.</returns>
     /// <remarks>The exclusive private directory is moved beneath the parent before copying; a cross-volume move may fail.</remarks>
@@ -88,6 +109,7 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
                 Directory.Move(directory, destination);
                 directory = destination;
             }
+
             cancellationToken.ThrowIfCancellationRequested();
             path = System.IO.Path.Combine(directory, "input.bin");
             var options = new FileStreamOptions
@@ -102,7 +124,8 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
                 options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
             copyHandle = new FileStream(path, options);
             ownsFile = true;
-            var length = await CopyAsync(borrowedInput, copyHandle, maximumBytes, cancellationToken).ConfigureAwait(false);
+            var length = await CopyAsync(borrowedInput, copyHandle, maximumBytes, cancellationToken)
+                .ConfigureAwait(false);
             await copyHandle.FlushAsync(cancellationToken).ConfigureAwait(false);
             await copyHandle.DisposeAsync().ConfigureAwait(false);
             copyHandle = null;
@@ -123,6 +146,7 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
             {
                 failure.Data["MediaProcessInputFile.CleanupFailure"] = cleanupFailure;
             }
+
             if (cancellationToken.IsCancellationRequested)
                 throw new OperationCanceledException("Process input copying was canceled.", failure, cancellationToken);
             throw;
@@ -155,36 +179,52 @@ public sealed class MediaProcessInputFile : IAsyncDisposable
         }
     }
 
-    /// <summary>Closes the retained read handle and removes only this owner's exact file and empty directory.</summary>
-    /// <returns>The same cleanup completion for repeated or concurrent disposal calls, including its failure.</returns>
-    /// <exception cref="IOException">A child still holds incompatible access or temporary storage cannot be removed.</exception>
-    /// <remarks>No child is terminated here. Await owned processes before disposal; unexpected directory entries remain intact.</remarks>
-    public ValueTask DisposeAsync()
-    {
-        lock (_disposeGate)
-        {
-            _disposeTask ??= CleanupAsync(null, _readHandle, Path, _directory);
-            return new ValueTask(_disposeTask);
-        }
-    }
-
     /// <summary>Attempts every owned cleanup step and rethrows the first cleanup error after the remaining attempts.</summary>
     /// <param name="copyHandle">A partially completed writer, when creation failed.</param>
     /// <param name="readHandle">An acquired child-readable handle, when present.</param>
     /// <param name="path">The exact file only when exclusive creation succeeded.</param>
     /// <param name="directory">The exclusively created directory, deleted only if empty.</param>
     /// <returns>Completion of handle release and exact-path deletion.</returns>
-    private static async Task CleanupAsync(FileStream? copyHandle, FileStream? readHandle, string? path, string? directory)
+    private static async Task CleanupAsync(FileStream? copyHandle, FileStream? readHandle, string? path,
+        string? directory)
     {
         Exception? failure = null;
-        try { if (copyHandle is not null) await copyHandle.DisposeAsync().ConfigureAwait(false); }
-        catch (Exception error) { failure = error; }
-        try { if (readHandle is not null) await readHandle.DisposeAsync().ConfigureAwait(false); }
-        catch (Exception error) { failure ??= error; }
-        try { if (path is not null) File.Delete(path); }
-        catch (Exception error) { failure ??= error; }
-        try { if (directory is not null) Directory.Delete(directory, recursive: false); }
-        catch (Exception error) { failure ??= error; }
+        try
+        {
+            if (copyHandle is not null) await copyHandle.DisposeAsync().ConfigureAwait(false);
+        }
+        catch (Exception error)
+        {
+            failure = error;
+        }
+
+        try
+        {
+            if (readHandle is not null) await readHandle.DisposeAsync().ConfigureAwait(false);
+        }
+        catch (Exception error)
+        {
+            failure ??= error;
+        }
+
+        try
+        {
+            if (path is not null) File.Delete(path);
+        }
+        catch (Exception error)
+        {
+            failure ??= error;
+        }
+
+        try
+        {
+            if (directory is not null) Directory.Delete(directory, false);
+        }
+        catch (Exception error)
+        {
+            failure ??= error;
+        }
+
         if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
     }
 }

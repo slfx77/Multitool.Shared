@@ -70,33 +70,55 @@ public sealed class NativeScenePreview : UserControl
 
     /// <summary>The existing native viewport whose lifetime belongs to the presenter.</summary>
     public NativeSceneView View { get; } = new();
+
     /// <summary>The shared camera command controls bound to the presenter's input owner.</summary>
     public NativeSceneCameraControls CameraControls { get; } = new();
+
     /// <summary>The shared fill controls borrowing the same source and renderer as the viewport.</summary>
     public NativeSceneRenderControls RenderControls { get; } = new();
+
     /// <summary>The shared animation controls bound to the adopted native source.</summary>
     public NativeSceneAnimationControls AnimationControls { get; } = new();
+
     /// <summary>The retained shared inspection panel borrowing the view's selection and history.</summary>
     public NativeSceneInspectionControls InspectionControls { get; } = new();
+
     /// <summary>The retained shared warning panel for incomplete scenes, with presenter-owned binding and disposal.</summary>
     public NativeSceneDiagnosticControls DiagnosticControls { get; } = new();
+
     /// <summary>The persistent summary text retained for text-only constructor compatibility.</summary>
     public TextBlock InspectionText => InspectionControls.SummaryText;
 
     /// <summary>Optional native map/scene mode selection; the presenter supplies capability and localization.</summary>
     public ComboBox ViewMode { get; } = new() { MinWidth = 96, Visibility = Visibility.Collapsed };
+
     /// <summary>Selects admitted roots within one retained multi-scene document in the existing command row.</summary>
-    public ComboBox SceneSelector { get; } = new() { MinWidth = 140, MaxWidth = 240, Visibility = Visibility.Collapsed };
+    public ComboBox SceneSelector { get; } =
+        new() { MinWidth = 140, MaxWidth = 240, Visibility = Visibility.Collapsed };
+
     /// <summary>The retained native map borrowing copied geometry and the current scene's inspection domain.</summary>
     public MapPreviewControl Map { get; } = new() { Visibility = Visibility.Collapsed };
+
     /// <summary>Gets the ordinary 3D mode item without using its localized caption as an identifier.</summary>
     internal ComboBoxItem SceneModeItem { get; } = new();
+
     /// <summary>Gets the optional derived-map mode item without using its caption as an identifier.</summary>
     internal ComboBoxItem MapModeItem { get; } = new();
+
     /// <summary>Gets the retained workflow diagnostic for a map that exceeds its fidelity or size limits.</summary>
-    internal TextBlock MapMessage { get; } = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+    internal TextBlock MapMessage { get; } =
+        new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+
     /// <summary>Reports a failed scene choice without discarding the document or its available choices.</summary>
-    internal TextBlock SceneSelectionMessage { get; } = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+    internal TextBlock SceneSelectionMessage { get; } =
+        new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+
+    /// <summary>The prefix before .Viewport, .Camera, .Render, .Animation and .Inspection; source state is unaffected.</summary>
+    public string AutomationPrefix
+    {
+        get => (string)GetValue(AutomationPrefixProperty);
+        set => SetValue(AutomationPrefixProperty, value);
+    }
 
     /// <summary>Switches retained native controls without replacing the scene, map or their owners.</summary>
     /// <param name="showMap">True presents the map and its inspector; false presents the existing scene controls.</param>
@@ -112,18 +134,13 @@ public sealed class NativeScenePreview : UserControl
         Map.InspectionPanel.Visibility = Map.Visibility;
     }
 
-    /// <summary>The prefix before .Viewport, .Camera, .Render, .Animation and .Inspection; source state is unaffected.</summary>
-    public string AutomationPrefix
-    {
-        get => (string)GetValue(AutomationPrefixProperty);
-        set => SetValue(AutomationPrefixProperty, value);
-    }
-
     /// <summary>Updates only automation identities when the host assigns its workflow prefix.</summary>
     /// <param name="sender">The exact composition control.</param>
     /// <param name="args">The committed dependency-property change.</param>
-    private static void OnAutomationPrefixChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
+    private static void OnAutomationPrefixChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
         ((NativeScenePreview)sender).ApplyAutomationPrefix();
+    }
 
     /// <summary>Applies stable distinct identifiers to the four retained native controls.</summary>
     private void ApplyAutomationPrefix()

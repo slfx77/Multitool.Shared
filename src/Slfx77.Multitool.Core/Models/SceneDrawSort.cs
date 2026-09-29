@@ -5,8 +5,10 @@ public enum SceneDrawSort
 {
     /// <summary>Retain authored draw order.</summary>
     Authored,
+
     /// <summary>Draw nearer geometry first, retaining authored order for equal depths.</summary>
     FrontToBack,
+
     /// <summary>Draw farther geometry first, retaining authored order for equal depths.</summary>
     BackToFront
 }

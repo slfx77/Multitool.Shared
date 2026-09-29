@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Inspection.Dump;
@@ -67,7 +68,8 @@ public sealed class ModelDocumentJsonStreamingTests
         var failure = new IOException("Synthetic dump destination failure.");
         using var output = new DumpOutputStream { Failure = failure };
         Assert.Same(failure, Assert.Throws<IOException>(() =>
-            ModelDocumentJsonWriter.Write(output, BlobDocument(new byte[1024 * 1024]), TestContext.Current.CancellationToken)));
+            ModelDocumentJsonWriter.Write(output, BlobDocument(new byte[1024 * 1024]),
+                TestContext.Current.CancellationToken)));
         Assert.Equal(1, output.WriteCalls);
         Assert.Equal(7, output.ToArray().Length);
         Assert.False(output.IsDisposed);
@@ -77,8 +79,11 @@ public sealed class ModelDocumentJsonStreamingTests
     {
         var triangle = ScenePoseTestScenes.Single();
         return new ModelDocument("fixture", "same", triangle.Scenes, triangle.Nodes, triangle.Meshes,
-            images: [new SceneImage("opaque", new SceneImageSource("native", new SceneTextureDescriptor(),
-                new SceneImagePayload("native", bytes)))]);
+            images:
+            [
+                new SceneImage("opaque", new SceneImageSource("native", new SceneTextureDescriptor(),
+                    new SceneImagePayload("native", bytes)))
+            ]);
     }
 
     private sealed class DumpOutputStream : Stream
@@ -93,13 +98,42 @@ public sealed class ModelDocumentJsonStreamingTests
         public override bool CanSeek => false;
         public override bool CanWrite => !IsDisposed;
         public override long Length => throw new NotSupportedException();
-        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
-        public byte[] ToArray() => _bytes.ToArray();
-        public override void Flush() { }
-        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-        public override void SetLength(long value) => throw new NotSupportedException();
-        public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public byte[] ToArray()
+        {
+            return _bytes.ToArray();
+        }
+
+        public override void Flush()
+        {
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override long Seek(long offset, SeekOrigin origin)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override void SetLength(long value)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            Write(buffer.AsSpan(offset, count));
+        }
+
         public override void Write(ReadOnlySpan<byte> buffer)
         {
             ObjectDisposedException.ThrowIf(IsDisposed, this);
@@ -110,9 +144,11 @@ public sealed class ModelDocumentJsonStreamingTests
                 _bytes.Write(buffer[..Math.Min(buffer.Length, 7)]);
                 throw failure;
             }
+
             _bytes.Write(buffer);
             Written?.Invoke();
         }
+
         protected override void Dispose(bool disposing)
         {
             IsDisposed = true;

@@ -17,6 +17,7 @@ public sealed class DocumentProperty
 
     /// <summary>Gets the field's immutable display name.</summary>
     public DocumentText Name { get; }
+
     /// <summary>Gets the field's immutable value.</summary>
     public DocumentText Value { get; }
 }

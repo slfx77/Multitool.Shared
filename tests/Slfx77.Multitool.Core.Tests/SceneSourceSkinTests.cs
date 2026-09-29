@@ -38,8 +38,10 @@ public sealed class SceneSourceSkinTests
         Assert.Equal(SceneSkinBindMode.JointLocalIdentity, skin.BindMode);
         Assert.Equal(explicitIdentities ? 2 : 0, skin.InverseBindMatrices.Count);
         Assert.Equal(0, document.Nodes[0].LocalTransform.M11);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new ScenePoseEvaluator(document, TestContext.Current.CancellationToken));
     }
 
     /// <summary>The source contract does not infer a backend's one-hot influence restriction from the bind mode.</summary>
@@ -49,9 +51,10 @@ public sealed class SceneSourceSkinTests
         var influences = ScenePoseTestScenes.Influences([0, 1, 0], [2, -.25f, .5f]);
         var document = Document(Skin(SceneSkinBindMode.JointLocalIdentity, []), influences);
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
-        Assert.Equal(new float[] { 2, -.25f, .5f }, influences.Weights.Take(3));
+        Assert.Equal(new[] { 2, -.25f, .5f }, influences.Weights.Take(3));
         Assert.Equal(RepeatedJointSlots, influences.JointIndices.Take(3));
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Joint-local mode accepts no partial, nonidentity, nonfinite or projective bind palette.</summary>
@@ -71,7 +74,8 @@ public sealed class SceneSourceSkinTests
         if (fault == "projective") matrix.M14 = 1;
         Matrix4x4[] binds = fault == "short" ? [matrix] : [matrix, Matrix4x4.Identity];
         var document = Document(Skin(SceneSkinBindMode.JointLocalIdentity, binds));
-        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Unknown bind modes and empty palettes do not acquire guessed identity behavior.</summary>
@@ -86,7 +90,8 @@ public sealed class SceneSourceSkinTests
             ? new SceneSkin("source", [], []) { BindMode = SceneSkinBindMode.JointLocalIdentity }
             : Skin(fault == "enum" ? (SceneSkinBindMode)int.MaxValue : SceneSkinBindMode.InverseBind,
                 fault == "missing-inverse-binds" ? [] : [Matrix4x4.Identity, Matrix4x4.Identity]);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(Document(skin), TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.ValidateStructure(Document(skin), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Finite source sums, signs and repeated slots remain untouched while legacy admission stays strict.</summary>
@@ -113,7 +118,8 @@ public sealed class SceneSourceSkinTests
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
         Assert.Equal(weights, influences.Weights.Take(2));
         Assert.Equal(joints, influences.JointIndices.Take(2));
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
         Assert.Equal(weights, influences.Weights.Take(2));
     }
 
@@ -156,7 +162,8 @@ public sealed class SceneSourceSkinTests
         if (fault == "infinity") weights[0] = float.NegativeInfinity;
         var influences = new SceneSkinInfluences(fault == "zero-stride" ? 0 : 2,
             fault == "short-joints" ? joints[..5] : joints, fault == "short-weights" ? weights[..5] : weights);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(Document(Skin(), influences), TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.ValidateStructure(Document(Skin(), influences), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Zero-valued padding remains valid under the existing legacy interpretation.</summary>
@@ -174,8 +181,11 @@ public sealed class SceneSourceSkinTests
     /// <param name="mode">The source bind interpretation.</param>
     /// <param name="binds">Exact matrices, or two explicit identities for an ordinary fixture.</param>
     /// <returns>An immutable skin whose skeleton root is node two.</returns>
-    private static SceneSkin Skin(SceneSkinBindMode mode = SceneSkinBindMode.InverseBind, Matrix4x4[]? binds = null) =>
-        new("source", [1, 0], binds ?? [Matrix4x4.Identity, Matrix4x4.Identity], 2) { BindMode = mode };
+    private static SceneSkin Skin(SceneSkinBindMode mode = SceneSkinBindMode.InverseBind, Matrix4x4[]? binds = null)
+    {
+        return new SceneSkin("source", [1, 0], binds ?? [Matrix4x4.Identity, Matrix4x4.Identity], 2)
+            { BindMode = mode };
+    }
 
     /// <summary>Builds a triangle and two joints under one root without requiring any skinning or matrix inversion.</summary>
     /// <param name="skin">The exact skin under test.</param>
@@ -183,8 +193,16 @@ public sealed class SceneSourceSkinTests
     /// <param name="jointTransform">Optional finite affine first-joint transform, including singular matrices.</param>
     /// <returns>A document whose other structural domains are valid.</returns>
     private static ModelDocument Document(SceneSkin skin, SceneSkinInfluences? influences = null,
-        Matrix4x4? jointTransform = null) => new("fixture", "source-skin", [new SceneDefinition("scene", [2, 3])],
-        [new SceneNode("joint", jointTransform ?? Matrix4x4.Identity), new SceneNode("joint", Matrix4x4.Identity),
-            new SceneNode("root", Matrix4x4.Identity, [0, 1]), new SceneNode("instance", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
-        [ScenePoseTestScenes.Triangle(influences ?? ScenePoseTestScenes.Influences([0, 1], [.25f, .75f]))], skins: [skin]);
+        Matrix4x4? jointTransform = null)
+    {
+        return new ModelDocument("fixture", "source-skin", [new SceneDefinition("scene", [2, 3])],
+            [
+                new SceneNode("joint", jointTransform ?? Matrix4x4.Identity),
+                new SceneNode("joint", Matrix4x4.Identity),
+                new SceneNode("root", Matrix4x4.Identity, [0, 1]),
+                new SceneNode("instance", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)
+            ],
+            [ScenePoseTestScenes.Triangle(influences ?? ScenePoseTestScenes.Influences([0, 1], [.25f, .75f]))],
+            skins: [skin]);
+    }
 }

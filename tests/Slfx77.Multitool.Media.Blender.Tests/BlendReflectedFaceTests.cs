@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -6,11 +7,15 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Checks effective culling, per-placement reflection policy, explicit gaps and the version-seven package boundary.</summary>
+/// <summary>
+///     Checks effective culling, per-placement reflection policy, explicit gaps and the version-seven package
+///     boundary.
+/// </summary>
 public sealed class BlendReflectedFaceTests
 {
     /// <summary>Front winding and the requested culled side compose independently before reflection compensation.</summary>
-    /// <param name="cull">The explicit culled orientation.</param><param name="front">The authored front winding.</param>
+    /// <param name="cull">The explicit culled orientation.</param>
+    /// <param name="front">The authored front winding.</param>
     /// <param name="reverse">The expected material corner reversal.</param>
     [Theory]
     [InlineData(SceneCullMode.Back, SceneFaceWinding.CounterClockwise, false)]
@@ -19,7 +24,7 @@ public sealed class BlendReflectedFaceTests
     [InlineData(SceneCullMode.Front, SceneFaceWinding.Clockwise, false)]
     public void MaterialCullAndFrontFaceSelectBaseReversal(SceneCullMode cull, SceneFaceWinding front, bool reverse)
     {
-        var material = Material(new(cull: cull, frontFace: front), doubleSided: true);
+        var material = Material(new SceneRenderState(cull: cull, frontFace: front), true);
         Assert.Equal((true, reverse, false), BlendReflectedFaceAdmission.Culling(material));
         var row = Assert.Single(VisibilityRows(Document(material)));
         Assert.Equal(BlendReasonCodes.ReflectedFacesRigidDrawn, row.ReasonCode);
@@ -32,13 +37,17 @@ public sealed class BlendReflectedFaceTests
     public void EffectiveCullingUsesDeclaredPrecedence()
     {
         var stencil = new SceneStencilState(SceneStencilDrawMode.Clockwise);
-        var explicitNone = Material(new(stencil: stencil, cull: SceneCullMode.None));
+        var explicitNone = Material(new SceneRenderState(stencil: stencil, cull: SceneCullMode.None));
         Assert.Equal((false, false, false), BlendReflectedFaceAdmission.Culling(explicitNone));
-        Assert.Equal((true, true, false), BlendReflectedFaceAdmission.Culling(Material(new(stencil: stencil), doubleSided: true)));
-        Assert.Equal((false, false, false), BlendReflectedFaceAdmission.Culling(Material(new(stencil: new(SceneStencilDrawMode.Both)))));
+        Assert.Equal((true, true, false),
+            BlendReflectedFaceAdmission.Culling(Material(new SceneRenderState(stencil: stencil), true)));
+        Assert.Equal((false, false, false),
+            BlendReflectedFaceAdmission.Culling(
+                Material(new SceneRenderState(stencil: new SceneStencilState(SceneStencilDrawMode.Both)))));
         Assert.Equal((false, false, false), BlendReflectedFaceAdmission.Culling(Material(doubleSided: true)));
         Assert.Equal((true, false, false), BlendReflectedFaceAdmission.Culling(Material()));
-        Assert.Equal((true, false, true), BlendReflectedFaceAdmission.Culling(Material(new(cull: SceneCullMode.FrontAndBack))));
+        Assert.Equal((true, false, true),
+            BlendReflectedFaceAdmission.Culling(Material(new SceneRenderState(cull: SceneCullMode.FrontAndBack))));
 
         var plan = Plan(Document(explicitNone));
         var stencilRow = Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "renderState/stencil/drawMode");
@@ -47,8 +56,12 @@ public sealed class BlendReflectedFaceTests
         Assert.Contains("takes precedence", stencilRow.Description, StringComparison.Ordinal);
     }
 
-    /// <summary>Rigid and skinned declarations use separate algorithms; reflected joints do not establish authored-front skin behavior.</summary>
-    /// <param name="rule">The declared source policy.</param><param name="skinned">Whether the instance deforms through a palette.</param>
+    /// <summary>
+    ///     Rigid and skinned declarations use separate algorithms; reflected joints do not establish authored-front skin
+    ///     behavior.
+    /// </summary>
+    /// <param name="rule">The declared source policy.</param>
+    /// <param name="skinned">Whether the instance deforms through a palette.</param>
     /// <param name="reason">The expected route or explicit limitation.</param>
     [Theory]
     [InlineData(SceneReflectedFaceRule.AuthoredFront, false, BlendReasonCodes.ReflectedFacesRigidAuthored)]
@@ -57,7 +70,7 @@ public sealed class BlendReflectedFaceTests
     [InlineData(SceneReflectedFaceRule.DrawnWinding, true, BlendReasonCodes.ReflectedFacesSkinnedDrawn)]
     public void SkinAndRigidPathsRemainDistinct(SceneReflectedFaceRule rule, bool skinned, string reason)
     {
-        var row = Assert.Single(VisibilityRows(Document(Material(), rule, skinned: skinned)));
+        var row = Assert.Single(VisibilityRows(Document(Material(), rule, skinned)));
         Assert.Equal(reason, row.ReasonCode);
         if (skinned && rule == SceneReflectedFaceRule.AuthoredFront)
         {
@@ -102,7 +115,7 @@ public sealed class BlendReflectedFaceTests
         ModelDocument[] sources =
         [
             Document(Material(doubleSided: true)),
-            Document(Material(new(cull: SceneCullMode.FrontAndBack))),
+            Document(Material(new SceneRenderState(cull: SceneCullMode.FrontAndBack))),
             Document(Material(), noDrawNode: true),
             Document(Material(), noDrawPrimitive: true)
         ];
@@ -113,11 +126,13 @@ public sealed class BlendReflectedFaceTests
             Assert.Equal(BlendReasonCodes.ReflectedFacesInapplicable, row.ReasonCode);
             Assert.Null(row.Bounds);
         }
-        var culled = Material(new(cull: SceneCullMode.FrontAndBack));
+
+        var culled = Material(new SceneRenderState(cull: SceneCullMode.FrontAndBack));
         var current = Assert.Single(Plan(Document(culled)).Fidelity.Rows, row => row.FeatureId == "renderState/cull");
         Assert.Equal(ModelFidelityOutcome.Converted, current.Outcome);
         Assert.Contains("independently of its transform controller", current.Description, StringComparison.Ordinal);
-        var legacy = Assert.Single(Plan(Document(culled, rule: null)).Fidelity.Rows, row => row.FeatureId == "renderState/cull");
+        var legacy = Assert.Single(Plan(Document(culled, null)).Fidelity.Rows,
+            row => row.FeatureId == "renderState/cull");
         Assert.Equal(ModelFidelityOutcome.Degraded, legacy.Outcome);
     }
 
@@ -135,10 +150,13 @@ public sealed class BlendReflectedFaceTests
     [Fact]
     public void SharedMeshPlacementsReceiveIndependentRows()
     {
-        var source = new ModelDocument("fixture", "placements", [new("scene", [0, 1])],
-            [new("same", Matrix4x4.Identity, meshIndex: 0), new("same", Matrix4x4.CreateScale(-1, 1, 1), meshIndex: 0)],
-            [new("mesh", [new("triangle", BlendTestDocuments.Triangle(), [0, 1, 2], materialIndex: 0)])],
-            materials: [Material()]) { ReflectedFaces = new(SceneReflectedFaceRule.DrawnWinding) };
+        var source = new ModelDocument("fixture", "placements", [new SceneDefinition("scene", [0, 1])],
+            [
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("same", Matrix4x4.CreateScale(-1, 1, 1), meshIndex: 0)
+            ],
+            [new SceneMesh("mesh", [new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), [0, 1, 2], 0)])],
+            [Material()]) { ReflectedFaces = new SceneReflectedFaces(SceneReflectedFaceRule.DrawnWinding) };
         var rows = VisibilityRows(source);
         Assert.Equal(2, rows.Count);
         Assert.Equal(new SceneElementRef(SceneElementKind.Node, 0), rows[0].Target);
@@ -146,7 +164,10 @@ public sealed class BlendReflectedFaceTests
         Assert.All(rows, row => Assert.Contains("evaluated final", row.Description, StringComparison.Ordinal));
     }
 
-    /// <summary>Reflection construction is version seven while the established static or numeric evaluation layout remains explicit.</summary>
+    /// <summary>
+    ///     Reflection construction is version seven while the established static or numeric evaluation layout remains
+    ///     explicit.
+    /// </summary>
     /// <param name="animated">Whether the document supplies a native numeric clip.</param>
     [Theory]
     [InlineData(false)]
@@ -170,9 +191,10 @@ public sealed class BlendReflectedFaceTests
     [Fact]
     public async Task AbsentDeclarationRetainsExistingBehavior()
     {
-        var document = Document(Material(), rule: null);
+        var document = Document(Material(), null);
         Assert.Empty(Rows(document));
-        Assert.DoesNotContain(Plan(document).Fidelity.Rows, row => row.FeatureId.StartsWith("reflectedFaces", StringComparison.Ordinal));
+        Assert.DoesNotContain(Plan(document).Fidelity.Rows,
+            row => row.FeatureId.StartsWith("reflectedFaces", StringComparison.Ordinal));
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, document);
         Assert.Equal(2, package.Root.GetProperty("packageVersion").GetInt32());
@@ -180,37 +202,75 @@ public sealed class BlendReflectedFaceTests
     }
 
     /// <summary>Constructs one effective material without changing its source culling declarations.</summary>
-    /// <param name="state">Optional exact raster state.</param><param name="doubleSided">The portable fallback.</param>
-    /// <param name="unlit">Whether lighting is inactive.</param><returns>An immutable material.</returns>
-    private static SceneMaterial Material(SceneRenderState? state = null, bool doubleSided = false, bool unlit = true) =>
-        new("material", Vector4.One, doubleSided: doubleSided, unlit: unlit) { RenderState = state };
+    /// <param name="state">Optional exact raster state.</param>
+    /// <param name="doubleSided">The portable fallback.</param>
+    /// <param name="unlit">Whether lighting is inactive.</param>
+    /// <returns>An immutable material.</returns>
+    private static SceneMaterial Material(SceneRenderState? state = null, bool doubleSided = false, bool unlit = true)
+    {
+        return new SceneMaterial("material", Vector4.One, doubleSided: doubleSided, unlit: unlit)
+            { RenderState = state };
+    }
 
     /// <summary>Creates one indexed triangle placement and an optional reflected skin, without sampling or invoking Blender.</summary>
     /// <param name="material">The declared material, or null to retain the missing-material case.</param>
-    /// <param name="rule">The optional document-wide source policy.</param><param name="skinned">Binds all vertices to one reflected joint.</param>
-    /// <param name="noDrawNode">Marks the placement nondrawn.</param><param name="noDrawPrimitive">Marks its primitive nondrawn.</param>
-    /// <param name="evidence">Verbatim source evidence.</param><param name="animated">Adds one native translation clip.</param>
+    /// <param name="rule">The optional document-wide source policy.</param>
+    /// <param name="skinned">Binds all vertices to one reflected joint.</param>
+    /// <param name="noDrawNode">Marks the placement nondrawn.</param>
+    /// <param name="noDrawPrimitive">Marks its primitive nondrawn.</param>
+    /// <param name="evidence">Verbatim source evidence.</param>
+    /// <param name="animated">Adds one native translation clip.</param>
     /// <returns>A structurally complete fixture.</returns>
-    private static ModelDocument Document(SceneMaterial? material, SceneReflectedFaceRule? rule = SceneReflectedFaceRule.DrawnWinding,
-        bool skinned = false, bool noDrawNode = false, bool noDrawPrimitive = false, string? evidence = null, bool animated = false) =>
-        new("fixture", "reflection", [new("scene", skinned ? [0, 1] : [0])],
+    private static ModelDocument Document(SceneMaterial? material,
+        SceneReflectedFaceRule? rule = SceneReflectedFaceRule.DrawnWinding,
+        bool skinned = false, bool noDrawNode = false, bool noDrawPrimitive = false, string? evidence = null,
+        bool animated = false)
+    {
+        return new ModelDocument("fixture", "reflection", [new SceneDefinition("scene", skinned ? [0, 1] : [0])],
             skinned
-                ? [new SceneNode("placement", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0, skinIndex: 0)
-                    { Role = noDrawNode ? SceneNodeRole.NoDraw : null }, new SceneNode("joint", Matrix4x4.CreateScale(-1, 1, 1))]
-                : [new SceneNode("placement", new SceneTrs(Vector3.Zero, Quaternion.Identity, new(-1, 1, 1)), meshIndex: 0)
-                    { Role = noDrawNode ? SceneNodeRole.NoDraw : null }],
-            [new("mesh", [new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), [0, 1, 2], materialIndex: material is null ? null : 0,
-                skinInfluences: skinned ? new(1, [0, 0, 0], [1, 1, 1]) : null)
-                { Purpose = noDrawPrimitive ? ScenePrimitivePurpose.NoDraw : ScenePrimitivePurpose.Render }])],
-            materials: material is null ? [] : [material],
-            skins: skinned ? [new("skin", [1], [Matrix4x4.Identity])] : [],
-            animations: animated ? [new("move", [], transformTracks:
-                [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0])], durationSeconds: 1)] : [],
-            units: new(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp)
-        { ReflectedFaces = rule is { } declared ? new(declared, SceneValueProvenance.ReverseEngineered, evidence) : null };
+                ?
+                [
+                    new SceneNode("placement", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One),
+                            meshIndex: 0, skinIndex: 0)
+                        { Role = noDrawNode ? SceneNodeRole.NoDraw : null },
+                    new SceneNode("joint", Matrix4x4.CreateScale(-1, 1, 1))
+                ]
+                :
+                [
+                    new SceneNode("placement", new SceneTrs(Vector3.Zero, Quaternion.Identity, new Vector3(-1, 1, 1)),
+                            meshIndex: 0)
+                        { Role = noDrawNode ? SceneNodeRole.NoDraw : null }
+                ],
+            [
+                new SceneMesh("mesh", [
+                    new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), [0, 1, 2],
+                            material is null ? null : 0,
+                            skinInfluences: skinned ? new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]) : null)
+                        { Purpose = noDrawPrimitive ? ScenePrimitivePurpose.NoDraw : ScenePrimitivePurpose.Render }
+                ])
+            ],
+            material is null ? [] : [material],
+            skins: skinned ? [new SceneSkin("skin", [1], [Matrix4x4.Identity])] : [],
+            animations: animated
+                ?
+                [
+                    new SceneAnimation("move", [], transformTracks:
+                    [
+                        new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0])
+                    ], durationSeconds: 1)
+                ]
+                : [],
+            units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp)
+        {
+            ReflectedFaces = rule is { } declared
+                ? new SceneReflectedFaces(declared, SceneValueProvenance.ReverseEngineered, evidence)
+                : null
+        };
+    }
 
     /// <summary>Runs only the portable reflection classifier over a structurally validated fixture.</summary>
-    /// <param name="document">The immutable test document.</param><returns>Every per-instance reflection row.</returns>
+    /// <param name="document">The immutable test document.</param>
+    /// <returns>Every per-instance reflection row.</returns>
     private static List<ModelFidelityRow> Rows(ModelDocument document)
     {
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
@@ -220,12 +280,19 @@ public sealed class BlendReflectedFaceTests
     }
 
     /// <summary>Selects visibility rows without conflating the independent normal qualification.</summary>
-    /// <param name="document">The test document.</param><returns>The exact primitive-zero row for each placement.</returns>
-    private static List<ModelFidelityRow> VisibilityRows(ModelDocument document) =>
-        Rows(document).Where(row => row.FeatureId == "reflectedFaces/primitive/0").ToList();
+    /// <param name="document">The test document.</param>
+    /// <returns>The exact primitive-zero row for each placement.</returns>
+    private static List<ModelFidelityRow> VisibilityRows(ModelDocument document)
+    {
+        return Rows(document).Where(row => row.FeatureId == "reflectedFaces/primitive/0").ToList();
+    }
 
     /// <summary>Uses the actual shared admission path without locating or launching Blender.</summary>
-    /// <param name="document">The test document.</param><returns>The complete writer plan.</returns>
-    private static BlendWritePlan Plan(ModelDocument document) =>
-        BlendAdmission.Plan(document, BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(), TestContext.Current.CancellationToken);
+    /// <param name="document">The test document.</param>
+    /// <returns>The complete writer plan.</returns>
+    private static BlendWritePlan Plan(ModelDocument document)
+    {
+        return BlendAdmission.Plan(document, BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(),
+            TestContext.Current.CancellationToken);
+    }
 }

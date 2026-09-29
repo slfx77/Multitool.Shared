@@ -21,9 +21,11 @@ public sealed class SceneGray16PixelsTests
         for (var index = 0; index < samples.Length; index++)
         {
             for (var channel = 0; channel < 3; channel++)
-                Assert.Equal(samples[index], BinaryPrimitives.ReadUInt16LittleEndian(rgba.AsSpan(index * 8 + channel * 2, 2)));
+                Assert.Equal(samples[index],
+                    BinaryPrimitives.ReadUInt16LittleEndian(rgba.AsSpan(index * 8 + channel * 2, 2)));
             Assert.Equal(ushort.MaxValue, BinaryPrimitives.ReadUInt16LittleEndian(rgba.AsSpan(index * 8 + 6, 2)));
         }
+
         Assert.Equal(original, gray);
     }
 
@@ -43,7 +45,8 @@ public sealed class SceneGray16PixelsTests
         for (var index = 0; index < samples.Length; index++)
         {
             for (var channel = 0; channel < 3; channel++)
-                Assert.Equal(samples[index], BinaryPrimitives.ReadUInt16LittleEndian(rgba.AsSpan(index * 8 + channel * 2, 2)));
+                Assert.Equal(samples[index],
+                    BinaryPrimitives.ReadUInt16LittleEndian(rgba.AsSpan(index * 8 + channel * 2, 2)));
             var expectedAlpha = samples[index] == marker ? (ushort)0 : ushort.MaxValue;
             Assert.Equal(expectedAlpha, BinaryPrimitives.ReadUInt16LittleEndian(rgba.AsSpan(index * 8 + 6, 2)));
         }
@@ -69,7 +72,8 @@ public sealed class SceneGray16PixelsTests
         Assert.Throws<InvalidDataException>(() => SceneGray16Pixels.Expand(new byte[3], png, token));
         Assert.Throws<InvalidDataException>(() => SceneGray16Pixels.Expand(new byte[2], png, token));
         Assert.Throws<InvalidDataException>(() => SceneGray16Pixels.Expand(new byte[6], png, token));
-        Assert.Throws<InvalidDataException>(() => SceneGray16Pixels.Expand(new byte[4], ScenePngBuilder.Image(2, 1), token));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneGray16Pixels.Expand(new byte[4], ScenePngBuilder.Image(2, 1), token));
     }
 
     /// <summary>Chunk scans remain within the admitted byte extent even when callers violate the prior-admission contract.</summary>
@@ -83,7 +87,10 @@ public sealed class SceneGray16PixelsTests
         Assert.Throws<InvalidDataException>(() => SceneGray16Pixels.Expand(new byte[2], png, token));
     }
 
-    /// <summary>Byte-count admission rejects unrepresentable expansion without requiring a correspondingly huge input allocation.</summary>
+    /// <summary>
+    ///     Byte-count admission rejects unrepresentable expansion without requiring a correspondingly huge input
+    ///     allocation.
+    /// </summary>
     [Fact]
     public void ExpandedByteCountIsPreflightedAgainstArrayLimit()
     {
@@ -100,7 +107,7 @@ public sealed class SceneGray16PixelsTests
     [Fact]
     public void PreCancellationPrecedesValidationAndAllocation()
     {
-        var canceled = new CancellationToken(canceled: true);
+        var canceled = new CancellationToken(true);
         var failure = Assert.Throws<OperationCanceledException>(() => SceneGray16Pixels.Expand([], [], canceled));
         Assert.Equal(canceled, failure.CancellationToken);
     }
@@ -127,7 +134,8 @@ public sealed class SceneGray16PixelsTests
         var rowBytes = width * 2 + 1;
         var filtered = new byte[height * rowBytes];
         for (var index = 0; index < samples.Length; index++)
-            BinaryPrimitives.WriteUInt16BigEndian(filtered.AsSpan(index / width * rowBytes + 1 + index % width * 2, 2), samples[index]);
+            BinaryPrimitives.WriteUInt16BigEndian(filtered.AsSpan(index / width * rowBytes + 1 + index % width * 2, 2),
+                samples[index]);
         var output = new List<byte>(ScenePngBuilder.Signature);
         var header = new byte[13];
         BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(0, 4), width);
@@ -141,6 +149,7 @@ public sealed class SceneGray16PixelsTests
             BinaryPrimitives.WriteUInt16BigEndian(value, marker);
             ScenePngBuilder.Chunk(output, "tRNS", value);
         }
+
         ScenePngBuilder.Chunk(output, "IDAT", ScenePngBuilder.Deflate(filtered));
         ScenePngBuilder.Chunk(output, "IEND", []);
         var result = output.ToArray();

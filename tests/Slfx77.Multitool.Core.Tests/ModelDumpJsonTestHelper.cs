@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Inspection.Dump;
@@ -16,12 +17,19 @@ internal static class ModelDumpJsonTestHelper
         return JsonDocument.Parse(output.ToArray());
     }
 
-    internal static JsonElement Primitive(JsonDocument json) =>
-        json.RootElement.GetProperty("document").GetProperty("meshes")[0].GetProperty("primitives")[0];
+    internal static JsonElement Primitive(JsonDocument json)
+    {
+        return json.RootElement.GetProperty("document").GetProperty("meshes")[0].GetProperty("primitives")[0];
+    }
 
-    internal static int[] Integers(JsonElement array) => array.EnumerateArray().Select(value => value.GetInt32()).ToArray();
+    internal static int[] Integers(JsonElement array)
+    {
+        return array.EnumerateArray().Select(value => value.GetInt32()).ToArray();
+    }
 
-    internal static void Singles(float[] expected, JsonElement array) =>
+    internal static void Singles(float[] expected, JsonElement array)
+    {
         Assert.Equal(expected.Select(BitConverter.SingleToInt32Bits),
             array.EnumerateArray().Select(value => BitConverter.SingleToInt32Bits(value.GetSingle())));
+    }
 }

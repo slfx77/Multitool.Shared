@@ -17,8 +17,10 @@ public static class SourceFileRead
     /// <exception cref="NotSupportedException">The file exceeds the explicit budget.</exception>
     /// <exception cref="IOException">The file cannot be read or changes length during the read.</exception>
     /// <exception cref="OperationCanceledException">The caller or fingerprint lifetime is canceled.</exception>
-    /// <remarks>The existing fingerprint framing is preserved. This does not promise a filesystem snapshot;
-    /// same-length external changes may still be observed on platforms that permit concurrent writers.</remarks>
+    /// <remarks>
+    ///     The existing fingerprint framing is preserved. This does not promise a filesystem snapshot;
+    ///     same-length external changes may still be observed on platforms that permit concurrent writers.
+    /// </remarks>
     public static byte[] ReadAllBytes(string path, int maximumBytes, SourceReadFingerprint? fingerprint = null,
         CancellationToken cancellationToken = default)
     {
@@ -28,7 +30,7 @@ public static class SourceFileRead
         fingerprint?.ThrowIfCancellationRequested();
         var fullPath = Path.GetFullPath(path);
         using var input = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read,
-            bufferSize: 1, FileOptions.SequentialScan);
+            1, FileOptions.SequentialScan);
         return ReadRemainingBytes(input, fullPath, maximumBytes, fingerprint, cancellationToken);
     }
 
@@ -45,9 +47,11 @@ public static class SourceFileRead
     /// <exception cref="NotSupportedException">The remaining extent exceeds the byte budget.</exception>
     /// <exception cref="IOException">The source changes length, is truncated or cannot be read.</exception>
     /// <exception cref="OperationCanceledException">The operation or fingerprint lifetime is canceled.</exception>
-    /// <remarks>Use when ownership requires the complete encoded result, such as exact PNG passthrough.
-    /// This preserves the ordinary byte-record transcript schema, unlike decoder read observation.
-    /// Access is serialized by the caller; the borrowed stream is not a filesystem snapshot.</remarks>
+    /// <remarks>
+    ///     Use when ownership requires the complete encoded result, such as exact PNG passthrough.
+    ///     This preserves the ordinary byte-record transcript schema, unlike decoder read observation.
+    ///     Access is serialized by the caller; the borrowed stream is not a filesystem snapshot.
+    /// </remarks>
     public static byte[] ReadRemainingBytes(Stream input, string identity, int maximumBytes,
         SourceReadFingerprint? fingerprint = null, CancellationToken cancellationToken = default)
     {
@@ -90,6 +94,7 @@ public static class SourceFileRead
             if (read == 0) throw new EndOfStreamException("The encoded source was truncated while reading.");
             offset += read;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         fingerprint?.ThrowIfCancellationRequested();
         if (input.ReadByte() != -1 || input.Length != end)
@@ -100,7 +105,7 @@ public static class SourceFileRead
     }
 
     /// <summary>Reads a complete file and optionally records its full path and the returned bytes.</summary>
-    /// <param name="path">The source file to read using the normal <see cref="File.ReadAllBytes(string)"/> behavior.</param>
+    /// <param name="path">The source file to read using the normal <see cref="File.ReadAllBytes(string)" /> behavior.</param>
     /// <param name="fingerprint">The optional owning read transcript; null uses the normal file operation directly.</param>
     /// <returns>The independently owned raw file bytes supplied to the fingerprint, without a second file read.</returns>
     /// <exception cref="OperationCanceledException">The fingerprint token is canceled before or after IO or during hashing.</exception>
@@ -119,7 +124,10 @@ public static class SourceFileRead
 
     /// <summary>Reads text with the normal UTF-8 default and BOM detection, optionally fingerprinting the raw file bytes.</summary>
     /// <param name="path">The source text file.</param>
-    /// <param name="fingerprint">The optional read transcript; null delegates directly to <see cref="File.ReadAllText(string)"/>.</param>
+    /// <param name="fingerprint">
+    ///     The optional read transcript; null delegates directly to
+    ///     <see cref="File.ReadAllText(string)" />.
+    /// </param>
     /// <returns>The decoded text, preserving the file reader's encoding detection and replacement behavior.</returns>
     /// <exception cref="OperationCanceledException">The fingerprint token is canceled around IO, hashing, or text decoding.</exception>
     /// <remarks>File access failures propagate. The fingerprint includes the BOM and undecodable raw bytes.</remarks>
@@ -128,8 +136,8 @@ public static class SourceFileRead
         if (fingerprint is null) return File.ReadAllText(path);
         var bytes = ReadAllBytes(path, fingerprint);
         fingerprint.ThrowIfCancellationRequested();
-        using var stream = new MemoryStream(bytes, writable: false);
-        using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        using var stream = new MemoryStream(bytes, false);
+        using var reader = new StreamReader(stream, Encoding.UTF8, true);
         var text = reader.ReadToEnd();
         fingerprint.ThrowIfCancellationRequested();
         return text;

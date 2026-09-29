@@ -16,20 +16,40 @@ namespace Slfx77.Multitool.Media.Playback;
 /// <param name="TimeBase">Exact seconds per timestamp unit, or null when unknown.</param>
 /// <param name="StartTimestamp">Signed source start timestamp in TimeBase units, or null when unknown.</param>
 /// <param name="DurationTimestamp">Nonnegative source duration in TimeBase units, or null when unknown.</param>
-/// <param name="StartTime">Reported decimal start seconds truncated toward zero to ticks, independently of authoritative timestamp fields.</param>
+/// <param name="StartTime">
+///     Reported decimal start seconds truncated toward zero to ticks, independently of authoritative
+///     timestamp fields.
+/// </param>
 /// <param name="Duration">Reported decimal duration floored to ticks; container duration is not substituted.</param>
 /// <param name="NominalFrameRate">The reported r_frame_rate hint, never an instruction to synthesize frame timestamps.</param>
 /// <param name="AverageFrameRate">The reported average frame-rate hint, or null when unknown.</param>
 /// <param name="IsDefault">Reported default disposition, or null when absent.</param>
-/// <param name="NativeId">Original container stream ID exactly as reported, or null when unavailable. This metadata
-/// may repeat and does not replace the absolute stream occurrence index or establish a Windows ID namespace.</param>
+/// <param name="NativeId">
+///     Original container stream ID exactly as reported, or null when unavailable. This metadata
+///     may repeat and does not replace the absolute stream occurrence index or establish a Windows ID namespace.
+/// </param>
 /// <param name="Language">Original language tag, or null when unavailable; no culture or label is substituted.</param>
-public sealed record FfmpegMediaProbeTrack(int StreamIndex, string? CodecType, string? CodecName,
-    int? SampleRate, int? Channels, int? Width, int? Height, int? CodedWidth, int? CodedHeight,
-    FfmpegMediaProbeRational? SampleAspectRatio, FfmpegMediaProbeRational? TimeBase,
-    long? StartTimestamp, long? DurationTimestamp, TimeSpan? StartTime, TimeSpan? Duration,
-    FfmpegMediaProbeRational? NominalFrameRate, FfmpegMediaProbeRational? AverageFrameRate, bool? IsDefault,
-    string? NativeId = null, string? Language = null)
+public sealed record FfmpegMediaProbeTrack(
+    int StreamIndex,
+    string? CodecType,
+    string? CodecName,
+    int? SampleRate,
+    int? Channels,
+    int? Width,
+    int? Height,
+    int? CodedWidth,
+    int? CodedHeight,
+    FfmpegMediaProbeRational? SampleAspectRatio,
+    FfmpegMediaProbeRational? TimeBase,
+    long? StartTimestamp,
+    long? DurationTimestamp,
+    TimeSpan? StartTime,
+    TimeSpan? Duration,
+    FfmpegMediaProbeRational? NominalFrameRate,
+    FfmpegMediaProbeRational? AverageFrameRate,
+    bool? IsDefault,
+    string? NativeId = null,
+    string? Language = null)
 {
     /// <summary>The known audio/video category, or null for other or unrecognized stream categories.</summary>
     public DecodedMediaKind? Kind => CodecType switch

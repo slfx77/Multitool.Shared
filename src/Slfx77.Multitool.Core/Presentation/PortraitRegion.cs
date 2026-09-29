@@ -22,35 +22,48 @@ public sealed class PortraitRegion
         HeadAndShouldersBounds = headAndShouldersBounds;
     }
 
+    /// <summary>Retains eight privately owned oriented corners without retaining any borrowed pose memory.</summary>
+    /// <param name="faceAnchor">The resolved face point in document coordinates.</param>
+    /// <param name="bounds">The complete region's world-axis bounds.</param>
+    /// <param name="framingCorners">Eight newly allocated corners owned exclusively by this region.</param>
+    private PortraitRegion(Vector3 faceAnchor, Bounds3 bounds, Vector3[] framingCorners)
+        : this(faceAnchor, bounds)
+    {
+        _framingCorners = framingCorners;
+    }
+
     /// <summary>Gets the explicit face point to place at the center of the image.</summary>
     public Vector3 FaceAnchor { get; }
 
     /// <summary>Gets the posed head-and-shoulders bounds supplied by the application adapter.</summary>
     public Bounds3 HeadAndShouldersBounds { get; }
 
-    /// <summary>Retains eight privately owned oriented corners without retaining any borrowed pose memory.</summary>
-    /// <param name="faceAnchor">The resolved face point in document coordinates.</param>
-    /// <param name="bounds">The complete region's world-axis bounds.</param>
-    /// <param name="framingCorners">Eight newly allocated corners owned exclusively by this region.</param>
-    private PortraitRegion(Vector3 faceAnchor, Bounds3 bounds, Vector3[] framingCorners)
-        : this(faceAnchor, bounds) => _framingCorners = framingCorners;
-
     /// <summary>Measures indexed posed geometry belonging to explicitly resolved anatomical nodes.</summary>
     /// <param name="pose">A published pose borrowed only for this call; its document supplies exact node and skin identities.</param>
     /// <param name="faceAnchor">The adapter's face point in the same posed document coordinates.</param>
-    /// <param name="regionNodeIndices">Exact joint nodes contributing to the region, plus any explicitly included rigid mesh nodes.
-    /// Descendants are not inferred. Adapters resolve anatomy and attached equipment before calling.</param>
+    /// <param name="regionNodeIndices">
+    ///     Exact joint nodes contributing to the region, plus any explicitly included rigid mesh nodes.
+    ///     Descendants are not inferred. Adapters resolve anatomy and attached equipment before calling.
+    /// </param>
     /// <param name="cancellationToken">Cancellation checked while validating nodes and visiting indexed geometry.</param>
     /// <returns>The measured region with the supplied face point retained unchanged.</returns>
-    /// <exception cref="ArgumentException">The face point is nonfinite, the node set is empty, or a node is outside the document.</exception>
+    /// <exception cref="ArgumentException">
+    ///     The face point is nonfinite, the node set is empty, or a node is outside the
+    ///     document.
+    /// </exception>
     /// <exception cref="InvalidOperationException">No complete pose has been published.</exception>
     /// <exception cref="InvalidDataException">The selected scene has no indexed geometry belonging to the supplied nodes.</exception>
-    /// <remarks>All positive skin influences participate, including slots beyond four. Coincident vertices and repeated mesh
-    /// instances retain their own skin palettes and transforms. Unreferenced vertices and zero-weight joints do not enlarge
-    /// the region. Time is O(nodes + indexed vertices × skin stride), with O(nodes) auxiliary storage.</remarks>
+    /// <remarks>
+    ///     All positive skin influences participate, including slots beyond four. Coincident vertices and repeated mesh
+    ///     instances retain their own skin palettes and transforms. Unreferenced vertices and zero-weight joints do not
+    ///     enlarge
+    ///     the region. Time is O(nodes + indexed vertices × skin stride), with O(nodes) auxiliary storage.
+    /// </remarks>
     public static PortraitRegion FromPose(ScenePoseWorkspace pose, Vector3 faceAnchor,
-        IReadOnlyCollection<int> regionNodeIndices, CancellationToken cancellationToken = default) =>
-        Measure(pose, faceAnchor, regionNodeIndices, null, cancellationToken);
+        IReadOnlyCollection<int> regionNodeIndices, CancellationToken cancellationToken = default)
+    {
+        return Measure(pose, faceAnchor, regionNodeIndices, null, cancellationToken);
+    }
 
     /// <summary>Measures indexed posed geometry directly in the requested isometric portrait orientation.</summary>
     /// <param name="pose">A published pose borrowed only during this call.</param>
@@ -64,12 +77,15 @@ public sealed class PortraitRegion
     /// <exception cref="InvalidOperationException">The pose has not been published.</exception>
     /// <exception cref="InvalidDataException">No indexed geometry belongs to the supplied nodes.</exception>
     /// <exception cref="ArithmeticException">The oriented corners cannot be represented in finite document coordinates.</exception>
-    /// <remarks>The crop fits actual indexed geometry in this orientation instead of projecting a world-axis box.
-    /// All positive skin influences participate. Only eight owned corners are retained; no source positions are borrowed
-    /// after return. A different subsequent framing orientation remains conservative but may produce a larger crop.
-    /// Time is O(nodes + indexed vertices × skin stride), with O(nodes) auxiliary storage.</remarks>
+    /// <remarks>
+    ///     The crop fits actual indexed geometry in this orientation instead of projecting a world-axis box.
+    ///     All positive skin influences participate. Only eight owned corners are retained; no source positions are borrowed
+    ///     after return. A different subsequent framing orientation remains conservative but may produce a larger crop.
+    ///     Time is O(nodes + indexed vertices × skin stride), with O(nodes) auxiliary storage.
+    /// </remarks>
     public static PortraitRegion FromPose(ScenePoseWorkspace pose, Vector3 faceAnchor,
-        IReadOnlyCollection<int> regionNodeIndices, Vector3 facing, Vector3 up, CancellationToken cancellationToken = default)
+        IReadOnlyCollection<int> regionNodeIndices, Vector3 facing, Vector3 up,
+        CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var (direction, upHint) = PortraitFraming.IsometricDirections(facing, up);
@@ -92,7 +108,8 @@ public sealed class PortraitRegion
         cancellationToken.ThrowIfCancellationRequested();
         CameraMath.RequireFinite(faceAnchor, nameof(faceAnchor));
         if (!pose.HasPose) throw new InvalidOperationException("Portrait regions require a published pose.");
-        if (regionNodeIndices.Count == 0) throw new ArgumentException("A portrait region requires explicit source nodes.", nameof(regionNodeIndices));
+        if (regionNodeIndices.Count == 0)
+            throw new ArgumentException("A portrait region requires explicit source nodes.", nameof(regionNodeIndices));
         var selected = new HashSet<int>();
         foreach (var node in regionNodeIndices)
         {
@@ -121,7 +138,8 @@ public sealed class PortraitRegion
             {
                 if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
                 var vertex = primitive.Indices[index];
-                if (skin is not null && !HasSelectedInfluence(primitive.SkinInfluences!, skin, vertex, selected)) continue;
+                if (skin is not null &&
+                    !HasSelectedInfluence(primitive.SkinInfluences!, skin, vertex, selected)) continue;
                 minimum = Vector3.Min(minimum, positions[vertex]);
                 maximum = Vector3.Max(maximum, positions[vertex]);
                 if (orientation is not null)
@@ -129,8 +147,10 @@ public sealed class PortraitRegion
                 found = true;
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
-        if (!found) throw new InvalidDataException("The selected portrait nodes have no indexed geometry in this scene.");
+        if (!found)
+            throw new InvalidDataException("The selected portrait nodes have no indexed geometry in this scene.");
         var bounds = new Bounds3(minimum, maximum);
         if (orientation is null) return new PortraitRegion(faceAnchor, bounds);
         var corners = OrientedCorners(faceAnchor, orientation, orientedMinimum, orientedMaximum);
@@ -183,6 +203,7 @@ public sealed class PortraitRegion
                 CameraMath.Scalar(origin.Y + right * basis.Right.Y + up * basis.Up.Y + forward * basis.Forward.Y),
                 CameraMath.Scalar(origin.Z + right * basis.Right.Z + up * basis.Up.Z + forward * basis.Forward.Z));
         }
+
         return corners;
     }
 
@@ -192,8 +213,9 @@ public sealed class PortraitRegion
     internal Vector3 FramingCorner(int index)
     {
         if ((uint)index >= 8) throw new ArgumentOutOfRangeException(nameof(index));
-        return _framingCorners is not null ? _framingCorners[index] :
-            new Vector3((index & 1) == 0 ? HeadAndShouldersBounds.Minimum.X : HeadAndShouldersBounds.Maximum.X,
+        return _framingCorners is not null
+            ? _framingCorners[index]
+            : new Vector3((index & 1) == 0 ? HeadAndShouldersBounds.Minimum.X : HeadAndShouldersBounds.Maximum.X,
                 (index & 2) == 0 ? HeadAndShouldersBounds.Minimum.Y : HeadAndShouldersBounds.Maximum.Y,
                 (index & 4) == 0 ? HeadAndShouldersBounds.Minimum.Z : HeadAndShouldersBounds.Maximum.Z);
     }
@@ -204,12 +226,14 @@ public sealed class PortraitRegion
     /// <param name="vertex">The indexed source vertex.</param>
     /// <param name="selected">Explicit anatomical node identities.</param>
     /// <returns>Whether a positive influence belongs to an included source node.</returns>
-    private static bool HasSelectedInfluence(SceneSkinInfluences influences, SceneSkin skin, int vertex, HashSet<int> selected)
+    private static bool HasSelectedInfluence(SceneSkinInfluences influences, SceneSkin skin, int vertex,
+        HashSet<int> selected)
     {
         var offset = vertex * influences.InfluencesPerVertex;
         for (var slot = 0; slot < influences.InfluencesPerVertex; slot++)
             if (influences.Weights[offset + slot] > 0 &&
-                selected.Contains(skin.JointNodeIndices[influences.JointIndices[offset + slot]])) return true;
+                selected.Contains(skin.JointNodeIndices[influences.JointIndices[offset + slot]]))
+                return true;
         return false;
     }
 }

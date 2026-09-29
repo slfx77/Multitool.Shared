@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Owns bounded source attribute tuples without converting their values or inferring their semantics.</summary>
-/// <remarks>Components are contiguous within each tuple and use little-endian encoding. Readers must convert
-/// source byte order before construction, preserving the component bits. Optional trailing tuple padding is
-/// retained exactly. Primitive validation separately checks the count against the declared element domain.</remarks>
+/// <remarks>
+///     Components are contiguous within each tuple and use little-endian encoding. Readers must convert
+///     source byte order before construction, preserving the component bits. Optional trailing tuple padding is
+///     retained exactly. Primitive validation separately checks the count against the declared element domain.
+/// </remarks>
 [SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix",
     Justification = "A graphics attribute stream is a typed sequence of element tuples, not a System.IO.Stream.")]
 public sealed class SceneAttributeStream
@@ -38,8 +41,14 @@ public sealed class SceneAttributeStream
     /// <param name="byteStride">The complete tuple size including padding, or null for tightly packed components.</param>
     /// <param name="maximumBytes">A positive retained-byte budget, checked before copying.</param>
     /// <param name="maximumCount">A positive tuple budget, checked before copying.</param>
-    /// <exception cref="ArgumentException">An identity is blank, floating-point storage is normalized, or data length disagrees with count and stride.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">An enum, component count, tuple count, stride or budget is invalid, or storage exceeds its budget.</exception>
+    /// <exception cref="ArgumentException">
+    ///     An identity is blank, floating-point storage is normalized, or data length
+    ///     disagrees with count and stride.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    ///     An enum, component count, tuple count, stride or budget is invalid, or
+    ///     storage exceeds its budget.
+    /// </exception>
     public SceneAttributeStream(string name, string semantic, SceneAttributeDomain domain,
         SceneAttributeComponentType componentType, int components, int count, ReadOnlySpan<byte> data,
         bool normalized = false, SceneColorSpace colorSpace = SceneColorSpace.Unknown,
@@ -58,7 +67,7 @@ public sealed class SceneAttributeStream
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumCount);
         ArgumentOutOfRangeException.ThrowIfNegative(count);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(count, maximumCount);
-        if (normalized && (componentType is SceneAttributeComponentType.Float32 or SceneAttributeComponentType.Float64))
+        if (normalized && componentType is SceneAttributeComponentType.Float32 or SceneAttributeComponentType.Float64)
             throw new ArgumentException("Normalized attributes require integer components.", nameof(normalized));
 
         var componentByteSize = GetComponentByteSize(componentType);
@@ -69,7 +78,8 @@ public sealed class SceneAttributeStream
         if (retainedLength > maximumBytes || data.Length > maximumBytes)
             throw new ArgumentOutOfRangeException(nameof(data), "The attribute stream exceeds its byte budget.");
         if (retainedLength != data.Length)
-            throw new ArgumentException("Attribute bytes must exactly match the declared count and stride.", nameof(data));
+            throw new ArgumentException("Attribute bytes must exactly match the declared count and stride.",
+                nameof(data));
 
         Name = name;
         Semantic = semantic;
@@ -88,42 +98,64 @@ public sealed class SceneAttributeStream
 
     /// <summary>The exact source attribute name.</summary>
     public string Name { get; }
+
     /// <summary>The exact reader-declared semantic, without case folding or name-based inference.</summary>
     public string Semantic { get; }
+
     /// <summary>The primitive element domain addressed by the tuples.</summary>
     public SceneAttributeDomain Domain { get; }
+
     /// <summary>The exact scalar encoding of the owned little-endian bytes.</summary>
     public SceneAttributeComponentType ComponentType { get; }
+
     /// <summary>The number of bytes occupied by one scalar component.</summary>
     public int ComponentByteSize { get; }
+
     /// <summary>The number of contiguous scalar components in one tuple.</summary>
     public int Components { get; }
+
     /// <summary>The number of retained tuples, including zero when the source stream is explicitly empty.</summary>
     public int Count { get; }
+
     /// <summary>The byte distance between tuple starts, including retained trailing padding in the final tuple.</summary>
     public int ByteStride { get; }
+
     /// <summary>The exact number of retained bytes, equal to count multiplied by stride.</summary>
     public int ByteLength => _data.Length;
+
     /// <summary>Borrows every retained component and padding byte for bounded shared serialization.</summary>
     internal ReadOnlySpan<byte> Content => _data;
+
     /// <summary>Whether integer values have normalized interpretation; the original integer bits remain unchanged.</summary>
     public bool Normalized { get; }
+
     /// <summary>The declared color space; unknown remains unknown even for a color-named attribute.</summary>
     public SceneColorSpace ColorSpace { get; }
+
     /// <summary>The evidence category supporting the color-space declaration.</summary>
     public SceneValueProvenance ColorSpaceProvenance { get; }
+
     /// <summary>The exact optional evidence supporting the color-space declaration.</summary>
     public string? ColorSpaceEvidence { get; }
 
     /// <summary>Returns exact component and padding bytes in independently owned storage.</summary>
     /// <returns>A caller-owned little-endian copy, with no numeric conversions.</returns>
-    public byte[] CopyContent() => (byte[])_data.Clone();
+    public byte[] CopyContent()
+    {
+        return (byte[])_data.Clone();
+    }
 
     /// <summary>Returns one tuple's exact component bytes without cloning the stream or exposing its trailing padding.</summary>
     /// <param name="tupleIndex">The zero-based tuple ordinal in this stream's declared element domain.</param>
-    /// <returns>A borrowed read-only view of the contiguous little-endian components, valid while this immutable stream is retained.</returns>
+    /// <returns>
+    ///     A borrowed read-only view of the contiguous little-endian components, valid while this immutable stream is
+    ///     retained.
+    /// </returns>
     /// <exception cref="ArgumentOutOfRangeException">The tuple index is outside the retained tuple domain.</exception>
-    /// <remarks>The returned view carries raw storage only; normalized interpretation and color-space conversion remain explicit consumers' work.</remarks>
+    /// <remarks>
+    ///     The returned view carries raw storage only; normalized interpretation and color-space conversion remain
+    ///     explicit consumers' work.
+    /// </remarks>
     public ReadOnlySpan<byte> GetTupleBytes(int tupleIndex)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(tupleIndex);
@@ -149,8 +181,10 @@ public sealed class SceneAttributeStream
     /// <param name="cancellationToken">Cancels before inspection and at each tuple and component boundary.</param>
     /// <exception cref="InvalidDataException">A declared floating-point component contains NaN or infinity.</exception>
     /// <exception cref="OperationCanceledException">The supplied token was canceled.</exception>
-    /// <remarks>Integer streams return after the initial cancellation check. Floating-point streams are scanned
-    /// in little-endian order with constant auxiliary storage. Tuple padding is never interpreted as a value.</remarks>
+    /// <remarks>
+    ///     Integer streams return after the initial cancellation check. Floating-point streams are scanned
+    ///     in little-endian order with constant auxiliary storage. Tuple padding is never interpreted as a value.
+    /// </remarks>
     internal void ValidateFiniteValues(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -170,7 +204,8 @@ public sealed class SceneAttributeStream
                     ? float.IsFinite(BinaryPrimitives.ReadSingleLittleEndian(bytes))
                     : double.IsFinite(BinaryPrimitives.ReadDoubleLittleEndian(bytes));
                 if (!finite)
-                    throw new InvalidDataException($"Attribute stream '{Name}' contains a non-finite value at tuple {tuple}, component {component}.");
+                    throw new InvalidDataException(
+                        $"Attribute stream '{Name}' contains a non-finite value at tuple {tuple}, component {component}.");
             }
         }
     }
@@ -179,12 +214,17 @@ public sealed class SceneAttributeStream
     /// <param name="componentType">The declared source scalar encoding.</param>
     /// <returns>One, two, four or eight bytes per component.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The component type is undefined.</exception>
-    private static int GetComponentByteSize(SceneAttributeComponentType componentType) => componentType switch
+    private static int GetComponentByteSize(SceneAttributeComponentType componentType)
     {
-        SceneAttributeComponentType.Int8 or SceneAttributeComponentType.UInt8 => 1,
-        SceneAttributeComponentType.Int16 or SceneAttributeComponentType.UInt16 => 2,
-        SceneAttributeComponentType.Int32 or SceneAttributeComponentType.UInt32 or SceneAttributeComponentType.Float32 => 4,
-        SceneAttributeComponentType.Int64 or SceneAttributeComponentType.UInt64 or SceneAttributeComponentType.Float64 => 8,
-        _ => throw new ArgumentOutOfRangeException(nameof(componentType))
-    };
+        return componentType switch
+        {
+            SceneAttributeComponentType.Int8 or SceneAttributeComponentType.UInt8 => 1,
+            SceneAttributeComponentType.Int16 or SceneAttributeComponentType.UInt16 => 2,
+            SceneAttributeComponentType.Int32 or SceneAttributeComponentType.UInt32
+                or SceneAttributeComponentType.Float32 => 4,
+            SceneAttributeComponentType.Int64 or SceneAttributeComponentType.UInt64
+                or SceneAttributeComponentType.Float64 => 8,
+            _ => throw new ArgumentOutOfRangeException(nameof(componentType))
+        };
+    }
 }

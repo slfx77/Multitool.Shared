@@ -17,6 +17,7 @@ public sealed class ModelSourceElement
 
     /// <summary>The exact original source element identity.</summary>
     public string Identity { get; }
+
     /// <summary>The source-declared type, independently available before interpretation.</summary>
     public string Kind { get; }
 }

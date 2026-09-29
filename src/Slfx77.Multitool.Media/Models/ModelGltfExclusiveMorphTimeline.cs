@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -15,10 +16,12 @@ internal static class ModelGltfExclusiveMorphTimeline
     /// <returns>The original preparation when unchanged, or a preparation with one extended channel per shortened clip.</returns>
     /// <exception cref="InvalidDataException">Source and lowered clip identities disagree or a numeric payload is malformed.</exception>
     /// <exception cref="NotSupportedException">The terminal key exceeds the existing numeric storage budget.</exception>
-    /// <remarks>All previous segments remain identical. A cubic curve's former terminal outgoing derivative is unused
-    /// by its previous segment and becomes zero; the new held segment has zero derivatives and equal endpoint values.
-    /// This also preserves quaternion direction because normalization of a constant nonzero quaternion is constant.
-    /// Only independently owned lowered arrays are replaced; the original document remains available to other writers.</remarks>
+    /// <remarks>
+    ///     All previous segments remain identical. A cubic curve's former terminal outgoing derivative is unused
+    ///     by its previous segment and becomes zero; the new held segment has zero derivatives and equal endpoint values.
+    ///     This also preserves quaternion direction because normalization of a constant nonzero quaternion is constant.
+    ///     Only independently owned lowered arrays are replaced; the original document remains available to other writers.
+    /// </remarks>
     internal static ModelGltfLoweringResult Apply(ModelDocument source, ModelGltfLayerPlan layers,
         ModelGltfLoweringResult prepared, CancellationToken token)
     {
@@ -31,12 +34,15 @@ internal static class ModelGltfExclusiveMorphTimeline
             affected = true;
             break;
         }
+
         if (!affected) return prepared;
         var clips = prepared.Document.Animations.ToArray();
         var properties = prepared.PropertyChannels.ToArray();
         var visibility = prepared.VisibilityChannels.ToArray();
-        var propertyIndices = Enumerable.Range(0, properties.Length).ToLookup(index => properties[index].SourceAnimation);
-        var visibilityIndices = Enumerable.Range(0, visibility.Length).ToLookup(index => visibility[index].SourceAnimation);
+        var propertyIndices =
+            Enumerable.Range(0, properties.Length).ToLookup(index => properties[index].SourceAnimation);
+        var visibilityIndices =
+            Enumerable.Range(0, visibility.Length).ToLookup(index => visibility[index].SourceAnimation);
         var standardIndex = 0;
         var changed = false;
         var geometryChanged = false;
@@ -49,14 +55,17 @@ internal static class ModelGltfExclusiveMorphTimeline
             var clipIndex = standard ? standardIndex++ : -1;
             if (clipIndex >= clips.Length)
                 throw new InvalidDataException("The exclusive morph timeline has no corresponding lowered clip.");
-            if (ReferenceEquals(original, selected) || !ModelGltfTransformChannels.HasPlayback(selected, token)) continue;
+            if (ReferenceEquals(original, selected) ||
+                !ModelGltfTransformChannels.HasPlayback(selected, token)) continue;
             var window = ModelGltfClockLowering.Window(original, token);
             if (SceneClockConversion.PlaybackWindowFailure(window) is { } failure)
                 throw new InvalidDataException(failure);
             var end = (float)window.Seconds;
             var current = standard ? LastKey(clips[clipIndex], token) : 0;
-            foreach (var channel in propertyIndices[index]) current = Math.Max(current, LastKey(properties[channel].Curve));
-            foreach (var channel in visibilityIndices[index]) current = Math.Max(current, LastKey(visibility[channel].Curve));
+            foreach (var channel in propertyIndices[index])
+                current = Math.Max(current, LastKey(properties[channel].Curve));
+            foreach (var channel in visibilityIndices[index])
+                current = Math.Max(current, LastKey(visibility[channel].Curve));
             if (current >= end) continue;
             if (standard)
             {
@@ -64,13 +73,22 @@ internal static class ModelGltfExclusiveMorphTimeline
                 geometryChanged = true;
             }
             else if (propertyIndices[index].FirstOrDefault(-1) is var property && property >= 0)
-                properties[property] = properties[property] with { Curve = Extend(properties[property].Curve, end, token) };
+                properties[property] = properties[property] with
+                {
+                    Curve = Extend(properties[property].Curve, end, token)
+                };
             else if (visibilityIndices[index].FirstOrDefault(-1) is var visible && visible >= 0)
-                visibility[visible] = visibility[visible] with { Curve = Extend(visibility[visible].Curve, end, token) };
+                visibility[visible] = visibility[visible] with
+                {
+                    Curve = Extend(visibility[visible].Curve, end, token)
+                };
             else
-                throw new InvalidDataException("A selected playing clip has no lowered channel to retain its interval.");
+                throw new InvalidDataException(
+                    "A selected playing clip has no lowered channel to retain its interval.");
+
             changed = true;
         }
+
         if (standardIndex != clips.Length)
             throw new InvalidDataException("The exclusive morph timeline did not consume every lowered clip.");
         if (!changed) return prepared;
@@ -86,16 +104,27 @@ internal static class ModelGltfExclusiveMorphTimeline
     {
         var end = 0f;
         foreach (var track in clip.MorphTracks)
-        { token.ThrowIfCancellationRequested(); if (track.Times.Count != 0) end = Math.Max(end, track.Times[^1]); }
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.Times.Count != 0) end = Math.Max(end, track.Times[^1]);
+        }
+
         foreach (var track in clip.TransformTracks)
-        { token.ThrowIfCancellationRequested(); if (track.Times.Count != 0) end = Math.Max(end, track.Times[^1]); }
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.Times.Count != 0) end = Math.Max(end, track.Times[^1]);
+        }
+
         return end;
     }
 
     /// <summary>Reads a numeric pointer channel's real terminal time.</summary>
     /// <param name="curve">Already lowered pointer curve.</param>
     /// <returns>The last key, or zero for no keys.</returns>
-    private static float LastKey(ModelGltfNumericCurve curve) => curve.Times.Count == 0 ? 0 : curve.Times[^1];
+    private static float LastKey(ModelGltfNumericCurve curve)
+    {
+        return curve.Times.Count == 0 ? 0 : curve.Times[^1];
+    }
 
     /// <summary>Replaces one exact-node geometry channel while retaining all other lowered clip data.</summary>
     /// <param name="clip">The immutable lowered clip.</param>
@@ -109,21 +138,28 @@ internal static class ModelGltfExclusiveMorphTimeline
         if (morphs.Length != 0)
         {
             var track = morphs[0];
-            var curve = Extend(new ModelGltfNumericCurve(track.Times, track.Weights, track.TargetCount, track.Interpolation), end, token);
-            morphs[0] = new(track.NodeIndex, track.TargetCount, curve.Times, curve.Values, track.Interpolation,
+            var curve = Extend(
+                new ModelGltfNumericCurve(track.Times, track.Weights, track.TargetCount, track.Interpolation), end,
+                token);
+            morphs[0] = new SceneMorphTrack(track.NodeIndex, track.TargetCount, curve.Times, curve.Values,
+                track.Interpolation,
                 track.Clock, track.TbcParameters, track.TbcEndpoints, track.SourcePolicy);
         }
         else if (transforms.Length != 0)
         {
             var track = transforms[0];
             var width = track.Property == SceneTransformProperty.Rotation ? 4 : 3;
-            var curve = Extend(new ModelGltfNumericCurve(track.Times, track.Values, width, track.Interpolation), end, token);
-            transforms[0] = new(track.NodeIndex, track.Property, curve.Times, curve.Values, track.Interpolation,
+            var curve = Extend(new ModelGltfNumericCurve(track.Times, track.Values, width, track.Interpolation), end,
+                token);
+            transforms[0] = new SceneTransformTrack(track.NodeIndex, track.Property, curve.Times, curve.Values,
+                track.Interpolation,
                 track.Clock, track.State, track.StaticValue, track.Spline, track.TbcParameters, track.TbcEndpoints,
                 track.SourcePolicy, track.GamebryoSquadPolicy);
         }
         else throw new InvalidDataException("A lowered standard clip has no geometry channel.");
-        return new(clip.Name, morphs, clip.ExtrasJson, transforms, clip.MatrixTracks, clip.DurationSeconds,
+
+        return new SceneAnimation(clip.Name, morphs, clip.ExtrasJson, transforms, clip.MatrixTracks,
+            clip.DurationSeconds,
             clip.TransformBases, clip.Clock, clip.Timing, clip.Events, clip.SourcePolicy, clip.EulerRotationTracks,
             clip.PropertyTracks, clip.MorphTargetTracks);
     }
@@ -141,8 +177,10 @@ internal static class ModelGltfExclusiveMorphTimeline
         var stride = checked(curve.Width * (cubic ? 3 : 1));
         if (curve.Times.Count == 0 || curve.Values.Count != (long)curve.Times.Count * stride ||
             !float.IsFinite(end) || end <= curve.Times[^1] ||
-            curve.Interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step or SceneInterpolation.CubicSpline))
-            throw new InvalidDataException("A held terminal key requires a nonempty strict numeric channel and a later finite endpoint.");
+            curve.Interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step
+                or SceneInterpolation.CubicSpline))
+            throw new InvalidDataException(
+                "A held terminal key requires a nonempty strict numeric channel and a later finite endpoint.");
         var count = checked(curve.Times.Count + 1);
         // A geometry-track constructor copies both arrays once more; reserve both complete copies.
         if (count > SceneClockConversion.MaximumKeys ||
@@ -151,9 +189,17 @@ internal static class ModelGltfExclusiveMorphTimeline
         var times = new float[count];
         var values = new float[checked(count * stride)];
         for (var key = 0; key < curve.Times.Count; key++)
-        { token.ThrowIfCancellationRequested(); times[key] = curve.Times[key]; }
+        {
+            token.ThrowIfCancellationRequested();
+            times[key] = curve.Times[key];
+        }
+
         for (var value = 0; value < curve.Values.Count; value++)
-        { if ((value & 1023) == 0) token.ThrowIfCancellationRequested(); values[value] = curve.Values[value]; }
+        {
+            if ((value & 1023) == 0) token.ThrowIfCancellationRequested();
+            values[value] = curve.Values[value];
+        }
+
         times[^1] = end;
         var oldStart = (curve.Times.Count - 1) * stride;
         var newStart = curve.Times.Count * stride;
@@ -167,17 +213,21 @@ internal static class ModelGltfExclusiveMorphTimeline
             }
             else values[newStart + component] = values[oldStart + component];
         }
-        return new(times, values, curve.Width, curve.Interpolation);
+
+        return new ModelGltfNumericCurve(times, values, curve.Width, curve.Interpolation);
     }
 
     /// <summary>Replaces only the derived animation collection without discarding any prepared document declaration.</summary>
     /// <param name="source">The prepared graph whose non-animation children remain shared immutable objects.</param>
     /// <param name="animations">The new strict clip domain.</param>
     /// <returns>An independent root with every original prepared field preserved.</returns>
-    private static ModelDocument WithAnimations(ModelDocument source, IEnumerable<SceneAnimation> animations) =>
-        new(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes, source.Materials,
-            source.Images, source.Samplers, animations, source.DefaultSceneIndex, source.SourceIdentity,
-            source.ExtrasJson, source.Skins, source.Diagnostics, source.Units, source.SourceBasis,
-            source.NativeStates, source.LayerSets, source.Palettes, source.Cameras)
-        { SourceProvenance = source.SourceProvenance, ReflectedFaces = source.ReflectedFaces };
+    private static ModelDocument WithAnimations(ModelDocument source, IEnumerable<SceneAnimation> animations)
+    {
+        return new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes,
+                source.Materials,
+                source.Images, source.Samplers, animations, source.DefaultSceneIndex, source.SourceIdentity,
+                source.ExtrasJson, source.Skins, source.Diagnostics, source.Units, source.SourceBasis,
+                source.NativeStates, source.LayerSets, source.Palettes, source.Cameras)
+            { SourceProvenance = source.SourceProvenance, ReflectedFaces = source.ReflectedFaces };
+    }
 }

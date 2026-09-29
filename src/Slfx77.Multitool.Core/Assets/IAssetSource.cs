@@ -22,8 +22,10 @@ public interface IAssetSource : IAsyncDisposable
     /// <param name="reference">The complete source, path and optional occurrence identity belonging to this source.</param>
     /// <param name="cancellationToken">Cancels opening the stream.</param>
     /// <returns>A readable stream. Callers keep a source lease until it is disposed.</returns>
-    /// <remarks>Resolve every supplied identity field against this retained source. Reject an unsupported or unknown
-    /// occurrence token; never discard it and fall back to a path match. Path-only references retain each source's
-    /// documented resolution policy. Occurrence tokens are not proof that a caller holds the current source snapshot.</remarks>
+    /// <remarks>
+    ///     Resolve every supplied identity field against this retained source. Reject an unsupported or unknown
+    ///     occurrence token; never discard it and fall back to a path match. Path-only references retain each source's
+    ///     documented resolution policy. Occurrence tokens are not proof that a caller holds the current source snapshot.
+    /// </remarks>
     ValueTask<Stream> OpenReadAsync(AssetReference reference, CancellationToken cancellationToken = default);
 }

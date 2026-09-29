@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Runtime.CompilerServices;
 using Microsoft.UI.Dispatching;
 using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Documents;
@@ -17,7 +19,7 @@ public sealed class ThumbnailLoaderCacheTests
         using var dispatcher = new DispatcherQueue();
         var diagnostic = new ThumbnailContent(null, [DocumentText.Raw("Unavailable companion")]);
         await using var loader = new ThumbnailLoader<int>(dispatcher, 64, 1,
-            maximumCacheEntries: 10, maximumCacheBytes: diagnostic.EstimatedCacheBytes + 9);
+            10, diagnostic.EstimatedCacheBytes + 9);
         var decoded = 0;
         loader.BeginContentSession((reference, _, _) =>
         {
@@ -37,7 +39,9 @@ public sealed class ThumbnailLoaderCacheTests
         Assert.Equal(3, decoded);
 
         var submitted = dispatcher.Enqueued;
-        Assert.Equal(9, await Task.Run(() => loader.TrimCacheToBytes(diagnostic.EstimatedCacheBytes), TestContext.Current.CancellationToken));
+        Assert.Equal(9,
+            await Task.Run(() => loader.TrimCacheToBytes(diagnostic.EstimatedCacheBytes),
+                TestContext.Current.CancellationToken));
         Assert.Equal(new CacheStatistics(1, diagnostic.EstimatedCacheBytes, 3, 3, 2), loader.CacheStatistics);
         Assert.Equal(submitted, dispatcher.Enqueued);
         Assert.Same(image, first.Thumbnail);
@@ -106,8 +110,10 @@ public sealed class ThumbnailLoaderCacheTests
             if (reference == 2)
             {
                 entered.TrySetResult(token);
-                if (!release.Wait(TimeSpan.FromSeconds(10), token)) throw new TimeoutException("Test decoder was not released.");
+                if (!release.Wait(TimeSpan.FromSeconds(10), token))
+                    throw new TimeoutException("Test decoder was not released.");
             }
+
             return Image(reference == 1 ? 2 : 1);
         }, TestContext.Current.CancellationToken);
         var first = await RequestAsync(loader, dispatcher, 1);
@@ -127,6 +133,7 @@ public sealed class ThumbnailLoaderCacheTests
         {
             release.Set();
         }
+
         await dispatcher.DispatchNextAsync(TestContext.Current.CancellationToken);
         Assert.Equal(new CacheStatistics(1, 4, 0, 2, 1), loader.CacheStatistics);
     }
@@ -148,6 +155,7 @@ public sealed class ThumbnailLoaderCacheTests
                 if (!release.Wait(TimeSpan.FromSeconds(10), CancellationToken.None))
                     throw new TimeoutException("Test decoder was not released.");
             }
+
             return Image(2);
         }, TestContext.Current.CancellationToken);
         await RequestAsync(loader, dispatcher, 1);
@@ -159,7 +167,8 @@ public sealed class ThumbnailLoaderCacheTests
             await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             clear = loader.ClearSessionAsync().AsTask();
             Assert.False(clear.IsCompleted);
-            Assert.Equal(new CacheStatistics(1, 8, 1, 2, 0), await Task.Run(() => loader.CacheStatistics, TestContext.Current.CancellationToken));
+            Assert.Equal(new CacheStatistics(1, 8, 1, 2, 0),
+                await Task.Run(() => loader.CacheStatistics, TestContext.Current.CancellationToken));
             Assert.Equal(8, await Task.Run(() => loader.TrimCacheToBytes(0), TestContext.Current.CancellationToken));
             Assert.False(clear.IsCompleted);
             Assert.Equal(new CacheStatistics(0, 0, 1, 2, 1), loader.CacheStatistics);
@@ -171,6 +180,7 @@ public sealed class ThumbnailLoaderCacheTests
             if (clear is not null) await clear.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
             await loader.DisposeAsync();
         }
+
         Assert.Equal(new CacheStatistics(0, 0, 1, 2, 1), loader.CacheStatistics);
         Assert.Equal(0, await Task.Run(() => loader.TrimCacheToBytes(0), TestContext.Current.CancellationToken));
         await loader.DisposeAsync();
@@ -201,7 +211,10 @@ public sealed class ThumbnailLoaderCacheTests
     }
 
     /// <summary>The self-disposal guard leaves failed retirement observable and does not silently retry it.</summary>
-    /// <remarks>Calling lifecycle methods inside a decoder is deliberately unsupported; this fault exercises the retained failure boundary.</remarks>
+    /// <remarks>
+    ///     Calling lifecycle methods inside a decoder is deliberately unsupported; this fault exercises the retained
+    ///     failure boundary.
+    /// </remarks>
     [Fact]
     public async Task FailedDrainRemainsObservableAndDoesNotBecomeSuccessfulOnRetry()
     {
@@ -239,6 +252,7 @@ public sealed class ThumbnailLoaderCacheTests
             GC.WaitForPendingFinalizers();
             GC.Collect();
         }
+
         Assert.False(source.IsAlive);
         Assert.Equal(new CacheStatistics(0, 0, 0, 1, 1), loader.CacheStatistics);
         GC.KeepAlive(loader);
@@ -247,7 +261,7 @@ public sealed class ThumbnailLoaderCacheTests
     /// <summary>Installs a method-group decoder without extending its strong local lifetime into the collection assertion.</summary>
     /// <param name="loader">The production loader that temporarily owns the source decoder.</param>
     /// <returns>A weak observation of the application-owned decoder.</returns>
-    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    [MethodImpl(MethodImplOptions.NoInlining)]
     private static WeakReference InstallCollectibleSource(ThumbnailLoader<int> loader)
     {
         var source = new ThumbnailCacheTestDecoder();
@@ -258,20 +272,30 @@ public sealed class ThumbnailLoaderCacheTests
     /// <summary>Creates a tightly packed owned RGBA payload whose size is predictable for cache accounting.</summary>
     /// <param name="width">The number of pixels in the single-row image.</param>
     /// <returns>A thumbnail with exactly four bytes per pixel and no diagnostic surcharge.</returns>
-    private static ThumbnailContent Image(int width) => new(new DecodedImage(width, 1, new byte[width * 4]));
+    private static ThumbnailContent Image(int width)
+    {
+        return new ThumbnailContent(new DecodedImage(width, 1, new byte[width * 4]));
+    }
 
     /// <summary>Creates a fresh realized tile for an exact source occurrence.</summary>
     /// <param name="reference">The test decoder's source identity.</param>
     /// <returns>A visible tile with no pending request or existing bitmap.</returns>
-    private static ThumbnailCacheTestItem Item(int reference) =>
-        new() { Reference = reference, DisplayName = reference.ToString(System.Globalization.CultureInfo.InvariantCulture), IsRealized = true };
+    private static ThumbnailCacheTestItem Item(int reference)
+    {
+        return new ThumbnailCacheTestItem
+        {
+            Reference = reference, DisplayName = reference.ToString(CultureInfo.InvariantCulture),
+            IsRealized = true
+        };
+    }
 
     /// <summary>Requests one fresh tile and waits for the real worker to queue its presentation callback.</summary>
     /// <param name="loader">The production loader being exercised.</param>
     /// <param name="dispatcher">The explicitly drained test presentation queue.</param>
     /// <param name="reference">The exact source occurrence.</param>
     /// <returns>The tile after its decoded result or negative marker has been published.</returns>
-    private static async Task<ThumbnailCacheTestItem> RequestAsync(ThumbnailLoader<int> loader, DispatcherQueue dispatcher, int reference)
+    private static async Task<ThumbnailCacheTestItem> RequestAsync(ThumbnailLoader<int> loader,
+        DispatcherQueue dispatcher, int reference)
     {
         var item = Item(reference);
         loader.Request(item);

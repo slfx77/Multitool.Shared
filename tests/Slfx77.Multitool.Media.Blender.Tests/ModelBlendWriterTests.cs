@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Settings;
 using Slfx77.Multitool.Media.Processes;
@@ -26,7 +27,10 @@ public sealed class ModelBlendWriterTests : IDisposable
     }
 
     /// <inheritdoc />
-    public void Dispose() => Directory.Delete(_directory, recursive: true);
+    public void Dispose()
+    {
+        Directory.Delete(_directory, true);
+    }
 
     private static Dictionary<string, string> Bag(params (string Key, string Value)[] pairs)
     {
@@ -44,7 +48,10 @@ public sealed class ModelBlendWriterTests : IDisposable
 
     /// <summary>The format is the registered extension.</summary>
     [Fact]
-    public void FormatIsBlend() => Assert.Equal("blend", _writer.Format);
+    public void FormatIsBlend()
+    {
+        Assert.Equal("blend", _writer.Format);
+    }
 
     /// <summary>Nothing saved, nothing on PATH and no known directory yields an environment without an executable.</summary>
     [Fact]
@@ -65,8 +72,10 @@ public sealed class ModelBlendWriterTests : IDisposable
         var (_, settings) = IsolatedSettings();
         var missing = Path.Combine(_directory, "gone", "blender.exe");
         settings.SetPath(BlenderToolDescriptor.ToolId, missing);
-        var writer = new ModelBlendWriter(settings) { SearchOptions = new ExternalToolSearchOptions { SearchPath = false, KnownInstallDirectories = [] } };
-        var error = await Assert.ThrowsAsync<InvalidDataException>(() => writer.PreflightAsync(Bag(), TestContext.Current.CancellationToken).AsTask());
+        var writer = new ModelBlendWriter(settings)
+            { SearchOptions = new ExternalToolSearchOptions { SearchPath = false, KnownInstallDirectories = [] } };
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() =>
+            writer.PreflightAsync(Bag(), TestContext.Current.CancellationToken).AsTask());
         Assert.Contains(missing, error.Message, StringComparison.Ordinal);
     }
 
@@ -75,7 +84,8 @@ public sealed class ModelBlendWriterTests : IDisposable
     public async Task ExplicitDirectoryWithoutExecutableFails()
     {
         var empty = Directory.CreateDirectory(Path.Combine(_directory, "empty")).FullName;
-        await Assert.ThrowsAsync<InvalidDataException>(() => _writer.PreflightAsync(Bag(("blender", empty)), TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            _writer.PreflightAsync(Bag(("blender", empty)), TestContext.Current.CancellationToken).AsTask());
     }
 
     /// <summary>An explicit stub without version metadata is rejected as version unknown.</summary>
@@ -83,14 +93,18 @@ public sealed class ModelBlendWriterTests : IDisposable
     public async Task ExplicitStubWithoutVersionFails()
     {
         var stub = CreateStubExecutable("blender.exe");
-        var error = await Assert.ThrowsAsync<InvalidDataException>(() => _writer.PreflightAsync(Bag(("blender", stub)), TestContext.Current.CancellationToken).AsTask());
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() =>
+            _writer.PreflightAsync(Bag(("blender", stub)), TestContext.Current.CancellationToken).AsTask());
         Assert.Contains("version", error.Message, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>An unknown option key fails preflight.</summary>
     [Fact]
-    public async Task UnknownOptionFailsPreflight() =>
-        await Assert.ThrowsAsync<ArgumentException>(() => _writer.PreflightAsync(Bag(("blender-threads", "4")), TestContext.Current.CancellationToken).AsTask());
+    public async Task UnknownOptionFailsPreflight()
+    {
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            _writer.PreflightAsync(Bag(("blender-threads", "4")), TestContext.Current.CancellationToken).AsTask());
+    }
 
     /// <summary>Planning succeeds without Blender, but writing throws before any file exists.</summary>
     [Fact]
@@ -99,7 +113,8 @@ public sealed class ModelBlendWriterTests : IDisposable
         var environment = await _writer.PreflightAsync(Bag(), TestContext.Current.CancellationToken);
         var plan = _writer.Plan(Single(), environment, Options(), TestContext.Current.CancellationToken);
         var output = Path.Combine(_directory, "out", "model.blend");
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _writer.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _writer.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken));
         Assert.False(Directory.Exists(Path.GetDirectoryName(output)));
     }
 
@@ -112,7 +127,8 @@ public sealed class ModelBlendWriterTests : IDisposable
         await File.WriteAllTextAsync(output, "prior", TestContext.Current.CancellationToken);
         var progress = new BlendTestProgress(_ => throw new InvalidOperationException("Preparation started."));
 
-        var result = await _writer.WriteAsync(new ModelWriteRequest(plan, output, progress), TestContext.Current.CancellationToken);
+        var result = await _writer.WriteAsync(new ModelWriteRequest(plan, output, progress),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelItemOutcome.Skipped, result.Outcome);
         Assert.Equal(0, result.BytesWritten);
@@ -165,7 +181,8 @@ public sealed class ModelBlendWriterTests : IDisposable
                 return Task.FromResult(new BlenderRunResult("", "", null));
             }
         };
-        var plan = writer.Plan(Single(), LocatedEnvironment(CreateStubExecutable("blender.exe")), Options(), TestContext.Current.CancellationToken);
+        var plan = writer.Plan(Single(), LocatedEnvironment(CreateStubExecutable("blender.exe")), Options(),
+            TestContext.Current.CancellationToken);
         var output = Path.Combine(_directory, "observed.blend");
         var observed = new List<ModelWriteProgress>();
         var progress = new BlendTestProgress(update =>
@@ -174,7 +191,8 @@ public sealed class ModelBlendWriterTests : IDisposable
             observed.Add(update);
         });
 
-        var result = await writer.WriteAsync(new ModelWriteRequest(plan, output, progress), TestContext.Current.CancellationToken);
+        var result = await writer.WriteAsync(new ModelWriteRequest(plan, output, progress),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         Assert.Equal(12, result.BytesWritten);
@@ -201,7 +219,9 @@ public sealed class ModelBlendWriterTests : IDisposable
         var plan = writer.Plan(Single(), environment, Options(), TestContext.Current.CancellationToken);
         var output = Path.Combine(_directory, "out", "model.blend");
         var progress = new List<ModelWriteProgress>();
-        var result = await writer.WriteAsync(new ModelWriteRequest(plan, output, new Progress<ModelWriteProgress>(progress.Add)), TestContext.Current.CancellationToken);
+        var result =
+            await writer.WriteAsync(new ModelWriteRequest(plan, output, new Progress<ModelWriteProgress>(progress.Add)),
+                TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         Assert.Equal(12, result.BytesWritten);
@@ -243,7 +263,8 @@ public sealed class ModelBlendWriterTests : IDisposable
                 return Task.FromException<BlenderRunResult>(error);
             }
         };
-        var plan = writer.Plan(Single(), LocatedEnvironment(CreateStubExecutable("blender.exe")), Options(), TestContext.Current.CancellationToken);
+        var plan = writer.Plan(Single(), LocatedEnvironment(CreateStubExecutable("blender.exe")), Options(),
+            TestContext.Current.CancellationToken);
         var output = Path.Combine(_directory, "out", "model.blend");
         var task = writer.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken);
         var error = await Assert.ThrowsAnyAsync<Exception>(() => task);
@@ -272,8 +293,10 @@ public sealed class ModelBlendWriterTests : IDisposable
                 return Task.FromResult(new BlenderRunResult("", "", null));
             }
         };
-        var plan = writer.Plan(Single(), LocatedEnvironment(CreateStubExecutable("blender.exe")), Options(), TestContext.Current.CancellationToken);
-        var result = await writer.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken);
+        var plan = writer.Plan(Single(), LocatedEnvironment(CreateStubExecutable("blender.exe")), Options(),
+            TestContext.Current.CancellationToken);
+        var result =
+            await writer.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken);
         Assert.Equal(ModelItemOutcome.Skipped, result.Outcome);
         Assert.Equal(BlendOutputCommit.AppearedDuringRun, result.Reason);
         Assert.Equal("appeared", File.ReadAllText(output));
@@ -298,7 +321,8 @@ public sealed class ModelBlendWriterTests : IDisposable
         var environment = LocatedEnvironment(CreateStubExecutable("blender.exe"));
         var plan = registry.Plan(document, environment, options, TestContext.Current.CancellationToken);
         var output = Path.Combine(_directory, "registry", "model.blend");
-        var result = await registry.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken);
+        var result =
+            await registry.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         Assert.Equal(plan.Fidelity.Rows.Count, result.Fidelity.Rows.Count);
     }
@@ -309,8 +333,11 @@ public sealed class ModelBlendWriterTests : IDisposable
     {
         var environment = UnlocatedEnvironment();
         var plan = _writer.Plan(Single(), environment, Options(), TestContext.Current.CancellationToken);
-        Assert.Same(plan.Fidelity, ModelBlendWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken));
-        Assert.Same(plan.Fidelity, new ModelWriterRegistry([_writer]).ResolveFidelity(plan, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => ModelBlendWriter.ResolvePlan(plan, UnlocatedEnvironment(), TestContext.Current.CancellationToken));
+        Assert.Same(plan.Fidelity,
+            ModelBlendWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken));
+        Assert.Same(plan.Fidelity,
+            new ModelWriterRegistry([_writer]).ResolveFidelity(plan, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            ModelBlendWriter.ResolvePlan(plan, UnlocatedEnvironment(), TestContext.Current.CancellationToken));
     }
 }

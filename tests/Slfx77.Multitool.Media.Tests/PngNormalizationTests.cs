@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Media.Images;
@@ -54,7 +55,10 @@ public sealed class PngNormalizationTests
         Assert.Equal(new Rgba32(0, 0, 255, 255), readback.Frames[1][0, 0]);
     }
 
-    /// <summary>Normalization still validates later frames rather than replacing complete image conversion with a thumbnail recipe.</summary>
+    /// <summary>
+    ///     Normalization still validates later frames rather than replacing complete image conversion with a thumbnail
+    ///     recipe.
+    /// </summary>
     [Fact]
     public void MalformedLaterFrameCannotBeNormalizedAsTheFirstFrame()
     {
@@ -62,7 +66,8 @@ public sealed class PngNormalizationTests
         encoded[39] = 0;
         var original = encoded.ToArray();
 
-        Assert.ThrowsAny<ImageFormatException>(() => PngExporter.EnsurePng(encoded, TestContext.Current.CancellationToken));
+        Assert.ThrowsAny<ImageFormatException>(() =>
+            PngExporter.EnsurePng(encoded, TestContext.Current.CancellationToken));
         Assert.Equal(original, encoded);
     }
 
@@ -77,7 +82,8 @@ public sealed class PngNormalizationTests
         using var source = new ThumbnailCancelAfterReadStream(encoded, cancellation);
         using var destination = new MemoryStream();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => PngExporter.NormalizeAsync(source, destination, cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            PngExporter.NormalizeAsync(source, destination, cancellation.Token));
 
         Assert.True(source.ReadCount > 0);
         Assert.True(source.CanRead);
@@ -93,10 +99,11 @@ public sealed class PngNormalizationTests
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var encoded = ImageNormalizationFixture.TwoFrameGif();
         var original = encoded.ToArray();
-        using var source = new MemoryStream(encoded, writable: false);
+        using var source = new MemoryStream(encoded, false);
         using var destination = new PngCancelAfterWriteStream(cancellation);
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => PngExporter.NormalizeAsync(source, destination, cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            PngExporter.NormalizeAsync(source, destination, cancellation.Token));
 
         Assert.True(source.CanRead);
         Assert.True(destination.CanWrite);
@@ -104,7 +111,10 @@ public sealed class PngNormalizationTests
         Assert.Equal(original, encoded);
     }
 
-    /// <summary>Authors explicit GIF frame delays and repeat count to detect accidental metadata stripping during normalization.</summary>
+    /// <summary>
+    ///     Authors explicit GIF frame delays and repeat count to detect accidental metadata stripping during
+    ///     normalization.
+    /// </summary>
     /// <returns>An owned two-frame GIF with distinct colors and timing metadata.</returns>
     private static byte[] GifWithTiming()
     {

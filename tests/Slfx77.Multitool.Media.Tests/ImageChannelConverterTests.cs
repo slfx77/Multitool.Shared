@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Images;
 using Xunit;
@@ -28,7 +29,8 @@ public sealed class ImageChannelConverterTests
     {
         byte[] source = [255, 17, 231, 0, 90, 180, 240, 85, 7, 31, 199, 255];
         var before = source.ToArray();
-        var displayed = ImageChannelConverter.ToPremultipliedBgra(source, channel, TestContext.Current.CancellationToken);
+        var displayed =
+            ImageChannelConverter.ToPremultipliedBgra(source, channel, TestContext.Current.CancellationToken);
         Assert.Equal(expected, displayed);
         Assert.Equal(before, source);
         Assert.NotSame(source, displayed);
@@ -36,7 +38,10 @@ public sealed class ImageChannelConverterTests
         Assert.Equal(before, source);
     }
 
-    /// <summary>RGBA keeps floor-rounded premultiplication at alpha boundaries rather than rounding or treating pixels as premultiplied input.</summary>
+    /// <summary>
+    ///     RGBA keeps floor-rounded premultiplication at alpha boundaries rather than rounding or treating pixels as
+    ///     premultiplied input.
+    /// </summary>
     /// <param name="alpha">The original straight alpha value.</param>
     /// <param name="green">The independently expected premultiplied green value.</param>
     [Theory]
@@ -62,10 +67,13 @@ public sealed class ImageChannelConverterTests
         var first = ImageChannelConverter.ToPremultipliedBgra(source, ImageChannel.Rgba, token);
         for (var iteration = 0; iteration < 4; iteration++)
         {
-            Assert.Equal<byte>([55, 103, 201, 255], ImageChannelConverter.ToPremultipliedBgra(source, ImageChannel.Rgb, token));
-            Assert.Equal<byte>([201, 201, 201, 255], ImageChannelConverter.ToPremultipliedBgra(source, ImageChannel.Red, token));
+            Assert.Equal<byte>([55, 103, 201, 255],
+                ImageChannelConverter.ToPremultipliedBgra(source, ImageChannel.Rgb, token));
+            Assert.Equal<byte>([201, 201, 201, 255],
+                ImageChannelConverter.ToPremultipliedBgra(source, ImageChannel.Red, token));
             Assert.Equal(first, ImageChannelConverter.ToPremultipliedBgra(source, ImageChannel.Rgba, token));
         }
+
         Assert.Equal<byte>([201, 103, 55, 1], source);
     }
 
@@ -97,8 +105,10 @@ public sealed class ImageChannelConverterTests
     {
         byte[] incomplete = [1, 2, 3];
         var token = TestContext.Current.CancellationToken;
-        Assert.Throws<ArgumentException>(() => ImageChannelConverter.ToPremultipliedBgra(incomplete, ImageChannel.Alpha, token));
-        Assert.Throws<ArgumentException>(() => ImageChannelConverter.ToPremultipliedBgra(incomplete, ImageChannel.Rgba, token));
+        Assert.Throws<ArgumentException>(() =>
+            ImageChannelConverter.ToPremultipliedBgra(incomplete, ImageChannel.Alpha, token));
+        Assert.Throws<ArgumentException>(() =>
+            ImageChannelConverter.ToPremultipliedBgra(incomplete, ImageChannel.Rgba, token));
         var failure = Assert.Throws<ArgumentOutOfRangeException>(() =>
             ImageChannelConverter.ToPremultipliedBgra([], (ImageChannel)99, token));
         Assert.Equal("channel", failure.ParamName);

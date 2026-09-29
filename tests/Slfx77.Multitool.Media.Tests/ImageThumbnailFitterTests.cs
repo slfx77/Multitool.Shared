@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Media.Images;
 using Xunit;
@@ -137,7 +138,8 @@ public sealed class ImageThumbnailFitterTests
         using var memory = new VideoPosterTestMemory(8);
         var image = new DecodedImage(2, 1, memory.Pixels);
 
-        Assert.ThrowsAny<OperationCanceledException>(() => ImageThumbnailFitter.Fit(image, cellPixels, cancellation.Token));
+        Assert.ThrowsAny<OperationCanceledException>(() =>
+            ImageThumbnailFitter.Fit(image, cellPixels, cancellation.Token));
         Assert.Equal(0, memory.AccessCount);
     }
 
@@ -151,7 +153,8 @@ public sealed class ImageThumbnailFitterTests
         using var memory = new VideoPosterTestMemory(8, new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }, cancellation.Cancel);
         var image = new DecodedImage(2, 1, memory.Pixels);
 
-        Assert.ThrowsAny<OperationCanceledException>(() => ImageThumbnailFitter.Fit(image, cellPixels, cancellation.Token));
+        Assert.ThrowsAny<OperationCanceledException>(() =>
+            ImageThumbnailFitter.Fit(image, cellPixels, cancellation.Token));
         Assert.Equal(1, memory.AccessCount);
     }
 
@@ -160,9 +163,12 @@ public sealed class ImageThumbnailFitterTests
     public void InvalidArgumentsAreRejected()
     {
         var image = new DecodedImage(1, 1, new byte[4]);
-        Assert.Throws<ArgumentNullException>(() => ImageThumbnailFitter.Fit(null!, 1, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => ImageThumbnailFitter.Fit(image, 0, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => ImageThumbnailFitter.Fit(image, -1, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentNullException>(() =>
+            ImageThumbnailFitter.Fit(null!, 1, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            ImageThumbnailFitter.Fit(image, 0, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            ImageThumbnailFitter.Fit(image, -1, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Expands literal grayscale fixture values into opaque RGBA without implementing fitting arithmetic.</summary>
@@ -177,6 +183,7 @@ public sealed class ImageThumbnailFitterTests
             pixels[offset] = pixels[offset + 1] = pixels[offset + 2] = values[index];
             pixels[offset + 3] = 255;
         }
+
         return pixels;
     }
 }

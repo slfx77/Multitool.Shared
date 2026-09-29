@@ -4,14 +4,20 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests.Presentation;
 
-/// <summary>Checks source defaults, retained decisions, atomic snapshots and notification boundaries for reusable layer controls.</summary>
+/// <summary>
+///     Checks source defaults, retained decisions, atomic snapshots and notification boundaries for reusable layer
+///     controls.
+/// </summary>
 public sealed class LayerSelectionTests
 {
     private static readonly DocumentText SharedLabel = DocumentText.Raw("same displayed name");
     private static readonly string[] OriginalOrder = ["first", "second"];
     private static readonly string[] ReversedOrder = ["second", "first"];
 
-    /// <summary>Descriptions validate identities and captions while retaining exact source identity and immutable display expressions.</summary>
+    /// <summary>
+    ///     Descriptions validate identities and captions while retaining exact source identity and immutable display
+    ///     expressions.
+    /// </summary>
     [Fact]
     public void OptionValidatesAndRetainsImmutableInputs()
     {
@@ -73,10 +79,10 @@ public sealed class LayerSelectionTests
         selection.SetSelected("first", false);
         selection.SetSelected("second", true);
         selection.ReplaceOptions([Option("second", false), Option("first"), Option("new-on"), Option("new-off", false)],
-            retainSelection: true);
+            true);
         Assert.True(selection.SelectedIds.SetEquals(["second", "new-on"]));
         Assert.False(selection.IsSelected("removed"));
-        selection.ReplaceOptions([Option("removed", false)], retainSelection: true);
+        selection.ReplaceOptions([Option("removed", false)], true);
         Assert.Empty(selection.SelectedIds);
         selection.ReplaceOptions([]);
         Assert.Empty(selection.Options);
@@ -162,12 +168,16 @@ public sealed class LayerSelectionTests
     {
         var description = DocumentText.Resource("Layer.Metadata", 3);
         var selection = new LayerSelection();
-        selection.ReplaceOptions([new LayerSelectionOption("first", SharedLabel, true, description), Option("second", false)]);
+        selection.ReplaceOptions([
+            new LayerSelectionOption("first", SharedLabel, true, description), Option("second", false)
+        ]);
         var options = selection.Options;
         var selected = selection.SelectedIds;
         var notifications = 0;
         selection.Changed += (_, _) => notifications++;
-        selection.ReplaceOptions([new LayerSelectionOption("first", SharedLabel, true, description), Option("second", false)]);
+        selection.ReplaceOptions([
+            new LayerSelectionOption("first", SharedLabel, true, description), Option("second", false)
+        ]);
         selection.SetSelected("second", false);
         Assert.Equal(0, notifications);
         Assert.Same(options, selection.Options);
@@ -183,17 +193,17 @@ public sealed class LayerSelectionTests
         selection.SetSelected("first", false);
         var notifications = 0;
         selection.Changed += (_, _) => notifications++;
-        selection.ReplaceOptions([Option("second"), Option("first")], retainSelection: true);
+        selection.ReplaceOptions([Option("second"), Option("first")], true);
         Assert.Equal(ReversedOrder, selection.Options.Select(option => option.Id));
         Assert.Equal(1, notifications);
         var caption = DocumentText.Resource("Layer.Unnamed");
         var second = selection.Options[0];
-        selection.ReplaceOptions([second, new LayerSelectionOption("first", caption)], retainSelection: true);
+        selection.ReplaceOptions([second, new LayerSelectionOption("first", caption)], true);
         Assert.Equal(2, notifications);
         var description = DocumentText.Raw("offset 0000A0");
-        selection.ReplaceOptions([second, new LayerSelectionOption("first", caption, description: description)], retainSelection: true);
+        selection.ReplaceOptions([second, new LayerSelectionOption("first", caption, description: description)], true);
         Assert.Equal(3, notifications);
-        selection.ReplaceOptions([second, new LayerSelectionOption("first", caption, false, description)], retainSelection: true);
+        selection.ReplaceOptions([second, new LayerSelectionOption("first", caption, false, description)], true);
         Assert.Equal(4, notifications);
         Assert.False(selection.IsSelected("first"));
         Assert.True(selection.IsSelected("second"));
@@ -245,9 +255,13 @@ public sealed class LayerSelectionTests
     }
 
     /// <summary>Creates distinct source identities sharing one immutable display caption.</summary>
-    /// <param name="id">The exact source identity.</param><param name="selected">The incoming default.</param>
+    /// <param name="id">The exact source identity.</param>
+    /// <param name="selected">The incoming default.</param>
     /// <returns>The immutable option.</returns>
-    private static LayerSelectionOption Option(string id, bool selected = true) => new(id, SharedLabel, selected);
+    private static LayerSelectionOption Option(string id, bool selected = true)
+    {
+        return new LayerSelectionOption(id, SharedLabel, selected);
+    }
 
     /// <summary>Fails after one valid option so partial input cannot replace committed state.</summary>
     /// <returns>An enumeration that throws after its first item.</returns>

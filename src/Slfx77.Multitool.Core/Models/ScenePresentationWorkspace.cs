@@ -4,58 +4,60 @@ using Slfx77.Multitool.Core.Presentation;
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Caller-owned visibility and camera presentation for one immutable document and selected scene.</summary>
-/// <remarks>Two bounded matrix banks retain final node transforms and orthogonal world corrections;
-/// source pose buffers are never modified. Affected skins have bounded position double buffers.
-/// Serialize updates, pose sampling and reads.
-/// Failed/canceled updates preserve the previous publication. Local versions are not source leases
-/// or proof that a native frame was displayed. Billboard translation uses the current sampled pivot.
-/// Numeric property poses retain original material declarations; presentation admission does not establish renderer support.
-/// Typed facing runs after pose sampling and inherited presentation; animated orthogonal bases and declared
-/// reflections and billboard-presented skin joints are supported. Mesh-facing skins, sky-presented joints,
-/// camera-presented joint ancestry outside the selected scene and sampled shear/singular axes remain unsupported.
-/// Legacy presentation retains its narrower basis-preserving animation and proper-handed conventions.</remarks>
+/// <remarks>
+///     Two bounded matrix banks retain final node transforms and orthogonal world corrections;
+///     source pose buffers are never modified. Affected skins have bounded position double buffers.
+///     Serialize updates, pose sampling and reads.
+///     Failed/canceled updates preserve the previous publication. Local versions are not source leases
+///     or proof that a native frame was displayed. Billboard translation uses the current sampled pivot.
+///     Numeric property poses retain original material declarations; presentation admission does not establish renderer
+///     support.
+///     Typed facing runs after pose sampling and inherited presentation; animated orthogonal bases and declared
+///     reflections and billboard-presented skin joints are supported. Mesh-facing skins, sky-presented joints,
+///     camera-presented joint ancestry outside the selected scene and sampled shear/singular axes remain unsupported.
+///     Legacy presentation retains its narrower basis-preserving animation and proper-handed conventions.
+/// </remarks>
 public sealed class ScenePresentationWorkspace
 {
-    /// <summary>Default conservative bound for owned numeric arrays, skin-bank reference tables and constructor scratch: 64 MiB.</summary>
+    /// <summary>
+    ///     Default conservative bound for owned numeric arrays, skin-bank reference tables and constructor scratch: 64
+    ///     MiB.
+    /// </summary>
     public const long DefaultMaximumBytes = 64L * 1024 * 1024;
-    private readonly int[] _parents;
-    private readonly int[] _order;
-    private readonly bool[] _selected;
-    private readonly bool[] _sky;
-    private readonly bool[] _billboard;
-    private readonly bool[] _flipbook;
-    private readonly bool[] _cameraSkins;
-    private readonly ScenePresentationSkinBuffers? _skins;
-    private bool[] _visible;
-    private bool[] _workingVisible;
-    private Matrix4x4[] _world;
-    private Matrix4x4[] _corrections;
-    private Matrix4x4[] _workingWorld;
-    private Matrix4x4[] _workingCorrections;
-    private int _updating;
 
-    /// <summary>Detects source effects needing an explicit presentation owner, including rest and animated visibility.</summary>
-    /// <param name="document">The immutable source document; this query does not establish renderer support.</param>
-    /// <returns>True for typed/legacy facing, sky, flipbook, hidden rest nodes or animated node visibility.</returns>
-    /// <exception cref="ArgumentNullException">The document is null.</exception>
-    public static bool HasEffects(ModelDocument document)
-    {
-        ArgumentNullException.ThrowIfNull(document);
-        return document.Nodes.Any(static node => !node.Visible || node.Billboard is not null || node.Presentation is { } effect &&
-            (effect.IsSky || effect.Billboard != SceneBillboardMode.None || effect.Flipbook is not null)) ||
-            document.Animations.Any(static clip => clip.PropertyTracks.Any(static track => track.Target.Kind == ScenePropertyKind.NodeVisibility));
-    }
+    private readonly bool[] _billboard;
+    private readonly bool[] _cameraSkins;
+    private readonly bool[] _flipbook;
+    private readonly int[] _order;
+    private readonly int[] _parents;
+    private readonly bool[] _selected;
+    private readonly ScenePresentationSkinBuffers? _skins;
+    private readonly bool[] _sky;
+    private Matrix4x4[] _corrections;
+    private int _updating;
+    private bool[] _visible;
+    private Matrix4x4[] _workingCorrections;
+    private bool[] _workingVisible;
+    private Matrix4x4[] _workingWorld;
+    private Matrix4x4[] _world;
 
     /// <summary>Validates presentation and allocates bounded matrix storage with the default budget.</summary>
-    /// <param name="document">The unchanged source snapshot.</param><param name="sceneIndex">The selected source scene.</param>
+    /// <param name="document">The unchanged source snapshot.</param>
+    /// <param name="sceneIndex">The selected source scene.</param>
     /// <param name="cancellationToken">Cancellation checked during validation, traversal and allocation.</param>
-    public ScenePresentationWorkspace(ModelDocument document, int sceneIndex, CancellationToken cancellationToken = default)
-        : this(document, sceneIndex, DefaultMaximumBytes, cancellationToken) { }
+    public ScenePresentationWorkspace(ModelDocument document, int sceneIndex,
+        CancellationToken cancellationToken = default)
+        : this(document, sceneIndex, DefaultMaximumBytes, cancellationToken)
+    {
+    }
 
     /// <summary>Admits represented effects and budgets node and affected-skin double buffers before publication.</summary>
     /// <param name="document">The immutable source, retained without modifying its nodes or geometry.</param>
     /// <param name="sceneIndex">The exact source scene whose subtree presentation is enabled.</param>
-    /// <param name="maximumBytes">Nonnegative conservative numeric storage limit, excluding managed headers, source and general validation storage.</param>
+    /// <param name="maximumBytes">
+    ///     Nonnegative conservative numeric storage limit, excluding managed headers, source and
+    ///     general validation storage.
+    /// </param>
     /// <param name="cancellationToken">Cancellation checked throughout bounded work.</param>
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The scene or budget is invalid.</exception>
@@ -73,7 +75,8 @@ public sealed class ScenePresentationWorkspace
         // Four matrix banks, traversal and visibility masks, plus bounded group/index/DFS scratch.
         // Reserve conservatively per node; no frame-count-sized allocation occurs before membership is checked.
         BufferByteCount = checked(384L * document.Nodes.Count);
-        if (BufferByteCount > maximumBytes) throw new InvalidOperationException("Scene presentation storage budget exceeded.");
+        if (BufferByteCount > maximumBytes)
+            throw new InvalidOperationException("Scene presentation storage budget exceeded.");
         SceneValidation.ValidatePose(document, cancellationToken);
         Document = document;
         SceneIndex = sceneIndex;
@@ -101,52 +104,105 @@ public sealed class ScenePresentationWorkspace
                 maximumBytes - BufferByteCount, cancellationToken);
             BufferByteCount = checked(BufferByteCount + _skins.BufferByteCount);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
     /// <summary>The exact source document retained by this presentation.</summary>
     public ModelDocument Document { get; }
+
     /// <summary>The original scene index selecting effect masks and geometry.</summary>
     public int SceneIndex { get; }
+
     /// <summary>Whether selected sky or billboard nodes require a camera; visibility and flipbook presentation alone do not.</summary>
     public bool RequiresCamera { get; private set; }
+
     /// <summary>Whether a selected skin must be deformed again using billboard-presented joint matrices.</summary>
     public bool HasCameraAffectedSkins { get; private set; }
-    /// <summary>A conservative bound on owned numeric payload including constructor scratch, excluding headers and source validation.</summary>
+
+    /// <summary>
+    ///     A conservative bound on owned numeric payload including constructor scratch, excluding headers and source
+    ///     validation.
+    /// </summary>
     public long BufferByteCount { get; }
-    /// <summary>Whether selected indexed geometry remains after excluding camera-dependent skins and sky, billboard and flipbook subtrees.</summary>
+
+    /// <summary>
+    ///     Whether selected indexed geometry remains after excluding camera-dependent skins and sky, billboard and
+    ///     flipbook subtrees.
+    /// </summary>
     public bool HasFrameableGeometry { get; private set; }
+
     /// <summary>Whether the selected scene contains indexed non-sky geometry, including billboard and flipbook subtrees.</summary>
     public bool HasPreviewGeometry { get; private set; }
+
     /// <summary>The borrowed exact pose of the last successful update, or null before publication.</summary>
     public ScenePoseWorkspace? Pose { get; private set; }
+
     /// <summary>The exact local pose version sampled by the last successful update.</summary>
     public long PoseVersion { get; private set; }
-    /// <summary>The immutable camera of the last successful update, or null before publication or after an update without a camera.</summary>
+
+    /// <summary>
+    ///     The immutable camera of the last successful update, or null before publication or after an update without a
+    ///     camera.
+    /// </summary>
     public CameraFrame? Camera { get; private set; }
+
     /// <summary>Successful presentation updates, including camera changes without pose changes.</summary>
     public long Version { get; private set; }
 
+    /// <summary>Detects source effects needing an explicit presentation owner, including rest and animated visibility.</summary>
+    /// <param name="document">The immutable source document; this query does not establish renderer support.</param>
+    /// <returns>True for typed/legacy facing, sky, flipbook, hidden rest nodes or animated node visibility.</returns>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    public static bool HasEffects(ModelDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return document.Nodes.Any(static node => !node.Visible || node.Billboard is not null ||
+                                                 (node.Presentation is { } effect &&
+                                                  (effect.IsSky || effect.Billboard != SceneBillboardMode.None ||
+                                                   effect.Flipbook is not null))) ||
+               document.Animations.Any(static clip =>
+                   clip.PropertyTracks.Any(static track => track.Target.Kind == ScenePropertyKind.NodeVisibility));
+    }
+
     /// <summary>Returns whether the original node inherits a selected sky subtree.</summary>
-    /// <param name="nodeIndex">Exact document node index.</param><returns>False for unselected nodes.</returns>
-    public bool IsSky(int nodeIndex) => _sky[RequireIndex(nodeIndex)];
+    /// <param name="nodeIndex">Exact document node index.</param>
+    /// <returns>False for unselected nodes.</returns>
+    public bool IsSky(int nodeIndex)
+    {
+        return _sky[RequireIndex(nodeIndex)];
+    }
 
     /// <summary>Returns whether the original node inherits a selected billboard subtree.</summary>
-    /// <param name="nodeIndex">Exact document node index.</param><returns>True for a billboard and all its descendants.</returns>
-    public bool IsBillboard(int nodeIndex) => _billboard[RequireIndex(nodeIndex)];
+    /// <param name="nodeIndex">Exact document node index.</param>
+    /// <returns>True for a billboard and all its descendants.</returns>
+    public bool IsBillboard(int nodeIndex)
+    {
+        return _billboard[RequireIndex(nodeIndex)];
+    }
 
     /// <summary>Returns whether the original node belongs to a selected flipbook member's subtree.</summary>
-    /// <param name="nodeIndex">Exact source node index.</param><returns>False for unselected nodes.</returns>
-    public bool IsFlipbook(int nodeIndex) => _flipbook[RequireIndex(nodeIndex)];
+    /// <param name="nodeIndex">Exact source node index.</param>
+    /// <returns>False for unselected nodes.</returns>
+    public bool IsFlipbook(int nodeIndex)
+    {
+        return _flipbook[RequireIndex(nodeIndex)];
+    }
 
     /// <summary>Identifies selected mesh nodes whose skin joints inherit billboard facing.</summary>
-    /// <param name="nodeIndex">Exact source node index.</param><returns>False for rigid, unaffected or unselected nodes.</returns>
-    public bool IsCameraAffectedSkin(int nodeIndex) => _cameraSkins[RequireIndex(nodeIndex)];
+    /// <param name="nodeIndex">Exact source node index.</param>
+    /// <returns>False for rigid, unaffected or unselected nodes.</returns>
+    public bool IsCameraAffectedSkin(int nodeIndex)
+    {
+        return _cameraSkins[RequireIndex(nodeIndex)];
+    }
 
     /// <summary>Returns skin positions deformed with presented joints, or unchanged pose positions for other draws.</summary>
     /// <param name="instanceIndex">Exact index in the current pose's Instances collection.</param>
-    /// <returns>Borrowed positions in original vertex order, valid until the next successful update or pose change.
-    /// Ordinary rigid positions still require GetWorldCorrection; affected skin positions need no further mesh correction.</returns>
+    /// <returns>
+    ///     Borrowed positions in original vertex order, valid until the next successful update or pose change.
+    ///     Ordinary rigid positions still require GetWorldCorrection; affected skin positions need no further mesh correction.
+    /// </returns>
     /// <exception cref="InvalidOperationException">The publication is absent, stale or being updated.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The instance is outside the selected draw domain.</exception>
     public ReadOnlyMemory<Vector3> GetWorldPositions(int instanceIndex)
@@ -156,7 +212,8 @@ public sealed class ScenePresentationWorkspace
     }
 
     /// <summary>Returns the published inherited visibility for this exact pose and presentation revision.</summary>
-    /// <param name="nodeIndex">Exact source node index.</param><returns>False for unselected nodes, hidden pose ancestry or an inactive frame ancestor.</returns>
+    /// <param name="nodeIndex">Exact source node index.</param>
+    /// <returns>False for unselected nodes, hidden pose ancestry or an inactive frame ancestor.</returns>
     /// <exception cref="InvalidOperationException">The publication is absent, stale or being updated.</exception>
     public bool IsVisible(int nodeIndex)
     {
@@ -165,7 +222,8 @@ public sealed class ScenePresentationWorkspace
     }
 
     /// <summary>Returns the final camera-presented node transform without applying it to already-world-space vertices.</summary>
-    /// <param name="nodeIndex">Exact document node index.</param><returns>The source world matrix followed by its presentation correction.</returns>
+    /// <param name="nodeIndex">Exact document node index.</param>
+    /// <returns>The source world matrix followed by its presentation correction.</returns>
     /// <exception cref="InvalidOperationException">No current presentation exists or its borrowed pose changed.</exception>
     public Matrix4x4 GetWorldTransform(int nodeIndex)
     {
@@ -174,7 +232,8 @@ public sealed class ScenePresentationWorkspace
     }
 
     /// <summary>Returns the orthogonal transform applied once to already-posed world positions and directions.</summary>
-    /// <param name="nodeIndex">Exact document node index.</param><returns>Identity for unaffected nodes; source scale remains in the pose. Explicit reflections may reverse handedness.</returns>
+    /// <param name="nodeIndex">Exact document node index.</param>
+    /// <returns>Identity for unaffected nodes; source scale remains in the pose. Explicit reflections may reverse handedness.</returns>
     /// <exception cref="InvalidOperationException">No current presentation exists or its borrowed pose changed.</exception>
     public Matrix4x4 GetWorldCorrection(int nodeIndex)
     {
@@ -182,10 +241,15 @@ public sealed class ScenePresentationWorkspace
         return _corrections[RequireIndex(nodeIndex)];
     }
 
-    /// <summary>Publishes visibility, absolute transforms and affected-skin positions together without changing pose arrays or accumulating facing.</summary>
+    /// <summary>
+    ///     Publishes visibility, absolute transforms and affected-skin positions together without changing pose arrays or
+    ///     accumulating facing.
+    /// </summary>
     /// <param name="pose">A complete borrowed pose of this exact document and selected scene.</param>
-    /// <param name="camera">The actual immutable camera basis, or null when <see cref="RequiresCamera"/> is false;
-    /// axial modes use its eye even under orthographic projection.</param>
+    /// <param name="camera">
+    ///     The actual immutable camera basis, or null when <see cref="RequiresCamera" /> is false;
+    ///     axial modes use its eye even under orthographic projection.
+    /// </param>
     /// <param name="cancellationToken">Cancellation checked per node and before publication.</param>
     /// <exception cref="ArgumentNullException">The pose is null, or a selected sky or billboard requires a missing camera.</exception>
     /// <exception cref="ArgumentException">The pose belongs to another document or scene.</exception>
@@ -211,18 +275,22 @@ public sealed class ScenePresentationWorkspace
                 var sourceWorld = pose.WorldMatrices.Span[index];
                 var parent = _parents[index];
                 var frame = Document.Nodes[index].Presentation?.Flipbook;
-                _workingVisible[index] = _selected[index] && pose.IsNodeVisible(index) && (parent < 0 || _workingVisible[parent]) &&
-                    (frame is null || frame.FrameIndex == frame.Sample(sampleTime));
+                _workingVisible[index] = _selected[index] && pose.IsNodeVisible(index) &&
+                                         (parent < 0 || _workingVisible[parent]) &&
+                                         (frame is null || frame.FrameIndex == frame.Sample(sampleTime));
                 var correction = parent >= 0 ? _workingCorrections[parent] : Matrix4x4.Identity;
                 if (_sky[index] && (parent < 0 || !_sky[parent]))
                     correction *= Matrix4x4.CreateTranslation(camera!.Pose.Position);
                 var world = sourceWorld * correction;
                 var node = Document.Nodes[index];
-                var mode = _selected[index] ? node.Presentation?.Billboard ?? SceneBillboardMode.None : SceneBillboardMode.None;
+                var mode = _selected[index]
+                    ? node.Presentation?.Billboard ?? SceneBillboardMode.None
+                    : SceneBillboardMode.None;
                 if (mode != SceneBillboardMode.None)
                 {
                     var orientation = SceneBillboardFacing.Orientation(world, index);
-                    var rotation = Matrix4x4.Transpose(orientation) * SceneBillboardFacing.Target(mode, world.Translation, camera!);
+                    var rotation = Matrix4x4.Transpose(orientation) *
+                                   SceneBillboardFacing.Target(mode, world.Translation, camera!);
                     rotation.Translation = world.Translation - Vector3.TransformNormal(world.Translation, rotation);
                     correction *= rotation;
                     SceneBillboardFacing.RequireRigid(correction);
@@ -238,14 +306,17 @@ public sealed class ScenePresentationWorkspace
                         world = sourceWorld * correction;
                     }
                 }
+
                 if (!SceneAffineTransform.IsFiniteAffine(world) || !SceneAffineTransform.IsFiniteAffine(correction))
                     throw new ArithmeticException("Scene presentation produced a nonfinite world transform.");
                 _workingWorld[index] = world;
                 _workingCorrections[index] = correction;
             }
+
             _skins?.Update(pose, _workingWorld, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            if (pose.Version != poseVersion) throw new InvalidOperationException("The pose changed during presentation update.");
+            if (pose.Version != poseVersion)
+                throw new InvalidOperationException("The pose changed during presentation update.");
             (_world, _workingWorld) = (_workingWorld, _world);
             (_corrections, _workingCorrections) = (_workingCorrections, _corrections);
             (_visible, _workingVisible) = (_workingVisible, _visible);
@@ -255,7 +326,10 @@ public sealed class ScenePresentationWorkspace
             Camera = camera;
             Version = nextVersion;
         }
-        finally { Volatile.Write(ref _updating, 0); }
+        finally
+        {
+            Volatile.Write(ref _updating, 0);
+        }
     }
 
     /// <summary>Measures ordinary framing geometry, excluding camera-affected skins and sky, billboard and flipbook subtrees.</summary>
@@ -268,7 +342,8 @@ public sealed class ScenePresentationWorkspace
         RequirePose(pose);
         var version = pose.Version;
         var bounds = ScenePoseBounds.Measure(pose, IncludeBoundsNode, cancellationToken);
-        if (pose.Version != version) throw new InvalidOperationException("The pose changed during presentation bounds measurement.");
+        if (pose.Version != version)
+            throw new InvalidOperationException("The pose changed during presentation bounds measurement.");
         return bounds;
     }
 
@@ -280,15 +355,19 @@ public sealed class ScenePresentationWorkspace
     /// <exception cref="InvalidOperationException">The pose is incomplete or changes during measurement.</exception>
     /// <exception cref="ArithmeticException">A conservative effect envelope cannot fit finite Float32 coordinates.</exception>
     /// <exception cref="OperationCanceledException">Measurement was canceled; no partial result escapes.</exception>
-    /// <remarks>Ordinary geometry retains framing priority over rigid effects. Joint-facing skins add their
-    /// camera-independent weighted reach even when ordinary geometry exists. Every flipbook frame contributes
-    /// in effect-only scenes, regardless of the current presentation time. Billboard
-    /// vertices contribute camera-independent spheres about their outermost facing anchor; nested pivots,
-    /// document-space offsets and optional unfaced states expand the radius conservatively. Source scale is already present in the sampled
-    /// positions. This does not publish presentation, change pose buffers, or include unreferenced vertices.
-    /// Joint-facing reach visits every referenced vertex, morph target, influence and joint ancestry without
-    /// allocating per-call arrays. Other effects take O(indices + instances * hierarchy depth), auxiliary space O(1). Bounds follow the supplied
-    /// deformation sample; they are not an envelope over every authored animation time.</remarks>
+    /// <remarks>
+    ///     Ordinary geometry retains framing priority over rigid effects. Joint-facing skins add their
+    ///     camera-independent weighted reach even when ordinary geometry exists. Every flipbook frame contributes
+    ///     in effect-only scenes, regardless of the current presentation time. Billboard
+    ///     vertices contribute camera-independent spheres about their outermost facing anchor; nested pivots,
+    ///     document-space offsets and optional unfaced states expand the radius conservatively. Source scale is already
+    ///     present in the sampled
+    ///     positions. This does not publish presentation, change pose buffers, or include unreferenced vertices.
+    ///     Joint-facing reach visits every referenced vertex, morph target, influence and joint ancestry without
+    ///     allocating per-call arrays. Other effects take O(indices + instances * hierarchy depth), auxiliary space O(1).
+    ///     Bounds follow the supplied
+    ///     deformation sample; they are not an envelope over every authored animation time.
+    /// </remarks>
     public Bounds3? MeasurePreviewBounds(ScenePoseWorkspace pose, CancellationToken cancellationToken = default)
     {
         RequirePose(pose);
@@ -304,6 +383,7 @@ public sealed class ScenePresentationWorkspace
             maximum = ordinary.Maximum;
             found = true;
         }
+
         for (var instanceIndex = 0; instanceIndex < pose.Instances.Count; instanceIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -317,6 +397,7 @@ public sealed class ScenePresentationWorkspace
                 found = true;
                 continue;
             }
+
             if (HasFrameableGeometry) continue;
             var positions = pose.GetWorldPositions(instanceIndex).Span;
             var billboard = _billboard[instance.NodeIndex];
@@ -334,6 +415,7 @@ public sealed class ScenePresentationWorkspace
                     maximum = Vector3.Max(maximum, position);
                 }
             }
+
             if (billboard)
             {
                 var center = pivots.Outermost;
@@ -342,17 +424,21 @@ public sealed class ScenePresentationWorkspace
                 maximum = Vector3.Max(maximum, new Vector3(PreviewEndpoint(center.X + radius, true),
                     PreviewEndpoint(center.Y + radius, true), PreviewEndpoint(center.Z + radius, true)));
             }
+
             found = true;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
-        if (pose.Version != version) throw new InvalidOperationException("The pose changed during preview bounds measurement.");
+        if (pose.Version != version)
+            throw new InvalidOperationException("The pose changed during preview bounds measurement.");
         return found ? new Bounds3(minimum, maximum) : null;
     }
 
     /// <summary>Bounds complete weighted skin positions by the sum of independent joint-facing pivot spheres.</summary>
     /// <param name="pose">The original complete pose, whose morph weights and pre-facing joints stay unchanged.</param>
     /// <param name="instance">A selected draw whose joints inherit billboard facing.</param>
-    /// <param name="minimum">Receives outward-rounded lower bounds.</param><param name="maximum">Receives upper bounds.</param>
+    /// <param name="minimum">Receives outward-rounded lower bounds.</param>
+    /// <param name="maximum">Receives upper bounds.</param>
     /// <param name="token">Cancels each referenced vertex, morph, influence and ancestor traversal.</param>
     /// <exception cref="ArithmeticException">The conservative camera-independent envelope exceeds finite Float32 coordinates.</exception>
     private void MeasureSkinReach(ScenePoseWorkspace pose, ScenePoseInstance instance,
@@ -377,9 +463,12 @@ public sealed class ScenePresentationWorkspace
                 var paletteIndex = influences.JointIndices[offset + slot];
                 var joint = skin.JointNodeIndices[paletteIndex];
                 var matrix = skin.InverseBindMatrices[paletteIndex] * worlds[joint];
-                var x = (double)position.X * matrix.M11 + (double)position.Y * matrix.M21 + (double)position.Z * matrix.M31 + matrix.M41;
-                var y = (double)position.X * matrix.M12 + (double)position.Y * matrix.M22 + (double)position.Z * matrix.M32 + matrix.M42;
-                var z = (double)position.X * matrix.M13 + (double)position.Y * matrix.M23 + (double)position.Z * matrix.M33 + matrix.M43;
+                var x = (double)position.X * matrix.M11 + (double)position.Y * matrix.M21 +
+                        (double)position.Z * matrix.M31 + matrix.M41;
+                var y = (double)position.X * matrix.M12 + (double)position.Y * matrix.M22 +
+                        (double)position.Z * matrix.M32 + matrix.M42;
+                var z = (double)position.X * matrix.M13 + (double)position.Y * matrix.M23 +
+                        (double)position.Z * matrix.M33 + matrix.M43;
                 if (_billboard[joint])
                 {
                     var pivots = MeasureBillboardPivots(pose, joint, token);
@@ -398,9 +487,10 @@ public sealed class ScenePresentationWorkspace
                     centerZ += weight * z;
                 }
             }
-            minimum = Vector3.Min(minimum, new(PreviewEndpoint(centerX - radius, false),
+
+            minimum = Vector3.Min(minimum, new Vector3(PreviewEndpoint(centerX - radius, false),
                 PreviewEndpoint(centerY - radius, false), PreviewEndpoint(centerZ - radius, false)));
-            maximum = Vector3.Max(maximum, new(PreviewEndpoint(centerX + radius, true),
+            maximum = Vector3.Max(maximum, new Vector3(PreviewEndpoint(centerX + radius, true),
                 PreviewEndpoint(centerY + radius, true), PreviewEndpoint(centerZ + radius, true)));
         }
     }
@@ -424,8 +514,8 @@ public sealed class ScenePresentationWorkspace
         {
             cancellationToken.ThrowIfCancellationRequested();
             var node = Document.Nodes[index];
-            if (!_selected[index] || node.Billboard is null && node.Presentation?.Billboard is not
-                (SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane)) continue;
+            if (!_selected[index] || (node.Billboard is null && node.Presentation?.Billboard is not
+                    (SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane))) continue;
             var typed = node.Billboard;
             var origin = worlds[index].Translation;
             var offset = typed?.Anchor ?? Vector3.Zero;
@@ -446,6 +536,7 @@ public sealed class ScenePresentationWorkspace
             previousOffset = offset;
             found = true;
         }
+
         return (nearest, outermost, distance);
     }
 
@@ -493,9 +584,12 @@ public sealed class ScenePresentationWorkspace
             token.ThrowIfCancellationRequested();
             foreach (var child in Document.Nodes[index].Children) _parents[child] = index;
         }
+
         foreach (var root in Document.Scenes[SceneIndex].RootNodeIndices) _selected[root] = true;
         var pending = new Queue<int>();
-        for (var index = 0; index < _parents.Length; index++) if (_parents[index] < 0) pending.Enqueue(index);
+        for (var index = 0; index < _parents.Length; index++)
+            if (_parents[index] < 0)
+                pending.Enqueue(index);
         var cursor = 0;
         while (pending.TryDequeue(out var index))
         {
@@ -504,12 +598,14 @@ public sealed class ScenePresentationWorkspace
             var parent = _parents[index];
             if (parent >= 0) _selected[index] = _selected[parent];
             var presentation = Document.Nodes[index].Presentation;
-            _sky[index] = _selected[index] && (presentation?.IsSky == true || parent >= 0 && _sky[parent]);
+            _sky[index] = _selected[index] && (presentation?.IsSky == true || (parent >= 0 && _sky[parent]));
             _billboard[index] = _selected[index] && (Document.Nodes[index].Billboard is not null ||
-                presentation?.Billboard is SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane ||
-                parent >= 0 && _billboard[parent]);
+                                                     presentation?.Billboard is SceneBillboardMode.AxialY
+                                                         or SceneBillboardMode.CameraPlane ||
+                                                     (parent >= 0 && _billboard[parent]));
             RequiresCamera |= _sky[index] || _billboard[index];
-            _flipbook[index] = _selected[index] && (presentation?.Flipbook is not null || parent >= 0 && _flipbook[parent]);
+            _flipbook[index] = _selected[index] &&
+                               (presentation?.Flipbook is not null || (parent >= 0 && _flipbook[parent]));
             foreach (var child in Document.Nodes[index].Children) pending.Enqueue(child);
         }
     }
@@ -519,7 +615,8 @@ public sealed class ScenePresentationWorkspace
     private void ValidateEffects(CancellationToken token)
     {
         var sourceScaleAnimation = Document.Nodes.Any(static node => node.Billboard?.SourceScale is not null)
-            ? SceneBillboardSourceScaleAnalysis.FindAnimatedScalePaths(Document, token) : null;
+            ? SceneBillboardSourceScaleAnalysis.FindAnimatedScalePaths(Document, token)
+            : null;
         var changesBasis = new bool[Document.Nodes.Count];
         var signedScale = new bool[Document.Nodes.Count];
         foreach (var clip in Document.Animations)
@@ -531,31 +628,36 @@ public sealed class ScenePresentationWorkspace
                 if (track.State == SceneAnimationChannelState.NotDriven) continue;
                 changesBasis[track.NodeIndex] |= track.Property != SceneTransformProperty.Translation;
             }
+
             foreach (var track in clip.EulerRotationTracks)
             {
                 token.ThrowIfCancellationRequested();
                 changesBasis[track.NodeIndex] = true;
             }
+
             foreach (var track in clip.MatrixTracks)
             {
                 token.ThrowIfCancellationRequested();
                 changesBasis[track.NodeIndex] |= !SceneBillboardAnimationAdmission.PreservesBasis(
                     track, Document.Nodes[track.NodeIndex].LocalTransform, token);
             }
+
             foreach (var basis in clip.TransformBases)
             {
                 token.ThrowIfCancellationRequested();
                 changesBasis[basis.NodeIndex] |= !SceneBillboardAnimationAdmission.IsTranslation(basis.PostTransform);
             }
         }
+
         foreach (var index in _order)
         {
             token.ThrowIfCancellationRequested();
             var node = Document.Nodes[index];
             var parent = _parents[index];
             if (parent >= 0) changesBasis[index] |= changesBasis[parent];
-            signedScale[index] = parent >= 0 && signedScale[parent] || node.LocalTrs is { } trs &&
-                (trs.Scale.X < 0 || trs.Scale.Y < 0 || trs.Scale.Z < 0);
+            signedScale[index] = (parent >= 0 && signedScale[parent]) || (node.LocalTrs is { } trs &&
+                                                                          (trs.Scale.X < 0 || trs.Scale.Y < 0 ||
+                                                                           trs.Scale.Z < 0));
             _workingWorld[index] = parent < 0 ? node.LocalTransform : node.LocalTransform * _workingWorld[parent];
             if (!_selected[index]) continue;
             if (!_sky[index] && node.MeshIndex is { } mesh)
@@ -564,35 +666,46 @@ public sealed class ScenePresentationWorkspace
                     token.ThrowIfCancellationRequested();
                     HasPreviewGeometry |= primitive.Indices.Count > 0;
                 }
+
             if (node.Presentation?.Billboard is SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane)
             {
-                if (changesBasis[index]) throw new NotSupportedException($"Billboard node {index} has basis-changing or unsupported transform-animated ancestry.");
-                if (signedScale[index]) throw new NotSupportedException($"Billboard node {index} has explicitly signed scale ancestry.");
+                if (changesBasis[index])
+                    throw new NotSupportedException(
+                        $"Billboard node {index} has basis-changing or unsupported transform-animated ancestry.");
+                if (signedScale[index])
+                    throw new NotSupportedException($"Billboard node {index} has explicitly signed scale ancestry.");
                 SceneBillboardFacing.Orientation(_workingWorld[index], index);
             }
             else if (node.Billboard is { } typed)
             {
                 SceneBillboardEvaluator.RequireSupported(typed);
                 if (typed.SourceScale is not null && sourceScaleAnimation![index])
-                    throw new NotSupportedException($"Billboard node {index} declares only a rest source scalar; its animated scale ancestry requires separated sampled source-scale data.");
+                    throw new NotSupportedException(
+                        $"Billboard node {index} declares only a rest source scalar; its animated scale ancestry requires separated sampled source-scale data.");
                 SceneBillboardEvaluator.RequireTransform(_workingWorld[index]);
             }
+
             if (node.SkinIndex is not { } skin) continue;
-            if (_sky[index] || _billboard[index]) throw new NotSupportedException($"Skinned node {index} inherits camera presentation.");
+            if (_sky[index] || _billboard[index])
+                throw new NotSupportedException($"Skinned node {index} inherits camera presentation.");
             foreach (var joint in Document.Skins[skin].JointNodeIndices)
             {
                 token.ThrowIfCancellationRequested();
                 RequireSelectedJointCameraAncestry(index, joint, token);
                 if (_sky[joint])
-                    throw new NotSupportedException($"Skin at node {index} references sky-presented joint {joint}; camera-independent framing is unbounded.");
+                    throw new NotSupportedException(
+                        $"Skin at node {index} references sky-presented joint {joint}; camera-independent framing is unbounded.");
                 _cameraSkins[index] |= _billboard[joint];
             }
+
             HasCameraAffectedSkins |= _cameraSkins[index];
         }
+
         for (var index = 0; index < Document.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (!_selected[index] || !IncludeBoundsNode(index) || Document.Nodes[index].MeshIndex is not { } mesh) continue;
+            if (!_selected[index] || !IncludeBoundsNode(index) ||
+                Document.Nodes[index].MeshIndex is not { } mesh) continue;
             foreach (var primitive in Document.Meshes[mesh].Primitives)
             {
                 token.ThrowIfCancellationRequested();
@@ -602,7 +715,8 @@ public sealed class ScenePresentationWorkspace
     }
 
     /// <summary>Rejects joint camera policies that the selected presentation intentionally does not evaluate.</summary>
-    /// <param name="meshNode">The affected mesh identity used in diagnostics.</param><param name="joint">The referenced joint.</param>
+    /// <param name="meshNode">The affected mesh identity used in diagnostics.</param>
+    /// <param name="joint">The referenced joint.</param>
     /// <param name="token">Cancels the original ancestry traversal.</param>
     /// <exception cref="NotSupportedException">Camera-dependent joint ancestry lies outside the selected scene.</exception>
     private void RequireSelectedJointCameraAncestry(int meshNode, int joint, CancellationToken token)
@@ -611,9 +725,11 @@ public sealed class ScenePresentationWorkspace
         {
             token.ThrowIfCancellationRequested();
             var node = Document.Nodes[index];
-            if (!_selected[index] && (node.Billboard is not null || node.Presentation is { } effect &&
-                    (effect.IsSky || effect.Billboard != SceneBillboardMode.None)))
-                throw new NotSupportedException($"Skin at node {meshNode} references joint {joint} with camera-presented ancestry outside the selected scene.");
+            if (!_selected[index] && (node.Billboard is not null || (node.Presentation is { } effect &&
+                                                                     (effect.IsSky || effect.Billboard !=
+                                                                         SceneBillboardMode.None))))
+                throw new NotSupportedException(
+                    $"Skin at node {meshNode} references joint {joint} with camera-presented ancestry outside the selected scene.");
         }
     }
 
@@ -628,7 +744,8 @@ public sealed class ScenePresentationWorkspace
     }
 
     /// <summary>Checks exact node indices before indexing retained masks or matrices.</summary>
-    /// <param name="nodeIndex">Original node index.</param><returns>The unchanged admitted index.</returns>
+    /// <param name="nodeIndex">Original node index.</param>
+    /// <returns>The unchanged admitted index.</returns>
     private int RequireIndex(int nodeIndex)
     {
         if ((uint)nodeIndex >= (uint)Document.Nodes.Count) throw new ArgumentOutOfRangeException(nameof(nodeIndex));
@@ -636,12 +753,19 @@ public sealed class ScenePresentationWorkspace
     }
 
     /// <summary>Excludes camera-dependent subtrees while retaining ordinary authored geometry bounds.</summary>
-    /// <param name="nodeIndex">An admitted pose instance's source node.</param><returns>Whether it contributes to framing.</returns>
-    private bool IncludeBoundsNode(int nodeIndex) => !_sky[nodeIndex] && !_billboard[nodeIndex] && !_flipbook[nodeIndex] && !_cameraSkins[nodeIndex];
+    /// <param name="nodeIndex">An admitted pose instance's source node.</param>
+    /// <returns>Whether it contributes to framing.</returns>
+    private bool IncludeBoundsNode(int nodeIndex)
+    {
+        return !_sky[nodeIndex] && !_billboard[nodeIndex] && !_flipbook[nodeIndex] && !_cameraSkins[nodeIndex];
+    }
 
     /// <summary>Validates selected groups with O(nodes) bookkeeping before allocating any count-indexed frame mask.</summary>
     /// <param name="token">Cancellation checked per source member, frame and hierarchy transition.</param>
-    /// <exception cref="NotSupportedException">A group is inconsistent, incomplete, duplicated, nested within itself or unrepresentable on the native clock.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     A group is inconsistent, incomplete, duplicated, nested within itself or
+    ///     unrepresentable on the native clock.
+    /// </exception>
     private void ValidateFlipbooks(CancellationToken token)
     {
         var groups = new Dictionary<string, List<int>>(StringComparer.Ordinal);
@@ -651,7 +775,8 @@ public sealed class ScenePresentationWorkspace
             if (!_selected[index] || Document.Nodes[index].Presentation?.Flipbook is not { } frame) continue;
             var nativePeriod = (float)frame.PeriodSeconds;
             if (!float.IsFinite(nativePeriod) || nativePeriod <= 0)
-                throw new NotSupportedException($"Flipbook group '{frame.GroupIdentity}' has no positive finite Float32 clock period.");
+                throw new NotSupportedException(
+                    $"Flipbook group '{frame.GroupIdentity}' has no positive finite Float32 clock period.");
             if (!groups.TryGetValue(frame.GroupIdentity, out var members))
             {
                 members = [];
@@ -661,25 +786,31 @@ public sealed class ScenePresentationWorkspace
             {
                 var first = Document.Nodes[members[0]].Presentation!.Flipbook!;
                 if (frame.FrameCount != first.FrameCount || !frame.PeriodSeconds.Equals(first.PeriodSeconds))
-                    throw new NotSupportedException($"Flipbook group '{frame.GroupIdentity}' has inconsistent counts or authored periods.");
+                    throw new NotSupportedException(
+                        $"Flipbook group '{frame.GroupIdentity}' has inconsistent counts or authored periods.");
             }
+
             members.Add(index);
         }
+
         foreach (var (identity, members) in groups)
         {
             token.ThrowIfCancellationRequested();
             var count = Document.Nodes[members[0]].Presentation!.Flipbook!.FrameCount;
             if (members.Count != count)
-                throw new NotSupportedException($"Flipbook group '{identity}' requires {count} unique frames but has {members.Count} members.");
+                throw new NotSupportedException(
+                    $"Flipbook group '{identity}' requires {count} unique frames but has {members.Count} members.");
             var seen = new bool[count];
             foreach (var index in members)
             {
                 token.ThrowIfCancellationRequested();
                 var frame = Document.Nodes[index].Presentation!.Flipbook!;
-                if (seen[frame.FrameIndex]) throw new NotSupportedException($"Flipbook group '{identity}' repeats frame {frame.FrameIndex}.");
+                if (seen[frame.FrameIndex])
+                    throw new NotSupportedException($"Flipbook group '{identity}' repeats frame {frame.FrameIndex}.");
                 seen[frame.FrameIndex] = true;
             }
         }
+
         if (groups.Count == 0) return;
         var active = new HashSet<string>(StringComparer.Ordinal);
         var pending = new Stack<(int Node, bool Exit)>();
@@ -690,11 +821,18 @@ public sealed class ScenePresentationWorkspace
             var node = Document.Nodes[item.Node];
             if (node.Presentation?.Flipbook is { } frame)
             {
-                if (item.Exit) { active.Remove(frame.GroupIdentity); continue; }
+                if (item.Exit)
+                {
+                    active.Remove(frame.GroupIdentity);
+                    continue;
+                }
+
                 if (!active.Add(frame.GroupIdentity))
-                    throw new NotSupportedException($"Flipbook group '{frame.GroupIdentity}' contains nested members that cannot be visible together.");
+                    throw new NotSupportedException(
+                        $"Flipbook group '{frame.GroupIdentity}' contains nested members that cannot be visible together.");
                 pending.Push((item.Node, true));
             }
+
             foreach (var child in node.Children) pending.Push((child, false));
         }
     }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
@@ -20,7 +21,10 @@ public sealed class NativeSceneAnimatedTextureTests
         var token = TestContext.Current.CancellationToken;
         var material = Material([Layer(role, Binding())], transmissionFactor: .75f);
         var document = Document(material, new SceneAnimation("seeks", [], propertyTracks:
-            [new ScenePropertyTrack(new(ScenePropertyKind.LayerOffsetU, 0, 0), new(1, [0, 2], [-4, -8]))]));
+        [
+            new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.LayerOffsetU, 0, 0),
+                new SceneCurve(1, [0, 2], [-4, -8]))
+        ]));
         var evaluator = new SceneSampleEvaluator(document, cancellationToken: token);
         var samples = evaluator.CreateWorkspace(0, token);
         var primitive = document.Meshes[0].Primitives[0];
@@ -53,15 +57,21 @@ public sealed class NativeSceneAnimatedTextureTests
     [Fact]
     public void EveryMapUsesItsOwnSourceOccurrenceAndRestIsRestored()
     {
-        SceneTextureLayerRole[] roles = [SceneTextureLayerRole.SpecularColor, SceneTextureLayerRole.Glow,
+        SceneTextureLayerRole[] roles =
+        [
+            SceneTextureLayerRole.SpecularColor, SceneTextureLayerRole.Glow,
             SceneTextureLayerRole.BaseColor, SceneTextureLayerRole.Normal, SceneTextureLayerRole.MetallicRoughness,
-            SceneTextureLayerRole.Specular, SceneTextureLayerRole.Occlusion, SceneTextureLayerRole.Transmission];
+            SceneTextureLayerRole.Specular, SceneTextureLayerRole.Occlusion, SceneTextureLayerRole.Transmission
+        ];
         var binding = Binding();
         var material = Material(roles.Select(role => Layer(role, binding)), transmissionFactor: .625f);
         SceneAnimatedMaterialSource.Validate(material, 0);
-        var tracks = roles.Select((_, index) => new ScenePropertyTrack(new(ScenePropertyKind.LayerOffsetU, 0, index),
-            new SceneCurve(1, [0, 4], [-index - 1, -index - 5]), new(.5f, 0, 0, 2, SceneAnimationCycle.Clamp)));
-        var clip = new SceneAnimation("uv clocks", [], clock: new(2, 0, 0, 4, SceneAnimationCycle.Clamp), propertyTracks: tracks);
+        var tracks = roles.Select((_, index) => new ScenePropertyTrack(
+            new ScenePropertyTarget(ScenePropertyKind.LayerOffsetU, 0, index),
+            new SceneCurve(1, [0, 4], [-index - 1, -index - 5]),
+            new SceneAnimationClock(.5f, 0, 0, 2, SceneAnimationCycle.Clamp)));
+        var clip = new SceneAnimation("uv clocks", [],
+            clock: new SceneAnimationClock(2, 0, 0, 4, SceneAnimationCycle.Clamp), propertyTracks: tracks);
         var document = Document(material, clip);
         var evaluator = new ScenePoseEvaluator(document, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
@@ -69,7 +79,8 @@ public sealed class NativeSceneAnimatedTextureTests
         var original = binding.Transform!.Value;
 
         evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
-        var rest = new SceneTextureCoordinateSelection(primitive, material, pose, 0).Read(0, primitive.Vertices[0].TexCoord);
+        var rest = new SceneTextureCoordinateSelection(primitive, material, pose, 0).Read(0,
+            primitive.Vertices[0].TexCoord);
         foreach (var role in roles) Assert.Equal(new Vector2(5, -5), Coordinate(rest, role));
 
         evaluator.EvaluateClip(pose, 0, 2, TestContext.Current.CancellationToken);
@@ -82,11 +93,13 @@ public sealed class NativeSceneAnimatedTextureTests
             Assert.Equal(1, pose.GetTextureLayerTransform(0, index).TextureCoordinateOverride);
             Assert.Equal(original, material.Layers[index].Binding.Transform);
         }
+
         Assert.Equal(new Vector2(.25f, .75f), primitive.Vertices[0].TexCoord);
         Assert.Equal(new Vector2(2, 3), primitive.AdditionalTextureCoordinates[0].Values[0]);
 
         evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
-        Assert.Equal(rest, new SceneTextureCoordinateSelection(primitive, material, pose, 0).Read(0, primitive.Vertices[0].TexCoord));
+        Assert.Equal(rest,
+            new SceneTextureCoordinateSelection(primitive, material, pose, 0).Read(0, primitive.Vertices[0].TexCoord));
         Assert.Equal(sampled, selection.Read(0, primitive.Vertices[0].TexCoord));
     }
 
@@ -99,15 +112,18 @@ public sealed class NativeSceneAnimatedTextureTests
     {
         var material = Material([Layer(role, Binding())], transmissionFactor: .5f);
         var clip = new SceneAnimation("uv transform", [], propertyTracks:
-            [Held(ScenePropertyKind.LayerScaleU, -1), Held(ScenePropertyKind.LayerScaleV, 2),
-             Held(ScenePropertyKind.LayerRotation, MathF.PI / 2), Held(ScenePropertyKind.LayerOffsetV, -3)]);
+        [
+            Held(ScenePropertyKind.LayerScaleU, -1), Held(ScenePropertyKind.LayerScaleV, 2),
+            Held(ScenePropertyKind.LayerRotation, MathF.PI / 2), Held(ScenePropertyKind.LayerOffsetV, -3)
+        ]);
         var document = Document(material, clip);
         var evaluator = new ScenePoseEvaluator(document, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
         evaluator.EvaluateClip(pose, 0, 0, TestContext.Current.CancellationToken);
         var primitive = document.Meshes[0].Primitives[0];
-        var actual = Coordinate(new SceneTextureCoordinateSelection(primitive, material, pose, 0).Read(0, Vector2.Zero), role);
-        Assert.InRange(Vector2.Distance(new(-5, -5), actual), 0, 0.000001f);
+        var actual = Coordinate(new SceneTextureCoordinateSelection(primitive, material, pose, 0).Read(0, Vector2.Zero),
+            role);
+        Assert.InRange(Vector2.Distance(new Vector2(-5, -5), actual), 0, 0.000001f);
         Assert.Equal(1, pose.GetTextureLayerTransform(0, 0).TextureCoordinateOverride);
         Assert.Equal(Binding(), material.Layers[0].Binding);
     }
@@ -136,7 +152,8 @@ public sealed class NativeSceneAnimatedTextureTests
         var material = Material([Layer(SceneTextureLayerRole.BaseColor, binding)]);
         Assert.Throws<NotSupportedException>(() => SceneAnimatedMaterialSource.ResolveLayer(material,
             binding with { Transform = SceneTextureTransform.Identity }, SceneTextureLayerRole.BaseColor));
-        Assert.Throws<NotSupportedException>(() => SceneAnimatedMaterialSource.ResolveLayer(material, binding, SceneTextureLayerRole.Glow));
+        Assert.Throws<NotSupportedException>(() =>
+            SceneAnimatedMaterialSource.ResolveLayer(material, binding, SceneTextureLayerRole.Glow));
         Assert.Equal(-1, SceneAnimatedMaterialSource.ResolveLayer(material, null, SceneTextureLayerRole.Glow));
         Assert.Equal(-1, SceneAnimatedMaterialSource.ResolveLayer(new SceneMaterial("portable", Vector4.One, binding),
             binding, SceneTextureLayerRole.BaseColor));
@@ -159,12 +176,16 @@ public sealed class NativeSceneAnimatedTextureTests
         var zero = new SceneBlendTerm(Vector4.Zero, Vector4.Zero, SceneBlendInput.DestinationAlpha);
         var unconsumed = new Vector4((mask & 1) == 0 ? 1 : 0, (mask & 2) == 0 ? 1 : 0,
             (mask & 4) == 0 ? 1 : 0, (mask & 8) == 0 ? 1 : 0);
-        var color = new SceneBlendEquation(zero, new(unconsumed, Vector4.One, SceneBlendInput.SourceColor), clamp: false);
-        var alpha = new SceneBlendEquation(zero, new(unconsumed, Vector4.One, SceneBlendInput.SourceAlpha),
+        var color = new SceneBlendEquation(zero,
+            new SceneBlendTerm(unconsumed, Vector4.One, SceneBlendInput.SourceColor), clamp: false);
+        var alpha = new SceneBlendEquation(zero,
+            new SceneBlendTerm(unconsumed, Vector4.One, SceneBlendInput.SourceAlpha),
             clamp: (mask & 8) == 0);
-        var layer = new SceneTextureLayer(role, Binding(), SceneTextureSwizzle.Identity, color, alpha, Vector4.One, Vector4.One);
+        var layer = new SceneTextureLayer(role, Binding(), SceneTextureSwizzle.Identity, color, alpha, Vector4.One,
+            Vector4.One);
         var material = Material([layer]);
-        Assert.Empty(SceneMaterialSummary.Derive(material.Name, material.Source!, material.RenderState, material.ExtrasJson).Issues);
+        Assert.Empty(SceneMaterialSummary
+            .Derive(material.Name, material.Source!, material.RenderState, material.ExtrasJson).Issues);
 
         SceneAnimatedMaterialSource.Validate(material, 0);
 
@@ -175,12 +196,14 @@ public sealed class NativeSceneAnimatedTextureTests
     [Fact]
     public void NoncanonicalZeroFactorsStillRequireSourceLowering()
     {
-        var equation = new SceneBlendEquation(new(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
-            new(Vector4.Zero, Vector4.One, SceneBlendInput.Zero), clamp: false);
+        var equation = new SceneBlendEquation(
+            new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
+            new SceneBlendTerm(Vector4.Zero, Vector4.One), clamp: false);
         var layer = new SceneTextureLayer(SceneTextureLayerRole.BaseColor, Binding(), SceneTextureSwizzle.Identity,
             equation, equation, Vector4.One, Vector4.One);
         var material = Material([layer]);
-        Assert.NotEmpty(SceneMaterialSummary.Derive(material.Name, material.Source!, material.RenderState, material.ExtrasJson).Issues);
+        Assert.NotEmpty(SceneMaterialSummary
+            .Derive(material.Name, material.Source!, material.RenderState, material.ExtrasJson).Issues);
 
         Assert.Throws<NotSupportedException>(() => SceneAnimatedMaterialSource.Validate(material, 0));
     }
@@ -209,17 +232,29 @@ public sealed class NativeSceneAnimatedTextureTests
             "undeclared alpha" => SceneMaterial.FromSource("source", source),
             "portable raster" => new SceneMaterial("portable", Vector4.One) { RenderState = state },
             "source cull" => SceneMaterial.FromSource("source", source,
-                new SceneRenderState(state.Blend, state.AlphaTest, cull: SceneCullMode.Front, frontFace: SceneFaceWinding.CounterClockwise)),
-            "tinted layer" => Material([new(layer.Role, layer.Binding, layer.Swizzle,
-                layer.ColorOp, layer.AlphaOp, Vector4.One, new Vector4(.5f))]),
-            "compensated layer" => Material([new(layer.Role, layer.Binding, layer.Swizzle,
-                layer.ColorOp, layer.AlphaOp, new Vector4(.5f), new Vector4(2))]),
-            "unconsumed tint" => Material([new(SceneTextureLayerRole.Occlusion, layer.Binding, layer.Swizzle,
-                layer.ColorOp, layer.AlphaOp, new Vector4(1, 2, 1, 1), Vector4.One)]),
-            "replacement layer" => Material([new(layer.Role, layer.Binding, layer.Swizzle,
-                replace, replace, Vector4.One, Vector4.One)], Vector4.One),
-            "clamped layer" => Material([new(layer.Role, layer.Binding, layer.Swizzle,
-                new(layer.ColorOp.SourceFactor, layer.ColorOp.DestinationFactor), layer.AlphaOp, Vector4.One, Vector4.One)]),
+                new SceneRenderState(state.Blend, state.AlphaTest, cull: SceneCullMode.Front,
+                    frontFace: SceneFaceWinding.CounterClockwise)),
+            "tinted layer" => Material([
+                new SceneTextureLayer(layer.Role, layer.Binding, layer.Swizzle,
+                    layer.ColorOp, layer.AlphaOp, Vector4.One, new Vector4(.5f))
+            ]),
+            "compensated layer" => Material([
+                new SceneTextureLayer(layer.Role, layer.Binding, layer.Swizzle,
+                    layer.ColorOp, layer.AlphaOp, new Vector4(.5f), new Vector4(2))
+            ]),
+            "unconsumed tint" => Material([
+                new SceneTextureLayer(SceneTextureLayerRole.Occlusion, layer.Binding, layer.Swizzle,
+                    layer.ColorOp, layer.AlphaOp, new Vector4(1, 2, 1, 1), Vector4.One)
+            ]),
+            "replacement layer" => Material([
+                new SceneTextureLayer(layer.Role, layer.Binding, layer.Swizzle,
+                    replace, replace, Vector4.One, Vector4.One)
+            ], Vector4.One),
+            "clamped layer" => Material([
+                new SceneTextureLayer(layer.Role, layer.Binding, layer.Swizzle,
+                    new SceneBlendEquation(layer.ColorOp.SourceFactor, layer.ColorOp.DestinationFactor), layer.AlphaOp,
+                    Vector4.One, Vector4.One)
+            ]),
             "unsupported role" => Material([Layer(SceneTextureLayerRole.Detail, Binding())]),
             _ => SceneMaterial.FromSource("source", new SceneMaterialSource(Vector4.One, false,
                 SceneLightingModel.MetallicRoughness, emissiveColor: new Vector3(2)), state)
@@ -235,19 +270,29 @@ public sealed class NativeSceneAnimatedTextureTests
         var material = Material([Layer(SceneTextureLayerRole.BaseColor, Binding())]);
         var primitive = Document(material, new SceneAnimation("held", [], propertyTracks:
             [Held(ScenePropertyKind.LayerOffsetU, 0)])).Meshes[0].Primitives[0];
-        Assert.Throws<InvalidDataException>(() => new SceneTextureCoordinateChannel(primitive, Binding(), SceneTextureTransform.Identity));
+        Assert.Throws<InvalidDataException>(() =>
+            new SceneTextureCoordinateChannel(primitive, Binding(), SceneTextureTransform.Identity));
     }
 
     /// <summary>Builds a held scalar driver for original material zero and source layer zero.</summary>
     /// <param name="kind">The exact layer property being driven.</param>
     /// <param name="value">The held source coefficient.</param>
     /// <returns>One immutable property track.</returns>
-    private static ScenePropertyTrack Held(ScenePropertyKind kind, float value) => new(new(kind, 0, 0), new(1, [0], [value]));
+    private static ScenePropertyTrack Held(ScenePropertyKind kind, float value)
+    {
+        return new ScenePropertyTrack(new ScenePropertyTarget(kind, 0, 0), new SceneCurve(1, [0], [value]));
+    }
 
     /// <summary>Uses an authored override distinct from UV0 with signed scale and offset.</summary>
     /// <returns>The common image binding, intentionally reused by independent source roles.</returns>
-    private static SceneTextureBinding Binding() => new(0, 0)
-    { Transform = new SceneTextureTransform(new(1, -2), new(2, -1)) { TextureCoordinateOverride = 1 } };
+    private static SceneTextureBinding Binding()
+    {
+        return new SceneTextureBinding(0, 0)
+        {
+            Transform = new SceneTextureTransform(new Vector2(1, -2), new Vector2(2, -1))
+                { TextureCoordinateOverride = 1 }
+        };
+    }
 
     /// <summary>Supplies exact sample-times-prior modulation without hidden tint, selection or clamping.</summary>
     /// <param name="role">The source purpose establishing native map identity.</param>
@@ -255,9 +300,11 @@ public sealed class NativeSceneAnimatedTextureTests
     /// <returns>One independently retained source layer.</returns>
     private static SceneTextureLayer Layer(SceneTextureLayerRole role, SceneTextureBinding binding)
     {
-        var equation = new SceneBlendEquation(new(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
+        var equation = new SceneBlendEquation(
+            new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
             SceneBlendTerm.Zero, clamp: false);
-        return new(role, binding, SceneTextureSwizzle.Identity, equation, equation, Vector4.One, Vector4.One);
+        return new SceneTextureLayer(role, binding, SceneTextureSwizzle.Identity, equation, equation, Vector4.One,
+            Vector4.One);
     }
 
     /// <summary>Declares disabled blending and alpha testing rather than inferring their absence.</summary>
@@ -265,7 +312,7 @@ public sealed class NativeSceneAnimatedTextureTests
     private static SceneRenderState AlphaState()
     {
         var equation = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero);
-        return new(new SceneBlendState(equation, equation, enabled: false),
+        return new SceneRenderState(new SceneBlendState(equation, equation, false),
             new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false));
     }
 
@@ -275,10 +322,13 @@ public sealed class NativeSceneAnimatedTextureTests
     /// <param name="transmissionFactor">Optional static transmission retained independently of sampled texture coordinates.</param>
     /// <returns>The shared source-retaining material summary.</returns>
     private static SceneMaterial Material(IEnumerable<SceneTextureLayer> layers, Vector4? baseColor = null,
-        float? transmissionFactor = null) =>
-        SceneMaterial.FromSource("source", new SceneMaterialSource(baseColor ?? new Vector4(.5f), false,
-            SceneLightingModel.MetallicRoughness, layers, specularColor: new Vector3(.5f),
-            emissiveColor: new Vector3(.5f), emissiveMultiplier: 2, transmissionFactor: transmissionFactor), AlphaState());
+        float? transmissionFactor = null)
+    {
+        return SceneMaterial.FromSource("source", new SceneMaterialSource(baseColor ?? new Vector4(.5f), false,
+                SceneLightingModel.MetallicRoughness, layers, specularColor: new Vector3(.5f),
+                emissiveColor: new Vector3(.5f), emissiveMultiplier: 2, transmissionFactor: transmissionFactor),
+            AlphaState());
+    }
 
     /// <summary>Retains original material, primitive and source-layer indices through real Core pose sampling.</summary>
     /// <param name="material">The exact source-retaining surface.</param>
@@ -288,9 +338,9 @@ public sealed class NativeSceneAnimatedTextureTests
     {
         var primitive = new ScenePrimitive("triangle",
             Enumerable.Repeat(new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, new Vector2(.25f, .75f)), 3),
-            [0, 1, 2], materialIndex: 0,
+            [0, 1, 2], 0,
             additionalTextureCoordinates: [new SceneTextureCoordinates(Enumerable.Repeat(new Vector2(2, 3), 3))]);
-        return new("fixture", "animated maps", [new SceneDefinition("scene", [0])],
+        return new ModelDocument("fixture", "animated maps", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [primitive])],
             [material], [new SceneImage("image", new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 })],
             [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)], [clip]);
@@ -300,16 +350,19 @@ public sealed class NativeSceneAnimatedTextureTests
     /// <param name="value">The eight values prepared for the shader.</param>
     /// <param name="role">The independently declared source purpose.</param>
     /// <returns>The corresponding native UV input.</returns>
-    private static Vector2 Coordinate(SceneGpuTextureCoordinates value, SceneTextureLayerRole role) => role switch
+    private static Vector2 Coordinate(SceneGpuTextureCoordinates value, SceneTextureLayerRole role)
     {
-        SceneTextureLayerRole.BaseColor => value.BaseColor,
-        SceneTextureLayerRole.Normal => value.Normal,
-        SceneTextureLayerRole.Occlusion => value.Occlusion,
-        SceneTextureLayerRole.MetallicRoughness => value.MetallicRoughness,
-        SceneTextureLayerRole.Specular => value.Specular,
-        SceneTextureLayerRole.Glow => value.Emissive,
-        SceneTextureLayerRole.SpecularColor => value.SpecularColor,
-        SceneTextureLayerRole.Transmission => value.Transmission,
-        _ => throw new ArgumentOutOfRangeException(nameof(role))
-    };
+        return role switch
+        {
+            SceneTextureLayerRole.BaseColor => value.BaseColor,
+            SceneTextureLayerRole.Normal => value.Normal,
+            SceneTextureLayerRole.Occlusion => value.Occlusion,
+            SceneTextureLayerRole.MetallicRoughness => value.MetallicRoughness,
+            SceneTextureLayerRole.Specular => value.Specular,
+            SceneTextureLayerRole.Glow => value.Emissive,
+            SceneTextureLayerRole.SpecularColor => value.SpecularColor,
+            SceneTextureLayerRole.Transmission => value.Transmission,
+            _ => throw new ArgumentOutOfRangeException(nameof(role))
+        };
+    }
 }

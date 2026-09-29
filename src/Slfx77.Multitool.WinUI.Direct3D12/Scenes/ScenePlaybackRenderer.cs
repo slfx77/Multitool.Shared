@@ -7,21 +7,22 @@ using Slfx77.Multitool.WinUI.Rendering;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Shares absolute animation sampling and camera state around the existing native scene renderer.</summary>
-/// <remarks>The viewport session owns this adapter and proves GPU retirement before disposal.
-/// Its prepared source stays borrowed until the controller retires the entire session. All methods
-/// and property reads are serialized on the creating UI thread; no render thread is introduced.</remarks>
+/// <remarks>
+///     The viewport session owns this adapter and proves GPU retirement before disposal.
+///     Its prepared source stays borrowed until the controller retires the entire session. All methods
+///     and property reads are serialized on the creating UI thread; no render thread is introduced.
+/// </remarks>
 internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
 {
+    private readonly ScenePlaybackClock _clock = new(Stopwatch.Frequency);
     private readonly PreparedScene _prepared;
     private readonly SceneRenderer _renderer;
-    private readonly ScenePlaybackClock _clock = new(Stopwatch.Frequency);
     private readonly CancellationToken _sourceCancellation;
     private readonly int _thread = Environment.CurrentManagedThreadId;
-    private NativeSceneAppearance _appearance;
     private CameraFrame _camera;
     private bool _cameraDirty;
-    private bool _operating;
     private bool _disposed;
+    private bool _operating;
     private SceneAnimationLayer[] _timelineLayers = [];
 
     /// <summary>Retains one complete initial source and constructs its exclusively owned native renderer.</summary>
@@ -36,47 +37,62 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         ArgumentNullException.ThrowIfNull(appearance);
         ArgumentNullException.ThrowIfNull(limits);
         _prepared = prepared;
-        _appearance = appearance;
+        Appearance = appearance;
         _sourceCancellation = sourceCancellation;
         _camera = appearance.CreateFrame(1);
         _renderer = new SceneRenderer(prepared.Samples, prepared.Pixels, limits.Budget,
-            appearance.CreateParameters(_camera), sampleCount: 4);
+            appearance.CreateParameters(_camera), 4);
         _renderer.StateChanged += OnRendererStateChanged;
     }
 
-    /// <summary>Gets the existing native renderer's actual readiness.</summary>
-    public NativeViewportRenderState State => _renderer.State;
-    /// <summary>Gets whether explicit playback still needs composition frames.</summary>
-    public bool RequiresContinuousFrames => !_disposed && !_sourceCancellation.IsCancellationRequested &&
-        _clock.IsPlaying && State == NativeViewportRenderState.Ready;
-    /// <summary>Reports state changes to the actual native viewport; subscriber failures are contained.</summary>
-    public event EventHandler? StateChanged;
     /// <summary>Gets the selected exact clip index, or null for the rest sample.</summary>
     internal int? ClipIndex { get; private set; }
+
     /// <summary>Gets the exact immutable simultaneous-clip policy, or null in the legacy single-clip/rest mode.</summary>
     internal SceneAnimationTimeline? Timeline { get; private set; }
+
     /// <summary>Gets the last completely sampled time, independent of a failed proposed frame.</summary>
     internal float Position => _clock.Position;
+
     /// <summary>Gets the successfully sampled scene time, independent of automatic clip wrapping.</summary>
     internal double PresentationTimeSeconds => _clock.PresentationTimeSeconds;
+
     /// <summary>Gets explicit play intent.</summary>
     internal bool IsPlaying => _clock.IsPlaying;
+
     /// <summary>Gets the actual configured clock interval, or null after an unrestricted paused seek.</summary>
     internal float? PlaybackIntervalEndSeconds => _clock.IntervalEndSeconds;
+
     /// <summary>Gets the actual clock loop policy, or null when no interval is configured.</summary>
     internal bool? PlaybackLoop => _clock.Loop;
+
     /// <summary>Gets the latest CPU sampling failure; a subsequent successful sample clears it.</summary>
     internal Exception? SamplingFailure { get; private set; }
+
     /// <summary>Gets the exact camera from the last successful native Present.</summary>
     internal CameraFrame? PresentedCamera { get; private set; }
+
     /// <summary>Gets the actual current immutable appearance for registered camera input.</summary>
-    internal NativeSceneAppearance Appearance => _appearance;
+    internal NativeSceneAppearance Appearance { get; private set; }
+
     /// <summary>Gets the complete sample revision acknowledged by the last real Present.</summary>
     internal long PresentedSampleRevision => _renderer.PresentedSampleRevision;
+
     /// <summary>Gets the viewport generation acknowledged by the last real Present.</summary>
     internal long PresentedGeneration => _renderer.PresentedGeneration;
+
     /// <summary>Gets the number of completed actual native Present calls.</summary>
     internal long PresentedFrames => _renderer.PresentedFrames;
+
+    /// <summary>Gets the existing native renderer's actual readiness.</summary>
+    public NativeViewportRenderState State => _renderer.State;
+
+    /// <summary>Gets whether explicit playback still needs composition frames.</summary>
+    public bool RequiresContinuousFrames => !_disposed && !_sourceCancellation.IsCancellationRequested &&
+                                            _clock.IsPlaying && State == NativeViewportRenderState.Ready;
+
+    /// <summary>Reports state changes to the actual native viewport; subscriber failures are contained.</summary>
+    public event EventHandler? StateChanged;
 
     /// <summary>Initializes the existing native resource implementation under the containing session's lease.</summary>
     /// <param name="graphics">Borrowed exact native graphics lease.</param>
@@ -85,8 +101,95 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         VerifyIdle();
         _sourceCancellation.ThrowIfCancellationRequested();
         _operating = true;
-        try { _renderer.Initialize(graphics); }
-        finally { _operating = false; }
+        try
+        {
+            _renderer.Initialize(graphics);
+        }
+        finally
+        {
+            _operating = false;
+        }
+    }
+
+    /// <summary>Calculates one absolute animation sample and draws through the actual shared native renderer.</summary>
+    /// <param name="surface">Current native surface borrowed through the session.</param>
+    /// <param name="frame">Exact session generation and absolute Stopwatch timestamp.</param>
+    /// <returns>True only after the native renderer actually presents.</returns>
+    /// <remarks>
+    ///     CPU sampling failure stops playback and leaves the preceding complete pair drawable.
+    ///     Native failures still propagate to the viewport's terminal failure/retirement path.
+    /// </remarks>
+    public bool Render(INativeViewportSurface surface, in NativeViewportFrame frame)
+    {
+        VerifyIdle();
+        if (_sourceCancellation.IsCancellationRequested)
+        {
+            _clock.Pause();
+            return false;
+        }
+
+        _operating = true;
+        try
+        {
+            if (_clock.IsPlaying && Timeline is { } timeline)
+            {
+                try
+                {
+                    var proposed = _clock.ProposeTimeline(frame.Timestamp);
+                    if (TrySample(null, 0, proposed, timeline, _timelineLayers))
+                        _clock.CommitTimeline(proposed);
+                }
+                catch (Exception failure)
+                {
+                    SamplingFailure = failure;
+                    _clock.Pause();
+                }
+            }
+            else if (_clock.IsPlaying && ClipIndex is { } clip)
+            {
+                try
+                {
+                    var proposed = _clock.Propose(frame.Timestamp);
+                    if (TrySample(clip, proposed.Seconds, proposed.PresentationSeconds))
+                        _clock.Commit(proposed.Seconds, proposed.Ended, proposed.PresentationSeconds);
+                }
+                catch (Exception failure)
+                {
+                    SamplingFailure = failure;
+                    _clock.Pause();
+                }
+            }
+
+            if (_sourceCancellation.IsCancellationRequested) return false;
+            var aspect = surface.PixelWidth / (float)surface.PixelHeight;
+            if (_cameraDirty || aspect != _camera.AspectRatio)
+            {
+                var camera = Appearance.CreateFrame(aspect);
+                _renderer.SetParameters(Appearance.CreateParameters(camera));
+                _camera = camera;
+                _cameraDirty = false;
+            }
+
+            var presented = _renderer.Render(surface, frame);
+            if (presented) PresentedCamera = _camera;
+            return presented;
+        }
+        finally
+        {
+            _operating = false;
+        }
+    }
+
+    /// <summary>Stops playback and releases only already-retired GPU children; the source remains controller-owned.</summary>
+    /// <remarks>Failed native release retains the renderer and may be retried after the session's retirement proof.</remarks>
+    public void Dispose()
+    {
+        if (Environment.CurrentManagedThreadId != _thread || _operating)
+            throw new InvalidOperationException("Scene playback retirement requires its idle owning UI thread.");
+        _disposed = true;
+        _clock.Pause();
+        _renderer.StateChanged -= OnRendererStateChanged;
+        _renderer.Dispose();
     }
 
     /// <summary>Changes the existing camera and lighting without replacing the source or native owners.</summary>
@@ -95,7 +198,7 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     {
         VerifyIdle();
         ArgumentNullException.ThrowIfNull(appearance);
-        _appearance = appearance;
+        Appearance = appearance;
         _cameraDirty = true;
         NotifyState();
     }
@@ -120,8 +223,14 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         VerifyIdle();
         _sourceCancellation.ThrowIfCancellationRequested();
         _operating = true;
-        try { return _renderer.Inspect(candidates, location, faces, cancellationToken); }
-        finally { _operating = false; }
+        try
+        {
+            return _renderer.Inspect(candidates, location, faces, cancellationToken);
+        }
+        finally
+        {
+            _operating = false;
+        }
     }
 
     /// <summary>Samples rest and stops playback while preserving the old complete pair on failure.</summary>
@@ -132,7 +241,13 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         VerifyIdle();
         _clock.Pause();
         var succeeded = TrySample(null, 0, 0, cancellationToken: cancellationToken);
-        if (succeeded) { ClipIndex = null; ClearTimeline(); _clock.Seek(0); }
+        if (succeeded)
+        {
+            ClipIndex = null;
+            ClearTimeline();
+            _clock.Seek(0);
+        }
+
         NotifyState();
         return succeeded;
     }
@@ -148,7 +263,13 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         ValidateClip(clipIndex, seconds);
         _clock.Pause();
         var succeeded = TrySample(clipIndex, seconds, seconds, cancellationToken: cancellationToken);
-        if (succeeded) { ClipIndex = clipIndex; ClearTimeline(); _clock.Seek(seconds); }
+        if (succeeded)
+        {
+            ClipIndex = clipIndex;
+            ClearTimeline();
+            _clock.Seek(seconds);
+        }
+
         NotifyState();
         return succeeded;
     }
@@ -177,24 +298,35 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
             ClearTimeline();
             _clock.SeekPlayback(seconds, durationSeconds, loop, playing, Stopwatch.GetTimestamp());
         }
+
         NotifyState();
         return succeeded;
     }
 
     /// <summary>Plays one explicitly bounded clip interval from its current position or a newly sampled start.</summary>
     /// <param name="clipIndex">Original document clip index.</param>
-    /// <param name="durationSeconds">Positive finite explicit interval end, chosen from verified authored timing or an adapter policy.</param>
+    /// <param name="durationSeconds">
+    ///     Positive finite explicit interval end, chosen from verified authored timing or an adapter
+    ///     policy.
+    /// </param>
     /// <param name="loop">Whether that explicit interval repeats.</param>
     /// <returns>False when source cancellation or a required starting sample fails.</returns>
-    /// <remarks>Changing clips or playing from at/beyond the interval end first samples zero.
-    /// A missing authored duration is never inferred from a display name or substituted silently.</remarks>
+    /// <remarks>
+    ///     Changing clips or playing from at/beyond the interval end first samples zero.
+    ///     A missing authored duration is never inferred from a display name or substituted silently.
+    /// </remarks>
     internal bool Play(int clipIndex, float durationSeconds, bool loop)
     {
         VerifyIdle();
         ValidateClip(clipIndex, 0);
         if (!float.IsFinite(durationSeconds) || durationSeconds <= 0)
             throw new ArgumentOutOfRangeException(nameof(durationSeconds));
-        if (_sourceCancellation.IsCancellationRequested) { _clock.Pause(); return false; }
+        if (_sourceCancellation.IsCancellationRequested)
+        {
+            _clock.Pause();
+            return false;
+        }
+
         if (ClipIndex != clipIndex || Position >= durationSeconds)
         {
             _clock.Pause();
@@ -203,10 +335,12 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
                 NotifyState();
                 return false;
             }
+
             ClipIndex = clipIndex;
             ClearTimeline();
             _clock.Seek(0);
         }
+
         _clock.Play(durationSeconds, loop, Stopwatch.GetTimestamp());
         NotifyState();
         return true;
@@ -234,6 +368,7 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
             ClipIndex = null;
             _clock.SeekTimeline(seconds, playing, Stopwatch.GetTimestamp());
         }
+
         NotifyState();
         return succeeded;
     }
@@ -246,7 +381,12 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     {
         VerifyIdle();
         ValidateTimeline(timeline, 0);
-        if (_sourceCancellation.IsCancellationRequested) { _clock.Pause(); return false; }
+        if (_sourceCancellation.IsCancellationRequested)
+        {
+            _clock.Pause();
+            return false;
+        }
+
         if (!ReferenceEquals(Timeline, timeline))
         {
             _clock.Pause();
@@ -256,11 +396,13 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
                 NotifyState();
                 return false;
             }
+
             Timeline = timeline;
             _timelineLayers = layers;
             ClipIndex = null;
             _clock.SeekTimeline(0, false, Stopwatch.GetTimestamp());
         }
+
         _clock.PlayTimeline(Stopwatch.GetTimestamp());
         NotifyState();
         return true;
@@ -273,7 +415,8 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     {
         ArgumentNullException.ThrowIfNull(timeline);
         if (!ReferenceEquals(timeline.Document, _prepared.Document))
-            throw new ArgumentException("The animation timeline belongs to another prepared document.", nameof(timeline));
+            throw new ArgumentException("The animation timeline belongs to another prepared document.",
+                nameof(timeline));
         if (!double.IsFinite(seconds) || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds));
     }
 
@@ -302,55 +445,6 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
             ClipIndex is { } clip ? Seek(clip, 0, CancellationToken.None) : SampleRest(CancellationToken.None);
     }
 
-    /// <summary>Calculates one absolute animation sample and draws through the actual shared native renderer.</summary>
-    /// <param name="surface">Current native surface borrowed through the session.</param>
-    /// <param name="frame">Exact session generation and absolute Stopwatch timestamp.</param>
-    /// <returns>True only after the native renderer actually presents.</returns>
-    /// <remarks>CPU sampling failure stops playback and leaves the preceding complete pair drawable.
-    /// Native failures still propagate to the viewport's terminal failure/retirement path.</remarks>
-    public bool Render(INativeViewportSurface surface, in NativeViewportFrame frame)
-    {
-        VerifyIdle();
-        if (_sourceCancellation.IsCancellationRequested) { _clock.Pause(); return false; }
-        _operating = true;
-        try
-        {
-            if (_clock.IsPlaying && Timeline is { } timeline)
-            {
-                try
-                {
-                    var proposed = _clock.ProposeTimeline(frame.Timestamp);
-                    if (TrySample(null, 0, proposed, timeline, _timelineLayers))
-                        _clock.CommitTimeline(proposed);
-                }
-                catch (Exception failure) { SamplingFailure = failure; _clock.Pause(); }
-            }
-            else if (_clock.IsPlaying && ClipIndex is { } clip)
-            {
-                try
-                {
-                    var proposed = _clock.Propose(frame.Timestamp);
-                    if (TrySample(clip, proposed.Seconds, proposed.PresentationSeconds))
-                        _clock.Commit(proposed.Seconds, proposed.Ended, proposed.PresentationSeconds);
-                }
-                catch (Exception failure) { SamplingFailure = failure; _clock.Pause(); }
-            }
-            if (_sourceCancellation.IsCancellationRequested) return false;
-            var aspect = surface.PixelWidth / (float)surface.PixelHeight;
-            if (_cameraDirty || aspect != _camera.AspectRatio)
-            {
-                var camera = _appearance.CreateFrame(aspect);
-                _renderer.SetParameters(_appearance.CreateParameters(camera));
-                _camera = camera;
-                _cameraDirty = false;
-            }
-            var presented = _renderer.Render(surface, frame);
-            if (presented) PresentedCamera = _camera;
-            return presented;
-        }
-        finally { _operating = false; }
-    }
-
     /// <summary>Attempts a complete CPU sample without disturbing the active pair on cancellation or invalid input.</summary>
     /// <param name="clipIndex">Exact clip index, or null for rest.</param>
     /// <param name="seconds">Clip-local time for a pose sample.</param>
@@ -360,7 +454,8 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     /// <param name="layers">Private reusable scratch slots for that exact policy, never published through a snapshot.</param>
     /// <returns>Whether the paired sample was successfully published.</returns>
     private bool TrySample(int? clipIndex, float seconds, double presentationSeconds,
-        SceneAnimationTimeline? timeline = null, SceneAnimationLayer[]? layers = null, CancellationToken cancellationToken = default)
+        SceneAnimationTimeline? timeline = null, SceneAnimationLayer[]? layers = null,
+        CancellationToken cancellationToken = default)
     {
         CancellationTokenSource? linked = null;
         try
@@ -371,13 +466,16 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
                 linked = CancellationTokenSource.CreateLinkedTokenSource(_sourceCancellation, cancellationToken);
                 token = linked.Token;
             }
+
             if (timeline is not null)
             {
                 timeline.Sample(presentationSeconds, layers, token);
                 _prepared.Evaluator.EvaluateLayers(_prepared.Samples, layers!, presentationSeconds, token);
             }
-            else if (clipIndex is { } clip) _prepared.Evaluator.EvaluateClip(_prepared.Samples, clip, seconds, presentationSeconds, token);
+            else if (clipIndex is { } clip)
+                _prepared.Evaluator.EvaluateClip(_prepared.Samples, clip, seconds, presentationSeconds, token);
             else _prepared.Evaluator.EvaluateRest(_prepared.Samples, token);
+
             SamplingFailure = null;
             return true;
         }
@@ -387,7 +485,10 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
             _clock.Pause();
             return false;
         }
-        finally { linked?.Dispose(); }
+        finally
+        {
+            linked?.Dispose();
+        }
     }
 
     /// <summary>Rejects invalid clip identities and sampler times before changing the previous playback intent.</summary>
@@ -403,7 +504,10 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     /// <summary>Forwards the owned native renderer's state under this adapter's exact identity.</summary>
     /// <param name="sender">The exclusively owned native renderer.</param>
     /// <param name="args">Native readiness notification.</param>
-    private void OnRendererStateChanged(object? sender, EventArgs args) => NotifyState();
+    private void OnRendererStateChanged(object? sender, EventArgs args)
+    {
+        NotifyState();
+    }
 
     /// <summary>Contains observer exceptions so they cannot poison native resource or CPU sample state.</summary>
     private void NotifyState()
@@ -411,8 +515,14 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         if (StateChanged is not { } handlers) return;
         foreach (EventHandler handler in handlers.GetInvocationList())
         {
-            try { handler(this, EventArgs.Empty); }
-            catch (Exception) { /* Observers do not control native ownership. */ }
+            try
+            {
+                handler(this, EventArgs.Empty);
+            }
+            catch (Exception)
+            {
+                /* Observers do not control native ownership. */
+            }
         }
     }
 
@@ -422,17 +532,5 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         if (Environment.CurrentManagedThreadId != _thread || _operating)
             throw new InvalidOperationException("Scene playback requires its idle owning UI thread.");
         ObjectDisposedException.ThrowIf(_disposed, this);
-    }
-
-    /// <summary>Stops playback and releases only already-retired GPU children; the source remains controller-owned.</summary>
-    /// <remarks>Failed native release retains the renderer and may be retried after the session's retirement proof.</remarks>
-    public void Dispose()
-    {
-        if (Environment.CurrentManagedThreadId != _thread || _operating)
-            throw new InvalidOperationException("Scene playback retirement requires its idle owning UI thread.");
-        _disposed = true;
-        _clock.Pause();
-        _renderer.StateChanged -= OnRendererStateChanged;
-        _renderer.Dispose();
     }
 }

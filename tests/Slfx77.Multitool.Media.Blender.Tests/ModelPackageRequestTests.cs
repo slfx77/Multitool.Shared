@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Core.Models.Sources;
 using Slfx77.Multitool.Media.Blender.Operations;
@@ -52,7 +53,7 @@ public sealed class ModelPackageRequestTests
         var path = absolute ? Path.Combine(tree.Root, destination) : destination;
 
         Assert.ThrowsAny<ArgumentException>(() => new ModelPackageRequest(input, path,
-            _ => new ModelPackageTestCache(source.Events), _ => new(4, 0, "Tiny fixture.")));
+            _ => new ModelPackageTestCache(source.Events), _ => new ModelMemoryEstimate(4, 0, "Tiny fixture.")));
 
         Assert.Empty(source.Opened);
         Assert.False(Directory.Exists(tree.Root));
@@ -72,8 +73,8 @@ public sealed class ModelPackageRequestTests
         var input = ModelInputItem.ContainerEntry(source.Add(), path);
 
         Assert.ThrowsAny<ArgumentException>(() => new ModelPackageRequest(input, path,
-            _ => new ModelPackageTestCache(source.Events), _ => new(4, 0, "Tiny fixture."),
-            new("blend", overwrite: overwrite)));
+            _ => new ModelPackageTestCache(source.Events), _ => new ModelMemoryEstimate(4, 0, "Tiny fixture."),
+            new ModelConvertOptions("blend", overwrite: overwrite)));
 
         Assert.Equal("source-container", await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken));
         Assert.Empty(source.Opened);
@@ -88,9 +89,10 @@ public sealed class ModelPackageRequestTests
         var input = ModelInputItem.File(source.Add(), Path.Combine(tree.Root, "input.nif"));
         var path = Path.Combine(tree.Root, "package.zip");
         Func<ModelInputItem, IModelReadCacheScope> cache = _ => new ModelPackageTestCache(source.Events);
-        Func<ModelInputItem, ModelMemoryEstimate> estimate = _ => new(4, 0, "Tiny fixture.");
+        Func<ModelInputItem, ModelMemoryEstimate> estimate = _ => new ModelMemoryEstimate(4, 0, "Tiny fixture.");
 
-        Assert.ThrowsAny<ArgumentException>(() => new ModelPackageRequest(input, path, cache, estimate, new("glb")));
+        Assert.ThrowsAny<ArgumentException>(() =>
+            new ModelPackageRequest(input, path, cache, estimate, new ModelConvertOptions()));
         Assert.Throws<ArgumentOutOfRangeException>(() => new ModelPackageRequest(input, path, cache, estimate,
             nativeDetail: (ModelNativeDetail)99));
         Assert.Empty(source.Opened);

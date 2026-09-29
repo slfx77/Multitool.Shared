@@ -6,5 +6,7 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <param name="Result">The compact terminal result.</param>
 /// <param name="Coverage">The complete independent source classifications, or null before reading.</param>
 /// <param name="Fidelity">The complete writer feature results, or null before admission.</param>
-internal sealed record ModelConversionDetail(ModelConversionItemResult Result,
-    ModelSourceCoverage? Coverage = null, ModelFidelityReport? Fidelity = null);
+internal sealed record ModelConversionDetail(
+    ModelConversionItemResult Result,
+    ModelSourceCoverage? Coverage = null,
+    ModelFidelityReport? Fidelity = null);

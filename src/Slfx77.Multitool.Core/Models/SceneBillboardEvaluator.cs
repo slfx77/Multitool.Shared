@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Presentation;
 
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Evaluates declared billboard facing using ideal normalized geometry in document coordinates.</summary>
-/// <remarks>This is not an engine Float32 oracle or a Blender constraint-parity certificate. The evaluator reads no raw
-/// mode numbers or source-format constants. Callers supply the sampled pre-facing document transform, and compose
-/// descendants with the returned transform. Camera and source orientation roundoff up to 0.00001 in normalized dot
-/// products is admitted; larger shear and undefined axes fail explicitly. Source scale magnitudes are preserved, while
-/// each facing rule determines whether the pre-facing orientation's handedness survives.</remarks>
+/// <remarks>
+///     This is not an engine Float32 oracle or a Blender constraint-parity certificate. The evaluator reads no raw
+///     mode numbers or source-format constants. Callers supply the sampled pre-facing document transform, and compose
+///     descendants with the returned transform. Camera and source orientation roundoff up to 0.00001 in normalized dot
+///     products is admitted; larger shear and undefined axes fail explicitly. Source scale magnitudes are preserved, while
+///     each facing rule determines whether the pre-facing orientation's handedness survives.
+/// </remarks>
 public static class SceneBillboardEvaluator
 {
     private const double OrthogonalityTolerance = .00001;
@@ -18,15 +21,22 @@ public static class SceneBillboardEvaluator
     /// <param name="billboard">Established semantics; uninterpreted raw modes supply no inferred behavior.</param>
     /// <param name="preFacingTransform">Finite affine node-to-document transform before camera-facing presentation.</param>
     /// <param name="camera">Camera position and orthonormal directions in the same document coordinates and units.</param>
-    /// <returns>The actual row-vector document transform. Inside a declared unfaced ball the original matrix is returned
-    /// unchanged. Otherwise the local pivot maps to the sampled origin plus Anchor; zero pivot/anchor preserve translation.</returns>
-    /// <remarks>A declared source scalar describes rest only. Direct callers must establish that the sampled path
-    /// leaves that scalar unchanged; this overload cannot recover it from the matrix. The presentation workspace
-    /// checks animation ancestry before admission. Nonpositive declared scalars remain unsupported even inside
-    /// the unfaced ball.</remarks>
+    /// <returns>
+    ///     The actual row-vector document transform. Inside a declared unfaced ball the original matrix is returned
+    ///     unchanged. Otherwise the local pivot maps to the sampled origin plus Anchor; zero pivot/anchor preserve
+    ///     translation.
+    /// </returns>
+    /// <remarks>
+    ///     A declared source scalar describes rest only. Direct callers must establish that the sampled path
+    ///     leaves that scalar unchanged; this overload cannot recover it from the matrix. The presentation workspace
+    ///     checks animation ancestry before admission. Nonpositive declared scalars remain unsupported even inside
+    ///     the unfaced ball.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">The billboard or camera is null.</exception>
-    /// <exception cref="NotSupportedException">The declaration is unresolved, a required axis or aim is degenerate, the
-    /// transform is sheared/singular, a minimum arc is antiparallel, or the result cannot be stored finitely.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     The declaration is unresolved, a required axis or aim is degenerate, the
+    ///     transform is sheared/singular, a minimum arc is antiparallel, or the result cannot be stored finitely.
+    /// </exception>
     public static Matrix4x4 Evaluate(SceneBillboard billboard, Matrix4x4 preFacingTransform, CameraPose camera)
     {
         ArgumentNullException.ThrowIfNull(billboard);
@@ -34,7 +44,8 @@ public static class SceneBillboardEvaluator
         RequireSourceScale(billboard);
         if (!SceneAffineTransform.IsFiniteAffine(preFacingTransform))
             throw new NotSupportedException("Billboard evaluation requires a finite affine pre-facing transform.");
-        var anchor = SceneBillboardVector.From(preFacingTransform.Translation).Add(SceneBillboardVector.From(billboard.Anchor));
+        var anchor = SceneBillboardVector.From(preFacingTransform.Translation)
+            .Add(SceneBillboardVector.From(billboard.Anchor));
         var delta = SceneBillboardVector.From(camera.Position).Subtract(anchor);
         if (billboard.UnfacedDistanceSquared is { } radiusSquared && delta.LengthSquared < radiusSquared)
             return preFacingTransform;
@@ -48,7 +59,7 @@ public static class SceneBillboardEvaluator
         {
             SceneBillboardAim.CameraPlane => cameraFront,
             SceneBillboardAim.CameraPosition => delta.Unit("camera-position aim"),
-            _ => throw new NotSupportedException("Billboard aim is unresolved."),
+            _ => throw new NotSupportedException("Billboard aim is unresolved.")
         };
         var plane = billboard.Aim == SceneBillboardAim.CameraPlane;
         if (billboard.PlaneFallbackCosine is { } cosine && cameraFront.Dot(aim) >= cosine)
@@ -56,6 +67,7 @@ public static class SceneBillboardEvaluator
             aim = cameraFront;
             plane = true;
         }
+
         var faced = Facing(billboard, original, front, aim, cameraFront, camera, plane);
         if (billboard.Reflection is { } reflection)
             faced = faced.Reflect(SceneBillboardVector.From(reflection).Unit("reflection normal"));
@@ -69,16 +81,20 @@ public static class SceneBillboardEvaluator
     {
         RequireSourceScale(billboard);
         if (billboard.Aim is null || billboard.Rigid is null || billboard.Front is null)
-            throw new NotSupportedException("Billboard aim, rotation policy or front is unresolved; establish each before presentation.");
+            throw new NotSupportedException(
+                "Billboard aim, rotation policy or front is unresolved; establish each before presentation.");
         if (billboard.LockedAxis is not null && billboard.LockedAxisFrame is null)
-            throw new NotSupportedException("Billboard lock frame is unresolved; a sampled transform cannot establish its rest frame.");
+            throw new NotSupportedException(
+                "Billboard lock frame is unresolved; a sampled transform cannot establish its rest frame.");
         if (billboard.LockedAxisFrame == SceneBillboardAxisFrame.Node || billboard.Rigid == false) return;
         var front = SceneBillboardVector.From(billboard.Front.Value).Unit("front");
         var up = Up(billboard);
         if (Math.Abs(front.Dot(up)) > OrthogonalityTolerance)
-            throw new NotSupportedException("Billboard source front/up axes must be perpendicular to define a rigid facing frame.");
+            throw new NotSupportedException(
+                "Billboard source front/up axes must be perpendicular to define a rigid facing frame.");
         if (billboard.LockedAxisFrame == SceneBillboardAxisFrame.Document) return;
-        if (billboard.Roll is null || billboard.Roll == SceneBillboardRoll.Camera && billboard.Aim != SceneBillboardAim.CameraPlane)
+        if (billboard.Roll is null ||
+            (billboard.Roll == SceneBillboardRoll.Camera && billboard.Aim != SceneBillboardAim.CameraPlane))
             throw new NotSupportedException("Billboard roll is unresolved or requires a camera-plane aim.");
     }
 
@@ -88,7 +104,8 @@ public static class SceneBillboardEvaluator
     private static void RequireSourceScale(SceneBillboard billboard)
     {
         if (billboard.SourceScale is { RestWorldScale: <= 0 })
-            throw new NotSupportedException("Billboard facing does not yet implement the separately declared nonpositive source world scale.");
+            throw new NotSupportedException(
+                "Billboard facing does not yet implement the separately declared nonpositive source world scale.");
     }
 
     /// <summary>Rejects a singular or sheared sampled basis before calculating a world correction.</summary>
@@ -119,7 +136,8 @@ public static class SceneBillboardEvaluator
     }
 
     /// <summary>Separates positive axis lengths from an orthogonal orientation, retaining any reflection in that orientation.</summary>
-    /// <param name="matrix">Validated finite affine input.</param><param name="scale">Sampled local axis magnitudes.</param>
+    /// <param name="matrix">Validated finite affine input.</param>
+    /// <param name="scale">Sampled local axis magnitudes.</param>
     /// <returns>The untranslated pre-facing orientation.</returns>
     /// <exception cref="NotSupportedException">A scale axis is zero or the normalized rows contain shear.</exception>
     private static SceneBillboardBasis Orientation(Matrix4x4 matrix, out SceneBillboardVector scale)
@@ -127,20 +145,22 @@ public static class SceneBillboardEvaluator
         var x = new SceneBillboardVector(matrix.M11, matrix.M12, matrix.M13);
         var y = new SceneBillboardVector(matrix.M21, matrix.M22, matrix.M23);
         var z = new SceneBillboardVector(matrix.M31, matrix.M32, matrix.M33);
-        scale = new(Math.Sqrt(x.LengthSquared), Math.Sqrt(y.LengthSquared), Math.Sqrt(z.LengthSquared));
+        scale = new SceneBillboardVector(Math.Sqrt(x.LengthSquared), Math.Sqrt(y.LengthSquared),
+            Math.Sqrt(z.LengthSquared));
         x = x.Unit("sampled X axis");
         y = y.Unit("sampled Y axis");
         z = z.Unit("sampled Z axis");
         if (Math.Abs(x.Dot(y)) > OrthogonalityTolerance || Math.Abs(x.Dot(z)) > OrthogonalityTolerance ||
             Math.Abs(y.Dot(z)) > OrthogonalityTolerance)
             throw new NotSupportedException("Billboard pre-facing transform contains shear.");
-        return new(x, y, z);
+        return new SceneBillboardBasis(x, y, z);
     }
 
     /// <summary>Resolves one declared rotation rule without applying scale, reflection or translation.</summary>
     /// <exception cref="NotSupportedException">Required roll, lock-frame or source directions are unresolved or degenerate.</exception>
     private static SceneBillboardBasis Facing(SceneBillboard billboard, SceneBillboardBasis original,
-        SceneBillboardVector front, SceneBillboardVector aim, SceneBillboardVector cameraFront, CameraPose camera, bool plane)
+        SceneBillboardVector front, SceneBillboardVector aim, SceneBillboardVector cameraFront, CameraPose camera,
+        bool plane)
     {
         if (billboard.LockedAxis is { } locked)
         {
@@ -152,10 +172,14 @@ public static class SceneBillboardEvaluator
                 var to = aim.ProjectPerpendicular(axis).Unit("locked aim projection");
                 return original.Rotate(axis, axis.Dot(from.Cross(to)), Math.Clamp(from.Dot(to), -1, 1));
             }
+
             if (billboard.LockedAxisFrame == SceneBillboardAxisFrame.Document)
-                return MapAxes(front, Up(billboard), aim.ProjectPerpendicular(axis).Unit("locked aim projection"), axis);
-            throw new NotSupportedException("Billboard lock frame is unresolved; a sampled transform cannot establish its rest frame.");
+                return MapAxes(front, Up(billboard), aim.ProjectPerpendicular(axis).Unit("locked aim projection"),
+                    axis);
+            throw new NotSupportedException(
+                "Billboard lock frame is unresolved; a sampled transform cannot establish its rest frame.");
         }
+
         if (billboard.Rigid == false) return MinimumArc(original, original.Transform(front).Unit("sampled front"), aim);
         if (billboard.Rigid != true) throw new NotSupportedException("Billboard rotation policy is unresolved.");
         var up = Up(billboard);
@@ -163,17 +187,22 @@ public static class SceneBillboardEvaluator
         {
             SceneBillboardRoll.NodeUp => MapAxes(front, up, aim, original.Transform(up)),
             SceneBillboardRoll.FixedUp => MapAxes(front, up, aim, up),
-            SceneBillboardRoll.Camera when plane => MapAxes(front, up, cameraFront, SceneBillboardVector.From(camera.Up)),
+            SceneBillboardRoll.Camera when plane => MapAxes(front, up, cameraFront,
+                SceneBillboardVector.From(camera.Up)),
             SceneBillboardRoll.CameraSwung => MinimumArc(MapAxes(front, up, cameraFront,
                 SceneBillboardVector.From(camera.Up)), cameraFront, aim),
-            _ => throw new NotSupportedException("Billboard roll is unresolved or requires a camera-plane aim."),
+            _ => throw new NotSupportedException("Billboard roll is unresolved or requires a camera-plane aim.")
         };
     }
 
     /// <summary>Reads an established source roll reference without fabricating a document up direction.</summary>
     /// <exception cref="NotSupportedException">The declaration has no up direction.</exception>
-    private static SceneBillboardVector Up(SceneBillboard billboard) => billboard.Up is { } up
-        ? SceneBillboardVector.From(up).Unit("up") : throw new NotSupportedException("Billboard up direction is unresolved.");
+    private static SceneBillboardVector Up(SceneBillboard billboard)
+    {
+        return billboard.Up is { } up
+            ? SceneBillboardVector.From(up).Unit("up")
+            : throw new NotSupportedException("Billboard up direction is unresolved.");
+    }
 
     /// <summary>Maps perpendicular local front/up axes to a proper document frame, projecting the target up against the aim.</summary>
     /// <exception cref="NotSupportedException">Source axes are not perpendicular or the target up is parallel to the aim.</exception>
@@ -181,19 +210,22 @@ public static class SceneBillboardEvaluator
         SceneBillboardVector targetFront, SceneBillboardVector targetUp)
     {
         if (Math.Abs(front.Dot(up)) > OrthogonalityTolerance)
-            throw new NotSupportedException("Billboard source front/up axes must be perpendicular to define a rigid facing frame.");
+            throw new NotSupportedException(
+                "Billboard source front/up axes must be perpendicular to define a rigid facing frame.");
         up = up.ProjectPerpendicular(front).Unit("source up projection");
         var right = up.Cross(front).Unit("source right");
         targetFront = targetFront.Unit("target front");
         targetUp = targetUp.ProjectPerpendicular(targetFront).Unit("target up projection");
         var target = new SceneBillboardBasis(targetUp.Cross(targetFront).Unit("target right"), targetUp, targetFront);
-        return new(target.Transform(new(right.X, up.X, front.X)), target.Transform(new(right.Y, up.Y, front.Y)),
-            target.Transform(new(right.Z, up.Z, front.Z)));
+        return new SceneBillboardBasis(target.Transform(new SceneBillboardVector(right.X, up.X, front.X)),
+            target.Transform(new SceneBillboardVector(right.Y, up.Y, front.Y)),
+            target.Transform(new SceneBillboardVector(right.Z, up.Z, front.Z)));
     }
 
     /// <summary>Applies the unique shortest arc between unit directions; an antiparallel pair has no unique axis.</summary>
     /// <exception cref="NotSupportedException">The directions are antiparallel.</exception>
-    private static SceneBillboardBasis MinimumArc(SceneBillboardBasis basis, SceneBillboardVector from, SceneBillboardVector to)
+    private static SceneBillboardBasis MinimumArc(SceneBillboardBasis basis, SceneBillboardVector from,
+        SceneBillboardVector to)
     {
         var cross = from.Cross(to);
         var sine = Math.Sqrt(cross.LengthSquared);
@@ -201,8 +233,10 @@ public static class SceneBillboardEvaluator
         if (sine == 0)
         {
             if (cosine > 0) return basis;
-            throw new NotSupportedException("Billboard minimum-arc aim is antiparallel; no unique rotation axis is declared.");
+            throw new NotSupportedException(
+                "Billboard minimum-arc aim is antiparallel; no unique rotation axis is declared.");
         }
+
         var length = Math.Sqrt(sine * sine + cosine * cosine);
         return basis.Rotate(cross.Scale(1 / sine), sine / length, cosine / length);
     }
@@ -231,6 +265,8 @@ public static class SceneBillboardEvaluator
     private static float Scalar(double value)
     {
         var result = (float)value;
-        return float.IsFinite(result) ? result : throw new NotSupportedException("Billboard output exceeds finite Float32 storage.");
+        return float.IsFinite(result)
+            ? result
+            : throw new NotSupportedException("Billboard output exceeds finite Float32 storage.");
     }
 }

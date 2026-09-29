@@ -1,23 +1,27 @@
-using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Caching;
+using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Media.Playback;
 
 /// <summary>Retains prepared input until its decoder has successfully drained and disposed.</summary>
-/// <remarks>The surrounding <see cref="DecodedMediaSession"/> serializes decoder calls and drains them before disposal.
-/// This adapter adds ordered ownership only, without introducing another playback clock or decode queue.
-/// Failed retirement is retryable and never releases input while decoder disposal remains incomplete.</remarks>
-public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentityProvider, IVideoAnalysisIdentityProvider
+/// <remarks>
+///     The surrounding <see cref="DecodedMediaSession" /> serializes decoder calls and drains them before disposal.
+///     This adapter adds ordered ownership only, without introducing another playback clock or decode queue.
+///     Failed retirement is retryable and never releases input while decoder disposal remains incomplete.
+/// </remarks>
+public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentityProvider,
+    IVideoAnalysisIdentityProvider
 {
-    private readonly Lock _gate = new();
     private readonly IDecodedMediaDecoder _decoder;
+    private readonly Lock _gate = new();
     private readonly IAsyncDisposable _inputOwner;
-    private Task? _retirement;
     private bool _decoderRetired;
     private bool _inputRetired;
+    private Task? _retirement;
 
     /// <summary>Takes ownership of an admitted decoder and the prepared input it borrows.</summary>
-    /// <param name="decoder">The successfully opened decoder.</param><param name="inputOwner">Its exclusive retained input owner.</param>
+    /// <param name="decoder">The successfully opened decoder.</param>
+    /// <param name="inputOwner">Its exclusive retained input owner.</param>
     /// <exception cref="ArgumentNullException">An owner is missing; ownership transfers only after validation.</exception>
     public OwnedMediaDecoder(IDecodedMediaDecoder decoder, IAsyncDisposable inputOwner)
     {
@@ -26,11 +30,6 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
         _decoder = decoder;
         _inputOwner = inputOwner;
     }
-
-    /// <inheritdoc />
-    public DecodedMediaDescription Description => _decoder.Description;
-    /// <inheritdoc />
-    public DecodedMediaTrackSelection Selection => _decoder.Selection;
 
     /// <inheritdoc />
     public ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
@@ -43,14 +42,10 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
     }
 
     /// <inheritdoc />
-    public ValueTask<ThumbnailCacheKey?> GetVideoAnalysisIdentityAsync(CancellationToken cancellationToken = default)
-    {
-        ThrowIfRetiring();
-        cancellationToken.ThrowIfCancellationRequested();
-        return _decoder is IVideoAnalysisIdentityProvider identity
-            ? identity.GetVideoAnalysisIdentityAsync(cancellationToken)
-            : ValueTask.FromResult<ThumbnailCacheKey?>(null);
-    }
+    public DecodedMediaDescription Description => _decoder.Description;
+
+    /// <inheritdoc />
+    public DecodedMediaTrackSelection Selection => _decoder.Selection;
 
     /// <inheritdoc />
     public ValueTask<VideoFrame?> ReadVideoAsync(CancellationToken cancellationToken = default)
@@ -60,14 +55,16 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
     }
 
     /// <inheritdoc />
-    public ValueTask<DecodedAudioReadResult> ReadAudioAsync(Memory<float> samples, CancellationToken cancellationToken = default)
+    public ValueTask<DecodedAudioReadResult> ReadAudioAsync(Memory<float> samples,
+        CancellationToken cancellationToken = default)
     {
         ThrowIfRetiring();
         return _decoder.ReadAudioAsync(samples, cancellationToken);
     }
 
     /// <inheritdoc />
-    public ValueTask<DecodedMediaPosition> SeekAsync(DecodedMediaSeekRequest request, CancellationToken cancellationToken = default)
+    public ValueTask<DecodedMediaPosition> SeekAsync(DecodedMediaSeekRequest request,
+        CancellationToken cancellationToken = default)
     {
         ThrowIfRetiring();
         return _decoder.SeekAsync(request, cancellationToken);
@@ -75,7 +72,10 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
 
     /// <summary>Drains the decoder first, then releases its input; concurrent calls share the current attempt.</summary>
     /// <returns>Successful ordered release, or the original retirement error with both owners retained as needed.</returns>
-    /// <remarks>A failed attempt can be retried. A successfully retired decoder is not disposed again when input release fails.</remarks>
+    /// <remarks>
+    ///     A failed attempt can be retried. A successfully retired decoder is not disposed again when input release
+    ///     fails.
+    /// </remarks>
     public ValueTask DisposeAsync()
     {
         lock (_gate)
@@ -84,6 +84,16 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
                 _retirement = RetireAsync();
             return new ValueTask(_retirement);
         }
+    }
+
+    /// <inheritdoc />
+    public ValueTask<ThumbnailCacheKey?> GetVideoAnalysisIdentityAsync(CancellationToken cancellationToken = default)
+    {
+        ThrowIfRetiring();
+        cancellationToken.ThrowIfCancellationRequested();
+        return _decoder is IVideoAnalysisIdentityProvider identity
+            ? identity.GetVideoAnalysisIdentityAsync(cancellationToken)
+            : ValueTask.FromResult<ThumbnailCacheKey?>(null);
     }
 
     /// <summary>Remembers each successful retirement step so retries preserve input safety and do not repeat completed work.</summary>
@@ -96,6 +106,7 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
             await _decoder.DisposeAsync().ConfigureAwait(false);
             _decoderRetired = true;
         }
+
         if (!_inputRetired)
         {
             await _inputOwner.DisposeAsync().ConfigureAwait(false);

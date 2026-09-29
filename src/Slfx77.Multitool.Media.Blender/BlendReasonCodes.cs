@@ -1,48 +1,71 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>The invariant reason codes the Blender admission emits; every fidelity row carries exactly one of these.</summary>
-/// <remarks>Codes are stable machine-readable identifiers, never display text. Explicit deferred Dropped codes
-/// follow the <c>later-cut(1b|1c|2)</c> grammar. No code is derived from a native-state kind.</remarks>
+/// <remarks>
+///     Codes are stable machine-readable identifiers, never display text. Explicit deferred Dropped codes
+///     follow the <c>later-cut(1b|1c|2)</c> grammar. No code is derived from a native-state kind.
+/// </remarks>
 internal static class BlendReasonCodes
 {
     /// <summary>Analytic source spline spans become bounded native component curves.</summary>
     public const string AnimationSplineComponents = "animation-spline-components";
+
     /// <summary>Numeric property curves drive native material, layer and inherited visibility destinations.</summary>
     public const string AnimationPropertyBindings = "animation-property-bindings";
+
     /// <summary>Authored hidden rest propagates through native visibility drivers while retaining controllers.</summary>
     public const string NodeHiddenRest = "node.hidden-rest";
 
     /// <summary>Full affine source curves become native parent-inverse matrix component actions.</summary>
     public const string AnimationMatrixComponents = "animation-matrix-components";
 
-    /// <summary>A complete-matrix curve whose every key keeps a camera-facing node's rest basis drives the node's decomposed
-    /// controller location from its translation lanes; the constant basis stays decomposed on the controller and its pivot
-    /// empty.</summary>
+    /// <summary>
+    ///     A complete-matrix curve whose every key keeps a camera-facing node's rest basis drives the node's decomposed
+    ///     controller location from its translation lanes; the constant basis stays decomposed on the controller and its pivot
+    ///     empty.
+    /// </summary>
     public const string AnimationMatrixLocation = "animation-matrix-location";
+
     /// <summary>Rigid numeric channels become editable native actions on their independent grids.</summary>
     public const string AnimationNativeCurves = "animation-native-curves";
+
     /// <summary>Ordinary spherical rotation is lowered to bounded native component curves.</summary>
     public const string AnimationQuaternionComponents = "animation-quaternion-components";
+
     /// <summary>Raw component quaternion polynomials retain signs and amplitudes with bounded coefficient conversion.</summary>
     public const string AnimationQuaternionPolynomial = "animation-quaternion-polynomial";
-    /// <summary>Each negative-dot adjacent-Float32 LINEAR bridge reverses the sign of the quaternion keys after it, keeping every key's orientation.</summary>
+
+    /// <summary>
+    ///     Each negative-dot adjacent-Float32 LINEAR bridge reverses the sign of the quaternion keys after it, keeping
+    ///     every key's orientation.
+    /// </summary>
     public const string AnimationQuaternionSignContinuity = "animation-quaternion-sign-continuity";
+
     /// <summary>Controller clocks become bounded native component curves over the clip's playback window.</summary>
     public const string AnimationClockCurves = "animation-clock-curves";
+
     /// <summary>A clocked clip without an authored duration plays over its clocks' own declared window.</summary>
     public const string AnimationClockWindow = "animation-clock-window";
-    /// <summary>Spans of a rounding source clock follow the ideal affine time within the imperceptible time tier instead
-    /// of the engine's Float32 staircase; the row bounds that time difference in seconds.</summary>
+
+    /// <summary>
+    ///     Spans of a rounding source clock follow the ideal affine time within the imperceptible time tier instead
+    ///     of the engine's Float32 staircase; the row bounds that time difference in seconds.
+    /// </summary>
     public const string AnimationClockTime = "animation-clock-time";
+
     /// <summary>Cubic derivatives whose Float32 handle ordinate rounds onto its key are written as zero and bounded.</summary>
     public const string AnimationNativeOrdinates = "animation-native-ordinates";
 
     /// <summary>Source-signed Gamebryo interpolation uses certified native component curves.</summary>
     public const string AnimationGamebryoQuaternion = "animation-gamebryo-quaternion";
 
-    /// <summary>Gamebryo Squad under either normalization policy becomes certified component-LINEAR quaternion keys under the Core
-    /// Squad certificate: the PC Float32 sampler, or the Xbox 360 unit-normalization center with the hardware-estimate term.</summary>
+    /// <summary>
+    ///     Gamebryo Squad under either normalization policy becomes certified component-LINEAR quaternion keys under the Core
+    ///     Squad certificate: the PC Float32 sampler, or the Xbox 360 unit-normalization center with the hardware-estimate
+    ///     term.
+    /// </summary>
     public const string AnimationGamebryoSquad = "animation-gamebryo-squad";
 
     /// <summary>Source timing, events and curve declarations remain metadata rather than executable engine policy.</summary>
@@ -141,12 +164,16 @@ internal static class BlendReasonCodes
     /// <summary>The display-space fit's error bound is within one eight-bit step.</summary>
     public const string BlendDisplayApproximated = "blend-display-approximated";
 
-    /// <summary>The display-space fit's error bound exceeds one eight-bit step: Blender composites in scene-linear light and
-    /// cannot read the destination, while the source blends display-encoded values.</summary>
+    /// <summary>
+    ///     The display-space fit's error bound exceeds one eight-bit step: Blender composites in scene-linear light and
+    ///     cannot read the destination, while the source blends display-encoded values.
+    /// </summary>
     public const string BlendDisplayDegraded = "blend-display-degraded";
 
-    /// <summary>A lit surface draws a lit curve, blind to the lit color, with its lit display error bound: a tabulated curve
-    /// (pinned bound) or the generic linear curve from the equation's own terms (grid-measured bound).</summary>
+    /// <summary>
+    ///     A lit surface draws a lit curve, blind to the lit color, with its lit display error bound: a tabulated curve
+    ///     (pinned bound) or the generic linear curve from the equation's own terms (grid-measured bound).
+    /// </summary>
     public const string BlendDisplayLit = "blend-display-lit";
 
     /// <summary>A Min or Max operation, or a destination factor reading destination color, is not affine in the destination.</summary>
@@ -202,18 +229,25 @@ internal static class BlendReasonCodes
 
     /// <summary>The source reflection-culling declaration is retained independently of per-instance conversion.</summary>
     public const string ReflectedFacesDeclaration = "reflected-faces-declaration";
+
     /// <summary>Both-sided or nondrawn geometry needs no reflection visibility correction.</summary>
     public const string ReflectedFacesInapplicable = "reflected-faces-inapplicable";
+
     /// <summary>A missing material has no qualified reflection-culling default.</summary>
     public const string ReflectedFacesMissingMaterial = "reflected-faces-missing-material";
+
     /// <summary>Rigid authored-front culling uses Blender's native object-handedness compensation.</summary>
     public const string ReflectedFacesRigidAuthored = "reflected-faces-rigid-authored";
+
     /// <summary>Rigid drawn-winding culling compensates the evaluated object determinant beside base material winding.</summary>
     public const string ReflectedFacesRigidDrawn = "reflected-faces-rigid-drawn";
+
     /// <summary>Skinned drawn-winding culling compensates the evaluated mesh-object determinant after deformation.</summary>
     public const string ReflectedFacesSkinnedDrawn = "reflected-faces-skinned-drawn";
+
     /// <summary>Authored-front preservation through arbitrary skin deformation needs unsupported per-triangle analysis.</summary>
     public const string ReflectedFacesSkinnedAuthored = "reflected-faces-skinned-authored-unsupported";
+
     /// <summary>Reflection visibility conversion does not yet establish preserved normal directions or reflected shading.</summary>
     public const string ReflectedFaceNormals = "reflected-face-normals-unqualified";
 
@@ -274,8 +308,10 @@ internal static class BlendReasonCodes
     /// <summary>A portable texture binding is wired to its Principled input.</summary>
     public const string TextureSlot = "texture-slot";
 
-    /// <summary>A declared premultiplied base-color sample uses PREMUL on the portable blend route without an
-    /// established rendered color-error bound.</summary>
+    /// <summary>
+    ///     A declared premultiplied base-color sample uses PREMUL on the portable blend route without an
+    ///     established rendered color-error bound.
+    /// </summary>
     public const string TexturePremultipliedPortable = "texture-premultiplied-portable";
 
     /// <summary>Triangles are created directly.</summary>
@@ -305,7 +341,10 @@ internal static class BlendReasonCodes
     /// <summary>A primary color attribute declares no color space, so the display-encoded multiplication is a guess.</summary>
     public const string ColorSpaceUnknown = "color-space-unknown";
 
-    /// <summary>A negative or non-finite sRGB sample is clamped at zero by the sRGB curve node group; the stored value is kept.</summary>
+    /// <summary>
+    ///     A negative or non-finite sRGB sample is clamped at zero by the sRGB curve node group; the stored value is
+    ///     kept.
+    /// </summary>
     public const string ColorShadingClamped = "color-shading-clamped";
 
     /// <summary>Authored normals are set as custom normals and retained as an exact corner attribute.</summary>
@@ -344,12 +383,16 @@ internal static class BlendReasonCodes
     /// <summary>Animated Float32 weight sums within tolerance of one are divided out by Blender's armature normalization.</summary>
     public const string WeightsArmatureNormalized = "weights-armature-normalized";
 
-    /// <summary>A signed lane on an otherwise unused joint, admitted only where the lanes sum to one within the Float32
-    /// tolerance, is written as zero with the positive lanes rescaled; the skinned displacement is measured.</summary>
+    /// <summary>
+    ///     A signed lane on an otherwise unused joint, admitted only where the lanes sum to one within the Float32
+    ///     tolerance, is written as zero with the positive lanes rescaled; the skinned displacement is measured.
+    /// </summary>
     public const string WeightsSignedEngineLane = "skin-weights-signed-engine-lane";
 
-    /// <summary>Welded copies of a source point whose lanes differ only by one engine residual (at most 3 x 2^-13) moved
-    /// between two joints take the point's first copy's lanes; the skinned displacement is measured.</summary>
+    /// <summary>
+    ///     Welded copies of a source point whose lanes differ only by one engine residual (at most 3 x 2^-13) moved
+    ///     between two joints take the point's first copy's lanes; the skinned displacement is measured.
+    /// </summary>
     public const string WeightsWeldedLaneChoice = "skin-weights-welded-lane-choice";
 
     /// <summary>Absolute morph positions become shape-key coordinates unchanged.</summary>
@@ -372,6 +415,7 @@ internal static class BlendReasonCodes
 
     /// <summary>Every inverse bind is rigid and becomes a bone rest pose.</summary>
     public const string BindRigid = "bind-rigid";
+
     /// <summary>Animated affine bind helpers use the actual stored native bone rest matrices.</summary>
     public const string BindAnimatedAffine = "bind-animated-affine";
 
@@ -411,30 +455,43 @@ internal static class BlendReasonCodes
     /// <summary>An unresolved billboard mode gets no constraint; its raw mode stays in native metadata.</summary>
     public const string BillboardUnresolved = "billboard-unresolved";
 
-    /// <summary>A resolved billboard the importer can only approximate (a damped or locked track, or axes it cannot
-    /// reproduce exactly); no plan-time error exists, so it is reported degraded until the owner-run probe measures it.</summary>
+    /// <summary>
+    ///     A resolved billboard the importer can only approximate (a damped or locked track, or axes it cannot
+    ///     reproduce exactly); no plan-time error exists, so it is reported degraded until the owner-run probe measures it.
+    /// </summary>
     public const string BillboardApproximated = "billboard-approximated";
 
-    /// <summary>Typed stock constraints construct the declared ideal rule, but source arithmetic and degenerate cases lack a tighter certificate.</summary>
+    /// <summary>
+    ///     Typed stock constraints construct the declared ideal rule, but source arithmetic and degenerate cases lack a
+    ///     tighter certificate.
+    /// </summary>
     public const string BillboardEvaluationLimits = "billboard-evaluation-limits";
 
-    /// <summary>A camera-facing node under native animation: its controller object keeps the exact transform and actions,
-    /// and its presentation child carries the constraint, which Blender evaluates after the animated local transforms and
-    /// before the descendants. Source schedule provenance and evidence are retained independently as metadata.</summary>
+    /// <summary>
+    ///     A camera-facing node under native animation: its controller object keeps the exact transform and actions,
+    ///     and its presentation child carries the constraint, which Blender evaluates after the animated local transforms and
+    ///     before the descendants. Source schedule provenance and evidence are retained independently as metadata.
+    /// </summary>
     public const string BillboardAnimationOrder = "billboard-animation-order";
 
-    /// <summary>A clip rotates a constrained camera-facing node or an ancestor, or scales an ancestor non-uniformly: the
-    /// facing constraint overrides, turns or tracks on top of that basis in Blender, while the source's composition of a
-    /// pre-facing basis with its facing is not established; reported degraded with the hypothesis-free orientation bound.</summary>
+    /// <summary>
+    ///     A clip rotates a constrained camera-facing node or an ancestor, or scales an ancestor non-uniformly: the
+    ///     facing constraint overrides, turns or tracks on top of that basis in Blender, while the source's composition of a
+    ///     pre-facing basis with its facing is not established; reported degraded with the hypothesis-free orientation bound.
+    /// </summary>
     public const string BillboardAnimatedBasis = "billboard-animated-basis";
 
-    /// <summary>A typed billboard's document-space anchor is a COPY_LOCATION offset constraint in the root's space on the
-    /// presentation child, so it stays a document offset from the sampled node origin under any animated basis.</summary>
+    /// <summary>
+    ///     A typed billboard's document-space anchor is a COPY_LOCATION offset constraint in the root's space on the
+    ///     presentation child, so it stays a document offset from the sampled node origin under any animated basis.
+    /// </summary>
     public const string BillboardAnchorConstraint = "billboard-anchor-constraint";
 
-    /// <summary>A lit surface under a blend with no lit route (its terms do not factor into the lit color times m(As) beside a
-    /// transmission tau(As)) whose source term is not identically zero, or whose transmission reads the source color: the
-    /// importer draws the unlit color there, so lighting is lost.</summary>
+    /// <summary>
+    ///     A lit surface under a blend with no lit route (its terms do not factor into the lit color times m(As) beside a
+    ///     transmission tau(As)) whose source term is not identically zero, or whose transmission reads the source color: the
+    ///     importer draws the unlit color there, so lighting is lost.
+    /// </summary>
     public const string BlendLitFallback = "blend-lit-fallback";
 
     /// <summary>Animation belongs to cut 1b.</summary>

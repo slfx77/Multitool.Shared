@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models.Catalog;
 
 /// <summary>Describes a conditional implementation rule independently of any document's measured fidelity.</summary>
@@ -7,6 +8,7 @@ public sealed class ModelStaticAdmissionRule
 {
     /// <summary>The inclusive maximum invariant rule-identity length in UTF-16 characters.</summary>
     public const int MaximumIdLength = 256;
+
     /// <summary>The inclusive maximum length of one descriptive field in UTF-16 characters.</summary>
     public const int MaximumTextLength = 8192;
 
@@ -20,13 +22,17 @@ public sealed class ModelStaticAdmissionRule
         ModelFormatMetadataGuard.Text(id, nameof(id), MaximumIdLength);
         ModelFormatMetadataGuard.Text(condition, nameof(condition));
         ModelFormatMetadataGuard.Text(handling, nameof(handling));
-        Id = id; Condition = condition; Handling = handling;
+        Id = id;
+        Condition = condition;
+        Handling = handling;
     }
 
     /// <summary>The exact invariant identity within one reader's or writer's static table.</summary>
     public string Id { get; }
+
     /// <summary>The source or document condition to which the behavior applies.</summary>
     public string Condition { get; }
+
     /// <summary>The implemented handling without a per-document fidelity claim.</summary>
     public string Handling { get; }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Media.Processes;
 using Slfx77.Multitool.Media.Processing.Tools;
@@ -6,9 +7,11 @@ using Slfx77.Multitool.Media.Processing.Tools;
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>The Blender writer's preflight result: validated options, the located executable and the job limits.</summary>
-/// <remarks>A null <see cref="ModelWriterEnvironment.ExecutablePath"/> means Blender was not located; planning still
-/// succeeds, and writing fails before any file is staged. The metadata version is evidence only: the import script's
-/// own <c>bpy.app.version</c> check is authoritative at run time.</remarks>
+/// <remarks>
+///     A null <see cref="ModelWriterEnvironment.ExecutablePath" /> means Blender was not located; planning still
+///     succeeds, and writing fails before any file is staged. The metadata version is evidence only: the import script's
+///     own <c>bpy.app.version</c> check is authoritative at run time.
+/// </remarks>
 internal sealed class BlendWriterEnvironment : ModelWriterEnvironment
 {
     /// <summary>The registered writer format.</summary>
@@ -20,12 +23,12 @@ internal sealed class BlendWriterEnvironment : ModelWriterEnvironment
     /// <exception cref="ArgumentNullException">The options are null.</exception>
     public BlendWriterEnvironment(BlendWriterOptions options, ExternalToolLocation? location)
         : base(BlendFormat, Validated(options).ToValidatedBag(location?.ExecutablePath),
-            location?.ExecutablePath, location?.Version?.Version, requiresExecutable: true)
+            location?.ExecutablePath, location?.Version?.Version, true)
     {
         WriterOptions = options;
         ToolSource = location?.Source;
-        ExecutionLimits = new MediaProcessExecutionLimits(deadline: options.JobTimeout,
-            maximumMemoryBytes: options.JobMemoryLimitBytes);
+        ExecutionLimits = new MediaProcessExecutionLimits(options.JobTimeout,
+            options.JobMemoryLimitBytes);
     }
 
     /// <summary>The validated writer options this environment was built from.</summary>
@@ -44,8 +47,10 @@ internal sealed class BlendWriterEnvironment : ModelWriterEnvironment
     public MediaProcessExecutionLimits ExecutionLimits { get; }
 
     /// <summary>The published admission floor: max(4 GiB, ceiling + reserve) of available physical memory.</summary>
-    /// <remarks>Seam for gap G3: the Core planner has no hook to read a writer's floor without referencing
-    /// Processing; this member is where that hook would bind.</remarks>
+    /// <remarks>
+    ///     Seam for gap G3: the Core planner has no hook to read a writer's floor without referencing
+    ///     Processing; this member is where that hook would bind.
+    /// </remarks>
     public long RequiredAvailablePhysicalMemoryBytes => ExecutionLimits.RequiredAvailablePhysicalMemoryBytes;
 
     /// <summary>Whether Blender was located, so a write can be attempted.</summary>

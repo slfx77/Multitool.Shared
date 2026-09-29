@@ -1,14 +1,21 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Exercises measured near-rigid static bind projection without invoking Blender or changing existing bind analysis.</summary>
+/// <summary>
+///     Exercises measured near-rigid static bind projection without invoking Blender or changing existing bind
+///     analysis.
+/// </summary>
 public sealed class BlendBindProjectionTests
 {
-    /// <summary>Float32-near identity bind scale yields an explicit rigid rest and the independently computed output-meter error.</summary>
+    /// <summary>
+    ///     Float32-near identity bind scale yields an explicit rigid rest and the independently computed output-meter
+    ///     error.
+    /// </summary>
     [Fact]
     public void MeasuresStoredFloatBindErrorAfterPackedRoot()
     {
@@ -37,13 +44,14 @@ public sealed class BlendBindProjectionTests
         if (shear) parent.M12 = 1000;
         else parent.M11 = 1000;
         Assert.NotNull(BlendBindProjectionAnalysis.TryCreate(Fixture(), 0, 1, TestContext.Current.CancellationToken));
-        Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture(parent: parent), 0, 1, TestContext.Current.CancellationToken));
+        Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture(parent: parent), 0, 1,
+            TestContext.Current.CancellationToken));
         if (shear) parent.M12 = 2;
         else parent.M11 = 2;
         var actual = Assert.IsType<BlendBindProjection>(BlendBindProjectionAnalysis.TryCreate(Fixture(parent: parent),
             0, 1, TestContext.Current.CancellationToken));
-        Assert.Equal((double)parent.M11, actual.JointWorldMatrices[0][0]);
-        Assert.Equal((double)parent.M12, actual.JointWorldMatrices[0][1]);
+        Assert.Equal(parent.M11, actual.JointWorldMatrices[0][0]);
+        Assert.Equal(parent.M12, actual.JointWorldMatrices[0][1]);
         Assert.True(actual.MaximumErrorMeters > 0);
     }
 
@@ -65,26 +73,30 @@ public sealed class BlendBindProjectionTests
         foreach (var vertex in document.Meshes[0].Primitives[0].Vertices)
         {
             var x = (double)vertex.Position.X;
-            var source = (double)0.1f * (x * first.M11) + (double)0.2f * (x * first.M11) + (double)0.7f * (x + 10);
+            var source = 0.1f * (x * first.M11) + 0.2f * (x * first.M11) + 0.7f * (x + 10);
             var projected = firstStored / total * x + 0.7f / total * (x + 10);
-            var sourceY = (double)0.1f * vertex.Position.Y + (double)0.2f * vertex.Position.Y + (double)0.7f * vertex.Position.Y;
+            var sourceY = (double)0.1f * vertex.Position.Y + (double)0.2f * vertex.Position.Y +
+                          (double)0.7f * vertex.Position.Y;
             var projectedY = firstStored / total * vertex.Position.Y + 0.7f / total * vertex.Position.Y;
             var dx = source - projected;
             var dy = sourceY - projectedY;
             expected = Math.Max(expected, Math.Sqrt(dx * dx + dy * dy));
         }
+
         Assert.Equal(expected, actual.MaximumErrorMeters, 12);
         Assert.Equal(10d, actual.JointWorldMatrices[1][12]);
         Assert.Equal(3, document.Meshes[0].Primitives[0].SkinInfluences!.InfluencesPerVertex);
         Assert.Equal(0.2f, document.Meshes[0].Primitives[0].SkinInfluences!.Weights[1]);
     }
 
-    /// <summary>The projection measures the lanes the package writes (<see cref="BlendSkinLaneLowering"/>): an admitted signed
-    /// lane (joints 0 and 1 carry 0.5 and 0.5 + 2^-12, joint 2 carries -2^-12, summing to exactly one) is written as zero
-    /// with the positive lanes rescaled, so it no longer rejects the projection (measuring the source lanes returned no
-    /// projection, their negative weight being unmeasurable), and the error equals that of a document carrying the written
-    /// lanes outright. Control: the same lane at -2^-13, whose vertex misses one by 2^-13, is not admitted, stays in the
-    /// package as stored, and still rejects the projection.</summary>
+    /// <summary>
+    ///     The projection measures the lanes the package writes (<see cref="BlendSkinLaneLowering" />): an admitted signed
+    ///     lane (joints 0 and 1 carry 0.5 and 0.5 + 2^-12, joint 2 carries -2^-12, summing to exactly one) is written as zero
+    ///     with the positive lanes rescaled, so it no longer rejects the projection (measuring the source lanes returned no
+    ///     projection, their negative weight being unmeasurable), and the error equals that of a document carrying the written
+    ///     lanes outright. Control: the same lane at -2^-13, whose vertex misses one by 2^-13, is not admitted, stays in the
+    ///     package as stored, and still rejects the projection.
+    /// </summary>
     [Fact]
     public void MeasuresTheWrittenLanesOfAnAdmittedSignedLane()
     {
@@ -98,29 +110,45 @@ public sealed class BlendBindProjectionTests
         Assert.Equal(0f, written.Weights[2]);
         Assert.All(written.Weights, static weight => Assert.True(weight >= 0));
         var actual = Assert.IsType<BlendBindProjection>(BlendBindProjectionAnalysis.TryCreate(document, 0, 1, token));
-        var reference = Assert.IsType<BlendBindProjection>(BlendBindProjectionAnalysis.TryCreate(Fixture(binds, written), 0, 1, token));
+        var reference =
+            Assert.IsType<BlendBindProjection>(
+                BlendBindProjectionAnalysis.TryCreate(Fixture(binds, written), 0, 1, token));
         Assert.Equal(reference.MaximumErrorMeters, actual.MaximumErrorMeters);
         Assert.True(actual.MaximumErrorMeters > 0);
         Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture(binds, Lanes(-extra / 2)), 0, 1, token));
 
-        static SceneSkinInfluences Lanes(float signed) => new(3, [0, 1, 2, 0, 1, 2, 0, 1, 2],
-            [0.5f, 0.500244140625f, signed, 0.5f, 0.500244140625f, signed, 0.5f, 0.500244140625f, signed]);
+        static SceneSkinInfluences Lanes(float signed)
+        {
+            return new SceneSkinInfluences(3, [0, 1, 2, 0, 1, 2, 0, 1, 2],
+                [0.5f, 0.500244140625f, signed, 0.5f, 0.500244140625f, signed, 0.5f, 0.500244140625f, signed]);
+        }
     }
 
-    /// <summary>Exact, reflected, significantly scaled, singular and projective inverse binds do not use this approximation path.</summary>
+    /// <summary>
+    ///     Exact, reflected, significantly scaled, singular and projective inverse binds do not use this approximation
+    ///     path.
+    /// </summary>
     [Fact]
     public void RejectsOutsideNearRigidDomain()
     {
-        Matrix4x4[] rejected = [Matrix4x4.Identity, Matrix4x4.CreateScale(-1, 1, 1),
-            Matrix4x4.CreateScale(1.001f), Matrix4x4.CreateScale(0)];
+        Matrix4x4[] rejected =
+        [
+            Matrix4x4.Identity, Matrix4x4.CreateScale(-1, 1, 1),
+            Matrix4x4.CreateScale(1.001f), Matrix4x4.CreateScale(0)
+        ];
         foreach (var bind in rejected)
-            Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture([bind]), 0, 1, TestContext.Current.CancellationToken));
+            Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture([bind]), 0, 1,
+                TestContext.Current.CancellationToken));
         var projective = Matrix4x4.Identity;
         projective.M14 = 0.001f;
-        Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture([projective]), 0, 1, TestContext.Current.CancellationToken));
+        Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture([projective]), 0, 1,
+            TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Signed, missing, zero, invalid-index and clamped groups cannot establish the stated source-versus-target bound.</summary>
+    /// <summary>
+    ///     Signed, missing, zero, invalid-index and clamped groups cannot establish the stated source-versus-target
+    ///     bound.
+    /// </summary>
     [Fact]
     public void RejectsUnsupportedInfluences()
     {
@@ -143,9 +171,11 @@ public sealed class BlendBindProjectionTests
     [Fact]
     public void RejectsUnmeasuredGeometryChanges()
     {
-        Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture(morph: true), 0, 1, TestContext.Current.CancellationToken));
-        Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture(points: true), 0, 1, TestContext.Current.CancellationToken));
-        Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture(presentation: new SceneNodePresentation(isSky: true)),
+        Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture(morph: true), 0, 1,
+            TestContext.Current.CancellationToken));
+        Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture(points: true), 0, 1,
+            TestContext.Current.CancellationToken));
+        Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture(presentation: new SceneNodePresentation(true)),
             0, 1, TestContext.Current.CancellationToken));
     }
 
@@ -156,7 +186,9 @@ public sealed class BlendBindProjectionTests
         var original = Fixture();
         var first = original.Meshes[0].Primitives[0];
         var distant = new ScenePrimitive("distant", first.Vertices.Select(static vertex => vertex with
-            { Position = vertex.Position * 1000 }), first.Indices, skinInfluences: first.SkinInfluences);
+        {
+            Position = vertex.Position * 1000
+        }), first.Indices, skinInfluences: first.SkinInfluences);
         var nodes = original.Nodes.Append(new SceneNode("second mesh", Matrix4x4.Identity, meshIndex: 1, skinIndex: 0));
         var document = new ModelDocument("synthetic", "two placements", [new SceneDefinition("main", [0, 2, 3])], nodes,
             [original.Meshes[0], new SceneMesh("distant", [distant])], skins: original.Skins);
@@ -190,7 +222,8 @@ public sealed class BlendBindProjectionTests
             TestContext.Current.CancellationToken));
         var rest = candidate.RestMatrices[0].ToArray();
         var world = candidate.JointWorldMatrices[0].ToArray();
-        var owned = new BlendBindProjection([rest], [world], candidate.MaximumErrorMeters, candidate.MaximumAllowedErrorMeters);
+        var owned = new BlendBindProjection([rest], [world], candidate.MaximumErrorMeters,
+            candidate.MaximumAllowedErrorMeters);
         rest[0] = 9;
         world[0] = 9;
         Assert.Equal(1f, owned.RestMatrices[0][0]);
@@ -198,11 +231,15 @@ public sealed class BlendBindProjectionTests
         Assert.Throws<NotSupportedException>(() => ((IList<float>)owned.RestMatrices[0])[0] = 9);
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
-        var failure = Assert.Throws<OperationCanceledException>(() => BlendBindProjectionAnalysis.TryCreate(Fixture(), 0, 1, canceled.Token));
+        var failure = Assert.Throws<OperationCanceledException>(() =>
+            BlendBindProjectionAnalysis.TryCreate(Fixture(), 0, 1, canceled.Token));
         Assert.Equal(canceled.Token, failure.CancellationToken);
     }
 
-    /// <summary>Builds one small indexed skinned triangle with explicit joint placements and optional unsupported source features.</summary>
+    /// <summary>
+    ///     Builds one small indexed skinned triangle with explicit joint placements and optional unsupported source
+    ///     features.
+    /// </summary>
     /// <param name="binds">The exact inverse-bind palette; null supplies one slightly non-unit float32 X axis.</param>
     /// <param name="influences">Complete source lanes, or the one-joint normalized default.</param>
     /// <param name="parent">An optional exact common parent transform.</param>
@@ -222,6 +259,7 @@ public sealed class BlendBindProjectionTests
             near.M11 = 1.000001f;
             binds = [near];
         }
+
         var nodes = new List<SceneNode>
         {
             new("parent", parent ?? Matrix4x4.Identity, Enumerable.Range(1, binds.Length), presentation: presentation)
@@ -237,10 +275,13 @@ public sealed class BlendBindProjectionTests
             new(new Vector3(1, 1, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero)
         ];
         var primitive = new ScenePrimitive("triangle", vertices, [0, 1, 2],
-            skinInfluences: omitInfluences ? null : influences ?? new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]),
-            morphTargets: morph ? [new SceneMorphTarget("changed", [Vector3.UnitX, Vector3.UnitX, Vector3.UnitX])] : null)
-        { PointIndices = points ? new ScenePointIndices(2, [0, 1, 0]) : null };
+                skinInfluences: omitInfluences ? null : influences ?? new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]),
+                morphTargets: morph
+                    ? [new SceneMorphTarget("changed", [Vector3.UnitX, Vector3.UnitX, Vector3.UnitX])]
+                    : null)
+            { PointIndices = points ? new ScenePointIndices(2, [0, 1, 0]) : null };
         return new ModelDocument("synthetic", "projection", [new SceneDefinition("main", [0, meshNode])], nodes,
-            [new SceneMesh("mesh", [primitive])], skins: [new SceneSkin("skin", Enumerable.Range(1, binds.Length), binds)], units: units);
+            [new SceneMesh("mesh", [primitive])],
+            skins: [new SceneSkin("skin", Enumerable.Range(1, binds.Length), binds)], units: units);
     }
 }

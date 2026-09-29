@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
@@ -42,7 +43,10 @@ public sealed class BlendExtendedBillboardTests
         Assert.DoesNotContain(plan.Fidelity.Rows, candidate => candidate.FeatureId == "presentation/animation-order");
     }
 
-    /// <summary>Written packages preserve node identity, non-unit directions, threshold precision and verbatim evidence alongside explicit losses.</summary>
+    /// <summary>
+    ///     Written packages preserve node identity, non-unit directions, threshold precision and verbatim evidence
+    ///     alongside explicit losses.
+    /// </summary>
     [Fact]
     public async Task PackageRetainsExtendedFacingAndReflectedFaces()
     {
@@ -50,14 +54,16 @@ public sealed class BlendExtendedBillboardTests
         const string schedule = "\tanimated locals → facing → descendants\n";
         const string culling = " renderer draw state\nreflection evidence ";
         var position = new SceneBillboard(SceneBillboardAim.CameraPosition, null, true,
-            new(1, 2, 3), new(4, 5, 6), ulong.MaxValue, 2 * Vector3.UnitZ, 3 * Vector3.UnitY,
+            new Vector3(1, 2, 3), new Vector3(4, 5, 6), ulong.MaxValue, 2 * Vector3.UnitZ, 3 * Vector3.UnitY,
             SceneBillboardRoll.CameraSwung, null, -7 * Vector3.UnitX, .75, .03125, Math.Acos(.75),
             SceneValueProvenance.ReverseEngineered, facing, SceneValueProvenance.Authored, schedule);
         var document = Document([Extended(0), position, Legacy()],
-            new(SceneReflectedFaceRule.DrawnWinding, SceneValueProvenance.ReverseEngineered, culling));
+            new SceneReflectedFaces(SceneReflectedFaceRule.DrawnWinding, SceneValueProvenance.ReverseEngineered,
+                culling));
         var plan = Plan(document);
         AssertReflectionDeclaration(Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "reflectedFaces"));
-        Assert.Equal(3, plan.Fidelity.Rows.Count(row => row.ReasonCode == BlendReasonCodes.ReflectedFacesMissingMaterial));
+        Assert.Equal(3,
+            plan.Fidelity.Rows.Count(row => row.ReasonCode == BlendReasonCodes.ReflectedFacesMissingMaterial));
 
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, document);
@@ -71,8 +77,8 @@ public sealed class BlendExtendedBillboardTests
         var stored = nodes[1].GetProperty("billboard");
         Assert.Equal(ulong.MaxValue, stored.GetProperty("rawMode").GetUInt64());
         Assert.Equal("CameraSwung", stored.GetProperty("roll").GetString());
-        AssertVector(new(1, 2, 3), stored.GetProperty("pivot"));
-        AssertVector(new(4, 5, 6), stored.GetProperty("anchor"));
+        AssertVector(new Vector3(1, 2, 3), stored.GetProperty("pivot"));
+        AssertVector(new Vector3(4, 5, 6), stored.GetProperty("anchor"));
         AssertVector(2 * Vector3.UnitZ, stored.GetProperty("front"));
         AssertVector(3 * Vector3.UnitY, stored.GetProperty("up"));
         AssertVector(-7 * Vector3.UnitX, stored.GetProperty("reflection"));
@@ -89,11 +95,14 @@ public sealed class BlendExtendedBillboardTests
         Assert.Equal(culling, faces.GetProperty("evidence").GetString());
         Assert.Equal(ModelFidelityOutcome.Converted,
             Assert.Single(plan.Fidelity.Rows, row => row.Target == new SceneElementRef(SceneElementKind.Node, 2)
-                && row.FeatureId == "billboard").Outcome);
+                                                     && row.FeatureId == "billboard").Outcome);
         AssertLegacyFieldsAbsent(nodes[2].GetProperty("billboard"));
     }
 
-    /// <summary>A newly written supported typed declaration selects the new construction version without inventing source fields.</summary>
+    /// <summary>
+    ///     A newly written supported typed declaration selects the new construction version without inventing source
+    ///     fields.
+    /// </summary>
     [Fact]
     public async Task ExistingBillboardPackageDoesNotInventNewDeclarations()
     {
@@ -111,43 +120,62 @@ public sealed class BlendExtendedBillboardTests
     }
 
     /// <summary>Creates one isolated extended declaration without unrelated source rules.</summary>
-    /// <param name="kind">The extended rule to retain.</param><returns>A valid source declaration requiring explicit lowering.</returns>
-    private static SceneBillboard Extended(int kind) => kind switch
+    /// <param name="kind">The extended rule to retain.</param>
+    /// <returns>A valid source declaration requiring explicit lowering.</returns>
+    private static SceneBillboard Extended(int kind)
     {
-        0 => new(SceneBillboardAim.CameraPosition, 5 * Vector3.UnitY, false, Vector3.Zero, Vector3.Zero,
-            null, Vector3.UnitZ, Vector3.UnitY, null, SceneBillboardAxisFrame.Node),
-        1 => new(SceneBillboardAim.CameraPosition, Vector3.UnitY, true, Vector3.Zero, Vector3.Zero,
-            null, Vector3.UnitZ, Vector3.UnitY, null, SceneBillboardAxisFrame.Document),
-        2 => new(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
-            null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.Camera, null, reflection: Vector3.UnitX),
-        3 => new(SceneBillboardAim.CameraPosition, null, true, Vector3.Zero, Vector3.Zero,
-            null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.FixedUp, null, planeFallbackCosine: .75),
-        4 => new(SceneBillboardAim.CameraPosition, null, true, Vector3.Zero, Vector3.Zero,
-            null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.FixedUp, null, unfacedDistanceSquared: 0),
-        5 => new(SceneBillboardAim.CameraPosition, null, true, Vector3.Zero, Vector3.Zero,
-            null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.FixedUp, null, planeFallbackCosine: 1, planeFallbackEdge: 0),
-        6 => new(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
-            front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.NodeUp),
-        _ => new(SceneBillboardAim.CameraPosition, null, true, Vector3.Zero, Vector3.Zero,
-            front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.CameraSwung)
-    };
+        return kind switch
+        {
+            0 => new SceneBillboard(SceneBillboardAim.CameraPosition, 5 * Vector3.UnitY, false, Vector3.Zero,
+                Vector3.Zero,
+                null, Vector3.UnitZ, Vector3.UnitY, null, SceneBillboardAxisFrame.Node),
+            1 => new SceneBillboard(SceneBillboardAim.CameraPosition, Vector3.UnitY, true, Vector3.Zero, Vector3.Zero,
+                null, Vector3.UnitZ, Vector3.UnitY, null, SceneBillboardAxisFrame.Document),
+            2 => new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
+                null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.Camera, null, Vector3.UnitX),
+            3 => new SceneBillboard(SceneBillboardAim.CameraPosition, null, true, Vector3.Zero, Vector3.Zero,
+                null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.FixedUp, null, planeFallbackCosine: .75),
+            4 => new SceneBillboard(SceneBillboardAim.CameraPosition, null, true, Vector3.Zero, Vector3.Zero,
+                null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.FixedUp, null, unfacedDistanceSquared: 0),
+            5 => new SceneBillboard(SceneBillboardAim.CameraPosition, null, true, Vector3.Zero, Vector3.Zero,
+                null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.FixedUp, null, planeFallbackCosine: 1,
+                planeFallbackEdge: 0),
+            6 => new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
+                front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.NodeUp),
+            _ => new SceneBillboard(SceneBillboardAim.CameraPosition, null, true, Vector3.Zero, Vector3.Zero,
+                front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.CameraSwung)
+        };
+    }
 
     /// <summary>Creates the exact previously supported camera-plane declaration.</summary>
     /// <returns>A source billboard represented by the existing copy-rotation route.</returns>
-    private static SceneBillboard Legacy() => new(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
-        front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.Camera);
+    private static SceneBillboard Legacy()
+    {
+        return new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
+            front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.Camera);
+    }
 
-    /// <summary>Builds duplicate-labeled indexed instances over one unchanged triangle with optional document-wide culling evidence.</summary>
-    /// <param name="billboards">The source rules in stable node order.</param><param name="faces">Optional source reflection-culling declaration.</param>
+    /// <summary>
+    ///     Builds duplicate-labeled indexed instances over one unchanged triangle with optional document-wide culling
+    ///     evidence.
+    /// </summary>
+    /// <param name="billboards">The source rules in stable node order.</param>
+    /// <param name="faces">Optional source reflection-culling declaration.</param>
     /// <returns>A structurally complete portable fixture.</returns>
-    private static ModelDocument Document(SceneBillboard[] billboards, SceneReflectedFaces? faces = null) =>
-        new("fixture", "extended billboards", [new SceneDefinition("scene", Enumerable.Range(0, billboards.Length))],
-            billboards.Select(billboard => new SceneNode("same", Matrix4x4.Identity, meshIndex: 0) { Billboard = billboard }),
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), [0, 1, 2])])],
-            units: new(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp) { ReflectedFaces = faces };
+    private static ModelDocument Document(SceneBillboard[] billboards, SceneReflectedFaces? faces = null)
+    {
+        return new ModelDocument("fixture", "extended billboards",
+                [new SceneDefinition("scene", Enumerable.Range(0, billboards.Length))],
+                billboards.Select(billboard => new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)
+                    { Billboard = billboard }),
+                [new SceneMesh("mesh", [new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), [0, 1, 2])])],
+                units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp)
+            { ReflectedFaces = faces };
+    }
 
     /// <summary>Uses the actual portable admission path without resolving or launching Blender.</summary>
-    /// <param name="document">The fixture to validate and plan.</param><returns>The writer's admission and fidelity report.</returns>
+    /// <param name="document">The fixture to validate and plan.</param>
+    /// <returns>The writer's admission and fidelity report.</returns>
     private static BlendWritePlan Plan(ModelDocument document)
     {
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
@@ -169,13 +197,17 @@ public sealed class BlendExtendedBillboardTests
     /// <param name="billboard">The legacy source declaration in a written manifest.</param>
     private static void AssertLegacyFieldsAbsent(JsonElement billboard)
     {
-        foreach (var name in new[] { "lockedAxisFrame", "reflection", "planeFallbackCosine", "unfacedDistanceSquared",
-            "planeFallbackEdge", "facingProvenance", "facingEvidence", "scheduleProvenance", "scheduleEvidence" })
+        foreach (var name in new[]
+                 {
+                     "lockedAxisFrame", "reflection", "planeFallbackCosine", "unfacedDistanceSquared",
+                     "planeFallbackEdge", "facingProvenance", "facingEvidence", "scheduleProvenance", "scheduleEvidence"
+                 })
             Assert.False(billboard.TryGetProperty(name, out _), name);
     }
 
     /// <summary>Checks source vector magnitudes and components survive JSON serialization unchanged.</summary>
-    /// <param name="expected">The original source vector.</param><param name="actual">The serialized components.</param>
+    /// <param name="expected">The original source vector.</param>
+    /// <param name="actual">The serialized components.</param>
     private static void AssertVector(Vector3 expected, JsonElement actual)
     {
         Assert.Equal(3, actual.GetArrayLength());

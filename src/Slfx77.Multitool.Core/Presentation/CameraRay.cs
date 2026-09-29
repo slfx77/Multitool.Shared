@@ -3,9 +3,11 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Presentation;
 
 /// <summary>A camera ray with explicit near/far clipping distances measured along its unit direction.</summary>
-/// <remarks>This contains camera geometry, not an inspection result, source identity or visibility policy.
-/// Perspective origins are at the eye; orthographic origins lie on the plane through the eye.
-/// Consumers must restrict hits to the closed interval [MinimumDistance, MaximumDistance].</remarks>
+/// <remarks>
+///     This contains camera geometry, not an inspection result, source identity or visibility policy.
+///     Perspective origins are at the eye; orthographic origins lie on the plane through the eye.
+///     Consumers must restrict hits to the closed interval [MinimumDistance, MaximumDistance].
+/// </remarks>
 public sealed class CameraRay
 {
     /// <summary>Retains the validated ray produced by one camera frame.</summary>
@@ -23,10 +25,13 @@ public sealed class CameraRay
 
     /// <summary>Gets the origin in the camera pose's document coordinates.</summary>
     public Vector3 Origin { get; }
+
     /// <summary>Gets the normalized world-space ray direction.</summary>
     public Vector3 Direction { get; }
+
     /// <summary>Gets the nearest admitted distance along the ray in document units.</summary>
     public double MinimumDistance { get; }
+
     /// <summary>Gets the farthest admitted distance along the ray in document units.</summary>
     public double MaximumDistance { get; }
 }

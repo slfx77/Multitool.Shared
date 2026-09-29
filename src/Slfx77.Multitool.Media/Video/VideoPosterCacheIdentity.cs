@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
+using System.Text;
 using Slfx77.Multitool.Core.Assets;
 using Slfx77.Multitool.Core.Caching;
 
@@ -18,8 +19,10 @@ public static class VideoPosterCacheIdentity
     /// <param name="cancellationToken">Cancels bounded text hashing before the key is returned.</param>
     /// <returns>A canonical key independent of localization, logging and source generations.</returns>
     /// <exception cref="ArgumentException">An identity field or digest length is invalid.</exception>
-    /// <remarks>Legacy references retain their exact serialized identity. Explicit occurrences append a separately
-    /// framed version tag and fixed-size digest; opaque tokens are neither normalized nor treated as paths.</remarks>
+    /// <remarks>
+    ///     Legacy references retain their exact serialized identity. Explicit occurrences append a separately
+    ///     framed version tag and fixed-size digest; opaque tokens are neither normalized nor treated as paths.
+    /// </remarks>
     public static ThumbnailCacheKey Create(AssetReference reference, string originalFileName,
         ReadOnlySpan<byte> contentHash, int width, int height, VideoPosterCachePolicy policy,
         CancellationToken cancellationToken = default)
@@ -31,10 +34,11 @@ public static class VideoPosterCacheIdentity
         ArgumentOutOfRangeException.ThrowIfGreaterThan(width, VideoPoster.MaximumDimension);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(height, VideoPoster.MaximumDimension);
-        if (contentHash.Length != 32) throw new ArgumentException("A poster content hash must contain 32 bytes.", nameof(contentHash));
+        if (contentHash.Length != 32)
+            throw new ArgumentException("A poster content hash must contain 32 bytes.", nameof(contentHash));
         cancellationToken.ThrowIfCancellationRequested();
         using var identity = new MemoryStream(512);
-        using (var writer = new BinaryWriter(identity, System.Text.Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(identity, Encoding.UTF8, true))
         {
             writer.Write(policy.KeySchema);
             writer.Write(HashText(reference.SourceId, cancellationToken));
@@ -52,6 +56,7 @@ public static class VideoPosterCacheIdentity
                 writer.Write(HashText(occurrence, cancellationToken));
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new ThumbnailCacheKey(identity.GetBuffer().AsSpan(0, checked((int)identity.Length)));
     }
@@ -73,6 +78,7 @@ public static class VideoPosterCacheIdentity
             hash.AppendData(buffer[..(count * 2)]);
             offset += count;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return hash.GetHashAndReset();
     }

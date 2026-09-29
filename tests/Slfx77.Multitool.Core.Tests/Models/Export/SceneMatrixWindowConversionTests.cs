@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -43,6 +44,7 @@ public sealed class SceneMatrixWindowConversionTests
             Assert.InRange(Math.Abs(Sample(result, time)[12] - exactTranslation), 0,
                 result.MaximumAbsoluteComponentError + 1e-11);
         }
+
         Assert.Throws<InvalidDataException>(() => SceneMatrixComponentConversion.Lower(track, 1,
             TestContext.Current.CancellationToken));
     }
@@ -56,8 +58,8 @@ public sealed class SceneMatrixWindowConversionTests
         var track = new SceneMatrixTrack(0, source.Times, source.Matrices, source.Interpolation, clock: clock);
         var result = Lower(track, -3, 1);
         var sampler = new SceneMatrixCurve(track);
-        Assert.Equal((double)sampler.Sample(-3).M41, Sample(result, -3)[12]);
-        Assert.NotEqual((double)sampler.Sample(clock.Map(-3)).M41, Sample(result, -3)[12]);
+        Assert.Equal(sampler.Sample(-3).M41, Sample(result, -3)[12]);
+        Assert.NotEqual(sampler.Sample(clock.Map(-3)).M41, Sample(result, -3)[12]);
         Assert.Same(clock, track.Clock);
         Assert.Equal(source.Times, track.Times);
         Assert.Equal(source.Matrices, track.Matrices);
@@ -117,16 +119,20 @@ public sealed class SceneMatrixWindowConversionTests
         var track = Track([0, .001f, .002f], [0, 10, 30], SceneMatrixInterpolation.QuadraticGranny2, .004f);
         var result = Lower(track, 0, .003f);
         Assert.True(result.MaximumAbsoluteComponentError > 0);
-        Assert.InRange(result.MaximumNormalizedComponentError, 0, SceneMatrixComponentConversion.MaximumNormalizedComponentError);
-        Assert.True(result.MaximumNormalizedComponentError < SceneMatrixComponentConversion.MaximumNormalizedComponentError);
+        Assert.InRange(result.MaximumNormalizedComponentError, 0,
+            SceneMatrixComponentConversion.MaximumNormalizedComponentError);
+        Assert.True(result.MaximumNormalizedComponentError <
+                    SceneMatrixComponentConversion.MaximumNormalizedComponentError);
         var magnitude = 1d;
         var derivativeMagnitude = 0d;
         for (var key = 0; key < result.Times.Length; key++)
-            for (var component = 0; component < 16; component++)
-            {
-                magnitude = Math.Max(magnitude, Math.Abs((double)result.Values[key * 48 + 16 + component]));
-                derivativeMagnitude = Math.Max(derivativeMagnitude, Math.Abs((double)result.Values[key * 48 + 32 + component]));
-            }
+        for (var component = 0; component < 16; component++)
+        {
+            magnitude = Math.Max(magnitude, Math.Abs((double)result.Values[key * 48 + 16 + component]));
+            derivativeMagnitude =
+                Math.Max(derivativeMagnitude, Math.Abs((double)result.Values[key * 48 + 32 + component]));
+        }
+
         Assert.Equal(magnitude, result.Magnitude);
         Assert.True(derivativeMagnitude > result.Magnitude * 100);
         Assert.True(double.IsFinite(result.MaximumAbsoluteComponentError / result.Magnitude));
@@ -162,6 +168,7 @@ public sealed class SceneMatrixWindowConversionTests
             Assert.Throws<ArgumentOutOfRangeException>(() => Lower(track, invalid, 1));
             Assert.Throws<ArgumentOutOfRangeException>(() => Lower(track, -1, invalid));
         }
+
         Assert.Throws<ArgumentOutOfRangeException>(() => Lower(track, 2, -2));
         Assert.Throws<OperationCanceledException>(() => SceneMatrixComponentConversion.LowerWindow(null!, -1, 1,
             new CancellationToken(true)));
@@ -177,37 +184,56 @@ public sealed class SceneMatrixWindowConversionTests
         Assert.Throws<NotSupportedException>(() => Lower(track, times[0], times[^1]));
     }
 
-    private static SceneMatrixTrack Track(float[] times, float[] values, SceneMatrixInterpolation policy, float duration = 0) =>
-        new(0, times, values.Select(value => new Matrix4x4(1, value / 8, 0, 0, 0, 2, 0, 0,
+    private static SceneMatrixTrack Track(float[] times, float[] values, SceneMatrixInterpolation policy,
+        float duration = 0)
+    {
+        return new SceneMatrixTrack(0, times, values.Select(value => new Matrix4x4(1, value / 8, 0, 0, 0, 2, 0, 0,
             0, 0, -1, 0, value, -value / 4, value / 2, 1)), policy, duration);
+    }
 
-    private static (float[] Times, float[] Values, SceneInterpolation Interpolation, SceneInterpolation[]? SegmentInterpolations,
+    private static (float[] Times, float[] Values, SceneInterpolation Interpolation, SceneInterpolation[]?
+        SegmentInterpolations,
         double MaximumNormalizedComponentError, double MaximumAbsoluteComponentError, double Magnitude)
-        Lower(SceneMatrixTrack track, float start, float stop) => SceneMatrixComponentConversion.LowerWindow(track, start, stop,
+        Lower(SceneMatrixTrack track, float start, float stop)
+    {
+        return SceneMatrixComponentConversion.LowerWindow(track, start, stop,
             TestContext.Current.CancellationToken);
+    }
 
-    /// <summary>Checks native source policy values while allowing sampler arithmetic excluded from the storage-only certificate.</summary>
+    /// <summary>
+    ///     Checks native source policy values while allowing sampler arithmetic excluded from the storage-only
+    ///     certificate.
+    /// </summary>
     private static void Compare(SceneMatrixTrack track,
         (float[] Times, float[] Values, SceneInterpolation Interpolation, SceneInterpolation[]? SegmentInterpolations,
-            double MaximumNormalizedComponentError, double MaximumAbsoluteComponentError, double Magnitude) result, float[] times)
+            double MaximumNormalizedComponentError, double MaximumAbsoluteComponentError, double Magnitude) result,
+        float[] times)
     {
         var sampler = new SceneMatrixCurve(track, true, TestContext.Current.CancellationToken);
         foreach (var time in times)
         {
             var matrix = sampler.Sample(time);
-            double[] expected = [matrix.M11, matrix.M12, matrix.M13, matrix.M14, matrix.M21, matrix.M22, matrix.M23, matrix.M24,
-                matrix.M31, matrix.M32, matrix.M33, matrix.M34, matrix.M41, matrix.M42, matrix.M43, matrix.M44];
+            double[] expected =
+            [
+                matrix.M11, matrix.M12, matrix.M13, matrix.M14, matrix.M21, matrix.M22, matrix.M23, matrix.M24,
+                matrix.M31, matrix.M32, matrix.M33, matrix.M34, matrix.M41, matrix.M42, matrix.M43, matrix.M44
+            ];
             var actual = Sample(result, time);
             for (var component = 0; component < 16; component++)
-                Assert.InRange(Math.Abs(actual[component] - expected[component]), 0, 1e-5 * Math.Max(1, Math.Abs(expected[component])));
-            Assert.Equal(0, actual[3]); Assert.Equal(0, actual[7]); Assert.Equal(0, actual[11]); Assert.Equal(1, actual[15]);
+                Assert.InRange(Math.Abs(actual[component] - expected[component]), 0,
+                    1e-5 * Math.Max(1, Math.Abs(expected[component])));
+            Assert.Equal(0, actual[3]);
+            Assert.Equal(0, actual[7]);
+            Assert.Equal(0, actual[11]);
+            Assert.Equal(1, actual[15]);
         }
     }
 
     /// <summary>Evaluates scalar output independently while honoring explicit jump-bridge overrides.</summary>
     private static double[] Sample(
         (float[] Times, float[] Values, SceneInterpolation Interpolation, SceneInterpolation[]? SegmentInterpolations,
-            double MaximumNormalizedComponentError, double MaximumAbsoluteComponentError, double Magnitude) curve, float time)
+            double MaximumNormalizedComponentError, double MaximumAbsoluteComponentError, double Magnitude) curve,
+        float time)
     {
         var upper = Array.FindIndex(curve.Times, key => key > time);
         var lower = upper < 0 ? curve.Times.Length - 1 : Math.Max(0, upper - 1);
@@ -215,7 +241,8 @@ public sealed class SceneMatrixWindowConversionTests
         var stride = cubic ? 48 : 16;
         var offset = cubic ? 16 : 0;
         var result = new double[16];
-        for (var component = 0; component < 16; component++) result[component] = curve.Values[lower * stride + offset + component];
+        for (var component = 0; component < 16; component++)
+            result[component] = curve.Values[lower * stride + offset + component];
         if (upper <= 0) return result;
         var policy = curve.SegmentInterpolations?[lower] ?? curve.Interpolation;
         if (policy == SceneInterpolation.Step) return result;
@@ -231,10 +258,12 @@ public sealed class SceneMatrixWindowConversionTests
                 var squared = amount * amount;
                 var cubed = squared * amount;
                 result[component] = (2 * cubed - 3 * squared + 1) * first + (-2 * cubed + 3 * squared) * last +
-                    (cubed - 2 * squared + amount) * width * curve.Values[lower * stride + 32 + component] +
-                    (cubed - squared) * width * curve.Values[upper * stride + component];
+                                    (cubed - 2 * squared + amount) * width *
+                                    curve.Values[lower * stride + 32 + component] +
+                                    (cubed - squared) * width * curve.Values[upper * stride + component];
             }
         }
+
         return result;
     }
 }

@@ -13,12 +13,12 @@ internal sealed class GlbQuantizationFixture
     internal GlbQuantizationFixture()
     {
         Root = JsonNode.Parse("""
-            {"asset":{"version":"2.0"},"extensionsUsed":["KHR_mesh_quantization"],
-             "extensionsRequired":["KHR_mesh_quantization"],"scene":0,"scenes":[{"nodes":[0]}],
-             "nodes":[{"name":"placement","mesh":0}],
-             "meshes":[{"name":"quantized","primitives":[{"attributes":{},"mode":4}]}],
-             "accessors":[],"bufferViews":[],"buffers":[{"byteLength":0}]}
-            """)!.AsObject();
+                              {"asset":{"version":"2.0"},"extensionsUsed":["KHR_mesh_quantization"],
+                               "extensionsRequired":["KHR_mesh_quantization"],"scene":0,"scenes":[{"nodes":[0]}],
+                               "nodes":[{"name":"placement","mesh":0}],
+                               "meshes":[{"name":"quantized","primitives":[{"attributes":{},"mode":4}]}],
+                               "accessors":[],"bufferViews":[],"buffers":[{"byteLength":0}]}
+                              """)!.AsObject();
     }
 
     /// <summary>The independent glTF JSON document, editable before encoding.</summary>
@@ -71,6 +71,7 @@ internal sealed class GlbQuantizationFixture
                 else BinaryPrimitives.WriteUInt32LittleEndian(destination, unchecked((uint)value));
             }
         }
+
         var accessor = new JsonObject
         {
             ["bufferView"] = AddView(bytes, stride), ["componentType"] = componentType,
@@ -86,9 +87,11 @@ internal sealed class GlbQuantizationFixture
                 minimum.Add(JsonValue.Create(samples.Min()));
                 maximum.Add(JsonValue.Create(samples.Max()));
             }
+
             accessor["min"] = minimum;
             accessor["max"] = maximum;
         }
+
         var accessors = Root["accessors"]!.AsArray();
         accessors.Add(accessor);
         return accessors.Count - 1;
@@ -141,7 +144,12 @@ internal sealed class GlbQuantizationFixture
     {
         while ((binary.Count & 3) != 0) binary.Add(0);
         var view = new JsonObject { ["buffer"] = 0, ["byteOffset"] = binary.Count, ["byteLength"] = bytes.Length };
-        if (stride is { } value) { view["byteStride"] = value; view["target"] = 34962; }
+        if (stride is { } value)
+        {
+            view["byteStride"] = value;
+            view["target"] = 34962;
+        }
+
         binary.AddRange(bytes);
         var views = Root["bufferViews"]!.AsArray();
         views.Add(view);

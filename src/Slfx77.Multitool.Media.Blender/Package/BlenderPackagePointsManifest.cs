@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>The mapping from split primitive vertices to the source point domain the script welds n-gons on.</summary>

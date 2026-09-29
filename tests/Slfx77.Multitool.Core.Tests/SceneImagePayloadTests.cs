@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Xunit;
 
@@ -35,7 +36,10 @@ public sealed class SceneImagePayloadTests
         Assert.Equal("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", payload.Sha256);
     }
 
-    /// <summary>A small supplied budget is inclusive, rejects excessive input, and can be raised without allocating its capacity.</summary>
+    /// <summary>
+    ///     A small supplied budget is inclusive, rejects excessive input, and can be raised without allocating its
+    ///     capacity.
+    /// </summary>
     [Fact]
     public void EnforcesTheCallerLimitBeforeOwningContent()
     {

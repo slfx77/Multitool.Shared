@@ -1,19 +1,22 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Borrows encoded bytes at a relative origin and optionally hides one TIFF next-directory pointer.</summary>
-/// <remarks>The caller serializes access, preserves immutable input bytes and restores its cursor after
-/// disposing this view. Masking affects only returned bytes, never the source. All four pointer bytes
-/// become zero in either byte order. The full encoded extent remains addressable for selected-page strips.</remarks>
+/// <remarks>
+///     The caller serializes access, preserves immutable input bytes and restores its cursor after
+///     disposing this view. Masking affects only returned bytes, never the source. All four pointer bytes
+///     become zero in either byte order. The full encoded extent remains addressable for selected-page strips.
+/// </remarks>
 internal sealed class ImageFramePrefixStream : Stream
 {
+    private readonly CancellationToken _cancellation;
     private readonly Stream _input;
-    private readonly long _origin;
     private readonly long _length;
     private readonly long? _mask;
-    private readonly CancellationToken _cancellation;
-    private long _position;
+    private readonly long _origin;
     private bool _disposed;
+    private long _position;
 
     /// <summary>Validates and positions one borrowed view without reading, copying or acquiring input ownership.</summary>
     /// <param name="input">The readable, seekable immutable encoded input.</param>
@@ -27,7 +30,8 @@ internal sealed class ImageFramePrefixStream : Stream
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
-        if (!input.CanRead || !input.CanSeek) throw new NotSupportedException("Image frames require a readable, seekable input.");
+        if (!input.CanRead || !input.CanSeek)
+            throw new NotSupportedException("Image frames require a readable, seekable input.");
         if (origin < 0 || origin > input.Length) throw new ArgumentOutOfRangeException(nameof(origin));
         var length = input.Length - origin;
         if (tiffNextPointerOffset is { } pointer && (pointer < 0 || length < 4 || pointer > length - 4))
@@ -43,16 +47,31 @@ internal sealed class ImageFramePrefixStream : Stream
 
     /// <summary>Whether the borrowed view still admits reads.</summary>
     public override bool CanRead => !_disposed;
+
     /// <summary>Whether the relative encoded cursor remains available.</summary>
     public override bool CanSeek => !_disposed;
+
     /// <summary>The view never exposes writes.</summary>
     public override bool CanWrite => false;
+
     /// <summary>The captured encoded extent after the borrowed origin.</summary>
-    public override long Length { get { ThrowIfDisposed(); return _length; } }
+    public override long Length
+    {
+        get
+        {
+            ThrowIfDisposed();
+            return _length;
+        }
+    }
+
     /// <summary>The decoder cursor relative to the encoded origin; setters cannot escape the captured extent.</summary>
     public override long Position
     {
-        get { ThrowIfDisposed(); return _position; }
+        get
+        {
+            ThrowIfDisposed();
+            return _position;
+        }
         set
         {
             ThrowIfDisposed();
@@ -63,7 +82,8 @@ internal sealed class ImageFramePrefixStream : Stream
     }
 
     /// <summary>Reads bytes without allowing the decoder to access bytes before the encoded origin.</summary>
-    /// <param name="buffer">The destination receiving masked bytes.</param><returns>The number of bytes read, or zero at EOF.</returns>
+    /// <param name="buffer">The destination receiving masked bytes.</param>
+    /// <returns>The number of bytes read, or zero at EOF.</returns>
     public override int Read(Span<byte> buffer)
     {
         ThrowIfDisposed();
@@ -100,8 +120,10 @@ internal sealed class ImageFramePrefixStream : Stream
         ThrowIfDisposed();
         _cancellation.ThrowIfCancellationRequested();
         cancellationToken.ThrowIfCancellationRequested();
-        using var linked = _cancellation.CanBeCanceled && cancellationToken.CanBeCanceled && _cancellation != cancellationToken
-            ? CancellationTokenSource.CreateLinkedTokenSource(_cancellation, cancellationToken) : null;
+        using var linked = _cancellation.CanBeCanceled && cancellationToken.CanBeCanceled &&
+                           _cancellation != cancellationToken
+            ? CancellationTokenSource.CreateLinkedTokenSource(_cancellation, cancellationToken)
+            : null;
         var token = linked?.Token ?? (_cancellation.CanBeCanceled ? _cancellation : cancellationToken);
         var count = (int)Math.Min(buffer.Length, _length - _position);
         _input.Position = checked(_origin + _position);
@@ -120,7 +142,8 @@ internal sealed class ImageFramePrefixStream : Stream
     }
 
     /// <summary>Seeks within the encoded extent using relative begin/current/end coordinates.</summary>
-    /// <param name="offset">The signed displacement.</param><param name="origin">The relative reference point.</param>
+    /// <param name="offset">The signed displacement.</param>
+    /// <param name="origin">The relative reference point.</param>
     /// <returns>The new relative position.</returns>
     public override long Seek(long offset, SeekOrigin origin)
     {
@@ -148,13 +171,29 @@ internal sealed class ImageFramePrefixStream : Stream
     }
 
     /// <summary>Rejects use after the view retires without consulting the still-borrowed source.</summary>
-    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
+    private void ThrowIfDisposed()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+    }
+
     /// <summary>The read-only view has nothing to flush.</summary>
-    public override void Flush() => ThrowIfDisposed();
+    public override void Flush()
+    {
+        ThrowIfDisposed();
+    }
+
     /// <summary>Rejects source mutation through a decoding view.</summary>
-    public override void SetLength(long value) => throw new NotSupportedException("The image frame view is read-only.");
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException("The image frame view is read-only.");
+    }
+
     /// <summary>Rejects source mutation through a decoding view.</summary>
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException("The image frame view is read-only.");
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException("The image frame view is read-only.");
+    }
+
     /// <summary>Retires only this view, leaving the caller's original stream open and its cursor observable.</summary>
     protected override void Dispose(bool disposing)
     {

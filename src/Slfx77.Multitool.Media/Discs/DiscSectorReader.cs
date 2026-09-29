@@ -8,10 +8,13 @@ internal sealed class DiscSectorReader
 {
     /// <summary>The number of filesystem bytes carried by either supported sector layout.</summary>
     private const int UserDataSize = 2048;
+
     /// <summary>The physical size of a raw CD sector, including its header and correction bytes.</summary>
     private const int RawSectorSize = 2352;
+
     /// <summary>The borrowed handle used for cursor-independent reads.</summary>
     private readonly SafeFileHandle _handle;
+
     /// <summary>The detected physical sector size.</summary>
     private readonly int _sectorSize;
 

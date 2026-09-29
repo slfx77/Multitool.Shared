@@ -13,7 +13,9 @@ public sealed class AudioWaveformGeneratorTests
     {
         var source = new SyntheticWaveformSource(long.MaxValue, (_, channel) => channel == 0 ? 0.8f : -0.8f,
             channels: 2);
-        await using (var iterator = Generate(source, new AudioWaveformOptions(64, 128), cancellationToken: TestContext.Current.CancellationToken).GetAsyncEnumerator(TestContext.Current.CancellationToken))
+        await using (var iterator =
+                     Generate(source, new AudioWaveformOptions(64, 128), TestContext.Current.CancellationToken)
+                         .GetAsyncEnumerator(TestContext.Current.CancellationToken))
         {
             Assert.True(await iterator.MoveNextAsync());
             var first = iterator.Current;
@@ -25,6 +27,7 @@ public sealed class AudioWaveformGeneratorTests
             Assert.Equal(256, source.MaximumBufferSamples);
             Assert.Equal(new AudioWaveformPeak(-0.8f, -0.8f), first.GetPeak(0, 1));
         }
+
         Assert.Equal(1, source.ReadCalls);
         Assert.Equal(1, source.DisposeCalls);
     }
@@ -38,13 +41,15 @@ public sealed class AudioWaveformGeneratorTests
             channel == 0 && frame == 12345 ? 1f : channel == 1 && frame == 987654 ? -1f : 0f, channels: 2);
         AudioWaveformEnvelope? final = null;
         var publications = 0;
-        await foreach (var snapshot in Generate(source, new AudioWaveformOptions(64, 257), cancellationToken: TestContext.Current.CancellationToken))
+        await foreach (var snapshot in Generate(source, new AudioWaveformOptions(64, 257),
+                           TestContext.Current.CancellationToken))
         {
             Assert.InRange(snapshot.BinCount, 1, 64);
             Assert.True(snapshot.ProcessedFrames <= frames);
             publications++;
             final = snapshot;
         }
+
         Assert.NotNull(final);
         Assert.True(final.IsFinal);
         Assert.Equal(frames, final.TotalFrames);
@@ -84,6 +89,7 @@ public sealed class AudioWaveformGeneratorTests
             Assert.Equal(0, snapshot.TotalFrames);
             Assert.Equal(0, snapshot.BinCount);
         }
+
         Assert.Equal(1, count);
         Assert.Equal(1, source.DisposeCalls);
     }
@@ -99,7 +105,9 @@ public sealed class AudioWaveformGeneratorTests
                            {
                                opened = true;
                                return ValueTask.FromResult<IAudioSource>(new SyntheticWaveformSource(1, (_, _) => 0));
-                           }, cancellationToken: new CancellationToken(true))) { }
+                           }, cancellationToken: new CancellationToken(true)))
+            {
+            }
         });
         Assert.False(opened);
     }
@@ -110,7 +118,8 @@ public sealed class AudioWaveformGeneratorTests
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var source = new SyntheticWaveformSource(1000, (_, _) => 0) { BlockOnRead = 2 };
-        await using var iterator = Generate(source, new AudioWaveformOptions(64, 16), cancellation.Token).GetAsyncEnumerator(TestContext.Current.CancellationToken);
+        await using var iterator = Generate(source, new AudioWaveformOptions(64, 16), cancellation.Token)
+            .GetAsyncEnumerator(TestContext.Current.CancellationToken);
         Assert.True(await iterator.MoveNextAsync());
         var next = iterator.MoveNextAsync().AsTask();
         await source.ReadBlocked.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
@@ -150,7 +159,8 @@ public sealed class AudioWaveformGeneratorTests
     public async Task InvalidMetadataDisposesWithoutReading()
     {
         var source = new SyntheticWaveformSource(1, (_, _) => 0, channels: 33);
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => Drain(source, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            Drain(source, TestContext.Current.CancellationToken));
         Assert.Equal(0, source.ReadCalls);
         Assert.Equal(1, source.DisposeCalls);
     }
@@ -160,7 +170,8 @@ public sealed class AudioWaveformGeneratorTests
     public async Task DecoderChunkingDoesNotChangeTheEnvelope()
     {
         var first = new SyntheticWaveformSource(1999, (frame, _) => (frame % 37 - 18) / 18f);
-        var second = new SyntheticWaveformSource(1999, (frame, _) => (frame % 37 - 18) / 18f) { MaximumFramesPerRead = 3 };
+        var second = new SyntheticWaveformSource(1999, (frame, _) => (frame % 37 - 18) / 18f)
+            { MaximumFramesPerRead = 3 };
         var a = await Drain(first, TestContext.Current.CancellationToken);
         var b = await Drain(second, TestContext.Current.CancellationToken);
         Assert.Equal(a.FramesPerBin, b.FramesPerBin);
@@ -170,9 +181,11 @@ public sealed class AudioWaveformGeneratorTests
 
     /// <summary>Provides the fixture as an independently owned normalized source using the test's cancellation by default.</summary>
     private static IAsyncEnumerable<AudioWaveformEnvelope> Generate(SyntheticWaveformSource source,
-        AudioWaveformOptions? options = null, CancellationToken cancellationToken = default) =>
-        AudioWaveformGenerator.GenerateAsync(_ => ValueTask.FromResult<IAudioSource>(source), options,
+        AudioWaveformOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        return AudioWaveformGenerator.GenerateAsync(_ => ValueTask.FromResult<IAudioSource>(source), options,
             cancellationToken == default ? TestContext.Current.CancellationToken : cancellationToken);
+    }
 
     /// <summary>Retains only the final observation while the generator drains a finite fixture.</summary>
     private static async Task<AudioWaveformEnvelope> Drain(SyntheticWaveformSource source,

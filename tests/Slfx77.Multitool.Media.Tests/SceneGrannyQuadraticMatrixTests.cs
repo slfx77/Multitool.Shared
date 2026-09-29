@@ -67,8 +67,9 @@ public sealed class SceneGrannyQuadraticMatrixTests
     {
         var source = new SceneMatrixTrack(0, [0, 1, 2], [Matrix(0), Matrix(1), Matrix(2)],
             SceneMatrixInterpolation.QuadraticGranny2, 4);
-        var fallback = new SceneMatrixTrack(0, source.Times, source.Matrices, SceneMatrixInterpolation.QuadraticGranny2);
-        var actual = Import(Encode(Document(source, playbackDuration: 9))).Animations[0];
+        var fallback =
+            new SceneMatrixTrack(0, source.Times, source.Matrices, SceneMatrixInterpolation.QuadraticGranny2);
+        var actual = Import(Encode(Document(source, 9))).Animations[0];
         Assert.Equal(9f, actual.DurationSeconds);
         Assert.Equal(4f, actual.MatrixTracks[0].CurveDurationSeconds);
         var expected = new SceneMatrixCurve(source).Sample(1.5f);
@@ -104,13 +105,17 @@ public sealed class SceneGrannyQuadraticMatrixTests
             SceneMatrixInterpolation.QuadraticGranny2, 4);
         var second = new SceneMatrixTrack(0, first.Times, first.Matrices, SceneMatrixInterpolation.QuadraticGranny2, 7);
         var scene = new ModelDocument("fixture", "source", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
-             new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))], [GlbImportFixture.Mesh()],
-            materials: [new SceneMaterial("surface", Vector4.One)], animations:
-            [new SceneAnimation("same", [], "{\"sourceClip\":0}", matrixTracks: [first], durationSeconds: .75f),
-             new SceneAnimation("same", [], "{\"sourceClip\":1}", transformTracks:
-                 [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 2, 0, 0])],
-                 matrixTracks: [second], durationSeconds: 9)]);
+            [
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))
+            ], [GlbImportFixture.Mesh()],
+            [new SceneMaterial("surface", Vector4.One)], animations:
+            [
+                new SceneAnimation("same", [], "{\"sourceClip\":0}", matrixTracks: [first], durationSeconds: .75f),
+                new SceneAnimation("same", [], "{\"sourceClip\":1}",
+                    [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 2, 0, 0])],
+                    [second], 9)
+            ]);
         var bytes = Encode(scene);
         var graph = ModelRoot.ParseGLB(bytes);
         var clips = graph.Extras![Protocol]!["clips"]!.AsArray();
@@ -193,13 +198,18 @@ public sealed class SceneGrannyQuadraticMatrixTests
         canceled.Cancel();
         Assert.Throws<OperationCanceledException>(() => SceneGltfBuilder.Build(document,
             GltfExportIntent.Viewer, canceled.Token));
-        Assert.Throws<OperationCanceledException>(() => SceneGlbImporter.Read(bytes, "source", cancellationToken: canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            SceneGlbImporter.Read(bytes, "source", cancellationToken: canceled.Token));
     }
 
     /// <summary>Creates independently editable protocol metadata while leaving valid binary accessors untouched.</summary>
-    private static byte[] EditTrack(Action<JsonObject> edit) => GlbImportFixture.Edit(Encode(Document(
-        new SceneMatrixTrack(0, [0, 1, 2], [Matrix(0), Matrix(1), Matrix(2)], SceneMatrixInterpolation.QuadraticGranny2, 4))),
-        root => edit(root["extras"]![Protocol]!["clips"]![0]!["tracks"]![0]!.AsObject()));
+    private static byte[] EditTrack(Action<JsonObject> edit)
+    {
+        return GlbImportFixture.Edit(Encode(Document(
+                new SceneMatrixTrack(0, [0, 1, 2], [Matrix(0), Matrix(1), Matrix(2)],
+                    SceneMatrixInterpolation.QuadraticGranny2, 4))),
+            root => edit(root["extras"]![Protocol]!["clips"]![0]!["tracks"]![0]!.AsObject()));
+    }
 
     /// <summary>Compares original controls and sampled results without treating stored controls as interpolated keys.</summary>
     private static void AssertTrack(SceneMatrixTrack expected, SceneMatrixTrack actual)
@@ -215,20 +225,37 @@ public sealed class SceneGrannyQuadraticMatrixTests
     }
 
     /// <summary>Uses an explicit matrix-capable intent and the maintained binary writer.</summary>
-    private static byte[] Encode(ModelDocument source, GltfExportIntent intent = GltfExportIntent.Viewer) => GltfExporter.Encode(
-        SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken);
+    private static byte[] Encode(ModelDocument source, GltfExportIntent intent = GltfExportIntent.Viewer)
+    {
+        return GltfExporter.Encode(
+            SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken),
+            TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Reads actual GLB bytes into owned scene data with an independent caller identity.</summary>
-    private static ModelDocument Import(byte[] bytes) => SceneGlbImporter.Read(bytes, "source", "source-identity",
-        cancellationToken: TestContext.Current.CancellationToken);
+    private static ModelDocument Import(byte[] bytes)
+    {
+        return SceneGlbImporter.Read(bytes, "source", "source-identity",
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Supplies one visible triangle whose playback duration deliberately differs from its matrix knots.</summary>
-    private static ModelDocument Document(SceneMatrixTrack track, float playbackDuration = .75f) => new("fixture", "source",
-        [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
-        [GlbImportFixture.Mesh()], materials: [new SceneMaterial("surface", Vector4.One)],
-        animations: [new SceneAnimation("same", [], "{\"sourceClip\":17}", matrixTracks: [track], durationSeconds: playbackDuration)]);
+    private static ModelDocument Document(SceneMatrixTrack track, float playbackDuration = .75f)
+    {
+        return new ModelDocument("fixture", "source",
+            [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
+            [GlbImportFixture.Mesh()], [new SceneMaterial("surface", Vector4.One)],
+            animations:
+            [
+                new SceneAnimation("same", [], "{\"sourceClip\":17}", matrixTracks: [track],
+                    durationSeconds: playbackDuration)
+            ]);
+    }
 
     /// <summary>Preserves all affine components, including shear, translation, reflection and a singular control.</summary>
-    private static Matrix4x4 Matrix(int control) => new(1 - control, control * 8, .25f, 0,
-        .5f, 1, .75f, 0, 1.25f, 1.5f, -1, 0, control * 2, -control, 3, 1);
+    private static Matrix4x4 Matrix(int control)
+    {
+        return new Matrix4x4(1 - control, control * 8, .25f, 0,
+            .5f, 1, .75f, 0, 1.25f, 1.5f, -1, 0, control * 2, -control, 3, 1);
+    }
 }

@@ -2,8 +2,8 @@ using System.Numerics;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
 using Slfx77.Multitool.Core.Models;
-using Slfx77.Multitool.Media.Models.Import;
 using Slfx77.Multitool.Media.Images;
+using Slfx77.Multitool.Media.Models.Import;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests;
@@ -128,7 +128,7 @@ public sealed class SceneSamplerRoundTripTests
     public void UnknownMinificationIsInvalidData(int encoded)
     {
         var input = GlbImportFixture.Edit(GlbImportFixture.Encode(Document(new SceneSampler(
-            SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, SceneTextureFilter.Linear))),
+                SceneTextureWrap.Repeat, SceneTextureWrap.Repeat, SceneTextureFilter.Linear))),
             root => root["samplers"]![0]!["minFilter"] = encoded);
         Assert.Throws<InvalidDataException>(() => Read(input));
     }
@@ -142,33 +142,40 @@ public sealed class SceneSamplerRoundTripTests
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         ];
-        var primitives = samplers.Select((_, index) => new ScenePrimitive("surface", vertices, [0, 1, 2], materialIndex: index));
-        var materials = samplers.Select((_, index) => new SceneMaterial("surface", Vector4.One, new SceneTextureBinding(0, index)));
+        var primitives = samplers.Select((_, index) => new ScenePrimitive("surface", vertices, [0, 1, 2], index));
+        var materials = samplers.Select((_, index) =>
+            new SceneMaterial("surface", Vector4.One, new SceneTextureBinding(0, index)));
         var image = new SceneImage("pixel", PngExporter.WritePngToMemory(1, 1, [255, 255, 255, 255]));
-        return new ModelDocument("fixture", "samplers", [new("scene", [0])],
-            [new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0)], [new("mesh", primitives)],
-            materials: materials, images: [image], samplers: samplers);
+        return new ModelDocument("fixture", "samplers", [new SceneDefinition("scene", [0])],
+            [new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", primitives)],
+            materials, [image], samplers);
     }
 
     /// <summary>Imports the encoded fixture with the current test cancellation scope.</summary>
     private static ModelDocument Read(byte[] bytes)
-        => SceneGlbImporter.Read(bytes, "samplers", cancellationToken: TestContext.Current.CancellationToken);
+    {
+        return SceneGlbImporter.Read(bytes, "samplers", cancellationToken: TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Resolves a material's exact indexed sampler rather than assuming import retained its numeric index.</summary>
     private static SceneSampler MaterialSampler(ModelDocument document, int materialIndex)
-        => document.Samplers[Assert.IsType<SceneTextureBinding>(document.Materials[materialIndex].Texture).SamplerIndex];
+    {
+        return document.Samplers[
+            Assert.IsType<SceneTextureBinding>(document.Materials[materialIndex].Texture).SamplerIndex];
+    }
 
     /// <summary>Reads JSON from actual GLB framing without changing its binary storage.</summary>
     private static JsonObject ReadJson(byte[] bytes)
     {
-        using var stream = new MemoryStream(bytes, writable: false);
+        using var stream = new MemoryStream(bytes, false);
         return JsonNode.Parse(ReadContext.ReadJson(stream))!.AsObject();
     }
 
     /// <summary>Follows output texture references, allowing glTF's implicit default sampler.</summary>
     private static JsonObject? MaterialSamplerJson(JsonObject root, int materialIndex)
     {
-        var textureIndex = root["materials"]![materialIndex]!["pbrMetallicRoughness"]!["baseColorTexture"]!["index"]!.GetValue<int>();
+        var textureIndex = root["materials"]![materialIndex]!["pbrMetallicRoughness"]!["baseColorTexture"]!["index"]!
+            .GetValue<int>();
         var samplerIndex = root["textures"]![textureIndex]!["sampler"]?.GetValue<int>();
         return samplerIndex is { } index ? root["samplers"]![index]!.AsObject() : null;
     }

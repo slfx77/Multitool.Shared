@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: 0BSD
+
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
@@ -21,7 +23,7 @@ internal static class ModelGltfRecoveryDiagnostics
     {
         token.ThrowIfCancellationRequested();
         const string prefix = "Uses reader-produced recovery pixels without an established source-equivalence bound. " +
-            "Numeric and Boolean diagnostics are provenance only: ";
+                              "Numeric and Boolean diagnostics are provenance only: ";
         if (derivation.DetailsJson is null) return prefix + "not supplied.";
         using var json = JsonDocument.Parse(derivation.DetailsJson);
         var result = new StringBuilder(prefix);
@@ -38,7 +40,8 @@ internal static class ModelGltfRecoveryDiagnostics
     /// <param name="result">The bounded report under construction.</param>
     /// <param name="count">The number of numeric and Boolean leaves already retained.</param>
     /// <param name="token">Cancels each property, element and scalar visit.</param>
-    private static void Append(JsonElement value, string path, StringBuilder result, ref int count, CancellationToken token)
+    private static void Append(JsonElement value, string path, StringBuilder result, ref int count,
+        CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (path.Length > MaximumCharacters)
@@ -53,15 +56,17 @@ internal static class ModelGltfRecoveryDiagnostics
             case JsonValueKind.Array:
                 var index = 0;
                 foreach (var element in value.EnumerateArray())
-                    Append(element, path + "/" + (index++).ToString(System.Globalization.CultureInfo.InvariantCulture), result, ref count, token);
+                    Append(element, path + "/" + (index++).ToString(CultureInfo.InvariantCulture), result, ref count,
+                        token);
                 break;
             case JsonValueKind.Number:
             case JsonValueKind.True:
             case JsonValueKind.False:
-                var name = "\"" + JsonEncodedText.Encode(path).ToString() + "\"";
+                var name = "\"" + JsonEncodedText.Encode(path) + "\"";
                 var scalar = value.GetRawText();
                 if (count == MaximumCounters || result.Length + name.Length + scalar.Length + 3 > MaximumCharacters)
-                    throw new NotSupportedException("Recovery diagnostics exceed the bounded GLB report capacity; no counters were truncated.");
+                    throw new NotSupportedException(
+                        "Recovery diagnostics exceed the bounded GLB report capacity; no counters were truncated.");
                 if (count++ != 0) result.Append("; ");
                 result.Append(name).Append('=').Append(scalar);
                 break;

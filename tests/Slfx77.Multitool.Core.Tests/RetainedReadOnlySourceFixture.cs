@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.IO;
 
 namespace Slfx77.Multitool.Core.Tests;
@@ -35,24 +36,6 @@ internal sealed class RetainedReadOnlySourceFixture : IDisposable
     /// <summary>Gets the expected original contents, which remain unchanged while sources borrow them.</summary>
     internal byte[] Bytes { get; }
 
-    /// <summary>Opens an independently owned source over the fixture's selected backing storage.</summary>
-    /// <returns>The retained source, which the test must dispose before disposing this fixture.</returns>
-    internal RetainedReadOnlySource OpenSource() => _path is null
-        ? new RetainedReadOnlySource(Bytes)
-        : RetainedReadOnlySource.OpenFile(_path);
-
-    /// <summary>Replaces the directory entry while existing retained handles still identify the original bytes.</summary>
-    /// <param name="replacement">The new pathname contents.</param>
-    internal void ReplacePath(byte[] replacement)
-    {
-        using (var file = new FileStream(_replacementPath!, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-        {
-            file.Write(replacement);
-        }
-        // Use the existing exporter's replacement path, which supports readers sharing delete access on Windows.
-        File.Replace(_replacementPath!, _path!, destinationBackupFileName: null);
-    }
-
     /// <summary>Removes only this fixture's exact files and its empty private directory.</summary>
     public void Dispose()
     {
@@ -69,8 +52,30 @@ internal sealed class RetainedReadOnlySourceFixture : IDisposable
             }
             finally
             {
-                Directory.Delete(_directory, recursive: false);
+                Directory.Delete(_directory, false);
             }
         }
+    }
+
+    /// <summary>Opens an independently owned source over the fixture's selected backing storage.</summary>
+    /// <returns>The retained source, which the test must dispose before disposing this fixture.</returns>
+    internal RetainedReadOnlySource OpenSource()
+    {
+        return _path is null
+            ? new RetainedReadOnlySource(Bytes)
+            : RetainedReadOnlySource.OpenFile(_path);
+    }
+
+    /// <summary>Replaces the directory entry while existing retained handles still identify the original bytes.</summary>
+    /// <param name="replacement">The new pathname contents.</param>
+    internal void ReplacePath(byte[] replacement)
+    {
+        using (var file = new FileStream(_replacementPath!, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+        {
+            file.Write(replacement);
+        }
+
+        // Use the existing exporter's replacement path, which supports readers sharing delete access on Windows.
+        File.Replace(_replacementPath!, _path!, null);
     }
 }

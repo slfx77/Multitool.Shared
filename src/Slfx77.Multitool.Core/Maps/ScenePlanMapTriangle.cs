@@ -6,18 +6,18 @@ namespace Slfx77.Multitool.Core.Maps;
 internal sealed class ScenePlanMapTriangle
 {
     private readonly Vector3 _a;
+    private readonly double _area;
     private readonly Vector3 _b;
-    private readonly Vector3 _c;
-    private readonly MapPoint _origin;
     private readonly double _bx;
     private readonly double _by;
+    private readonly Vector3 _c;
     private readonly double _cx;
     private readonly double _cy;
-    private readonly double _scale;
-    private readonly double _area;
     private readonly double _depthA;
     private readonly double _depthB;
     private readonly double _depthC;
+    private readonly MapPoint _origin;
+    private readonly double _scale;
 
     /// <summary>Copies one evaluated triangle, projects its footprint, and marks numerically collapsed areas as bounds.</summary>
     internal ScenePlanMapTriangle(int occurrence, int primitive, int triangle, Vector3 a, Vector3 b, Vector3 c,
@@ -46,6 +46,7 @@ internal sealed class ScenePlanMapTriangle
             _cy = (pc.Y - pa.Y) / _scale;
             _area = _bx * _cy - _by * _cx;
         }
+
         IsBoundsFallback = Math.Abs(_area) <= 1e-12;
         var extent = new ScenePlanMapBounds();
         extent.Add(pa);
@@ -53,22 +54,28 @@ internal sealed class ScenePlanMapTriangle
         extent.Add(pc);
         Bounds = extent.GetBounds()!.Value;
         Shape = IsBoundsFallback
-            ? new MapShape(MapShapeKind.Rectangle, [new(Bounds.X, Bounds.Y), new(Bounds.Right, Bounds.Bottom)],
+            ? new MapShape(MapShapeKind.Rectangle,
+                [new MapPoint(Bounds.X, Bounds.Y), new MapPoint(Bounds.Right, Bounds.Bottom)],
                 new Vector4(.85f, .6f, .25f, 1), strokeWidth: 1)
             : new MapShape(MapShapeKind.Polygon, [pa, pb, pc], new Vector4(.56f, .68f, .74f, .9f),
-                new Vector4(.15f, .32f, .38f, .22f), strokeWidth: .5f);
+                new Vector4(.15f, .32f, .38f, .22f), .5f);
     }
 
     /// <summary>Gets the unchanged node-placement ordinal from the 3D inspection domain.</summary>
     internal int OccurrenceIndex { get; }
+
     /// <summary>Gets the original primitive index within the placed mesh.</summary>
     internal int PrimitiveIndex { get; }
+
     /// <summary>Gets the original triangle ordinal within its primitive.</summary>
     internal int TriangleIndex { get; }
+
     /// <summary>Gets whether the projected area requires a labeled numerical bounds fallback.</summary>
     internal bool IsBoundsFallback { get; }
+
     /// <summary>Gets positive projected bounds, including numerical padding for collapsed axes.</summary>
     internal MapRectangle Bounds { get; }
+
     /// <summary>Gets the immutable footprint shared with the document's vector layer.</summary>
     internal MapShape Shape { get; }
 
@@ -86,6 +93,7 @@ internal sealed class ScenePlanMapTriangle
             depth = Math.Max(_depthA, Math.Max(_depthB, _depthC));
             return true;
         }
+
         if (!Bounds.Contains(point)) return false;
         var px = (point.X - _origin.X) / _scale;
         var py = (point.Y - _origin.Y) / _scale;
@@ -107,6 +115,8 @@ internal sealed class ScenePlanMapTriangle
     }
 
     /// <summary>Measures signed world depth along cross(vertical, horizontal), retaining double precision.</summary>
-    private static double Depth(Vector3 point, (double X, double Y, double Z) normal) =>
-        point.X * normal.X + point.Y * normal.Y + point.Z * normal.Z;
+    private static double Depth(Vector3 point, (double X, double Y, double Z) normal)
+    {
+        return point.X * normal.X + point.Y * normal.Y + point.Z * normal.Z;
+    }
 }

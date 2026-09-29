@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json.Serialization;
 
 namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>The versioned <c>manifest.json</c>: the document graph, streams, images and explicit writer projections.</summary>
-/// <param name="PackageVersion">The required schema and construction revision; versions five through eleven name their evaluation layout separately.</param>
+/// <param name="PackageVersion">
+///     The required schema and construction revision; versions five through eleven name their
+///     evaluation layout separately.
+/// </param>
 /// <param name="Name">The document label.</param>
 /// <param name="SourceFormat">The adapter's source-family identifier, stored as <c>mt_source_format</c>.</param>
 /// <param name="SourceIdentity">The adapter's exact source identity, or null; never an inferred file name.</param>
@@ -26,27 +30,36 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="Fidelity">The feature report rows in writer order.</param>
 /// <param name="Extras">The document's object-shaped extras JSON verbatim, or null.</param>
 /// <param name="Animations">Complete admitted native numeric clips; null for historical static packages.</param>
-/// <remarks>The manifest carries no timestamps, machine identifiers or absolute paths. Every matrix is sixteen row-major
-/// values of a row-vector matrix (v' = v × M; translation in elements 12–14); a column-vector consumer transposes it.
-/// Every enum-valued field is the shared contract's member name.</remarks>
-public sealed record BlenderPackageManifest(int PackageVersion, string Name, string SourceFormat, string? SourceIdentity,
-    BlenderPackageUnitsManifest Units, BlenderPackageBasisManifest Basis, BlenderPackageRootManifest Root,
-    BlenderPackageLayerSelectionManifest LayerSelection, int DefaultScene, IReadOnlyList<BlenderPackageSceneManifest> Scenes,
-    IReadOnlyList<BlenderPackageNodeManifest> Nodes, IReadOnlyList<BlenderPackageMeshManifest> Meshes,
-    IReadOnlyList<BlenderPackageMaterialManifest> Materials, IReadOnlyList<BlenderPackageImageManifest> Images,
-    IReadOnlyList<BlenderPackageSamplerManifest> Samplers, IReadOnlyList<BlenderPackageSkinManifest> Skins,
-    IReadOnlyList<BlenderPackageLayerSetManifest> LayerSets, IReadOnlyList<BlenderPackageNativeStateManifest> NativeStates,
-    int AnimationCount, IReadOnlyList<BlenderPackageFidelityManifest> Fidelity,
-    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Extras,
+/// <remarks>
+///     The manifest carries no timestamps, machine identifiers or absolute paths. Every matrix is sixteen row-major
+///     values of a row-vector matrix (v' = v × M; translation in elements 12–14); a column-vector consumer transposes it.
+///     Every enum-valued field is the shared contract's member name.
+/// </remarks>
+public sealed record BlenderPackageManifest(
+    int PackageVersion,
+    string Name,
+    string SourceFormat,
+    string? SourceIdentity,
+    BlenderPackageUnitsManifest Units,
+    BlenderPackageBasisManifest Basis,
+    BlenderPackageRootManifest Root,
+    BlenderPackageLayerSelectionManifest LayerSelection,
+    int DefaultScene,
+    IReadOnlyList<BlenderPackageSceneManifest> Scenes,
+    IReadOnlyList<BlenderPackageNodeManifest> Nodes,
+    IReadOnlyList<BlenderPackageMeshManifest> Meshes,
+    IReadOnlyList<BlenderPackageMaterialManifest> Materials,
+    IReadOnlyList<BlenderPackageImageManifest> Images,
+    IReadOnlyList<BlenderPackageSamplerManifest> Samplers,
+    IReadOnlyList<BlenderPackageSkinManifest> Skins,
+    IReadOnlyList<BlenderPackageLayerSetManifest> LayerSets,
+    IReadOnlyList<BlenderPackageNativeStateManifest> NativeStates,
+    int AnimationCount,
+    IReadOnlyList<BlenderPackageFidelityManifest> Fidelity,
+    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))]
+    string? Extras,
     IReadOnlyList<BlenderPackageAnimationManifest>? Animations = null)
 {
-    /// <summary>Optional source reflection-culling declaration; actual lowering is classified separately by fidelity rows.</summary>
-    public BlenderPackageReflectedFacesManifest? ReflectedFaces { get; init; }
-    /// <summary>Ordered authored camera declarations; absent in historical packages without cameras.</summary>
-    public IReadOnlyList<BlenderPackageCameraManifest>? Cameras { get; init; }
-    /// <summary>Required in versions five through eleven: the static (2), projected-bind (3) or numeric-animation (4) evaluation layout.</summary>
-    public int? EvaluationVersion { get; init; }
-
     /// <summary>The baseline package revision used when no evaluated bind projection is required.</summary>
     public const int CurrentPackageVersion = 2;
 
@@ -55,19 +68,43 @@ public sealed record BlenderPackageManifest(int PackageVersion, string Name, str
 
     /// <summary>Requires source-indexed native numeric animation support; older static importers reject it.</summary>
     public const int AnimationPackageVersion = 4;
+
     /// <summary>Requires retained extended facing/culling declarations and their explicit fidelity admission.</summary>
     public const int FacingDeclarationPackageVersion = 5;
+
     /// <summary>Requires stock-constraint lowering of supported typed facing; earlier declaration-only importers reject it.</summary>
     public const int TypedFacingPackageVersion = 6;
+
     /// <summary>Requires per-instance reflection-culling lowering rather than declaration-only reflection metadata.</summary>
     public const int ReflectedFacesPackageVersion = 7;
-    /// <summary>Requires palette native-state target metadata on the scene while retaining existing evaluation and facing construction.</summary>
+
+    /// <summary>
+    ///     Requires palette native-state target metadata on the scene while retaining existing evaluation and facing
+    ///     construction.
+    /// </summary>
     public const int PaletteNativeStatePackageVersion = 8;
+
     /// <summary>Requires authored hidden rest visibility, inherited by geometry without hiding transform controllers.</summary>
     public const int NodeVisibilityPackageVersion = 9;
+
     /// <summary>Requires authored camera declarations, node attachments and qualified native lens construction.</summary>
     public const int CameraPackageVersion = 10;
 
-    /// <summary>Requires source transmission factors and linear-red source layers, including exact animated sampling occurrences.</summary>
+    /// <summary>
+    ///     Requires source transmission factors and linear-red source layers, including exact animated sampling
+    ///     occurrences.
+    /// </summary>
     public const int SourceTransmissionPackageVersion = 11;
+
+    /// <summary>Optional source reflection-culling declaration; actual lowering is classified separately by fidelity rows.</summary>
+    public BlenderPackageReflectedFacesManifest? ReflectedFaces { get; init; }
+
+    /// <summary>Ordered authored camera declarations; absent in historical packages without cameras.</summary>
+    public IReadOnlyList<BlenderPackageCameraManifest>? Cameras { get; init; }
+
+    /// <summary>
+    ///     Required in versions five through eleven: the static (2), projected-bind (3) or numeric-animation (4)
+    ///     evaluation layout.
+    /// </summary>
+    public int? EvaluationVersion { get; init; }
 }

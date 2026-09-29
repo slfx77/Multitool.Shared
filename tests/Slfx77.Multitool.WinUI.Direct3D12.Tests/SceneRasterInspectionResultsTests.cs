@@ -44,7 +44,8 @@ public sealed class SceneRasterInspectionResultsTests
     public void ExternalPreferencePrecedesDistanceAndOccurrenceBreaksTies()
     {
         var (pose, provider) = Fixture();
-        SceneInspectionCandidate[] candidates = [Candidate(2), Candidate(0) with { EnclosesOrigin = true }, Candidate(1)];
+        SceneInspectionCandidate[] candidates =
+            [Candidate(2), Candidate(0) with { EnclosesOrigin = true }, Candidate(1)];
         SceneInspectionPixel[] pixels = [new(5, 1, 0.3f), new(1, 1, 0.1f), new(3, 1, 0.3f)];
         var results = Resolve(provider, pose, candidates, pixels);
         Assert.Equal(ExternalOrder, results.Select(result => result.Target.OccurrenceIndex));
@@ -61,13 +62,15 @@ public sealed class SceneRasterInspectionResultsTests
         var (pose, provider) = Fixture();
         var cameraPose = new CameraPose(new Vector3(3, -2, 5), -Vector3.UnitZ, Vector3.UnitY);
         var camera = new CameraFrame(cameraPose, perspective
-            ? CameraLens.Perspective(MathF.PI / 2, 1, 11) : CameraLens.Orthographic(4, 1, 11), 2);
+            ? CameraLens.Perspective(MathF.PI / 2, 1, 11)
+            : CameraLens.Orthographic(4, 1, 11), 2);
         var location = new SceneInspectionLocation(new Vector2(0.68f, 0.24f), 8, 4);
         Assert.Equal(new Vector2(0.6875f, 0.125f), location.Center);
         var expected = perspective ? new Vector3(6, 1, 1) : new Vector3(4.5f, -0.5f, 1);
         var clip = Vector4.Transform(new Vector4(expected, 1), camera.ViewProjection);
         var result = Assert.Single(SceneRasterInspectionResults.Resolve(provider, pose, [Candidate(0)],
-            [new SceneInspectionPixel(1, 1, clip.Z / clip.W)], camera, location, 1, TestContext.Current.CancellationToken));
+            [new SceneInspectionPixel(1, 1, clip.Z / clip.W)], camera, location, 1,
+            TestContext.Current.CancellationToken));
         var point = Assert.IsType<Vector3>(result.Position);
         AssertClose(expected.X, point.X);
         AssertClose(expected.Y, point.Y);
@@ -137,7 +140,8 @@ public sealed class SceneRasterInspectionResultsTests
     public void DuplicateTargetsAndCountMismatchAreRejected()
     {
         var (pose, provider) = Fixture();
-        Assert.Throws<ArgumentException>(() => Resolve(provider, pose, [Candidate(0), Candidate(0)], [default, default]));
+        Assert.Throws<ArgumentException>(() =>
+            Resolve(provider, pose, [Candidate(0), Candidate(0)], [default, default]));
         Assert.Throws<ArgumentException>(() => Resolve(provider, pose, [Candidate(0)], []));
     }
 
@@ -201,20 +205,31 @@ public sealed class SceneRasterInspectionResultsTests
     /// <param name="pixels">Copied paired raster records.</param>
     /// <param name="maximumResults">Nonnegative retained hit limit.</param>
     /// <returns>The owned resolved result collection.</returns>
-    private static IReadOnlyList<InspectionResult> Resolve(SceneTriangleInspectionProvider provider, ScenePoseWorkspace pose,
-        IReadOnlyList<SceneInspectionCandidate> candidates, IReadOnlyList<SceneInspectionPixel> pixels, int maximumResults = 3) =>
-        SceneRasterInspectionResults.Resolve(provider, pose, candidates, pixels, Camera(),
-            new SceneInspectionLocation(new Vector2(0.5f), 1, 1), maximumResults, TestContext.Current.CancellationToken);
+    private static IReadOnlyList<InspectionResult> Resolve(SceneTriangleInspectionProvider provider,
+        ScenePoseWorkspace pose,
+        IReadOnlyList<SceneInspectionCandidate> candidates, IReadOnlyList<SceneInspectionPixel> pixels,
+        int maximumResults = 3)
+    {
+        return SceneRasterInspectionResults.Resolve(provider, pose, candidates, pixels, Camera(),
+            new SceneInspectionLocation(new Vector2(0.5f), 1, 1), maximumResults,
+            TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Creates the known near/far mapping where depth 0.1, 0.3 and 0.5 correspond to forward distances 2, 4 and 6.</summary>
     /// <returns>The finite acknowledged test camera.</returns>
-    private static CameraFrame Camera() => new(new CameraPose(Vector3.Zero, -Vector3.UnitZ, Vector3.UnitY),
-        CameraLens.Orthographic(4, 1, 11), 1);
+    private static CameraFrame Camera()
+    {
+        return new CameraFrame(new CameraPose(Vector3.Zero, -Vector3.UnitZ, Vector3.UnitY),
+            CameraLens.Orthographic(4, 1, 11), 1);
+    }
 
     /// <summary>Declares one node's complete two-primitive range in the fixture's immutable source order.</summary>
     /// <param name="target">Original node/occurrence index.</param>
     /// <returns>The copied range without origin enclosure.</returns>
-    private static SceneInspectionCandidate Candidate(int target) => new(target, target, 2 * target, 2, false);
+    private static SceneInspectionCandidate Candidate(int target)
+    {
+        return new SceneInspectionCandidate(target, target, 2 * target, 2, false);
+    }
 
     /// <summary>Prepares three same-name placements of a reused mesh with different original primitive triangle counts.</summary>
     /// <returns>A complete rest pose and its exact bounded source provider.</returns>
@@ -227,8 +242,10 @@ public sealed class SceneRasterInspectionResultsTests
             new(new Vector3(1, 1, 0), Vector3.UnitZ, Vector4.One, Vector2.One),
             new(new Vector3(-1, 1, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         ];
-        var mesh = new SceneMesh("shared mesh", [new ScenePrimitive("quad", vertices, [0, 1, 2, 0, 2, 3]),
-            new ScenePrimitive("triangle", vertices, [0, 1, 2])]);
+        var mesh = new SceneMesh("shared mesh", [
+            new ScenePrimitive("quad", vertices, [0, 1, 2, 0, 2, 3]),
+            new ScenePrimitive("triangle", vertices, [0, 1, 2])
+        ]);
         var nodes = Enumerable.Range(0, 3).Select(index => new SceneNode("same name",
             Matrix4x4.CreateTranslation(0, 0, -2 - 2 * index), meshIndex: 0));
         var document = new ModelDocument("fixture", "raster mapping",
@@ -245,5 +262,8 @@ public sealed class SceneRasterInspectionResultsTests
     /// <summary>Checks independently known depth-derived evidence within finite Float32 projection error.</summary>
     /// <param name="expected">Known world coordinate or distance.</param>
     /// <param name="actual">Recovered raster evidence.</param>
-    private static void AssertClose(double expected, double actual) => Assert.InRange(Math.Abs(expected - actual), 0, 0.00003);
+    private static void AssertClose(double expected, double actual)
+    {
+        Assert.InRange(Math.Abs(expected - actual), 0, 0.00003);
+    }
 }

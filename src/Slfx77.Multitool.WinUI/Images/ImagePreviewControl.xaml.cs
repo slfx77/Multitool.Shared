@@ -1,9 +1,8 @@
-using Slfx77.Multitool.Core.Localization;
-using Slfx77.Multitool.Core.Media;
-using Slfx77.Multitool.Media.Images;
 using System.Globalization;
 using System.Runtime.InteropServices.WindowsRuntime;
+using Windows.Foundation;
 using Microsoft.UI.Dispatching;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
@@ -11,157 +10,82 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
-using Windows.Foundation;
+using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Media.Images;
 using Slfx77.Multitool.WinUI.Localization;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Images;
 
 /// <summary>Displays images with AWT-derived transparency, zoom, panning and device-pixel sizing.</summary>
 /// <remarks>
-/// Fit mode can interpolate or enlarge by whole pixels. Actual-size mode uses one display pixel per
-/// source pixel at any display scale. Nearest-neighbor enlargement retains one scaled bitmap within
-/// a 64 MiB limit; oversized source images shrink to fit. This owned adaptation uses the root 0BSD license; NOTICE.md records its provenance.
+///     Fit mode can interpolate or enlarge by whole pixels. Actual-size mode uses one display pixel per
+///     source pixel at any display scale. Nearest-neighbor enlargement retains one scaled bitmap within
+///     a 64 MiB limit; oversized source images shrink to fit. This owned adaptation uses the root 0BSD license; NOTICE.md
+///     records its provenance.
 /// </remarks>
-[WinRT.GeneratedWinRTExposedType]
+[GeneratedWinRTExposedType]
 public sealed partial class ImagePreviewControl : UserControl
 {
-    /// <summary>Exposes the host's automation identity while preserving the native image-control descendants.</summary>
-    /// <returns>An accessible group for the existing preview, without another image or interaction owner.</returns>
-    protected override AutomationPeer OnCreateAutomationPeer() => new ImagePreviewControlAutomationPeer(this);
-
-    private LocalizationController? _localization;
-    private XamlRoot? _observedRoot;
-    private string? _placeholderKey;
-    private string? _placeholderRaw;
-    private readonly ImageZoomOption _customZoomOption = new();
-    private float _zoomFactor = 1;
-    private float _customZoomFactor = 1;
-    private float? _pendingZoomFactor;
-    private bool _selectingZoom;
-    private readonly ImageChannelOption[] _channelOptions =
-    [
-        new(ImageChannel.Rgba, "RGBA"), new(ImageChannel.Rgb, "RGB (opaque)"),
-        new(ImageChannel.Red, "Red"), new(ImageChannel.Green, "Green"),
-        new(ImageChannel.Blue, "Blue"), new(ImageChannel.Alpha, "Alpha")
-    ];
-    private DecodedImage? _channelSource;
-    private CancellationTokenSource? _channelCancellation;
-    private Task _channelWorker = Task.CompletedTask;
-    private long _channelRequest;
-    private bool _channelWorkerRunning;
-    private bool _channelPending;
-    private bool _channelSuspended;
-    private bool _channelSelectionChanging;
-    private bool _channelPreservesViewport;
-    private ImageMipOption[] _mipOptions = [];
-    private bool _mipSelectionChanging;
-    private ImageFrameOption[] _frameOptions = [];
-    private bool _frameSelectionChanging;
-
-    /// <summary>The requested zero-based frame; zero when the producer supplies no frame sequence.</summary>
-    public int SelectedFrameIndex { get; private set; }
-
-    /// <summary>Requests one frame through the host's existing cancellable decode job; it never starts autoplay.</summary>
-    public event EventHandler<int>? FrameChanged;
-
-    /// <summary>The requested authored level; zero when no producer supplied a mip chain.</summary>
-    public int SelectedMipLevel { get; private set; }
-
-    /// <summary>Requests a level from the host's existing decode job; no source or decoder is owned by the selector.</summary>
-    public event EventHandler<int>? MipLevelChanged;
-
-    /// <summary>The retained channel preference; source replacement, clearing and language changes preserve it.</summary>
-    public ImageChannel SelectedChannel { get; private set; }
-
-    /// <summary>Completes when the current conversion worker has drained the latest request or an unload cancellation.</summary>
-    /// <remarks>All access belongs to the UI thread. Await after SetSource or SetChannel on a loaded control.
-    /// Failed conversions are reported by ChannelError and ChannelConversionFailed rather than faulting this task.</remarks>
-    public Task ChannelUpdate => _channelWorker;
-
-    /// <summary>The latest current-request conversion or presentation failure; a new request clears it.</summary>
-    public Exception? ChannelError { get; private set; }
-
-    /// <summary>Reports current conversion failures through the containing workflow's diagnostic owner.</summary>
-    public event EventHandler<Exception>? ChannelConversionFailed;
-
-    /// <summary>Enables optional native optical zoom from 25% through 1600%; disabled by default.</summary>
-    public static readonly DependencyProperty ContinuousZoomEnabledProperty = DependencyProperty.Register(
-        nameof(ContinuousZoomEnabled), typeof(bool), typeof(ImagePreviewControl), new PropertyMetadata(false, OnContinuousZoomEnabledChanged));
-
-    /// <summary>Enables pinch and Ctrl+wheel zoom in pixel-size mode, initially selecting 100%.</summary>
-    public bool ContinuousZoomEnabled
-    {
-        get => (bool)GetValue(ContinuousZoomEnabledProperty);
-        set => SetValue(ContinuousZoomEnabledProperty, value);
-    }
-
-    /// <summary>The retained optical factor relative to one display pixel per source pixel.</summary>
-    public float ZoomFactor => _zoomFactor;
-
-    /// <summary>Selects an explicit optical scale without replacing the source or its transparency.</summary>
-    /// <param name="factor">A finite factor between 0.25 and 16, inclusive.</param>
-    /// <exception cref="InvalidOperationException">Continuous zoom is disabled.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The requested factor is outside the supported range.</exception>
-    public void SetZoomFactor(float factor)
-    {
-        if (!ContinuousZoomEnabled) throw new InvalidOperationException("Continuous image zoom is disabled.");
-        if (!float.IsFinite(factor) || factor < 0.25f || factor > 16)
-            throw new ArgumentOutOfRangeException(nameof(factor));
-        _zoomFactor = factor;
-        UpdateZoomCaption();
-        ApplyZoomMode();
-    }
-
-    /// <summary>Changes only the optional native zoom capability and preserves default fit behavior.</summary>
-    private static void OnContinuousZoomEnabledChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
-    {
-        var control = (ImagePreviewControl)sender;
-        if (control.ZoomModeCombo is null) return;
-        control._zoomFactor = 1;
-        control._pendingZoomFactor = null;
-        if ((bool)args.NewValue || control.IsActualSize) control.ZoomModeCombo.SelectedIndex = 1;
-        if (!(bool)args.NewValue) control.ZoomModeCombo.Items.Remove(control._customZoomOption);
-        control.ApplyZoomMode();
-    }
-
-    /// <summary>Controls interpolated fitting; hosts select their established default explicitly.</summary>
-    public static readonly DependencyProperty FilteringEnabledProperty = DependencyProperty.Register(
-        nameof(FilteringEnabled), typeof(bool), typeof(ImagePreviewControl), new PropertyMetadata(false, OnFilteringEnabledChanged));
-
-    /// <summary>Whether fit mode permits interpolated scaling; actual-size mode remains one device pixel per pixel.</summary>
-    public bool FilteringEnabled
-    {
-        get => (bool)GetValue(FilteringEnabledProperty);
-        set => SetValue(FilteringEnabledProperty, value);
-    }
-
-    /// <summary>Updates the existing checkbox when a host changes its filtering preference.</summary>
-    private static void OnFilteringEnabledChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
-    {
-        var control = (ImagePreviewControl)sender;
-        if (control.FilteringCheckbox is not null) control.FilteringCheckbox.IsChecked = (bool)args.NewValue;
-        control.ApplyZoomMode();
-    }
-
     private const int CheckerboardMaximumDimension = 1024;
     private const double CheckerboardCellSize = 16;
 
     /// <summary>Ceiling on an upscaled buffer. A 640x480 canvas at 4x is already 20 MB.</summary>
     private const long MaximumScaledBytes = 64L * 1024 * 1024;
 
+    /// <summary>Enables optional native optical zoom from 25% through 1600%; disabled by default.</summary>
+    public static readonly DependencyProperty ContinuousZoomEnabledProperty = DependencyProperty.Register(
+        nameof(ContinuousZoomEnabled), typeof(bool), typeof(ImagePreviewControl),
+        new PropertyMetadata(false, OnContinuousZoomEnabledChanged));
+
+    /// <summary>Controls interpolated fitting; hosts select their established default explicitly.</summary>
+    public static readonly DependencyProperty FilteringEnabledProperty = DependencyProperty.Register(
+        nameof(FilteringEnabled), typeof(bool), typeof(ImagePreviewControl),
+        new PropertyMetadata(false, OnFilteringEnabledChanged));
+
+    private readonly ImageChannelOption[] _channelOptions =
+    [
+        new(ImageChannel.Rgba, "RGBA"), new(ImageChannel.Rgb, "RGB (opaque)"),
+        new(ImageChannel.Red, "Red"), new(ImageChannel.Green, "Green"),
+        new(ImageChannel.Blue, "Blue"), new(ImageChannel.Alpha, "Alpha")
+    ];
+
+    private readonly ImageZoomOption _customZoomOption = new();
+
     private WriteableBitmap? _bitmap;
+    private CancellationTokenSource? _channelCancellation;
+    private bool _channelPending;
+    private bool _channelPreservesViewport;
+    private long _channelRequest;
+    private bool _channelSelectionChanging;
+    private DecodedImage? _channelSource;
+    private bool _channelSuspended;
+    private bool _channelWorkerRunning;
     private int _checkerboardCellSize;
     private int _checkerboardHeight;
     private bool _checkerboardPending;
     private int _checkerboardWidth;
+    private float _customZoomFactor = 1;
     private bool _dragging;
     private Point _dragStart;
     private double _dragStartH;
     private double _dragStartV;
+    private ImageFrameOption[] _frameOptions = [];
+    private bool _frameSelectionChanging;
+
+    private LocalizationController? _localization;
+    private ImageMipOption[] _mipOptions = [];
+    private bool _mipSelectionChanging;
+    private XamlRoot? _observedRoot;
+    private float? _pendingZoomFactor;
+    private string? _placeholderKey;
+    private string? _placeholderRaw;
     private bool _rescalePending;
     private WriteableBitmap? _scaledBitmap;
     private int _scaledScale;
     private WriteableBitmap? _scaledSourceOf;
+    private bool _selectingZoom;
 
     /// <summary>Creates one persistent image surface and subscribes to mount/unmount events.</summary>
     public ImagePreviewControl()
@@ -172,6 +96,42 @@ public sealed partial class ImagePreviewControl : UserControl
         ChannelCombo.SelectedIndex = 0;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
+    }
+
+    /// <summary>The requested zero-based frame; zero when the producer supplies no frame sequence.</summary>
+    public int SelectedFrameIndex { get; private set; }
+
+    /// <summary>The requested authored level; zero when no producer supplied a mip chain.</summary>
+    public int SelectedMipLevel { get; private set; }
+
+    /// <summary>The retained channel preference; source replacement, clearing and language changes preserve it.</summary>
+    public ImageChannel SelectedChannel { get; private set; }
+
+    /// <summary>Completes when the current conversion worker has drained the latest request or an unload cancellation.</summary>
+    /// <remarks>
+    ///     All access belongs to the UI thread. Await after SetSource or SetChannel on a loaded control.
+    ///     Failed conversions are reported by ChannelError and ChannelConversionFailed rather than faulting this task.
+    /// </remarks>
+    public Task ChannelUpdate { get; private set; } = Task.CompletedTask;
+
+    /// <summary>The latest current-request conversion or presentation failure; a new request clears it.</summary>
+    public Exception? ChannelError { get; private set; }
+
+    /// <summary>Enables pinch and Ctrl+wheel zoom in pixel-size mode, initially selecting 100%.</summary>
+    public bool ContinuousZoomEnabled
+    {
+        get => (bool)GetValue(ContinuousZoomEnabledProperty);
+        set => SetValue(ContinuousZoomEnabledProperty, value);
+    }
+
+    /// <summary>The retained optical factor relative to one display pixel per source pixel.</summary>
+    public float ZoomFactor { get; private set; } = 1;
+
+    /// <summary>Whether fit mode permits interpolated scaling; actual-size mode remains one device pixel per pixel.</summary>
+    public bool FilteringEnabled
+    {
+        get => (bool)GetValue(FilteringEnabledProperty);
+        set => SetValue(FilteringEnabledProperty, value);
     }
 
     private bool IsActualSize => ZoomModeCombo.SelectedIndex > 0;
@@ -186,32 +146,97 @@ public sealed partial class ImagePreviewControl : UserControl
     private double DeviceScale =>
         XamlRoot is { RasterizationScale: > 0 } root ? root.RasterizationScale : 1.0;
 
+    /// <summary>Exposes the host's automation identity while preserving the native image-control descendants.</summary>
+    /// <returns>An accessible group for the existing preview, without another image or interaction owner.</returns>
+    protected override AutomationPeer OnCreateAutomationPeer()
+    {
+        return new ImagePreviewControlAutomationPeer(this);
+    }
+
+    /// <summary>Requests one frame through the host's existing cancellable decode job; it never starts autoplay.</summary>
+    public event EventHandler<int>? FrameChanged;
+
+    /// <summary>Requests a level from the host's existing decode job; no source or decoder is owned by the selector.</summary>
+    public event EventHandler<int>? MipLevelChanged;
+
+    /// <summary>Reports current conversion failures through the containing workflow's diagnostic owner.</summary>
+    public event EventHandler<Exception>? ChannelConversionFailed;
+
+    /// <summary>Selects an explicit optical scale without replacing the source or its transparency.</summary>
+    /// <param name="factor">A finite factor between 0.25 and 16, inclusive.</param>
+    /// <exception cref="InvalidOperationException">Continuous zoom is disabled.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The requested factor is outside the supported range.</exception>
+    public void SetZoomFactor(float factor)
+    {
+        if (!ContinuousZoomEnabled) throw new InvalidOperationException("Continuous image zoom is disabled.");
+        if (!float.IsFinite(factor) || factor < 0.25f || factor > 16)
+            throw new ArgumentOutOfRangeException(nameof(factor));
+        ZoomFactor = factor;
+        UpdateZoomCaption();
+        ApplyZoomMode();
+    }
+
+    /// <summary>Changes only the optional native zoom capability and preserves default fit behavior.</summary>
+    private static void OnContinuousZoomEnabledChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        var control = (ImagePreviewControl)sender;
+        if (control.ZoomModeCombo is null) return;
+        control.ZoomFactor = 1;
+        control._pendingZoomFactor = null;
+        if ((bool)args.NewValue || control.IsActualSize) control.ZoomModeCombo.SelectedIndex = 1;
+        if (!(bool)args.NewValue) control.ZoomModeCombo.Items.Remove(control._customZoomOption);
+        control.ApplyZoomMode();
+    }
+
+    /// <summary>Updates the existing checkbox when a host changes its filtering preference.</summary>
+    private static void OnFilteringEnabledChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        var control = (ImagePreviewControl)sender;
+        if (control.FilteringCheckbox is not null) control.FilteringCheckbox.IsChecked = (bool)args.NewValue;
+        control.ApplyZoomMode();
+    }
+
     /// <summary>Shows an already premultiplied bitmap without offering unavailable original-channel inspection.</summary>
     /// <param name="bitmap">A UI-thread bitmap retained as the source without copying or changing its pixels.</param>
-    /// <remarks>The channel preference survives for the next normalized image. Pending normalized-source
-    /// conversion is canceled and cannot replace this bitmap.</remarks>
+    /// <remarks>
+    ///     The channel preference survives for the next normalized image. Pending normalized-source
+    ///     conversion is canceled and cannot replace this bitmap.
+    /// </remarks>
     public void SetSource(WriteableBitmap bitmap)
     {
         ArgumentNullException.ThrowIfNull(bitmap);
         SetMipLevels([]);
         SetFrames([]);
         RetireChannelSource();
-        ShowBitmap(bitmap, preserveViewport: false);
+        ShowBitmap(bitmap, false);
     }
 
     /// <summary>Copies original straight RGBA and schedules the retained channel's display conversion.</summary>
-    /// <param name="image">Normalized pixels borrowed only during this synchronous call; the caller may release or mutate them afterward.</param>
-    /// <remarks>Call on the UI thread. One private exact-sized RGBA copy remains until replacement or Clear.
-    /// At most one background conversion and the latest pending source are retained; rapid changes do not
-    /// queue a task or bitmap per selection. The existing bitmap and bounded enlargement cache are retained
-    /// only for the displayed channel. Await ChannelUpdate to observe readiness without blocking the dispatcher.</remarks>
-    public void SetSource(DecodedImage image) => SetSource(image, preserveViewport: false);
+    /// <param name="image">
+    ///     Normalized pixels borrowed only during this synchronous call; the caller may release or mutate them
+    ///     afterward.
+    /// </param>
+    /// <remarks>
+    ///     Call on the UI thread. One private exact-sized RGBA copy remains until replacement or Clear.
+    ///     At most one background conversion and the latest pending source are retained; rapid changes do not
+    ///     queue a task or bitmap per selection. The existing bitmap and bounded enlargement cache are retained
+    ///     only for the displayed channel. Await ChannelUpdate to observe readiness without blocking the dispatcher.
+    /// </remarks>
+    public void SetSource(DecodedImage image)
+    {
+        SetSource(image, false);
+    }
 
     /// <summary>Publishes another authored level while optionally retaining the existing selector, zoom and pan.</summary>
     /// <param name="image">Borrowed straight RGBA pixels, copied before returning.</param>
-    /// <param name="preserveViewport">True for a level/frame change within the current source; false retires its source options.</param>
-    /// <remarks>The host must reject stale decode results before calling this method. Native scrolling clamps
-    /// offsets to the new dimensions. The channel and zoom preferences remain unchanged in either case.</remarks>
+    /// <param name="preserveViewport">
+    ///     True for a level/frame change within the current source; false retires its source
+    ///     options.
+    /// </param>
+    /// <remarks>
+    ///     The host must reject stale decode results before calling this method. Native scrolling clamps
+    ///     offsets to the new dimensions. The channel and zoom preferences remain unchanged in either case.
+    /// </remarks>
     public void SetSource(DecodedImage image, bool preserveViewport)
     {
         ArgumentNullException.ThrowIfNull(image);
@@ -221,6 +246,7 @@ public sealed partial class ImagePreviewControl : UserControl
             SetMipLevels([]);
             SetFrames([]);
         }
+
         RetireChannelSource();
         if (!preserveViewport) ClearSurface();
         _channelSource = owned;
@@ -233,8 +259,10 @@ public sealed partial class ImagePreviewControl : UserControl
     /// <param name="levels">At most 32 unique level descriptions; copied and kept until source replacement or clearing.</param>
     /// <param name="selectedLevel">The currently presented level, or zero when clearing the options.</param>
     /// <exception cref="ArgumentException">The descriptions contain duplicates, null entries or omit the selected level.</exception>
-    /// <remarks>A single level is retained but does not expose an unnecessary selector. Language changes update
-    /// these same option objects without changing selection, pixels, or the host's active job.</remarks>
+    /// <remarks>
+    ///     A single level is retained but does not expose an unnecessary selector. Language changes update
+    ///     these same option objects without changing selection, pixels, or the host's active job.
+    /// </remarks>
     public void SetMipLevels(IEnumerable<ImageMipOption> levels, int selectedLevel = 0)
     {
         ArgumentNullException.ThrowIfNull(levels);
@@ -242,7 +270,8 @@ public sealed partial class ImagePreviewControl : UserControl
         if (options.Length > 32 || options.Any(option => option is null) ||
             options.Select(option => option.Level).Distinct().Count() != options.Length ||
             (options.Length == 0 ? selectedLevel != 0 : !options.Any(option => option.Level == selectedLevel)))
-            throw new ArgumentException("Mip options require unique levels and an available selection.", nameof(levels));
+            throw new ArgumentException("Mip options require unique levels and an available selection.",
+                nameof(levels));
         _mipSelectionChanging = true;
         try
         {
@@ -253,7 +282,11 @@ public sealed partial class ImagePreviewControl : UserControl
             MipCombo.SelectedItem = options.FirstOrDefault(option => option.Level == selectedLevel);
             MipCombo.Visibility = options.Length > 1 ? Visibility.Visible : Visibility.Collapsed;
         }
-        finally { _mipSelectionChanging = false; }
+        finally
+        {
+            _mipSelectionChanging = false;
+        }
+
         UpdateToolbarLayout();
     }
 
@@ -263,12 +296,19 @@ public sealed partial class ImagePreviewControl : UserControl
     public void SetMipLevel(int level)
     {
         var option = _mipOptions.FirstOrDefault(candidate => candidate.Level == level) ??
-            throw new ArgumentOutOfRangeException(nameof(level));
+                     throw new ArgumentOutOfRangeException(nameof(level));
         if (SelectedMipLevel == level) return;
         SelectedMipLevel = level;
         _mipSelectionChanging = true;
-        try { MipCombo.SelectedItem = option; }
-        finally { _mipSelectionChanging = false; }
+        try
+        {
+            MipCombo.SelectedItem = option;
+        }
+        finally
+        {
+            _mipSelectionChanging = false;
+        }
+
         MipLevelChanged?.Invoke(this, level);
     }
 
@@ -288,7 +328,9 @@ public sealed partial class ImagePreviewControl : UserControl
                 owner.Bind(option, ImageMipOption.LabelProperty,
                     catalog => SharedStrings.Create(catalog.Culture, owner.Language.IsPseudoLocalized)
                         .Format("Image.MipLevel", option.Level, option.Width, option.Height));
-            else option.Label = SharedStrings.Create().Format("Image.MipLevel", option.Level, option.Width, option.Height);
+            else
+                option.Label = SharedStrings.Create()
+                    .Format("Image.MipLevel", option.Level, option.Width, option.Height);
         }
     }
 
@@ -297,8 +339,10 @@ public sealed partial class ImagePreviewControl : UserControl
     /// <param name="selectedFrame">The currently displayed frame, or zero when clearing the options.</param>
     /// <exception cref="ArgumentNullException">The frame sequence is null.</exception>
     /// <exception cref="ArgumentException">Options contain nulls, duplicates, too many items or no selected identity.</exception>
-    /// <remarks>One option stays hidden. The host presents any discovery limit or failure separately; captions
-    /// use one-based frame numbers without presenting the admitted prefix length as the source's total.</remarks>
+    /// <remarks>
+    ///     One option stays hidden. The host presents any discovery limit or failure separately; captions
+    ///     use one-based frame numbers without presenting the admitted prefix length as the source's total.
+    /// </remarks>
     public void SetFrames(IEnumerable<ImageFrameOption> frames, int selectedFrame = 0)
     {
         ArgumentNullException.ThrowIfNull(frames);
@@ -306,7 +350,8 @@ public sealed partial class ImagePreviewControl : UserControl
         if (options.Length > 4096 || options.Any(option => option is null) ||
             options.Select(option => option.Index).Distinct().Count() != options.Length ||
             (options.Length == 0 ? selectedFrame != 0 : !options.Any(option => option.Index == selectedFrame)))
-            throw new ArgumentException("Frame options require unique identities and an available selection.", nameof(frames));
+            throw new ArgumentException("Frame options require unique identities and an available selection.",
+                nameof(frames));
         _frameSelectionChanging = true;
         try
         {
@@ -317,7 +362,11 @@ public sealed partial class ImagePreviewControl : UserControl
             FrameCombo.SelectedItem = options.FirstOrDefault(option => option.Index == selectedFrame);
             FrameCombo.Visibility = options.Length > 1 ? Visibility.Visible : Visibility.Collapsed;
         }
-        finally { _frameSelectionChanging = false; }
+        finally
+        {
+            _frameSelectionChanging = false;
+        }
+
         UpdateToolbarLayout();
     }
 
@@ -327,12 +376,19 @@ public sealed partial class ImagePreviewControl : UserControl
     public void SetFrame(int index)
     {
         var option = _frameOptions.FirstOrDefault(candidate => candidate.Index == index) ??
-            throw new ArgumentOutOfRangeException(nameof(index));
+                     throw new ArgumentOutOfRangeException(nameof(index));
         if (SelectedFrameIndex == index) return;
         SelectedFrameIndex = index;
         _frameSelectionChanging = true;
-        try { FrameCombo.SelectedItem = option; }
-        finally { _frameSelectionChanging = false; }
+        try
+        {
+            FrameCombo.SelectedItem = option;
+        }
+        finally
+        {
+            _frameSelectionChanging = false;
+        }
+
         FrameChanged?.Invoke(this, index);
     }
 
@@ -358,8 +414,10 @@ public sealed partial class ImagePreviewControl : UserControl
 
     /// <summary>Selects a source channel while retaining zoom and the current pan position.</summary>
     /// <param name="channel">RGBA, opaque RGB or one opaque grayscale component.</param>
-    /// <remarks>The preference may be set before a normalized image is available. Bitmap-only sources
-    /// remain unchanged because their hidden RGB cannot be reconstructed.</remarks>
+    /// <remarks>
+    ///     The preference may be set before a normalized image is available. Bitmap-only sources
+    ///     remain unchanged because their hidden RGB cannot be reconstructed.
+    /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The channel is not defined.</exception>
     public void SetChannel(ImageChannel channel)
     {
@@ -367,9 +425,16 @@ public sealed partial class ImagePreviewControl : UserControl
         if (SelectedChannel == channel) return;
         SelectedChannel = channel;
         _channelSelectionChanging = true;
-        try { ChannelCombo.SelectedItem = _channelOptions.First(option => option.Channel == channel); }
-        finally { _channelSelectionChanging = false; }
-        if (_channelSource is not null) QueueChannelConversion(preserveViewport: true);
+        try
+        {
+            ChannelCombo.SelectedItem = _channelOptions.First(option => option.Channel == channel);
+        }
+        finally
+        {
+            _channelSelectionChanging = false;
+        }
+
+        if (_channelSource is not null) QueueChannelConversion(true);
     }
 
     /// <summary>Clears owned pixels and obsolete work while retaining the selected channel and zoom preference.</summary>
@@ -402,8 +467,8 @@ public sealed partial class ImagePreviewControl : UserControl
         _scaledSourceOf = null;
         _scaledScale = 0;
         PreviewImage.Source = null;
-        PreviewImage.ClearValue(FrameworkElement.WidthProperty);
-        PreviewImage.ClearValue(FrameworkElement.HeightProperty);
+        PreviewImage.ClearValue(WidthProperty);
+        PreviewImage.ClearValue(HeightProperty);
         TransparencyBackground.Visibility = Visibility.Collapsed;
         DimensionsText.Text = "";
         PlaceholderText.Visibility = Visibility.Visible;
@@ -414,7 +479,7 @@ public sealed partial class ImagePreviewControl : UserControl
     private void ShowBitmap(WriteableBitmap bitmap, bool preserveViewport)
     {
         var retainGeometry = preserveViewport && _bitmap is { } previous &&
-            previous.PixelWidth == bitmap.PixelWidth && previous.PixelHeight == bitmap.PixelHeight;
+                             previous.PixelWidth == bitmap.PixelWidth && previous.PixelHeight == bitmap.PixelHeight;
         var previousScale = _scaledScale;
         _bitmap = bitmap;
         _scaledBitmap = null;
@@ -427,7 +492,8 @@ public sealed partial class ImagePreviewControl : UserControl
         SetLoading(false);
         if (retainGeometry)
             PreviewImage.Source = !IsActualSize && !IsFilteringEnabled && previousScale > 1
-                ? GetScaledBitmap(previousScale) : bitmap;
+                ? GetScaledBitmap(previousScale)
+                : bitmap;
         else ApplyZoomMode();
     }
 
@@ -448,7 +514,7 @@ public sealed partial class ImagePreviewControl : UserControl
     {
         if (_channelWorkerRunning || _channelSuspended || !_channelPending) return;
         _channelWorkerRunning = true;
-        _channelWorker = RunChannelConversionsAsync();
+        ChannelUpdate = RunChannelConversionsAsync();
     }
 
     /// <summary>Converts one owned source at a time, publishing only the latest still-mounted request on the UI context.</summary>
@@ -468,10 +534,13 @@ public sealed partial class ImagePreviewControl : UserControl
                 {
                     var pixels = await Task.Run(() => ImageChannelConverter.ToPremultipliedBgra(
                         source.Pixels.Span, channel, cancellation.Token), cancellation.Token);
-                    if (request != _channelRequest || cancellation.IsCancellationRequested || _channelSuspended) continue;
+                    if (request != _channelRequest || cancellation.IsCancellationRequested ||
+                        _channelSuspended) continue;
                     ShowBitmap(BitmapHelper.CreateFromBgra(source.Width, source.Height, pixels), preserveViewport);
                 }
-                catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+                catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+                {
+                }
                 catch (Exception error)
                 {
                     if (request == _channelRequest && !cancellation.IsCancellationRequested && !_channelSuspended)
@@ -483,8 +552,14 @@ public sealed partial class ImagePreviewControl : UserControl
                 }
             }
         }
-        catch (Exception error) { ReportChannelFailure(error); }
-        finally { _channelWorkerRunning = false; }
+        catch (Exception error)
+        {
+            ReportChannelFailure(error);
+        }
+        finally
+        {
+            _channelWorkerRunning = false;
+        }
     }
 
     /// <summary>Shows current failure text and records callback failures without faulting an unobserved UI worker.</summary>
@@ -496,9 +571,19 @@ public sealed partial class ImagePreviewControl : UserControl
             ClearSurface();
             BindPlaceholder();
         }
-        catch (Exception presentationError) { error.Data["ImagePreviewControl.FailurePresentation"] = presentationError; }
-        try { ChannelConversionFailed?.Invoke(this, error); }
-        catch (Exception callbackError) { error.Data["ImagePreviewControl.FailureCallback"] = callbackError; }
+        catch (Exception presentationError)
+        {
+            error.Data["ImagePreviewControl.FailurePresentation"] = presentationError;
+        }
+
+        try
+        {
+            ChannelConversionFailed?.Invoke(this, error);
+        }
+        catch (Exception callbackError)
+        {
+            error.Data["ImagePreviewControl.FailureCallback"] = callbackError;
+        }
     }
 
     /// <summary>Uses each option's invariant identity rather than its localized caption or list position.</summary>
@@ -509,7 +594,10 @@ public sealed partial class ImagePreviewControl : UserControl
     }
 
     /// <summary>Adapts the toolbar to this preview's available width, independently of the window's width.</summary>
-    private void Toolbar_SizeChanged(object sender, SizeChangedEventArgs args) => UpdateToolbarLayout();
+    private void Toolbar_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        UpdateToolbarLayout();
+    }
 
     /// <summary>Gives dimensions a real layout cell and moves channel selection to a second row in narrow panes.</summary>
     private void UpdateToolbarLayout()
@@ -573,25 +661,38 @@ public sealed partial class ImagePreviewControl : UserControl
     {
         ArgumentNullException.ThrowIfNull(controller);
         _localization = controller;
-        controller.Bind(FitModeItem, ImageZoomOption.LabelProperty, catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.ZoomToFit"));
-        controller.Bind(FilteringCheckbox, ContentControl.ContentProperty, catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.Filtering"));
-        controller.Bind(FilteringCheckbox, ToolTipService.ToolTipProperty, catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.FilteringHelp"));
+        controller.Bind(FitModeItem, ImageZoomOption.LabelProperty,
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized)
+                .GetString("Image.ZoomToFit"));
+        controller.Bind(FilteringCheckbox, ContentControl.ContentProperty,
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized)
+                .GetString("Image.Filtering"));
+        controller.Bind(FilteringCheckbox, ToolTipService.ToolTipProperty,
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized)
+                .GetString("Image.FilteringHelp"));
         controller.Bind(ChannelCombo, AutomationProperties.NameProperty,
-            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.Channels"));
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized)
+                .GetString("Image.Channels"));
         controller.Bind(ChannelCombo, ToolTipService.ToolTipProperty,
-            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.ChannelsHelp"));
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized)
+                .GetString("Image.ChannelsHelp"));
         foreach (var option in _channelOptions)
             controller.Bind(option, ImageChannelOption.LabelProperty,
-                catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.Channel." + option.Channel));
+                catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized)
+                    .GetString("Image.Channel." + option.Channel));
         controller.Bind(MipCombo, AutomationProperties.NameProperty,
-            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.MipLevels"));
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized)
+                .GetString("Image.MipLevels"));
         controller.Bind(MipCombo, ToolTipService.ToolTipProperty,
-            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.MipLevelsHelp"));
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized)
+                .GetString("Image.MipLevelsHelp"));
         BindMipLabels();
         controller.Bind(FrameCombo, AutomationProperties.NameProperty,
-            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.Frames"));
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized)
+                .GetString("Image.Frames"));
         controller.Bind(FrameCombo, ToolTipService.ToolTipProperty,
-            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.FramesHelp"));
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized)
+                .GetString("Image.FramesHelp"));
         BindFrameLabels();
         BindPlaceholder();
     }
@@ -607,13 +708,17 @@ public sealed partial class ImagePreviewControl : UserControl
                 : _placeholderRaw ?? strings.GetString("Image.Empty");
             return;
         }
+
         if (ChannelError is { } failure)
             owner.Bind(PlaceholderText, TextBlock.TextProperty,
-                catalog => SharedStrings.Create(catalog.Culture, owner.Language.IsPseudoLocalized).Format("Image.ChannelError", failure.Message));
+                catalog => SharedStrings.Create(catalog.Culture, owner.Language.IsPseudoLocalized)
+                    .Format("Image.ChannelError", failure.Message));
         else if (_placeholderKey is { } key) owner.Bind(PlaceholderText, TextBlock.TextProperty, key);
         else if (_placeholderRaw is { } text) owner.SetRaw(PlaceholderText, TextBlock.TextProperty, text);
-        else owner.Bind(PlaceholderText, TextBlock.TextProperty,
-            catalog => SharedStrings.Create(catalog.Culture, owner.Language.IsPseudoLocalized).GetString("Image.Empty"));
+        else
+            owner.Bind(PlaceholderText, TextBlock.TextProperty,
+                catalog => SharedStrings.Create(catalog.Culture, owner.Language.IsPseudoLocalized)
+                    .GetString("Image.Empty"));
     }
 
     /// <summary>Builds a bounded opaque checkerboard without modifying source image pixels.</summary>
@@ -624,9 +729,9 @@ public sealed partial class ImagePreviewControl : UserControl
         {
             for (var x = 0; x < width; x++)
             {
-                var light = ((x / cellSize) + (y / cellSize)) % 2 == 0;
+                var light = (x / cellSize + y / cellSize) % 2 == 0;
                 var value = light ? (byte)148 : (byte)96;
-                var offset = ((y * width) + x) * 4;
+                var offset = (y * width + x) * 4;
                 pixels[offset] = value;
                 pixels[offset + 1] = value;
                 pixels[offset + 2] = value;
@@ -653,13 +758,17 @@ public sealed partial class ImagePreviewControl : UserControl
             _observedRoot = XamlRoot;
             if (_observedRoot is not null) _observedRoot.Changed += OnXamlRootChanged;
         }
-        if (Slfx77.Multitool.WinUI.Localization.Localization.GetContext(this) is { } owner) SetLocalization(owner);
+
+        if (Localization.Localization.GetContext(this) is { } owner) SetLocalization(owner);
         ApplyZoomMode();
         _channelSuspended = false;
         StartChannelWorker();
     }
 
-    /// <summary>Cancels in-flight conversion and detaches display events while retaining pixels and channel preference for remount.</summary>
+    /// <summary>
+    ///     Cancels in-flight conversion and detaches display events while retaining pixels and channel preference for
+    ///     remount.
+    /// </summary>
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         if (_observedRoot is not null) _observedRoot.Changed -= OnXamlRootChanged;
@@ -674,14 +783,17 @@ public sealed partial class ImagePreviewControl : UserControl
     }
 
     /// <summary>Preserves device-pixel sizing when the window moves to a different display scale.</summary>
-    private void OnXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) => ApplyZoomMode();
+    private void OnXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args)
+    {
+        ApplyZoomMode();
+    }
 
     /// <summary>Applies the selected zoom mode to the retained bitmap.</summary>
     private void ZoomModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_selectingZoom) return;
-        if (ZoomModeCombo.SelectedIndex <= 1) _zoomFactor = 1;
-        else _zoomFactor = _customZoomFactor;
+        if (ZoomModeCombo.SelectedIndex <= 1) ZoomFactor = 1;
+        else ZoomFactor = _customZoomFactor;
         _pendingZoomFactor = null;
         ApplyZoomMode();
     }
@@ -693,7 +805,7 @@ public sealed partial class ImagePreviewControl : UserControl
         var factor = Scroller.ZoomFactor;
         if (_pendingZoomFactor is { } pending && Math.Abs(factor - pending) > 0.0001f) return;
         _pendingZoomFactor = null;
-        _zoomFactor = factor;
+        ZoomFactor = factor;
         UpdateZoomCaption();
     }
 
@@ -703,16 +815,19 @@ public sealed partial class ImagePreviewControl : UserControl
         _selectingZoom = true;
         try
         {
-            if (Math.Abs(_zoomFactor - 1) < 0.0001f) ZoomModeCombo.SelectedItem = ActualSizeItem;
+            if (Math.Abs(ZoomFactor - 1) < 0.0001f) ZoomModeCombo.SelectedItem = ActualSizeItem;
             else
             {
-                _customZoomFactor = _zoomFactor;
-                _customZoomOption.Label = (_zoomFactor * 100).ToString("0.#", CultureInfo.InvariantCulture) + "%";
+                _customZoomFactor = ZoomFactor;
+                _customZoomOption.Label = (ZoomFactor * 100).ToString("0.#", CultureInfo.InvariantCulture) + "%";
                 if (!ZoomModeCombo.Items.Contains(_customZoomOption)) ZoomModeCombo.Items.Add(_customZoomOption);
                 ZoomModeCombo.SelectedItem = _customZoomOption;
             }
         }
-        finally { _selectingZoom = false; }
+        finally
+        {
+            _selectingZoom = false;
+        }
     }
 
     /// <summary>Retains the checkbox preference and redraws the existing image.</summary>
@@ -735,10 +850,10 @@ public sealed partial class ImagePreviewControl : UserControl
 
         _rescalePending = true;
         if (!DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
-        {
-            _rescalePending = false;
-            ApplyZoomMode();
-        })) _rescalePending = false;
+            {
+                _rescalePending = false;
+                ApplyZoomMode();
+            })) _rescalePending = false;
     }
 
     /// <summary>Queues a visible background update when the allocated image surface changes size.</summary>
@@ -848,7 +963,7 @@ public sealed partial class ImagePreviewControl : UserControl
         }
 
         Scroller.ZoomMode = ContinuousZoomEnabled && IsActualSize ? ZoomMode.Enabled : ZoomMode.Disabled;
-        var targetZoom = ContinuousZoomEnabled && IsActualSize ? _zoomFactor : 1;
+        var targetZoom = ContinuousZoomEnabled && IsActualSize ? ZoomFactor : 1;
         if (Math.Abs(Scroller.ZoomFactor - targetZoom) > 0.0001f)
         {
             _pendingZoomFactor = targetZoom;
@@ -864,8 +979,8 @@ public sealed partial class ImagePreviewControl : UserControl
     {
         PreviewImage.Source = _bitmap;
         PreviewImage.Stretch = Stretch.Uniform;
-        PreviewImage.ClearValue(FrameworkElement.WidthProperty);
-        PreviewImage.ClearValue(FrameworkElement.HeightProperty);
+        PreviewImage.ClearValue(WidthProperty);
+        PreviewImage.ClearValue(HeightProperty);
         SetScrollEnabled(false);
         Scroller.ChangeView(0, 0, null, true);
     }
@@ -971,10 +1086,10 @@ public sealed partial class ImagePreviewControl : UserControl
             var rowStart = y * scale * targetRowBytes;
             for (var x = 0; x < sourceWidth; x++)
             {
-                var s = ((y * sourceWidth) + x) * 4;
+                var s = (y * sourceWidth + x) * 4;
                 for (var r = 0; r < scale; r++)
                 {
-                    var d = rowStart + (((x * scale) + r) * 4);
+                    var d = rowStart + (x * scale + r) * 4;
                     target[d] = source[s];
                     target[d + 1] = source[s + 1];
                     target[d + 2] = source[s + 2];
@@ -984,7 +1099,7 @@ public sealed partial class ImagePreviewControl : UserControl
 
             for (var r = 1; r < scale; r++)
             {
-                Buffer.BlockCopy(target, rowStart, target, rowStart + (r * targetRowBytes), targetRowBytes);
+                Buffer.BlockCopy(target, rowStart, target, rowStart + r * targetRowBytes, targetRowBytes);
             }
         }
 
@@ -999,7 +1114,7 @@ public sealed partial class ImagePreviewControl : UserControl
     private void PreviewImage_PointerPressed(object sender, PointerRoutedEventArgs e)
     {
         // Native touch and pen manipulations must remain available for optical zoom and panning.
-        if (ContinuousZoomEnabled && e.Pointer.PointerDeviceType != Microsoft.UI.Input.PointerDeviceType.Mouse) return;
+        if (ContinuousZoomEnabled && e.Pointer.PointerDeviceType != PointerDeviceType.Mouse) return;
         if (_bitmap is null || (!IsActualSize && IsFilteringEnabled))
         {
             return;

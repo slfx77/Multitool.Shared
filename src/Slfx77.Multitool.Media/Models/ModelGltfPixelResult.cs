@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -18,6 +19,7 @@ internal sealed class ModelGltfPixelResult
 
     /// <summary>The decoded level-zero pixels; source bytes were never mutated.</summary>
     internal DecodedImage Image { get; }
+
     /// <summary>Resolved preparation rows; encoding or material-dependent changes have their own later evidence.</summary>
     internal IReadOnlyList<ModelFidelityRow> Fidelity { get; }
 }

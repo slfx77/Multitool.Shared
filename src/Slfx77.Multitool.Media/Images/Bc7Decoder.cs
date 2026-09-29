@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using BCnEncoder.Decoder;
 using BCnEncoder.Shared;
 using CommunityToolkit.HighPerformance;
@@ -7,9 +8,11 @@ using Slfx77.Multitool.Core.Media;
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Decodes bounded BC7 blocks through the pinned portable codec without copying the encoded image.</summary>
-/// <remarks>Source blocks are row-major, including complete blocks at partial edges. Stored RGBA8 values
-/// are preserved without gamma conversion, alpha rewriting or game interpretation. The codec owns bounded
-/// per-block scratch; this adapter reuses one output block and does not retain the borrowed input.</remarks>
+/// <remarks>
+///     Source blocks are row-major, including complete blocks at partial edges. Stored RGBA8 values
+///     are preserved without gamma conversion, alpha rewriting or game interpretation. The codec owns bounded
+///     per-block scratch; this adapter reuses one output block and does not retain the borrowed input.
+/// </remarks>
 public static class Bc7Decoder
 {
     /// <summary>Admits exact block storage and an output budget before decoding one BC7 image.</summary>
@@ -20,7 +23,10 @@ public static class Bc7Decoder
     /// <param name="cancellationToken">Cancels before admission, allocation, every block and publication.</param>
     /// <returns>Owned top-left-origin RGBA8 pixels with padded block edges removed.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A dimension or budget is not positive.</exception>
-    /// <exception cref="InvalidDataException">Encoded storage is inexact or the output exceeds its budget or managed array limits.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     Encoded storage is inexact or the output exceeds its budget or managed array
+    ///     limits.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Decoding was canceled; no partial image is returned.</exception>
     public static DecodedImage Decode(ReadOnlySpan<byte> pixels, int width, int height,
         long maximumDecodedBytes = 256L * 1024 * 1024, CancellationToken cancellationToken = default)
@@ -65,7 +71,8 @@ public static class Bc7Decoder
                 }
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
-        return new(width, height, rgba);
+        return new DecodedImage(width, height, rgba);
     }
 }

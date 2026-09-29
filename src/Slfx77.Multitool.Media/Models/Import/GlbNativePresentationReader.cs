@@ -34,9 +34,11 @@ internal static class GlbNativePresentationReader
             var periodValue = Required(flipbook, "periodSeconds", JsonValueKind.Number);
             if (string.IsNullOrWhiteSpace(group) || count <= 0 || (uint)index >= (uint)count ||
                 !periodValue.TryGetDouble(out var period) || !double.IsFinite(period) || period <= 0)
-                throw new InvalidDataException("Native GLB flipbook requires a nonblank group, valid frame domain and finite positive period.");
+                throw new InvalidDataException(
+                    "Native GLB flipbook requires a nonblank group, valid frame domain and finite positive period.");
             frame = new SceneFlipbookFrame(group, index, count, period);
         }
+
         context.Budget.Add(32);
         return new SceneNodePresentation(sky, billboard, frame);
     }
@@ -45,7 +47,8 @@ internal static class GlbNativePresentationReader
     internal static SceneMaterial ReadMaterial(JsonElement material, SceneMaterial standard, GlbImportContext context)
     {
         context.Check();
-        if (!GlbNativeMetadata.TryRead(material, "multitoolMaterialPresentation", context, out var presentation)) return standard;
+        if (!GlbNativeMetadata.TryRead(material, "multitoolMaterialPresentation", context, out var presentation))
+            return standard;
         RequireFields(presentation, "version", "alphaMode", "sourceColorFactor", "destinationColorFactor",
             "colorOperation", "sourceAlphaFactor", "destinationAlphaFactor", "alphaOperation", "depthTest",
             "depthWrite", "renderPass", "interchangeFallback");
@@ -59,11 +62,13 @@ internal static class GlbNativePresentationReader
         var depthTest = Boolean(presentation, "depthTest");
         var depthWrite = Boolean(presentation, "depthWrite");
         if (!depthTest || depthWrite)
-            throw new NotSupportedException("Native GLB additive presentation requires depth testing and disabled depth writes.");
+            throw new NotSupportedException(
+                "Native GLB additive presentation requires depth testing and disabled depth writes.");
         RequirePolicy(presentation, "renderPass", "after-transparency");
         RequirePolicy(presentation, "interchangeFallback", "BLEND");
         if (standard.AlphaMode != SceneAlphaMode.Blend)
-            throw new InvalidDataException("Native GLB additive presentation requires its declared standard BLEND fallback.");
+            throw new InvalidDataException(
+                "Native GLB additive presentation requires its declared standard BLEND fallback.");
 
         context.Budget.Add(checked(256L + 4L * (standard.ExtrasJson?.Length ?? 0)));
         return new SceneMaterial(standard.Name, standard.BaseColor, standard.Texture, SceneAlphaMode.Additive,
@@ -107,7 +112,10 @@ internal static class GlbNativePresentationReader
     }
 
     /// <summary>Reads a required exact string policy or source identity.</summary>
-    private static string String(JsonElement owner, string name) => Required(owner, name, JsonValueKind.String).GetString()!;
+    private static string String(JsonElement owner, string name)
+    {
+        return Required(owner, name, JsonValueKind.String).GetString()!;
+    }
 
     /// <summary>Reads a required bounded frame ordinal or count without rounding fractional numbers.</summary>
     private static int Integer(JsonElement owner, string name)
@@ -120,7 +128,8 @@ internal static class GlbNativePresentationReader
     /// <summary>Requires an authored Boolean and preserves its value.</summary>
     private static bool Boolean(JsonElement owner, string name)
     {
-        if (!owner.TryGetProperty(name, out var value) || value.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+        if (!owner.TryGetProperty(name, out var value) ||
+            value.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
             throw new InvalidDataException($"Native GLB presentation field '{name}' requires a Boolean.");
         return value.GetBoolean();
     }

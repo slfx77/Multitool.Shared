@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Media.Models;
 using Xunit;
 
@@ -69,7 +70,7 @@ public sealed class ModelGltfClockKeyListTests
         Assert.Equal(new[] { 0f, 5f, (float)outgoing, (float)incoming, 5f, 0f }, output.Values);
         // At the midpoint of this one-second cubic segment, h00=h01=1/2 and h10=-h11=1/8.
         var midpoint = 0.5 * output.Values[1] + 0.125 * output.Values[2]
-            + 0.5 * output.Values[4] - 0.125 * output.Values[3];
+                                              + 0.5 * output.Values[4] - 0.125 * output.Values[3];
         Assert.Equal(5 + 0.125 * (outgoing - incoming), midpoint);
         Assert.True(midpoint > 5);
     }

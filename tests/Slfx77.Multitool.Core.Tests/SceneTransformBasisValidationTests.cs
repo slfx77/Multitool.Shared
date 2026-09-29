@@ -18,9 +18,12 @@ public sealed class SceneTransformBasisValidationTests
     [InlineData(1)]
     public void InvalidBasisNodeIsRejected(int nodeIndex)
     {
-        var source = Single([new SceneAnimation("basis", [], transformBases: [new(nodeIndex, Matrix4x4.Identity)])]);
+        var source = Single([
+            new SceneAnimation("basis", [], transformBases: [new SceneTransformBasis(nodeIndex, Matrix4x4.Identity)])
+        ]);
 
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(source, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(source, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Nonfinite and projective corrections are rejected without silently repairing their matrix values.</summary>
@@ -44,9 +47,11 @@ public sealed class SceneTransformBasisValidationTests
             case 4: matrix.M34 = 1; break;
             case 5: matrix.M44 = 0; break;
         }
-        var source = Single([new SceneAnimation("basis", [], transformBases: [new(0, matrix)])]);
 
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(source, TestContext.Current.CancellationToken));
+        var source = Single([new SceneAnimation("basis", [], transformBases: [new SceneTransformBasis(0, matrix)])]);
+
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(source, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Matrix-only targets, repeated bases and competing matrix tracks cannot acquire inferred component semantics.</summary>
@@ -58,15 +63,24 @@ public sealed class SceneTransformBasisValidationTests
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)], [Triangle()],
             animations: [new SceneAnimation("basis", [], transformBases: [basis])]);
         var duplicate = Single([new SceneAnimation("basis", [], transformBases: [basis, basis])]);
-        var conflict = Single([new SceneAnimation("basis", [], matrixTracks:
-            [new SceneMatrixTrack(0, SingleTime, IdentityMatrix, SceneMatrixInterpolation.LinearClamped)], transformBases: [basis])]);
+        var conflict = Single([
+            new SceneAnimation("basis", [], matrixTracks:
+                [new SceneMatrixTrack(0, SingleTime, IdentityMatrix, SceneMatrixInterpolation.LinearClamped)],
+                transformBases: [basis])
+        ]);
 
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(matrixOnly, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(duplicate, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(conflict, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(matrixOnly, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(duplicate, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(conflict, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Translation-only bases preserve billboard facing; basis-changing corrections remain unsupported on either ancestry target.</summary>
+    /// <summary>
+    ///     Translation-only bases preserve billboard facing; basis-changing corrections remain unsupported on either
+    ///     ancestry target.
+    /// </summary>
     /// <param name="nodeIndex">The basis target, either the parent or the billboard itself.</param>
     /// <param name="changesBasis">Whether the correction changes scale instead of only the pivot.</param>
     [Theory]
@@ -78,18 +92,29 @@ public sealed class SceneTransformBasisValidationTests
     {
         var rest = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
         var source = new ModelDocument("fixture", "billboard", [new SceneDefinition("scene", [0])],
-            [new SceneNode("parent", rest, [1]),
-             new SceneNode("card", rest, meshIndex: 0, presentation: new(billboard: SceneBillboardMode.CameraPlane))],
+            [
+                new SceneNode("parent", rest, [1]),
+                new SceneNode("card", rest, meshIndex: 0,
+                    presentation: new SceneNodePresentation(billboard: SceneBillboardMode.CameraPlane))
+            ],
             [Triangle()], animations:
-            [new SceneAnimation("basis", [], transformBases: [new(nodeIndex, changesBasis
-                ? Matrix4x4.CreateScale(2) : Matrix4x4.CreateTranslation(1, 0, 0))])]);
+            [
+                new SceneAnimation("basis", [], transformBases:
+                [
+                    new SceneTransformBasis(nodeIndex, changesBasis
+                        ? Matrix4x4.CreateScale(2)
+                        : Matrix4x4.CreateTranslation(1, 0, 0))
+                ])
+            ]);
 
         SceneValidation.Validate(source, TestContext.Current.CancellationToken);
 
         if (changesBasis)
-            Assert.Throws<NotSupportedException>(() => new ScenePresentationWorkspace(source, 0, TestContext.Current.CancellationToken));
+            Assert.Throws<NotSupportedException>(() =>
+                new ScenePresentationWorkspace(source, 0, TestContext.Current.CancellationToken));
         else
-            Assert.True(new ScenePresentationWorkspace(source, 0, TestContext.Current.CancellationToken).HasPreviewGeometry);
+            Assert.True(new ScenePresentationWorkspace(source, 0, TestContext.Current.CancellationToken)
+                .HasPreviewGeometry);
     }
 
     /// <summary>Positive matrix and basis layers conflict, while either disabled source contributes no ownership.</summary>
@@ -97,26 +122,34 @@ public sealed class SceneTransformBasisValidationTests
     public void MatrixAndBasisLayerConflictPreservesPublishedPose()
     {
         var source = Single(
-            [new SceneAnimation("matrix", [], matrixTracks:
+        [
+            new SceneAnimation("matrix", [], matrixTracks:
                 [new SceneMatrixTrack(0, SingleTime, IdentityMatrix, SceneMatrixInterpolation.LinearClamped)]),
-             new SceneAnimation("basis", [], transformBases: [new(0, Matrix4x4.CreateTranslation(7, 0, 0))])]);
+            new SceneAnimation("basis", [],
+                transformBases: [new SceneTransformBasis(0, Matrix4x4.CreateTranslation(7, 0, 0))])
+        ]);
         var evaluator = new ScenePoseEvaluator(source, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
-        evaluator.EvaluateLayers(pose, [new(0, 0, 0), new(1, 0)], 5, TestContext.Current.CancellationToken);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0, 0), new SceneAnimationLayer(1, 0)], 5,
+            TestContext.Current.CancellationToken);
         var matrices = pose.LocalMatrices;
         var positions = pose.GetWorldPositions(0);
         var layers = pose.AnimationLayers;
         SceneAnimationLayer[] conflict = [new(0, 0), new(1, 0)];
 
-        Assert.Throws<NotSupportedException>(() => ScenePoseEvaluator.ValidateLayers(source, conflict, TestContext.Current.CancellationToken));
-        Assert.Throws<NotSupportedException>(() => evaluator.EvaluateLayers(pose, conflict, 6, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            ScenePoseEvaluator.ValidateLayers(source, conflict, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            evaluator.EvaluateLayers(pose, conflict, 6, TestContext.Current.CancellationToken));
         Assert.Equal(1, pose.Version);
         Assert.Equal(5, pose.PresentationTimeSeconds);
         Assert.Equal(7, matrices.Span[0].M41);
         Assert.Equal(new Vector3(8, 0, 0), positions.Span[1]);
         Assert.Equal(new SceneAnimationLayer(1, 0), layers[1]);
-        ScenePoseEvaluator.ValidateLayers(source, [new(0, 0), new(1, 0, 0)], TestContext.Current.CancellationToken);
-        evaluator.EvaluateLayers(pose, [new(0, 0), new(1, 0, 0)], 7, TestContext.Current.CancellationToken);
+        ScenePoseEvaluator.ValidateLayers(source, [new SceneAnimationLayer(0, 0), new SceneAnimationLayer(1, 0, 0)],
+            TestContext.Current.CancellationToken);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0), new SceneAnimationLayer(1, 0, 0)], 7,
+            TestContext.Current.CancellationToken);
         Assert.Equal(Matrix4x4.Identity, pose.LocalMatrices.Span[0]);
     }
 
@@ -125,23 +158,29 @@ public sealed class SceneTransformBasisValidationTests
     public void BasisArithmeticFailureAndCancellationDoNotPublishPartialPose()
     {
         var source = Single(
-            [new SceneAnimation("good", [], transformBases: [new(0, Matrix4x4.CreateTranslation(5, 7, 0))]),
-             new SceneAnimation("overflow", [], transformTracks:
+        [
+            new SceneAnimation("good", [],
+                transformBases: [new SceneTransformBasis(0, Matrix4x4.CreateTranslation(5, 7, 0))]),
+            new SceneAnimation("overflow", [], transformTracks:
                 [new SceneTransformTrack(0, SceneTransformProperty.Scale, SingleTime, [2, 1, 1])],
-                transformBases: [new(0, Matrix4x4.CreateScale(float.MaxValue, 1, 1))])]);
+                transformBases: [new SceneTransformBasis(0, Matrix4x4.CreateScale(float.MaxValue, 1, 1))])
+        ]);
         var evaluator = new ScenePoseEvaluator(source, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
-        evaluator.EvaluateLayers(pose, [new(0, .25f)], 7, TestContext.Current.CancellationToken);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, .25f)], 7, TestContext.Current.CancellationToken);
         var matrices = pose.LocalMatrices;
         var positions = pose.GetWorldPositions(0);
         var layers = pose.AnimationLayers;
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 
-        Assert.Throws<ArithmeticException>(() => evaluator.EvaluateClip(pose, 1, 0, TestContext.Current.CancellationToken));
-        Assert.Throws<ArithmeticException>(() => evaluator.EvaluateLayers(pose, [new(1, 0)], 8, TestContext.Current.CancellationToken));
+        Assert.Throws<ArithmeticException>(() =>
+            evaluator.EvaluateClip(pose, 1, 0, TestContext.Current.CancellationToken));
+        Assert.Throws<ArithmeticException>(() =>
+            evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(1, 0)], 8, TestContext.Current.CancellationToken));
         Assert.Throws<OperationCanceledException>(() => evaluator.EvaluateClip(pose, 0, 0, cancellation.Token));
-        Assert.Throws<OperationCanceledException>(() => evaluator.EvaluateLayers(pose, [new(0, 0)], 8, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0)], 8, cancellation.Token));
         Assert.Equal(1, pose.Version);
         Assert.Equal(7, pose.PresentationTimeSeconds);
         Assert.Equal(5, matrices.Span[0].M41);
@@ -156,10 +195,13 @@ public sealed class SceneTransformBasisValidationTests
     [Fact]
     public void BasisWorkspaceBudgetCountsBothTrsScratchBanks()
     {
-        var plain = new ScenePoseEvaluator(Single([new SceneAnimation("plain", [], transformTracks:
-            [new SceneTransformTrack(0, SceneTransformProperty.Translation, SingleTime, [0, 0, 0])])]),
+        var plain = new ScenePoseEvaluator(Single([
+                new SceneAnimation("plain", [], transformTracks:
+                    [new SceneTransformTrack(0, SceneTransformProperty.Translation, SingleTime, [0, 0, 0])])
+            ]),
             TestContext.Current.CancellationToken);
-        var basis = new ScenePoseEvaluator(Single([new SceneAnimation("basis", [], transformBases: [new(0, Matrix4x4.Identity)])]),
+        var basis = new ScenePoseEvaluator(
+            Single([new SceneAnimation("basis", [], transformBases: [new SceneTransformBasis(0, Matrix4x4.Identity)])]),
             TestContext.Current.CancellationToken);
         var plainPose = plain.CreateWorkspace(0, TestContext.Current.CancellationToken);
         var basisPose = basis.CreateWorkspace(0, 594, TestContext.Current.CancellationToken);
@@ -168,8 +210,9 @@ public sealed class SceneTransformBasisValidationTests
         Assert.Equal(514, plainPose.BufferByteCount);
         Assert.Equal(594, basisPose.BufferByteCount);
         Assert.Equal(80, basisPose.BufferByteCount - plainPose.BufferByteCount);
-        Assert.Throws<InvalidOperationException>(() => basis.CreateWorkspace(0, 593, TestContext.Current.CancellationToken));
-        basis.EvaluateLayers(basisPose, [new(0, 0)], 0, TestContext.Current.CancellationToken);
+        Assert.Throws<InvalidOperationException>(() =>
+            basis.CreateWorkspace(0, 593, TestContext.Current.CancellationToken));
+        basis.EvaluateLayers(basisPose, [new SceneAnimationLayer(0, 0)], 0, TestContext.Current.CancellationToken);
         Assert.Equal(Vector3.UnitX, basisPose.GetWorldPositions(0).Span[1]);
     }
 }

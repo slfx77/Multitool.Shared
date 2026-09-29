@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
@@ -22,7 +23,7 @@ public sealed class ModelGltfExclusiveMorphTests
     {
         var source = Fixture(scalar);
         var original = source.Animations[0];
-        var (graph, plan, result) = await ExportSelection(source, new());
+        var (graph, plan, result) = await ExportSelection(source, new ModelLayerSelection());
 
         Assert.Equal([0, 1], SourceRoots(graph, 0));
         Assert.Null(graph.LogicalNodes[2].Mesh);
@@ -47,7 +48,8 @@ public sealed class ModelGltfExclusiveMorphTests
     {
         var source = Fixture(scalar);
         var original = source.Animations[0];
-        var (graph, plan, result) = await ExportSelection(source, new(ModelLayerSelectionMode.Explicit, ["skins/1"]));
+        var (graph, plan, result) = await ExportSelection(source,
+            new ModelLayerSelection(ModelLayerSelectionMode.Explicit, ["skins/1"]));
 
         Assert.Equal([0, 2], SourceRoots(graph, 0));
         Assert.Null(graph.LogicalNodes[1].Mesh);
@@ -65,7 +67,7 @@ public sealed class ModelGltfExclusiveMorphTests
     public async Task AllRootAlternativesRetainEveryMorphChannel(bool scalar)
     {
         var source = Fixture(scalar);
-        var (graph, _, result) = await ExportSelection(source, new(ModelLayerSelectionMode.All));
+        var (graph, _, result) = await ExportSelection(source, new ModelLayerSelection(ModelLayerSelectionMode.All));
 
         Assert.Equal(3, graph.LogicalScenes.Count);
         Assert.Equal([0, 1], SourceRoots(graph, 0));
@@ -76,10 +78,13 @@ public sealed class ModelGltfExclusiveMorphTests
         AssertMorph(animation, graph, scalar, 1);
         AssertMorph(animation, graph, scalar, 2);
         Assert.DoesNotContain(result.Fidelity.Rows, row => row.Target.Kind == SceneElementKind.Animation &&
-            row.Outcome == ModelFidelityOutcome.Dropped);
+                                                           row.Outcome == ModelFidelityOutcome.Dropped);
     }
 
-    /// <summary>Discrete source frames remain STEP weights after either exclusive choice, without interpolation between frames.</summary>
+    /// <summary>
+    ///     Discrete source frames remain STEP weights after either exclusive choice, without interpolation between
+    ///     frames.
+    /// </summary>
     /// <param name="scalar">Whether each node drives a single target or complete weight vectors.</param>
     /// <param name="alternate">Whether the initially disabled alternative is explicitly selected.</param>
     [Theory]
@@ -89,19 +94,27 @@ public sealed class ModelGltfExclusiveMorphTests
     [InlineData(true, true)]
     public async Task StepMorphFramesKeepTheirExactSelectedValues(bool scalar, bool alternate)
     {
-        SceneMorphTrack[] vectors = scalar ? [] :
-        [
-            new(1, 2, [0, 1, 2], [0, 0.25f, 0.5f, 0.5f, 1, 0.75f], SceneInterpolation.Step),
-            new(2, 2, [0, 1, 2], [2, -1, 0, -0.25f, -2, 0.5f], SceneInterpolation.Step)
-        ];
-        SceneMorphTargetTrack[] targets = scalar ?
-        [
-            new(1, 1, new SceneCurve(1, [0, 1, 2], [0.25f, 0.5f, 0.75f], SceneInterpolation.Step)),
-            new(2, 1, new SceneCurve(1, [0, 1, 2], [-1, -0.25f, 0.5f], SceneInterpolation.Step))
-        ] : [];
+        SceneMorphTrack[] vectors = scalar
+            ? []
+            :
+            [
+                new SceneMorphTrack(1, 2, [0, 1, 2], [0, 0.25f, 0.5f, 0.5f, 1, 0.75f], SceneInterpolation.Step),
+                new SceneMorphTrack(2, 2, [0, 1, 2], [2, -1, 0, -0.25f, -2, 0.5f], SceneInterpolation.Step)
+            ];
+        SceneMorphTargetTrack[] targets = scalar
+            ?
+            [
+                new SceneMorphTargetTrack(1, 1,
+                    new SceneCurve(1, [0, 1, 2], [0.25f, 0.5f, 0.75f], SceneInterpolation.Step)),
+                new SceneMorphTargetTrack(2, 1,
+                    new SceneCurve(1, [0, 1, 2], [-1, -0.25f, 0.5f], SceneInterpolation.Step))
+            ]
+            : [];
         var clip = new SceneAnimation("same", vectors, morphTargetTracks: targets);
         var source = Fixture(scalar, animations: [clip]);
-        ModelLayerSelection selection = alternate ? new(ModelLayerSelectionMode.Explicit, ["skins/1"]) : new();
+        ModelLayerSelection selection = alternate
+            ? new ModelLayerSelection(ModelLayerSelectionMode.Explicit, ["skins/1"])
+            : new ModelLayerSelection();
         var (graph, _, result) = await ExportSelection(source, selection);
         var animation = Assert.Single(graph.LogicalAnimations);
         Assert.Single(animation.Channels);
@@ -110,17 +123,19 @@ public sealed class ModelGltfExclusiveMorphTests
         var sampler = animation.FindMorphChannel(graph.LogicalNodes[selected]).GetMorphSampler();
         Assert.Equal(AnimationInterpolationMode.STEP, sampler.InterpolationMode);
         Assert.Equal(new float[] { 0, 1, 2 }, sampler.GetLinearKeys().Select(key => key.Key));
-        foreach (var time in new float[] { 0, 0.5f, 0.999f, 1, 1.5f, 1.999f, 2, 3 })
+        foreach (var time in new[] { 0, 0.5f, 0.999f, 1, 1.5f, 1.999f, 2, 3 })
         {
             var frame = time < 1 ? 0 : time < 2 ? 1 : 2;
-            double first = scalar ? 0.125 : alternate ? 2 - 2 * frame : 0.5 * frame;
-            double second = alternate ? -1 + 0.75 * frame : 0.25 + 0.25 * frame;
+            var first = scalar ? 0.125 : alternate ? 2 - 2 * frame : 0.5 * frame;
+            var second = alternate ? -1 + 0.75 * frame : 0.25 + 0.25 * frame;
             AssertWeights(sampler, time, [first, second]);
         }
+
         AssertOmission(result.Fidelity, 0, alternate ? "skins/0" : "skins/1");
         Assert.Same(clip, source.Animations[0]);
         Assert.Equal(2, scalar ? clip.MorphTargetTracks.Count : clip.MorphTracks.Count);
-        Assert.Equal(SceneInterpolation.Step, scalar ? clip.MorphTargetTracks[0].Weight.Interpolation : clip.MorphTracks[0].Interpolation);
+        Assert.Equal(SceneInterpolation.Step,
+            scalar ? clip.MorphTargetTracks[0].Weight.Interpolation : clip.MorphTracks[0].Interpolation);
     }
 
     /// <summary>Unrelated suppression cannot be excused by a disabled exclusive layer, and refuses before publishing output.</summary>
@@ -137,29 +152,33 @@ public sealed class ModelGltfExclusiveMorphTests
     [InlineData("disconnected", true)]
     public async Task OtherSuppressionRemainsUnsupported(string suppression, bool scalar)
     {
-        var source = Fixture(scalar, suppression: suppression);
+        var source = Fixture(scalar, suppression);
         var writer = new ModelGlbWriter();
-        var plan = await PlanSelection(writer, source, new());
+        var plan = await PlanSelection(writer, source, new ModelLayerSelection());
         Assert.False(plan.IsSupported);
         Assert.True(plan.Draw.HasDrawableGeometry);
         Assert.Contains(plan.Fidelity.Rows, row => row.ReasonCode == "draw.morph-target-suppressed" &&
-            row.Outcome == ModelFidelityOutcome.Degraded);
+                                                   row.Outcome == ModelFidelityOutcome.Degraded);
         var directory = Directory.CreateTempSubdirectory("multitool-exclusive-morph-refusal-").FullName;
         try
         {
-            await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new(plan, Path.Combine(directory, "refused.glb")),
+            await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(
+                new ModelWriteRequest(plan, Path.Combine(directory, "refused.glb")),
                 TestContext.Current.CancellationToken));
             Assert.Empty(Directory.GetFiles(directory));
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 
     /// <summary>A retained overlapping membership wins over an unselected exclusive membership, so its channel stays intact.</summary>
     [Fact]
     public async Task SelectedOverlappingMembershipDoesNotDropMorphs()
     {
-        var source = Fixture(scalar: true, overlap: true);
-        var (graph, _, result) = await ExportSelection(source, new());
+        var source = Fixture(true, overlap: true);
+        var (graph, _, result) = await ExportSelection(source, new ModelLayerSelection());
         var animation = Assert.Single(graph.LogicalAnimations);
 
         Assert.Equal([0, 1, 2], SourceRoots(graph, 0));
@@ -167,24 +186,25 @@ public sealed class ModelGltfExclusiveMorphTests
         AssertMorph(animation, graph, true, 1);
         AssertMorph(animation, graph, true, 2);
         Assert.DoesNotContain(result.Fidelity.Rows, row => row.Target.Kind == SceneElementKind.Animation &&
-            row.Outcome == ModelFidelityOutcome.Dropped);
+                                                           row.Outcome == ModelFidelityOutcome.Dropped);
     }
 
     /// <summary>Removing a complete hidden clip preserves later source/output clip identities and original event metadata.</summary>
     [Fact]
     public async Task HiddenOnlyClipDoesNotShiftRetainedClipMetadata()
     {
-        var hidden = new SceneAnimation("same", [VectorTrack(2)], events: [new(1, "hidden event")]);
+        var hidden = new SceneAnimation("same", [VectorTrack(2)], events: [new SceneAnimationEvent(1, "hidden event")]);
         var retained = new SceneAnimation("same", [], transformTracks: [Translation()],
-            morphTargetTracks: [TargetTrack(1)], events: [new(1, "selected event")]);
-        var source = Fixture(scalar: false, animations: [hidden, retained]);
-        var (graph, _, result) = await ExportSelection(source, new());
+            morphTargetTracks: [TargetTrack(1)], events: [new SceneAnimationEvent(1, "selected event")]);
+        var source = Fixture(false, animations: [hidden, retained]);
+        var (graph, _, result) = await ExportSelection(source, new ModelLayerSelection());
 
         var animation = Assert.Single(graph.LogicalAnimations);
         Assert.Equal("same", animation.Name);
         Assert.Equal(2, animation.Channels.Count);
         AssertMorph(animation, graph, true, 1);
-        var clips = JsonNode.Parse(graph.GetJsonPreview())!["extras"]!["multitoolAnimationMetadata"]!["clips"]!.AsArray();
+        var clips =
+            JsonNode.Parse(graph.GetJsonPreview())!["extras"]!["multitoolAnimationMetadata"]!["clips"]!.AsArray();
         Assert.Equal(2, clips.Count);
         Assert.Equal(0, clips[0]!["sourceAnimation"]!.GetValue<int>());
         Assert.Null(clips[0]!["outputAnimation"]);
@@ -199,22 +219,28 @@ public sealed class ModelGltfExclusiveMorphTests
         Assert.Single(retained.MorphTargetTracks);
     }
 
-    /// <summary>Pointer-only playback after an omitted clip preserves source indices and does not consume the later geometry clip.</summary>
+    /// <summary>
+    ///     Pointer-only playback after an omitted clip preserves source indices and does not consume the later geometry
+    ///     clip.
+    /// </summary>
     /// <param name="includeMaterial">Whether the retained pointer clip mixes material alpha with node visibility.</param>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task HiddenOnlyClipPreservesPointerAndGeometryClipIndices(bool includeMaterial)
     {
-        var hidden = new SceneAnimation("same", [VectorTrack(2)], events: [new(1, "hidden")]);
-        var visibility = new ScenePropertyTrack(new(ScenePropertyKind.NodeVisibility, 1),
+        var hidden = new SceneAnimation("same", [VectorTrack(2)], events: [new SceneAnimationEvent(1, "hidden")]);
+        var visibility = new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 1),
             new SceneCurve(1, [0, 0.5f, 2], [1, 0, 1], SceneInterpolation.Step));
-        var alpha = new ScenePropertyTrack(new(ScenePropertyKind.MaterialAlpha, 0), new SceneCurve(1, [0, 2], [0.25f, 0.75f]));
-        var pointers = new SceneAnimation("same", [], propertyTracks: includeMaterial ? [visibility, alpha] : [visibility],
-            events: [new(1, "pointers")]);
-        var geometry = new SceneAnimation("same", [VectorTrack(1)], transformTracks: [Translation()], events: [new(1, "geometry")]);
-        var source = Fixture(scalar: false, animations: [hidden, pointers, geometry], withMaterial: includeMaterial);
-        var (graph, _, result) = await ExportSelection(source, new());
+        var alpha = new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.MaterialAlpha, 0),
+            new SceneCurve(1, [0, 2], [0.25f, 0.75f]));
+        var pointers = new SceneAnimation("same", [],
+            propertyTracks: includeMaterial ? [visibility, alpha] : [visibility],
+            events: [new SceneAnimationEvent(1, "pointers")]);
+        var geometry = new SceneAnimation("same", [VectorTrack(1)], transformTracks: [Translation()],
+            events: [new SceneAnimationEvent(1, "geometry")]);
+        var source = Fixture(false, animations: [hidden, pointers, geometry], withMaterial: includeMaterial);
+        var (graph, _, result) = await ExportSelection(source, new ModelLayerSelection());
         Assert.Equal(2, graph.LogicalAnimations.Count);
         Assert.Equal(includeMaterial ? 2 : 1, graph.LogicalAnimations[0].Channels.Count);
         Assert.Equal(2, graph.LogicalAnimations[1].Channels.Count);
@@ -223,16 +249,20 @@ public sealed class ModelGltfExclusiveMorphTests
         var json = JsonNode.Parse(graph.GetJsonPreview())!;
         var visibilitySampler = PointerSampler(json, 0, "/nodes/1/extensions/KHR_node_visibility/visible");
         Assert.Equal("STEP", visibilitySampler["interpolation"]!.GetValue<string>());
-        Assert.Equal(new float[] { 0, 0.5f, 2 }, graph.LogicalAccessors[visibilitySampler["input"]!.GetValue<int>()].AsScalarArray());
-        Assert.Equal(new uint[] { 1, 0, 1 }, graph.LogicalAccessors[visibilitySampler["output"]!.GetValue<int>()].AsIndexArray());
+        Assert.Equal(new[] { 0, 0.5f, 2 },
+            graph.LogicalAccessors[visibilitySampler["input"]!.GetValue<int>()].AsScalarArray());
+        Assert.Equal(new uint[] { 1, 0, 1 },
+            graph.LogicalAccessors[visibilitySampler["output"]!.GetValue<int>()].AsIndexArray());
         if (includeMaterial)
         {
             var alphaSampler = PointerSampler(json, 0, "/materials/0/pbrMetallicRoughness/baseColorFactor");
             Assert.Equal("LINEAR", alphaSampler["interpolation"]?.GetValue<string>() ?? "LINEAR");
-            Assert.Equal(new float[] { 0, 2 }, graph.LogicalAccessors[alphaSampler["input"]!.GetValue<int>()].AsScalarArray());
+            Assert.Equal(new float[] { 0, 2 },
+                graph.LogicalAccessors[alphaSampler["input"]!.GetValue<int>()].AsScalarArray());
             Assert.Equal(new[] { new Vector4(1, 1, 1, 0.25f), new Vector4(1, 1, 1, 0.75f) },
                 graph.LogicalAccessors[alphaSampler["output"]!.GetValue<int>()].AsVector4Array());
         }
+
         var clips = json["extras"]!["multitoolAnimationMetadata"]!["clips"]!.AsArray();
         Assert.Equal(3, clips.Count);
         for (var index = 0; index < clips.Count; index++)
@@ -254,24 +284,31 @@ public sealed class ModelGltfExclusiveMorphTests
     [Fact]
     public async Task AllInternalHierarchyVariantsRemainUnsupported()
     {
-        var source = Fixture(scalar: false, internalChoices: true);
-        var plan = await PlanSelection(new ModelGlbWriter(), source, new(ModelLayerSelectionMode.All));
+        var source = Fixture(false, internalChoices: true);
+        var plan = await PlanSelection(new ModelGlbWriter(), source,
+            new ModelLayerSelection(ModelLayerSelectionMode.All));
 
         Assert.False(plan.IsSupported);
-        Assert.Contains(plan.Limitations, limitation => limitation.Contains("different child or mesh bindings", StringComparison.Ordinal));
+        Assert.Contains(plan.Limitations,
+            limitation => limitation.Contains("different child or mesh bindings", StringComparison.Ordinal));
         Assert.Equal([1, 2], source.Nodes[0].Children);
         Assert.Equal(2, source.Animations[0].MorphTracks.Count);
     }
 
-    /// <summary>An unselected exclusive ancestor loses only its mesh and morph while retaining its child and transform channel.</summary>
+    /// <summary>
+    ///     An unselected exclusive ancestor loses only its mesh and morph while retaining its child and transform
+    ///     channel.
+    /// </summary>
     [Fact]
     public async Task UnselectedExclusiveAncestorPreservesSelectedDescendantAndTransform()
     {
-        var ancestorTranslation = new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 2], [0, 0, 0, 2, 0, 0]);
+        var ancestorTranslation =
+            new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 2], [0, 0, 0, 2, 0, 0]);
         var clip = new SceneAnimation("same", [VectorTrack(1), VectorTrack(2)],
             transformTracks: [Translation(), ancestorTranslation]);
-        var source = Fixture(scalar: false, animations: [clip], ancestorChoice: true);
-        var (graph, _, result) = await ExportSelection(source, new(ModelLayerSelectionMode.Explicit, ["skins/1"]));
+        var source = Fixture(false, animations: [clip], ancestorChoice: true);
+        var (graph, _, result) =
+            await ExportSelection(source, new ModelLayerSelection(ModelLayerSelectionMode.Explicit, ["skins/1"]));
         var animation = Assert.Single(graph.LogicalAnimations);
 
         Assert.Equal([0, 1], SourceRoots(graph, 0));
@@ -282,7 +319,8 @@ public sealed class ModelGltfExclusiveMorphTests
         Assert.Equal(3, animation.Channels.Count);
         Assert.Null(animation.FindMorphChannel(graph.LogicalNodes[1]));
         AssertMorph(animation, graph, false, 2);
-        var keys = animation.FindTranslationChannel(graph.LogicalNodes[1]).GetTranslationSampler().GetLinearKeys().ToArray();
+        var keys = animation.FindTranslationChannel(graph.LogicalNodes[1]).GetTranslationSampler().GetLinearKeys()
+            .ToArray();
         Assert.Equal(new float[] { 0, 2 }, keys.Select(key => key.Key));
         Assert.Equal(new[] { Vector3.Zero, new Vector3(2, 0, 0) }, keys.Select(key => key.Value));
         AssertOmission(result.Fidelity, 0, "skins/0");
@@ -304,12 +342,16 @@ public sealed class ModelGltfExclusiveMorphTests
         Assert.Equal(2, animation.Channels.Count);
         Assert.Null(animation.FindMorphChannel(graph.LogicalNodes[omitted]));
         AssertMorph(animation, graph, scalar, selected);
-        var translation = animation.FindTranslationChannel(graph.LogicalNodes[0]).GetTranslationSampler().GetLinearKeys().ToArray();
+        var translation = animation.FindTranslationChannel(graph.LogicalNodes[0]).GetTranslationSampler()
+            .GetLinearKeys().ToArray();
         Assert.Equal(new float[] { 0, 2 }, translation.Select(key => key.Key));
         Assert.Equal(new[] { Vector3.Zero, new Vector3(4, 6, 8) }, translation.Select(key => key.Value));
     }
 
-    /// <summary>Samples serialized accessors at endpoints and the midpoint without reusing writer lowering or curve evaluation.</summary>
+    /// <summary>
+    ///     Samples serialized accessors at endpoints and the midpoint without reusing writer lowering or curve
+    ///     evaluation.
+    /// </summary>
     /// <param name="animation">The serialized clip.</param>
     /// <param name="graph">The parsed output node domain.</param>
     /// <param name="scalar">Whether the first target should retain its authored default.</param>
@@ -320,8 +362,8 @@ public sealed class ModelGltfExclusiveMorphTests
         Assert.Equal(AnimationInterpolationMode.LINEAR, sampler.InterpolationMode);
         foreach (var time in new float[] { 0, 1, 2 })
         {
-            double first = scalar ? 0.125 : node == 1 ? time / 2d : 2 - 2 * time;
-            double second = node == 1 ? 0.25 + time / 4d : -1 + 0.75 * time;
+            var first = scalar ? 0.125 : node == 1 ? time / 2d : 2 - 2 * time;
+            var second = node == 1 ? 0.25 + time / 4d : -1 + 0.75 * time;
             AssertWeights(sampler, time, [first, second]);
         }
     }
@@ -332,7 +374,8 @@ public sealed class ModelGltfExclusiveMorphTests
     /// <param name="layer">The exact omitted layer ID.</param>
     private static void AssertOmission(ModelFidelityReport report, int clip, string layer)
     {
-        var row = Assert.Single(report.Rows, row => row.Target == new SceneElementRef(SceneElementKind.Animation, clip) &&
+        var row = Assert.Single(report.Rows, row =>
+            row.Target == new SceneElementRef(SceneElementKind.Animation, clip) &&
             row.Outcome == ModelFidelityOutcome.Dropped);
         Assert.Equal("draw.exclusive-layer-morph-omitted", row.ReasonCode);
         Assert.Contains(layer, row.Description, StringComparison.Ordinal);
@@ -342,8 +385,11 @@ public sealed class ModelGltfExclusiveMorphTests
     /// <param name="graph">The parsed GLB graph.</param>
     /// <param name="scene">The exact output scene index.</param>
     /// <returns>Original source root indices in the serialized scene order.</returns>
-    private static int[] SourceRoots(ModelRoot graph, int scene) => graph.LogicalScenes[scene].VisualChildren
-        .Select(wrapper => Assert.Single(wrapper.VisualChildren).LogicalIndex).ToArray();
+    private static int[] SourceRoots(ModelRoot graph, int scene)
+    {
+        return graph.LogicalScenes[scene].VisualChildren
+            .Select(wrapper => Assert.Single(wrapper.VisualChildren).LogicalIndex).ToArray();
+    }
 
     /// <summary>Resolves a pointer channel through the serialized animation and sampler indices.</summary>
     /// <param name="json">The independently parsed output JSON.</param>
@@ -376,18 +422,22 @@ public sealed class ModelGltfExclusiveMorphTests
         {
             Assert.Equal(2, animation.MorphTargetTracks.Count);
             Assert.Equal([1, 2], animation.MorphTargetTracks.Select(track => track.NodeIndex));
-            Assert.Equal(new float[] { -1, 0.5f }, animation.MorphTargetTracks[1].Weight.Values);
+            Assert.Equal(new[] { -1, 0.5f }, animation.MorphTargetTracks[1].Weight.Values);
         }
         else
         {
             Assert.Equal(2, animation.MorphTracks.Count);
             Assert.Equal([1, 2], animation.MorphTracks.Select(track => track.NodeIndex));
-            Assert.Equal(new float[] { 2, -1, -2, 0.5f }, animation.MorphTracks[1].Weights);
+            Assert.Equal(new[] { 2, -1, -2, 0.5f }, animation.MorphTracks[1].Weights);
         }
+
         Assert.Single(animation.TransformTracks);
     }
 
-    /// <summary>Publishes through the registered model writer path, loads the actual GLB and removes only its owned temporary files.</summary>
+    /// <summary>
+    ///     Publishes through the registered model writer path, loads the actual GLB and removes only its owned temporary
+    ///     files.
+    /// </summary>
     /// <param name="source">The unchanged source document.</param>
     /// <param name="selection">The static layer policy to exercise.</param>
     /// <returns>The independently parsed file and both source-bound plan and resolved report.</returns>
@@ -401,11 +451,15 @@ public sealed class ModelGltfExclusiveMorphTests
         try
         {
             var path = Path.Combine(directory, "choices.glb");
-            var result = await writer.WriteAsync(new(plan, path), TestContext.Current.CancellationToken);
+            var result =
+                await writer.WriteAsync(new ModelWriteRequest(plan, path), TestContext.Current.CancellationToken);
             Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
             return (ModelRoot.Load(path), plan, result);
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 
     /// <summary>Admits the exact requested selection through normal writer preflight and planning.</summary>
@@ -413,10 +467,13 @@ public sealed class ModelGltfExclusiveMorphTests
     /// <param name="source">The immutable input document.</param>
     /// <param name="selection">The static layer policy.</param>
     /// <returns>The source-bound GLB plan.</returns>
-    private static async Task<ModelGlbPlan> PlanSelection(ModelGlbWriter writer, ModelDocument source, ModelLayerSelection selection)
+    private static async Task<ModelGlbPlan> PlanSelection(ModelGlbWriter writer, ModelDocument source,
+        ModelLayerSelection selection)
     {
-        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
-        return Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(layers: selection), TestContext.Current.CancellationToken));
+        var environment =
+            await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
+        return Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(layers: selection),
+            TestContext.Current.CancellationToken));
     }
 
     /// <summary>Creates two distinct animated alternatives sharing geometry and duplicate display labels.</summary>
@@ -429,13 +486,14 @@ public sealed class ModelGltfExclusiveMorphTests
     /// <param name="ancestorChoice">Whether the disabled choice is retained as the enabled choice's transform parent.</param>
     /// <returns>A complete source with authored unit and basis declarations.</returns>
     private static ModelDocument Fixture(bool scalar, string? suppression = null, bool overlap = false,
-        bool internalChoices = false, SceneAnimation[]? animations = null, bool withMaterial = false, bool ancestorChoice = false)
+        bool internalChoices = false, SceneAnimation[]? animations = null, bool withMaterial = false,
+        bool ancestorChoice = false)
     {
         var transform = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
         SceneNode[] nodes =
         [
-            new("same", transform, internalChoices ? [1, 2] : null, meshIndex: 0, morphWeights: [0.125f, 0.375f]),
-            new("same", transform, ancestorChoice ? [2] : null, meshIndex: 0, morphWeights: [0.125f, 0.375f]),
+            new("same", transform, internalChoices ? [1, 2] : null, 0, morphWeights: [0.125f, 0.375f]),
+            new("same", transform, ancestorChoice ? [2] : null, 0, morphWeights: [0.125f, 0.375f]),
             new("same", transform, meshIndex: suppression == "purpose" ? 1 : 0, morphWeights: [0.125f, 0.375f])
                 { Role = suppression == "role" ? SceneNodeRole.NoDraw : null }
         ];
@@ -443,14 +501,21 @@ public sealed class ModelGltfExclusiveMorphTests
         [
             new("skins/0", "same", [1], true, "fixture.skin", suppression == "nonexclusive" ? null : "skins"),
             new("skins/1", "same", [2], false, "fixture.skin", suppression == "nonexclusive" ? null : "skins"),
-            .. (overlap ? new SceneLayerSet[] { new("visible", "same", [2], true, "fixture.overlay") } : [])
+            .. overlap ? new SceneLayerSet[] { new("visible", "same", [2], true, "fixture.overlay") } : []
         ];
         int[] roots = internalChoices ? [0] : suppression == "disconnected" || ancestorChoice ? [0, 1] : [0, 1, 2];
-        animations ??= [new SceneAnimation("same", scalar ? [] : [VectorTrack(1), VectorTrack(2)],
-            transformTracks: [Translation()], morphTargetTracks: scalar ? [TargetTrack(1), TargetTrack(2)] : [])];
-        return new("synthetic", "exclusive morphs", [new SceneDefinition("scene", roots)], nodes,
-            [new("same", [Primitive(material: withMaterial ? 0 : null)]), new("same", [Primitive(ScenePrimitivePurpose.Collision)])],
-            materials: withMaterial ? [new SceneMaterial("same", Vector4.One, alphaMode: SceneAlphaMode.Blend)] : [], animations: animations,
+        animations ??=
+        [
+            new SceneAnimation("same", scalar ? [] : [VectorTrack(1), VectorTrack(2)],
+                transformTracks: [Translation()], morphTargetTracks: scalar ? [TargetTrack(1), TargetTrack(2)] : [])
+        ];
+        return new ModelDocument("synthetic", "exclusive morphs", [new SceneDefinition("scene", roots)], nodes,
+            [
+                new SceneMesh("same", [Primitive(material: withMaterial ? 0 : null)]),
+                new SceneMesh("same", [Primitive(ScenePrimitivePurpose.Collision)])
+            ],
+            withMaterial ? [new SceneMaterial("same", Vector4.One, alphaMode: SceneAlphaMode.Blend)] : [],
+            animations: animations,
             layerSets: layers, units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored));
@@ -460,26 +525,43 @@ public sealed class ModelGltfExclusiveMorphTests
     /// <param name="purpose">The original purpose; it is never inferred from a layer selection.</param>
     /// <param name="material">The optional material used by property animation.</param>
     /// <returns>A complete triangle whose morph target domains match the source tracks.</returns>
-    private static ScenePrimitive Primitive(ScenePrimitivePurpose purpose = ScenePrimitivePurpose.Render, int? material = null) => new("triangle",
-        [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-            new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], materialIndex: material, morphTargets:
-        [new("same", [Vector3.UnitZ, Vector3.Zero, Vector3.Zero]),
-            new("same", [Vector3.Zero, Vector3.UnitZ, Vector3.Zero])]) { Purpose = purpose };
+    private static ScenePrimitive Primitive(ScenePrimitivePurpose purpose = ScenePrimitivePurpose.Render,
+        int? material = null)
+    {
+        return new ScenePrimitive("triangle",
+            [
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+            ], [0, 1, 2], material, morphTargets:
+            [
+                new SceneMorphTarget("same", [Vector3.UnitZ, Vector3.Zero, Vector3.Zero]),
+                new SceneMorphTarget("same", [Vector3.Zero, Vector3.UnitZ, Vector3.Zero])
+            ]) { Purpose = purpose };
+    }
 
     /// <summary>Creates differing complete-vector motion so accidental target redirection changes output values.</summary>
     /// <param name="node">The exact alternative's source node.</param>
     /// <returns>A linear two-target source track.</returns>
-    private static SceneMorphTrack VectorTrack(int node) => new(node, 2, [0, 2],
-        node == 1 ? [0, 0.25f, 1, 0.75f] : [2, -1, -2, 0.5f]);
+    private static SceneMorphTrack VectorTrack(int node)
+    {
+        return new SceneMorphTrack(node, 2, [0, 2],
+            node == 1 ? [0, 0.25f, 1, 0.75f] : [2, -1, -2, 0.5f]);
+    }
 
     /// <summary>Creates an independently keyed target while leaving target zero at its authored node default.</summary>
     /// <param name="node">The exact alternative's source node.</param>
     /// <returns>A scalar source track targeting ordinal one.</returns>
-    private static SceneMorphTargetTrack TargetTrack(int node) => new(node, 1,
-        new SceneCurve(1, [0, 2], node == 1 ? [0.25f, 0.75f] : [-1, 0.5f]));
+    private static SceneMorphTargetTrack TargetTrack(int node)
+    {
+        return new SceneMorphTargetTrack(node, 1,
+            new SceneCurve(1, [0, 2], node == 1 ? [0.25f, 0.75f] : [-1, 0.5f]));
+    }
 
     /// <summary>Creates an unrelated base translation that must survive morph selection unchanged.</summary>
     /// <returns>A linear source channel with exact endpoint vectors.</returns>
-    private static SceneTransformTrack Translation() => new(0, SceneTransformProperty.Translation, [0, 2], [0, 0, 0, 4, 6, 8]);
+    private static SceneTransformTrack Translation()
+    {
+        return new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 2], [0, 0, 0, 4, 6, 8]);
+    }
 }

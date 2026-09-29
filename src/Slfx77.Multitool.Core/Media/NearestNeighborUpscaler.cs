@@ -44,21 +44,27 @@ public static class NearestNeighborUpscaler
     /// <exception cref="ArgumentOutOfRangeException">A dimension or the scale is not positive.</exception>
     /// <exception cref="ArgumentException">A buffer length does not match the dimensions.</exception>
     /// <exception cref="OverflowException">The scaled buffer would not fit a 64-bit byte count.</exception>
-    public static void Upscale(ReadOnlySpan<byte> rgba, int width, int height, int scale, Span<byte> destination, bool swapRedBlue)
-        => Upscale(rgba, width, height, scale, destination, swapRedBlue, CancellationToken.None);
+    public static void Upscale(ReadOnlySpan<byte> rgba, int width, int height, int scale, Span<byte> destination,
+        bool swapRedBlue)
+    {
+        Upscale(rgba, width, height, scale, destination, swapRedBlue, CancellationToken.None);
+    }
 
     /// <summary>Replicates complete pixels while allowing obsolete preparation work to stop within the pixel loops.</summary>
     /// <param name="rgba">Exactly width times height times four bytes of unchanged straight-alpha pixels.</param>
     /// <param name="width">The positive source pixel width.</param>
     /// <param name="height">The positive source pixel height.</param>
     /// <param name="scale">The positive whole enlargement factor.</param>
-    /// <param name="destination">Exactly <see cref="ScaledByteCount"/> bytes; cancellation can leave partial output.</param>
+    /// <param name="destination">Exactly <see cref="ScaledByteCount" /> bytes; cancellation can leave partial output.</param>
     /// <param name="swapRedBlue">Whether to exchange channels zero and two without premultiplying alpha.</param>
     /// <param name="cancellationToken">Checked before writing, every 1024 output pixels, between row copies and on completion.</param>
     /// <exception cref="ArgumentOutOfRangeException">A dimension or scale is not positive.</exception>
     /// <exception cref="ArgumentException">A buffer length does not match its dimensions.</exception>
     /// <exception cref="OverflowException">The enlarged byte count cannot fit a 64-bit integer.</exception>
-    /// <exception cref="OperationCanceledException">Preparation is canceled; the caller must discard partial destination pixels.</exception>
+    /// <exception cref="OperationCanceledException">
+    ///     Preparation is canceled; the caller must discard partial destination
+    ///     pixels.
+    /// </exception>
     public static void Upscale(ReadOnlySpan<byte> rgba, int width, int height, int scale,
         Span<byte> destination, bool swapRedBlue, CancellationToken cancellationToken)
     {
@@ -95,6 +101,7 @@ public static class NearestNeighborUpscaler
                 row.CopyTo(block.Slice(copy * targetRowBytes, targetRowBytes));
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 

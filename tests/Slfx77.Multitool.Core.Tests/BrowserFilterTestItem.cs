@@ -19,15 +19,24 @@ internal sealed class BrowserFilterTestItem(string name, string? path = null, bo
     public bool Disposed { get; private set; }
 
     /// <summary>Records disposal so tests can detect accidental ownership by filtering.</summary>
-    public void Dispose() => Disposed = true;
+    public void Dispose()
+    {
+        Disposed = true;
+    }
 
     /// <summary>Compares labels by value so tests detect accidental use of value equality for item identity.</summary>
     /// <param name="obj">The other possible fixture item.</param>
     /// <returns>Whether the labels are ordinally equal.</returns>
-    public override bool Equals(object? obj) => obj is BrowserFilterTestItem item &&
-        StringComparer.Ordinal.Equals(Name, item.Name);
+    public override bool Equals(object? obj)
+    {
+        return obj is BrowserFilterTestItem item &&
+               StringComparer.Ordinal.Equals(Name, item.Name);
+    }
 
     /// <summary>Hashes the current label consistently with the fixture's value equality.</summary>
     /// <returns>The ordinal label hash.</returns>
-    public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Name);
+    public override int GetHashCode()
+    {
+        return StringComparer.Ordinal.GetHashCode(Name);
+    }
 }

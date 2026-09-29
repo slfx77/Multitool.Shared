@@ -4,15 +4,17 @@ using Slfx77.Multitool.Media.Models;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Owns one normalized input, a coherent initial rest sample and exact prepared image bindings.</summary>
-/// <remarks>No GPU owner is created here. The adopting controller must retain this result until every
-/// GPU dependent has retired, including failed-retirement retries, and only then call DisposeAsync.
-/// Sample and image references are internal borrows; read and sample sequentially as their owners require.</remarks>
+/// <remarks>
+///     No GPU owner is created here. The adopting controller must retain this result until every
+///     GPU dependent has retired, including failed-retirement retries, and only then call DisposeAsync.
+///     Sample and image references are internal borrows; read and sample sequentially as their owners require.
+/// </remarks>
 internal sealed class PreparedScene : IAsyncDisposable
 {
-    private readonly NativeSceneInput _input;
     private readonly SceneSampleEvaluator _evaluator;
-    private readonly SceneSampleWorkspace _samples;
+    private readonly NativeSceneInput _input;
     private readonly SceneTexturePixels _pixels;
+    private readonly SceneSampleWorkspace _samples;
     private int _disposed;
 
     /// <summary>Retains a claimed source only after its complete CPU preparation succeeded.</summary>
@@ -31,14 +33,55 @@ internal sealed class PreparedScene : IAsyncDisposable
 
     /// <summary>Gets exact immutable source identity for request and source-domain checks.</summary>
     internal ModelDocument Document => _input.Document;
+
     /// <summary>Gets the original selected scene index, never inferred from a display name.</summary>
     internal int SceneIndex => _input.SceneIndex;
+
     /// <summary>Gets the evaluator borrowed by the controller until this result retires.</summary>
-    internal SceneSampleEvaluator Evaluator { get { VerifyAlive(); return _evaluator; } }
+    internal SceneSampleEvaluator Evaluator
+    {
+        get
+        {
+            VerifyAlive();
+            return _evaluator;
+        }
+    }
+
     /// <summary>Gets the coherent sample workspace borrowed until this result retires.</summary>
-    internal SceneSampleWorkspace Samples { get { VerifyAlive(); return _samples; } }
+    internal SceneSampleWorkspace Samples
+    {
+        get
+        {
+            VerifyAlive();
+            return _samples;
+        }
+    }
+
     /// <summary>Gets immutable image bindings borrowed until this result retires.</summary>
-    internal SceneTexturePixels Pixels { get { VerifyAlive(); return _pixels; } }
+    internal SceneTexturePixels Pixels
+    {
+        get
+        {
+            VerifyAlive();
+            return _pixels;
+        }
+    }
+
+    /// <summary>Retires CPU access and releases the claimed source once after the caller's proven GPU retirement.</summary>
+    /// <returns>The same registered source-release operation for duplicate or reentrant disposal.</returns>
+    /// <exception cref="NativeSceneCleanupException">
+    ///     Source cleanup failed; the exception retains the failed input and source
+    ///     owner.
+    /// </exception>
+    /// <remarks>
+    ///     This operation cannot establish GPU retirement itself. Cleanup failure remains observable;
+    ///     retain the failed result for diagnostics rather than reporting successful source cleanup.
+    /// </remarks>
+    public ValueTask DisposeAsync()
+    {
+        Interlocked.Exchange(ref _disposed, 1);
+        return _input.ReleaseAsync();
+    }
 
     /// <summary>Acquires and claims one input, prepares both sample pairs, samples rest and admits actual PNG pixels.</summary>
     /// <param name="acquire">Invoked source factory; acquire/read/normalize and transfer a fresh input inside this callback.</param>
@@ -46,13 +89,21 @@ internal sealed class PreparedScene : IAsyncDisposable
     /// <param name="cancellationToken">Request/source cancellation preventing subsequent work and final publication.</param>
     /// <returns>One independently owned result suitable for OwnedPreparation adoption or stale-result disposal.</returns>
     /// <exception cref="ArgumentNullException">The factory or options are null.</exception>
-    /// <exception cref="InvalidOperationException">The factory returns null, reuses an input or a complete CPU budget is exceeded.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     The factory returns null, reuses an input or a complete CPU budget is
+    ///     exceeded.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Preparation is canceled; any acquired claimed input has been released.</exception>
-    /// <exception cref="NativeSceneCleanupException">Source cleanup fails; exact input/owner and both failure contexts remain retained.</exception>
-    /// <remarks>The source factory runs on the caller's context. CPU sample preparation runs once on the
-    /// thread pool; native image operations are awaited through actual completion before release. This
-    /// factory does not subscribe to source cancellation after return. The adopting view must retire the
-    /// matching request on later source cancellation and recheck request identity before publication.</remarks>
+    /// <exception cref="NativeSceneCleanupException">
+    ///     Source cleanup fails; exact input/owner and both failure contexts remain
+    ///     retained.
+    /// </exception>
+    /// <remarks>
+    ///     The source factory runs on the caller's context. CPU sample preparation runs once on the
+    ///     thread pool; native image operations are awaited through actual completion before release. This
+    ///     factory does not subscribe to source cancellation after return. The adopting view must retire the
+    ///     matching request on later source cancellation and recheck request identity before publication.
+    /// </remarks>
     internal static async Task<PreparedScene> CreateAsync(Func<CancellationToken, Task<NativeSceneInput>> acquire,
         NativeScenePreparationOptions options, CancellationToken cancellationToken)
     {
@@ -90,19 +141,9 @@ internal sealed class PreparedScene : IAsyncDisposable
                     throw new NativeSceneCleanupException(input, cleanupFailure, preparationFailure);
                 }
             }
+
             throw;
         }
-    }
-
-    /// <summary>Retires CPU access and releases the claimed source once after the caller's proven GPU retirement.</summary>
-    /// <returns>The same registered source-release operation for duplicate or reentrant disposal.</returns>
-    /// <exception cref="NativeSceneCleanupException">Source cleanup failed; the exception retains the failed input and source owner.</exception>
-    /// <remarks>This operation cannot establish GPU retirement itself. Cleanup failure remains observable;
-    /// retain the failed result for diagnostics rather than reporting successful source cleanup.</remarks>
-    public ValueTask DisposeAsync()
-    {
-        Interlocked.Exchange(ref _disposed, 1);
-        return _input.ReleaseAsync();
     }
 
     /// <summary>Creates and samples the exact two-pair CPU domain without native objects or callbacks.</summary>
@@ -128,5 +169,8 @@ internal sealed class PreparedScene : IAsyncDisposable
 
     /// <summary>Rejects new CPU/native borrowing after result retirement begins.</summary>
     /// <exception cref="ObjectDisposedException">Result disposal has started.</exception>
-    private void VerifyAlive() => ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+    private void VerifyAlive()
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+    }
 }

@@ -1,19 +1,23 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Emits a cubic span too narrow for a native Float32 handle as a LINEAR span inside the cubic buffer.</summary>
 /// <remarks>
-/// Clock retiming keeps both sides of a Loop wrap (and any other change of value at one instant) as two keys a few
-/// Float32 frames apart (<c>docs/scene-animation-clock-lowering.md</c>). Blender stores handle positions as Float32
-/// frames, so a handle one third of such a span away collapses onto its key or reaches its neighbor, and no cubic shape
-/// exists to retain; Core's <c>RetimeSegments</c> already emits these adjacent-Float32 bridges as LINEAR inside cubic
-/// buffers for matrix clocks, and this applies the same rule to every other channel. Both endpoint keys stay exact; the
-/// span holds at most a few representable frames, all at the discontinuity the source itself carries, where the clock
-/// lowering already lets a sample fall on either side. The test is the same Float32 handle arithmetic
-/// <see cref="BlendAnimationNativeCurve"/> refuses on, applied only to the time coordinate: a span whose handle keeps
-/// its time but loses a nonzero value displacement is zeroed and reported by <see cref="BlendAnimationNativeOrdinates"/>.
+///     Clock retiming keeps both sides of a Loop wrap (and any other change of value at one instant) as two keys a few
+///     Float32 frames apart (<c>docs/scene-animation-clock-lowering.md</c>). Blender stores handle positions as Float32
+///     frames, so a handle one third of such a span away collapses onto its key or reaches its neighbor, and no cubic
+///     shape
+///     exists to retain; Core's <c>RetimeSegments</c> already emits these adjacent-Float32 bridges as LINEAR inside cubic
+///     buffers for matrix clocks, and this applies the same rule to every other channel. Both endpoint keys stay exact;
+///     the
+///     span holds at most a few representable frames, all at the discontinuity the source itself carries, where the clock
+///     lowering already lets a sample fall on either side. The test is the same Float32 handle arithmetic
+///     <see cref="BlendAnimationNativeCurve" /> refuses on, applied only to the time coordinate: a span whose handle keeps
+///     its time but loses a nonzero value displacement is zeroed and reported by
+///     <see cref="BlendAnimationNativeOrdinates" />.
 /// </remarks>
 internal static class BlendAnimationCubicBridges
 {
@@ -23,7 +27,8 @@ internal static class BlendAnimationCubicBridges
     /// <param name="segments">The existing outgoing per-interval policies, or null for a uniform curve.</param>
     /// <param name="token">Cancels the traversal.</param>
     /// <returns>The unchanged policies when no span collapses, otherwise a new array with the bridges LINEAR.</returns>
-    internal static IReadOnlyList<SceneInterpolation>? Bridge(IReadOnlyList<float> times, SceneInterpolation interpolation,
+    internal static IReadOnlyList<SceneInterpolation>? Bridge(IReadOnlyList<float> times,
+        SceneInterpolation interpolation,
         IReadOnlyList<SceneInterpolation>? segments, CancellationToken token)
     {
         if (interpolation != SceneInterpolation.CubicSpline) return segments;
@@ -33,9 +38,11 @@ internal static class BlendAnimationCubicBridges
             if ((key & 1023) == 0) token.ThrowIfCancellationRequested();
             if (segments is not null && segments[key] != SceneInterpolation.CubicSpline) continue;
             if (!Collapses(times[key], times[key + 1])) continue;
-            result ??= segments?.ToArray() ?? Enumerable.Repeat(SceneInterpolation.CubicSpline, times.Count - 1).ToArray();
+            result ??= segments?.ToArray() ??
+                       Enumerable.Repeat(SceneInterpolation.CubicSpline, times.Count - 1).ToArray();
             result[key] = SceneInterpolation.Linear;
         }
+
         return result ?? segments;
     }
 
@@ -52,7 +59,7 @@ internal static class BlendAnimationCubicBridges
         var incoming = (float)(next - third);
 #pragma warning disable S1244 // Exact equality mirrors the validator's collapsed-handle test.
         return !float.IsFinite(outgoing) || !float.IsFinite(incoming) || outgoing == frame || outgoing >= next ||
-            incoming == next || incoming <= frame;
+               incoming == next || incoming <= frame;
 #pragma warning restore S1244
     }
 }

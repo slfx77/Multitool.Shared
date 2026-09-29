@@ -5,14 +5,17 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Exercises bounded real content reads, immutable probe inputs, explicit registration and adversarial recognition.</summary>
+/// <summary>
+///     Exercises bounded real content reads, immutable probe inputs, explicit registration and adversarial
+///     recognition.
+/// </summary>
 public sealed class ModelSourceProbeTests
 {
     /// <summary>A logical multi-terabyte input is probed in bounded chunks without seeking, full allocation or owner disposal.</summary>
     [Fact]
     public async Task HugeNonSeekableSourceStopsAtInclusiveContentBudget()
     {
-        await using var source = new ProbeSource(long.MaxValue, maximumChunk: 1000);
+        await using var source = new ProbeSource(long.MaxValue, 1000);
         var occurrence = new AssetReference(source.Id, "models/same.nif", "slot:12;language=1033");
         var item = new ModelSourceItem(source, new AssetEntry(occurrence, long.MaxValue));
         var candidate = await ModelSourceCandidate.CreateAsync(item, TestContext.Current.CancellationToken);
@@ -34,16 +37,17 @@ public sealed class ModelSourceProbeTests
     [Fact]
     public async Task ShortEofPreservesActualCountSeparatelyFromDeclaredLength()
     {
-        await using var source = new ProbeSource(3, maximumChunk: 2);
-        var item = new ModelSourceItem(source, new AssetEntry(new(source.Id, "fake.nif"), 4096));
+        await using var source = new ProbeSource(3, 2);
+        var item = new ModelSourceItem(source, new AssetEntry(new AssetReference(source.Id, "fake.nif"), 4096));
         var candidate = await ModelSourceCandidate.CreateAsync(item, TestContext.Current.CancellationToken);
         Assert.Equal(3, candidate.ContentLength);
         Assert.Equal(4096, candidate.Length);
         Assert.True(candidate.IsComplete);
         Assert.True(candidate.Content.SequenceEqual("MDL"u8));
         var reader = new ProbeReader("test.model", _ => Supported());
-        Assert.Throws<InvalidDataException>(() => new ModelSourceRegistry([reader], TestContext.Current.CancellationToken)
-            .Probe(candidate, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            new ModelSourceRegistry([reader], TestContext.Current.CancellationToken)
+                .Probe(candidate, TestContext.Current.CancellationToken));
         Assert.Equal(1, source.Input.Disposals);
         Assert.Equal(0, source.Disposals);
     }
@@ -53,7 +57,7 @@ public sealed class ModelSourceProbeTests
     public async Task CappedPrefixDoesNotInferCompletenessFromDeclaredLength()
     {
         await using var source = new ProbeSource(ModelSourceCandidate.MaximumProbeBytes + 100L, 1024);
-        var item = new ModelSourceItem(source, new AssetEntry(new(source.Id, "file.bin"),
+        var item = new ModelSourceItem(source, new AssetEntry(new AssetReference(source.Id, "file.bin"),
             ModelSourceCandidate.MaximumProbeBytes));
         var candidate = await ModelSourceCandidate.CreateAsync(item, TestContext.Current.CancellationToken);
         Assert.Equal(ModelSourceCandidate.MaximumProbeBytes, candidate.ContentLength);
@@ -62,7 +66,10 @@ public sealed class ModelSourceProbeTests
         Assert.False(candidate.IsComplete);
     }
 
-    /// <summary>Candidate construction owns bytes, preserves occurrence identity and rejects an oversized prefix before copying it.</summary>
+    /// <summary>
+    ///     Candidate construction owns bytes, preserves occurrence identity and rejects an oversized prefix before
+    ///     copying it.
+    /// </summary>
     [Fact]
     public void CandidateOwnsPrefixAndRejectsOversizedContent()
     {
@@ -86,7 +93,7 @@ public sealed class ModelSourceProbeTests
     {
         using var cancellation = new CancellationTokenSource();
         await using var source = new ProbeSource(100_000, 1024, cancellation.Cancel);
-        var item = new ModelSourceItem(source, new AssetEntry(new(source.Id, "file.nif"), null));
+        var item = new ModelSourceItem(source, new AssetEntry(new AssetReference(source.Id, "file.nif"), null));
         var error = await Assert.ThrowsAsync<OperationCanceledException>(async () =>
             await ModelSourceCandidate.CreateAsync(item, cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);
@@ -102,7 +109,7 @@ public sealed class ModelSourceProbeTests
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
         await using var source = new ProbeSource(4, 4);
-        var item = new ModelSourceItem(source, new AssetEntry(new(source.Id, "file.nif"), null));
+        var item = new ModelSourceItem(source, new AssetEntry(new AssetReference(source.Id, "file.nif"), null));
         var error = await Assert.ThrowsAsync<OperationCanceledException>(async () =>
             await ModelSourceCandidate.CreateAsync(item, cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);
@@ -114,8 +121,10 @@ public sealed class ModelSourceProbeTests
     [Fact]
     public void ContentRecognitionDoesNotDependOnExtension()
     {
-        var registry = new ModelSourceRegistry([new ProbeReader("test.model", candidate =>
-            candidate.Content.StartsWith("MDL1"u8) ? Supported() : ModelProbeResult.NotAModel)],
+        var registry = new ModelSourceRegistry([
+                new ProbeReader("test.model", candidate =>
+                    candidate.Content.StartsWith("MDL1"u8) ? Supported() : ModelProbeResult.NotAModel)
+            ],
             TestContext.Current.CancellationToken);
         Assert.Equal(ModelSourceSelectionKind.NotAModel,
             registry.Probe(Candidate("garbage"u8, "fake.nif"), TestContext.Current.CancellationToken).Kind);
@@ -133,7 +142,8 @@ public sealed class ModelSourceProbeTests
     public void UnsupportedAndCompetingReadersRemainExplicit()
     {
         var unsupported = new ProbeReader("test.future", _ => new ModelProbeResult(ModelProbeKind.Unsupported,
-            ModelProbeConfidence.Tentative, new(0, 4, "MDL1 future header"), "version 99 is not supported"));
+            ModelProbeConfidence.Tentative, new ModelProbeEvidence(0, 4, "MDL1 future header"),
+            "version 99 is not supported"));
         var declined = new ModelSourceRegistry([unsupported], TestContext.Current.CancellationToken)
             .Probe(Candidate("MDL1"u8), TestContext.Current.CancellationToken);
         Assert.Equal(ModelSourceSelectionKind.Unsupported, declined.Kind);
@@ -148,11 +158,15 @@ public sealed class ModelSourceProbeTests
             Assert.Null(ambiguous.Reader);
             Assert.Equal(2, ambiguous.Matches.Count);
         }
+
         Assert.Throws<ArgumentNullException>(() => new ModelProbeResult(ModelProbeKind.Unsupported,
-            ModelProbeConfidence.Confirmed, new(0, 4, "MDL1 header")));
+            ModelProbeConfidence.Confirmed, new ModelProbeEvidence(0, 4, "MDL1 header")));
     }
 
-    /// <summary>Registry snapshots do not track list or format-ID mutation and reject duplicate, null or nonnamespaced registration.</summary>
+    /// <summary>
+    ///     Registry snapshots do not track list or format-ID mutation and reject duplicate, null or nonnamespaced
+    ///     registration.
+    /// </summary>
     [Fact]
     public void ExplicitRegistrationIsAnImmutableIdentitySnapshot()
     {
@@ -167,7 +181,8 @@ public sealed class ModelSourceProbeTests
         Assert.Equal("test.original",
             Assert.Single(registry.Probe(Candidate("MDL1"u8), TestContext.Current.CancellationToken).Matches).FormatId);
         Assert.Throws<NotSupportedException>(() => ((IList<ModelSourceRegistration>)registry.Registrations).Clear());
-        Assert.Throws<ArgumentException>(() => new ModelSourceRegistry([reader, reader], TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            new ModelSourceRegistry([reader, reader], TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() => new ModelSourceRegistry([null!], TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() => new ModelSourceRegistry([new ProbeReader(".nif", _ => Supported())],
             TestContext.Current.CancellationToken));
@@ -192,27 +207,47 @@ public sealed class ModelSourceProbeTests
         using var cancellation = new CancellationTokenSource();
         var laterCalls = 0;
         var registry = new ModelSourceRegistry([
-            new ProbeReader("test.first", _ => { cancellation.Cancel(); return Supported(); }),
-            new ProbeReader("test.later", _ => { laterCalls++; return Supported(); })], TestContext.Current.CancellationToken);
-        var error = Assert.Throws<OperationCanceledException>(() => registry.Probe(Candidate("MDL1"u8), cancellation.Token));
+            new ProbeReader("test.first", _ =>
+            {
+                cancellation.Cancel();
+                return Supported();
+            }),
+            new ProbeReader("test.later", _ =>
+            {
+                laterCalls++;
+                return Supported();
+            })
+        ], TestContext.Current.CancellationToken);
+        var error = Assert.Throws<OperationCanceledException>(() =>
+            registry.Probe(Candidate("MDL1"u8), cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Equal(0, laterCalls);
         var failure = new InvalidDataException("broken native header");
         var failing = new ModelSourceRegistry([
             new ProbeReader("test.broken", _ => throw failure),
-            new ProbeReader("test.later", _ => { laterCalls++; return Supported(); })], TestContext.Current.CancellationToken);
+            new ProbeReader("test.later", _ =>
+            {
+                laterCalls++;
+                return Supported();
+            })
+        ], TestContext.Current.CancellationToken);
         Assert.Same(failure, Assert.Throws<InvalidDataException>(() =>
             failing.Probe(Candidate("MDL1"u8), TestContext.Current.CancellationToken)));
         Assert.Equal(0, laterCalls);
     }
 
     /// <summary>Builds a content prefix without any file or source access.</summary>
-    private static ModelSourceCandidate Candidate(ReadOnlySpan<byte> bytes, string path = "file.bin") =>
-        new(new(new("source", path), null), bytes);
+    private static ModelSourceCandidate Candidate(ReadOnlySpan<byte> bytes, string path = "file.bin")
+    {
+        return new ModelSourceCandidate(new AssetEntry(new AssetReference("source", path), null), bytes);
+    }
 
     /// <summary>Describes the fixture's four-byte content signature.</summary>
-    private static ModelProbeResult Supported() => new(ModelProbeKind.Supported,
-        ModelProbeConfidence.Confirmed, new ModelProbeEvidence(0, 4, "MDL1 magic"));
+    private static ModelProbeResult Supported()
+    {
+        return new ModelProbeResult(ModelProbeKind.Supported,
+            ModelProbeConfidence.Confirmed, new ModelProbeEvidence(0, 4, "MDL1 magic"));
+    }
 
     /// <summary>Produces a finite excessive set while exposing advancement and deterministic disposal.</summary>
     private static IEnumerable<IModelSourceReader> Registrations(Action onYield, Action onDispose)
@@ -225,48 +260,70 @@ public sealed class ModelSourceProbeTests
                 yield return new ProbeReader($"test.reader{index}", _ => ModelProbeResult.NotAModel);
             }
         }
-        finally { onDispose(); }
+        finally
+        {
+            onDispose();
+        }
     }
 
     /// <summary>Provides independent recognition behavior without parsing a model.</summary>
     private sealed class ProbeReader : IModelSourceReader
     {
         private readonly Func<ModelSourceCandidate, ModelProbeResult> _probe;
+
         /// <summary>Retains one test content callback and mutable ID to challenge snapshot ownership.</summary>
         internal ProbeReader(string formatId, Func<ModelSourceCandidate, ModelProbeResult> probe)
         {
             FormatId = formatId;
             _probe = probe;
         }
+
         /// <summary>The deliberately mutable application-reader ID.</summary>
         public string FormatId { get; set; }
+
         /// <summary>Executes only the independent test callback.</summary>
-        public ModelProbeResult Probe(ModelSourceCandidate candidate) => _probe(candidate);
+        public ModelProbeResult Probe(ModelSourceCandidate candidate)
+        {
+            return _probe(candidate);
+        }
+
         /// <summary>Fails if probe tests accidentally enter model parsing.</summary>
-        public ModelReadResult Read(ModelSourceItem item, ModelReadContext context, CancellationToken cancellationToken) =>
+        public ModelReadResult Read(ModelSourceItem item, ModelReadContext context, CancellationToken cancellationToken)
+        {
             throw new InvalidOperationException("A probe must not parse a model.");
+        }
     }
 
     /// <summary>Exposes one generated nonseekable stream while observing exact references and owner disposal.</summary>
     private sealed class ProbeSource : IAssetSource
     {
         /// <summary>Creates a logical source without allocating its payload length.</summary>
-        internal ProbeSource(long actualLength, int maximumChunk, Action? afterRead = null) =>
+        internal ProbeSource(long actualLength, int maximumChunk, Action? afterRead = null)
+        {
             Input = new ProbeStream(actualLength, maximumChunk, afterRead);
-        /// <summary>The source's stable identity.</summary>
-        public string Id => "probe-source";
-        /// <summary>The independent display label.</summary>
-        public string DisplayName => "probe source";
-        /// <summary>The source's path policy.</summary>
-        public StringComparer PathComparer => StringComparer.Ordinal;
+        }
+
         /// <summary>The independently instrumented generated stream.</summary>
         internal ProbeStream Input { get; }
+
         /// <summary>The complete exact opened reference.</summary>
         internal AssetReference? OpenedReference { get; private set; }
+
         /// <summary>The original opening cancellation token.</summary>
         internal CancellationToken OpenedToken { get; private set; }
+
         /// <summary>The number of caller-owned source releases.</summary>
         internal int Disposals { get; private set; }
+
+        /// <summary>The source's stable identity.</summary>
+        public string Id => "probe-source";
+
+        /// <summary>The independent display label.</summary>
+        public string DisplayName => "probe source";
+
+        /// <summary>The source's path policy.</summary>
+        public StringComparer PathComparer => StringComparer.Ordinal;
+
         /// <summary>Provides no catalog because probing uses its already-selected occurrence.</summary>
         public async IAsyncEnumerable<AssetEntry> EnumerateAsync(string? prefix = null,
             [EnumeratorCancellation] CancellationToken cancellationToken = default)
@@ -275,6 +332,7 @@ public sealed class ModelSourceProbeTests
             cancellationToken.ThrowIfCancellationRequested();
             yield break;
         }
+
         /// <summary>Records the passed occurrence and returns the generated caller-owned stream.</summary>
         public ValueTask<Stream> OpenReadAsync(AssetReference reference, CancellationToken cancellationToken = default)
         {
@@ -282,16 +340,22 @@ public sealed class ModelSourceProbeTests
             OpenedToken = cancellationToken;
             return ValueTask.FromResult<Stream>(Input);
         }
+
         /// <summary>Records source ownership release independently of stream disposal.</summary>
-        public ValueTask DisposeAsync() { Disposals++; return ValueTask.CompletedTask; }
+        public ValueTask DisposeAsync()
+        {
+            Disposals++;
+            return ValueTask.CompletedTask;
+        }
     }
 
     /// <summary>Generates bytes lazily and forbids seeking so a full-file shortcut cannot hide in a fixture.</summary>
     private sealed class ProbeStream : Stream
     {
         private readonly long _actualLength;
-        private readonly int _maximumChunk;
         private readonly Action? _afterRead;
+        private readonly int _maximumChunk;
+
         /// <summary>Retains logical length and chunk limits without creating a payload array.</summary>
         internal ProbeStream(long actualLength, int maximumChunk, Action? afterRead)
         {
@@ -299,22 +363,35 @@ public sealed class ModelSourceProbeTests
             _maximumChunk = maximumChunk;
             _afterRead = afterRead;
         }
+
         /// <summary>The actual generated byte count.</summary>
         internal long BytesRead { get; private set; }
+
         /// <summary>The maximum buffer requested from the source.</summary>
         internal int MaximumRequest { get; private set; }
+
         /// <summary>The probe-stream disposal count.</summary>
         internal int Disposals { get; private set; }
+
         /// <summary>The stream is readable before disposal.</summary>
         public override bool CanRead => Disposals == 0;
+
         /// <summary>The stream never permits seeking.</summary>
         public override bool CanSeek => false;
+
         /// <summary>The stream never permits writes.</summary>
         public override bool CanWrite => false;
+
         /// <summary>Rejects full-length inspection on the nonseekable stream.</summary>
         public override long Length => throw new NotSupportedException();
+
         /// <summary>Rejects position inspection and mutation on the nonseekable stream.</summary>
-        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
         /// <summary>Generates at most one requested chunk and optionally cancels after producing it.</summary>
         public override int Read(Span<byte> buffer)
         {
@@ -326,20 +403,47 @@ public sealed class ModelSourceProbeTests
             if (count > 0) _afterRead?.Invoke();
             return count;
         }
+
         /// <summary>Implements the required array overload through generated span reads.</summary>
-        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            return Read(buffer.AsSpan(offset, count));
+        }
+
         /// <summary>Deliberately ignores cancellation so production must check it after every read.</summary>
-        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
-            ValueTask.FromResult(Read(buffer.Span));
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            return ValueTask.FromResult(Read(buffer.Span));
+        }
+
         /// <summary>Records disposal separately from the source owner.</summary>
-        protected override void Dispose(bool disposing) { if (disposing) Disposals++; base.Dispose(disposing); }
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) Disposals++;
+            base.Dispose(disposing);
+        }
+
         /// <summary>No flush operation is needed for read-only generated data.</summary>
-        public override void Flush() { }
+        public override void Flush()
+        {
+        }
+
         /// <summary>Forbids seeking.</summary>
-        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin)
+        {
+            throw new NotSupportedException();
+        }
+
         /// <summary>Forbids resizing.</summary>
-        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void SetLength(long value)
+        {
+            throw new NotSupportedException();
+        }
+
         /// <summary>Forbids writes.</summary>
-        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            throw new NotSupportedException();
+        }
     }
 }

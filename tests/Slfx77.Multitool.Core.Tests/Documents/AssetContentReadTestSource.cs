@@ -6,21 +6,27 @@ namespace Slfx77.Multitool.Core.Tests.Documents;
 /// <summary>Admits one complete occurrence and records independent stream ownership without retaining a payload.</summary>
 /// <param name="expected">The only accepted source/path/occurrence identity.</param>
 /// <param name="open">Creates an independently owned stream retaining the opening token.</param>
-internal sealed class AssetContentReadTestSource(AssetReference expected,
+internal sealed class AssetContentReadTestSource(
+    AssetReference expected,
     Func<CancellationToken, AssetContentReadTestStream> open) : IAssetSource
 {
-    /// <summary>The exact source identity.</summary>
-    public string Id => expected.SourceId;
-    /// <summary>A label that is not used for admission.</summary>
-    public string DisplayName => "Content reader fixture";
-    /// <summary>Fixture paths use ordinal comparisons.</summary>
-    public StringComparer PathComparer => StringComparer.Ordinal;
     /// <summary>Successfully opened, caller-owned streams in creation order.</summary>
     internal List<AssetContentReadTestStream> Streams { get; } = [];
+
     /// <summary>The complete references actually passed to the source.</summary>
     internal List<AssetReference> OpenedReferences { get; } = [];
+
     /// <summary>The number of source retirements.</summary>
     internal int Disposals { get; private set; }
+
+    /// <summary>The exact source identity.</summary>
+    public string Id => expected.SourceId;
+
+    /// <summary>A label that is not used for admission.</summary>
+    public string DisplayName => "Content reader fixture";
+
+    /// <summary>Fixture paths use ordinal comparisons.</summary>
+    public StringComparer PathComparer => StringComparer.Ordinal;
 
     /// <summary>Provides an empty metadata catalog because reader admission uses the supplied exact reference.</summary>
     /// <param name="prefix">Unused metadata prefix.</param>

@@ -4,8 +4,10 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Resolves a draw's immutable UV domains once, without limiting source set indices to GPU slots.</summary>
-/// <remarks>Each map applies its own optional affine transform after selecting its original UV domain.
-/// Original coordinate arrays remain untouched; no wrapping or clamping precedes texture sampling.</remarks>
+/// <remarks>
+///     Each map applies its own optional affine transform after selecting its original UV domain.
+///     Original coordinate arrays remain untouched; no wrapping or clamping precedes texture sampling.
+/// </remarks>
 internal readonly struct SceneTextureCoordinateSelection
 {
     private readonly SceneTextureCoordinateChannel _baseColor;
@@ -30,14 +32,22 @@ internal readonly struct SceneTextureCoordinateSelection
             ((uint)materialIndex >= (uint)sampledPose.Document.Materials.Count ||
              !ReferenceEquals(material, sampledPose.Document.Materials[materialIndex])))
             throw new InvalidOperationException("Native texture sampling requires the exact pose material identity.");
-        _baseColor = Channel(primitive, material, material?.Texture, SceneTextureLayerRole.BaseColor, sampledPose, materialIndex);
-        _normal = Channel(primitive, material, material?.NormalTexture, SceneTextureLayerRole.Normal, sampledPose, materialIndex);
-        _occlusion = Channel(primitive, material, material?.OcclusionTexture, SceneTextureLayerRole.Occlusion, sampledPose, materialIndex);
-        _metallicRoughness = Channel(primitive, material, material?.MetallicRoughnessTexture, SceneTextureLayerRole.MetallicRoughness, sampledPose, materialIndex);
-        _specular = Channel(primitive, material, material?.SpecularTexture, SceneTextureLayerRole.Specular, sampledPose, materialIndex);
-        _emissive = Channel(primitive, material, material?.EmissiveTexture, SceneTextureLayerRole.Glow, sampledPose, materialIndex);
-        _specularColor = Channel(primitive, material, material?.SpecularColorTexture, SceneTextureLayerRole.SpecularColor, sampledPose, materialIndex);
-        _transmission = Channel(primitive, material, material?.TransmissionTexture, SceneTextureLayerRole.Transmission, sampledPose, materialIndex);
+        _baseColor = Channel(primitive, material, material?.Texture, SceneTextureLayerRole.BaseColor, sampledPose,
+            materialIndex);
+        _normal = Channel(primitive, material, material?.NormalTexture, SceneTextureLayerRole.Normal, sampledPose,
+            materialIndex);
+        _occlusion = Channel(primitive, material, material?.OcclusionTexture, SceneTextureLayerRole.Occlusion,
+            sampledPose, materialIndex);
+        _metallicRoughness = Channel(primitive, material, material?.MetallicRoughnessTexture,
+            SceneTextureLayerRole.MetallicRoughness, sampledPose, materialIndex);
+        _specular = Channel(primitive, material, material?.SpecularTexture, SceneTextureLayerRole.Specular, sampledPose,
+            materialIndex);
+        _emissive = Channel(primitive, material, material?.EmissiveTexture, SceneTextureLayerRole.Glow, sampledPose,
+            materialIndex);
+        _specularColor = Channel(primitive, material, material?.SpecularColorTexture,
+            SceneTextureLayerRole.SpecularColor, sampledPose, materialIndex);
+        _transmission = Channel(primitive, material, material?.TransmissionTexture, SceneTextureLayerRole.Transmission,
+            sampledPose, materialIndex);
     }
 
     /// <summary>Resolves one original layer ordinal before borrowing its sampled transform once for the draw.</summary>
@@ -52,17 +62,22 @@ internal readonly struct SceneTextureCoordinateSelection
         SceneTextureBinding? binding, SceneTextureLayerRole role, ScenePoseWorkspace? sampledPose, int materialIndex)
     {
         var layer = material is not null && sampledPose is not null
-            ? SceneAnimatedMaterialSource.ResolveLayer(material, binding, role) : -1;
-        return new(primitive, binding, layer >= 0 ? sampledPose!.GetTextureLayerTransform(materialIndex, layer) : null);
+            ? SceneAnimatedMaterialSource.ResolveLayer(material, binding, role)
+            : -1;
+        return new SceneTextureCoordinateChannel(primitive, binding,
+            layer >= 0 ? sampledPose!.GetTextureLayerTransform(materialIndex, layer) : null);
     }
 
     /// <summary>Reads the eight independently selected coordinates for the original vertex identity.</summary>
     /// <param name="vertexIndex">The original vertex index in each validated parallel domain.</param>
     /// <param name="primary">That vertex's unchanged primary coordinates.</param>
     /// <returns>One fixed-size value retaining authored coordinates, including values outside [0,1].</returns>
-    internal SceneGpuTextureCoordinates Read(int vertexIndex, Vector2 primary) => new(
-        _baseColor.Read(vertexIndex, primary), _normal.Read(vertexIndex, primary),
-        _occlusion.Read(vertexIndex, primary), _metallicRoughness.Read(vertexIndex, primary),
-        _specular.Read(vertexIndex, primary), _emissive.Read(vertexIndex, primary),
-        _specularColor.Read(vertexIndex, primary), _transmission.Read(vertexIndex, primary));
+    internal SceneGpuTextureCoordinates Read(int vertexIndex, Vector2 primary)
+    {
+        return new SceneGpuTextureCoordinates(
+            _baseColor.Read(vertexIndex, primary), _normal.Read(vertexIndex, primary),
+            _occlusion.Read(vertexIndex, primary), _metallicRoughness.Read(vertexIndex, primary),
+            _specular.Read(vertexIndex, primary), _emissive.Read(vertexIndex, primary),
+            _specularColor.Read(vertexIndex, primary), _transmission.Read(vertexIndex, primary));
+    }
 }

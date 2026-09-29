@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using System.Numerics;
 using System.Text.Json.Nodes;
@@ -16,8 +17,12 @@ public sealed class GlbPropertyAnimationImportTests
     private const string ColorPointer = "/materials/0/pbrMetallicRoughness/baseColorFactor";
     private const string StrengthPointer = "/materials/0/extensions/KHR_materials_emissive_strength/emissiveStrength";
     private const string VisibilityPointer = "/nodes/0/extensions/KHR_node_visibility/visible";
-    private const string TransmissionTexturePointer = "/materials/0/extensions/KHR_materials_transmission/transmissionTexture";
+
+    private const string TransmissionTexturePointer =
+        "/materials/0/extensions/KHR_materials_transmission/transmissionTexture";
+
     private static readonly Vector4 RestColor = new(.25f, .375f, .5f, .625f);
+
     private static readonly byte[] Png = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==");
 
@@ -33,10 +38,15 @@ public sealed class GlbPropertyAnimationImportTests
         var alpha = Curve([.3f], [.7f], mode);
         var other = Curve([.9f], [.1f], mode);
         var source = Document([Material(), Material()],
-            [new("same", [], propertyTracks:
-                [Track(ScenePropertyKind.MaterialBaseColor, rgb), Track(ScenePropertyKind.MaterialAlpha, alpha),
-                 Track(ScenePropertyKind.MaterialAlpha, other, material: 1)]),
-             new("same", [], propertyTracks: [Track(ScenePropertyKind.MaterialAlpha, new(1, [0, 2], [.8f, .4f]))])]);
+        [
+            new SceneAnimation("same", [], propertyTracks:
+            [
+                Track(ScenePropertyKind.MaterialBaseColor, rgb), Track(ScenePropertyKind.MaterialAlpha, alpha),
+                Track(ScenePropertyKind.MaterialAlpha, other, 1)
+            ]),
+            new SceneAnimation("same", [],
+                propertyTracks: [Track(ScenePropertyKind.MaterialAlpha, new SceneCurve(1, [0, 2], [.8f, .4f]))])
+        ]);
         var bytes = await Encode(source);
         var imported = Read(bytes);
         Array.Fill(bytes, (byte)0);
@@ -46,10 +56,10 @@ public sealed class GlbPropertyAnimationImportTests
         Assert.Equal(imported.Animations[0].Name, imported.Animations[1].Name);
         AssertCurve(rgb, Property(imported, ScenePropertyKind.MaterialBaseColor));
         AssertCurve(alpha, Property(imported, ScenePropertyKind.MaterialAlpha));
-        AssertCurve(other, Property(imported, ScenePropertyKind.MaterialAlpha, material: 1));
+        AssertCurve(other, Property(imported, ScenePropertyKind.MaterialAlpha, 1));
         var evaluator = new ScenePoseEvaluator(imported, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
-        foreach (var time in new float[] { 0, .125f, .5f, 1, 1.75f, 2 })
+        foreach (var time in new[] { 0, .125f, .5f, 1, 1.75f, 2 })
         {
             evaluator.EvaluateClip(pose, 0, time, TestContext.Current.CancellationToken);
             var expected = Expected(rgb, time).Concat(Expected(alpha, time)).ToArray();
@@ -57,8 +67,10 @@ public sealed class GlbPropertyAnimationImportTests
             Close(expected, [actual.X, actual.Y, actual.Z, actual.W]);
             Close(Expected(other, time), [pose.GetMaterial(1).BaseColor.W]);
             Assert.Equal(new Vector3(RestColor.X, RestColor.Y, RestColor.Z),
-                new Vector3(pose.GetMaterial(1).BaseColor.X, pose.GetMaterial(1).BaseColor.Y, pose.GetMaterial(1).BaseColor.Z));
+                new Vector3(pose.GetMaterial(1).BaseColor.X, pose.GetMaterial(1).BaseColor.Y,
+                    pose.GetMaterial(1).BaseColor.Z));
         }
+
         evaluator.EvaluateClip(pose, 1, 1, TestContext.Current.CancellationToken);
         Close([.6], [pose.GetMaterial(0).BaseColor.W]);
         Assert.Equal(RestColor, pose.GetMaterial(1).BaseColor);
@@ -78,16 +90,21 @@ public sealed class GlbPropertyAnimationImportTests
         var emission = Curve([.1f, .3f, .5f], [.6f, .4f, .2f], mode);
         var strength = Curve([1f], [3f], mode);
         var specular = Curve([.2f, .4f, .6f], [.8f, .7f, .5f], mode);
-        var source = Document([Material()], [new("lighting", [], propertyTracks:
-            [Track(ScenePropertyKind.MaterialEmissiveColor, emission), Track(ScenePropertyKind.MaterialEmissiveStrength, strength),
-             Track(ScenePropertyKind.MaterialSpecularColor, specular)])]);
+        var source = Document([Material()], [
+            new SceneAnimation("lighting", [], propertyTracks:
+            [
+                Track(ScenePropertyKind.MaterialEmissiveColor, emission),
+                Track(ScenePropertyKind.MaterialEmissiveStrength, strength),
+                Track(ScenePropertyKind.MaterialSpecularColor, specular)
+            ])
+        ]);
         var imported = Read(await Encode(source));
         AssertCurve(emission, Property(imported, ScenePropertyKind.MaterialEmissiveColor));
         AssertCurve(strength, Property(imported, ScenePropertyKind.MaterialEmissiveStrength));
         AssertCurve(specular, Property(imported, ScenePropertyKind.MaterialSpecularColor));
         var evaluator = new ScenePoseEvaluator(imported, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
-        foreach (var time in new float[] { .125f, .5f, 1.25f, 1.875f })
+        foreach (var time in new[] { .125f, .5f, 1.25f, 1.875f })
         {
             evaluator.EvaluateClip(pose, 0, time, TestContext.Current.CancellationToken);
             var actual = pose.GetMaterial(0);
@@ -106,16 +123,24 @@ public sealed class GlbPropertyAnimationImportTests
     [InlineData(SceneInterpolation.CubicSpline)]
     public async Task EqualTextureBindingsKeepPerRoleTransformIdentity(SceneInterpolation mode)
     {
-        SceneTextureLayerRole[] roles = [SceneTextureLayerRole.BaseColor, SceneTextureLayerRole.Normal,
+        SceneTextureLayerRole[] roles =
+        [
+            SceneTextureLayerRole.BaseColor, SceneTextureLayerRole.Normal,
             SceneTextureLayerRole.Occlusion, SceneTextureLayerRole.MetallicRoughness,
-            SceneTextureLayerRole.Specular, SceneTextureLayerRole.Glow, SceneTextureLayerRole.SpecularColor];
+            SceneTextureLayerRole.Specular, SceneTextureLayerRole.Glow, SceneTextureLayerRole.SpecularColor
+        ];
         var binding = new SceneTextureBinding(0, 0)
         {
-            Transform = new(new(.125f, -.25f), new(.5f, 2), .25f) { TextureCoordinateOverride = 1 }
+            Transform = new SceneTextureTransform(new Vector2(.125f, -.25f), new Vector2(.5f, 2), .25f)
+                { TextureCoordinateOverride = 1 }
         };
-        var material = SceneMaterial.FromSource("same", new(RestColor, false, SceneLightingModel.MetallicRoughness,
-            roles.Select(role => Layer(role, binding)), emissiveColor: new(.1f, .2f, .3f), specularColor: new(.3f, .4f, .5f)),
-            new(new SceneBlendState(new(SceneBlendTerm.One, SceneBlendTerm.Zero), new(SceneBlendTerm.One, SceneBlendTerm.Zero), false),
+        var material = SceneMaterial.FromSource("same", new SceneMaterialSource(RestColor, false,
+                SceneLightingModel.MetallicRoughness,
+                roles.Select(role => Layer(role, binding)), emissiveColor: new Vector3(.1f, .2f, .3f),
+                specularColor: new Vector3(.3f, .4f, .5f)),
+            new SceneRenderState(
+                new SceneBlendState(new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero),
+                    new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero), false),
                 new SceneAlphaTest(SceneCompareFunction.GreaterEqual, .375)));
         var tracks = new List<ScenePropertyTrack>();
         for (var layer = 0; layer < roles.Length; layer++)
@@ -124,19 +149,23 @@ public sealed class GlbPropertyAnimationImportTests
             tracks.Add(Track(ScenePropertyKind.LayerOffsetV, Curve([.25f], [-.5f], mode), layer: layer));
             tracks.Add(Track(ScenePropertyKind.LayerScaleU, Curve([1f], [-1f], mode), layer: layer));
             tracks.Add(Track(ScenePropertyKind.LayerScaleV, Curve([2f], [.5f], mode), layer: layer));
-            tracks.Add(Track(ScenePropertyKind.LayerRotation, Curve([.25f * layer], [.25f * layer + 1], mode), layer: layer));
+            tracks.Add(Track(ScenePropertyKind.LayerRotation, Curve([.25f * layer], [.25f * layer + 1], mode),
+                layer: layer));
         }
-        var imported = Read(await Encode(Document([material], [new("maps", [], propertyTracks: tracks)])));
+
+        var imported =
+            Read(await Encode(Document([material], [new SceneAnimation("maps", [], propertyTracks: tracks)])));
         var evaluator = new ScenePoseEvaluator(imported, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
         for (var sourceLayer = 0; sourceLayer < roles.Length; sourceLayer++)
         {
             var role = roles[sourceLayer];
-            var importedLayer = Assert.Single(imported.Materials[0].Layers.Select((value, index) => (value, index)), pair => pair.value.Role == role).index;
+            var importedLayer = Assert.Single(imported.Materials[0].Layers.Select((value, index) => (value, index)),
+                pair => pair.value.Role == role).index;
             Assert.Equal(0, imported.Materials[0].Layers[importedLayer].Binding.ImageIndex);
             foreach (var track in tracks.Where(track => track.Target.LayerIndex == sourceLayer))
                 AssertCurve(track.Curve, Property(imported, track.Target.Kind, layer: importedLayer));
-            foreach (var time in new float[] { .125f, .75f, 1.5f, 1.875f })
+            foreach (var time in new[] { .125f, .75f, 1.5f, 1.875f })
             {
                 evaluator.EvaluateClip(pose, 0, time, TestContext.Current.CancellationToken);
                 var actual = pose.GetTextureLayerTransform(0, importedLayer);
@@ -146,8 +175,10 @@ public sealed class GlbPropertyAnimationImportTests
                 Assert.Equal(1, actual.TextureCoordinateOverride);
             }
         }
+
         Assert.Equal(roles.Length * 5, imported.Animations[0].PropertyTracks.Count);
-        Assert.Equal(roles.Length, roles.Select(role => Assert.Single(imported.Materials[0].Layers.Select((value, index) => (value, index)),
+        Assert.Equal(roles.Length, roles.Select(role => Assert.Single(
+            imported.Materials[0].Layers.Select((value, index) => (value, index)),
             pair => pair.value.Role == role).index).Distinct().Count());
     }
 
@@ -216,7 +247,8 @@ public sealed class GlbPropertyAnimationImportTests
         var evaluator = new ScenePoseEvaluator(imported, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
         evaluator.EvaluateClip(pose, 0, .75f, TestContext.Current.CancellationToken);
-        Close([-.25, 0], [pose.GetTextureLayerTransform(0, layer).Offset.X, pose.GetTextureLayerTransform(0, layer).Offset.Y]);
+        Close([-.25, 0],
+            [pose.GetTextureLayerTransform(0, layer).Offset.X, pose.GetTextureLayerTransform(0, layer).Offset.Y]);
     }
 
     /// <summary>Animating a base map retains transmission factors and independently declared transmission maps.</summary>
@@ -256,19 +288,25 @@ public sealed class GlbPropertyAnimationImportTests
             Assert.Null(material.TransmissionTexture);
             Assert.DoesNotContain(material.Layers, layer => layer.Role == SceneTextureLayerRole.Transmission);
         }
+
         var baseLayer = Assert.Single(material.Layers.Select((value, index) => (value, index)),
             pair => pair.value.Role == SceneTextureLayerRole.BaseColor).index;
         var evaluator = new ScenePoseEvaluator(imported, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
         evaluator.EvaluateClip(pose, 0, .75f, TestContext.Current.CancellationToken);
-        Close([-.25, 0], [pose.GetTextureLayerTransform(0, baseLayer).Offset.X,
-            pose.GetTextureLayerTransform(0, baseLayer).Offset.Y]);
+        Close([-.25, 0], [
+            pose.GetTextureLayerTransform(0, baseLayer).Offset.X,
+            pose.GetTextureLayerTransform(0, baseLayer).Offset.Y
+        ]);
         evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
         Assert.Equal(material.Layers[baseLayer].Binding.Transform ?? SceneTextureTransform.Identity,
             pose.GetTextureLayerTransform(0, baseLayer));
     }
 
-    /// <summary>Transmission and base-map occurrences keep independent UV curves even when their image and sampler bindings match.</summary>
+    /// <summary>
+    ///     Transmission and base-map occurrences keep independent UV curves even when their image and sampler bindings
+    ///     match.
+    /// </summary>
     /// <param name="mode">The authored interpolation, including full cubic tangent triples.</param>
     [Theory]
     [InlineData(SceneInterpolation.Step)]
@@ -291,12 +329,13 @@ public sealed class GlbPropertyAnimationImportTests
         for (var sourceLayer = 0; sourceLayer < roles.Length; sourceLayer++)
         {
             var role = roles[sourceLayer];
-            var layer = Assert.Single(material.Layers.Select((value, index) => (value, index)), pair => pair.value.Role == role).index;
+            var layer = Assert.Single(material.Layers.Select((value, index) => (value, index)),
+                pair => pair.value.Role == role).index;
             Assert.Equal(material.Texture, material.Layers[layer].Binding);
             var tracks = TransmissionUvTracks(mode).Where(track => track.Target.LayerIndex == sourceLayer).ToArray();
             foreach (var track in tracks)
                 AssertCurve(track.Curve, Property(imported, track.Target.Kind, layer: layer));
-            foreach (var time in new float[] { 0, .125f, .75f, 1.5f, 1.875f, 2 })
+            foreach (var time in new[] { 0, .125f, .75f, 1.5f, 1.875f, 2 })
             {
                 evaluator.EvaluateClip(pose, 0, time, TestContext.Current.CancellationToken);
                 var actual = pose.GetTextureLayerTransform(0, layer);
@@ -304,6 +343,7 @@ public sealed class GlbPropertyAnimationImportTests
                     [actual.Offset.X, actual.Offset.Y, actual.Scale.X, actual.Scale.Y, actual.Rotation]);
                 Assert.Equal(1, actual.TextureCoordinateOverride);
             }
+
             evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
             var rest = pose.GetTextureLayerTransform(0, layer);
             Close([.125, -.25, .5, 2, .25], [rest.Offset.X, rest.Offset.Y, rest.Scale.X, rest.Scale.Y, rest.Rotation]);
@@ -335,12 +375,15 @@ public sealed class GlbPropertyAnimationImportTests
                 case "missing-index": texture.Remove("index"); break;
                 case "invalid-index": texture["index"] = 999; break;
                 case "nonobject-map": transmission["transmissionTexture"] = 17; break;
-                case "missing-transform-owner": texture["extensions"]!.AsObject().Remove("KHR_texture_transform"); break;
-                case "invalid-component": PointerChannel(json, pointer)["target"]!["extensions"]!["KHR_animation_pointer"]!["pointer"] =
-                    TransmissionTexturePointer + "/extensions/KHR_texture_transform/offset/2"; break;
+                case "missing-transform-owner":
+                    texture["extensions"]!.AsObject().Remove("KHR_texture_transform"); break;
+                case "invalid-component":
+                    PointerChannel(json, pointer)["target"]!["extensions"]!["KHR_animation_pointer"]!["pointer"] =
+                        TransmissionTexturePointer + "/extensions/KHR_texture_transform/offset/2"; break;
                 case "invalid-width":
                     var samplers = json["animations"]![0]!["samplers"]!;
-                    var offset = PointerChannel(json, TransmissionTexturePointer + "/extensions/KHR_texture_transform/offset");
+                    var offset = PointerChannel(json,
+                        TransmissionTexturePointer + "/extensions/KHR_texture_transform/offset");
                     samplers[PointerChannel(json, pointer)["sampler"]!.GetValue<int>()]!["output"] =
                         samplers[offset["sampler"]!.GetValue<int>()]!["output"]!.GetValue<int>();
                     break;
@@ -356,8 +399,9 @@ public sealed class GlbPropertyAnimationImportTests
     {
         var encoded = await TransmissionUvFixture(SceneInterpolation.Linear);
         var changed = GlbImportFixture.Edit(encoded, json => PointerChannel(json,
-            TransmissionTexturePointer + "/extensions/KHR_texture_transform/rotation")["target"]!["extensions"]!
-            ["KHR_animation_pointer"]!["pointer"] = "/materials/0/extensions/KHR_materials_transmission/transmissionFactor");
+                    TransmissionTexturePointer + "/extensions/KHR_texture_transform/rotation")["target"]!["extensions"]!
+                ["KHR_animation_pointer"]!["pointer"] =
+            "/materials/0/extensions/KHR_materials_transmission/transmissionFactor");
         var failure = Assert.Throws<NotSupportedException>(() => Read(changed));
         Assert.Contains("transmissionFactor", failure.Message, StringComparison.Ordinal);
     }
@@ -367,9 +411,12 @@ public sealed class GlbPropertyAnimationImportTests
     public async Task NativeMatrixAndBasisClipRetainsPropertiesAndIndependentPoses()
     {
         var alpha = new SceneCurve(1, [0, 2], [.25f, .75f]);
-        var source = Document([Material(), Material()], [new("mixed", [],
-            transformTracks: [new(1, SceneTransformProperty.Translation, [0, 2], [2, 0, 0, 6, 0, 0])],
-            durationSeconds: 2, propertyTracks: [Track(ScenePropertyKind.MaterialAlpha, alpha)])]);
+        var source = Document([Material(), Material()], [
+            new SceneAnimation("mixed", [],
+                transformTracks:
+                [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 2], [2, 0, 0, 6, 0, 0])],
+                durationSeconds: 2, propertyTracks: [Track(ScenePropertyKind.MaterialAlpha, alpha)])
+        ]);
         var imported = Read(AddNativeMatrixAndBasis(await Encode(source)));
         var clip = Assert.Single(imported.Animations);
         Assert.Equal("mixed", clip.Name);
@@ -383,7 +430,7 @@ public sealed class GlbPropertyAnimationImportTests
         AssertCurve(alpha, Property(imported, ScenePropertyKind.MaterialAlpha));
         var evaluator = new ScenePoseEvaluator(imported, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
-        foreach (var time in new float[] { .25f, .75f, 1.25f, 1.75f })
+        foreach (var time in new[] { .25f, .75f, 1.25f, 1.75f })
         {
             evaluator.EvaluateClip(pose, 0, time, TestContext.Current.CancellationToken);
             var first = Vector3.Transform(Vector3.Zero, pose.WorldMatrices.Span[0]);
@@ -399,20 +446,25 @@ public sealed class GlbPropertyAnimationImportTests
     public async Task VisibilityAndMaterialAnimationShareOneClipWithoutIdentityLoss()
     {
         var visibility = new SceneCurve(1, [0, .5f, 1.5f], [1, 0, 1], SceneInterpolation.Step);
-        var imported = Read(await Encode(Document([Material(), Material()], [new("combined", [], propertyTracks:
-            [Track(ScenePropertyKind.MaterialAlpha, new(1, [0, 2], [.25f, .75f])),
-             new(new(ScenePropertyKind.NodeVisibility, 0), visibility)])])));
+        var imported = Read(await Encode(Document([Material(), Material()], [
+            new SceneAnimation("combined", [], propertyTracks:
+            [
+                Track(ScenePropertyKind.MaterialAlpha, new SceneCurve(1, [0, 2], [.25f, .75f])),
+                new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0), visibility)
+            ])
+        ])));
         Assert.Equal(imported.Nodes[0].Name, imported.Nodes[1].Name);
         AssertCurve(visibility, Property(imported, ScenePropertyKind.NodeVisibility));
         var evaluator = new ScenePoseEvaluator(imported, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
-        foreach (var time in new float[] { 0, .499f, .5f, 1, 1.499f, 1.5f, 1.875f })
+        foreach (var time in new[] { 0, .499f, .5f, 1, 1.499f, 1.5f, 1.875f })
         {
             evaluator.EvaluateClip(pose, 0, time, TestContext.Current.CancellationToken);
             Assert.Equal(time < .5f || time >= 1.5f, pose.IsNodeVisible(0));
             Assert.True(pose.IsNodeVisible(1));
             Close([.25 + .25 * time], [pose.GetMaterial(0).BaseColor.W]);
         }
+
         evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
         Assert.True(pose.IsNodeVisible(0));
         Assert.Equal(RestColor, pose.GetMaterial(0).BaseColor);
@@ -422,8 +474,13 @@ public sealed class GlbPropertyAnimationImportTests
     [Fact]
     public async Task HiddenRestVisibilityRemainsIndependentOfAnimatedValues()
     {
-        var encoded = await Encode(Document([Material()], [new("visibility", [], propertyTracks:
-            [new(new(ScenePropertyKind.NodeVisibility, 0), new(1, [0, 2], [1, 0], SceneInterpolation.Step))])]));
+        var encoded = await Encode(Document([Material()], [
+            new SceneAnimation("visibility", [], propertyTracks:
+            [
+                new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0),
+                    new SceneCurve(1, [0, 2], [1, 0], SceneInterpolation.Step))
+            ])
+        ]));
         var imported = Read(GlbImportFixture.Edit(encoded,
             json => json["nodes"]![0]!["extensions"]!["KHR_node_visibility"]!["visible"] = false));
         Assert.False(imported.Nodes[0].Visible);
@@ -449,10 +506,13 @@ public sealed class GlbPropertyAnimationImportTests
     [InlineData("/nodes/0/translation")]
     public async Task InvalidPointerTargetsAreRejected(string targetPath)
     {
-        var encoded = await Encode(Document([Material()], [new("alpha", [], propertyTracks:
-            [Track(ScenePropertyKind.MaterialAlpha, new(1, [0, 2], [.25f, .75f]))])]));
-        var changed = GlbImportFixture.Edit(encoded, json => PointerChannel(json, ColorPointer)["target"]!["extensions"]!
-            ["KHR_animation_pointer"]!["pointer"] = targetPath);
+        var encoded = await Encode(Document([Material()], [
+            new SceneAnimation("alpha", [], propertyTracks:
+                [Track(ScenePropertyKind.MaterialAlpha, new SceneCurve(1, [0, 2], [.25f, .75f]))])
+        ]));
+        var changed = GlbImportFixture.Edit(encoded, json =>
+            PointerChannel(json, ColorPointer)["target"]!["extensions"]!
+                ["KHR_animation_pointer"]!["pointer"] = targetPath);
         AssertRejected(changed);
     }
 
@@ -469,10 +529,15 @@ public sealed class GlbPropertyAnimationImportTests
     [InlineData("visibility-linear")]
     public async Task MalformedPointerChannelsDoNotPublishPartialAnimation(string failure)
     {
-        var encoded = await Encode(Document([Material()], [new("malformed", [], propertyTracks:
-            [Track(ScenePropertyKind.MaterialAlpha, new(1, [0, 2], [.25f, .75f])),
-             Track(ScenePropertyKind.MaterialEmissiveStrength, new(1, [0, 2], [1f, 2f])),
-             new(new(ScenePropertyKind.NodeVisibility, 0), new(1, [0, 2], [1f, 0f], SceneInterpolation.Step))])]));
+        var encoded = await Encode(Document([Material()], [
+            new SceneAnimation("malformed", [], propertyTracks:
+            [
+                Track(ScenePropertyKind.MaterialAlpha, new SceneCurve(1, [0, 2], [.25f, .75f])),
+                Track(ScenePropertyKind.MaterialEmissiveStrength, new SceneCurve(1, [0, 2], [1f, 2f])),
+                new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0),
+                    new SceneCurve(1, [0, 2], [1f, 0f], SceneInterpolation.Step))
+            ])
+        ]));
         var changed = GlbImportFixture.Edit(encoded, json =>
         {
             var color = PointerChannel(json, ColorPointer);
@@ -491,10 +556,13 @@ public sealed class GlbPropertyAnimationImportTests
                 case "pointer-node": color["target"]!["node"] = 0; break;
                 case "pointer-path": color["target"]!["path"] = "translation"; break;
                 case "pointer-value": color["target"]!["extensions"]!["KHR_animation_pointer"]!["pointer"] = 17; break;
-                case "missing-extension-owner": json["materials"]![0]!["extensions"]!.AsObject()
-                    .Remove("KHR_materials_emissive_strength"); break;
+                case "missing-extension-owner":
+                    json["materials"]![0]!["extensions"]!.AsObject()
+                        .Remove("KHR_materials_emissive_strength"); break;
                 case "duplicate-target": json["animations"]![0]!["channels"]!.AsArray().Add(color.DeepClone()); break;
-                case "visibility-linear": samplers[PointerChannel(json, VisibilityPointer)["sampler"]!.GetValue<int>()]!["interpolation"] = "LINEAR"; break;
+                case "visibility-linear":
+                    samplers[PointerChannel(json, VisibilityPointer)["sampler"]!.GetValue<int>()]!["interpolation"] =
+                        "LINEAR"; break;
             }
         });
         AssertRejected(changed);
@@ -503,7 +571,8 @@ public sealed class GlbPropertyAnimationImportTests
     /// <summary>Builds an owned curve with small nonzero derivatives so cubic import cannot pass by dropping tangent triples.</summary>
     private static SceneCurve Curve(float[] start, float[] end, SceneInterpolation mode)
     {
-        if (mode != SceneInterpolation.CubicSpline) return new(start.Length, [0, 2], start.Concat(end), mode);
+        if (mode != SceneInterpolation.CubicSpline)
+            return new SceneCurve(start.Length, [0, 2], start.Concat(end), mode);
         var values = new List<float>(start.Length * 6);
         values.AddRange(Enumerable.Repeat(0f, start.Length));
         values.AddRange(start);
@@ -511,52 +580,70 @@ public sealed class GlbPropertyAnimationImportTests
         values.AddRange(Enumerable.Repeat(-.05f, start.Length));
         values.AddRange(end);
         values.AddRange(Enumerable.Repeat(0f, start.Length));
-        return new(start.Length, [0, 2], values, mode);
+        return new SceneCurve(start.Length, [0, 2], values, mode);
     }
 
     /// <summary>Creates an ordinary blended PBR material with distinct rest lighting factors.</summary>
-    private static SceneMaterial Material() => new("same", RestColor, alphaMode: SceneAlphaMode.Blend, unlit: false)
+    private static SceneMaterial Material()
     {
-        LightingModel = SceneLightingModel.MetallicRoughness, MetallicFactor = .25f, RoughnessFactor = .75f,
-        EmissiveFactor = new(.125f, .25f, .375f), EmissiveStrength = 2,
-        SpecularColorFactor = new(.5f, .625f, .75f)
-    };
+        return new SceneMaterial("same", RestColor, alphaMode: SceneAlphaMode.Blend, unlit: false)
+        {
+            LightingModel = SceneLightingModel.MetallicRoughness, MetallicFactor = .25f, RoughnessFactor = .75f,
+            EmissiveFactor = new Vector3(.125f, .25f, .375f), EmissiveStrength = 2,
+            SpecularColorFactor = new Vector3(.5f, .625f, .75f)
+        };
+    }
 
     /// <summary>Defines exact multiplicative map algebra, preserving each independently addressed role.</summary>
     private static SceneTextureLayer Layer(SceneTextureLayerRole role, SceneTextureBinding binding)
     {
-        var equation = new SceneBlendEquation(new(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero, clamp: false);
-        return new(role, binding, SceneTextureSwizzle.Identity, equation, equation, Vector4.One, Vector4.One);
+        var equation =
+            new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
+                SceneBlendTerm.Zero, clamp: false);
+        return new SceneTextureLayer(role, binding, SceneTextureSwizzle.Identity, equation, equation, Vector4.One,
+            Vector4.One);
     }
 
     /// <summary>Retains an exact material and optional layer occurrence without using labels as identities.</summary>
-    private static ScenePropertyTrack Track(ScenePropertyKind kind, SceneCurve curve, int material = 0, int layer = -1) =>
-        new(new(kind, material, layer), curve);
+    private static ScenePropertyTrack Track(ScenePropertyKind kind, SceneCurve curve, int material = 0, int layer = -1)
+    {
+        return new ScenePropertyTrack(new ScenePropertyTarget(kind, material, layer), curve);
+    }
 
     /// <summary>Creates one ordinary glTF-compatible source map whose horizontal offset animates independently.</summary>
     private static ModelDocument UvDocument()
     {
-        var material = SceneMaterial.FromSource("UV surface", new(RestColor, false, SceneLightingModel.MetallicRoughness,
-            [Layer(SceneTextureLayerRole.BaseColor, new(0, 0))]),
-            new(new SceneBlendState(new(SceneBlendTerm.One, SceneBlendTerm.Zero), new(SceneBlendTerm.One, SceneBlendTerm.Zero), false)));
-        return Document([material], [new("UV", [], propertyTracks:
-            [Track(ScenePropertyKind.LayerOffsetU, new(1, [0, 2], [-1, 1]), layer: 0)])]);
+        var material = SceneMaterial.FromSource("UV surface", new SceneMaterialSource(RestColor, false,
+                SceneLightingModel.MetallicRoughness,
+                [Layer(SceneTextureLayerRole.BaseColor, new SceneTextureBinding(0, 0))]),
+            new SceneRenderState(new SceneBlendState(new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero),
+                new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero), false)));
+        return Document([material], [
+            new SceneAnimation("UV", [], propertyTracks:
+                [Track(ScenePropertyKind.LayerOffsetU, new SceneCurve(1, [0, 2], [-1, 1]), layer: 0)])
+        ]);
     }
 
-    /// <summary>Creates a transmission-pointer input independently of the transmission writer by relocating an ordinary normal-map occurrence.</summary>
+    /// <summary>
+    ///     Creates a transmission-pointer input independently of the transmission writer by relocating an ordinary
+    ///     normal-map occurrence.
+    /// </summary>
     /// <param name="mode">The interpolation retained unchanged in the binary animation accessors.</param>
     /// <returns>An owned GLB containing equal base/transmission bindings with distinct curves.</returns>
     private static async Task<byte[]> TransmissionUvFixture(SceneInterpolation mode)
     {
         var binding = new SceneTextureBinding(0, 0)
         {
-            Transform = new(new(.125f, -.25f), new(.5f, 2), .25f) { TextureCoordinateOverride = 1 }
+            Transform = new SceneTextureTransform(new Vector2(.125f, -.25f), new Vector2(.5f, 2), .25f)
+                { TextureCoordinateOverride = 1 }
         };
         var material = SceneMaterial.FromSource("transmitting surface",
-            new(RestColor, false, SceneLightingModel.MetallicRoughness,
+            new SceneMaterialSource(RestColor, false, SceneLightingModel.MetallicRoughness,
                 [Layer(SceneTextureLayerRole.BaseColor, binding), Layer(SceneTextureLayerRole.Normal, binding)]),
-            new(new SceneBlendState(new(SceneBlendTerm.One, SceneBlendTerm.Zero), new(SceneBlendTerm.One, SceneBlendTerm.Zero), false)));
-        var encoded = await Encode(Document([material], [new("maps", [], propertyTracks: TransmissionUvTracks(mode))]));
+            new SceneRenderState(new SceneBlendState(new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero),
+                new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero), false)));
+        var encoded = await Encode(Document([material],
+            [new SceneAnimation("maps", [], propertyTracks: TransmissionUvTracks(mode))]));
         return GlbImportFixture.Edit(encoded, json =>
         {
             var source = json["materials"]![0]!.AsObject();
@@ -576,11 +663,15 @@ public sealed class GlbPropertyAnimationImportTests
                 if (pointer.StartsWith(original + "/", StringComparison.Ordinal))
                     extension["pointer"] = TransmissionTexturePointer + pointer[original.Length..];
             }
+
             AddExtension(json, "KHR_materials_transmission");
         });
     }
 
-    /// <summary>Defines distinct two-key curves for every transform component on two independently addressed texture occurrences.</summary>
+    /// <summary>
+    ///     Defines distinct two-key curves for every transform component on two independently addressed texture
+    ///     occurrences.
+    /// </summary>
     /// <param name="mode">The interpolation applied to both occurrences.</param>
     /// <returns>Ten ordered scalar curves, five for each layer.</returns>
     private static IReadOnlyList<ScenePropertyTrack> TransmissionUvTracks(SceneInterpolation mode)
@@ -592,8 +683,10 @@ public sealed class GlbPropertyAnimationImportTests
             tracks.Add(Track(ScenePropertyKind.LayerOffsetV, Curve([layer + .25f], [layer - .5f], mode), layer: layer));
             tracks.Add(Track(ScenePropertyKind.LayerScaleU, Curve([layer + 1f], [layer - 1f], mode), layer: layer));
             tracks.Add(Track(ScenePropertyKind.LayerScaleV, Curve([layer + 2f], [layer + .5f], mode), layer: layer));
-            tracks.Add(Track(ScenePropertyKind.LayerRotation, Curve([.25f * layer], [.25f * layer + 1], mode), layer: layer));
+            tracks.Add(Track(ScenePropertyKind.LayerRotation, Curve([.25f * layer], [.25f * layer + 1], mode),
+                layer: layer));
         }
+
         return tracks;
     }
 
@@ -624,7 +717,8 @@ public sealed class GlbPropertyAnimationImportTests
                 ["bufferView"] = outputView, ["componentType"] = 5126, ["count"] = 2, ["type"] = "MAT4"
             });
             json["buffers"]![0]!["byteLength"] = originalBinaryLength + 128;
-            var sampler = json["animations"]![0]!["samplers"]![PointerChannel(json, ColorPointer)["sampler"]!.GetValue<int>()]!;
+            var sampler =
+                json["animations"]![0]!["samplers"]![PointerChannel(json, ColorPointer)["sampler"]!.GetValue<int>()]!;
             var matrixClip = new JsonObject
             {
                 ["clip"] = 0, ["animation"] = 0, ["name"] = "mixed", ["duration"] = 2,
@@ -644,8 +738,10 @@ public sealed class GlbPropertyAnimationImportTests
                 })
             };
             var extras = json["extras"] ??= new JsonObject();
-            extras["multitoolMatrixAnimations"] = new JsonObject { ["version"] = 1, ["clips"] = new JsonArray(matrixClip) };
-            extras["multitoolTransformBases"] = new JsonObject { ["version"] = 1, ["clips"] = new JsonArray(basisClip) };
+            extras["multitoolMatrixAnimations"] = new JsonObject
+                { ["version"] = 1, ["clips"] = new JsonArray(matrixClip) };
+            extras["multitoolTransformBases"] = new JsonObject
+                { ["version"] = 1, ["clips"] = new JsonArray(basisClip) };
         });
         var result = new byte[changed.Length + 128];
         changed.CopyTo(result, 0);
@@ -658,6 +754,7 @@ public sealed class GlbPropertyAnimationImportTests
             BinaryPrimitives.WriteSingleLittleEndian(result.AsSpan(offset), value);
             offset += sizeof(float);
         }
+
         return result;
     }
 
@@ -669,43 +766,65 @@ public sealed class GlbPropertyAnimationImportTests
         for (var index = 0; index < materials.Count; index++)
         {
             var primitive = new ScenePrimitive("same",
-                [new(new(-.8f, -.8f, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero),
-                 new(new(.8f, -.8f, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-                 new(new(0, .8f, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], materialIndex: index,
-                additionalTextureCoordinates: [new SceneTextureCoordinates([Vector2.Zero, Vector2.UnitX, Vector2.UnitY])]);
-            meshes.Add(new("same", [primitive]));
-            nodes.Add(new("same", new SceneTrs(new(index * 2, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: index));
+                [
+                    new SceneVertex(new Vector3(-.8f, -.8f, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                    new SceneVertex(new Vector3(.8f, -.8f, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                    new SceneVertex(new Vector3(0, .8f, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+                ], [0, 1, 2], index,
+                additionalTextureCoordinates:
+                [new SceneTextureCoordinates([Vector2.Zero, Vector2.UnitX, Vector2.UnitY])]);
+            meshes.Add(new SceneMesh("same", [primitive]));
+            nodes.Add(new SceneNode("same",
+                new SceneTrs(new Vector3(index * 2, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: index));
         }
-        return new("fixture", "imported property animation", [new("scene", Enumerable.Range(0, nodes.Count))], nodes, meshes,
-            materials, [new("image", Png)], [new(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)], animations,
-            units: new(1, SceneValueProvenance.Authored), sourceBasis: new(Vector3.UnitY, Vector3.UnitZ,
+
+        return new ModelDocument("fixture", "imported property animation",
+            [new SceneDefinition("scene", Enumerable.Range(0, nodes.Count))], nodes, meshes,
+            materials, [new SceneImage("image", Png)],
+            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)], animations,
+            units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: new SceneSourceBasis(Vector3.UnitY,
+                Vector3.UnitZ,
                 SceneHandedness.RightHanded, provenance: SceneValueProvenance.Authored));
     }
 
-    /// <summary>Runs the maintained planner and writer, reading complete output before deleting the uniquely owned temporary directory.</summary>
+    /// <summary>
+    ///     Runs the maintained planner and writer, reading complete output before deleting the uniquely owned temporary
+    ///     directory.
+    /// </summary>
     private static async Task<byte[]> Encode(ModelDocument source)
     {
         var token = TestContext.Current.CancellationToken;
         var writer = new ModelGlbWriter();
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
-        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), token));
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(), token));
         Assert.True(plan.IsSupported, string.Join("; ", plan.Limitations));
         var directory = Directory.CreateTempSubdirectory("multitool-property-import-").FullName;
         try
         {
             var path = Path.Combine(directory, "animated.glb");
-            Assert.Equal(ModelItemOutcome.Converted, (await writer.WriteAsync(new(plan, path), token)).Outcome);
+            Assert.Equal(ModelItemOutcome.Converted,
+                (await writer.WriteAsync(new ModelWriteRequest(plan, path), token)).Outcome);
             return await File.ReadAllBytesAsync(path, token);
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
     }
 
     /// <summary>Reads owned source data with stable provenance through the application-facing importer.</summary>
-    private static ModelDocument Read(byte[] bytes) => SceneGlbImporter.Read(bytes, "property fixture", "fixture:properties", cancellationToken: TestContext.Current.CancellationToken);
+    private static ModelDocument Read(byte[] bytes)
+    {
+        return SceneGlbImporter.Read(bytes, "property fixture", "fixture:properties",
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Resolves one exact document property independently of channel order or equal source labels.</summary>
-    private static SceneCurve Property(ModelDocument document, ScenePropertyKind kind, int material = 0, int layer = -1) =>
-        Assert.Single(document.Animations[0].PropertyTracks, track => track.Target == new ScenePropertyTarget(kind, material, layer)).Curve;
+    private static SceneCurve Property(ModelDocument document, ScenePropertyKind kind, int material = 0, int layer = -1)
+    {
+        return Assert.Single(document.Animations[0].PropertyTracks,
+            track => track.Target == new ScenePropertyTarget(kind, material, layer)).Curve;
+    }
 
     /// <summary>Checks exact widths, key grids, interpolation and tangent storage before checking sampled poses.</summary>
     private static void AssertCurve(SceneCurve expected, SceneCurve actual)
@@ -730,9 +849,10 @@ public sealed class GlbPropertyAnimationImportTests
             var a = curve.Values[start + component];
             var b = curve.Values[end + component];
             if (!cubic) return a * (1 - u) + b * u;
-            var u2 = u * u; var u3 = u2 * u;
+            var u2 = u * u;
+            var u3 = u2 * u;
             return (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * 2 * curve.Values[width * 2 + component] +
-                (-2 * u3 + 3 * u2) * b + (u3 - u2) * 2 * curve.Values[width * 3 + component];
+                   (-2 * u3 + 3 * u2) * b + (u3 - u2) * 2 * curve.Values[width * 3 + component];
         }).ToArray();
     }
 
@@ -746,9 +866,11 @@ public sealed class GlbPropertyAnimationImportTests
     }
 
     /// <summary>Finds the serialized channel by its actual pointer, without assuming exporter channel order.</summary>
-    private static JsonNode PointerChannel(JsonObject json, string pointer) =>
-        Assert.Single(json["animations"]![0]!["channels"]!.AsArray(), channel =>
+    private static JsonNode PointerChannel(JsonObject json, string pointer)
+    {
+        return Assert.Single(json["animations"]![0]!["channels"]!.AsArray(), channel =>
             channel!["target"]!["extensions"]?["KHR_animation_pointer"]?["pointer"]?.GetValue<string>() == pointer)!;
+    }
 
     /// <summary>Requires an explicit semantic or unsupported-capability error, rather than a silently incomplete document.</summary>
     private static void AssertRejected(byte[] bytes)

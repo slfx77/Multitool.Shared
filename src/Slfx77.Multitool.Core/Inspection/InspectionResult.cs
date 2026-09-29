@@ -3,9 +3,11 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Inspection;
 
 /// <summary>Owned immutable evidence for one selectable target from a provider's current query.</summary>
-/// <remarks>Providers own clipping, ranking, sidedness, alpha and original-index validation. A result
-/// retains no vertex memory, callback or source lease. Its geometric evidence expires with the query
-/// context even when its target remains selected.</remarks>
+/// <remarks>
+///     Providers own clipping, ranking, sidedness, alpha and original-index validation. A result
+///     retains no vertex memory, callback or source lease. Its geometric evidence expires with the query
+///     context even when its target remains selected.
+/// </remarks>
 public sealed class InspectionResult
 {
     /// <summary>Validates finite scalar evidence without interpreting provider-specific visibility.</summary>
@@ -39,14 +41,19 @@ public sealed class InspectionResult
 
     /// <summary>Gets the exact selectable occurrence.</summary>
     public InspectionTarget Target { get; }
+
     /// <summary>Gets the provider's declared geometric or fallback provenance.</summary>
     public InspectionHitKind Kind { get; }
+
     /// <summary>Gets the optional ray distance in document units.</summary>
     public double? Distance { get; }
+
     /// <summary>Gets the optional copied position in document coordinates.</summary>
     public Vector3? Position { get; }
+
     /// <summary>Gets the optional original source primitive index.</summary>
     public int? PrimitiveIndex { get; }
+
     /// <summary>Gets the optional original triangle ordinal.</summary>
     public int? TriangleIndex { get; }
 }

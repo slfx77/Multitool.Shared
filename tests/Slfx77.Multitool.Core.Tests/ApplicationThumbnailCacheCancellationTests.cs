@@ -130,7 +130,10 @@ public sealed class ApplicationThumbnailCacheCancellationTests
         Assert.True(owner.Clear(TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Checks real storage initialization failures remain retained even after the blocking filesystem state is repaired.</summary>
+    /// <summary>
+    ///     Checks real storage initialization failures remain retained even after the blocking filesystem state is
+    ///     repaired.
+    /// </summary>
     [Fact]
     public void StorageFailureRemainsRetainedAfterCancellationChange()
     {
@@ -153,6 +156,9 @@ public sealed class ApplicationThumbnailCacheCancellationTests
     /// <summary>Holds the actual cache root lease to force initialization into production's cancelable admission wait.</summary>
     /// <param name="directory">The private test cache directory.</param>
     /// <returns>An exclusive handle released before a succeeding initialization is expected.</returns>
-    private static FileStream HoldRootLease(string directory) =>
-        new(Path.Combine(directory, ".lease"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+    private static FileStream HoldRootLease(string directory)
+    {
+        return new FileStream(Path.Combine(directory, ".lease"), FileMode.OpenOrCreate, FileAccess.ReadWrite,
+            FileShare.None);
+    }
 }

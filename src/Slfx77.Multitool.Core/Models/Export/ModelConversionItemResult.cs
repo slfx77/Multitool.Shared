@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Slfx77.Multitool.Core.Models.Sources;
 
 namespace Slfx77.Multitool.Core.Models.Export;
@@ -12,38 +13,61 @@ public sealed class ModelConversionItemResult
         Stream? unretiredInput = null, IModelReadCacheScope? unretiredCache = null,
         ModelWriterMemoryUsage? writerMemory = null)
     {
-        Item = item; Outcome = outcome; Reason = Limit(reason); BytesWritten = bytesWritten;
-        Coverage = coverage; Fidelity = fidelity; Memory = memory; Elapsed = elapsed;
+        Item = item;
+        Outcome = outcome;
+        Reason = Limit(reason);
+        BytesWritten = bytesWritten;
+        Coverage = coverage;
+        Fidelity = fidelity;
+        Memory = memory;
+        Elapsed = elapsed;
         CleanupFailure = Limit(cleanupFailure);
-        UnretiredInput = unretiredInput; UnretiredCache = unretiredCache;
+        UnretiredInput = unretiredInput;
+        UnretiredCache = unretiredCache;
         WriterMemory = writerMemory;
     }
+
     /// <summary>The original planned occurrence and destination.</summary>
     public ModelOutputItem Item { get; }
+
     /// <summary>The terminal outcome, preserving committed output even when later retirement fails.</summary>
     public ModelItemOutcome Outcome { get; }
+
     /// <summary>The bounded current failure or skip reason.</summary>
     public string? Reason { get; }
+
     /// <summary>The complete committed output length, zero for non-conversions.</summary>
     public long BytesWritten { get; }
+
     /// <summary>The independent source coverage totals, when reading completed.</summary>
     public ModelCoverageSummary? Coverage { get; }
+
     /// <summary>The writer fidelity totals, when admission completed.</summary>
     public ModelFidelitySummary? Fidelity { get; }
+
     /// <summary>The item's admission and observed process-memory evidence.</summary>
     public ModelMemoryUsage? Memory { get; }
+
     /// <summary>The external writer's memory evidence, distinct from host observations and admission estimates.</summary>
     public ModelWriterMemoryUsage? WriterMemory { get; }
+
     /// <summary>The elapsed item time, including memory admission and retirement.</summary>
     public TimeSpan Elapsed { get; }
+
     /// <summary>Any retirement failure reported separately from an already committed output.</summary>
     public string? CleanupFailure { get; }
+
     /// <summary>A stream whose disposal failed; the caller must retain source ownership until it has been retired.</summary>
-    [System.Text.Json.Serialization.JsonIgnore]
+    [JsonIgnore]
     public Stream? UnretiredInput { get; }
+
     /// <summary>A cache whose disposal failed; returned to the caller without automatic disposal retries.</summary>
-    [System.Text.Json.Serialization.JsonIgnore]
+    [JsonIgnore]
     public IModelReadCacheScope? UnretiredCache { get; }
+
     /// <summary>Bounds application diagnostics retained across the complete batch.</summary>
-    private static string? Limit(string? text) => text is null || text.Length <= 2048 ? text : text[..2048] + " [truncated]";
+    private static string? Limit(string? text)
+    {
+        return text is null || text.Length <= 2048 ? text : text[..2048] + " [truncated]";
+    }
 }

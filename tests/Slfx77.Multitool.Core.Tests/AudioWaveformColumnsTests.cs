@@ -12,9 +12,11 @@ public sealed class AudioWaveformColumnsTests
     {
         var envelope = new AudioWaveformEnvelope(100, 2, null, 9, 2, true, 0, 0,
         [
-            new(.1f, .2f), new(-.2f, -.1f), new(.3f, .4f), new(-.4f, -.3f),
-            new(.2f, .8f), new(-.8f, -.2f), new(.4f, .5f), new(-.5f, -.4f),
-            new(.6f, .7f), new(-.7f, -.6f)
+            new AudioWaveformPeak(.1f, .2f), new AudioWaveformPeak(-.2f, -.1f), new AudioWaveformPeak(.3f, .4f),
+            new AudioWaveformPeak(-.4f, -.3f),
+            new AudioWaveformPeak(.2f, .8f), new AudioWaveformPeak(-.8f, -.2f), new AudioWaveformPeak(.4f, .5f),
+            new AudioWaveformPeak(-.5f, -.4f),
+            new AudioWaveformPeak(.6f, .7f), new AudioWaveformPeak(-.7f, -.6f)
         ]);
         var columns = new AudioWaveformColumns(envelope, 2);
         Assert.Equal(2, columns.Count);
@@ -33,7 +35,7 @@ public sealed class AudioWaveformColumnsTests
     public void ShortEnvelopeDoesNotAllocateToWindowWidth()
     {
         var envelope = new AudioWaveformEnvelope(100, 1, null, 5, 2, false, 0, 0,
-            [new(0, 0), new(-1, 1), new(.5f, .5f)]);
+            [new AudioWaveformPeak(0, 0), new AudioWaveformPeak(-1, 1), new AudioWaveformPeak(.5f, .5f)]);
         var columns = new AudioWaveformColumns(envelope, AudioWaveformColumns.MaximumColumns);
         Assert.Equal(3, columns.Count);
         Assert.Equal(new AudioWaveformPeak(.5f, .5f), columns.GetPeak(2, 0));
@@ -45,7 +47,9 @@ public sealed class AudioWaveformColumnsTests
     [Fact]
     public void EmptyEnvelopeProducesNoColumns()
     {
-        var columns = new AudioWaveformColumns(new AudioWaveformEnvelope(100, 1, 0, 0, 1, true, 0, 0, ReadOnlySpan<AudioWaveformPeak>.Empty), 32);
+        var columns =
+            new AudioWaveformColumns(
+                new AudioWaveformEnvelope(100, 1, 0, 0, 1, true, 0, 0, ReadOnlySpan<AudioWaveformPeak>.Empty), 32);
         Assert.Equal(0, columns.Count);
         Assert.Throws<ArgumentOutOfRangeException>(() => columns.GetPeak(0, 0));
     }
@@ -55,7 +59,7 @@ public sealed class AudioWaveformColumnsTests
     public void ExtremeFrameCountKeepsExactLastBoundary()
     {
         var envelope = new AudioWaveformEnvelope(1, 1, null, long.MaxValue, long.MaxValue / 2 + 1,
-            true, 0, 0, [new(-1, 0), new(0, 1)]);
+            true, 0, 0, [new AudioWaveformPeak(-1, 0), new AudioWaveformPeak(0, 1)]);
         var columns = new AudioWaveformColumns(envelope, 2);
         Assert.Equal(long.MaxValue / 2 + 1, columns.GetStartFrame(1));
         Assert.Equal(long.MaxValue, columns.GetEndFrame(1));

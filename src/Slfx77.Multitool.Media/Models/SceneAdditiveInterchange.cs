@@ -6,8 +6,10 @@ using Slfx77.Multitool.Media.Images;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Prepares additive scene artwork for standard alpha-blended interchange export.</summary>
-/// <remarks>Applications explicitly select this approximation for export. Native presentation retains
-/// the original scene and artwork. Geometry, hierarchy, animation, skins and source diagnostics are unchanged.</remarks>
+/// <remarks>
+///     Applications explicitly select this approximation for export. Native presentation retains
+///     the original scene and artwork. Geometry, hierarchy, animation, skins and source diagnostics are unchanged.
+/// </remarks>
 public static class SceneAdditiveInterchange
 {
     private const string ProvenanceKey = "multitoolAdditiveInterchange";
@@ -16,17 +18,23 @@ public static class SceneAdditiveInterchange
     /// <summary>Returns an immutable scene using BLEND and brightness-derived alpha for additive base textures.</summary>
     /// <param name="document">The immutable source snapshot; its images and materials are never modified.</param>
     /// <param name="cancellationToken">Cancellation checked during validation, scene traversal and image processing.</param>
-    /// <returns>The original document if no additive materials exist; otherwise a prepared snapshot that
-    /// retains the original images and appends one baked image per referenced source image index.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="document"/> is null.</exception>
-    /// <exception cref="InvalidDataException">The scene is invalid, or transformed material/image extras already
-    /// contain the reserved <c>multitoolAdditiveInterchange</c> property.</exception>
+    /// <returns>
+    ///     The original document if no additive materials exist; otherwise a prepared snapshot that
+    ///     retains the original images and appends one baked image per referenced source image index.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="document" /> is null.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     The scene is invalid, or transformed material/image extras already
+    ///     contain the reserved <c>multitoolAdditiveInterchange</c> property.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Cancellation was requested; the source remains unchanged.</exception>
-    /// <remarks>Only additive alpha mode and its base texture image change. Alpha becomes max(R,G,B),
-    /// ignoring authored alpha, at every authored mip level; no missing mips are generated. Factors,
-    /// additional maps, samplers and coordinate sets retain their source values. Derived image and material
-    /// extras retain existing properties and add a recipe and exact source index under the reserved property.
-    /// Image labels are never identity keys. Decoder failures propagate without returning a partial scene.</remarks>
+    /// <remarks>
+    ///     Only additive alpha mode and its base texture image change. Alpha becomes max(R,G,B),
+    ///     ignoring authored alpha, at every authored mip level; no missing mips are generated. Factors,
+    ///     additional maps, samplers and coordinate sets retain their source values. Derived image and material
+    ///     extras retain existing properties and add a recipe and exact source index under the reserved property.
+    ///     Image labels are never identity keys. Decoder failures propagate without returning a partial scene.
+    /// </remarks>
     public static ModelDocument Prepare(ModelDocument document, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -39,6 +47,7 @@ public static class SceneAdditiveInterchange
             hasAdditive = true;
             break;
         }
+
         if (!hasAdditive) return document;
         var materials = new SceneMaterial[document.Materials.Count];
         var images = new List<SceneImage>();
@@ -48,6 +57,7 @@ public static class SceneAdditiveInterchange
             cancellationToken.ThrowIfCancellationRequested();
             images.Add(image);
         }
+
         for (var materialIndex = 0; materialIndex < materials.Length; materialIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -69,17 +79,20 @@ public static class SceneAdditiveInterchange
                     images.Add(baked);
                     bakedIndices.Add(binding.ImageIndex, bakedIndex);
                 }
+
                 texture = binding with { ImageIndex = bakedIndex };
             }
+
             materials[materialIndex] = CopyMaterial(material, texture, extras);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         var prepared = new ModelDocument(document.SourceFormat, document.Name, document.Scenes, document.Nodes,
-            document.Meshes, materials, images, document.Samplers, document.Animations, document.DefaultSceneIndex,
-            document.SourceIdentity, document.ExtrasJson, document.Skins, document.Diagnostics,
-            document.Units, document.SourceBasis, document.NativeStates, document.LayerSets, document.Palettes,
-            cameras: document.Cameras)
-        { SourceProvenance = document.SourceProvenance };
+                document.Meshes, materials, images, document.Samplers, document.Animations, document.DefaultSceneIndex,
+                document.SourceIdentity, document.ExtrasJson, document.Skins, document.Diagnostics,
+                document.Units, document.SourceBasis, document.NativeStates, document.LayerSets, document.Palettes,
+                document.Cameras)
+            { SourceProvenance = document.SourceProvenance };
         cancellationToken.ThrowIfCancellationRequested();
         return prepared;
     }
@@ -102,6 +115,7 @@ public static class SceneAdditiveInterchange
             var baked = PngExporter.BakeBrightnessIntoAlpha(level.CopyContent(), cancellationToken);
             levels[index] = new SceneImageMipLevel(level.Width, level.Height, baked);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneImage(image.Name, png, extras, levels);
     }
@@ -112,7 +126,8 @@ public static class SceneAdditiveInterchange
     /// <param name="extras">Source properties plus the scoped interchange recipe.</param>
     /// <returns>A BLEND material retaining all other surface values.</returns>
     private static SceneMaterial CopyMaterial(SceneMaterial source, SceneTextureBinding? texture, string extras)
-        => new(source.Name, source.BaseColor, texture, SceneAlphaMode.Blend, source.AlphaCutoff,
+    {
+        return new SceneMaterial(source.Name, source.BaseColor, texture, SceneAlphaMode.Blend, source.AlphaCutoff,
             source.DoubleSided, source.Unlit, extras)
         {
             LightingModel = source.LightingModel,
@@ -134,6 +149,7 @@ public static class SceneAdditiveInterchange
             EmissiveFactor = source.EmissiveFactor,
             EmissiveStrength = source.EmissiveStrength
         };
+    }
 
     /// <summary>Appends narrowly scoped derivation metadata without replacing source properties.</summary>
     /// <param name="extrasJson">Optional immutable object-shaped source extras.</param>
@@ -161,12 +177,14 @@ public static class SceneAdditiveInterchange
                     property.WriteTo(writer);
                 }
             }
+
             writer.WriteStartObject(ProvenanceKey);
             writer.WriteString("recipe", Recipe);
             writer.WriteNumber(indexProperty, sourceIndex);
             writer.WriteEndObject();
             writer.WriteEndObject();
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return Encoding.UTF8.GetString(buffer.GetBuffer().AsSpan(0, checked((int)buffer.Length)));
     }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
@@ -34,7 +35,8 @@ public sealed class BlendWriterOptionsTests
         Assert.Equal("10", defaults["blender-timeout"]);
         Assert.False(defaults.ContainsKey("blender"));
 
-        var declared = BlendWriterOptions.Parse(Bag(("blender-memory", "2.5"), ("blender-timeout", "0.5"))).ToValidatedBag(null);
+        var declared = BlendWriterOptions.Parse(Bag(("blender-memory", "2.5"), ("blender-timeout", "0.5")))
+            .ToValidatedBag(null);
         Assert.Equal("2.5", declared["blender-memory"]);
         Assert.Equal("0.5", declared["blender-timeout"]);
     }
@@ -52,8 +54,10 @@ public sealed class BlendWriterOptionsTests
 
     /// <summary>Unknown keys are rejected rather than ignored.</summary>
     [Fact]
-    public void UnknownKeyIsRejected() =>
+    public void UnknownKeyIsRejected()
+    {
         Assert.Throws<ArgumentException>(() => BlendWriterOptions.Parse(Bag(("quality", "high"))));
+    }
 
     /// <summary>A relative or blank executable selection can never introduce the working directory.</summary>
     /// <param name="value">A path that is not fully qualified.</param>
@@ -62,8 +66,10 @@ public sealed class BlendWriterOptionsTests
     [InlineData(" ")]
     [InlineData("blender.exe")]
     [InlineData("./blender")]
-    public void RelativeBlenderPathIsRejected(string value) =>
+    public void RelativeBlenderPathIsRejected(string value)
+    {
         Assert.Throws<ArgumentException>(() => BlendWriterOptions.Parse(Bag(("blender", value))));
+    }
 
     /// <summary>Memory must be a finite decimal in (0, 1024] GiB parsed with the invariant culture.</summary>
     /// <param name="value">A malformed or out-of-range memory text.</param>
@@ -76,8 +82,10 @@ public sealed class BlendWriterOptionsTests
     [InlineData("4,5")]
     [InlineData("four")]
     [InlineData("1e-12")]
-    public void InvalidMemoryIsRejected(string value) =>
+    public void InvalidMemoryIsRejected(string value)
+    {
         Assert.Throws<ArgumentException>(() => BlendWriterOptions.Parse(Bag(("blender-memory", value))));
+    }
 
     /// <summary>Timeout must be a finite decimal in (0, 1440] minutes.</summary>
     /// <param name="value">A malformed or out-of-range timeout text.</param>
@@ -85,8 +93,10 @@ public sealed class BlendWriterOptionsTests
     [InlineData("0")]
     [InlineData("1441")]
     [InlineData("x")]
-    public void InvalidTimeoutIsRejected(string value) =>
+    public void InvalidTimeoutIsRejected(string value)
+    {
         Assert.Throws<ArgumentException>(() => BlendWriterOptions.Parse(Bag(("blender-timeout", value))));
+    }
 
     /// <summary>The environment's limits require 6 GiB at the defaults and hold the 4 GiB floor at 1 GiB.</summary>
     [Fact]

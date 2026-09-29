@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
 using Xunit;
@@ -18,18 +19,19 @@ public sealed class ModelDocumentJsonPayloadTests
         byte[] derived = [99, 88, 77, 66, 55, 44, 33, 22];
         byte[] legacy = [137, 80, 78, 71, 13, 10, 26, 10, 0, 32, 0, 255];
         byte[] mip = [137, 80, 78, 71, 13, 10, 26, 10, 0, 16, 0, 254];
-        var descriptor = new SceneTextureDescriptor(2, 2, depth: 1, arrayLayers: 2, isCube: false,
+        var descriptor = new SceneTextureDescriptor(2, 2, 1, 2, false,
             pixelFormatNamespace: " Native.Format ", pixelFormatCode: " RG_16 ", bitsPerPixel: 16,
             channels: SceneTextureChannels.Rg, colorSpace: SceneColorSpace.Linear,
-            colorSpaceProvenance: SceneValueProvenance.Authored, colorSpaceEvidence: " reader flag ", layout: " tiled ");
+            colorSpaceProvenance: SceneValueProvenance.Authored, colorSpaceEvidence: " reader flag ",
+            layout: " tiled ");
         const string details = "{ \"recipe\": [2, 1, 2], \"loss\": 0.00 }";
         var source = new SceneImageSource(" native ", descriptor, new SceneImagePayload(" native ", original),
-            location: new SceneSourceLocation("archive occurrence 3", "block 9", 9007199254740993, 7),
-            standardPayload: new SceneStandardImagePayload(new SceneImagePayload("dds", standard), descriptor,
+            new SceneSourceLocation("archive occurrence 3", "block 9", 9007199254740993, 7),
+            new SceneStandardImagePayload(new SceneImagePayload("dds", standard), descriptor,
                 " rewrap only ", " known lossless layout "),
-            displayTransforms: [new SceneNormalZReconstruction(true, false, SceneValueProvenance.Authored, " source normal flag ")],
-            derivation: new SceneImageDerivation(" native.recover ", [1, 1], details, " retained repair ",
-                new SceneImagePayload("png", derived), descriptor), origin: SceneImageOrigin.SourceReference);
+            [new SceneNormalZReconstruction(true, false, SceneValueProvenance.Authored, " source normal flag ")],
+            new SceneImageDerivation(" native.recover ", [1, 1], details, " retained repair ",
+                new SceneImagePayload("png", derived), descriptor), SceneImageOrigin.SourceReference);
         var images = new[]
         {
             new SceneImage("same", source, "{ \"slot\": 0 }"),
@@ -38,7 +40,8 @@ public sealed class ModelDocumentJsonPayloadTests
                 missingReason: " exact missing reason "))
         };
         var triangle = ScenePoseTestScenes.Single();
-        using var json = Dump(new ModelDocument("fixture", "same", triangle.Scenes, triangle.Nodes, triangle.Meshes, images: images));
+        using var json = Dump(new ModelDocument("fixture", "same", triangle.Scenes, triangle.Nodes, triangle.Meshes,
+            images: images));
         var written = json.RootElement.GetProperty("document").GetProperty("images");
         Assert.Equal(3, written.GetArrayLength());
         Assert.Empty(written[0].GetProperty("legacyContent").GetBytesFromBase64());
@@ -48,9 +51,11 @@ public sealed class ModelDocumentJsonPayloadTests
         Payload(standard, "dds", actual.GetProperty("standardPayload").GetProperty("payload"));
         Payload(derived, "png", actual.GetProperty("derivation").GetProperty("payload"));
         Assert.Equal(" rewrap only ", actual.GetProperty("standardPayload").GetProperty("note").GetString());
-        Assert.Equal(" known lossless layout ", actual.GetProperty("standardPayload").GetProperty("evidence").GetString());
+        Assert.Equal(" known lossless layout ",
+            actual.GetProperty("standardPayload").GetProperty("evidence").GetString());
         int[] expectedInputImageIndices = [1, 1];
-        Assert.Equal(expectedInputImageIndices, Integers(actual.GetProperty("derivation").GetProperty("inputImageIndices")));
+        Assert.Equal(expectedInputImageIndices,
+            Integers(actual.GetProperty("derivation").GetProperty("inputImageIndices")));
         Assert.Equal(details, actual.GetProperty("derivation").GetProperty("detailsJson").GetString());
         Assert.Equal(" native.recover ", actual.GetProperty("derivation").GetProperty("recipe").GetString());
         Assert.Equal(" retained repair ", actual.GetProperty("derivation").GetProperty("reason").GetString());
@@ -72,7 +77,8 @@ public sealed class ModelDocumentJsonPayloadTests
         Assert.Equal(1, written[1].GetProperty("mipLevels")[0].GetProperty("width").GetInt32());
         Assert.Equal(1, written[1].GetProperty("mipLevels")[0].GetProperty("height").GetInt32());
         Assert.Equal(JsonValueKind.Null, written[2].GetProperty("source").GetProperty("original").ValueKind);
-        Assert.Equal(" exact missing reason ", written[2].GetProperty("source").GetProperty("missingReason").GetString());
+        Assert.Equal(" exact missing reason ",
+            written[2].GetProperty("source").GetProperty("missingReason").GetString());
     }
 
     /// <summary>Unretained raw native content remains different from retained zero-byte content and full raw blocks.</summary>
@@ -90,7 +96,8 @@ public sealed class ModelDocumentJsonPayloadTests
                 new SceneSourceLocation("exact/source", "record 42", 9007199254740993, bytes.Length), bytes)
         };
         var triangle = ScenePoseTestScenes.Single();
-        using var json = Dump(new ModelDocument("fixture", "same", triangle.Scenes, triangle.Nodes, triangle.Meshes, nativeStates: states));
+        using var json = Dump(new ModelDocument("fixture", "same", triangle.Scenes, triangle.Nodes, triangle.Meshes,
+            nativeStates: states));
         var actual = json.RootElement.GetProperty("document").GetProperty("nativeStates");
         Assert.Equal(3, actual.GetArrayLength());
         Assert.False(actual[0].GetProperty("hasRawContent").GetBoolean());
@@ -110,6 +117,7 @@ public sealed class ModelDocumentJsonPayloadTests
             Assert.Equal(0, state.GetProperty("target").GetProperty("primitiveIndex").GetInt32());
             Assert.Equal(JsonValueKind.Null, state.GetProperty("target").GetProperty("morphTargetIndex").ValueKind);
         }
+
         Assert.Equal(9007199254740993, actual[2].GetProperty("sourceLocation").GetProperty("byteOffset").GetInt64());
     }
 

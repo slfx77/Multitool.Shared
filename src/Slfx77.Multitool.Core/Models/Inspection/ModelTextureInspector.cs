@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Security.Cryptography;
 
 namespace Slfx77.Multitool.Core.Models.Inspection;
@@ -14,12 +15,16 @@ public static class ModelTextureInspector
     /// <exception cref="ArgumentNullException">The image is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The image index is negative.</exception>
     /// <exception cref="OperationCanceledException">Inspection was canceled.</exception>
-    /// <remarks>Source descriptors remain adapter-owned interpretations. No DDS or platform-layout inference occurs.
-    /// Legacy PNG metadata covers IHDR only; it does not prove chunk CRCs or the complete image valid.
-    /// Source metadata takes constant space apart from at most 31 copied mip declarations. Legacy hashing reads
-    /// all encoded bytes once with constant auxiliary space; its synchronous hash checks cancellation on either side.</remarks>
+    /// <remarks>
+    ///     Source descriptors remain adapter-owned interpretations. No DDS or platform-layout inference occurs.
+    ///     Legacy PNG metadata covers IHDR only; it does not prove chunk CRCs or the complete image valid.
+    ///     Source metadata takes constant space apart from at most 31 copied mip declarations. Legacy hashing reads
+    ///     all encoded bytes once with constant auxiliary space; its synchronous hash checks cancellation on either side.
+    /// </remarks>
     public static ModelTextureInfo Inspect(SceneImage image, int index, CancellationToken cancellationToken = default)
-        => Inspect(image, index, null, cancellationToken);
+    {
+        return Inspect(image, index, null, cancellationToken);
+    }
 
     /// <summary>Inspects an exact document image and resolves its explicit palette ordinal to the original label.</summary>
     /// <param name="index">The image ordinal in the supplied document.</param>
@@ -29,7 +34,8 @@ public static class ModelTextureInspector
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The image index is outside the document.</exception>
     /// <exception cref="InvalidDataException">The image's palette index is outside the document.</exception>
-    public static ModelTextureInfo Inspect(int index, ModelDocument document, CancellationToken cancellationToken = default)
+    public static ModelTextureInfo Inspect(int index, ModelDocument document,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
         if ((uint)index >= (uint)document.Images.Count) throw new ArgumentOutOfRangeException(nameof(index));
@@ -42,11 +48,13 @@ public static class ModelTextureInspector
                 throw new InvalidDataException("An image refers outside the model palette domain.");
             palette = document.Palettes[paletteIndex].Name;
         }
+
         return Inspect(image, index, palette, cancellationToken);
     }
 
     /// <summary>Copies declarations with an already resolved optional label, retaining no document or payload reference.</summary>
-    private static ModelTextureInfo Inspect(SceneImage image, int index, string? palette, CancellationToken cancellationToken)
+    private static ModelTextureInfo Inspect(SceneImage image, int index, string? palette,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(image);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
@@ -75,8 +83,15 @@ public static class ModelTextureInspector
     {
         int width;
         int height;
-        try { (width, height) = SceneImagePngHeader.Dimensions(content); }
-        catch (InvalidDataException) { return null; }
+        try
+        {
+            (width, height) = SceneImagePngHeader.Dimensions(content);
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
+
         if (content[26] != 0 || content[27] != 0 || content[28] > 1)
             return null;
 
@@ -107,6 +122,7 @@ public static class ModelTextureInspector
             previousWidth = mip.Width;
             previousHeight = mip.Height;
         }
+
         return new SceneTextureDescriptor(width, height, mipLevels: levels, bitsPerPixel: depth * componentCount,
             channels: channels, compression: "None");
     }

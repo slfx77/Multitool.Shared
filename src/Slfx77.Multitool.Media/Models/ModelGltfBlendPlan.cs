@@ -7,8 +7,10 @@ namespace Slfx77.Multitool.Media.Models;
 /// <param name="Source">The contribution from source RGB.</param>
 /// <param name="Destination">The multiplier on background RGB.</param>
 /// <param name="ClampsOutput">Whether the original equation clamps the final RGB sum.</param>
-internal sealed record ModelGltfBlendPlan(ModelGltfBlendSourceTerm Source,
-    ModelGltfBlendDestinationTerm Destination, bool ClampsOutput)
+internal sealed record ModelGltfBlendPlan(
+    ModelGltfBlendSourceTerm Source,
+    ModelGltfBlendDestinationTerm Destination,
+    bool ClampsOutput)
 {
     /// <summary>Recognizes the approved normalized affine blend families without simplifying arbitrary factors.</summary>
     /// <param name="material">The original material, including its exact source blend and alpha test.</param>
@@ -16,7 +18,8 @@ internal sealed record ModelGltfBlendPlan(ModelGltfBlendSourceTerm Source,
     internal static ModelGltfBlendPlan? TryCreate(SceneMaterial material)
     {
         if (material.Source is null && material.RenderState is null && material.AlphaMode == SceneAlphaMode.Additive)
-            return new(ModelGltfBlendSourceTerm.ColorTimesAlpha, ModelGltfBlendDestinationTerm.One, false);
+            return new ModelGltfBlendPlan(ModelGltfBlendSourceTerm.ColorTimesAlpha, ModelGltfBlendDestinationTerm.One,
+                false);
         if (material.RenderState is not { Blend.Enabled: true, AlphaTest.Enabled: false } state ||
             state.Blend.ColorEquation.Operation != SceneBlendOperation.Add) return null;
         var equation = state.Blend.ColorEquation;
@@ -24,10 +27,11 @@ internal sealed record ModelGltfBlendPlan(ModelGltfBlendSourceTerm Source,
         var destination = DestinationTerm(equation.DestinationFactor);
         if (source is null || destination is null) return null;
         // Ordinary opaque and source-alpha coverage have their existing exact transport path.
-        if (source == ModelGltfBlendSourceTerm.Color && destination == ModelGltfBlendDestinationTerm.Zero ||
-            source == ModelGltfBlendSourceTerm.ColorTimesAlpha && destination == ModelGltfBlendDestinationTerm.OneMinusAlpha)
+        if ((source == ModelGltfBlendSourceTerm.Color && destination == ModelGltfBlendDestinationTerm.Zero) ||
+            (source == ModelGltfBlendSourceTerm.ColorTimesAlpha &&
+             destination == ModelGltfBlendDestinationTerm.OneMinusAlpha))
             return null;
-        return new(source.Value, destination.Value, equation.Clamp);
+        return new ModelGltfBlendPlan(source.Value, destination.Value, equation.Clamp);
     }
 
     /// <summary>Identifies the source contribution from exact stored RGB coefficients.</summary>
@@ -57,9 +61,14 @@ internal sealed record ModelGltfBlendPlan(ModelGltfBlendSourceTerm Source,
     }
 
     /// <summary>Tests whether an affine term is exactly a scalar RGB constant.</summary>
-    private static bool Constant(SceneBlendTerm term, float value) =>
-        Rgb(term.Constant, value) && (Rgb(term.Scale, 0) || term.Input == SceneBlendInput.Zero);
+    private static bool Constant(SceneBlendTerm term, float value)
+    {
+        return Rgb(term.Constant, value) && (Rgb(term.Scale, 0) || term.Input == SceneBlendInput.Zero);
+    }
 
     /// <summary>Compares RGB only; the independent alpha equation is never inferred from these values.</summary>
-    private static bool Rgb(Vector4 value, float expected) => value.X == expected && value.Y == expected && value.Z == expected;
+    private static bool Rgb(Vector4 value, float expected)
+    {
+        return value.X == expected && value.Y == expected && value.Z == expected;
+    }
 }

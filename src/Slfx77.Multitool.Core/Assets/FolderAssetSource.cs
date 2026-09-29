@@ -85,7 +85,8 @@ public sealed class FolderAssetSource : IAssetSource
         if (!StringComparer.Ordinal.Equals(reference.SourceId, Id))
             throw new ArgumentException("The asset belongs to another source.", nameof(reference));
         if (reference.OccurrenceId is not null)
-            throw new NotSupportedException("A loose folder source does not support occurrence-qualified asset references.");
+            throw new NotSupportedException(
+                "A loose folder source does not support occurrence-qualified asset references.");
 
         Stream stream = new FileStream(Resolve(reference.Path), FileMode.Open, FileAccess.Read,
             FileShare.Read, 65536, FileOptions.Asynchronous | FileOptions.SequentialScan);

@@ -10,32 +10,35 @@ using Slfx77.Multitool.WinUI.Localization;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Displays source-bound incomplete-preview warnings using retained stock native controls.</summary>
-/// <remarks>The presenter remains the source and adoption owner. This control borrows immutable diagnostics
-/// and the existing cancellation token; language changes never sample, reframe or replace the renderer.</remarks>
+/// <remarks>
+///     The presenter remains the source and adoption owner. This control borrows immutable diagnostics
+///     and the existing cancellation token; language changes never sample, reframe or replace the renderer.
+/// </remarks>
 public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
 {
-    private readonly InfoBar _panel = new() { Severity = InfoBarSeverity.Warning, IsClosable = false, IsOpen = false };
+    private readonly PresentationActivity _activity;
     private readonly Button _details = new() { MinWidth = 0, VerticalAlignment = VerticalAlignment.Center };
     private readonly Flyout _flyout = new();
     private readonly TextBlock _message = new() { TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
+    private readonly InfoBar _panel = new() { Severity = InfoBarSeverity.Warning, IsClosable = false, IsOpen = false };
     private readonly ScrollViewer _scroll;
-    private readonly PresentationActivity _activity;
+    private long _binding;
+    private bool _disposed;
     private ModelDocument? _document;
     private LocalizationController? _localization;
-    private IStringCatalog _strings = SharedStrings.Create();
-    private CancellationToken _sourceCancellation;
-    private CancellationTokenRegistration _sourceRetired;
-    private long _binding;
     private bool _refreshing;
     private bool _refreshPending;
-    private bool _disposed;
+    private CancellationToken _sourceCancellation;
+    private CancellationTokenRegistration _sourceRetired;
+    private IStringCatalog _strings = SharedStrings.Create();
 
     /// <summary>Creates a compact warning summary and a retained native flyout for complete selectable diagnostics.</summary>
     public NativeSceneDiagnosticControls()
     {
         _scroll = new ScrollViewer
         {
-            Content = _message, MaxWidth = 560, MaxHeight = 360, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            Content = _message, MaxWidth = 560, MaxHeight = 360,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollMode = ScrollMode.Disabled
         };
         _flyout.Content = _scroll;
@@ -45,8 +48,8 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
         {
             Setters =
             {
-                new Setter(FrameworkElement.MaxWidthProperty, double.PositiveInfinity),
-                new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch)
+                new Setter(MaxWidthProperty, double.PositiveInfinity),
+                new Setter(HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch)
             }
         };
         _details.Click += OnDetailsClick;
@@ -60,6 +63,20 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
         AutomationProperties.SetAutomationId(_message, "SceneDiagnostics.Message");
         Loaded += OnLoaded;
         Refresh();
+    }
+
+    /// <summary>Detaches source and language observers before the presenter retires its borrowed window services.</summary>
+    public void Dispose()
+    {
+        VerifyAccess();
+        if (_disposed) return;
+        _disposed = true;
+        Loaded -= OnLoaded;
+        _details.Click -= OnDetailsClick;
+        _activity.Dispose();
+        if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+        _localization = null;
+        ClearBindingCore();
     }
 
     /// <summary>Publishes one currently adopted document's copied warnings without acquiring another source owner.</summary>
@@ -76,7 +93,8 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
         var binding = ClearBindingCore();
         VerifyAlive();
         sourceCancellation.ThrowIfCancellationRequested();
-        if (_binding != binding) throw new OperationCanceledException("The scene diagnostic binding was replaced.", sourceCancellation);
+        if (_binding != binding)
+            throw new OperationCanceledException("The scene diagnostic binding was replaced.", sourceCancellation);
         if (document.Diagnostics.Count == 0) return;
         _document = document;
         _sourceCancellation = sourceCancellation;
@@ -94,13 +112,18 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
         ClearBindingCore();
     }
 
-    /// <summary>Clears copied presentation references and invalidates queued cancellation callbacks before publishing empty text.</summary>
+    /// <summary>
+    ///     Clears copied presentation references and invalidates queued cancellation callbacks before publishing empty
+    ///     text.
+    /// </summary>
     /// <returns>The generation being cleared, allowing an outer bind to reject reentrant replacement.</returns>
     private long ClearBindingCore()
     {
         var binding = ++_binding;
-        _sourceRetired.Dispose(); _sourceRetired = default;
-        _document = null; _sourceCancellation = default;
+        _sourceRetired.Dispose();
+        _sourceRetired = default;
+        _document = null;
+        _sourceCancellation = default;
         _flyout.Hide();
         Refresh();
         return binding;
@@ -140,6 +163,7 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
                         text.Append(diagnostic.Message.Resolve(_strings));
                     }
                 }
+
                 _panel.Title = title;
                 var count = document?.Diagnostics.Count ?? 0;
                 var summary = _strings.Format("SceneDiagnostics.Summary", count);
@@ -159,7 +183,10 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
                 Visibility = hasWarnings ? Visibility.Visible : Visibility.Collapsed;
             }
         }
-        finally { _refreshing = false; }
+        finally
+        {
+            _refreshing = false;
+        }
     }
 
     /// <summary>Opens complete warnings through the standard keyboard- and pointer-activated native button.</summary>
@@ -173,12 +200,14 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
             ClearBinding();
             return;
         }
+
         if (_document is null || !_activity.IsActive) return;
         if (XamlRoot is { } root)
         {
             _scroll.MaxWidth = Math.Min(560, Math.Max(1, root.Size.Width - 64));
             _scroll.MaxHeight = Math.Min(360, Math.Max(1, root.Size.Height - 64));
         }
+
         _flyout.ShowAt(_details);
     }
 
@@ -188,7 +217,8 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
     private void OnLanguageChanged(object? sender, EventArgs args)
     {
         if (_disposed) return;
-        _strings = SharedStrings.Create(_localization?.Language.Culture, _localization?.Language.IsPseudoLocalized ?? false);
+        _strings = SharedStrings.Create(_localization?.Language.Culture,
+            _localization?.Language.IsPseudoLocalized ?? false);
         Refresh();
     }
 
@@ -197,30 +227,21 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
     /// <param name="args">The native mounting notification.</param>
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
-        if (!_disposed && Slfx77.Multitool.WinUI.Localization.Localization.GetContext(this) is { } localization)
+        if (!_disposed && Localization.Localization.GetContext(this) is { } localization)
             SetLocalization(localization);
     }
 
-    /// <summary>Detaches source and language observers before the presenter retires its borrowed window services.</summary>
-    public void Dispose()
+    /// <summary>Requires a live control on its owning native dispatcher.</summary>
+    private void VerifyAlive()
     {
         VerifyAccess();
-        if (_disposed) return;
-        _disposed = true;
-        Loaded -= OnLoaded;
-        _details.Click -= OnDetailsClick;
-        _activity.Dispose();
-        if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
-        _localization = null;
-        ClearBindingCore();
+        ObjectDisposedException.ThrowIf(_disposed, this);
     }
-
-    /// <summary>Requires a live control on its owning native dispatcher.</summary>
-    private void VerifyAlive() { VerifyAccess(); ObjectDisposedException.ThrowIf(_disposed, this); }
 
     /// <summary>Rejects native control access from a foreign thread.</summary>
     private void VerifyAccess()
     {
-        if (!DispatcherQueue.HasThreadAccess) throw new InvalidOperationException("Scene diagnostic controls require their owning UI thread.");
+        if (!DispatcherQueue.HasThreadAccess)
+            throw new InvalidOperationException("Scene diagnostic controls require their owning UI thread.");
     }
 }

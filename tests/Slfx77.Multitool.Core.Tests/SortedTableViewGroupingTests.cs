@@ -10,16 +10,16 @@ public sealed class SortedTableViewGroupingTests
     [Fact]
     public void ParentFilterRetainsWholeGroupAndOriginalChildOrder()
     {
-        var later = new SortedTableTestGroupRow("file10", isChild: false);
-        var laterChild = new SortedTableTestGroupRow("child0", isChild: true);
-        var first = new SortedTableTestGroupRow("file2", isChild: false);
-        var firstChild = new SortedTableTestGroupRow("child20", isChild: true);
-        var secondChild = new SortedTableTestGroupRow("child1", isChild: true);
+        var later = new SortedTableTestGroupRow("file10", false);
+        var laterChild = new SortedTableTestGroupRow("child0", true);
+        var first = new SortedTableTestGroupRow("file2", false);
+        var firstChild = new SortedTableTestGroupRow("child20", true);
+        var secondChild = new SortedTableTestGroupRow("child1", true);
         object[] source = [later, laterChild, first, firstChild, secondChild];
         var queue = new SortedTableTestQueue();
         using var view = new SortedTableView(source, queue.TryEnqueue, () => first);
 
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Name), true);
         Assert.Equal([first, firstChild, secondChild, later, laterChild], view.Cast<object?>());
 
         var evaluated = new List<object?>();
@@ -40,16 +40,16 @@ public sealed class SortedTableViewGroupingTests
     [Fact]
     public void OrdinaryRowsAndLeadingOrphansStartIndependentGroups()
     {
-        var orphan = new SortedTableTestGroupRow("file3", isChild: true);
-        var parent = new SortedTableTestGroupRow("file10", isChild: false);
-        var child = new SortedTableTestGroupRow("child0", isChild: true);
+        var orphan = new SortedTableTestGroupRow("file3", true);
+        var parent = new SortedTableTestGroupRow("file10", false);
+        var child = new SortedTableTestGroupRow("child0", true);
         var ordinary = new SortedTableTestRow("file2");
-        var ordinaryChild = new SortedTableTestGroupRow("child99", isChild: true);
+        var ordinaryChild = new SortedTableTestGroupRow("child99", true);
         var queue = new SortedTableTestQueue();
         using var view = new SortedTableView(
             new object[] { orphan, parent, child, ordinary, ordinaryChild }, queue.TryEnqueue, static () => null);
 
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Name), true);
 
         Assert.Equal([ordinary, ordinaryChild, orphan, parent, child], view.Cast<object?>());
     }
@@ -58,12 +58,12 @@ public sealed class SortedTableViewGroupingTests
     [Fact]
     public void ChildOnlyListSortsEachRowIndependently()
     {
-        var later = new SortedTableTestGroupRow("child10", isChild: true);
-        var first = new SortedTableTestGroupRow("child2", isChild: true);
+        var later = new SortedTableTestGroupRow("child10", true);
+        var first = new SortedTableTestGroupRow("child2", true);
         var queue = new SortedTableTestQueue();
         using var view = new SortedTableView(new object[] { later, first }, queue.TryEnqueue, static () => null);
 
-        view.SetSort(nameof(SortedTableTestRow.Name), ascending: true);
+        view.SetSort(nameof(SortedTableTestRow.Name), true);
 
         Assert.Equal([first, later], view.Cast<object?>());
     }

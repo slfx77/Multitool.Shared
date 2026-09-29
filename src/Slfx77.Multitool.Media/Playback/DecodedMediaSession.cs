@@ -1,30 +1,33 @@
 using System.Buffers;
-using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Caching;
+using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Media.Playback;
 
 /// <summary>Serializes one adapter and owns bounded copied samples independently of decoder buffers.</summary>
-/// <remarks>A successful constructor transfers decoder ownership. Audio and video have separate capacity so
-/// one full stream cannot hold the decoder lock while the other needs to advance. Callers must dispose samples
-/// before awaiting session shutdown. Failed or canceled seeks require a subsequent successful seek before reads.</remarks>
-public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisIdentityProvider, IVideoAnalysisIdentityProvider
+/// <remarks>
+///     A successful constructor transfers decoder ownership. Audio and video have separate capacity so
+///     one full stream cannot hold the decoder lock while the other needs to advance. Callers must dispose samples
+///     before awaiting session shutdown. Failed or canceled seeks require a subsequent successful seek before reads.
+/// </remarks>
+public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisIdentityProvider,
+    IVideoAnalysisIdentityProvider
 {
-    private readonly object _sync = new();
-    private readonly IDecodedMediaDecoder _decoder;
-    private readonly DecodedMediaSessionLimits _limits;
-    private readonly SemaphoreSlim _decoderGate = new(1, 1);
-    private readonly SemaphoreSlim _videoCapacity;
     private readonly SemaphoreSlim _audioCapacity;
+    private readonly IDecodedMediaDecoder _decoder;
+    private readonly SemaphoreSlim _decoderGate = new(1, 1);
     private readonly CancellationTokenSource _lifetime = new();
-    private CancellationTokenSource _generationCancellation = new();
-    private DecodedMediaTrackSelection _selection;
-    private long _generation;
-    private int _operations;
-    private int _samples;
-    private bool _positionReady = true;
+    private readonly DecodedMediaSessionLimits _limits;
+    private readonly object _sync = new();
+    private readonly SemaphoreSlim _videoCapacity;
     private bool _disposed;
     private TaskCompletionSource? _drained;
+    private long _generation;
+    private CancellationTokenSource _generationCancellation = new();
+    private int _operations;
+    private bool _positionReady = true;
+    private int _samples;
+    private DecodedMediaTrackSelection _selection;
     private Task? _shutdown;
 
     /// <summary>Validates metadata and limits before taking ownership of the adapter and its retained input.</summary>
@@ -44,25 +47,9 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
         _decoder = decoder;
     }
 
-    /// <inheritdoc />
-    public DecodedMediaDescription Description { get; }
-
-    /// <inheritdoc />
-    /// <remarks>The getter returns the last successfully aligned immutable selection under the session state lock.</remarks>
-    public DecodedMediaTrackSelection Selection
-    {
-        get { lock (_sync) return _selection; }
-    }
-
-    /// <inheritdoc />
-    /// <remarks>The getter includes accepted seeks that have not yet finished aligning the decoder.</remarks>
-    public long Generation
-    {
-        get { lock (_sync) return _generation; }
-    }
-
     /// <summary>Serializes optional identity inspection with decoding and drains it before source retirement.</summary>
-    public async ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(CancellationToken cancellationToken = default)
+    public async ValueTask<AudioWaveformCacheKey?> GetAnalysisIdentityAsync(
+        CancellationToken cancellationToken = default)
     {
         using var operation = BeginOperation(cancellationToken);
         await _decoderGate.WaitAsync(operation.Token).ConfigureAwait(false);
@@ -70,27 +57,38 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
         {
             VerifyCurrent(operation);
             var identity = _decoder is IAudioAnalysisIdentityProvider provider
-                ? await provider.GetAnalysisIdentityAsync(operation.Token).ConfigureAwait(false) : null;
+                ? await provider.GetAnalysisIdentityAsync(operation.Token).ConfigureAwait(false)
+                : null;
             VerifyCurrent(operation);
             return identity;
         }
-        finally { _decoderGate.Release(); }
+        finally
+        {
+            _decoderGate.Release();
+        }
     }
 
-    /// <summary>Serializes optional pixel-decoder identity with reads and seeks and drains it before input retirement.</summary>
-    public async ValueTask<ThumbnailCacheKey?> GetVideoAnalysisIdentityAsync(CancellationToken cancellationToken = default)
+    /// <inheritdoc />
+    public DecodedMediaDescription Description { get; }
+
+    /// <inheritdoc />
+    /// <remarks>The getter returns the last successfully aligned immutable selection under the session state lock.</remarks>
+    public DecodedMediaTrackSelection Selection
     {
-        using var operation = BeginOperation(cancellationToken);
-        await _decoderGate.WaitAsync(operation.Token).ConfigureAwait(false);
-        try
+        get
         {
-            VerifyCurrent(operation);
-            var identity = _decoder is IVideoAnalysisIdentityProvider provider
-                ? await provider.GetVideoAnalysisIdentityAsync(operation.Token).ConfigureAwait(false) : null;
-            VerifyCurrent(operation);
-            return identity;
+            lock (_sync) return _selection;
         }
-        finally { _decoderGate.Release(); }
+    }
+
+    /// <inheritdoc />
+    /// <remarks>The getter includes accepted seeks that have not yet finished aligning the decoder.</remarks>
+    public long Generation
+    {
+        get
+        {
+            lock (_sync) return _generation;
+        }
     }
 
     /// <inheritdoc />
@@ -104,15 +102,16 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
             await _decoderGate.WaitAsync(operation.Token).ConfigureAwait(false);
             try
             {
-                var track = SelectedTrack(operation, video: true);
+                var track = SelectedTrack(operation, true);
                 if (track is null) return null;
                 var frame = await _decoder.ReadVideoAsync(operation.Token).ConfigureAwait(false);
                 VerifyCurrent(operation);
                 if (frame is null) return null;
                 var format = track.Video!;
-                if (frame.Image.Width != format.StoredWidth || frame.Image.Height != format.StoredHeight || frame.Duration <= TimeSpan.Zero)
+                if (frame.Image.Width != format.StoredWidth || frame.Image.Height != format.StoredHeight ||
+                    frame.Duration <= TimeSpan.Zero)
                     throw new InvalidDataException("The video decoder returned incompatible geometry or duration.");
-                IMemoryOwner<byte>? buffer = MemoryPool<byte>.Shared.Rent(frame.Image.Pixels.Length);
+                var buffer = MemoryPool<byte>.Shared.Rent(frame.Image.Pixels.Length);
                 try
                 {
                     frame.Image.Pixels.Span.CopyTo(buffer.Memory.Span);
@@ -124,17 +123,31 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
                         return new DecodedVideoSample(retained, frame.Image.Width, frame.Image.Height,
                             frame.Timestamp, frame.Duration, operation.Generation);
                     }
-                    catch { retained.Dispose(); throw; }
+                    catch
+                    {
+                        retained.Dispose();
+                        throw;
+                    }
                 }
-                finally { buffer?.Dispose(); }
+                finally
+                {
+                    buffer?.Dispose();
+                }
             }
-            finally { _decoderGate.Release(); }
+            finally
+            {
+                _decoderGate.Release();
+            }
         }
-        finally { if (ownsCapacity) _videoCapacity.Release(); }
+        finally
+        {
+            if (ownsCapacity) _videoCapacity.Release();
+        }
     }
 
     /// <inheritdoc />
-    public async ValueTask<DecodedAudioSample?> ReadAudioAsync(int maximumFrames, CancellationToken cancellationToken = default)
+    public async ValueTask<DecodedAudioSample?> ReadAudioAsync(int maximumFrames,
+        CancellationToken cancellationToken = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumFrames);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(maximumFrames, _limits.MaximumAudioFrames);
@@ -146,16 +159,18 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
             await _decoderGate.WaitAsync(operation.Token).ConfigureAwait(false);
             try
             {
-                var track = SelectedTrack(operation, video: false);
+                var track = SelectedTrack(operation, false);
                 if (track is null) return null;
                 var format = track.Audio!;
                 var count = checked(maximumFrames * format.Channels);
                 if ((long)count * sizeof(float) > _limits.MaximumAudioSampleBytes)
-                    throw new ArgumentOutOfRangeException(nameof(maximumFrames), "The request exceeds the PCM sample byte limit.");
-                IMemoryOwner<float>? buffer = MemoryPool<float>.Shared.Rent(count);
+                    throw new ArgumentOutOfRangeException(nameof(maximumFrames),
+                        "The request exceeds the PCM sample byte limit.");
+                var buffer = MemoryPool<float>.Shared.Rent(count);
                 try
                 {
-                    var read = await _decoder.ReadAudioAsync(buffer.Memory[..count], operation.Token).ConfigureAwait(false);
+                    var read = await _decoder.ReadAudioAsync(buffer.Memory[..count], operation.Token)
+                        .ConfigureAwait(false);
                     VerifyCurrent(operation);
                     if (read.FrameCount < 0 || read.FrameCount > maximumFrames || read.StartFrame < 0)
                         throw new InvalidDataException("The audio decoder returned an invalid frame range.");
@@ -168,21 +183,36 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
                         return new DecodedAudioSample(retained, read.StartFrame, read.FrameCount,
                             format.SampleRate, format.Channels, read.Timestamp, operation.Generation);
                     }
-                    catch { retained.Dispose(); throw; }
+                    catch
+                    {
+                        retained.Dispose();
+                        throw;
+                    }
                 }
-                finally { buffer?.Dispose(); }
+                finally
+                {
+                    buffer?.Dispose();
+                }
             }
-            finally { _decoderGate.Release(); }
+            finally
+            {
+                _decoderGate.Release();
+            }
         }
-        finally { if (ownsCapacity) _audioCapacity.Release(); }
+        finally
+        {
+            if (ownsCapacity) _audioCapacity.Release();
+        }
     }
 
     /// <inheritdoc />
-    public async ValueTask<DecodedMediaSeekResult> SeekAsync(DecodedMediaSeekRequest request, CancellationToken cancellationToken = default)
+    public async ValueTask<DecodedMediaSeekResult> SeekAsync(DecodedMediaSeekRequest request,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
-        if (Description.SeekKind == DecodedMediaSeekKind.None) throw new NotSupportedException("This decoder cannot seek.");
+        if (Description.SeekKind == DecodedMediaSeekKind.None)
+            throw new NotSupportedException("This decoder cannot seek.");
         if (request.Position < Description.TimelineOrigin) throw new ArgumentOutOfRangeException(nameof(request));
         DecodedMediaDescriptionValidation.Selection(Description, request.Selection);
         CancellationTokenSource previous;
@@ -196,26 +226,40 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
             _positionReady = false;
             operation = BeginOperationLocked(cancellationToken);
         }
+
         using (operation)
         {
-            try { previous.Cancel(); }
-            finally { previous.Dispose(); }
+            try
+            {
+                previous.Cancel();
+            }
+            finally
+            {
+                previous.Dispose();
+            }
+
             await _decoderGate.WaitAsync(operation.Token).ConfigureAwait(false);
             try
             {
                 VerifyCurrent(operation);
                 var actual = await _decoder.SeekAsync(request, operation.Token).ConfigureAwait(false);
-                if (actual is null || actual.Selection != request.Selection || actual.Position < Description.TimelineOrigin)
-                    throw new InvalidDataException("The decoder did not align the requested tracks to a valid position.");
+                if (actual is null || actual.Selection != request.Selection ||
+                    actual.Position < Description.TimelineOrigin)
+                    throw new InvalidDataException(
+                        "The decoder did not align the requested tracks to a valid position.");
                 lock (_sync)
                 {
                     VerifyCurrentLocked(operation);
                     _selection = actual.Selection;
                     _positionReady = true;
                 }
+
                 return new DecodedMediaSeekResult(actual.Position, actual.Selection, operation.Generation);
             }
-            finally { _decoderGate.Release(); }
+            finally
+            {
+                _decoderGate.Release();
+            }
         }
     }
 
@@ -231,14 +275,44 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
             _disposed = true;
             completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _shutdown = completion.Task;
-            drained = _operations == 0 && _samples == 0 ? Task.CompletedTask :
-                (_drained ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)).Task;
+            drained = _operations == 0 && _samples == 0
+                ? Task.CompletedTask
+                : (_drained ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)).Task;
         }
+
         Exception? failure = null;
-        try { _lifetime.Cancel(); }
-        catch (Exception error) { failure = error; }
+        try
+        {
+            _lifetime.Cancel();
+        }
+        catch (Exception error)
+        {
+            failure = error;
+        }
+
         _ = FinishShutdownAsync(drained, completion, failure);
         return new ValueTask(completion.Task);
+    }
+
+    /// <summary>Serializes optional pixel-decoder identity with reads and seeks and drains it before input retirement.</summary>
+    public async ValueTask<ThumbnailCacheKey?> GetVideoAnalysisIdentityAsync(
+        CancellationToken cancellationToken = default)
+    {
+        using var operation = BeginOperation(cancellationToken);
+        await _decoderGate.WaitAsync(operation.Token).ConfigureAwait(false);
+        try
+        {
+            VerifyCurrent(operation);
+            var identity = _decoder is IVideoAnalysisIdentityProvider provider
+                ? await provider.GetVideoAnalysisIdentityAsync(operation.Token).ConfigureAwait(false)
+                : null;
+            VerifyCurrent(operation);
+            return identity;
+        }
+        finally
+        {
+            _decoderGate.Release();
+        }
     }
 
     /// <summary>Registers one invocation and links its caller to the current generation and source lifetime.</summary>
@@ -254,7 +328,9 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
     /// <summary>Registers an invocation while the session state lock is held.</summary>
     private DecodedMediaOperation BeginOperationLocked(CancellationToken cancellationToken)
     {
-        var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.Token, _generationCancellation.Token);
+        var linked =
+            CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.Token,
+                _generationCancellation.Token);
         _operations++;
         return new DecodedMediaOperation(_generation, linked, CompleteOperation);
     }
@@ -265,7 +341,8 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
         lock (_sync)
         {
             VerifyCurrentLocked(operation);
-            if (!_positionReady) throw new InvalidOperationException("A successful coordinated seek is required before reading again.");
+            if (!_positionReady)
+                throw new InvalidOperationException("A successful coordinated seek is required before reading again.");
             var id = video ? _selection.VideoTrackId : _selection.AudioTrackId;
             return id is null ? null : Description.Tracks.First(track => track.Id == id);
         }
@@ -285,7 +362,8 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
     }
 
     /// <summary>Transfers a copied buffer and its capacity into the session's outstanding sample count.</summary>
-    private DecodedMediaSampleMemory<T> RetainSample<T>(DecodedMediaOperation operation, IMemoryOwner<T> buffer, SemaphoreSlim capacity)
+    private DecodedMediaSampleMemory<T> RetainSample<T>(DecodedMediaOperation operation, IMemoryOwner<T> buffer,
+        SemaphoreSlim capacity)
     {
         lock (_sync)
         {
@@ -329,8 +407,15 @@ public sealed class DecodedMediaSession : IDecodedMediaSession, IAudioAnalysisId
         try
         {
             await drained.ConfigureAwait(false);
-            try { await _decoder.DisposeAsync().ConfigureAwait(false); }
-            catch (Exception error) { failure = failure is null ? error : new AggregateException(failure, error); }
+            try
+            {
+                await _decoder.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (Exception error)
+            {
+                failure = failure is null ? error : new AggregateException(failure, error);
+            }
+
             _generationCancellation.Dispose();
             _lifetime.Dispose();
             _decoderGate.Dispose();

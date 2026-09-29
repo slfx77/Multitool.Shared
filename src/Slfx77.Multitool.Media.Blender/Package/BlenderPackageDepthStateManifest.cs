@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>Independent depth-test, depth-write, comparison and bias declarations in the source's own units.</summary>
@@ -7,4 +8,9 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="Compare">The <c>SceneCompareFunction</c> member name between incoming and stored depth.</param>
 /// <param name="ConstantBias">The exact constant bias, retained without unit conversion.</param>
 /// <param name="SlopeBias">The exact slope bias, retained without unit conversion.</param>
-public sealed record BlenderPackageDepthStateManifest(bool Test, bool Write, string Compare, double ConstantBias, double SlopeBias);
+public sealed record BlenderPackageDepthStateManifest(
+    bool Test,
+    bool Write,
+    string Compare,
+    double ConstantBias,
+    double SlopeBias);

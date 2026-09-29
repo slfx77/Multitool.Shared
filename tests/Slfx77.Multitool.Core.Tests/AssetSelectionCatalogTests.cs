@@ -69,7 +69,8 @@ public sealed class AssetSelectionCatalogTests
             _ => [Member(item, "BANK/model")], TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() => new AssetSelectionCatalog<Handle, Handle>("source",
             StringComparer.Ordinal, [group], handle => handle.Item1,
-            _ => [new(item, new AssetReference("other-source", "bank/model"))], TestContext.Current.CancellationToken));
+            _ => [new KeyValuePair<Handle, AssetReference>(item, new AssetReference("other-source", "bank/model"))],
+            TestContext.Current.CancellationToken));
     }
 
     /// <summary>Already retired independent inputs never invoke metadata discovery callbacks.</summary>
@@ -82,7 +83,11 @@ public sealed class AssetSelectionCatalogTests
         var visited = false;
         Assert.Throws<OperationCanceledException>(() => new AssetSelectionCatalog<Handle, Handle>("source",
             StringComparer.Ordinal, [group], handle => handle.Item1,
-            _ => { visited = true; return []; }, lifetime.Token));
+            _ =>
+            {
+                visited = true;
+                return [];
+            }, lifetime.Token));
         Assert.False(visited);
     }
 
@@ -94,7 +99,8 @@ public sealed class AssetSelectionCatalogTests
         var group = Tuple.Create("bank");
         var included = Tuple.Create("included");
         var excluded = Tuple.Create("excluded");
-        var selection = Attach(owner, (group, [Member(included, "bank/sound", "1"), Member(excluded, "bank/sound", "2")]));
+        var selection = Attach(owner,
+            (group, [Member(included, "bank/sound", "1"), Member(excluded, "bank/sound", "2")]));
         selection.SetChecked(group, true);
         selection.SetChecked(group, excluded, false);
         Assert.Null(selection.GetState(group));
@@ -109,8 +115,10 @@ public sealed class AssetSelectionCatalogTests
         var newIncluded = Tuple.Create("included");
         var newExcluded = Tuple.Create("excluded");
         var discovered = Tuple.Create("discovered");
-        selection.ReplaceItems(group, [Member(newExcluded, "bank/sound", "2"),
-            Member(discovered, "bank/sound", "3"), Member(newIncluded, "bank/sound", "1")]);
+        selection.ReplaceItems(group, [
+            Member(newExcluded, "bank/sound", "2"),
+            Member(discovered, "bank/sound", "3"), Member(newIncluded, "bank/sound", "1")
+        ]);
         Assert.False(selection.Contains(group, included));
         Assert.True(selection.Contains(group, newIncluded));
         Assert.False(selection.IsChecked(group, newExcluded));
@@ -199,8 +207,14 @@ public sealed class AssetSelectionCatalogTests
         Assert.False(selection.IsChecked(group, hidden));
     }
 
-    /// <summary>Complete replacement validation rejects foreign identities, sibling paths and conflicting repeated handles atomically.</summary>
-    /// <param name="invalidKind">The invalid reference or repeated-handle condition introduced after a valid replacement member.</param>
+    /// <summary>
+    ///     Complete replacement validation rejects foreign identities, sibling paths and conflicting repeated handles
+    ///     atomically.
+    /// </summary>
+    /// <param name="invalidKind">
+    ///     The invalid reference or repeated-handle condition introduced after a valid replacement
+    ///     member.
+    /// </param>
     [Theory]
     [InlineData("source")]
     [InlineData("path")]
@@ -221,7 +235,7 @@ public sealed class AssetSelectionCatalogTests
             _ => new AssetReference("source", "bank/proposed", "different")
         };
         Assert.Throws<ArgumentException>(() => selection.ReplaceItems(group,
-            [Member(proposed, "bank/proposed"), new(proposed, invalid)]));
+            [Member(proposed, "bank/proposed"), new KeyValuePair<Handle, AssetReference>(proposed, invalid)]));
         Assert.True(selection.Contains(group, old));
         Assert.False(selection.Contains(group, proposed));
         Assert.Same(captured, selection.CaptureSelected());
@@ -230,7 +244,10 @@ public sealed class AssetSelectionCatalogTests
         Assert.Same(proposed, Assert.Single(selection.CaptureSelected()));
     }
 
-    /// <summary>Reference-equal membership rejects value-equal groups and replaced items before any command in a batch applies.</summary>
+    /// <summary>
+    ///     Reference-equal membership rejects value-equal groups and replaced items before any command in a batch
+    ///     applies.
+    /// </summary>
     [Fact]
     public async Task FailedBulkChecksLeaveAllEarlierCommandsUnchanged()
     {
@@ -268,7 +285,10 @@ public sealed class AssetSelectionCatalogTests
         Assert.Same(capture, selection.CaptureSelected());
     }
 
-    /// <summary>Catalog construction rejects repeated group handles, invalid paths and foreign references before publishing a controller.</summary>
+    /// <summary>
+    ///     Catalog construction rejects repeated group handles, invalid paths and foreign references before publishing a
+    ///     controller.
+    /// </summary>
     [Fact]
     public async Task AttachmentRejectsInvalidGroupAndMemberMappings()
     {
@@ -278,13 +298,17 @@ public sealed class AssetSelectionCatalogTests
         Assert.Throws<ArgumentException>(() => Attach(owner, (group, []), (group, [])));
         Assert.Throws<ArgumentException>(() => Attach(owner, (Tuple.Create("../bank"), [])));
         Assert.Throws<ArgumentException>(() => Attach(owner, (group, [Member(item, "other/file")])));
-        Assert.Throws<ArgumentException>(() => Attach(owner, (group, [new(item, new AssetReference("foreign", "bank/a"))])));
+        Assert.Throws<ArgumentException>(() => Attach(owner,
+            (group, [new KeyValuePair<Handle, AssetReference>(item, new AssetReference("foreign", "bank/a"))])));
         var selection = Attach(owner, (group, [Member(item, "bank/a"), Member(item, "BANK/A")]));
         selection.SetChecked(group, true);
         Assert.Same(item, Assert.Single(selection.CaptureSelected()));
     }
 
-    /// <summary>Retirement blocks commands and new captures, while previous captures retain handles without keeping the source alive.</summary>
+    /// <summary>
+    ///     Retirement blocks commands and new captures, while previous captures retain handles without keeping the source
+    ///     alive.
+    /// </summary>
     [Fact]
     public async Task RetiredSnapshotRejectsUseAndCatalogOwnsNoLease()
     {
@@ -326,7 +350,8 @@ public sealed class AssetSelectionCatalogTests
             AfterFirst(Member(a, "bank/a"), selection.Clear)));
         Assert.Same(capture, selection.CaptureSelected());
         Assert.True(selection.IsChecked(group, a));
-        Assert.Throws<InvalidOperationException>(() => selection.SetChecked(AfterFirst((group, a), selection.Clear), false));
+        Assert.Throws<InvalidOperationException>(() =>
+            selection.SetChecked(AfterFirst((group, a), selection.Clear), false));
         Assert.True(selection.IsChecked(group, a));
         selection.Clear();
         Assert.Empty(selection.CaptureSelected());
@@ -361,17 +386,22 @@ public sealed class AssetSelectionCatalogTests
     /// <param name="groups">Group handles and their initial ordered memberships.</param>
     /// <returns>An initially unchecked catalog borrowing the current snapshot.</returns>
     private static AssetSelectionCatalog<Handle, Handle> Attach(BrowserSession owner,
-        params (Handle Group, KeyValuePair<Handle, AssetReference>[] Items)[] groups) =>
-        new(owner.Current!, groups.Select(pair => pair.Group), group => group.Item1,
+        params (Handle Group, KeyValuePair<Handle, AssetReference>[] Items)[] groups)
+    {
+        return new AssetSelectionCatalog<Handle, Handle>(owner.Current!, groups.Select(pair => pair.Group),
+            group => group.Item1,
             group => groups.First(pair => ReferenceEquals(group, pair.Group)).Items);
+    }
 
     /// <summary>Creates one exact source-occurrence mapping without deriving identity from a display handle.</summary>
     /// <param name="item">The application handle.</param>
     /// <param name="path">The normalized or normalizable virtual source path.</param>
     /// <param name="occurrence">An optional opaque occurrence or resource-language identity.</param>
     /// <returns>A catalog member mapping.</returns>
-    private static KeyValuePair<Handle, AssetReference> Member(Handle item, string path, string? occurrence = null) =>
-        new(item, new AssetReference("source", path, occurrence));
+    private static KeyValuePair<Handle, AssetReference> Member(Handle item, string path, string? occurrence = null)
+    {
+        return new KeyValuePair<Handle, AssetReference>(item, new AssetReference("source", path, occurrence));
+    }
 
     /// <summary>Yields a valid prefix before discovery fails, testing prepublication enumeration failures.</summary>
     /// <typeparam name="T">The element type.</typeparam>

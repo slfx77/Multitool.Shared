@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
@@ -22,7 +23,8 @@ internal static class GlbAnimatedMaterialReader
             if (!channel.TryGetProperty("target", out var target) ||
                 !target.TryGetProperty("extensions", out var extensions) ||
                 !extensions.TryGetProperty(GlbPropertyAnimationReader.ExtensionName, out var extension) ||
-                !extension.TryGetProperty("pointer", out var pointerValue) || pointerValue.ValueKind != JsonValueKind.String)
+                !extension.TryGetProperty("pointer", out var pointerValue) ||
+                pointerValue.ValueKind != JsonValueKind.String)
                 continue;
             var pointer = pointerValue.GetString()!;
             const string prefix = "/materials/";
@@ -30,11 +32,13 @@ internal static class GlbAnimatedMaterialReader
                 !pointer.Contains("/extensions/KHR_texture_transform/", StringComparison.Ordinal)) continue;
             var end = pointer.IndexOf('/', prefix.Length);
             if (end < 0 || !int.TryParse(pointer.AsSpan(prefix.Length, end - prefix.Length),
-                    NumberStyles.None, CultureInfo.InvariantCulture, out var index) || index < 0 || result.Contains(index))
+                    NumberStyles.None, CultureInfo.InvariantCulture, out var index) || index < 0 ||
+                result.Contains(index))
                 continue;
             context.Budget.Add(64);
             result.Add(index);
         }
+
         return result;
     }
 
@@ -46,7 +50,8 @@ internal static class GlbAnimatedMaterialReader
     {
         var layers = new List<SceneTextureLayer>();
         var multiply = new SceneBlendEquation(
-            new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero, clamp: false);
+            new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero,
+            clamp: false);
         foreach (var role in GlbPropertyAnimationReader.TextureRoles)
         {
             context.Check();
@@ -56,6 +61,7 @@ internal static class GlbAnimatedMaterialReader
             layers.Add(new SceneTextureLayer(role, binding.Value, SceneTextureSwizzle.Identity,
                 multiply, multiply, Vector4.One, Vector4.One));
         }
+
         var source = new SceneMaterialSource(material.BaseColor, material.Unlit, material.LightingModel, layers,
             specularColor: material.SpecularColorFactor, emissiveColor: material.EmissiveFactor,
             emissiveMultiplier: material.EmissiveStrength, indexOfRefraction: material.IndexOfRefraction,
@@ -63,23 +69,27 @@ internal static class GlbAnimatedMaterialReader
             specularFactor: material.SpecularFactor, normalScale: material.NormalScale,
             occlusionStrength: material.OcclusionStrength,
             transmissionFactor: material.TransmissionFactor != 0 || material.TransmissionTexture is not null
-                ? material.TransmissionFactor : null);
+                ? material.TransmissionFactor
+                : null);
         return SceneMaterial.FromSource(material.Name, source, RenderState(material), material.ExtrasJson);
     }
 
     /// <summary>Resolves the portable binding for one known glTF role, preserving identical map occurrences separately.</summary>
-    private static SceneTextureBinding? Binding(SceneMaterial material, SceneTextureLayerRole role) => role switch
+    private static SceneTextureBinding? Binding(SceneMaterial material, SceneTextureLayerRole role)
     {
-        SceneTextureLayerRole.BaseColor => material.Texture,
-        SceneTextureLayerRole.Normal => material.NormalTexture,
-        SceneTextureLayerRole.Specular => material.SpecularTexture,
-        SceneTextureLayerRole.SpecularColor => material.SpecularColorTexture,
-        SceneTextureLayerRole.Glow => material.EmissiveTexture,
-        SceneTextureLayerRole.Occlusion => material.OcclusionTexture,
-        SceneTextureLayerRole.MetallicRoughness => material.MetallicRoughnessTexture,
-        SceneTextureLayerRole.Transmission => material.TransmissionTexture,
-        _ => throw new ArgumentOutOfRangeException(nameof(role))
-    };
+        return role switch
+        {
+            SceneTextureLayerRole.BaseColor => material.Texture,
+            SceneTextureLayerRole.Normal => material.NormalTexture,
+            SceneTextureLayerRole.Specular => material.SpecularTexture,
+            SceneTextureLayerRole.SpecularColor => material.SpecularColorTexture,
+            SceneTextureLayerRole.Glow => material.EmissiveTexture,
+            SceneTextureLayerRole.Occlusion => material.OcclusionTexture,
+            SceneTextureLayerRole.MetallicRoughness => material.MetallicRoughnessTexture,
+            SceneTextureLayerRole.Transmission => material.TransmissionTexture,
+            _ => throw new ArgumentOutOfRangeException(nameof(role))
+        };
+    }
 
     /// <summary>Declares the standard alpha and winding rules needed to reproduce the imported material summary.</summary>
     private static SceneRenderState RenderState(SceneMaterial material)
@@ -88,9 +98,9 @@ internal static class GlbAnimatedMaterialReader
         var inverseAlpha = new SceneBlendTerm(Vector4.One, -Vector4.One, SceneBlendInput.SourceAlpha);
         var destination = material.AlphaMode == SceneAlphaMode.Additive ? SceneBlendTerm.One : inverseAlpha;
         var enabled = material.AlphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive;
-        var blend = new SceneBlendState(new(enabled ? sourceAlpha : SceneBlendTerm.One,
+        var blend = new SceneBlendState(new SceneBlendEquation(enabled ? sourceAlpha : SceneBlendTerm.One,
                 enabled ? destination : SceneBlendTerm.Zero),
-            new(SceneBlendTerm.One, enabled ? destination : SceneBlendTerm.Zero), enabled);
+            new SceneBlendEquation(SceneBlendTerm.One, enabled ? destination : SceneBlendTerm.Zero), enabled);
         return new SceneRenderState(blend,
             new SceneAlphaTest(SceneCompareFunction.GreaterEqual, material.AlphaCutoff,
                 enabled: material.AlphaMode == SceneAlphaMode.Mask),

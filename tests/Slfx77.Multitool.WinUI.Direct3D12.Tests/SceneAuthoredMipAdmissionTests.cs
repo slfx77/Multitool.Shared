@@ -28,7 +28,8 @@ public sealed class SceneAuthoredMipAdmissionTests
     public void RejectsAggregateBudgetOverrun(bool encoded)
     {
         var image = Image();
-        Assert.Throws<InvalidDataException>(() => Prepare(image, EncodedBytes(image) - (encoded ? 1 : 0), encoded ? 12 : 11));
+        Assert.Throws<InvalidDataException>(() =>
+            Prepare(image, EncodedBytes(image) - (encoded ? 1 : 0), encoded ? 12 : 11));
     }
 
     /// <summary>A corrupt tail fails even though the top PNG and earlier lower level are valid.</summary>
@@ -37,7 +38,8 @@ public sealed class SceneAuthoredMipAdmissionTests
     {
         var tail = Png(1, 1);
         tail[^1] ^= 1;
-        var image = new SceneImage("bad-tail", Png(5, 3), mipLevels: [new(2, 1, Png(2, 1)), new(1, 1, tail)]);
+        var image = new SceneImage("bad-tail", Png(5, 3),
+            mipLevels: [new SceneImageMipLevel(2, 1, Png(2, 1)), new SceneImageMipLevel(1, 1, tail)]);
         Assert.Throws<InvalidDataException>(() => Prepare(image, 4096, 12));
     }
 
@@ -45,7 +47,7 @@ public sealed class SceneAuthoredMipAdmissionTests
     [Fact]
     public void RejectsEncodedDimensionMismatch()
     {
-        var image = new SceneImage("wrong-size", Png(5, 3), mipLevels: [new(2, 1, Png(1, 1))]);
+        var image = new SceneImage("wrong-size", Png(5, 3), mipLevels: [new SceneImageMipLevel(2, 1, Png(1, 1))]);
         Assert.Throws<InvalidDataException>(() => Prepare(image, 4096, 12));
     }
 
@@ -54,19 +56,32 @@ public sealed class SceneAuthoredMipAdmissionTests
     public void HonorsCancellationBeforeCopyingMipPayloads()
     {
         Assert.Throws<OperationCanceledException>(() => SceneAuthoredMipAdmission.Prepare(Image(), 5, 3,
-            4096, 12, new CancellationToken(canceled: true)));
+            4096, 12, new CancellationToken(true)));
     }
 
     /// <summary>Builds the exact odd-sized chain used by the budget checks.</summary>
-    private static SceneImage Image() => new("odd", Png(5, 3), mipLevels: [new(2, 1, Png(2, 1)), new(1, 1, Png(1, 1))]);
+    private static SceneImage Image()
+    {
+        return new SceneImage("odd", Png(5, 3),
+            mipLevels: [new SceneImageMipLevel(2, 1, Png(2, 1)), new SceneImageMipLevel(1, 1, Png(1, 1))]);
+    }
 
     /// <summary>Counts the complete retained PNG domain, including level zero.</summary>
-    private static int EncodedBytes(SceneImage image) => image.ByteLength + image.MipLevels.Sum(static mip => mip.ByteLength);
+    private static int EncodedBytes(SceneImage image)
+    {
+        return image.ByteLength + image.MipLevels.Sum(static mip => mip.ByteLength);
+    }
 
     /// <summary>Uses the production admission path with the test's explicit remaining lower-level budget.</summary>
-    private static IReadOnlyList<SceneEncodedMipLevel> Prepare(SceneImage image, int encodedBytes, long pixelBytes) =>
-        SceneAuthoredMipAdmission.Prepare(image, 5, 3, encodedBytes, pixelBytes, TestContext.Current.CancellationToken);
+    private static IReadOnlyList<SceneEncodedMipLevel> Prepare(SceneImage image, int encodedBytes, long pixelBytes)
+    {
+        return SceneAuthoredMipAdmission.Prepare(image, 5, 3, encodedBytes, pixelBytes,
+            TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Produces a complete transparent PNG; its contents are admitted rather than merely checking a signature.</summary>
-    private static byte[] Png(int width, int height) => PngExporter.WritePngToMemory(width, height, new byte[width * height * 4]);
+    private static byte[] Png(int width, int height)
+    {
+        return PngExporter.WritePngToMemory(width, height, new byte[width * height * 4]);
+    }
 }

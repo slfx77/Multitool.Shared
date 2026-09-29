@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
@@ -9,11 +10,14 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks dynamic material proofs against existing static writer decisions and exact source occurrences.</summary>
 public sealed class ModelGltfPropertyMaterialAdmissionTests
 {
-    /// <summary>RGB modulation and alpha replacement expose separate affine coefficients without requiring rest-field equality.</summary>
+    /// <summary>
+    ///     RGB modulation and alpha replacement expose separate affine coefficients without requiring rest-field
+    ///     equality.
+    /// </summary>
     [Fact]
     public void SourceFactorProofRetainsTintAndIndependentAlphaReplacement()
     {
-        var layer = Layer(SceneTextureLayerRole.BaseColor, constant: new(.5f, .25f, .75f, .5f), replaceAlpha: true);
+        var layer = Layer(SceneTextureLayerRole.BaseColor, new Vector4(.5f, .25f, .75f, .5f), true);
         var material = Material([layer]);
         var plan = Plan(material);
         var rgb = Analyze(material, plan, ScenePropertyKind.MaterialBaseColor);
@@ -37,9 +41,12 @@ public sealed class ModelGltfPropertyMaterialAdmissionTests
     [Fact]
     public void AllMapRolesKeepOccurrenceAndCoordinateOverride()
     {
-        SceneTextureLayerRole[] roles = [SceneTextureLayerRole.Glow, SceneTextureLayerRole.Specular,
+        SceneTextureLayerRole[] roles =
+        [
+            SceneTextureLayerRole.Glow, SceneTextureLayerRole.Specular,
             SceneTextureLayerRole.BaseColor, SceneTextureLayerRole.Occlusion, SceneTextureLayerRole.SpecularColor,
-            SceneTextureLayerRole.Normal, SceneTextureLayerRole.MetallicRoughness];
+            SceneTextureLayerRole.Normal, SceneTextureLayerRole.MetallicRoughness
+        ];
         var binding = new SceneTextureBinding(0, 0)
         {
             TextureCoordinateSet = 1,
@@ -58,6 +65,7 @@ public sealed class ModelGltfPropertyMaterialAdmissionTests
             Assert.Equal(0, proof.FirstChannel);
             Assert.Equal(new SceneTextureLayerComponentProjection(true, 1), proof.GetComponent(0));
         }
+
         var emission = Analyze(material, plan, ScenePropertyKind.MaterialEmissiveColor);
         var strength = Analyze(material, plan, ScenePropertyKind.MaterialEmissiveStrength);
         var specular = Analyze(material, plan, ScenePropertyKind.MaterialSpecularColor);
@@ -77,22 +85,29 @@ public sealed class ModelGltfPropertyMaterialAdmissionTests
         Assert.Throws<NotSupportedException>(() => Analyze(material, plan, ScenePropertyKind.LayerScaleU, 0));
     }
 
-    /// <summary>A pointwise normal green flip preserves a UV domain, while packed normal/specular pixels couple two source occurrences.</summary>
+    /// <summary>
+    ///     A pointwise normal green flip preserves a UV domain, while packed normal/specular pixels couple two source
+    ///     occurrences.
+    /// </summary>
     [Fact]
     public void NormalGreenFlipAllowsUvButCompanionPackingRefusesBothOccurrences()
     {
         var normal = Layer(SceneTextureLayerRole.Normal);
-        var flip = Material([normal], green: SceneNormalGreen.Down);
+        var flip = Material([normal], SceneNormalGreen.Down);
         var flipPlan = Plan(flip);
         Assert.True(flipPlan.NormalMapPlan!.RequiresPixelChanges);
         Assert.Null(flipPlan.NormalMapPlan.Specular);
         Assert.Equal(0, Analyze(flip, flipPlan, ScenePropertyKind.LayerRotation, 0).SourceLayerIndex);
-        var companion = Material([normal, Layer(SceneTextureLayerRole.Specular,
-            alphaChannel: SceneTextureChannel.Red)], green: SceneNormalGreen.Down);
+        var companion = Material([
+            normal, Layer(SceneTextureLayerRole.Specular,
+                alphaChannel: SceneTextureChannel.Red)
+        ], SceneNormalGreen.Down);
         var companionPlan = Plan(companion);
         Assert.NotNull(companionPlan.NormalMapPlan!.Specular);
-        Assert.Throws<NotSupportedException>(() => Analyze(companion, companionPlan, ScenePropertyKind.LayerOffsetU, 0));
-        Assert.Throws<NotSupportedException>(() => Analyze(companion, companionPlan, ScenePropertyKind.LayerOffsetU, 1));
+        Assert.Throws<NotSupportedException>(() =>
+            Analyze(companion, companionPlan, ScenePropertyKind.LayerOffsetU, 0));
+        Assert.Throws<NotSupportedException>(() =>
+            Analyze(companion, companionPlan, ScenePropertyKind.LayerOffsetU, 1));
     }
 
     /// <summary>Static blend preparation cannot be reused when an animated factor changes its source pixels or formula.</summary>
@@ -112,10 +127,12 @@ public sealed class ModelGltfPropertyMaterialAdmissionTests
         var unlit = new SceneMaterial("unlit", Vector4.One);
         var unlitPlan = Plan(unlit);
         Assert.Throws<NotSupportedException>(() => Analyze(unlit, unlitPlan, ScenePropertyKind.MaterialEmissiveColor));
-        Assert.Throws<NotSupportedException>(() => Analyze(unlit, unlitPlan, ScenePropertyKind.MaterialEmissiveStrength));
+        Assert.Throws<NotSupportedException>(() =>
+            Analyze(unlit, unlitPlan, ScenePropertyKind.MaterialEmissiveStrength));
         Assert.Throws<NotSupportedException>(() => Analyze(unlit, unlitPlan, ScenePropertyKind.MaterialSpecularColor));
         var lambert = new SceneMaterial("lambert", Vector4.One, unlit: false);
-        Assert.Throws<NotSupportedException>(() => Analyze(lambert, Plan(lambert), ScenePropertyKind.MaterialSpecularColor));
+        Assert.Throws<NotSupportedException>(() =>
+            Analyze(lambert, Plan(lambert), ScenePropertyKind.MaterialSpecularColor));
         var phong = Material([], lighting: SceneLightingModel.Phong);
         var phongPlan = Plan(phong);
         Assert.True(phongPlan.RequiresDocumentLightingApproximation);
@@ -127,13 +144,16 @@ public sealed class ModelGltfPropertyMaterialAdmissionTests
     public void EmissionNormalizationCannotHideBehindZeroStrength()
     {
         var material = SceneMaterial.FromSource("HDR", new SceneMaterialSource(Vector4.One, false,
-            SceneLightingModel.MetallicRoughness, emissiveColor: new Vector3(2, 1, .5f), emissiveMultiplier: 0), State());
+                SceneLightingModel.MetallicRoughness, emissiveColor: new Vector3(2, 1, .5f), emissiveMultiplier: 0),
+            State());
         var staticPlan = ModelGltfMaterials.Plan(Document(material), 0, TestContext.Current.CancellationToken);
         Assert.False(staticPlan.IsSupported);
         // Exercise the independent dynamic dependency guard even if a future static policy admits HDR splitting.
         var candidate = new ModelGltfMaterialPlan(material, 0, staticPlan.PortableMaterial, null, false, [], []);
-        Assert.Throws<NotSupportedException>(() => Analyze(material, candidate, ScenePropertyKind.MaterialEmissiveColor));
-        Assert.Throws<NotSupportedException>(() => Analyze(material, candidate, ScenePropertyKind.MaterialEmissiveStrength));
+        Assert.Throws<NotSupportedException>(() =>
+            Analyze(material, candidate, ScenePropertyKind.MaterialEmissiveColor));
+        Assert.Throws<NotSupportedException>(() =>
+            Analyze(material, candidate, ScenePropertyKind.MaterialEmissiveStrength));
     }
 
     /// <summary>Plan identity, static limitations, exact role uniqueness and cancellation remain mandatory.</summary>
@@ -149,7 +169,8 @@ public sealed class ModelGltfPropertyMaterialAdmissionTests
         var duplicated = Material([Layer(SceneTextureLayerRole.BaseColor), Layer(SceneTextureLayerRole.BaseColor)]);
         var duplicatedPlan = ModelGltfMaterials.Plan(Document(duplicated), 0, TestContext.Current.CancellationToken);
         Assert.False(duplicatedPlan.IsSupported);
-        Assert.Throws<NotSupportedException>(() => Analyze(duplicated, duplicatedPlan, ScenePropertyKind.LayerOffsetU, 0));
+        Assert.Throws<NotSupportedException>(() =>
+            Analyze(duplicated, duplicatedPlan, ScenePropertyKind.LayerOffsetU, 0));
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
         Assert.Throws<OperationCanceledException>(() => ModelGltfPropertyMaterialAdmission.Analyze(material, plan,
@@ -164,8 +185,11 @@ public sealed class ModelGltfPropertyMaterialAdmissionTests
     /// <param name="layer">The source ordinal, or minus one for a factor.</param>
     /// <returns>The admitted dynamic proof.</returns>
     private static ModelGltfPropertyMaterialProof Analyze(SceneMaterial material, ModelGltfMaterialPlan plan,
-        ScenePropertyKind kind, int layer = -1) => ModelGltfPropertyMaterialAdmission.Analyze(material, plan, kind, layer,
-        TestContext.Current.CancellationToken);
+        ScenePropertyKind kind, int layer = -1)
+    {
+        return ModelGltfPropertyMaterialAdmission.Analyze(material, plan, kind, layer,
+            TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Requires the existing static writer to admit the fixture before checking dynamic behavior.</summary>
     /// <param name="material">The exact source or portable material.</param>
@@ -180,28 +204,36 @@ public sealed class ModelGltfPropertyMaterialAdmissionTests
     /// <summary>Provides the resource domains needed for metadata-only material planning.</summary>
     /// <param name="material">The selected material.</param>
     /// <returns>A document with one retained PNG signature and sampler; pixels are never decoded by these tests.</returns>
-    private static ModelDocument Document(SceneMaterial material) => new("fixture", "material projection",
-        [new SceneDefinition("scene", [])], [], [], [material],
-        [new SceneImage("map", new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 })],
-        [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
+    private static ModelDocument Document(SceneMaterial material)
+    {
+        return new ModelDocument("fixture", "material projection",
+            [new SceneDefinition("scene", [])], [], [], [material],
+            [new SceneImage("map", new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 })],
+            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
+    }
 
     /// <summary>Declares exact source values without folding texture-layer factors into them.</summary>
     /// <param name="layers">The original ordered source occurrences.</param>
     /// <param name="green">The authored normal convention.</param>
     /// <param name="lighting">The explicit source lighting response.</param>
     /// <returns>A source-backed material with exact mask alpha state.</returns>
-    private static SceneMaterial Material(IEnumerable<SceneTextureLayer> layers, SceneNormalGreen green = SceneNormalGreen.Up,
-        SceneLightingModel lighting = SceneLightingModel.MetallicRoughness) => SceneMaterial.FromSource("source",
-        new SceneMaterialSource(new(.25f, .375f, .5f, .625f), false, lighting, layers,
-            specularColor: new Vector3(.5f), emissiveColor: new Vector3(.125f), emissiveMultiplier: 2,
-            normalGreen: new(green, SceneValueProvenance.Authored)), State());
+    private static SceneMaterial Material(IEnumerable<SceneTextureLayer> layers,
+        SceneNormalGreen green = SceneNormalGreen.Up,
+        SceneLightingModel lighting = SceneLightingModel.MetallicRoughness)
+    {
+        return SceneMaterial.FromSource("source",
+            new SceneMaterialSource(new Vector4(.25f, .375f, .5f, .625f), false, lighting, layers,
+                specularColor: new Vector3(.5f), emissiveColor: new Vector3(.125f), emissiveMultiplier: 2,
+                normalGreen: new SceneNormalGreenConvention(green, SceneValueProvenance.Authored)), State());
+    }
 
     /// <summary>Declares disabled blending and an independently exact mask comparison.</summary>
     /// <returns>The admitted source alpha state.</returns>
     private static SceneRenderState State()
     {
         var replace = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero, clamp: false);
-        return new(new SceneBlendState(replace, replace, false), new SceneAlphaTest(SceneCompareFunction.GreaterEqual, .4f));
+        return new SceneRenderState(new SceneBlendState(replace, replace, false),
+            new SceneAlphaTest(SceneCompareFunction.GreaterEqual, .4f));
     }
 
     /// <summary>Creates a unique source occurrence while retaining independent alpha algebra and sampling identity.</summary>
@@ -216,10 +248,14 @@ public sealed class ModelGltfPropertyMaterialAdmissionTests
         bool replaceAlpha = false, bool clamp = false, SceneTextureBinding? binding = null,
         SceneTextureChannel alphaChannel = SceneTextureChannel.Alpha)
     {
-        var multiply = new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
+        var multiply = new SceneBlendEquation(
+            new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
             SceneBlendTerm.Zero, clamp: clamp);
-        var alpha = replaceAlpha ? new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero, clamp: clamp) : multiply;
-        return new(role, binding ?? new(0, 0), new(SceneTextureChannel.Red, SceneTextureChannel.Green,
+        var alpha = replaceAlpha
+            ? new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero, clamp: clamp)
+            : multiply;
+        return new SceneTextureLayer(role, binding ?? new SceneTextureBinding(0, 0), new SceneTextureSwizzle(
+            SceneTextureChannel.Red, SceneTextureChannel.Green,
             SceneTextureChannel.Blue, alphaChannel), multiply, alpha, Vector4.One, constant ?? Vector4.One);
     }
 }

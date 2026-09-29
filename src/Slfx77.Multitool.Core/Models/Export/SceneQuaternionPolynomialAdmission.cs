@@ -1,34 +1,38 @@
 // SPDX-License-Identifier: 0BSD
+
 using static Slfx77.Multitool.Core.Models.Export.SceneQuaternionNormProof;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Certifies normalized raw XYZW component cubics without changing their values, signs or amplitudes.</summary>
 /// <remarks>
-/// The reference is the exact-real polynomial of the supplied Float32 key values and tangent fields over the
-/// exact-real difference of the Float32 key times. CubicSpline fields are derivatives per second. Hermite fields
-/// are normalized-segment tangents. Hermite admission uses the same Float32 derivative conversion as
-/// <see cref="SceneSourceCurveConversion"/>.
-/// Its continuous Euclidean component-error bound E includes division/storage rounding and the exact key duration
-/// multiplying each stored derivative. CubicSpline conversion and singleton constants have E = 0.
-/// An outward-rounded Bézier convex-hull/subdivision proof establishes a positive continuous source norm and
-/// 4E/minimumNorm radians at most 0.1 degrees. No sample grid, hemisphere adjustment or input normalization is used.
-/// This certificate excludes source-sampler arithmetic, native Bézier-handle storage, runtime curve evaluation,
-/// time/frame mapping and quaternion normalization arithmetic. Those require separate destination qualification.
-/// Source lists must remain unchanged throughout analysis. Analysis allocates no output-sized buffers; its two
-/// source passes and bounded subdivision use constant-sized span scratch. A singleton remains a raw constant:
-/// a consumer normalizes its orientation when emitting a held key.
-/// This numeric helper accepts general finite raw inputs. It does not replace document structural validation,
-/// including the unit-key requirement for rotation tracks; component TBC is not a supported rotation policy.
+///     The reference is the exact-real polynomial of the supplied Float32 key values and tangent fields over the
+///     exact-real difference of the Float32 key times. CubicSpline fields are derivatives per second. Hermite fields
+///     are normalized-segment tangents. Hermite admission uses the same Float32 derivative conversion as
+///     <see cref="SceneSourceCurveConversion" />.
+///     Its continuous Euclidean component-error bound E includes division/storage rounding and the exact key duration
+///     multiplying each stored derivative. CubicSpline conversion and singleton constants have E = 0.
+///     An outward-rounded Bézier convex-hull/subdivision proof establishes a positive continuous source norm and
+///     4E/minimumNorm radians at most 0.1 degrees. No sample grid, hemisphere adjustment or input normalization is used.
+///     This certificate excludes source-sampler arithmetic, native Bézier-handle storage, runtime curve evaluation,
+///     time/frame mapping and quaternion normalization arithmetic. Those require separate destination qualification.
+///     Source lists must remain unchanged throughout analysis. Analysis allocates no output-sized buffers; its two
+///     source passes and bounded subdivision use constant-sized span scratch. A singleton remains a raw constant:
+///     a consumer normalizes its orientation when emitting a held key.
+///     This numeric helper accepts general finite raw inputs. It does not replace document structural validation,
+///     including the unit-key requirement for rotation tracks; component TBC is not a supported rotation policy.
 /// </remarks>
 public static class SceneQuaternionPolynomialAdmission
 {
     /// <summary>The maximum admitted source key count; oversized sources are refused before payload traversal.</summary>
     public const int MaximumKeys = 1_048_576;
+
     /// <summary>The maximum certified SO(3) conversion error, excluding separately qualified runtime arithmetic.</summary>
     public const double MaximumAngularErrorDegrees = SceneQuaternionNormProof.MaximumAngularErrorDegrees;
+
     /// <summary>The maximum total number of source and subdivision nodes.</summary>
     public const int MaximumProofNodes = SceneQuaternionNormProof.MaximumProofNodes;
+
     /// <summary>The maximum midpoint subdivision depth in each original polynomial span.</summary>
     public const int MaximumDepth = SceneQuaternionNormProof.MaximumDepth;
 
@@ -37,17 +41,22 @@ public static class SceneQuaternionPolynomialAdmission
     /// <param name="values">Raw key-major XYZW incoming/value/outgoing triples.</param>
     /// <param name="interpolation">CubicSpline or Hermite; no orientation-valued tangent or component TBC policies.</param>
     /// <param name="cancellationToken">Cancels validation, conversion analysis and every subdivision node.</param>
-    /// <returns>Outward global source norm bounds, angular error in degrees, continuous Euclidean component error
-    /// from stored derivative conversion, and the number of inspected proof nodes. Bounds need not be tight.</returns>
+    /// <returns>
+    ///     Outward global source norm bounds, angular error in degrees, continuous Euclidean component error
+    ///     from stored derivative conversion, and the number of inspected proof nodes. Bounds need not be tight.
+    /// </returns>
     /// <exception cref="ArgumentNullException">A required source list is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The interpolation policy is unsupported.</exception>
     /// <exception cref="ArgumentException">Keys, payloads or times are malformed or nonfinite.</exception>
-    /// <exception cref="NotSupportedException">Key count, derivative representation, angular error or bounded norm
-    /// proof cannot be admitted, including a zero or uncertifiably small continuous raw quaternion.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     Key count, derivative representation, angular error or bounded norm
+    ///     proof cannot be admitted, including a zero or uncertifiably small continuous raw quaternion.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Analysis was canceled; no partial certificate is returned.</exception>
     public static (double MinimumNorm, double MaximumNorm, double MaximumAngularErrorDegrees,
         double MaximumComponentError, int ProofNodeCount) Analyze(IReadOnlyList<float> times,
-        IReadOnlyList<float> values, SceneInterpolation interpolation, CancellationToken cancellationToken = default)
+            IReadOnlyList<float> values, SceneInterpolation interpolation,
+            CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         Validate(times, values, interpolation, cancellationToken);
@@ -65,6 +74,7 @@ public static class SceneQuaternionPolynomialAdmission
             minimum = Math.Min(minimum, result.Minimum);
             maximum = Math.Max(maximum, result.Maximum);
         }
+
         var degrees = AngularDegrees(error, minimum);
         cancellationToken.ThrowIfCancellationRequested();
         return (minimum, maximum, degrees, error, nodes);
@@ -78,7 +88,8 @@ public static class SceneQuaternionPolynomialAdmission
         ArgumentNullException.ThrowIfNull(values);
         if (interpolation is not (SceneInterpolation.CubicSpline or SceneInterpolation.Hermite))
             throw new ArgumentOutOfRangeException(nameof(interpolation));
-        if (times.Count == 0) throw new ArgumentException("Quaternion component admission requires at least one key.", nameof(times));
+        if (times.Count == 0)
+            throw new ArgumentException("Quaternion component admission requires at least one key.", nameof(times));
         if (times.Count > MaximumKeys)
             throw new NotSupportedException("Quaternion component admission exceeds its source-key bound.");
         const int stride = 12;
@@ -87,12 +98,15 @@ public static class SceneQuaternionPolynomialAdmission
         for (var key = 0; key < times.Count; key++)
         {
             token.ThrowIfCancellationRequested();
-            if (!float.IsFinite(times[key]) || key > 0 && times[key] <= times[key - 1])
-                throw new ArgumentException("Quaternion source times must be finite and strictly increasing.", nameof(times));
+            if (!float.IsFinite(times[key]) || (key > 0 && times[key] <= times[key - 1]))
+                throw new ArgumentException("Quaternion source times must be finite and strictly increasing.",
+                    nameof(times));
             for (var field = 0; field < stride; field++)
                 if (!float.IsFinite(values[key * stride + field]))
-                    throw new ArgumentException("Every raw quaternion value and tangent must be finite.", nameof(values));
+                    throw new ArgumentException("Every raw quaternion value and tangent must be finite.",
+                        nameof(values));
         }
+
         token.ThrowIfCancellationRequested();
     }
 
@@ -119,10 +133,12 @@ public static class SceneQuaternionPolynomialAdmission
                 incoming[component] = DerivativeError(pair.Incoming, roundedDuration, duration);
                 nonzero |= pair.Outgoing != 0 || pair.Incoming != 0;
             }
+
             // All-zero tangents lower exactly to zero, even though an outward generic norm intentionally
             // rounds zero products upward. Preserve this proven exact conversion without a spurious E.
             if (nonzero) error = Math.Max(error, Math.Max(UpperNorm(outgoing), UpperNorm(incoming)));
         }
+
         return error;
     }
 
@@ -143,10 +159,11 @@ public static class SceneQuaternionPolynomialAdmission
         if (times.Count == 1)
         {
             for (var point = 0; point < 4; point++)
-                for (var component = 0; component < 4; component++)
-                    controls[point * 4 + component] = Bounds.Exact(values[firstOffset + component]);
+            for (var component = 0; component < 4; component++)
+                controls[point * 4 + component] = Bounds.Exact(values[firstOffset + component]);
             return;
         }
+
         var lastOffset = firstOffset + 12;
         var duration = Duration(times, span);
         for (var component = 0; component < 4; component++)
@@ -159,6 +176,7 @@ public static class SceneQuaternionPolynomialAdmission
                 outgoing = Bounds.Multiply(outgoing, duration);
                 incoming = Bounds.Multiply(incoming, duration);
             }
+
             controls[component] = Bounds.Exact(values[firstOffset + component]);
             controls[4 + component] = Bounds.Add(controls[component], Bounds.Divide(outgoing, 3));
             controls[12 + component] = Bounds.Exact(values[lastOffset + component]);
@@ -167,10 +185,14 @@ public static class SceneQuaternionPolynomialAdmission
     }
 
     /// <summary>Returns original Float32 tangent fields for one span.</summary>
-    private static (float Outgoing, float Incoming) Tangents(IReadOnlyList<float> values, int span, int component) =>
-        (values[span * 12 + 8 + component], values[(span + 1) * 12 + component]);
+    private static (float Outgoing, float Incoming) Tangents(IReadOnlyList<float> values, int span, int component)
+    {
+        return (values[span * 12 + 8 + component], values[(span + 1) * 12 + component]);
+    }
 
     /// <summary>Includes subtraction rounding even for widely separated Float32 exponents with a nonrepresentable difference.</summary>
-    private static Bounds Duration(IReadOnlyList<float> times, int span) =>
-        Bounds.Subtract(Bounds.Exact(times[span + 1]), Bounds.Exact(times[span]));
+    private static Bounds Duration(IReadOnlyList<float> times, int span)
+    {
+        return Bounds.Subtract(Bounds.Exact(times[span + 1]), Bounds.Exact(times[span]));
+    }
 }

@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Stages the Blender output beside its destination and commits it with the planned overwrite policy.</summary>
-/// <remarks>A staged file is accepted only when it is a non-empty regular file starting with the <c>BLENDER</c>
-/// header or the zstd frame magic Blender writes for compressed files. A no-overwrite collision recognized by the
-/// shared classifier becomes a skip; every other failure deletes the staged file and propagates unchanged.</remarks>
+/// <remarks>
+///     A staged file is accepted only when it is a non-empty regular file starting with the <c>BLENDER</c>
+///     header or the zstd frame magic Blender writes for compressed files. A no-overwrite collision recognized by the
+///     shared classifier becomes a skip; every other failure deletes the staged file and propagates unchanged.
+/// </remarks>
 internal static class BlendOutputCommit
 {
     /// <summary>The skip reason reported when the destination appeared while Blender ran.</summary>
@@ -24,15 +27,19 @@ internal static class BlendOutputCommit
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
         if (!Path.IsPathFullyQualified(outputPath) || Path.GetDirectoryName(outputPath) is not { } directory)
-            throw new ArgumentException("A staged output requires a fully qualified destination with a directory.", nameof(outputPath));
-        return Path.Combine(directory, "." + Path.GetFileName(outputPath) + "." + Guid.NewGuid().ToString("N") + ".tmp");
+            throw new ArgumentException("A staged output requires a fully qualified destination with a directory.",
+                nameof(outputPath));
+        return Path.Combine(directory,
+            "." + Path.GetFileName(outputPath) + "." + Guid.NewGuid().ToString("N") + ".tmp");
     }
 
     /// <summary>Whether leading bytes look like a .blend file: the plain header or the zstd frame magic.</summary>
     /// <param name="head">At least the first bytes of the file.</param>
     /// <returns>True for <c>BLENDER</c> or <c>28 B5 2F FD</c>.</returns>
-    public static bool HasBlendSignature(ReadOnlySpan<byte> head) =>
-        head.StartsWith(BlenderMagic) || head.StartsWith(ZstdMagic);
+    public static bool HasBlendSignature(ReadOnlySpan<byte> head)
+    {
+        return head.StartsWith(BlenderMagic) || head.StartsWith(ZstdMagic);
+    }
 
     /// <summary>Validates the staged file, then moves it to the destination or reports a collision skip.</summary>
     /// <param name="stagedPath">The file Blender wrote.</param>
@@ -43,10 +50,14 @@ internal static class BlendOutputCommit
     /// <param name="cancellationToken">Cancels before validation and immediately before publication.</param>
     /// <param name="writerMemory">The completed external writer's observations, if available.</param>
     /// <returns>A committed result with the destination length, or a skip when the destination appeared during the run.</returns>
-    /// <exception cref="InvalidDataException">The staged file is missing, empty, not a regular file or has no .blend signature.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     The staged file is missing, empty, not a regular file or has no .blend
+    ///     signature.
+    /// </exception>
     /// <exception cref="OperationCanceledException">Cancellation is observed before publication; the stage is removed.</exception>
     /// <remarks>The staged file never survives this call.</remarks>
-    public static ModelWriteResult Commit(string stagedPath, string outputPath, bool overwrite, ModelFidelityReport fidelity,
+    public static ModelWriteResult Commit(string stagedPath, string outputPath, bool overwrite,
+        ModelFidelityReport fidelity,
         string diagnostics, ModelWriterMemoryUsage? writerMemory = null, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(stagedPath);
@@ -67,8 +78,10 @@ internal static class BlendOutputCommit
             catch (IOException error) when (ModelCommitClassifier.IsAppearedDuringCommit(error, overwrite))
             {
                 DeleteStaged(stagedPath);
-                return new ModelWriteResult(ModelItemOutcome.Skipped, outputPath, 0, fidelity, AppearedDuringRun, writerMemory);
+                return new ModelWriteResult(ModelItemOutcome.Skipped, outputPath, 0, fidelity, AppearedDuringRun,
+                    writerMemory);
             }
+
             return committed;
         }
         catch
@@ -109,9 +122,10 @@ internal static class BlendOutputCommit
         long bytesWritten;
         using (var stream = new FileStream(stagedPath, FileMode.Open, FileAccess.Read, FileShare.Read))
         {
-            read = stream.ReadAtLeast(head, SignatureLength, throwOnEndOfStream: false);
+            read = stream.ReadAtLeast(head, SignatureLength, false);
             bytesWritten = stream.Length;
         }
+
         if (!HasBlendSignature(head[..read]))
             Reject("the staged file does not start with the BLENDER header or the zstd frame magic", diagnostics);
         return bytesWritten;
@@ -120,6 +134,10 @@ internal static class BlendOutputCommit
     /// <summary>Throws the rejection with the retained diagnostics appended.</summary>
     /// <param name="reason">The rejection reason.</param>
     /// <param name="diagnostics">The retained Blender stderr.</param>
-    private static void Reject(string reason, string diagnostics) =>
-        throw new InvalidDataException(string.IsNullOrWhiteSpace(diagnostics) ? reason + "." : reason + ". " + diagnostics);
+    private static void Reject(string reason, string diagnostics)
+    {
+        throw new InvalidDataException(string.IsNullOrWhiteSpace(diagnostics)
+            ? reason + "."
+            : reason + ". " + diagnostics);
+    }
 }

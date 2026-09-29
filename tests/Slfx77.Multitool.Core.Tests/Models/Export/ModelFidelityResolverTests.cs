@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
@@ -46,9 +47,12 @@ public sealed class ModelFidelityResolverTests
         var writer = new ModelWriterContractTestWriter();
         var registry = new ModelWriterRegistry([writer]);
         var plan = Plan(registry);
-        Assert.Throws<NotSupportedException>(() => registry.ResolveFidelity(plan, TestContext.Current.CancellationToken));
-        Assert.Throws<NotSupportedException>(() => new ModelWriterRegistry([]).ResolveFidelity(plan, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentNullException>(() => registry.ResolveFidelity(null!, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            registry.ResolveFidelity(plan, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            new ModelWriterRegistry([]).ResolveFidelity(plan, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentNullException>(() =>
+            registry.ResolveFidelity(null!, TestContext.Current.CancellationToken));
         Assert.Equal(0, writer.WriteCalls);
     }
 
@@ -71,23 +75,30 @@ public sealed class ModelFidelityResolverTests
                 if (fault == "pending") return plan.Fidelity;
                 var rows = ModelFidelityResolverTestWriter.Resolved(plan).Rows.ToList();
                 if (fault == "missing") rows.RemoveAt(0);
-                else if (fault == "added") rows.Add(new(new(SceneElementKind.Document), "fixture/extra",
-                    ModelFidelityOutcome.Exact, "extra", "An unplanned feature."));
-                else rows[0] = new(fault == "target" ? new(SceneElementKind.Scene, 0) : rows[0].Target,
-                    fault == "feature" ? "fixture/changed" : rows[0].FeatureId,
-                    ModelFidelityOutcome.Exact, "changed", "A substituted planned identity.");
+                else if (fault == "added")
+                    rows.Add(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "fixture/extra",
+                        ModelFidelityOutcome.Exact, "extra", "An unplanned feature."));
+                else
+                    rows[0] = new ModelFidelityRow(
+                        fault == "target" ? new SceneElementRef(SceneElementKind.Scene, 0) : rows[0].Target,
+                        fault == "feature" ? "fixture/changed" : rows[0].FeatureId,
+                        ModelFidelityOutcome.Exact, "changed", "A substituted planned identity.");
                 return new ModelFidelityReport(rows, token);
             }
         };
         var registry = new ModelWriterRegistry([writer]);
         var plan = Plan(registry);
-        Assert.Throws<InvalidDataException>(() => registry.ResolveFidelity(plan, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            registry.ResolveFidelity(plan, TestContext.Current.CancellationToken));
         Assert.Equal(1, writer.ResolveCalls);
         Assert.Equal(0, writer.Inner.WriteCalls);
         Assert.Equal(1, plan.Fidelity.PendingCount);
     }
 
-    /// <summary>Cancellation before dispatch invokes no resolver, while cancellation inside it rejects its otherwise valid result.</summary>
+    /// <summary>
+    ///     Cancellation before dispatch invokes no resolver, while cancellation inside it rejects its otherwise valid
+    ///     result.
+    /// </summary>
     /// <param name="before">Whether cancellation is already requested when registry dispatch begins.</param>
     [Theory]
     [InlineData(false)]
@@ -107,7 +118,8 @@ public sealed class ModelFidelityResolverTests
         var registry = new ModelWriterRegistry([writer]);
         var plan = Plan(registry);
         if (before) cancellation.Cancel();
-        var error = Assert.ThrowsAny<OperationCanceledException>(() => registry.ResolveFidelity(plan, cancellation.Token));
+        var error = Assert.ThrowsAny<OperationCanceledException>(() =>
+            registry.ResolveFidelity(plan, cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Equal(before ? 0 : 1, writer.ResolveCalls);
         Assert.Equal(0, writer.Inner.WriteCalls);
@@ -121,7 +133,8 @@ public sealed class ModelFidelityResolverTests
         var registry = new ModelWriterRegistry([writer]);
         var plan = Plan(registry);
         writer.Inner.Format = "blend";
-        Assert.Throws<InvalidDataException>(() => registry.ResolveFidelity(plan, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            registry.ResolveFidelity(plan, TestContext.Current.CancellationToken));
         Assert.Equal(0, writer.ResolveCalls);
         Assert.Equal(0, writer.Inner.WriteCalls);
     }
@@ -129,7 +142,10 @@ public sealed class ModelFidelityResolverTests
     /// <summary>Builds a tiny source-bound plan with one scene so both fixture fidelity target kinds are valid.</summary>
     /// <param name="registry">Registry containing the fixture's glb writer.</param>
     /// <returns>The actual registry-checked plan.</returns>
-    private static ModelWritePlan Plan(ModelWriterRegistry registry) => registry.Plan(
-        new ModelDocument("fixture.model", "fixture", [new SceneDefinition("root", [])], [], []),
-        new ModelWriterContractTestEnvironment(), new ModelConvertOptions(), TestContext.Current.CancellationToken);
+    private static ModelWritePlan Plan(ModelWriterRegistry registry)
+    {
+        return registry.Plan(
+            new ModelDocument("fixture.model", "fixture", [new SceneDefinition("root", [])], [], []),
+            new ModelWriterContractTestEnvironment(), new ModelConvertOptions(), TestContext.Current.CancellationToken);
+    }
 }

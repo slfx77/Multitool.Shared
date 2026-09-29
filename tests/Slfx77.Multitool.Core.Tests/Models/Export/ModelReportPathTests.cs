@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
@@ -7,9 +8,11 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks real report collisions, atomic publication, cancellation and bounded protected-path planning.</summary>
 public sealed class ModelReportPathTests : IDisposable
 {
+    private readonly ModelReportTimeProvider _clock =
+        new(new DateTimeOffset(2026, 9, 23, 15, 4, 5, TimeSpan.FromHours(-5)));
+
     private readonly string _directory = Path.GetFullPath(Path.Combine(Path.GetTempPath(),
         "multitool-model-report-" + Guid.NewGuid().ToString("N")));
-    private readonly ModelReportTimeProvider _clock = new(new DateTimeOffset(2026, 9, 23, 15, 4, 5, TimeSpan.FromHours(-5)));
 
     /// <summary>Returns the report destination within this test's owned temporary directory.</summary>
     private string ReportPath => Path.Combine(_directory, "report.json");
@@ -25,7 +28,7 @@ public sealed class ModelReportPathTests : IDisposable
         Assert.StartsWith("multitool-model-report-", relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.DirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
         Assert.DoesNotContain(Path.AltDirectorySeparatorChar.ToString(), relative, StringComparison.Ordinal);
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
+        if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
     }
 
     /// <summary>A relative request is normalized once without creating its missing destination directory.</summary>
@@ -143,7 +146,8 @@ public sealed class ModelReportPathTests : IDisposable
         var differentlyCasedDescendant = Path.Combine(_directory, "REPORT.JSON", "model.glb");
         if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS())
         {
-            Assert.Throws<ArgumentException>(() => ModelReportPath.Create(ReportPath, [differentlyCasedDescendant], _clock,
+            Assert.Throws<ArgumentException>(() => ModelReportPath.Create(ReportPath, [differentlyCasedDescendant],
+                _clock,
                 TestContext.Current.CancellationToken));
         }
         else
@@ -235,7 +239,10 @@ public sealed class ModelReportPathTests : IDisposable
         Assert.Equal(1, _clock.Reads);
     }
 
-    /// <summary>A report appearing during serialization triggers a new name without repeating serialization or replacing either file.</summary>
+    /// <summary>
+    ///     A report appearing during serialization triggers a new name without repeating serialization or replacing
+    ///     either file.
+    /// </summary>
     [Fact]
     public async Task PublicationRaceRetriesMoveWithTheSameSerializedBytes()
     {
@@ -253,8 +260,10 @@ public sealed class ModelReportPathTests : IDisposable
         Assert.Equal(Path.Combine(_directory, "report.20260923T200405Z.1.json"), actual);
         Assert.Equal(1, calls);
         Assert.Equal("new report", await File.ReadAllTextAsync(actual, TestContext.Current.CancellationToken));
-        Assert.Equal("concurrent original", await File.ReadAllTextAsync(ReportPath, TestContext.Current.CancellationToken));
-        Assert.Equal("concurrent fallback", await File.ReadAllTextAsync(TimestampPath, TestContext.Current.CancellationToken));
+        Assert.Equal("concurrent original",
+            await File.ReadAllTextAsync(ReportPath, TestContext.Current.CancellationToken));
+        Assert.Equal("concurrent fallback",
+            await File.ReadAllTextAsync(TimestampPath, TestContext.Current.CancellationToken));
         Assert.Empty(Directory.GetFiles(_directory, "*.tmp"));
         Assert.Equal(1, _clock.Reads);
     }
@@ -343,11 +352,12 @@ public sealed class ModelReportPathTests : IDisposable
             cancellationToken: TestContext.Current.CancellationToken);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
 
-        var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => plan.PublishAsync(async (stream, token) =>
-        {
-            await stream.WriteAsync(Encoding.UTF8.GetBytes("incomplete report"), token);
-            cancellation.Cancel();
-        }, cancellation.Token));
+        var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            plan.PublishAsync(async (stream, token) =>
+            {
+                await stream.WriteAsync(Encoding.UTF8.GetBytes("incomplete report"), token);
+                cancellation.Cancel();
+            }, cancellation.Token));
 
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Equal("orphan", await File.ReadAllTextAsync(orphan, TestContext.Current.CancellationToken));
@@ -364,7 +374,8 @@ public sealed class ModelReportPathTests : IDisposable
             cancellationToken: TestContext.Current.CancellationToken);
         var expected = new IOException("Serializer storage failure.");
 
-        var actual = await Assert.ThrowsAsync<IOException>(() => plan.PublishAsync((_, _) => Task.FromException(expected),
+        var actual = await Assert.ThrowsAsync<IOException>(() => plan.PublishAsync(
+            (_, _) => Task.FromException(expected),
             TestContext.Current.CancellationToken));
 
         Assert.Same(expected, actual);
@@ -389,7 +400,8 @@ public sealed class ModelReportPathTests : IDisposable
         }, TestContext.Current.CancellationToken));
 
         Assert.Equal(0, calls);
-        Assert.Equal("existing parent file", await File.ReadAllTextAsync(parentFile, TestContext.Current.CancellationToken));
+        Assert.Equal("existing parent file",
+            await File.ReadAllTextAsync(parentFile, TestContext.Current.CancellationToken));
         Assert.Single(Directory.GetFiles(_directory));
     }
 
@@ -400,7 +412,8 @@ public sealed class ModelReportPathTests : IDisposable
         var plan = ModelReportPath.Create(ReportPath, timeProvider: _clock,
             cancellationToken: TestContext.Current.CancellationToken);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        var actual = await plan.PublishAsync((stream, token) => stream.WriteAsync(Encoding.UTF8.GetBytes("complete"), token).AsTask(),
+        var actual = await plan.PublishAsync(
+            (stream, token) => stream.WriteAsync(Encoding.UTF8.GetBytes("complete"), token).AsTask(),
             cancellation.Token);
         cancellation.Cancel();
 
@@ -408,7 +421,10 @@ public sealed class ModelReportPathTests : IDisposable
         Assert.Equal("complete", await File.ReadAllTextAsync(actual, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Repeated archive entries retain one physical-container identity rather than consuming another path budget per entry.</summary>
+    /// <summary>
+    ///     Repeated archive entries retain one physical-container identity rather than consuming another path budget per
+    ///     entry.
+    /// </summary>
     [Fact]
     public void RepeatedContainerPathsAreCountedOnce()
     {
@@ -453,7 +469,7 @@ public sealed class ModelReportPathTests : IDisposable
         var reserved = new List<string> { TimestampPath };
         for (var index = 1; index < ModelReportPath.MaximumCandidates - 1; index++)
             reserved.Add(Path.Combine(_directory, "report.20260923T200405Z." +
-                index.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".json"));
+                                                  index.ToString(CultureInfo.InvariantCulture) + ".json"));
 
         Assert.Throws<IOException>(() => ModelReportPath.Create(ReportPath, reserved, _clock,
             TestContext.Current.CancellationToken));

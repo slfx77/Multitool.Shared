@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
+using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
@@ -7,25 +9,37 @@ using static Slfx77.Multitool.Media.Blender.Tests.BlendTestDocuments;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>A primitive that names a primary color attribute (<see cref="ScenePrimitive.PrimaryColorAttributeIndex"/>)
-/// gets that stream, not its legacy vertex colors, in the package color stream, with the declared space and matching
-/// rows. The legacy colors of <see cref="BlendTestDocuments.Triangle"/> are all one, so other sample values discriminate.</summary>
+/// <summary>
+///     A primitive that names a primary color attribute (<see cref="ScenePrimitive.PrimaryColorAttributeIndex" />)
+///     gets that stream, not its legacy vertex colors, in the package color stream, with the declared space and matching
+///     rows. The legacy colors of <see cref="BlendTestDocuments.Triangle" /> are all one, so other sample values
+///     discriminate.
+/// </summary>
 public sealed class BlendPrimaryColorTests
 {
-    /// <summary>A point-domain RGB byte stream fills the color stream in vertex order through the point mapping, with
-    /// alpha one, and the manifest names its byte storage, declared space and attribute; the attribute is also kept.</summary>
+    /// <summary>
+    ///     A point-domain RGB byte stream fills the color stream in vertex order through the point mapping, with
+    ///     alpha one, and the manifest names its byte storage, declared space and attribute; the attribute is also kept.
+    /// </summary>
     [Fact]
     public async Task PointDomainBytesFillTheColorStreamThroughThePointMapping()
     {
         byte[] points = [10, 20, 30, 40, 50, 60, 70, 80, 90];
-        var stream = new SceneAttributeStream("tint", "color", SceneAttributeDomain.Point, SceneAttributeComponentType.UInt8, 3, 3,
-            points, normalized: true, colorSpace: SceneColorSpace.Srgb, colorSpaceProvenance: SceneValueProvenance.Authored);
+        var stream = new SceneAttributeStream("tint", "color", SceneAttributeDomain.Point,
+            SceneAttributeComponentType.UInt8, 3, 3,
+            points, true, SceneColorSpace.Srgb, SceneValueProvenance.Authored);
         var primitive = new ScenePrimitive("prim", Triangle(), [0, 1, 2])
-            { PointIndices = new(3, [2, 0, 1]), Attributes = [stream], PrimaryColorAttributeIndex = 0 };
+        {
+            PointIndices = new ScenePointIndices(3, [2, 0, 1]), Attributes = [stream], PrimaryColorAttributeIndex = 0
+        };
 
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, Single(primitive));
-        float[] expected = [70 / 255f, 80 / 255f, 90 / 255f, 1f, 10 / 255f, 20 / 255f, 30 / 255f, 1f, 40 / 255f, 50 / 255f, 60 / 255f, 1f];
+        float[] expected =
+        [
+            70 / 255f, 80 / 255f, 90 / 255f, 1f, 10 / 255f, 20 / 255f, 30 / 255f, 1f, 40 / 255f, 50 / 255f, 60 / 255f,
+            1f
+        ];
         Assert.Equal(expected, package.Floats(BlendTestPackage.Stream(0, 0, "color")));
         var manifest = package.Root.GetProperty("meshes")[0].GetProperty("primitives")[0];
         Assert.Equal("UnsignedByteNormalized", manifest.GetProperty("colorEncoding").GetString());
@@ -44,7 +58,8 @@ public sealed class BlendPrimaryColorTests
         Assert.Equal(Enumerable.Repeat(1f, 12), package.Floats(BlendTestPackage.Stream(0, 0, "color")));
         var manifest = package.Root.GetProperty("meshes")[0].GetProperty("primitives")[0];
         Assert.Equal("Unknown", manifest.GetProperty("colorSpace").GetString());
-        Assert.False(manifest.TryGetProperty("primaryColorAttribute", out var index) && index.ValueKind != System.Text.Json.JsonValueKind.Null);
+        Assert.False(manifest.TryGetProperty("primaryColorAttribute", out var index) &&
+                     index.ValueKind != JsonValueKind.Null);
     }
 
     /// <summary>Signed and wide integers normalize by the glTF rules and are written as float storage.</summary>
@@ -57,7 +72,9 @@ public sealed class BlendPrimaryColorTests
         using var package = await BlendTestPackage.WriteAsync(tree, Single(Primary(stream)));
         float[] expected = [-1f, -1f, 0f, 1f, (float)(16384 / 32767d), 0f, 0f, 1f, 0f, 1f, 0f, 1f];
         Assert.Equal(expected, package.Floats(BlendTestPackage.Stream(0, 0, "color")));
-        Assert.Equal("FloatingPoint", package.Root.GetProperty("meshes")[0].GetProperty("primitives")[0].GetProperty("colorEncoding").GetString());
+        Assert.Equal("FloatingPoint",
+            package.Root.GetProperty("meshes")[0].GetProperty("primitives")[0].GetProperty("colorEncoding")
+                .GetString());
     }
 
     /// <summary>Storage and shading rows follow the component type and the declared space.</summary>
@@ -68,11 +85,16 @@ public sealed class BlendPrimaryColorTests
     /// <param name="shading">The expected shading outcome.</param>
     /// <param name="shadingReason">The expected shading reason.</param>
     [Theory]
-    [InlineData(SceneAttributeComponentType.UInt8, SceneColorSpace.Srgb, ModelFidelityOutcome.Exact, "color-byte", ModelFidelityOutcome.Exact, "color-shading-graph")]
-    [InlineData(SceneAttributeComponentType.Float32, SceneColorSpace.Linear, ModelFidelityOutcome.Exact, "color-float", ModelFidelityOutcome.Exact, "color-shading-graph")]
-    [InlineData(SceneAttributeComponentType.UInt16, SceneColorSpace.Linear, ModelFidelityOutcome.Converted, "color-encoding", ModelFidelityOutcome.Exact, "color-shading-graph")]
-    [InlineData(SceneAttributeComponentType.UInt32, SceneColorSpace.Srgb, ModelFidelityOutcome.Approximated, "color-encoding", ModelFidelityOutcome.Exact, "color-shading-graph")]
-    [InlineData(SceneAttributeComponentType.UInt8, SceneColorSpace.Unknown, ModelFidelityOutcome.Exact, "color-byte", ModelFidelityOutcome.Degraded, "color-space-unknown")]
+    [InlineData(SceneAttributeComponentType.UInt8, SceneColorSpace.Srgb, ModelFidelityOutcome.Exact, "color-byte",
+        ModelFidelityOutcome.Exact, "color-shading-graph")]
+    [InlineData(SceneAttributeComponentType.Float32, SceneColorSpace.Linear, ModelFidelityOutcome.Exact, "color-float",
+        ModelFidelityOutcome.Exact, "color-shading-graph")]
+    [InlineData(SceneAttributeComponentType.UInt16, SceneColorSpace.Linear, ModelFidelityOutcome.Converted,
+        "color-encoding", ModelFidelityOutcome.Exact, "color-shading-graph")]
+    [InlineData(SceneAttributeComponentType.UInt32, SceneColorSpace.Srgb, ModelFidelityOutcome.Approximated,
+        "color-encoding", ModelFidelityOutcome.Exact, "color-shading-graph")]
+    [InlineData(SceneAttributeComponentType.UInt8, SceneColorSpace.Unknown, ModelFidelityOutcome.Exact, "color-byte",
+        ModelFidelityOutcome.Degraded, "color-space-unknown")]
     internal void RowsFollowTheTypeAndTheDeclaredSpace(SceneAttributeComponentType type, SceneColorSpace space,
         ModelFidelityOutcome storage, string storageReason, ModelFidelityOutcome shading, string shadingReason)
     {
@@ -88,8 +110,10 @@ public sealed class BlendPrimaryColorTests
         Assert.Equal(shadingReason, shadingRow.ReasonCode);
     }
 
-    /// <summary>A negative sRGB sample is reported because the sRGB curve group clamps it; the same values declared
-    /// linear multiply directly and are exact, so the row is caused by the space and not by the values alone.</summary>
+    /// <summary>
+    ///     A negative sRGB sample is reported because the sRGB curve group clamps it; the same values declared
+    ///     linear multiply directly and are exact, so the row is caused by the space and not by the values alone.
+    /// </summary>
     [Fact]
     public void NegativeSrgbSamplesAreReportedButLinearOnesAreNot()
     {
@@ -100,8 +124,9 @@ public sealed class BlendPrimaryColorTests
         Assert.Equal(BlendReasonCodes.ColorShadingClamped, srgb.ReasonCode);
         Assert.Contains("vertex 1", srgb.Description, StringComparison.Ordinal);
 
-        var linear = Row(Plan(Single(Primary(Stream(SceneAttributeComponentType.Int8, SceneColorSpace.Linear, values)))),
-            SceneElementKind.Primitive, "color/shading");
+        var linear =
+            Row(Plan(Single(Primary(Stream(SceneAttributeComponentType.Int8, SceneColorSpace.Linear, values)))),
+                SceneElementKind.Primitive, "color/shading");
         Assert.Equal(ModelFidelityOutcome.Exact, linear.Outcome);
     }
 
@@ -118,15 +143,19 @@ public sealed class BlendPrimaryColorTests
     /// <summary>The triangle with its only attribute named as the primary color.</summary>
     /// <param name="stream">A vertex-domain stream of three tuples.</param>
     /// <returns>The primitive.</returns>
-    private static ScenePrimitive Primary(SceneAttributeStream stream) =>
-        new("prim", Triangle(), [0, 1, 2]) { Attributes = [stream], PrimaryColorAttributeIndex = 0 };
+    private static ScenePrimitive Primary(SceneAttributeStream stream)
+    {
+        return new ScenePrimitive("prim", Triangle(), [0, 1, 2])
+            { Attributes = [stream], PrimaryColorAttributeIndex = 0 };
+    }
 
     /// <summary>A vertex-domain RGBA stream of three tuples; integer types are normalized.</summary>
     /// <param name="type">The component type.</param>
     /// <param name="space">The declared color space.</param>
     /// <param name="values">Twelve raw component values, as stored integers or float samples.</param>
     /// <returns>The stream.</returns>
-    private static SceneAttributeStream Stream(SceneAttributeComponentType type, SceneColorSpace space, params double[] values)
+    private static SceneAttributeStream Stream(SceneAttributeComponentType type, SceneColorSpace space,
+        params double[] values)
     {
         var size = type switch
         {
@@ -142,14 +171,18 @@ public sealed class BlendPrimaryColorTests
             {
                 case SceneAttributeComponentType.UInt8: span[0] = (byte)values[index]; break;
                 case SceneAttributeComponentType.Int8: span[0] = unchecked((byte)(sbyte)values[index]); break;
-                case SceneAttributeComponentType.UInt16: BinaryPrimitives.WriteUInt16LittleEndian(span, (ushort)values[index]); break;
-                case SceneAttributeComponentType.Int16: BinaryPrimitives.WriteInt16LittleEndian(span, (short)values[index]); break;
-                case SceneAttributeComponentType.UInt32: BinaryPrimitives.WriteUInt32LittleEndian(span, (uint)values[index]); break;
+                case SceneAttributeComponentType.UInt16:
+                    BinaryPrimitives.WriteUInt16LittleEndian(span, (ushort)values[index]); break;
+                case SceneAttributeComponentType.Int16:
+                    BinaryPrimitives.WriteInt16LittleEndian(span, (short)values[index]); break;
+                case SceneAttributeComponentType.UInt32:
+                    BinaryPrimitives.WriteUInt32LittleEndian(span, (uint)values[index]); break;
                 default: BinaryPrimitives.WriteSingleLittleEndian(span, (float)values[index]); break;
             }
         }
+
         return new SceneAttributeStream("tint", "color", SceneAttributeDomain.Vertex, type, 4, 3, data,
-            normalized: type != SceneAttributeComponentType.Float32, colorSpace: space,
-            colorSpaceProvenance: space == SceneColorSpace.Unknown ? SceneValueProvenance.Unknown : SceneValueProvenance.Authored);
+            type != SceneAttributeComponentType.Float32, space,
+            space == SceneColorSpace.Unknown ? SceneValueProvenance.Unknown : SceneValueProvenance.Authored);
     }
 }

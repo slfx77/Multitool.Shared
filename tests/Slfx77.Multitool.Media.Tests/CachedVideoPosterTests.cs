@@ -8,7 +8,10 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Exercises the actual format-neutral producer's ordering, ownership, cache identity and cancellation.</summary>
 public sealed class CachedVideoPosterTests
 {
-    /// <summary>Checks validation runs on every hit, decode receives the same rewound stream, and owned results survive disposal.</summary>
+    /// <summary>
+    ///     Checks validation runs on every hit, decode receives the same rewound stream, and owned results survive
+    ///     disposal.
+    /// </summary>
     [Fact]
     public async Task ValidationPrecedesCacheAndDecoderBorrowsSameRewoundInput()
     {
@@ -16,6 +19,7 @@ public sealed class CachedVideoPosterTests
         Stream? validated = null;
         var validations = 0;
         var decodes = 0;
+
         /// <summary>Consumes the fixture header while recording the protected stream and exact request token.</summary>
         /// <param name="input">Borrowed captured input.</param><param name="token">Forwarded request cancellation.</param>
         async ValueTask Validate(Stream input, CancellationToken token)
@@ -28,6 +32,7 @@ public sealed class CachedVideoPosterTests
             Assert.Equal(new byte[] { 11, 22, 33, 44 }, bytes);
             validations++;
         }
+
         /// <summary>Checks the shared reset boundary and supplies one owned pixel.</summary>
         /// <param name="input">The same borrowed stream.</param><param name="pixels">Requested bound.</param>
         /// <param name="token">Forwarded request cancellation.</param><returns>One owned image.</returns>
@@ -61,7 +66,8 @@ public sealed class CachedVideoPosterTests
     public async Task RejectedInputCannotReturnAStoredHit()
     {
         await using var fixture = new CachedVideoPosterFixture();
-        var digest = SHA256.HashData(await File.ReadAllBytesAsync(fixture.InputPath, TestContext.Current.CancellationToken));
+        var digest =
+            SHA256.HashData(await File.ReadAllBytesAsync(fixture.InputPath, TestContext.Current.CancellationToken));
         var key = VideoPosterCacheIdentity.Create(fixture.Reference, "example.media", digest, 8, 8, fixture.Policy);
         var storage = fixture.Cache.TryOpen(TestContext.Current.CancellationToken)!;
         Assert.True(storage.TryStore(key, CachedVideoPosterFixture.Image(3), TestContext.Current.CancellationToken));
@@ -70,7 +76,11 @@ public sealed class CachedVideoPosterTests
 
         var actual = await Assert.ThrowsAsync<NotSupportedException>(() => fixture.ReadAsync(
             (_, _) => throw expected,
-            (_, _, _) => { decoded = true; return ValueTask.FromResult<DecodedImage?>(null); },
+            (_, _, _) =>
+            {
+                decoded = true;
+                return ValueTask.FromResult<DecodedImage?>(null);
+            },
             TestContext.Current.CancellationToken).AsTask());
 
         Assert.Same(expected, actual);
@@ -88,8 +98,17 @@ public sealed class CachedVideoPosterTests
         var decoded = false;
 
         var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fixture.ReadAsync(
-            (input, _) => { borrowed = input; cancellation.Cancel(); return ValueTask.CompletedTask; },
-            (_, _, _) => { decoded = true; return ValueTask.FromResult<DecodedImage?>(null); }, cancellation.Token).AsTask());
+            (input, _) =>
+            {
+                borrowed = input;
+                cancellation.Cancel();
+                return ValueTask.CompletedTask;
+            },
+            (_, _, _) =>
+            {
+                decoded = true;
+                return ValueTask.FromResult<DecodedImage?>(null);
+            }, cancellation.Token).AsTask());
 
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.False(decoded);
@@ -106,7 +125,11 @@ public sealed class CachedVideoPosterTests
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fixture.ReadAsync(
             (_, _) => ValueTask.CompletedTask,
-            (_, _, _) => { cancellation.Cancel(); return ValueTask.FromResult<DecodedImage?>(CachedVideoPosterFixture.Image(9)); },
+            (_, _, _) =>
+            {
+                cancellation.Cancel();
+                return ValueTask.FromResult<DecodedImage?>(CachedVideoPosterFixture.Image(9));
+            },
             cancellation.Token).AsTask());
 
         Assert.Empty(Directory.EnumerateFiles(fixture.CachePath, "*.thumb", SearchOption.AllDirectories));
@@ -135,11 +158,14 @@ public sealed class CachedVideoPosterTests
         await using var fixture = new CachedVideoPosterFixture();
         var alternate = new VideoPosterCachePolicy("other-key-v1", "other-decoder-v1", "color=2");
         var first = await fixture.ReadAsync((_, _) => ValueTask.CompletedTask,
-            (_, _, _) => ValueTask.FromResult<DecodedImage?>(CachedVideoPosterFixture.Image(1)), TestContext.Current.CancellationToken);
+            (_, _, _) => ValueTask.FromResult<DecodedImage?>(CachedVideoPosterFixture.Image(1)),
+            TestContext.Current.CancellationToken);
         var second = await fixture.ReadAsync((_, _) => ValueTask.CompletedTask,
-            (_, _, _) => ValueTask.FromResult<DecodedImage?>(CachedVideoPosterFixture.Image(2)), TestContext.Current.CancellationToken, alternate);
+            (_, _, _) => ValueTask.FromResult<DecodedImage?>(CachedVideoPosterFixture.Image(2)),
+            TestContext.Current.CancellationToken, alternate);
         var firstAgain = await fixture.ReadAsync((_, _) => ValueTask.CompletedTask,
-            (_, _, _) => throw new InvalidOperationException("Expected the first adapter's cached pixels."), TestContext.Current.CancellationToken);
+            (_, _, _) => throw new InvalidOperationException("Expected the first adapter's cached pixels."),
+            TestContext.Current.CancellationToken);
 
         Assert.Equal((byte)1, first!.Pixels.Span[0]);
         Assert.Equal((byte)2, second!.Pixels.Span[0]);
@@ -164,13 +190,15 @@ public sealed class CachedVideoPosterTests
     [Fact]
     public async Task PortableSnapshotSeparatesDecodeFromLaterExternalMutation()
     {
-        if (OperatingSystem.IsWindows()) Assert.Skip("Private snapshot behavior requires a non-Windows host; Windows uses a protected source handle.");
+        if (OperatingSystem.IsWindows())
+            Assert.Skip(
+                "Private snapshot behavior requires a non-Windows host; Windows uses a protected source handle.");
         await using var fixture = new CachedVideoPosterFixture();
         var originalDigest = SHA256.HashData(new byte[] { 11, 22, 33, 44 });
         var replacement = new byte[] { 5, 6, 7, 8 };
 
         var image = await fixture.ReadAsync(async (_, token) =>
-            await File.WriteAllBytesAsync(fixture.InputPath, replacement, token),
+                await File.WriteAllBytesAsync(fixture.InputPath, replacement, token),
             async (input, _, token) =>
             {
                 var bytes = new byte[4];
@@ -180,8 +208,10 @@ public sealed class CachedVideoPosterTests
             }, TestContext.Current.CancellationToken);
 
         Assert.Equal((byte)11, image!.Pixels.Span[0]);
-        var key = VideoPosterCacheIdentity.Create(fixture.Reference, "example.media", originalDigest, 8, 8, fixture.Policy);
+        var key = VideoPosterCacheIdentity.Create(fixture.Reference, "example.media", originalDigest, 8, 8,
+            fixture.Policy);
         Assert.NotNull(fixture.Cache.TryOpen()!.TryRead(key, TestContext.Current.CancellationToken));
-        Assert.Equal(replacement, await File.ReadAllBytesAsync(fixture.InputPath, TestContext.Current.CancellationToken));
+        Assert.Equal(replacement,
+            await File.ReadAllBytesAsync(fixture.InputPath, TestContext.Current.CancellationToken));
     }
 }

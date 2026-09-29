@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Xunit;
@@ -12,15 +13,23 @@ public sealed class SceneCurveTrackLayerTests
     [Fact]
     public void IndividualTargetsDoNotDiluteEachOther()
     {
-        var source = MorphSource([MorphClip(0, 1), MorphClip(1, .8f), new("vector", [new(0, 3, [0], [0, 0, 0])])]);
+        var source = MorphSource([
+            MorphClip(0, 1), MorphClip(1, .8f),
+            new SceneAnimation("vector", [new SceneMorphTrack(0, 3, [0], [0, 0, 0])])
+        ]);
         var token = TestContext.Current.CancellationToken;
         var evaluator = new ScenePoseEvaluator(source, token);
         var pose = evaluator.CreateWorkspace(0, token);
-        evaluator.EvaluateLayers(pose, [new(0, 0, .25f), new(1, 0, .75f)], 3, token);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0, .25f), new SceneAnimationLayer(1, 0, .75f)], 3,
+            token);
         Weights(pose, .4f, .7f, .6f);
-        evaluator.EvaluateLayers(pose, [new(0, 0, .25f), new(1, 0, .5f), new(2, 0, .25f)], 4, token);
+        evaluator.EvaluateLayers(pose,
+        [
+            new SceneAnimationLayer(0, 0, .25f), new SceneAnimationLayer(1, 0, .5f), new SceneAnimationLayer(2, 0, .25f)
+        ], 4, token);
         Weights(pose, .35f, .5f, .45f);
-        evaluator.EvaluateLayers(pose, [new(0, 0, .25f), new(1, 0, .75f)], 5, token);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0, .25f), new SceneAnimationLayer(1, 0, .75f)], 5,
+            token);
         Weights(pose, .4f, .7f, .6f);
         Assert.Equal(5, pose.PresentationTimeSeconds);
     }
@@ -29,13 +38,15 @@ public sealed class SceneCurveTrackLayerTests
     [Fact]
     public void VectorAndIndividualLayersNormalizeOverweightAndReset()
     {
-        var source = MorphSource([MorphClip(0, 1), new("vector", [new(0, 3, [0], [-1, .8f, .2f])])]);
+        var source = MorphSource([
+            MorphClip(0, 1), new SceneAnimation("vector", [new SceneMorphTrack(0, 3, [0], [-1, .8f, .2f])])
+        ]);
         var token = TestContext.Current.CancellationToken;
         var evaluator = new ScenePoseEvaluator(source, token);
         var pose = evaluator.CreateWorkspace(0, token);
-        evaluator.EvaluateLayers(pose, [new(0, 0, 3), new(1, 0, 1)], 0, token);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0, 3), new SceneAnimationLayer(1, 0)], 0, token);
         Weights(pose, .5f, .8f, .2f);
-        evaluator.EvaluateLayers(pose, [new(0, 0, 0), new(1, 0, 0)], 1, token);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0, 0), new SceneAnimationLayer(1, 0, 0)], 1, token);
         Weights(pose, .2f, .4f, .6f);
         evaluator.EvaluateClip(pose, 0, 0, token);
         Weights(pose, 1, .4f, .6f);
@@ -49,7 +60,8 @@ public sealed class SceneCurveTrackLayerTests
         var token = TestContext.Current.CancellationToken;
         var evaluator = new ScenePoseEvaluator(source, token);
         var pose = evaluator.CreateWorkspace(0, token);
-        evaluator.EvaluateLayers(pose, [new(0, 0, float.MaxValue), new(1, 0, float.MaxValue)], 0, token);
+        evaluator.EvaluateLayers(pose,
+            [new SceneAnimationLayer(0, 0, float.MaxValue), new SceneAnimationLayer(1, 0, float.MaxValue)], 0, token);
         Weights(pose, 0, .4f, .6f);
     }
 
@@ -58,15 +70,18 @@ public sealed class SceneCurveTrackLayerTests
     public void EulerLayersBlendWithQuaternionAndAuthoredRest()
     {
         var token = TestContext.Current.CancellationToken;
-        var source = ScenePoseTestScenes.Single([EulerClip(MathF.PI / 2),
-            new("quaternion", [], transformTracks: [new(0, SceneTransformProperty.Rotation, [0], [0, 0, 1, 0])])]);
+        var source = ScenePoseTestScenes.Single([
+            EulerClip(MathF.PI / 2),
+            new SceneAnimation("quaternion", [],
+                transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0], [0, 0, 1, 0])])
+        ]);
         var evaluator = new ScenePoseEvaluator(source, token);
         var pose = evaluator.CreateWorkspace(0, token);
-        evaluator.EvaluateLayers(pose, [new(0, 0, .5f)], 0, token);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0, .5f)], 0, token);
         var diagonal = MathF.Sqrt(.5f);
-        ScenePoseTestScenes.Near(new(diagonal, diagonal, 0), pose.GetWorldPositions(0).Span[1]);
-        evaluator.EvaluateLayers(pose, [new(0, 0), new(1, 0)], 1, token);
-        ScenePoseTestScenes.Near(new(-diagonal, diagonal, 0), pose.GetWorldPositions(0).Span[1]);
+        ScenePoseTestScenes.Near(new Vector3(diagonal, diagonal, 0), pose.GetWorldPositions(0).Span[1]);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0), new SceneAnimationLayer(1, 0)], 1, token);
+        ScenePoseTestScenes.Near(new Vector3(-diagonal, diagonal, 0), pose.GetWorldPositions(0).Span[1]);
     }
 
     /// <summary>An Euler-only layer participates when another clip requires complete transform-basis mixing.</summary>
@@ -75,13 +90,16 @@ public sealed class SceneCurveTrackLayerTests
     {
         var token = TestContext.Current.CancellationToken;
         var source = ScenePoseTestScenes.Single([
-            new("basis", [], transformBases: [new(0, Matrix4x4.CreateTranslation(10, 0, 0))]), EulerClip(MathF.PI / 2)]);
+            new SceneAnimation("basis", [],
+                transformBases: [new SceneTransformBasis(0, Matrix4x4.CreateTranslation(10, 0, 0))]),
+            EulerClip(MathF.PI / 2)
+        ]);
         var evaluator = new ScenePoseEvaluator(source, token);
         var pose = evaluator.CreateWorkspace(0, token);
-        evaluator.EvaluateLayers(pose, [new(0, 0), new(1, 0)], 1, token);
-        ScenePoseTestScenes.Near(new(5, 0, 0), pose.GetWorldPositions(0).Span[0]);
-        ScenePoseTestScenes.Near(new(5.5f, .5f, 0), pose.GetWorldPositions(0).Span[1]);
-        evaluator.EvaluateLayers(pose, [new(1, 0)], 2, token);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0), new SceneAnimationLayer(1, 0)], 1, token);
+        ScenePoseTestScenes.Near(new Vector3(5, 0, 0), pose.GetWorldPositions(0).Span[0]);
+        ScenePoseTestScenes.Near(new Vector3(5.5f, .5f, 0), pose.GetWorldPositions(0).Span[1]);
+        evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(1, 0)], 2, token);
         ScenePoseTestScenes.Near(Vector3.UnitY, pose.GetWorldPositions(0).Span[1]);
     }
 
@@ -90,14 +108,19 @@ public sealed class SceneCurveTrackLayerTests
     public void EulerMatrixConflictPreservesPublishedPose()
     {
         var token = TestContext.Current.CancellationToken;
-        var source = ScenePoseTestScenes.Single([EulerClip(MathF.PI / 2),
-            new("matrix", [], matrixTracks: [new(0, [0], [Matrix4x4.Identity], SceneMatrixInterpolation.PreviousKey)])]);
+        var source = ScenePoseTestScenes.Single([
+            EulerClip(MathF.PI / 2),
+            new SceneAnimation("matrix", [],
+                matrixTracks:
+                [new SceneMatrixTrack(0, [0], [Matrix4x4.Identity], SceneMatrixInterpolation.PreviousKey)])
+        ]);
         var evaluator = new ScenePoseEvaluator(source, token);
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(pose, 0, 0, token);
         var previous = pose.GetWorldPositions(0).ToArray();
         var version = pose.Version;
-        Assert.Throws<NotSupportedException>(() => evaluator.EvaluateLayers(pose, [new(0, 0), new(1, 0)], 2, token));
+        Assert.Throws<NotSupportedException>(() =>
+            evaluator.EvaluateLayers(pose, [new SceneAnimationLayer(0, 0), new SceneAnimationLayer(1, 0)], 2, token));
         Assert.Equal(version, pose.Version);
         Assert.Equal(previous, pose.GetWorldPositions(0).ToArray());
     }
@@ -112,7 +135,9 @@ public sealed class SceneCurveTrackLayerTests
         var pose = evaluator.CreateWorkspace(0, 610, token);
         Assert.Equal(610, pose.BufferByteCount);
         Assert.Throws<InvalidOperationException>(() => evaluator.CreateWorkspace(0, 609, token));
-        var legacy = new ScenePoseEvaluator(MorphSource([new("vector", [new(0, 3, [0], [1, 0, 0])])]), token);
+        var legacy =
+            new ScenePoseEvaluator(
+                MorphSource([new SceneAnimation("vector", [new SceneMorphTrack(0, 3, [0], [1, 0, 0])])]), token);
         Assert.Equal(562, legacy.CreateWorkspace(0, 562, token).BufferByteCount);
     }
 
@@ -122,9 +147,11 @@ public sealed class SceneCurveTrackLayerTests
     {
         var token = TestContext.Current.CancellationToken;
         var source = new ModelDocument("fixture", "billboard", [new SceneDefinition("scene", [0])],
-            [new SceneNode("parent", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [1]),
+            [
+                new SceneNode("parent", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [1]),
                 new SceneNode("card", Matrix4x4.Identity, meshIndex: 0,
-                    presentation: new(billboard: SceneBillboardMode.CameraPlane))],
+                    presentation: new SceneNodePresentation(billboard: SceneBillboardMode.CameraPlane))
+            ],
             [ScenePoseTestScenes.Triangle()], animations: [EulerClip(MathF.PI / 2)]);
         _ = new ScenePoseEvaluator(source, token);
         var error = Assert.Throws<NotSupportedException>(() => new ScenePresentationWorkspace(source, 0, token));
@@ -149,22 +176,41 @@ public sealed class SceneCurveTrackLayerTests
     /// <param name="target">The exact mesh target ordinal.</param>
     /// <param name="value">The held authored weight.</param>
     /// <returns>A one-channel clip.</returns>
-    private static SceneAnimation MorphClip(int target, float value) => new("individual", [],
-        morphTargetTracks: [new(0, target, new SceneCurve(1, [0], [value]))]);
+    private static SceneAnimation MorphClip(int target, float value)
+    {
+        return new SceneAnimation("individual", [],
+            morphTargetTracks: [new SceneMorphTargetTrack(0, target, new SceneCurve(1, [0], [value]))]);
+    }
 
     /// <summary>Creates an exact positive-radian Z rotation with constant zero X/Y angles.</summary>
     /// <param name="angle">The held Z-axis angle.</param>
     /// <returns>A clip targeting node zero.</returns>
-    private static SceneAnimation EulerClip(float angle) => new("Euler", [], eulerRotationTracks:
-        [new(0, SceneEulerOrder.Xyz, new SceneCurve(1, [0], [0]), new SceneCurve(1, [0], [0]), new SceneCurve(1, [0], [angle]))]);
+    private static SceneAnimation EulerClip(float angle)
+    {
+        return new SceneAnimation("Euler", [], eulerRotationTracks:
+        [
+            new SceneEulerRotationTrack(0, SceneEulerOrder.Xyz, new SceneCurve(1, [0], [0]),
+                new SceneCurve(1, [0], [0]),
+                new SceneCurve(1, [0], [angle]))
+        ]);
+    }
 
     /// <summary>Builds a single placed triangle with three relative targets and nonzero authored instance defaults.</summary>
     /// <param name="clips">The exact clips to evaluate.</param>
     /// <returns>An immutable fixture with independent XYZ target deltas.</returns>
-    private static ModelDocument MorphSource(IEnumerable<SceneAnimation> clips) => new("fixture", "morphs",
-        [new SceneDefinition("scene", [0])], [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One),
-            meshIndex: 0, morphWeights: [.2f, .4f, .6f])], [ScenePoseTestScenes.Triangle(targets:
-            [new SceneMorphTarget("X", [Vector3.UnitX, Vector3.UnitX, Vector3.UnitX]),
-                new SceneMorphTarget("Y", [Vector3.UnitY, Vector3.UnitY, Vector3.UnitY]),
-                new SceneMorphTarget("Z", [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ])])], animations: clips);
+    private static ModelDocument MorphSource(IEnumerable<SceneAnimation> clips)
+    {
+        return new ModelDocument("fixture", "morphs",
+            [new SceneDefinition("scene", [0])], [
+                new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One),
+                    meshIndex: 0, morphWeights: [.2f, .4f, .6f])
+            ], [
+                ScenePoseTestScenes.Triangle(targets:
+                [
+                    new SceneMorphTarget("X", [Vector3.UnitX, Vector3.UnitX, Vector3.UnitX]),
+                    new SceneMorphTarget("Y", [Vector3.UnitY, Vector3.UnitY, Vector3.UnitY]),
+                    new SceneMorphTarget("Z", [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ])
+                ])
+            ], animations: clips);
+    }
 }

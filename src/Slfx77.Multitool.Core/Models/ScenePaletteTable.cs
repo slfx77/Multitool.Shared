@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Security.Cryptography;
 
 namespace Slfx77.Multitool.Core.Models;
@@ -8,6 +9,7 @@ public sealed class ScenePaletteTable
 {
     /// <summary>The maximum UTF-16 length of the table's reader-declared storage encoding.</summary>
     public const int MaximumEncodingCharacters = 256;
+
     private readonly byte[] _content;
 
     /// <summary>Checks metadata and byte budgets before copying and hashing the exact source table.</summary>
@@ -23,9 +25,10 @@ public sealed class ScenePaletteTable
         SceneSourceLocation? location = null, ScenePaletteRule? interpretation = null)
     {
         var characters = ScenePaletteValidation.Text(name, nameof(name), ScenePalette.MaximumNameCharacters) +
-            ScenePaletteValidation.Text(encoding, nameof(encoding), MaximumEncodingCharacters) +
-            ScenePaletteValidation.Text(container, nameof(container), ScenePalette.MaximumNameCharacters) +
-            ScenePaletteValidation.Location(location, content.Length) + (interpretation?.RetainedTextCharacters ?? 0);
+                         ScenePaletteValidation.Text(encoding, nameof(encoding), MaximumEncodingCharacters) +
+                         ScenePaletteValidation.Text(container, nameof(container), ScenePalette.MaximumNameCharacters) +
+                         ScenePaletteValidation.Location(location, content.Length) +
+                         (interpretation?.RetainedTextCharacters ?? 0);
         if (content.Length > ScenePalette.MaximumRawBytes)
             throw new ArgumentOutOfRangeException(nameof(content), "The palette table exceeds its byte budget.");
         if (characters > ScenePalette.MaximumTextCharacters)
@@ -42,24 +45,35 @@ public sealed class ScenePaletteTable
 
     /// <summary>The original table name; duplicate names do not merge table occurrences.</summary>
     public string Name { get; }
+
     /// <summary>The exact declared storage encoding; no values are converted.</summary>
     public string Encoding { get; }
+
     /// <summary>The original source container identity.</summary>
     public string Container { get; }
+
     /// <summary>Original byte and asset-occurrence provenance, without a retained source handle.</summary>
     public SceneSourceLocation? Location { get; }
+
     /// <summary>Optional table interpretation and supporting evidence.</summary>
     public ScenePaletteRule? Interpretation { get; }
+
     /// <summary>The exact retained source-byte count.</summary>
     public int ByteLength => _content.Length;
+
     /// <summary>The lowercase SHA-256 of the owned bytes.</summary>
     public string Sha256 { get; }
+
     /// <summary>Borrows exact source bytes without allocating another copy.</summary>
     public ReadOnlySpan<byte> Content => _content;
+
     /// <summary>Retained text charged to the containing palette's aggregate budget.</summary>
     internal long RetainedTextCharacters { get; }
 
     /// <summary>Returns independent source bytes; mutations cannot change the owned table.</summary>
     /// <returns>The complete source table in caller-owned storage.</returns>
-    public byte[] CopyContent() => (byte[])_content.Clone();
+    public byte[] CopyContent()
+    {
+        return (byte[])_content.Clone();
+    }
 }

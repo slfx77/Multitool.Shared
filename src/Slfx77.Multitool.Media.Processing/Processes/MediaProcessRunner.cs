@@ -4,13 +4,16 @@ using System.Diagnostics;
 namespace Slfx77.Multitool.Media.Processes;
 
 /// <summary>Owns one media process, its diagnostic pipe and optional bounded binary stdout capture.</summary>
-/// <remarks>Inputs and output files remain caller-owned. By default quiet execution has no overall deadline;
-/// optional execution limits add a deadline, memory admission and observation, and a Windows job. Completion
-/// grace begins after an output pipe reaches EOF or the parent exits. Redirected stdin is unsupported.</remarks>
+/// <remarks>
+///     Inputs and output files remain caller-owned. By default quiet execution has no overall deadline;
+///     optional execution limits add a deadline, memory admission and observation, and a Windows job. Completion
+///     grace begins after an output pipe reaches EOF or the parent exits. Redirected stdin is unsupported.
+/// </remarks>
 public static class MediaProcessRunner
 {
     /// <summary>The retained diagnostic character budget, divided equally between prefix and suffix.</summary>
     public const int MaximumRetainedErrorCharacters = 1024 * 1024;
+
     private static readonly TimeSpan CleanupGrace = TimeSpan.FromSeconds(2);
     private static readonly MediaProcessOptions DefaultOptions = new();
 
@@ -24,7 +27,8 @@ public static class MediaProcessRunner
     /// <exception cref="TimeoutException">The selected deadline or output-completion grace expires.</exception>
     /// <exception cref="ProcessMemoryLimitException">Selected memory admission or observation rejects execution.</exception>
     /// <exception cref="OperationCanceledException">The caller cancels; the exception retains the original caller token.</exception>
-    public static async Task<MediaProcessResult> RunAsync(ProcessStartInfo startInfo, MediaProcessOptions? options = null,
+    public static async Task<MediaProcessResult> RunAsync(ProcessStartInfo startInfo,
+        MediaProcessOptions? options = null,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -33,7 +37,8 @@ public static class MediaProcessRunner
         ValidateStartInfo(startInfo, options);
         var completionGrace = options.CompletionGrace ?? TimeSpan.FromSeconds(30);
         await using var execution = options.ExecutionLimits is { } limits
-            ? new MediaProcessExecution(limits, options.DiagnosticName, cancellationToken) : null;
+            ? new MediaProcessExecution(limits, options.DiagnosticName, cancellationToken)
+            : null;
         var executionToken = execution?.Token ?? cancellationToken;
         using var ioCancellation = CancellationTokenSource.CreateLinkedTokenSource(executionToken);
         using var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
@@ -52,7 +57,8 @@ public static class MediaProcessRunner
         {
             executionToken.ThrowIfCancellationRequested();
             started = process.Start();
-            if (!started) throw new InvalidOperationException($"{options.DiagnosticName} process could not be started.");
+            if (!started)
+                throw new InvalidOperationException($"{options.DiagnosticName} process could not be started.");
             execution?.Attach(process);
 
             // Parent exit remains independent of pipe EOF; inherited write handles can outlive it.
@@ -69,6 +75,7 @@ public static class MediaProcessRunner
                 drains.Add(outputDrain);
                 MonitorPipeFailure(outputDrain, pipeFailure);
             }
+
             var all = drains.Append(exit.Task).ToArray();
             completion = Task.WhenAll(all);
             var observed = execution is null ? all : all.Append(execution.Failure).ToArray();
@@ -77,7 +84,8 @@ public static class MediaProcessRunner
             try
             {
                 // Watch faults independently: WhenAll can otherwise hide a failed pipe behind a held peer.
-                var pending = execution is null ? [completion, pipeFailure.Task]
+                var pending = execution is null
+                    ? [completion, pipeFailure.Task]
                     : new[] { completion, pipeFailure.Task, execution.Failure };
                 var finished = await Task.WhenAny(pending)
                     .WaitAsync(completionGrace, executionToken).ConfigureAwait(false);
@@ -86,9 +94,11 @@ public static class MediaProcessRunner
             catch (TimeoutException ex)
             {
                 var trigger = outputDrain is null ? "stderr EOF or parent exit" : "output pipe EOF or parent exit";
-                throw new TimeoutException($"{options.DiagnosticName} process timed out while completing after {trigger}. " +
+                throw new TimeoutException(
+                    $"{options.DiagnosticName} process timed out while completing after {trigger}. " +
                     diagnostics.GetText(), ex);
             }
+
             executionToken.ThrowIfCancellationRequested();
             var bytes = outputDrain is null ? Array.Empty<byte>() : await outputDrain.ConfigureAwait(false);
             var standardError = diagnostics.GetText();
@@ -103,7 +113,7 @@ public static class MediaProcessRunner
         catch (OperationCanceledException error) when (execution?.DeadlineExpired == true)
         {
             throw new TimeoutException($"{options.DiagnosticName} process exceeded its whole-run deadline. " +
-                diagnostics.GetText(), error);
+                                       diagnostics.GetText(), error);
         }
         finally
         {
@@ -118,18 +128,27 @@ public static class MediaProcessRunner
                     else exit.TrySetResult();
                     await exit.Task.WaitAsync(CleanupGrace, CancellationToken.None).ConfigureAwait(false);
                 }
-                catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or TimeoutException or NotSupportedException)
+                catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or TimeoutException
+                                               or NotSupportedException)
                 {
                     // Preserve the caller's original failure when the process is gone or cannot be signaled.
                 }
             }
+
             CloseReader(errorReader);
             CloseReader(outputReader);
             foreach (var drain in drains)
             {
-                try { await drain.WaitAsync(CleanupGrace, CancellationToken.None).ConfigureAwait(false); }
-                catch { ObserveLaterFault(drain); }
+                try
+                {
+                    await drain.WaitAsync(CleanupGrace, CancellationToken.None).ConfigureAwait(false);
+                }
+                catch
+                {
+                    ObserveLaterFault(drain);
+                }
             }
+
             if (completion != null) ObserveLaterFault(completion);
             ObserveLaterFault(pipeFailure.Task);
             process.Exited -= exited;
@@ -146,7 +165,8 @@ public static class MediaProcessRunner
         if (!startInfo.UseShellExecute && startInfo.RedirectStandardError && startInfo.CreateNoWindow &&
             !startInfo.RedirectStandardInput && startInfo.RedirectStandardOutput == capture) return;
         var pipes = capture ? "redirected stdout, and no redirected stdin." : "and no redirected stdin or stdout.";
-        throw new ArgumentException($"{options.DiagnosticName} processes require UseShellExecute=false, CreateNoWindow=true, redirected stderr, " +
+        throw new ArgumentException(
+            $"{options.DiagnosticName} processes require UseShellExecute=false, CreateNoWindow=true, redirected stderr, " +
             pipes, nameof(startInfo));
     }
 
@@ -172,7 +192,8 @@ public static class MediaProcessRunner
     private static void MonitorPipeFailure(Task drain, TaskCompletionSource failure)
     {
         _ = drain.ContinueWith(completed => failure.TrySetException(completed.Exception!.InnerExceptions),
-            CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+            CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
             TaskScheduler.Default);
     }
 
@@ -180,7 +201,10 @@ public static class MediaProcessRunner
     /// <param name="reader">An owned reader, or null when launch never provided one.</param>
     private static void CloseReader(IDisposable? reader)
     {
-        try { reader?.Dispose(); }
+        try
+        {
+            reader?.Dispose();
+        }
         catch (Exception ex) when (ex is IOException or ObjectDisposedException)
         {
             // The pipe can already have been torn down with the process.

@@ -12,41 +12,56 @@ namespace Slfx77.Multitool.WinUI.Images;
 /// <summary>Owns the shared visual state of one virtualized thumbnail tile.</summary>
 public abstract class ThumbnailTile : INotifyPropertyChanged
 {
+    private readonly string _displayName = string.Empty;
     private bool _broken;
-    private bool _isRealized;
+    private IStringCatalog _catalog = SharedStrings.Create();
     private bool _isChecked;
+    private bool _isRealized;
     private Func<bool?>? _readExportCheck;
-    private Action<bool>? _writeExportCheck;
-    private ImageSource? _thumbnail;
     private object? _requestIdentity;
     private object? _sessionIdentity;
-    private MediaFileMetadata? _mediaMetadata;
-    private IReadOnlyList<DocumentText> _diagnostics = Array.Empty<DocumentText>();
-    private IStringCatalog _catalog = SharedStrings.Create();
-    private string _displayName = string.Empty;
+    private Action<bool>? _writeExportCheck;
 
-    /// <summary>The source's display label, or the current-language expression supplied through <see cref="DisplayNameText"/>.</summary>
-    /// <remarks>The original required string remains the fallback when no expression is supplied. Neither value is a source identity.</remarks>
+    /// <summary>
+    ///     The source's display label, or the current-language expression supplied through <see cref="DisplayNameText" />
+    ///     .
+    /// </summary>
+    /// <remarks>
+    ///     The original required string remains the fallback when no expression is supplied. Neither value is a source
+    ///     identity.
+    /// </remarks>
     public required string DisplayName
     {
         get => DisplayNameText?.Resolve(_catalog) ?? _displayName;
         init => _displayName = value;
     }
+
     /// <summary>An optional immutable name expression resolved by the tile's current display catalog.</summary>
     /// <remarks>Language changes refresh this label without replacing artwork, source identity or selection.</remarks>
     public DocumentText? DisplayNameText { get; init; }
+
     /// <summary>Format-owned metadata displayed below the tile.</summary>
     public abstract string Caption { get; }
+
     /// <summary>Fuller metadata for the native list row; compact thumbnail captions remain independent.</summary>
     public virtual string ListCaption => Caption;
+
     /// <summary>Whether a realized thumbnail should request source artwork.</summary>
     /// <remarks>Return false when artwork is intentionally unavailable; this is not a decoding failure.</remarks>
     public virtual bool CanRequestThumbnail => true;
+
     /// <summary>Whether this adapter exposes an export check independently of preview focus.</summary>
-    /// <remarks>Bind an existing selection owner with <see cref="BindExportCheck"/>, or override this property for a specialized adapter.</remarks>
+    /// <remarks>
+    ///     Bind an existing selection owner with <see cref="BindExportCheck" />, or override this property for a
+    ///     specialized adapter.
+    /// </remarks>
     public virtual bool CanCheck => _readExportCheck is not null;
+
     /// <summary>The adapter's export check, retained when the tile is filtered, recycled or changes layout.</summary>
-    /// <remarks>On the owning UI thread, forwards bound state to the existing selection owner; otherwise retains standalone state. The gallery never selects a preview here.</remarks>
+    /// <remarks>
+    ///     On the owning UI thread, forwards bound state to the existing selection owner; otherwise retains standalone
+    ///     state. The gallery never selects a preview here.
+    /// </remarks>
     public virtual bool IsChecked
     {
         get => _readExportCheck is { } read ? read() == true : _isChecked;
@@ -58,33 +73,49 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
             NotifyCheckStateChanged();
         }
     }
+
     /// <summary>The native nullable check state; mixed recursive groups remain distinct from unchecked leaves.</summary>
     /// <remarks>Unbound adapters retain their existing IsChecked overrides. Reading does not change preview focus.</remarks>
     public virtual bool? ExportCheckState => _readExportCheck is { } read ? read() : IsChecked;
+
     /// <summary>Shows an optional native check control without reserving space for unsupported adapters.</summary>
     public Visibility CheckVisibility => CanCheck ? Visibility.Visible : Visibility.Collapsed;
+
     /// <summary>The format's intentional no-artwork marker, before any actual decoding failure.</summary>
     public virtual string NoArtworkGlyph => "\uE91B";
+
     /// <summary>Full row metadata, including untruncated names and paths, for native tooltips and assistive technology.</summary>
     public virtual string Metadata => string.Join(Environment.NewLine,
         new[] { DisplayName, ListCaption, Badge }.Where(value => value.Length > 0));
+
     /// <summary>Full adapter metadata followed by current-language diagnostics for native tooltips and assistive technology.</summary>
-    public string PresentationMetadata => _diagnostics.Count == 0 ? Metadata : string.Join(Environment.NewLine,
-        new[] { Metadata }.Concat(_diagnostics.Select(message => message.Resolve(_catalog))).Where(value => value.Length > 0));
+    public string PresentationMetadata => Diagnostics.Count == 0
+        ? Metadata
+        : string.Join(Environment.NewLine,
+            new[] { Metadata }.Concat(Diagnostics.Select(message => message.Resolve(_catalog)))
+                .Where(value => value.Length > 0));
+
     /// <summary>Immutable messages published with the current realized artwork, released when its container retires.</summary>
-    public IReadOnlyList<DocumentText> Diagnostics => _diagnostics;
+    public IReadOnlyList<DocumentText> Diagnostics { get; private set; } = Array.Empty<DocumentText>();
+
     /// <summary>Gets inspected metadata retained across bitmap recycling, until the source session changes.</summary>
-    public MediaFileMetadata? MediaMetadata => _mediaMetadata;
+    public MediaFileMetadata? MediaMetadata { get; private set; }
+
     /// <summary>A format-owned provenance marker, or empty when none applies.</summary>
     public abstract string Badge { get; }
+
     /// <summary>Whether the provenance marker occupies space.</summary>
     public Visibility BadgeVisibility => Badge.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+
     /// <summary>The decoded visual, published only on the owning UI thread.</summary>
-    public ImageSource? Thumbnail => _thumbnail;
+    public ImageSource? Thumbnail { get; private set; }
+
     /// <summary>Whether the tile should show a pending or failed image marker.</summary>
-    public Visibility PlaceholderVisibility => _thumbnail is null ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility PlaceholderVisibility => Thumbnail is null ? Visibility.Visible : Visibility.Collapsed;
+
     /// <summary>The format's artwork marker, or the existing AWT failure marker after a failed request.</summary>
     public string PlaceholderGlyph => _broken ? "\uE783" : NoArtworkGlyph;
+
     /// <summary>Whether the gallery currently has this tile on screen; recycling releases its native bitmap.</summary>
     public bool IsRealized
     {
@@ -93,15 +124,17 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         {
             if (_isRealized == value) return;
             _isRealized = value;
-            if (!value && _thumbnail is not null)
+            if (!value && Thumbnail is not null)
             {
-                _thumbnail = null;
+                Thumbnail = null;
                 OnPropertyChanged(nameof(Thumbnail));
                 OnPropertyChanged(nameof(PlaceholderVisibility));
             }
+
             if (!value) ClearDiagnostics();
         }
     }
+
     /// <summary>An identity-only marker that does not retain the session's decoder or cache.</summary>
     internal object? SessionIdentity
     {
@@ -113,10 +146,13 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
             SetMediaMetadata(null);
         }
     }
+
     /// <summary>The thumbnail's device-correct width in DIPs.</summary>
     public double ThumbnailWidth { get; private set; }
+
     /// <summary>The thumbnail's device-correct height in DIPs.</summary>
     public double ThumbnailHeight { get; private set; }
+
     /// <summary>Notifies the existing template that visual state changed.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -124,7 +160,10 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <param name="read">Reads the exact occurrence's current check state.</param>
     /// <param name="write">Applies a user check after validating the occurrence and its source generation.</param>
     /// <exception cref="ArgumentNullException">Either callback is null.</exception>
-    /// <remarks>Call on the owning UI thread. Callbacks run synchronously on that thread and remain retained until replaced or cleared.</remarks>
+    /// <remarks>
+    ///     Call on the owning UI thread. Callbacks run synchronously on that thread and remain retained until replaced or
+    ///     cleared.
+    /// </remarks>
     public void BindExportCheck(Func<bool> read, Action<bool> write)
     {
         ArgumentNullException.ThrowIfNull(read);
@@ -147,11 +186,20 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     }
 
     /// <summary>Refreshes retained list and thumbnail checks after their existing selection owner changes.</summary>
-    /// <remarks>Call on the owning UI thread. This does not write check state or change artwork, source ownership or preview focus.</remarks>
-    public void RefreshExportCheck() => NotifyCheckStateChanged();
+    /// <remarks>
+    ///     Call on the owning UI thread. This does not write check state or change artwork, source ownership or preview
+    ///     focus.
+    /// </remarks>
+    public void RefreshExportCheck()
+    {
+        NotifyCheckStateChanged();
+    }
 
     /// <summary>Releases selection callbacks and clears standalone check state when an occurrence retires.</summary>
-    /// <remarks>Call on the owning UI thread before releasing the selection owner. Later check events cannot invoke the retired callbacks.</remarks>
+    /// <remarks>
+    ///     Call on the owning UI thread before releasing the selection owner. Later check events cannot invoke the
+    ///     retired callbacks.
+    /// </remarks>
     public void ClearExportCheck()
     {
         _readExportCheck = null;
@@ -196,10 +244,11 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     }
 
     /// <summary>Publishes one decoded bitmap while preserving device pixel geometry.</summary>
-    internal void SetThumbnail(WriteableBitmap? source, double deviceScale, IReadOnlyList<DocumentText>? diagnostics = null,
+    internal void SetThumbnail(WriteableBitmap? source, double deviceScale,
+        IReadOnlyList<DocumentText>? diagnostics = null,
         MediaFileMetadata? mediaMetadata = null)
     {
-        _diagnostics = diagnostics ?? Array.Empty<DocumentText>();
+        Diagnostics = diagnostics ?? Array.Empty<DocumentText>();
         _broken = source is null && mediaMetadata is null;
         SetMediaMetadata(mediaMetadata);
         if (source is not null && deviceScale > 0)
@@ -209,7 +258,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
             OnPropertyChanged(nameof(ThumbnailWidth));
             OnPropertyChanged(nameof(ThumbnailHeight));
         }
-        _thumbnail = source;
+
+        Thumbnail = source;
         OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(PlaceholderVisibility));
         OnPropertyChanged(nameof(PlaceholderGlyph));
@@ -222,7 +272,7 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     {
         _broken = false;
         Interlocked.Exchange(ref _requestIdentity, null);
-        _thumbnail = null;
+        Thumbnail = null;
         ClearDiagnostics();
         OnPropertyChanged(nameof(Thumbnail));
         OnPropertyChanged(nameof(PlaceholderVisibility));
@@ -230,17 +280,23 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     }
 
     /// <summary>Claims an idle tile for one source generation without duplicating pending work.</summary>
-    internal bool TryBeginRequest(object identity) => Interlocked.CompareExchange(ref _requestIdentity, identity, null) is null;
+    internal bool TryBeginRequest(object identity)
+    {
+        return Interlocked.CompareExchange(ref _requestIdentity, identity, null) is null;
+    }
 
     /// <summary>Retires only the matching generation's request, leaving a replacement request intact.</summary>
-    internal void EndRequest(object identity) => Interlocked.CompareExchange(ref _requestIdentity, null, identity);
+    internal void EndRequest(object identity)
+    {
+        Interlocked.CompareExchange(ref _requestIdentity, null, identity);
+    }
 
     /// <summary>Publishes already generation-checked metadata on the UI thread and refreshes derived adapter labels.</summary>
     /// <param name="metadata">The current file's inspected metadata, or null after replacement or a failed result.</param>
     private void SetMediaMetadata(MediaFileMetadata? metadata)
     {
-        if (Equals(_mediaMetadata, metadata)) return;
-        _mediaMetadata = metadata;
+        if (Equals(MediaMetadata, metadata)) return;
+        MediaMetadata = metadata;
         OnPropertyChanged(nameof(MediaMetadata));
         RefreshMetadata();
     }
@@ -248,15 +304,18 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <summary>Releases published message graphs while the bounded session cache remains their only reusable owner.</summary>
     private void ClearDiagnostics()
     {
-        if (_diagnostics.Count == 0) return;
-        _diagnostics = Array.Empty<DocumentText>();
+        if (Diagnostics.Count == 0) return;
+        Diagnostics = Array.Empty<DocumentText>();
         OnPropertyChanged(nameof(Diagnostics));
         OnPropertyChanged(nameof(PresentationMetadata));
     }
 
     /// <summary>Raises a display-property notification on the caller's presentation thread.</summary>
     /// <param name="name">The adapter or shared property that changed, or null to refresh all bindings.</param>
-    /// <remarks>Adapters use this same event when forwarding an existing record's metadata; no second binding owner is created.</remarks>
+    /// <remarks>
+    ///     Adapters use this same event when forwarding an existing record's metadata; no second binding owner is
+    ///     created.
+    /// </remarks>
     protected void OnPropertyChanged([CallerMemberName] string? name = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

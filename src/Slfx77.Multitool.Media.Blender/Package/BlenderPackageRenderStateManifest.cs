@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Blender.Package;
 
-/// <summary>The exact source raster and shader state, stored verbatim by the script as <c>mt_render_state</c> and compiled into nodes.</summary>
+/// <summary>
+///     The exact source raster and shader state, stored verbatim by the script as <c>mt_render_state</c> and compiled
+///     into nodes.
+/// </summary>
 /// <param name="Blend">Separate RGB/alpha blend equations, or null when undeclared.</param>
 /// <param name="AlphaTest">The independent alpha test, or null.</param>
 /// <param name="Depth">The depth behavior, or null.</param>
@@ -12,7 +16,13 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="VertexColorUse">Source vertex-color interpretation, or null.</param>
 /// <param name="ViewAngleOpacity">Source view-angle opacity ramp, or null.</param>
 /// <remarks>Null members are undeclared source state, not inferred engine defaults.</remarks>
-public sealed record BlenderPackageRenderStateManifest(BlenderPackageBlendStateManifest? Blend, BlenderPackageAlphaTestManifest? AlphaTest,
-    BlenderPackageDepthStateManifest? Depth, BlenderPackageStencilStateManifest? Stencil, string? Cull, string? FrontFace,
-    BlenderPackageDrawOrderManifest? DrawOrder, BlenderPackageVertexColorUseManifest? VertexColorUse,
+public sealed record BlenderPackageRenderStateManifest(
+    BlenderPackageBlendStateManifest? Blend,
+    BlenderPackageAlphaTestManifest? AlphaTest,
+    BlenderPackageDepthStateManifest? Depth,
+    BlenderPackageStencilStateManifest? Stencil,
+    string? Cull,
+    string? FrontFace,
+    BlenderPackageDrawOrderManifest? DrawOrder,
+    BlenderPackageVertexColorUseManifest? VertexColorUse,
     BlenderPackageViewAngleOpacityManifest? ViewAngleOpacity);

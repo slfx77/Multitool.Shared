@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Images;
@@ -65,7 +66,8 @@ public sealed class DdsRgba16AdmissionTests
         var header = Header();
         Write(header, 128, format);
         using var stream = new DdsMipReadStream(316, (0, header));
-        Assert.Throws<NotSupportedException>(() => DdsImageDecoder.InspectMipChain(stream, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            DdsImageDecoder.InspectMipChain(stream, TestContext.Current.CancellationToken));
         Assert.Equal(0, stream.Position);
     }
 
@@ -74,7 +76,8 @@ public sealed class DdsRgba16AdmissionTests
     public void TruncatedWideMipDoesNotPassAdmission()
     {
         using var stream = new DdsMipReadStream(315, (0, Header()));
-        Assert.Throws<InvalidDataException>(() => DdsImageDecoder.InspectMipChain(stream, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            DdsImageDecoder.InspectMipChain(stream, TestContext.Current.CancellationToken));
         Assert.Equal(148, stream.Reads.Sum(read => read.Count));
         Assert.Equal(0, stream.Position);
     }
@@ -85,11 +88,20 @@ public sealed class DdsRgba16AdmissionTests
     {
         var bytes = new byte[148];
         "DDS "u8.CopyTo(bytes);
-        Write(bytes, 4, 124); Write(bytes, 8, 0x2100F);
-        Write(bytes, 12, 4); Write(bytes, 16, 4); Write(bytes, 20, 32); Write(bytes, 28, 3);
-        Write(bytes, 76, 32); Write(bytes, 80, 4); "DX10"u8.CopyTo(bytes.AsSpan(84));
-        Write(bytes, 108, 0x401008); Write(bytes, 128, 11); Write(bytes, 132, 3);
-        Write(bytes, 140, 1); Write(bytes, 144, 1);
+        Write(bytes, 4, 124);
+        Write(bytes, 8, 0x2100F);
+        Write(bytes, 12, 4);
+        Write(bytes, 16, 4);
+        Write(bytes, 20, 32);
+        Write(bytes, 28, 3);
+        Write(bytes, 76, 32);
+        Write(bytes, 80, 4);
+        "DX10"u8.CopyTo(bytes.AsSpan(84));
+        Write(bytes, 108, 0x401008);
+        Write(bytes, 128, 11);
+        Write(bytes, 132, 3);
+        Write(bytes, 140, 1);
+        Write(bytes, 144, 1);
         return bytes;
     }
 
@@ -97,6 +109,8 @@ public sealed class DdsRgba16AdmissionTests
     /// <param name="bytes">The test-owned header.</param>
     /// <param name="offset">The documented field offset.</param>
     /// <param name="value">The exact field value.</param>
-    private static void Write(byte[] bytes, int offset, uint value) =>
+    private static void Write(byte[] bytes, int offset, uint value)
+    {
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(offset), value);
+    }
 }

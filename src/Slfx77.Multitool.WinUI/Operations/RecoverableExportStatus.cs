@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Documents;
 using Slfx77.Multitool.Core.Operations;
 
@@ -18,8 +19,10 @@ public static class RecoverableExportStatus
     {
         ArgumentNullException.ThrowIfNull(isWritten);
         ArgumentNullException.ThrowIfNull(inputName);
-        return new(count => DocumentText.Resource("Operation.Export.Preparing", count),
-            progress => DocumentText.Resource("Operation.Export.Progress", progress.ConfirmedCount, progress.PlannedCount),
+        return new ExportStatusText<TInput, OperationAttempt<TResult>>(
+            count => DocumentText.Resource("Operation.Export.Preparing", count),
+            progress => DocumentText.Resource("Operation.Export.Progress", progress.ConfirmedCount,
+                progress.PlannedCount),
             (result, count) => OperationAttemptText.Terminal(result, count, isWritten, inputName))
         {
             UseSharedCatalog = true

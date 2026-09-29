@@ -35,7 +35,8 @@ public sealed class SceneAuthoredMipTests
     public void NonSquareChainsDoNotFabricateMissingLevels(bool complete)
     {
         SceneImageMipLevel[] lower = complete
-            ? [new(2, 1, Png(2, 1)), new(1, 1, Png(1, 1))] : [new(2, 1, Png(2, 1))];
+            ? [new SceneImageMipLevel(2, 1, Png(2, 1)), new SceneImageMipLevel(1, 1, Png(1, 1))]
+            : [new SceneImageMipLevel(2, 1, Png(2, 1))];
         var image = new SceneImage("odd", Png(5, 3), mipLevels: lower);
         Validate(image);
         Assert.Equal(complete ? 2 : 1, image.MipLevels.Count);
@@ -50,9 +51,13 @@ public sealed class SceneAuthoredMipTests
     {
         SceneImageMipLevel[] lower = variant switch
         {
-            0 => [new(3, 2, Png(3, 2))],
-            1 => [new(2, 1, Png(1, 1))],
-            _ => [new(2, 1, Png(2, 1)), new(1, 1, Png(1, 1)), new(1, 1, Png(1, 1))]
+            0 => [new SceneImageMipLevel(3, 2, Png(3, 2))],
+            1 => [new SceneImageMipLevel(2, 1, Png(1, 1))],
+            _ =>
+            [
+                new SceneImageMipLevel(2, 1, Png(2, 1)), new SceneImageMipLevel(1, 1, Png(1, 1)),
+                new SceneImageMipLevel(1, 1, Png(1, 1))
+            ]
         };
         Assert.Throws<InvalidDataException>(() => Validate(new SceneImage("invalid", Png(5, 3), mipLevels: lower)));
     }
@@ -72,10 +77,16 @@ public sealed class SceneAuthoredMipTests
     }
 
     /// <summary>Builds a complete transparent PNG for structural image validation.</summary>
-    private static byte[] Png(int width, int height) => PngExporter.WritePngToMemory(width, height, new byte[width * height * 4]);
+    private static byte[] Png(int width, int height)
+    {
+        return PngExporter.WritePngToMemory(width, height, new byte[width * height * 4]);
+    }
 
     /// <summary>Runs the same public scene validator used by import, rendering and export.</summary>
-    private static void Validate(SceneImage image) => SceneValidation.Validate(
-        new ModelDocument("fixture", "mips", [new SceneDefinition("empty", [])], [], [], images: [image]),
-        TestContext.Current.CancellationToken);
+    private static void Validate(SceneImage image)
+    {
+        SceneValidation.Validate(
+            new ModelDocument("fixture", "mips", [new SceneDefinition("empty", [])], [], [], images: [image]),
+            TestContext.Current.CancellationToken);
+    }
 }

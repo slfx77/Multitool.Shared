@@ -64,7 +64,7 @@ public sealed class AssetOccurrenceSelectionTests
     [InlineData(true)]
     public void EquivalentSubtreesClearExactOverridesWithCustomComparers(bool custom)
     {
-        var comparer = custom ? new CustomPathComparer(linguistic: true) : StringComparer.InvariantCulture;
+        var comparer = custom ? new CustomPathComparer(true) : StringComparer.InvariantCulture;
         var selection = new AssetSelection("source", comparer);
         var reference = new AssetReference("source", "tex\u00adtures/skin.dds", "token");
         selection.SetSelected("", true);
@@ -91,23 +91,29 @@ public sealed class AssetOccurrenceSelectionTests
         Assert.True(selection.IsSelected(reference));
     }
 
-    /// <summary>Fixed-tree checks admit duplicate paths, retain exact captured identities and reject duplicate full identities.</summary>
+    /// <summary>
+    ///     Fixed-tree checks admit duplicate paths, retain exact captured identities and reject duplicate full
+    ///     identities.
+    /// </summary>
     [Fact]
     public async Task FixedChecksKeepOccurrencesDistinctAndCaptureTheSelectedPayload()
     {
         var first = new AssetReference("source", "same.vid", "entry:1");
         var second = new AssetReference("source", "same.vid", "entry:2");
-        var source = new OccurrenceAssetTestSource("source", StringComparer.OrdinalIgnoreCase, (first, [11]), (second, [22]));
+        var source =
+            new OccurrenceAssetTestSource("source", StringComparer.OrdinalIgnoreCase, (first, [11]), (second, [22]));
         await using var session = new BrowserSession();
         await session.ReplaceAsync(source, TestContext.Current.CancellationToken);
         await using var lease = session.AcquireCurrent()!;
         var rows = new List<AssetEntry>();
-        await foreach (var entry in source.EnumerateAsync(cancellationToken: TestContext.Current.CancellationToken)) rows.Add(entry);
+        await foreach (var entry in source.EnumerateAsync(cancellationToken: TestContext.Current.CancellationToken))
+            rows.Add(entry);
         var root = new object();
         var checks = new AssetCheckSelection<object>(lease.Snapshot, [root],
             node => ReferenceEquals(node, root) ? rows.Cast<object>() : [],
             node => (node as AssetEntry)?.Reference);
-        checks.Apply(lease.Snapshot, [new(root, true), new(rows[0], false)]);
+        checks.Apply(lease.Snapshot,
+            [new AssetCheckChange<object>(root, true), new AssetCheckChange<object>(rows[0], false)]);
         Assert.Equal(1, checks.SelectedCount);
         Assert.Null(checks.GetState(root));
         Assert.Same(second, Assert.Single(checks.CaptureSelected(lease.Snapshot)));
@@ -117,7 +123,8 @@ public sealed class AssetOccurrenceSelectionTests
         var captured = Assert.Single(checks.CaptureSelected(lease.Snapshot));
         await session.ReplaceAsync(new OccurrenceAssetTestSource("next", StringComparer.Ordinal),
             TestContext.Current.CancellationToken);
-        await using var input = await lease.Snapshot.Source.OpenReadAsync(captured, TestContext.Current.CancellationToken);
+        await using var input =
+            await lease.Snapshot.Source.OpenReadAsync(captured, TestContext.Current.CancellationToken);
         Assert.Equal(22, input.ReadByte());
         Assert.Equal(-1, input.ReadByte());
         Assert.Throws<InvalidOperationException>(() => checks.CaptureSelected(session.Current!));
@@ -129,9 +136,11 @@ public sealed class AssetOccurrenceSelectionTests
     {
         var first = new AssetReference("source", "same", "a");
         var second = new AssetReference("source", "same", "b");
-        await using var source = new OccurrenceAssetTestSource("source", StringComparer.Ordinal, (first, [1]), (second, [2]));
+        await using var source =
+            new OccurrenceAssetTestSource("source", StringComparer.Ordinal, (first, [1]), (second, [2]));
         await Assert.ThrowsAsync<FileNotFoundException>(async () =>
-            await source.OpenReadAsync(new AssetReference("source", "same", "unknown"), TestContext.Current.CancellationToken));
+            await source.OpenReadAsync(new AssetReference("source", "same", "unknown"),
+                TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<FileNotFoundException>(async () =>
             await source.OpenReadAsync(new AssetReference("source", "same"), TestContext.Current.CancellationToken));
         Assert.Equal(0, source.Opens);
@@ -151,7 +160,8 @@ public sealed class AssetOccurrenceSelectionTests
         await using var source = new OccurrenceAssetTestSource("source", StringComparer.Ordinal,
             (first, [31]), (second, [32]), (other, [33]));
         var candidates = await CompanionResolver.FindAsync(source,
-            new AssetReference("source", "scene/actor.nif", "container:1/entry:1"), "skin.dds", TestContext.Current.CancellationToken);
+            new AssetReference("source", "scene/actor.nif", "container:1/entry:1"), "skin.dds",
+            TestContext.Current.CancellationToken);
         Assert.Equal(new[] { first, second }, candidates.Select(entry => entry.Reference));
         Assert.Equal(2, candidates.Select(entry => entry.Reference).Distinct().Count());
         await using var a = await source.OpenReadAsync(candidates[0].Reference, TestContext.Current.CancellationToken);
@@ -159,7 +169,8 @@ public sealed class AssetOccurrenceSelectionTests
         Assert.Equal(31, a.ReadByte());
         Assert.Equal(32, b.ReadByte());
         var fallback = await CompanionResolver.FindAsync(source,
-            new AssetReference("source", "missing/actor.nif", "missing-owner"), "skin.dds", TestContext.Current.CancellationToken);
+            new AssetReference("source", "missing/actor.nif", "missing-owner"), "skin.dds",
+            TestContext.Current.CancellationToken);
         Assert.Equal(3, fallback.Count);
     }
 }

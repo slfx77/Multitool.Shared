@@ -33,7 +33,28 @@ internal sealed class GltfValidatorTestTree : IDisposable
     internal string CacheRoot => Path.Combine(Root, "cache");
 
     /// <summary>The executable name a PATH search looks for on this platform.</summary>
-    internal static string SearchPathExecutableName => OperatingSystem.IsWindows() ? "gltf_validator.exe" : "gltf_validator";
+    internal static string SearchPathExecutableName =>
+        OperatingSystem.IsWindows() ? "gltf_validator.exe" : "gltf_validator";
+
+    /// <summary>The payload directory a synthetic pin implies beneath <see cref="CacheRoot" />.</summary>
+    internal string PayloadDirectory => Path.Combine(CacheRoot, "gltf-validator", TestVersion, TestRuntimeIdentifier);
+
+    /// <summary>Removes the tree, retrying briefly while a just-killed fake releases its files.</summary>
+    public void Dispose()
+    {
+        for (var attempt = 1;; attempt++)
+        {
+            try
+            {
+                if (Directory.Exists(Root)) Directory.Delete(Root, true);
+                return;
+            }
+            catch (Exception error) when (attempt < 5 && error is IOException or UnauthorizedAccessException)
+            {
+                Thread.Sleep(200);
+            }
+        }
+    }
 
     /// <summary>Creates a fake validator in its own subdirectory.</summary>
     /// <param name="directoryName">A subdirectory name, unique within the tree.</param>
@@ -63,9 +84,6 @@ internal sealed class GltfValidatorTestTree : IDisposable
         return executable;
     }
 
-    /// <summary>The payload directory a synthetic pin implies beneath <see cref="CacheRoot" />.</summary>
-    internal string PayloadDirectory => Path.Combine(CacheRoot, "gltf-validator", TestVersion, TestRuntimeIdentifier);
-
     /// <summary>Builds a synthetic pin whose executable digest matches chosen payload bytes.</summary>
     /// <param name="payloadContent">The bytes a valid payload executable holds.</param>
     /// <returns>A pin for <see cref="TestRuntimeIdentifier" /> requiring <see cref="TestVersion" />.</returns>
@@ -73,20 +91,20 @@ internal sealed class GltfValidatorTestTree : IDisposable
     {
         var digest = Convert.ToHexStringLower(SHA256.HashData(payloadContent));
         var json = $$"""
-            {
-              "schemaVersion": 1, "tool": "gltf-validator", "version": "{{TestVersion}}", "tag": "{{TestVersion}}",
-              "commit": "{{new string('a', 40)}}",
-              "platforms": {
-                "{{TestRuntimeIdentifier}}": {
-                  "archive": "fake.zip", "url": "https://github.com/example/fake/releases/download/v1/fake.zip",
-                  "bytes": 1, "sha256": "{{new string('b', 64)}}",
-                  "members": {
-                    "{{TestPayloadExecutable}}": { "bytes": {{payloadContent.Length}}, "sha256": "{{digest}}", "executable": true }
-                  }
-                }
-              }
-            }
-            """;
+                     {
+                       "schemaVersion": 1, "tool": "gltf-validator", "version": "{{TestVersion}}", "tag": "{{TestVersion}}",
+                       "commit": "{{new string('a', 40)}}",
+                       "platforms": {
+                         "{{TestRuntimeIdentifier}}": {
+                           "archive": "fake.zip", "url": "https://github.com/example/fake/releases/download/v1/fake.zip",
+                           "bytes": 1, "sha256": "{{new string('b', 64)}}",
+                           "members": {
+                             "{{TestPayloadExecutable}}": { "bytes": {{payloadContent.Length}}, "sha256": "{{digest}}", "executable": true }
+                           }
+                         }
+                       }
+                     }
+                     """;
         return GltfValidatorPin.Parse(Encoding.UTF8.GetBytes(json));
     }
 
@@ -113,8 +131,10 @@ internal sealed class GltfValidatorTestTree : IDisposable
     /// <summary>Reads the file a capturing fake copied from its last argument.</summary>
     /// <param name="fakePath">The fake executable.</param>
     /// <returns>The copied bytes.</returns>
-    internal static byte[] ReadReceivedInput(string fakePath) =>
-        File.ReadAllBytes(Path.Combine(Path.GetDirectoryName(fakePath)!, "received.bin"));
+    internal static byte[] ReadReceivedInput(string fakePath)
+    {
+        return File.ReadAllBytes(Path.Combine(Path.GetDirectoryName(fakePath)!, "received.bin"));
+    }
 
     /// <summary>Waits, with a cold-start allowance, for a fake to publish its process identifier.</summary>
     /// <param name="fakePath">The fake executable.</param>
@@ -142,26 +162,10 @@ internal sealed class GltfValidatorTestTree : IDisposable
         {
             return;
         }
+
         using (process)
         {
             Assert.True(process.WaitForExit(5000), "The fake validator survived cancellation.");
-        }
-    }
-
-    /// <summary>Removes the tree, retrying briefly while a just-killed fake releases its files.</summary>
-    public void Dispose()
-    {
-        for (var attempt = 1; ; attempt++)
-        {
-            try
-            {
-                if (Directory.Exists(Root)) Directory.Delete(Root, recursive: true);
-                return;
-            }
-            catch (Exception error) when (attempt < 5 && error is IOException or UnauthorizedAccessException)
-            {
-                Thread.Sleep(200);
-            }
         }
     }
 }

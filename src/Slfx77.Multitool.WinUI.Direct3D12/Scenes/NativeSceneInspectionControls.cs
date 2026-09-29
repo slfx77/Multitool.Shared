@@ -1,7 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
-using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.WinUI.Localization;
@@ -9,31 +8,40 @@ using Slfx77.Multitool.WinUI.Localization;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Displays the existing native view's exact selection, bounded history and current geometric evidence.</summary>
-/// <remarks>The view remains the sole selection and source owner. This control borrows it and the window's
-/// localization; language changes never query geometry, navigate, sample animation or acquire a source.</remarks>
+/// <remarks>
+///     The view remains the sole selection and source owner. This control borrows it and the window's
+///     localization; language changes never query geometry, navigate, sample animation or acquire a source.
+/// </remarks>
 public sealed class NativeSceneInspectionControls : UserControl, IDisposable
 {
     private readonly Button _back = new() { MinWidth = 0 };
     private readonly Button _clear = new() { MinWidth = 0 };
-    private readonly Button _source = new() { MinWidth = 0, Visibility = Visibility.Collapsed };
-    private readonly TextBlock _identity = new() { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, IsTextSelectionEnabled = true };
-    private readonly TextBlock _provenance = new() { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, IsTextSelectionEnabled = true };
-    private readonly TextBlock _evidence = new() { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, IsTextSelectionEnabled = true };
     private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
-    private NativeSceneView? _view;
+
+    private readonly TextBlock _evidence = new()
+        { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, IsTextSelectionEnabled = true };
+
+    private readonly TextBlock _identity = new()
+        { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, IsTextSelectionEnabled = true };
+
+    private readonly TextBlock _provenance = new()
+        { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, IsTextSelectionEnabled = true };
+
+    private readonly Button _source = new() { MinWidth = 0, Visibility = Visibility.Collapsed };
+    private bool _disposed;
     private ModelDocument? _document;
-    private long _request;
-    private long _generation;
-    private bool _refreshing;
-    private bool _refreshPending;
+    private string? _failure;
     private bool _forceRefresh;
-    private CancellationToken _sourceCancellation;
-    private Action<NativeSceneInspectionSnapshot>? _navigateSource;
+    private long _generation;
     private NativeSceneInspectionSnapshot? _lastInspection;
     private LocalizationController? _localization;
+    private Action<NativeSceneInspectionSnapshot>? _navigateSource;
+    private bool _refreshing;
+    private bool _refreshPending;
+    private long _request;
+    private CancellationToken _sourceCancellation;
     private IStringCatalog _strings = SharedStrings.Create();
-    private string? _failure;
-    private bool _disposed;
+    private NativeSceneView? _view;
 
     /// <summary>Creates retained native commands and an AWE-style card without opening graphics or a source.</summary>
     public NativeSceneInspectionControls()
@@ -46,21 +54,34 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-        commands.Children.Add(_back); commands.Children.Add(_clear); commands.Children.Add(_source);
-        header.Children.Add(SummaryText); Grid.SetColumn(commands, 1); header.Children.Add(commands);
+        commands.Children.Add(_back);
+        commands.Children.Add(_clear);
+        commands.Children.Add(_source);
+        header.Children.Add(SummaryText);
+        Grid.SetColumn(commands, 1);
+        header.Children.Add(commands);
         var details = new StackPanel { Spacing = 4 };
-        details.Children.Add(_identity); details.Children.Add(_evidence);
-        details.Children.Add(_provenance); details.Children.Add(_error);
+        details.Children.Add(_identity);
+        details.Children.Add(_evidence);
+        details.Children.Add(_provenance);
+        details.Children.Add(_error);
         var content = new Grid { RowSpacing = 4 };
         content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        var scroll = new ScrollViewer { Content = details, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        var scroll = new ScrollViewer
+        {
+            Content = details, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
+        };
         Grid.SetRow(scroll, 1);
-        content.Children.Add(header); content.Children.Add(scroll);
+        content.Children.Add(header);
+        content.Children.Add(scroll);
         // Evidence must not resize the viewport that authorized it; long localized details remain scrollable.
-        Content = new Border { Style = (Style)Resources["MultitoolCardBorderStyle"], Height = 112,
-            Padding = new Thickness(8), Child = content };
+        Content = new Border
+        {
+            Style = (Style)Resources["MultitoolCardBorderStyle"], Height = 112,
+            Padding = new Thickness(8), Child = content
+        };
         AutomationProperties.SetAutomationId(SummaryText, "SceneInspection.Selection");
         AutomationProperties.SetAutomationId(_back, "SceneInspection.Back");
         AutomationProperties.SetAutomationId(_clear, "SceneInspection.Clear");
@@ -69,7 +90,9 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         AutomationProperties.SetAutomationId(_provenance, "SceneInspection.Source");
         AutomationProperties.SetAutomationId(_evidence, "SceneInspection.Evidence");
         AutomationProperties.SetAutomationId(_error, "SceneInspection.Error");
-        _back.Click += OnBack; _clear.Click += OnClear; _source.Click += OnOpenSource;
+        _back.Click += OnBack;
+        _clear.Click += OnClear;
+        _source.Click += OnOpenSource;
         Loaded += OnLoaded;
         RefreshCaptions();
         RefreshState(true);
@@ -80,6 +103,27 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
     {
         TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true, VerticalAlignment = VerticalAlignment.Center
     };
+
+    /// <summary>Detaches native and display observers before the presenter retires the borrowed view.</summary>
+    public void Dispose()
+    {
+        VerifyAccess();
+        if (_disposed) return;
+        _disposed = true;
+        try
+        {
+            ClearBindingCore();
+        }
+        finally
+        {
+            Loaded -= OnLoaded;
+            _back.Click -= OnBack;
+            _clear.Click -= OnClear;
+            _source.Click -= OnOpenSource;
+            if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
+            _localization = null;
+        }
+    }
 
     /// <summary>Observes the view's exact current request without changing its selection or playback.</summary>
     /// <param name="view">An already adopted native view with inspection configured by its owner.</param>
@@ -101,9 +145,13 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         var current = view.Snapshot;
         if (generation != _generation || !current.IsSourceCurrent || current.RequestIdentity != state.RequestIdentity ||
             !ReferenceEquals(current.Document, state.Document))
-            throw new OperationCanceledException("The inspection source changed while its controls were binding.", sourceCancellation);
-        _view = view; _document = state.Document; _request = state.RequestIdentity;
-        _sourceCancellation = sourceCancellation; _navigateSource = navigateSource;
+            throw new OperationCanceledException("The inspection source changed while its controls were binding.",
+                sourceCancellation);
+        _view = view;
+        _document = state.Document;
+        _request = state.RequestIdentity;
+        _sourceCancellation = sourceCancellation;
+        _navigateSource = navigateSource;
         view.StateChanged += OnViewChanged;
         RefreshState(true);
     }
@@ -121,8 +169,13 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
     {
         var generation = checked(++_generation);
         if (_view is not null) _view.StateChanged -= OnViewChanged;
-        _view = null; _document = null; _request = 0; _navigateSource = null;
-        _sourceCancellation = default; _lastInspection = null; _failure = null;
+        _view = null;
+        _document = null;
+        _request = 0;
+        _navigateSource = null;
+        _sourceCancellation = default;
+        _lastInspection = null;
+        _failure = null;
         RefreshState(true);
         return generation;
     }
@@ -148,7 +201,10 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         return state.IsSourceCurrent && state.RequestIdentity == _request && ReferenceEquals(state.Document, _document);
     }
 
-    /// <summary>Reads fresh controller evidence and updates controls only when selection, evidence or display language changes.</summary>
+    /// <summary>
+    ///     Reads fresh controller evidence and updates controls only when selection, evidence or display language
+    ///     changes.
+    /// </summary>
     /// <param name="force">Whether captions or a new binding require updating otherwise identical scalar state.</param>
     private void RefreshState(bool force = false)
     {
@@ -166,7 +222,10 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
                 PublishState(forced);
             }
         }
-        finally { _refreshing = false; }
+        finally
+        {
+            _refreshing = false;
+        }
     }
 
     /// <summary>Publishes one immutable observation; reentrant binding or language callbacks schedule a final refresh.</summary>
@@ -185,8 +244,8 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         var failure = _failure;
         var canNavigate = _navigateSource is not null;
         var selected = inspection?.SelectedTarget is not null && inspection.SelectedNodeIndex is { } node &&
-            document is not null && (uint)node < (uint)document.Nodes.Count &&
-            ReferenceEquals(inspection.Domain?.CatalogIdentity, document);
+                       document is not null && (uint)node < (uint)document.Nodes.Count &&
+                       ReferenceEquals(inspection.Domain?.CatalogIdentity, document);
         _back.IsEnabled = current && inspection?.HistoryCount > 0;
         _clear.IsEnabled = current && (selected || inspection?.HistoryCount > 0);
         _source.Visibility = canNavigate ? Visibility.Visible : Visibility.Collapsed;
@@ -202,7 +261,8 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
                 document.SourceIdentity ?? strings.GetString("SceneInspection.Unknown"));
             var evidence = inspection.CurrentResult;
             _evidence.Text = evidence is not null && evidence.Target.Equals(inspection.SelectedTarget)
-                ? strings.Format("SceneInspection.HitDetails", strings.GetString("SceneInspection.Kind." + evidence.Kind),
+                ? strings.Format("SceneInspection.HitDetails",
+                    strings.GetString("SceneInspection.Kind." + evidence.Kind),
                     evidence.PrimitiveIndex is { } primitive ? primitive : strings.GetString("SceneInspection.Unknown"),
                     evidence.TriangleIndex is { } triangle ? triangle : strings.GetString("SceneInspection.Unknown"),
                     evidence.Distance is { } distance ? distance : strings.GetString("SceneInspection.Unknown"))
@@ -211,8 +271,11 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         else
         {
             SummaryText.Text = strings.GetString("SceneInspection.Prompt");
-            _identity.Text = ""; _provenance.Text = ""; _evidence.Text = "";
+            _identity.Text = "";
+            _provenance.Text = "";
+            _evidence.Text = "";
         }
+
         _identity.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
         _provenance.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
         _evidence.Visibility = _evidence.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -228,41 +291,69 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
     private void RunCommand(Action<NativeSceneView> command)
     {
         if (_disposed) return;
-        if (!IsCurrent()) { ClearBindingCore(); return; }
+        if (!IsCurrent())
+        {
+            ClearBindingCore();
+            return;
+        }
+
         var view = _view!;
         var generation = _generation;
-        try { _failure = null; command(view); }
+        try
+        {
+            _failure = null;
+            command(view);
+        }
         catch (Exception exception)
         {
             if (_disposed || !ReferenceEquals(view, _view) || generation != _generation) return;
             _failure = exception.Message;
         }
+
         if (!_disposed && ReferenceEquals(view, _view) && generation == _generation) RefreshState(true);
     }
 
     /// <summary>Restores the previous exact target and immediately refreshes history availability without a new pick.</summary>
-    /// <param name="sender">The retained Back button.</param><param name="args">The native invocation.</param>
-    private void OnBack(object sender, RoutedEventArgs args) => RunCommand(static view => view.BackInspection());
+    /// <param name="sender">The retained Back button.</param>
+    /// <param name="args">The native invocation.</param>
+    private void OnBack(object sender, RoutedEventArgs args)
+    {
+        RunCommand(static view => view.BackInspection());
+    }
 
     /// <summary>Clears the controller's current selection and history without changing camera or playback.</summary>
-    /// <param name="sender">The retained Clear button.</param><param name="args">The native invocation.</param>
-    private void OnClear(object sender, RoutedEventArgs args) => RunCommand(static view => view.ClearInspection());
+    /// <param name="sender">The retained Clear button.</param>
+    /// <param name="args">The native invocation.</param>
+    private void OnClear(object sender, RoutedEventArgs args)
+    {
+        RunCommand(static view => view.ClearInspection());
+    }
 
     /// <summary>Invokes only an explicit producer callback with a freshly revalidated source-domain selection.</summary>
-    /// <param name="sender">The optional source navigation button.</param><param name="args">The native invocation.</param>
-    private void OnOpenSource(object sender, RoutedEventArgs args) => RunCommand(view =>
+    /// <param name="sender">The optional source navigation button.</param>
+    /// <param name="args">The native invocation.</param>
+    private void OnOpenSource(object sender, RoutedEventArgs args)
     {
-        var inspection = view.Inspection;
-        if (inspection.SelectedTarget is not null && ReferenceEquals(inspection.Domain?.CatalogIdentity, _document))
-            _navigateSource?.Invoke(inspection);
-    });
+        RunCommand(view =>
+        {
+            var inspection = view.Inspection;
+            if (inspection.SelectedTarget is not null && ReferenceEquals(inspection.Domain?.CatalogIdentity, _document))
+                _navigateSource?.Invoke(inspection);
+        });
+    }
 
     /// <summary>Refreshes the same source after selection, Back, camera, sample or retirement changes.</summary>
-    /// <param name="sender">The observed view.</param><param name="args">Its dispatcher notification.</param>
+    /// <param name="sender">The observed view.</param>
+    /// <param name="args">Its dispatcher notification.</param>
     private void OnViewChanged(object? sender, EventArgs args)
     {
         if (_disposed || !ReferenceEquals(sender, _view)) return;
-        if (!IsCurrent()) { ClearBindingCore(); return; }
+        if (!IsCurrent())
+        {
+            ClearBindingCore();
+            return;
+        }
+
         RefreshState();
     }
 
@@ -281,44 +372,37 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
     }
 
     /// <summary>Reformats retained source values using the new display language without changing selection or playback.</summary>
-    /// <param name="sender">The borrowed window language.</param><param name="args">The display-only notification.</param>
+    /// <param name="sender">The borrowed window language.</param>
+    /// <param name="args">The display-only notification.</param>
     private void OnLanguageChanged(object? sender, EventArgs args)
     {
         if (_disposed) return;
-        _strings = SharedStrings.Create(_localization?.Language.Culture, _localization?.Language.IsPseudoLocalized ?? false);
-        RefreshCaptions(); RefreshState(true);
+        _strings = SharedStrings.Create(_localization?.Language.Culture,
+            _localization?.Language.IsPseudoLocalized ?? false);
+        RefreshCaptions();
+        RefreshState(true);
     }
 
     /// <summary>Uses an inherited localization context when the containing pane supplies one.</summary>
-    /// <param name="sender">This retained control.</param><param name="args">The native mounting event.</param>
+    /// <param name="sender">This retained control.</param>
+    /// <param name="args">The native mounting event.</param>
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
-        if (!_disposed && Slfx77.Multitool.WinUI.Localization.Localization.GetContext(this) is { } context)
+        if (!_disposed && Localization.Localization.GetContext(this) is { } context)
             SetLocalization(context);
     }
 
-    /// <summary>Detaches native and display observers before the presenter retires the borrowed view.</summary>
-    public void Dispose()
+    /// <summary>Requires a live control on its owning native dispatcher.</summary>
+    private void VerifyAlive()
     {
         VerifyAccess();
-        if (_disposed) return;
-        _disposed = true;
-        try { ClearBindingCore(); }
-        finally
-        {
-            Loaded -= OnLoaded;
-            _back.Click -= OnBack; _clear.Click -= OnClear; _source.Click -= OnOpenSource;
-            if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
-            _localization = null;
-        }
+        ObjectDisposedException.ThrowIf(_disposed, this);
     }
-
-    /// <summary>Requires a live control on its owning native dispatcher.</summary>
-    private void VerifyAlive() { VerifyAccess(); ObjectDisposedException.ThrowIf(_disposed, this); }
 
     /// <summary>Rejects native control access from a foreign thread.</summary>
     private void VerifyAccess()
     {
-        if (!DispatcherQueue.HasThreadAccess) throw new InvalidOperationException("Scene inspection controls require their owning UI thread.");
+        if (!DispatcherQueue.HasThreadAccess)
+            throw new InvalidOperationException("Scene inspection controls require their owning UI thread.");
     }
 }

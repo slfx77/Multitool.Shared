@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: 0BSD
 // Owned AWE adaptation; see Browsing/NOTICE.md in Core for source provenance.
-using Xunit;
+
 using Slfx77.Multitool.Core.Browsing;
+using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
@@ -26,7 +27,8 @@ public sealed class BrowserSourceLoadTests
         var current = owner.EnsureAsync(currentSnapshot, _ => newWork.Task);
         try
         {
-            var stale = owner.EnsureAsync(oldSnapshot, _ => throw new InvalidOperationException("Retired source loaded."));
+            var stale = owner.EnsureAsync(oldSnapshot,
+                _ => throw new InvalidOperationException("Retired source loaded."));
             var canceled = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => stale);
             Assert.Equal(oldSnapshot.CancellationToken, canceled.CancellationToken);
             Assert.True(stale.IsCanceled);
@@ -34,7 +36,12 @@ public sealed class BrowserSourceLoadTests
                 _ => throw new InvalidOperationException("Current catalog loaded twice.")));
             Assert.False(current.IsCompleted);
         }
-        finally { oldWork.TrySetResult(); newWork.TrySetResult(); }
+        finally
+        {
+            oldWork.TrySetResult();
+            newWork.TrySetResult();
+        }
+
         await current.WaitAsync(Timeout, TestContext.Current.CancellationToken);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => old);
     }
@@ -59,7 +66,8 @@ public sealed class BrowserSourceLoadTests
             await publish.Task;
             applied = true;
         });
-        var explicitOpen = owner.EnsureAsync(snapshot, _ => throw new InvalidOperationException("Duplicate explicit load."));
+        var explicitOpen =
+            owner.EnsureAsync(snapshot, _ => throw new InvalidOperationException("Duplicate explicit load."));
         try
         {
             Assert.Same(first, reentered);
@@ -68,10 +76,15 @@ public sealed class BrowserSourceLoadTests
             Assert.False(applied);
             Assert.Equal(1, calls);
         }
-        finally { publish.TrySetResult(); }
+        finally
+        {
+            publish.TrySetResult();
+        }
+
         await first.WaitAsync(Timeout, TestContext.Current.CancellationToken);
         Assert.True(applied);
-        Assert.Same(first, owner.EnsureAsync(snapshot, _ => throw new InvalidOperationException("Successful generation reloaded.")));
+        Assert.Same(first,
+            owner.EnsureAsync(snapshot, _ => throw new InvalidOperationException("Successful generation reloaded.")));
         await session.DisposeAsync();
         Assert.Equal(1, source.DisposalCalls);
     }
@@ -87,8 +100,16 @@ public sealed class BrowserSourceLoadTests
         Assert.Equal(firstSession.Current!.Generation, secondSession.Current!.Generation);
         var owner = new BrowserSourceLoad();
         var calls = 0;
-        var first = owner.EnsureAsync(firstSession.Current, _ => { calls++; return Task.CompletedTask; });
-        var second = owner.EnsureAsync(secondSession.Current, _ => { calls++; return Task.CompletedTask; });
+        var first = owner.EnsureAsync(firstSession.Current, _ =>
+        {
+            calls++;
+            return Task.CompletedTask;
+        });
+        var second = owner.EnsureAsync(secondSession.Current, _ =>
+        {
+            calls++;
+            return Task.CompletedTask;
+        });
         await Task.WhenAll(first, second);
         Assert.NotSame(first, second);
         Assert.Equal(2, calls);
@@ -99,7 +120,7 @@ public sealed class BrowserSourceLoadTests
     public async Task JoinedCompletionIncludesDelayedLeaseCleanup()
     {
         await using var session = new BrowserSession();
-        var source = new BrowserSourceLoadTestSource(delayDisposal: true);
+        var source = new BrowserSourceLoadTestSource(true);
         await session.ReplaceAsync(source, TestContext.Current.CancellationToken);
         var snapshot = session.Current!;
         var finishLoad = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -118,7 +139,12 @@ public sealed class BrowserSourceLoadTests
             Assert.False(joined.IsCompleted);
             Assert.Equal(1, source.DisposalCalls);
         }
-        finally { finishLoad.TrySetResult(); source.ReleaseDisposal(); }
+        finally
+        {
+            finishLoad.TrySetResult();
+            source.ReleaseDisposal();
+        }
+
         var canceled = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first);
         Assert.Equal(snapshot.CancellationToken, canceled.CancellationToken);
         Assert.True(first.IsCanceled);
@@ -159,10 +185,16 @@ public sealed class BrowserSourceLoadTests
         {
             oldWork.SetException(failure);
             Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => old));
-            Assert.Same(current, owner.EnsureAsync(replacement, _ => throw new InvalidOperationException("Replacement restarted.")));
+            Assert.Same(current,
+                owner.EnsureAsync(replacement, _ => throw new InvalidOperationException("Replacement restarted.")));
             Assert.False(current.IsCompleted);
         }
-        finally { oldWork.TrySetResult(); newWork.TrySetResult(); }
+        finally
+        {
+            oldWork.TrySetResult();
+            newWork.TrySetResult();
+        }
+
         await current;
         Assert.Same(current, owner.EnsureAsync(replacement, _ => throw failure));
     }
@@ -181,7 +213,8 @@ public sealed class BrowserSourceLoadTests
         var failure = new OperationCanceledException(unrelated.Token);
         var work = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var task = owner.EnsureAsync(session.Current!, _ => work.Task);
-        if (replaceSource) await session.ReplaceAsync(new BrowserSourceLoadTestSource(), TestContext.Current.CancellationToken);
+        if (replaceSource)
+            await session.ReplaceAsync(new BrowserSourceLoadTestSource(), TestContext.Current.CancellationToken);
         work.SetException(failure);
         Assert.Same(failure, await Assert.ThrowsAsync<OperationCanceledException>(() => task));
         Assert.True(task.IsFaulted);
@@ -193,7 +226,7 @@ public sealed class BrowserSourceLoadTests
     public async Task CleanupFailureDoesNotReplaceLoadFailure()
     {
         await using var session = new BrowserSession();
-        var source = new BrowserSourceLoadTestSource(delayDisposal: true);
+        var source = new BrowserSourceLoadTestSource(true);
         await session.ReplaceAsync(source, TestContext.Current.CancellationToken);
         var owner = new BrowserSourceLoad();
         var work = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -202,8 +235,15 @@ public sealed class BrowserSourceLoadTests
         var primary = new IOException("Catalog failed.");
         var cleanup = new IOException("Source disposal failed.");
         work.SetException(primary);
-        try { await source.DisposalEntered.Task.WaitAsync(Timeout, TestContext.Current.CancellationToken); }
-        finally { source.FailDisposal(cleanup); }
+        try
+        {
+            await source.DisposalEntered.Task.WaitAsync(Timeout, TestContext.Current.CancellationToken);
+        }
+        finally
+        {
+            source.FailDisposal(cleanup);
+        }
+
         var failure = await Assert.ThrowsAsync<AggregateException>(() => task);
         Assert.Equal(new Exception[] { primary, cleanup }, failure.InnerExceptions);
         Assert.Equal(1, source.DisposalCalls);

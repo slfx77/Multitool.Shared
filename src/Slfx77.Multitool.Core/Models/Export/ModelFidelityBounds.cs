@@ -16,7 +16,7 @@ public sealed record ModelFidelityBounds
         if (domain.Length > 1024 || unit.Length > 128)
             throw new ArgumentException("The fidelity domain or unit exceeds its text limit.", nameof(domain));
         if (!double.IsFinite(maximumError) || maximumError < 0 ||
-            observedError is { } observed && (!double.IsFinite(observed) || observed < 0))
+            (observedError is { } observed && (!double.IsFinite(observed) || observed < 0)))
             throw new ArgumentException("Fidelity bounds must be finite and nonnegative.", nameof(maximumError));
         Domain = domain;
         Unit = unit;
@@ -26,12 +26,16 @@ public sealed record ModelFidelityBounds
 
     /// <summary>The precise quantity for which the bound holds.</summary>
     public string Domain { get; }
+
     /// <summary>The unit used by both numbers.</summary>
     public string Unit { get; }
+
     /// <summary>The accepted maximum error.</summary>
     public double MaximumError { get; }
+
     /// <summary>The established error, or null when still unknown.</summary>
     public double? ObservedError { get; }
+
     /// <summary>True only when an actual bound has been established and meets the accepted budget.</summary>
     public bool IsWithinLimit => ObservedError is { } value && value <= MaximumError;
 }

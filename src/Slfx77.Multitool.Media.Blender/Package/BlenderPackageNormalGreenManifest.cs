@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>The reader-declared normal-map green convention and its evidence; the pixels are never changed.</summary>

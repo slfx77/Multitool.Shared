@@ -7,7 +7,10 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks exact unit/basis metadata, explicit unknown states and rejection of unusable coordinate declarations.</summary>
 public sealed class SceneSourceCoordinatesTests
 {
-    /// <summary>The factor-one fallback never becomes verified meters merely because its numeric value matches authored meters.</summary>
+    /// <summary>
+    ///     The factor-one fallback never becomes verified meters merely because its numeric value matches authored
+    ///     meters.
+    /// </summary>
     [Fact]
     public void UnknownScaleRemainsDistinctFromAuthoredMeters()
     {
@@ -32,10 +35,15 @@ public sealed class SceneSourceCoordinatesTests
     [InlineData(double.NaN)]
     [InlineData(double.PositiveInfinity)]
     [InlineData(double.NegativeInfinity)]
-    public void InvalidScaleIsRejected(double factor) =>
+    public void InvalidScaleIsRejected(double factor)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneUnits(factor));
+    }
 
-    /// <summary>Arbitrary nonorthogonal source directions and the authored third vector survive without normalization or inference.</summary>
+    /// <summary>
+    ///     Arbitrary nonorthogonal source directions and the authored third vector survive without normalization or
+    ///     inference.
+    /// </summary>
     [Fact]
     public void GeneralSourceBasisPreservesExactDirectionsAndEvidence()
     {
@@ -70,7 +78,8 @@ public sealed class SceneSourceCoordinatesTests
         Assert.False(SceneSourceBasis.Unknown.NormalizedByReader);
         foreach (var magnitude in new[] { float.Epsilon, float.MaxValue })
         {
-            var basis = new SceneSourceBasis(new(magnitude, 0, 0), new(0, magnitude, 0), right: new(0, 0, magnitude));
+            var basis = new SceneSourceBasis(new Vector3(magnitude, 0, 0), new Vector3(0, magnitude, 0),
+                right: new Vector3(0, 0, magnitude));
             Assert.Equal(magnitude, basis.Up!.Value.X);
             Assert.Equal(magnitude, basis.Forward!.Value.Y);
             Assert.Equal(magnitude, basis.Right!.Value.Z);
@@ -85,12 +94,16 @@ public sealed class SceneSourceCoordinatesTests
         Assert.Throws<ArgumentException>(() => new SceneSourceBasis(null, Vector3.UnitZ));
         Assert.Throws<ArgumentException>(() => new SceneSourceBasis(null, null, right: Vector3.UnitX));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneSourceBasis(Vector3.Zero, Vector3.UnitY));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneSourceBasis(new(float.NaN, 1, 0), Vector3.UnitY));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneSourceBasis(Vector3.UnitZ, new(float.PositiveInfinity, 0, 0)));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneSourceBasis(new Vector3(float.NaN, 1, 0), Vector3.UnitY));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneSourceBasis(Vector3.UnitZ, new Vector3(float.PositiveInfinity, 0, 0)));
         Assert.Throws<ArgumentException>(() => new SceneSourceBasis(Vector3.UnitY, Vector3.UnitY * -2));
-        Assert.Throws<ArgumentException>(() => new SceneSourceBasis(Vector3.UnitZ, Vector3.UnitY, right: Vector3.UnitY + Vector3.UnitZ));
+        Assert.Throws<ArgumentException>(() =>
+            new SceneSourceBasis(Vector3.UnitZ, Vector3.UnitY, right: Vector3.UnitY + Vector3.UnitZ));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneUnits(1, (SceneValueProvenance)99));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneSourceBasis(null, null, (SceneHandedness)99));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneSourceBasis(null, null, provenance: (SceneValueProvenance)99));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneSourceBasis(null, null, provenance: (SceneValueProvenance)99));
     }
 }

@@ -1,18 +1,23 @@
 namespace Slfx77.Multitool.Core.Media;
 
-/// <summary>Retains ordered media prerequisites such as an immutable prepared file followed by its existing source snapshot lease.</summary>
-/// <remarks>The root and acquired leases share the same prerequisites without copying bytes or creating a BrowserSession.
-/// Releasing the root prevents new leases. The final reference drains prerequisites in order; a failed release
-/// retains that prerequisite and all later owners for an explicit retry by the reference responsible for retirement.</remarks>
+/// <summary>
+///     Retains ordered media prerequisites such as an immutable prepared file followed by its existing source
+///     snapshot lease.
+/// </summary>
+/// <remarks>
+///     The root and acquired leases share the same prerequisites without copying bytes or creating a BrowserSession.
+///     Releasing the root prevents new leases. The final reference drains prerequisites in order; a failed release
+///     retains that prerequisite and all later owners for an explicit retry by the reference responsible for retirement.
+/// </remarks>
 public sealed class MediaInputOwner : IAsyncDisposable
 {
     private readonly Lock _gate = new();
     private readonly IAsyncDisposable[] _owners;
-    private int _next;
     private int _leaseCount;
+    private int _next;
+    private Task? _retirement;
     private bool _rootReleased;
     private bool _rootRetiresInput;
-    private Task? _retirement;
 
     /// <summary>Takes ownership after copying and validating the complete dependency order.</summary>
     /// <param name="owners">Resources released from first to last; an empty array represents a documented borrowed input.</param>
@@ -23,10 +28,38 @@ public sealed class MediaInputOwner : IAsyncDisposable
         _owners = [.. owners];
     }
 
+    /// <summary>
+    ///     Relinquishes the root reference and closes admission; without outstanding leases it owns ordered retirement
+    ///     and retries.
+    /// </summary>
+    /// <returns>
+    ///     Immediate completion when another lease retains the input, otherwise completion of this root's retirement
+    ///     attempt.
+    /// </returns>
+    /// <remarks>
+    ///     When leases remain, this method does not wait for them and repeated root disposal cannot retire their
+    ///     prerequisites. The final lease is then responsible for awaiting and retrying actual input retirement.
+    /// </remarks>
+    public ValueTask DisposeAsync()
+    {
+        lock (_gate)
+        {
+            if (!_rootReleased)
+            {
+                _rootReleased = true;
+                _rootRetiresInput = _leaseCount == 0;
+            }
+
+            return _rootRetiresInput ? RetireAsync() : ValueTask.CompletedTask;
+        }
+    }
+
     /// <summary>Retains the exact prepared file and source prerequisites while another decoder or native source is retiring.</summary>
     /// <returns>A new independently disposable reference to these same immutable input prerequisites.</returns>
-    /// <remarks>Acquire before handing the root to an operation that may dispose it. This does not validate or open
-    /// a path, resolve a different asset occurrence, or create a replacement source snapshot.</remarks>
+    /// <remarks>
+    ///     Acquire before handing the root to an operation that may dispose it. This does not validate or open
+    ///     a path, resolve a different asset occurrence, or create a replacement source snapshot.
+    /// </remarks>
     /// <exception cref="ObjectDisposedException">Root disposal has begun, even if existing leases still retain the input.</exception>
     /// <exception cref="OverflowException">The number of live leases cannot be represented.</exception>
     public MediaInputLease AcquireLease()
@@ -37,23 +70,6 @@ public sealed class MediaInputOwner : IAsyncDisposable
             var lease = new MediaInputLease(this);
             _leaseCount = checked(_leaseCount + 1);
             return lease;
-        }
-    }
-
-    /// <summary>Relinquishes the root reference and closes admission; without outstanding leases it owns ordered retirement and retries.</summary>
-    /// <returns>Immediate completion when another lease retains the input, otherwise completion of this root's retirement attempt.</returns>
-    /// <remarks>When leases remain, this method does not wait for them and repeated root disposal cannot retire their
-    /// prerequisites. The final lease is then responsible for awaiting and retrying actual input retirement.</remarks>
-    public ValueTask DisposeAsync()
-    {
-        lock (_gate)
-        {
-            if (!_rootReleased)
-            {
-                _rootReleased = true;
-                _rootRetiresInput = _leaseCount == 0;
-            }
-            return _rootRetiresInput ? RetireAsync() : ValueTask.CompletedTask;
         }
     }
 
@@ -70,6 +86,7 @@ public sealed class MediaInputOwner : IAsyncDisposable
                 _leaseCount--;
                 lease.RetiresInput = _rootReleased && _leaseCount == 0;
             }
+
             return lease.RetiresInput ? RetireAsync() : ValueTask.CompletedTask;
         }
     }

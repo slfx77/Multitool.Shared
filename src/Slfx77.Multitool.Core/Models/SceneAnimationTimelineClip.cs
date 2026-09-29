@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>One source clip's explicit sampling interval and weight on a shared presentation timeline.</summary>
@@ -28,10 +29,13 @@ public sealed class SceneAnimationTimelineClip
 
     /// <summary>Gets the original clip index in the timeline's exact document.</summary>
     public int ClipIndex { get; }
+
     /// <summary>Gets the explicit interval end; null samples absolute time and zero holds the start sample.</summary>
     public float? IntervalEndSeconds { get; }
+
     /// <summary>Gets whether this clip independently repeats its interval.</summary>
     public bool Loop { get; }
+
     /// <summary>Gets the nonadditive weight passed unchanged to the shared pose evaluator.</summary>
     public float Weight { get; }
 }

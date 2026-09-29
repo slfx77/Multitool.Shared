@@ -18,9 +18,11 @@ public sealed class VideoPresentationFitTests
     [InlineData(700.0, 500.0, 1.5, 3)]
     [InlineData(700.0, 500.0, 2.0, 4)]
     [InlineData(300.0, 300.0, 1.5, 1)]
-    public void IntegerScaleUsesDevicePixelsNotDips(double viewportWidth, double viewportHeight, double rasterizationScale, int expected)
+    public void IntegerScaleUsesDevicePixelsNotDips(double viewportWidth, double viewportHeight,
+        double rasterizationScale, int expected)
     {
-        Assert.Equal(expected, VideoPresentationFit.ComputeIntegerScale(320, 200, viewportWidth, viewportHeight, rasterizationScale));
+        Assert.Equal(expected,
+            VideoPresentationFit.ComputeIntegerScale(320, 200, viewportWidth, viewportHeight, rasterizationScale));
     }
 
     /// <summary>A canvas that overflows the viewport on either axis at one-to-one fits at no whole scale.</summary>
@@ -61,7 +63,10 @@ public sealed class VideoPresentationFitTests
         Assert.Equal(1, VideoPresentationFit.ClampToBudget(320, 200, 1, 1));
     }
 
-    /// <summary>One sample reserves the stored frame plus its scaled copy, which at scale one is the bridge's historical double frame.</summary>
+    /// <summary>
+    ///     One sample reserves the stored frame plus its scaled copy, which at scale one is the bridge's historical
+    ///     double frame.
+    /// </summary>
     [Fact]
     public void SampleBytesIsStoredPlusScaledCopy()
     {
@@ -69,7 +74,10 @@ public sealed class VideoPresentationFitTests
         Assert.Equal(2_560_000L, VideoPresentationFit.SampleBytes(320, 200, 3));
     }
 
-    /// <summary>The presenter box is the scaled pixel size converted back to DIPs, so each stored pixel covers scale device pixels.</summary>
+    /// <summary>
+    ///     The presenter box is the scaled pixel size converted back to DIPs, so each stored pixel covers scale device
+    ///     pixels.
+    /// </summary>
     [Fact]
     public void PresenterSizeDipsIsScaledPixelsOverRasterizationScale()
     {
@@ -86,11 +94,16 @@ public sealed class VideoPresentationFitTests
     [Fact]
     public void RejectsInvalidCanvasOrRasterizationScale()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => VideoPresentationFit.ComputeIntegerScale(0, 200, 700, 500, 1.0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => VideoPresentationFit.ComputeIntegerScale(320, 200, 700, 500, 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => VideoPresentationFit.ComputeIntegerScale(320, 200, 700, 500, double.NaN));
-        Assert.Throws<ArgumentOutOfRangeException>(() => VideoPresentationFit.PresenterSizeDips(320, 200, 1, double.PositiveInfinity));
-        Assert.Throws<ArgumentOutOfRangeException>(() => VideoPresentationFit.ClampToBudget(320, 200, 0, FourMebibytes));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            VideoPresentationFit.ComputeIntegerScale(0, 200, 700, 500, 1.0));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            VideoPresentationFit.ComputeIntegerScale(320, 200, 700, 500, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            VideoPresentationFit.ComputeIntegerScale(320, 200, 700, 500, double.NaN));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            VideoPresentationFit.PresenterSizeDips(320, 200, 1, double.PositiveInfinity));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            VideoPresentationFit.ClampToBudget(320, 200, 0, FourMebibytes));
         Assert.Throws<ArgumentOutOfRangeException>(() => VideoPresentationFit.SampleBytes(320, 0, 1));
     }
 }

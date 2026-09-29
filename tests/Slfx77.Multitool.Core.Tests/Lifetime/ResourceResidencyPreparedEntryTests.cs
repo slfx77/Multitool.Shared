@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Lifetime;
 using Xunit;
 
@@ -75,8 +76,10 @@ public sealed class ResourceResidencyPreparedEntryTests
         Assert.Throws<InvalidOperationException>(replacement.PublishPrepared);
         Assert.Throws<InvalidOperationException>(() => replacement.AcquirePreparedPin());
         Assert.Throws<InvalidOperationException>(() => replacement.OnSubmissionOutcome(SubmissionOutcome.Submitted));
-        Assert.Throws<InvalidOperationException>(() => replacement.OnSubmissionOutcome(SubmissionOutcome.DefinitelyAbandoned));
-        Assert.Throws<InvalidOperationException>(() => replacement.OnSubmissionOutcome(SubmissionOutcome.SubmissionUncertain));
+        Assert.Throws<InvalidOperationException>(() =>
+            replacement.OnSubmissionOutcome(SubmissionOutcome.DefinitelyAbandoned));
+        Assert.Throws<InvalidOperationException>(() =>
+            replacement.OnSubmissionOutcome(SubmissionOutcome.SubmissionUncertain));
         Assert.Equal(0, newResource.Attempts);
         Assert.Equal(0, oldResource.Attempts);
         Assert.Throws<InvalidOperationException>(old.ReleaseAfterRetirement);
@@ -229,6 +232,7 @@ public sealed class ResourceResidencyPreparedEntryTests
             rejectComparisons = false;
             pin?.Dispose();
         }
+
         Assert.Equal(0, oldResource.Attempts);
         Assert.Equal(0, resource.Attempts);
         Assert.Equal(30, cache.ResidentBytes);

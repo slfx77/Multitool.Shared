@@ -5,11 +5,11 @@ namespace Slfx77.Multitool.Media.Processes;
 /// <summary>Owns the optional execution deadline, memory observer and Windows process job for one runner call.</summary>
 internal sealed class MediaProcessExecution : IAsyncDisposable
 {
-    private readonly MediaProcessExecutionLimits _limits;
     private readonly CancellationTokenSource _deadline;
     private readonly CancellationTokenSource _execution;
-    private readonly CancellationTokenSource _monitorCancellation;
     private readonly TaskCompletionSource _failure = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly MediaProcessExecutionLimits _limits;
+    private readonly CancellationTokenSource _monitorCancellation;
     private readonly ProcessMemoryWatchdog _watchdog = new();
     private WindowsJobObject? _job;
     private Task? _monitor;
@@ -26,7 +26,8 @@ internal sealed class MediaProcessExecution : IAsyncDisposable
         var available = SystemAvailableMemory.GetAvailablePhysicalMemoryBytes();
         cancellationToken.ThrowIfCancellationRequested();
         if (available < limits.RequiredAvailablePhysicalMemoryBytes)
-            throw new ProcessMemoryLimitException($"{diagnosticName} process was not started: available physical memory " +
+            throw new ProcessMemoryLimitException(
+                $"{diagnosticName} process was not started: available physical memory " +
                 $"{available} bytes is below the required {limits.RequiredAvailablePhysicalMemoryBytes} bytes.");
         _limits = limits;
         _deadline = new CancellationTokenSource(limits.Deadline);
@@ -42,6 +43,15 @@ internal sealed class MediaProcessExecution : IAsyncDisposable
 
     /// <summary>A signal that faults only when observation fails; successful parent exit leaves it pending.</summary>
     public Task Failure => _failure.Task;
+
+    /// <summary>Retires any remaining job and observation ownership, then releases cancellation registrations.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        await StopAsync().ConfigureAwait(false);
+        _monitorCancellation.Dispose();
+        _execution.Dispose();
+        _deadline.Dispose();
+    }
 
     /// <summary>Immediately assigns the launched Windows process and starts independent memory observation.</summary>
     /// <param name="process">The exact process just started by the runner.</param>
@@ -73,15 +83,6 @@ internal sealed class MediaProcessExecution : IAsyncDisposable
         _ = _failure.Task.Exception;
     }
 
-    /// <summary>Retires any remaining job and observation ownership, then releases cancellation registrations.</summary>
-    public async ValueTask DisposeAsync()
-    {
-        await StopAsync().ConfigureAwait(false);
-        _monitorCancellation.Dispose();
-        _execution.Dispose();
-        _deadline.Dispose();
-    }
-
     /// <summary>Routes observation failures to a separate task so quiet output and held pipes cannot mask them.</summary>
     /// <param name="process">The exact process whose lifetime is owned by the runner.</param>
     private async Task ObserveAsync(Process process)
@@ -96,6 +97,9 @@ internal sealed class MediaProcessExecution : IAsyncDisposable
         {
             // Caller cancellation, deadlines and normal cleanup are observed separately by the runner.
         }
-        catch (Exception error) { _failure.TrySetException(error); }
+        catch (Exception error)
+        {
+            _failure.TrySetException(error);
+        }
     }
 }

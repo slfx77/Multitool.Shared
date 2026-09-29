@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
@@ -13,6 +14,12 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 public sealed class ModelGltfPaletteTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("mt-glb-palette-").FullName;
+
+    /// <summary>Releases only the private temporary output directory owned by this test instance.</summary>
+    public void Dispose()
+    {
+        Directory.Delete(_directory, true);
+    }
 
     /// <summary>Separate source palettes retain distinct loss identities even when their labels and colors agree.</summary>
     [Fact]
@@ -34,7 +41,8 @@ public sealed class ModelGltfPaletteTests : IDisposable
         });
         var output = Path.Combine(_directory, "palettes.glb");
 
-        var result = await writer.WriteAsync(new(plan, output), TestContext.Current.CancellationToken);
+        var result =
+            await writer.WriteAsync(new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
         var graph = ModelRoot.Load(output);
@@ -49,15 +57,13 @@ public sealed class ModelGltfPaletteTests : IDisposable
             Assert.Equal(index, rows[index]!["target"]!["index"]!.GetValue<int>());
             Assert.Equal("Dropped", rows[index]!["outcome"]!.GetValue<string>());
         }
+
         Assert.DoesNotContain("palette-source-only-marker", json);
         Assert.Equal(planned, result.Fidelity.Rows.Where(row => row.FeatureId == "source/palette"));
         Assert.Equal(2, source.Palettes.Count);
         Assert.Equal(3, source.Palettes[0].OriginalByteLength);
         Assert.Equal(new SceneElementRef(SceneElementKind.Palette, 1), source.NativeStates[0].Target);
     }
-
-    /// <summary>Releases only the private temporary output directory owned by this test instance.</summary>
-    public void Dispose() => Directory.Delete(_directory, recursive: true);
 
     /// <summary>Builds a unit-scaled triangle and two independent source palettes with native provenance.</summary>
     private static ModelDocument Source()
@@ -70,12 +76,16 @@ public sealed class ModelGltfPaletteTests : IDisposable
         ];
         byte[] original = [1, 2, 3];
         var palette = new ScenePalette("same", ScenePaletteEncoding.Rgb8, "fixture", original,
-            [new(1, 2, 3, 255)], new("fixture.identity", SceneValueProvenance.Authored, "palette-source-only-marker"));
-        return new("palette fixture", "fixture", [new("scene", [0])],
-            [new("triangle", Matrix4x4.Identity, meshIndex: 0)],
-            [new("mesh", [new("triangle", vertices, [0, 1, 2])])],
-            units: new(.01, SceneValueProvenance.Authored),
-            nativeStates: [new(new(SceneElementKind.Palette, 1), "fixture.palette", 1,
-                "{\"source\":\"palette-source-only-marker\"}")], palettes: [palette, palette]);
+            [new ScenePaletteEntry(1, 2, 3, 255)],
+            new ScenePaletteRule("fixture.identity", SceneValueProvenance.Authored, "palette-source-only-marker"));
+        return new ModelDocument("palette fixture", "fixture", [new SceneDefinition("scene", [0])],
+            [new SceneNode("triangle", Matrix4x4.Identity, meshIndex: 0)],
+            [new SceneMesh("mesh", [new ScenePrimitive("triangle", vertices, [0, 1, 2])])],
+            units: new SceneUnits(.01, SceneValueProvenance.Authored),
+            nativeStates:
+            [
+                new SceneNativeState(new SceneElementRef(SceneElementKind.Palette, 1), "fixture.palette", 1,
+                    "{\"source\":\"palette-source-only-marker\"}")
+            ], palettes: [palette, palette]);
     }
 }

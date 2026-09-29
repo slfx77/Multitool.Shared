@@ -3,9 +3,11 @@ using System.Numerics;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Conservative six-plane clipping for the renderer's row-vector Direct3D clip coordinates.</summary>
-/// <remarks>Like Bethesda's frustum, this tests inward half-spaces against an AABB's positive vertex.
-/// It uses the actual world-to-clip matrix without normalized-plane loss or game-specific margins.
-/// It can retain boxes outside near a corner; it never claims exact frustum intersection.</remarks>
+/// <remarks>
+///     Like Bethesda's frustum, this tests inward half-spaces against an AABB's positive vertex.
+///     It uses the actual world-to-clip matrix without normalized-plane loss or game-specific margins.
+///     It can retain boxes outside near a corner; it never claims exact frustum intersection.
+/// </remarks>
 internal readonly struct SceneClipVolume
 {
     private readonly SceneClipPlane _left, _right, _bottom, _top, _near, _far;
@@ -35,12 +37,15 @@ internal readonly struct SceneClipVolume
         if (!Finite(minimum) || !Finite(maximum) || minimum.X > maximum.X ||
             minimum.Y > maximum.Y || minimum.Z > maximum.Z) return true;
         return _left.MayIntersect(minimum, maximum) && _right.MayIntersect(minimum, maximum) &&
-            _bottom.MayIntersect(minimum, maximum) && _top.MayIntersect(minimum, maximum) &&
-            _near.MayIntersect(minimum, maximum) && _far.MayIntersect(minimum, maximum);
+               _bottom.MayIntersect(minimum, maximum) && _top.MayIntersect(minimum, maximum) &&
+               _near.MayIntersect(minimum, maximum) && _far.MayIntersect(minimum, maximum);
     }
 
     /// <summary>Checks whether all components can represent a finite shader position.</summary>
-    /// <param name="value">Endpoint to inspect.</param><returns>True for three finite coordinates.</returns>
-    private static bool Finite(Vector3 value) =>
-        float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
+    /// <param name="value">Endpoint to inspect.</param>
+    /// <returns>True for three finite coordinates.</returns>
+    private static bool Finite(Vector3 value)
+    {
+        return float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
+    }
 }

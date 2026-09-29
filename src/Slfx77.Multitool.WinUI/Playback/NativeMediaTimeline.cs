@@ -1,8 +1,8 @@
+using Windows.Media.Playback;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
-using Windows.Media.Playback;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
@@ -19,19 +19,28 @@ internal sealed class NativeMediaTimeline : IDisposable
         Margin = new Thickness(2, 0, 4, 0),
         Text = "0:00 / --:--"
     };
+
     private readonly Border _captionHost;
+    private CommandBar? _commands;
+    private bool _disposed;
     private PlaybackTimelinePresentation? _presentation;
     private MediaPlaybackSession? _session;
     private Slider? _slider;
-    private CommandBar? _commands;
-    private bool _disposed;
 
     /// <summary>Creates retained presentation objects whose displayed position comes from the native slider.</summary>
     internal NativeMediaTimeline()
     {
         _captionHost = new Border { Child = _caption, Height = 40 };
         AutomationProperties.SetAutomationId(_caption, "Playback.ElapsedAndDuration");
+    }
 
+    /// <summary>Retires the session and all native-part observers without disposing or stopping the borrowed player.</summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        SetSession(null);
+        DetachTemplate();
+        _disposed = true;
     }
 
     /// <summary>Moves duration observation to the current borrowed player without changing its playback state.</summary>
@@ -74,6 +83,7 @@ internal sealed class NativeMediaTimeline : IDisposable
         {
             _slider.ValueChanged -= OnSliderValueChanged;
         }
+
         if (_commands is not null && ReferenceEquals(_commands.Content, _captionHost)) _commands.Content = null;
         _slider = null;
         _commands = null;
@@ -83,15 +93,6 @@ internal sealed class NativeMediaTimeline : IDisposable
     internal void DismissTransientUi()
     {
         _presentation?.DismissTransientUi();
-    }
-
-    /// <summary>Retires the session and all native-part observers without disposing or stopping the borrowed player.</summary>
-    public void Dispose()
-    {
-        if (_disposed) return;
-        SetSession(null);
-        DetachTemplate();
-        _disposed = true;
     }
 
     /// <summary>Converts a native range position to a duration-bound timestamp without writing to the slider or player.</summary>
@@ -110,7 +111,10 @@ internal sealed class NativeMediaTimeline : IDisposable
     /// <summary>Formats elapsed time in minutes and seconds, adding hours when the duration reaches one hour.</summary>
     /// <param name="time">A nonnegative media position or duration.</param>
     /// <returns>A culture-invariant timestamp suitable for native timeline values.</returns>
-    internal static string FormatTime(TimeSpan time) => PlaybackTimelinePresentation.FormatTime(time);
+    internal static string FormatTime(TimeSpan time)
+    {
+        return PlaybackTimelinePresentation.FormatTime(time);
+    }
 
     /// <summary>Updates existing display objects from the actual native range and current source duration.</summary>
     private void Refresh()
@@ -124,18 +128,23 @@ internal sealed class NativeMediaTimeline : IDisposable
     /// <summary>Refreshes both ordinary playback and in-progress native scrubbing without starting a second clock.</summary>
     /// <param name="sender">The retained SDK slider.</param>
     /// <param name="args">The native range update, including pending pointer or keyboard seeks.</param>
-    private void OnSliderValueChanged(object sender, RangeBaseValueChangedEventArgs args) => Refresh();
+    private void OnSliderValueChanged(object sender, RangeBaseValueChangedEventArgs args)
+    {
+        Refresh();
+    }
 
     /// <summary>Rechecks duration on the UI thread and rejects notifications from a replaced source.</summary>
     /// <param name="sender">The native session whose duration changed.</param>
     /// <param name="args">The native duration notification.</param>
-    private void OnDurationChanged(MediaPlaybackSession sender, object args) => _caption.DispatcherQueue.TryEnqueue(() =>
+    private void OnDurationChanged(MediaPlaybackSession sender, object args)
     {
-        if (!_disposed && ReferenceEquals(sender, _session))
+        _caption.DispatcherQueue.TryEnqueue(() =>
         {
-            Refresh();
-            _presentation?.RefreshFormat();
-        }
-    });
-
+            if (!_disposed && ReferenceEquals(sender, _session))
+            {
+                Refresh();
+                _presentation?.RefreshFormat();
+            }
+        });
+    }
 }

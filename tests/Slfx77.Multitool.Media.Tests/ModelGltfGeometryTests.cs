@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -21,8 +22,9 @@ public sealed class ModelGltfGeometryTests
         var skin = new SceneSkinInfluences(8, Enumerable.Range(0, 24).Select(index => index % 8),
             Enumerable.Repeat(0.125f, 24));
         var tangents = new SceneTangents(Enumerable.Repeat(new Vector4(1, 0, 0, -1), 3));
-        var uv1 = new SceneTextureCoordinates([new(-2, 3), new(4, 5), new(6, -7)], TestContext.Current.CancellationToken);
-        var source = new ScenePrimitive("same position", vertices, [2, 0, 1], materialIndex: 2,
+        var uv1 = new SceneTextureCoordinates([new Vector2(-2, 3), new Vector2(4, 5), new Vector2(6, -7)],
+            TestContext.Current.CancellationToken);
+        var source = new ScenePrimitive("same position", vertices, [2, 0, 1], 2,
             skinInfluences: skin, tangents: tangents, additionalTextureCoordinates: [uv1]);
 
         var result = ModelGltfGeometry.Apply(source, Target, 1, TestContext.Current.CancellationToken);
@@ -44,10 +46,10 @@ public sealed class ModelGltfGeometryTests
     [Fact]
     public void SourceOnlyDeclarationsAreClearedWithoutClaimingPolygonCorrespondence()
     {
-        var vertices = Vertices().Append(new SceneVertex(new(1, 1, 0), Vector3.UnitZ,
-            new(0.2f, 0.3f, 0.4f, 1), Vector2.One)).ToArray();
+        var vertices = Vertices().Append(new SceneVertex(new Vector3(1, 1, 0), Vector3.UnitZ,
+            new Vector4(0.2f, 0.3f, 0.4f, 1), Vector2.One)).ToArray();
         var attribute = new SceneAttributeStream("COLOR_0", "unknown", SceneAttributeDomain.Vertex,
-            SceneAttributeComponentType.UInt8, 4, 4, new byte[16], normalized: true, colorSpace: SceneColorSpace.Srgb);
+            SceneAttributeComponentType.UInt8, 4, 4, new byte[16], true, SceneColorSpace.Srgb);
         var source = new ScenePrimitive("quad", vertices, [0, 1, 2, 0, 2, 3], extrasJson: "{\"opaque\":true}")
         {
             Faces = new SceneFaceList([4], [0, 1, 2, 3]),
@@ -73,13 +75,17 @@ public sealed class ModelGltfGeometryTests
         Assert.Equal(2, source.Attributes.Count);
         Assert.Equal(1, source.PrimaryColorAttributeIndex);
         Assert.Equal(ModelFidelityOutcome.Dropped, Row(result.Fidelity, "geometry/source-faces").Outcome);
-        Assert.Contains("not established", Row(result.Fidelity, "geometry/source-faces").Description, StringComparison.Ordinal);
-        Assert.Contains("unused points", Row(result.Fidelity, "geometry/source-points").Description, StringComparison.Ordinal);
+        Assert.Contains("not established", Row(result.Fidelity, "geometry/source-faces").Description,
+            StringComparison.Ordinal);
+        Assert.Contains("unused points", Row(result.Fidelity, "geometry/source-points").Description,
+            StringComparison.Ordinal);
         Assert.Equal(ModelFidelityOutcome.Dropped, Row(result.Fidelity, "geometry/source-attributes/0").Outcome);
         Assert.Equal(ModelFidelityOutcome.Converted, Row(result.Fidelity, "geometry/source-attributes/1").Outcome);
         Assert.Equal("colors.srgb-float32", Row(result.Fidelity, "geometry/source-attributes/1").ReasonCode);
-        Assert.Equal(ModelFidelityOutcome.Dropped, Row(result.Fidelity, "geometry/source-attributes/1/native-layout").Outcome);
-        Assert.Contains("raw byte layout", Row(result.Fidelity, "geometry/source-attributes/1/native-layout").Description, StringComparison.Ordinal);
+        Assert.Equal(ModelFidelityOutcome.Dropped,
+            Row(result.Fidelity, "geometry/source-attributes/1/native-layout").Outcome);
+        Assert.Contains("raw byte layout",
+            Row(result.Fidelity, "geometry/source-attributes/1/native-layout").Description, StringComparison.Ordinal);
         Assert.Equal(ModelFidelityOutcome.Dropped, Row(result.Fidelity, "geometry/source-purpose").Outcome);
         Assert.Equal(ModelFidelityOutcome.Exact, Row(result.Fidelity, "geometry/triangles").Outcome);
     }
@@ -89,8 +95,8 @@ public sealed class ModelGltfGeometryTests
     public void NormalizationMeasuresRoundedDirectionAndPreservesSource()
     {
         var vertices = Vertices();
-        vertices[0] = vertices[0] with { Normal = new(2, 3, 4) };
-        vertices[1] = vertices[1] with { Normal = new(float.MaxValue, float.MaxValue, 0) };
+        vertices[0] = vertices[0] with { Normal = new Vector3(2, 3, 4) };
+        vertices[1] = vertices[1] with { Normal = new Vector3(float.MaxValue, float.MaxValue, 0) };
         var source = new ScenePrimitive("normals", vertices, [0, 1, 2]);
 
         var result = ModelGltfGeometry.Apply(source, Target, 1, TestContext.Current.CancellationToken);
@@ -103,6 +109,7 @@ public sealed class ModelGltfGeometryTests
             Assert.Equal(vertices[index].Color, result.Primitive.Vertices[index].Color);
             Assert.Equal(vertices[index].TexCoord, result.Primitive.Vertices[index].TexCoord);
         }
+
         var row = Row(result.Fidelity, "geometry/normals");
         Assert.Equal(ModelFidelityOutcome.Approximated, row.Outcome);
         Assert.Equal("degrees", row.Bounds!.Unit);
@@ -110,7 +117,10 @@ public sealed class ModelGltfGeometryTests
         Assert.Equal(ModelGltfGeometry.Plan(source, Target, 1, TestContext.Current.CancellationToken), result.Fidelity);
     }
 
-    /// <summary>Recoverable zero vertex normals use incident triangles with explicit loss, while flat geometry preserves its mode.</summary>
+    /// <summary>
+    ///     Recoverable zero vertex normals use incident triangles with explicit loss, while flat geometry preserves its
+    ///     mode.
+    /// </summary>
     /// <param name="flat">Whether normals are deliberately unused by the source normal mode.</param>
     [Theory]
     [InlineData(false)]
@@ -136,6 +146,7 @@ public sealed class ModelGltfGeometryTests
             Assert.Null(normals.Bounds);
             Assert.All(result.Primitive.Vertices, vertex => Assert.Equal(Vector3.UnitZ, vertex.Normal));
         }
+
         Assert.Equal(plan, result.Fidelity);
         Assert.All(source.Vertices, vertex => Assert.Equal(Vector3.Zero, vertex.Normal));
     }
@@ -164,9 +175,11 @@ public sealed class ModelGltfGeometryTests
     }
 
     /// <summary>Unsupported influences cannot become fabricated positive weights or silently merged or dropped slots.</summary>
-    /// <remarks>The negative case puts its negative weight on the joint that also carries the positive one, which would have
-    /// to be clamped. A negative weight on a joint no positive lane uses is a signed lane, lowered explicitly and measured
-    /// (<c>ModelGltfSignedLaneTests</c>).</remarks>
+    /// <remarks>
+    ///     The negative case puts its negative weight on the joint that also carries the positive one, which would have
+    ///     to be clamped. A negative weight on a joint no positive lane uses is a signed lane, lowered explicitly and measured
+    ///     (<c>ModelGltfSignedLaneTests</c>).
+    /// </remarks>
     /// <param name="kind">The unsupported source condition.</param>
     [Theory]
     [InlineData("negative")]
@@ -194,7 +207,10 @@ public sealed class ModelGltfGeometryTests
         Assert.Equal(Enumerable.Range(0, 3).SelectMany(_ => pair), skin.Weights);
     }
 
-    /// <summary>Absolute integer targets lower exactly while relative targets and direction deltas preserve their order and values.</summary>
+    /// <summary>
+    ///     Absolute integer targets lower exactly while relative targets and direction deltas preserve their order and
+    ///     values.
+    /// </summary>
     [Fact]
     public void AbsoluteIntegerMorphsRetainAllDirectionDeltasAndExactIdentity()
     {
@@ -202,7 +218,7 @@ public sealed class ModelGltfGeometryTests
         Vector3[] tangentDeltas = [Vector3.Zero, new(0, 0.1f, 0), Vector3.Zero];
         var relative = new SceneMorphTarget("same", [Vector3.UnitX, Vector3.Zero, Vector3.UnitY]);
         var absolute = new SceneMorphTarget("same", [], normalDeltas, tangentDeltas,
-            [new(2, 3, 4), new(5, 6, 7), new(8, 9, 10)]);
+            [new Vector3(2, 3, 4), new Vector3(5, 6, 7), new Vector3(8, 9, 10)]);
         var source = new ScenePrimitive("morphs", Vertices(), [0, 1, 2], morphTargets: [relative, absolute],
             tangents: new SceneTangents(Enumerable.Repeat(new Vector4(1, 0, 0, 1), 3)));
 
@@ -214,7 +230,8 @@ public sealed class ModelGltfGeometryTests
         Assert.Equal(normalDeltas, lowered.NormalDeltas);
         Assert.Equal(tangentDeltas, lowered.TangentDeltas);
         for (var index = 0; index < source.Vertices.Count; index++)
-            Assert.Equal(absolute.AbsolutePositions![index], source.Vertices[index].Position + lowered.PositionDeltas[index]);
+            Assert.Equal(absolute.AbsolutePositions![index],
+                source.Vertices[index].Position + lowered.PositionDeltas[index]);
         var identity = new SceneElementRef(SceneElementKind.MorphTarget, 7, 3, 1);
         var rows = result.Fidelity.Where(row => row.Target == identity).ToArray();
         Assert.Equal(2, rows.Length);
@@ -222,7 +239,8 @@ public sealed class ModelGltfGeometryTests
         Assert.All(rows, row => Assert.Equal(0, row.Bounds!.ObservedError));
         Assert.NotNull(absolute.AbsolutePositions);
         Assert.Empty(absolute.PositionDeltas);
-        Assert.Equal(ModelGltfGeometry.Plan(source, Target, 0.0254, TestContext.Current.CancellationToken), result.Fidelity);
+        Assert.Equal(ModelGltfGeometry.Plan(source, Target, 0.0254, TestContext.Current.CancellationToken),
+            result.Fidelity);
     }
 
     /// <summary>Float32 morphs distinguish exact observed reconstruction from unsupported claims of integer-source conversion.</summary>
@@ -249,7 +267,7 @@ public sealed class ModelGltfGeometryTests
     [InlineData(100)]
     public void InexactMorphReconstructionRecordsUlpAndScaledPosition(double scale)
     {
-        var vertices = Vertices().Select(vertex => vertex with { Position = new(100000000, 0, 0) });
+        var vertices = Vertices().Select(vertex => vertex with { Position = new Vector3(100000000, 0, 0) });
         var absolute = new SceneMorphTarget("rounded", [], absolutePositions: Enumerable.Repeat(Vector3.UnitX, 3));
         var source = new ScenePrimitive("rounded", vertices, [0, 1, 2], morphTargets: [absolute]);
 
@@ -269,8 +287,9 @@ public sealed class ModelGltfGeometryTests
     [Fact]
     public void UnrepresentableMorphDeltaIsRejected()
     {
-        var vertices = Vertices().Select(vertex => vertex with { Position = new(float.MaxValue, 0, 0) });
-        var absolute = new SceneMorphTarget("overflow", [], absolutePositions: Enumerable.Repeat(new Vector3(-float.MaxValue, 0, 0), 3));
+        var vertices = Vertices().Select(vertex => vertex with { Position = new Vector3(float.MaxValue, 0, 0) });
+        var absolute = new SceneMorphTarget("overflow", [],
+            absolutePositions: Enumerable.Repeat(new Vector3(-float.MaxValue, 0, 0), 3));
         var source = new ScenePrimitive("overflow", vertices, [0, 1, 2], morphTargets: [absolute]);
 
         var plan = ModelGltfGeometry.Plan(source, Target, 1, TestContext.Current.CancellationToken);
@@ -287,7 +306,8 @@ public sealed class ModelGltfGeometryTests
     {
         var delta = new SceneMorphTarget("normal", Enumerable.Repeat(Vector3.Zero, 3),
             Enumerable.Repeat(Vector3.UnitX, 3));
-        var source = new ScenePrimitive("normal", Vertices().Select(vertex => vertex with { Normal = 2 * Vector3.UnitZ }),
+        var source = new ScenePrimitive("normal",
+            Vertices().Select(vertex => vertex with { Normal = 2 * Vector3.UnitZ }),
             [0, 1, 2], morphTargets: [delta]);
 
         var result = ModelGltfGeometry.Apply(source, Target, 1, TestContext.Current.CancellationToken);
@@ -340,13 +360,16 @@ public sealed class ModelGltfGeometryTests
     public void NormalAndTangentDirectionBoundsRetainTinyNonzeroErrors()
     {
         var direction = new Vector3(3, 0.0001f, 0);
-        var source = new ScenePrimitive("small direction error", Vertices().Select(vertex => vertex with { Normal = direction }),
+        var source = new ScenePrimitive("small direction error",
+            Vertices().Select(vertex => vertex with { Normal = direction }),
             [0, 1, 2], tangents: new SceneTangents(Enumerable.Repeat(new Vector4(direction, -1), 3)));
 
         var result = ModelGltfGeometry.Apply(source, Target, 1, TestContext.Current.CancellationToken);
 
-        Assert.InRange(Row(result.Fidelity, "geometry/normals").Bounds!.ObservedError!.Value, double.Epsilon, 0.0000001);
-        Assert.InRange(Row(result.Fidelity, "geometry/tangents").Bounds!.ObservedError!.Value, double.Epsilon, 0.0000001);
+        Assert.InRange(Row(result.Fidelity, "geometry/normals").Bounds!.ObservedError!.Value, double.Epsilon,
+            0.0000001);
+        Assert.InRange(Row(result.Fidelity, "geometry/tangents").Bounds!.ObservedError!.Value, double.Epsilon,
+            0.0000001);
         Assert.Equal(ModelGltfGeometry.Plan(source, Target, 1, TestContext.Current.CancellationToken), result.Fidelity);
     }
 
@@ -371,7 +394,10 @@ public sealed class ModelGltfGeometryTests
         Assert.Equal(ModelGltfGeometry.Plan(source, Target, 1, TestContext.Current.CancellationToken), result.Fidelity);
     }
 
-    /// <summary>Base tangent repair retains every morph direction delta and reports its unbounded weighted deformation separately.</summary>
+    /// <summary>
+    ///     Base tangent repair retains every morph direction delta and reports its unbounded weighted deformation
+    ///     separately.
+    /// </summary>
     /// <param name="absolute">Whether the same morph also requires absolute position lowering.</param>
     [Theory]
     [InlineData(false)]
@@ -441,7 +467,8 @@ public sealed class ModelGltfGeometryTests
 
         Assert.Throws<OperationCanceledException>(() => ModelGltfGeometry.Plan(source, Target, 1, cancellation.Token));
         Assert.Throws<OperationCanceledException>(() => ModelGltfGeometry.Apply(source, Target, 1, cancellation.Token));
-        Assert.Throws<ArgumentException>(() => ModelGltfGeometry.Plan(source, new(SceneElementKind.Mesh, 7), 1,
+        Assert.Throws<ArgumentException>(() => ModelGltfGeometry.Plan(source,
+            new SceneElementRef(SceneElementKind.Mesh, 7), 1,
             TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentOutOfRangeException>(() => ModelGltfGeometry.Plan(source, Target, double.PositiveInfinity,
             TestContext.Current.CancellationToken));
@@ -449,17 +476,22 @@ public sealed class ModelGltfGeometryTests
 
     /// <summary>Creates three distinct colored vertices with exact unit normals and nontrivial UV0.</summary>
     /// <returns>A caller-owned vertex array for controlled source variations.</returns>
-    private static SceneVertex[] Vertices() =>
-    [
-        new(Vector3.Zero, Vector3.UnitZ, new(0.25f, 0.5f, 0.75f, 1), new(-1, 2)),
-        new(Vector3.UnitX, Vector3.UnitZ, new(0.5f, 0.25f, 1, 0.5f), new(3, 4)),
-        new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, new(5, -6))
-    ];
+    private static SceneVertex[] Vertices()
+    {
+        return
+        [
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, new Vector4(0.25f, 0.5f, 0.75f, 1), new Vector2(-1, 2)),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, new Vector4(0.5f, 0.25f, 1, 0.5f), new Vector2(3, 4)),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, new Vector2(5, -6))
+        ];
+    }
 
     /// <summary>Selects the unique expected feature row independently of source display names.</summary>
     /// <param name="rows">The bounded planned or applied evidence.</param>
     /// <param name="feature">The exact feature-instance identifier.</param>
     /// <returns>The single matching row, failing the test on omission or duplication.</returns>
-    private static ModelFidelityRow Row(IReadOnlyList<ModelFidelityRow> rows, string feature) =>
-        Assert.Single(rows, row => row.FeatureId == feature);
+    private static ModelFidelityRow Row(IReadOnlyList<ModelFidelityRow> rows, string feature)
+    {
+        return Assert.Single(rows, row => row.FeatureId == feature);
+    }
 }

@@ -54,6 +54,7 @@ internal sealed class ProcessDiagnosticBuffer
                 result.Append(_tail.AsSpan(start, first));
                 result.Append(_tail.AsSpan(0, _tailLength - first));
             }
+
             return result.ToString();
         }
     }

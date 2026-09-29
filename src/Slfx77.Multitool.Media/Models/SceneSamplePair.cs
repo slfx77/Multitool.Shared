@@ -16,8 +16,10 @@ internal sealed class SceneSamplePair
 
     /// <summary>Gets this pair's private-evaluator pose workspace.</summary>
     internal ScenePoseWorkspace Pose { get; }
+
     /// <summary>Gets the normal workspace bound to this pair's exact pose identity.</summary>
     internal SceneNormalWorkspace Normals { get; }
+
     /// <summary>Gets or sets the global sample revision while this pair is inactive.</summary>
     internal long Revision { get; set; }
 }

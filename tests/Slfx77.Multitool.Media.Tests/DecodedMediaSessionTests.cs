@@ -13,8 +13,10 @@ public sealed class DecodedMediaSessionTests
     {
         var decoder = new DecodedMediaTestDecoder();
         await using var session = new DecodedMediaSession(decoder);
-        await using var first = Assert.IsType<DecodedVideoSample>(await session.ReadVideoAsync(TestContext.Current.CancellationToken));
-        await using var second = Assert.IsType<DecodedVideoSample>(await session.ReadVideoAsync(TestContext.Current.CancellationToken));
+        await using var first =
+            Assert.IsType<DecodedVideoSample>(await session.ReadVideoAsync(TestContext.Current.CancellationToken));
+        await using var second =
+            Assert.IsType<DecodedVideoSample>(await session.ReadVideoAsync(TestContext.Current.CancellationToken));
         Assert.Equal(new byte[] { 1, 2, 3, 255 }, first.Image.Pixels.ToArray());
         Assert.Equal(new byte[] { 2, 2, 3, 255 }, second.Image.Pixels.ToArray());
         Assert.Equal(TimeSpan.FromMilliseconds(75), first.Duration);
@@ -30,7 +32,8 @@ public sealed class DecodedMediaSessionTests
         var decoder = new DecodedMediaTestDecoder();
         await using var session = new DecodedMediaSession(decoder,
             new DecodedMediaSessionLimits { MaximumRetainedVideoSamples = 1 });
-        await using var held = Assert.IsType<DecodedVideoSample>(await session.ReadVideoAsync(TestContext.Current.CancellationToken));
+        await using var held =
+            Assert.IsType<DecodedVideoSample>(await session.ReadVideoAsync(TestContext.Current.CancellationToken));
         var waiting = session.ReadVideoAsync(TestContext.Current.CancellationToken).AsTask();
         Assert.False(waiting.IsCompleted);
         Assert.Equal(1, decoder.VideoReads);
@@ -41,7 +44,8 @@ public sealed class DecodedMediaSessionTests
         Assert.Equal(0, held.Generation);
         Assert.Equal((byte)1, held.Image.Pixels.Span[0]);
         await held.DisposeAsync();
-        await using var next = Assert.IsType<DecodedVideoSample>(await session.ReadVideoAsync(TestContext.Current.CancellationToken));
+        await using var next =
+            Assert.IsType<DecodedVideoSample>(await session.ReadVideoAsync(TestContext.Current.CancellationToken));
         Assert.Equal(actual.Generation, next.Generation);
     }
 
@@ -52,7 +56,8 @@ public sealed class DecodedMediaSessionTests
         var decoder = new DecodedMediaTestDecoder();
         var session = new DecodedMediaSession(decoder,
             new DecodedMediaSessionLimits { MaximumRetainedVideoSamples = 1 });
-        var held = Assert.IsType<DecodedVideoSample>(await session.ReadVideoAsync(TestContext.Current.CancellationToken));
+        var held = Assert.IsType<DecodedVideoSample>(
+            await session.ReadVideoAsync(TestContext.Current.CancellationToken));
         try
         {
             var waiting = session.ReadVideoAsync(TestContext.Current.CancellationToken).AsTask();
@@ -89,6 +94,7 @@ public sealed class DecodedMediaSessionTests
                     started.TrySetResult();
                     await release.Task;
                 }
+
                 return new DecodedMediaPosition(request.Position, request.Selection);
             }
         };
@@ -109,7 +115,10 @@ public sealed class DecodedMediaSessionTests
             Assert.Equal(2, result.Generation);
             Assert.Equal(1, decoder.MaximumConcurrentCalls);
         }
-        finally { release.TrySetResult(); }
+        finally
+        {
+            release.TrySetResult();
+        }
     }
 
     /// <summary>A borrowed frame completed after seek cancellation never becomes a retained sample.</summary>
@@ -141,7 +150,10 @@ public sealed class DecodedMediaSessionTests
             Assert.Equal(TimeSpan.FromSeconds(7), (await seek).Position);
             Assert.Equal(1, decoder.MaximumConcurrentCalls);
         }
-        finally { release.TrySetResult(); }
+        finally
+        {
+            release.TrySetResult();
+        }
     }
 
     /// <summary>Audio timing uses complete frame endpoints and retained samples survive subsequent reads.</summary>
@@ -150,8 +162,10 @@ public sealed class DecodedMediaSessionTests
     {
         var decoder = new DecodedMediaTestDecoder();
         await using var session = new DecodedMediaSession(decoder);
-        await using var first = Assert.IsType<DecodedAudioSample>(await session.ReadAudioAsync(3, TestContext.Current.CancellationToken));
-        await using var second = Assert.IsType<DecodedAudioSample>(await session.ReadAudioAsync(2, TestContext.Current.CancellationToken));
+        await using var first =
+            Assert.IsType<DecodedAudioSample>(await session.ReadAudioAsync(3, TestContext.Current.CancellationToken));
+        await using var second =
+            Assert.IsType<DecodedAudioSample>(await session.ReadAudioAsync(2, TestContext.Current.CancellationToken));
         Assert.Equal(101, first.StartFrame);
         Assert.Equal(104, second.StartFrame);
         Assert.Equal(3, first.FrameCount);
@@ -177,12 +191,16 @@ public sealed class DecodedMediaSessionTests
         };
         await using var session = new DecodedMediaSession(decoder);
         await Assert.ThrowsAsync<InvalidDataException>(() => session.SeekAsync(
-            new DecodedMediaSeekRequest(TimeSpan.FromSeconds(4), session.Selection), TestContext.Current.CancellationToken).AsTask());
-        await Assert.ThrowsAsync<InvalidOperationException>(() => session.ReadVideoAsync(TestContext.Current.CancellationToken).AsTask());
-        await Assert.ThrowsAsync<InvalidOperationException>(() => session.ReadAudioAsync(3, TestContext.Current.CancellationToken).AsTask());
+            new DecodedMediaSeekRequest(TimeSpan.FromSeconds(4), session.Selection),
+            TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            session.ReadVideoAsync(TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            session.ReadAudioAsync(3, TestContext.Current.CancellationToken).AsTask());
         var result = await session.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromSeconds(5), session.Selection),
             TestContext.Current.CancellationToken);
-        await using var sample = Assert.IsType<DecodedVideoSample>(await session.ReadVideoAsync(TestContext.Current.CancellationToken));
+        await using var sample =
+            Assert.IsType<DecodedVideoSample>(await session.ReadVideoAsync(TestContext.Current.CancellationToken));
         Assert.Equal(2, result.Generation);
         Assert.Equal(result.Generation, sample.Generation);
     }
@@ -199,12 +217,16 @@ public sealed class DecodedMediaSessionTests
         };
         await using var session = new DecodedMediaSession(decoder,
             new DecodedMediaSessionLimits { MaximumRetainedAudioSamples = 1, MaximumRetainedVideoSamples = 1 });
-        await Assert.ThrowsAsync<InvalidDataException>(() => session.ReadVideoAsync(TestContext.Current.CancellationToken).AsTask());
-        await Assert.ThrowsAsync<InvalidDataException>(() => session.ReadAudioAsync(3, TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            session.ReadVideoAsync(TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            session.ReadAudioAsync(3, TestContext.Current.CancellationToken).AsTask());
         decoder.VideoRead = null;
         decoder.AudioRead = null;
-        await using var video = Assert.IsType<DecodedVideoSample>(await session.ReadVideoAsync(TestContext.Current.CancellationToken));
-        await using var audio = Assert.IsType<DecodedAudioSample>(await session.ReadAudioAsync(3, TestContext.Current.CancellationToken));
+        await using var video =
+            Assert.IsType<DecodedVideoSample>(await session.ReadVideoAsync(TestContext.Current.CancellationToken));
+        await using var audio =
+            Assert.IsType<DecodedAudioSample>(await session.ReadAudioAsync(3, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Unsupported audio retains its identity and reason without being mistaken for a decodable selected stream.</summary>
@@ -214,8 +236,13 @@ public sealed class DecodedMediaSessionTests
         var decoder = new DecodedMediaTestDecoder();
         decoder.Description = decoder.Description with
         {
-            Tracks = [decoder.Description.Tracks[0], decoder.Description.Tracks[1] with
-                { IsSupported = false, UnsupportedReason = "Revision has no audio decoder.", Audio = null }]
+            Tracks =
+            [
+                decoder.Description.Tracks[0], decoder.Description.Tracks[1] with
+                {
+                    IsSupported = false, UnsupportedReason = "Revision has no audio decoder.", Audio = null
+                }
+            ]
         };
         decoder.Selection = new DecodedMediaTrackSelection("video", null);
         await using var session = new DecodedMediaSession(decoder);
@@ -224,7 +251,8 @@ public sealed class DecodedMediaSessionTests
         Assert.Null(await session.ReadAudioAsync(3, TestContext.Current.CancellationToken));
         Assert.Equal(0, decoder.AudioReads);
         await Assert.ThrowsAsync<ArgumentException>(() => session.SeekAsync(new DecodedMediaSeekRequest(
-            TimeSpan.FromSeconds(3), new DecodedMediaTrackSelection("video", "audio")), TestContext.Current.CancellationToken).AsTask());
+                TimeSpan.FromSeconds(3), new DecodedMediaTrackSelection("video", "audio")),
+            TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(0, session.Generation);
     }
 
@@ -233,7 +261,10 @@ public sealed class DecodedMediaSessionTests
     public async Task DuplicateTrackIdentityDoesNotTransferDecoderOwnership()
     {
         await using var decoder = new DecodedMediaTestDecoder();
-        decoder.Description = decoder.Description with { Tracks = [decoder.Description.Tracks[0], decoder.Description.Tracks[0]] };
+        decoder.Description = decoder.Description with
+        {
+            Tracks = [decoder.Description.Tracks[0], decoder.Description.Tracks[0]]
+        };
         Assert.Throws<ArgumentException>(() => new DecodedMediaSession(decoder));
         Assert.Equal(0, decoder.Disposals);
     }
@@ -245,8 +276,14 @@ public sealed class DecodedMediaSessionTests
         await using var decoder = new DecodedMediaTestDecoder();
         decoder.Description = decoder.Description with
         {
-            Tracks = [decoder.Description.Tracks[0] with
-                { Video = new DecodedVideoFormat(1, 1, 2, 1, PixelAspect: (1, 1)) }, decoder.Description.Tracks[1]]
+            Tracks =
+            [
+                decoder.Description.Tracks[0] with
+                {
+                    Video = new DecodedVideoFormat(1, 1, 2, 1, (1, 1))
+                },
+                decoder.Description.Tracks[1]
+            ]
         };
         Assert.Throws<ArgumentException>(() => new DecodedMediaSession(decoder));
         Assert.Equal(0, decoder.Disposals);
@@ -261,11 +298,15 @@ public sealed class DecodedMediaSessionTests
         await using var session = new DecodedMediaSession(decoder,
             new DecodedMediaSessionLimits { MaximumAudioFrames = 8, MaximumAudioSampleBytes = 16 });
         await Assert.ThrowsAsync<NotSupportedException>(() => session.SeekAsync(
-            new DecodedMediaSeekRequest(TimeSpan.FromSeconds(3), session.Selection), TestContext.Current.CancellationToken).AsTask());
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => session.ReadAudioAsync(9, TestContext.Current.CancellationToken).AsTask());
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => session.ReadAudioAsync(3, TestContext.Current.CancellationToken).AsTask());
+            new DecodedMediaSeekRequest(TimeSpan.FromSeconds(3), session.Selection),
+            TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            session.ReadAudioAsync(9, TestContext.Current.CancellationToken).AsTask());
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            session.ReadAudioAsync(3, TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(0, decoder.AudioReads);
-        await using var admitted = Assert.IsType<DecodedAudioSample>(await session.ReadAudioAsync(2, TestContext.Current.CancellationToken));
+        await using var admitted =
+            Assert.IsType<DecodedAudioSample>(await session.ReadAudioAsync(2, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Source disposal waits even when an obsolete decoder read ignores its cancellation token.</summary>
@@ -305,5 +346,8 @@ public sealed class DecodedMediaSessionTests
     }
 
     /// <summary>Creates a deterministic asynchronous test barrier without sleeping or polling.</summary>
-    private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private static TaskCompletionSource NewSignal()
+    {
+        return new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
 }

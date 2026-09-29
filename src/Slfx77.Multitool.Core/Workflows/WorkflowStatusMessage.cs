@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Workflows;
 
 /// <summary>Retains either untranslated status text or a resource key and captured formatting arguments.</summary>
@@ -32,7 +33,7 @@ public sealed class WorkflowStatusMessage
     public static WorkflowStatusMessage Raw(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return new(text, null, Array.Empty<object?>());
+        return new WorkflowStatusMessage(text, null, Array.Empty<object?>());
     }
 
     /// <summary>Captures a resource key and a copy of its arguments for later live localization.</summary>
@@ -45,6 +46,6 @@ public sealed class WorkflowStatusMessage
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         ArgumentNullException.ThrowIfNull(arguments);
-        return new(null, key, (object?[])arguments.Clone());
+        return new WorkflowStatusMessage(null, key, (object?[])arguments.Clone());
     }
 }

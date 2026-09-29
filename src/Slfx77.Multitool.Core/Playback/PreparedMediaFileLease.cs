@@ -9,7 +9,10 @@ internal sealed class PreparedMediaFileLease : IAsyncDisposable
 
     /// <summary>Captures the owner whose lease count is incremented by the acquiring operation.</summary>
     /// <param name="owner">The existing prepared-file owner.</param>
-    internal PreparedMediaFileLease(PreparedMediaFile owner) => _owner = owner;
+    internal PreparedMediaFileLease(PreparedMediaFile owner)
+    {
+        _owner = owner;
+    }
 
     /// <summary>Releases this reader once and retains a retry path if final file deletion fails.</summary>
     /// <returns>Completion after any eligible deletion.</returns>
@@ -25,8 +28,10 @@ internal sealed class PreparedMediaFileLease : IAsyncDisposable
                 _released = true;
                 _owner.ReleaseLease();
             }
+
             _owner = null;
         }
+
         return ValueTask.CompletedTask;
     }
 }

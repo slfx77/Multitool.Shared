@@ -10,9 +10,9 @@ namespace Slfx77.Multitool.Media.Validation;
 
 /// <summary>Identifies validator candidates by their --version banner and SHA-256, caching both per process.</summary>
 /// <remarks>
-/// The validator prints its banner and usage to stderr and exits 1 for --version, so the exit code is ignored and the
-/// banner is read from stderr first, then stdout. Results are cached for the life of the process, keyed by full path,
-/// length and last-write time, so a replaced or touched executable is probed again. Failed probes are not cached.
+///     The validator prints its banner and usage to stderr and exits 1 for --version, so the exit code is ignored and the
+///     banner is read from stderr first, then stdout. Results are cached for the life of the process, keyed by full path,
+///     length and last-write time, so a replaced or touched executable is probed again. Failed probes are not cached.
 /// </remarks>
 internal static class GltfValidatorVersionProbe
 {
@@ -25,8 +25,11 @@ internal static class GltfValidatorVersionProbe
     private static readonly MediaProcessOptions ProbeOptions =
         new(MaximumOutputBytes, diagnosticName: "glTF Validator version probe");
 
-    private static readonly ConcurrentDictionary<(string Path, long Length, long LastWriteTicks), string?> Versions = new();
-    private static readonly ConcurrentDictionary<(string Path, long Length, long LastWriteTicks), string> Hashes = new();
+    private static readonly ConcurrentDictionary<(string Path, long Length, long LastWriteTicks), string?> Versions =
+        new();
+
+    private static readonly ConcurrentDictionary<(string Path, long Length, long LastWriteTicks), string>
+        Hashes = new();
 
     /// <summary>Runs <c>&lt;path&gt; --version</c> under a cancellation deadline, or returns the cached result.</summary>
     /// <param name="path">A fully qualified existing candidate executable.</param>
@@ -47,6 +50,7 @@ internal static class GltfValidatorVersionProbe
         {
             return new GltfValidatorProbeResult("could not be read: " + error.Message, null);
         }
+
         if (Versions.TryGetValue(key, out var cached)) return new GltfValidatorProbeResult(null, cached);
 
         var start = new ProcessStartInfo(path)
@@ -68,7 +72,8 @@ internal static class GltfValidatorVersionProbe
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
                 return new GltfValidatorProbeResult("did not exit within " +
-                    timeout.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture) + " s", null);
+                                                    timeout.TotalSeconds.ToString("0.###",
+                                                        CultureInfo.InvariantCulture) + " s", null);
             }
             catch (OperationCanceledException)
             {
@@ -86,11 +91,12 @@ internal static class GltfValidatorVersionProbe
                 return new GltfValidatorProbeResult("did not release its output pipes after exiting", null);
             }
             catch (Exception error) when (error is Win32Exception or InvalidOperationException or IOException or
-                                          UnauthorizedAccessException or NotSupportedException)
+                                              UnauthorizedAccessException or NotSupportedException)
             {
                 return new GltfValidatorProbeResult("could not start: " + error.Message, null);
             }
         }
+
         var version = ParseBanner(result.StandardError, Encoding.UTF8.GetString(result.StandardOutput.Span));
         if (IsUnchanged(path, key)) Versions[key] = version;
         return new GltfValidatorProbeResult(null, version);
@@ -132,15 +138,18 @@ internal static class GltfValidatorVersionProbe
     /// <param name="standardError">The probe's diagnostic text.</param>
     /// <param name="standardOutput">The probe's decoded stdout.</param>
     /// <returns>The first nonempty run of non-whitespace characters after the banner prefix, or null.</returns>
-    internal static string? ParseBanner(string standardError, string standardOutput) =>
-        FindVersion(standardError) ?? FindVersion(standardOutput);
+    internal static string? ParseBanner(string standardError, string standardOutput)
+    {
+        return FindVersion(standardError) ?? FindVersion(standardOutput);
+    }
 
     /// <summary>Scans one text for the banner prefix followed by at least one non-whitespace character.</summary>
     /// <param name="text">The text to scan.</param>
     /// <returns>The version, or null when no occurrence carries one.</returns>
     private static string? FindVersion(string text)
     {
-        for (var index = text.IndexOf(BannerPrefix, StringComparison.Ordinal); index >= 0;
+        for (var index = text.IndexOf(BannerPrefix, StringComparison.Ordinal);
+             index >= 0;
              index = text.IndexOf(BannerPrefix, index + 1, StringComparison.Ordinal))
         {
             var begin = index + BannerPrefix.Length;
@@ -148,6 +157,7 @@ internal static class GltfValidatorVersionProbe
             while (end < text.Length && !char.IsWhiteSpace(text[end])) end++;
             if (end > begin) return text[begin..end];
         }
+
         return null;
     }
 
@@ -163,7 +173,8 @@ internal static class GltfValidatorVersionProbe
     }
 
     /// <summary>Confirms a file was not replaced while it was probed or hashed, so the result may be cached.</summary>
-    /// <param name="path">The candidate file.</param><param name="key">The key captured before the operation.</param>
+    /// <param name="path">The candidate file.</param>
+    /// <param name="key">The key captured before the operation.</param>
     /// <returns>Whether the file still has the captured key.</returns>
     private static bool IsUnchanged(string path, (string Path, long Length, long LastWriteTicks) key)
     {

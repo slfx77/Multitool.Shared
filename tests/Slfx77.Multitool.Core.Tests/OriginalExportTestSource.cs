@@ -6,25 +6,33 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <param name="open">The stream factory for each actual operation.</param>
 internal sealed class OriginalExportTestSource(Func<CancellationToken, Stream> open) : IAssetSource
 {
-    /// <summary>The unique immutable source identity.</summary>
-    public string Id { get; } = "export-test-" + Guid.NewGuid().ToString("N");
-    /// <summary>The fixture label, which is not an export identity.</summary>
-    public string DisplayName => "Synthetic export source";
-    /// <summary>The exact virtual-path comparison policy.</summary>
-    public StringComparer PathComparer => StringComparer.Ordinal;
     /// <summary>The number of payload opens performed by the operation.</summary>
     internal int Opens { get; private set; }
+
     /// <summary>The number of source disposal calls, which belong only to the caller.</summary>
     internal int Disposals { get; private set; }
+
     /// <summary>An exact reference for the synthetic payload.</summary>
     internal AssetReference Reference => new(Id, "records/00000000");
+
+    /// <summary>The unique immutable source identity.</summary>
+    public string Id { get; } = "export-test-" + Guid.NewGuid().ToString("N");
+
+    /// <summary>The fixture label, which is not an export identity.</summary>
+    public string DisplayName => "Synthetic export source";
+
+    /// <summary>The exact virtual-path comparison policy.</summary>
+    public StringComparer PathComparer => StringComparer.Ordinal;
 
     /// <summary>Rejects implicit enumeration because an export request must already select an exact identity.</summary>
     /// <param name="prefix">Unused enumeration prefix.</param>
     /// <param name="cancellationToken">Unused enumeration token.</param>
     /// <returns>No sequence; this fixture always throws.</returns>
-    public IAsyncEnumerable<AssetEntry> EnumerateAsync(string? prefix = null, CancellationToken cancellationToken = default)
-        => throw new InvalidOperationException("Original export must not enumerate its source.");
+    public IAsyncEnumerable<AssetEntry> EnumerateAsync(string? prefix = null,
+        CancellationToken cancellationToken = default)
+    {
+        throw new InvalidOperationException("Original export must not enumerate its source.");
+    }
 
     /// <summary>Opens the requested stream with the operation's original cancellation token.</summary>
     /// <param name="reference">The exact fixture reference.</param>

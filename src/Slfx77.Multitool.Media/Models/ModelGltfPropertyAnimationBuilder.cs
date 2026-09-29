@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using System.Numerics;
 using System.Text.Json.Nodes;
@@ -25,7 +26,7 @@ internal static class ModelGltfPropertyAnimationBuilder
         var channels = prepared.PropertyChannels.ToLookup(channel => channel.SourceAnimation);
         var visibility = prepared.VisibilityChannels.ToLookup(channel => channel.SourceAnimation);
         var standardIndex = 0;
-        model.UseAnimationPointer(required: true);
+        model.UseAnimationPointer(true);
         for (var index = 0; index < source.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();
@@ -42,10 +43,12 @@ internal static class ModelGltfPropertyAnimationBuilder
                 EnsureBacking(model, channel);
                 Add(animation, channel, token);
             }
+
             foreach (var channel in visibility[index]) AddVisibility(model, animation, channel, token);
             if (animation.Channels.Count == 0)
                 throw new InvalidDataException("A playing source clip produced no output channels.");
         }
+
         if (standardIndex != prepared.Document.Animations.Count)
             throw new InvalidDataException("The prepared standard animation domain was not consumed completely.");
     }
@@ -62,14 +65,17 @@ internal static class ModelGltfPropertyAnimationBuilder
             material.EnsureSpecularExtension();
             model.UseExtension("KHR_materials_specular");
         }
+
         if (binding.RequiredExtension == "KHR_materials_emissive_strength")
             material.EnsureEmissiveStrengthExtension();
         if (binding.TextureChannel is { } textureChannel)
         {
             var channelInfo = material.FindChannel(textureChannel) ??
-                throw new InvalidDataException("The admitted animated texture channel is missing from the encoded material.");
+                              throw new InvalidDataException(
+                                  "The admitted animated texture channel is missing from the encoded material.");
             _ = channelInfo.EnsureTextureTransform();
         }
+
         if (binding.RequiredExtension is { } extension) model.UseExtension(extension);
     }
 
@@ -78,16 +84,19 @@ internal static class ModelGltfPropertyAnimationBuilder
     /// <param name="animation">The exact output clip.</param>
     /// <param name="channel">The admitted binary STEP keys.</param>
     /// <param name="token">Cancels key copying before an encoded output exists.</param>
-    /// <remarks>An existing hidden rest value is retained. An absent extension supplies visible rest;
-    /// SharpGLTF retains its backing object for the pointer. The extension is declared used, not required.</remarks>
+    /// <remarks>
+    ///     An existing hidden rest value is retained. An absent extension supplies visible rest;
+    ///     SharpGLTF retains its backing object for the pointer. The extension is declared used, not required.
+    /// </remarks>
     /// <exception cref="InvalidDataException">The channel's node is outside the output graph.</exception>
-    private static void AddVisibility(ModelRoot model, Animation animation, ModelGltfVisibilityChannel channel, CancellationToken token)
+    private static void AddVisibility(ModelRoot model, Animation animation, ModelGltfVisibilityChannel channel,
+        CancellationToken token)
     {
         if ((uint)channel.OutputNode >= (uint)model.LogicalNodes.Count)
             throw new InvalidDataException("An animated visibility node is outside the output node domain.");
         var node = model.LogicalNodes[channel.OutputNode];
         node.SetVisibility(!node.TryGetVisibility(out var visible) || visible);
-        model.UseExtension(ModelGltfVisibilityChannels.ExtensionName, required: false);
+        model.UseExtension(ModelGltfVisibilityChannels.ExtensionName, false);
         var curve = channel.Curve;
         var keys = new Dictionary<float, bool>(curve.Times.Count);
         for (var key = 0; key < curve.Times.Count; key++)
@@ -95,6 +104,7 @@ internal static class ModelGltfPropertyAnimationBuilder
             token.ThrowIfCancellationRequested();
             keys.Add(curve.Times[key], curve.Values[key] > 0);
         }
+
         animation.CreateVisibilityChannel(node, keys);
     }
 
@@ -109,9 +119,17 @@ internal static class ModelGltfPropertyAnimationBuilder
         switch (curve.Width)
         {
             case 1: AddKeys(animation, path, curve, offset => curve.Values[offset], token); break;
-            case 2: AddKeys(animation, path, curve, offset => new Vector2(curve.Values[offset], curve.Values[offset + 1]), token); break;
-            case 3: AddKeys(animation, path, curve, offset => new Vector3(curve.Values[offset], curve.Values[offset + 1], curve.Values[offset + 2]), token); break;
-            case 4: AddKeys(animation, path, curve, offset => new Vector4(curve.Values[offset], curve.Values[offset + 1], curve.Values[offset + 2], curve.Values[offset + 3]), token); break;
+            case 2:
+                AddKeys(animation, path, curve, offset => new Vector2(curve.Values[offset], curve.Values[offset + 1]),
+                    token); break;
+            case 3:
+                AddKeys(animation, path, curve,
+                    offset => new Vector3(curve.Values[offset], curve.Values[offset + 1], curve.Values[offset + 2]),
+                    token); break;
+            case 4:
+                AddKeys(animation, path, curve,
+                    offset => new Vector4(curve.Values[offset], curve.Values[offset + 1], curve.Values[offset + 2],
+                        curve.Values[offset + 3]), token); break;
             default: throw new InvalidDataException("A material pointer requires one through four numeric components.");
         }
     }
@@ -135,6 +153,7 @@ internal static class ModelGltfPropertyAnimationBuilder
                 var start = key * 3 * curve.Width;
                 keys.Add(curve.Times[key], (read(start), read(start + curve.Width), read(start + 2 * curve.Width)));
             }
+
             animation.DangerousCreatePointerChannel<T>(path, keys);
         }
         else
@@ -145,7 +164,8 @@ internal static class ModelGltfPropertyAnimationBuilder
                 token.ThrowIfCancellationRequested();
                 keys.Add(curve.Times[key], read(key * curve.Width));
             }
-            animation.DangerousCreatePointerChannel(path, keys, linear: curve.Interpolation == SceneInterpolation.Linear);
+
+            animation.DangerousCreatePointerChannel(path, keys, curve.Interpolation == SceneInterpolation.Linear);
         }
     }
 }

@@ -19,7 +19,8 @@ public sealed class CameraMotionTests
         var camera = Camera(up * 2, forward, up);
         var motion = CameraMotion.Create(Options(up), CameraMotionMode.Fly);
         var input = new CameraMotionInput(Vector3.One, Vector2.Zero, boost: true, slow: true);
-        var result = CameraMotion.Advance(camera, motion, input, 99, cancellationToken: TestContext.Current.CancellationToken);
+        var result = CameraMotion.Advance(camera, motion, input, 99,
+            cancellationToken: TestContext.Current.CancellationToken);
         var moved = result.Camera.Pose.Position - camera.Pose.Position;
         Assert.InRange(Math.Abs(moved.Length() - 1), 0, 0.00001f);
         AssertVector(Vector3.Normalize(Vector3.UnitX + forward + up), moved);
@@ -47,10 +48,10 @@ public sealed class CameraMotionTests
         var returnToFly = CameraMotion.ChangeMode(slower.Motion, CameraMotionMode.Fly);
         Assert.Equal(40, returnToFly.FlySpeed);
         Assert.Equal(1, returnToFly.WalkSpeed);
-        var scaled = CameraMotion.Create(new CameraMotionOptions(Vector3.UnitY, unitScale: 1f / 70), CameraMotionMode.Fly);
-        Assert.Equal(4096f / 70, scaled.FlySpeed, precision: 4);
-        Assert.Equal(112f / 70, scaled.Options.EyeHeight, precision: 6);
-        Assert.Equal(8192f / 70, scaled.Options.MaximumFallDrop, precision: 4);
+        var scaled = CameraMotion.Create(new CameraMotionOptions(Vector3.UnitY, 1f / 70), CameraMotionMode.Fly);
+        Assert.Equal(4096f / 70, scaled.FlySpeed, 4);
+        Assert.Equal(112f / 70, scaled.Options.EyeHeight, 6);
+        Assert.Equal(8192f / 70, scaled.Options.MaximumFallDrop, 4);
     }
 
     /// <summary>Looking from an exact pole uses the current right basis and clamps elevation without changing eye or lens.</summary>
@@ -75,12 +76,14 @@ public sealed class CameraMotionTests
     public void WalkingSeatsCollidesAndSmoothsSteps()
     {
         var camera = Camera(new Vector3(0, 50, 0), Vector3.Normalize(new Vector3(0, 1, -1)), Vector3.UnitY);
-        var collision = new CameraMotionTestCollision { Ground = 0, CanResolveHorizontal = true, HorizontalFraction = 0.5f };
+        var collision = new CameraMotionTestCollision
+            { Ground = 0, CanResolveHorizontal = true, HorizontalFraction = 0.5f };
         var motion = CameraMotion.Create(Options(Vector3.UnitY), CameraMotionMode.Walk, collision);
         var seated = CameraMotion.Advance(camera, motion, default, 0, collision, TestContext.Current.CancellationToken);
         Assert.Equal(2, seated.Camera.Pose.Position.Y);
         var moved = CameraMotion.Advance(seated.Camera, seated.Motion,
-            new CameraMotionInput(new Vector3(0, 1, 1), default), 0.1f, collision, TestContext.Current.CancellationToken);
+            new CameraMotionInput(new Vector3(0, 1, 1), default), 0.1f, collision,
+            TestContext.Current.CancellationToken);
         Assert.Equal(2, moved.Camera.Pose.Position.Y);
         Assert.InRange(Math.Abs(moved.Camera.Pose.Position.Z + 0.1f), 0, 0.00001f);
         collision.Ground = 0.5f;
@@ -130,12 +133,14 @@ public sealed class CameraMotionTests
         Assert.Equal(camera.Pose.Position, result.Camera.Pose.Position);
         collision.Ground = 0;
         var blocked = CameraMotion.Advance(result.Camera, result.Motion,
-            new CameraMotionInput(default, default, jump: true), 0.1f, collision, TestContext.Current.CancellationToken);
+            new CameraMotionInput(default, default, jump: true), 0.1f, collision,
+            TestContext.Current.CancellationToken);
         Assert.False(blocked.Motion.IsAirborne);
         var released = CameraMotion.Advance(blocked.Camera, blocked.Motion, default, 0.1f, collision,
             TestContext.Current.CancellationToken);
         var nextJump = CameraMotion.Advance(released.Camera, released.Motion,
-            new CameraMotionInput(default, default, jump: true), 0.1f, collision, TestContext.Current.CancellationToken);
+            new CameraMotionInput(default, default, jump: true), 0.1f, collision,
+            TestContext.Current.CancellationToken);
         Assert.True(nextJump.Motion.IsAirborne);
     }
 
@@ -157,8 +162,10 @@ public sealed class CameraMotionTests
                 TestContext.Current.CancellationToken);
         Assert.False(result.Motion.IsAirborne);
         Assert.Equal(camera.Pose.Position, result.Camera.Pose.Position);
-        var unknown = CameraMotion.Advance(camera, CameraMotion.Create(Options(Vector3.UnitY), CameraMotionMode.Walk, collision),
-            new CameraMotionInput(default, default, jump: true), 0.1f, collision, TestContext.Current.CancellationToken);
+        var unknown = CameraMotion.Advance(camera,
+            CameraMotion.Create(Options(Vector3.UnitY), CameraMotionMode.Walk, collision),
+            new CameraMotionInput(default, default, jump: true), 0.1f, collision,
+            TestContext.Current.CancellationToken);
         Assert.Equal(camera.Pose.Position, unknown.Camera.Pose.Position);
         Assert.False(unknown.Motion.IsAirborne);
     }
@@ -192,10 +199,11 @@ public sealed class CameraMotionTests
         var motion = CameraMotion.Create(Options(Vector3.UnitY), CameraMotionMode.Walk, collision);
         var camera = Camera(new Vector3(0, 2, 0), -Vector3.UnitZ, Vector3.UnitY);
         Assert.Throws<OperationCanceledException>(() => CameraMotion.Advance(camera, motion, default, 0.1f,
-            collision, new CancellationToken(canceled: true)));
+            collision, new CancellationToken(true)));
         Assert.Equal(0, collision.Queries);
         Assert.Throws<ArgumentOutOfRangeException>(() => new CameraMotionOptions(Vector3.Zero));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new CameraMotionOptions(Vector3.UnitY, unitScale: float.PositiveInfinity));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new CameraMotionOptions(Vector3.UnitY, float.PositiveInfinity));
         Assert.Throws<ArgumentOutOfRangeException>(() => new CameraMotionOptions(Vector3.UnitY, minimumSpeed: 5000));
         Assert.Throws<ArgumentOutOfRangeException>(() => new CameraMotionInput(default, new Vector2(float.NaN, 0)));
     }
@@ -203,24 +211,31 @@ public sealed class CameraMotionTests
     /// <summary>Constructs a small explicit world-unit policy suitable for independent physics expectations.</summary>
     /// <param name="up">The fixture's height axis.</param>
     /// <returns>A validated policy with a three-step groundless watchdog.</returns>
-    private static CameraMotionOptions Options(Vector3 up) => new(up, flySpeed: 10, walkSpeed: 2,
-        minimumSpeed: 0.1f, maximumFlySpeed: 100, maximumWalkSpeed: 20, scrollFactor: 2,
-        eyeHeight: 2, jumpSpeed: 4, gravity: 10, ceilingHeadroom: 0.2f, fallThreshold: 1,
-        stepRiseThreshold: 0.01f, stepSettleTolerance: 0.001f, maximumFallDrop: 4,
-        maximumGroundlessFallSteps: 3);
+    private static CameraMotionOptions Options(Vector3 up)
+    {
+        return new CameraMotionOptions(up, flySpeed: 10, walkSpeed: 2,
+            minimumSpeed: 0.1f, maximumFlySpeed: 100, maximumWalkSpeed: 20, scrollFactor: 2,
+            eyeHeight: 2, jumpSpeed: 4, gravity: 10, ceilingHeadroom: 0.2f, fallThreshold: 1,
+            stepRiseThreshold: 0.01f, stepSettleTolerance: 0.001f, maximumFallDrop: 4,
+            maximumGroundlessFallSteps: 3);
+    }
 
     /// <summary>Creates the single target-facing fixture state with broad explicit navigation limits.</summary>
     /// <param name="eye">World-space eye position.</param>
     /// <param name="forward">Viewing direction.</param>
     /// <param name="up">Nonparallel up hint.</param>
     /// <returns>A finite immutable camera.</returns>
-    private static CameraNavigationState Camera(Vector3 eye, Vector3 forward, Vector3 up) =>
-        new(eye, eye + forward * 10, up, CameraLens.Perspective(1, 0.1f, 100),
+    private static CameraNavigationState Camera(Vector3 eye, Vector3 forward, Vector3 up)
+    {
+        return new CameraNavigationState(eye, eye + forward * 10, up, CameraLens.Perspective(1, 0.1f, 100),
             new CameraNavigationLimits(0.01, 100, 0.01f, 100));
+    }
 
     /// <summary>Compares independent geometric expectations within Float32 rounding.</summary>
     /// <param name="expected">Expected vector.</param>
     /// <param name="actual">Calculated vector.</param>
-    private static void AssertVector(Vector3 expected, Vector3 actual) =>
+    private static void AssertVector(Vector3 expected, Vector3 actual)
+    {
         Assert.InRange(Vector3.Distance(expected, actual), 0, 0.00001f);
+    }
 }

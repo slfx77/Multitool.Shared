@@ -93,7 +93,10 @@ public sealed class SceneMaterialSourceTests
         Assert.Throws<NotSupportedException>(() => collection.Add(second));
     }
 
-    /// <summary>The maximum legal layer count succeeds; oversized lazy input stops after one excess occurrence and is disposed.</summary>
+    /// <summary>
+    ///     The maximum legal layer count succeeds; oversized lazy input stops after one excess occurrence and is
+    ///     disposed.
+    /// </summary>
     [Fact]
     public void BoundedLayerEnumerationStopsAndDisposesOversizedInput()
     {
@@ -181,6 +184,7 @@ public sealed class SceneMaterialSourceTests
             Assert.Throws<ArgumentOutOfRangeException>(() => new SceneMaterialSource(color, false,
                 SceneLightingModel.Lambert));
         }
+
         for (var component = 0; component < 3; component++)
         {
             var color = Vector3.One;
@@ -220,7 +224,8 @@ public sealed class SceneMaterialSourceTests
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneMaterialSource(Vector4.One, true,
             (SceneLightingModel)int.MaxValue));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneNormalGreenConvention((SceneNormalGreen)int.MaxValue));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SceneNormalGreenConvention((SceneNormalGreen)int.MaxValue));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneNormalGreenConvention(SceneNormalGreen.Up,
             (SceneValueProvenance)int.MaxValue));
     }

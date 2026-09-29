@@ -49,7 +49,7 @@ public sealed class ScenePresentationTimeTests
         const float time = .8192f;
         evaluator.EvaluateClip(pose, 0, time, TestContext.Current.CancellationToken);
         Assert.Equal(time, pose.SampleTimeSeconds);
-        Assert.Equal((double)time, pose.PresentationTimeSeconds);
+        Assert.Equal(time, pose.PresentationTimeSeconds);
         var presentation = new ScenePresentationWorkspace(document, 0, TestContext.Current.CancellationToken);
         presentation.Update(pose, new CameraFrame(new CameraPose(Vector3.Zero, -Vector3.UnitZ, Vector3.UnitY),
             CameraLens.Orthographic(2, .1f, 100), 1), TestContext.Current.CancellationToken);
@@ -57,7 +57,10 @@ public sealed class ScenePresentationTimeTests
         Assert.Equal(.8192d, document.Nodes[0].Presentation!.Flipbook!.PeriodSeconds);
     }
 
-    /// <summary>Rejected times, cancellation and numeric failure retain the same complete bank and both previously published times.</summary>
+    /// <summary>
+    ///     Rejected times, cancellation and numeric failure retain the same complete bank and both previously published
+    ///     times.
+    /// </summary>
     /// <param name="failure">The independent failure boundary to exercise.</param>
     [Theory]
     [InlineData("negative")]
@@ -75,7 +78,7 @@ public sealed class ScenePresentationTimeTests
         var positions = pose.Instances.Select((_, index) => pose.GetWorldPositions(index).ToArray()).ToArray();
         if (failure == "cancel")
             Assert.Throws<OperationCanceledException>(() => evaluator.EvaluateClip(pose, 0, .5f, 2.5,
-                new CancellationToken(canceled: true)));
+                new CancellationToken(true)));
         else if (failure == "arithmetic")
             Assert.Throws<ArithmeticException>(() => evaluator.EvaluateClip(pose, 1, 1, 2.5,
                 TestContext.Current.CancellationToken));
@@ -85,6 +88,7 @@ public sealed class ScenePresentationTimeTests
             Assert.Throws<ArgumentOutOfRangeException>(() => evaluator.EvaluateClip(pose, 0, .5f, time,
                 TestContext.Current.CancellationToken));
         }
+
         Assert.Equal(version, pose.Version);
         Assert.Equal(.1f, pose.SampleTimeSeconds);
         Assert.Equal(1.1d, pose.PresentationTimeSeconds);
@@ -107,14 +111,19 @@ public sealed class ScenePresentationTimeTests
     private static ModelDocument Document()
     {
         var nodes = Enumerable.Range(0, 8).Select(index => new SceneNode("frame", Matrix4x4.Identity,
-            meshIndex: 0, presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("group", index, 8, .8192)))).ToList();
+                meshIndex: 0,
+                presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("group", index, 8, .8192))))
+            .ToList();
         nodes.Add(new SceneNode("moving parent", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One),
-            children: Enumerable.Range(0, 8)));
+            Enumerable.Range(0, 8)));
         return new ModelDocument("fixture", "clocks", [new SceneDefinition("scene", [8])], nodes,
             [new SceneMesh("shared", [Triangle(extent: 2)])], animations:
-            [new SceneAnimation("one second", [], transformTracks:
-                [new SceneTransformTrack(8, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 10, 0, 0])], durationSeconds: 1),
-             new SceneAnimation("overflow", [], transformTracks:
-                [new SceneTransformTrack(8, SceneTransformProperty.Scale, [0, 1], [1, 1, 1, float.MaxValue, 1, 1])])]);
+            [
+                new SceneAnimation("one second", [], transformTracks:
+                    [new SceneTransformTrack(8, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 10, 0, 0])],
+                    durationSeconds: 1),
+                new SceneAnimation("overflow", [], transformTracks:
+                    [new SceneTransformTrack(8, SceneTransformProperty.Scale, [0, 1], [1, 1, 1, float.MaxValue, 1, 1])])
+            ]);
     }
 }

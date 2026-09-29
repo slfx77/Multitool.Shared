@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <UserControl
     x:Class="Slfx77.Multitool.WinUI.Browsing.ThumbnailGallery"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -49,59 +50,56 @@
         <ItemsPanelTemplate x:Key="ThumbnailPanel">
             <ItemsWrapGrid Orientation="Horizontal" ItemWidth="112" ItemHeight="136" CacheLength="2.0" />
         </ItemsPanelTemplate>
-        <ItemsPanelTemplate x:Key="ListPanel">
-            <ItemsStackPanel Orientation="Vertical" CacheLength="2.0" />
-        </ItemsPanelTemplate>
-            <DataTemplate x:Key="ThumbnailTemplate" x:DataType="images:ThumbnailTile">
-                <Grid AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
-                      AutomationProperties.HelpText="{x:Bind PresentationMetadata, Mode=OneWay}"
-                      ToolTipService.ToolTip="{x:Bind PresentationMetadata, Mode=OneWay}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+        <DataTemplate x:Key="ThumbnailTemplate" x:DataType="images:ThumbnailTile">
+            <Grid AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
+                  AutomationProperties.HelpText="{x:Bind PresentationMetadata, Mode=OneWay}"
+                  ToolTipService.ToolTip="{x:Bind PresentationMetadata, Mode=OneWay}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                    <Grid Grid.Row="0">
-                        <FontIcon Glyph="{x:Bind PlaceholderGlyph, Mode=OneWay}"
-                                  FontSize="16"
-                                  Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                  Visibility="{x:Bind PlaceholderVisibility, Mode=OneWay}" />
-                        <!--  Sized rather than capped: the thumbnail is already scaled by a whole
+                <Grid Grid.Row="0">
+                    <FontIcon Glyph="{x:Bind PlaceholderGlyph, Mode=OneWay}"
+                              FontSize="16"
+                              Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                              Visibility="{x:Bind PlaceholderVisibility, Mode=OneWay}" />
+                    <!--  Sized rather than capped: the thumbnail is already scaled by a whole
           number, and refitting it would blur every pixel-art glyph.  -->
-                        <Image Source="{x:Bind Thumbnail, Mode=OneWay}"
-                               Stretch="Uniform"
-                               Width="{x:Bind ThumbnailWidth, Mode=OneWay}"
-                               Height="{x:Bind ThumbnailHeight, Mode=OneWay}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <CheckBox controls:CheckBoxState.Value="{x:Bind ExportCheckState, Mode=OneWay}"
-                                  Loaded="OnCheckLoaded" Click="OnCheckClick"
-                                  Visibility="{x:Bind CheckVisibility, Mode=OneWay}"
-                                  Width="32" MinWidth="0" Padding="0"
-                                  HorizontalAlignment="Left" VerticalAlignment="Top"
-                                  AutomationProperties.AutomationId="Gallery.Check"
-                                  AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
-                                  AutomationProperties.HelpText="{x:Bind PresentationMetadata, Mode=OneWay}"
-                                  ToolTipService.ToolTip="{x:Bind PresentationMetadata, Mode=OneWay}" />
-                        <Border Visibility="{x:Bind BadgeVisibility, Mode=OneWay}"
-                                Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
-                                CornerRadius="3" Padding="4,0"
-                                HorizontalAlignment="Right" VerticalAlignment="Top">
-                            <TextBlock Text="{x:Bind Badge, Mode=OneWay}" FontSize="10" />
-                        </Border>
-                    </Grid>
-
-                    <StackPanel Grid.Row="1">
-                        <TextBlock Text="{x:Bind DisplayName, Mode=OneWay}"
-                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                   TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                        <TextBlock Text="{x:Bind Caption, Mode=OneWay}"
-                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                   FontSize="10"
-                                   TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                    </StackPanel>
+                    <Image Source="{x:Bind Thumbnail, Mode=OneWay}"
+                           Stretch="Uniform"
+                           Width="{x:Bind ThumbnailWidth, Mode=OneWay}"
+                           Height="{x:Bind ThumbnailHeight, Mode=OneWay}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <CheckBox controls:CheckBoxState.Value="{x:Bind ExportCheckState, Mode=OneWay}"
+                              Loaded="OnCheckLoaded" Click="OnCheckClick"
+                              Visibility="{x:Bind CheckVisibility, Mode=OneWay}"
+                              Width="32" MinWidth="0" Padding="0"
+                              HorizontalAlignment="Left" VerticalAlignment="Top"
+                              AutomationProperties.AutomationId="Gallery.Check"
+                              AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
+                              AutomationProperties.HelpText="{x:Bind PresentationMetadata, Mode=OneWay}"
+                              ToolTipService.ToolTip="{x:Bind PresentationMetadata, Mode=OneWay}" />
+                    <Border Visibility="{x:Bind BadgeVisibility, Mode=OneWay}"
+                            Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
+                            CornerRadius="3" Padding="4,0"
+                            HorizontalAlignment="Right" VerticalAlignment="Top">
+                        <TextBlock Text="{x:Bind Badge, Mode=OneWay}" FontSize="10" />
+                    </Border>
                 </Grid>
-            </DataTemplate>
+
+                <StackPanel Grid.Row="1">
+                    <TextBlock Text="{x:Bind DisplayName, Mode=OneWay}"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    <TextBlock Text="{x:Bind Caption, Mode=OneWay}"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                               FontSize="10"
+                               TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
         <DataTemplate x:Key="ListTemplate" x:DataType="images:ThumbnailTile">
             <Grid Padding="8,6" MinHeight="48" ColumnSpacing="12"
                   AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
@@ -145,29 +143,29 @@
         </Grid.RowDefinitions>
         <ContentControl x:Name="ListHeaderHost" Visibility="Collapsed"
                         HorizontalContentAlignment="Stretch" />
-    <GridView x:Name="Tiles" Grid.Row="1" AutomationProperties.AutomationId="Gallery"
-              ItemsPanel="{StaticResource ThumbnailPanel}"
-              ItemTemplate="{StaticResource ThumbnailTemplate}"
-              Padding="8"
-              SelectionMode="Single"
-              IsItemClickEnabled="False"
-              ContainerContentChanging="OnContainerContentChanging"
-              ScrollViewer.HorizontalScrollMode="Disabled"
-              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-              ScrollViewer.VerticalScrollMode="Enabled"
-              ScrollViewer.VerticalScrollBarVisibility="Auto">
-        <GridView.ItemContainerStyle>
-            <!--  The stock container's minimum size and padding break the wrap geometry, which in
+        <GridView x:Name="Tiles" Grid.Row="1" AutomationProperties.AutomationId="Gallery"
+                  ItemsPanel="{StaticResource ThumbnailPanel}"
+                  ItemTemplate="{StaticResource ThumbnailTemplate}"
+                  Padding="8"
+                  SelectionMode="Single"
+                  IsItemClickEnabled="False"
+                  ContainerContentChanging="OnContainerContentChanging"
+                  ScrollViewer.HorizontalScrollMode="Disabled"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                  ScrollViewer.VerticalScrollMode="Enabled"
+                  ScrollViewer.VerticalScrollBarVisibility="Auto">
+            <GridView.ItemContainerStyle>
+                <!--  The stock container's minimum size and padding break the wrap geometry, which in
     turn makes virtualization mis-estimate how tall the panel is.  -->
-            <Style TargetType="GridViewItem">
-                <Setter Property="Margin" Value="2" />
-                <Setter Property="Padding" Value="0" />
-                <Setter Property="MinWidth" Value="0" />
-                <Setter Property="MinHeight" Value="0" />
-                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                <Setter Property="VerticalContentAlignment" Value="Stretch" />
-            </Style>
-        </GridView.ItemContainerStyle>
-    </GridView>
+                <Style TargetType="GridViewItem">
+                    <Setter Property="Margin" Value="2" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="MinWidth" Value="0" />
+                    <Setter Property="MinHeight" Value="0" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                </Style>
+            </GridView.ItemContainerStyle>
+        </GridView>
     </Grid>
 </UserControl>

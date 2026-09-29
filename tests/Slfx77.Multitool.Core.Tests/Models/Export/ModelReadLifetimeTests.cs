@@ -19,13 +19,17 @@ public sealed class ModelReadLifetimeTests
         try
         {
             await Assert.ThrowsAsync<NotSupportedException>(() => lifetime.ReadAsync(item, reader, () =>
-            {
-                cacheCreated = true;
-                return new ModelConversionTestCache("unexpected", source.Events);
-            }, _ => true, ModelNativeDetail.Metadata, null, null, ModelReadPurpose.Inspection,
+                {
+                    cacheCreated = true;
+                    return new ModelConversionTestCache("unexpected", source.Events);
+                }, _ => true, ModelNativeDetail.Metadata, null, null, ModelReadPurpose.Inspection,
                 TestContext.Current.CancellationToken));
         }
-        finally { await lifetime.RetireAsync(); }
+        finally
+        {
+            await lifetime.RetireAsync();
+        }
+
         Assert.False(cacheCreated);
         Assert.Empty(source.Opened);
         Assert.Empty(reader.Reads);
@@ -67,7 +71,11 @@ public sealed class ModelReadLifetimeTests
             Assert.True(lifetime.UnretiredInput!.CanRead);
             Assert.Equal(0, cache.DisposeCalls);
         }
-        finally { await lifetime.RetireAsync(); }
+        finally
+        {
+            await lifetime.RetireAsync();
+        }
+
         await lifetime.RetireAsync();
         Assert.Equal(new[] { "cache:scope", "stream", "dispose:scope" }, source.Events);
         Assert.Same(item.Reference, Assert.Single(source.Opened));
@@ -91,7 +99,11 @@ public sealed class ModelReadLifetimeTests
                 new ModelConversionTestReader(), () => cache, _ => false, ModelNativeDetail.Metadata,
                 null, null, ModelReadPurpose.Conversion, TestContext.Current.CancellationToken));
         }
-        finally { await lifetime.RetireAsync(); }
+        finally
+        {
+            await lifetime.RetireAsync();
+        }
+
         Assert.Empty(source.Opened);
         Assert.Equal(0, cache.DisposeCalls);
         Assert.Null(lifetime.UnretiredCache);
@@ -123,7 +135,11 @@ public sealed class ModelReadLifetimeTests
         {
             await Assert.ThrowsAsync<InvalidDataException>(() => ReadAsync(lifetime, item, reader, cache));
         }
-        finally { await lifetime.RetireAsync(); }
+        finally
+        {
+            await lifetime.RetireAsync();
+        }
+
         if (substituteOccurrence) Assert.Null(lifetime.Coverage);
         else Assert.Equal(item.Reference, lifetime.Coverage!.Source);
         Assert.Equal(1, cache.DisposeCalls);
@@ -143,8 +159,15 @@ public sealed class ModelReadLifetimeTests
             DisposeFailure = new IOException(new string('x', 4096))
         };
         var lifetime = new ModelReadLifetime();
-        try { await ReadAsync(lifetime, item, new ModelConversionTestReader(), cache); }
-        finally { await lifetime.RetireAsync(); }
+        try
+        {
+            await ReadAsync(lifetime, item, new ModelConversionTestReader(), cache);
+        }
+        finally
+        {
+            await lifetime.RetireAsync();
+        }
+
         Assert.Same(cache, lifetime.UnretiredCache);
         Assert.Null(lifetime.UnretiredInput);
         Assert.Equal(new string('x', 2048) + " [truncated]", lifetime.CleanupFailure);
@@ -162,9 +185,14 @@ public sealed class ModelReadLifetimeTests
         var lifetime = new ModelReadLifetime();
         try
         {
-            await Assert.ThrowsAsync<IOException>(() => ReadAsync(lifetime, item, new ModelConversionTestReader(), cache));
+            await Assert.ThrowsAsync<IOException>(() =>
+                ReadAsync(lifetime, item, new ModelConversionTestReader(), cache));
         }
-        finally { await lifetime.RetireAsync(); }
+        finally
+        {
+            await lifetime.RetireAsync();
+        }
+
         Assert.Equal(1, cache.DisposeCalls);
         Assert.Null(lifetime.UnretiredInput);
         Assert.Null(lifetime.UnretiredCache);
@@ -189,7 +217,10 @@ public sealed class ModelReadLifetimeTests
 
     /// <summary>Supplies the common conversion dependencies while leaving retirement explicit in each test.</summary>
     private static Task<ModelReadResult> ReadAsync(ModelReadLifetime lifetime, ModelSourceItem item,
-        IModelSourceReader reader, IModelReadCacheScope cache) => lifetime.ReadAsync(item, reader,
-        () => cache, _ => true, ModelNativeDetail.Metadata, null, null, ModelReadPurpose.Conversion,
-        TestContext.Current.CancellationToken);
+        IModelSourceReader reader, IModelReadCacheScope cache)
+    {
+        return lifetime.ReadAsync(item, reader,
+            () => cache, _ => true, ModelNativeDetail.Metadata, null, null, ModelReadPurpose.Conversion,
+            TestContext.Current.CancellationToken);
+    }
 }

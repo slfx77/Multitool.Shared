@@ -52,7 +52,8 @@ public sealed class SceneMaterialIorTests
         AssertChannels(source, restored);
         using var extras = JsonDocument.Parse(restored.Materials[0].ExtrasJson!);
         Assert.Equal(0, extras.RootElement.GetProperty("glTFIndex").GetInt32());
-        Assert.Equal("surface-7", extras.RootElement.GetProperty("glTFExtras").GetProperty("sourceIdentity").GetString());
+        Assert.Equal("surface-7",
+            extras.RootElement.GetProperty("glTFExtras").GetProperty("sourceIdentity").GetString());
         Assert.Equal("fixture-source", restored.SourceIdentity);
         Assert.Equal(source.Meshes[0].Primitives[0].Vertices, restored.Meshes[0].Primitives[0].Vertices);
         Assert.Equal(source.Meshes[0].Primitives[0].Indices, restored.Meshes[0].Primitives[0].Indices);
@@ -173,15 +174,21 @@ public sealed class SceneMaterialIorTests
     }
 
     /// <summary>Retains actual source identities while propagating test cancellation into the importer.</summary>
-    private static ModelDocument Import(byte[] bytes) => SceneGlbImporter.Read(bytes, "ior", "fixture-source",
-        cancellationToken: TestContext.Current.CancellationToken);
+    private static ModelDocument Import(byte[] bytes)
+    {
+        return SceneGlbImporter.Read(bytes, "ior", "fixture-source",
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Replaces only IOR while preserving the fixture's other extensions and its binary payload.</summary>
-    private static byte[] EditExtension(byte[] bytes, JsonNode? payload) => GlbImportFixture.Edit(bytes, root =>
+    private static byte[] EditExtension(byte[] bytes, JsonNode? payload)
     {
-        root["extensionsUsed"]!.AsArray().Add(JsonValue.Create(Extension));
-        root["materials"]![0]!["extensions"]![Extension] = payload;
-    });
+        return GlbImportFixture.Edit(bytes, root =>
+        {
+            root["extensionsUsed"]!.AsArray().Add(JsonValue.Create(Extension));
+            root["materials"]![0]!["extensions"]![Extension] = payload;
+        });
+    }
 
     /// <summary>Checks every independent lighting scalar and exact map addressing across import/export ownership boundaries.</summary>
     private static void AssertChannels(ModelDocument expected, ModelDocument actual)
@@ -207,7 +214,8 @@ public sealed class SceneMaterialIorTests
             var actualBinding = actualMaps[map]!.Value;
             Assert.Equal(expectedBinding.Transform, actualBinding.Transform);
             Assert.Equal(expectedBinding.TextureCoordinateSet, actualBinding.TextureCoordinateSet);
-            Assert.Equal(expected.Images[expectedBinding.ImageIndex].CopyContent(), actual.Images[actualBinding.ImageIndex].CopyContent());
+            Assert.Equal(expected.Images[expectedBinding.ImageIndex].CopyContent(),
+                actual.Images[actualBinding.ImageIndex].CopyContent());
             var sampler = expected.Samplers[expectedBinding.SamplerIndex];
             var restoredSampler = actual.Samplers[actualBinding.SamplerIndex];
             Assert.Equal(sampler.WrapU, restoredSampler.WrapU);
@@ -218,30 +226,48 @@ public sealed class SceneMaterialIorTests
     }
 
     /// <summary>Enumerates each supported map in a stable order without comparing captions as identities.</summary>
-    private static SceneTextureBinding?[] Bindings(SceneMaterial material) =>
-        [material.Texture, material.NormalTexture, material.MetallicRoughnessTexture, material.SpecularTexture,
-         material.SpecularColorTexture, material.OcclusionTexture, material.EmissiveTexture];
+    private static SceneTextureBinding?[] Bindings(SceneMaterial material)
+    {
+        return
+        [
+            material.Texture, material.NormalTexture, material.MetallicRoughnessTexture, material.SpecularTexture,
+            material.SpecularColorTexture, material.OcclusionTexture, material.EmissiveTexture
+        ];
+    }
 
     /// <summary>Gives every map an independently recognizable transform within UV0.</summary>
-    private static SceneTextureBinding Binding(int channel) => new(0, 0)
-    { Transform = new SceneTextureTransform(new Vector2(channel * .0625f, .25f), new Vector2(.5f, 1.25f), .125f) };
+    private static SceneTextureBinding Binding(int channel)
+    {
+        return new SceneTextureBinding(0, 0)
+        {
+            Transform = new SceneTextureTransform(new Vector2(channel * .0625f, .25f), new Vector2(.5f, 1.25f), .125f)
+        };
+    }
 
     /// <summary>Creates a lit triangle with all existing material channels and scoped source metadata.</summary>
-    private static ModelDocument Document(float index, SceneAlphaMode alpha = SceneAlphaMode.Opaque) => new("fixture", "ior",
-        [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
-        [GlbImportFixture.Mesh()],
-        [new SceneMaterial("surface", new Vector4(.25f, .5f, .75f, 1), Binding(0), alpha,
-            unlit: false, extrasJson: SourceExtras)
-        {
-            LightingModel = SceneLightingModel.MetallicRoughness, IndexOfRefraction = index,
-            NormalTexture = Binding(1), NormalScale = .75f,
-            MetallicRoughnessTexture = Binding(2), MetallicFactor = .25f, RoughnessFactor = .5f,
-            SpecularTexture = Binding(3), SpecularFactor = .375f,
-            SpecularColorTexture = Binding(4), SpecularColorFactor = new Vector3(2, .5f, .125f),
-            OcclusionTexture = Binding(5), OcclusionStrength = .625f,
-            EmissiveTexture = Binding(6), EmissiveFactor = new Vector3(.125f, .25f, .75f), EmissiveStrength = 3.5f
-        }],
-        [new SceneImage("image", PngExporter.WritePngToMemory(1, 1, [17, 89, 241, 255]))],
-        [new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat,
-            SceneTextureFilter.Nearest, SceneTextureFilter.Linear)]);
+    private static ModelDocument Document(float index, SceneAlphaMode alpha = SceneAlphaMode.Opaque)
+    {
+        return new ModelDocument("fixture", "ior",
+            [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
+            [GlbImportFixture.Mesh()],
+            [
+                new SceneMaterial("surface", new Vector4(.25f, .5f, .75f, 1), Binding(0), alpha,
+                    unlit: false, extrasJson: SourceExtras)
+                {
+                    LightingModel = SceneLightingModel.MetallicRoughness, IndexOfRefraction = index,
+                    NormalTexture = Binding(1), NormalScale = .75f,
+                    MetallicRoughnessTexture = Binding(2), MetallicFactor = .25f, RoughnessFactor = .5f,
+                    SpecularTexture = Binding(3), SpecularFactor = .375f,
+                    SpecularColorTexture = Binding(4), SpecularColorFactor = new Vector3(2, .5f, .125f),
+                    OcclusionTexture = Binding(5), OcclusionStrength = .625f,
+                    EmissiveTexture = Binding(6), EmissiveFactor = new Vector3(.125f, .25f, .75f),
+                    EmissiveStrength = 3.5f
+                }
+            ],
+            [new SceneImage("image", PngExporter.WritePngToMemory(1, 1, [17, 89, 241, 255]))],
+            [
+                new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat,
+                    SceneTextureFilter.Nearest, SceneTextureFilter.Linear)
+            ]);
+    }
 }

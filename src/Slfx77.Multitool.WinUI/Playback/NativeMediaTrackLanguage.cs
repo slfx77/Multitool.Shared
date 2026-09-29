@@ -11,11 +11,13 @@ internal static class NativeMediaTrackLanguage
     /// <exception cref="NotSupportedException">The tag cannot be normalized without guessing its language.</exception>
     internal static string Normalize(string? language)
     {
-        if (string.IsNullOrWhiteSpace(language) || string.Equals(language, "und", StringComparison.OrdinalIgnoreCase)) return string.Empty;
+        if (string.IsNullOrWhiteSpace(language) || string.Equals(language, "und", StringComparison.OrdinalIgnoreCase))
+            return string.Empty;
         var separator = language.IndexOf('-');
         var primary = separator < 0 ? language : language[..separator];
         var suffix = separator < 0 ? string.Empty : language[separator..].ToLowerInvariant();
-        if (suffix.Length > 0 && suffix[1..].Split('-').Any(part => part.Length == 0 || !part.All(char.IsAsciiLetterOrDigit)))
+        if (suffix.Length > 0 &&
+            suffix[1..].Split('-').Any(part => part.Length == 0 || !part.All(char.IsAsciiLetterOrDigit)))
             throw new NotSupportedException("The original media language has invalid subtags.");
         var alias = primary.ToLowerInvariant() switch
         {
@@ -28,7 +30,10 @@ internal static class NativeMediaTrackLanguage
             var code = CultureInfo.GetCultureInfo(primary).ThreeLetterISOLanguageName.ToLowerInvariant();
             if (code.Length == 3 && code.All(char.IsAsciiLetter)) return code + suffix;
         }
-        catch (CultureNotFoundException) { }
+        catch (CultureNotFoundException)
+        {
+        }
+
         throw new NotSupportedException("The original media language cannot be normalized for catalog binding.");
     }
 }

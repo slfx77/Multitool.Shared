@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models.Export;
@@ -71,7 +72,8 @@ public sealed class ModelDumpOperationTests
     [InlineData("NOPE", false, ModelInfoStatus.NotAModel, 1)]
     [InlineData("UNS1", false, ModelInfoStatus.Unsupported, 1)]
     [InlineData("MDL1", true, ModelInfoStatus.Ambiguous, 2)]
-    public async Task RecognitionFailuresWriteNothing(string signature, bool ambiguous, ModelInfoStatus status, int exitCode)
+    public async Task RecognitionFailuresWriteNothing(string signature, bool ambiguous, ModelInfoStatus status,
+        int exitCode)
     {
         await using var source = new ModelOutputTestSource();
         var input = Input(source, Encoding.ASCII.GetBytes(signature));
@@ -156,7 +158,8 @@ public sealed class ModelDumpOperationTests
         };
         var cache = new ModelConversionTestCache("dump", source.Events);
 
-        var result = await Operation([reader]).ExecuteAsync(new(Input(source), output, _ => cache, Estimate), cancellation.Token);
+        var result = await Operation([reader])
+            .ExecuteAsync(new ModelDumpRequest(Input(source), output, _ => cache, Estimate), cancellation.Token);
 
         Assert.Equal(ModelInfoStatus.Canceled, result.Status);
         Assert.Equal(130, result.ExitCode);
@@ -176,7 +179,8 @@ public sealed class ModelDumpOperationTests
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var cache = new ModelDumpTestCache(cancellation.Cancel);
 
-        var result = await Operation([Reader()]).ExecuteAsync(new(Input(source), output, _ => cache, Estimate), cancellation.Token);
+        var result = await Operation([Reader()])
+            .ExecuteAsync(new ModelDumpRequest(Input(source), output, _ => cache, Estimate), cancellation.Token);
 
         Assert.True(cancellation.IsCancellationRequested);
         Assert.True(result.OutputComplete);
@@ -201,7 +205,8 @@ public sealed class ModelDumpOperationTests
             if (fail) throw new IOException("Cache retirement failed.");
         });
 
-        var result = await Operation([Reader()]).ExecuteAsync(new(Input(source), output, _ => cache, Estimate),
+        var result = await Operation([Reader()]).ExecuteAsync(
+            new ModelDumpRequest(Input(source), output, _ => cache, Estimate),
             TestContext.Current.CancellationToken);
 
         Assert.True(result.OutputComplete);
@@ -229,8 +234,10 @@ public sealed class ModelDumpOperationTests
         var cache = new ModelConversionTestCache("dump", source.Events);
         var reader = Reader();
         var operation = Operation([reader]);
-        var first = await operation.ExecuteAsync(new(input, firstOutput, _ => cache, Estimate), TestContext.Current.CancellationToken);
-        var second = await operation.ExecuteAsync(new(input, secondOutput, _ => cache, Estimate), TestContext.Current.CancellationToken);
+        var first = await operation.ExecuteAsync(new ModelDumpRequest(input, firstOutput, _ => cache, Estimate),
+            TestContext.Current.CancellationToken);
+        var second = await operation.ExecuteAsync(new ModelDumpRequest(input, secondOutput, _ => cache, Estimate),
+            TestContext.Current.CancellationToken);
 
         Assert.True(first.OutputComplete);
         Assert.Equal(ModelInfoStatus.Failed, second.Status);
@@ -248,7 +255,7 @@ public sealed class ModelDumpOperationTests
     {
         await using var source = new ModelOutputTestSource();
         var input = Input(source);
-        using var readOnly = new MemoryStream([], writable: false);
+        using var readOnly = new MemoryStream([], false);
         Assert.Throws<ArgumentException>(() => new ModelDumpRequest(input, readOnly,
             _ => new ModelConversionTestCache("unexpected", source.Events), Estimate));
         using var output = new MemoryStream();
@@ -258,7 +265,8 @@ public sealed class ModelDumpOperationTests
             _ => throw new InvalidOperationException("Pre-cancellation must not allocate."), Estimate);
         Assert.Equal(ModelNativeDetail.Metadata, request.NativeDetail);
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Operation([Reader()]).ExecuteAsync(request, cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            Operation([Reader()]).ExecuteAsync(request, cancellation.Token));
 
         Assert.Empty(source.Opened);
         Assert.Equal(0, output.Length);
@@ -266,16 +274,28 @@ public sealed class ModelDumpOperationTests
     }
 
     /// <summary>Creates one stable exact occurrence without a real filesystem dependency.</summary>
-    private static ModelInputItem Input(ModelOutputTestSource source, byte[]? bytes = null) =>
-        ModelInputItem.File(source.Add("nested/original.mesh", bytes, "entry:17"), Path.Combine(Path.GetTempPath(), "model-dump-fixture.mesh"));
+    private static ModelInputItem Input(ModelOutputTestSource source, byte[]? bytes = null)
+    {
+        return ModelInputItem.File(source.Add("nested/original.mesh", bytes, "entry:17"),
+            Path.Combine(Path.GetTempPath(), "model-dump-fixture.mesh"));
+    }
 
     /// <summary>Opts the existing signature reader into inspection without another parsing implementation.</summary>
-    private static ModelConversionTestReader Reader() => new() { SupportsInspectionWithoutPixelDecoding = true };
+    private static ModelConversionTestReader Reader()
+    {
+        return new ModelConversionTestReader { SupportsInspectionWithoutPixelDecoding = true };
+    }
 
     /// <summary>Explains the complete tiny fixture allocation without external companions.</summary>
-    private static ModelMemoryEstimate Estimate(ModelInputItem input) => new(input.Source.Length ?? 0, 0, "Four-byte fixture, no companions.");
+    private static ModelMemoryEstimate Estimate(ModelInputItem input)
+    {
+        return new ModelMemoryEstimate(input.Source.Length ?? 0, 0, "Four-byte fixture, no companions.");
+    }
 
     /// <summary>Runs only tiny fixture models under a deterministic memory observation.</summary>
-    private static ModelDumpOperation Operation(IEnumerable<IModelSourceReader> readers) =>
-        new(new ModelSourceRegistry(readers), new ModelMemoryGate(() => new ModelMemorySample(8L * 1024 * 1024 * 1024)));
+    private static ModelDumpOperation Operation(IEnumerable<IModelSourceReader> readers)
+    {
+        return new ModelDumpOperation(new ModelSourceRegistry(readers),
+            new ModelMemoryGate(() => new ModelMemorySample(8L * 1024 * 1024 * 1024)));
+    }
 }

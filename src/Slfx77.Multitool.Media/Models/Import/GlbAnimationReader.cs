@@ -14,7 +14,8 @@ internal static class GlbAnimationReader
         foreach (var animation in GlbJson.Array(context.Root, "animations"))
         {
             context.Check();
-            var transforms = new List<SceneTransformTrack>(); var morphs = new List<SceneMorphTrack>();
+            var transforms = new List<SceneTransformTrack>();
+            var morphs = new List<SceneMorphTrack>();
             var properties = new List<ScenePropertyTrack>();
             var keyEnd = 0f;
             foreach (var channel in GlbJson.Array(animation, "channels"))
@@ -30,8 +31,10 @@ internal static class GlbAnimationReader
                 var interpolation = sampler.TryGetProperty("interpolation", out var kind) ? kind.GetString() : "LINEAR";
                 var mode = interpolation switch
                 {
-                    "STEP" => SceneInterpolation.Step, "LINEAR" => SceneInterpolation.Linear, "CUBICSPLINE" => SceneInterpolation.CubicSpline,
-                    _ => throw new NotSupportedException($"glTF animation interpolation '{interpolation}' is not represented.")
+                    "STEP" => SceneInterpolation.Step, "LINEAR" => SceneInterpolation.Linear,
+                    "CUBICSPLINE" => SceneInterpolation.CubicSpline,
+                    _ => throw new NotSupportedException(
+                        $"glTF animation interpolation '{interpolation}' is not represented.")
                 };
                 var input = GlbAnimationAccessors.Get(sampler, "input", context);
                 var output = GlbAnimationAccessors.Get(sampler, "output", context);
@@ -42,6 +45,7 @@ internal static class GlbAnimationReader
                     GlbPropertyAnimationReader.Read(target, output, times, mode, properties, context);
                     continue;
                 }
+
                 if (target.TryGetProperty("extensions", out var targetExtensions) &&
                     targetExtensions.TryGetProperty(GlbPropertyAnimationReader.ExtensionName, out _))
                     throw new InvalidDataException("KHR_animation_pointer requires the pointer target path.");
@@ -50,25 +54,32 @@ internal static class GlbAnimationReader
                     throw new InvalidDataException("A glTF animation references a missing target node.");
                 if (path == "weights")
                 {
-                    var mesh = context.Model.LogicalNodes[node].Mesh ?? throw new InvalidDataException("A morph channel has no target mesh.");
-                    morphs.Add(new SceneMorphTrack(node, mesh.Primitives[0].MorphTargetsCount, times, Scalars(output, context), mode));
+                    var mesh = context.Model.LogicalNodes[node].Mesh ??
+                               throw new InvalidDataException("A morph channel has no target mesh.");
+                    morphs.Add(new SceneMorphTrack(node, mesh.Primitives[0].MorphTargetsCount, times,
+                        Scalars(output, context), mode));
                 }
                 else
                 {
                     var property = path switch
                     {
-                        "translation" => SceneTransformProperty.Translation, "rotation" => SceneTransformProperty.Rotation,
-                        "scale" => SceneTransformProperty.Scale, _ => throw new NotSupportedException($"glTF channel target '{path}' is not represented.")
+                        "translation" => SceneTransformProperty.Translation,
+                        "rotation" => SceneTransformProperty.Rotation,
+                        "scale" => SceneTransformProperty.Scale,
+                        _ => throw new NotSupportedException($"glTF channel target '{path}' is not represented.")
                     };
-                    transforms.Add(new SceneTransformTrack(node, property, times, Components(output, path == "rotation" ? 4 : 3, context), mode));
+                    transforms.Add(new SceneTransformTrack(node, property, times,
+                        Components(output, path == "rotation" ? 4 : 3, context), mode));
                 }
             }
+
             if (transforms.Count == 0 && morphs.Count == 0 && properties.Count == 0)
                 throw new NotSupportedException("An empty glTF animation has no represented playback channels.");
             result.Add(new SceneAnimation(GlbJson.Name(animation, ""), morphs,
                 GlbJson.Metadata(animation, result.Count, context), transforms,
                 durationSeconds: Duration(animation, keyEnd, context), propertyTracks: properties));
         }
+
         return result;
     }
 
@@ -80,19 +91,22 @@ internal static class GlbAnimationReader
     /// <exception cref="InvalidDataException">Duration metadata is duplicated, nonnumeric, nonfinite or negative.</exception>
     private static float Duration(JsonElement animation, float keyEnd, GlbImportContext context)
     {
-        if (!animation.TryGetProperty("extras", out var extras) || extras.ValueKind != JsonValueKind.Object) return keyEnd;
+        if (!animation.TryGetProperty("extras", out var extras) || extras.ValueKind != JsonValueKind.Object)
+            return keyEnd;
         float? authored = null;
         var count = 0;
         foreach (var property in extras.EnumerateObject())
         {
             context.Check(count++);
             if (!property.NameEquals("multitoolDurationSeconds")) continue;
-            if (authored.HasValue) throw new InvalidDataException("GLB animation declares multitoolDurationSeconds more than once.");
+            if (authored.HasValue)
+                throw new InvalidDataException("GLB animation declares multitoolDurationSeconds more than once.");
             if (property.Value.ValueKind != JsonValueKind.Number || !property.Value.TryGetSingle(out var seconds) ||
                 !float.IsFinite(seconds) || seconds < 0)
                 throw new InvalidDataException("GLB multitoolDurationSeconds must be a finite nonnegative number.");
             authored = seconds;
         }
+
         return authored ?? keyEnd;
     }
 
@@ -100,8 +114,14 @@ internal static class GlbAnimationReader
     private static float[] Scalars(Accessor accessor, GlbImportContext context)
     {
         context.Budget.Add(checked(accessor.Count * 8L));
-        var source = accessor.AsScalarArray(); var result = new float[source.Count];
-        for (var index = 0; index < result.Length; index++) { context.Check(index); result[index] = source[index]; }
+        var source = accessor.AsScalarArray();
+        var result = new float[source.Count];
+        for (var index = 0; index < result.Length; index++)
+        {
+            context.Check(index);
+            result[index] = source[index];
+        }
+
         return result;
     }
 
@@ -117,14 +137,21 @@ internal static class GlbAnimationReader
             context.Check(index);
             if (vector3 is not null)
             {
-                var value = vector3[index]; result[index * width] = value.X; result[index * width + 1] = value.Y; result[index * width + 2] = value.Z;
+                var value = vector3[index];
+                result[index * width] = value.X;
+                result[index * width + 1] = value.Y;
+                result[index * width + 2] = value.Z;
             }
             else
             {
-                var value = vector4![index]; result[index * width] = value.X; result[index * width + 1] = value.Y;
-                result[index * width + 2] = value.Z; result[index * width + 3] = value.W;
+                var value = vector4![index];
+                result[index * width] = value.X;
+                result[index * width + 1] = value.Y;
+                result[index * width + 2] = value.Z;
+                result[index * width + 3] = value.W;
             }
         }
+
         return result;
     }
 }

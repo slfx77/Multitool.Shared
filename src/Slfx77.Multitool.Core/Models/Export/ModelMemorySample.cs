@@ -8,7 +8,8 @@ public sealed class ModelMemorySample
     /// <param name="processPrivateBytes">Process-private committed bytes, or null when that counter is unavailable.</param>
     /// <param name="processWorkingSetBytes">Resident process bytes, or null when that counter is unavailable.</param>
     /// <exception cref="ArgumentOutOfRangeException">A supplied counter is negative.</exception>
-    public ModelMemorySample(long availablePhysicalBytes, long? processPrivateBytes = null, long? processWorkingSetBytes = null)
+    public ModelMemorySample(long availablePhysicalBytes, long? processPrivateBytes = null,
+        long? processWorkingSetBytes = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(availablePhysicalBytes);
         if (processPrivateBytes < 0) throw new ArgumentOutOfRangeException(nameof(processPrivateBytes));
@@ -20,8 +21,10 @@ public sealed class ModelMemorySample
 
     /// <summary>Available physical memory in bytes.</summary>
     public long AvailablePhysicalBytes { get; }
+
     /// <summary>Process-private committed bytes, when available.</summary>
     public long? ProcessPrivateBytes { get; }
+
     /// <summary>Resident process bytes, when available.</summary>
     public long? ProcessWorkingSetBytes { get; }
 }

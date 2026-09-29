@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models.Catalog;
 
 /// <summary>Owns a bounded static reader description without a source, parser or lookup callback.</summary>
@@ -6,6 +7,7 @@ public sealed class ModelSourceFormatMetadata
 {
     /// <summary>The inclusive maximum number of supported-variant descriptions.</summary>
     public const int MaximumVariants = 64;
+
     /// <summary>The inclusive maximum number of conditional admission rules.</summary>
     public const int MaximumRules = 256;
 
@@ -23,7 +25,8 @@ public sealed class ModelSourceFormatMetadata
         ArgumentNullException.ThrowIfNull(defaultUnits);
         ModelFormatMetadataGuard.Text(unitPolicy, nameof(unitPolicy));
         if (defaultUnits.Evidence is { Length: > ModelStaticAdmissionRule.MaximumTextLength })
-            throw new ArgumentOutOfRangeException(nameof(defaultUnits), "Unit evidence exceeds the format metadata text limit.");
+            throw new ArgumentOutOfRangeException(nameof(defaultUnits),
+                "Unit evidence exceeds the format metadata text limit.");
         DisplayName = displayName;
         SupportedVariants = ModelFormatMetadataGuard.Variants(supportedVariants);
         DefaultUnits = defaultUnits;
@@ -33,12 +36,16 @@ public sealed class ModelSourceFormatMetadata
 
     /// <summary>The exact declared format label.</summary>
     public string DisplayName { get; }
+
     /// <summary>The immutable implemented variant descriptions, without extension-based recognition claims.</summary>
     public IReadOnlyList<string> SupportedVariants { get; }
+
     /// <summary>The default unit value and provenance, independent of arithmetic fallback.</summary>
     public SceneUnits DefaultUnits { get; }
+
     /// <summary>The conditions for establishing per-document units.</summary>
     public string UnitPolicy { get; }
+
     /// <summary>The immutable conditional reader admission table.</summary>
     public IReadOnlyList<ModelStaticAdmissionRule> AdmissionRules { get; }
 }

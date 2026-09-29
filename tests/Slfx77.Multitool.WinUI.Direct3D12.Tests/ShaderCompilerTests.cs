@@ -81,13 +81,18 @@ public sealed class ShaderCompilerTests
         using var provider = CreateNestedProvider("0.25");
         var token = TestContext.Current.CancellationToken;
         var bytecode = suppliedRoot
-            ? ShaderCompiler.CompileSource(new ShaderSource("virtual/root.hlsl", RootSource), "main", "ps_5_1", provider,
+            ? ShaderCompiler.CompileSource(new ShaderSource("virtual/root.hlsl", RootSource), "main", "ps_5_1",
+                provider,
                 cancellationToken: token)
             : ShaderCompiler.Compile(provider, "root-alias", "main", "ps_5_1", cancellationToken: token);
         AssertDxbc(bytecode);
         (string Name, string? Parent)[] expected = suppliedRoot
             ? [("outer.hlsli", "virtual/root.hlsl"), ("leaf.hlsli", "virtual/renamed/outer.hlsli")]
-            : [("root-alias", null), ("outer.hlsli", "virtual/root.hlsl"), ("leaf.hlsli", "virtual/renamed/outer.hlsli")];
+            :
+            [
+                ("root-alias", null), ("outer.hlsli", "virtual/root.hlsl"),
+                ("leaf.hlsli", "virtual/renamed/outer.hlsli")
+            ];
         Assert.Equal(expected, provider.Calls);
         Assert.Equal(0, provider.DisposeCount);
     }
@@ -101,7 +106,8 @@ public sealed class ShaderCompilerTests
         ShaderMacro[] higher = [new("VALUE", "0.75")];
         var token = TestContext.Current.CancellationToken;
         var first = ShaderCompiler.CompileSource(source, "main", "ps_5_1", macros: lower, cancellationToken: token);
-        var different = ShaderCompiler.CompileSource(source, "main", "ps_5_1", macros: higher, cancellationToken: token);
+        var different =
+            ShaderCompiler.CompileSource(source, "main", "ps_5_1", macros: higher, cancellationToken: token);
         AssertDxbc(first);
         AssertDxbc(different);
         Assert.False(first.AsSpan().SequenceEqual(different));
@@ -127,7 +133,10 @@ public sealed class ShaderCompilerTests
         Assert.Equal(expected, actual);
     }
 
-    /// <summary>Default flags permit an unbounded descriptor array declared only in an include; explicit caller flags remain exact.</summary>
+    /// <summary>
+    ///     Default flags permit an unbounded descriptor array declared only in an include; explicit caller flags remain
+    ///     exact.
+    /// </summary>
     [Fact(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
     public void UnboundedDescriptorTableInIncludeUsesUnconditionalDefaultFlag()
     {
@@ -142,21 +151,27 @@ public sealed class ShaderCompilerTests
         var token = TestContext.Current.CancellationToken;
         AssertDxbc(ShaderCompiler.Compile(provider, "root", "main", "ps_5_1", cancellationToken: token));
         var failure = Assert.Throws<InvalidOperationException>(() =>
-            ShaderCompiler.Compile(provider, "root", "main", "ps_5_1", flags: ShaderFlags.None, cancellationToken: token));
+            ShaderCompiler.Compile(provider, "root", "main", "ps_5_1", flags: ShaderFlags.None,
+                cancellationToken: token));
         Assert.Contains("unbounded", failure.Message, StringComparison.OrdinalIgnoreCase);
         AssertDxbc(ShaderCompiler.Compile(provider, "root", "main", "ps_5_1", cancellationToken: token));
         Assert.Equal(0, provider.DisposeCount);
     }
 
-    /// <summary>Overlapping native include callbacks keep their own parent identities and produce each caller's expected program.</summary>
+    /// <summary>
+    ///     Overlapping native include callbacks keep their own parent identities and produce each caller's expected
+    ///     program.
+    /// </summary>
     [Fact(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
     public async Task ConcurrentCompilationsKeepIndependentIncludeCallbacks()
     {
         using var baselineLeft = CreateNestedProvider("0.25");
         using var baselineRight = CreateNestedProvider("0.75");
         var token = TestContext.Current.CancellationToken;
-        var expectedLeft = ShaderCompiler.Compile(baselineLeft, "root-alias", "main", "ps_5_1", cancellationToken: token);
-        var expectedRight = ShaderCompiler.Compile(baselineRight, "root-alias", "main", "ps_5_1", cancellationToken: token);
+        var expectedLeft =
+            ShaderCompiler.Compile(baselineLeft, "root-alias", "main", "ps_5_1", cancellationToken: token);
+        var expectedRight =
+            ShaderCompiler.Compile(baselineRight, "root-alias", "main", "ps_5_1", cancellationToken: token);
         Assert.False(expectedLeft.AsSpan().SequenceEqual(expectedRight));
         using var callbacks = new Barrier(2);
         using var left = CreateNestedProvider("0.25", () => WaitForPeer(callbacks, token));
@@ -174,7 +189,10 @@ public sealed class ShaderCompilerTests
         Assert.Equal(0, right.DisposeCount);
     }
 
-    /// <summary>Preserves managed include errors and native diagnostics while a later compile through the same provider succeeds.</summary>
+    /// <summary>
+    ///     Preserves managed include errors and native diagnostics while a later compile through the same provider
+    ///     succeeds.
+    /// </summary>
     /// <param name="missingInclude">Whether failure comes from provider lookup rather than HLSL semantic validation.</param>
     [Theory(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
     [InlineData(false)]
@@ -186,7 +204,8 @@ public sealed class ShaderCompilerTests
         {
             ("bad", null) => new ShaderSource("virtual/failure.hlsl", "#include \"fault.hlsli\"\n" + ValidSource),
             ("good", null) => new ShaderSource("virtual/good.hlsl", ValidSource),
-            ("fault.hlsli", "virtual/failure.hlsl") => missingInclude ? throw missing
+            ("fault.hlsli", "virtual/failure.hlsl") => missingInclude
+                ? throw missing
                 : new ShaderSource("virtual/fault.hlsli", "float4 Broken() { return COMPILE_FAILURE_MARKER; }"),
             _ => throw new FileNotFoundException("Unexpected fixture request.", name)
         });
@@ -201,6 +220,7 @@ public sealed class ShaderCompilerTests
             Assert.Contains("fault.hlsli", failure.Message, StringComparison.Ordinal);
         }
         else Assert.Contains("COMPILE_FAILURE_MARKER", failure.Message, StringComparison.Ordinal);
+
         Assert.Equal(0, provider.DisposeCount);
         AssertDxbc(ShaderCompiler.Compile(provider, "good", "main", "ps_5_1", cancellationToken: token));
         Assert.Equal(("good", (string?)null), provider.Calls[^1]);
@@ -211,21 +231,29 @@ public sealed class ShaderCompilerTests
     /// <param name="value">An invariant scalar HLSL literal distinguishing the compiled program.</param>
     /// <param name="onOuterInclude">Optional concurrency gate executed inside the actual native include callback.</param>
     /// <returns>A caller-owned provider with no filesystem dependencies.</returns>
-    private static ShaderCompilerSourceProvider CreateNestedProvider(string value, Action? onOuterInclude = null) =>
-        new((name, parent) =>
+    private static ShaderCompilerSourceProvider CreateNestedProvider(string value, Action? onOuterInclude = null)
+    {
+        return new ShaderCompilerSourceProvider((name, parent) =>
         {
             if (name == "root-alias" && parent is null) return new ShaderSource("virtual/root.hlsl", RootSource);
             if (name == "outer.hlsli" && parent == "virtual/root.hlsl")
             {
                 onOuterInclude?.Invoke();
-                return new ShaderSource("virtual/renamed/outer.hlsli", "#include \"leaf.hlsli\"\nfloat4 Shade() { return Color(); }");
+                return new ShaderSource("virtual/renamed/outer.hlsli",
+                    "#include \"leaf.hlsli\"\nfloat4 Shade() { return Color(); }");
             }
+
             if (name == "leaf.hlsli" && parent == "virtual/renamed/outer.hlsli")
-                return new ShaderSource("unrelated/color.hlsli", "float4 Color() { return float4(" + value + ", 0, 0, 1); }");
+                return new ShaderSource("unrelated/color.hlsli",
+                    "float4 Color() { return float4(" + value + ", 0, 0, 1); }");
             throw new FileNotFoundException("The canonical include parent was not preserved: " + parent, name);
         });
+    }
 
-    /// <summary>Requires two compiler-owned callbacks to overlap, failing promptly instead of deadlocking on a shared callback owner.</summary>
+    /// <summary>
+    ///     Requires two compiler-owned callbacks to overlap, failing promptly instead of deadlocking on a shared callback
+    ///     owner.
+    /// </summary>
     /// <param name="barrier">The two-compilation rendezvous.</param>
     /// <param name="token">The test runner's cancellation lifetime.</param>
     private static void WaitForPeer(Barrier barrier, CancellationToken token)

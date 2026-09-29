@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains an explicit palette interpretation and its evidence without making the rule executable.</summary>
@@ -6,6 +7,7 @@ public sealed class ScenePaletteRule
 {
     /// <summary>The maximum UTF-16 length of an invariant rule identity.</summary>
     public const int MaximumIdCharacters = 256;
+
     /// <summary>The maximum UTF-16 length of optional interpretation evidence.</summary>
     public const int MaximumEvidenceCharacters = 64 * 1024;
 
@@ -29,10 +31,13 @@ public sealed class ScenePaletteRule
 
     /// <summary>The exact reader-defined interpretation identity.</summary>
     public string Id { get; }
+
     /// <summary>The supporting evidence category; an assumption never becomes an authored declaration.</summary>
     public SceneValueProvenance Provenance { get; }
+
     /// <summary>The reader's exact evidence, or null when none is supplied.</summary>
     public string? Evidence { get; }
+
     /// <summary>The retained UTF-16 text charged to each containing palette declaration.</summary>
     internal long RetainedTextCharacters { get; }
 }

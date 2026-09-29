@@ -18,12 +18,13 @@ public sealed class SourceReadFingerprintTests
         fingerprint.Record("companion/empty", []);
 
         using var transcript = new MemoryStream();
-        using (var writer = new BinaryWriter(transcript, Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(transcript, Encoding.UTF8, true))
         {
             writer.Write(Encoding.UTF8.GetBytes("Multitool.SourceReadFingerprint.v1\0"));
             WriteExpectedEntry(writer, "primary/é.bin", bytes);
             WriteExpectedEntry(writer, "companion/empty", []);
         }
+
         Assert.Equal(SHA256.HashData(transcript.ToArray()), fingerprint.Complete());
         Assert.Equal(2, fingerprint.Count);
     }
@@ -91,6 +92,7 @@ public sealed class SourceReadFingerprintTests
             admitted.Record("repeated", []);
             exceeded.Record("repeated", []);
         }
+
         Assert.Equal(SourceReadFingerprint.MaximumReads, admitted.Count);
         Assert.Equal(32, Assert.IsType<byte[]>(admitted.Complete()).Length);
         exceeded.Record("one too many", []);

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.IO;
 using Slfx77.Multitool.Core.Lifetime;
 using Xunit;
@@ -17,7 +18,8 @@ public sealed class SequentialResourceOwnerTests
     {
         List<string> events = [];
         using var owner = new SequentialResourceOwner<string, SequentialResourceOwnerTestResource>(
-            key => new SequentialResourceOwnerTestResource(key, events), ignoreCase ? StringComparer.OrdinalIgnoreCase : null);
+            key => new SequentialResourceOwnerTestResource(key, events),
+            ignoreCase ? StringComparer.OrdinalIgnoreCase : null);
         var first = owner.GetOrOpen("source");
         Assert.Same(first, owner.GetOrOpen("source"));
         var second = owner.GetOrOpen("SOURCE");
@@ -27,7 +29,10 @@ public sealed class SequentialResourceOwnerTests
         Assert.False(owner.IsDisposed);
     }
 
-    /// <summary>A switch retires the previous resource before opening its replacement and drains only the final resource asynchronously.</summary>
+    /// <summary>
+    ///     A switch retires the previous resource before opening its replacement and drains only the final resource
+    ///     asynchronously.
+    /// </summary>
     [Fact]
     public async Task SwitchingRetiresBeforeTheFactoryRuns()
     {
@@ -46,7 +51,10 @@ public sealed class SequentialResourceOwnerTests
         Assert.Equal(1, second.DisposeAsyncCalls);
     }
 
-    /// <summary>A failed replacement leaves no reusable old source or poisoned new key and the next factory attempt may succeed.</summary>
+    /// <summary>
+    ///     A failed replacement leaves no reusable old source or poisoned new key and the next factory attempt may
+    ///     succeed.
+    /// </summary>
     [Fact]
     public void FailedOpenLeavesTheOwnerEmptyForRetry()
     {
@@ -56,7 +64,12 @@ public sealed class SequentialResourceOwnerTests
         using var owner = new SequentialResourceOwner<string, SequentialResourceOwnerTestResource>(key =>
         {
             events.Add("open:" + key);
-            if (key == "next" && !failed) { failed = true; throw failure; }
+            if (key == "next" && !failed)
+            {
+                failed = true;
+                throw failure;
+            }
+
             return new SequentialResourceOwnerTestResource(key, events);
         });
         var original = owner.GetOrOpen("original");
@@ -65,7 +78,9 @@ public sealed class SequentialResourceOwnerTests
         Assert.NotSame(original, reopened);
         var next = owner.GetOrOpen("next");
         Assert.Same(next, owner.GetOrOpen("next"));
-        Assert.Equal(["open:original", "dispose:original", "open:next", "open:original", "dispose:original", "open:next"], events);
+        Assert.Equal(
+            ["open:original", "dispose:original", "open:next", "open:original", "dispose:original", "open:next"],
+            events);
         Assert.Equal(1, original.DisposeCalls);
     }
 
@@ -77,7 +92,10 @@ public sealed class SequentialResourceOwnerTests
         var failure = new IOException("switch failed");
         var attempts = 0;
         var original = new SequentialResourceOwnerTestResource("original", events,
-            dispose: () => { if (++attempts == 1) throw failure; });
+            () =>
+            {
+                if (++attempts == 1) throw failure;
+            });
         var opens = 0;
         using var owner = new SequentialResourceOwner<string, SequentialResourceOwnerTestResource>(_ =>
             ++opens == 1 ? original : new SequentialResourceOwnerTestResource("replacement", events));
@@ -96,8 +114,8 @@ public sealed class SequentialResourceOwnerTests
     [InlineData(true)]
     public async Task FinalRetirementWaitsForAdmittedCursors(bool disposeSynchronouslyFirst)
     {
-        await using var owner = new SequentialResourceOwner<string, RetainedReadOnlySource>(
-            _ => new RetainedReadOnlySource([11, 22, 33]));
+        await using var owner =
+            new SequentialResourceOwner<string, RetainedReadOnlySource>(_ => new RetainedReadOnlySource([11, 22, 33]));
         var source = owner.GetOrOpen("source");
         using var cursor = source.OpenRead(0, 3, TestContext.Current.CancellationToken);
         if (disposeSynchronouslyFirst) owner.Dispose();
@@ -114,7 +132,10 @@ public sealed class SequentialResourceOwnerTests
         Assert.Same(retirement, owner.DisposeAsync().AsTask());
     }
 
-    /// <summary>Synchronous final-release initiation fails immediately but later calls observe its cached failure without another release.</summary>
+    /// <summary>
+    ///     Synchronous final-release initiation fails immediately but later calls observe its cached failure without
+    ///     another release.
+    /// </summary>
     /// <param name="disposeSynchronouslyFirst">Whether the failing initial call uses IDisposable.</param>
     [Theory]
     [InlineData(false)]
@@ -158,9 +179,14 @@ public sealed class SequentialResourceOwnerTests
     [Fact]
     public async Task InvalidInputsAndNullFactoryResultsAreRejected()
     {
-        Assert.Throws<ArgumentNullException>(() => new SequentialResourceOwner<string, SequentialResourceOwnerTestResource>(null!));
+        Assert.Throws<ArgumentNullException>(() =>
+            new SequentialResourceOwner<string, SequentialResourceOwnerTestResource>(null!));
         var opens = 0;
-        await using var owner = new SequentialResourceOwner<string, SequentialResourceOwnerTestResource>(_ => { opens++; return null!; });
+        await using var owner = new SequentialResourceOwner<string, SequentialResourceOwnerTestResource>(_ =>
+        {
+            opens++;
+            return null!;
+        });
         Assert.Throws<ArgumentNullException>(() => owner.GetOrOpen(null!));
         Assert.Equal(0, opens);
         Assert.Throws<InvalidOperationException>(() => owner.GetOrOpen("source"));

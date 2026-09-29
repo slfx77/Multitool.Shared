@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Composition;
@@ -20,7 +21,8 @@ public sealed class SceneMaterialPreparationTests
 
         Assert.Null(source.RequiredPreparation);
         Assert.DoesNotContain(summary.Issues, issue => issue.Feature == "source-preparation");
-        Assert.Empty(new ModelInfoDocument(document, TestContext.Current.CancellationToken).MaterialPreparationRequirements);
+        Assert.Empty(new ModelInfoDocument(document, TestContext.Current.CancellationToken)
+            .MaterialPreparationRequirements);
         SceneValidation.RequirePreparedMaterials(document, TestContext.Current.CancellationToken);
     }
 
@@ -121,10 +123,13 @@ public sealed class SceneMaterialPreparationTests
         Assert.Contains(requirement.Code, failure.Message, StringComparison.Ordinal);
         Assert.Contains(requirement.Reason, failure.Message, StringComparison.Ordinal);
         Assert.Throws<OperationCanceledException>(() =>
-            SceneValidation.RequirePreparedMaterials(document, new CancellationToken(canceled: true)));
+            SceneValidation.RequirePreparedMaterials(document, new CancellationToken(true)));
     }
 
-    /// <summary>Repeated placements share resource domains, while independent source copies retain their own preparation identity.</summary>
+    /// <summary>
+    ///     Repeated placements share resource domains, while independent source copies retain their own preparation
+    ///     identity.
+    /// </summary>
     [Fact]
     public void CompositionPreservesRequirementsThroughMaterialCopiesAndPlacements()
     {
@@ -134,9 +139,11 @@ public sealed class SceneMaterialPreparationTests
         var second = Document(Material(secondRequirement));
 
         var composed = ModelSceneComposer.Compose("combined",
-            [new ModelScenePlacement("first", first, Matrix4x4.Identity),
+            [
+                new ModelScenePlacement("first", first, Matrix4x4.Identity),
                 new ModelScenePlacement("repeated", first, Matrix4x4.CreateTranslation(5, 0, 0)),
-                new ModelScenePlacement("independent", second, Matrix4x4.CreateTranslation(10, 0, 0))],
+                new ModelScenePlacement("independent", second, Matrix4x4.CreateTranslation(10, 0, 0))
+            ],
             new SceneUnits(1, SceneValueProvenance.Authored),
             cancellationToken: TestContext.Current.CancellationToken);
 
@@ -154,8 +161,11 @@ public sealed class SceneMaterialPreparationTests
                 composed.Document.Meshes[placement.MeshOffset].Primitives[0].MaterialIndex);
             var summary = SceneMaterialSummary.Derive(material.Name, material.Source, material.RenderState);
             Assert.Contains(summary.Issues, issue => issue.Feature == "source-preparation" &&
-                issue.Description.Contains(original.Source.RequiredPreparation!.Code, StringComparison.Ordinal));
+                                                     issue.Description.Contains(
+                                                         original.Source.RequiredPreparation!.Code,
+                                                         StringComparison.Ordinal));
         }
+
         Assert.Same(firstRequirement, first.Materials[0].Source!.RequiredPreparation);
         Assert.Same(secondRequirement, second.Materials[0].Source!.RequiredPreparation);
     }
@@ -165,7 +175,8 @@ public sealed class SceneMaterialPreparationTests
     public void InspectionRetainsDistinctMaterialOrdinalsWithoutAWriter()
     {
         var requirement = new SceneMaterialPreparationRequirement("fixture.inspect", "Prepare only after inspection.");
-        var document = Document(new SceneMaterial("same name", Vector4.One), Material(requirement), Material(requirement));
+        var document = Document(new SceneMaterial("same name", Vector4.One), Material(requirement),
+            Material(requirement));
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
 
         var info = new ModelInfoDocument(document, TestContext.Current.CancellationToken);
@@ -174,7 +185,8 @@ public sealed class SceneMaterialPreparationTests
         Assert.All(info.MaterialPreparationRequirements, item => Assert.Same(requirement, item.Requirement));
         Assert.Equal(3, info.Vertices);
         Assert.Equal(1, info.Faces);
-        var retained = Assert.IsAssignableFrom<IList<ModelMaterialPreparationInfo>>(info.MaterialPreparationRequirements);
+        var retained =
+            Assert.IsAssignableFrom<IList<ModelMaterialPreparationInfo>>(info.MaterialPreparationRequirements);
         Assert.True(retained.IsReadOnly);
         Assert.Throws<NotSupportedException>(() => retained.RemoveAt(0));
         Assert.Same(requirement, document.Materials[1].Source!.RequiredPreparation);
@@ -221,16 +233,24 @@ public sealed class SceneMaterialPreparationTests
     /// <summary>Retains one unresolved adapter requirement alongside otherwise ordinary unlit source factors.</summary>
     /// <param name="requirement">The exact immutable adapter instruction used by the fixture.</param>
     /// <returns>A source-retaining material whose display name deliberately provides no unique identity.</returns>
-    private static SceneMaterial Material(SceneMaterialPreparationRequirement requirement) =>
-        SceneMaterial.FromSource("same name", new SceneMaterialSource(Vector4.One, true,
+    private static SceneMaterial Material(SceneMaterialPreparationRequirement requirement)
+    {
+        return SceneMaterial.FromSource("same name", new SceneMaterialSource(Vector4.One, true,
             SceneLightingModel.Lambert, requiredPreparation: requirement));
+    }
 
     /// <summary>Places one triangle using material zero while retaining every additional material for source inspection.</summary>
     /// <param name="materials">The exact material index domain, including deliberately unused and duplicate-name entries.</param>
     /// <returns>A small document with no image bytes, writer registry or renderer dependencies.</returns>
-    private static ModelDocument Document(params SceneMaterial[] materials) =>
-        new("fixture", "same name", [new SceneDefinition("scene", [0])],
+    private static ModelDocument Document(params SceneMaterial[] materials)
+    {
+        return new ModelDocument("fixture", "same name", [new SceneDefinition("scene", [0])],
             [new SceneNode("triangle", Matrix4x4.Identity, meshIndex: 0)],
-            [new SceneMesh("triangle", [new ScenePrimitive("triangle", ScenePoseTestScenes.Vertices(), [0, 1, 2],
-                materialIndex: 0)])], materials);
+            [
+                new SceneMesh("triangle", [
+                    new ScenePrimitive("triangle", ScenePoseTestScenes.Vertices(), [0, 1, 2],
+                        0)
+                ])
+            ], materials);
+    }
 }

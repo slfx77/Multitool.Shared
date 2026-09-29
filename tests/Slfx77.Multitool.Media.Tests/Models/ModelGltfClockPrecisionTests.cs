@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
 using Xunit;
@@ -25,11 +26,13 @@ public sealed class ModelGltfClockPrecisionTests
 
         // This source curve is x=t. Nested Map calls are exactly how the pose evaluator composes clocks.
         var expected = inner.Map(outer.Map(seconds));
-        Assert.Equal((double)expected, actual[0], 6);
+        Assert.Equal(expected, actual[0], 6);
     }
 
-    /// <summary>Where rounding is visible, the held steps match the evaluator at every Float32 instant sampled,
-    /// including the instants on either side of each step boundary.</summary>
+    /// <summary>
+    ///     Where rounding is visible, the held steps match the evaluator at every Float32 instant sampled,
+    ///     including the instants on either side of each step boundary.
+    /// </summary>
     /// <param name="cycle">The track clock's cycle: Clamp holds its last step, Loop wraps the local time.</param>
     /// <param name="window">The output window and the clip clock's span in seconds.</param>
     [Theory]
@@ -51,17 +54,21 @@ public sealed class ModelGltfClockPrecisionTests
             if (instant > 0) instants.Add(MathF.BitDecrement(instant));
             if (instant < window) instants.Add(MathF.BitIncrement(instant));
         }
+
         foreach (var instant in instants)
         {
             playback.Value(instant, false, actual);
-            Assert.Equal((double)inner.Map(outer.Map(instant)), actual[0], 6);
+            Assert.Equal(inner.Map(outer.Map(instant)), actual[0], 6);
         }
+
         // Two keys per step at most: the lowering holds values, it does not resample the window densely.
         Assert.InRange(lowered.Times.Length, 2, 2 * ((int)window / 2 + 1) + 1);
     }
 
-    /// <summary>Control for the visibility rule: ordinary origins round within the local timeline's own resolution,
-    /// so the composed piece stays affine. A rule that fired here would need millions of held steps and be refused.</summary>
+    /// <summary>
+    ///     Control for the visibility rule: ordinary origins round within the local timeline's own resolution,
+    ///     so the composed piece stays affine. A rule that fired here would need millions of held steps and be refused.
+    /// </summary>
     [Fact]
     public void RoundingWithinTheLocalResolutionKeepsTheAffinePiece()
     {
@@ -75,7 +82,7 @@ public sealed class ModelGltfClockPrecisionTests
         foreach (var instant in new[] { 0f, 0.1f, 1.3f, 5f, 9.7f, 9.75f, 11f, 12f })
         {
             playback.Value(instant, false, actual);
-            Assert.Equal((double)inner.Map(outer.Map(instant)), actual[0], 5);
+            Assert.Equal(inner.Map(outer.Map(instant)), actual[0], 5);
         }
     }
 
@@ -87,7 +94,8 @@ public sealed class ModelGltfClockPrecisionTests
         var outer = new SceneAnimationClock(1, 16777216, 16777216, 25165824, SceneAnimationCycle.Clamp);
         var inner = new SceneAnimationClock(1, -16777216, 0, 4, SceneAnimationCycle.Loop);
         var failure = Assert.Throws<NotSupportedException>(() => ModelGltfClockLowering.RetimeKeys([0, 4], [0, 4], 1,
-            SceneInterpolation.Linear, false, outer, inner, (8388608, false, true), TestContext.Current.CancellationToken));
+            SceneInterpolation.Linear, false, outer, inner, (8388608, false, true),
+            TestContext.Current.CancellationToken));
         Assert.Equal(ModelGltfClockMap.RoundingBudgetMessage, failure.Message);
     }
 }

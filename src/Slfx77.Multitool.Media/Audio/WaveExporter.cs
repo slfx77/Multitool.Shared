@@ -69,8 +69,10 @@ public static class WaveExporter
     /// <exception cref="ArgumentNullException">The plan is null.</exception>
     /// <exception cref="EndOfStreamException">The captured data extent exceeds the supplied payload.</exception>
     /// <exception cref="OverflowException">The result or source range exceeds managed array addressing.</exception>
-    /// <remarks>This convenience API necessarily owns the complete result. Use <see cref="WriteLoopAsync"/>
-    /// for bounded streaming. Loop metadata and the original post-loop tail are not copied into the finite output.</remarks>
+    /// <remarks>
+    ///     This convenience API necessarily owns the complete result. Use <see cref="WriteLoopAsync" />
+    ///     for bounded streaming. Loop metadata and the original post-loop tail are not copied into the finite output.
+    /// </remarks>
     public static byte[] RenderLoop(PcmWaveLoopPlan plan, ReadOnlySpan<byte> payload)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -88,22 +90,31 @@ public static class WaveExporter
             data[loopStart..loopEnd].CopyTo(output.AsSpan(position));
             position += loopEnd - loopStart;
         }
+
         return output;
     }
 
     /// <summary>Writes the same finite PCM loop with one bounded buffer, preserving source sample bits and format fields.</summary>
     /// <param name="plan">Checked source-relative ranges, frame layout and finite repeat count.</param>
-    /// <param name="borrowedSeekablePayload">Readable, seekable input retained by the caller; plan offsets begin at its incoming position.</param>
+    /// <param name="borrowedSeekablePayload">
+    ///     Readable, seekable input retained by the caller; plan offsets begin at its
+    ///     incoming position.
+    /// </param>
     /// <param name="borrowedOutput">A distinct writable destination, appended sequentially without seeking.</param>
     /// <param name="cancellationToken">Cancels admission and every bounded read/write boundary.</param>
     /// <returns>Completion after writing all data/padding and restoring the input's original position.</returns>
     /// <exception cref="ArgumentNullException">The plan or either stream is null.</exception>
     /// <exception cref="ArgumentException">Stream capabilities are insufficient, or both references name the same stream.</exception>
-    /// <exception cref="EndOfStreamException">The source is shorter than its captured extent or becomes truncated during reading.</exception>
+    /// <exception cref="EndOfStreamException">
+    ///     The source is shorter than its captured extent or becomes truncated during
+    ///     reading.
+    /// </exception>
     /// <exception cref="OverflowException">An absolute stream offset exceeds Int64.</exception>
     /// <exception cref="OperationCanceledException">Cancellation was observed.</exception>
-    /// <remarks>Neither stream is flushed or disposed. Reads use at most 64 KiB. A failure after output begins
-    /// leaves a partial destination for its existing staged-file owner to discard; this method does not publish files.</remarks>
+    /// <remarks>
+    ///     Neither stream is flushed or disposed. Reads use at most 64 KiB. A failure after output begins
+    ///     leaves a partial destination for its existing staged-file owner to discard; this method does not publish files.
+    /// </remarks>
     public static async Task WriteLoopAsync(PcmWaveLoopPlan plan, Stream borrowedSeekablePayload,
         Stream borrowedOutput, CancellationToken cancellationToken = default)
     {
@@ -123,12 +134,15 @@ public static class WaveExporter
                 throw new EndOfStreamException("The captured WAVE data extent exceeds its source.");
             cancellationToken.ThrowIfCancellationRequested();
             var buffer = new byte[64 * 1024];
-            WriteHeader(buffer, plan.Format, checked((uint)plan.AudioByteLength), checked((uint)(plan.FileByteLength - 8)));
-            await borrowedOutput.WriteAsync(buffer.AsMemory(0, PcmHeaderLength), cancellationToken).ConfigureAwait(false);
+            WriteHeader(buffer, plan.Format, checked((uint)plan.AudioByteLength),
+                checked((uint)(plan.FileByteLength - 8)));
+            await borrowedOutput.WriteAsync(buffer.AsMemory(0, PcmHeaderLength), cancellationToken)
+                .ConfigureAwait(false);
             await CopyRangeAsync(borrowedSeekablePayload, borrowedOutput, dataStart, plan.LoopEndByteOffset,
                 buffer, cancellationToken).ConfigureAwait(false);
             for (var index = 0; index < plan.Repeats; index++)
-                await CopyRangeAsync(borrowedSeekablePayload, borrowedOutput, checked(dataStart + plan.LoopStartByteOffset),
+                await CopyRangeAsync(borrowedSeekablePayload, borrowedOutput,
+                    checked(dataStart + plan.LoopStartByteOffset),
                     plan.LoopEndByteOffset - plan.LoopStartByteOffset, buffer, cancellationToken).ConfigureAwait(false);
             if ((plan.AudioByteLength & 1) != 0)
             {
@@ -136,6 +150,7 @@ public static class WaveExporter
                 buffer[0] = 0;
                 await borrowedOutput.WriteAsync(buffer.AsMemory(0, 1), cancellationToken).ConfigureAwait(false);
             }
+
             cancellationToken.ThrowIfCancellationRequested();
         }
         finally

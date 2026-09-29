@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -33,13 +34,15 @@ internal static class ModelGltfExclusiveMorphs
                 else result[member] ??= layer.Id;
             }
         }
+
         var sceneRoots = new bool[result.Length];
         foreach (var scene in source.Scenes)
-            foreach (var root in scene.RootNodeIndices)
-            {
-                token.ThrowIfCancellationRequested();
-                sceneRoots[root] = true;
-            }
+        foreach (var root in scene.RootNodeIndices)
+        {
+            token.ThrowIfCancellationRequested();
+            sceneRoots[root] = true;
+        }
+
         for (var index = 0; index < result.Length; index++)
         {
             token.ThrowIfCancellationRequested();
@@ -48,7 +51,11 @@ internal static class ModelGltfExclusiveMorphs
             if (blocked[index] || !sceneRoots[roots[index]] ||
                 node.Role is not (null or SceneNodeRole.Transform or SceneNodeRole.Joint) ||
                 node.MeshIndex is not { } mesh)
-            { result[index] = null; continue; }
+            {
+                result[index] = null;
+                continue;
+            }
+
             if ((uint)mesh >= (uint)source.Meshes.Count)
                 throw new InvalidDataException("An exclusive layer member references an invalid mesh.");
             var hasRender = false;
@@ -57,8 +64,10 @@ internal static class ModelGltfExclusiveMorphs
                 token.ThrowIfCancellationRequested();
                 hasRender |= primitive.Purpose == ScenePrimitivePurpose.Render;
             }
+
             if (!hasRender) result[index] = null;
         }
+
         return result;
     }
 
@@ -66,9 +75,11 @@ internal static class ModelGltfExclusiveMorphs
     /// <param name="layers">The applied layer plan, or null for an unselected legacy path.</param>
     /// <param name="node">Original target node index.</param>
     /// <returns>Whether this node's morph tracks are excluded by an exclusive choice.</returns>
-    internal static bool Omits(ModelGltfLayerPlan? layers, int node) =>
-        layers is not null && (uint)node < (uint)layers.UnselectedExclusiveLayers.Count &&
-        layers.UnselectedExclusiveLayers[node] is not null;
+    internal static bool Omits(ModelGltfLayerPlan? layers, int node)
+    {
+        return layers is not null && (uint)node < (uint)layers.UnselectedExclusiveLayers.Count &&
+               layers.UnselectedExclusiveLayers[node] is not null;
+    }
 
     /// <summary>Finds an omitted morph channel without allocating a projected clip or copying retained collections.</summary>
     /// <param name="source">The original immutable clip.</param>
@@ -80,9 +91,17 @@ internal static class ModelGltfExclusiveMorphs
         token.ThrowIfCancellationRequested();
         if (layers is null) return false;
         foreach (var track in source.MorphTracks)
-        { token.ThrowIfCancellationRequested(); if (Omits(layers, track.NodeIndex)) return true; }
+        {
+            token.ThrowIfCancellationRequested();
+            if (Omits(layers, track.NodeIndex)) return true;
+        }
+
         foreach (var track in source.MorphTargetTracks)
-        { token.ThrowIfCancellationRequested(); if (Omits(layers, track.NodeIndex)) return true; }
+        {
+            token.ThrowIfCancellationRequested();
+            if (Omits(layers, track.NodeIndex)) return true;
+        }
+
         return false;
     }
 
@@ -97,11 +116,19 @@ internal static class ModelGltfExclusiveMorphs
         if (!Affects(source, layers, token)) return source;
         var morphs = new List<SceneMorphTrack>();
         foreach (var track in source.MorphTracks)
-        { token.ThrowIfCancellationRequested(); if (!Omits(layers, track.NodeIndex)) morphs.Add(track); }
+        {
+            token.ThrowIfCancellationRequested();
+            if (!Omits(layers, track.NodeIndex)) morphs.Add(track);
+        }
+
         var targets = new List<SceneMorphTargetTrack>();
         foreach (var track in source.MorphTargetTracks)
-        { token.ThrowIfCancellationRequested(); if (!Omits(layers, track.NodeIndex)) targets.Add(track); }
-        return new(source.Name, morphs, source.ExtrasJson, source.TransformTracks, source.MatrixTracks,
+        {
+            token.ThrowIfCancellationRequested();
+            if (!Omits(layers, track.NodeIndex)) targets.Add(track);
+        }
+
+        return new SceneAnimation(source.Name, morphs, source.ExtrasJson, source.TransformTracks, source.MatrixTracks,
             source.DurationSeconds, source.TransformBases, source.Clock, source.Timing, source.Events,
             source.SourcePolicy, source.EulerRotationTracks, source.PropertyTracks, targets);
     }

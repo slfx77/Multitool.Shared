@@ -1,8 +1,10 @@
 namespace Slfx77.Multitool.Core.Presentation;
 
 /// <summary>Compares display strings case-insensitively, treating consecutive ASCII digits as one number.</summary>
-/// <remarks>Equal numeric runs defer leading-zero ties until later segments have been compared.
-/// Case-only variants compare equally. The algorithm is extracted from NeversoftMultitool.</remarks>
+/// <remarks>
+///     Equal numeric runs defer leading-zero ties until later segments have been compared.
+///     Case-only variants compare equally. The algorithm is extracted from NeversoftMultitool.
+/// </remarks>
 public sealed class NaturalStringComparer : IComparer<string?>
 {
     /// <summary>Creates the shared immutable comparer instance.</summary>

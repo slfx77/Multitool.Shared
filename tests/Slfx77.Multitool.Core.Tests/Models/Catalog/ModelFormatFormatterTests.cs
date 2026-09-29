@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -30,7 +31,8 @@ public sealed class ModelFormatFormatterTests
         Assert.True(readers[0].GetProperty("metadataAvailable").GetBoolean());
         var metadata = readers[0].GetProperty("metadata");
         Assert.Equal("Format\nforged-header", metadata.GetProperty("displayName").GetString());
-        Assert.Equal(["revision 1", "revision 2"], metadata.GetProperty("supportedVariants").EnumerateArray().Select(value => value.GetString()));
+        Assert.Equal(["revision 1", "revision 2"],
+            metadata.GetProperty("supportedVariants").EnumerateArray().Select(value => value.GetString()));
         Assert.Equal(1, metadata.GetProperty("defaultUnits").GetProperty("metersPerUnit").GetDouble());
         Assert.Equal("Unknown", metadata.GetProperty("defaultUnits").GetProperty("provenance").GetString());
         Assert.Equal(JsonValueKind.Null, metadata.GetProperty("defaultUnits").GetProperty("evidence").ValueKind);
@@ -43,7 +45,8 @@ public sealed class ModelFormatFormatterTests
         Assert.Equal(JsonValueKind.Null, readers[1].GetProperty("metadata").ValueKind);
         Assert.False(readers[1].GetProperty("supportsInspectionWithoutPixelDecoding").GetBoolean());
         var writers = root.GetProperty("writers");
-        Assert.Equal(["blend", "glb"], writers.EnumerateArray().Select(writer => writer.GetProperty("format").GetString()));
+        Assert.Equal(["blend", "glb"],
+            writers.EnumerateArray().Select(writer => writer.GetProperty("format").GetString()));
         Assert.True(writers[0].GetProperty("supportsResolvedFidelity").GetBoolean());
         Assert.False(writers[1].GetProperty("supportsResolvedFidelity").GetBoolean());
         Assert.False(writers[1].GetProperty("metadataAvailable").GetBoolean());
@@ -114,8 +117,11 @@ public sealed class ModelFormatFormatterTests
         using var text = new StringWriter(CultureInfo.InvariantCulture);
         using var stream = new MemoryStream();
         using var writer = new Utf8JsonWriter(stream);
-        var textFailure = Assert.ThrowsAny<OperationCanceledException>(() => ModelFormatTextFormatter.Write(text, catalog, cancellation.Token));
-        var jsonFailure = Assert.ThrowsAny<OperationCanceledException>(() => ModelFormatJsonFormatter.Write(writer, catalog, cancellation.Token));
+        var textFailure =
+            Assert.ThrowsAny<OperationCanceledException>(() =>
+                ModelFormatTextFormatter.Write(text, catalog, cancellation.Token));
+        var jsonFailure = Assert.ThrowsAny<OperationCanceledException>(() =>
+            ModelFormatJsonFormatter.Write(writer, catalog, cancellation.Token));
         Assert.Equal(cancellation.Token, textFailure.CancellationToken);
         Assert.Equal(cancellation.Token, jsonFailure.CancellationToken);
         Assert.Equal("", text.ToString());
@@ -132,17 +138,28 @@ public sealed class ModelFormatFormatterTests
         using var jsonWriter = new Utf8JsonWriter(jsonStream);
         try
         {
-            Assert.Throws<IOException>(() => ModelFormatJsonFormatter.Write(jsonWriter, catalog, TestContext.Current.CancellationToken));
+            Assert.Throws<IOException>(() =>
+                ModelFormatJsonFormatter.Write(jsonWriter, catalog, TestContext.Current.CancellationToken));
         }
-        finally { jsonStream.FailWrites = false; }
+        finally
+        {
+            jsonStream.FailWrites = false;
+        }
+
         using var textStream = new ModelReportTestStream();
-        using var textWriter = new StreamWriter(textStream, new UTF8Encoding(false), leaveOpen: true) { AutoFlush = true };
+        using var textWriter = new StreamWriter(textStream, new UTF8Encoding(false), leaveOpen: true)
+            { AutoFlush = true };
         textStream.FailWrites = true;
         try
         {
-            Assert.Throws<IOException>(() => ModelFormatTextFormatter.Write(textWriter, catalog, TestContext.Current.CancellationToken));
+            Assert.Throws<IOException>(() =>
+                ModelFormatTextFormatter.Write(textWriter, catalog, TestContext.Current.CancellationToken));
         }
-        finally { textStream.FailWrites = false; }
+        finally
+        {
+            textStream.FailWrites = false;
+        }
+
         Assert.Equal(expected, Json(catalog));
     }
 
@@ -151,13 +168,21 @@ public sealed class ModelFormatFormatterTests
     /// <returns>A complete owned catalog with both described and undescribed registrations.</returns>
     private static ModelFormatCatalog Catalog(SceneUnits? units = null)
     {
-        var metadata = new ModelSourceFormatMetadata("Format\nforged-header", ["revision 1", "revision 2"], units ?? SceneUnits.Unknown,
+        var metadata = new ModelSourceFormatMetadata("Format\nforged-header", ["revision 1", "revision 2"],
+            units ?? SceneUnits.Unknown,
             "Use source evidence before establishing scale.",
-            [new("revision/check", "Known revision\nwith supported layout.", "Read only implemented layouts.")]);
+            [
+                new ModelStaticAdmissionRule("revision/check", "Known revision\nwith supported layout.",
+                    "Read only implemented layouts.")
+            ]);
         return ModelFormatCatalog.Capture(new ModelSourceRegistry(
-            [new ModelCatalogTestReader("fixture.described", metadata), new ModelOutputTestReader("fixture.unknown")],
-            TestContext.Current.CancellationToken), new ModelWriterRegistry(
-            [new ModelCatalogTestWriter("blend"), new ModelWriterContractTestWriter("glb")]), TestContext.Current.CancellationToken);
+                [
+                    new ModelCatalogTestReader("fixture.described", metadata),
+                    new ModelOutputTestReader("fixture.unknown")
+                ],
+                TestContext.Current.CancellationToken), new ModelWriterRegistry(
+                [new ModelCatalogTestWriter("blend"), new ModelWriterContractTestWriter()]),
+            TestContext.Current.CancellationToken);
     }
 
     /// <summary>Formats exact catalog text into a caller-owned in-memory writer.</summary>

@@ -1,4 +1,6 @@
+using System.Buffers.Binary;
 using System.Numerics;
+using System.Text;
 using System.Text.Json.Nodes;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
@@ -33,6 +35,7 @@ public sealed class SceneGlbNativeNodeTests
             evaluator.EvaluateRest(pose, token);
             Assert.Equal(source.Nodes[1].LocalTransform * source.Nodes[0].LocalTransform, pose.WorldMatrices.Span[1]);
         }
+
         Assert.Equal("actual:glb", imported.SourceIdentity);
         Assert.Contains("sourceRest", imported.Nodes[0].ExtrasJson, StringComparison.Ordinal);
     }
@@ -74,11 +77,13 @@ public sealed class SceneGlbNativeNodeTests
         var original = Encode(Scene(false));
         var newer = GlbImportFixture.Edit(original, root => root["extras"]!["multitoolNodeMatrices"]!["version"] = 2);
         Assert.Throws<NotSupportedException>(() => SceneGlbImporter.Read(newer, "revision", cancellationToken: token));
-        var length = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(original.AsSpan(12));
-        var json = System.Text.Encoding.UTF8.GetString(original, 20, length);
+        var length = BinaryPrimitives.ReadInt32LittleEndian(original.AsSpan(12));
+        var json = Encoding.UTF8.GetString(original, 20, length);
         const string key = "\"multitoolNodeMatrices\":";
-        var duplicate = GlbImportFixture.ReplaceJson(original, json.Replace(key, key + "null," + key, StringComparison.Ordinal));
-        Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(duplicate, "duplicate", cancellationToken: token));
+        var duplicate =
+            GlbImportFixture.ReplaceJson(original, json.Replace(key, key + "null," + key, StringComparison.Ordinal));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneGlbImporter.Read(duplicate, "duplicate", cancellationToken: token));
     }
 
     /// <summary>Protocol arrays obey the same collection ceiling as ordinary schema arrays.</summary>
@@ -92,7 +97,8 @@ public sealed class SceneGlbNativeNodeTests
             while (entries.Count < 17) entries.Add(value.DeepClone());
         });
         var error = Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(bytes, "over budget",
-            limits: new SceneGlbImportLimits { MaximumCollectionCount = 16 }, cancellationToken: TestContext.Current.CancellationToken));
+            limits: new SceneGlbImportLimits { MaximumCollectionCount = 16 },
+            cancellationToken: TestContext.Current.CancellationToken));
         Assert.Contains("collection limit", error.Message, StringComparison.Ordinal);
     }
 
@@ -100,14 +106,21 @@ public sealed class SceneGlbNativeNodeTests
     private static ModelDocument Scene(bool singular)
     {
         var rest = Matrix4x4.Identity;
-        rest.M12 = 3; rest.M41 = 7;
+        rest.M12 = 3;
+        rest.M41 = 7;
         if (singular) rest.M11 = 0;
-        return new ModelDocument("fixture", "native rest", [new("scene", [0])],
-            [new("same", rest, [1], extrasJson: "{\"sourceRest\":17}"),
-             new("same", Matrix4x4.CreateTranslation(2, 1, 0))], []);
+        return new ModelDocument("fixture", "native rest", [new SceneDefinition("scene", [0])],
+        [
+            new SceneNode("same", rest, [1], extrasJson: "{\"sourceRest\":17}"),
+            new SceneNode("same", Matrix4x4.CreateTranslation(2, 1, 0))
+        ], []);
     }
 
     /// <summary>Uses the production viewer export intent because interchange deliberately cannot simplify raw affine matrices.</summary>
-    private static byte[] Encode(ModelDocument document) => GltfExporter.Encode(
-        SceneGltfBuilder.Build(document, GltfExportIntent.Viewer, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken);
+    private static byte[] Encode(ModelDocument document)
+    {
+        return GltfExporter.Encode(
+            SceneGltfBuilder.Build(document, GltfExportIntent.Viewer, TestContext.Current.CancellationToken),
+            TestContext.Current.CancellationToken);
+    }
 }

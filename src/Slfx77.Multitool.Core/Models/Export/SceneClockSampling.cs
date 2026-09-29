@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
-using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Partitions representable output instants into monotone source-clock runs.</summary>
-/// <remarks>Cycle identity is computed before modulo and Float32 output rounding. Equal mapped endpoint values
-/// therefore cannot hide a descending wrap or a complete interior cycle. Searches use the ordered nonnegative
-/// Float32 lattice and take at most 31 comparisons, independently of the elapsed duration.</remarks>
+/// <remarks>
+///     Cycle identity is computed before modulo and Float32 output rounding. Equal mapped endpoint values
+///     therefore cannot hide a descending wrap or a complete interior cycle. Searches use the ordered nonnegative
+///     Float32 lattice and take at most 31 comparisons, independently of the elapsed duration.
+/// </remarks>
 public static class SceneClockSampling
 {
     /// <summary>Returns the first finite Float32 instant at or after a nonnegative boundary.</summary>
@@ -38,9 +40,11 @@ public static class SceneClockSampling
     /// <param name="maximumRanges">The bounded number of visited cycle ranges.</param>
     /// <param name="token">Cancels each range and cycle-boundary search.</param>
     /// <returns>Minimum and maximum actual mapped source seconds, including the terminal instant.</returns>
-    /// <remarks>Within each unwrapped cycle cell the composed maps are monotone, so endpoint mapping gives
-    /// its exact extrema. The returned hull may contain gaps skipped by wraps or coarse Float32 mapping;
-    /// it does not substitute the clock's entire declared interval for the reached domain.</remarks>
+    /// <remarks>
+    ///     Within each unwrapped cycle cell the composed maps are monotone, so endpoint mapping gives
+    ///     its exact extrema. The returned hull may contain gaps skipped by wraps or coarse Float32 mapping;
+    ///     it does not substitute the clock's entire declared interval for the reached domain.
+    /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The duration or range bound is invalid.</exception>
     /// <exception cref="NotSupportedException">The bounded cycle traversal cannot complete.</exception>
     public static (float Minimum, float Maximum) ReachedRange(SceneAnimationClock? clip,
@@ -60,6 +64,7 @@ public static class SceneClockSampling
             minimum = Math.Min(minimum, Math.Min(first, last));
             maximum = Math.Max(maximum, Math.Max(first, last));
         }
+
         return (minimum, maximum);
     }
 
@@ -90,13 +95,14 @@ public static class SceneClockSampling
                 if (innerEnd is not { } nextInner) break;
                 innerFirst = nextInner;
             }
+
             if (outerEnd is not { } nextOuter) break;
             first = nextOuter;
         }
     }
 
     /// <summary>Finds the first changed value in a monotone range, or null when the whole range holds.</summary>
-    /// <remarks>The caller must first partition cycle boundaries with <see cref="MonotoneRanges"/>.</remarks>
+    /// <remarks>The caller must first partition cycle boundaries with <see cref="MonotoneRanges" />.</remarks>
     public static float? NextChange<T>(float first, float last, Func<float, T> evaluate,
         CancellationToken token) where T : IEquatable<T>
     {
@@ -111,13 +117,16 @@ public static class SceneClockSampling
             if (evaluate(BitConverter.Int32BitsToSingle(middle)).Equals(value)) low = middle;
             else high = middle;
         }
+
         return BitConverter.Int32BitsToSingle(high);
     }
 
     /// <summary>Returns the exact cycle-cell ordinal of a finite binary64 local coordinate.</summary>
-    /// <remarks>Division rounded to binary64 can move a value beside a wrap into the neighboring integer quotient.
-    /// Integer division of the two dyadic operands avoids that ambiguity, including negative coordinates and large
-    /// authored phases. The quotient remains at most 2,098 bits for finite binary64 operands.</remarks>
+    /// <remarks>
+    ///     Division rounded to binary64 can move a value beside a wrap into the neighboring integer quotient.
+    ///     Integer division of the two dyadic operands avoids that ambiguity, including negative coordinates and large
+    ///     authored phases. The quotient remains at most 2,098 bits for finite binary64 operands.
+    /// </remarks>
     public static BigInteger Cell(double relative, double length)
     {
         var numerator = Dyadic(relative);

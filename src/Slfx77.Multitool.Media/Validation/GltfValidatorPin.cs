@@ -6,19 +6,20 @@ namespace Slfx77.Multitool.Media.Validation;
 
 /// <summary>The pinned Khronos glTF Validator release: the single source of truth shared with the restore tool.</summary>
 /// <remarks>
-/// Parsed from tools/vendor/gltf-validator/gltf-validator.json, which Media embeds. Every size and SHA-256 was
-/// measured by Multitool because upstream publishes no digests. The payload itself is never committed, packaged or
-/// redistributed; the pin records why (its embedded notices are incomplete) and restoration happens per user.
+///     Parsed from tools/vendor/gltf-validator/gltf-validator.json, which Media embeds. Every size and SHA-256 was
+///     measured by Multitool because upstream publishes no digests. The payload itself is never committed, packaged or
+///     redistributed; the pin records why (its embedded notices are incomplete) and restoration happens per user.
 /// </remarks>
 public sealed class GltfValidatorPin
 {
     private const string PinContext = "The glTF Validator pin";
     private static readonly string[] SupportedRuntimeIdentifiers = ["win-x64", "linux-x64", "osx-x64"];
-    private readonly IReadOnlyDictionary<string, GltfValidatorPlatform> _platforms;
 
     /// <summary>Retains a pin already validated by <see cref="Parse" />.</summary>
-    /// <param name="tool">The tool identifier.</param><param name="version">The pinned version.</param>
-    /// <param name="tag">The upstream release tag.</param><param name="commit">The tagged source commit.</param>
+    /// <param name="tool">The tool identifier.</param>
+    /// <param name="version">The pinned version.</param>
+    /// <param name="tag">The upstream release tag.</param>
+    /// <param name="commit">The tagged source commit.</param>
     /// <param name="platforms">The validated platform table keyed by runtime identifier.</param>
     private GltfValidatorPin(string tool, string version, string tag, string commit,
         IReadOnlyDictionary<string, GltfValidatorPlatform> platforms)
@@ -27,7 +28,7 @@ public sealed class GltfValidatorPin
         Version = version;
         Tag = tag;
         Commit = commit;
-        _platforms = platforms;
+        Platforms = platforms;
     }
 
     /// <summary>The tool identifier, gltf-validator.</summary>
@@ -43,7 +44,7 @@ public sealed class GltfValidatorPin
     public string Commit { get; }
 
     /// <summary>The pinned platforms keyed by runtime identifier (win-x64, linux-x64, osx-x64).</summary>
-    public IReadOnlyDictionary<string, GltfValidatorPlatform> Platforms => _platforms;
+    public IReadOnlyDictionary<string, GltfValidatorPlatform> Platforms { get; }
 
     /// <summary>Finds the pinned payload for one runtime identifier.</summary>
     /// <param name="runtimeIdentifier">A runtime identifier such as win-x64.</param>
@@ -52,14 +53,16 @@ public sealed class GltfValidatorPin
     public bool TryGetPlatform(string runtimeIdentifier, [NotNullWhen(true)] out GltfValidatorPlatform? platform)
     {
         ArgumentNullException.ThrowIfNull(runtimeIdentifier);
-        return _platforms.TryGetValue(runtimeIdentifier, out platform);
+        return Platforms.TryGetValue(runtimeIdentifier, out platform);
     }
 
     /// <summary>Validates a pin document with the same rules as the restore tool.</summary>
     /// <param name="utf8Json">The complete UTF-8 pin document.</param>
     /// <returns>The validated pin.</returns>
-    /// <exception cref="InvalidDataException">The document is malformed, repeats a property, or names an unsafe
-    /// path, digest, archive or URL.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     The document is malformed, repeats a property, or names an unsafe
+    ///     path, digest, archive or URL.
+    /// </exception>
     internal static GltfValidatorPin Parse(ReadOnlySpan<byte> utf8Json)
     {
         using var document = GltfValidatorJson.Parse(utf8Json, PinContext);
@@ -84,6 +87,7 @@ public sealed class GltfValidatorPin
                 throw new InvalidDataException($"Unknown runtime identifier in the pin: {runtimeIdentifier}");
             platforms.Add(runtimeIdentifier, ParsePlatform(runtimeIdentifier, entry));
         }
+
         if (platforms.Count == 0) throw new InvalidDataException("The pin lists no platforms.");
         return new GltfValidatorPin(tool, version, tag, commit,
             new ReadOnlyDictionary<string, GltfValidatorPlatform>(platforms));
@@ -100,7 +104,8 @@ public sealed class GltfValidatorPin
         var properties = GltfValidatorJson.Object(entry, context);
         var archive = GltfValidatorJson.RequiredString(properties, "archive", context);
         if (!IsSafeName(archive) ||
-            !(archive.EndsWith(".zip", StringComparison.Ordinal) || archive.EndsWith(".tar.xz", StringComparison.Ordinal)))
+            !(archive.EndsWith(".zip", StringComparison.Ordinal) ||
+              archive.EndsWith(".tar.xz", StringComparison.Ordinal)))
             throw new InvalidDataException($"{context} archive must be a plain .zip or .tar.xz file name: {archive}");
         var urlText = GltfValidatorJson.RequiredString(properties, "url", context);
         if (!Uri.TryCreate(urlText, UriKind.Absolute, out var url) ||
@@ -108,7 +113,8 @@ public sealed class GltfValidatorPin
             !urlText.StartsWith("https://github.com/", StringComparison.Ordinal) ||
             !string.Equals(url.Host, "github.com", StringComparison.Ordinal) || url.UserInfo.Length != 0 ||
             !url.IsDefaultPort || !url.AbsolutePath.EndsWith("/" + archive, StringComparison.Ordinal))
-            throw new InvalidDataException($"{context} url must be an https://github.com/ URL ending in the archive name.");
+            throw new InvalidDataException(
+                $"{context} url must be an https://github.com/ URL ending in the archive name.");
         var bytes = GltfValidatorJson.RequiredInteger(properties, "bytes", context);
         var sha256 = GltfValidatorJson.RequiredString(properties, "sha256", context);
         if (bytes <= 0 || !IsLowerHex(sha256, 64))
@@ -147,23 +153,28 @@ public sealed class GltfValidatorPin
             var sha256 = GltfValidatorJson.RequiredString(properties, "sha256", memberContext);
             var executable = GltfValidatorJson.RequiredBoolean(properties, "executable", memberContext);
             if (bytes < 0 || !IsLowerHex(sha256, 64))
-                throw new InvalidDataException($"{memberContext} needs a nonnegative byte count and a lowercase SHA-256.");
+                throw new InvalidDataException(
+                    $"{memberContext} needs a nonnegative byte count and a lowercase SHA-256.");
             members.Add(new GltfValidatorPinMember(path, bytes, sha256, executable));
         }
+
         if (members.Count(member => member.Executable) != 1)
             throw new InvalidDataException($"{context} must mark exactly one member executable.");
         var directories = new HashSet<string>(StringComparer.Ordinal);
         foreach (var member in members)
         {
-            for (var index = member.Path.IndexOf('/', StringComparison.Ordinal); index >= 0;
+            for (var index = member.Path.IndexOf('/', StringComparison.Ordinal);
+                 index >= 0;
                  index = member.Path.IndexOf('/', index + 1))
                 directories.Add(member.Path[..index]);
         }
+
         foreach (var member in members)
         {
             if (directories.Contains(member.Path))
                 throw new InvalidDataException($"{context} member {member.Path} is also used as a directory.");
         }
+
         return members.AsReadOnly();
     }
 
@@ -177,15 +188,19 @@ public sealed class GltfValidatorPin
         {
             if (character < ' ' || "\\:*?\"<>|".Contains(character, StringComparison.Ordinal)) return false;
         }
+
         foreach (var segment in path.Split('/'))
         {
             if (segment.Length == 0 || segment is "." or "..") return false;
         }
+
         return true;
     }
 
-    /// <summary>Accepts an ASCII name that starts with a letter or digit and continues with letters, digits,
-    /// periods, hyphens or underscores.</summary>
+    /// <summary>
+    ///     Accepts an ASCII name that starts with a letter or digit and continues with letters, digits,
+    ///     periods, hyphens or underscores.
+    /// </summary>
     /// <param name="value">The candidate version or archive name.</param>
     /// <returns>Whether the name is safe as a single directory or file name.</returns>
     private static bool IsSafeName(string value)
@@ -195,11 +210,13 @@ public sealed class GltfValidatorPin
         {
             if (!char.IsAsciiLetterOrDigit(character) && character is not '.' and not '_' and not '-') return false;
         }
+
         return true;
     }
 
     /// <summary>Accepts exactly <paramref name="length" /> lowercase hexadecimal digits.</summary>
-    /// <param name="value">The candidate digest.</param><param name="length">The required digit count.</param>
+    /// <param name="value">The candidate digest.</param>
+    /// <param name="length">The required digit count.</param>
     /// <returns>Whether the value is a lowercase digest of that length.</returns>
     private static bool IsLowerHex(string value, int length)
     {
@@ -208,6 +225,7 @@ public sealed class GltfValidatorPin
         {
             if (!char.IsAsciiDigit(character) && character is not (>= 'a' and <= 'f')) return false;
         }
+
         return true;
     }
 }

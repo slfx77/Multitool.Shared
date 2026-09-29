@@ -145,7 +145,10 @@ public sealed class ReadOnlyFileRangeStreamTests
         Assert.Equal(fixture.Bytes[2], nonempty.ReadByte());
     }
 
-    /// <summary>Reports premature physical EOF after returning valid surviving bytes, rather than silently shortening the range.</summary>
+    /// <summary>
+    ///     Reports premature physical EOF after returning valid surviving bytes, rather than silently shortening the
+    ///     range.
+    /// </summary>
     /// <param name="asynchronous">Whether to exercise the cancellable file-read path.</param>
     [Theory]
     [InlineData(false)]
@@ -170,6 +173,7 @@ public sealed class ReadOnlyFileRangeStreamTests
         {
             Assert.Throws<EndOfStreamException>(() => range.Read(bytes));
         }
+
         Assert.Equal(2, range.Position);
         range.Position = range.Length;
         Assert.Equal(-1, range.ReadByte());
@@ -201,7 +205,7 @@ public sealed class ReadOnlyFileRangeStreamTests
     public void InvalidHandleStatesAreRejected()
     {
         Assert.Throws<ArgumentNullException>(() => new ReadOnlyFileRangeStream(null!, 0, 0));
-        using var invalid = new SafeFileHandle(new IntPtr(-1), ownsHandle: false);
+        using var invalid = new SafeFileHandle(new IntPtr(-1), false);
         Assert.Throws<ArgumentException>(() => new ReadOnlyFileRangeStream(invalid, 0, 0));
         using var fixture = new ReadOnlyFileRangeFixture();
         fixture.Handle.Dispose();

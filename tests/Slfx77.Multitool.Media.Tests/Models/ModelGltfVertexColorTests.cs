@@ -10,14 +10,17 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks explicit primary-color lowering and keeps storage conversion independent from unmeasured shading error.</summary>
 public sealed class ModelGltfVertexColorTests
 {
-    /// <summary>An asymmetric byte ramp uses the selected ordinal, applies sRGB only to RGB and leaves source buffers unchanged.</summary>
+    /// <summary>
+    ///     An asymmetric byte ramp uses the selected ordinal, applies sRGB only to RGB and leaves source buffers
+    ///     unchanged.
+    /// </summary>
     [Fact]
     public void SrgbByteColorsUseActualSourceTuplesAndKeepShadingPending()
     {
         byte[] bytes = [0, 10, 128, 64, 255, 64, 32, 128, 32, 200, 17, 255];
         var selected = Bytes(bytes, SceneColorSpace.Srgb);
         var decoy = Bytes(new byte[12], SceneColorSpace.Srgb);
-        var primitive = Primitive([decoy, selected], primary: 1);
+        var primitive = Primitive([decoy, selected], 1);
 
         var plan = ModelGltfVertexColors.Plan(primitive, 4, 7, TestContext.Current.CancellationToken);
         var applied = ModelGltfVertexColors.Apply(primitive, 4, 7, TestContext.Current.CancellationToken);
@@ -26,8 +29,8 @@ public sealed class ModelGltfVertexColorTests
         Assert.Null(plan.Colors);
         Assert.Equal(1, applied.SourceAttributeIndex);
         Assert.Equal(SceneColorEncoding.FloatingPoint, applied.ColorEncoding);
-        Near(new(0, 0.003035270f, 0.21586050f, 64 / 255f), applied.Colors![0]);
-        Near(new(1, 0.051269458f, 0.014443844f, 128 / 255f), applied.Colors[1]);
+        Near(new Vector4(0, 0.003035270f, 0.21586050f, 64 / 255f), applied.Colors![0]);
+        Near(new Vector4(1, 0.051269458f, 0.014443844f, 128 / 255f), applied.Colors[1]);
         Assert.NotEqual(128 / 255f, applied.Colors[0].Z);
         Assert.Equal(bytes, selected.CopyContent());
         Assert.All(primitive.Vertices, vertex => Assert.Equal(Vector4.One, vertex.Color));
@@ -44,10 +47,10 @@ public sealed class ModelGltfVertexColorTests
     [Fact]
     public void SrgbFloatColorsUseTheSameRuleWithoutTransformingAlpha()
     {
-        var stream = Floats(new(0.04045f, 0.5f, 1, 0.25f), SceneColorSpace.Srgb);
+        var stream = Floats(new Vector4(0.04045f, 0.5f, 1, 0.25f), SceneColorSpace.Srgb);
         var result = ModelGltfVertexColors.Apply(Primitive([stream]), 0, 0, TestContext.Current.CancellationToken);
 
-        Near(new(0.003130805f, 0.21404114f, 1, 0.25f), result.Colors![0]);
+        Near(new Vector4(0.003130805f, 0.21404114f, 1, 0.25f), result.Colors![0]);
         Assert.Equal("colors.srgb-float32", result.StorageFidelity!.ReasonCode);
     }
 
@@ -70,10 +73,11 @@ public sealed class ModelGltfVertexColorTests
     {
         var stream = new SceneAttributeStream("not-a-color-name", "arbitrary", SceneAttributeDomain.Vertex,
             SceneAttributeComponentType.UInt8, 3, 3, new byte[] { 255, 0, 0, 0, 255, 0, 0, 0, 255 },
-            normalized: true, colorSpace: SceneColorSpace.Linear);
+            true, SceneColorSpace.Linear);
         var result = ModelGltfVertexColors.Apply(Primitive([stream]), 0, 0, TestContext.Current.CancellationToken);
 
-        Assert.Equal(new[] { new Vector4(1, 0, 0, 1), new Vector4(0, 1, 0, 1), new Vector4(0, 0, 1, 1) }, result.Colors);
+        Assert.Equal(new[] { new Vector4(1, 0, 0, 1), new Vector4(0, 1, 0, 1), new Vector4(0, 0, 1, 1) },
+            result.Colors);
     }
 
     /// <summary>Point-domain tuples expand through the explicit vertex mapping, including repeated split vertices.</summary>
@@ -82,15 +86,18 @@ public sealed class ModelGltfVertexColorTests
     {
         var stream = new SceneAttributeStream("duplicate", "arbitrary", SceneAttributeDomain.Point,
             SceneAttributeComponentType.UInt8, 3, 3, new byte[] { 255, 0, 0, 0, 0, 255, 0, 255, 0 },
-            normalized: true, colorSpace: SceneColorSpace.Linear);
+            true, SceneColorSpace.Linear);
         var vertices = Vertices();
         vertices[1] = vertices[0];
         var primitive = new ScenePrimitive("primitive", vertices, [0, 1, 2])
-            { Attributes = [stream], PrimaryColorAttributeIndex = 0, PointIndices = new(3, [1, 1, 0]) };
+        {
+            Attributes = [stream], PrimaryColorAttributeIndex = 0, PointIndices = new ScenePointIndices(3, [1, 1, 0])
+        };
 
         var result = ModelGltfVertexColors.Apply(primitive, 2, 3, TestContext.Current.CancellationToken);
 
-        Assert.Equal(new[] { new Vector4(0, 0, 1, 1), new Vector4(0, 0, 1, 1), new Vector4(1, 0, 0, 1) }, result.Colors);
+        Assert.Equal(new[] { new Vector4(0, 0, 1, 1), new Vector4(0, 0, 1, 1), new Vector4(1, 0, 0, 1) },
+            result.Colors);
         Assert.Equal(3, primitive.PointIndices.PointCount);
         int[] expectedPointIndices = [1, 1, 0];
         Assert.Equal(expectedPointIndices, primitive.PointIndices.Values);
@@ -117,8 +124,8 @@ public sealed class ModelGltfVertexColorTests
     public void NullPrimaryBindingRetainsLegacyBehaviorWithoutGuessing()
     {
         var stream = new SceneAttributeStream("COLOR_0", "COLOR", SceneAttributeDomain.Vertex,
-            SceneAttributeComponentType.UInt8, 4, 3, new byte[12], normalized: true, colorSpace: SceneColorSpace.Srgb);
-        var primitive = Primitive([stream], primary: null);
+            SceneAttributeComponentType.UInt8, 4, 3, new byte[12], true, SceneColorSpace.Srgb);
+        var primitive = Primitive([stream], null);
         var result = ModelGltfVertexColors.Apply(primitive, 0, 0, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSupported);
@@ -136,7 +143,8 @@ public sealed class ModelGltfVertexColorTests
     [InlineData(float.NegativeInfinity)]
     public void NonfiniteFloatColorsDoNotReceiveAFallback(float red)
     {
-        var result = ModelGltfVertexColors.Apply(Primitive([Floats(new(red, 0, 0, 1), SceneColorSpace.Linear)]), 0, 0,
+        var result = ModelGltfVertexColors.Apply(Primitive([Floats(new Vector4(red, 0, 0, 1), SceneColorSpace.Linear)]),
+            0, 0,
             TestContext.Current.CancellationToken);
 
         Assert.False(result.IsSupported);
@@ -154,7 +162,7 @@ public sealed class ModelGltfVertexColorTests
     [InlineData(float.MaxValue, 1f)]
     public void FiniteExcursionsRetainRawSourceAndReportClipping(float red, float expectedRed)
     {
-        var stream = Floats(new(red, 0.25f, 0.5f, 1), SceneColorSpace.Linear);
+        var stream = Floats(new Vector4(red, 0.25f, 0.5f, 1), SceneColorSpace.Linear);
         var bytes = stream.CopyContent();
         var primitive = Primitive([stream]);
         var plan = ModelGltfVertexColors.Plan(primitive, 0, 0, TestContext.Current.CancellationToken);
@@ -179,15 +187,18 @@ public sealed class ModelGltfVertexColorTests
         Assert.All(primitive.Vertices, vertex => Assert.Equal(Vector4.One, vertex.Color));
     }
 
-    /// <summary>Clipping precedes sRGB conversion, includes alpha and leaves valid non-boundary RGB values subject to the transfer curve.</summary>
+    /// <summary>
+    ///     Clipping precedes sRGB conversion, includes alpha and leaves valid non-boundary RGB values subject to the
+    ///     transfer curve.
+    /// </summary>
     [Fact]
     public void SrgbClippingUsesUnitRangeBeforeTransferAndPreservesAlphaSemantics()
     {
-        var stream = Floats(new(16, -0.01f, 0.5f, 1.25f), SceneColorSpace.Srgb);
+        var stream = Floats(new Vector4(16, -0.01f, 0.5f, 1.25f), SceneColorSpace.Srgb);
         var primitive = Primitive([stream]);
         var result = ModelGltfVertexColors.Apply(primitive, 0, 0, TestContext.Current.CancellationToken);
 
-        Assert.All(result.Colors!, color => Near(new(1, 0, 0.21404114f, 1), color));
+        Assert.All(result.Colors!, color => Near(new Vector4(1, 0, 0.21404114f, 1), color));
         Assert.Equal(3, result.ClippedVertexCount);
         Assert.Equal(9, result.ClippedComponentCount);
         Assert.Equal(15, result.MaximumSourceComponentChange);
@@ -198,7 +209,7 @@ public sealed class ModelGltfVertexColorTests
     [Fact]
     public void NonfiniteTupleAfterFiniteExcursionIsNotHidden()
     {
-        var bytes = Floats(new(16, 0, 0, 1), SceneColorSpace.Srgb).CopyContent();
+        var bytes = Floats(new Vector4(16, 0, 0, 1), SceneColorSpace.Srgb).CopyContent();
         BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(16), float.NaN);
         var stream = new SceneAttributeStream("source", "primary", SceneAttributeDomain.Vertex,
             SceneAttributeComponentType.Float32, 4, 3, bytes, colorSpace: SceneColorSpace.Srgb);
@@ -220,7 +231,9 @@ public sealed class ModelGltfVertexColorTests
         var stream = new SceneAttributeStream("points", "primary", SceneAttributeDomain.Point,
             SceneAttributeComponentType.Float32, 4, 3, bytes, colorSpace: SceneColorSpace.Srgb);
         var primitive = new ScenePrimitive("point colors", Vertices(), [0, 1, 2])
-            { Attributes = [stream], PrimaryColorAttributeIndex = 0, PointIndices = new(3, [0, 0, 1]) };
+        {
+            Attributes = [stream], PrimaryColorAttributeIndex = 0, PointIndices = new ScenePointIndices(3, [0, 0, 1])
+        };
         var result = ModelGltfVertexColors.Apply(primitive, 0, 0, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSupported);
@@ -231,13 +244,16 @@ public sealed class ModelGltfVertexColorTests
         Assert.Equal(bytes, stream.CopyContent());
     }
 
-    /// <summary>Signed normalized negatives are clipped for output while their original signed representation remains unchanged.</summary>
+    /// <summary>
+    ///     Signed normalized negatives are clipped for output while their original signed representation remains
+    ///     unchanged.
+    /// </summary>
     [Fact]
     public void NegativeSignedNormalizedColorsReportClipping()
     {
         var stream = new SceneAttributeStream("duplicate", "arbitrary", SceneAttributeDomain.Vertex,
             SceneAttributeComponentType.Int8, 3, 3, new byte[] { 128, 0, 0, 0, 0, 0, 0, 0, 0 },
-            normalized: true, colorSpace: SceneColorSpace.Linear);
+            true, SceneColorSpace.Linear);
         var result = ModelGltfVertexColors.Apply(Primitive([stream]), 0, 0, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSupported);
@@ -262,8 +278,9 @@ public sealed class ModelGltfVertexColorTests
             BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(tuple * 8 + 4), 0);
             BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(tuple * 8 + 6), 16384);
         }
+
         var stream = new SceneAttributeStream("duplicate", "arbitrary", SceneAttributeDomain.Vertex,
-            SceneAttributeComponentType.UInt16, 4, 3, bytes, normalized: true, colorSpace: SceneColorSpace.Linear);
+            SceneAttributeComponentType.UInt16, 4, 3, bytes, true, SceneColorSpace.Linear);
 
         var result = ModelGltfVertexColors.Apply(Primitive([stream]), 0, 0, TestContext.Current.CancellationToken);
 
@@ -271,7 +288,10 @@ public sealed class ModelGltfVertexColorTests
         Assert.Equal(SceneColorEncoding.FloatingPoint, result.ColorEncoding);
     }
 
-    /// <summary>Every other admitted integer width and signedness normalizes its positive endpoint from actual little-endian bytes.</summary>
+    /// <summary>
+    ///     Every other admitted integer width and signedness normalizes its positive endpoint from actual little-endian
+    ///     bytes.
+    /// </summary>
     /// <param name="type">The declared normalized integer representation.</param>
     /// <param name="tupleHex">One literal RGB tuple with the positive maximum in red and zero in green/blue.</param>
     [Theory]
@@ -281,11 +301,12 @@ public sealed class ModelGltfVertexColorTests
     [InlineData(SceneAttributeComponentType.UInt32, "FFFFFFFF0000000000000000")]
     [InlineData(SceneAttributeComponentType.Int64, "FFFFFFFFFFFFFF7F00000000000000000000000000000000")]
     [InlineData(SceneAttributeComponentType.UInt64, "FFFFFFFFFFFFFFFF00000000000000000000000000000000")]
-    public void NormalizedIntegerEndpointsUseTheExplicitComponentRepresentation(SceneAttributeComponentType type, string tupleHex)
+    public void NormalizedIntegerEndpointsUseTheExplicitComponentRepresentation(SceneAttributeComponentType type,
+        string tupleHex)
     {
         var tuple = Convert.FromHexString(tupleHex);
         var stream = new SceneAttributeStream("duplicate", "arbitrary", SceneAttributeDomain.Vertex,
-            type, 3, 3, [.. tuple, .. tuple, .. tuple], normalized: true, colorSpace: SceneColorSpace.Linear);
+            type, 3, 3, [.. tuple, .. tuple, .. tuple], true, SceneColorSpace.Linear);
 
         var result = ModelGltfVertexColors.Apply(Primitive([stream]), 0, 0, TestContext.Current.CancellationToken);
 
@@ -300,33 +321,50 @@ public sealed class ModelGltfVertexColorTests
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
         var primitive = Primitive([Bytes(new byte[12], SceneColorSpace.Srgb)]);
-        Assert.Throws<OperationCanceledException>(() => ModelGltfVertexColors.Plan(primitive, 0, 0, cancellation.Token));
-        Assert.Throws<OperationCanceledException>(() => ModelGltfVertexColors.Apply(primitive, 0, 0, cancellation.Token));
-        Assert.Throws<OperationCanceledException>(() => ModelGltfVertexColors.Plan(Primitive([], primary: null), 0, 0, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfVertexColors.Plan(primitive, 0, 0, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfVertexColors.Apply(primitive, 0, 0, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfVertexColors.Plan(Primitive([], null), 0, 0, cancellation.Token));
     }
 
-    /// <summary>Constructs a source primitive whose placeholder vertex colors are distinct from the selected raw source tuples.</summary>
+    /// <summary>
+    ///     Constructs a source primitive whose placeholder vertex colors are distinct from the selected raw source
+    ///     tuples.
+    /// </summary>
     /// <param name="attributes">The ordered immutable source streams.</param>
     /// <param name="primary">The exact selected ordinal, or null for unchanged legacy behavior.</param>
     /// <returns>An unmodified triangle with explicit source metadata.</returns>
-    private static ScenePrimitive Primitive(IReadOnlyList<SceneAttributeStream> attributes, int? primary = 0) =>
-        new("primitive", Vertices(), [0, 1, 2], colorEncoding: SceneColorEncoding.UnsignedByteNormalized)
+    private static ScenePrimitive Primitive(IReadOnlyList<SceneAttributeStream> attributes, int? primary = 0)
+    {
+        return new ScenePrimitive("primitive", Vertices(), [0, 1, 2],
+                colorEncoding: SceneColorEncoding.UnsignedByteNormalized)
             { Attributes = attributes, PrimaryColorAttributeIndex = primary };
+    }
 
     /// <summary>Creates three distinct source positions with opaque legacy placeholder colors.</summary>
     /// <returns>One ordinary triangle's immutable-value vertices.</returns>
-    private static SceneVertex[] Vertices() =>
-        [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-         new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-         new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)];
+    private static SceneVertex[] Vertices()
+    {
+        return
+        [
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
+        ];
+    }
 
     /// <summary>Creates normalized RGBA8 tuples with intentionally duplicate labels and declared transfer-function provenance.</summary>
     /// <param name="bytes">Three complete RGBA8 tuples.</param>
     /// <param name="space">The adapter's color-space declaration.</param>
     /// <returns>The owned source stream, without modifying the supplied bytes.</returns>
-    private static SceneAttributeStream Bytes(byte[] bytes, SceneColorSpace space) =>
-        new("duplicate", "arbitrary", SceneAttributeDomain.Vertex, SceneAttributeComponentType.UInt8, 4, 3,
-            bytes, normalized: true, colorSpace: space, colorSpaceProvenance: SceneValueProvenance.Assumed);
+    private static SceneAttributeStream Bytes(byte[] bytes, SceneColorSpace space)
+    {
+        return new SceneAttributeStream("duplicate", "arbitrary", SceneAttributeDomain.Vertex,
+            SceneAttributeComponentType.UInt8, 4, 3,
+            bytes, true, space, SceneValueProvenance.Assumed);
+    }
 
     /// <summary>Writes one literal Float32 color into three independently stored little-endian source tuples.</summary>
     /// <param name="value">The source-space RGBA value, including malformed values used for admission controls.</param>
@@ -342,12 +380,17 @@ public sealed class ModelGltfVertexColorTests
             BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(tuple * 16 + 8), value.Z);
             BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(tuple * 16 + 12), value.W);
         }
-        return new("duplicate", "arbitrary", SceneAttributeDomain.Vertex, SceneAttributeComponentType.Float32,
+
+        return new SceneAttributeStream("duplicate", "arbitrary", SceneAttributeDomain.Vertex,
+            SceneAttributeComponentType.Float32,
             4, 3, bytes, colorSpace: space, colorSpaceProvenance: SceneValueProvenance.Authored);
     }
 
     /// <summary>Checks fixed independent sRGB reference values within float32 rounding tolerance.</summary>
     /// <param name="expected">The independently calculated linear RGBA value.</param>
     /// <param name="actual">The applied color.</param>
-    private static void Near(Vector4 expected, Vector4 actual) => Assert.InRange(Vector4.Distance(expected, actual), 0, 0.0000001f);
+    private static void Near(Vector4 expected, Vector4 actual)
+    {
+        Assert.InRange(Vector4.Distance(expected, actual), 0, 0.0000001f);
+    }
 }

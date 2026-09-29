@@ -20,11 +20,15 @@ public enum GltfValidatorLookupStatus
     /// <summary>A candidate reported a version other than the pinned one while the pinned version was required.</summary>
     VersionMismatch,
 
-    /// <summary>No pinned payload runs on this operating system and process architecture, and no override or
-    /// legacy candidate supplied a validator.</summary>
+    /// <summary>
+    ///     No pinned payload runs on this operating system and process architecture, and no override or
+    ///     legacy candidate supplied a validator.
+    /// </summary>
     UnsupportedPlatform,
 
-    /// <summary>A candidate could not be started, did not finish its version probe in time, printed no
-    /// recognizable version banner, or could not be hashed.</summary>
+    /// <summary>
+    ///     A candidate could not be started, did not finish its version probe in time, printed no
+    ///     recognizable version banner, or could not be hashed.
+    /// </summary>
     ProbeFailed
 }

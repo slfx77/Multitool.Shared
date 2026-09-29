@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
@@ -11,7 +12,10 @@ internal static class BlendAnimationMetadata
     private const int MaximumBytes = 4 * 1024 * 1024;
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
-    /// <summary>Serializes exact source identities, policies, events and curve declarations without inventing runtime behavior.</summary>
+    /// <summary>
+    ///     Serializes exact source identities, policies, events and curve declarations without inventing runtime
+    ///     behavior.
+    /// </summary>
     /// <param name="clip">The admitted immutable clip.</param>
     /// <param name="token">Cancels every declaration and parameter traversal.</param>
     /// <returns>One object-shaped JSON payload.</returns>
@@ -34,6 +38,7 @@ internal static class BlendAnimationMetadata
             Evidence(writer, timing.Provenance, timing.Evidence);
             writer.WriteEndObject();
         }
+
         if (clip.SourcePolicy is { } policy)
         {
             writer.WriteStartObject("sourcePolicy");
@@ -47,8 +52,10 @@ internal static class BlendAnimationMetadata
                 Evidence(writer, root.Provenance, root.Evidence);
                 writer.WriteEndObject();
             }
+
             writer.WriteEndObject();
         }
+
         writer.WriteStartArray("events");
         foreach (var item in clip.Events)
         {
@@ -59,6 +66,7 @@ internal static class BlendAnimationMetadata
             writer.WriteEndObject();
             RequireBudget(writer);
         }
+
         writer.WriteEndArray();
         writer.WriteStartArray("channels");
         foreach (var curve in BlendAnimationCurves.Enumerate(clip))
@@ -77,16 +85,20 @@ internal static class BlendAnimationMetadata
                 writer.WriteNumber("layerIndex", target.LayerIndex);
                 writer.WriteEndObject();
             }
+
             writer.WriteNumber("componentOffset", curve.ComponentOffset);
             writer.WriteNumber("width", curve.Width);
             Text(writer, "state", curve.State.ToString());
-            Text(writer, "interpolation", curve.MatrixTrack?.Interpolation.ToString() ?? curve.Interpolation.ToString());
+            Text(writer, "interpolation",
+                curve.MatrixTrack?.Interpolation.ToString() ?? curve.Interpolation.ToString());
             Clock(writer, curve.TrackClock);
             if (curve.MatrixTrack is { } matrix)
             {
                 Vector(writer, "sourceTimes", matrix.Times, token);
-                if (matrix.CurveDurationSeconds is { } curveDuration) writer.WriteNumber("curveDurationSeconds", curveDuration);
+                if (matrix.CurveDurationSeconds is { } curveDuration)
+                    writer.WriteNumber("curveDurationSeconds", curveDuration);
             }
+
             if (curve.StaticValue is { } fallback) Vector(writer, "staticValue", fallback, token);
             if (curve.Spline is { } spline)
             {
@@ -101,6 +113,7 @@ internal static class BlendAnimationMetadata
                 if (spline.Multiplier is { } multiplier) writer.WriteNumber("multiplier", multiplier);
                 writer.WriteEndObject();
             }
+
             if (curve.TbcParameters is { } parameters)
             {
                 writer.WriteStartArray("tbcParameters");
@@ -114,8 +127,10 @@ internal static class BlendAnimationMetadata
                     writer.WriteEndObject();
                     RequireBudget(writer);
                 }
+
                 writer.WriteEndArray();
             }
+
             if (curve.TbcEndpoints is { } ends)
             {
                 writer.WriteStartObject("tbcEndpoints");
@@ -123,15 +138,19 @@ internal static class BlendAnimationMetadata
                 Vector(writer, "endIncoming", ends.EndIncoming, token);
                 writer.WriteEndObject();
             }
+
             if (curve.TransformTrack is { GamebryoSquadPolicy: { } squadPolicy } squad)
             {
                 Text(writer, "gamebryoSquadPolicy", squadPolicy.ToString());
                 // The Xbox 360 policy's keys are the unit-normalization center; the largest certified reach of the hardware
                 // estimate from it is the one number the native curve cannot show.
-                if (squadPolicy == SceneGamebryoSquadPolicy.Xbox360Estimate && BlendAnimationGamebryoSquadCurves.IsSquad(curve))
-                    writer.WriteNumber("gamebryoSquadEstimateDegrees", BlendAnimationGamebryoSquadCurves.Analyze(curve, token).MaximumEstimateDegrees);
+                if (squadPolicy == SceneGamebryoSquadPolicy.Xbox360Estimate &&
+                    BlendAnimationGamebryoSquadCurves.IsSquad(curve))
+                    writer.WriteNumber("gamebryoSquadEstimateDegrees",
+                        BlendAnimationGamebryoSquadCurves.Analyze(curve, token).MaximumEstimateDegrees);
                 SquadInnerPoints(writer, squad.Values, token);
             }
+
             if (curve.SourcePolicy is { } source)
             {
                 writer.WriteStartObject("sourcePolicy");
@@ -139,9 +158,11 @@ internal static class BlendAnimationMetadata
                 Evidence(writer, source.Provenance, source.Evidence);
                 writer.WriteEndObject();
             }
+
             writer.WriteEndObject();
             RequireBudget(writer);
         }
+
         writer.WriteEndArray();
         writer.WriteEndObject();
         RequireBudget(writer);
@@ -166,10 +187,19 @@ internal static class BlendAnimationMetadata
     private static void Text(Utf8JsonWriter writer, string name, string? value)
     {
         if (value is null) return;
-        if (value.Length > MaximumBytes / 6 || writer.BytesCommitted + writer.BytesPending + (long)value.Length * 6 + 128 > MaximumBytes)
+        if (value.Length > MaximumBytes / 6 ||
+            writer.BytesCommitted + writer.BytesPending + (long)value.Length * 6 + 128 > MaximumBytes)
             throw new NotSupportedException("Blender animation source metadata exceeds the bounded JSON budget.");
-        try { _ = StrictUtf8.GetByteCount(value); }
-        catch (EncoderFallbackException error) { throw new NotSupportedException("Blender animation metadata contains invalid Unicode that JSON cannot preserve exactly.", error); }
+        try
+        {
+            _ = StrictUtf8.GetByteCount(value);
+        }
+        catch (EncoderFallbackException error)
+        {
+            throw new NotSupportedException(
+                "Blender animation metadata contains invalid Unicode that JSON cannot preserve exactly.", error);
+        }
+
         writer.WriteString(name, value);
     }
 
@@ -190,15 +220,21 @@ internal static class BlendAnimationMetadata
             writer.WriteNumberValue(value);
             RequireBudget(writer);
         }
+
         writer.WriteEndArray();
     }
 
-    /// <summary>Retains a Squad track's original inner points, which the native keys replace, as incoming then outgoing XYZW per key.</summary>
+    /// <summary>
+    ///     Retains a Squad track's original inner points, which the native keys replace, as incoming then outgoing XYZW
+    ///     per key.
+    /// </summary>
     /// <param name="writer">The metadata writer.</param>
     /// <param name="values">The original incoming/key/outgoing quaternion triples, twelve components per key.</param>
     /// <param name="token">Cancels the key traversal.</param>
-    /// <remarks>The keys themselves are not repeated: the native curve carries the certificate's keys, and the source document
-    /// and exact dump retain the authored ones. The inner points and the policy are what the native curve cannot show.</remarks>
+    /// <remarks>
+    ///     The keys themselves are not repeated: the native curve carries the certificate's keys, and the source document
+    ///     and exact dump retain the authored ones. The inner points and the policy are what the native curve cannot show.
+    /// </remarks>
     private static void SquadInnerPoints(Utf8JsonWriter writer, IReadOnlyList<float> values, CancellationToken token)
     {
         writer.WriteStartArray("gamebryoSquadInnerPoints");
@@ -209,6 +245,7 @@ internal static class BlendAnimationMetadata
             for (var component = 8; component < 12; component++) writer.WriteNumberValue(values[offset + component]);
             RequireBudget(writer);
         }
+
         writer.WriteEndArray();
     }
 

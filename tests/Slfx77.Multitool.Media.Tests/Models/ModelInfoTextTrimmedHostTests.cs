@@ -10,9 +10,9 @@ using Xunit;
 namespace Slfx77.Multitool.Media.Tests;
 
 /// <summary>
-/// Checks inspection text output in a host with reflection-based JSON disabled, as in a trimmed application. This
-/// project sets <c>JsonSerializerIsReflectionEnabledByDefault</c> to false, so any reflection-based serializer call on
-/// the formatting path throws here although it passes in the Core test host.
+///     Checks inspection text output in a host with reflection-based JSON disabled, as in a trimmed application. This
+///     project sets <c>JsonSerializerIsReflectionEnabledByDefault</c> to false, so any reflection-based serializer call on
+///     the formatting path throws here although it passes in the Core test host.
 /// </summary>
 public sealed class ModelInfoTextTrimmedHostTests : IDisposable
 {
@@ -60,28 +60,38 @@ public sealed class ModelInfoTextTrimmedHostTests : IDisposable
 
         public bool SupportsInspectionWithoutPixelDecoding => true;
 
-        public ModelProbeResult Probe(ModelSourceCandidate candidate) => candidate.Content.StartsWith("MDL1"u8)
-            ? new(ModelProbeKind.Supported, ModelProbeConfidence.Confirmed, new ModelProbeEvidence(0, 4, "MDL1 content signature"))
-            : ModelProbeResult.NotAModel;
+        public ModelProbeResult Probe(ModelSourceCandidate candidate)
+        {
+            return candidate.Content.StartsWith("MDL1"u8)
+                ? new ModelProbeResult(ModelProbeKind.Supported, ModelProbeConfidence.Confirmed,
+                    new ModelProbeEvidence(0, 4, "MDL1 content signature"))
+                : ModelProbeResult.NotAModel;
+        }
 
         public ModelReadResult Read(ModelSourceItem item, ModelReadContext context, CancellationToken cancellationToken)
         {
             Span<byte> signature = stackalloc byte[4];
             context.Input.ReadExactly(signature);
             var image = new SceneImage(@"textures\clutter\junk\tincan01.dds", new SceneImageSource("DDS",
-                new SceneTextureDescriptor(4, 4, bitsPerPixel: 8, channels: SceneTextureChannels.Rg, compression: "BC5"),
+                new SceneTextureDescriptor(4, 4, bitsPerPixel: 8, channels: SceneTextureChannels.Rg,
+                    compression: "BC5"),
                 new SceneImagePayload("DDS", "encoded"u8)));
             var document = new ModelDocument(FormatId, "fixture", [new SceneDefinition("scene", [0])],
-                [new SceneNode("root", Matrix4x4.Identity)], [], images: [image], sourceIdentity: item.Reference.OccurrenceId);
-            var coverage = new ModelSourceCoverage(item.Reference, "One declared block.", [new("block:0", "Node")],
-                [new("block:0", ModelSourceCoverageKind.Typed)], cancellationToken);
-            return new(document, coverage);
+                [new SceneNode("root", Matrix4x4.Identity)], [], images: [image],
+                sourceIdentity: item.Reference.OccurrenceId);
+            var coverage = new ModelSourceCoverage(item.Reference, "One declared block.",
+                [new ModelSourceElement("block:0", "Node")],
+                [new ModelSourceClassification("block:0", ModelSourceCoverageKind.Typed)], cancellationToken);
+            return new ModelReadResult(document, coverage);
         }
     }
 
     /// <summary>A cache scope holding nothing.</summary>
     private sealed class EmptyCache : IModelReadCacheScope
     {
-        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+        public ValueTask DisposeAsync()
+        {
+            return ValueTask.CompletedTask;
+        }
     }
 }

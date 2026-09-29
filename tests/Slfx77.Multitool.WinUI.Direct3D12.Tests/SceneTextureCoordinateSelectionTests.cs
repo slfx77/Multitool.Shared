@@ -56,7 +56,9 @@ public sealed class SceneTextureCoordinateSelectionTests
         var selection = new SceneTextureCoordinateSelection(primitive, null);
         var primary = new Vector2(-3.25f, 9.5f);
         var selected = selection.Read(1, primary);
-        Assert.Equal(new SceneGpuTextureCoordinates(primary, primary, primary, primary, primary, primary, primary, primary), selected);
+        Assert.Equal(
+            new SceneGpuTextureCoordinates(primary, primary, primary, primary, primary, primary, primary, primary),
+            selected);
     }
 
     /// <summary>Unvalidated direct callers cannot replace an absent authored coordinate domain with UV0.</summary>
@@ -89,20 +91,29 @@ public sealed class SceneTextureCoordinateSelectionTests
 
     /// <summary>Creates independently identifiable coordinate domains with a repeated position and distinct vertex identities.</summary>
     /// <returns>Three original vertices and eight additional owned coordinate sets.</returns>
-    private static ScenePrimitive Primitive() => new("uv domains",
-        Enumerable.Range(0, 3).Select(index => new SceneVertex(Vector3.Zero, Vector3.UnitZ,
-            Vector4.One, Coordinate(0, index))), [0, 1, 2],
-        additionalTextureCoordinates: Enumerable.Range(1, 8).Select(set => new SceneTextureCoordinates(
-            Enumerable.Range(0, 3).Select(index => Coordinate(set, index)))));
+    private static ScenePrimitive Primitive()
+    {
+        return new ScenePrimitive("uv domains",
+            Enumerable.Range(0, 3).Select(index => new SceneVertex(Vector3.Zero, Vector3.UnitZ,
+                Vector4.One, Coordinate(0, index))), [0, 1, 2],
+            additionalTextureCoordinates: Enumerable.Range(1, 8).Select(set => new SceneTextureCoordinates(
+                Enumerable.Range(0, 3).Select(index => Coordinate(set, index)))));
+    }
 
     /// <summary>Returns a map binding whose source identity remains the same across independent UV selections.</summary>
     /// <param name="set">The authored coordinate-set index.</param>
     /// <returns>An exact same-image/sampler binding with the supplied coordinate selection.</returns>
-    private static SceneTextureBinding Binding(int set) => new(0, 0) { TextureCoordinateSet = set };
+    private static SceneTextureBinding Binding(int set)
+    {
+        return new SceneTextureBinding(0, 0) { TextureCoordinateSet = set };
+    }
 
     /// <summary>Supplies distinct, unquantized values for every source set and vertex.</summary>
     /// <param name="set">The source set index.</param>
     /// <param name="vertex">The original vertex index.</param>
     /// <returns>A pair deliberately containing negative and greater-than-one coordinates.</returns>
-    private static Vector2 Coordinate(int set, int vertex) => new(set * 10.25f + vertex, -set - vertex * 0.375f);
+    private static Vector2 Coordinate(int set, int vertex)
+    {
+        return new Vector2(set * 10.25f + vertex, -set - vertex * 0.375f);
+    }
 }

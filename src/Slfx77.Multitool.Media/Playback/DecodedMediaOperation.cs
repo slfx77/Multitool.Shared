@@ -3,8 +3,8 @@ namespace Slfx77.Multitool.Media.Playback;
 /// <summary>Retains one invocation's linked cancellation until the owning session observes completion.</summary>
 internal sealed class DecodedMediaOperation : IDisposable
 {
-    private Action? _complete;
     private readonly CancellationTokenSource _cancellation;
+    private Action? _complete;
 
     /// <summary>Creates one invocation already registered in the session's drain count.</summary>
     internal DecodedMediaOperation(long generation, CancellationTokenSource cancellation, Action complete)
@@ -16,6 +16,7 @@ internal sealed class DecodedMediaOperation : IDisposable
 
     /// <summary>The generation this invocation is allowed to publish.</summary>
     internal long Generation { get; }
+
     /// <summary>Caller, source shutdown and generation cancellation combined.</summary>
     internal CancellationToken Token => _cancellation.Token;
 
@@ -24,7 +25,13 @@ internal sealed class DecodedMediaOperation : IDisposable
     {
         var complete = Interlocked.Exchange(ref _complete, null);
         if (complete is null) return;
-        try { _cancellation.Dispose(); }
-        finally { complete(); }
+        try
+        {
+            _cancellation.Dispose();
+        }
+        finally
+        {
+            complete();
+        }
     }
 }

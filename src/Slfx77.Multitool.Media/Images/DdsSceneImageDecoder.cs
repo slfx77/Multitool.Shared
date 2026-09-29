@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.IO;
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Normalizes admitted DDS mip pixels for scene rendering through the shared block decoders.</summary>
-/// <remarks>Compressed BC1–BC5 UNORM and typed BC7 use bounded tile decoding. Canonical RGBA8 and RGBA16
-/// use their exact-layout paths. Material roles determine glTF color/data interpretation; stored samples
-/// are not linearized, premultiplied, normal-reconstructed or filtered. Partial authored chains stay partial.</remarks>
+/// <remarks>
+///     Compressed BC1–BC5 UNORM and typed BC7 use bounded tile decoding. Canonical RGBA8 and RGBA16
+///     use their exact-layout paths. Material roles determine glTF color/data interpretation; stored samples
+///     are not linearized, premultiplied, normal-reconstructed or filtered. Partial authored chains stay partial.
+/// </remarks>
 internal static class DdsSceneImageDecoder
 {
     /// <summary>Decodes every declared level into independent PNG storage without copying the borrowed DDS payload.</summary>
@@ -34,7 +37,8 @@ internal static class DdsSceneImageDecoder
         if (chain.Compression == "none")
             return RgbaDdsMipChain.Decode(source, name, extrasJson, maximumPixels, reserveBytes, cancellationToken);
         if (chain.AlphaMode is not (SceneAlphaMeaning.Unknown or SceneAlphaMeaning.Straight))
-            throw new NotSupportedException("DDS scene images require unknown or straight source alpha; other meanings need explicit lowering.");
+            throw new NotSupportedException(
+                "DDS scene images require unknown or straight source alpha; other meanings need explicit lowering.");
         if ((long)chain.Width * chain.Height > maximumPixels)
             throw new InvalidDataException("The DDS level-zero image exceeds the decoded pixel limit.");
         var tail = chain.Levels[^1];
@@ -50,6 +54,7 @@ internal static class DdsSceneImageDecoder
                 throw new InvalidDataException("An authored DDS mip exceeds managed decoded-image limits.");
             decodedBytes = checked(decodedBytes + pixels * 4);
         }
+
         // Retained PNGs, encoder buffers, immutable copies, decoded images and one bounded DDS tile pair.
         reserveBytes(checked(decodedBytes * 8 + chain.Levels.Count * 65536L + 80 * 1024));
         cancellationToken.ThrowIfCancellationRequested();
@@ -64,6 +69,7 @@ internal static class DdsSceneImageDecoder
             if (level.Level == 0) top = png;
             else levels.Add(new SceneImageMipLevel(level.Width, level.Height, png));
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneImage(name, top!, extrasJson, levels);
     }

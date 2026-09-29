@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Media.Images;
@@ -47,8 +48,10 @@ public sealed class ImageAlphaAnalyzerTests
     {
         byte[] rgba = [255, 0, 255, 0, 0, 255, 0, 255, 17, 34, 51, 128];
 
-        Assert.Equal(new ImageAlphaFacts(true, true), ImageAlphaAnalyzer.Analyze(rgba, TestContext.Current.CancellationToken));
-        Assert.Equal(new ImageAlphaFacts(false, false), ImageAlphaAnalyzer.Analyze([], TestContext.Current.CancellationToken));
+        Assert.Equal(new ImageAlphaFacts(true, true),
+            ImageAlphaAnalyzer.Analyze(rgba, TestContext.Current.CancellationToken));
+        Assert.Equal(new ImageAlphaFacts(false, false),
+            ImageAlphaAnalyzer.Analyze([], TestContext.Current.CancellationToken));
     }
 
     /// <summary>Later-frame transparency remains excluded from facts even though the complete image is decoded.</summary>
@@ -71,15 +74,20 @@ public sealed class ImageAlphaAnalyzerTests
         Assert.False(PngExporter.HasTransparentPixel(encoded, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Full-image alpha analysis preserves malformed later-frame rejection rather than silently selecting only the root.</summary>
+    /// <summary>
+    ///     Full-image alpha analysis preserves malformed later-frame rejection rather than silently selecting only the
+    ///     root.
+    /// </summary>
     [Fact]
     public void MalformedLaterFrameKeepsTheExistingFailure()
     {
         var encoded = ImageNormalizationFixture.TwoFrameGif();
         encoded[39] = 0;
 
-        Assert.ThrowsAny<ImageFormatException>(() => ImageAlphaAnalyzer.AnalyzeEncoded(encoded, TestContext.Current.CancellationToken));
-        Assert.ThrowsAny<ImageFormatException>(() => PngExporter.HasTransparentPixel(encoded, TestContext.Current.CancellationToken));
+        Assert.ThrowsAny<ImageFormatException>(() =>
+            ImageAlphaAnalyzer.AnalyzeEncoded(encoded, TestContext.Current.CancellationToken));
+        Assert.ThrowsAny<ImageFormatException>(() =>
+            PngExporter.HasTransparentPixel(encoded, TestContext.Current.CancellationToken));
     }
 
     /// <summary>A decoder read can cancel alpha preparation without closing the borrowed source.</summary>
@@ -91,7 +99,8 @@ public sealed class ImageAlphaAnalyzerTests
         var original = encoded.ToArray();
         using var source = new ThumbnailCancelAfterReadStream(encoded, cancellation);
 
-        Assert.ThrowsAny<OperationCanceledException>(() => ImageAlphaAnalyzer.AnalyzeEncoded(source, cancellation.Token));
+        Assert.ThrowsAny<OperationCanceledException>(() =>
+            ImageAlphaAnalyzer.AnalyzeEncoded(source, cancellation.Token));
 
         Assert.True(source.ReadCount > 0);
         Assert.True(source.CanRead);
@@ -117,6 +126,9 @@ public sealed class ImageAlphaAnalyzerTests
 
     /// <summary>Incomplete RGBA pixels are rejected instead of silently ignoring trailing bytes.</summary>
     [Fact]
-    public void IncompletePixelsCannotProduceFacts() =>
-        Assert.Throws<ArgumentException>(() => ImageAlphaAnalyzer.Analyze(new byte[3], TestContext.Current.CancellationToken));
+    public void IncompletePixelsCannotProduceFacts()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            ImageAlphaAnalyzer.Analyze(new byte[3], TestContext.Current.CancellationToken));
+    }
 }

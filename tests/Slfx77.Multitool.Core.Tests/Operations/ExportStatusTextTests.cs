@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using Slfx77.Multitool.Core.Documents;
 using Slfx77.Multitool.Core.Localization;
@@ -11,7 +12,10 @@ namespace Slfx77.Multitool.Core.Tests.Operations;
 /// <summary>Checks the actual export caption factory and retained renderer against an application-only catalog.</summary>
 public sealed class ExportStatusTextTests
 {
-    /// <summary>Shared accounting and nested failures remain localized after a display change without rerunning the export or caption factory.</summary>
+    /// <summary>
+    ///     Shared accounting and nested failures remain localized after a display change without rerunning the export or
+    ///     caption factory.
+    /// </summary>
     /// <param name="outcome">A successful batch, a retained item failure, or an unhandled operation failure.</param>
     /// <returns>Completion after the real owned job retires and its retained captions are refreshed.</returns>
     [Theory]
@@ -27,7 +31,8 @@ public sealed class ExportStatusTextTests
         {
             operationCalls++;
             return input == "second{0}.bin" && outcome != "completed"
-                ? Task.FromException<bool>(failure) : Task.FromResult(true);
+                ? Task.FromException<bool>(failure)
+                : Task.FromResult(true);
         });
         await using var job = new OwnedSequentialJob<string, OperationAttempt<bool>>(
             new RecoverableOperation<string, bool>(handler, _ => outcome == "recoverable"));
@@ -86,10 +91,15 @@ public sealed class ExportStatusTextTests
     /// <param name="culture">The current window's display culture.</param>
     /// <param name="pseudo">Whether the window selected pseudo-localization.</param>
     /// <returns>An application catalog independent of Shared's common resources.</returns>
-    private static StringCatalog ApplicationCatalog(CultureInfo culture, bool pseudo) => new(
-        new Dictionary<string, IReadOnlyDictionary<string, string>>
-        {
-            ["en-US"] = new Dictionary<string, string> { ["Application.Export"] = "Application export {0:0.0}: {1}" },
-            ["fr-FR"] = new Dictionary<string, string> { ["Application.Export"] = "Export application {0:0.0} : {1}" }
-        }, culture, pseudo);
+    private static StringCatalog ApplicationCatalog(CultureInfo culture, bool pseudo)
+    {
+        return new StringCatalog(
+            new Dictionary<string, IReadOnlyDictionary<string, string>>
+            {
+                ["en-US"] = new Dictionary<string, string>
+                    { ["Application.Export"] = "Application export {0:0.0}: {1}" },
+                ["fr-FR"] = new Dictionary<string, string>
+                    { ["Application.Export"] = "Export application {0:0.0} : {1}" }
+            }, culture, pseudo);
+    }
 }

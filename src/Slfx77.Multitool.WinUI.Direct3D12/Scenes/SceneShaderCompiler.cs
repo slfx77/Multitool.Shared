@@ -15,7 +15,7 @@ internal static class SceneShaderCompiler
     internal static string ReadSource()
     {
         using var stream = typeof(SceneShaderCompiler).Assembly.GetManifestResourceStream(ResourceName)
-            ?? throw new InvalidOperationException("The native scene shader resource is missing.");
+                           ?? throw new InvalidOperationException("The native scene shader resource is missing.");
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }
@@ -27,8 +27,10 @@ internal static class SceneShaderCompiler
     /// <returns>Owned managed bytecode with no remaining compiler blob dependency.</returns>
     /// <exception cref="ArgumentNullException">A compiler input is null.</exception>
     /// <exception cref="InvalidOperationException">Compilation fails or returns no bytecode; native diagnostics are included.</exception>
-    internal static byte[] Compile(string source, string entryPoint, string profile) =>
-        ShaderCompiler.CompileSource(new ShaderSource(ResourceName, source), entryPoint, profile,
+    internal static byte[] Compile(string source, string entryPoint, string profile)
+    {
+        return ShaderCompiler.CompileSource(new ShaderSource(ResourceName, source), entryPoint, profile,
             flags: ShaderFlags.EnableStrictness | ShaderFlags.IeeeStrictness |
-                ShaderFlags.OptimizationLevel3 | ShaderFlags.WarningsAreErrors);
+                   ShaderFlags.OptimizationLevel3 | ShaderFlags.WarningsAreErrors);
+    }
 }

@@ -21,11 +21,13 @@ public sealed class SceneAdditiveInterchangeTests
         var original = Document([new SceneMaterial("scalar", Vector4.One, alphaMode: SceneAlphaMode.Additive)], []);
         var units = new SceneUnits(1, SceneValueProvenance.Authored, " authored meter scale ");
         var basis = new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
-            normalizedByReader: true, provenance: SceneValueProvenance.ReverseEngineered, evidence: " exact source axes ", right: Vector3.UnitX);
-        var native = new SceneNativeState(new(SceneElementKind.Material, 0), "awt.material.flags", 2,
-            "{\"blendMode\":7,\"sourceFlags\":4294967295}", new SceneSourceLocation("original-input", "material:12", 48, 3), new byte[] { 1, 128, 255 });
+            true, SceneValueProvenance.ReverseEngineered, " exact source axes ", Vector3.UnitX);
+        var native = new SceneNativeState(new SceneElementRef(SceneElementKind.Material, 0), "awt.material.flags", 2,
+            "{\"blendMode\":7,\"sourceFlags\":4294967295}",
+            new SceneSourceLocation("original-input", "material:12", 48, 3), new byte[] { 1, 128, 255 });
         const string extras = "{\"source\":\"ordinary extras\",\"nativeState\":17}";
-        var source = new ModelDocument(original.SourceFormat, original.Name, original.Scenes, original.Nodes, original.Meshes,
+        var source = new ModelDocument(original.SourceFormat, original.Name, original.Scenes, original.Nodes,
+            original.Meshes,
             original.Materials, original.Images, original.Samplers, extrasJson: extras,
             units: units, sourceBasis: basis, nativeStates: [native]);
 
@@ -51,14 +53,14 @@ public sealed class SceneAdditiveInterchangeTests
         var firstBytes = Png(2, 1, [9, 180, 32, 0, 240, 17, 22, 7]);
         var secondBytes = Png(2, 1, [3, 4, 90, 255, 0, 0, 0, 255]);
         var source = Document(
-        [
-            new SceneMaterial("opaque", Vector4.One, new SceneTextureBinding(0, 0)),
-            Additive(0), Additive(0), Additive(1)
-        ],
-        [
-            new SceneImage("duplicate-name", firstBytes, "{\"source\":\"first\"}"),
-            new SceneImage("duplicate-name", secondBytes, "{\"source\":\"second\"}")
-        ]);
+            [
+                new SceneMaterial("opaque", Vector4.One, new SceneTextureBinding(0, 0)),
+                Additive(0), Additive(0), Additive(1)
+            ],
+            [
+                new SceneImage("duplicate-name", firstBytes, "{\"source\":\"first\"}"),
+                new SceneImage("duplicate-name", secondBytes, "{\"source\":\"second\"}")
+            ]);
 
         var prepared = SceneAdditiveInterchange.Prepare(source, TestContext.Current.CancellationToken);
 
@@ -125,7 +127,8 @@ public sealed class SceneAdditiveInterchangeTests
 
         var partial = Document([Additive(0)],
             [new SceneImage("partial", baseBytes, mipLevels: [new SceneImageMipLevel(2, 1, lowerBytes)])]);
-        Assert.Single(SceneAdditiveInterchange.Prepare(partial, TestContext.Current.CancellationToken).Images[1].MipLevels);
+        Assert.Single(SceneAdditiveInterchange.Prepare(partial, TestContext.Current.CancellationToken).Images[1]
+            .MipLevels);
     }
 
     /// <summary>All lighting maps, factors and binding domains survive, alongside every nonmaterial scene identity.</summary>
@@ -134,7 +137,7 @@ public sealed class SceneAdditiveInterchangeTests
     {
         const string extras = "{\"source\":{\"tag\":7},\"uvTransform\":{\"offset\":[0.25,0.5],\"scale\":[2,3]}}";
         var material = new SceneMaterial("complete", new Vector4(0.1f, 0.2f, 0.3f, 0.4f), Binding(0),
-            SceneAlphaMode.Additive, 0.375f, doubleSided: true, unlit: false, extrasJson: extras)
+            SceneAlphaMode.Additive, 0.375f, true, false, extras)
         {
             LightingModel = SceneLightingModel.MetallicRoughness,
             NormalTexture = Binding(1), NormalScale = -0.75f,
@@ -177,7 +180,8 @@ public sealed class SceneAdditiveInterchangeTests
         Assert.Equal(extras, material.ExtrasJson);
         Assert.Same(source.Scenes[0], prepared.Scenes[0]);
         Assert.Same(source.Scenes[1], prepared.Scenes[1]);
-        for (var index = 0; index < source.Nodes.Count; index++) Assert.Same(source.Nodes[index], prepared.Nodes[index]);
+        for (var index = 0; index < source.Nodes.Count; index++)
+            Assert.Same(source.Nodes[index], prepared.Nodes[index]);
         Assert.Same(source.Meshes[0], prepared.Meshes[0]);
         Assert.Same(source.Animations[0], prepared.Animations[0]);
         Assert.Same(source.Skins[0], prepared.Skins[0]);
@@ -195,7 +199,8 @@ public sealed class SceneAdditiveInterchangeTests
     [Fact]
     public void UntexturedAdditiveAndAlreadyPortableMaterialsKeepTheirAuthoredFactors()
     {
-        var additive = new SceneMaterial("scalar", new Vector4(0.2f, 0.3f, 0.4f, 0.5f), alphaMode: SceneAlphaMode.Additive);
+        var additive = new SceneMaterial("scalar", new Vector4(0.2f, 0.3f, 0.4f, 0.5f),
+            alphaMode: SceneAlphaMode.Additive);
         var mask = new SceneMaterial("mask", Vector4.One, alphaMode: SceneAlphaMode.Mask, alphaCutoff: 0.7f,
             extrasJson: "{\"multitoolAdditiveInterchange\":\"source-owned\"}");
         var source = Document([additive, mask], []);
@@ -219,8 +224,10 @@ public sealed class SceneAdditiveInterchangeTests
         const string occupied = "{\"multitoolAdditiveInterchange\":null,\"source\":42}";
         var bytes = Png(1, 1, [4, 9, 21, 5]);
         var source = Document(
-            [new SceneMaterial("additive", Vector4.One, new SceneTextureBinding(0, 0), SceneAlphaMode.Additive,
-                extrasJson: materialCollision ? occupied : null)],
+            [
+                new SceneMaterial("additive", Vector4.One, new SceneTextureBinding(0, 0), SceneAlphaMode.Additive,
+                    extrasJson: materialCollision ? occupied : null)
+            ],
             [new SceneImage("image", bytes, materialCollision ? null : occupied)]);
         var error = Assert.Throws<InvalidDataException>(() =>
             SceneAdditiveInterchange.Prepare(source, TestContext.Current.CancellationToken));
@@ -238,11 +245,14 @@ public sealed class SceneAdditiveInterchangeTests
         cancellation.Cancel();
         var source = Document([new SceneMaterial("plain", Vector4.One)], []);
         Assert.Throws<OperationCanceledException>(() => SceneAdditiveInterchange.Prepare(source, cancellation.Token));
-        Assert.Throws<OperationCanceledException>(() => PngExporter.BakeBrightnessIntoAlpha([1, 2, 3], cancellation.Token));
-        Assert.Throws<ArgumentNullException>(() => SceneAdditiveInterchange.Prepare(null!, TestContext.Current.CancellationToken));
+        Assert.Throws<OperationCanceledException>(() =>
+            PngExporter.BakeBrightnessIntoAlpha([1, 2, 3], cancellation.Token));
+        Assert.Throws<ArgumentNullException>(() =>
+            SceneAdditiveInterchange.Prepare(null!, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentNullException>(() => PngExporter.BakeBrightnessIntoAlpha(null!, cancellation.Token));
         var invalid = Document([Additive(2)], [new SceneImage("image", Png(1, 1, [1, 2, 3, 4]))]);
-        Assert.Throws<InvalidDataException>(() => SceneAdditiveInterchange.Prepare(invalid, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneAdditiveInterchange.Prepare(invalid, TestContext.Current.CancellationToken));
         Func<byte[], byte[]> legacy = PngExporter.BakeBrightnessIntoAlpha;
         AssertPixels(legacy(Png(1, 1, [13, 7, 2, 0])), 1, 1, [13, 7, 2, 13]);
     }
@@ -251,23 +261,33 @@ public sealed class SceneAdditiveInterchangeTests
     /// <param name="imageIndex">The original indexed image.</param>
     /// <returns>An unlit additive surface.</returns>
     private static SceneMaterial Additive(int imageIndex)
-        => new("additive", Vector4.One, new SceneTextureBinding(imageIndex, 0), SceneAlphaMode.Additive);
+    {
+        return new SceneMaterial("additive", Vector4.One, new SceneTextureBinding(imageIndex, 0),
+            SceneAlphaMode.Additive);
+    }
 
     /// <summary>Uses a distinct sampler and coordinate set to expose channel transpositions.</summary>
     /// <param name="channel">The exact sampler and coordinate-set index.</param>
     /// <returns>An independent binding to the original image.</returns>
     private static SceneTextureBinding Binding(int channel)
-        => new(0, channel) { TextureCoordinateSet = channel };
+    {
+        return new SceneTextureBinding(0, channel) { TextureCoordinateSet = channel };
+    }
 
     /// <summary>Creates a valid minimal scene with the supplied material and image identity domains.</summary>
     /// <param name="materials">Materials in source order.</param>
     /// <param name="images">Images in source order.</param>
     /// <returns>A valid source snapshot with one default sampler.</returns>
     private static ModelDocument Document(IEnumerable<SceneMaterial> materials, IEnumerable<SceneImage> images)
-        => new("fixture", "additive", [new SceneDefinition("scene", [])], [], [], materials, images,
+    {
+        return new ModelDocument("fixture", "additive", [new SceneDefinition("scene", [])], [], [], materials, images,
             [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)]);
+    }
 
-    /// <summary>Creates geometry, hierarchy, authored transforms, a bound skin, a clip and a diagnostic for preservation checks.</summary>
+    /// <summary>
+    ///     Creates geometry, hierarchy, authored transforms, a bound skin, a clip and a diagnostic for preservation
+    ///     checks.
+    /// </summary>
     /// <param name="material">A fully mapped additive material.</param>
     /// <returns>An independently populated valid scene using every carried material binding domain.</returns>
     private static ModelDocument RichDocument(SceneMaterial material)
@@ -281,25 +301,28 @@ public sealed class SceneAdditiveInterchangeTests
         var coordinates = Enumerable.Range(1, 6).Select(index => new SceneTextureCoordinates(
             [new Vector2(index, 0), new Vector2(index, 1), new Vector2(index, 2)])).ToArray();
         var primitive = new ScenePrimitive("triangle", vertices, [0, 1, 2], 0, extrasJson: "{\"primitive\":3}",
-            skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]), additionalTextureCoordinates: coordinates);
+            skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]),
+            additionalTextureCoordinates: coordinates);
         return new ModelDocument("rich-fixture", "rich scene",
             [new SceneDefinition("first", [0]), new SceneDefinition("selected", [0])],
-        [
-            new SceneNode("parent", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [1, 2],
-                extrasJson: "{\"node\":1}"),
-            new SceneNode("joint", Matrix4x4.CreateTranslation(2, 3, 4)),
-            new SceneNode("instance", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)
-        ],
-            [new SceneMesh("mesh", [primitive], extrasJson: "{\"mesh\":2}")], [material],
+            [
+                new SceneNode("parent", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [1, 2],
+                    extrasJson: "{\"node\":1}"),
+                new SceneNode("joint", Matrix4x4.CreateTranslation(2, 3, 4)),
+                new SceneNode("instance", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)
+            ],
+            [new SceneMesh("mesh", [primitive], "{\"mesh\":2}")], [material],
             [new SceneImage("art", Png(1, 1, [11, 99, 27, 33]))],
             Enumerable.Range(0, 7).Select(index => new SceneSampler(SceneTextureWrap.Repeat,
                 index % 2 == 0 ? SceneTextureWrap.ClampToEdge : SceneTextureWrap.MirroredRepeat,
                 SceneTextureFilter.LinearMipmapLinear, SceneTextureFilter.Nearest)),
-            [new SceneAnimation("clip", [], "{\"clip\":4}",
-                [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 2], [0, 0, 0, 2, 4, 6])])],
-            defaultSceneIndex: 1, sourceIdentity: "exact-source-id", extrasJson: "{\"scene\":5}",
-            skins: [new SceneSkin("skin", [1], [Matrix4x4.CreateTranslation(-2, -3, -4)], 0, "{\"skin\":6}")],
-            diagnostics: [new SceneDiagnostic("fixture-warning", DocumentText.Raw("Authored diagnostic"))]);
+            [
+                new SceneAnimation("clip", [], "{\"clip\":4}",
+                    [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 2], [0, 0, 0, 2, 4, 6])])
+            ],
+            1, "exact-source-id", "{\"scene\":5}",
+            [new SceneSkin("skin", [1], [Matrix4x4.CreateTranslation(-2, -3, -4)], 0, "{\"skin\":6}")],
+            [new SceneDiagnostic("fixture-warning", DocumentText.Raw("Authored diagnostic"))]);
     }
 
     /// <summary>Encodes independently authored fixture pixels directly with ImageSharp.</summary>

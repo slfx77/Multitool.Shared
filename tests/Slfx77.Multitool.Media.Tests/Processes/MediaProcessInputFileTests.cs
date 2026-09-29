@@ -11,25 +11,30 @@ public sealed class MediaProcessInputFileTests
     public async Task CurrentPositionShortReadsAndChildCompatibleSharingPreserveBytes()
     {
         var bytes = Enumerable.Range(0, 2 * 65536 + 31).Select(value => (byte)(value * 73)).ToArray();
-        using var input = new MediaProcessInputTestStream(bytes, maximumRead: 1001);
+        using var input = new MediaProcessInputTestStream(bytes, 1001);
         input.Position = 13;
         var owner = await MediaProcessInputFile.CreateAsync(input, bytes.Length - 13,
             TestContext.Current.CancellationToken);
         var path = owner.Path;
-        var directory = System.IO.Path.GetDirectoryName(path)!;
+        var directory = Path.GetDirectoryName(path)!;
         try
         {
-            Assert.Equal("input.bin", System.IO.Path.GetFileName(path));
+            Assert.Equal("input.bin", Path.GetFileName(path));
             Assert.Equal(bytes.Length - 13, owner.Length);
             Assert.Equal(bytes.Length, input.Position);
             Assert.Equal(65536, input.MaximumRequested);
             Assert.False(input.WasDisposed);
             using var reader = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-            Assert.Equal(bytes.AsSpan(13).ToArray(), await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
+            Assert.Equal(bytes.AsSpan(13).ToArray(),
+                await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
             Assert.Equal(owner.Length - 1, reader.Seek(-1, SeekOrigin.End));
             Assert.Equal(bytes[^1], reader.ReadByte());
         }
-        finally { await owner.DisposeAsync(); }
+        finally
+        {
+            await owner.DisposeAsync();
+        }
+
         Assert.False(File.Exists(path));
         Assert.False(Directory.Exists(directory));
         input.Position = 0;
@@ -37,7 +42,8 @@ public sealed class MediaProcessInputFileTests
     }
 
     /// <summary>Empty and exact-size inputs succeed, including a zero cap and overflow-safe long.MaxValue policy.</summary>
-    /// <param name="length">The complete fixture size.</param><param name="limit">The inclusive copy cap.</param>
+    /// <param name="length">The complete fixture size.</param>
+    /// <param name="limit">The inclusive copy cap.</param>
     [Theory]
     [InlineData(0, 0L)]
     [InlineData(65536, 65536L)]
@@ -45,7 +51,8 @@ public sealed class MediaProcessInputFileTests
     public async Task InclusiveBoundsAdmitEmptyExactAndLargePolicies(int length, long limit)
     {
         using var input = new MediaProcessInputTestStream(new byte[length]);
-        await using var owner = await MediaProcessInputFile.CreateAsync(input, limit, TestContext.Current.CancellationToken);
+        await using var owner =
+            await MediaProcessInputFile.CreateAsync(input, limit, TestContext.Current.CancellationToken);
         Assert.Equal(length, owner.Length);
         Assert.Equal(length, new FileInfo(owner.Path).Length);
         Assert.InRange(input.MaximumRequested, 1, 65536);
@@ -61,7 +68,7 @@ public sealed class MediaProcessInputFileTests
     public async Task OverflowIsBoundedAndCleansOnlyItsOwnedChild(int limit)
     {
         var parent = Directory.CreateTempSubdirectory("multitool-input-test-").FullName;
-        var marker = System.IO.Path.Combine(parent, "keep.txt");
+        var marker = Path.Combine(parent, "keep.txt");
         await File.WriteAllTextAsync(marker, "caller-owned", TestContext.Current.CancellationToken);
         using var input = new MediaProcessInputTestStream(new byte[limit + 97]);
         try
@@ -77,11 +84,14 @@ public sealed class MediaProcessInputFileTests
         finally
         {
             File.Delete(marker);
-            Directory.Delete(parent, recursive: false);
+            Directory.Delete(parent, false);
         }
     }
 
-    /// <summary>Cancellation during copying cleans the unpublished child and preserves the caller token even for a foreign exception.</summary>
+    /// <summary>
+    ///     Cancellation during copying cleans the unpublished child and preserves the caller token even for a foreign
+    ///     exception.
+    /// </summary>
     /// <param name="throwForeignToken">Whether the source also throws a cancellation exception carrying another token.</param>
     [Theory]
     [InlineData(false)]
@@ -90,7 +100,7 @@ public sealed class MediaProcessInputFileTests
     {
         var parent = Directory.CreateTempSubdirectory("multitool-input-test-").FullName;
         using var cancellation = new CancellationTokenSource();
-        using var input = new MediaProcessInputTestStream(new byte[17], maximumRead: 3);
+        using var input = new MediaProcessInputTestStream(new byte[17], 3);
         input.AfterRead = () =>
         {
             Assert.Single(Directory.GetDirectories(parent));
@@ -105,7 +115,10 @@ public sealed class MediaProcessInputFileTests
             Assert.Empty(Directory.GetFileSystemEntries(parent));
             Assert.False(input.WasDisposed);
         }
-        finally { Directory.Delete(parent, recursive: false); }
+        finally
+        {
+            Directory.Delete(parent, false);
+        }
     }
 
     /// <summary>A source failure retains its original exception and cleans its unpublished temporary child.</summary>
@@ -113,7 +126,7 @@ public sealed class MediaProcessInputFileTests
     public async Task ReadFailureIsNotReplacedAndBorrowedSourceRemainsOpen()
     {
         var parent = Directory.CreateTempSubdirectory("multitool-input-test-").FullName;
-        using var input = new MediaProcessInputTestStream(new byte[17], maximumRead: 3);
+        using var input = new MediaProcessInputTestStream(new byte[17], 3);
         var expected = new IOException("Synthetic source failure.");
         input.AfterRead = () => throw expected;
         try
@@ -124,7 +137,10 @@ public sealed class MediaProcessInputFileTests
             Assert.Empty(Directory.GetFileSystemEntries(parent));
             Assert.False(input.WasDisposed);
         }
-        finally { Directory.Delete(parent, recursive: false); }
+        finally
+        {
+            Directory.Delete(parent, false);
+        }
     }
 
     /// <summary>Repeated disposal shares one completion and leaves the caller-owned temporary parent intact.</summary>
@@ -146,7 +162,7 @@ public sealed class MediaProcessInputFileTests
         finally
         {
             await owner.DisposeAsync();
-            Directory.Delete(parent, recursive: false);
+            Directory.Delete(parent, false);
         }
     }
 
@@ -156,8 +172,8 @@ public sealed class MediaProcessInputFileTests
     {
         using var input = new MemoryStream(new byte[] { 1 });
         var owner = await MediaProcessInputFile.CreateAsync(input, 1, TestContext.Current.CancellationToken);
-        var directory = System.IO.Path.GetDirectoryName(owner.Path)!;
-        var sibling = System.IO.Path.Combine(directory, "preserve.txt");
+        var directory = Path.GetDirectoryName(owner.Path)!;
+        var sibling = Path.Combine(directory, "preserve.txt");
         await File.WriteAllTextAsync(sibling, "unexpected", TestContext.Current.CancellationToken);
         try
         {
@@ -170,7 +186,7 @@ public sealed class MediaProcessInputFileTests
         finally
         {
             File.Delete(sibling);
-            Directory.Delete(directory, recursive: false);
+            Directory.Delete(directory, false);
         }
     }
 
@@ -179,7 +195,8 @@ public sealed class MediaProcessInputFileTests
     public async Task PlatformOwnershipMatchesDeclaredAccessContract()
     {
         using var input = new MemoryStream(new byte[] { 7, 8, 9 });
-        await using var owner = await MediaProcessInputFile.CreateAsync(input, 3, TestContext.Current.CancellationToken);
+        await using var owner =
+            await MediaProcessInputFile.CreateAsync(input, 3, TestContext.Current.CancellationToken);
         if (OperatingSystem.IsWindows())
         {
             Assert.Throws<IOException>(() =>
@@ -192,12 +209,13 @@ public sealed class MediaProcessInputFileTests
         {
             Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(owner.Path));
             Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute,
-                File.GetUnixFileMode(System.IO.Path.GetDirectoryName(owner.Path)!));
+                File.GetUnixFileMode(Path.GetDirectoryName(owner.Path)!));
         }
     }
 
     /// <summary>Invalid capability declarations and limits fail before allocating a child in the supplied parent.</summary>
-    /// <param name="readable">Declared read capability.</param><param name="seekable">Declared seek capability.</param>
+    /// <param name="readable">Declared read capability.</param>
+    /// <param name="seekable">Declared seek capability.</param>
     /// <param name="limit">Requested byte cap.</param>
     [Theory]
     [InlineData(false, true, 1L)]
@@ -214,7 +232,10 @@ public sealed class MediaProcessInputFileTests
             Assert.Empty(Directory.GetFileSystemEntries(parent));
             Assert.False(input.WasDisposed);
         }
-        finally { Directory.Delete(parent, recursive: false); }
+        finally
+        {
+            Directory.Delete(parent, false);
+        }
     }
 
     /// <summary>Pre-cancellation retains its token and wins before validating even a null source or negative limit.</summary>

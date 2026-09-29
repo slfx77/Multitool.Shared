@@ -22,7 +22,11 @@ public sealed class NativeMediaInputRetirementTests
             Assert.Equal(1, timeline.DisposeCalls);
             Assert.Equal(0, input.DisposeCalls);
         }
-        finally { release.TrySetResult(); }
+        finally
+        {
+            release.TrySetResult();
+        }
+
         await cleanup.WaitAsync(TestContext.Current.CancellationToken);
         Assert.Equal(1, input.DisposeCalls);
     }
@@ -51,19 +55,26 @@ public sealed class NativeMediaInputRetirementTests
         var failure = new IOException("Decoder release failed.");
         var waveform = new NativeMediaRetirementTestResource(() => ValueTask.FromException(failure));
         var input = new NativeMediaRetirementTestResource();
-        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => NativeMediaInputRetirement.ReleaseAsync(input, waveform, null)));
+        Assert.Same(failure,
+            await Assert.ThrowsAsync<IOException>(() =>
+                NativeMediaInputRetirement.ReleaseAsync(input, waveform, null)));
         Assert.Equal(1, waveform.DisposeCalls);
         Assert.Equal(0, input.DisposeCalls);
     }
 
-    /// <summary>A failed native player still permits independent decoder retirement while preserving its shared input prerequisites.</summary>
+    /// <summary>
+    ///     A failed native player still permits independent decoder retirement while preserving its shared input
+    ///     prerequisites.
+    /// </summary>
     [Fact]
     public async Task NativeRetirementFailurePreservesInputAndDrainsWaveform()
     {
         var failure = new IOException("Native player release failed.");
         var waveform = new NativeMediaRetirementTestResource();
         var input = new NativeMediaRetirementTestResource();
-        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => NativeMediaInputRetirement.ReleaseAsync(input, waveform, failure)));
+        Assert.Same(failure,
+            await Assert.ThrowsAsync<IOException>(() =>
+                NativeMediaInputRetirement.ReleaseAsync(input, waveform, failure)));
         Assert.Equal(1, waveform.DisposeCalls);
         Assert.Equal(0, input.DisposeCalls);
     }
@@ -92,7 +103,9 @@ public sealed class NativeMediaInputRetirementTests
         var decoder = new IOException("Decoder release failed.");
         var waveform = new NativeMediaRetirementTestResource(() => ValueTask.FromException(decoder));
         var input = new NativeMediaRetirementTestResource();
-        var failure = await Assert.ThrowsAsync<AggregateException>(() => NativeMediaInputRetirement.ReleaseAsync(input, waveform, native));
+        var failure =
+            await Assert.ThrowsAsync<AggregateException>(() =>
+                NativeMediaInputRetirement.ReleaseAsync(input, waveform, native));
         Assert.Equal(new Exception[] { native, decoder }, failure.InnerExceptions);
         Assert.Equal(0, input.DisposeCalls);
     }
@@ -120,8 +133,14 @@ public sealed class NativeMediaInputRetirementTests
             Assert.Equal(1, waveform.DisposeCalls);
             Assert.Equal(0, input.DisposeCalls);
         }
-        finally { release.TrySetResult(); }
-        var failure = await Assert.ThrowsAsync<AggregateException>(() => cleanup.WaitAsync(TestContext.Current.CancellationToken));
+        finally
+        {
+            release.TrySetResult();
+        }
+
+        var failure =
+            await Assert.ThrowsAsync<AggregateException>(() =>
+                cleanup.WaitAsync(TestContext.Current.CancellationToken));
         Assert.Equal(new Exception[] { nativeFailure, waveformFailure }, failure.Flatten().InnerExceptions);
         Assert.True(timeline.Completion.IsCompletedSuccessfully);
         Assert.Equal(0, input.DisposeCalls);
@@ -143,6 +162,7 @@ public sealed class NativeMediaInputRetirementTests
         Assert.Equal(1, waveform.DisposeCalls);
         Assert.Equal(0, input.DisposeCalls);
     }
+
     /// <summary>A failed waveform factory still prevents prepared-input release when it retains an unfinished native decoder.</summary>
     [Fact]
     public async Task FailedWaveformOpeningPreservesItsInputPrerequisites()
@@ -152,7 +172,11 @@ public sealed class NativeMediaInputRetirementTests
         failure.Data["NativeFilePcmSource.Retirement"] = decoder;
         var publications = 0;
         var waveform = new NativeWaveformPreparation(_ => throw failure,
-            (_, _) => { publications++; return ValueTask.CompletedTask; }, TestContext.Current.CancellationToken);
+            (_, _) =>
+            {
+                publications++;
+                return ValueTask.CompletedTask;
+            }, TestContext.Current.CancellationToken);
         await waveform.Completion.WaitAsync(TestContext.Current.CancellationToken);
         var input = new NativeMediaRetirementTestResource();
         Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() =>
@@ -162,5 +186,4 @@ public sealed class NativeMediaInputRetirementTests
         Assert.Equal(0, publications);
         Assert.Same(decoder, waveform.Failure!.Data["NativeFilePcmSource.Retirement"]);
     }
-
 }

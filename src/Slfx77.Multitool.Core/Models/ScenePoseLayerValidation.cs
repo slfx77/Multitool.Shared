@@ -23,7 +23,8 @@ internal static class ScenePoseLayerValidation
                 throw new ArgumentOutOfRangeException(nameof(layers), $"Layer {index} has an invalid clip index.");
             if (!float.IsFinite(layer.TimeSeconds) || layer.TimeSeconds < 0 ||
                 !float.IsFinite(layer.Weight) || layer.Weight < 0)
-                throw new ArgumentOutOfRangeException(nameof(layers), $"Layer {index} requires finite nonnegative time and weight.");
+                throw new ArgumentOutOfRangeException(nameof(layers),
+                    $"Layer {index} requires finite nonnegative time and weight.");
             if (layer.Weight == 0) continue;
             var clip = document.Animations[layer.ClipIndex];
             foreach (var track in clip.TransformTracks)
@@ -32,22 +33,26 @@ internal static class ScenePoseLayerValidation
                 if (track.State == SceneAnimationChannelState.NotDriven) continue;
                 MarkTarget(targets, track.NodeIndex, 1);
             }
+
             foreach (var track in clip.EulerRotationTracks)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 MarkTarget(targets, track.NodeIndex, 1);
             }
+
             foreach (var track in clip.MatrixTracks)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 MarkTarget(targets, track.NodeIndex, 2);
             }
+
             foreach (var basis in clip.TransformBases)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 MarkTarget(targets, basis.NodeIndex, 1 | TransformBasis);
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -59,6 +64,7 @@ internal static class ScenePoseLayerValidation
     {
         targets[nodeIndex] |= kind;
         if ((targets[nodeIndex] & 3) == 3)
-            throw new NotSupportedException($"Animation layers drive both a full matrix and transform components on node {nodeIndex}.");
+            throw new NotSupportedException(
+                $"Animation layers drive both a full matrix and transform components on node {nodeIndex}.");
     }
 }

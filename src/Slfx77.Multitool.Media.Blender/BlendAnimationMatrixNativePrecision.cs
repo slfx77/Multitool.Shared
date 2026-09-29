@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -16,16 +17,20 @@ internal static class BlendAnimationMatrixNativePrecision
     /// <param name="valueError">The clock error in that same fixed domain.</param>
     /// <param name="token">Cancels both bounded passes before unpublished buffers escape.</param>
     /// <returns>The outward sum of clock error and this tangent-conversion error, excluding prior error.</returns>
-    /// <remarks>Replacing a derivative by zero changes one Bernstein control by derivative times the exact
-    /// Float32 key duration divided by three. The largest changed control bounds every component over every
-    /// complete span by the convex-hull property. This certificate excludes native time-coordinate rounding,
-    /// other native coordinate quantization, runtime evaluation and world-transform amplification. The native
-    /// validator still checks every corrected handle, including independent time-coordinate collapse.</remarks>
+    /// <remarks>
+    ///     Replacing a derivative by zero changes one Bernstein control by derivative times the exact
+    ///     Float32 key duration divided by three. The largest changed control bounds every component over every
+    ///     complete span by the convex-hull property. This certificate excludes native time-coordinate rounding,
+    ///     other native coordinate quantization, runtime evaluation and world-transform amplification. The native
+    ///     validator still checks every corrected handle, including independent time-coordinate collapse.
+    /// </remarks>
     /// <exception cref="NotSupportedException">The aggregate source, clock and tangent error exceeds its allowance.</exception>
     internal static double Apply(IReadOnlyList<float> times, float[] values, SceneInterpolation interpolation,
         IReadOnlyList<SceneInterpolation>? segments, SceneClockPrecision precision, double valueError,
-        CancellationToken token) =>
-        Apply(times, values, interpolation, segments, precision, valueError, token, out _);
+        CancellationToken token)
+    {
+        return Apply(times, values, interpolation, segments, precision, valueError, token, out _);
+    }
 
     /// <summary>Zeroes collapsed active cubic ordinates and also returns the tangent-conversion error alone.</summary>
     /// <param name="times">Validated retimed matrix seconds.</param>
@@ -35,8 +40,10 @@ internal static class BlendAnimationMatrixNativePrecision
     /// <param name="precision">The fixed matrix magnitude domain and already charged source-conversion error.</param>
     /// <param name="valueError">The clock error in that same fixed domain.</param>
     /// <param name="token">Cancels both bounded passes before unpublished buffers escape.</param>
-    /// <param name="nativeError">The tangent-conversion error in the same domain, zero when no ordinate collapsed. A
-    /// caller that also carries spans admitted by a clock's time tier adds it to their value error too.</param>
+    /// <param name="nativeError">
+    ///     The tangent-conversion error in the same domain, zero when no ordinate collapsed. A
+    ///     caller that also carries spans admitted by a clock's time tier adds it to their value error too.
+    /// </param>
     /// <returns>The outward sum of clock error and this tangent-conversion error, excluding prior error.</returns>
     /// <exception cref="NotSupportedException">The aggregate source, clock and tangent error exceeds its allowance.</exception>
     internal static double Apply(IReadOnlyList<float> times, float[] values, SceneInterpolation interpolation,
@@ -45,13 +52,16 @@ internal static class BlendAnimationMatrixNativePrecision
     {
         token.ThrowIfCancellationRequested();
         if (precision.Normalized)
-            throw new NotSupportedException("Native matrix tangent conversion requires a fixed component-error domain.");
+            throw new NotSupportedException(
+                "Native matrix tangent conversion requires a fixed component-error domain.");
         var absoluteError = Visit(times, values, interpolation, segments, false, token);
         nativeError = absoluteError > 0 ? Math.BitIncrement(absoluteError * precision.Factor) : 0;
-        var combined = nativeError <= 0 ? valueError : valueError <= 0 ? nativeError
+        var combined = nativeError <= 0 ? valueError
+            : valueError <= 0 ? nativeError
             : Math.BitIncrement(valueError + nativeError);
         if (!precision.Admits(combined))
-            throw new NotSupportedException("Native matrix tangent conversion exceeds the aggregate source and clock component-error allowance.");
+            throw new NotSupportedException(
+                "Native matrix tangent conversion exceeds the aggregate source and clock component-error allowance.");
         if (absoluteError > 0) Visit(times, values, interpolation, segments, true, token);
         token.ThrowIfCancellationRequested();
         return combined;
@@ -77,6 +87,7 @@ internal static class BlendAnimationMatrixNativePrecision
                     (span + 1) * 48 + 16 + component, -seconds, duration, apply));
             }
         }
+
         return maximum;
     }
 

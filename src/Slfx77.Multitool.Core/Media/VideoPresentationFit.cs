@@ -10,15 +10,25 @@ public static class VideoPresentationFit
     /// <summary>Finds the largest whole scale at which the stored canvas fits the viewport, measured in device pixels.</summary>
     /// <param name="storedWidth">The positive stored canvas width in pixels.</param>
     /// <param name="storedHeight">The positive stored canvas height in pixels.</param>
-    /// <param name="viewportWidthDips">The viewport width in device-independent pixels; an undefined, negative or sub-pixel size fits nothing.</param>
-    /// <param name="viewportHeightDips">The viewport height in device-independent pixels; an undefined, negative or sub-pixel size fits nothing.</param>
+    /// <param name="viewportWidthDips">
+    ///     The viewport width in device-independent pixels; an undefined, negative or sub-pixel
+    ///     size fits nothing.
+    /// </param>
+    /// <param name="viewportHeightDips">
+    ///     The viewport height in device-independent pixels; an undefined, negative or sub-pixel
+    ///     size fits nothing.
+    /// </param>
     /// <param name="rasterizationScale">Positive finite device pixels per device-independent pixel.</param>
     /// <returns>
     ///     The floor of the tighter axis ratio, or zero when the canvas overflows the viewport even one-to-one or the
     ///     viewport is under one device pixel on either axis.
     /// </returns>
-    /// <exception cref="ArgumentOutOfRangeException">A canvas dimension is not positive or the rasterization scale is not positive and finite.</exception>
-    public static int ComputeIntegerScale(int storedWidth, int storedHeight, double viewportWidthDips, double viewportHeightDips, double rasterizationScale)
+    /// <exception cref="ArgumentOutOfRangeException">
+    ///     A canvas dimension is not positive or the rasterization scale is not
+    ///     positive and finite.
+    /// </exception>
+    public static int ComputeIntegerScale(int storedWidth, int storedHeight, double viewportWidthDips,
+        double viewportHeightDips, double rasterizationScale)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(storedWidth);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(storedHeight);
@@ -83,17 +93,25 @@ public static class VideoPresentationFit
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(storedWidth);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(storedHeight);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(scale);
-        return checked((long)storedWidth * storedHeight * NearestNeighborUpscaler.BytesPerPixel * (1 + (long)scale * scale));
+        return checked((long)storedWidth * storedHeight * NearestNeighborUpscaler.BytesPerPixel *
+                       (1 + (long)scale * scale));
     }
 
-    /// <summary>The presenter box that shows the enlarged canvas at exactly scale device pixels per stored pixel, whatever the display scaling.</summary>
+    /// <summary>
+    ///     The presenter box that shows the enlarged canvas at exactly scale device pixels per stored pixel, whatever the
+    ///     display scaling.
+    /// </summary>
     /// <param name="storedWidth">The positive stored canvas width in pixels.</param>
     /// <param name="storedHeight">The positive stored canvas height in pixels.</param>
     /// <param name="scale">The positive whole scale the bridge applies.</param>
     /// <param name="rasterizationScale">Positive finite device pixels per device-independent pixel.</param>
     /// <returns>Scale times the stored size, divided by the rasterization scale, in device-independent pixels.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">A canvas dimension or the scale is not positive, or the rasterization scale is not positive and finite.</exception>
-    public static (double Width, double Height) PresenterSizeDips(int storedWidth, int storedHeight, int scale, double rasterizationScale)
+    /// <exception cref="ArgumentOutOfRangeException">
+    ///     A canvas dimension or the scale is not positive, or the rasterization
+    ///     scale is not positive and finite.
+    /// </exception>
+    public static (double Width, double Height) PresenterSizeDips(int storedWidth, int storedHeight, int scale,
+        double rasterizationScale)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(storedWidth);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(storedHeight);
@@ -116,5 +134,8 @@ public static class VideoPresentationFit
 
     /// <summary>Whether a viewport extent in device pixels is a finite size of at least one pixel.</summary>
     /// <param name="devicePixels">One viewport axis in device pixels.</param>
-    private static bool IsUsable(double devicePixels) => double.IsFinite(devicePixels) && devicePixels >= 1;
+    private static bool IsUsable(double devicePixels)
+    {
+        return double.IsFinite(devicePixels) && devicePixels >= 1;
+    }
 }

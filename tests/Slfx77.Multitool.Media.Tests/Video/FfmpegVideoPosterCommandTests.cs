@@ -36,10 +36,14 @@ public sealed class FfmpegVideoPosterCommandTests
             Assert.Equal(expectedSeek, arguments[seek + 1]);
             Assert.DoesNotContain("-accurate_seek", arguments);
         }
+
         Assert.Equal("0:3", arguments[Array.IndexOf(arguments, "-map") + 1]);
     }
 
-    /// <summary>Preserves literal paths and invariant whole-microsecond formatting with square-pixel scaling and automatic rotation.</summary>
+    /// <summary>
+    ///     Preserves literal paths and invariant whole-microsecond formatting with square-pixel scaling and automatic
+    ///     rotation.
+    /// </summary>
     [Fact]
     public void PathsRemainLiteralAndDisplayOptionsSurviveNonEnglishCulture()
     {

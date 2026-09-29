@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Media.Images;
@@ -6,10 +7,16 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests;
 
-/// <summary>Checks full-size first-frame decoding, caller policy and borrowed source behavior without allocating large frames.</summary>
+/// <summary>
+///     Checks full-size first-frame decoding, caller policy and borrowed source behavior without allocating large
+///     frames.
+/// </summary>
 public sealed class ImageFrameDecoderTests
 {
-    /// <summary>The general API and thumbnail facade produce identical, unresized straight-alpha pixels and preserve source ownership.</summary>
+    /// <summary>
+    ///     The general API and thumbnail facade produce identical, unresized straight-alpha pixels and preserve source
+    ///     ownership.
+    /// </summary>
     [Fact]
     public void GeneralAndThumbnailDecodersPreserveExactPixelsAndBorrowedOrigin()
     {
@@ -34,7 +41,10 @@ public sealed class ImageFrameDecoderTests
         Assert.Equal(expected, frame.Pixels.ToArray());
     }
 
-    /// <summary>Decoder allocation policy grows from actual RGBA dimensions at exact MiB boundaries, retaining the old small-frame minimum.</summary>
+    /// <summary>
+    ///     Decoder allocation policy grows from actual RGBA dimensions at exact MiB boundaries, retaining the old
+    ///     small-frame minimum.
+    /// </summary>
     /// <param name="width">An admitted frame width; no corresponding pixels are allocated.</param>
     /// <param name="height">An admitted frame height; no corresponding pixels are allocated.</param>
     /// <param name="expectedMegabytes">The inclusive allocation-group limit in whole MiB.</param>
@@ -49,7 +59,10 @@ public sealed class ImageFrameDecoderTests
         Assert.True(ImageFrameDecoder.FitsDimensions(width, height, int.MaxValue, int.MaxValue));
     }
 
-    /// <summary>The largest representable RGBA array has a bounded rounded allocator limit; one more pixel cannot enter decoding.</summary>
+    /// <summary>
+    ///     The largest representable RGBA array has a bounded rounded allocator limit; one more pixel cannot enter
+    ///     decoding.
+    /// </summary>
     [Fact]
     public void ManagedArrayBoundaryLimitsFrameAndAllocatorAdmission()
     {
@@ -58,8 +71,10 @@ public sealed class ImageFrameDecoderTests
         Assert.True(ImageFrameDecoder.FitsDimensions(largestPixelCount, 1, int.MaxValue, int.MaxValue));
         Assert.Equal(2048, ImageFrameDecoder.AllocationLimitMegabytes(largestPixelCount, 1));
         Assert.False(ImageFrameDecoder.FitsDimensions(largestPixelCount + 1, 1, int.MaxValue, int.MaxValue));
-        Assert.Throws<NotSupportedException>(() => ImageFrameDecoder.AllocationLimitMegabytes(largestPixelCount + 1, 1));
-        Assert.Throws<NotSupportedException>(() => ImageFrameDecoder.AllocationLimitMegabytes(int.MaxValue, int.MaxValue));
+        Assert.Throws<NotSupportedException>(() =>
+            ImageFrameDecoder.AllocationLimitMegabytes(largestPixelCount + 1, 1));
+        Assert.Throws<NotSupportedException>(() =>
+            ImageFrameDecoder.AllocationLimitMegabytes(int.MaxValue, int.MaxValue));
     }
 
     /// <summary>A full-image caller can admit dimensions beyond gallery policy without an implicit thumbnail-size restriction.</summary>
@@ -88,7 +103,8 @@ public sealed class ImageFrameDecoderTests
         if (identifyOnly)
             Assert.ThrowsAny<OperationCanceledException>(() => ImageFrameDecoder.Fits(input, 1, 1, cancellation.Token));
         else
-            Assert.ThrowsAny<OperationCanceledException>(() => ImageFrameDecoder.Decode(input, 1, 1, cancellation.Token));
+            Assert.ThrowsAny<OperationCanceledException>(() =>
+                ImageFrameDecoder.Decode(input, 1, 1, cancellation.Token));
 
         Assert.True(input.ReadCount > 0);
         Assert.Equal(0, input.Position);
@@ -117,8 +133,10 @@ public sealed class ImageFrameDecoderTests
     [InlineData(0, 1)]
     [InlineData(1, 0)]
     [InlineData(-1, 1)]
-    public void InvalidFrameCannotChooseAllocator(int width, int height) =>
+    public void InvalidFrameCannotChooseAllocator(int width, int height)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() => ImageFrameDecoder.AllocationLimitMegabytes(width, height));
+    }
 
     /// <summary>Creates one real PNG frame for cancellation tests without calling the decoder under test.</summary>
     /// <returns>Owned bytes encoding one opaque red pixel.</returns>

@@ -7,25 +7,33 @@ using SixLabors.ImageSharp.PixelFormats;
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Decodes admitted grayscale16 PNG samples without an intermediate color or reduced-precision format.</summary>
-/// <remarks>The caller retains complete PNG validation and aggregate memory admission. This boundary checks the
-/// grayscale16 header, expected dimensions and two-byte output allocation before decoding. The pinned decoder
-/// passes original grayscale samples directly through L16 or La32, preserving the grayscale value even when
-/// tRNS marks it transparent. Transparency is applied separately by the caller using the original PNG marker.
-/// No color management, resizing, premultiplication or RGB-to-luminance conversion occurs. Synchronous decoding
-/// observes cancellation at borrowed source reads and output groups; codec computation between reads cannot
-/// be interrupted. A private one-worker allocator retains no pool and caps each allocation group at the
-/// decoded payload rounded to MiB, with a four-MiB minimum. This is not a total process-memory bound.</remarks>
+/// <remarks>
+///     The caller retains complete PNG validation and aggregate memory admission. This boundary checks the
+///     grayscale16 header, expected dimensions and two-byte output allocation before decoding. The pinned decoder
+///     passes original grayscale samples directly through L16 or La32, preserving the grayscale value even when
+///     tRNS marks it transparent. Transparency is applied separately by the caller using the original PNG marker.
+///     No color management, resizing, premultiplication or RGB-to-luminance conversion occurs. Synchronous decoding
+///     observes cancellation at borrowed source reads and output groups; codec computation between reads cannot
+///     be interrupted. A private one-worker allocator retains no pool and caps each allocation group at the
+///     decoded payload rounded to MiB, with a four-MiB minimum. This is not a total process-memory bound.
+/// </remarks>
 public static class PngGray16Decoder
 {
     /// <summary>Returns the original default-image grayscale samples in an independently owned little-endian buffer.</summary>
     /// <param name="admittedPng">The complete, immutable grayscale16 PNG already admitted by the caller.</param>
     /// <param name="width">The admitted positive width, which must match IHDR.</param>
     /// <param name="height">The admitted positive height, which must match IHDR.</param>
-    /// <param name="cancellationToken">Cancellation checked before allocation, during encoded reads and every 128 output pixels.</param>
+    /// <param name="cancellationToken">
+    ///     Cancellation checked before allocation, during encoded reads and every 128 output
+    ///     pixels.
+    /// </param>
     /// <returns>Exactly two little-endian bytes per source pixel, including original transparent sample values.</returns>
     /// <exception cref="ArgumentNullException">The encoded input is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">An expected dimension is not positive.</exception>
-    /// <exception cref="InvalidDataException">The header, decoded dimensions, frame count or output allocation disagrees with admission.</exception>
+    /// <exception cref="InvalidDataException">
+    ///     The header, decoded dimensions, frame count or output allocation disagrees with
+    ///     admission.
+    /// </exception>
     /// <exception cref="ImageFormatException">The admitted PNG cannot be decoded.</exception>
     /// <exception cref="OperationCanceledException">Decoding or output copying was canceled.</exception>
     public static byte[] Decode(byte[] admittedPng, int width, int height, CancellationToken cancellationToken)
@@ -39,14 +47,16 @@ public static class PngGray16Decoder
             BinaryPrimitives.ReadUInt32BigEndian(header[16..]) != (uint)width ||
             BinaryPrimitives.ReadUInt32BigEndian(header[20..]) != (uint)height || header[24] != 16 || header[25] != 0 ||
             header[26] != 0 || header[27] != 0 || header[28] > 1)
-            throw new InvalidDataException("Raw Gray16 decoding requires matching admitted grayscale16 PNG dimensions.");
+            throw new InvalidDataException(
+                "Raw Gray16 decoding requires matching admitted grayscale16 PNG dimensions.");
 
-        using var source = new MemoryStream(admittedPng, writable: false);
+        using var source = new MemoryStream(admittedPng, false);
         using var borrowed = new ImageFramePrefixStream(source, 0, null, cancellationToken);
         using var decoded = Image.Load<L16>(CreateOptions(byteCount), borrowed);
         cancellationToken.ThrowIfCancellationRequested();
         if (decoded.Width != width || decoded.Height != height || decoded.Frames.Count != 1)
-            throw new InvalidDataException("The Gray16 decoder changed the admitted dimensions or default frame count.");
+            throw new InvalidDataException(
+                "The Gray16 decoder changed the admitted dimensions or default frame count.");
         var result = new byte[byteCount];
         decoded.ProcessPixelRows(accessor =>
         {

@@ -43,10 +43,10 @@ public sealed class SceneMaterialSummaryTests
     {
         var binding = new SceneTextureBinding(0, 0)
         {
-            Transform = new SceneTextureTransform(new Vector2(.125f, .25f), new Vector2(2, 1), 0)
+            Transform = new SceneTextureTransform(new Vector2(.125f, .25f), new Vector2(2, 1))
         };
         var layer = Layer(SceneTextureLayerRole.BaseColor, binding, replace,
-            constant: new Vector4(.5f, 1, .5f, 1), resultScale: new Vector4(2, .5f, 1, 1));
+            new Vector4(.5f, 1, .5f, 1), new Vector4(2, .5f, 1, 1));
         var source = new SceneMaterialSource(new Vector4(.5f, .25f, .75f, .5f), false,
             SceneLightingModel.Lambert, [layer]);
         var summary = SceneMaterialSummary.Derive("surface", source, DisabledAlphaState());
@@ -125,7 +125,10 @@ public sealed class SceneMaterialSummaryTests
         SceneValidation.ValidateStructure(Document(summary.Material), TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Representable HDR emission becomes bounded color times strength without multiplying away original source values.</summary>
+    /// <summary>
+    ///     Representable HDR emission becomes bounded color times strength without multiplying away original source
+    ///     values.
+    /// </summary>
     [Fact]
     public void HdrEmissionFactorsPreserveTheirProductAndSourceRepresentation()
     {
@@ -158,7 +161,7 @@ public sealed class SceneMaterialSummaryTests
         Assert.Equal(1f, summary.Material.RoughnessFactor);
         Assert.Contains(summary.Issues,
             issue => issue.Description.Contains("glossiness", StringComparison.OrdinalIgnoreCase) ||
-                issue.Description.Contains("Phong", StringComparison.OrdinalIgnoreCase));
+                     issue.Description.Contains("Phong", StringComparison.OrdinalIgnoreCase));
         SceneValidation.ValidateStructure(Document(summary.Material), TestContext.Current.CancellationToken);
     }
 
@@ -169,7 +172,7 @@ public sealed class SceneMaterialSummaryTests
         var convention = new SceneNormalGreenConvention(SceneNormalGreen.Down,
             SceneValueProvenance.ReverseEngineered, " fixture tangent convention ");
         var source = new SceneMaterialSource(Vector4.One, false, SceneLightingModel.Lambert,
-            [Layer(SceneTextureLayerRole.Normal, new SceneTextureBinding(0, 0), replace: true)],
+            [Layer(SceneTextureLayerRole.Normal, new SceneTextureBinding(0, 0), true)],
             normalGreen: convention);
         var summary = SceneMaterialSummary.Derive("normal", source, DisabledAlphaState());
         var document = Document(summary.Material);
@@ -205,7 +208,10 @@ public sealed class SceneMaterialSummaryTests
             SceneValidation.ValidateStructure(Document(material), TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Bindings hidden in an unsupported layer still require valid images, samplers and complete primitive UV domains.</summary>
+    /// <summary>
+    ///     Bindings hidden in an unsupported layer still require valid images, samplers and complete primitive UV
+    ///     domains.
+    /// </summary>
     /// <param name="invalidDomain">Zero selects an image index, one a sampler index and two an unavailable UV set.</param>
     [Theory]
     [InlineData(0)]
@@ -227,7 +233,10 @@ public sealed class SceneMaterialSummaryTests
             SceneValidation.ValidateStructure(Document(summary.Material), TestContext.Current.CancellationToken));
     }
 
-    /// <summary>The old portable constructor remains usable, while retained source materials require explicit lowering for legacy consumers.</summary>
+    /// <summary>
+    ///     The old portable constructor remains usable, while retained source materials require explicit lowering for
+    ///     legacy consumers.
+    /// </summary>
     [Fact]
     public void LegacyMaterialsStillValidateButSourceMaterialsRequireLowering()
     {
@@ -240,7 +249,8 @@ public sealed class SceneMaterialSummaryTests
         var material = SceneMaterial.FromSource("source", source, DisabledAlphaState());
         var document = Document(material);
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Creates one explicit same-channel source layer with no intermediate or final clamping.</summary>
@@ -262,16 +272,18 @@ public sealed class SceneMaterialSummaryTests
 
     /// <summary>Builds source times previous accumulation without clamping the intermediate value.</summary>
     /// <returns>The componentwise modulation equation used by the independent fixture oracle.</returns>
-    private static SceneBlendEquation Modulate() =>
-        new(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
+    private static SceneBlendEquation Modulate()
+    {
+        return new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
             SceneBlendTerm.Zero, clamp: false);
+    }
 
     /// <summary>Declares disabled blend and alpha testing so summary limitations are not caused by missing engine state.</summary>
     /// <returns>An immutable render state with explicit opacity behavior.</returns>
     private static SceneRenderState DisabledAlphaState()
     {
         var equation = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero);
-        return new SceneRenderState(new SceneBlendState(equation, equation, enabled: false),
+        return new SceneRenderState(new SceneBlendState(equation, equation, false),
             new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false));
     }
 
@@ -284,8 +296,12 @@ public sealed class SceneMaterialSummaryTests
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFioAAAAASUVORK5CYII="));
         return new ModelDocument("fixture", "material summary", [new SceneDefinition("scene", [0])],
             [new SceneNode("triangle", Matrix4x4.Identity, meshIndex: 0)],
-            [new SceneMesh("triangle", [new ScenePrimitive("triangle", ScenePoseTestScenes.Vertices(), [0, 1, 2],
-                materialIndex: 0)])], materials: [material], images: [image],
-            samplers: [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
+            [
+                new SceneMesh("triangle", [
+                    new ScenePrimitive("triangle", ScenePoseTestScenes.Vertices(), [0, 1, 2],
+                        0)
+                ])
+            ], [material], [image],
+            [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
     }
 }

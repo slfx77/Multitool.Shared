@@ -21,14 +21,17 @@ public sealed class VideoPosterCachePolicyTests
             new VideoPosterCachePolicy("key-v1", "decoder-v1", "options-v2", "poster-v1"),
             new VideoPosterCachePolicy("key-v1", "decoder-v1", "options-v1", "poster-v2")
         };
-        var keys = policies.Select(policy => VideoPosterCacheIdentity.Create(reference, "example.media", hash, 64, 32, policy)).ToList();
+        var keys = policies
+            .Select(policy => VideoPosterCacheIdentity.Create(reference, "example.media", hash, 64, 32, policy))
+            .ToList();
         keys.Add(VideoPosterCacheIdentity.Create(reference, "example.media", hash, 32, 32, policies[0]));
         keys.Add(VideoPosterCacheIdentity.Create(reference, "example.media", hash, 64, 64, policies[0]));
         Assert.Equal(keys.Count, keys.Distinct().Count());
     }
 
     /// <summary>Checks policy fields cannot become unbounded serialized strings or undergo lossy UTF-8 replacement.</summary>
-    /// <param name="field">The policy argument index.</param><param name="value">The invalid machine field.</param>
+    /// <param name="field">The policy argument index.</param>
+    /// <param name="value">The invalid machine field.</param>
     [Theory]
     [InlineData(0, "")]
     [InlineData(1, "\uD800")]
@@ -48,11 +51,16 @@ public sealed class VideoPosterCachePolicyTests
         var longField = new string('a', 256);
         var options = new string('b', 4096);
         var policy = new VideoPosterCachePolicy(longField, longField, options, longField);
-        var key = VideoPosterCacheIdentity.Create(new AssetReference("source", "item"), "item", new byte[32], 1, 1, policy);
+        var key = VideoPosterCacheIdentity.Create(new AssetReference("source", "item"), "item", new byte[32], 1, 1,
+            policy);
         Assert.Equal(64, key.Digest.Length);
-        Assert.Throws<ArgumentException>(() => new VideoPosterCachePolicy(longField + "x", longField, options, longField));
-        Assert.Throws<ArgumentException>(() => new VideoPosterCachePolicy(longField, longField + "x", options, longField));
-        Assert.Throws<ArgumentException>(() => new VideoPosterCachePolicy(longField, longField, options + "x", longField));
-        Assert.Throws<ArgumentException>(() => new VideoPosterCachePolicy(longField, longField, options, longField + "x"));
+        Assert.Throws<ArgumentException>(() =>
+            new VideoPosterCachePolicy(longField + "x", longField, options, longField));
+        Assert.Throws<ArgumentException>(() =>
+            new VideoPosterCachePolicy(longField, longField + "x", options, longField));
+        Assert.Throws<ArgumentException>(() =>
+            new VideoPosterCachePolicy(longField, longField, options + "x", longField));
+        Assert.Throws<ArgumentException>(() =>
+            new VideoPosterCachePolicy(longField, longField, options, longField + "x"));
     }
 }

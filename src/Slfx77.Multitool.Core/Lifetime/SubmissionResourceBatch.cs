@@ -1,8 +1,10 @@
 namespace Slfx77.Multitool.Core.Lifetime;
 
 /// <summary>Retains one nonempty recording's resources and its explicit retirement classification.</summary>
-/// <remarks>Only SubmissionResourceRetirement mutates this owner, on its creating thread. Dependency
-/// stages apply within this batch; separate batches are independently releasable.</remarks>
+/// <remarks>
+///     Only SubmissionResourceRetirement mutates this owner, on its creating thread. Dependency
+///     stages apply within this batch; separate batches are independently releasable.
+/// </remarks>
 internal sealed class SubmissionResourceBatch
 {
     /// <summary>Gets the retryable owner of all release actions still retained by this batch.</summary>

@@ -9,13 +9,13 @@ namespace Slfx77.Multitool.Media.Tests;
 public sealed class VideoAnalysisIdentityTests
 {
     private const string StaticVersion = "ffmpeg version fixture\n" +
-        "configuration: --enable-static --disable-shared\n" +
-        "libavutil 60.1.0 / 60.1.0\n" +
-        "libavcodec 62.1.0 / 62.1.0\n" +
-        "libavformat 62.1.0 / 62.1.0\n" +
-        "libavfilter 11.1.0 / 11.1.0\n" +
-        "libswresample 6.1.0 / 6.1.0\n" +
-        "libswscale 9.1.0 / 9.1.0";
+                                         "configuration: --enable-static --disable-shared\n" +
+                                         "libavutil 60.1.0 / 60.1.0\n" +
+                                         "libavcodec 62.1.0 / 62.1.0\n" +
+                                         "libavformat 62.1.0 / 62.1.0\n" +
+                                         "libavfilter 11.1.0 / 11.1.0\n" +
+                                         "libswresample 6.1.0 / 6.1.0\n" +
+                                         "libswscale 9.1.0 / 9.1.0";
 
     /// <summary>Audio keeps its pre-extraction canonical digest; pixels require scaler evidence and a different recipe.</summary>
     [Fact]
@@ -23,9 +23,11 @@ public sealed class VideoAnalysisIdentityTests
     {
         var binary = new byte[32];
         var version = Encoding.UTF8.GetBytes(StaticVersion);
-        var audio = Assert.IsType<AudioWaveformCacheKey>(FfmpegAudioAnalysisIdentity.CreateKey(binary, version, "X64", "X64", "Test OS 1"));
+        var audio = Assert.IsType<AudioWaveformCacheKey>(
+            FfmpegAudioAnalysisIdentity.CreateKey(binary, version, "X64", "X64", "Test OS 1"));
         Assert.Equal("01fa2e67f5bb2814c65c0384ef5e3bc7f4aaaf06bfd721a67cc0f069d6728b7d", audio.Digest);
-        var video = Assert.IsType<ThumbnailCacheKey>(FfmpegVideoAnalysisIdentity.CreateKey(binary, version, "X64", "X64", "Test OS 1"));
+        var video = Assert.IsType<ThumbnailCacheKey>(
+            FfmpegVideoAnalysisIdentity.CreateKey(binary, version, "X64", "X64", "Test OS 1"));
         Assert.NotEqual(audio.Digest, video.Digest);
         Assert.Null(VideoKey(StaticVersion.Replace("libswscale", "missing-scaler", StringComparison.Ordinal)));
         Assert.Null(VideoKey(StaticVersion.Replace("9.1.0 / 9.1.0", "9.1.0 / ?", StringComparison.Ordinal)));
@@ -48,10 +50,14 @@ public sealed class VideoAnalysisIdentityTests
     {
         Assert.True(FfmpegVideoAnalysisIdentity.IsSelfContained("nut"));
         Assert.False(FfmpegVideoAnalysisIdentity.IsSelfContained(format));
-        Assert.Null(await FfmpegVideoAnalysisIdentity.ReadAsync("not-an-executable", format, (64, 1), TestContext.Current.CancellationToken));
+        Assert.Null(await FfmpegVideoAnalysisIdentity.ReadAsync("not-an-executable", format, (64, 1),
+            TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Blocked pixel identity prevents decoder reads and retains its input until canceled, noncooperative work drains.</summary>
+    /// <summary>
+    ///     Blocked pixel identity prevents decoder reads and retains its input until canceled, noncooperative work
+    ///     drains.
+    /// </summary>
     [Fact]
     public async Task VideoIdentityUsesTheSessionGateAndRetainsItsInputThroughCancellation()
     {
@@ -117,13 +123,17 @@ public sealed class VideoAnalysisIdentityTests
         Assert.Null(await session.GetVideoAnalysisIdentityAsync(TestContext.Current.CancellationToken));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => session.GetVideoAnalysisIdentityAsync(cancellation.Token).AsTask());
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            session.GetVideoAnalysisIdentityAsync(cancellation.Token).AsTask());
         Assert.Equal(0, decoder.VideoReads);
         Assert.Equal(0, decoder.AudioReads);
         Assert.Equal(0, input.DisposeCalls);
     }
 
     /// <summary>Creates video identity from explicit bounded static-build evidence without launching FFmpeg.</summary>
-    private static ThumbnailCacheKey? VideoKey(string version) =>
-        FfmpegVideoAnalysisIdentity.CreateKey(new byte[32], Encoding.UTF8.GetBytes(version), "X64", "X64", "Test OS 1");
+    private static ThumbnailCacheKey? VideoKey(string version)
+    {
+        return FfmpegVideoAnalysisIdentity.CreateKey(new byte[32], Encoding.UTF8.GetBytes(version), "X64", "X64",
+            "Test OS 1");
+    }
 }

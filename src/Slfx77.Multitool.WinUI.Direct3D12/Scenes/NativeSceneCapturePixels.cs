@@ -1,9 +1,11 @@
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Converts a captured sRGB BGRA8 target into straight-alpha RGBA8.</summary>
-/// <remarks>Blending composes into the target in linear light, so partially covered pixels hold
-/// premultiplied linear color encoded as sRGB. Opaque and fully transparent pixels need no division;
-/// other pixels are decoded, divided by coverage and re-encoded. Time O(pixels), one output buffer.</remarks>
+/// <remarks>
+///     Blending composes into the target in linear light, so partially covered pixels hold
+///     premultiplied linear color encoded as sRGB. Opaque and fully transparent pixels need no division;
+///     other pixels are decoded, divided by coverage and re-encoded. Time O(pixels), one output buffer.
+/// </remarks>
 internal static class NativeSceneCapturePixels
 {
     private static readonly float[] DecodeTable = CreateDecodeTable();
@@ -14,8 +16,10 @@ internal static class NativeSceneCapturePixels
     /// <param name="height">Positive captured physical height.</param>
     /// <param name="cancellationToken">Cancellation checked between pixel blocks and before returning.</param>
     /// <returns>The same array containing opaque RGBA8, with no second image-sized allocation.</returns>
-    /// <remarks>Composition swap chains use AlphaMode.Ignore. Dividing their color by alpha would change
-    /// the displayed image. Canceled conversion can leave this unpublished owned buffer partly converted.</remarks>
+    /// <remarks>
+    ///     Composition swap chains use AlphaMode.Ignore. Dividing their color by alpha would change
+    ///     the displayed image. Canceled conversion can leave this unpublished owned buffer partly converted.
+    /// </remarks>
     internal static byte[] ToOpaqueRgbaInPlace(byte[] bgra, int width, int height, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(bgra);
@@ -29,6 +33,7 @@ internal static class NativeSceneCapturePixels
             (bgra[offset], bgra[offset + 2]) = (bgra[offset + 2], bgra[offset]);
             bgra[offset + 3] = 255;
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return bgra;
     }
@@ -64,8 +69,10 @@ internal static class NativeSceneCapturePixels
                 rgba[offset + 1] = Unpremultiply(bgra[offset + 1], coverage);
                 rgba[offset + 2] = Unpremultiply(bgra[offset], coverage);
             }
+
             rgba[offset + 3] = alpha;
         }
+
         return rgba;
     }
 
@@ -90,6 +97,7 @@ internal static class NativeSceneCapturePixels
             var c = value / 255f;
             table[value] = c <= 0.04045f ? c / 12.92f : MathF.Pow((c + 0.055f) / 1.055f, 2.4f);
         }
+
         return table;
     }
 }

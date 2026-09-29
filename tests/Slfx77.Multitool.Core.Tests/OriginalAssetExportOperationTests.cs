@@ -15,12 +15,15 @@ public sealed class OriginalAssetExportOperationTests
     {
         using var folder = new OriginalExportTestDirectory();
         var bytes = Enumerable.Range(0, 160003).Select(index => (byte)(index * 31)).ToArray();
-        var stream = new OriginalExportTestStream(bytes, maximumRead: 5003);
+        var stream = new OriginalExportTestStream(bytes, 5003);
         await using var source = new OriginalExportTestSource(_ => stream);
         var observations = new List<OriginalAssetExportProgress>();
         var request = Request(source, folder, bytes.Length, "nested/original.wav") with
-        { Progress = new OriginalExportTestProgress(observations.Add) };
-        var result = await new OriginalAssetExportOperation().ExecuteAsync(request, TestContext.Current.CancellationToken);
+        {
+            Progress = new OriginalExportTestProgress(observations.Add)
+        };
+        var result =
+            await new OriginalAssetExportOperation().ExecuteAsync(request, TestContext.Current.CancellationToken);
         Assert.Equal(source.Reference, result.Reference);
         Assert.Equal("nested/original.wav", result.RelativePath);
         Assert.Equal(Path.Combine(folder.Output, "nested", "original.wav"), result.OutputPath);
@@ -33,7 +36,8 @@ public sealed class OriginalAssetExportOperationTests
         Assert.Equal(bytes.Length, observations[^1].BytesWritten);
         Assert.All(observations, value => Assert.Equal(source.Reference, value.Reference));
         Assert.All(observations, value => Assert.Equal(bytes.Length, value.ExpectedLength));
-        Assert.True(observations.Zip(observations.Skip(1)).All(pair => pair.First.BytesWritten < pair.Second.BytesWritten));
+        Assert.True(observations.Zip(observations.Skip(1))
+            .All(pair => pair.First.BytesWritten < pair.Second.BytesWritten));
         AssertNoTemporaryFiles(folder.Output);
     }
 
@@ -44,7 +48,9 @@ public sealed class OriginalAssetExportOperationTests
         using var folder = new OriginalExportTestDirectory();
         var stream = new OriginalExportTestStream([]);
         await using var source = new OriginalExportTestSource(_ => stream);
-        var result = await new OriginalAssetExportOperation().ExecuteAsync(Request(source, folder, 0), TestContext.Current.CancellationToken);
+        var result =
+            await new OriginalAssetExportOperation().ExecuteAsync(Request(source, folder, 0),
+                TestContext.Current.CancellationToken);
         Assert.Equal(0, result.Length);
         Assert.Equal(0, new FileInfo(result.OutputPath).Length);
         Assert.Equal("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", result.Sha256);
@@ -73,7 +79,7 @@ public sealed class OriginalAssetExportOperationTests
     public async Task DeclaredLengthMismatchRemovesTemporaryOutput(int expectedLength)
     {
         using var folder = new OriginalExportTestDirectory();
-        var stream = new OriginalExportTestStream([1, 2, 3, 4], maximumRead: 2);
+        var stream = new OriginalExportTestStream([1, 2, 3, 4], 2);
         await using var source = new OriginalExportTestSource(_ => stream);
         await Assert.ThrowsAsync<InvalidDataException>(() => new OriginalAssetExportOperation().ExecuteAsync(
             Request(source, folder, expectedLength), TestContext.Current.CancellationToken));
@@ -87,7 +93,8 @@ public sealed class OriginalAssetExportOperationTests
     public async Task PreCancellationDoesNotOpenOrCreateAnything()
     {
         using var folder = new OriginalExportTestDirectory();
-        await using var source = new OriginalExportTestSource(_ => throw new InvalidOperationException("Must not open."));
+        await using var source =
+            new OriginalExportTestSource(_ => throw new InvalidOperationException("Must not open."));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new OriginalAssetExportOperation().ExecuteAsync(
             Request(source, folder, 1), new CancellationToken(true)));
         Assert.Equal(0, source.Opens);
@@ -99,14 +106,18 @@ public sealed class OriginalAssetExportOperationTests
     public async Task CancellationAfterProgressPreservesCompletedEarlierOutput()
     {
         using var folder = new OriginalExportTestDirectory();
-        var stream = new OriginalExportTestStream([1, 2, 3, 4], maximumRead: 2);
+        var stream = new OriginalExportTestStream([1, 2, 3, 4], 2);
         await using var source = new OriginalExportTestSource(_ => stream);
         Directory.CreateDirectory(folder.Output);
         var previous = Path.Combine(folder.Output, "previous.bin");
         await File.WriteAllBytesAsync(previous, new byte[] { 77 }, TestContext.Current.CancellationToken);
         using var cancellation = new CancellationTokenSource();
-        var request = Request(source, folder, 4) with { Progress = new OriginalExportTestProgress(_ => cancellation.Cancel()) };
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new OriginalAssetExportOperation().ExecuteAsync(request, cancellation.Token));
+        var request = Request(source, folder, 4) with
+        {
+            Progress = new OriginalExportTestProgress(_ => cancellation.Cancel())
+        };
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            new OriginalAssetExportOperation().ExecuteAsync(request, cancellation.Token));
         Assert.Equal(new byte[] { 77 }, await File.ReadAllBytesAsync(previous, TestContext.Current.CancellationToken));
         Assert.Single(Directory.GetFiles(folder.Output));
         Assert.Equal(1, stream.ReadCalls);
@@ -119,7 +130,7 @@ public sealed class OriginalAssetExportOperationTests
     public async Task SourceReadFailureKeepsPriorOutputsAndRetiresStream()
     {
         using var folder = new OriginalExportTestDirectory();
-        var stream = new OriginalExportTestStream([1, 2, 3, 4], maximumRead: 2, failAfterBytes: 2);
+        var stream = new OriginalExportTestStream([1, 2, 3, 4], 2, 2);
         await using var source = new OriginalExportTestSource(_ => stream);
         Directory.CreateDirectory(folder.Output);
         var previous = Path.Combine(folder.Output, "previous.bin");
@@ -142,11 +153,13 @@ public sealed class OriginalAssetExportOperationTests
         var opened = 0;
         await using var source = new OriginalExportTestSource(_ => opened++ == 0 ? first : second);
         var operation = new OriginalAssetExportOperation();
-        var completed = await operation.ExecuteAsync(Request(source, folder, 3, "first.bin"), TestContext.Current.CancellationToken);
+        var completed = await operation.ExecuteAsync(Request(source, folder, 3, "first.bin"),
+            TestContext.Current.CancellationToken);
         await Assert.ThrowsAsync<InvalidDataException>(() => operation.ExecuteAsync(
             Request(source, folder, 3, "second.bin"), TestContext.Current.CancellationToken));
         Assert.Equal(new byte[] { 11, 22, 33 }, File.ReadAllBytes(completed.OutputPath));
-        Assert.Equal(completed.Sha256, Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(completed.OutputPath))));
+        Assert.Equal(completed.Sha256,
+            Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(completed.OutputPath))));
         Assert.Single(Directory.GetFiles(folder.Output));
         Assert.Equal(2, source.Opens);
         Assert.Equal(0, source.Disposals);
@@ -161,8 +174,9 @@ public sealed class OriginalAssetExportOperationTests
         using var folder = new OriginalExportTestDirectory();
         var failure = new IOException("Source could not open its payload.");
         await using var source = new OriginalExportTestSource(_ => throw failure);
-        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => new OriginalAssetExportOperation().ExecuteAsync(
-            Request(source, folder, 3), TestContext.Current.CancellationToken)));
+        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() =>
+            new OriginalAssetExportOperation().ExecuteAsync(
+                Request(source, folder, 3), TestContext.Current.CancellationToken)));
         Assert.Empty(Directory.GetFiles(folder.Output));
         Assert.Equal(1, source.Opens);
         Assert.Equal(0, source.Disposals);
@@ -173,7 +187,8 @@ public sealed class OriginalAssetExportOperationTests
     public async Task ExistingOutputAliasIsNeverOverwritten()
     {
         using var folder = new OriginalExportTestDirectory();
-        await using var source = new OriginalExportTestSource(_ => throw new InvalidOperationException("Must not open."));
+        await using var source =
+            new OriginalExportTestSource(_ => throw new InvalidOperationException("Must not open."));
         Directory.CreateDirectory(folder.Output);
         var previous = Path.Combine(folder.Output, "ORIGINAL.BIN");
         File.WriteAllText(previous, "existing");
@@ -190,7 +205,8 @@ public sealed class OriginalAssetExportOperationTests
     {
         using var folder = new OriginalExportTestDirectory();
         Directory.CreateDirectory(Path.Combine(folder.Output, "Mixed"));
-        await using var source = new OriginalExportTestSource(_ => throw new InvalidOperationException("Must not open."));
+        await using var source =
+            new OriginalExportTestSource(_ => throw new InvalidOperationException("Must not open."));
         await Assert.ThrowsAsync<IOException>(() => new OriginalAssetExportOperation().ExecuteAsync(
             Request(source, folder, 1, "mixed/original.bin"), TestContext.Current.CancellationToken));
         Assert.Empty(Directory.GetFiles(folder.Output, "*", SearchOption.AllDirectories));
@@ -206,8 +222,11 @@ public sealed class OriginalAssetExportOperationTests
         await using var source = new OriginalExportTestSource(_ => stream);
         var target = Path.Combine(folder.Output, "original.bin");
         var request = Request(source, folder, 3) with
-        { Progress = new OriginalExportTestProgress(_ => File.WriteAllText(target, "competing output")) };
-        await Assert.ThrowsAsync<IOException>(() => new OriginalAssetExportOperation().ExecuteAsync(request, TestContext.Current.CancellationToken));
+        {
+            Progress = new OriginalExportTestProgress(_ => File.WriteAllText(target, "competing output"))
+        };
+        await Assert.ThrowsAsync<IOException>(() =>
+            new OriginalAssetExportOperation().ExecuteAsync(request, TestContext.Current.CancellationToken));
         Assert.Equal("competing output", File.ReadAllText(target));
         Assert.Single(Directory.GetFiles(folder.Output));
         Assert.Equal(1, stream.Disposals);
@@ -242,9 +261,11 @@ public sealed class OriginalAssetExportOperationTests
         Task<OriginalAssetExportResult>? running = null;
         try
         {
-            running = new OriginalAssetExportOperation().ExecuteAsync(Request(source, folder, 3), TestContext.Current.CancellationToken);
+            running = new OriginalAssetExportOperation().ExecuteAsync(Request(source, folder, 3),
+                TestContext.Current.CancellationToken);
             await stream.ReadStarted.Task.WaitAsync(TestContext.Current.CancellationToken);
-            var replacement = new OriginalExportTestSource(_ => throw new InvalidOperationException("Replacement must not be read."));
+            var replacement =
+                new OriginalExportTestSource(_ => throw new InvalidOperationException("Replacement must not be read."));
             await session.ReplaceAsync(replacement, TestContext.Current.CancellationToken);
             Assert.True(lease.Snapshot.CancellationToken.IsCancellationRequested);
             Assert.Equal(0, source.Disposals);
@@ -262,6 +283,7 @@ public sealed class OriginalAssetExportOperationTests
             if (running is not null) await ((Task)running).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
             await lease.DisposeAsync();
         }
+
         Assert.Equal(1, source.Disposals);
         Assert.Equal(1, stream.Disposals);
     }
@@ -277,7 +299,8 @@ public sealed class OriginalAssetExportOperationTests
     public async Task InvalidPlanDoesNotCreateOutput(string relative)
     {
         using var folder = new OriginalExportTestDirectory();
-        await using var source = new OriginalExportTestSource(_ => throw new InvalidOperationException("Must not open."));
+        await using var source =
+            new OriginalExportTestSource(_ => throw new InvalidOperationException("Must not open."));
         await Assert.ThrowsAnyAsync<ArgumentException>(() => new OriginalAssetExportOperation().ExecuteAsync(
             Request(source, folder, 1, relative), TestContext.Current.CancellationToken));
         Assert.Equal(0, source.Opens);
@@ -289,9 +312,11 @@ public sealed class OriginalAssetExportOperationTests
     public async Task ForeignReferenceDoesNotOpenSource()
     {
         using var folder = new OriginalExportTestDirectory();
-        await using var source = new OriginalExportTestSource(_ => throw new InvalidOperationException("Must not open."));
+        await using var source =
+            new OriginalExportTestSource(_ => throw new InvalidOperationException("Must not open."));
         var request = Request(source, folder, 1) with { Reference = new AssetReference("foreign", "records/00000000") };
-        await Assert.ThrowsAsync<ArgumentException>(() => new OriginalAssetExportOperation().ExecuteAsync(request, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            new OriginalAssetExportOperation().ExecuteAsync(request, TestContext.Current.CancellationToken));
         Assert.Equal(0, source.Opens);
         Assert.False(Directory.Exists(folder.Output));
     }
@@ -301,7 +326,8 @@ public sealed class OriginalAssetExportOperationTests
     public async Task NegativeExpectedLengthDoesNotOpenOrCreateOutput()
     {
         using var folder = new OriginalExportTestDirectory();
-        await using var source = new OriginalExportTestSource(_ => throw new InvalidOperationException("Must not open."));
+        await using var source =
+            new OriginalExportTestSource(_ => throw new InvalidOperationException("Must not open."));
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => new OriginalAssetExportOperation().ExecuteAsync(
             Request(source, folder, -1), TestContext.Current.CancellationToken));
         Assert.Equal(0, source.Opens);
@@ -316,7 +342,8 @@ public sealed class OriginalAssetExportOperationTests
         Directory.CreateDirectory(folder.Output);
         var external = Directory.CreateDirectory(Path.Combine(folder.Root, "external")).FullName;
         CreateDirectoryLink(Path.Combine(folder.Output, "linked"), external);
-        await using var source = new OriginalExportTestSource(_ => throw new InvalidOperationException("Must not open."));
+        await using var source =
+            new OriginalExportTestSource(_ => throw new InvalidOperationException("Must not open."));
         await Assert.ThrowsAsync<IOException>(() => new OriginalAssetExportOperation().ExecuteAsync(
             Request(source, folder, 1, "linked/original.bin"), TestContext.Current.CancellationToken));
         Assert.Empty(Directory.GetFiles(external));
@@ -329,21 +356,36 @@ public sealed class OriginalAssetExportOperationTests
     /// <param name="length">The size expected from the selected payload.</param>
     /// <param name="relative">The complete relative filename to test.</param>
     /// <returns>A request for the source's exact reference.</returns>
-    private static OriginalAssetExportRequest Request(OriginalExportTestSource source, OriginalExportTestDirectory directory,
-        long length, string relative = "original.bin") => new(source, source.Reference, length, relative, directory.Output);
+    private static OriginalAssetExportRequest Request(OriginalExportTestSource source,
+        OriginalExportTestDirectory directory,
+        long length, string relative = "original.bin")
+    {
+        return new OriginalAssetExportRequest(source, source.Reference, length, relative, directory.Output);
+    }
 
     /// <summary>Requires successful completion to leave no owned temporary files.</summary>
     /// <param name="output">The owned output tree to inspect.</param>
-    private static void AssertNoTemporaryFiles(string output) => Assert.Empty(Directory.GetFiles(output, "*.tmp", SearchOption.AllDirectories));
+    private static void AssertNoTemporaryFiles(string output)
+    {
+        Assert.Empty(Directory.GetFiles(output, "*.tmp", SearchOption.AllDirectories));
+    }
 
     /// <summary>Creates an actual directory link or records the host's unavailable link privilege as a skipped test.</summary>
     /// <param name="path">The new link beneath the owned fixture directory.</param>
     /// <param name="target">The separate directory inside that same owned fixture tree.</param>
     private static void CreateDirectoryLink(string path, string target)
     {
-        try { Directory.CreateSymbolicLink(path, target); }
-        catch (UnauthorizedAccessException) { Assert.Skip("Creating symbolic links is not permitted on this host."); }
+        try
+        {
+            Directory.CreateSymbolicLink(path, target);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            Assert.Skip("Creating symbolic links is not permitted on this host.");
+        }
         catch (IOException error) when (OperatingSystem.IsWindows() && (error.HResult & 0xffff) == 1314)
-        { Assert.Skip("Windows has not granted this process the symbolic-link privilege."); }
+        {
+            Assert.Skip("Windows has not granted this process the symbolic-link privilege.");
+        }
     }
 }

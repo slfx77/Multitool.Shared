@@ -6,7 +6,10 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks independent raw-pipe association and exact rational endpoint conversion.</summary>
 public sealed class FfmpegFrameHashPacketTests
 {
-    /// <summary>Adjacent 44.1 kHz intervals share the same rounded boundary rather than summing independently rounded durations.</summary>
+    /// <summary>
+    ///     Adjacent 44.1 kHz intervals share the same rounded boundary rather than summing independently rounded
+    ///     durations.
+    /// </summary>
     [Fact]
     public void AudioIntervalsUseRationalEndpointsWithoutCumulativeDrift()
     {
@@ -39,7 +42,8 @@ public sealed class FfmpegFrameHashPacketTests
     public void TimeSpanOverflowIsExplicit()
     {
         var header = new FfmpegFrameHashHeader(1, 1, "video", "rawvideo", 4, 4, null, null, 1, 1);
-        var packet = new FfmpegFrameHashPacket(header, long.MaxValue, long.MaxValue, 1, 64, FfmpegFrameHashFixture.RedHash);
+        var packet =
+            new FfmpegFrameHashPacket(header, long.MaxValue, long.MaxValue, 1, 64, FfmpegFrameHashFixture.RedHash);
         Assert.Throws<OverflowException>(() => { _ = packet.GetPresentationTime(); });
         Assert.Throws<OverflowException>(() => { _ = packet.GetEndTime(); });
     }
@@ -50,8 +54,8 @@ public sealed class FfmpegFrameHashPacketTests
     {
         var header = new FfmpegFrameHashHeader(1, 100, "video", "rawvideo", 4, 4, null, null, 0, 1);
         var packet = new FfmpegFrameHashPacket(header, 0, 0, 10, 64, FfmpegFrameHashFixture.RedHash);
-        packet.VerifyPayload(FfmpegFrameHashFixture.Pixels(red: true));
-        Assert.Throws<InvalidDataException>(() => packet.VerifyPayload(FfmpegFrameHashFixture.Pixels(red: false)));
+        packet.VerifyPayload(FfmpegFrameHashFixture.Pixels(true));
+        Assert.Throws<InvalidDataException>(() => packet.VerifyPayload(FfmpegFrameHashFixture.Pixels(false)));
         Assert.Throws<InvalidDataException>(() => packet.VerifyPayload(new byte[63]));
     }
 }

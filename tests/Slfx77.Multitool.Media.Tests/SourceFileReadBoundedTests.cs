@@ -16,7 +16,8 @@ public sealed class SourceFileReadBoundedTests
         using var bounded = new SourceReadFingerprint(TestContext.Current.CancellationToken);
         var relativePath = Path.GetRelativePath(Environment.CurrentDirectory, file.Path);
         var legacyBytes = SourceFileRead.ReadAllBytes(relativePath, legacy);
-        var boundedBytes = SourceFileRead.ReadAllBytes(relativePath, payload.Length, bounded, TestContext.Current.CancellationToken);
+        var boundedBytes = SourceFileRead.ReadAllBytes(relativePath, payload.Length, bounded,
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(payload, boundedBytes);
         Assert.NotSame(legacyBytes, boundedBytes);
@@ -39,7 +40,8 @@ public sealed class SourceFileReadBoundedTests
         fingerprint.Record("prior", [7]);
         expected.Record("prior", [7]);
 
-        Assert.Throws<NotSupportedException>(() => SourceFileRead.ReadAllBytes(file.Path, 2, fingerprint, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            SourceFileRead.ReadAllBytes(file.Path, 2, fingerprint, TestContext.Current.CancellationToken));
         Assert.Equal(1, fingerprint.Count);
         Assert.Equal(expected.Complete(), fingerprint.Complete());
         using var exclusive = new FileStream(file.Path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
@@ -54,7 +56,8 @@ public sealed class SourceFileReadBoundedTests
         using var fingerprint = new SourceReadFingerprint(TestContext.Current.CancellationToken);
         fingerprint.Complete();
 
-        Assert.Throws<InvalidOperationException>(() => SourceFileRead.ReadAllBytes(file.Path, 1, fingerprint, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidOperationException>(() =>
+            SourceFileRead.ReadAllBytes(file.Path, 1, fingerprint, TestContext.Current.CancellationToken));
         using var exclusive = new FileStream(file.Path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
         Assert.Equal(1, exclusive.Length);
     }
@@ -73,7 +76,10 @@ public sealed class SourceFileReadBoundedTests
         Assert.Equal(1, fingerprint.Count);
     }
 
-    /// <summary>Positive extents over the budget are rejected before any payload or EOF read, including large declared extents.</summary>
+    /// <summary>
+    ///     Positive extents over the budget are rejected before any payload or EOF read, including large declared
+    ///     extents.
+    /// </summary>
     /// <param name="declaredLength">The stream's claimed extent; no buffer of this size is allocated.</param>
     /// <param name="budget">The permitted retained payload size.</param>
     [Theory]
@@ -107,7 +113,8 @@ public sealed class SourceFileReadBoundedTests
 
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             SourceFileRead.ReadBoundedBytes(input, budget, null, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SourceFileRead.ReadAllBytes(missing, budget, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SourceFileRead.ReadAllBytes(missing, budget, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Empty(input.ReadRequests);
         Assert.Equal(0, input.EofProbeCount);
     }
@@ -155,7 +162,8 @@ public sealed class SourceFileReadBoundedTests
         for (var i = 0; i < payload.Length; i++) payload[i] = (byte)(i % 251);
         using var input = new SourceReadBoundedTestStream(payload, maximumRead);
 
-        var actual = SourceFileRead.ReadBoundedBytes(input, payload.Length, null, TestContext.Current.CancellationToken);
+        var actual =
+            SourceFileRead.ReadBoundedBytes(input, payload.Length, null, TestContext.Current.CancellationToken);
 
         Assert.Equal(payload, actual);
         Assert.NotSame(payload, actual);
@@ -165,7 +173,10 @@ public sealed class SourceFileReadBoundedTests
         Assert.Equal(1, input.EofProbeCount);
     }
 
-    /// <summary>Operation and source-lifetime cancellation both stop after the first partial read without publishing a fingerprint.</summary>
+    /// <summary>
+    ///     Operation and source-lifetime cancellation both stop after the first partial read without publishing a
+    ///     fingerprint.
+    /// </summary>
     /// <param name="cancelFingerprint">True cancels the transcript lifetime; false cancels only the read operation.</param>
     [Theory]
     [InlineData(false)]
@@ -177,7 +188,7 @@ public sealed class SourceFileReadBoundedTests
         using var expected = new SourceReadFingerprint(TestContext.Current.CancellationToken);
         fingerprint.Record("prior", [7]);
         expected.Record("prior", [7]);
-        using var input = new SourceReadBoundedTestStream([1, 2, 3, 4], maximumRead: 2,
+        using var input = new SourceReadBoundedTestStream([1, 2, 3, 4], 2,
             cancelAfterFirstRead: cancellation);
 
         Assert.Throws<OperationCanceledException>(() => SourceFileRead.ReadBoundedBytes(input, 4,

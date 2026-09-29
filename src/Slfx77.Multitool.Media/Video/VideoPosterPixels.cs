@@ -11,16 +11,23 @@ internal static class VideoPosterPixels
     /// <param name="maximumHeight">The validated positive poster height bound.</param>
     /// <param name="cancellationToken">Cancels before allocation and between output rows.</param>
     /// <returns>An independently owned image, including when no resizing is needed.</returns>
-    /// <remarks>Output dimensions use floor rounding with a minimum of one pixel. Each output coordinate
-    /// samples the source at floor(output coordinate times source size divided by output size).</remarks>
+    /// <remarks>
+    ///     Output dimensions use floor rounding with a minimum of one pixel. Each output coordinate
+    ///     samples the source at floor(output coordinate times source size divided by output size).
+    /// </remarks>
     internal static DecodedImage Fit(DecodedImage image, int maximumWidth, int maximumHeight,
         CancellationToken cancellationToken)
-        => Fit(image, new DecodedVideoFormat(image.Width, image.Height, image.Width, image.Height),
+    {
+        return Fit(image, new DecodedVideoFormat(image.Width, image.Height, image.Width, image.Height),
             maximumWidth, maximumHeight, cancellationToken);
+    }
 
     /// <summary>Fits validated display geometry once while sampling the original stored RGBA canvas.</summary>
     /// <param name="image">Admitted stored pixels retained until this call returns.</param>
-    /// <param name="format">Validated matching stored geometry and positive display geometry; pixel aspect is already represented by display dimensions.</param>
+    /// <param name="format">
+    ///     Validated matching stored geometry and positive display geometry; pixel aspect is already
+    ///     represented by display dimensions.
+    /// </param>
     /// <param name="maximumWidth">The validated positive output width bound.</param>
     /// <param name="maximumHeight">The validated positive output height bound.</param>
     /// <param name="cancellationToken">Cancels before allocation and between output rows.</param>
@@ -60,6 +67,7 @@ internal static class VideoPosterPixels
                 borrowed.Slice(sourceOffset, 4).CopyTo(pixels.AsSpan((y * width + x) * 4, 4));
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new DecodedImage(width, height, pixels);
     }

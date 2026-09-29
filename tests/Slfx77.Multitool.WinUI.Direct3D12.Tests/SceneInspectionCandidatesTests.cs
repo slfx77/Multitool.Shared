@@ -67,8 +67,10 @@ public sealed class SceneInspectionCandidatesTests
         ];
         var primitive = new ScenePrimitive("surface", vertices, [0, 1, 2]);
         var document = new ModelDocument("fixture", "bounds", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("same", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0),
-             new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)],
+            [
+                new SceneNode("same", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0),
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)
+            ],
             [new SceneMesh("mesh", [primitive, primitive])]);
         var evaluator = new ScenePoseEvaluator(document, token);
         var pose = evaluator.CreateWorkspace(0, token);

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains a source track's priority declaration without imposing an engine's arbitration rules.</summary>
@@ -20,8 +21,10 @@ public sealed class SceneAnimationTrackSourcePolicy
 
     /// <summary>The exact source priority, or null when absent; ordinary channel sampling does not arbitrate by this value.</summary>
     public int? Priority { get; }
+
     /// <summary>The supplied evidence category for this declaration.</summary>
     public SceneValueProvenance Provenance { get; }
+
     /// <summary>The exact evidence text, or null when absent.</summary>
     public string? Evidence { get; }
 }

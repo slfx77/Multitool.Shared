@@ -71,7 +71,10 @@ internal sealed class FingerprintSourceTestStream : Stream
     /// <param name="offset">Destination start.</param>
     /// <param name="count">Maximum requested bytes.</param>
     /// <returns>The synthetic fragment length.</returns>
-    public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        return Read(buffer.AsSpan(offset, count));
+    }
 
     /// <summary>Generates only the requested fragment from its absolute offset and current mutation value.</summary>
     /// <param name="buffer">Bounded destination span.</param>
@@ -107,28 +110,36 @@ internal sealed class FingerprintSourceTestStream : Stream
     public override long Seek(long offset, SeekOrigin origin)
     {
         if (SeekFailure is not null) throw SeekFailure;
-        _position = checked(offset + (origin switch
+        _position = checked(offset + origin switch
         {
             SeekOrigin.Begin => 0,
             SeekOrigin.Current => _position,
             SeekOrigin.End => DeclaredLength,
             _ => throw new ArgumentOutOfRangeException(nameof(origin))
-        }));
+        });
         return _position;
     }
 
     /// <summary>Does nothing because no writes are buffered.</summary>
-    public override void Flush() { }
+    public override void Flush()
+    {
+    }
 
     /// <summary>Rejects changing length through the stream API.</summary>
     /// <param name="value">Unsupported length.</param>
-    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Rejects writes; test mutations use the adjustment property.</summary>
     /// <param name="buffer">Unsupported bytes.</param>
     /// <param name="offset">Unsupported offset.</param>
     /// <param name="count">Unsupported count.</param>
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Counts actual ownership cleanup, even when configured disposal fails.</summary>
     /// <param name="disposing">Whether explicit managed cleanup was requested.</param>
@@ -139,6 +150,7 @@ internal sealed class FingerprintSourceTestStream : Stream
             Disposals++;
             if (DisposeFailure is not null) throw DisposeFailure;
         }
+
         base.Dispose(disposing);
     }
 }

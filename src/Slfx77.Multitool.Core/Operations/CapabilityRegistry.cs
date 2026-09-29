@@ -23,7 +23,8 @@ public sealed class CapabilityRegistry
     /// <param name="handler">The handler invoked by both GUI and CLI callers.</param>
     /// <exception cref="ArgumentException">The identifier is empty or is already registered.</exception>
     /// <exception cref="ArgumentNullException">The descriptor or handler is null.</exception>
-    public void Register<TRequest, TResult>(OperationCapability capability, IExecutableOperation<TRequest, TResult> handler)
+    public void Register<TRequest, TResult>(OperationCapability capability,
+        IExecutableOperation<TRequest, TResult> handler)
     {
         ArgumentNullException.ThrowIfNull(handler);
         var registration = new ExecutableOperationRegistration<TRequest, TResult>(handler);
@@ -47,7 +48,8 @@ public sealed class CapabilityRegistry
         if (!_executables.TryGetValue(id, out var registration))
             throw new NotSupportedException($"Operation '{id}' has no executable registration.");
         if (registration is not ExecutableOperationRegistration<TRequest, TResult> typed)
-            throw new ArgumentException($"Operation '{id}' is registered with a different request/result contract.", nameof(id));
+            throw new ArgumentException($"Operation '{id}' is registered with a different request/result contract.",
+                nameof(id));
         return typed.Handler.ExecuteAsync(request, cancellationToken);
     }
 

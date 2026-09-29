@@ -22,10 +22,13 @@ public sealed record ModelWriteProgress
 
     /// <summary>The invariant processing phase.</summary>
     public string Phase { get; }
+
     /// <summary>The unit shared by both counts.</summary>
     public string Unit { get; }
+
     /// <summary>The cumulative completed count.</summary>
     public long Completed { get; }
+
     /// <summary>The known total, or null.</summary>
     public long? Total { get; }
 }

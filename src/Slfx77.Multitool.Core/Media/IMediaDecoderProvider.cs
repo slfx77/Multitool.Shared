@@ -16,10 +16,13 @@ public interface IMediaDecoderProvider
     /// <exception cref="InvalidDataException">Recognized media is malformed; fallback must not conceal corruption.</exception>
     /// <exception cref="IOException">Input or process I/O fails.</exception>
     /// <exception cref="OperationCanceledException">Opening was canceled; preserve the original caller token.</exception>
-    /// <remarks>The returned decoder borrows the prepared file until disposal completes. Providers clean up any partial
-    /// decoder on failure and never release the caller's input owner. If partial cleanup fails, attach the still-owned
-    /// IDecodedMediaDecoder to the original exception's Data under PartialDecoderDataKey, with cleanup diagnostics,
-    /// so the owning chain can retain the input and retry retirement. An unsupported codec/revision may return null;
-    /// unsupported tracks in an otherwise admitted stream remain explicitly described. Providers must not download tools.</remarks>
-    ValueTask<IDecodedMediaDecoder?> TryOpenAsync(MediaDecoderInput input, CancellationToken cancellationToken = default);
+    /// <remarks>
+    ///     The returned decoder borrows the prepared file until disposal completes. Providers clean up any partial
+    ///     decoder on failure and never release the caller's input owner. If partial cleanup fails, attach the still-owned
+    ///     IDecodedMediaDecoder to the original exception's Data under PartialDecoderDataKey, with cleanup diagnostics,
+    ///     so the owning chain can retain the input and retry retirement. An unsupported codec/revision may return null;
+    ///     unsupported tracks in an otherwise admitted stream remain explicitly described. Providers must not download tools.
+    /// </remarks>
+    ValueTask<IDecodedMediaDecoder?> TryOpenAsync(MediaDecoderInput input,
+        CancellationToken cancellationToken = default);
 }

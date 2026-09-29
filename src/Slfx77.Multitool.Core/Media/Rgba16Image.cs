@@ -2,10 +2,10 @@ namespace Slfx77.Multitool.Core.Media;
 
 /// <summary>A tightly packed, top-left-origin image with straight-alpha, unsigned normalized sixteen-bit RGBA pixels.</summary>
 /// <remarks>
-/// Each pixel occupies eight bytes: red, green, blue and alpha unsigned sixteen-bit integers, each little-endian.
-/// Values represent their exact normalized fraction over 65535. This boundary does not apply a color transfer
-/// function, premultiply alpha or erase color at zero alpha. The producer owns the memory and must keep it alive
-/// and unchanged while consumers use this immutable description.
+///     Each pixel occupies eight bytes: red, green, blue and alpha unsigned sixteen-bit integers, each little-endian.
+///     Values represent their exact normalized fraction over 65535. This boundary does not apply a color transfer
+///     function, premultiply alpha or erase color at zero alpha. The producer owns the memory and must keep it alive
+///     and unchanged while consumers use this immutable description.
 /// </remarks>
 public sealed class Rgba16Image
 {

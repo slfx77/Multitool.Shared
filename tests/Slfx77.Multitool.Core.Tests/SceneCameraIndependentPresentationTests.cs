@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
@@ -40,6 +41,7 @@ public sealed class SceneCameraIndependentPresentationTests
             Assert.Equal(worlds[index], presentation.GetWorldTransform(index));
             Assert.Equal(Matrix4x4.Identity, presentation.GetWorldCorrection(index));
         }
+
         Assert.Equal(worlds, pose.WorldMatrices.ToArray());
         Assert.Equal(positions, pose.GetWorldPositions(0).ToArray());
 
@@ -62,20 +64,25 @@ public sealed class SceneCameraIndependentPresentationTests
         var hierarchy = VisibilityDocument();
         var equation = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero);
         var firstBinding = new SceneTextureBinding(0, 0)
-            { Transform = new SceneTextureTransform(new(3, 4), new(2, -1), .25f) };
+            { Transform = new SceneTextureTransform(new Vector2(3, 4), new Vector2(2, -1), .25f) };
         var secondBinding = new SceneTextureBinding(0, 0)
-            { Transform = new SceneTextureTransform(new(5, 6), new(-2, 3), -.5f) };
+            { Transform = new SceneTextureTransform(new Vector2(5, 6), new Vector2(-2, 3), -.5f) };
         var firstLayer = new SceneTextureLayer(SceneTextureLayerRole.BaseColor, firstBinding,
             SceneTextureSwizzle.Identity, equation, equation, Vector4.One, Vector4.One);
         var secondLayer = new SceneTextureLayer(SceneTextureLayerRole.BaseColor, secondBinding,
             SceneTextureSwizzle.Identity, equation, equation, Vector4.One, Vector4.One);
-        var requirement = new SceneMaterialPreparationRequirement("fixture.unresolved", "Texture choice remains unresolved.");
-        var materialSource = new SceneMaterialSource(new(.2f, .3f, .4f, .6f), true, SceneLightingModel.Lambert,
+        var requirement =
+            new SceneMaterialPreparationRequirement("fixture.unresolved", "Texture choice remains unresolved.");
+        var materialSource = new SceneMaterialSource(new Vector4(.2f, .3f, .4f, .6f), true, SceneLightingModel.Lambert,
             [firstLayer, secondLayer], requiredPreparation: requirement);
         var material = SceneMaterial.FromSource("source material", materialSource);
         var source = new ModelDocument("fixture", "source visibility", hierarchy.Scenes, hierarchy.Nodes,
             [new SceneMesh("triangle", [Triangle(0, material: 0)])], [material],
-            [new SceneImage("texture", new SceneImageSource("fixture", new(), null, missingReason: "Numeric fixture."))],
+            [
+                new SceneImage("texture",
+                    new SceneImageSource("fixture", new SceneTextureDescriptor(), null,
+                        missingReason: "Numeric fixture."))
+            ],
             [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)], hierarchy.Animations);
         Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(source, token));
         var (evaluator, pose) = Rest(source);
@@ -110,10 +117,13 @@ public sealed class SceneCameraIndependentPresentationTests
         var token = TestContext.Current.CancellationToken;
         var source = new ModelDocument("fixture", "scene selection",
             [new SceneDefinition("ordinary", [0]), new SceneDefinition("effects", [2, 3])],
-            [new SceneNode("parent", Matrix4x4.CreateTranslation(2, 0, 0), [1]),
+            [
+                new SceneNode("parent", Matrix4x4.CreateTranslation(2, 0, 0), [1]),
                 new SceneNode("ordinary", Matrix4x4.CreateTranslation(0, 3, 0), meshIndex: 0),
-                new SceneNode("sky", Matrix4x4.Identity, meshIndex: 0, presentation: new(isSky: true)),
-                new SceneNode("billboard", Matrix4x4.Identity, meshIndex: 0, presentation: new(billboard: billboard))],
+                new SceneNode("sky", Matrix4x4.Identity, meshIndex: 0, presentation: new SceneNodePresentation(true)),
+                new SceneNode("billboard", Matrix4x4.Identity, meshIndex: 0,
+                    presentation: new SceneNodePresentation(billboard: billboard))
+            ],
             [new SceneMesh("triangle", [Triangle(0)])]);
         var (_, pose) = Rest(source);
         var presentation = new ScenePresentationWorkspace(source, 0, token);
@@ -139,10 +149,13 @@ public sealed class SceneCameraIndependentPresentationTests
     {
         var token = TestContext.Current.CancellationToken;
         var source = Document([
-            new SceneNode("frame0", Matrix4x4.Identity, [1], presentation: new(flipbook: new("frames", 0, 2, 2))),
-            new SceneNode("child0", Matrix4x4.CreateTranslation(0, 0, -1), meshIndex: 0),
-            new SceneNode("frame1", Matrix4x4.Identity, [3], presentation: new(flipbook: new("frames", 1, 2, 2))),
-            new SceneNode("child1", Matrix4x4.CreateTranslation(0, 0, -2), meshIndex: 0)], [0, 2],
+                new SceneNode("frame0", Matrix4x4.Identity, [1],
+                    presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("frames", 0, 2, 2))),
+                new SceneNode("child0", Matrix4x4.CreateTranslation(0, 0, -1), meshIndex: 0),
+                new SceneNode("frame1", Matrix4x4.Identity, [3],
+                    presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("frames", 1, 2, 2))),
+                new SceneNode("child1", Matrix4x4.CreateTranslation(0, 0, -2), meshIndex: 0)
+            ], [0, 2],
             [new SceneAnimation("clock", [], durationSeconds: 2)]);
         var (evaluator, pose) = Rest(source);
         var positions = pose.GetWorldPositions(0).ToArray();
@@ -187,7 +200,8 @@ public sealed class SceneCameraIndependentPresentationTests
         var poseVersion = presentation.PoseVersion;
         var world = presentation.GetWorldTransform(2);
 
-        Assert.Throws<OperationCanceledException>(() => presentation.Update(nextPose, null, new CancellationToken(canceled: true)));
+        Assert.Throws<OperationCanceledException>(() =>
+            presentation.Update(nextPose, null, new CancellationToken(true)));
 
         Assert.Equal(version, presentation.Version);
         Assert.Equal(poseVersion, presentation.PoseVersion);
@@ -202,7 +216,10 @@ public sealed class SceneCameraIndependentPresentationTests
         Assert.Equal([3], Visible(presentation));
     }
 
-    /// <summary>Selected camera effects reject missing cameras and preserve the prior publication on rejection or cancellation.</summary>
+    /// <summary>
+    ///     Selected camera effects reject missing cameras and preserve the prior publication on rejection or
+    ///     cancellation.
+    /// </summary>
     /// <param name="isSky">Whether the selected node is a sky root.</param>
     /// <param name="billboard">The selected billboard mode, if any.</param>
     [Theory]
@@ -212,9 +229,11 @@ public sealed class SceneCameraIndependentPresentationTests
     public void SelectedCameraEffectsRejectNullAndPreservePublication(bool isSky, SceneBillboardMode billboard)
     {
         var token = TestContext.Current.CancellationToken;
-        var source = Document([new SceneNode("effect", Matrix4x4.CreateTranslation(1, 2, 3), [1],
-                presentation: new(isSky: isSky, billboard: billboard)),
-            new SceneNode("child", Matrix4x4.CreateTranslation(0, 1, 0), meshIndex: 0)], [0]);
+        var source = Document([
+            new SceneNode("effect", Matrix4x4.CreateTranslation(1, 2, 3), [1],
+                presentation: new SceneNodePresentation(isSky, billboard)),
+            new SceneNode("child", Matrix4x4.CreateTranslation(0, 1, 0), meshIndex: 0)
+        ], [0]);
         var (_, pose) = Rest(source);
         var presentation = new ScenePresentationWorkspace(source, 0, token);
         Assert.True(presentation.RequiresCamera);
@@ -224,7 +243,7 @@ public sealed class SceneCameraIndependentPresentationTests
         Assert.Null(presentation.Camera);
         Assert.Throws<InvalidOperationException>(() => presentation.IsVisible(1));
 
-        var camera = Camera(new(10, 5, 8));
+        var camera = Camera(new Vector3(10, 5, 8));
         presentation.Update(pose, camera, token);
         var version = presentation.Version;
         var poseVersion = presentation.PoseVersion;
@@ -239,8 +258,8 @@ public sealed class SceneCameraIndependentPresentationTests
         Assert.Equal(correction, presentation.GetWorldCorrection(1));
         Assert.Equal([0, 1], Visible(presentation));
 
-        Assert.Throws<OperationCanceledException>(() => presentation.Update(pose, Camera(new(-4, 9, 12)),
-            new CancellationToken(canceled: true)));
+        Assert.Throws<OperationCanceledException>(() => presentation.Update(pose, Camera(new Vector3(-4, 9, 12)),
+            new CancellationToken(true)));
         Assert.Equal(version, presentation.Version);
         Assert.Equal(poseVersion, presentation.PoseVersion);
         Assert.Same(pose, presentation.Pose);
@@ -252,29 +271,50 @@ public sealed class SceneCameraIndependentPresentationTests
 
     /// <summary>Creates a visibility-driven ancestor, two descendant levels and an unaffected sibling root.</summary>
     /// <returns>A real hierarchical scene with a STEP visibility property channel.</returns>
-    private static ModelDocument VisibilityDocument() => Document([
-        new SceneNode("parent", Matrix4x4.CreateTranslation(2, 0, 0), [1]),
-        new SceneNode("child", Matrix4x4.CreateTranslation(0, 3, 0), [2]),
-        new SceneNode("grandchild", Matrix4x4.CreateTranslation(0, 0, -4), meshIndex: 0),
-        new SceneNode("sibling", Matrix4x4.CreateTranslation(0, 0, -6), meshIndex: 0)], [0, 3],
-        [new SceneAnimation("visibility", [], propertyTracks:
-            [new ScenePropertyTrack(new(ScenePropertyKind.NodeVisibility, 0),
-                new SceneCurve(1, [0, 1], [1, 0], SceneInterpolation.Step))])]);
+    private static ModelDocument VisibilityDocument()
+    {
+        return Document([
+                new SceneNode("parent", Matrix4x4.CreateTranslation(2, 0, 0), [1]),
+                new SceneNode("child", Matrix4x4.CreateTranslation(0, 3, 0), [2]),
+                new SceneNode("grandchild", Matrix4x4.CreateTranslation(0, 0, -4), meshIndex: 0),
+                new SceneNode("sibling", Matrix4x4.CreateTranslation(0, 0, -6), meshIndex: 0)
+            ], [0, 3],
+            [
+                new SceneAnimation("visibility", [], propertyTracks:
+                [
+                    new ScenePropertyTrack(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0),
+                        new SceneCurve(1, [0, 1], [1, 0], SceneInterpolation.Step))
+                ])
+            ]);
+    }
 
     /// <summary>Creates one selected hierarchy with a reusable indexed triangle and optional authored channels.</summary>
-    /// <param name="nodes">Exact source nodes.</param><param name="roots">Selected source roots.</param>
-    /// <param name="animations">Optional immutable clips.</param><returns>The original fixture document.</returns>
+    /// <param name="nodes">Exact source nodes.</param>
+    /// <param name="roots">Selected source roots.</param>
+    /// <param name="animations">Optional immutable clips.</param>
+    /// <returns>The original fixture document.</returns>
     private static ModelDocument Document(IEnumerable<SceneNode> nodes, IEnumerable<int> roots,
-        IEnumerable<SceneAnimation>? animations = null) => new("fixture", "camera independent",
-            [new SceneDefinition("scene", roots)], nodes, [new SceneMesh("triangle", [Triangle(0)])], animations: animations);
+        IEnumerable<SceneAnimation>? animations = null)
+    {
+        return new ModelDocument("fixture", "camera independent",
+            [new SceneDefinition("scene", roots)], nodes, [new SceneMesh("triangle", [Triangle(0)])],
+            animations: animations);
+    }
 
     /// <summary>Creates a real immutable camera for the effects which require one.</summary>
-    /// <param name="eye">World eye position.</param><returns>A finite perspective camera.</returns>
-    private static CameraFrame Camera(Vector3 eye) => new(new CameraPose(eye, -Vector3.UnitZ, Vector3.UnitY),
-        CameraLens.Perspective(MathF.PI / 3, .1f, 100), 1);
+    /// <param name="eye">World eye position.</param>
+    /// <returns>A finite perspective camera.</returns>
+    private static CameraFrame Camera(Vector3 eye)
+    {
+        return new CameraFrame(new CameraPose(eye, -Vector3.UnitZ, Vector3.UnitY),
+            CameraLens.Perspective(MathF.PI / 3, .1f, 100), 1);
+    }
 
     /// <summary>Reads published visibility in original source-node order.</summary>
-    /// <param name="presentation">A current complete publication.</param><returns>The visible source indices.</returns>
-    private static int[] Visible(ScenePresentationWorkspace presentation) =>
-        Enumerable.Range(0, presentation.Document.Nodes.Count).Where(presentation.IsVisible).ToArray();
+    /// <param name="presentation">A current complete publication.</param>
+    /// <returns>The visible source indices.</returns>
+    private static int[] Visible(ScenePresentationWorkspace presentation)
+    {
+        return Enumerable.Range(0, presentation.Document.Nodes.Count).Where(presentation.IsVisible).ToArray();
+    }
 }

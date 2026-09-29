@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
@@ -17,6 +18,7 @@ internal sealed class ModelGlbEnvironment : ModelWriterEnvironment
 
     /// <summary>The issuing writer, used to reject substituted configuration.</summary>
     internal ModelGlbWriter Owner { get; }
+
     /// <summary>The inclusive image preparation budget; the operation still owns process-wide admission.</summary>
     internal long MaximumImageWorkingBytes { get; }
 }

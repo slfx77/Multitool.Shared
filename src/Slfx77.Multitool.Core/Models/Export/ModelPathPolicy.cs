@@ -8,7 +8,8 @@ public static class ModelPathPolicy
 {
     /// <summary>Compares output paths without case on Windows and macOS, and ordinally on other platforms.</summary>
     public static StringComparer Comparer => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
-        ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+        ? StringComparer.OrdinalIgnoreCase
+        : StringComparer.Ordinal;
 
     /// <summary>Normalizes a caller path once, rejecting empty or unbounded path text.</summary>
     /// <param name="path">A relative or absolute filesystem path.</param>
@@ -16,14 +17,17 @@ public static class ModelPathPolicy
     public static string NormalizeAbsolute(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        if (path.Length > 32768) throw new ArgumentException("The filesystem path exceeds the model path budget.", nameof(path));
+        if (path.Length > 32768)
+            throw new ArgumentException("The filesystem path exceeds the model path budget.", nameof(path));
         var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
-        if (full.Length > 32768) throw new ArgumentException("The normalized filesystem path exceeds the model path budget.", nameof(path));
+        if (full.Length > 32768)
+            throw new ArgumentException("The normalized filesystem path exceeds the model path budget.", nameof(path));
         if (OperatingSystem.IsWindows())
         {
             var root = Path.GetPathRoot(full)!;
             if (full.Length > root.Length) RequireSafeRelative(full[root.Length..]);
         }
+
         return full;
     }
 
@@ -33,16 +37,20 @@ public static class ModelPathPolicy
     internal static string RequireSafeRelative(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
-        if (path.Length > 32768) throw new ArgumentException("The relative model path exceeds its budget.", nameof(path));
+        if (path.Length > 32768)
+            throw new ArgumentException("The relative model path exceeds its budget.", nameof(path));
         var relative = AssetPath.Normalize(path);
         if (relative.Length == 0) throw new ArgumentException("A model output needs a filename.", nameof(path));
         foreach (var segment in relative.Split('/'))
         {
             if (segment.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
                 throw new ArgumentException("A model output contains an invalid filename: " + segment, nameof(path));
-            if (OperatingSystem.IsWindows() && (segment.EndsWith(' ') || segment.EndsWith('.') || IsWindowsDevice(segment)))
-                throw new ArgumentException("A model output contains an aliased or reserved Windows filename: " + segment, nameof(path));
+            if (OperatingSystem.IsWindows() &&
+                (segment.EndsWith(' ') || segment.EndsWith('.') || IsWindowsDevice(segment)))
+                throw new ArgumentException(
+                    "A model output contains an aliased or reserved Windows filename: " + segment, nameof(path));
         }
+
         return relative;
     }
 
@@ -55,7 +63,8 @@ public static class ModelPathPolicy
         if (Comparer.Equals(candidate, directory)) return true;
         var prefix = Path.EndsInDirectorySeparator(directory) ? directory : directory + Path.DirectorySeparatorChar;
         var comparison = Comparer == StringComparer.OrdinalIgnoreCase
-            ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
         return candidate.StartsWith(prefix, comparison);
     }
 
@@ -68,7 +77,8 @@ public static class ModelPathPolicy
         var prefix = Path.EndsInDirectorySeparator(path) ? path : path + Path.DirectorySeparatorChar;
         var index = Array.BinarySearch(orderedPaths, prefix, Comparer);
         if (index < 0) index = ~index;
-        return index < orderedPaths.Length && !Comparer.Equals(orderedPaths[index], path) && IsWithin(orderedPaths[index], path);
+        return index < orderedPaths.Length && !Comparer.Equals(orderedPaths[index], path) &&
+               IsWithin(orderedPaths[index], path);
     }
 
     /// <summary>Recognizes Windows device basenames even when a filename extension is present.</summary>
@@ -78,7 +88,8 @@ public static class ModelPathPolicy
     {
         var stem = segment.Split('.')[0].ToUpperInvariant();
         if (stem is "CON" or "PRN" or "AUX" or "NUL" or "CONIN$" or "CONOUT$") return true;
-        return stem.Length == 4 && (stem.StartsWith("COM", StringComparison.Ordinal) || stem.StartsWith("LPT", StringComparison.Ordinal)) &&
-            (stem[3] is >= '1' and <= '9' or '\u00B9' or '\u00B2' or '\u00B3');
+        return stem.Length == 4 && (stem.StartsWith("COM", StringComparison.Ordinal) ||
+                                    stem.StartsWith("LPT", StringComparison.Ordinal)) &&
+               stem[3] is >= '1' and <= '9' or '\u00B9' or '\u00B2' or '\u00B3';
     }
 }

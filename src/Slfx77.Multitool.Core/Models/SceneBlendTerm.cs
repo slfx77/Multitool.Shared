@@ -3,9 +3,11 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>An immutable componentwise blend factor of Constant + Scale times Input.</summary>
-/// <remarks>Constants and scales may be signed or greater than one. Evaluation uses double intermediates
-/// and rounds the returned components to single precision; it does not reproduce a device's fixed-point
-/// rounding or clamp the factor. Record equality compares the retained numeric fields and selector.</remarks>
+/// <remarks>
+///     Constants and scales may be signed or greater than one. Evaluation uses double intermediates
+///     and rounds the returned components to single precision; it does not reproduce a device's fixed-point
+///     rounding or clamp the factor. Record equality compares the retained numeric fields and selector.
+/// </remarks>
 public sealed record SceneBlendTerm
 {
     /// <summary>Creates an affine factor without normalizing, clamping, or simplifying its declaration.</summary>
@@ -81,7 +83,7 @@ public sealed record SceneBlendTerm
         if (source.Length < 4) throw new ArgumentException("Source RGBA requires four components.", nameof(source));
         if (destination.Length < 4)
             throw new ArgumentException("Destination RGBA requires four components.", nameof(destination));
-        double input = Input switch
+        var input = Input switch
         {
             SceneBlendInput.Zero => 0,
             SceneBlendInput.SourceColor => source[component],
@@ -110,14 +112,17 @@ public sealed record SceneBlendTerm
     /// <param name="component">The zero-based RGBA component, from zero through three.</param>
     /// <returns>The selected component.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The component index is invalid.</exception>
-    internal static double GetComponent(Vector4 value, int component) => component switch
+    internal static double GetComponent(Vector4 value, int component)
     {
-        0 => value.X,
-        1 => value.Y,
-        2 => value.Z,
-        3 => value.W,
-        _ => throw new ArgumentOutOfRangeException(nameof(component))
-    };
+        return component switch
+        {
+            0 => value.X,
+            1 => value.Y,
+            2 => value.Z,
+            3 => value.W,
+            _ => throw new ArgumentOutOfRangeException(nameof(component))
+        };
+    }
 
     /// <summary>Rounds a representable result to single precision without permitting an infinite output.</summary>
     /// <param name="value">The final component before single-precision rounding.</param>
@@ -127,7 +132,8 @@ public sealed record SceneBlendTerm
     {
         var rounded = (float)value;
         if (!double.IsFinite(value) || !float.IsFinite(rounded))
-            throw new InvalidDataException("The blend result cannot be represented as a finite single-precision component.");
+            throw new InvalidDataException(
+                "The blend result cannot be represented as a finite single-precision component.");
         return rounded;
     }
 }

@@ -2,26 +2,37 @@ using System.Collections.Frozen;
 
 namespace Slfx77.Multitool.Core.Presentation;
 
-/// <summary>Owns ordinal layer decisions and immutable option snapshots independently of scene interpretation or presentation.</summary>
-/// <remarks>Use on the presentation's owning thread. State retains only current options; removed identities are
-/// forgotten. The controller owns no source, leases, navigation, localization, controls or storage. Input failures
-/// preserve committed snapshots. Observer failures propagate after commitment. All mutation reentrancy, including
-/// no-op mutations, is rejected throughout input evaluation and notification.</remarks>
+/// <summary>
+///     Owns ordinal layer decisions and immutable option snapshots independently of scene interpretation or
+///     presentation.
+/// </summary>
+/// <remarks>
+///     Use on the presentation's owning thread. State retains only current options; removed identities are
+///     forgotten. The controller owns no source, leases, navigation, localization, controls or storage. Input failures
+///     preserve committed snapshots. Observer failures propagate after commitment. All mutation reentrancy, including
+///     no-op mutations, is rejected throughout input evaluation and notification.
+/// </remarks>
 public sealed class LayerSelection
 {
     private FrozenSet<string> _ids = FrozenSet<string>.Empty;
 
     /// <summary>Creates empty selection state without enumerating layers or acquiring source resources.</summary>
-    public LayerSelection() { }
+    public LayerSelection()
+    {
+    }
 
     /// <summary>Gets the immutable adapter-ordered option snapshot; previous snapshots remain unchanged.</summary>
     public IReadOnlyList<LayerSelectionOption> Options { get; private set; } = Array.Empty<LayerSelectionOption>();
+
     /// <summary>Gets the immutable ordinal set of currently selected identities, restricted to the current options.</summary>
     public IReadOnlySet<string> SelectedIds { get; private set; } = FrozenSet<string>.Empty;
+
     /// <summary>Gets the number of selected current options without scanning their presentation rows.</summary>
     public int SelectedCount => SelectedIds.Count;
+
     /// <summary>Gets whether a mutation is evaluating input or notifying observers on the owning thread.</summary>
     public bool IsUpdating { get; private set; }
+
     /// <summary>Reports committed option or selection changes; subscribers may read snapshots but must not mutate state.</summary>
     public event EventHandler? Changed;
 
@@ -31,9 +42,11 @@ public sealed class LayerSelection
     /// <exception cref="ArgumentNullException">The sequence is null.</exception>
     /// <exception cref="ArgumentException">An option is null or ordinal identities repeat.</exception>
     /// <exception cref="InvalidOperationException">Another mutation is evaluating or notifying.</exception>
-    /// <remarks>Removed identities are pruned. Ordered ID/default/text-reference changes notify; the controller never
-    /// resolves text to compare localized strings. Input enumeration and observers may throw their own exceptions.
-    /// Expected time is O(N), with O(N) temporary storage for N incoming options, excluding enumeration and ID hashing.</remarks>
+    /// <remarks>
+    ///     Removed identities are pruned. Ordered ID/default/text-reference changes notify; the controller never
+    ///     resolves text to compare localized strings. Input enumeration and observers may throw their own exceptions.
+    ///     Expected time is O(N), with O(N) temporary storage for N incoming options, excluding enumeration and ID hashing.
+    /// </remarks>
     public void ReplaceOptions(IEnumerable<LayerSelectionOption> options, bool retainSelection = false)
     {
         BeginUpdate();
@@ -46,14 +59,22 @@ public sealed class LayerSelection
             foreach (var option in options)
             {
                 if (option is null) throw new ArgumentException("Layer options cannot be null.", nameof(options));
-                if (!ids.Add(option.Id)) throw new ArgumentException("Layer identities must be unique.", nameof(options));
+                if (!ids.Add(option.Id))
+                    throw new ArgumentException("Layer identities must be unique.", nameof(options));
                 replacement.Add(option);
-                var include = retainSelection && _ids.Contains(option.Id) ? SelectedIds.Contains(option.Id) : option.IsSelected;
+                var include = retainSelection && _ids.Contains(option.Id)
+                    ? SelectedIds.Contains(option.Id)
+                    : option.IsSelected;
                 if (include) selected.Add(option.Id);
             }
-            Publish(replacement.AsReadOnly(), ids.ToFrozenSet(StringComparer.Ordinal), selected.ToFrozenSet(StringComparer.Ordinal));
+
+            Publish(replacement.AsReadOnly(), ids.ToFrozenSet(StringComparer.Ordinal),
+                selected.ToFrozenSet(StringComparer.Ordinal));
         }
-        finally { IsUpdating = false; }
+        finally
+        {
+            IsUpdating = false;
+        }
     }
 
     /// <summary>Changes one current layer decision without modifying the source description or another identity.</summary>
@@ -76,7 +97,10 @@ public sealed class LayerSelection
             else replacement.Remove(id);
             Publish(Options, _ids, replacement.ToFrozenSet(StringComparer.Ordinal));
         }
-        finally { IsUpdating = false; }
+        finally
+        {
+            IsUpdating = false;
+        }
     }
 
     /// <summary>Selects or clears all current layers with one notification only when a decision changes.</summary>
@@ -86,8 +110,14 @@ public sealed class LayerSelection
     public void SelectAll(bool selected)
     {
         BeginUpdate();
-        try { Publish(Options, _ids, selected ? _ids : FrozenSet<string>.Empty); }
-        finally { IsUpdating = false; }
+        try
+        {
+            Publish(Options, _ids, selected ? _ids : FrozenSet<string>.Empty);
+        }
+        finally
+        {
+            IsUpdating = false;
+        }
     }
 
     /// <summary>Reads the current decision without mutation; unknown nonblank identities return false.</summary>
@@ -101,7 +131,10 @@ public sealed class LayerSelection
         return SelectedIds.Contains(id);
     }
 
-    /// <summary>Publishes complete immutable snapshots before notification while retaining snapshot identities for no-op mutations.</summary>
+    /// <summary>
+    ///     Publishes complete immutable snapshots before notification while retaining snapshot identities for no-op
+    ///     mutations.
+    /// </summary>
     /// <param name="options">Validated adapter-ordered descriptions.</param>
     /// <param name="ids">Exact ordinal option identities.</param>
     /// <param name="selected">The immutable selected subset.</param>
@@ -126,8 +159,10 @@ public sealed class LayerSelection
             var before = Options[index];
             var after = options[index];
             if (!StringComparer.Ordinal.Equals(before.Id, after.Id) || before.IsSelected != after.IsSelected ||
-                !ReferenceEquals(before.Label, after.Label) || !ReferenceEquals(before.Description, after.Description)) return false;
+                !ReferenceEquals(before.Label, after.Label) ||
+                !ReferenceEquals(before.Description, after.Description)) return false;
         }
+
         return true;
     }
 

@@ -18,21 +18,29 @@ internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposab
         Action<ThumbnailSession<TReference>, ThumbnailItem<TReference>> work, CancellationToken cancellationToken,
         int maximumCacheEntries = 1024, long maximumCacheBytes = 32L * 1024 * 1024)
     {
-        Cache = new(maximumCacheEntries, maximumCacheBytes, static content => content?.EstimatedCacheBytes ?? 1);
+        Cache = new BoundedLruCache<TReference, ThumbnailContent?>(maximumCacheEntries, maximumCacheBytes,
+            static content => content?.EstimatedCacheBytes ?? 1);
         Decode = decode;
         Worker = new NewestFirstWorker<ThumbnailItem<TReference>>((item, _) => work(this, item),
-            capacity: 512, discard: item => item.EndRequest(Identity));
+            512, item => item.EndRequest(Identity));
         _sourceCancellation = cancellationToken.Register(Worker.Cancel);
     }
 
-    /// <summary>The adapter's decode-and-fit operation, including immutable diagnostics; null is an unsupported or malformed result.</summary>
+    /// <summary>
+    ///     The adapter's decode-and-fit operation, including immutable diagnostics; null is an unsupported or malformed
+    ///     result.
+    /// </summary>
     public Func<TReference, int, CancellationToken, ThumbnailContent?> Decode { get; }
+
     /// <summary>An independent source-generation marker that remains safe for a reused tile to retain.</summary>
     public object Identity { get; } = new();
+
     /// <summary>The newest-first queue, shared across formats.</summary>
     public NewestFirstWorker<ThumbnailItem<TReference>> Worker { get; }
+
     /// <summary>The session's byte-bounded image and diagnostic cache, including negative results.</summary>
     public BoundedLruCache<TReference, ThumbnailContent?> Cache { get; }
+
     /// <summary>The token retired with this source snapshot.</summary>
     public CancellationToken Token => Worker.CancellationToken;
 

@@ -73,7 +73,10 @@ public sealed class OwnedSequentialJobLifetimeTests
         }
     }
 
-    /// <summary>A queued middle request never writes after a third request replaces it, but all three transferred owners retire once.</summary>
+    /// <summary>
+    ///     A queued middle request never writes after a third request replaces it, but all three transferred owners
+    ///     retire once.
+    /// </summary>
     [Fact]
     public async Task ThreeAdmissionsSkipCanceledQueuedWriterAndRetireEveryInputOnce()
     {
@@ -142,6 +145,7 @@ public sealed class OwnedSequentialJobLifetimeTests
                 });
                 await writer.HoldAsync(token);
             }
+
             return true;
         });
         await using var jobs = new OwnedSequentialJob<int, bool>(handler);
@@ -170,7 +174,10 @@ public sealed class OwnedSequentialJobLifetimeTests
         }
     }
 
-    /// <summary>A cancellation callback can request shutdown while replacement admission is settling; all captured inputs still drain.</summary>
+    /// <summary>
+    ///     A cancellation callback can request shutdown while replacement admission is settling; all captured inputs
+    ///     still drain.
+    /// </summary>
     [Fact]
     public async Task ReentrantShutdownDrainsTheRunningWriterAndQueuedInput()
     {
@@ -195,6 +202,7 @@ public sealed class OwnedSequentialJobLifetimeTests
                 });
                 await writer.HoldAsync(token);
             }
+
             return true;
         });
         await using var jobs = new OwnedSequentialJob<int, bool>(handler);
@@ -226,7 +234,10 @@ public sealed class OwnedSequentialJobLifetimeTests
         }
     }
 
-    /// <summary>A cancellation callback may admit a third plan which replaces the waiting second plan without overlapping the first.</summary>
+    /// <summary>
+    ///     A cancellation callback may admit a third plan which replaces the waiting second plan without overlapping the
+    ///     first.
+    /// </summary>
     [Fact]
     public async Task ReentrantReplacementPreservesTheNewestPlanAndAllInputOwners()
     {
@@ -250,6 +261,7 @@ public sealed class OwnedSequentialJobLifetimeTests
                 });
                 await writer.HoldAsync(token);
             }
+
             return true;
         });
         await using var jobs = new OwnedSequentialJob<int, bool>(handler);
@@ -283,7 +295,10 @@ public sealed class OwnedSequentialJobLifetimeTests
         }
     }
 
-    /// <summary>Throwing cancellation callbacks remain attributable to the old request while replacement and cleanup can complete.</summary>
+    /// <summary>
+    ///     Throwing cancellation callbacks remain attributable to the old request while replacement and cleanup can
+    ///     complete.
+    /// </summary>
     [Fact]
     public async Task ThrowingCancellationCallbackDoesNotStrandEitherRequest()
     {
@@ -300,6 +315,7 @@ public sealed class OwnedSequentialJobLifetimeTests
                 registration = admittedToken.Register(() => throw failure);
                 await writer.HoldAsync(token);
             }
+
             return true;
         });
         await using var jobs = new OwnedSequentialJob<int, bool>(handler);
@@ -314,7 +330,8 @@ public sealed class OwnedSequentialJobLifetimeTests
             var current = await next.WaitAsync(Deadline, token);
             Assert.True(retired.CancellationRequested);
             Assert.Same(failure, retired.CancellationFailure is AggregateException aggregate
-                ? Assert.Single(aggregate.Flatten().InnerExceptions) : retired.CancellationFailure);
+                ? Assert.Single(aggregate.Flatten().InnerExceptions)
+                : retired.CancellationFailure);
             Assert.Null(retired.ExecutionFailure);
             Assert.Equal(OperationJobOutcome.Completed, current.Outcome);
             Assert.Null(current.CancellationFailure);
@@ -338,17 +355,19 @@ public sealed class OwnedSequentialJobLifetimeTests
         var secondGate = new OperationJobTestGate();
         var firstOwner = new TestOwnedResource();
         var secondOwner = new TestOwnedResource();
-        await using var firstJobs = new OwnedSequentialJob<int, bool>(new SequentialTestOperation<int, bool>(async (_, _) =>
-        {
-            await firstGate.HoldAsync(token);
-            return true;
-        }));
-        await using var secondJobs = new OwnedSequentialJob<int, bool>(new SequentialTestOperation<int, bool>(async (_, admittedToken) =>
-        {
-            await secondGate.HoldAsync(token);
-            Assert.False(admittedToken.IsCancellationRequested);
-            return true;
-        }));
+        await using var firstJobs = new OwnedSequentialJob<int, bool>(
+            new SequentialTestOperation<int, bool>(async (_, _) =>
+            {
+                await firstGate.HoldAsync(token);
+                return true;
+            }));
+        await using var secondJobs = new OwnedSequentialJob<int, bool>(
+            new SequentialTestOperation<int, bool>(async (_, admittedToken) =>
+            {
+                await secondGate.HoldAsync(token);
+                Assert.False(admittedToken.IsCancellationRequested);
+                return true;
+            }));
         var first = firstJobs.RunAsync(new SequentialOperationRequest<int, bool>(First), firstOwner, token);
         var second = secondJobs.RunAsync(new SequentialOperationRequest<int, bool>(Second), secondOwner, token);
         try

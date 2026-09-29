@@ -49,7 +49,7 @@ public sealed class MapInspectionDetailsTests
         };
         var bounds = new MapRectangle(2, 3, 4, 5);
         var details = new MapInspectionDetails(title, rows, bounds);
-        rows[0] = new("replacement", "different value");
+        rows[0] = new KeyValuePair<string, string>("replacement", "different value");
         var document = details.ToDocument(new InspectionTarget(Domain(), 0));
         rows.Clear();
         var english = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
@@ -90,5 +90,8 @@ public sealed class MapInspectionDetailsTests
 
     /// <summary>Creates one opaque source binding with two distinct selectable placements.</summary>
     /// <returns>A fresh domain whose identities are borrowed markers rather than source resources.</returns>
-    private static InspectionDomain Domain() => new(new object(), 7, new object(), new object(), new object(), 2);
+    private static InspectionDomain Domain()
+    {
+        return new InspectionDomain(new object(), 7, new object(), new object(), new object(), 2);
+    }
 }

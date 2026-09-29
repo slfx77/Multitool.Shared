@@ -5,28 +5,31 @@ using Slfx77.Multitool.Core.Media;
 namespace Slfx77.Multitool.Media.Audio;
 
 /// <summary>Reads an adapter-identified PCM byte range into complete interleaved frames with bounded memory.</summary>
-/// <remarks>The stream starts at the first sample; it need not seek. Reads never consume bytes beyond the
-/// declared range. Reading and disposal are serialized. A failed or canceled underlying read is terminal
-/// because a forward-only stream may already have consumed part of a frame. Reopen such a source to retry;
-/// a seekable source can recover through an explicit successful seek to a complete sample frame.
-/// The caller owns the stream until construction succeeds, then this source owns it unless leaveOpen is set.</remarks>
+/// <remarks>
+///     The stream starts at the first sample; it need not seek. Reads never consume bytes beyond the
+///     declared range. Reading and disposal are serialized. A failed or canceled underlying read is terminal
+///     because a forward-only stream may already have consumed part of a frame. Reopen such a source to retry;
+///     a seekable source can recover through an explicit successful seek to a complete sample frame.
+///     The caller owns the stream until construction succeeds, then this source owns it unless leaveOpen is set.
+/// </remarks>
 public sealed class PcmStreamAudioSource : ISeekableAudioSource
 {
     /// <summary>The maximum encoded working buffer, independent of source duration and caller buffer size.</summary>
     public const int MaximumBufferBytes = 64 * 1024;
 
-    private readonly Stream _stream;
-    private readonly PcmSampleEncoding _encoding;
-    private readonly int _sampleBytes;
-    private readonly int _frameBytes;
-    private readonly byte[] _encoded;
-    private readonly bool _leaveOpen;
     private readonly long _dataOrigin;
+    private readonly byte[] _encoded;
+    private readonly PcmSampleEncoding _encoding;
+    private readonly int _frameBytes;
     private readonly SemaphoreSlim _gate = new(1, 1);
-    private long _remainingFrames;
+    private readonly bool _leaveOpen;
+    private readonly int _sampleBytes;
+
+    private readonly Stream _stream;
     private bool _disposed;
-    private Exception? _readFailure;
     private ExceptionDispatchInfo? _disposeFailure;
+    private Exception? _readFailure;
+    private long _remainingFrames;
 
     /// <summary>Accepts a readable stream positioned at a validated, tightly packed PCM range.</summary>
     /// <param name="stream">The independently owned stream, already positioned by its container adapter.</param>
@@ -72,8 +75,10 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
 
     /// <summary>The declared frame rate; it does not change during reading.</summary>
     public int SampleRate { get; }
+
     /// <summary>The preserved number of interleaved channels.</summary>
     public int Channels { get; }
+
     /// <summary>The exact frame count implied by the adapter's bounded PCM data range.</summary>
     public long? FrameCount { get; }
 
@@ -90,7 +95,10 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
     /// <exception cref="NotSupportedException">The original stream is forward-only.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The index is outside the captured data range.</exception>
     /// <exception cref="ObjectDisposedException">The source is already disposed.</exception>
-    /// <remarks>A successful seek also recovers a partial failed read. Failed underlying positioning leaves further reads unavailable until another seek succeeds.</remarks>
+    /// <remarks>
+    ///     A successful seek also recovers a partial failed read. Failed underlying positioning leaves further reads
+    ///     unavailable until another seek succeeds.
+    /// </remarks>
     public async ValueTask<long> SeekAsync(long frameIndex, CancellationToken cancellationToken = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(frameIndex);
@@ -115,7 +123,10 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
                 throw;
             }
         }
-        finally { _gate.Release(); }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     /// <summary>Reads at most one fixed-size encoded block and returns complete frames without clipping float samples.</summary>
@@ -153,7 +164,42 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
                 throw;
             }
         }
-        finally { _gate.Release(); }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    /// <summary>
+    ///     Waits for an active read and releases the owned stream once; repeated callers also observe any retained
+    ///     failure.
+    /// </summary>
+    public async ValueTask DisposeAsync()
+    {
+        await _gate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (_disposed)
+            {
+                _disposeFailure?.Throw();
+                return;
+            }
+
+            _disposed = true;
+            try
+            {
+                if (!_leaveOpen) await _stream.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (Exception failure)
+            {
+                _disposeFailure = ExceptionDispatchInfo.Capture(failure);
+                throw;
+            }
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     /// <summary>Converts one bounded block, preserving signed extremes and per-channel sample order.</summary>
@@ -170,41 +216,20 @@ public sealed class PcmStreamAudioSource : ISeekableAudioSource
                 PcmSampleEncoding.Unsigned8 => (bytes[0] - 128) / 128f,
                 PcmSampleEncoding.Signed16LittleEndian => BinaryPrimitives.ReadInt16LittleEndian(bytes) / 32768f,
                 PcmSampleEncoding.Signed24LittleEndian => ReadSigned24(bytes) / 8388608f,
-                PcmSampleEncoding.Signed32LittleEndian => (float)(BinaryPrimitives.ReadInt32LittleEndian(bytes) / 2147483648d),
+                PcmSampleEncoding.Signed32LittleEndian => (float)(BinaryPrimitives.ReadInt32LittleEndian(bytes) /
+                                                                  2147483648d),
                 PcmSampleEncoding.Float32LittleEndian => BinaryPrimitives.ReadSingleLittleEndian(bytes),
                 PcmSampleEncoding.Float64LittleEndian => (float)BinaryPrimitives.ReadDoubleLittleEndian(bytes),
                 _ => throw new InvalidOperationException("Unsupported PCM encoding.")
             };
         }
+
         token.ThrowIfCancellationRequested();
     }
 
     /// <summary>Sign-extends a three-byte little-endian signed sample without allocating a padded container.</summary>
-    private static int ReadSigned24(ReadOnlySpan<byte> bytes) =>
-        (bytes[0] | bytes[1] << 8 | bytes[2] << 16) << 8 >> 8;
-
-    /// <summary>Waits for an active read and releases the owned stream once; repeated callers also observe any retained failure.</summary>
-    public async ValueTask DisposeAsync()
+    private static int ReadSigned24(ReadOnlySpan<byte> bytes)
     {
-        await _gate.WaitAsync().ConfigureAwait(false);
-        try
-        {
-            if (_disposed)
-            {
-                _disposeFailure?.Throw();
-                return;
-            }
-            _disposed = true;
-            try
-            {
-                if (!_leaveOpen) await _stream.DisposeAsync().ConfigureAwait(false);
-            }
-            catch (Exception failure)
-            {
-                _disposeFailure = ExceptionDispatchInfo.Capture(failure);
-                throw;
-            }
-        }
-        finally { _gate.Release(); }
+        return ((bytes[0] | (bytes[1] << 8) | (bytes[2] << 16)) << 8) >> 8;
     }
 }

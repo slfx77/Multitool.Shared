@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 
 namespace Slfx77.Multitool.Core.Models;
@@ -6,12 +7,13 @@ namespace Slfx77.Multitool.Core.Models;
 /// <summary>Owns budgeted position banks and reusable palettes for skins affected by presented joints.</summary>
 internal sealed class ScenePresentationSkinBuffers
 {
+    private readonly Matrix4x4[][] _palettes;
     private Vector3[][] _positions;
     private Vector3[][] _working;
-    private readonly Matrix4x4[][] _palettes;
 
     /// <summary>Counts both position banks and reference tables before allocating any skin output.</summary>
-    /// <param name="document">The validated immutable document.</param><param name="selected">The selected scene node mask.</param>
+    /// <param name="document">The validated immutable document.</param>
+    /// <param name="selected">The selected scene node mask.</param>
     /// <param name="affected">The exact selected mesh nodes requiring presented joint palettes.</param>
     /// <param name="remainingBytes">Numeric/reference payload remaining after presentation matrices and traversal scratch.</param>
     /// <param name="token">Cancels preflight and individual allocations.</param>
@@ -21,7 +23,8 @@ internal sealed class ScenePresentationSkinBuffers
     {
         var instanceCount = 0;
         var bytes = checked((long)document.Skins.Count * (IntPtr.Size + sizeof(byte)));
-        if (bytes > remainingBytes) throw new InvalidOperationException("Scene presentation skin storage budget exceeded.");
+        if (bytes > remainingBytes)
+            throw new InvalidOperationException("Scene presentation skin storage budget exceeded.");
         var skins = new bool[document.Skins.Count];
         for (var nodeIndex = 0; nodeIndex < document.Nodes.Count; nodeIndex++)
         {
@@ -39,14 +42,18 @@ internal sealed class ScenePresentationSkinBuffers
                     skins[skin] = true;
                     bytes = checked(bytes + 64L * document.Skins[skin].JointNodeIndices.Count);
                 }
+
                 foreach (var primitive in primitives)
                 {
                     token.ThrowIfCancellationRequested();
                     bytes = checked(bytes + 24L * primitive.Vertices.Count);
                 }
             }
-            if (bytes > remainingBytes) throw new InvalidOperationException("Scene presentation skin storage budget exceeded.");
+
+            if (bytes > remainingBytes)
+                throw new InvalidOperationException("Scene presentation skin storage budget exceeded.");
         }
+
         BufferByteCount = bytes;
         _positions = new Vector3[instanceCount][];
         _working = new Vector3[instanceCount][];
@@ -56,6 +63,7 @@ internal sealed class ScenePresentationSkinBuffers
             token.ThrowIfCancellationRequested();
             _palettes[skin] = skins[skin] ? new Matrix4x4[document.Skins[skin].JointNodeIndices.Count] : [];
         }
+
         var instance = 0;
         for (var node = 0; node < document.Nodes.Count; node++)
         {
@@ -90,10 +98,12 @@ internal sealed class ScenePresentationSkinBuffers
             {
                 token.ThrowIfCancellationRequested();
                 var matrix = skin.InverseBindMatrices[joint] * worlds[skin.JointNodeIndices[joint]];
-                if (!SceneAffineTransform.IsFiniteAffine(matrix)) throw new ArithmeticException("A presented skin matrix is not finite affine.");
+                if (!SceneAffineTransform.IsFiniteAffine(matrix))
+                    throw new ArithmeticException("A presented skin matrix is not finite affine.");
                 palette[joint] = matrix;
             }
         }
+
         for (var instanceIndex = 0; instanceIndex < _working.Length; instanceIndex++)
         {
             token.ThrowIfCancellationRequested();
@@ -108,21 +118,29 @@ internal sealed class ScenePresentationSkinBuffers
                 if ((vertex & 255) == 0) token.ThrowIfCancellationRequested();
                 var local = ScenePositionDeformation.Morph(primitive, vertex, weights, token);
                 var position = ScenePositionDeformation.Skin(local, primitive.SkinInfluences!, vertex, palette, token);
-                if (!SceneValidation.IsFinite(position)) throw new ArithmeticException("Presented skin deformation produced a non-finite position.");
+                if (!SceneValidation.IsFinite(position))
+                    throw new ArithmeticException("Presented skin deformation produced a non-finite position.");
                 output[vertex] = position;
             }
         }
     }
 
     /// <summary>Swaps complete banks as part of the enclosing presentation's nonthrowing publication.</summary>
-    internal void Publish() => (_positions, _working) = (_working, _positions);
+    internal void Publish()
+    {
+        (_positions, _working) = (_working, _positions);
+    }
 
     /// <summary>Returns presented affected positions or borrows ordinary pose positions without applying a mesh correction.</summary>
     /// <param name="pose">The enclosing presentation's current borrowed pose.</param>
-    /// <param name="instanceIndex">The exact selected pose-instance index.</param><returns>Borrowed world positions.</returns>
+    /// <param name="instanceIndex">The exact selected pose-instance index.</param>
+    /// <returns>Borrowed world positions.</returns>
     internal ReadOnlyMemory<Vector3> GetWorldPositions(ScenePoseWorkspace pose, int instanceIndex)
     {
-        if ((uint)instanceIndex >= (uint)_positions.Length) throw new ArgumentOutOfRangeException(nameof(instanceIndex));
-        return _positions[instanceIndex].Length == 0 ? pose.GetWorldPositions(instanceIndex) : _positions[instanceIndex];
+        if ((uint)instanceIndex >= (uint)_positions.Length)
+            throw new ArgumentOutOfRangeException(nameof(instanceIndex));
+        return _positions[instanceIndex].Length == 0
+            ? pose.GetWorldPositions(instanceIndex)
+            : _positions[instanceIndex];
     }
 }

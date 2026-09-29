@@ -13,7 +13,8 @@ public sealed class PcmDecodedMediaDecoderTests
     {
         var bytes = PcmWaveFixture.Container(
             PcmWaveFixture.Chunk("fmt ", PcmWaveFixture.Format(bits: 8, channels: 2, rate: 44100)),
-            PcmWaveFixture.Chunk("data", Enumerable.Repeat(new byte[] { 0, 255 }, 13).SelectMany(pair => pair).ToArray()));
+            PcmWaveFixture.Chunk("data",
+                Enumerable.Repeat(new byte[] { 0, 255 }, 13).SelectMany(pair => pair).ToArray()));
         using var stream = new PcmWaveTestStream(bytes) { MaximumReadBytes = 3 };
         var source = await PcmWaveReader.OpenAsync(stream, cancellationToken: TestContext.Current.CancellationToken);
         var origin = TimeSpan.FromMilliseconds(250);
@@ -30,6 +31,7 @@ public sealed class PcmDecodedMediaDecoderTests
                 Assert.Equal(127 / 128f, samples[index + 1]);
             }
         }
+
         var end = await decoder.ReadAudioAsync(new float[2], TestContext.Current.CancellationToken);
         Assert.Equal(new DecodedAudioReadResult(13, 0, origin + TimeSpan.FromTicks(2947)), end);
         Assert.Equal(TimeSpan.FromTicks(2947), decoder.Description.Duration);
@@ -42,7 +44,10 @@ public sealed class PcmDecodedMediaDecoderTests
         Assert.Equal(new DecodedAudioFormat(44100, 2), track.Audio);
     }
 
-    /// <summary>Positions above the exact-integer range of a double retain individual sample boundaries without input-sized allocation.</summary>
+    /// <summary>
+    ///     Positions above the exact-integer range of a double retain individual sample boundaries without input-sized
+    ///     allocation.
+    /// </summary>
     [Fact]
     public async Task HighFrameIndexesRetainExactIntegerTimestamps()
     {
@@ -72,14 +77,15 @@ public sealed class PcmDecodedMediaDecoderTests
         var source = new PcmStreamAudioSource(stream, 48000, 1, PcmSampleEncoding.Unsigned8, 4);
         var origin = TimeSpan.FromSeconds(7);
         await using var decoder = new PcmDecodedMediaDecoder(source, "pcm", "pcm.u8", origin);
-        var actual = await decoder.SeekAsync(new(origin + TimeSpan.FromTicks(417), decoder.Selection),
+        var actual = await decoder.SeekAsync(
+            new DecodedMediaSeekRequest(origin + TimeSpan.FromTicks(417), decoder.Selection),
             TestContext.Current.CancellationToken);
         Assert.Equal(new DecodedMediaPosition(origin + TimeSpan.FromTicks(416), decoder.Selection), actual);
         var sample = new float[1];
         Assert.Equal(new DecodedAudioReadResult(2, 1, actual.Position),
             await decoder.ReadAudioAsync(sample, TestContext.Current.CancellationToken));
         Assert.Equal(0f, sample[0]);
-        Assert.Equal(origin, (await decoder.SeekAsync(new(origin, decoder.Selection),
+        Assert.Equal(origin, (await decoder.SeekAsync(new DecodedMediaSeekRequest(origin, decoder.Selection),
             TestContext.Current.CancellationToken)).Position);
         Assert.Equal(new DecodedAudioReadResult(0, 1, origin),
             await decoder.ReadAudioAsync(sample, TestContext.Current.CancellationToken));
@@ -98,7 +104,8 @@ public sealed class PcmDecodedMediaDecoderTests
         await using var decoder = new PcmDecodedMediaDecoder(source, "pcm", "pcm.u8", origin);
         var end = origin + decoder.Description.Duration!.Value;
         Assert.Equal(new DecodedMediaPosition(end, decoder.Selection),
-            await decoder.SeekAsync(new(end, decoder.Selection), TestContext.Current.CancellationToken));
+            await decoder.SeekAsync(new DecodedMediaSeekRequest(end, decoder.Selection),
+                TestContext.Current.CancellationToken));
         Assert.Equal(frames, source.FramePosition);
         Assert.Equal(new DecodedAudioReadResult(frames, 0, end),
             await decoder.ReadAudioAsync(new float[1], TestContext.Current.CancellationToken));
@@ -117,13 +124,13 @@ public sealed class PcmDecodedMediaDecoderTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             decoder.ReadVideoAsync(new CancellationToken(true)).AsTask());
         foreach (var selection in new[]
-        {
-            new DecodedMediaTrackSelection(null, "other"),
-            new DecodedMediaTrackSelection("video", "pcm"),
-            new DecodedMediaTrackSelection(null, null)
-        })
+                 {
+                     new DecodedMediaTrackSelection(null, "other"),
+                     new DecodedMediaTrackSelection("video", "pcm"),
+                     new DecodedMediaTrackSelection(null, null)
+                 })
             await Assert.ThrowsAsync<NotSupportedException>(() => decoder.SeekAsync(
-                new(TimeSpan.Zero, selection), TestContext.Current.CancellationToken).AsTask());
+                new DecodedMediaSeekRequest(TimeSpan.Zero, selection), TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(0, source.FramePosition);
         Assert.Equal(0, stream.ReadCalls);
         var sample = new float[1];
@@ -141,12 +148,14 @@ public sealed class PcmDecodedMediaDecoderTests
         var origin = TimeSpan.FromSeconds(1);
         await using var decoder = new PcmDecodedMediaDecoder(source, "pcm", "pcm.u8", origin);
         Assert.Equal(DecodedMediaSeekKind.None, decoder.Description.SeekKind);
-        Assert.Equal(origin, (await decoder.SeekAsync(new(origin, decoder.Selection),
+        Assert.Equal(origin, (await decoder.SeekAsync(new DecodedMediaSeekRequest(origin, decoder.Selection),
             TestContext.Current.CancellationToken)).Position);
         await Assert.ThrowsAsync<NotSupportedException>(() => decoder.SeekAsync(
-            new(origin + TimeSpan.FromSeconds(1), decoder.Selection), TestContext.Current.CancellationToken).AsTask());
+            new DecodedMediaSeekRequest(origin + TimeSpan.FromSeconds(1), decoder.Selection),
+            TestContext.Current.CancellationToken).AsTask());
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => decoder.SeekAsync(
-            new(origin - TimeSpan.FromTicks(1), decoder.Selection), TestContext.Current.CancellationToken).AsTask());
+            new DecodedMediaSeekRequest(origin - TimeSpan.FromTicks(1), decoder.Selection),
+            TestContext.Current.CancellationToken).AsTask());
         Assert.Equal(0, stream.ReadCalls);
         Assert.Equal(0, source.FramePosition);
     }
@@ -177,7 +186,11 @@ public sealed class PcmDecodedMediaDecoderTests
             cancellation.Cancel();
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => read);
         }
-        finally { stream.AllowRead.TrySetResult(); }
+        finally
+        {
+            stream.AllowRead.TrySetResult();
+        }
+
         Assert.NotNull(retirement);
         await retirement.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
         Assert.Collection(events, item => Assert.Equal("source", item),
@@ -217,8 +230,10 @@ public sealed class PcmDecodedMediaDecoderTests
     [InlineData(48001L, 48000, 10_000_208L)]
     [InlineData(2_147_483_648L, 44100, 486_957_743_310L)]
     [InlineData(9_007_199_254_740_993L, 192000, 469_124_961_184_426_718L)]
-    public void SampleTimesUseExactIntegerFrameBoundaries(long frames, int rate, long ticks) =>
+    public void SampleTimesUseExactIntegerFrameBoundaries(long frames, int rate, long ticks)
+    {
         Assert.Equal(TimeSpan.FromTicks(ticks), MediaSampleTime.FromFrames(frames, rate));
+    }
 
     /// <summary>Time-to-frame conversion rounds elapsed time down explicitly and rejects invalid or overflowing ranges.</summary>
     [Fact]

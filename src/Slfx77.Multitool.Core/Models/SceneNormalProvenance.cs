@@ -20,6 +20,7 @@ public sealed class SceneNormalProvenance
 
     /// <summary>The declared source of normal directions.</summary>
     public SceneNormalProvenanceKind Kind { get; }
+
     /// <summary>The exact reader recipe, present only for derived smooth normals.</summary>
     public string? RuleId { get; }
 }

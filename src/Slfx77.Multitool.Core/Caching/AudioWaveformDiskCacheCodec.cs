@@ -11,25 +11,38 @@ internal sealed class AudioWaveformDiskCacheCodec : IDiskCacheCodec<AudioWavefor
     private const int ChecksumOffset = 112;
     private const int PeakBytes = 8;
     private const int BlockBytes = 65536;
-    private const int MaximumPeakBytes = AudioWaveformEnvelope.MaximumBins * AudioWaveformEnvelope.MaximumChannels * PeakBytes;
+
+    private const int MaximumPeakBytes =
+        AudioWaveformEnvelope.MaximumBins * AudioWaveformEnvelope.MaximumChannels * PeakBytes;
 
     /// <summary>The waveform-only entry suffix.</summary>
     public string Extension => ".wave";
+
     /// <summary>Prevents accidental use of another cache format's directory.</summary>
     public ReadOnlySpan<byte> ConfigurationMagic => "MWCFG001"u8;
+
     /// <summary>The largest peak-array byte representation accepted from disk.</summary>
     public int ConfigurationPayloadLimit => MaximumPeakBytes;
+
     /// <summary>An empty successful envelope contains only its header.</summary>
     public int MinimumLength => HeaderLength;
+
     /// <summary>The header and maximum bounded peak representation.</summary>
     public int MaximumLength => HeaderLength + MaximumPeakBytes;
 
     /// <summary>Rejects incomplete snapshots and computes the exact final entry size.</summary>
-    public long GetLength(AudioWaveformEnvelope value) => value.IsFinal
-        ? HeaderLength + (long)value.BinCount * value.Channels * PeakBytes : 0;
+    public long GetLength(AudioWaveformEnvelope value)
+    {
+        return value.IsFinal
+            ? HeaderLength + (long)value.BinCount * value.Channels * PeakBytes
+            : 0;
+    }
 
     /// <summary>Retains an immutable envelope whose constructor already copied all peak data.</summary>
-    public AudioWaveformEnvelope Snapshot(AudioWaveformEnvelope value) => value;
+    public AudioWaveformEnvelope Snapshot(AudioWaveformEnvelope value)
+    {
+        return value;
+    }
 
     /// <summary>Verifies lengths and metadata before allocating peaks, then validates the complete checksum.</summary>
     /// <exception cref="InvalidDataException">Entry identity, metadata, amplitudes or integrity are invalid.</exception>
@@ -83,7 +96,8 @@ internal sealed class AudioWaveformDiskCacheCodec : IDiskCacheCodec<AudioWavefor
     }
 
     /// <summary>Writes a complete final envelope to a new temporary file and flushes its checksum before publication.</summary>
-    public void Write(string path, DiskCacheKey key, AudioWaveformEnvelope snapshot, CancellationToken cancellationToken)
+    public void Write(string path, DiskCacheKey key, AudioWaveformEnvelope snapshot,
+        CancellationToken cancellationToken)
     {
         Span<byte> header = stackalloc byte[HeaderLength];
         header.Clear();
@@ -107,7 +121,7 @@ internal sealed class AudioWaveformDiskCacheCodec : IDiskCacheCodec<AudioWavefor
         cancellationToken.ThrowIfCancellationRequested();
         stream.Position = ChecksumOffset;
         stream.Write(hash.GetHashAndReset());
-        stream.Flush(flushToDisk: true);
+        stream.Flush(true);
     }
 
     /// <summary>Reads fixed-size blocks into a prevalidated peak allocation while extending the integrity hash.</summary>
@@ -147,6 +161,7 @@ internal sealed class AudioWaveformDiskCacheCodec : IDiskCacheCodec<AudioWavefor
                 BinaryPrimitives.WriteSingleLittleEndian(bytes.Slice(index * PeakBytes, 4), peak.Minimum);
                 BinaryPrimitives.WriteSingleLittleEndian(bytes.Slice(index * PeakBytes + 4, 4), peak.Maximum);
             }
+
             hash.AppendData(bytes);
             stream.Write(bytes);
         }

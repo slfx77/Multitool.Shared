@@ -48,12 +48,16 @@ public sealed class SceneAdditiveDrawOrderTests
         Assert.Equal(sourcePositions, pose.GetWorldPositions(0).ToArray());
     }
 
-    /// <summary>Equal-depth effects retain original placement identity after another camera has already reordered the draw storage.</summary>
+    /// <summary>
+    ///     Equal-depth effects retain original placement identity after another camera has already reordered the draw
+    ///     storage.
+    /// </summary>
     [Fact]
     public void EqualAdditiveDepthRetainsSourceOrderAfterCameraChanges()
     {
         var (_, pose) = Rest(Document(
-            (4, SceneAlphaMode.Additive, null), (8, SceneAlphaMode.Additive, null), (4, SceneAlphaMode.Additive, null)));
+            (4, SceneAlphaMode.Additive, null), (8, SceneAlphaMode.Additive, null),
+            (4, SceneAlphaMode.Additive, null)));
         var order = new SceneDrawOrder(pose);
 
         order.Update(Parameters(Camera(0, Vector3.UnitZ)), cancellationToken: TestContext.Current.CancellationToken);
@@ -64,17 +68,20 @@ public sealed class SceneAdditiveDrawOrderTests
         Assert.Equal([1, 0, 2], order.Indices.ToArray());
     }
 
-    /// <summary>The separate background policy keeps mixed sky materials first in source order instead of applying world pass ranking.</summary>
+    /// <summary>
+    ///     The separate background policy keeps mixed sky materials first in source order instead of applying world pass
+    ///     ranking.
+    /// </summary>
     [Fact]
     public void AdditiveSkyKeepsBackgroundSourceOrder()
     {
         var document = Document(
             (2, SceneAlphaMode.Blend, null),
-            (1, SceneAlphaMode.Additive, new SceneNodePresentation(isSky: true)),
-            (90, SceneAlphaMode.Opaque, new SceneNodePresentation(isSky: true)),
+            (1, SceneAlphaMode.Additive, new SceneNodePresentation(true)),
+            (90, SceneAlphaMode.Opaque, new SceneNodePresentation(true)),
             (3, SceneAlphaMode.Opaque, null),
             (8, SceneAlphaMode.Additive, null),
-            (70, SceneAlphaMode.Blend, new SceneNodePresentation(isSky: true)));
+            (70, SceneAlphaMode.Blend, new SceneNodePresentation(true)));
         var (_, pose) = Rest(document);
         var token = TestContext.Current.CancellationToken;
         var presentation = new ScenePresentationWorkspace(document, 0, token);
@@ -82,7 +89,7 @@ public sealed class SceneAdditiveDrawOrderTests
         presentation.Update(pose, camera, token);
         var order = new SceneDrawOrder(pose, presentation);
 
-        order.Update(Parameters(camera), presentation, cancellationToken: TestContext.Current.CancellationToken);
+        order.Update(Parameters(camera), presentation, TestContext.Current.CancellationToken);
 
         Assert.Equal([1, 2, 5, 3, 0, 4], order.Indices.ToArray());
     }
@@ -92,8 +99,10 @@ public sealed class SceneAdditiveDrawOrderTests
     public void AdditiveFlipbookUsesPublishedVisibilityWhileKeepingPassOrder()
     {
         var document = Document(
-            (20, SceneAlphaMode.Additive, new SceneNodePresentation(flipbook: new SceneFlipbookFrame("effect", 0, 2, 1))),
-            (30, SceneAlphaMode.Additive, new SceneNodePresentation(flipbook: new SceneFlipbookFrame("effect", 1, 2, 1))),
+            (20, SceneAlphaMode.Additive,
+                new SceneNodePresentation(flipbook: new SceneFlipbookFrame("effect", 0, 2, 1))),
+            (30, SceneAlphaMode.Additive,
+                new SceneNodePresentation(flipbook: new SceneFlipbookFrame("effect", 1, 2, 1))),
             (2, SceneAlphaMode.Blend, null));
         var (evaluator, pose) = Rest(document);
         var token = TestContext.Current.CancellationToken;
@@ -103,22 +112,23 @@ public sealed class SceneAdditiveDrawOrderTests
         var order = new SceneDrawOrder(pose, presentation);
 
         presentation.Update(pose, camera, token);
-        order.Update(parameters, presentation, cancellationToken: TestContext.Current.CancellationToken);
+        order.Update(parameters, presentation, TestContext.Current.CancellationToken);
         Assert.Equal([2, 0], order.Indices.ToArray());
         evaluator.EvaluateClip(pose, 0, 0.75f, token);
         presentation.Update(pose, camera, token);
-        order.Update(parameters, presentation, cancellationToken: TestContext.Current.CancellationToken);
+        order.Update(parameters, presentation, TestContext.Current.CancellationToken);
         Assert.Equal([2, 1], order.Indices.ToArray());
         evaluator.EvaluateClip(pose, 0, 0, token);
         presentation.Update(pose, camera, token);
-        order.Update(parameters, presentation, cancellationToken: TestContext.Current.CancellationToken);
+        order.Update(parameters, presentation, TestContext.Current.CancellationToken);
         Assert.Equal([2, 0], order.Indices.ToArray());
     }
 
     /// <summary>Places one indexed triangle per source node, with explicit material and presentation identities.</summary>
     /// <param name="draws">Authored Z translations, alpha policies and optional view effects in original order.</param>
     /// <returns>An immutable scene whose positions must be produced by the normal pose evaluator.</returns>
-    private static ModelDocument Document(params (float Z, SceneAlphaMode Alpha, SceneNodePresentation? Presentation)[] draws)
+    private static ModelDocument Document(
+        params (float Z, SceneAlphaMode Alpha, SceneNodePresentation? Presentation)[] draws)
     {
         SceneVertex[] vertices =
         [
@@ -137,9 +147,12 @@ public sealed class SceneAdditiveDrawOrderTests
             meshes.Add(new SceneMesh("triangle", [new ScenePrimitive("surface", vertices, [0, 1, 2], index)]));
             materials.Add(new SceneMaterial("surface", new Vector4(1, 1, 1, 0.5f), alphaMode: alpha, unlit: true));
         }
+
         SceneAnimation[] animations = draws.Any(static draw => draw.Presentation?.Flipbook is not null)
-            ? [new SceneAnimation("effect", [], durationSeconds: 1)] : [];
-        return new ModelDocument("fixture", "additive order", [new SceneDefinition("scene", Enumerable.Range(0, nodes.Count))],
+            ? [new SceneAnimation("effect", [], durationSeconds: 1)]
+            : [];
+        return new ModelDocument("fixture", "additive order",
+            [new SceneDefinition("scene", Enumerable.Range(0, nodes.Count))],
             nodes, meshes, materials, animations: animations);
     }
 
@@ -159,11 +172,18 @@ public sealed class SceneAdditiveDrawOrderTests
     /// <param name="eyeZ">The world-space eye coordinate on Z.</param>
     /// <param name="forward">The unit direction toward the geometry.</param>
     /// <returns>The actual camera frame consumed by draw ordering and view effects.</returns>
-    private static CameraFrame Camera(float eyeZ, Vector3 forward) => new(
-        new CameraPose(new Vector3(0, 0, eyeZ), forward, Vector3.UnitY), CameraLens.Perspective(MathF.PI / 3, 0.1f, 100), 1);
+    private static CameraFrame Camera(float eyeZ, Vector3 forward)
+    {
+        return new CameraFrame(
+            new CameraPose(new Vector3(0, 0, eyeZ), forward, Vector3.UnitY),
+            CameraLens.Perspective(MathF.PI / 3, 0.1f, 100), 1);
+    }
 
     /// <summary>Supplies one coherent native camera sample with fixed finite lighting.</summary>
     /// <param name="camera">The frame whose eye and forward direction determine transparent depth.</param>
     /// <returns>The native render parameters, without reimplementing their depth calculation.</returns>
-    private static SceneRenderParameters Parameters(CameraFrame camera) => new(camera, Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero);
+    private static SceneRenderParameters Parameters(CameraFrame camera)
+    {
+        return new SceneRenderParameters(camera, Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero);
+    }
 }

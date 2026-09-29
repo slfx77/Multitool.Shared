@@ -5,8 +5,8 @@ namespace Slfx77.Multitool.Core.Operations;
 /// <typeparam name="TResult">The item's opaque result.</typeparam>
 internal sealed class AccountingOperation<TInput, TResult> : IExecutableOperation<TInput, TResult>
 {
-    private readonly IExecutableOperation<TInput, TResult> _handler;
     private readonly Action _before;
+    private readonly IExecutableOperation<TInput, TResult> _handler;
     private readonly Action<TInput, TResult> _returned;
 
     /// <summary>Borrows the existing operation and the owning job's synchronous admission/accounting actions.</summary>

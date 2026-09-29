@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Catalog;
 using Slfx77.Multitool.Core.Models.Export;
@@ -6,9 +7,11 @@ using Slfx77.Multitool.Core.Models.Export;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Plans and publishes GLB directly from the shared source document through portable preparation.</summary>
-/// <remarks>Register this instance with ModelWriterRegistry for the shared GUI/CLI operation.
-/// Unsupported features remain explicit in Plan and prevent conversion rather than becoming placeholder output.
-/// This writer does not change application commands or register itself as a renderer capability.</remarks>
+/// <remarks>
+///     Register this instance with ModelWriterRegistry for the shared GUI/CLI operation.
+///     Unsupported features remain explicit in Plan and prevent conversion rather than becoming placeholder output.
+///     This writer does not change application commands or register itself as a renderer capability.
+/// </remarks>
 public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IModelWriterFormatMetadataProvider
 {
     private readonly long _maximumImageWorkingBytes;
@@ -22,11 +25,25 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         _maximumImageWorkingBytes = maximumImageWorkingBytes;
     }
 
+    /// <summary>Resolves this registered writer's exact plan through the same bounded preparation used for GLB output.</summary>
+    /// <param name="plan">The source-bound plan issued under this writer instance's preflight environment.</param>
+    /// <param name="cancellationToken">Cancels preparation before a complete report is returned.</param>
+    /// <returns>The resolved feature report without retaining prepared pixels or creating an output file.</returns>
+    /// <exception cref="ArgumentException">The plan belongs to another writer instance or format.</exception>
+    /// <remarks>
+    ///     The caller retains the source document and leases until resolution finishes. Resolution is
+    ///     admission evidence; it does not validate an encoded file or a rendered image.
+    /// </remarks>
+    public ModelFidelityReport ResolveFidelity(ModelWritePlan plan, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        if (plan.Environment is not ModelGlbEnvironment environment || !ReferenceEquals(environment.Owner, this))
+            throw new ArgumentException("The plan does not belong to this GLB writer.", nameof(plan));
+        return ResolvePlan(plan, environment, cancellationToken);
+    }
+
     /// <summary>The invariant registry and output-extension identity.</summary>
     public string Format => "glb";
-
-    /// <summary>The static admission conditions; individual model fidelity still requires an actual plan.</summary>
-    public ModelWriterFormatMetadata FormatMetadata => ModelGlbFormatMetadata.Description;
 
     /// <summary>Validates the empty writer option bag without decoding pixels or invoking an external tool.</summary>
     /// <param name="options">Writer-specific options; unknown settings are rejected.</param>
@@ -38,7 +55,8 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
     {
         ArgumentNullException.ThrowIfNull(options);
         cancellationToken.ThrowIfCancellationRequested();
-        if (options.Count != 0) throw new ArgumentException("The GLB writer does not accept writer-specific options.", nameof(options));
+        if (options.Count != 0)
+            throw new ArgumentException("The GLB writer does not accept writer-specific options.", nameof(options));
         return ValueTask.FromResult<ModelWriterEnvironment>(new ModelGlbEnvironment(this, _maximumImageWorkingBytes));
     }
 
@@ -58,49 +76,9 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         ArgumentNullException.ThrowIfNull(options);
         if (environment is not ModelGlbEnvironment glb || !ReferenceEquals(glb.Owner, this) ||
             options.Format != Format || options.WriterOptions.Count != 0)
-            throw new ArgumentException("The GLB plan requires this writer's preflight environment and options.", nameof(environment));
+            throw new ArgumentException("The GLB plan requires this writer's preflight environment and options.",
+                nameof(environment));
         return ModelGltfAdmission.Plan(document, glb, options, cancellationToken);
-    }
-
-    /// <summary>Resolves this registered writer's exact plan through the same bounded preparation used for GLB output.</summary>
-    /// <param name="plan">The source-bound plan issued under this writer instance's preflight environment.</param>
-    /// <param name="cancellationToken">Cancels preparation before a complete report is returned.</param>
-    /// <returns>The resolved feature report without retaining prepared pixels or creating an output file.</returns>
-    /// <exception cref="ArgumentException">The plan belongs to another writer instance or format.</exception>
-    /// <remarks>The caller retains the source document and leases until resolution finishes. Resolution is
-    /// admission evidence; it does not validate an encoded file or a rendered image.</remarks>
-    public ModelFidelityReport ResolveFidelity(ModelWritePlan plan, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(plan);
-        if (plan.Environment is not ModelGlbEnvironment environment || !ReferenceEquals(environment.Owner, this))
-            throw new ArgumentException("The plan does not belong to this GLB writer.", nameof(plan));
-        return ResolvePlan(plan, environment, cancellationToken);
-    }
-
-    /// <summary>Resolves preparation-dependent fidelity without encoding a graph, staging files or publishing output.</summary>
-    /// <param name="plan">The exact source-bound plan produced by this writer implementation.</param>
-    /// <param name="environment">The same preflight environment retained by the plan, including its image budget.</param>
-    /// <param name="cancellationToken">Cancels geometry, image preparation and fidelity resolution.</param>
-    /// <returns>The fully resolved report with the plan's original feature identities.</returns>
-    /// <exception cref="ArgumentNullException">The plan or environment is null.</exception>
-    /// <exception cref="ArgumentException">The plan is not a GLB plan or its exact environment differs.</exception>
-    /// <exception cref="NotSupportedException">Required source behavior has not been implemented.</exception>
-    /// <exception cref="InvalidDataException">Preparation fails source, fidelity or memory admission.</exception>
-    /// <exception cref="OperationCanceledException">Cancellation is requested before resolution completes.</exception>
-    /// <remarks>This uses the same lowering implementation as WriteAsync, including pixel decoding when required.
-    /// The caller retains the original document and source leases through completion. The derived document is not
-    /// retained by the returned report. Resolution does not establish encoded-file or rendered-output validation.</remarks>
-    public static ModelFidelityReport ResolvePlan(ModelWritePlan plan, ModelWriterEnvironment environment,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(plan);
-        ArgumentNullException.ThrowIfNull(environment);
-        if (plan is not ModelGlbPlan glbPlan)
-            throw new ArgumentException("The plan was not produced by the GLB writer.", nameof(plan));
-        if (environment is not ModelGlbEnvironment glbEnvironment || !ReferenceEquals(plan.Environment, environment))
-            throw new ArgumentException("The environment is not the exact GLB preflight used by this plan.", nameof(environment));
-        cancellationToken.ThrowIfCancellationRequested();
-        return ModelGltfLowering.Apply(glbPlan, glbEnvironment.MaximumImageWorkingBytes, cancellationToken).Fidelity;
     }
 
     /// <summary>Prepares admitted content once and atomically publishes to the exact planned destination.</summary>
@@ -110,9 +88,11 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
     /// <exception cref="ArgumentException">The request contains another writer's plan.</exception>
     /// <exception cref="NotSupportedException">Required source behavior has not been implemented.</exception>
     /// <exception cref="InvalidDataException">Preparation fails fidelity, source or memory admission.</exception>
-    /// <remarks>The caller retains its document and source leases until completion. Synchronous SharpGLTF work
-    /// cannot be canceled between its internal stream callbacks. A progress observer is not called after commit,
-    /// so its exception cannot turn an already published output into a reported failure.</remarks>
+    /// <remarks>
+    ///     The caller retains its document and source leases until completion. Synchronous SharpGLTF work
+    ///     cannot be canceled between its internal stream callbacks. A progress observer is not called after commit,
+    ///     so its exception cannot turn an already published output into a reported failure.
+    /// </remarks>
     public Task<ModelWriteResult> WriteAsync(ModelWriteRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -128,18 +108,54 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
             return Task.FromResult(new ModelWriteResult(ModelItemOutcome.Skipped, request.OutputPath, 0,
                 plan.Fidelity, "No drawable geometry is selected."));
         if (!plan.IsSupported) throw new NotSupportedException(string.Join(" ", plan.Limitations));
-        request.Progress?.Report(new("lower", "models", 0, 1));
+        request.Progress?.Report(new ModelWriteProgress("lower", "models", 0, 1));
         var prepared = ModelGltfLowering.Apply(plan, environment.MaximumImageWorkingBytes, cancellationToken);
         var pointers = prepared.PropertyChannels.Count != 0 || prepared.VisibilityChannels.Count != 0;
-        var graph = SceneGltfBuilder.BuildForModelWriter(prepared.Document, GltfExportIntent.Interchange, cancellationToken,
-            includeAnimations: !pointers);
+        var graph = SceneGltfBuilder.BuildForModelWriter(prepared.Document, GltfExportIntent.Interchange,
+            cancellationToken,
+            !pointers);
         if (pointers)
-            ModelGltfPropertyAnimationBuilder.Apply(graph.Model, plan.Document, prepared, plan.Layers, cancellationToken);
-        ModelGltfCarriers.Apply(graph.Model, plan.Document, prepared.Fidelity.Rows, plan.Layers, plan.AffineNodes, cancellationToken);
-        request.Progress?.Report(new("stage", "models", 0, 1));
-        var published = GltfExporter.SaveToPathWithLength(graph, request.OutputPath, plan.Options.Overwrite, cancellationToken);
+            ModelGltfPropertyAnimationBuilder.Apply(graph.Model, plan.Document, prepared, plan.Layers,
+                cancellationToken);
+        ModelGltfCarriers.Apply(graph.Model, plan.Document, prepared.Fidelity.Rows, plan.Layers, plan.AffineNodes,
+            cancellationToken);
+        request.Progress?.Report(new ModelWriteProgress("stage", "models", 0, 1));
+        var published =
+            GltfExporter.SaveToPathWithLength(graph, request.OutputPath, plan.Options.Overwrite, cancellationToken);
         var result = new ModelWriteResult(ModelItemOutcome.Converted, request.OutputPath,
             published.BytesWritten, prepared.Fidelity);
         return Task.FromResult(result);
+    }
+
+    /// <summary>The static admission conditions; individual model fidelity still requires an actual plan.</summary>
+    public ModelWriterFormatMetadata FormatMetadata => ModelGlbFormatMetadata.Description;
+
+    /// <summary>Resolves preparation-dependent fidelity without encoding a graph, staging files or publishing output.</summary>
+    /// <param name="plan">The exact source-bound plan produced by this writer implementation.</param>
+    /// <param name="environment">The same preflight environment retained by the plan, including its image budget.</param>
+    /// <param name="cancellationToken">Cancels geometry, image preparation and fidelity resolution.</param>
+    /// <returns>The fully resolved report with the plan's original feature identities.</returns>
+    /// <exception cref="ArgumentNullException">The plan or environment is null.</exception>
+    /// <exception cref="ArgumentException">The plan is not a GLB plan or its exact environment differs.</exception>
+    /// <exception cref="NotSupportedException">Required source behavior has not been implemented.</exception>
+    /// <exception cref="InvalidDataException">Preparation fails source, fidelity or memory admission.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is requested before resolution completes.</exception>
+    /// <remarks>
+    ///     This uses the same lowering implementation as WriteAsync, including pixel decoding when required.
+    ///     The caller retains the original document and source leases through completion. The derived document is not
+    ///     retained by the returned report. Resolution does not establish encoded-file or rendered-output validation.
+    /// </remarks>
+    public static ModelFidelityReport ResolvePlan(ModelWritePlan plan, ModelWriterEnvironment environment,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(environment);
+        if (plan is not ModelGlbPlan glbPlan)
+            throw new ArgumentException("The plan was not produced by the GLB writer.", nameof(plan));
+        if (environment is not ModelGlbEnvironment glbEnvironment || !ReferenceEquals(plan.Environment, environment))
+            throw new ArgumentException("The environment is not the exact GLB preflight used by this plan.",
+                nameof(environment));
+        cancellationToken.ThrowIfCancellationRequested();
+        return ModelGltfLowering.Apply(glbPlan, glbEnvironment.MaximumImageWorkingBytes, cancellationToken).Fidelity;
     }
 }

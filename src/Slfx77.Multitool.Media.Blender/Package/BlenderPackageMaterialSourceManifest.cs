@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Blender.Package;
 
-/// <summary>The exact reader-declared material factors and ordered layers, stored by the script as <c>mt_material_source</c>.</summary>
+/// <summary>
+///     The exact reader-declared material factors and ordered layers, stored by the script as
+///     <c>mt_material_source</c>.
+/// </summary>
 /// <param name="BaseColor">The source RGBA factor without clamping or color-space conversion.</param>
 /// <param name="Unlit">The explicit source unlit declaration.</param>
 /// <param name="LightingModel">The <c>SceneLightingModel</c> member name declared by the reader.</param>
@@ -19,8 +23,21 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="OcclusionStrength">The exact occlusion strength, or null.</param>
 /// <param name="NormalGreen">The declared normal green convention, or null.</param>
 /// <param name="TransmissionFactor">The exact ordinary transmission weight, or null when undeclared.</param>
-public sealed record BlenderPackageMaterialSourceManifest(IReadOnlyList<float> BaseColor, bool Unlit, string LightingModel,
-    IReadOnlyList<BlenderPackageTextureLayerManifest> Layers, IReadOnlyList<float>? AmbientColor,
-    IReadOnlyList<float>? SpecularColor, float? Glossiness, IReadOnlyList<float>? EmissiveColor, float? EmissiveMultiplier,
-    float? IndexOfRefraction, float? MetallicFactor, float? RoughnessFactor, float? SpecularFactor, float? NormalScale,
-    float? OcclusionStrength, BlenderPackageNormalGreenManifest? NormalGreen, float? TransmissionFactor = null);
+public sealed record BlenderPackageMaterialSourceManifest(
+    IReadOnlyList<float> BaseColor,
+    bool Unlit,
+    string LightingModel,
+    IReadOnlyList<BlenderPackageTextureLayerManifest> Layers,
+    IReadOnlyList<float>? AmbientColor,
+    IReadOnlyList<float>? SpecularColor,
+    float? Glossiness,
+    IReadOnlyList<float>? EmissiveColor,
+    float? EmissiveMultiplier,
+    float? IndexOfRefraction,
+    float? MetallicFactor,
+    float? RoughnessFactor,
+    float? SpecularFactor,
+    float? NormalScale,
+    float? OcclusionStrength,
+    BlenderPackageNormalGreenManifest? NormalGreen,
+    float? TransmissionFactor = null);

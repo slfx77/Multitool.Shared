@@ -144,7 +144,8 @@ public static class Program
 
         if (!report.CompleteSourceInventory)
         {
-            Console.WriteLine("Source inventory is incomplete; this layering judgement is incomplete by the same amount.");
+            Console.WriteLine(
+                "Source inventory is incomplete; this layering judgement is incomplete by the same amount.");
             return 2;
         }
 

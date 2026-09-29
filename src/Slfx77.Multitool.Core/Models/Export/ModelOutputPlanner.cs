@@ -1,33 +1,36 @@
+using System.ComponentModel;
 using Slfx77.Multitool.Core.Models.Sources;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Plans all destinations, skips, content recognition and writer preflight before any model is converted.</summary>
-/// <remarks>Adapters enumerate metadata and retain original source owners. This planner runs on one worker,
-/// never invokes reader Read or writer Plan/Write, and creates no destination directories or files.</remarks>
+/// <remarks>
+///     Adapters enumerate metadata and retain original source owners. This planner runs on one worker,
+///     never invokes reader Read or writer Plan/Write, and creates no destination directories or files.
+/// </remarks>
 public sealed class ModelOutputPlanner
 {
     private const int MaximumIssues = 1024;
     private const int MaximumOrphanedStages = 65536;
     private readonly ModelSourceRegistry _readers;
-    private readonly ModelWriterRegistry _writers;
     private readonly TimeProvider _timeProvider;
-
-    /// <summary>The exact implementations whose environments are returned by preflight.</summary>
-    internal ModelWriterRegistry WriterRegistry => _writers;
 
     /// <summary>Composes the existing explicit reader/writer registries and an optional report clock.</summary>
     /// <param name="readers">Application reader registrations; no reader is discovered implicitly.</param>
     /// <param name="writers">Implemented writer registrations used for dependency preflight.</param>
     /// <param name="timeProvider">Report timestamp source, or the system UTC clock.</param>
-    public ModelOutputPlanner(ModelSourceRegistry readers, ModelWriterRegistry writers, TimeProvider? timeProvider = null)
+    public ModelOutputPlanner(ModelSourceRegistry readers, ModelWriterRegistry writers,
+        TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(readers);
         ArgumentNullException.ThrowIfNull(writers);
         _readers = readers;
-        _writers = writers;
+        WriterRegistry = writers;
         _timeProvider = timeProvider ?? TimeProvider.System;
     }
+
+    /// <summary>The exact implementations whose environments are returned by preflight.</summary>
+    internal ModelWriterRegistry WriterRegistry { get; }
 
     /// <summary>Plans one metadata snapshot off the calling thread, retaining source leases under caller ownership.</summary>
     /// <param name="request">The immutable metadata/output snapshot.</param>
@@ -64,25 +67,30 @@ public sealed class ModelOutputPlanner
                 AddIssue(errors, "report-path", error.Message);
             }
         }
+
         if (errors.Count == 0)
         {
             ObserveStages(items, errors, warnings, cancellationToken);
             if (errors.Count == 0) await ProbeAsync(items, errors, cancellationToken).ConfigureAwait(false);
         }
+
         if (errors.Count == 0)
         {
             try
             {
-                environment = await _writers.PreflightAsync(request.Options, cancellationToken).ConfigureAwait(false);
+                environment = await WriterRegistry.PreflightAsync(request.Options, cancellationToken)
+                    .ConfigureAwait(false);
                 if (environment.RequiresExecutable && environment.ExecutablePath is null)
                     AddIssue(errors, "writer-executable-missing",
-                        "The " + environment.Format + " writer requires an external executable that preflight could not locate.");
+                        "The " + environment.Format +
+                        " writer requires an external executable that preflight could not locate.");
             }
             catch (Exception error) when (IsPlanningFailure(error))
             {
                 AddIssue(errors, "writer-preflight", error.Message);
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new ModelOutputPlan(request, items, report, environment, errors, warnings);
     }
@@ -99,8 +107,10 @@ public sealed class ModelOutputPlanner
             var extension = Path.GetExtension(request.OutputPath);
             if (extension.Length == 0) asDirectory = true;
             else if (!StringComparer.OrdinalIgnoreCase.Equals(extension, "." + request.Options.Format))
-                AddIssue(errors, "output-extension", "The output filename extension does not match the selected model format.");
+                AddIssue(errors, "output-extension",
+                    "The output filename extension does not match the selected model format.");
         }
+
         long outputCharacters = 0;
         foreach (var input in request.Inputs.OrderBy(input => input.PhysicalInputPath, StringComparer.Ordinal)
                      .ThenBy(input => input.RelativePath, StringComparer.Ordinal)
@@ -112,13 +122,16 @@ public sealed class ModelOutputPlanner
                 ModelPathPolicy.IsWithin(request.OutputPath, inputRoot))
             {
                 if (ModelPathPolicy.Comparer.Equals(request.OutputPath, inputRoot))
-                    AddIssue(errors, "output-is-input-directory", "A recursive input cannot also be its excluded output directory.");
+                    AddIssue(errors, "output-is-input-directory",
+                        "A recursive input cannot also be its excluded output directory.");
                 else if (ModelPathPolicy.IsWithin(input.PhysicalInputPath, request.OutputPath)) continue;
             }
+
             try
             {
                 var relative = input.Origin == ModelInputOrigin.ContainerEntry
-                    ? Path.GetFileNameWithoutExtension(input.PhysicalInputPath) + "/" + input.RelativePath + "." + request.Options.Format
+                    ? Path.GetFileNameWithoutExtension(input.PhysicalInputPath) + "/" + input.RelativePath + "." +
+                      request.Options.Format
                     : Path.ChangeExtension(input.RelativePath, request.Options.Format);
                 var destination = asDirectory
                     ? ModelPathPolicy.NormalizeAbsolute(Path.Combine(request.OutputPath,
@@ -135,6 +148,7 @@ public sealed class ModelOutputPlanner
                 items.Add(new ModelOutputItem(input, null, null, ModelItemOutcome.Failed, Bound(error.Message)));
             }
         }
+
         var inputs = new HashSet<string>(items.Select(item => item.Input.PhysicalInputPath), ModelPathPolicy.Comparer);
         var destinations = new Dictionary<string, int>(ModelPathPolicy.Comparer);
         for (var index = 0; index < items.Count; index++)
@@ -149,7 +163,8 @@ public sealed class ModelOutputPlanner
             try
             {
                 if (Directory.Exists(destination))
-                    items[index] = WithOutcome(item, ModelItemOutcome.Failed, "The output filename is an existing directory.");
+                    items[index] = WithOutcome(item, ModelItemOutcome.Failed,
+                        "The output filename is an existing directory.");
                 else if (FindFileParent(destination) is { } parent)
                     items[index] = WithOutcome(item, ModelItemOutcome.Failed, "An output parent is a file: " + parent);
                 else if (File.Exists(destination) && !request.Options.Overwrite)
@@ -160,6 +175,7 @@ public sealed class ModelOutputPlanner
                 items[index] = WithOutcome(item, ModelItemOutcome.Failed, Bound(error.Message));
             }
         }
+
         ValidateDestinationParents(destinations, inputs, errors, cancellationToken);
         return items;
     }
@@ -179,18 +195,22 @@ public sealed class ModelOutputPlanner
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (ModelPathPolicy.HasSortedDescendant(destination, ordered))
-                AddIssue(errors, "output-parent-collision", "A planned output is also required as a directory: " + destination, index);
+                AddIssue(errors, "output-parent-collision",
+                    "A planned output is also required as a directory: " + destination, index);
         }
+
         foreach (var input in inputs)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (ModelPathPolicy.HasSortedDescendant(input, ordered))
-                AddIssue(errors, "output-parent-is-input", "A physical input is also required as an output directory: " + input);
+                AddIssue(errors, "output-parent-is-input",
+                    "A physical input is also required as an output directory: " + input);
         }
     }
 
     /// <summary>Reads one bounded prefix only for unskipped items, preserving unsupported and ambiguous recognition.</summary>
-    private async Task ProbeAsync(List<ModelOutputItem> items, List<ModelPlanIssue> errors, CancellationToken cancellationToken)
+    private async Task ProbeAsync(List<ModelOutputItem> items, List<ModelPlanIssue> errors,
+        CancellationToken cancellationToken)
     {
         for (var index = 0; index < items.Count; index++)
         {
@@ -199,7 +219,8 @@ public sealed class ModelOutputPlanner
             if (item.Outcome is not null) continue;
             try
             {
-                var candidate = await ModelSourceCandidate.CreateAsync(item.Input.Source, cancellationToken).ConfigureAwait(false);
+                var candidate = await ModelSourceCandidate.CreateAsync(item.Input.Source, cancellationToken)
+                    .ConfigureAwait(false);
                 var selection = _readers.Probe(candidate, cancellationToken);
                 var outcome = selection.Kind switch
                 {
@@ -239,7 +260,8 @@ public sealed class ModelOutputPlanner
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!Directory.Exists(group.Key)) continue;
-            var byName = group.ToDictionary(entry => Path.GetFileName(entry.Item.OutputPath!)!, ModelPathPolicy.Comparer);
+            var byName = group.ToDictionary(entry => Path.GetFileName(entry.Item.OutputPath!)!,
+                ModelPathPolicy.Comparer);
             var stages = new Dictionary<int, List<string>>();
             try
             {
@@ -247,16 +269,21 @@ public sealed class ModelOutputPlanner
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     var name = Path.GetFileName(path);
-                    if (!TryStageOutputName(name, out var outputName) || !byName.TryGetValue(outputName, out var entry)) continue;
+                    if (!TryStageOutputName(name, out var outputName) ||
+                        !byName.TryGetValue(outputName, out var entry)) continue;
                     if (++retained > MaximumOrphanedStages)
                     {
-                        AddIssue(errors, "staging-budget", "The model plan exceeds its orphaned-stage observation budget.");
+                        AddIssue(errors, "staging-budget",
+                            "The model plan exceeds its orphaned-stage observation budget.");
                         return;
                     }
+
                     if (!stages.TryGetValue(entry.Index, out var list)) stages.Add(entry.Index, list = []);
                     list.Add(ModelPathPolicy.NormalizeAbsolute(path));
-                    AddIssue(warnings, "orphaned-stage", "An exact model staging file was left beside its output: " + path, entry.Index);
+                    AddIssue(warnings, "orphaned-stage",
+                        "An exact model staging file was left beside its output: " + path, entry.Index);
                 }
+
                 foreach (var (index, paths) in stages)
                 {
                     paths.Sort(StringComparer.Ordinal);
@@ -279,7 +306,8 @@ public sealed class ModelOutputPlanner
     internal static bool TryStageOutputName(string name, out string outputName)
     {
         outputName = string.Empty;
-        if (!name.StartsWith('.') || !name.EndsWith(".tmp", StringComparison.Ordinal) || name.Length <= 38) return false;
+        if (!name.StartsWith('.') || !name.EndsWith(".tmp", StringComparison.Ordinal) || name.Length <= 38)
+            return false;
         var separator = name.Length - 37;
         if (name[separator] != '.' || !Guid.TryParseExact(name.AsSpan(separator + 1, 32), "N", out _)) return false;
         outputName = name[1..separator];
@@ -296,17 +324,26 @@ public sealed class ModelOutputPlanner
             if (Directory.Exists(current)) return null;
             current = Path.GetDirectoryName(current);
         }
+
         return null;
     }
 
     /// <summary>Copies an item's planning data with one terminal outcome.</summary>
-    private static ModelOutputItem WithOutcome(ModelOutputItem item, ModelItemOutcome outcome, string reason) =>
-        new(item.Input, item.OutputPath, item.Selection, outcome, reason, item.OrphanedStages);
+    private static ModelOutputItem WithOutcome(ModelOutputItem item, ModelItemOutcome outcome, string reason)
+    {
+        return new ModelOutputItem(item.Input, item.OutputPath, item.Selection, outcome, reason, item.OrphanedStages);
+    }
 
-    /// <summary>Identifies ordinary input, filesystem, registry and dependency failures; cancellation and fatal faults propagate.</summary>
-    private static bool IsPlanningFailure(Exception error) =>
-        error is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException
-            or System.ComponentModel.Win32Exception;
+    /// <summary>
+    ///     Identifies ordinary input, filesystem, registry and dependency failures; cancellation and fatal faults
+    ///     propagate.
+    /// </summary>
+    private static bool IsPlanningFailure(Exception error)
+    {
+        return error is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException
+            or NotSupportedException
+            or Win32Exception;
+    }
 
     /// <summary>Retains bounded diagnostics without allowing repeated bad inputs to allocate unlimited error text.</summary>
     private static void AddIssue(List<ModelPlanIssue> issues, string code, string message, int? itemIndex = null)
@@ -318,5 +355,8 @@ public sealed class ModelOutputPlanner
     }
 
     /// <summary>Retains a diagnostic prefix and an explicit truncation marker when a provider exceeds its text budget.</summary>
-    private static string Bound(string message) => message.Length <= 2048 ? message : message[..2048] + " [truncated]";
+    private static string Bound(string message)
+    {
+        return message.Length <= 2048 ? message : message[..2048] + " [truncated]";
+    }
 }

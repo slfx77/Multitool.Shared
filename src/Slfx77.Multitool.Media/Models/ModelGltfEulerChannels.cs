@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -23,7 +24,8 @@ internal static class ModelGltfEulerChannels
             token.ThrowIfCancellationRequested();
             var track = clip.EulerRotationTracks[index];
             var target = new SceneElementRef(SceneElementKind.Animation, clipIndex);
-            var feature = "animation/euler-rotation-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/rotation";
+            var feature = "animation/euler-rotation-tracks/" + index.ToString(CultureInfo.InvariantCulture) +
+                          "/rotation";
             ModelFidelityRow row;
             try
             {
@@ -32,20 +34,23 @@ internal static class ModelGltfEulerChannels
                 var count = !HasKeyedAxis(track) && clip.DurationSeconds is > 0 ? 2 : analysis.KeyCount;
                 budget.Reserve(count);
                 budget.ReserveMorphBytes(checked(80L * count));
-                row = new(target, feature, ModelFidelityOutcome.Approximated, "animation.euler-rotation-converted",
+                row = new ModelFidelityRow(target, feature, ModelFidelityOutcome.Approximated,
+                    "animation.euler-rotation-converted",
                     "Independent Euler XYZ axes compose as qZ*qY*qX and become bounded quaternion keys. " +
                     "Adaptive angular certification preserves winding instead of interpolating only the original endpoint orientations. " +
                     "Axis conversion, source arithmetic and output precision are included; source curves, order, clocks and policy remain metadata. " +
                     "The source-runtime envelope assumes MathF sine/cosine absolute error at most 2^-20; platform qualification remains separate. " +
                     "The conversion reserves 0.05 degrees within the combined 0.1-degree rotation and clock allowance.",
-                    new("Euler XYZ rotation", "degrees", 0.1, analysis.MaximumErrorDegrees));
+                    new ModelFidelityBounds("Euler XYZ rotation", "degrees", 0.1, analysis.MaximumErrorDegrees));
             }
-            catch (Exception exception) when (exception is NotSupportedException or ArithmeticException or InvalidDataException)
+            catch (Exception exception) when (exception is NotSupportedException or ArithmeticException
+                                                  or InvalidDataException)
             {
                 limitations.Add(exception.Message);
-                row = new(target, feature, ModelFidelityOutcome.Degraded,
+                row = new ModelFidelityRow(target, feature, ModelFidelityOutcome.Degraded,
                     "animation.euler-rotation-unrepresentable", exception.Message);
             }
+
             yield return row;
         }
     }
@@ -64,19 +69,25 @@ internal static class ModelGltfEulerChannels
             var output = ModelGltfEulerRotation.Emit(track, token);
             SceneTransformTrack lowered;
             if (!HasKeyedAxis(track) && clip.DurationSeconds is > 0)
-                lowered = new(track.NodeIndex, SceneTransformProperty.Rotation, [0, clip.DurationSeconds.Value],
+                lowered = new SceneTransformTrack(track.NodeIndex, SceneTransformProperty.Rotation,
+                    [0, clip.DurationSeconds.Value],
                     output.Values.Concat(output.Values), SceneInterpolation.Step);
             else
-                lowered = new(track.NodeIndex, SceneTransformProperty.Rotation, output.Times, output.Values, output.Interpolation);
-            yield return HasKeyedAxis(track) && window is { } timeline && (clip.Clock is not null || track.Clock is not null)
-                ? ModelGltfClockLowering.RetimeEuler(lowered, clip, track, timeline, token) : lowered;
+                lowered = new SceneTransformTrack(track.NodeIndex, SceneTransformProperty.Rotation, output.Times,
+                    output.Values, output.Interpolation);
+            yield return HasKeyedAxis(track) && window is { } timeline &&
+                         (clip.Clock is not null || track.Clock is not null)
+                ? ModelGltfClockLowering.RetimeEuler(lowered, clip, track, timeline, token)
+                : lowered;
         }
     }
 
     /// <summary>Distinguishes an authored keyed timeline from three constant axes whose controller cannot change the value.</summary>
     /// <param name="track">The validated three-axis source declaration.</param>
     /// <returns>True when at least one original axis owns keys or spline controls.</returns>
-    internal static bool HasKeyedAxis(SceneEulerRotationTrack track) =>
-        track.X.State == SceneAnimationChannelState.Keyed || track.Y.State == SceneAnimationChannelState.Keyed ||
-        track.Z.State == SceneAnimationChannelState.Keyed;
+    internal static bool HasKeyedAxis(SceneEulerRotationTrack track)
+    {
+        return track.X.State == SceneAnimationChannelState.Keyed || track.Y.State == SceneAnimationChannelState.Keyed ||
+               track.Z.State == SceneAnimationChannelState.Keyed;
+    }
 }

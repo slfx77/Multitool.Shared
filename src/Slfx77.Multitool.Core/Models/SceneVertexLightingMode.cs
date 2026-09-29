@@ -5,6 +5,7 @@ public enum SceneVertexLightingMode
 {
     /// <summary>Only the emissive contribution is active.</summary>
     Emissive,
+
     /// <summary>Emissive, ambient and diffuse contributions are active.</summary>
     EmissiveAmbientDiffuse
 }

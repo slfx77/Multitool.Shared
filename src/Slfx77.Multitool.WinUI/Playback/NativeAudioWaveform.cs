@@ -1,3 +1,4 @@
+using Windows.Media.Playback;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -6,34 +7,33 @@ using Microsoft.UI.Xaml.Input;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.WinUI.Localization;
-using Windows.Media.Playback;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Displays progressive channel envelopes and seeks through the same borrowed native playback session.</summary>
 /// <remarks>The stock transport remains the player. This control owns neither a decoder nor a clock.</remarks>
-[WinRT.GeneratedWinRTExposedType]
+[GeneratedWinRTExposedType]
 public sealed partial class NativeAudioWaveform : UserControl, IDisposable
 {
+    private readonly NativeWaveformDrawing _drawing;
+    private readonly TextBlock _hoverTime = new() { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Right };
+    private readonly Func<bool> _isActive;
+    private readonly Grid _plot = new() { Visibility = Visibility.Collapsed };
     private readonly Slider _position = new() { Minimum = 0, Maximum = 1000, StepFrequency = 1, IsEnabled = false };
     private readonly TextBlock _status = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap };
-    private readonly TextBlock _hoverTime = new() { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Right };
-    private readonly Grid _plot = new() { Visibility = Visibility.Collapsed };
-    private readonly NativeWaveformDrawing _drawing;
     private readonly PlaybackTimelinePresentation _timeline;
-    private readonly Func<bool> _isActive;
-    private MediaPlaybackSession? _session;
-    private MediaPlaybackSession? _dragSession;
-    private TimeSpan _dragDuration;
-    private AudioWaveformEnvelope? _envelope;
-    private LocalizationController? _localization;
-    private IStringCatalog _strings = SharedStrings.Create();
-    private string? _failure;
     private bool _available;
-    private bool _updating;
-    private bool _disposed;
     private double _displayDuration;
+    private bool _disposed;
+    private TimeSpan _dragDuration;
+    private MediaPlaybackSession? _dragSession;
+    private string? _failure;
+    private LocalizationController? _localization;
     private int _refreshQueued;
+    private MediaPlaybackSession? _session;
+    private IStringCatalog _strings = SharedStrings.Create();
+    private bool _updating;
 
     /// <summary>Builds native range input above the existing transport, with independent per-channel geometry.</summary>
     /// <param name="isActive">The owning preview's existing pane-activity state.</param>
@@ -59,7 +59,8 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
         AutomationProperties.SetAutomationId(_position, "Playback.Waveform.Position");
         AutomationProperties.SetAutomationId(_status, "Playback.Waveform.Status");
         AutomationProperties.SetAutomationId(_hoverTime, "Playback.Waveform.HoverTime");
-        _timeline = new PlaybackTimelinePresentation(_position, FormatPosition, CanSeek, "Playback.Waveform.PositionToolTip");
+        _timeline = new PlaybackTimelinePresentation(_position, FormatPosition, CanSeek,
+            "Playback.Waveform.PositionToolTip");
         _timeline.DragStarted += OnDragStarted;
         _timeline.DragCompleted += OnDragCompleted;
         _timeline.TrackLayoutChanged += OnTrackLayoutChanged;
@@ -71,7 +72,22 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     }
 
     /// <summary>The current immutable envelope, retained across language changes and ordinary navigation.</summary>
-    public AudioWaveformEnvelope? Envelope => _envelope;
+    public AudioWaveformEnvelope? Envelope { get; private set; }
+
+    /// <summary>Detaches all borrowed-session and UI observers without changing or disposing the player.</summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        SetSession(null);
+        _disposed = true;
+        SetLocalization(null);
+        _timeline.Dispose();
+        _drawing.Dispose();
+        _position.ValueChanged -= OnSeek;
+        _position.PointerMoved -= OnPointerMoved;
+        _position.PointerExited -= OnPointerExited;
+        Unloaded -= OnUnloaded;
+    }
 
     /// <summary>Moves all native state observation to a new player before the old player can be disposed.</summary>
     internal void SetSession(MediaPlaybackSession? session)
@@ -84,8 +100,9 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
             _session.PlaybackStateChanged -= OnSessionChanged;
             _session.SeekableRangesChanged -= OnSessionChanged;
         }
+
         _session = session;
-        _envelope = null;
+        Envelope = null;
         _plot.Visibility = Visibility.Collapsed;
         _failure = null;
         _available = false;
@@ -96,6 +113,7 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
             _session.PlaybackStateChanged += OnSessionChanged;
             _session.SeekableRangesChanged += OnSessionChanged;
         }
+
         _drawing.SetEnvelope(null, 0);
         Refresh();
         RefreshStatus();
@@ -111,7 +129,7 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     /// <summary>Publishes only after the owning session has checked source identity and cancellation.</summary>
     internal void SetEnvelope(AudioWaveformEnvelope envelope)
     {
-        _envelope = envelope;
+        Envelope = envelope;
         _plot.Visibility = envelope.BinCount > 0 ? Visibility.Visible : Visibility.Collapsed;
         _failure = null;
         _drawing.SetEnvelope(envelope, _session?.NaturalDuration.TotalSeconds ?? 0);
@@ -144,52 +162,49 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
         _hoverTime.Text = string.Empty;
     }
 
-    /// <summary>Detaches all borrowed-session and UI observers without changing or disposing the player.</summary>
-    public void Dispose()
-    {
-        if (_disposed) return;
-        SetSession(null);
-        _disposed = true;
-        SetLocalization(null);
-        _timeline.Dispose();
-        _drawing.Dispose();
-        _position.ValueChanged -= OnSeek;
-        _position.PointerMoved -= OnPointerMoved;
-        _position.PointerExited -= OnPointerExited;
-        Unloaded -= OnUnloaded;
-    }
-
     /// <summary>Coalesces native notifications to at most one dispatcher refresh and rejects replaced sessions.</summary>
     private void OnSessionChanged(MediaPlaybackSession sender, object args)
     {
         if (Interlocked.Exchange(ref _refreshQueued, 1) != 0) return;
         if (!DispatcherQueue.TryEnqueue(() =>
-        {
-            Interlocked.Exchange(ref _refreshQueued, 0);
-            if (!_disposed) Refresh();
-        })) Interlocked.Exchange(ref _refreshQueued, 0);
+            {
+                Interlocked.Exchange(ref _refreshQueued, 0);
+                if (!_disposed) Refresh();
+            })) Interlocked.Exchange(ref _refreshQueued, 0);
     }
 
-    /// <summary>Reads actual native position and seek capability without driving another clock or overwriting an active gesture.</summary>
+    /// <summary>
+    ///     Reads actual native position and seek capability without driving another clock or overwriting an active
+    ///     gesture.
+    /// </summary>
     private void Refresh()
     {
         if (_disposed) return;
         var duration = _session?.NaturalDuration ?? TimeSpan.Zero;
-        if (!CanSeek() || _timeline.IsDragging && (!ReferenceEquals(_dragSession, _session) || _dragDuration != duration))
+        if (!CanSeek() || (_timeline.IsDragging &&
+                           (!ReferenceEquals(_dragSession, _session) || _dragDuration != duration)))
             CancelGesture();
         _position.IsEnabled = _session is { CanSeek: true, NaturalDuration.Ticks: > 0 };
         if (_displayDuration != duration.TotalSeconds)
         {
             _displayDuration = duration.TotalSeconds;
-            _drawing.SetEnvelope(_envelope, _displayDuration);
+            _drawing.SetEnvelope(Envelope, _displayDuration);
             _timeline.RefreshFormat();
         }
+
         if (_timeline.IsDragging) return;
         var position = _session?.Position ?? TimeSpan.Zero;
         var fraction = duration > TimeSpan.Zero ? position.Ticks / (double)duration.Ticks : 0;
         _updating = true;
-        try { _position.Value = Math.Clamp(fraction, 0, 1) * 1000; }
-        finally { _updating = false; }
+        try
+        {
+            _position.Value = Math.Clamp(fraction, 0, 1) * 1000;
+        }
+        finally
+        {
+            _updating = false;
+        }
+
         _drawing.SetPosition(fraction);
     }
 
@@ -203,7 +218,10 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
         var fraction = Math.Clamp(args.NewValue / 1000, 0, 1);
         _hoverTime.Text = FormatPosition(args.NewValue);
         _drawing.SetPosition(fraction);
-        try { session.Position = TimeSpan.FromTicks((long)((decimal)fraction * duration.Ticks)); }
+        try
+        {
+            session.Position = TimeSpan.FromTicks((long)((decimal)fraction * duration.Ticks));
+        }
         catch (Exception error)
         {
             if (ReferenceEquals(session, _session)) SetFailure(error.Message);
@@ -241,24 +259,37 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     }
 
     /// <summary>Aligns source-frame columns and hover coordinates to the SDK's measured thumb-center travel.</summary>
-    private void OnTrackLayoutChanged(object? sender, EventArgs args) =>
+    private void OnTrackLayoutChanged(object? sender, EventArgs args)
+    {
         _drawing.View.Margin = new Thickness(_timeline.ThumbWidth / 2, 0, _timeline.ThumbWidth / 2, 0);
+    }
 
     /// <summary>Closes native transient feedback when the waveform leaves its visual owner.</summary>
-    private void OnUnloaded(object sender, RoutedEventArgs args) => CancelGesture();
+    private void OnUnloaded(object sender, RoutedEventArgs args)
+    {
+        CancelGesture();
+    }
 
     /// <summary>Allows seeks only through a current active native session with a positive usable duration.</summary>
-    private bool CanSeek() => !_disposed && _isActive() && _session is { CanSeek: true, NaturalDuration.Ticks: > 0 };
+    private bool CanSeek()
+    {
+        return !_disposed && _isActive() && _session is { CanSeek: true, NaturalDuration.Ticks: > 0 };
+    }
 
     /// <summary>Formats source ticks with the existing shared timeline formatter.</summary>
-    private string FormatPosition(double value) => _session?.NaturalDuration is { Ticks: > 0 } duration && double.IsFinite(value)
-        ? PlaybackTimelinePresentation.FormatTime(TimeSpan.FromTicks((long)((decimal)Math.Clamp(value / 1000, 0, 1) * duration.Ticks)))
-        : "--:--";
+    private string FormatPosition(double value)
+    {
+        return _session?.NaturalDuration is { Ticks: > 0 } duration && double.IsFinite(value)
+            ? PlaybackTimelinePresentation.FormatTime(
+                TimeSpan.FromTicks((long)((decimal)Math.Clamp(value / 1000, 0, 1) * duration.Ticks)))
+            : "--:--";
+    }
 
     /// <summary>Changes captions without recreating the waveform, timeline, player or decoded source.</summary>
     private void OnLanguageChanged(object? sender, EventArgs args)
     {
-        _strings = SharedStrings.Create(_localization?.Language.Culture, _localization?.Language.IsPseudoLocalized ?? false);
+        _strings = SharedStrings.Create(_localization?.Language.Culture,
+            _localization?.Language.IsPseudoLocalized ?? false);
         RefreshStatus();
     }
 
@@ -269,9 +300,9 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
         AutomationProperties.SetName(_position, _strings.GetString("Playback.Waveform.Seek"));
         _status.Text = _failure is not null ? _strings.Format("Playback.Waveform.Failed", _failure)
             : !_available ? _strings.GetString("Playback.Waveform.Unavailable")
-            : _envelope is null ? _strings.GetString("Playback.Waveform.Preparing")
-            : _envelope.IsFinal ? _strings.Format("Playback.Waveform.Complete", _envelope.Channels)
-            : _strings.Format("Playback.Waveform.Progress", _envelope.Channels);
+            : Envelope is null ? _strings.GetString("Playback.Waveform.Preparing")
+            : Envelope.IsFinal ? _strings.Format("Playback.Waveform.Complete", Envelope.Channels)
+            : _strings.Format("Playback.Waveform.Progress", Envelope.Channels);
         AutomationProperties.SetName(this, _status.Text);
     }
 }

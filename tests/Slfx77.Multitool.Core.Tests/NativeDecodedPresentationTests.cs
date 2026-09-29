@@ -16,11 +16,11 @@ public sealed class NativeDecodedPresentationTests
         var second = new DecodedVideoFormat(4, 2, 8, 2);
         var session = new NativeDecodedPresentationTestSession
         {
-            Description = new([
-                new("video:0", DecodedMediaKind.Video, "rgba", true, Video: first),
-                new("video:1", DecodedMediaKind.Video, "rgba", true, Video: second)
+            Description = new DecodedMediaDescription([
+                new DecodedMediaTrack("video:0", DecodedMediaKind.Video, "rgba", true, Video: first),
+                new DecodedMediaTrack("video:1", DecodedMediaKind.Video, "rgba", true, Video: second)
             ], TimeSpan.FromSeconds(-1), TimeSpan.FromSeconds(10), DecodedMediaSeekKind.Indexed),
-            Selection = new("video:0", null)
+            Selection = new DecodedMediaTrackSelection("video:0", null)
         };
         var presentation = new NativeDecodedPresentation(session, new VideoPresentationOptions(), first,
             (5, 8192), 3, CancellationToken.None)
@@ -28,7 +28,7 @@ public sealed class NativeDecodedPresentationTests
             Plan = new VideoPresentationPlan(7, true, 10, 10, 2048)
         };
 
-        session.Selection = new("video:1", null);
+        session.Selection = new DecodedMediaTrackSelection("video:1", null);
         presentation.UpdateSelectedVideoFormat();
 
         Assert.Same(session, presentation.Session);
@@ -37,7 +37,7 @@ public sealed class NativeDecodedPresentationTests
         Assert.Equal(3, presentation.Scale);
         Assert.Null(presentation.Plan);
         Assert.Equal(TimeSpan.FromSeconds(-1), presentation.Session.Description.TimelineOrigin);
-        session.Selection = new(null, null);
+        session.Selection = new DecodedMediaTrackSelection(null, null);
         presentation.UpdateSelectedVideoFormat();
         Assert.Null(presentation.Format);
         Assert.Equal(3, presentation.Scale);
@@ -52,11 +52,11 @@ public sealed class NativeDecodedPresentationTests
         var first = new DecodedVideoFormat(2, 2, 2, 2);
         var session = new NativeDecodedPresentationTestSession
         {
-            Description = new([
-                new("video:0", DecodedMediaKind.Video, "rgba", true, Video: first),
-                new("video:1", DecodedMediaKind.Video, "unknown", false)
+            Description = new DecodedMediaDescription([
+                new DecodedMediaTrack("video:0", DecodedMediaKind.Video, "rgba", true, Video: first),
+                new DecodedMediaTrack("video:1", DecodedMediaKind.Video, "unknown", false)
             ], TimeSpan.Zero, null, DecodedMediaSeekKind.Indexed),
-            Selection = new("video:1", null)
+            Selection = new DecodedMediaTrackSelection("video:1", null)
         };
         var presentation = new NativeDecodedPresentation(session, new VideoPresentationOptions(), first,
             (2, 1024), 1, CancellationToken.None);
@@ -147,7 +147,8 @@ public sealed class NativeDecodedPresentationTests
         Assert.False(disposal.IsCompleted);
         Assert.Equal(0, session.DisposeCalls);
         pending.SetResult();
-        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => disposal.WaitAsync(TestContext.Current.CancellationToken)));
+        Assert.Same(failure,
+            await Assert.ThrowsAsync<IOException>(() => disposal.WaitAsync(TestContext.Current.CancellationToken)));
         Assert.Equal(0, session.DisposeCalls);
         Assert.Same(disposal, presentation.DisposeAsync().AsTask());
     }
@@ -167,7 +168,9 @@ public sealed class NativeDecodedPresentationTests
         var disposal = presentation.DisposeAsync().AsTask();
         Assert.False(disposal.IsCompleted);
         pending.SetException(second);
-        var failure = await Assert.ThrowsAsync<AggregateException>(() => disposal.WaitAsync(TestContext.Current.CancellationToken));
+        var failure =
+            await Assert.ThrowsAsync<AggregateException>(() =>
+                disposal.WaitAsync(TestContext.Current.CancellationToken));
         Assert.Equal(new Exception[] { first, second }, failure.InnerExceptions);
         Assert.Equal(0, session.DisposeCalls);
     }
@@ -178,7 +181,7 @@ public sealed class NativeDecodedPresentationTests
     {
         var session = new NativeDecodedPresentationTestSession();
         var presentation = Create(session);
-        presentation.TrackRetirement(Task.FromCanceled(new CancellationToken(canceled: true)));
+        presentation.TrackRetirement(Task.FromCanceled(new CancellationToken(true)));
         Assert.Throws<InvalidOperationException>(presentation.RequireRetiredReaders);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => presentation.DisposeAsync().AsTask());
@@ -287,7 +290,8 @@ public sealed class NativeDecodedPresentationTests
         var disposal = presentation.DisposeAsync().AsTask();
         Assert.False(disposal.IsCompleted);
         released.SetResult();
-        await Assert.ThrowsAsync<InvalidOperationException>(() => disposal.WaitAsync(TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            disposal.WaitAsync(TestContext.Current.CancellationToken));
         Assert.Equal(0, session.DisposeCalls);
     }
 
@@ -307,14 +311,19 @@ public sealed class NativeDecodedPresentationTests
         presentation.TrackRetirement(() => inputRetirement);
         using var lifetime = new CancellationTokenSource();
         await using var preparation = new OwnedPreparation<NativeMediaRetirementTestResource>();
-        var prepared = new TaskCompletionSource<NativeMediaRetirementTestResource>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var operation = preparation.RunAsync(_ => prepared.Task, _ => Assert.Fail("Canceled input must not be adopted."), lifetime.Token);
+        var prepared =
+            new TaskCompletionSource<NativeMediaRetirementTestResource>(TaskCreationOptions
+                .RunContinuationsAsynchronously);
+        var operation = preparation.RunAsync(_ => prepared.Task,
+            _ => Assert.Fail("Canceled input must not be adopted."), lifetime.Token);
         lifetime.Cancel();
         prepared.SetResult(input);
-        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => operation.WaitAsync(TestContext.Current.CancellationToken)));
+        Assert.Same(failure,
+            await Assert.ThrowsAsync<IOException>(() => operation.WaitAsync(TestContext.Current.CancellationToken)));
 
         var disposal = presentation.DisposeAsync().AsTask();
-        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => disposal.WaitAsync(TestContext.Current.CancellationToken)));
+        Assert.Same(failure,
+            await Assert.ThrowsAsync<IOException>(() => disposal.WaitAsync(TestContext.Current.CancellationToken)));
         Assert.Equal(1, input.DisposeCalls);
         Assert.Equal(0, session.DisposeCalls);
     }
@@ -342,6 +351,8 @@ public sealed class NativeDecodedPresentationTests
     /// <summary>Constructs the actual shared owner with no video or source cancellation needed by retirement tests.</summary>
     /// <param name="session">The decoder whose ownership and cleanup calls are observed.</param>
     /// <returns>The production presentation owner.</returns>
-    private static NativeDecodedPresentation Create(IDecodedMediaSession session) =>
-        new(session, new VideoPresentationOptions(), null, CancellationToken.None);
+    private static NativeDecodedPresentation Create(IDecodedMediaSession session)
+    {
+        return new NativeDecodedPresentation(session, new VideoPresentationOptions(), null, CancellationToken.None);
+    }
 }

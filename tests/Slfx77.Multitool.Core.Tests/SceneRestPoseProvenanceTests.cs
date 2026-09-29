@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Assets;
@@ -8,7 +9,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Checks that assumed rest transforms remain distinguishable from authored data through composition and inspection.</summary>
+/// <summary>
+///     Checks that assumed rest transforms remain distinguishable from authored data through composition and
+///     inspection.
+/// </summary>
 public sealed class SceneRestPoseProvenanceTests
 {
     /// <summary>Repeated placements retain exact rest transforms and source occurrences even when all node labels collide.</summary>
@@ -28,8 +32,10 @@ public sealed class SceneRestPoseProvenanceTests
         var second = Node(components, authored);
         var source = Document([first, second]);
         var composed = ModelSceneComposer.Compose("placements",
-            [new ModelScenePlacement("left", source, Matrix4x4.Identity),
-                new ModelScenePlacement("right", source, Matrix4x4.CreateTranslation(20, 0, 0))],
+            [
+                new ModelScenePlacement("left", source, Matrix4x4.Identity),
+                new ModelScenePlacement("right", source, Matrix4x4.CreateTranslation(20, 0, 0))
+            ],
             SceneUnits.Unknown, cancellationToken: TestContext.Current.CancellationToken);
 
         foreach (var placement in composed.Placements)
@@ -44,6 +50,7 @@ public sealed class SceneRestPoseProvenanceTests
                 Assert.Same(original.RestPoseProvenance!.Source, copied.RestPoseProvenance!.Source);
             }
         }
+
         Assert.NotEqual(invented.Source!.AssetReference, authored.Source!.AssetReference);
         Assert.Same(occurrence, first.RestPoseProvenance!.Source!.AssetReference);
         Assert.True(first.RestPoseProvenance.IsInvented);
@@ -76,8 +83,10 @@ public sealed class SceneRestPoseProvenanceTests
     [Fact]
     public void UnknownRestEvidenceNeverBecomesAuthored()
     {
-        var model = Document([Node(true, null), Node(true, new SceneRestPoseProvenance()),
-            Node(true, new SceneRestPoseProvenance(SceneValueProvenance.Assumed, evidence: " external skeleton "))]);
+        var model = Document([
+            Node(true, null), Node(true, new SceneRestPoseProvenance()),
+            Node(true, new SceneRestPoseProvenance(SceneValueProvenance.Assumed, evidence: " external skeleton "))
+        ]);
         SceneValidation.ValidateStructure(model, TestContext.Current.CancellationToken);
         using var dump = ModelDumpJsonTestHelper.Dump(model);
         var nodes = dump.RootElement.GetProperty("document").GetProperty("nodes");
@@ -100,15 +109,21 @@ public sealed class SceneRestPoseProvenanceTests
     /// <param name="components">Whether to preserve explicit TRS.</param>
     /// <param name="provenance">Optional immutable rest evidence retained on the node.</param>
     /// <returns>An immutable node whose numeric transform is independent of the evidence.</returns>
-    private static SceneNode Node(bool components, SceneRestPoseProvenance? provenance) => components
-        ? new SceneNode("same", new SceneTrs(new Vector3(2, 3, 4), Quaternion.Identity, new Vector3(-2, 3, 1)))
-            { RestPoseProvenance = provenance }
-        : new SceneNode("same", new Matrix4x4(1, .25f, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0, 2, 3, 4, 1))
-            { RestPoseProvenance = provenance };
+    private static SceneNode Node(bool components, SceneRestPoseProvenance? provenance)
+    {
+        return components
+            ? new SceneNode("same", new SceneTrs(new Vector3(2, 3, 4), Quaternion.Identity, new Vector3(-2, 3, 1)))
+                { RestPoseProvenance = provenance }
+            : new SceneNode("same", new Matrix4x4(1, .25f, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0, 2, 3, 4, 1))
+                { RestPoseProvenance = provenance };
+    }
 
     /// <summary>Places each source node at a separate root without adding unrelated geometry or material requirements.</summary>
     /// <param name="nodes">The complete immutable node domain.</param>
     /// <returns>A structurally valid source suitable for composition and exact inspection.</returns>
-    private static ModelDocument Document(SceneNode[] nodes) => new("rest.fixture", "rest",
-        [new SceneDefinition("scene", Enumerable.Range(0, nodes.Length))], nodes, []);
+    private static ModelDocument Document(SceneNode[] nodes)
+    {
+        return new ModelDocument("rest.fixture", "rest",
+            [new SceneDefinition("scene", Enumerable.Range(0, nodes.Length))], nodes, []);
+    }
 }

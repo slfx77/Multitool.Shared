@@ -3,9 +3,11 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Presentation;
 
 /// <summary>Validated immutable movement policy in explicit document coordinates and units.</summary>
-/// <remarks>Defaults reproduce Bethesda's classic-unit movement policy. They are not a game-unit
-/// detector: callers must supply the correct scale or explicit dimensioned values. Every dimensioned
-/// value is scaled once at construction, so replacing options cannot compound wheel adjustments.</remarks>
+/// <remarks>
+///     Defaults reproduce Bethesda's classic-unit movement policy. They are not a game-unit
+///     detector: callers must supply the correct scale or explicit dimensioned values. Every dimensioned
+///     value is scaled once at construction, so replacing options cannot compound wheel adjustments.
+/// </remarks>
 public sealed class CameraMotionOptions
 {
     /// <summary>Normalizes world up and validates scaled motion, collision and numerical bounds.</summary>
@@ -53,15 +55,16 @@ public sealed class CameraMotionOptions
             throw new ArgumentOutOfRangeException(nameof(walkSpeed));
         BoostMultiplier = Positive(boostMultiplier, nameof(boostMultiplier));
         SlowMultiplier = Positive(slowMultiplier, nameof(slowMultiplier));
-        if (!float.IsFinite(scrollFactor) || scrollFactor <= 1) throw new ArgumentOutOfRangeException(nameof(scrollFactor));
+        if (!float.IsFinite(scrollFactor) || scrollFactor <= 1)
+            throw new ArgumentOutOfRangeException(nameof(scrollFactor));
         ScrollFactor = scrollFactor;
         EyeHeight = Scaled(eyeHeight, nameof(eyeHeight));
         JumpSpeed = Scaled(jumpSpeed, nameof(jumpSpeed));
         Gravity = Scaled(gravity, nameof(gravity));
-        CeilingHeadroom = Scaled(ceilingHeadroom, nameof(ceilingHeadroom), allowZero: true);
+        CeilingHeadroom = Scaled(ceilingHeadroom, nameof(ceilingHeadroom), true);
         StepSmoothingRate = Positive(stepSmoothingRate, nameof(stepSmoothingRate));
         FallThreshold = Scaled(fallThreshold, nameof(fallThreshold));
-        StepRiseThreshold = Scaled(stepRiseThreshold, nameof(stepRiseThreshold), allowZero: true);
+        StepRiseThreshold = Scaled(stepRiseThreshold, nameof(stepRiseThreshold), true);
         StepSettleTolerance = Scaled(stepSettleTolerance, nameof(stepSettleTolerance));
         MaximumFallDrop = Scaled(maximumFallDrop, nameof(maximumFallDrop));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumGroundlessFallSteps);
@@ -74,46 +77,67 @@ public sealed class CameraMotionOptions
 
     /// <summary>The normalized height axis.</summary>
     public Vector3 WorldUp { get; }
+
     /// <summary>The explicit unit conversion applied once to dimensioned values.</summary>
     public float UnitScale { get; }
+
     /// <summary>The initial world-unit flight speed per second.</summary>
     public float FlySpeed { get; }
+
     /// <summary>The initial world-unit walking speed per second.</summary>
     public float WalkSpeed { get; }
+
     /// <summary>The inclusive world-unit speed floor.</summary>
     public float MinimumSpeed { get; }
+
     /// <summary>The inclusive world-unit flight speed ceiling.</summary>
     public float MaximumFlySpeed { get; }
+
     /// <summary>The inclusive world-unit walking speed ceiling.</summary>
     public float MaximumWalkSpeed { get; }
+
     /// <summary>The faster movement multiplier.</summary>
     public float BoostMultiplier { get; }
+
     /// <summary>The slower movement multiplier.</summary>
     public float SlowMultiplier { get; }
+
     /// <summary>The multiplicative speed ratio per positive wheel notch.</summary>
     public float ScrollFactor { get; }
+
     /// <summary>Eye height above the sampled ground, in document units.</summary>
     public float EyeHeight { get; }
+
     /// <summary>Initial upward jump speed in document units per second.</summary>
     public float JumpSpeed { get; }
+
     /// <summary>Downward acceleration in document units per second squared.</summary>
     public float Gravity { get; }
+
     /// <summary>Eye clearance below a sampled ceiling.</summary>
     public float CeilingHeadroom { get; }
+
     /// <summary>Grounded height smoothing rate per second.</summary>
     public float StepSmoothingRate { get; }
+
     /// <summary>The downward gap that starts a gravity fall.</summary>
     public float FallThreshold { get; }
+
     /// <summary>The upward gap that starts a ceiling query.</summary>
     public float StepRiseThreshold { get; }
+
     /// <summary>The gap that settles exactly at a grounded target.</summary>
     public float StepSettleTolerance { get; }
+
     /// <summary>The maximum groundless drop below a previously confirmed floor.</summary>
     public float MaximumFallDrop { get; }
+
     /// <summary>The maximum consecutive groundless descending samples.</summary>
     public int MaximumGroundlessFallSteps { get; }
+
     /// <summary>The maximum integrated seconds per sample, bounding stalled-frame displacement.</summary>
     public float MaximumDeltaSeconds { get; }
+
     /// <summary>The angle retained between look elevation and either world-up pole.</summary>
     public float PitchPoleMargin { get; }
 
@@ -121,8 +145,12 @@ public sealed class CameraMotionOptions
     /// <param name="value">Unscaled policy value.</param>
     /// <param name="name">Public argument name for validation failures.</param>
     /// <returns>The unchanged validated value.</returns>
-    private static float Positive(float value, string name) => float.IsFinite(value) && value > 0
-        ? value : throw new ArgumentOutOfRangeException(name);
+    private static float Positive(float value, string name)
+    {
+        return float.IsFinite(value) && value > 0
+            ? value
+            : throw new ArgumentOutOfRangeException(name);
+    }
 
     /// <summary>Scales a dimensioned value once without permitting overflow or positive-value underflow.</summary>
     /// <param name="value">Value in caller-selected reference units.</param>

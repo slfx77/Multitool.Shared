@@ -7,21 +7,24 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 
 /// <summary>Creates writers bound to an isolated settings store and a deterministic, Blender-free search.</summary>
 /// <remarks>
-/// Uses the writer's internal <c>SearchOptions</c> init seam (visible through the project's InternalsVisibleTo):
-/// its <c>SearchPath</c>, <c>PathVariable</c> and <c>KnownInstallDirectories</c> replace the defaults, and the bag's
-/// <c>blender</c> key still becomes <c>ExplicitPath</c> on top of them.
+///     Uses the writer's internal <c>SearchOptions</c> init seam (visible through the project's InternalsVisibleTo):
+///     its <c>SearchPath</c>, <c>PathVariable</c> and <c>KnownInstallDirectories</c> replace the defaults, and the bag's
+///     <c>blender</c> key still becomes <c>ExplicitPath</c> on top of them.
 /// </remarks>
 internal static class BlendTestWriter
 {
     /// <summary>A search that consults neither PATH nor any known installation directory.</summary>
-    internal static readonly ExternalToolSearchOptions NoDiscovery = new() { SearchPath = false, KnownInstallDirectories = [] };
+    internal static readonly ExternalToolSearchOptions NoDiscovery = new()
+        { SearchPath = false, KnownInstallDirectories = [] };
 
     /// <summary>Creates a writer over the tree's isolated store.</summary>
     /// <param name="tree">The owning temporary tree.</param>
     /// <param name="search">Optional search defaults; discovery is disabled by default.</param>
     /// <returns>A writer that never reads the developer's shared store.</returns>
-    internal static ModelBlendWriter Create(BlendTestTree tree, ExternalToolSearchOptions? search = null) =>
-        new(tree.Settings) { SearchOptions = search ?? NoDiscovery };
+    internal static ModelBlendWriter Create(BlendTestTree tree, ExternalToolSearchOptions? search = null)
+    {
+        return new ModelBlendWriter(tree.Settings) { SearchOptions = search ?? NoDiscovery };
+    }
 
     /// <summary>Creates conversion options for the blend format.</summary>
     /// <param name="scale">The meters-relative output multiplier.</param>
@@ -30,8 +33,10 @@ internal static class BlendTestWriter
     /// <param name="bag">The writer option bag.</param>
     /// <returns>Immutable options selecting the blend writer.</returns>
     internal static ModelConvertOptions Options(double scale = 1, bool overwrite = false,
-        ModelLayerSelection? layers = null, IReadOnlyDictionary<string, string>? bag = null) =>
-        new("blend", scale, overwrite, layers, bag);
+        ModelLayerSelection? layers = null, IReadOnlyDictionary<string, string>? bag = null)
+    {
+        return new ModelConvertOptions("blend", scale, overwrite, layers, bag);
+    }
 
     /// <summary>Runs preflight with an empty bag and no discovery, which yields the null-executable environment.</summary>
     /// <param name="writer">The writer under test.</param>
@@ -50,7 +55,8 @@ internal static class BlendTestWriter
     /// <param name="document">The synthetic document.</param>
     /// <param name="options">Optional conversion options.</param>
     /// <returns>The writer's plan.</returns>
-    internal static async Task<ModelWritePlan> PlanAsync(BlendTestTree tree, ModelDocument document, ModelConvertOptions? options = null)
+    internal static async Task<ModelWritePlan> PlanAsync(BlendTestTree tree, ModelDocument document,
+        ModelConvertOptions? options = null)
     {
         var writer = Create(tree);
         var environment = await NullEnvironmentAsync(writer);

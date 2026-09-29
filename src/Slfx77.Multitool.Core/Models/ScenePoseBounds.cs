@@ -13,11 +13,15 @@ public static class ScenePoseBounds
     /// <exception cref="ArgumentNullException">The pose is null.</exception>
     /// <exception cref="InvalidOperationException">The workspace has no complete pose.</exception>
     /// <exception cref="OperationCanceledException">Measurement is canceled; no partial bounds are returned.</exception>
-    /// <remarks>Includes every selected scene instance, independent of camera, alpha and back-face culling.
-    /// Unreferenced vertices do not affect framing. Time is O(instances + indices), auxiliary space O(1).
-    /// The result owns no source buffers and remains valid after the next sample.</remarks>
-    public static Bounds3? Measure(ScenePoseWorkspace pose, CancellationToken cancellationToken = default) =>
-        Measure(pose, null, cancellationToken);
+    /// <remarks>
+    ///     Includes every selected scene instance, independent of camera, alpha and back-face culling.
+    ///     Unreferenced vertices do not affect framing. Time is O(instances + indices), auxiliary space O(1).
+    ///     The result owns no source buffers and remains valid after the next sample.
+    /// </remarks>
+    public static Bounds3? Measure(ScenePoseWorkspace pose, CancellationToken cancellationToken = default)
+    {
+        return Measure(pose, null, cancellationToken);
+    }
 
     /// <summary>Measures indexed world geometry admitted by an explicit presentation-only source-node policy.</summary>
     /// <param name="pose">Borrowed complete pose; serialize it with sampling and retirement.</param>
@@ -50,6 +54,7 @@ public static class ScenePoseBounds
                 found = true;
             }
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return found ? new Bounds3(minimum, maximum) : null;
     }

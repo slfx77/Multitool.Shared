@@ -1,25 +1,40 @@
+using Windows.Media.Playback;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
-using Windows.Media.Playback;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
 /// <summary>Uses the SDK transport template and omits casting from asset previews.</summary>
 /// <remarks>The template-part names are verified against Microsoft.WindowsAppSDK.WinUI 2.3.6.</remarks>
-[WinRT.GeneratedWinRTExposedType]
+[GeneratedWinRTExposedType]
 public sealed partial class PreviewMediaTransportControls : MediaTransportControls, IDisposable
 {
-    private FlyoutBase? _volumeFlyout;
-    private ButtonBase? _stopButton;
+    private readonly NativeMediaTimeline _timeline = new();
     private bool _disposed;
+    private ButtonBase? _stopButton;
+    private FlyoutBase? _volumeFlyout;
+
+    /// <summary>Keeps the SDK's default style, responsive layout, commands and accessibility peers.</summary>
+    public PreviewMediaTransportControls()
+    {
+        DefaultStyleKey = typeof(MediaTransportControls);
+    }
+
+    /// <summary>Retires shared timeline observers when its owning preview is permanently disposed.</summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        DetachStopButton();
+        NativeStopRequested = null;
+        _timeline.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
     /// <summary>Identifies an explicit activation of the stock Stop action after its normal SDK handler.</summary>
     internal event EventHandler? NativeStopRequested;
-    private readonly NativeMediaTimeline _timeline = new();
-
-    /// <summary>Keeps the SDK's default style, responsive layout, commands and accessibility peers.</summary>
-    public PreviewMediaTransportControls() => DefaultStyleKey = typeof(MediaTransportControls);
 
     /// <summary>Removes only the casting action after the SDK has initialized its current template.</summary>
     protected override void OnApplyTemplate()
@@ -42,6 +57,7 @@ public sealed partial class PreviewMediaTransportControls : MediaTransportContro
                 commandBar.PrimaryCommands.Remove(castButton);
             }
         }
+
         if (GetTemplateChild("ProgressSlider") is Slider slider
             && GetTemplateChild("MediaControlsCommandBar") is CommandBar commands)
         {
@@ -54,17 +70,6 @@ public sealed partial class PreviewMediaTransportControls : MediaTransportContro
     internal void SetTimelineSession(MediaPlaybackSession? session)
     {
         if (!_disposed) _timeline.SetSession(session);
-    }
-
-    /// <summary>Retires shared timeline observers when its owning preview is permanently disposed.</summary>
-    public void Dispose()
-    {
-        if (_disposed) return;
-        _disposed = true;
-        DetachStopButton();
-        NativeStopRequested = null;
-        _timeline.Dispose();
-        GC.SuppressFinalize(this);
     }
 
     /// <summary>Observes the exact stock button without replacing or handling its native action.</summary>

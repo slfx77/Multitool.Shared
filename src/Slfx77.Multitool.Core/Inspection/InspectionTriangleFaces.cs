@@ -6,8 +6,10 @@ public enum InspectionTriangleFaces
 {
     /// <summary>Admits either nondegenerate face orientation.</summary>
     Both,
+
     /// <summary>Admits a negative dot product between the ordered world normal and ray direction.</summary>
     Front,
+
     /// <summary>Admits a positive dot product between the ordered world normal and ray direction.</summary>
     Back
 }

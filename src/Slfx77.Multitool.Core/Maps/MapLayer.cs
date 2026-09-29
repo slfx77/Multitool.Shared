@@ -32,14 +32,19 @@ public sealed class MapLayer
 
     /// <summary>Gets the invariant layer identity.</summary>
     public string Id { get; }
+
     /// <summary>Gets the display label.</summary>
     public string Label { get; }
+
     /// <summary>Gets an optional shared catalog key for live localization; null preserves the source's display label.</summary>
     public string? LabelResourceKey { get; }
+
     /// <summary>Gets copied raster placements, drawn before this layer's vector primitives.</summary>
     public IReadOnlyList<MapRaster> Rasters { get; }
+
     /// <summary>Gets copied vector shapes in drawing order.</summary>
     public IReadOnlyList<MapShape> Shapes { get; }
+
     /// <summary>Gets the initial visibility; the active view owns subsequent visibility state.</summary>
     public bool Visible { get; }
 }

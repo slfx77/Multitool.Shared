@@ -28,10 +28,13 @@ public sealed class DecodedVideoSample : IAsyncDisposable
 
     /// <summary>Pixels borrowed until this sample is disposed.</summary>
     public DecodedImage Image { get; }
+
     /// <summary>The presentation timestamp.</summary>
     public TimeSpan Timestamp { get; }
+
     /// <summary>The actual presentation duration, including repeated displays.</summary>
     public TimeSpan Duration { get; }
+
     /// <summary>The producing session generation.</summary>
     public long Generation { get; }
 

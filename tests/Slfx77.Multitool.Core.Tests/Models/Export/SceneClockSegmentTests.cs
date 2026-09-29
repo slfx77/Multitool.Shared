@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
@@ -40,21 +41,27 @@ public sealed class SceneClockSegmentTests
         Assert.Equal(times, result.Times);
         Assert.Equal(segments, result.SegmentInterpolations);
         Assert.Equal(original, values);
-        var sampler = new SceneLoweredCurve(result.Times, result.Values, 1, result.Interpolation, false, result.SegmentInterpolations);
+        var sampler = new SceneLoweredCurve(result.Times, result.Values, 1, result.Interpolation, false,
+            result.SegmentInterpolations);
         foreach (var time in times)
         {
             var expected = new double[1];
             var actual = new double[1];
-            new SceneLoweredCurve(times, values, 1, SceneInterpolation.CubicSpline, false, segments).Value(time, false, expected);
+            new SceneLoweredCurve(times, values, 1, SceneInterpolation.CubicSpline, false, segments).Value(time, false,
+                expected);
             sampler.Value(time, false, actual);
             Assert.Equal(expected, actual);
         }
+
         // Neither the giant unused outgoing nor incoming bridge tangent enters native cubic handles.
         Assert.Equal(0, result.Values[1 * 3 + 2]);
         Assert.Equal(0, result.Values[2 * 3]);
     }
 
-    /// <summary>A slow inner clock turns an adjacent-source bridge into exact rounded-source holds rather than smooth interpolation.</summary>
+    /// <summary>
+    ///     A slow inner clock turns an adjacent-source bridge into exact rounded-source holds rather than smooth
+    ///     interpolation.
+    /// </summary>
     [Fact]
     public void SlowClockRetainsExactRoundedBridgeTransition()
     {
@@ -62,7 +69,8 @@ public sealed class SceneClockSegmentTests
         var clock = new SceneAnimationClock(MathF.BitIncrement(1) - 1, 1, 0, 2, SceneAnimationCycle.Clamp);
         var result = Retime(times, values, segments, null, clock, 1);
         var source = new SceneLoweredCurve(times, values, 1, SceneInterpolation.CubicSpline, false, segments);
-        var output = new SceneLoweredCurve(result.Times, result.Values, 1, result.Interpolation, false, result.SegmentInterpolations);
+        var output = new SceneLoweredCurve(result.Times, result.Values, 1, result.Interpolation, false,
+            result.SegmentInterpolations);
         float[] samples = [0, .25f, MathF.BitDecrement(.5f), .5f, MathF.BitIncrement(.5f), .75f, 1];
         foreach (var time in samples)
         {
@@ -72,7 +80,9 @@ public sealed class SceneClockSegmentTests
             output.Value(time, false, actual);
             Assert.Equal(expected[0], actual[0]);
         }
-        Assert.True(result.Times.Length < 16, "A two-value source clock must not enumerate millions of upstream Float32 instants.");
+
+        Assert.True(result.Times.Length < 16,
+            "A two-value source clock must not enumerate millions of upstream Float32 instants.");
         Assert.Equal(1, clock.Map(.5f));
         Assert.Equal(MathF.BitIncrement(1), clock.Map(MathF.BitIncrement(.5f)));
     }
@@ -89,17 +99,20 @@ public sealed class SceneClockSegmentTests
         var clock = new SceneAnimationClock(-1, 2, 0, 2, cycle);
         var result = Retime(times, values, segments, clock, null, 2);
         var source = new SceneLoweredCurve(times, values, 1, SceneInterpolation.CubicSpline, false, segments);
-        var output = new SceneLoweredCurve(result.Times, result.Values, 1, result.Interpolation, false, result.SegmentInterpolations);
+        var output = new SceneLoweredCurve(result.Times, result.Values, 1, result.Interpolation, false,
+            result.SegmentInterpolations);
         float[] centers = [0, .25f, .5f, .75f, 1, 1.5f, 2];
         foreach (var center in centers)
-            foreach (var time in new[] { Math.Max(0, MathF.BitDecrement(center)), center, Math.Min(2, MathF.BitIncrement(center)) })
-            {
-                var expected = new double[1];
-                var actual = new double[1];
-                source.Value(clock.Map(time), false, expected);
-                output.Value(time, false, actual);
-                Assert.InRange(actual[0], expected[0] - .00001, expected[0] + .00001);
-            }
+        foreach (var time in new[]
+                     { Math.Max(0, MathF.BitDecrement(center)), center, Math.Min(2, MathF.BitIncrement(center)) })
+        {
+            var expected = new double[1];
+            var actual = new double[1];
+            source.Value(clock.Map(time), false, expected);
+            output.Value(time, false, actual);
+            Assert.InRange(actual[0], expected[0] - .00001, expected[0] + .00001);
+        }
+
         Assert.NotNull(result.SegmentInterpolations);
         for (var index = 0; index + 1 < result.Times.Length; index++)
             if (MathF.BitIncrement(result.Times[index]).Equals(result.Times[index + 1]))
@@ -110,7 +123,7 @@ public sealed class SceneClockSegmentTests
     [Fact]
     public void CollectorKeepsPoliciesAlignedThroughMergesAndCollisions()
     {
-        var keys = new SceneClockKeyList(1, true, trackSegmentInterpolations: true);
+        var keys = new SceneClockKeyList(1, true, true);
         keys.Push(0, [0], null, [1], false);
         keys.Push(1, [1], [1], [99], false);
         keys.Push(1, [1], null, [1e300], true, SceneInterpolation.Linear);
@@ -124,7 +137,10 @@ public sealed class SceneClockSegmentTests
         Assert.Equal(0, output.Values[2 * 3]);
     }
 
-    /// <summary>The ordinary retiming entry retains its uniform payload, while invalid mixed STEP declarations refuse explicitly.</summary>
+    /// <summary>
+    ///     The ordinary retiming entry retains its uniform payload, while invalid mixed STEP declarations refuse
+    ///     explicitly.
+    /// </summary>
     [Fact]
     public void UniformApiRemainsCompatibleAndMixedStepRefuses()
     {
@@ -154,21 +170,33 @@ public sealed class SceneClockSegmentTests
         var inner = new SceneAnimationClock(-1, .5f, -1, 1.5f, SceneAnimationCycle.Clamp);
         var token = TestContext.Current.CancellationToken;
         var reached = SceneClockSampling.ReachedRange(outer, inner, 2, 128, token);
-        float[] times = [reached.Minimum, MathF.BitDecrement(-.25f), -.25f,
-            MathF.BitDecrement(.75f), .75f, MathF.BitDecrement(reached.Maximum), reached.Maximum];
+        float[] times =
+        [
+            reached.Minimum, MathF.BitDecrement(-.25f), -.25f,
+            MathF.BitDecrement(.75f), .75f, MathF.BitDecrement(reached.Maximum), reached.Maximum
+        ];
         var cubic = interpolation == SceneInterpolation.CubicSpline;
         var values = new float[times.Length * (cubic ? 3 : 1)];
         for (var key = 0; key < times.Length; key++)
         {
             values[key * (cubic ? 3 : 1) + (cubic ? 1 : 0)] = times[key];
-            if (cubic) { values[key * 3] = 1; values[key * 3 + 2] = 1; }
+            if (cubic)
+            {
+                values[key * 3] = 1;
+                values[key * 3 + 2] = 1;
+            }
         }
+
         var source = new SceneLoweredCurve(times, values, 1, interpolation, false);
         var result = SceneClockConversion.RetimeSegments(times, values, 1, interpolation, null, false, false, false,
             outer, inner, (2, false, true), Precision(), token);
-        var output = new SceneLoweredCurve(result.Times, result.Values, 1, result.Interpolation, false, result.SegmentInterpolations);
-        float[] samples = [MathF.BitDecrement(1.5f), 1.5f, MathF.BitIncrement(1.5f),
-            MathF.BitDecrement(1.75f), 1.75f, MathF.BitIncrement(1.75f), 2];
+        var output = new SceneLoweredCurve(result.Times, result.Values, 1, result.Interpolation, false,
+            result.SegmentInterpolations);
+        float[] samples =
+        [
+            MathF.BitDecrement(1.5f), 1.5f, MathF.BitIncrement(1.5f),
+            MathF.BitDecrement(1.75f), 1.75f, MathF.BitIncrement(1.75f), 2
+        ];
         foreach (var time in samples)
         {
             var expected = new double[1];
@@ -177,22 +205,32 @@ public sealed class SceneClockSegmentTests
             output.Value(time, false, actual);
             Assert.InRange(actual[0], expected[0] - 1e-6, expected[0] + 1e-6);
         }
+
         Assert.InRange(result.ErrorUlp, 0, SceneClockConversion.MaximumKeyTimeErrorUlp);
         Assert.Contains(MathF.BitIncrement(1.5f), result.Times);
     }
 
     /// <summary>Constructs an adjacent-source discontinuity with intentionally unusable tangents in the LINEAR interval.</summary>
-    private static (float[] Times, float[] Values, SceneInterpolation[] Segments) Source() =>
-        ([0, 1, MathF.BitIncrement(1), 2], [0, 0, 1, 1, 1, 1e30f, -1e30f, 10, 1, 1, 11, 0],
+    private static (float[] Times, float[] Values, SceneInterpolation[] Segments) Source()
+    {
+        return ([0, 1, MathF.BitIncrement(1), 2], [0, 0, 1, 1, 1, 1e30f, -1e30f, 10, 1, 1, 11, 0],
             [SceneInterpolation.CubicSpline, SceneInterpolation.Linear, SceneInterpolation.CubicSpline]);
+    }
 
     /// <summary>Uses a small absolute component allowance independently of output key placement.</summary>
-    private static SceneClockPrecision Precision() => new(1e-6, "component", "component", 1, false, false);
+    private static SceneClockPrecision Precision()
+    {
+        return new SceneClockPrecision(1e-6, "component", "component", 1, false, false);
+    }
 
     /// <summary>Invokes the common segmented retimer with one scalar, preserving all returned interval policies.</summary>
     private static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
-        SceneInterpolation[]? SegmentInterpolations) Retime(float[] times, float[] values, SceneInterpolation[]? segments,
-        SceneAnimationClock? clip, SceneAnimationClock? track, double duration) =>
-        SceneClockConversion.RetimeSegments(times, values, 1, SceneInterpolation.CubicSpline, segments,
-            false, false, false, clip, track, (duration, false, true), Precision(), TestContext.Current.CancellationToken);
+        SceneInterpolation[]? SegmentInterpolations) Retime(float[] times, float[] values,
+            SceneInterpolation[]? segments,
+            SceneAnimationClock? clip, SceneAnimationClock? track, double duration)
+    {
+        return SceneClockConversion.RetimeSegments(times, values, 1, SceneInterpolation.CubicSpline, segments,
+            false, false, false, clip, track, (duration, false, true), Precision(),
+            TestContext.Current.CancellationToken);
+    }
 }

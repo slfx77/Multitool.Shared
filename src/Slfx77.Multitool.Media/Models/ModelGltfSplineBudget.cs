@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Caps aggregate source-curve expansion across all clips before any derived key arrays are allocated.</summary>
@@ -6,6 +7,7 @@ internal sealed class ModelGltfSplineBudget
 {
     /// <summary>At most two million derived keys across a document, independently of each curve's own cap.</summary>
     internal const int MaximumKeys = 2_097_152;
+
     private int _keys;
     private long _numericBytes;
 
@@ -15,7 +17,8 @@ internal sealed class ModelGltfSplineBudget
     internal void ReserveMorphBytes(long count)
     {
         if (count < 0 || count > ModelGltfMorphTargetChannels.MaximumWorkingBytes - _numericBytes)
-            throw new NotSupportedException("The document's packed numeric curves exceed the 128 MiB working-payload budget.");
+            throw new NotSupportedException(
+                "The document's packed numeric curves exceed the 128 MiB working-payload budget.");
         _numericBytes += count;
     }
 
@@ -25,7 +28,8 @@ internal sealed class ModelGltfSplineBudget
     internal void Reserve(int count)
     {
         if (count < 0 || count > MaximumKeys - _keys)
-            throw new NotSupportedException("The document's derived animation curves exceed the aggregate output-key budget.");
+            throw new NotSupportedException(
+                "The document's derived animation curves exceed the aggregate output-key budget.");
         _keys += count;
     }
 }

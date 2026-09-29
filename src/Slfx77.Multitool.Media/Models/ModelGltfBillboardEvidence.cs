@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Text.Json.Nodes;
 using Slfx77.Multitool.Core.Models;
 
@@ -16,6 +17,12 @@ internal sealed class ModelGltfBillboardEvidence
         _indices = indices;
         _values = values;
     }
+
+    /// <summary>Whether the billboard carrier requires the explicit version-two evidence-reference schema.</summary>
+    internal bool HasReferences => _values.Count != 0;
+
+    /// <summary>Reserves the evidence table once, retaining worst-case JSON escaping and fixed schema overhead.</summary>
+    internal long TableReservation => HasReferences ? 128 + _values.Sum(value => 4 + 6L * value.Length) : 0;
 
     /// <summary>Counts exact text occurrences within the existing carrier budget before allocating output JSON.</summary>
     /// <param name="source">The original typed billboard declarations, in source-node order.</param>
@@ -38,6 +45,7 @@ internal sealed class ModelGltfBillboardEvidence
             Count(billboard.ScheduleEvidence, counts, order, ref reservation);
             Count(billboard.SourceScale?.Evidence, counts, order, ref reservation);
         }
+
         var indices = new Dictionary<string, int>(StringComparer.Ordinal);
         var values = new List<string>();
         foreach (var value in order)
@@ -46,24 +54,21 @@ internal sealed class ModelGltfBillboardEvidence
             var count = counts[value];
             // At most 6144 evidence entries: a reference needs at most four digits and three extra name bytes.
             // Charge the entire table/schema overhead to each candidate, conservatively, using unescaped text size.
-            if (count <= 1 || (long)(count - 1) * (value.Length + 2L) <= (long)count * 7 + 49) continue;
+            if (count <= 1 || (count - 1) * (value.Length + 2L) <= (long)count * 7 + 49) continue;
             indices.Add(value, values.Count);
             values.Add(value);
         }
-        return new(indices, values.AsReadOnly());
+
+        return new ModelGltfBillboardEvidence(indices, values.AsReadOnly());
     }
-
-    /// <summary>Whether the billboard carrier requires the explicit version-two evidence-reference schema.</summary>
-    internal bool HasReferences => _values.Count != 0;
-
-    /// <summary>Reserves the evidence table once, retaining worst-case JSON escaping and fixed schema overhead.</summary>
-    internal long TableReservation => HasReferences ? 128 + _values.Sum(value => 4 + 6L * value.Length) : 0;
 
     /// <summary>Reserves an inline string or a bounded table reference at one original field occurrence.</summary>
     /// <param name="value">Exact source text, or null when no evidence is declared.</param>
     /// <returns>A conservative UTF-8 JSON byte allowance for this occurrence.</returns>
-    internal long OccurrenceReservation(string? value) =>
-        value is not null && _indices.ContainsKey(value) ? 16 : 4 + 6L * (value?.Length ?? 0);
+    internal long OccurrenceReservation(string? value)
+    {
+        return value is not null && _indices.ContainsKey(value) ? 16 : 4 + 6L * (value?.Length ?? 0);
+    }
 
     /// <summary>Writes either the original inline field or an unambiguous table-index field, never both.</summary>
     /// <param name="target">The source declaration's fresh JSON object.</param>
@@ -77,7 +82,8 @@ internal sealed class ModelGltfBillboardEvidence
     }
 
     /// <summary>Creates the ordered version-two table while leaving the source-owned strings unchanged.</summary>
-    /// <param name="token">Cancels before each entry.</param><returns>A fresh JSON array with exact evidence strings.</returns>
+    /// <param name="token">Cancels before each entry.</param>
+    /// <returns>A fresh JSON array with exact evidence strings.</returns>
     internal JsonArray ToJson(CancellationToken token)
     {
         var result = new JsonArray();
@@ -86,21 +92,29 @@ internal sealed class ModelGltfBillboardEvidence
             token.ThrowIfCancellationRequested();
             result.Add(JsonValue.Create(value));
         }
+
         return result;
     }
 
     /// <summary>Charges a new exact string once and retains its first occurrence, without allocating an escaped copy.</summary>
-    /// <param name="value">The original evidence string.</param><param name="counts">Exact ordinal occurrence counts.</param>
+    /// <param name="value">The original evidence string.</param>
+    /// <param name="counts">Exact ordinal occurrence counts.</param>
     /// <param name="order">First-encounter order, independent of dictionary enumeration.</param>
     /// <param name="reservation">The accumulated worst-case unique-text reservation.</param>
     /// <exception cref="NotSupportedException">Unique text cannot fit even with complete deduplication.</exception>
     private static void Count(string? value, Dictionary<string, int> counts, List<string> order, ref long reservation)
     {
         if (value is null) return;
-        if (counts.TryGetValue(value, out var count)) { counts[value] = checked(count + 1); return; }
+        if (counts.TryGetValue(value, out var count))
+        {
+            counts[value] = checked(count + 1);
+            return;
+        }
+
         reservation = checked(reservation + 4 + 6L * value.Length);
         if (reservation > ModelGltfCarriers.MaximumMetadataBytes)
-            throw new NotSupportedException("The unique billboard evidence exceeds the conservative four MiB carrier budget.");
+            throw new NotSupportedException(
+                "The unique billboard evidence exceeds the conservative four MiB carrier budget.");
         counts.Add(value, 1);
         order.Add(value);
     }

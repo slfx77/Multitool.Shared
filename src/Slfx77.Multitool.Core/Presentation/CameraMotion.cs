@@ -3,22 +3,27 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Presentation;
 
 /// <summary>Portable BMT-derived flight and walk integration over the existing immutable camera state.</summary>
-/// <remarks>No keys, clocks, source ownership or current pose are retained here. Each call has fixed
-/// internal work and at most three ground/ceiling queries plus one horizontal query; external query
-/// work must itself observe cancellation. A thrown query, invalid result or cancellation publishes
-/// neither a new camera nor new physics state. See NOTICE.md for retained source terms.</remarks>
+/// <remarks>
+///     No keys, clocks, source ownership or current pose are retained here. Each call has fixed
+///     internal work and at most three ground/ceiling queries plus one horizontal query; external query
+///     work must itself observe cancellation. A thrown query, invalid result or cancellation publishes
+///     neither a new camera nor new physics state. See NOTICE.md for retained source terms.
+/// </remarks>
 public static class CameraMotion
 {
     /// <summary>Reports only modes supported by the supplied collision capabilities.</summary>
     /// <param name="mode">Requested navigation mode.</param>
     /// <param name="collision">Optional borrowed provider for the current source and pose.</param>
     /// <returns>True for orbit/flight or walking with actual ground support; false for unknown modes.</returns>
-    public static bool CanUseMode(CameraMotionMode mode, ICameraCollisionProvider? collision = null) => mode switch
+    public static bool CanUseMode(CameraMotionMode mode, ICameraCollisionProvider? collision = null)
     {
-        CameraMotionMode.Orbit or CameraMotionMode.Fly => true,
-        CameraMotionMode.Walk => collision?.CanSampleGround == true,
-        _ => false
-    };
+        return mode switch
+        {
+            CameraMotionMode.Orbit or CameraMotionMode.Fly => true,
+            CameraMotionMode.Walk => collision?.CanSampleGround == true,
+            _ => false
+        };
+    }
 
     /// <summary>Creates clean motion state without changing or retaining the caller's camera.</summary>
     /// <param name="options">Validated movement policy in the current source's units.</param>
@@ -40,19 +45,23 @@ public static class CameraMotion
     /// <param name="mode">Requested mode.</param>
     /// <param name="collision">Current provider required for walking.</param>
     /// <returns>The same state for an unchanged mode, otherwise clean physics with retained speeds.</returns>
-    /// <remarks>Call Advance with zero elapsed time to seat a newly entered walk camera immediately.
-    /// Create fresh motion state after a source/coordinate replacement or teleport; do not reuse old recovery anchors.</remarks>
+    /// <remarks>
+    ///     Call Advance with zero elapsed time to seat a newly entered walk camera immediately.
+    ///     Create fresh motion state after a source/coordinate replacement or teleport; do not reuse old recovery anchors.
+    /// </remarks>
     /// <exception cref="NotSupportedException">The requested mode lacks its required capability.</exception>
     public static CameraMotionState ChangeMode(CameraMotionState motion, CameraMotionMode mode,
         ICameraCollisionProvider? collision = null)
     {
         ArgumentNullException.ThrowIfNull(motion);
         RequireMode(mode, collision);
-        return motion.Mode == mode ? motion : new CameraMotionState(motion.Options, mode)
-        {
-            FlySpeed = motion.FlySpeed,
-            WalkSpeed = motion.WalkSpeed
-        };
+        return motion.Mode == mode
+            ? motion
+            : new CameraMotionState(motion.Options, mode)
+            {
+                FlySpeed = motion.FlySpeed,
+                WalkSpeed = motion.WalkSpeed
+            };
     }
 
     /// <summary>Applies one look/movement sample and, when supported, bounded walk physics.</summary>
@@ -63,10 +72,12 @@ public static class CameraMotion
     /// <param name="collision">Borrowed current collision provider; never disposed by this helper.</param>
     /// <param name="cancellationToken">Cancellation checked before and after every external query and before publication.</param>
     /// <returns>A complete new camera/physics pair; orbit returns the original pair unchanged.</returns>
-    /// <remarks>Fly and walk preserve the lens and translate the pivot with the eye. Looking rotates
-    /// the pivot around the eye at its existing distance. Pitch clamps before either pole; an exact
-    /// named-view pole uses the existing right basis to recover a heading on the first look. Zero time
-    /// still permits look, wheel adjustment and initial walk seating, but never launches/integrates a jump.</remarks>
+    /// <remarks>
+    ///     Fly and walk preserve the lens and translate the pivot with the eye. Looking rotates
+    ///     the pivot around the eye at its existing distance. Pitch clamps before either pole; an exact
+    ///     named-view pole uses the existing right basis to recover a heading on the first look. Zero time
+    ///     still permits look, wheel adjustment and initial walk seating, but never launches/integrates a jump.
+    /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">Elapsed time is negative or non-finite.</exception>
     /// <exception cref="NotSupportedException">Walk ground support is absent.</exception>
     /// <exception cref="InvalidDataException">A collision provider returns invalid heights or displacement.</exception>
@@ -96,6 +107,7 @@ public static class CameraMotion
             cancellationToken.ThrowIfCancellationRequested();
             displacement = ValidateHorizontal(allowed, displacement, options.WorldUp);
         }
+
         var eye = Translate(origin, displacement);
         if (motion.Mode == CameraMotionMode.Walk)
             (eye, motion) = Walk(eye, motion, input.Jump, elapsed, collision!, cancellationToken);
@@ -105,6 +117,7 @@ public static class CameraMotion
                 (double)eye.Z - origin.Z);
             camera = new CameraNavigationState(eye, pivot, camera.Pose.Up, camera.Lens, camera.Limits);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         return new CameraMotionResult(camera, motion);
     }
@@ -114,7 +127,8 @@ public static class CameraMotion
     /// <param name="collision">Borrowed provider whose ground capability admits walking.</param>
     private static void RequireMode(CameraMotionMode mode, ICameraCollisionProvider? collision)
     {
-        if (!CanUseMode(mode, collision)) throw new NotSupportedException("The camera mode requires an available ground collision provider.");
+        if (!CanUseMode(mode, collision))
+            throw new NotSupportedException("The camera mode requires an available ground collision provider.");
     }
 
     /// <summary>Adjusts only the active mode's speed in a bounded logarithmic domain.</summary>
@@ -139,7 +153,8 @@ public static class CameraMotion
     /// <param name="look">Yaw right and pitch up in radians.</param>
     /// <param name="options">Normalized world-up and explicit pole margin.</param>
     /// <returns>A target-facing camera retaining eye, distance, lens and limits.</returns>
-    private static CameraNavigationState ApplyLook(CameraNavigationState camera, Vector2 look, CameraMotionOptions options)
+    private static CameraNavigationState ApplyLook(CameraNavigationState camera, Vector2 look,
+        CameraMotionOptions options)
     {
         if (look == Vector2.Zero) return camera;
         var up = options.WorldUp;
@@ -163,7 +178,8 @@ public static class CameraMotion
     /// <param name="input">Movement axes and independent modifiers.</param>
     /// <param name="elapsed">Already bounded elapsed time.</param>
     /// <returns>A finite world-space displacement, or zero without movement.</returns>
-    private static Vector3 Movement(CameraNavigationState camera, CameraMotionState motion, CameraMotionInput input, float elapsed)
+    private static Vector3 Movement(CameraNavigationState camera, CameraMotionState motion, CameraMotionInput input,
+        float elapsed)
     {
         if (elapsed == 0 || input.Movement == Vector3.Zero) return Vector3.Zero;
         var options = motion.Options;
@@ -171,9 +187,12 @@ public static class CameraMotion
         var forward = walking ? GroundForward(camera, options.WorldUp) : camera.Pose.Forward;
         var right = walking ? CameraMath.UnitCross(forward, options.WorldUp, nameof(camera)) : camera.Pose.Right;
         var vertical = walking ? 0 : input.Movement.Y;
-        var x = (double)right.X * input.Movement.X + (double)forward.X * input.Movement.Z + (double)options.WorldUp.X * vertical;
-        var y = (double)right.Y * input.Movement.X + (double)forward.Y * input.Movement.Z + (double)options.WorldUp.Y * vertical;
-        var z = (double)right.Z * input.Movement.X + (double)forward.Z * input.Movement.Z + (double)options.WorldUp.Z * vertical;
+        var x = (double)right.X * input.Movement.X + (double)forward.X * input.Movement.Z +
+                (double)options.WorldUp.X * vertical;
+        var y = (double)right.Y * input.Movement.X + (double)forward.Y * input.Movement.Z +
+                (double)options.WorldUp.Y * vertical;
+        var z = (double)right.Z * input.Movement.X + (double)forward.Z * input.Movement.Z +
+                (double)options.WorldUp.Z * vertical;
         if (x == 0 && y == 0 && z == 0) return Vector3.Zero;
         var direction = CameraMath.Unit(x, y, z, nameof(input));
         var distance = (double)(walking ? motion.WalkSpeed : motion.FlySpeed) * elapsed;
@@ -223,36 +242,40 @@ public static class CameraMotion
         bool jumpHeld, float elapsed, ICameraCollisionProvider collision, CancellationToken cancellationToken)
     {
         var options = motion.Options;
-        var ground = Height(collision, eye, options.WorldUp, ceiling: false, cancellationToken);
+        var ground = Height(collision, eye, options.WorldUp, false, cancellationToken);
         if (!jumpHeld) motion = motion with { JumpBlockedUntilRelease = false };
         if (!motion.HeightSettled && ground is { } initialGround)
         {
             eye = AtHeight(eye, options.WorldUp, (double)initialGround + options.EyeHeight);
             motion = Land(motion, eye);
         }
+
         if (!motion.IsAirborne && jumpHeld && elapsed > 0 && !motion.JumpBlockedUntilRelease)
         {
             var anchor = ground is { } currentGround
                 ? AtHeight(eye, options.WorldUp, (double)currentGround + options.EyeHeight)
                 : motion.LastGroundedPosition;
-            if (anchor is not null) motion = motion with
-            {
-                IsAirborne = true, VerticalVelocity = options.JumpSpeed, JumpAnchor = anchor
-            };
+            if (anchor is not null)
+                motion = motion with
+                {
+                    IsAirborne = true, VerticalVelocity = options.JumpSpeed, JumpAnchor = anchor
+                };
         }
+
         if (!motion.IsAirborne) return Grounded(eye, motion, ground, elapsed, collision, cancellationToken);
         if (elapsed == 0) return (eye, motion);
         var velocity = CameraMath.Scalar(motion.VerticalVelocity - (double)options.Gravity * elapsed);
         var nextHeight = CameraMath.Dot(eye, options.WorldUp) + velocity * (double)elapsed;
         if (velocity > 0 && collision.CanSampleCeiling)
         {
-            var ceiling = Height(collision, eye, options.WorldUp, ceiling: true, cancellationToken);
+            var ceiling = Height(collision, eye, options.WorldUp, true, cancellationToken);
             if (ceiling is { } upper && nextHeight > upper - (double)options.CeilingHeadroom)
             {
                 nextHeight = upper - (double)options.CeilingHeadroom;
                 velocity = 0;
             }
         }
+
         motion = motion with { VerticalVelocity = velocity };
         if (velocity <= 0)
         {
@@ -262,7 +285,7 @@ public static class CameraMotion
                     return (jumpAnchor, Land(motion, jumpAnchor) with { JumpBlockedUntilRelease = true });
                 var steps = checked(motion.GroundlessFallSteps + 1);
                 var excessiveDrop = motion.LastGroundedPosition is { } floor &&
-                    nextHeight < CameraMath.Dot(floor, options.WorldUp) - options.MaximumFallDrop;
+                                    nextHeight < CameraMath.Dot(floor, options.WorldUp) - options.MaximumFallDrop;
                 if (steps >= options.MaximumGroundlessFallSteps || excessiveDrop)
                 {
                     if (motion.LastGroundedPosition is { } safe) return (safe, Land(motion, safe));
@@ -272,6 +295,7 @@ public static class CameraMotion
                         GroundlessFallSteps = 0, HeightSettled = true
                     });
                 }
+
                 motion = motion with { GroundlessFallSteps = steps };
             }
             else
@@ -286,6 +310,7 @@ public static class CameraMotion
             }
         }
         else motion = motion with { GroundlessFallSteps = 0 };
+
         return (AtHeight(eye, options.WorldUp, nextHeight), motion);
     }
 
@@ -308,9 +333,10 @@ public static class CameraMotion
             return (eye, motion with { IsAirborne = true, VerticalVelocity = 0, JumpAnchor = null });
         if (target > height + options.StepRiseThreshold && collision.CanSampleCeiling)
         {
-            var ceiling = Height(collision, eye, options.WorldUp, ceiling: true, cancellationToken);
+            var ceiling = Height(collision, eye, options.WorldUp, true, cancellationToken);
             if (ceiling is { } upper) target = Math.Min(target, upper - (double)options.CeilingHeadroom);
         }
+
         var next = height + (target - height) * (1 - Math.Exp(-options.StepSmoothingRate * elapsed));
         if (Math.Abs(target - next) < options.StepSettleTolerance) next = target;
         return (AtHeight(eye, options.WorldUp, next), motion with
@@ -323,11 +349,14 @@ public static class CameraMotion
     /// <param name="motion">Previous immutable physics.</param>
     /// <param name="eye">Exact confirmed safe eye position.</param>
     /// <returns>Grounded physics retaining speed and any held-jump recovery latch.</returns>
-    private static CameraMotionState Land(CameraMotionState motion, Vector3 eye) => motion with
+    private static CameraMotionState Land(CameraMotionState motion, Vector3 eye)
     {
-        IsAirborne = false, VerticalVelocity = 0, HeightSettled = true,
-        LastGroundedPosition = eye, JumpAnchor = null, GroundlessFallSteps = 0
-    };
+        return motion with
+        {
+            IsAirborne = false, VerticalVelocity = 0, HeightSettled = true,
+            LastGroundedPosition = eye, JumpAnchor = null, GroundlessFallSteps = 0
+        };
+    }
 
     /// <summary>Executes one cancellable finite collision height query.</summary>
     /// <param name="collision">Borrowed provider with the requested capability.</param>
@@ -340,7 +369,8 @@ public static class CameraMotion
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var value = ceiling ? collision.SampleCeiling(eye, up, cancellationToken)
+        var value = ceiling
+            ? collision.SampleCeiling(eye, up, cancellationToken)
             : collision.SampleGround(eye, up, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         if (value is { } height && !float.IsFinite(height))
@@ -363,8 +393,10 @@ public static class CameraMotion
     /// <param name="origin">Source point.</param>
     /// <param name="displacement">World-space displacement.</param>
     /// <returns>The finite rounded point.</returns>
-    private static Vector3 Translate(Vector3 origin, Vector3 displacement) =>
-        Translate(origin, displacement.X, displacement.Y, displacement.Z);
+    private static Vector3 Translate(Vector3 origin, Vector3 displacement)
+    {
+        return Translate(origin, displacement.X, displacement.Y, displacement.Z);
+    }
 
     /// <summary>Adds double-precision world displacement and rejects unrepresentable coordinates.</summary>
     /// <param name="origin">Source point.</param>
@@ -372,6 +404,9 @@ public static class CameraMotion
     /// <param name="y">Second displacement component.</param>
     /// <param name="z">Third displacement component.</param>
     /// <returns>The finite rounded point.</returns>
-    private static Vector3 Translate(Vector3 origin, double x, double y, double z) =>
-        new(CameraMath.Scalar(origin.X + x), CameraMath.Scalar(origin.Y + y), CameraMath.Scalar(origin.Z + z));
+    private static Vector3 Translate(Vector3 origin, double x, double y, double z)
+    {
+        return new Vector3(CameraMath.Scalar(origin.X + x), CameraMath.Scalar(origin.Y + y),
+            CameraMath.Scalar(origin.Z + z));
+    }
 }

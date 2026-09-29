@@ -16,7 +16,18 @@ namespace Slfx77.Multitool.Core.Media;
 /// <param name="Video">Decoded video geometry for a supported video track.</param>
 /// <param name="Audio">Decoded PCM format for a supported audio track.</param>
 /// <remarks>An absent soundtrack has no audio track entry. An unsupported soundtrack retains its entry.</remarks>
-public sealed record DecodedMediaTrack(string Id, DecodedMediaKind Kind, string Codec, bool IsSupported,
-    string? UnsupportedReason = null, int? NativeIndex = null, string? NativeId = null,
-    string? Label = null, string? Language = null, string? Revision = null, string? Platform = null,
-    IReadOnlyList<string>? VerifiedCoverage = null, DecodedVideoFormat? Video = null, DecodedAudioFormat? Audio = null);
+public sealed record DecodedMediaTrack(
+    string Id,
+    DecodedMediaKind Kind,
+    string Codec,
+    bool IsSupported,
+    string? UnsupportedReason = null,
+    int? NativeIndex = null,
+    string? NativeId = null,
+    string? Label = null,
+    string? Language = null,
+    string? Revision = null,
+    string? Platform = null,
+    IReadOnlyList<string>? VerifiedCoverage = null,
+    DecodedVideoFormat? Video = null,
+    DecodedAudioFormat? Audio = null);

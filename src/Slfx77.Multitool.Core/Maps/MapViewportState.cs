@@ -6,6 +6,7 @@ public sealed class MapViewportState
 {
     /// <summary>Smallest admitted number of device-independent pixels per map unit.</summary>
     public const double MinScale = .000001;
+
     /// <summary>Largest admitted number of device-independent pixels per map unit.</summary>
     public const double MaxScale = 1_000_000;
 
@@ -25,10 +26,13 @@ public sealed class MapViewportState
 
     /// <summary>Gets the document point at the viewport center.</summary>
     public MapPoint Center { get; }
+
     /// <summary>Gets device-independent pixels per map unit.</summary>
     public double Scale { get; }
+
     /// <summary>Gets the viewport width in device-independent pixels.</summary>
     public double ViewportWidth { get; }
+
     /// <summary>Gets the viewport height in device-independent pixels.</summary>
     public double ViewportHeight { get; }
 
@@ -42,7 +46,8 @@ public sealed class MapViewportState
     {
         MapValidation.Rectangle(bounds, nameof(bounds));
         RequireSize(width, height);
-        if (!double.IsFinite(margin) || margin <= 0 || margin > 1) throw new ArgumentOutOfRangeException(nameof(margin));
+        if (!double.IsFinite(margin) || margin <= 0 || margin > 1)
+            throw new ArgumentOutOfRangeException(nameof(margin));
         var scale = Math.Clamp(Math.Min(width / bounds.Width, height / bounds.Height) * margin, MinScale, MaxScale);
         return new MapViewportState(bounds.Center, scale, width, height);
     }
@@ -87,10 +92,16 @@ public sealed class MapViewportState
     }
 
     /// <summary>Changes viewport dimensions while retaining the exact center and scale.</summary>
-    public MapViewportState Resize(double width, double height) => new(Center, Scale, width, height);
+    public MapViewportState Resize(double width, double height)
+    {
+        return new MapViewportState(Center, Scale, width, height);
+    }
 
     /// <summary>Fits new bounds into the current viewport with the standard ten-percent margin.</summary>
-    public MapViewportState Frame(MapRectangle bounds) => Fit(bounds, ViewportWidth, ViewportHeight);
+    public MapViewportState Frame(MapRectangle bounds)
+    {
+        return Fit(bounds, ViewportWidth, ViewportHeight);
+    }
 
     /// <summary>Rejects zero, negative, or non-finite viewport dimensions.</summary>
     private static void RequireSize(double width, double height)

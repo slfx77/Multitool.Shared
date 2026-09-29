@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Documents;
@@ -9,9 +10,11 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 internal static class DocumentTextArgumentJsonWriter
 {
     /// <summary>Preserves CLR scalar distinctions, floating bits, decimal scale and temporal provenance.</summary>
-    /// <remarks>Integer values are invariant decimal strings, avoiding accidental double conversion by consumers.
-    /// Floating values carry round-trip display strings plus IEEE bit patterns; decimal retains all four words.
-    /// Enum type metadata is descriptive only and is never used to discover or invoke a serializer.</remarks>
+    /// <remarks>
+    ///     Integer values are invariant decimal strings, avoiding accidental double conversion by consumers.
+    ///     Floating values carry round-trip display strings plus IEEE bit patterns; decimal retains all four words.
+    ///     Enum type metadata is descriptive only and is never used to discover or invoke a serializer.
+    /// </remarks>
     internal static void Write(Utf8JsonWriter writer, object? value, ModelDumpJsonSession session)
     {
         session.Check(writer);
@@ -19,25 +22,39 @@ internal static class DocumentTextArgumentJsonWriter
         switch (value)
         {
             case null:
-                writer.WriteString("type", "null"); writer.WriteNull("value"); break;
+                writer.WriteString("type", "null");
+                writer.WriteNull("value");
+                break;
             case string text:
                 WriteText(writer, session, "string", text); break;
             case char character:
-                writer.WriteString("type", "char"); writer.WriteNumber("value", character); break;
+                writer.WriteString("type", "char");
+                writer.WriteNumber("value", character);
+                break;
             case bool boolean:
-                writer.WriteString("type", "bool"); writer.WriteBoolean("value", boolean); break;
+                writer.WriteString("type", "bool");
+                writer.WriteBoolean("value", boolean);
+                break;
             case byte number: WriteText(writer, session, "byte", number.ToString(CultureInfo.InvariantCulture)); break;
-            case sbyte number: WriteText(writer, session, "sbyte", number.ToString(CultureInfo.InvariantCulture)); break;
-            case short number: WriteText(writer, session, "int16", number.ToString(CultureInfo.InvariantCulture)); break;
-            case ushort number: WriteText(writer, session, "uint16", number.ToString(CultureInfo.InvariantCulture)); break;
+            case sbyte number:
+                WriteText(writer, session, "sbyte", number.ToString(CultureInfo.InvariantCulture)); break;
+            case short number:
+                WriteText(writer, session, "int16", number.ToString(CultureInfo.InvariantCulture)); break;
+            case ushort number:
+                WriteText(writer, session, "uint16", number.ToString(CultureInfo.InvariantCulture)); break;
             case int number: WriteText(writer, session, "int32", number.ToString(CultureInfo.InvariantCulture)); break;
-            case uint number: WriteText(writer, session, "uint32", number.ToString(CultureInfo.InvariantCulture)); break;
+            case uint number:
+                WriteText(writer, session, "uint32", number.ToString(CultureInfo.InvariantCulture)); break;
             case long number: WriteText(writer, session, "int64", number.ToString(CultureInfo.InvariantCulture)); break;
-            case ulong number: WriteText(writer, session, "uint64", number.ToString(CultureInfo.InvariantCulture)); break;
-            case Int128 number: WriteText(writer, session, "int128", number.ToString(CultureInfo.InvariantCulture)); break;
-            case UInt128 number: WriteText(writer, session, "uint128", number.ToString(CultureInfo.InvariantCulture)); break;
+            case ulong number:
+                WriteText(writer, session, "uint64", number.ToString(CultureInfo.InvariantCulture)); break;
+            case Int128 number:
+                WriteText(writer, session, "int128", number.ToString(CultureInfo.InvariantCulture)); break;
+            case UInt128 number:
+                WriteText(writer, session, "uint128", number.ToString(CultureInfo.InvariantCulture)); break;
             case nint number: WriteText(writer, session, "nint", number.ToString(CultureInfo.InvariantCulture)); break;
-            case nuint number: WriteText(writer, session, "nuint", number.ToString(CultureInfo.InvariantCulture)); break;
+            case nuint number:
+                WriteText(writer, session, "nuint", number.ToString(CultureInfo.InvariantCulture)); break;
             case Half number:
                 WriteFloating(writer, session, "half", number.ToString("R", CultureInfo.InvariantCulture),
                     BitConverter.HalfToUInt16Bits(number).ToString("x4", CultureInfo.InvariantCulture)); break;
@@ -53,14 +70,17 @@ internal static class DocumentTextArgumentJsonWriter
                 WriteText(writer, session, "dateTime", time.ToString("O", CultureInfo.InvariantCulture));
                 writer.WriteString("ticks", time.Ticks.ToString(CultureInfo.InvariantCulture));
                 writer.WriteString("kind", time.Kind.ToString());
-                writer.WriteString("binary", time.ToBinary().ToString(CultureInfo.InvariantCulture)); break;
+                writer.WriteString("binary", time.ToBinary().ToString(CultureInfo.InvariantCulture));
+                break;
             case DateTimeOffset time:
                 WriteText(writer, session, "dateTimeOffset", time.ToString("O", CultureInfo.InvariantCulture));
                 writer.WriteString("ticks", time.Ticks.ToString(CultureInfo.InvariantCulture));
-                writer.WriteString("offsetTicks", time.Offset.Ticks.ToString(CultureInfo.InvariantCulture)); break;
+                writer.WriteString("offsetTicks", time.Offset.Ticks.ToString(CultureInfo.InvariantCulture));
+                break;
             case DateOnly date:
                 WriteText(writer, session, "dateOnly", date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-                writer.WriteNumber("dayNumber", date.DayNumber); break;
+                writer.WriteNumber("dayNumber", date.DayNumber);
+                break;
             case TimeOnly time:
                 WriteText(writer, session, "timeOnly", time.Ticks.ToString(CultureInfo.InvariantCulture)); break;
             case TimeSpan time:
@@ -70,12 +90,18 @@ internal static class DocumentTextArgumentJsonWriter
             case Enum enumeration:
                 WriteText(writer, session, "enum", enumeration.ToString("D"));
                 session.WriteStringProperty(writer, "enumType", enumeration.GetType().AssemblyQualifiedName);
-                session.WriteStringProperty(writer, "underlyingType", enumeration.GetType().GetEnumUnderlyingType().FullName); break;
+                session.WriteStringProperty(writer, "underlyingType",
+                    enumeration.GetType().GetEnumUnderlyingType().FullName);
+                break;
             case DocumentText text:
-                writer.WriteString("type", "documentText"); session.WriteProperty(writer, "value", text); break;
+                writer.WriteString("type", "documentText");
+                session.WriteProperty(writer, "value", text);
+                break;
             default:
-                throw new NotSupportedException($"No exact model dump contract exists for diagnostic argument {value.GetType().FullName}.");
+                throw new NotSupportedException(
+                    $"No exact model dump contract exists for diagnostic argument {value.GetType().FullName}.");
         }
+
         writer.WriteEndObject();
         session.Check(writer);
     }
@@ -88,7 +114,8 @@ internal static class DocumentTextArgumentJsonWriter
     }
 
     /// <summary>Retains IEEE payloads and signed zero even when display text cannot distinguish them.</summary>
-    private static void WriteFloating(Utf8JsonWriter writer, ModelDumpJsonSession session, string type, string value, string bits)
+    private static void WriteFloating(Utf8JsonWriter writer, ModelDumpJsonSession session, string type, string value,
+        string bits)
     {
         WriteText(writer, session, type, value);
         writer.WriteString("bits", bits);

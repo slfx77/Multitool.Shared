@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -56,14 +57,20 @@ public sealed class ModelGlbPlanResolutionTests
         var otherWriter = new ModelGlbWriter();
         var options = new ModelConvertOptions();
         var environment = await writer.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
-        var sameWriterReplacement = await writer.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
-        var otherEnvironment = await otherWriter.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
+        var sameWriterReplacement =
+            await writer.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
+        var otherEnvironment =
+            await otherWriter.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
         var plan = writer.Plan(Fixture(), environment, options, TestContext.Current.CancellationToken);
 
-        Assert.Throws<ArgumentNullException>(() => ModelGlbWriter.ResolvePlan(null!, environment, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentNullException>(() => ModelGlbWriter.ResolvePlan(plan, null!, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => ModelGlbWriter.ResolvePlan(plan, sameWriterReplacement, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => ModelGlbWriter.ResolvePlan(plan, otherEnvironment, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentNullException>(() =>
+            ModelGlbWriter.ResolvePlan(null!, environment, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentNullException>(() =>
+            ModelGlbWriter.ResolvePlan(plan, null!, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            ModelGlbWriter.ResolvePlan(plan, sameWriterReplacement, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            ModelGlbWriter.ResolvePlan(plan, otherEnvironment, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() => new ModelWriterRegistry([otherWriter])
             .ResolveFidelity(plan, TestContext.Current.CancellationToken));
         Assert.True(plan.Fidelity.PendingCount > 0);
@@ -80,9 +87,11 @@ public sealed class ModelGlbPlanResolutionTests
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         await canceled.CancelAsync();
 
-        Assert.Throws<OperationCanceledException>(() => new ModelWriterRegistry([writer]).ResolveFidelity(plan, canceled.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            new ModelWriterRegistry([writer]).ResolveFidelity(plan, canceled.Token));
         Assert.True(plan.Fidelity.PendingCount > 0);
-        Assert.Equal(0, ModelGlbWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken).PendingCount);
+        Assert.Equal(0,
+            ModelGlbWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken).PendingCount);
     }
 
     /// <summary>Source retention and decoded preparation both obey the issuing writer's image budget.</summary>
@@ -99,7 +108,8 @@ public sealed class ModelGlbPlanResolutionTests
         var environment = await writer.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
         var plan = writer.Plan(source, environment, options, TestContext.Current.CancellationToken);
 
-        Assert.Throws<InvalidDataException>(() => ModelGlbWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            ModelGlbWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken));
         Assert.True(plan.Fidelity.PendingCount > 0);
         Assert.Equal(originalBytes, source.Images[0].Source!.Original!.Content.ToArray());
     }
@@ -109,9 +119,10 @@ public sealed class ModelGlbPlanResolutionTests
     public async Task ResolveRejectsAnUnsupportedPlan()
     {
         var minimum = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.One, SceneBlendOperation.Min);
-        var material = new SceneMaterial("minimum", Vector4.One, new(0, 0))
+        var material = new SceneMaterial("minimum", Vector4.One, new SceneTextureBinding(0, 0))
         {
-            RenderState = new(new(minimum, minimum), new(SceneCompareFunction.Always, 0, enabled: false))
+            RenderState = new SceneRenderState(new SceneBlendState(minimum, minimum),
+                new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false))
         };
         var writer = new ModelGlbWriter();
         var options = new ModelConvertOptions();
@@ -119,7 +130,8 @@ public sealed class ModelGlbPlanResolutionTests
         var plan = writer.Plan(Fixture(material), environment, options, TestContext.Current.CancellationToken);
         Assert.Contains(plan.Fidelity.Rows, row => row.ReasonCode == "material.alpha-lowering-unavailable");
 
-        Assert.Throws<NotSupportedException>(() => ModelGlbWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            ModelGlbWriter.ResolvePlan(plan, environment, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Creates a static triangle sampling a complete one-pixel uncompressed TGA, requiring real PNG preparation.</summary>
@@ -136,9 +148,12 @@ public sealed class ModelGlbPlanResolutionTests
         ];
         return new ModelDocument("fixture", "no-write resolution", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
-            [new SceneMesh("mesh", [new ScenePrimitive("triangle", vertices, [0, 1, 2], materialIndex: 0)])],
-            [material ?? new SceneMaterial("sampled", Vector4.One, new(0, 0))],
-            [new SceneImage("pixel", new SceneImageSource("TGA", new SceneTextureDescriptor(1, 1), new SceneImagePayload("TGA", tga)))],
+            [new SceneMesh("mesh", [new ScenePrimitive("triangle", vertices, [0, 1, 2], 0)])],
+            [material ?? new SceneMaterial("sampled", Vector4.One, new SceneTextureBinding(0, 0))],
+            [
+                new SceneImage("pixel",
+                    new SceneImageSource("TGA", new SceneTextureDescriptor(1, 1), new SceneImagePayload("TGA", tga)))
+            ],
             [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)],
             units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using System.Text.Json;
 using Slfx77.Multitool.Core.Models;
@@ -31,7 +32,8 @@ public sealed class BlendBSplineAnimationTests
         var original = spline.ControlPoints.ToArray();
         var compact = spline.QuantizedControlPoints.ToArray();
         using var tree = new BlendTestTree();
-        using var package = await BlendTestPackage.WriteAsync(tree, Document([new("spline", [], transformTracks: [track, scale])]));
+        using var package = await BlendTestPackage.WriteAsync(tree,
+            Document([new SceneAnimation("spline", [], transformTracks: [track, scale])]));
         Assert.Equal(4, package.Root.GetProperty("packageVersion").GetInt32());
         var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
         Assert.Equal(spline.StopSeconds, clip.GetProperty("durationSeconds").GetSingle());
@@ -39,7 +41,8 @@ public sealed class BlendBSplineAnimationTests
         Assert.Equal(["Translation", "Scale"], channels.Select(channel => channel.GetProperty("property").GetString()));
         foreach (var channel in channels)
         {
-            Assert.Equal(degree switch { 0 => "Step", 1 => "Linear", _ => "CubicSpline" }, channel.GetProperty("interpolation").GetString());
+            Assert.Equal(degree switch { 0 => "Step", 1 => "Linear", _ => "CubicSpline" },
+                channel.GetProperty("interpolation").GetString());
             var times = Read(package, channel, "times");
             var values = Read(package, channel, "values");
             Assert.Equal(.25f, times[0]);
@@ -51,26 +54,34 @@ public sealed class BlendBSplineAnimationTests
                 spline.Sample(time, expected, TestContext.Current.CancellationToken);
                 AssertNear(expected, Sample(channel, times, values, time), .00001);
             }
-            foreach (var time in times.SelectMany(value => new[] { MathF.BitDecrement(value), value, MathF.BitIncrement(value) }))
+
+            foreach (var time in times.SelectMany(value => new[]
+                         { MathF.BitDecrement(value), value, MathF.BitIncrement(value) }))
             {
                 var expected = new float[3];
                 spline.Sample(time, expected, TestContext.Current.CancellationToken);
                 AssertNear(expected, Sample(channel, times, values, time), .00001);
             }
         }
+
         foreach (var declaration in clip.GetProperty("metadata").GetProperty("channels").EnumerateArray())
         {
             Assert.Equal("BSpline", declaration.GetProperty("interpolation").GetString());
             AssertDescriptor(spline, declaration.GetProperty("spline"));
-            Assert.Equal("unchanged spline controls", declaration.GetProperty("sourcePolicy").GetProperty("evidence").GetString());
+            Assert.Equal("unchanged spline controls",
+                declaration.GetProperty("sourcePolicy").GetProperty("evidence").GetString());
         }
+
         Assert.Equal(original, spline.ControlPoints);
         Assert.Equal(compact, spline.QuantizedControlPoints);
         Assert.Empty(track.Times);
         Assert.Empty(track.Values);
     }
 
-    /// <summary>Raw quaternion amplitudes survive component interpolation and are normalized only when interpreted as orientations.</summary>
+    /// <summary>
+    ///     Raw quaternion amplitudes survive component interpolation and are normalized only when interpreted as
+    ///     orientations.
+    /// </summary>
     /// <param name="quantized">Whether the quaternion uses compact source storage.</param>
     [Theory]
     [InlineData(false)]
@@ -81,7 +92,10 @@ public sealed class BlendBSplineAnimationTests
         var sourceControls = spline.ControlPoints.ToArray();
         var compactControls = spline.QuantizedControlPoints.ToArray();
         using var tree = new BlendTestTree();
-        using var package = await BlendTestPackage.WriteAsync(tree, Document([new("rotation", [], transformTracks: [Track(SceneTransformProperty.Rotation, spline)])]));
+        using var package = await BlendTestPackage.WriteAsync(tree,
+            Document([
+                new SceneAnimation("rotation", [], transformTracks: [Track(SceneTransformProperty.Rotation, spline)])
+            ]));
         var clip = package.Root.GetProperty("animations")[0];
         var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
         Assert.Equal("ComponentPolynomial", channel.GetProperty("rotationCurve").GetString());
@@ -100,6 +114,7 @@ public sealed class BlendBSplineAnimationTests
             AssertNear(raw, output, .00001);
             Assert.InRange(AngleDegrees(raw, output), 0, .1);
         }
+
         AssertDescriptor(spline, clip.GetProperty("metadata").GetProperty("channels")[0].GetProperty("spline"));
         Assert.Equal(sourceControls, spline.ControlPoints);
         Assert.Equal(compactControls, spline.QuantizedControlPoints);
@@ -109,22 +124,29 @@ public sealed class BlendBSplineAnimationTests
     [Fact]
     public async Task ScalarEulerAndMorphSplinesRetainIndependentChannels()
     {
-        var angle = new SceneBSplineCurve(2, 1, .25f, 1.75f, new float[] { 0, .5f, 1.5f });
-        var weight = new SceneBSplineCurve(3, 1, .5f, 3, new float[] { 0, .2f, .8f, 1 });
+        var angle = new SceneBSplineCurve(2, 1, .25f, 1.75f, new[] { 0, .5f, 1.5f });
+        var weight = new SceneBSplineCurve(3, 1, .5f, 3, new[] { 0, .2f, .8f, 1 });
         var held = new SceneCurve(1, [], [], state: SceneAnimationChannelState.Constant, staticValue: [0]);
         var clip = new SceneAnimation("scalar", [],
-            eulerRotationTracks: [new(0, SceneEulerOrder.Xyz, new(1, [], [], SceneInterpolation.BSpline, spline: angle), held, held)],
-            morphTargetTracks: [new(0, 0, new(1, [], [], SceneInterpolation.BSpline, spline: weight))]);
+            eulerRotationTracks:
+            [
+                new SceneEulerRotationTrack(0, SceneEulerOrder.Xyz,
+                    new SceneCurve(1, [], [], SceneInterpolation.BSpline, spline: angle), held, held)
+            ],
+            morphTargetTracks:
+            [new SceneMorphTargetTrack(0, 0, new SceneCurve(1, [], [], SceneInterpolation.BSpline, spline: weight))]);
         var primitive = new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), [0, 1, 2],
-            morphTargets: [new("shape", [Vector3.UnitZ, Vector3.Zero, Vector3.Zero])]);
+            morphTargets: [new SceneMorphTarget("shape", [Vector3.UnitZ, Vector3.Zero, Vector3.Zero])]);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, Document([clip], primitive));
         var exported = package.Root.GetProperty("animations")[0];
         Assert.Equal(3, exported.GetProperty("durationSeconds").GetSingle());
         Assert.Equal(4, exported.GetProperty("channels").GetArrayLength());
         var channels = exported.GetProperty("channels").EnumerateArray().Where(channel =>
-            channel.GetProperty("property").GetString() == "MorphWeights" || channel.GetProperty("componentOffset").GetInt32() == 0).ToArray();
-        Assert.Equal(["EulerRotation", "MorphWeights"], channels.Select(channel => channel.GetProperty("property").GetString()));
+            channel.GetProperty("property").GetString() == "MorphWeights" ||
+            channel.GetProperty("componentOffset").GetInt32() == 0).ToArray();
+        Assert.Equal(["EulerRotation", "MorphWeights"],
+            channels.Select(channel => channel.GetProperty("property").GetString()));
         for (var index = 0; index < channels.Length; index++)
         {
             var spline = index == 0 ? angle : weight;
@@ -150,8 +172,11 @@ public sealed class BlendBSplineAnimationTests
     {
         float[] controls = crossesZero ? [0, 0, 0, 1, 0, 0, 0, -1] : [0, 0, 0, .01f, 0, 0, 0, .02f];
         var spline = new SceneBSplineCurve(1, 4, 0, 2, controls);
-        var source = Document([new("valid", [], transformTracks: [Track(SceneTransformProperty.Translation, NumericSpline(1, false))]),
-            new("invalid", [], transformTracks: [Track(SceneTransformProperty.Rotation, spline)])]);
+        var source = Document([
+            new SceneAnimation("valid", [],
+                transformTracks: [Track(SceneTransformProperty.Translation, NumericSpline(1, false))]),
+            new SceneAnimation("invalid", [], transformTracks: [Track(SceneTransformProperty.Rotation, spline)])
+        ]);
         await RefusesBeforeOutput(source);
         Assert.Equal(controls, spline.ControlPoints);
     }
@@ -163,7 +188,7 @@ public sealed class BlendBSplineAnimationTests
         const int count = 524_288;
         var spline = new SceneBSplineCurve(0, 3, 0, 16384, new float[count * 3]);
         var track = Track(SceneTransformProperty.Translation, spline);
-        await RefusesBeforeOutput(Document([new("budget", [], transformTracks: [track])]));
+        await RefusesBeforeOutput(Document([new SceneAnimation("budget", [], transformTracks: [track])]));
         Assert.Equal(count, spline.ControlPointCount);
         Assert.Empty(track.Times);
     }
@@ -174,13 +199,17 @@ public sealed class BlendBSplineAnimationTests
     {
         var spline = NumericSpline(3, true);
         var original = spline.QuantizedControlPoints.ToArray();
-        var request = Request(Document([new("cancel", [], transformTracks: [Track(SceneTransformProperty.Translation, spline)])]));
+        var request = Request(Document([
+            new SceneAnimation("cancel", [], transformTracks: [Track(SceneTransformProperty.Translation, spline)])
+        ]));
         using var tree = new BlendTestTree();
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
         var path = Path.Combine(tree.OutputDirectory, "cancel.zip");
-        Assert.Throws<OperationCanceledException>(() => BlenderPackageWriter.BuildManifest(request, cancellation.Token));
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => BlenderPackageWriter.WriteAsync(request, path, cancellationToken: cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            BlenderPackageWriter.BuildManifest(request, cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            BlenderPackageWriter.WriteAsync(request, path, cancellationToken: cancellation.Token));
         Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
         Assert.Equal(original, spline.QuantizedControlPoints);
     }
@@ -190,26 +219,47 @@ public sealed class BlendBSplineAnimationTests
     {
         var count = (degree + 4) * 3;
         var compact = new short[count];
-        for (var index = 0; index < count; index++) compact[index] = (short)((index * 4093 % 50000) - 25000);
+        for (var index = 0; index < count; index++) compact[index] = (short)(index * 4093 % 50000 - 25000);
         compact[0] = short.MinValue;
-        return quantized ? new(degree, 3, .25f, 2.25f, compact, .25f, -1.5f)
-            : new(degree, 3, .25f, 2.25f, compact.Select(value => value / 16384f));
+        return quantized
+            ? new SceneBSplineCurve(degree, 3, .25f, 2.25f, compact, .25f, -1.5f)
+            : new SceneBSplineCurve(degree, 3, .25f, 2.25f, compact.Select(value => value / 16384f));
     }
 
     /// <summary>Provides a positive-W cubic with unequal raw control amplitudes and a nontrivial three-axis orientation.</summary>
-    internal static SceneBSplineCurve RotationSpline(bool quantized) => quantized
-        ? new(3, 4, 0, 2, new short[] { 0, 0, 0, 32767, 10000, -6000, 3000, 26000, -3000, 12000, 6000, 12000, 6000, 3000, -10000, 21000 }, 0, 2)
-        : new(3, 4, 0, 2, new float[] { 0, 0, 0, 2, .6f, -.4f, .2f, 1.6f, -.2f, .8f, .4f, .7f, .4f, .2f, -.6f, 1.3f });
+    internal static SceneBSplineCurve RotationSpline(bool quantized)
+    {
+        return quantized
+            ? new SceneBSplineCurve(3, 4, 0, 2,
+                new short[]
+                {
+                    0, 0, 0, 32767, 10000, -6000, 3000, 26000, -3000, 12000, 6000, 12000, 6000, 3000, -10000, 21000
+                }, 0, 2)
+            : new SceneBSplineCurve(3, 4, 0, 2,
+                new[] { 0, 0, 0, 2, .6f, -.4f, .2f, 1.6f, -.2f, .8f, .4f, .7f, .4f, .2f, -.6f, 1.3f });
+    }
 
     /// <summary>Creates an immutable source declaration with no synthetic ordinary keys.</summary>
-    internal static SceneTransformTrack Track(SceneTransformProperty property, SceneBSplineCurve spline, int node = 0) =>
-        new(node, property, [], [], SceneInterpolation.BSpline, spline: spline,
-            sourcePolicy: new(7, SceneValueProvenance.Authored, "unchanged spline controls"));
+    internal static SceneTransformTrack Track(SceneTransformProperty property, SceneBSplineCurve spline, int node = 0)
+    {
+        return new SceneTransformTrack(node, property, [], [], SceneInterpolation.BSpline, spline: spline,
+            sourcePolicy: new SceneAnimationTrackSourcePolicy(7, SceneValueProvenance.Authored,
+                "unchanged spline controls"));
+    }
 
     /// <summary>Uses explicit nonidentity rest TRS so partial animation cannot silently replace defaults.</summary>
-    private static ModelDocument Document(SceneAnimation[] clips, ScenePrimitive? primitive = null) => BlendTestDocuments.Single(primitive, animations: clips,
-        nodes: [new SceneNode("same", new SceneTrs(new(1, 2, 3), Quaternion.CreateFromAxisAngle(Vector3.UnitY, .4f), new(1, 2, .5f)), meshIndex: 0)],
-        units: new(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
+    private static ModelDocument Document(SceneAnimation[] clips, ScenePrimitive? primitive = null)
+    {
+        return BlendTestDocuments.Single(primitive, animations: clips,
+            nodes:
+            [
+                new SceneNode("same",
+                    new SceneTrs(new Vector3(1, 2, 3), Quaternion.CreateFromAxisAngle(Vector3.UnitY, .4f),
+                        new Vector3(1, 2, .5f)),
+                    meshIndex: 0)
+            ],
+            units: new SceneUnits(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
+    }
 
     /// <summary>Checks every retained descriptor field without conflating decoded and compact controls.</summary>
     internal static void AssertDescriptor(SceneBSplineCurve source, JsonElement actual)
@@ -228,23 +278,30 @@ public sealed class BlendBSplineAnimationTests
     }
 
     /// <summary>Creates a direct package request to exercise admission without writer-plan assumptions.</summary>
-    private static BlenderPackageRequest Request(ModelDocument source) => new(source, BlendTestDocuments.Options(),
-        new ModelFidelityReport([], TestContext.Current.CancellationToken), []);
+    private static BlenderPackageRequest Request(ModelDocument source)
+    {
+        return new BlenderPackageRequest(source, BlendTestDocuments.Options(),
+            new ModelFidelityReport([], TestContext.Current.CancellationToken), []);
+    }
 
     /// <summary>Ensures both manifest planning and direct writing refuse without leaving any archive.</summary>
     private static async Task RefusesBeforeOutput(ModelDocument source)
     {
         using var tree = new BlendTestTree();
         var request = Request(source);
-        Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<NotSupportedException>(() => BlenderPackageWriter.WriteAsync(request,
-            Path.Combine(tree.OutputDirectory, "refused.zip"), cancellationToken: TestContext.Current.CancellationToken));
+            Path.Combine(tree.OutputDirectory, "refused.zip"),
+            cancellationToken: TestContext.Current.CancellationToken));
         Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
     }
 
     /// <summary>Reads a package stream independently of the numeric lowering implementation.</summary>
-    private static float[] Read(BlendTestPackage package, JsonElement channel, string property) =>
-        package.Floats(channel.GetProperty(property).GetProperty("path").GetString()!);
+    private static float[] Read(BlendTestPackage package, JsonElement channel, string property)
+    {
+        return package.Floats(channel.GetProperty(property).GetProperty("path").GetString()!);
+    }
 
     /// <summary>Evaluates serialized component interpolation using double arithmetic and standard Hermite basis functions.</summary>
     private static double[] Sample(JsonElement channel, float[] times, float[] values, float time)
@@ -260,14 +317,23 @@ public sealed class BlendBSplineAnimationTests
         for (var component = 0; component < width; component++)
         {
             var a = values[left * stride + offset + component];
-            if (left + 1 == times.Length || time <= times[left] || policy == "Step") { output[component] = a; continue; }
+            if (left + 1 == times.Length || time <= times[left] || policy == "Step")
+            {
+                output[component] = a;
+                continue;
+            }
+
             var b = values[(left + 1) * stride + offset + component];
             var duration = (double)times[left + 1] - times[left];
             var u = (time - times[left]) / duration;
-            output[component] = policy == "Linear" ? a * (1 - u) + b * u :
-                (2 * u * u * u - 3 * u * u + 1) * a + (u * u * u - 2 * u * u + u) * duration * values[left * stride + 2 * width + component] +
-                (-2 * u * u * u + 3 * u * u) * b + (u * u * u - u * u) * duration * values[(left + 1) * stride + component];
+            output[component] = policy == "Linear"
+                ? a * (1 - u) + b * u
+                : (2 * u * u * u - 3 * u * u + 1) * a + (u * u * u - 2 * u * u + u) * duration *
+                  values[left * stride + 2 * width + component] +
+                  (-2 * u * u * u + 3 * u * u) * b +
+                  (u * u * u - u * u) * duration * values[(left + 1) * stride + component];
         }
+
         return output;
     }
 
@@ -291,6 +357,7 @@ public sealed class BlendBSplineAnimationTests
             a += (double)expected[component] * expected[component];
             b += actual[component] * actual[component];
         }
+
         return 2 * Math.Acos(Math.Clamp(Math.Abs(dot) / Math.Sqrt(a * b), 0, 1)) * 180 / Math.PI;
     }
 }

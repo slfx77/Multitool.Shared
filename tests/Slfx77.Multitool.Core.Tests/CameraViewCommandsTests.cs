@@ -117,11 +117,15 @@ public sealed class CameraViewCommandsTests
 
     /// <summary>Builds an explicitly bounded reference camera in document units.</summary>
     /// <returns>The camera used by independent projection and axis assertions.</returns>
-    private static CameraNavigationState State() => new(new Vector3(0, 0, 10), Vector3.Zero, Vector3.UnitY,
-        CameraLens.Perspective(1, .1f, 1000), new CameraNavigationLimits(.01, 10000, .01f, 10000));
+    private static CameraNavigationState State()
+    {
+        return new CameraNavigationState(new Vector3(0, 0, 10), Vector3.Zero, Vector3.UnitY,
+            CameraLens.Perspective(1, .1f, 1000), new CameraNavigationLimits(.01, 10000, .01f, 10000));
+    }
 
     /// <summary>Projects a point using the same public complete frame consumed by native rendering.</summary>
-    /// <param name="state">The immutable camera being checked.</param><param name="point">The source point.</param>
+    /// <param name="state">The immutable camera being checked.</param>
+    /// <param name="point">The source point.</param>
     /// <returns>Normalized screen coordinates.</returns>
     private static Vector2 Project(CameraNavigationState state, Vector3 point)
     {

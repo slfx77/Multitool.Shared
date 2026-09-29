@@ -32,9 +32,11 @@ public sealed class MediaProcessExecutionTests
     [InlineData(0d)]
     [InlineData(-1d)]
     [InlineData(4294967295d)]
-    public void InvalidDeadlineIsRejected(double milliseconds) =>
+    public void InvalidDeadlineIsRejected(double milliseconds)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            new MediaProcessExecutionLimits(deadline: TimeSpan.FromMilliseconds(milliseconds)));
+            new MediaProcessExecutionLimits(TimeSpan.FromMilliseconds(milliseconds)));
+    }
 
     /// <summary>The watchdog cannot request polling intervals below the supported ten-millisecond floor.</summary>
     /// <param name="milliseconds">An invalid observation interval.</param>
@@ -42,9 +44,11 @@ public sealed class MediaProcessExecutionTests
     [InlineData(-1d)]
     [InlineData(0d)]
     [InlineData(9d)]
-    public void TooShortMemoryPollingIsRejected(double milliseconds) =>
+    public void TooShortMemoryPollingIsRejected(double milliseconds)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             new MediaProcessExecutionLimits(memoryPollInterval: TimeSpan.FromMilliseconds(milliseconds)));
+    }
 
     /// <summary>The observation cadence admits five seconds and rejects a delay that would exceed it.</summary>
     [Fact]
@@ -61,9 +65,11 @@ public sealed class MediaProcessExecutionTests
     [Theory]
     [InlineData(0L)]
     [InlineData(-1L)]
-    public void NonpositiveAvailableMemoryReserveIsRejected(long bytes) =>
+    public void NonpositiveAvailableMemoryReserveIsRejected(long bytes)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             new MediaProcessExecutionLimits(minimumAvailablePhysicalMemoryBytes: bytes));
+    }
 
     /// <summary>Admission arithmetic preserves its hard floor and rejects a ceiling plus reserve that would overflow.</summary>
     [Fact]
@@ -105,12 +111,17 @@ public sealed class MediaProcessExecutionTests
 
         try
         {
-            await Assert.ThrowsAsync<TimeoutException>(() => operation.WaitAsync(TimeSpan.FromSeconds(12), TestContext.Current.CancellationToken));
-            Assert.True(operation.IsCompleted, "The test watchdog expired before the execution deadline ended the runner.");
+            await Assert.ThrowsAsync<TimeoutException>(() =>
+                operation.WaitAsync(TimeSpan.FromSeconds(12), TestContext.Current.CancellationToken));
+            Assert.True(operation.IsCompleted,
+                "The test watchdog expired before the execution deadline ended the runner.");
             Assert.True(fixture.IsReady, "The fixture did not start before the execution deadline.");
             Assert.InRange(elapsed.Elapsed.TotalSeconds, 3.5, 12);
         }
-        finally { await CancelAndObserveAsync(cancellation, operation); }
+        finally
+        {
+            await CancelAndObserveAsync(cancellation, operation);
+        }
     }
 
     /// <summary>Canceling an admitted process preserves the caller's original token and ends its live descendants.</summary>
@@ -135,7 +146,10 @@ public sealed class MediaProcessExecutionTests
             Assert.Equal(cancellation.Token, error.CancellationToken);
             fixture.AssertExited();
         }
-        finally { await CancelAndObserveAsync(cancellation, operation); }
+        finally
+        {
+            await CancelAndObserveAsync(cancellation, operation);
+        }
     }
 
     /// <summary>Successful bounded execution returns memory evidence alongside unchanged bytes, diagnostics and exit status.</summary>
@@ -169,11 +183,15 @@ public sealed class MediaProcessExecutionTests
             Assert.Null(memory.PeakJobMemoryBytes);
     }
 
-    /// <summary>A Windows job retains descendant ownership after parent exit and closes inherited pipes during bounded cleanup.</summary>
+    /// <summary>
+    ///     A Windows job retains descendant ownership after parent exit and closes inherited pipes during bounded
+    ///     cleanup.
+    /// </summary>
     [Fact]
     public async Task WindowsJobReapsPipeHoldingChildAfterParentExit()
     {
-        Assert.SkipUnless(OperatingSystem.IsWindows(), "Descendant ownership after parent exit uses a Windows job object.");
+        Assert.SkipUnless(OperatingSystem.IsWindows(),
+            "Descendant ownership after parent exit uses a Windows job object.");
         RequireProcessAdmission();
         using var fixture = new MediaProcessFixture();
         using var cancellation = CompletionCancellation();
@@ -185,28 +203,36 @@ public sealed class MediaProcessExecutionTests
             await fixture.WaitReadyAsync();
             fixture.AssertAlive();
             fixture.Release();
-            await Assert.ThrowsAsync<TimeoutException>(() => operation.WaitAsync(TimeSpan.FromSeconds(8), TestContext.Current.CancellationToken));
+            await Assert.ThrowsAsync<TimeoutException>(() =>
+                operation.WaitAsync(TimeSpan.FromSeconds(8), TestContext.Current.CancellationToken));
             Assert.True(operation.IsCompleted, "Inherited stdout escaped the runner's completion grace.");
             fixture.AssertExited();
         }
-        finally { await CancelAndObserveAsync(cancellation, operation); }
+        finally
+        {
+            await CancelAndObserveAsync(cancellation, operation);
+        }
     }
 
     /// <summary>Creates a small real-process limit profile without lowering the runner's physical-memory admission floor.</summary>
     /// <param name="deadline">The maximum duration from preparation through output completion.</param>
     /// <param name="completionGrace">An optional shorter bound after a pipe closes or the parent exits.</param>
     /// <returns>Captured-output options with frequent bounded observations and room for the fixture's two shell processes.</returns>
-    private static MediaProcessOptions Options(TimeSpan deadline, TimeSpan? completionGrace = null) =>
-        new(64, completionGrace, "Execution fixture")
+    private static MediaProcessOptions Options(TimeSpan deadline, TimeSpan? completionGrace = null)
+    {
+        return new MediaProcessOptions(64, completionGrace, "Execution fixture")
         {
             ExecutionLimits = new MediaProcessExecutionLimits(deadline, TestMemoryCeiling,
                 2 * Gibibyte, TimeSpan.FromMilliseconds(50))
         };
+    }
 
     /// <summary>Skips actual child execution when this host cannot satisfy the non-overridable admission floor.</summary>
-    private static void RequireProcessAdmission() =>
+    private static void RequireProcessAdmission()
+    {
         Assert.SkipWhen(SystemAvailableMemory.GetAvailablePhysicalMemoryBytes() < 4 * Gibibyte,
             "Execution-limit integration requires at least 4 GiB of available physical memory.");
+    }
 
     /// <summary>Creates an independent test cancellation source with allowances for cold shell startup and cleanup.</summary>
     /// <returns>A caller-owned source linked to the test lifetime.</returns>
@@ -223,16 +249,23 @@ public sealed class MediaProcessExecutionTests
     private static async Task CancelAndObserveAsync(CancellationTokenSource cancellation, Task operation)
     {
         await cancellation.CancelAsync();
-        try { await operation.WaitAsync(TimeSpan.FromSeconds(8)); }
+        try
+        {
+            await operation.WaitAsync(TimeSpan.FromSeconds(8));
+        }
         catch (Exception)
         {
             if (!operation.IsCompleted)
                 _ = operation.ContinueWith(ObserveFault, CancellationToken.None,
-                    TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+                    TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+                    TaskScheduler.Default);
         }
     }
 
     /// <summary>Observes a delayed cleanup failure without querying or terminating unrelated processes.</summary>
     /// <param name="operation">The exact faulted operation retained by this test.</param>
-    private static void ObserveFault(Task operation) => _ = operation.Exception;
+    private static void ObserveFault(Task operation)
+    {
+        _ = operation.Exception;
+    }
 }

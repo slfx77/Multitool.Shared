@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Xunit;
@@ -6,7 +7,10 @@ using static Slfx77.Multitool.Core.Tests.ScenePoseTestScenes;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Checks source Hermite and component TBC admission without guessing boundary tangents or quaternion interpolation.</summary>
+/// <summary>
+///     Checks source Hermite and component TBC admission without guessing boundary tangents or quaternion
+///     interpolation.
+/// </summary>
 public sealed class SceneSourceCubicValidationTests
 {
     private static readonly float[] OneTime = [0];
@@ -27,6 +31,7 @@ public sealed class SceneSourceCubicValidationTests
     private static readonly SceneTbcEndpointTangents VectorEnds = new(Vector, Vector);
     private static readonly SceneTbcEndpointTangents WeightEnds = new(Weight, Weight);
     private static readonly SceneTbcEndpointTangents QuaternionEnds = new(QuaternionTangent, QuaternionTangent);
+
     private static readonly SceneMesh MorphMesh = Triangle(targets:
         [new SceneMorphTarget("target", [Vector3.Zero, Vector3.Zero, Vector3.Zero])]);
 
@@ -34,13 +39,18 @@ public sealed class SceneSourceCubicValidationTests
     [Fact]
     public void HermiteAcceptsSingleAndMultipleCompleteKeys()
     {
-        Validate(new SceneTransformTrack(0, SceneTransformProperty.Translation, OneTime, HermiteVector, SceneInterpolation.Hermite));
-        Validate(new SceneTransformTrack(0, SceneTransformProperty.Scale, Times, HermiteVectors, SceneInterpolation.Hermite));
+        Validate(new SceneTransformTrack(0, SceneTransformProperty.Translation, OneTime, HermiteVector,
+            SceneInterpolation.Hermite));
+        Validate(new SceneTransformTrack(0, SceneTransformProperty.Scale, Times, HermiteVectors,
+            SceneInterpolation.Hermite));
         Validate(new SceneMorphTrack(0, 1, OneTime, HermiteWeight, SceneInterpolation.Hermite));
         Validate(new SceneMorphTrack(0, 1, Times, HermiteWeights, SceneInterpolation.Hermite));
     }
 
-    /// <summary>Both track families require one original parameter set per TBC key rather than silently using default coefficients.</summary>
+    /// <summary>
+    ///     Both track families require one original parameter set per TBC key rather than silently using default
+    ///     coefficients.
+    /// </summary>
     [Fact]
     public void TbcRejectsAbsentOrMismatchedParameterCounts()
     {
@@ -53,7 +63,10 @@ public sealed class SceneSourceCubicValidationTests
             tbcParameters: OneParameter, tbcEndpoints: WeightEnds));
     }
 
-    /// <summary>Immutable track construction rejects a null parameter entry before it can reach any downstream source validator.</summary>
+    /// <summary>
+    ///     Immutable track construction rejects a null parameter entry before it can reach any downstream source
+    ///     validator.
+    /// </summary>
     [Fact]
     public void NullParameterEntriesAreRejectedDuringSnapshotConstruction()
     {
@@ -80,7 +93,10 @@ public sealed class SceneSourceCubicValidationTests
             tbcParameters: Parameters, tbcEndpoints: WeightEnds));
     }
 
-    /// <summary>A one-key TBC curve has no interval requiring endpoints, but any explicitly supplied vectors still need the correct width.</summary>
+    /// <summary>
+    ///     A one-key TBC curve has no interval requiring endpoints, but any explicitly supplied vectors still need the
+    ///     correct width.
+    /// </summary>
     [Fact]
     public void SingleKeyTbcAllowsAbsentEndpointsWithoutRelaxingDeclaredWidths()
     {
@@ -127,15 +143,19 @@ public sealed class SceneSourceCubicValidationTests
         float[][] malformedTimes = [[], [0, 0], [2, 1], [0, float.NaN], [-1, 0]];
         foreach (var times in malformedTimes)
         {
-            Reject(new SceneTransformTrack(0, SceneTransformProperty.Translation, times, HermiteVectors, SceneInterpolation.Hermite));
+            Reject(new SceneTransformTrack(0, SceneTransformProperty.Translation, times, HermiteVectors,
+                SceneInterpolation.Hermite));
             Reject(new SceneMorphTrack(0, 1, times, HermiteWeights, SceneInterpolation.Hermite));
             var parameters = times.Length == 0 ? Array.Empty<SceneTbcParameters>() : Parameters;
-            Reject(new SceneTransformTrack(0, SceneTransformProperty.Translation, times, Vectors, SceneInterpolation.Tbc,
+            Reject(new SceneTransformTrack(0, SceneTransformProperty.Translation, times, Vectors,
+                SceneInterpolation.Tbc,
                 tbcParameters: parameters, tbcEndpoints: VectorEnds));
             Reject(new SceneMorphTrack(0, 1, times, Weights, SceneInterpolation.Tbc,
                 tbcParameters: parameters, tbcEndpoints: WeightEnds));
         }
-        Reject(new SceneTransformTrack(0, SceneTransformProperty.Translation, Times, Vectors, SceneInterpolation.Hermite));
+
+        Reject(new SceneTransformTrack(0, SceneTransformProperty.Translation, Times, Vectors,
+            SceneInterpolation.Hermite));
         Reject(new SceneTransformTrack(0, SceneTransformProperty.Translation, OneTime,
             [0, 0, 0, 1, 2, 3, 0, 0], SceneInterpolation.Hermite));
         Reject(new SceneTransformTrack(0, SceneTransformProperty.Translation, OneTime,
@@ -145,7 +165,10 @@ public sealed class SceneSourceCubicValidationTests
         Reject(new SceneMorphTrack(0, 1, OneTime, [0, .5f, float.PositiveInfinity], SceneInterpolation.Hermite));
     }
 
-    /// <summary>Constant and undriven channels may retain an inert source label, but neither may carry unused cubic source payloads.</summary>
+    /// <summary>
+    ///     Constant and undriven channels may retain an inert source label, but neither may carry unused cubic source
+    ///     payloads.
+    /// </summary>
     /// <param name="interpolation">The retained source label without active curve data.</param>
     /// <param name="state">An explicit non-keyed state.</param>
     [Theory]
@@ -153,7 +176,8 @@ public sealed class SceneSourceCubicValidationTests
     [InlineData(SceneInterpolation.Tbc, SceneAnimationChannelState.NotDriven)]
     [InlineData(SceneInterpolation.Hermite, SceneAnimationChannelState.Constant)]
     [InlineData(SceneInterpolation.Tbc, SceneAnimationChannelState.Constant)]
-    public void NonKeyedLabelsRequireAbsentTbcPayloads(SceneInterpolation interpolation, SceneAnimationChannelState state)
+    public void NonKeyedLabelsRequireAbsentTbcPayloads(SceneInterpolation interpolation,
+        SceneAnimationChannelState state)
     {
         var value = state == SceneAnimationChannelState.Constant ? Vector : null;
         Validate(new SceneTransformTrack(0, SceneTransformProperty.Translation, [], [], interpolation,
@@ -166,19 +190,32 @@ public sealed class SceneSourceCubicValidationTests
 
     /// <summary>Checks rejection through the public scene boundary with an otherwise valid TRS target.</summary>
     /// <param name="track">The malformed transform declaration.</param>
-    private static void Reject(SceneTransformTrack track) => Assert.Throws<InvalidDataException>(() => Validate(track));
+    private static void Reject(SceneTransformTrack track)
+    {
+        Assert.Throws<InvalidDataException>(() => Validate(track));
+    }
 
     /// <summary>Checks rejection through the public scene boundary with a matching complete morph-target domain.</summary>
     /// <param name="track">The malformed morph declaration.</param>
-    private static void Reject(SceneMorphTrack track) => Assert.Throws<InvalidDataException>(() => Validate(track));
+    private static void Reject(SceneMorphTrack track)
+    {
+        Assert.Throws<InvalidDataException>(() => Validate(track));
+    }
 
     /// <summary>Invokes structural validation without a renderer, exporter or repair step.</summary>
     /// <param name="track">The exact transform channel under test.</param>
-    private static void Validate(SceneTransformTrack track) => SceneValidation.ValidateStructure(
-        Single([new SceneAnimation("source", [], transformTracks: [track])]), TestContext.Current.CancellationToken);
+    private static void Validate(SceneTransformTrack track)
+    {
+        SceneValidation.ValidateStructure(
+            Single([new SceneAnimation("source", [], transformTracks: [track])]),
+            TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Exercises the morph integration of cubic validation on a valid mesh domain.</summary>
     /// <param name="track">The exact one-target morph channel under test.</param>
-    private static void Validate(SceneMorphTrack track) => SceneValidation.ValidateStructure(
-        Single([new SceneAnimation("source", [track])], MorphMesh), TestContext.Current.CancellationToken);
+    private static void Validate(SceneMorphTrack track)
+    {
+        SceneValidation.ValidateStructure(
+            Single([new SceneAnimation("source", [track])], MorphMesh), TestContext.Current.CancellationToken);
+    }
 }

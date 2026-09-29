@@ -2,24 +2,32 @@ namespace Slfx77.Multitool.Core.Tests;
 
 /// <summary>Observes borrowed PCM reads while representing an unused tail without allocating it.</summary>
 /// <param name="bytes">The physically available prefix and sample bytes.</param>
-internal sealed class WaveLoopSourceTestStream(byte[] bytes) : MemoryStream(bytes, writable: false)
+internal sealed class WaveLoopSourceTestStream(byte[] bytes) : MemoryStream(bytes, false)
 {
     /// <summary>Optionally advertises a longer or truncated source extent.</summary>
     public long? DeclaredLength { get; init; }
+
     /// <summary>Allows admission tests to remove read capability without changing the payload.</summary>
     public bool SupportsRead { get; init; } = true;
+
     /// <summary>Limits actual progress independently of requested buffer size.</summary>
     public int MaximumReadBytes { get; init; } = int.MaxValue;
+
     /// <summary>Optionally fails a numbered read after previous reads have advanced the cursor.</summary>
     public int? FailOnRead { get; init; }
+
     /// <summary>Counts calls to the asynchronous read boundary.</summary>
     public int ReadCalls { get; private set; }
+
     /// <summary>Counts actual bytes consumed across all repeated ranges.</summary>
     public long BytesRead { get; private set; }
+
     /// <summary>Records the largest requested buffer independently of short reads.</summary>
     public int MaximumRequestedBytes { get; private set; }
+
     /// <summary>Combines the requested capability with the underlying borrowed-stream lifetime.</summary>
     public override bool CanRead => SupportsRead && base.CanRead;
+
     /// <summary>Returns the optional virtual extent, which need not occupy memory.</summary>
     public override long Length => DeclaredLength ?? base.Length;
 

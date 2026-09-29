@@ -7,26 +7,41 @@ using Vortice.Direct3D12;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Draws Bethesda's orange selection box from the selected placement's current geometry.</summary>
-/// <remarks>The scene owns this fixed upload before initialization and releases it only after GPU retirement.
-/// Positions use the same published pose and camera correction as the visible scene. This overlay neither
-/// owns selection nor performs picking; depth is disabled so a retained selection stays identifiable.</remarks>
+/// <remarks>
+///     The scene owns this fixed upload before initialization and releases it only after GPU retirement.
+///     Positions use the same published pose and camera correction as the visible scene. This overlay neither
+///     owns selection nor performs picking; depth is disabled so a retained selection stays identifiable.
+/// </remarks>
 /// <param name="device">Borrowed shared native device whose lifetime encloses this owner.</param>
 internal sealed class SceneSelectionOverlay(Direct3D12Device device) : IDisposable
 {
     /// <summary>Logical bytes for twelve independent edges with full-float world positions.</summary>
     internal const int ByteLength = SceneSelectionGeometry.EdgeVertexCount * 12;
+
     private readonly SceneUploadBuffer _vertices = new(device);
     private bool _visible;
 
+    /// <summary>Releases the caller-retired upload; failed native release remains owned for retry.</summary>
+    public void Dispose()
+    {
+        _visible = false;
+        _vertices.Dispose();
+    }
+
     /// <summary>Creates one fixed allocation already reserved within the scene's geometry budget.</summary>
-    internal void Initialize() => _vertices.Initialize(ByteLength);
+    internal void Initialize()
+    {
+        _vertices.Initialize(ByteLength);
+    }
 
     /// <summary>Refreshes the twelve edges before recording, after the previous GPU readers retire.</summary>
     /// <param name="pose">Exact complete pose used by the forthcoming scene draw.</param>
     /// <param name="nodeIndex">Original placement index, or null to hide the retained outline.</param>
     /// <param name="presentation">Matching published camera-dependent visibility and corrections, when present.</param>
-    /// <remarks>Absent, sky and currently hidden geometry produce no box. Singular transforms use actual
-    /// world bounds supplied by the shared geometry helper, never an invented selection volume.</remarks>
+    /// <remarks>
+    ///     Absent, sky and currently hidden geometry produce no box. Singular transforms use actual
+    ///     world bounds supplied by the shared geometry helper, never an invented selection volume.
+    /// </remarks>
     internal void Prepare(ScenePoseWorkspace pose, int? nodeIndex, ScenePresentationWorkspace? presentation)
     {
         _visible = false;
@@ -34,7 +49,7 @@ internal sealed class SceneSelectionOverlay(Direct3D12Device device) : IDisposab
             return;
         Span<Vector3> vertices = stackalloc Vector3[SceneSelectionGeometry.EdgeVertexCount];
         SceneSelectionGeometry.WriteEdges(bounds, vertices);
-        _vertices.Write<Vector3>(vertices);
+        _vertices.Write(vertices);
         _visible = true;
     }
 
@@ -42,7 +57,8 @@ internal sealed class SceneSelectionOverlay(Direct3D12Device device) : IDisposab
     /// <param name="commands">Current recorder owned by the enclosing scene frame.</param>
     /// <param name="pipeline">Borrowed initialized scene pipeline family, including its selection variant.</param>
     /// <param name="viewProjection">The same world-to-clip camera matrix used by the visible world.</param>
-    internal unsafe void Draw(ID3D12GraphicsCommandList commands, ScenePipelineResources pipeline, Matrix4x4 viewProjection)
+    internal unsafe void Draw(ID3D12GraphicsCommandList commands, ScenePipelineResources pipeline,
+        Matrix4x4 viewProjection)
     {
         if (!_visible) return;
         device.VerifyRecording(commands);
@@ -56,12 +72,5 @@ internal sealed class SceneSelectionOverlay(Direct3D12Device device) : IDisposab
         var view = new VertexBufferView(_vertices.GpuAddress, ByteLength, 12);
         commands.IASetVertexBuffers(0, 1, &view);
         commands.DrawInstanced(SceneSelectionGeometry.EdgeVertexCount, 1, 0, 0);
-    }
-
-    /// <summary>Releases the caller-retired upload; failed native release remains owned for retry.</summary>
-    public void Dispose()
-    {
-        _visible = false;
-        _vertices.Dispose();
     }
 }

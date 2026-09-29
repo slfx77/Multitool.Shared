@@ -43,7 +43,8 @@ public sealed class RgbaMipChainTests
         var pixels = new byte[3 * 3 * 4];
         for (var y = 0; y < 3; y++)
         for (var x = 0; x < 3; x++)
-            if (x == 2 || y == 2) pixels.AsSpan((y * 3 + x) * 4, 4).Fill(255);
+            if (x == 2 || y == 2)
+                pixels.AsSpan((y * 3 + x) * 4, 4).Fill(255);
         var levels = RgbaMipChain.Create(new DecodedImage(3, 3, pixels), false, 4,
             TestContext.Current.CancellationToken);
         Assert.Equal(new byte[] { 142, 142, 142, 142 }, levels[1].Pixels.ToArray());
@@ -159,7 +160,7 @@ public sealed class RgbaMipChainTests
         using var memory = new RgbaMipChainTestMemory(new byte[16]);
         var source = new DecodedImage(2, 2, memory.Memory);
         var reads = memory.ReadCount;
-        var token = new CancellationToken(canceled: true);
+        var token = new CancellationToken(true);
         var error = Assert.Throws<OperationCanceledException>(() => RgbaMipChain.Create(source, true, 4, token));
         Assert.Equal(token, error.CancellationToken);
         Assert.Equal(reads, memory.ReadCount);
@@ -175,7 +176,8 @@ public sealed class RgbaMipChainTests
         var source = new DecodedImage(2, 2, memory.Memory);
         var reads = memory.ReadCount;
         memory.WhenRead = cancellation.Cancel;
-        var error = Assert.Throws<OperationCanceledException>(() => RgbaMipChain.Create(source, false, 4, cancellation.Token));
+        var error = Assert.Throws<OperationCanceledException>(() =>
+            RgbaMipChain.Create(source, false, 4, cancellation.Token));
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Equal(reads + 1, memory.ReadCount);
         Assert.False(memory.IsDisposed);
@@ -208,8 +210,10 @@ public sealed class RgbaMipChainTests
     {
         Assert.Throws<ArgumentException>(() => new DecodedImage(2, 2, new byte[15]));
         Assert.Throws<ArgumentException>(() => new DecodedImage(2, 2, new byte[17]));
-        Assert.Throws<OverflowException>(() => new DecodedImage(int.MaxValue, int.MaxValue, ReadOnlyMemory<byte>.Empty));
-        Assert.Throws<ArgumentNullException>(() => RgbaMipChain.Create(null!, false, 0, TestContext.Current.CancellationToken));
+        Assert.Throws<OverflowException>(() =>
+            new DecodedImage(int.MaxValue, int.MaxValue, ReadOnlyMemory<byte>.Empty));
+        Assert.Throws<ArgumentNullException>(() =>
+            RgbaMipChain.Create(null!, false, 0, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentOutOfRangeException>(() => RgbaMipChain.Create(new DecodedImage(1, 1, new byte[4]),
             false, -1, TestContext.Current.CancellationToken));
     }

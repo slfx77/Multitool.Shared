@@ -20,6 +20,7 @@ internal sealed class SceneHierarchyIndex
             cancellationToken.ThrowIfCancellationRequested();
             foreach (var child in node.Children) hasParent[child] = true;
         }
+
         var pending = new Stack<(int Node, int Root, bool Leaving)>();
         var next = 0;
         for (var root = 0; root < nodes.Count; root++)
@@ -35,6 +36,7 @@ internal sealed class SceneHierarchyIndex
                     _exit[visit.Node] = next;
                     continue;
                 }
+
                 Roots[visit.Node] = visit.Root;
                 _entry[visit.Node] = next++;
                 pending.Push((visit.Node, visit.Root, true));
@@ -50,6 +52,8 @@ internal sealed class SceneHierarchyIndex
     /// <param name="ancestor">A valid candidate ancestor index.</param>
     /// <param name="node">A valid candidate descendant index.</param>
     /// <returns>Whether the ancestor is the node itself or one of its parents.</returns>
-    internal bool Contains(int ancestor, int node) =>
-        _entry[ancestor] <= _entry[node] && _entry[node] < _exit[ancestor];
+    internal bool Contains(int ancestor, int node)
+    {
+        return _entry[ancestor] <= _entry[node] && _entry[node] < _exit[ancestor];
+    }
 }

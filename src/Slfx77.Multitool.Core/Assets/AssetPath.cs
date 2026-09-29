@@ -51,9 +51,12 @@ public static class AssetPath
         ArgumentNullException.ThrowIfNull(comparer);
         if (directory.Length == 0 || comparer.Equals(path, directory)) return true;
 
-        if (ReferenceEquals(comparer, StringComparer.Ordinal) || ReferenceEquals(comparer, StringComparer.OrdinalIgnoreCase))
+        if (ReferenceEquals(comparer, StringComparer.Ordinal) ||
+            ReferenceEquals(comparer, StringComparer.OrdinalIgnoreCase))
         {
-            var comparison = ReferenceEquals(comparer, StringComparer.Ordinal) ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+            var comparison = ReferenceEquals(comparer, StringComparer.Ordinal)
+                ? StringComparison.Ordinal
+                : StringComparison.OrdinalIgnoreCase;
             return path.Length > directory.Length && path[directory.Length] == '/' &&
                    path.AsSpan(0, directory.Length).Equals(directory, comparison);
         }

@@ -3,9 +3,11 @@ using System.Runtime.InteropServices;
 namespace Slfx77.Multitool.Media.Validation;
 
 /// <summary>Maps the running operating system and process architecture to a pinned payload identifier.</summary>
-/// <remarks>Built from the operating system and <see cref="RuntimeInformation.ProcessArchitecture" />, never from
-/// RuntimeInformation.RuntimeIdentifier, which describes the build rather than where a payload can run. Upstream
-/// ships x64 builds only: Windows and macOS arm64 run them through emulation; Linux arm64 cannot.</remarks>
+/// <remarks>
+///     Built from the operating system and <see cref="RuntimeInformation.ProcessArchitecture" />, never from
+///     RuntimeInformation.RuntimeIdentifier, which describes the build rather than where a payload can run. Upstream
+///     ships x64 builds only: Windows and macOS arm64 run them through emulation; Linux arm64 cannot.
+/// </remarks>
 internal static class GltfValidatorRuntime
 {
     /// <summary>The operating system name used by <see cref="GetRuntimeIdentifier" /> for Windows.</summary>
@@ -33,15 +35,20 @@ internal static class GltfValidatorRuntime
         : "other";
 
     /// <summary>Applies the pinned payload table.</summary>
-    /// <param name="operatingSystem"><see cref="Windows" />, <see cref="Linux" />, <see cref="MacOS" /> or any other
-    /// name for an unsupported system.</param>
+    /// <param name="operatingSystem">
+    ///     <see cref="Windows" />, <see cref="Linux" />, <see cref="MacOS" /> or any other
+    ///     name for an unsupported system.
+    /// </param>
     /// <param name="architecture">The process architecture.</param>
     /// <returns>win-x64 for Windows x64 or arm64, linux-x64 for Linux x64, osx-x64 for macOS x64 or arm64, else null.</returns>
-    internal static string? GetRuntimeIdentifier(string operatingSystem, Architecture architecture) => operatingSystem switch
+    internal static string? GetRuntimeIdentifier(string operatingSystem, Architecture architecture)
     {
-        Windows when architecture is Architecture.X64 or Architecture.Arm64 => "win-x64",
-        Linux when architecture is Architecture.X64 => "linux-x64",
-        MacOS when architecture is Architecture.X64 or Architecture.Arm64 => "osx-x64",
-        _ => null
-    };
+        return operatingSystem switch
+        {
+            Windows when architecture is Architecture.X64 or Architecture.Arm64 => "win-x64",
+            Linux when architecture is Architecture.X64 => "linux-x64",
+            MacOS when architecture is Architecture.X64 or Architecture.Arm64 => "osx-x64",
+            _ => null
+        };
+    }
 }

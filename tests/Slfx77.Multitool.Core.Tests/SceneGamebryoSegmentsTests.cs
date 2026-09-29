@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Xunit;
@@ -16,8 +17,8 @@ public sealed class SceneGamebryoSegmentsTests
         var controls = Enumerable.Repeat(91d, 18).ToArray();
         var errors = Enumerable.Repeat(92d, 18).ToArray();
         SceneGamebryoSegments.GetCubicBezierSpan(track, 0, controls, errors, TestContext.Current.CancellationToken);
-        var firstInterior = (1d + (double)0.5854922f) / 3;
-        var secondInterior = (2d - (double)0.5854922f) / 3;
+        var firstInterior = (1d + 0.5854922f) / 3;
+        var secondInterior = (2d - 0.5854922f) / 3;
         Assert.Equal(new double[] { 0, 0, 0, 1 }, controls[..4]);
         Assert.Equal(new double[] { 0, 0, 1, 0 }, controls[12..16]);
         Assert.InRange(Math.Abs(controls[6] - firstInterior), 0, errors[6]);
@@ -42,7 +43,8 @@ public sealed class SceneGamebryoSegmentsTests
     [InlineData(350)]
     public void FloatSamplerStaysInsideReferenceTube(double degrees)
     {
-        var q = Quaternion.CreateFromAxisAngle(Vector3.Normalize(new Vector3(1, 2, 3)), (float)(degrees * Math.PI / 180));
+        var q = Quaternion.CreateFromAxisAngle(Vector3.Normalize(new Vector3(1, 2, 3)),
+            (float)(degrees * Math.PI / 180));
         var track = Rotation([0, 1], [0, 0, 0, 1, q.X, q.Y, q.Z, q.W]);
         var controls = new double[16];
         var errors = new double[16];
@@ -56,11 +58,12 @@ public sealed class SceneGamebryoSegmentsTests
             {
                 var s = 1 - t;
                 var expected = s * s * s * controls[component] + 3 * s * s * t * controls[4 + component] +
-                    3 * s * t * t * controls[8 + component] + t * t * t * controls[12 + component];
+                               3 * s * t * t * controls[8 + component] + t * t * t * controls[12 + component];
                 var componentValue = component switch { 0 => actual.X, 1 => actual.Y, 2 => actual.Z, _ => actual.W };
                 var difference = componentValue - expected;
                 squared += difference * difference;
             }
+
             Assert.InRange(Math.Sqrt(squared), 0, SceneGamebryoSegments.SourceRoundingRadius);
         }
     }
@@ -101,9 +104,12 @@ public sealed class SceneGamebryoSegmentsTests
     [InlineData(0)]
     [InlineData(2)]
     [InlineData(float.NaN)]
-    public void InvalidKeysRefuse(float component) => Assert.Throws<InvalidDataException>(() =>
-        SceneGamebryoSegments.GetCubicBezierSpan(Rotation([0, 1], [0, 0, 0, 1, 0, 0, 0, component]),
-            0, new double[16], new double[16], TestContext.Current.CancellationToken));
+    public void InvalidKeysRefuse(float component)
+    {
+        Assert.Throws<InvalidDataException>(() =>
+            SceneGamebryoSegments.GetCubicBezierSpan(Rotation([0, 1], [0, 0, 0, 1, 0, 0, 0, component]),
+                0, new double[16], new double[16], TestContext.Current.CancellationToken));
+    }
 
     /// <summary>Cancellation and overlapping outputs refuse without publishing any destination values.</summary>
     [Fact]
@@ -124,6 +130,9 @@ public sealed class SceneGamebryoSegmentsTests
     /// <param name="times">The original source seconds.</param>
     /// <param name="values">Original X, Y, Z and W key components.</param>
     /// <returns>An immutable keyed Gamebryo track.</returns>
-    private static SceneTransformTrack Rotation(float[] times, float[] values) =>
-        new(0, SceneTransformProperty.Rotation, times, values, SceneInterpolation.GamebryoCounterWarpedNlerp);
+    private static SceneTransformTrack Rotation(float[] times, float[] values)
+    {
+        return new SceneTransformTrack(0, SceneTransformProperty.Rotation, times, values,
+            SceneInterpolation.GamebryoCounterWarpedNlerp);
+    }
 }

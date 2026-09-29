@@ -8,14 +8,19 @@ public static class SceneAffineTransform
     /// <summary>Checks the finite affine domain without treating small projective terms as zero.</summary>
     /// <param name="matrix">The authored or computed row-vector transform.</param>
     /// <returns>Whether every component is finite and the homogeneous column is exactly zero, zero, zero, one.</returns>
-    public static bool IsFiniteAffine(Matrix4x4 matrix) => SceneValidation.IsFiniteAffine(matrix);
+    public static bool IsFiniteAffine(Matrix4x4 matrix)
+    {
+        return SceneValidation.IsFiniteAffine(matrix);
+    }
 
     /// <summary>Inverts the actual linear map and translation, constructing the mathematically exact affine column.</summary>
     /// <param name="matrix">A finite exactly affine source matrix, including scale, shear and reflection.</param>
     /// <param name="inverse">The complete finite inverse on success; otherwise the default matrix.</param>
     /// <returns>False for non-affine, singular, non-finite or Float32-unrepresentable inverses.</returns>
-    /// <remarks>Double cofactors avoid Float32 determinant overflow and underflow for finite Float32 inputs.
-    /// No determinant tolerance, projective canonicalization or matrix decomposition is applied.</remarks>
+    /// <remarks>
+    ///     Double cofactors avoid Float32 determinant overflow and underflow for finite Float32 inputs.
+    ///     No determinant tolerance, projective canonicalization or matrix decomposition is applied.
+    /// </remarks>
     public static bool TryInvert(Matrix4x4 matrix, out Matrix4x4 inverse)
     {
         inverse = default;
@@ -35,9 +40,15 @@ public static class SceneAffineTransform
         var determinant = a * c11 + b * c21 + c * c31;
         if (determinant == 0) return false;
         var reciprocal = 1 / determinant;
-        var r11 = c11 * reciprocal; var r12 = c12 * reciprocal; var r13 = c13 * reciprocal;
-        var r21 = c21 * reciprocal; var r22 = c22 * reciprocal; var r23 = c23 * reciprocal;
-        var r31 = c31 * reciprocal; var r32 = c32 * reciprocal; var r33 = c33 * reciprocal;
+        var r11 = c11 * reciprocal;
+        var r12 = c12 * reciprocal;
+        var r13 = c13 * reciprocal;
+        var r21 = c21 * reciprocal;
+        var r22 = c22 * reciprocal;
+        var r23 = c23 * reciprocal;
+        var r31 = c31 * reciprocal;
+        var r32 = c32 * reciprocal;
+        var r33 = c33 * reciprocal;
         var x = -(matrix.M41 * r11 + matrix.M42 * r21 + matrix.M43 * r31);
         var y = -(matrix.M41 * r12 + matrix.M42 * r22 + matrix.M43 * r32);
         var z = -(matrix.M41 * r13 + matrix.M42 * r23 + matrix.M43 * r33);

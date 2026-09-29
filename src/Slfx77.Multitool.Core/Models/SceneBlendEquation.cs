@@ -3,9 +3,11 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>An immutable equation combining source times SourceFactor and destination times DestinationFactor.</summary>
-/// <remarks>Min and Max compare the factored terms, just like the other operations. Factors are not clamped.
-/// Only the final output is optionally clamped to [0, 1]. Double intermediates avoid premature single-precision
-/// overflow; this is analytic reference evaluation, not a claim about a GPU's rounding or blend color space.</remarks>
+/// <remarks>
+///     Min and Max compare the factored terms, just like the other operations. Factors are not clamped.
+///     Only the final output is optionally clamped to [0, 1]. Double intermediates avoid premature single-precision
+///     overflow; this is analytic reference evaluation, not a claim about a GPU's rounding or blend color space.
+/// </remarks>
 public sealed record SceneBlendEquation
 {
     /// <summary>Creates a componentwise blend equation with explicit operation and final clamping.</summary>
@@ -82,9 +84,9 @@ public sealed record SceneBlendEquation
         if (destination.Length < 4)
             throw new ArgumentException("Destination RGBA requires four components.", nameof(destination));
         var sourceTerm = source[component] *
-            SourceFactor.EvaluateComponent(source, destination, component);
+                         SourceFactor.EvaluateComponent(source, destination, component);
         var destinationTerm = destination[component] *
-            DestinationFactor.EvaluateComponent(source, destination, component);
+                              DestinationFactor.EvaluateComponent(source, destination, component);
         var result = Operation switch
         {
             SceneBlendOperation.Add => sourceTerm + destinationTerm,
@@ -94,7 +96,8 @@ public sealed record SceneBlendEquation
             SceneBlendOperation.Max => Math.Max(sourceTerm, destinationTerm),
             _ => throw new InvalidDataException("The blend operation is undefined.")
         };
-        if (!double.IsFinite(result)) throw new InvalidDataException("The blend operation produced a nonfinite result.");
+        if (!double.IsFinite(result))
+            throw new InvalidDataException("The blend operation produced a nonfinite result.");
         return Clamp ? Math.Clamp(result, 0, 1) : result;
     }
 }

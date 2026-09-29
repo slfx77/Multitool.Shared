@@ -18,18 +18,19 @@ public sealed class ModelCommitClassifierTests
             await File.WriteAllTextAsync(staged, "staged content", TestContext.Current.CancellationToken);
             await File.WriteAllTextAsync(destination, "existing destination", TestContext.Current.CancellationToken);
 
-            var error = Assert.Throws<IOException>(() => File.Move(staged, destination, overwrite: false));
+            var error = Assert.Throws<IOException>(() => File.Move(staged, destination, false));
 
-            Assert.True(ModelCommitClassifier.IsAppearedDuringCommit(error, overwrite: false));
-            Assert.False(ModelCommitClassifier.IsAppearedDuringCommit(error, overwrite: true));
-            Assert.Equal("existing destination", await File.ReadAllTextAsync(destination, TestContext.Current.CancellationToken));
+            Assert.True(ModelCommitClassifier.IsAppearedDuringCommit(error, false));
+            Assert.False(ModelCommitClassifier.IsAppearedDuringCommit(error, true));
+            Assert.Equal("existing destination",
+                await File.ReadAllTextAsync(destination, TestContext.Current.CancellationToken));
             Assert.Equal("staged content", await File.ReadAllTextAsync(staged, TestContext.Current.CancellationToken));
         }
         finally
         {
             File.Delete(staged);
             File.Delete(destination);
-            Directory.Delete(directory, recursive: false);
+            Directory.Delete(directory, false);
         }
     }
 
@@ -45,8 +46,8 @@ public sealed class ModelCommitClassifierTests
         var error = new IOException("Synthetic file-exists evidence.", hresult);
         var expected = OperatingSystem.IsWindows() ? code is 80 or 183 : code == 17;
 
-        Assert.Equal(expected, ModelCommitClassifier.IsAppearedDuringCommit(error, overwrite: false));
-        Assert.False(ModelCommitClassifier.IsAppearedDuringCommit(error, overwrite: true));
+        Assert.Equal(expected, ModelCommitClassifier.IsAppearedDuringCommit(error, false));
+        Assert.False(ModelCommitClassifier.IsAppearedDuringCommit(error, true));
     }
 
     /// <summary>Access, sharing, storage and unspecified IO failures cannot masquerade as a destination collision.</summary>
@@ -63,8 +64,8 @@ public sealed class ModelCommitClassifierTests
         var error = new IOException("The destination may exist, but this failure is unrelated.",
             unchecked((int)0x80070000) | code);
 
-        Assert.False(ModelCommitClassifier.IsAppearedDuringCommit(error, overwrite: false));
-        Assert.False(ModelCommitClassifier.IsAppearedDuringCommit(error, overwrite: true));
-        Assert.False(ModelCommitClassifier.IsAppearedDuringCommit(new IOException("Unspecified IO failure."), overwrite: false));
+        Assert.False(ModelCommitClassifier.IsAppearedDuringCommit(error, false));
+        Assert.False(ModelCommitClassifier.IsAppearedDuringCommit(error, true));
+        Assert.False(ModelCommitClassifier.IsAppearedDuringCommit(new IOException("Unspecified IO failure."), false));
     }
 }

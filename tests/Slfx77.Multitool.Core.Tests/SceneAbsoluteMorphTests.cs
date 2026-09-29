@@ -20,7 +20,7 @@ public sealed class SceneAbsoluteMorphTests
         Array.Fill(tangents, Vector3.Zero);
 
         Assert.Empty(target.PositionDeltas);
-        Assert.Equal<Vector3>([new(10, 20, 30), Vector3.UnitX, -Vector3.UnitY], target.AbsolutePositions!);
+        Assert.Equal<Vector3>([new Vector3(10, 20, 30), Vector3.UnitX, -Vector3.UnitY], target.AbsolutePositions!);
         Assert.Equal(Vector3.UnitY, target.NormalDeltas![0]);
         Assert.Equal(-Vector3.UnitX, target.TangentDeltas![0]);
         Assert.Throws<NotSupportedException>(() => ((IList<Vector3>)target.AbsolutePositions!)[0] = Vector3.Zero);
@@ -40,8 +40,8 @@ public sealed class SceneAbsoluteMorphTests
     {
         var count = fault switch { "empty" => 0, "short" => 2, "long" => 4, _ => 3 };
         var positions = new Vector3[count];
-        if (fault == "nan") positions[1] = new(float.NaN, 0, 0);
-        if (fault == "infinite") positions[2] = new(0, 0, float.NegativeInfinity);
+        if (fault == "nan") positions[1] = new Vector3(float.NaN, 0, 0);
+        if (fault == "infinite") positions[2] = new Vector3(0, 0, float.NegativeInfinity);
         var deltas = fault == "mixed" ? new Vector3[3] : [];
         var target = new SceneMorphTarget("invalid", deltas, absolutePositions: positions);
         Assert.Equal(count, target.AbsolutePositions!.Count);
@@ -69,7 +69,8 @@ public sealed class SceneAbsoluteMorphTests
     [InlineData(-0.5f)]
     public void LegacyConsumptionRejectsAbsoluteTargetsBeforePoseAllocation(float weight)
     {
-        var target = new SceneMorphTarget("absolute", [], absolutePositions: [Vector3.Zero, Vector3.UnitX, Vector3.UnitY]);
+        var target = new SceneMorphTarget("absolute", [],
+            absolutePositions: [Vector3.Zero, Vector3.UnitX, Vector3.UnitY]);
         var document = Document(target, weight);
         var token = TestContext.Current.CancellationToken;
 
@@ -77,13 +78,17 @@ public sealed class SceneAbsoluteMorphTests
         var validation = Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, token));
         var evaluation = Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(document, token));
 
-        Assert.Contains("Absolute morph positions require explicit lowering", validation.Message, StringComparison.Ordinal);
+        Assert.Contains("Absolute morph positions require explicit lowering", validation.Message,
+            StringComparison.Ordinal);
         Assert.Equal(validation.Message, evaluation.Message);
         Assert.Equal(weight, document.Meshes[0].MorphWeights![0]);
         Assert.Empty(target.PositionDeltas);
     }
 
-    /// <summary>Existing delta construction, validation and repeated pose evaluation preserve their original numerical behavior.</summary>
+    /// <summary>
+    ///     Existing delta construction, validation and repeated pose evaluation preserve their original numerical
+    ///     behavior.
+    /// </summary>
     [Fact]
     public void RelativeTargetsRetainTheirExistingDeformation()
     {
@@ -97,7 +102,8 @@ public sealed class SceneAbsoluteMorphTests
         var pose = evaluator.CreateWorkspace(0, token);
 
         evaluator.EvaluateRest(pose, token);
-        Assert.Equal<Vector3>([Vector3.UnitX, 2 * Vector3.UnitX, Vector3.UnitX + Vector3.UnitY], pose.GetWorldPositions(0).ToArray());
+        Assert.Equal([Vector3.UnitX, 2 * Vector3.UnitX, Vector3.UnitX + Vector3.UnitY],
+            pose.GetWorldPositions(0).ToArray());
         evaluator.EvaluateRest(pose, token);
         Assert.Equal(new Vector3(2, 0, 0), pose.GetWorldPositions(0).Span[1]);
         Assert.Null(target.AbsolutePositions);
@@ -105,6 +111,10 @@ public sealed class SceneAbsoluteMorphTests
     }
 
     /// <summary>Builds one exact triangle with the supplied target and an authored mesh default weight.</summary>
-    private static ModelDocument Document(SceneMorphTarget target, float weight) => ScenePoseTestScenes.Single(
-        mesh: new SceneMesh("mesh", ScenePoseTestScenes.Triangle(targets: [target]).Primitives, morphWeights: [weight]));
+    private static ModelDocument Document(SceneMorphTarget target, float weight)
+    {
+        return ScenePoseTestScenes.Single(
+            mesh: new SceneMesh("mesh", ScenePoseTestScenes.Triangle(targets: [target]).Primitives,
+                morphWeights: [weight]));
+    }
 }

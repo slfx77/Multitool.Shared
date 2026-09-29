@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Xunit;
@@ -12,8 +13,8 @@ public sealed class SceneTextureLayerProjectionTests
     [Fact]
     public void MixedEquationsMatchIndependentLayerEvaluation()
     {
-        var layer = Layer(Multiply(), Replace(), constant: new(.5f, -.25f, .75f, .5f),
-            scale: new(2, 4, .5f, 2));
+        var layer = Layer(Multiply(), Replace(), new Vector4(.5f, -.25f, .75f, .5f),
+            new Vector4(2, 4, .5f, 2));
         Assert.True(SceneTextureLayerProjection.TryCreate(layer, 15, out var projection));
         Assert.Equal(15, projection.ConsumedChannels);
         Assert.Equal(new SceneTextureLayerComponentProjection(true, 1), projection.GetComponent(0));
@@ -34,8 +35,9 @@ public sealed class SceneTextureLayerProjectionTests
     public void EquivalentModulationSpellingsRemainRecognized()
     {
         var color = new SceneBlendEquation(SceneBlendTerm.Zero,
-            new(Vector4.Zero, Vector4.One, SceneBlendInput.SourceColor), clamp: false);
-        var alpha = new SceneBlendEquation(new(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationAlpha),
+            new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.SourceColor), clamp: false);
+        var alpha = new SceneBlendEquation(
+            new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationAlpha),
             SceneBlendTerm.Zero, clamp: false);
         Assert.True(SceneTextureLayerProjection.TryCreate(Layer(color, alpha), 15, out var projection));
         for (var component = 0; component < 4; component++)
@@ -46,8 +48,8 @@ public sealed class SceneTextureLayerProjectionTests
     [Fact]
     public void CoefficientMultiplicationDoesNotRoundToFloat32()
     {
-        var layer = Layer(Multiply(), Multiply(), constant: new(float.Epsilon, float.MaxValue, 1, 1),
-            scale: new(float.Epsilon, float.MaxValue, 1, 1));
+        var layer = Layer(Multiply(), Multiply(), new Vector4(float.Epsilon, float.MaxValue, 1, 1),
+            new Vector4(float.Epsilon, float.MaxValue, 1, 1));
         Assert.True(SceneTextureLayerProjection.TryCreate(layer, 3, out var projection));
         Assert.Equal((double)float.Epsilon * float.Epsilon, projection.GetComponent(0).Multiplier);
         Assert.True(projection.GetComponent(0).Multiplier > 0);
@@ -62,7 +64,7 @@ public sealed class SceneTextureLayerProjectionTests
     {
         var swizzle = new SceneTextureSwizzle(SceneTextureChannel.Red, SceneTextureChannel.Green,
             SceneTextureChannel.Blue, SceneTextureChannel.Red);
-        var alphaClamped = Layer(Multiply(), Multiply(clamp: true), swizzle: swizzle);
+        var alphaClamped = Layer(Multiply(), Multiply(true), swizzle: swizzle);
         Assert.True(SceneTextureLayerProjection.TryCreate(alphaClamped, 7, out var projection));
         Assert.Equal(7, projection.ConsumedChannels);
         Assert.False(SceneTextureLayerProjection.TryCreate(alphaClamped, 8, out _));
@@ -76,17 +78,17 @@ public sealed class SceneTextureLayerProjectionTests
     [Fact]
     public void StaticSummaryStillAdmitsOnlyInactiveRestClamps()
     {
-        var layer = Layer(Multiply(clamp: true), Multiply(clamp: true), clampResult: true);
+        var layer = Layer(Multiply(true), Multiply(true), clampResult: true);
         var replace = Replace();
         var state = new SceneRenderState(new SceneBlendState(replace, replace, false),
             new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false));
-        var safe = SceneMaterialSummary.Derive("safe", new(new Vector4(.5f), true,
+        var safe = SceneMaterialSummary.Derive("safe", new SceneMaterialSource(new Vector4(.5f), true,
             SceneLightingModel.Lambert, [layer]), state);
         Assert.Equal(layer.Binding, safe.Material.Texture);
         Assert.Equal(new Vector4(.5f), safe.Material.BaseColor);
         Assert.DoesNotContain(safe.Issues, issue => issue.Feature.StartsWith("layers/", StringComparison.Ordinal));
         Assert.False(SceneTextureLayerProjection.TryCreate(layer, 15, out _));
-        var active = SceneMaterialSummary.Derive("active", new(new Vector4(2), true,
+        var active = SceneMaterialSummary.Derive("active", new SceneMaterialSource(new Vector4(2), true,
             SceneLightingModel.Lambert, [layer]), state);
         Assert.Null(active.Material.Texture);
         Assert.Contains(active.Issues, issue => issue.Feature == "layers/0");
@@ -100,18 +102,26 @@ public sealed class SceneTextureLayerProjectionTests
         Assert.Equal(new SceneTextureLayerComponentProjection(true, 1), identity.GetComponent(3));
         Assert.Throws<ArgumentOutOfRangeException>(() => identity.GetComponent(0));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneTextureLayerProjection.Identity(0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SceneTextureLayerProjection.TryCreate(Layer(Multiply(), Multiply()), 16, out _));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SceneTextureLayerProjection.TryCreate(Layer(Multiply(), Multiply()), 16, out _));
     }
 
     /// <summary>Builds one exact sampled-channel modulation equation.</summary>
     /// <param name="clamp">Whether the equation declares a clamp before layer result scaling.</param>
     /// <returns>An immutable source-times-prior equation.</returns>
-    private static SceneBlendEquation Multiply(bool clamp = false) => new(
-        new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero, clamp: clamp);
+    private static SceneBlendEquation Multiply(bool clamp = false)
+    {
+        return new SceneBlendEquation(
+            new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero,
+            clamp: clamp);
+    }
 
     /// <summary>Builds an unclamped sampled-channel replacement equation.</summary>
     /// <returns>An equation independent of the previous material factor.</returns>
-    private static SceneBlendEquation Replace() => new(SceneBlendTerm.One, SceneBlendTerm.Zero, clamp: false);
+    private static SceneBlendEquation Replace()
+    {
+        return new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero, clamp: false);
+    }
 
     /// <summary>Creates a base occurrence with independently selected algebra and channel parameters.</summary>
     /// <param name="color">The RGB equation.</param>
@@ -122,7 +132,10 @@ public sealed class SceneTextureLayerProjectionTests
     /// <param name="clampResult">Whether the final layer result is clamped.</param>
     /// <returns>An immutable source layer.</returns>
     private static SceneTextureLayer Layer(SceneBlendEquation color, SceneBlendEquation alpha,
-        Vector4? constant = null, Vector4? scale = null, SceneTextureSwizzle? swizzle = null, bool clampResult = false) =>
-        new(SceneTextureLayerRole.BaseColor, new(0, 0), swizzle ?? SceneTextureSwizzle.Identity, color, alpha,
+        Vector4? constant = null, Vector4? scale = null, SceneTextureSwizzle? swizzle = null, bool clampResult = false)
+    {
+        return new SceneTextureLayer(SceneTextureLayerRole.BaseColor, new SceneTextureBinding(0, 0),
+            swizzle ?? SceneTextureSwizzle.Identity, color, alpha,
             scale ?? Vector4.One, constant ?? Vector4.One, clampResult);
+    }
 }

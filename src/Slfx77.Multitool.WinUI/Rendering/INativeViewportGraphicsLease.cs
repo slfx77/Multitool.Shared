@@ -8,6 +8,7 @@ public interface INativeViewportGraphicsLease : IDisposable
     /// <param name="height">Positive pixel height.</param>
     /// <returns>The exclusively owned surface.</returns>
     INativeViewportSurface CreateSurface(uint width, uint height);
+
     /// <summary>Establishes GPU completion or device termination without releasing live resources.</summary>
     /// <remarks>A thrown wait is not retirement proof. Uncertain results retain the ownership graph.</remarks>
     /// <param name="failure">Optional diagnostic, including a failed wait followed by device termination.</param>

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Globalization;
 using System.Numerics;
 using System.Text.Json.Nodes;
@@ -18,9 +19,9 @@ public sealed class ModelSceneComposerTests
     {
         var source = Source();
         var independent = Source();
-        var result = Compose(new("first", source, Matrix4x4.CreateTranslation(10, 0, 0)),
-            new("second", source, Matrix4x4.CreateTranslation(20, 0, 0)),
-            new("third", independent, Matrix4x4.CreateTranslation(30, 0, 0)));
+        var result = Compose(new ModelScenePlacement("first", source, Matrix4x4.CreateTranslation(10, 0, 0)),
+            new ModelScenePlacement("second", source, Matrix4x4.CreateTranslation(20, 0, 0)),
+            new ModelScenePlacement("third", independent, Matrix4x4.CreateTranslation(30, 0, 0)));
         var output = result.Document;
 
         Assert.Equal(3, result.Placements.Count);
@@ -52,6 +53,7 @@ public sealed class ModelSceneComposerTests
             Assert.Equal(map.NodeOffset + 1, output.Skins[map.SkinOffset].SkeletonRootNodeIndex);
             Assert.Equal(original.Skins[0].InverseBindMatrices, output.Skins[map.SkinOffset].InverseBindMatrices);
         }
+
         Assert.Equal(["first", "second", "third"], result.Placements.Select(map => map.Placement.Identity));
         Assert.Equal(source.Images[0].CopyContent(), independent.Images[0].CopyContent());
         Assert.NotSame(source.Images[0], independent.Images[0]);
@@ -62,8 +64,8 @@ public sealed class ModelSceneComposerTests
     public void AlternativeScenesAndOutsideSelectionJointsRetainCorrectWorldPoses()
     {
         var source = Source();
-        var result = Compose(new("alternative", source, Matrix4x4.CreateTranslation(10, 0, 0), sceneIndex: 1),
-            new("primary", source, Matrix4x4.CreateTranslation(20, 0, 0)));
+        var result = Compose(new ModelScenePlacement("alternative", source, Matrix4x4.CreateTranslation(10, 0, 0), 1),
+            new ModelScenePlacement("primary", source, Matrix4x4.CreateTranslation(20, 0, 0)));
         var first = result.Placements[0];
         var second = result.Placements[1];
         Assert.Equal(5, result.Document.Scenes.Count);
@@ -96,8 +98,8 @@ public sealed class ModelSceneComposerTests
     public void AnimationTargetsAreIndependentWithoutCopyingKeyPayloads()
     {
         var source = Source();
-        var result = Compose(new("first", source, Matrix4x4.CreateTranslation(10, 0, 0)),
-            new("second", source, Matrix4x4.CreateTranslation(20, 0, 0)));
+        var result = Compose(new ModelScenePlacement("first", source, Matrix4x4.CreateTranslation(10, 0, 0)),
+            new ModelScenePlacement("second", source, Matrix4x4.CreateTranslation(20, 0, 0)));
         var original = source.Animations[0];
         foreach (var map in result.Placements)
         {
@@ -124,6 +126,7 @@ public sealed class ModelSceneComposerTests
             Assert.Equal(map.NodeOffset + 3, Assert.Single(clip.TransformBases).NodeIndex);
             Assert.Equal(original.TransformBases[0].PostTransform, clip.TransformBases[0].PostTransform);
         }
+
         var evaluator = new ScenePoseEvaluator(result.Document, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
         evaluator.EvaluateClip(pose, result.Placements[1].AnimationOffset, 1, TestContext.Current.CancellationToken);
@@ -134,12 +137,16 @@ public sealed class ModelSceneComposerTests
         Assert.Equal(new Vector3(20, 6, 0), pose.WorldMatrices.Span[result.Placements[1].NodeOffset + 2].Translation);
     }
 
-    /// <summary>Opaque source indices remain unchanged while typed native targets and the composition carrier describe their output scope.</summary>
+    /// <summary>
+    ///     Opaque source indices remain unchanged while typed native targets and the composition carrier describe their
+    ///     output scope.
+    /// </summary>
     [Fact]
     public void NativeRowsAndDocumentMetadataRetainOriginalScopeAndProvenance()
     {
         var source = Source();
-        var result = Compose(new("first", source, Matrix4x4.Identity), new("second", source, Matrix4x4.Identity));
+        var result = Compose(new ModelScenePlacement("first", source, Matrix4x4.Identity),
+            new ModelScenePlacement("second", source, Matrix4x4.Identity));
         var carrier = JsonNode.Parse(result.Document.ExtrasJson!)!["multitoolComposition"]!;
         Assert.Equal(1, carrier["version"]!.GetValue<int>());
         for (var index = 0; index < result.Placements.Count; index++)
@@ -159,19 +166,24 @@ public sealed class ModelSceneComposerTests
             Assert.Equal(map.Placement.Identity, metadata["identity"]!.GetValue<string>());
             Assert.Equal(source.SourceIdentity, metadata["sourceIdentity"]!.GetValue<string>());
             Assert.Equal(source.ExtrasJson, metadata["sourceExtrasJson"]!.GetValue<string>());
-            Assert.Equal(source.SourceProvenance!.RelativePath, metadata["sourceProvenance"]!["relativePath"]!.GetValue<string>());
+            Assert.Equal(source.SourceProvenance!.RelativePath,
+                metadata["sourceProvenance"]!["relativePath"]!.GetValue<string>());
             Assert.Equal(source.SourceProvenance.Sha256, metadata["sourceProvenance"]!["sha256"]!.GetValue<string>());
             Assert.Equal(map.NodeOffset, metadata["ranges"]!["nodes"]![0]!.GetValue<int>());
             Assert.Equal(source.Nodes.Count, metadata["ranges"]!["nodes"]![1]!.GetValue<int>());
             Assert.Equal(map.NativeStateOffset, metadata["ranges"]!["nativeStates"]![0]!.GetValue<int>());
             Assert.Equal(new SceneElementRef(SceneElementKind.MorphTarget, map.MeshOffset, 0, 0),
                 map.Map(new SceneElementRef(SceneElementKind.MorphTarget, 0, 0, 0)));
-            foreach (var reference in new[] { new SceneElementRef(SceneElementKind.Primitive, 0, 0),
-                         new SceneElementRef(SceneElementKind.MorphTarget, 0, 0, 0) })
+            foreach (var reference in new[]
+                     {
+                         new SceneElementRef(SceneElementKind.Primitive, 0, 0),
+                         new SceneElementRef(SceneElementKind.MorphTarget, 0, 0, 0)
+                     })
             {
                 Assert.True(map.TryGetSource(map.Map(reference), out var original));
                 Assert.Equal(reference, original);
             }
+
             Assert.True(map.TryGetSource(nativeNode.Target, out var originalNode));
             Assert.Equal(source.NativeStates[1].Target, originalNode);
             Assert.False(map.TryGetSource(new SceneElementRef(SceneElementKind.Node,
@@ -181,21 +193,27 @@ public sealed class ModelSceneComposerTests
                 result.Document.Nodes.Count), out var outside));
             Assert.Null(outside);
         }
+
         Assert.Equal(new SceneElementRef(SceneElementKind.Node, 0), source.NativeStates[1].Target);
         Assert.Equal("{\"sourceNode\":0}", source.NativeStates[1].PayloadJson);
         Assert.Equal(new byte[] { 9, 8, 7 }, source.NativeStates[1].CopyRawContent());
         Assert.Equal("source-generation:3/occurrence:2", source.SourceIdentity);
     }
 
-    /// <summary>Layer IDs, exclusive groups and flipbook groups are placement-qualified while their original members and timing survive.</summary>
+    /// <summary>
+    ///     Layer IDs, exclusive groups and flipbook groups are placement-qualified while their original members and
+    ///     timing survive.
+    /// </summary>
     [Fact]
     public void LayersAndFlipbooksRemainIndependentAcrossPlacements()
     {
-        var source = Source(includeLayers: true);
-        var result = Compose(new("first", source, Matrix4x4.Identity), new("second", source, Matrix4x4.Identity));
+        var source = Source(true);
+        var result = Compose(new ModelScenePlacement("first", source, Matrix4x4.Identity),
+            new ModelScenePlacement("second", source, Matrix4x4.Identity));
         Assert.Equal(4, result.Document.LayerSets.Count);
         Assert.Equal(4, result.Document.LayerSets.Select(layer => layer.Id).Distinct(StringComparer.Ordinal).Count());
-        Assert.Equal(2, result.Document.LayerSets.Select(layer => layer.ExclusiveGroup).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(2,
+            result.Document.LayerSets.Select(layer => layer.ExclusiveGroup).Distinct(StringComparer.Ordinal).Count());
         var groups = new List<string>();
         foreach (var map in result.Placements)
         {
@@ -213,18 +231,22 @@ public sealed class ModelSceneComposerTests
             Assert.Equal(.8192, first.PeriodSeconds);
             groups.Add(first.GroupIdentity);
         }
+
         Assert.NotEqual(groups[0], groups[1]);
         SceneValidation.ValidateStructure(result.Document, TestContext.Current.CancellationToken);
         var withoutLayers = Source();
-        var flipbookOnly = Compose(new("first", withoutLayers, Matrix4x4.Identity),
-            new("second", withoutLayers, Matrix4x4.Identity));
+        var flipbookOnly = Compose(new ModelScenePlacement("first", withoutLayers, Matrix4x4.Identity),
+            new ModelScenePlacement("second", withoutLayers, Matrix4x4.Identity));
         _ = new ScenePresentationWorkspace(flipbookOnly.Document, 0, TestContext.Current.CancellationToken);
         Assert.Equal("spin", source.Nodes[9].Presentation!.Flipbook!.GroupIdentity);
         Assert.Equal("world", source.LayerSets[0].Id);
         Assert.Equal("choices", source.LayerSets[0].ExclusiveGroup);
     }
 
-    /// <summary>Invalid placements, cancellation, and bounded enumeration leave source payloads unchanged and release the producer.</summary>
+    /// <summary>
+    ///     Invalid placements, cancellation, and bounded enumeration leave source payloads unchanged and release the
+    ///     producer.
+    /// </summary>
     [Fact]
     public void CancellationAndDuplicatePlacementIdsLeaveSourceUntouched()
     {
@@ -235,7 +257,7 @@ public sealed class ModelSceneComposerTests
         var bytes = source.Images[0].CopyContent();
         Assert.ThrowsAny<ArgumentException>(() => Compose(placement, placement));
         Assert.Throws<OperationCanceledException>(() => ModelSceneComposer.Compose("canceled", [placement],
-            new SceneUnits(1, SceneValueProvenance.Authored), cancellationToken: new CancellationToken(canceled: true)));
+            new SceneUnits(1, SceneValueProvenance.Authored), cancellationToken: new CancellationToken(true)));
         Assert.Throws<ArgumentException>(() => new ModelScenePlacement("root-flipbook", source, Matrix4x4.Identity,
             presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("root", 0, 1, 1))));
 
@@ -244,7 +266,8 @@ public sealed class ModelSceneComposerTests
         var disposed = false;
         var produced = 0;
         Assert.Throws<NotSupportedException>(() => ModelSceneComposer.Compose("too many", TooMany(),
-            new SceneUnits(1, SceneValueProvenance.Authored), cancellationToken: TestContext.Current.CancellationToken));
+            new SceneUnits(1, SceneValueProvenance.Authored),
+            cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(ModelSceneComposer.MaximumPlacements + 1, produced);
         Assert.True(disposed);
 
@@ -264,36 +287,56 @@ public sealed class ModelSceneComposerTests
                 for (var index = 0; index <= ModelSceneComposer.MaximumPlacements; index++)
                 {
                     produced++;
-                    yield return new ModelScenePlacement(index.ToString(CultureInfo.InvariantCulture), tiny, Matrix4x4.Identity);
+                    yield return new ModelScenePlacement(index.ToString(CultureInfo.InvariantCulture), tiny,
+                        Matrix4x4.Identity);
                 }
             }
-            finally { disposed = true; }
+            finally
+            {
+                disposed = true;
+            }
         }
     }
 
     /// <summary>Composes the supplied source occurrences with an explicit output coordinate declaration.</summary>
     /// <param name="placements">Exact source objects and occurrence identities, including deliberately duplicate test inputs.</param>
     /// <returns>The actual public composition result without an exporter or rendering intermediate.</returns>
-    private static ModelCompositionResult Compose(params ModelScenePlacement[] placements) =>
-        ModelSceneComposer.Compose("combined", placements, new SceneUnits(1, SceneValueProvenance.Authored),
+    private static ModelCompositionResult Compose(params ModelScenePlacement[] placements)
+    {
+        return ModelSceneComposer.Compose("combined", placements, new SceneUnits(1, SceneValueProvenance.Authored),
             new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
-                provenance: SceneValueProvenance.Authored), "composition:fixture", TestContext.Current.CancellationToken);
+                provenance: SceneValueProvenance.Authored), "composition:fixture",
+            TestContext.Current.CancellationToken);
+    }
 
-    /// <summary>Builds a compact complete source with alternative scenes, five skin lanes, independent channels, and opaque metadata.</summary>
-    /// <param name="includeLayers">Whether to retain source layers for composition-only checks, outside legacy pose interpretation.</param>
+    /// <summary>
+    ///     Builds a compact complete source with alternative scenes, five skin lanes, independent channels, and opaque
+    ///     metadata.
+    /// </summary>
+    /// <param name="includeLayers">
+    ///     Whether to retain source layers for composition-only checks, outside legacy pose
+    ///     interpretation.
+    /// </param>
     /// <returns>An independently owned model whose equal labels never serve as resource or placement identities.</returns>
     private static ModelDocument Source(bool includeLayers = false)
     {
         var influences = new SceneSkinInfluences(5,
             [0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4],
-            [.125f, .125f, .125f, .125f, .5f, .125f, .125f, .125f, .125f, .5f,
-                .125f, .125f, .125f, .125f, .5f]);
-        SceneVertex[] vertices = [new(new Vector3(1, 0, 0), Vector3.UnitX, Vector4.One, Vector2.Zero),
+            [
+                .125f, .125f, .125f, .125f, .5f, .125f, .125f, .125f, .125f, .5f,
+                .125f, .125f, .125f, .125f, .5f
+            ]);
+        SceneVertex[] vertices =
+        [
+            new(new Vector3(1, 0, 0), Vector3.UnitX, Vector4.One, Vector2.Zero),
             new(new Vector3(1, 1, 0), Vector3.UnitX, Vector4.One, Vector2.UnitX),
-            new(new Vector3(1, 0, 1), Vector3.UnitX, Vector4.One, Vector2.UnitY)];
+            new(new Vector3(1, 0, 1), Vector3.UnitX, Vector4.One, Vector2.UnitY)
+        ];
         var morph = new SceneMorphTarget("same", Enumerable.Repeat(new Vector3(2, 0, 0), 3));
-        var mesh = new SceneMesh("same", [new ScenePrimitive("same", vertices, [0, 1, 2], 0,
-            morphTargets: [morph], skinInfluences: influences)], morphWeights: [.25f]);
+        var mesh = new SceneMesh("same", [
+            new ScenePrimitive("same", vertices, [0, 1, 2], 0,
+                morphTargets: [morph], skinInfluences: influences)
+        ], morphWeights: [.25f]);
         var nodes = new List<SceneNode>
         {
             new("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, new Vector3(100)), meshIndex: 0, skinIndex: 0,
@@ -303,34 +346,59 @@ public sealed class ModelSceneComposerTests
         for (var index = 0; index < 5; index++)
             nodes.Add(new SceneNode("same", new SceneTrs(new Vector3(index, 2, 0), Quaternion.Identity, Vector3.One)));
         nodes.Add(new SceneNode("same", Matrix4x4.CreateTranslation(-4, 0, 0), meshIndex: 0));
-        var shear = Matrix4x4.Identity; shear.M12 = .25f;
+        var shear = Matrix4x4.Identity;
+        shear.M12 = .25f;
         nodes.Add(new SceneNode("same", shear));
-        nodes.Add(new SceneNode("same", Matrix4x4.Identity, presentation: new(flipbook: new("spin", 0, 2, .8192))));
-        nodes.Add(new SceneNode("same", Matrix4x4.Identity, presentation: new(flipbook: new("spin", 1, 2, .8192))));
-        var endpoint = shear; endpoint.M41 = 8;
+        nodes.Add(new SceneNode("same", Matrix4x4.Identity,
+            presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("spin", 0, 2, .8192))));
+        nodes.Add(new SceneNode("same", Matrix4x4.Identity,
+            presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("spin", 1, 2, .8192))));
+        var endpoint = shear;
+        endpoint.M41 = 8;
         var clip = new SceneAnimation("same", [new SceneMorphTrack(0, 1, [0, 1], [0, 1])],
             "{\"clipOpaque\":{\"node\":8}}",
             [new SceneTransformTrack(2, SceneTransformProperty.Translation, [0, 1], [0, 2, 0, 0, 6, 0])],
             [new SceneMatrixTrack(8, [0, 1], [shear, endpoint], SceneMatrixInterpolation.LinearClamped)],
-            durationSeconds: 1.75f, transformBases: [new SceneTransformBasis(3, shear)]);
-        var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==");
+            1.75f, [new SceneTransformBasis(3, shear)]);
+        var png = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==");
         var location = new SceneSourceLocation("source-generation:3/occurrence:2", "shape:12", 64, 3);
-        return new ModelDocument("fixture", "same", [new SceneDefinition("same", [0, 1, 8, 9, 10]),
-                new SceneDefinition("same", [7, 8, 9, 10])], nodes, [mesh],
-            [new SceneMaterial("same", Vector4.One, new(0, 0), unlit: false)
-                { NormalTexture = new(0, 1), SpecularTexture = new(0, 0), SpecularFactor = .5f }],
-            [new SceneImage("same", png)], [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
-                new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge)], [clip],
-            sourceIdentity: "source-generation:3/occurrence:2", extrasJson: "{\"opaque\":{\"node\":0,\"keep\":true}}",
-            skins: [new SceneSkin("same", [2, 3, 4, 5, 6], Enumerable.Repeat(Matrix4x4.Identity, 5), 1)],
-            diagnostics: [new SceneDiagnostic("fixture.notice", DocumentText.Raw("Retain original diagnostic."))],
-            units: new SceneUnits(1, SceneValueProvenance.ReverseEngineered, "Source units remain source-scoped."),
-            sourceBasis: new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
-                provenance: SceneValueProvenance.Authored),
-            nativeStates: [new SceneNativeState(new(SceneElementKind.Document), "fixture.document", 1, "{\"sourceNode\":0}"),
-                new SceneNativeState(new(SceneElementKind.Node, 0), "fixture.node", 1, "{\"sourceNode\":0}", location, new byte[] { 9, 8, 7 })],
-            layerSets: includeLayers ? [new SceneLayerSet("world", "same", [0, 7, 0], true, "fixture.world", "choices"),
-                new SceneLayerSet("icons", "same", [9, 10], false, "fixture.icons", "choices")] : [])
-        { SourceProvenance = new("level/source.fixture", new string('b', 64)) };
+        return new ModelDocument("fixture", "same", [
+                    new SceneDefinition("same", [0, 1, 8, 9, 10]),
+                    new SceneDefinition("same", [7, 8, 9, 10])
+                ], nodes, [mesh],
+                [
+                    new SceneMaterial("same", Vector4.One, new SceneTextureBinding(0, 0), unlit: false)
+                    {
+                        NormalTexture = new SceneTextureBinding(0, 1), SpecularTexture = new SceneTextureBinding(0, 0),
+                        SpecularFactor = .5f
+                    }
+                ],
+                [new SceneImage("same", png)], [
+                    new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
+                    new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge)
+                ], [clip],
+                sourceIdentity: "source-generation:3/occurrence:2",
+                extrasJson: "{\"opaque\":{\"node\":0,\"keep\":true}}",
+                skins: [new SceneSkin("same", [2, 3, 4, 5, 6], Enumerable.Repeat(Matrix4x4.Identity, 5), 1)],
+                diagnostics: [new SceneDiagnostic("fixture.notice", DocumentText.Raw("Retain original diagnostic."))],
+                units: new SceneUnits(1, SceneValueProvenance.ReverseEngineered, "Source units remain source-scoped."),
+                sourceBasis: new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
+                    provenance: SceneValueProvenance.Authored),
+                nativeStates:
+                [
+                    new SceneNativeState(new SceneElementRef(SceneElementKind.Document), "fixture.document", 1,
+                        "{\"sourceNode\":0}"),
+                    new SceneNativeState(new SceneElementRef(SceneElementKind.Node, 0), "fixture.node", 1,
+                        "{\"sourceNode\":0}", location, new byte[] { 9, 8, 7 })
+                ],
+                layerSets: includeLayers
+                    ?
+                    [
+                        new SceneLayerSet("world", "same", [0, 7, 0], true, "fixture.world", "choices"),
+                        new SceneLayerSet("icons", "same", [9, 10], false, "fixture.icons", "choices")
+                    ]
+                    : [])
+            { SourceProvenance = new SceneSourceProvenance("level/source.fixture", new string('b', 64)) };
     }
 }

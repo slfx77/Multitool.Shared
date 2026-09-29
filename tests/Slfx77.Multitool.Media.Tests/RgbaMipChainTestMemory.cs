@@ -9,7 +9,10 @@ internal sealed class RgbaMipChainTestMemory : MemoryManager<byte>
 
     /// <summary>Retains a test-owned array whose lifetime is observed separately from mip generation.</summary>
     /// <param name="pixels">The exact backing bytes.</param>
-    public RgbaMipChainTestMemory(byte[] pixels) => _pixels = pixels;
+    public RgbaMipChainTestMemory(byte[] pixels)
+    {
+        _pixels = pixels;
+    }
 
     /// <summary>Gets the number of requests for actual pixel memory.</summary>
     public int ReadCount { get; private set; }
@@ -34,7 +37,10 @@ internal sealed class RgbaMipChainTestMemory : MemoryManager<byte>
     /// <param name="elementIndex">The unused requested element.</param>
     /// <returns>No handle is returned.</returns>
     /// <exception cref="NotSupportedException">This test source does not provide native pins.</exception>
-    public override MemoryHandle Pin(int elementIndex = 0) => throw new NotSupportedException();
+    public override MemoryHandle Pin(int elementIndex = 0)
+    {
+        throw new NotSupportedException();
+    }
 
     /// <summary>Completes the required memory-owner contract; this source never creates pins.</summary>
     public override void Unpin()
@@ -44,5 +50,8 @@ internal sealed class RgbaMipChainTestMemory : MemoryManager<byte>
 
     /// <summary>Records that the owner was released without clearing the caller's backing array.</summary>
     /// <param name="disposing">Whether disposal was explicitly requested.</param>
-    protected override void Dispose(bool disposing) => IsDisposed = true;
+    protected override void Dispose(bool disposing)
+    {
+        IsDisposed = true;
+    }
 }

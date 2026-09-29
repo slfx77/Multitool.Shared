@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
-using System.Runtime.InteropServices;
+
 using System.Runtime.ExceptionServices;
+using System.Runtime.InteropServices;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats;
 using SixLabors.ImageSharp.Memory;
@@ -11,21 +12,21 @@ namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Identifies and decodes ordinary image pixels under explicit first-frame or indexed-frame policies.</summary>
 /// <remarks>
-/// Calls borrow one readable, seekable stream and restore its incoming position without closing it.
-/// The owner must serialize access and keep its bytes unchanged through each call. Calls read seekable
-/// input directly through a cancellable borrowed view, avoiding ImageSharp's asynchronous input staging.
-/// ImageSharp uses one worker, skips metadata and retains no
-/// allocator pool. Identification uses a 128 MiB allocation-group ceiling; decoding raises that ceiling
-/// when needed to hold the admitted RGBA frame, rounded up to whole MiB. These are allocation-group
-/// limits, not a total process-memory guarantee. The caller's pixel policy bounds each decoded frame
-/// and the independent returned RGBA array. No resizing occurs. Calls are synchronous and should run
-/// on the existing media worker rather than a UI thread. Fits and Decode retain their tolerant single-frame
-/// behavior. Indexed selection separately preflights bounded GIF, PNG/APNG, WebP and uniform classic TIFF
-/// prefixes, then delegates pixel decoding and compositing to pinned ImageSharp 3.1.12. Its pixel budget
-/// includes retained prefix frames, one scratch canvas and the copied result; codec working memory and
-/// metadata remain additional allocations subject to the separate allocation-group ceiling.
-/// Cancellation is checked at source reads, metadata steps and pixel-copy segments; synchronous codec
-/// computation between source reads cannot be interrupted through the public ImageSharp API.
+///     Calls borrow one readable, seekable stream and restore its incoming position without closing it.
+///     The owner must serialize access and keep its bytes unchanged through each call. Calls read seekable
+///     input directly through a cancellable borrowed view, avoiding ImageSharp's asynchronous input staging.
+///     ImageSharp uses one worker, skips metadata and retains no
+///     allocator pool. Identification uses a 128 MiB allocation-group ceiling; decoding raises that ceiling
+///     when needed to hold the admitted RGBA frame, rounded up to whole MiB. These are allocation-group
+///     limits, not a total process-memory guarantee. The caller's pixel policy bounds each decoded frame
+///     and the independent returned RGBA array. No resizing occurs. Calls are synchronous and should run
+///     on the existing media worker rather than a UI thread. Fits and Decode retain their tolerant single-frame
+///     behavior. Indexed selection separately preflights bounded GIF, PNG/APNG, WebP and uniform classic TIFF
+///     prefixes, then delegates pixel decoding and compositing to pinned ImageSharp 3.1.12. Its pixel budget
+///     includes retained prefix frames, one scratch canvas and the copied result; codec working memory and
+///     metadata remain additional allocations subject to the separate allocation-group ceiling.
+///     Cancellation is checked at source reads, metadata steps and pixel-copy segments; synchronous codec
+///     computation between source reads cannot be interrupted through the public ImageSharp API.
 /// </remarks>
 public static class ImageFrameDecoder
 {
@@ -126,9 +127,11 @@ public static class ImageFrameDecoder
     /// <exception cref="ImageFormatException">The selected frame or one of its predecessors cannot decode.</exception>
     /// <exception cref="OperationCanceledException">The request was canceled.</exception>
     /// <exception cref="AggregateException">Both decoding and cursor restoration fail.</exception>
-    /// <remarks>No decoder or encoded copy survives the call. The owner serializes callers and keeps the
-    /// borrowed bytes unchanged throughout. TIFF directory traversal is cut at the selected page using a
-    /// borrowed read view that masks its next-directory pointer; the original bytes are never modified.</remarks>
+    /// <remarks>
+    ///     No decoder or encoded copy survives the call. The owner serializes callers and keeps the
+    ///     borrowed bytes unchanged throughout. TIFF directory traversal is cut at the selected page using a
+    ///     borrowed read view that masks its next-directory pointer; the original bytes are never modified.
+    /// </remarks>
     public static DecodedImage DecodeFrame(Stream input, int frameIndex, ImageFramePolicy policy,
         CancellationToken cancellationToken = default)
     {
@@ -141,14 +144,17 @@ public static class ImageFrameDecoder
             var origin = input.Position;
             ImageFrameCensus census;
             using (var borrowed = new ImageFramePrefixStream(input, origin, null, cancellationToken))
-                census = ImageFrameCensus.Read(borrowed, policy, frameIndex + 1, IdentificationOptions, cancellationToken);
+                census = ImageFrameCensus.Read(borrowed, policy, frameIndex + 1, IdentificationOptions,
+                    cancellationToken);
             var info = census.Inspection;
             if (info.FrameCount <= frameIndex)
             {
                 if (!info.IsComplete) throw new NotSupportedException(info.Diagnostic);
                 throw new ArgumentOutOfRangeException(nameof(frameIndex), "The requested image frame does not exist.");
             }
-            using var selected = new ImageFramePrefixStream(input, origin, census.TiffNextPointerOffset, cancellationToken);
+
+            using var selected =
+                new ImageFramePrefixStream(input, origin, census.TiffNextPointerOffset, cancellationToken);
             // ImageSharp's asynchronous decoder stages custom streams even when they can seek.
             // This synchronous worker API instead reads the cancellable borrowed view directly.
             using var image = Image.Load<Rgba32>(CreateOptions(AllocationLimitMegabytes(info.Width, info.Height),
@@ -197,7 +203,7 @@ public static class ImageFrameDecoder
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumPixels);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumEdge);
         return width > 0 && height > 0 && width <= maximumEdge && height <= maximumEdge &&
-            (long)width * height <= Math.Min(maximumPixels, Array.MaxLength / 4);
+               (long)width * height <= Math.Min(maximumPixels, Array.MaxLength / 4);
     }
 
     /// <summary>Rejects invalid policy, unavailable sources and cancellation before reading metadata.</summary>
@@ -226,14 +232,27 @@ public static class ImageFrameDecoder
         var start = input.Position;
         Exception? failure = null;
         T result = default!;
-        try { result = read(); }
-        catch (Exception error) { failure = error; }
-        try { input.Position = start; }
+        try
+        {
+            result = read();
+        }
+        catch (Exception error)
+        {
+            failure = error;
+        }
+
+        try
+        {
+            input.Position = start;
+        }
         catch (Exception restoration)
         {
-            failure = failure is null ? restoration :
-                new AggregateException("Image decoding and source position restoration both failed.", failure, restoration);
+            failure = failure is null
+                ? restoration
+                : new AggregateException("Image decoding and source position restoration both failed.", failure,
+                    restoration);
         }
+
         if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
         return result;
     }

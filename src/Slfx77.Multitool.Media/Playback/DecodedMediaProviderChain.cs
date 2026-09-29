@@ -3,14 +3,18 @@ using Slfx77.Multitool.Core.Media;
 namespace Slfx77.Multitool.Media.Playback;
 
 /// <summary>Tries ordered decoded-media providers after the platform-native admission path has declined an input.</summary>
-/// <remarks>Register an available FFmpeg provider first, followed by application codecs. The chain neither discovers
-/// nor downloads dependencies. Only a provider's explicit null result permits fallthrough.</remarks>
+/// <remarks>
+///     Register an available FFmpeg provider first, followed by application codecs. The chain neither discovers
+///     nor downloads dependencies. Only a provider's explicit null result permits fallthrough.
+/// </remarks>
 public sealed class DecodedMediaProviderChain
 {
     /// <summary>The exception-data key carrying a cleanup failure without replacing an opening/cancellation error.</summary>
     public const string CleanupFailureDataKey = "DecodedMediaProviderChain.CleanupFailure";
+
     /// <summary>The exception-data key carrying the retained IAsyncDisposable owner for a later cleanup retry.</summary>
     public const string RetirementDataKey = "DecodedMediaProviderChain.Retirement";
+
     private readonly IMediaDecoderProvider[] _providers;
 
     /// <summary>Snapshots the provider order and validates unique stable identifiers.</summary>
@@ -24,7 +28,8 @@ public sealed class DecodedMediaProviderChain
         foreach (var provider in _providers)
         {
             if (provider is null || string.IsNullOrWhiteSpace(provider.Id) || !identities.Add(provider.Id))
-                throw new ArgumentException("Decoder providers require unique nonblank stable identifiers.", nameof(providers));
+                throw new ArgumentException("Decoder providers require unique nonblank stable identifiers.",
+                    nameof(providers));
         }
     }
 
@@ -35,8 +40,11 @@ public sealed class DecodedMediaProviderChain
     /// <returns>An owning decoder suitable for the existing shared decoded-media session.</returns>
     /// <exception cref="NotSupportedException">Every registered provider declines the input.</exception>
     /// <exception cref="OperationCanceledException">Opening is canceled; the original caller token is retained.</exception>
-    /// <remarks>Malformed input and I/O failures propagate without trying another provider. If cleanup itself fails,
-    /// the primary exception retains its type and carries both the cleanup error and retryable owner under the documented data keys.</remarks>
+    /// <remarks>
+    ///     Malformed input and I/O failures propagate without trying another provider. If cleanup itself fails,
+    ///     the primary exception retains its type and carries both the cleanup error and retryable owner under the documented
+    ///     data keys.
+    /// </remarks>
     public async ValueTask<IDecodedMediaDecoder> OpenAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
         CancellationToken cancellationToken = default)
     {
@@ -53,23 +61,31 @@ public sealed class DecodedMediaProviderChain
                 cancellationToken.ThrowIfCancellationRequested();
                 if (decoder != null) return new OwnedMediaDecoder(decoder, inputOwner);
             }
-            throw new NotSupportedException($"No registered media decoder is available for '{input.OriginalFileName}'.");
+
+            throw new NotSupportedException(
+                $"No registered media decoder is available for '{input.OriginalFileName}'.");
         }
         catch (Exception failure)
         {
             var primary = failure is OperationCanceledException canceled && cancellationToken.IsCancellationRequested &&
-                canceled.CancellationToken != cancellationToken
-                ? new OperationCanceledException(cancellationToken) : failure;
+                          canceled.CancellationToken != cancellationToken
+                ? new OperationCanceledException(cancellationToken)
+                : failure;
             if (!ReferenceEquals(primary, failure))
-                foreach (var key in failure.Data.Keys) primary.Data[key] = failure.Data[key];
+                foreach (var key in failure.Data.Keys)
+                    primary.Data[key] = failure.Data[key];
             decoder ??= failure.Data[IMediaDecoderProvider.PartialDecoderDataKey] as IDecodedMediaDecoder;
-            IAsyncDisposable retirement = decoder is null ? inputOwner : new OwnedMediaDecoder(decoder, inputOwner);
-            try { await retirement.DisposeAsync().ConfigureAwait(false); }
+            var retirement = decoder is null ? inputOwner : new OwnedMediaDecoder(decoder, inputOwner);
+            try
+            {
+                await retirement.DisposeAsync().ConfigureAwait(false);
+            }
             catch (Exception cleanup)
             {
                 primary.Data[CleanupFailureDataKey] = cleanup;
                 primary.Data[RetirementDataKey] = retirement;
             }
+
             if (!ReferenceEquals(primary, failure)) throw primary;
             throw;
         }

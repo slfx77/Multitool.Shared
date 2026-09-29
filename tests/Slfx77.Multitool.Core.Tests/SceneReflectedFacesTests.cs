@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Composition;
@@ -24,7 +25,8 @@ public sealed class SceneReflectedFacesTests
         Assert.Equal("ReverseEngineered", retained.GetProperty("provenance").GetString());
         Assert.Equal(evidence, retained.GetProperty("evidence").GetString());
         Assert.Same(declaration, document.ReflectedFaces);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(document, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Neither a raw rule nor an unknown provenance number becomes a declared behavior.</summary>
@@ -40,7 +42,8 @@ public sealed class SceneReflectedFacesTests
     [Fact]
     public void CompositionRetainsTheCommonDeclaration()
     {
-        var first = new SceneReflectedFaces(SceneReflectedFaceRule.DrawnWinding, SceneValueProvenance.Assumed, "assumption");
+        var first = new SceneReflectedFaces(SceneReflectedFaceRule.DrawnWinding, SceneValueProvenance.Assumed,
+            "assumption");
         var second = new SceneReflectedFaces(first.Rule, first.Provenance, first.Evidence);
         var result = Compose(Document(first), Document(second));
         Assert.Same(first, result.Document.ReflectedFaces);
@@ -69,12 +72,21 @@ public sealed class SceneReflectedFacesTests
     }
 
     /// <summary>Builds a one-node source with no fabricated geometry or reflection policy.</summary>
-    private static ModelDocument Document(SceneReflectedFaces? declaration) =>
-        new("fixture", "reflection", [new SceneDefinition("scene", [0])], [new SceneNode("root", Matrix4x4.Identity)], [])
-        { ReflectedFaces = declaration };
+    private static ModelDocument Document(SceneReflectedFaces? declaration)
+    {
+        return new ModelDocument("fixture", "reflection", [new SceneDefinition("scene", [0])],
+                [new SceneNode("root", Matrix4x4.Identity)], [])
+            { ReflectedFaces = declaration };
+    }
 
     /// <summary>Composes two separate source occurrences with explicit unit placement.</summary>
-    private static ModelCompositionResult Compose(ModelDocument first, ModelDocument second) =>
-        ModelSceneComposer.Compose("combined", [new("first", first, Matrix4x4.Identity), new("second", second, Matrix4x4.Identity)],
+    private static ModelCompositionResult Compose(ModelDocument first, ModelDocument second)
+    {
+        return ModelSceneComposer.Compose("combined",
+            [
+                new ModelScenePlacement("first", first, Matrix4x4.Identity),
+                new ModelScenePlacement("second", second, Matrix4x4.Identity)
+            ],
             new SceneUnits(1), cancellationToken: TestContext.Current.CancellationToken);
+    }
 }

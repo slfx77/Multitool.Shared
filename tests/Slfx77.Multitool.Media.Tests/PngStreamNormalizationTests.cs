@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Media.Images;
@@ -16,7 +17,7 @@ public sealed class PngStreamNormalizationTests
         byte[] encoded = [137, 80, 78, 71, 13, 10, 26, 10, 17, 34, 51, 68];
         byte[] container = [11, 22, 33, .. encoded];
         var original = container.ToArray();
-        using var source = new SourceReadBoundedTestStream(container, maximumRead: 3);
+        using var source = new SourceReadBoundedTestStream(container, 3);
         source.Position = 3;
 
         var actual = PngExporter.EnsurePng(source, TestContext.Current.CancellationToken);
@@ -33,7 +34,7 @@ public sealed class PngStreamNormalizationTests
     {
         var encoded = ImageNormalizationFixture.TwoFrameGif();
         var expected = PngExporter.EnsurePng(encoded, TestContext.Current.CancellationToken);
-        using var source = new MemoryStream([5, 6, 7, .. encoded], writable: false);
+        using var source = new MemoryStream([5, 6, 7, .. encoded], false);
         source.Position = 3;
 
         var actual = PngExporter.EnsurePng(source, TestContext.Current.CancellationToken);
@@ -73,7 +74,7 @@ public sealed class PngStreamNormalizationTests
     public void PreCancellationDoesNotReadOrCloseInput()
     {
         using var source = new SourceReadBoundedTestStream(ImageNormalizationFixture.TwoFrameGif());
-        var token = new CancellationToken(canceled: true);
+        var token = new CancellationToken(true);
 
         var error = Assert.ThrowsAny<OperationCanceledException>(() => PngExporter.EnsurePng(source, token));
 
@@ -102,9 +103,10 @@ public sealed class PngStreamNormalizationTests
     {
         var encoded = ImageNormalizationFixture.TwoFrameGif();
         encoded[39] = 0;
-        using var source = new MemoryStream(encoded, writable: false);
+        using var source = new MemoryStream(encoded, false);
 
-        Assert.ThrowsAny<ImageFormatException>(() => PngExporter.EnsurePng(source, TestContext.Current.CancellationToken));
+        Assert.ThrowsAny<ImageFormatException>(() =>
+            PngExporter.EnsurePng(source, TestContext.Current.CancellationToken));
 
         Assert.True(source.CanRead);
     }

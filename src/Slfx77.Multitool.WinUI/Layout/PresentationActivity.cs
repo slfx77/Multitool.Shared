@@ -5,24 +5,24 @@ namespace Slfx77.Multitool.WinUI.Layout;
 
 /// <summary>Reports when a retained presentation leaves the loaded, visible visual tree.</summary>
 /// <remarks>
-/// All access must occur on the owner's UI thread. Only the owner and its visual ancestors'
-/// <see cref="UIElement.Visibility"/> values participate; child visibility, clipping, opacity,
-/// occlusion, and window activation do not. Visibility changes settle in one dispatcher callback
-/// so synchronously hiding and restoring the same pane does not retire its presentation.
-/// Unloading is an immediate departure. This attachment never owns or disposes media or sources.
+///     All access must occur on the owner's UI thread. Only the owner and its visual ancestors'
+///     <see cref="UIElement.Visibility" /> values participate; child visibility, clipping, opacity,
+///     occlusion, and window activation do not. Visibility changes settle in one dispatcher callback
+///     so synchronously hiding and restoring the same pane does not retire its presentation.
+///     Unloading is an immediate departure. This attachment never owns or disposes media or sources.
 /// </remarks>
 public sealed class PresentationActivity : IDisposable
 {
-    private readonly FrameworkElement _owner;
-    private readonly Action _onDeactivated;
     private readonly Action? _onActivated;
+    private readonly Action _onDeactivated;
+    private readonly FrameworkElement _owner;
     private readonly List<(UIElement Element, long Token)> _registrations = [];
-    private bool _loaded;
-    private bool _wasActive;
-    private bool _reportedActive;
-    private bool _evaluationQueued;
     private bool _disposed;
+    private bool _evaluationQueued;
     private int _generation;
+    private bool _loaded;
+    private bool _reportedActive;
+    private bool _wasActive;
 
     /// <summary>Preserves the existing departure-only constructor for source and binary consumers.</summary>
     /// <param name="owner">The presentation whose loaded state and visible ancestry are observed.</param>
@@ -36,11 +36,13 @@ public sealed class PresentationActivity : IDisposable
     /// <summary>Observes an existing presentation without invoking its callback for an initial hidden mount.</summary>
     /// <param name="owner">The retained media body whose own visibility and visual ancestors determine activity.</param>
     /// <param name="onDeactivated">
-    /// A synchronous UI-thread callback invoked once per active-to-inactive transition. The caller owns
-    /// playback cancellation, asynchronous work, error handling, and any final stop during disposal.
+    ///     A synchronous UI-thread callback invoked once per active-to-inactive transition. The caller owns
+    ///     playback cancellation, asynchronous work, error handling, and any final stop during disposal.
     /// </param>
-    /// <param name="onActivated">Optional UI-thread wake-up after a visible load or settled inactive-to-active
-    /// transition. It requests presentation only; it must not implicitly restart stopped playback.</param>
+    /// <param name="onActivated">
+    ///     Optional UI-thread wake-up after a visible load or settled inactive-to-active
+    ///     transition. It requests presentation only; it must not implicitly restart stopped playback.
+    /// </param>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     public PresentationActivity(FrameworkElement owner, Action onDeactivated, Action? onActivated)
     {

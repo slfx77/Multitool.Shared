@@ -41,11 +41,11 @@ public sealed class GltfExporterTests
     {
         var document = CreateDocument();
         using var retained = new MemoryStream();
-        GltfExporter.Write(document, retained, leaveOpen: true, TestContext.Current.CancellationToken);
+        GltfExporter.Write(document, retained, true, TestContext.Current.CancellationToken);
         Assert.True(retained.CanWrite);
         Assert.NotEmpty(retained.ToArray());
         var transferred = new MemoryStream();
-        GltfExporter.Write(document, transferred, leaveOpen: false, TestContext.Current.CancellationToken);
+        GltfExporter.Write(document, transferred, false, TestContext.Current.CancellationToken);
         Assert.False(transferred.CanWrite);
     }
 
@@ -99,7 +99,8 @@ public sealed class GltfExporterTests
         try
         {
             var encoded = GltfExporter.Encode(CreateDocument(), TestContext.Current.CancellationToken);
-            var output = GltfExporter.SaveEncoded(encoded, directory, "model", cancellationToken: TestContext.Current.CancellationToken);
+            var output = GltfExporter.SaveEncoded(encoded, directory, "model",
+                cancellationToken: TestContext.Current.CancellationToken);
             Assert.Equal(encoded, File.ReadAllBytes(output));
             byte[] original = [1, 2, 3];
             File.WriteAllBytes(output, original);
@@ -108,13 +109,17 @@ public sealed class GltfExporterTests
             Assert.Equal(original, File.ReadAllBytes(output));
             using var cancellation = new CancellationTokenSource();
             cancellation.Cancel();
-            Assert.Throws<OperationCanceledException>(() => GltfExporter.SaveEncoded(encoded, directory, "model", true, cancellation.Token));
+            Assert.Throws<OperationCanceledException>(() =>
+                GltfExporter.SaveEncoded(encoded, directory, "model", true, cancellation.Token));
             Assert.Equal(original, File.ReadAllBytes(output));
             GltfExporter.SaveEncoded(encoded, directory, "model", true, TestContext.Current.CancellationToken);
             Assert.Equal(encoded, File.ReadAllBytes(output));
             Assert.Single(Directory.GetFiles(directory));
         }
-        finally { RemoveOwnedFixture(directory); }
+        finally
+        {
+            RemoveOwnedFixture(directory);
+        }
     }
 
     /// <summary>Encoded bytes cannot bypass the document exporter's portable output-name rules.</summary>
@@ -138,7 +143,7 @@ public sealed class GltfExporterTests
         if (!Path.GetFullPath(directory).StartsWith(ownedRoot, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("Fixture escaped its owned temporary root.");
 
-        Directory.Delete(directory, recursive: true);
+        Directory.Delete(directory, true);
     }
 
     /// <summary>Rejects output names that could escape the chosen directory or change meaning across platforms.</summary>
@@ -157,7 +162,7 @@ public sealed class GltfExporterTests
     private static GltfDocument CreateDocument()
     {
         using var payload = new MemoryStream();
-        using (var writer = new BinaryWriter(payload, Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(payload, Encoding.UTF8, true))
         {
             foreach (var value in new float[] { 0, 0, 0, 1, 0, 0, 0, 1, 0 }) writer.Write(value);
             foreach (var value in new float[] { 0, 0, 1, 0, 0, 1, 0, 0, 1 }) writer.Write(value);
@@ -216,7 +221,7 @@ public sealed class GltfExporterTests
         var json = Encoding.UTF8.GetBytes(fixtureJson);
         var jsonLength = (json.Length + 3) & ~3;
         using var binary = new MemoryStream();
-        using (var writer = new BinaryWriter(binary, Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(binary, Encoding.UTF8, true))
         {
             writer.Write(0x46546C67);
             writer.Write(2);

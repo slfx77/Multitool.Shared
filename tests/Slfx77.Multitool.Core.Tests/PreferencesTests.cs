@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Settings;
 using Xunit;
@@ -31,7 +32,7 @@ public sealed class PreferencesTests
         }
         finally
         {
-            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+            if (Directory.Exists(root)) Directory.Delete(root, true);
         }
     }
 
@@ -46,7 +47,8 @@ public sealed class PreferencesTests
         {
             using var store = new PreferencesStore(path);
             var value = new ApplicationPreferences(ThemeMode.Dark, "en-US");
-            var failure = await Record.ExceptionAsync(() => store.SaveAsync(value, TestContext.Current.CancellationToken));
+            var failure =
+                await Record.ExceptionAsync(() => store.SaveAsync(value, TestContext.Current.CancellationToken));
             Assert.NotNull(failure);
             Assert.True(failure is IOException or UnauthorizedAccessException, failure.ToString());
             Assert.Empty(Directory.GetFiles(root));
@@ -57,7 +59,7 @@ public sealed class PreferencesTests
         }
         finally
         {
-            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+            if (Directory.Exists(root)) Directory.Delete(root, true);
         }
     }
 
@@ -73,12 +75,12 @@ public sealed class PreferencesTests
         {
             await File.WriteAllTextAsync(path, invalid, TestContext.Current.CancellationToken);
             using var store = new PreferencesStore(path);
-            await Assert.ThrowsAsync<System.Text.Json.JsonException>(() => store.LoadAsync(TestContext.Current.CancellationToken));
+            await Assert.ThrowsAsync<JsonException>(() => store.LoadAsync(TestContext.Current.CancellationToken));
             Assert.Equal(invalid, await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken));
         }
         finally
         {
-            Directory.Delete(root, recursive: true);
+            Directory.Delete(root, true);
         }
     }
 
@@ -95,7 +97,7 @@ public sealed class PreferencesTests
                 ["en-US"] = new Dictionary<string, string> { ["fallback"] = "English", ["value"] = "Value {0:N1}" },
                 ["fr"] = new Dictionary<string, string> { ["value"] = "Valeur {0:N1}" }
             };
-        var catalog = new StringCatalog(catalogs, CultureInfo.GetCultureInfo("fr-CA"), pseudoLocalize: true);
+        var catalog = new StringCatalog(catalogs, CultureInfo.GetCultureInfo("fr-CA"), true);
         Assert.StartsWith("[English", catalog.GetString("fallback"), StringComparison.Ordinal);
         Assert.StartsWith("[Valeur 1,5", catalog.Format("value", 1.5), StringComparison.Ordinal);
         Assert.Contains("missing", catalog.GetString("missing"), StringComparison.Ordinal);

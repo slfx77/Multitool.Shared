@@ -37,7 +37,8 @@ public sealed class ThumbnailLoaderOwnershipTests
         loader = new ThumbnailLoader<int>(dispatcher, 64, 1, decoderOwner: decoder, inputOwner: input);
         loader.BeginSession((_, _, token) =>
         {
-            using var registration = token.Register(() => cancellationReentry.TrySetResult(loader.DisposeAsync().AsTask()));
+            using var registration =
+                token.Register(() => cancellationReentry.TrySetResult(loader.DisposeAsync().AsTask()));
             workerEntered.TrySetResult();
             // The decoder deliberately finishes its own input access after cancellation has been requested.
             if (!releaseWorker.Wait(WaitLimit, CancellationToken.None))
@@ -50,14 +51,16 @@ public sealed class ThumbnailLoaderOwnershipTests
         {
             await workerEntered.Task.WaitAsync(WaitLimit, TestContext.Current.CancellationToken);
             var disposal = loader.DisposeAsync().AsTask();
-            Assert.Same(disposal, await cancellationReentry.Task.WaitAsync(WaitLimit, TestContext.Current.CancellationToken));
+            Assert.Same(disposal,
+                await cancellationReentry.Task.WaitAsync(WaitLimit, TestContext.Current.CancellationToken));
             Assert.Same(disposal, loader.DisposeAsync().AsTask());
             Assert.False(disposal.IsCompleted);
             Assert.Equal(0, decoder.Calls);
             Assert.Equal(0, input.Calls);
 
             releaseWorker.Set();
-            Assert.Same(disposal, await decoderReentry.Task.WaitAsync(WaitLimit, TestContext.Current.CancellationToken));
+            Assert.Same(disposal,
+                await decoderReentry.Task.WaitAsync(WaitLimit, TestContext.Current.CancellationToken));
             Assert.False(disposal.IsCompleted);
             Assert.Equal(1, decoder.Calls);
             Assert.Equal(0, input.Calls);
@@ -100,7 +103,8 @@ public sealed class ThumbnailLoaderOwnershipTests
         await loader.DisposeAsync().AsTask().WaitAsync(WaitLimit, TestContext.Current.CancellationToken);
         Assert.Equal(1, decoder.Calls);
         Assert.Equal(1, input.Calls);
-        Assert.Throws<ObjectDisposedException>(() => loader.BeginSession((_, _, _) => null, TestContext.Current.CancellationToken));
+        Assert.Throws<ObjectDisposedException>(() =>
+            loader.BeginSession((_, _, _) => null, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Both owner callbacks can observe asynchronous retirement, while synchronous reentry fails without deadlocking.</summary>
@@ -189,9 +193,11 @@ public sealed class ThumbnailLoaderOwnershipTests
         loader.Request(Item());
 
         var drain = await failedDrain.Task.WaitAsync(WaitLimit, TestContext.Current.CancellationToken);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => drain.WaitAsync(WaitLimit, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            drain.WaitAsync(WaitLimit, TestContext.Current.CancellationToken));
         var disposal = loader.DisposeAsync().AsTask();
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => disposal.WaitAsync(WaitLimit, TestContext.Current.CancellationToken));
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            disposal.WaitAsync(WaitLimit, TestContext.Current.CancellationToken));
         Assert.Same(loader, failure.Data["Slfx77.Multitool.Thumbnail.RetirementOwner"]);
         Assert.Same(disposal, loader.DisposeAsync().AsTask());
         Assert.Same(failure, await Assert.ThrowsAsync<InvalidOperationException>(() => loader.DisposeAsync().AsTask()));
@@ -211,10 +217,13 @@ public sealed class ThumbnailLoaderOwnershipTests
         var loader = new ThumbnailLoader<int>(dispatcher, 64, 1, decoderOwner: decoder, inputOwner: input);
 
         var disposal = loader.DisposeAsync().AsTask();
-        Assert.Same(expected, await Assert.ThrowsAsync<InvalidOperationException>(() => disposal.WaitAsync(WaitLimit, TestContext.Current.CancellationToken)));
+        Assert.Same(expected,
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                disposal.WaitAsync(WaitLimit, TestContext.Current.CancellationToken)));
         Assert.Same(loader, expected.Data["Slfx77.Multitool.Thumbnail.RetirementOwner"]);
         Assert.Same(disposal, loader.DisposeAsync().AsTask());
-        Assert.Same(expected, await Assert.ThrowsAsync<InvalidOperationException>(() => loader.DisposeAsync().AsTask()));
+        Assert.Same(expected,
+            await Assert.ThrowsAsync<InvalidOperationException>(() => loader.DisposeAsync().AsTask()));
         Assert.Same(expected, Assert.Throws<InvalidOperationException>(() => loader.Dispose()));
         Assert.Equal(1, decoder.Calls);
         Assert.Equal(0, input.Calls);
@@ -222,5 +231,8 @@ public sealed class ThumbnailLoaderOwnershipTests
 
     /// <summary>Creates one realized request without adding an unrelated image decoder to the lifecycle tests.</summary>
     /// <returns>A tile whose negative result still traverses the production worker and dispatcher.</returns>
-    private static ThumbnailCacheTestItem Item() => new() { Reference = 1, DisplayName = "input", IsRealized = true };
+    private static ThumbnailCacheTestItem Item()
+    {
+        return new ThumbnailCacheTestItem { Reference = 1, DisplayName = "input", IsRealized = true };
+    }
 }

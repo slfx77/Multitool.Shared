@@ -14,7 +14,7 @@ public sealed class AssetSelectionTests
     [InlineData(true)]
     public void ComparerEquivalentRootReplacesDescendantExclusions(bool customComparer)
     {
-        StringComparer comparer = customComparer ? new CustomPathComparer(linguistic: true) : StringComparer.InvariantCulture;
+        var comparer = customComparer ? new CustomPathComparer(true) : StringComparer.InvariantCulture;
         Assert.True(comparer.Equals("\u00ad", ""));
         var selection = new AssetSelection("source", comparer);
         selection.SetSelected("a/b", false);
@@ -33,7 +33,7 @@ public sealed class AssetSelectionTests
     [InlineData(true)]
     public void NearestRulesAndRootFallbackPreserveComparerSemantics(bool customComparer)
     {
-        StringComparer comparer = customComparer ? new CustomPathComparer() : StringComparer.OrdinalIgnoreCase;
+        var comparer = customComparer ? new CustomPathComparer() : StringComparer.OrdinalIgnoreCase;
         var selection = new AssetSelection("source", comparer);
         Assert.False(selection.IsSelected(""));
         selection.SetSelected("", true);

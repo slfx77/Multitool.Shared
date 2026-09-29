@@ -6,14 +6,16 @@ using Vortice.DXGI;
 namespace Slfx77.Multitool.WinUI.Direct3D12;
 
 /// <summary>Provides invocation-scoped access to the shared recorder and its current color target.</summary>
-/// <remarks>Every accessor verifies the creating thread and exact active callback. The native objects
-/// and descriptor are borrowed and must not be disposed. The recorder, target resource and descriptor
-/// must not be retained beyond the callback. Resource owners may retain the stable device within the
-/// enclosing graphics lease's lifetime, with preparation and recording through scoped callbacks. The
-/// command list must not be reset, closed or submitted by the caller. Native handles do not enforce these rules.
-/// Bind the pipeline, descriptors, viewport and other state required by the caller's own rendering;
-/// return the color resource to render-target state before the callback ends. Retain caller-created
-/// resources through proven retirement of their final GPU use.</remarks>
+/// <remarks>
+///     Every accessor verifies the creating thread and exact active callback. The native objects
+///     and descriptor are borrowed and must not be disposed. The recorder, target resource and descriptor
+///     must not be retained beyond the callback. Resource owners may retain the stable device within the
+///     enclosing graphics lease's lifetime, with preparation and recording through scoped callbacks. The
+///     command list must not be reset, closed or submitted by the caller. Native handles do not enforce these rules.
+///     Bind the pipeline, descriptors, viewport and other state required by the caller's own rendering;
+///     return the color resource to render-target state before the callback ends. Retain caller-created
+///     resources through proven retirement of their final GPU use.
+/// </remarks>
 public readonly ref struct Direct3D12FrameContext
 {
     private readonly Direct3D12Device? _device;
@@ -54,48 +56,109 @@ public readonly ref struct Direct3D12FrameContext
 
     /// <summary>Gets the borrowed native device for the active frame callback.</summary>
     /// <exception cref="InvalidOperationException">This context has no matching active callback on the current thread.</exception>
-    public ID3D12Device Device { get { VerifyActive(); return _device!.Device; } }
+    public ID3D12Device Device
+    {
+        get
+        {
+            VerifyActive();
+            return _device!.Device;
+        }
+    }
 
     /// <summary>Gets the borrowed open recorder; the shared owner closes and submits it after the callback.</summary>
     /// <exception cref="InvalidOperationException">This context has no matching active callback on the current thread.</exception>
-    public ID3D12GraphicsCommandList CommandList { get { VerifyActive(); return _commandList; } }
+    public ID3D12GraphicsCommandList CommandList
+    {
+        get
+        {
+            VerifyActive();
+            return _commandList;
+        }
+    }
 
     /// <summary>Gets the borrowed color resource, which enters and must leave the callback in render-target state.</summary>
     /// <exception cref="InvalidOperationException">This context has no matching active callback on the current thread.</exception>
-    public ID3D12Resource ColorResource { get { VerifyActive(); return _colorResource; } }
+    public ID3D12Resource ColorResource
+    {
+        get
+        {
+            VerifyActive();
+            return _colorResource;
+        }
+    }
 
     /// <summary>Gets the borrowed RTV descriptor for the current color resource.</summary>
     /// <exception cref="InvalidOperationException">This context has no matching active callback on the current thread.</exception>
-    public CpuDescriptorHandle ColorTarget { get { VerifyActive(); return _colorTarget; } }
+    public CpuDescriptorHandle ColorTarget
+    {
+        get
+        {
+            VerifyActive();
+            return _colorTarget;
+        }
+    }
 
     /// <summary>Gets the allocated target width in physical pixels.</summary>
     /// <exception cref="InvalidOperationException">This context has no matching active callback on the current thread.</exception>
-    public uint PixelWidth { get { VerifyActive(); return _pixelWidth; } }
+    public uint PixelWidth
+    {
+        get
+        {
+            VerifyActive();
+            return _pixelWidth;
+        }
+    }
 
     /// <summary>Gets the allocated target height in physical pixels.</summary>
     /// <exception cref="InvalidOperationException">This context has no matching active callback on the current thread.</exception>
-    public uint PixelHeight { get { VerifyActive(); return _pixelHeight; } }
+    public uint PixelHeight
+    {
+        get
+        {
+            VerifyActive();
+            return _pixelHeight;
+        }
+    }
 
     /// <summary>Gets the format of the supplied RTV for compatible pipeline creation.</summary>
     /// <exception cref="InvalidOperationException">This context has no matching active callback on the current thread.</exception>
-    public Format ColorFormat { get { VerifyActive(); return _colorFormat; } }
+    public Format ColorFormat
+    {
+        get
+        {
+            VerifyActive();
+            return _colorFormat;
+        }
+    }
 
     /// <summary>Gets the host's generation and timing for this recorded frame.</summary>
     /// <exception cref="InvalidOperationException">This context has no matching active callback on the current thread.</exception>
-    public NativeViewportFrame Frame { get { VerifyActive(); return _frame; } }
+    public NativeViewportFrame Frame
+    {
+        get
+        {
+            VerifyActive();
+            return _frame;
+        }
+    }
 
     /// <summary>Transfers a resource used only by this recording for release after its GPU use has retired.</summary>
     /// <param name="resource">Owned resource or release group supporting retry after partial disposal failure.</param>
     /// <param name="label">Diagnostic label identifying the transferred ownership.</param>
     /// <param name="stage">Nonnegative release stage within this frame; lower stages release dependents first.</param>
-    /// <exception cref="InvalidOperationException">The context is stale, accessed on another thread, or the 65,536 pending-registration cap is reached.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     The context is stale, accessed on another thread, or the 65,536
+    ///     pending-registration cap is reached.
+    /// </exception>
     /// <exception cref="ArgumentNullException">The resource or label is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The stage is negative.</exception>
-    /// <remarks>Ownership transfers only when this call succeeds. Do not dispose or reuse the resource
-    /// afterward or reference it in later frames. Preparation and earlier submissions must already have
-    /// retired any other users. Presentation is not completion proof; possibly submitted resources remain
-    /// owned until a real completion fence or full retirement. A definitely abandoned recording can release
-    /// them without a fence. Releases run outside this callback, on the native owner thread.</remarks>
+    /// <remarks>
+    ///     Ownership transfers only when this call succeeds. Do not dispose or reuse the resource
+    ///     afterward or reference it in later frames. Preparation and earlier submissions must already have
+    ///     retired any other users. Presentation is not completion proof; possibly submitted resources remain
+    ///     owned until a real completion fence or full retirement. A definitely abandoned recording can release
+    ///     them without a fence. Releases run outside this callback, on the native owner thread.
+    /// </remarks>
     public void RetireAfterFrame(IDisposable resource, string label, int stage = 0)
     {
         VerifyActive();
@@ -105,13 +168,18 @@ public readonly ref struct Direct3D12FrameContext
     /// <summary>Receives the outcome of this recording so provisional resource state can be published or invalidated.</summary>
     /// <param name="participant">Borrowed participant retained until one outcome callback, deduplicated by reference identity.</param>
     /// <exception cref="ArgumentNullException">The participant is null.</exception>
-    /// <exception cref="InvalidOperationException">This context is stale, accessed on another thread, or the 4,096 participant cap is reached.</exception>
-    /// <remarks>Callbacks run once on the native owner thread after this scoped recording callback expires.
-    /// Submitted means Execute returned normally, before presentation and without proving GPU completion.
-    /// DefinitelyAbandoned means no execution was attempted; SubmissionUncertain forbids assuming either.
-    /// Callbacks must not reenter native operations or release resources still used by the GPU. Use
-    /// RetireAfterFrame for eligible resource ownership. All participants are notified even if one throws;
-    /// failed notifications are reported together and never retried automatically.</remarks>
+    /// <exception cref="InvalidOperationException">
+    ///     This context is stale, accessed on another thread, or the 4,096 participant
+    ///     cap is reached.
+    /// </exception>
+    /// <remarks>
+    ///     Callbacks run once on the native owner thread after this scoped recording callback expires.
+    ///     Submitted means Execute returned normally, before presentation and without proving GPU completion.
+    ///     DefinitelyAbandoned means no execution was attempted; SubmissionUncertain forbids assuming either.
+    ///     Callbacks must not reenter native operations or release resources still used by the GPU. Use
+    ///     RetireAfterFrame for eligible resource ownership. All participants are notified even if one throws;
+    ///     failed notifications are reported together and never retried automatically.
+    /// </remarks>
     public void Enlist(ISubmissionParticipant participant)
     {
         VerifyActive();

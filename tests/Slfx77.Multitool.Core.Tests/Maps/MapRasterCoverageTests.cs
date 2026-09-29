@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Media;
 using Xunit;
@@ -20,7 +21,9 @@ public sealed class MapRasterCoverageTests
             pixels[alpha * 4 + 2] = 127;
             pixels[alpha * 4 + 3] = (byte)alpha;
         }
-        var coverage = MapRasterCoverage.Create(new DecodedImage(16, 16, pixels), cancellationToken: TestContext.Current.CancellationToken);
+
+        var coverage = MapRasterCoverage.Create(new DecodedImage(16, 16, pixels),
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(64, coverage.StorageBytes);
         for (var alpha = 0; alpha < 256; alpha++)
             Assert.Equal(alpha == 0 ? RasterPixelCoverage.Transparent :
@@ -43,13 +46,14 @@ public sealed class MapRasterCoverageTests
         var pixels = new byte[width * height * 4];
         for (var index = 0; index < width * height; index++)
             pixels[index * 4 + 3] = (byte)(index % 3 == 0 ? 0 : index % 3 == 1 ? 127 : 255);
-        var coverage = MapRasterCoverage.Create(new DecodedImage(width, height, pixels), cancellationToken: TestContext.Current.CancellationToken);
+        var coverage = MapRasterCoverage.Create(new DecodedImage(width, height, pixels),
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(width, coverage.Width);
         Assert.Equal(height, coverage.Height);
         Assert.Equal((width * height + 3L) / 4, coverage.StorageBytes);
         for (var y = 0; y < height; y++)
-            for (var x = 0; x < width; x++)
-                Assert.Equal((RasterPixelCoverage)((y * width + x) % 3), coverage.GetPixel(x, y));
+        for (var x = 0; x < width; x++)
+            Assert.Equal((RasterPixelCoverage)((y * width + x) % 3), coverage.GetPixel(x, y));
     }
 
     /// <summary>The mask owns its classes and never observes later changes to the borrowed source pixels.</summary>
@@ -57,7 +61,8 @@ public sealed class MapRasterCoverageTests
     public void LaterSourceMutationCannotChangeCoverage()
     {
         byte[] pixels = [255, 255, 255, 0, 0, 0, 0, 1, 0, 0, 0, 255];
-        var coverage = MapRasterCoverage.Create(new DecodedImage(3, 1, pixels), cancellationToken: TestContext.Current.CancellationToken);
+        var coverage = MapRasterCoverage.Create(new DecodedImage(3, 1, pixels),
+            cancellationToken: TestContext.Current.CancellationToken);
         Array.Fill(pixels, (byte)255);
         Assert.Equal(RasterPixelCoverage.Transparent, coverage.GetPixel(0, 0));
         Assert.Equal(RasterPixelCoverage.Translucent, coverage.GetPixel(1, 0));
@@ -70,11 +75,19 @@ public sealed class MapRasterCoverageTests
     {
         var image = new DecodedImage(3, 2, new byte[24]);
         Assert.Equal(2, MapRasterCoverage.Create(image, 2, TestContext.Current.CancellationToken).StorageBytes);
-        Assert.Equal(2, MapRasterCoverage.Create(image, long.MaxValue, TestContext.Current.CancellationToken).StorageBytes);
-        Assert.Equal("image", Assert.Throws<ArgumentOutOfRangeException>(() => MapRasterCoverage.Create(image, 1, cancellationToken: TestContext.Current.CancellationToken)).ParamName);
-        Assert.Equal("maximumBytes", Assert.Throws<ArgumentOutOfRangeException>(() => MapRasterCoverage.Create(image, 0, cancellationToken: TestContext.Current.CancellationToken)).ParamName);
-        Assert.Equal("maximumBytes", Assert.Throws<ArgumentOutOfRangeException>(() => MapRasterCoverage.Create(image, -1, cancellationToken: TestContext.Current.CancellationToken)).ParamName);
-        Assert.Throws<ArgumentNullException>(() => MapRasterCoverage.Create(null!, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Equal(2,
+            MapRasterCoverage.Create(image, long.MaxValue, TestContext.Current.CancellationToken).StorageBytes);
+        Assert.Equal("image",
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                MapRasterCoverage.Create(image, 1, TestContext.Current.CancellationToken)).ParamName);
+        Assert.Equal("maximumBytes",
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                MapRasterCoverage.Create(image, 0, TestContext.Current.CancellationToken)).ParamName);
+        Assert.Equal("maximumBytes",
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                MapRasterCoverage.Create(image, -1, TestContext.Current.CancellationToken)).ParamName);
+        Assert.Throws<ArgumentNullException>(() =>
+            MapRasterCoverage.Create(null!, cancellationToken: TestContext.Current.CancellationToken));
     }
 
     /// <summary>A near-maximum valid RGBA extent is rejected by its mask budget before pixel access or coverage allocation.</summary>
@@ -101,7 +114,8 @@ public sealed class MapRasterCoverageTests
     [InlineData(0, int.MaxValue, "y")]
     public void RejectsOutOfRangeCoordinates(int x, int y, string parameter)
     {
-        var coverage = MapRasterCoverage.Create(new DecodedImage(3, 2, new byte[24]), cancellationToken: TestContext.Current.CancellationToken);
+        var coverage = MapRasterCoverage.Create(new DecodedImage(3, 2, new byte[24]),
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(parameter, Assert.Throws<ArgumentOutOfRangeException>(() => coverage.GetPixel(x, y)).ParamName);
     }
 
@@ -112,7 +126,7 @@ public sealed class MapRasterCoverageTests
         using var memory = new MapRasterCoverageTestMemory(4);
         var image = new DecodedImage(1, 1, memory.Memory);
         Assert.ThrowsAny<OperationCanceledException>(() => MapRasterCoverage.Create(image,
-            cancellationToken: new CancellationToken(canceled: true)));
+            cancellationToken: new CancellationToken(true)));
     }
 
     /// <summary>Cancellation after budget admission but before the first packed block prevents publication.</summary>
@@ -122,6 +136,7 @@ public sealed class MapRasterCoverageTests
         using var canceled = new CancellationTokenSource();
         using var memory = new MapRasterCoverageTestMemory(4, [0, 0, 0, 255], canceled.Cancel);
         var image = new DecodedImage(1, 1, memory.Memory);
-        Assert.ThrowsAny<OperationCanceledException>(() => MapRasterCoverage.Create(image, cancellationToken: canceled.Token));
+        Assert.ThrowsAny<OperationCanceledException>(() =>
+            MapRasterCoverage.Create(image, cancellationToken: canceled.Token));
     }
 }

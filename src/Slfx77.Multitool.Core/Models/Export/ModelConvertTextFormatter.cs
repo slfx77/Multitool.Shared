@@ -16,10 +16,13 @@ public static class ModelConvertTextFormatter
     /// <exception cref="OperationCanceledException">Formatting is canceled; already written text remains available.</exception>
     /// <exception cref="IOException">The destination cannot accept further output.</exception>
     /// <exception cref="ObjectDisposedException">The destination has been closed by its owner.</exception>
-    /// <remarks>Each batch selects one writer. Fidelity counts include all retained admission results, including
-    /// failed writes, and explicitly distinguish items without fidelity evidence. Time uses total hours without
-    /// wrapping after a day. Diagnostics and identities are escaped so embedded control characters cannot add lines.</remarks>
-    public static void Write(TextWriter destination, ModelConvertResult result, CancellationToken cancellationToken = default)
+    /// <remarks>
+    ///     Each batch selects one writer. Fidelity counts include all retained admission results, including
+    ///     failed writes, and explicitly distinguish items without fidelity evidence. Time uses total hours without
+    ///     wrapping after a day. Diagnostics and identities are escaped so embedded control characters cannot add lines.
+    /// </remarks>
+    public static void Write(TextWriter destination, ModelConvertResult result,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(destination);
         ArgumentNullException.ThrowIfNull(result);
@@ -56,9 +59,11 @@ public static class ModelConvertTextFormatter
                 destination.Write(": ");
                 WriteIdentity(destination, item.Item, cancellationToken);
                 destination.Write(" | ");
-                ModelTextOutput.Write(destination, item.Reason ?? "No reason supplied", MaximumDiagnosticCharacters, cancellationToken);
+                ModelTextOutput.Write(destination, item.Reason ?? "No reason supplied", MaximumDiagnosticCharacters,
+                    cancellationToken);
                 destination.WriteLine();
             }
+
             if (item.CleanupFailure is { } failure)
             {
                 destination.Write("cleanup failure: ");
@@ -68,6 +73,7 @@ public static class ModelConvertTextFormatter
                 destination.WriteLine();
             }
         }
+
         if (result.Canceled) destination.WriteLine("canceled: true");
         if (result.MemoryStopped) destination.WriteLine("memory stopped: true");
         if (result.ReportPath is { } report)
@@ -75,7 +81,8 @@ public static class ModelConvertTextFormatter
         if (result.ReportFailure is { } reportFailure)
             WriteField(destination, "report failure", reportFailure, MaximumDiagnosticCharacters, cancellationToken);
         if (result.ObserverFailure is { } observerFailure)
-            WriteField(destination, "observer failure", observerFailure, MaximumDiagnosticCharacters, cancellationToken);
+            WriteField(destination, "observer failure", observerFailure, MaximumDiagnosticCharacters,
+                cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         destination.WriteLine(FormattableString.Invariant($"exit code: {result.ExitCode}"));
     }
@@ -88,13 +95,16 @@ public static class ModelConvertTextFormatter
     {
         var notModels = counts[(int)ModelItemOutcome.NotAModel];
         var unsupported = counts[(int)ModelItemOutcome.Unsupported];
-        destination.Write(FormattableString.Invariant($"Converted {counts[(int)ModelItemOutcome.Converted]}, skipped {counts[(int)ModelItemOutcome.Skipped]} (exist), not converted {notModels + unsupported} ({notModels} not models, {unsupported} unsupported), failed {counts[(int)ModelItemOutcome.Failed]}"));
+        destination.Write(FormattableString.Invariant(
+            $"Converted {counts[(int)ModelItemOutcome.Converted]}, skipped {counts[(int)ModelItemOutcome.Skipped]} (exist), not converted {notModels + unsupported} ({notModels} not models, {unsupported} unsupported), failed {counts[(int)ModelItemOutcome.Failed]}"));
         if (counts[(int)ModelItemOutcome.NotAttempted] != 0)
-            destination.Write(FormattableString.Invariant($", not attempted {counts[(int)ModelItemOutcome.NotAttempted]}"));
+            destination.Write(
+                FormattableString.Invariant($", not attempted {counts[(int)ModelItemOutcome.NotAttempted]}"));
         if (counts[(int)ModelItemOutcome.Canceled] != 0 || result.Canceled)
             destination.Write(FormattableString.Invariant($", canceled {counts[(int)ModelItemOutcome.Canceled]}"));
         var seconds = result.Elapsed.Ticks / TimeSpan.TicksPerSecond;
-        destination.WriteLine(FormattableString.Invariant($" in {seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}"));
+        destination.WriteLine(
+            FormattableString.Invariant($" in {seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}"));
     }
 
     /// <summary>Writes compact totals for the selected writer and identifies missing admission evidence.</summary>
@@ -113,6 +123,7 @@ public static class ModelConvertTextFormatter
             destination.WriteLine(FormattableString.Invariant($" not evaluated ({result.Items.Count} items)"));
             return;
         }
+
         for (var index = 0; index < counts.Length; index++)
         {
             destination.Write(index == 0 ? " " : ", ");
@@ -120,7 +131,9 @@ public static class ModelConvertTextFormatter
             destination.Write(' ');
             destination.Write(counts[index].ToString(CultureInfo.InvariantCulture));
         }
-        destination.WriteLine(FormattableString.Invariant($", pending {pending} ({evaluated} items evaluated, {result.Items.Count - evaluated} not evaluated)"));
+
+        destination.WriteLine(FormattableString.Invariant(
+            $", pending {pending} ({evaluated} items evaluated, {result.Items.Count - evaluated} not evaluated)"));
     }
 
     /// <summary>Writes one planning diagnostic with its reason code and any valid planned-item identity.</summary>
@@ -142,6 +155,7 @@ public static class ModelConvertTextFormatter
             WriteIdentity(destination, plan.Items[index], cancellationToken);
             destination.Write(" | ");
         }
+
         ModelTextOutput.Write(destination, issue.Message, MaximumDiagnosticCharacters, cancellationToken);
         destination.WriteLine();
     }
@@ -154,7 +168,8 @@ public static class ModelConvertTextFormatter
     {
         ModelTextOutput.Write(destination, item.Input.RelativePath, MaximumIdentityCharacters, cancellationToken);
         destination.Write(" [occurrence: ");
-        ModelTextOutput.Write(destination, item.Input.Source.Reference.OccurrenceId ?? "none", MaximumIdentityCharacters, cancellationToken);
+        ModelTextOutput.Write(destination, item.Input.Source.Reference.OccurrenceId ?? "none",
+            MaximumIdentityCharacters, cancellationToken);
         destination.Write(']');
     }
 

@@ -1,11 +1,15 @@
 using System.Numerics;
+using System.Reflection;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>One synthetic test per material row of the Blender admission (plan §1.9): layers, blend, alpha test, depth, stencil, lighting.</summary>
+/// <summary>
+///     One synthetic test per material row of the Blender admission (plan §1.9): layers, blend, alpha test, depth,
+///     stencil, lighting.
+/// </summary>
 public sealed class BlendAdmissionMaterialRowTests
 {
     private static readonly string[] BlendInputNames =
@@ -44,15 +48,18 @@ public sealed class BlendAdmissionMaterialRowTests
     {
         using var tree = new BlendTestTree();
         var material = BlendTestScenes.Layered("layered", BlendTestScenes.Layer(SceneTextureLayerRole.BaseColor),
-            BlendTestScenes.Layer(SceneTextureLayerRole.Detail, uvSet: 1));
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(material, additionalUvSets: 1));
-        BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "layers/1"), ModelFidelityOutcome.Exact);
+            BlendTestScenes.Layer(SceneTextureLayerRole.Detail, 1));
+        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(material, 1));
+        BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "layers/1"),
+            ModelFidelityOutcome.Exact);
     }
 
-    /// <summary>The eleven measured FNV blend pairs, built as BMT's NIF reader builds them (clamped), take their display
-    /// rows: the three exact pairs are Exact (blend-display-exact, error 0), the other eight Degraded
-    /// (blend-display-degraded) with the set-B pin of display_blend_constants.json as the observed error, within
-    /// 0.01/255, and every Degraded row states the framebuffer model's provenance.</summary>
+    /// <summary>
+    ///     The eleven measured FNV blend pairs, built as BMT's NIF reader builds them (clamped), take their display
+    ///     rows: the three exact pairs are Exact (blend-display-exact, error 0), the other eight Degraded
+    ///     (blend-display-degraded) with the set-B pin of display_blend_constants.json as the observed error, within
+    ///     0.01/255, and every Degraded row states the framebuffer model's provenance.
+    /// </summary>
     [Theory]
     [InlineData("SRC_ALPHA", "INV_SRC_ALPHA", 14.1854)]
     [InlineData("SRC_ALPHA", "ONE", 13.1153)]
@@ -68,30 +75,37 @@ public sealed class BlendAdmissionMaterialRowTests
     public async Task TheElevenFnvBlendPairsTakeTheirDisplayRows(string source, string destination, double pin255)
     {
         using var tree = new BlendTestTree();
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", source, destination, clamp: true)));
+        var plan = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", source, destination, clamp: true)));
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "blend");
         Assert.NotNull(row.Bounds);
         Assert.InRange(row.Bounds!.ObservedError!.Value * 255, pin255 - 0.01, pin255 + 0.01);
-        Assert.Contains("reverse-engineered for the Fallout: New Vegas PC runtime", row.Description, StringComparison.Ordinal);
+        Assert.Contains("reverse-engineered for the Fallout: New Vegas PC runtime", row.Description,
+            StringComparison.Ordinal);
         if (pin255 == 0)
         {
             BlendFidelityRows.Expect(row, ModelFidelityOutcome.Exact, "blend-display-exact");
             return;
         }
+
         BlendFidelityRows.Expect(row, ModelFidelityOutcome.Degraded, "blend-display-degraded");
         Assert.Contains("not established for Xbox 360 or PS3", row.Description, StringComparison.Ordinal);
         Assert.Contains("0.05/255 margin", row.Description, StringComparison.Ordinal);
     }
 
-    /// <summary>ONE/ONE clamped and unclamped take the same additive code and bound: the bound compares displayed values,
-    /// which a display clips to [0, 1] either way (display-blend CHALLENGE item 8). Only the text differs: the unclamped
-    /// row does not assert the clamping 8-bit target (review finding 7).</summary>
+    /// <summary>
+    ///     ONE/ONE clamped and unclamped take the same additive code and bound: the bound compares displayed values,
+    ///     which a display clips to [0, 1] either way (display-blend CHALLENGE item 8). Only the text differs: the unclamped
+    ///     row does not assert the clamping 8-bit target (review finding 7).
+    /// </summary>
     [Fact]
     public async Task ClampFlagDoesNotChangeTheBlendRow()
     {
         using var tree = new BlendTestTree();
-        var clamped = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "ONE", "ONE", clamp: true)));
-        var unclamped = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "ONE", "ONE", clamp: false)));
+        var clamped = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "ONE", "ONE", clamp: true)));
+        var unclamped = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "ONE", "ONE", clamp: false)));
         var clampedRow = BlendFidelityRows.Single(clamped, BlendFidelityRows.Material(), "blend");
         var unclampedRow = BlendFidelityRows.Single(unclamped, BlendFidelityRows.Material(), "blend");
         BlendFidelityRows.Expect(clampedRow, ModelFidelityOutcome.Degraded, "blend-display-degraded");
@@ -101,22 +115,31 @@ public sealed class BlendAdmissionMaterialRowTests
         Assert.DoesNotContain("declares an unclamped blend target", clampedRow.Description, StringComparison.Ordinal);
     }
 
-    /// <summary>Subtract and reverse-subtract share one class under the affine corner rule; Min and Max are non-affine and degrade.</summary>
+    /// <summary>
+    ///     Subtract and reverse-subtract share one class under the affine corner rule; Min and Max are non-affine and
+    ///     degrade.
+    /// </summary>
     [Fact]
     public async Task SubtractFamiliesShareAClassAndMinMaxAreNonAffine()
     {
         Assert.Equal(5, Enum.GetValues<SceneBlendOperation>().Length);
         using var tree = new BlendTestTree();
-        var subtract = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "SRC_ALPHA", "ONE", SceneBlendOperation.Subtract)));
-        var reverse = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "SRC_ALPHA", "ONE", SceneBlendOperation.ReverseSubtract)));
+        var subtract = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "SRC_ALPHA", "ONE",
+                SceneBlendOperation.Subtract)));
+        var reverse = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "SRC_ALPHA", "ONE",
+                SceneBlendOperation.ReverseSubtract)));
         var subtractRow = BlendFidelityRows.Single(subtract, BlendFidelityRows.Material(), "blend");
         var reverseRow = BlendFidelityRows.Single(reverse, BlendFidelityRows.Material(), "blend");
         Assert.Equal(subtractRow.Outcome, reverseRow.Outcome);
         Assert.Equal(subtractRow.ReasonCode, reverseRow.ReasonCode);
         foreach (var operation in new[] { SceneBlendOperation.Min, SceneBlendOperation.Max })
         {
-            var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "ONE", "ONE", operation)));
-            BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "blend"), ModelFidelityOutcome.Degraded, "blend-nonaffine");
+            var plan = await BlendTestWriter.PlanAsync(tree,
+                BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "ONE", "ONE", operation)));
+            BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "blend"),
+                ModelFidelityOutcome.Degraded, "blend-nonaffine");
         }
     }
 
@@ -128,8 +151,10 @@ public sealed class BlendAdmissionMaterialRowTests
     public async Task DestinationAlphaTermsAreDegraded(string destination)
     {
         using var tree = new BlendTestTree();
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "SRC_ALPHA", destination)));
-        BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "blend"), ModelFidelityOutcome.Degraded, "blend-destination-alpha");
+        var plan = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "SRC_ALPHA", destination)));
+        BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "blend"),
+            ModelFidelityOutcome.Degraded, "blend-destination-alpha");
     }
 
     /// <summary>Every blend input value is exercised by the rows above; this pins the enum so a new input cannot go untested.</summary>
@@ -144,7 +169,9 @@ public sealed class BlendAdmissionMaterialRowTests
     public async Task DisabledBlendIsOpaqueAndExact()
     {
         using var tree = new BlendTestTree();
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "SRC_ALPHA", "INV_SRC_ALPHA", enabled: false)));
+        var plan = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "SRC_ALPHA", "INV_SRC_ALPHA",
+                enabled: false)));
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "blend");
         BlendFidelityRows.Expect(row, ModelFidelityOutcome.Exact, "blend-disabled");
     }
@@ -164,8 +191,10 @@ public sealed class BlendAdmissionMaterialRowTests
         Assert.Equal(8, Enum.GetValues<SceneCompareFunction>().Length);
         using var tree = new BlendTestTree();
         var state = new SceneRenderState(alphaTest: new SceneAlphaTest(compare, 128, 128));
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.WithState("tested", state)));
-        BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "alphaTest"), ModelFidelityOutcome.Exact);
+        var plan = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.WithMaterial(BlendTestScenes.WithState("tested", state)));
+        BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "alphaTest"),
+            ModelFidelityOutcome.Exact);
     }
 
     /// <summary>Depth bias with draw order is approximated by a normal offset of exactly 0.0005 meters times the output scale.</summary>
@@ -175,10 +204,11 @@ public sealed class BlendAdmissionMaterialRowTests
     public async Task DepthBiasIsApproximatedByTheScaledNormalOffset(double scale)
     {
         using var tree = new BlendTestTree();
-        var state = new SceneRenderState(depth: new SceneDepthState(true, false, SceneCompareFunction.LessEqual, constantBias: -1),
+        var state = new SceneRenderState(depth: new SceneDepthState(true, false, SceneCompareFunction.LessEqual, -1),
             drawOrder: new SceneDrawOrder(2, SceneDrawSort.BackToFront));
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.WithState("decal", state)),
-            BlendTestWriter.Options(scale: scale));
+        var plan = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.WithMaterial(BlendTestScenes.WithState("decal", state)),
+            BlendTestWriter.Options(scale));
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "depth");
         BlendFidelityRows.Expect(row, ModelFidelityOutcome.Approximated);
         Assert.NotNull(row.Bounds);
@@ -194,8 +224,10 @@ public sealed class BlendAdmissionMaterialRowTests
     {
         using var tree = new BlendTestTree();
         var state = new SceneRenderState(depth: new SceneDepthState(false, true, SceneCompareFunction.LessEqual));
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.WithState("nodepth", state)));
-        BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "depth"), ModelFidelityOutcome.Degraded);
+        var plan = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.WithMaterial(BlendTestScenes.WithState("nodepth", state)));
+        BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "depth"),
+            ModelFidelityOutcome.Degraded);
     }
 
     /// <summary>Stencil draw mode maps to backface culling (converted); a stencil test degrades.</summary>
@@ -204,14 +236,19 @@ public sealed class BlendAdmissionMaterialRowTests
     {
         using var tree = new BlendTestTree();
         var drawOnly = new SceneRenderState(stencil: new SceneStencilState(SceneStencilDrawMode.Both));
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.WithState("stencil", drawOnly)));
+        var plan = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.WithMaterial(BlendTestScenes.WithState("stencil", drawOnly)));
         BlendFidelityRows.AllMatching(plan, BlendFidelityRows.Material(), "stencil", ModelFidelityOutcome.Converted);
 
         var tested = new SceneRenderState(stencil: new SceneStencilState(SceneStencilDrawMode.Clockwise,
-            new SceneStencilTest(SceneCompareFunction.Always, 1, 0xFF, 0xFF, passOperation: SceneStencilOperation.Replace)));
-        var testedPlan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.WithState("stencil", tested)));
-        Assert.Contains(BlendFidelityRows.Matching(testedPlan, BlendFidelityRows.Material(), "stencil"), row => row.Outcome == ModelFidelityOutcome.Degraded);
-        Assert.Contains(BlendFidelityRows.Matching(testedPlan, BlendFidelityRows.Material(), "stencil"), row => row.Outcome == ModelFidelityOutcome.Converted);
+            new SceneStencilTest(SceneCompareFunction.Always, 1, 0xFF, 0xFF,
+                passOperation: SceneStencilOperation.Replace)));
+        var testedPlan = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.WithMaterial(BlendTestScenes.WithState("stencil", tested)));
+        Assert.Contains(BlendFidelityRows.Matching(testedPlan, BlendFidelityRows.Material(), "stencil"),
+            row => row.Outcome == ModelFidelityOutcome.Degraded);
+        Assert.Contains(BlendFidelityRows.Matching(testedPlan, BlendFidelityRows.Material(), "stencil"),
+            row => row.Outcome == ModelFidelityOutcome.Converted);
     }
 
     /// <summary>View-angle opacity maps to a Layer Weight node exactly; emissive vertex color routes into emission exactly.</summary>
@@ -220,13 +257,18 @@ public sealed class BlendAdmissionMaterialRowTests
     {
         using var tree = new BlendTestTree();
         var state = new SceneRenderState(viewAngleOpacity: new SceneViewAngleOpacity(0, 1, 0, 1),
-            vertexColorUse: new SceneVertexColorUse(SceneVertexColorSource.Emissive, SceneVertexLightingMode.Emissive, Vector4.One));
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.WithState("angle", state)));
+            vertexColorUse: new SceneVertexColorUse(SceneVertexColorSource.Emissive, SceneVertexLightingMode.Emissive,
+                Vector4.One));
+        var plan = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.WithMaterial(BlendTestScenes.WithState("angle", state)));
         BlendFidelityRows.AllMatching(plan, BlendFidelityRows.Material(), "view", ModelFidelityOutcome.Exact);
         BlendFidelityRows.AllMatching(plan, BlendFidelityRows.Material(), "vertex", ModelFidelityOutcome.Exact);
     }
 
-    /// <summary>The lighting model is one document row: metallic-roughness exact, Lambert converted, the specular models degraded.</summary>
+    /// <summary>
+    ///     The lighting model is one document row: metallic-roughness exact, Lambert converted, the specular models
+    ///     degraded.
+    /// </summary>
     [Theory]
     [InlineData(SceneLightingModel.MetallicRoughness, ModelFidelityOutcome.Exact)]
     [InlineData(SceneLightingModel.Lambert, ModelFidelityOutcome.Converted)]
@@ -236,12 +278,12 @@ public sealed class BlendAdmissionMaterialRowTests
     {
         Assert.Equal(4, Enum.GetValues<SceneLightingModel>().Length);
         using var tree = new BlendTestTree();
-        var first = SceneMaterial.FromSource("lit-a", BlendTestScenes.Source(model, unlit: false));
-        var second = SceneMaterial.FromSource("lit-b", BlendTestScenes.Source(model, unlit: false));
+        var first = SceneMaterial.FromSource("lit-a", BlendTestScenes.Source(model, false));
+        var second = SceneMaterial.FromSource("lit-b", BlendTestScenes.Source(model, false));
         var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterials(first, second));
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Document, "lighting");
         BlendFidelityRows.Expect(row, expected);
-        Assert.Empty(BlendFidelityRows.Matching(plan, BlendFidelityRows.Material(0), "lighting"));
+        Assert.Empty(BlendFidelityRows.Matching(plan, BlendFidelityRows.Material(), "lighting"));
         Assert.Empty(BlendFidelityRows.Matching(plan, BlendFidelityRows.Material(1), "lighting"));
     }
 
@@ -250,23 +292,31 @@ public sealed class BlendAdmissionMaterialRowTests
     public async Task SourceMaterialValuesAreCarriedAsMetadata()
     {
         using var tree = new BlendTestTree();
-        var source = new SceneMaterialSource(Vector4.One, false, SceneLightingModel.BlinnPhong, ambientColor: new Vector3(0.2f),
+        var source = new SceneMaterialSource(Vector4.One, false, SceneLightingModel.BlinnPhong,
+            ambientColor: new Vector3(0.2f),
             specularColor: new Vector3(0.5f), glossiness: 20, emissiveColor: new Vector3(0.1f), emissiveMultiplier: 2);
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(SceneMaterial.FromSource("gamebryo", source)));
-        BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "source"), ModelFidelityOutcome.Metadata);
+        var plan = await BlendTestWriter.PlanAsync(tree,
+            BlendTestScenes.WithMaterial(SceneMaterial.FromSource("gamebryo", source)));
+        BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "source"),
+            ModelFidelityOutcome.Metadata);
     }
 
     /// <summary>The reason codes the plan names exist as constants with exactly those spellings.</summary>
     [Fact]
     public void PlannedReasonCodesAreDeclaredConstants()
     {
-        var constants = typeof(BlendReasonCodes).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+        var constants = typeof(BlendReasonCodes)
+            .GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
             .Where(field => field.IsLiteral && field.FieldType == typeof(string))
             .Select(field => (string)field.GetRawConstantValue()!)
             .ToHashSet(StringComparer.Ordinal);
-        foreach (var code in new[] { "blender-not-located", "color-encoding", "blend-display-exact", "blend-display-approximated",
-                     "blend-display-degraded", "blend-display-lit", "blend-lit-fallback", "blend-nonaffine", "blend-destination-alpha",
-                     "billboard-constraint", "image-missing" })
+        foreach (var code in new[]
+                 {
+                     "blender-not-located", "color-encoding", "blend-display-exact", "blend-display-approximated",
+                     "blend-display-degraded", "blend-display-lit", "blend-lit-fallback", "blend-nonaffine",
+                     "blend-destination-alpha",
+                     "billboard-constraint", "image-missing"
+                 })
             Assert.Contains(code, constants);
         // the same-space codes are retired: no render-state blend row is judged by same-space algebra any more
         Assert.DoesNotContain("blend-graph", constants);

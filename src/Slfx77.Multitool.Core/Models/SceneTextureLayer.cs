@@ -3,12 +3,14 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains one ordered source texture contribution and its explicit RGBA combination equations.</summary>
-/// <remarks>The swizzled sample is multiplied componentwise by Constant before it supplies the equations'
-/// source input; the accumulated previous value supplies their destination input. RGB comes from ColorOp
-/// and alpha from AlphaOp. ResultScale is applied afterward, followed only by the optional ClampResult.
-/// Equation clamps remain independent and occur before ResultScale. Roles do not change this algebra.
-/// Evaluation uses double intermediates and rounds only the final RGBA output to single precision; it does
-/// not establish GPU quantization, filtering, color-space, lighting, or game-specific shader equivalence.</remarks>
+/// <remarks>
+///     The swizzled sample is multiplied componentwise by Constant before it supplies the equations'
+///     source input; the accumulated previous value supplies their destination input. RGB comes from ColorOp
+///     and alpha from AlphaOp. ResultScale is applied afterward, followed only by the optional ClampResult.
+///     Equation clamps remain independent and occur before ResultScale. Roles do not change this algebra.
+///     Evaluation uses double intermediates and rounds only the final RGBA output to single precision; it does
+///     not establish GPU quantization, filtering, color-space, lighting, or game-specific shader equivalence.
+/// </remarks>
 public sealed record SceneTextureLayer
 {
     /// <summary>Creates a source layer without deriving equations, channels, or clamps from its role.</summary>
@@ -21,8 +23,10 @@ public sealed record SceneTextureLayer
     /// <param name="constant">Finite signed or HDR component multipliers applied after swizzle and before the equations.</param>
     /// <param name="clampResult">Whether to clamp the final scaled RGBA result to [0, 1].</param>
     /// <exception cref="ArgumentNullException">The swizzle or either equation is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The role is undefined, a binding index is negative,
-    /// or a numeric parameter is nonfinite.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    ///     The role is undefined, a binding index is negative,
+    ///     or a numeric parameter is nonfinite.
+    /// </exception>
     /// <remarks>Document image/sampler bounds and primitive coordinate availability are checked by scene validation.</remarks>
     public SceneTextureLayer(SceneTextureLayerRole role, SceneTextureBinding binding,
         SceneTextureSwizzle swizzle, SceneBlendEquation colorOp, SceneBlendEquation alphaOp,
@@ -101,7 +105,7 @@ public sealed record SceneTextureLayer
     {
         var equation = component == 3 ? AlphaOp : ColorOp;
         var result = equation.EvaluateComponent(source, destination, component) *
-            SceneBlendTerm.GetComponent(ResultScale, component);
+                     SceneBlendTerm.GetComponent(ResultScale, component);
         if (!double.IsFinite(result)) throw new InvalidDataException("The texture layer produced a nonfinite result.");
         return SceneBlendTerm.ToSingle(ClampResult ? Math.Clamp(result, 0, 1) : result);
     }

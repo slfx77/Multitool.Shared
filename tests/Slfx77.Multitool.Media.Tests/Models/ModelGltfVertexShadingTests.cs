@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Buffers.Binary;
 using System.Numerics;
 using Slfx77.Multitool.Core.Media;
@@ -24,7 +25,8 @@ public sealed class ModelGltfVertexShadingTests
         var sourceBytes = primitive.Attributes[0].CopyContent();
         var emitted = ModelGltfVertexColors.Apply(primitive, 4, 2, TestContext.Current.CancellationToken).Colors!;
 
-        var row = ModelGltfVertexShading.Apply(primitive, new DecodedImage(3, 1, pixels), Target, TestContext.Current.CancellationToken);
+        var row = ModelGltfVertexShading.Apply(primitive, new DecodedImage(3, 1, pixels), Target,
+            TestContext.Current.CancellationToken);
 
         Assert.NotNull(row);
         Assert.Equal(Target, row.Target);
@@ -34,7 +36,8 @@ public sealed class ModelGltfVertexShadingTests
         Assert.True(row.Bounds!.ObservedError > 1d / 255);
         Assert.Equal(ReferenceMaximum(source, emitted, pixels), row.Bounds.ObservedError!.Value, 14);
         Assert.Equal(sourceBytes, primitive.Attributes[0].CopyContent());
-        Assert.Contains("Texture filtering, vertex interpolation, lighting, material factors", row.Description, StringComparison.Ordinal);
+        Assert.Contains("Texture filtering, vertex interpolation, lighting, material factors", row.Description,
+            StringComparison.Ordinal);
     }
 
     /// <summary>White colors, a zero texture and the absent-texture white identity all stay inside the measured bound.</summary>
@@ -45,16 +48,22 @@ public sealed class ModelGltfVertexShadingTests
     [InlineData(2)]
     public void MultiplicationIdentitiesRemainWithinBound(int identity)
     {
-        Vector4[] colors = identity == 0 ? Enumerable.Repeat(Vector4.One, 3).ToArray() :
-            [new Vector4(0.1f, 0.333f, 0.9f, 0.4f), new(0.04f, 0.2f, 0.8f, 0.2f), new(0.8f, 0.2f, 0.05f, 1)];
+        var colors = identity == 0
+            ? Enumerable.Repeat(Vector4.One, 3).ToArray()
+            :
+            [
+                new Vector4(0.1f, 0.333f, 0.9f, 0.4f), new Vector4(0.04f, 0.2f, 0.8f, 0.2f),
+                new Vector4(0.8f, 0.2f, 0.05f, 1)
+            ];
         DecodedImage? texture = identity switch
         {
-            0 => new(2, 1, new byte[] { 1, 32, 200, 55, 128, 25, 255, 255 }),
-            1 => new(1, 1, new byte[] { 0, 0, 0, 127 }),
+            0 => new DecodedImage(2, 1, new byte[] { 1, 32, 200, 55, 128, 25, 255, 255 }),
+            1 => new DecodedImage(1, 1, new byte[] { 0, 0, 0, 127 }),
             _ => null
         };
 
-        var row = ModelGltfVertexShading.Apply(Primitive(colors), texture, Target, TestContext.Current.CancellationToken);
+        var row = ModelGltfVertexShading.Apply(Primitive(colors), texture, Target,
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelFidelityOutcome.Approximated, row!.Outcome);
         Assert.Equal("colors.shading-within-bound", row.ReasonCode);
@@ -73,7 +82,8 @@ public sealed class ModelGltfVertexShadingTests
         var crossedControl = new DecodedImage(1, 1, new byte[] { 255, 26, 255, 255 });
 
         var row = ModelGltfVertexShading.Apply(primitive, separated, Target, TestContext.Current.CancellationToken);
-        var control = ModelGltfVertexShading.Apply(primitive, crossedControl, Target, TestContext.Current.CancellationToken);
+        var control =
+            ModelGltfVertexShading.Apply(primitive, crossedControl, Target, TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelFidelityOutcome.Approximated, row!.Outcome);
         Assert.InRange(row.Bounds!.ObservedError!.Value, 0, 0.000001);
@@ -88,7 +98,9 @@ public sealed class ModelGltfVertexShadingTests
         Vector4[] points = [Vector4.One, new(0.1f, 0.1f, 0.1f, 1), new(0, 0, 0, 1)];
         var stream = FloatStream(points, SceneColorSpace.Srgb, SceneAttributeDomain.Point);
         var primitive = new ScenePrimitive("points", Vertices(3), [0, 1, 2])
-            { Attributes = [stream], PrimaryColorAttributeIndex = 0, PointIndices = new(3, [0, 0, 2]) };
+        {
+            Attributes = [stream], PrimaryColorAttributeIndex = 0, PointIndices = new ScenePointIndices(3, [0, 0, 2])
+        };
 
         var row = ModelGltfVertexShading.Apply(primitive, new DecodedImage(1, 1, new byte[] { 26, 26, 26, 255 }),
             Target, TestContext.Current.CancellationToken);
@@ -113,7 +125,8 @@ public sealed class ModelGltfVertexShadingTests
     [Fact]
     public void LinearColorsReportThatTheGammaComparisonDoesNotApply()
     {
-        var primitive = Primitive(Enumerable.Repeat(new Vector4(0.1f, 0.5f, 0.9f, 1), 3).ToArray(), SceneColorSpace.Linear);
+        var primitive = Primitive(Enumerable.Repeat(new Vector4(0.1f, 0.5f, 0.9f, 1), 3).ToArray(),
+            SceneColorSpace.Linear);
         var row = ModelGltfVertexShading.Apply(primitive, new DecodedImage(1, 1, new byte[] { 26, 64, 128, 255 }),
             Target, TestContext.Current.CancellationToken);
 
@@ -145,15 +158,21 @@ public sealed class ModelGltfVertexShadingTests
         Assert.Equal(color, ModelGltfVertexColors.ReadSourceColor(primitive, 0));
     }
 
-    /// <summary>Unknown space and unnormalized integer storage degrade explicitly instead of borrowing legacy placeholder colors.</summary>
+    /// <summary>
+    ///     Unknown space and unnormalized integer storage degrade explicitly instead of borrowing legacy placeholder
+    ///     colors.
+    /// </summary>
     [Fact]
     public void UnsupportedSourceInterpretationsHaveNoFabricatedMeasurement()
     {
         var unknown = Primitive([Vector4.One, Vector4.One, Vector4.One], SceneColorSpace.Unknown);
         var integer = new ScenePrimitive("unnormalized", Vertices(3), [0, 1, 2])
         {
-            Attributes = [new SceneAttributeStream("COLOR_0", "COLOR", SceneAttributeDomain.Vertex,
-                SceneAttributeComponentType.UInt8, 4, 3, new byte[12], colorSpace: SceneColorSpace.Srgb)],
+            Attributes =
+            [
+                new SceneAttributeStream("COLOR_0", "COLOR", SceneAttributeDomain.Vertex,
+                    SceneAttributeComponentType.UInt8, 4, 3, new byte[12], colorSpace: SceneColorSpace.Srgb)
+            ],
             PrimaryColorAttributeIndex = 0
         };
         foreach (var primitive in new[] { unknown, integer })
@@ -178,7 +197,8 @@ public sealed class ModelGltfVertexShadingTests
             pixels[value * 4 + 3] = 255;
         }
 
-        var row = ModelGltfVertexShading.Apply(primitive, new DecodedImage(256, 1, pixels), Target, TestContext.Current.CancellationToken);
+        var row = ModelGltfVertexShading.Apply(primitive, new DecodedImage(256, 1, pixels), Target,
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(ModelFidelityOutcome.Degraded, row!.Outcome);
         Assert.Equal("colors.shading-work-budget", row.ReasonCode);
@@ -193,9 +213,11 @@ public sealed class ModelGltfVertexShadingTests
         var primitive = Primitive([Vector4.One, Vector4.One, Vector4.One]);
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => ModelGltfVertexShading.Apply(primitive, null, Target, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfVertexShading.Apply(primitive, null, Target, cancellation.Token));
         var legacy = new ScenePrimitive("legacy", Vertices(3), [0, 1, 2]);
-        Assert.Throws<OperationCanceledException>(() => ModelGltfVertexShading.Apply(legacy, null, Target, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            ModelGltfVertexShading.Apply(legacy, null, Target, cancellation.Token));
         Assert.Throws<ArgumentException>(() => ModelGltfVertexShading.Apply(primitive, null,
             new SceneElementRef(SceneElementKind.Image, 0), TestContext.Current.CancellationToken));
     }
@@ -209,15 +231,16 @@ public sealed class ModelGltfVertexShadingTests
     {
         double maximum = 0;
         for (var vertex = 0; vertex < source.Length; vertex++)
-            for (var offset = 0; offset < pixels.Length; offset += 4)
-                for (var channel = 0; channel < 3; channel++)
-                {
-                    var texture = pixels[offset + channel] / 255d;
-                    var linear = texture <= 0.04045 ? texture / 12.92 : Math.Pow((texture + 0.055) / 1.055, 2.4);
-                    var product = linear * emitted[vertex][channel];
-                    var display = product <= 0.0031308 ? product * 12.92 : 1.055 * Math.Pow(product, 1 / 2.4) - 0.055;
-                    maximum = Math.Max(maximum, Math.Abs(display - texture * source[vertex][channel]));
-                }
+        for (var offset = 0; offset < pixels.Length; offset += 4)
+        for (var channel = 0; channel < 3; channel++)
+        {
+            var texture = pixels[offset + channel] / 255d;
+            var linear = texture <= 0.04045 ? texture / 12.92 : Math.Pow((texture + 0.055) / 1.055, 2.4);
+            var product = linear * emitted[vertex][channel];
+            var display = product <= 0.0031308 ? product * 12.92 : 1.055 * Math.Pow(product, 1 / 2.4) - 0.055;
+            maximum = Math.Max(maximum, Math.Abs(display - texture * source[vertex][channel]));
+        }
+
         return maximum;
     }
 
@@ -225,14 +248,20 @@ public sealed class ModelGltfVertexShadingTests
     /// <param name="colors">One literal source color per vertex.</param>
     /// <param name="space">The declared transfer function.</param>
     /// <returns>A primitive whose original primary stream remains immutable during measurement.</returns>
-    private static ScenePrimitive Primitive(Vector4[] colors, SceneColorSpace space = SceneColorSpace.Srgb) =>
-        new("source", Vertices(colors.Length), []) { Attributes = [FloatStream(colors, space)], PrimaryColorAttributeIndex = 0 };
+    private static ScenePrimitive Primitive(Vector4[] colors, SceneColorSpace space = SceneColorSpace.Srgb)
+    {
+        return new ScenePrimitive("source", Vertices(colors.Length), [])
+            { Attributes = [FloatStream(colors, space)], PrimaryColorAttributeIndex = 0 };
+    }
 
     /// <summary>Creates geometry placeholders in the exact requested vertex domain without interpreting their color field.</summary>
     /// <param name="count">The positive fixture vertex count.</param>
     /// <returns>Fresh immutable-value vertex storage for source-domain tests.</returns>
-    private static SceneVertex[] Vertices(int count) => Enumerable.Repeat(
-        new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero), count).ToArray();
+    private static SceneVertex[] Vertices(int count)
+    {
+        return Enumerable.Repeat(
+            new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero), count).ToArray();
+    }
 
     /// <summary>Encodes literal source colors as little-endian Float32 tuples with explicit color-space and domain metadata.</summary>
     /// <param name="colors">The original vertex or point values.</param>
@@ -244,8 +273,8 @@ public sealed class ModelGltfVertexShadingTests
     {
         var bytes = new byte[colors.Length * 16];
         for (var index = 0; index < colors.Length; index++)
-            for (var channel = 0; channel < 4; channel++)
-                BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * 16 + channel * 4), colors[index][channel]);
+        for (var channel = 0; channel < 4; channel++)
+            BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(index * 16 + channel * 4), colors[index][channel]);
         return new SceneAttributeStream("same-label", "explicit", domain, SceneAttributeComponentType.Float32,
             4, colors.Length, bytes, colorSpace: space, colorSpaceProvenance: SceneValueProvenance.Authored);
     }

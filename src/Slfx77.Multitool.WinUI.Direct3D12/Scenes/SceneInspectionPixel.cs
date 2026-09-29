@@ -19,7 +19,8 @@ internal readonly record struct SceneInspectionPixel(uint InstancePlusOne, uint 
     /// <param name="reserved">The reserved fourth channel, required to remain zero.</param>
     /// <returns>A coherent hit or the all-zero clear sentinel; callers still validate identities against their source.</returns>
     /// <exception cref="InvalidDataException">A partial sentinel, nonzero reserved channel or invalid depth was read.</exception>
-    internal static SceneInspectionPixel Decode(uint instancePlusOne, uint trianglePlusOne, uint depthBits, uint reserved)
+    internal static SceneInspectionPixel Decode(uint instancePlusOne, uint trianglePlusOne, uint depthBits,
+        uint reserved)
     {
         if (reserved != 0)
             throw new InvalidDataException("The inspection pixel contains an unsupported reserved value.");
@@ -29,6 +30,7 @@ internal readonly record struct SceneInspectionPixel(uint InstancePlusOne, uint 
                 throw new InvalidDataException("The inspection pixel contains an incomplete clear sentinel.");
             return default;
         }
+
         var depth = BitConverter.UInt32BitsToSingle(depthBits);
         if (!float.IsFinite(depth) || depth is < 0 or > 1)
             throw new InvalidDataException("The inspection pixel depth is not finite normalized hardware depth.");

@@ -12,7 +12,8 @@ public sealed class DocumentSection
     /// <exception cref="ArgumentException">A property or line is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Properties, lines and the header exceed the document row limit.</exception>
     /// <remarks>Lazy enumeration stops at the first excessive row and disposes its enumerator before propagating failure.</remarks>
-    public DocumentSection(DocumentText title, IEnumerable<DocumentProperty> properties, IEnumerable<DocumentText>? lines = null)
+    public DocumentSection(DocumentText title, IEnumerable<DocumentProperty> properties,
+        IEnumerable<DocumentText>? lines = null)
     {
         ArgumentNullException.ThrowIfNull(title);
         ArgumentNullException.ThrowIfNull(properties);
@@ -20,11 +21,13 @@ public sealed class DocumentSection
         foreach (var property in properties)
         {
             if (copy.Count == StructuredDocument.MaximumRows - 1)
-                throw new ArgumentOutOfRangeException(nameof(properties), "The section exceeds the document row limit.");
+                throw new ArgumentOutOfRangeException(nameof(properties),
+                    "The section exceeds the document row limit.");
             if (property is null)
                 throw new ArgumentException("Document sections cannot contain null properties.", nameof(properties));
             copy.Add(property);
         }
+
         var lineCopy = new List<DocumentText>();
         if (lines is not null)
         {
@@ -37,6 +40,7 @@ public sealed class DocumentSection
                 lineCopy.Add(line);
             }
         }
+
         Title = title;
         Properties = copy.AsReadOnly();
         Lines = lineCopy.AsReadOnly();

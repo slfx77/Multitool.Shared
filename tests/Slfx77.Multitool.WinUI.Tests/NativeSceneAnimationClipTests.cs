@@ -3,7 +3,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Tests;
 
-/// <summary>Checks explicit source-index metadata and exact endpoint conversion using the production interval implementation.</summary>
+/// <summary>
+///     Checks explicit source-index metadata and exact endpoint conversion using the production interval
+///     implementation.
+/// </summary>
 public sealed class NativeSceneAnimationClipTests
 {
     /// <summary>Missing and zero durations remain metadata, but are never converted into invented playable intervals.</summary>
@@ -62,6 +65,7 @@ public sealed class NativeSceneAnimationClipTests
         Assert.Equal(duration, clip.ToPosition(seconds, duration));
         var middle = TimeSpan.FromTicks(duration.Ticks / 2);
         Assert.InRange(clip.ToSeconds(middle, duration), 0, seconds);
-        Assert.InRange(Math.Abs(clip.ToSeconds(middle, duration) - seconds / 2), 0, MathF.BitIncrement(seconds) - seconds);
+        Assert.InRange(Math.Abs(clip.ToSeconds(middle, duration) - seconds / 2), 0,
+            MathF.BitIncrement(seconds) - seconds);
     }
 }

@@ -1,36 +1,40 @@
 // SPDX-License-Identifier: 0BSD
+
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Models.Inspection;
 using Slfx77.Multitool.WinUI.Localization;
+using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Documents;
 
 /// <summary>Displays complete bounded model-inspection metadata through native category and page controls.</summary>
-/// <remarks>The application supplies an already prepared presentation and its existing source token.
-/// This control never reads a source, acquires a lease, starts an operation or owns localization.</remarks>
-[WinRT.GeneratedWinRTExposedType]
+/// <remarks>
+///     The application supplies an already prepared presentation and its existing source token.
+///     This control never reads a source, acquires a lease, starts an operation or owns localization.
+/// </remarks>
+[GeneratedWinRTExposedType]
 public sealed partial class ModelInfoView : UserControl, IDisposable
 {
-    private readonly ComboBox _sections = new() { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
-    private readonly Button _previous = new() { MinWidth = 0 };
-    private readonly Button _next = new() { MinWidth = 0 };
-    private readonly TextBlock _page = new() { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
     private readonly StructuredDetailsView _details = new() { UseSharedCatalog = true };
+    private readonly Button _next = new() { MinWidth = 0 };
+
+    private readonly TextBlock _page = new()
+        { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+
+    private readonly Button _previous = new() { MinWidth = 0 };
+    private readonly ComboBox _sections = new() { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
+    private long _binding;
+    private bool _disposed;
     private LocalizationController? _localization;
+    private int _pageCount;
+    private int _pageIndex;
     private ModelInfoPresentation? _presentation;
     private CancellationTokenRegistration _sourceRetirement;
     private CancellationToken _sourceToken;
-    private long _binding;
-    private int _pageIndex;
-    private int _pageCount;
     private bool _updating;
-    private bool _disposed;
-
-    /// <summary>Reports a failed explicit category or page action to the containing workflow.</summary>
-    public event EventHandler<Exception>? Failed;
 
     /// <summary>Creates retained native selectors and a virtualized bounded property view.</summary>
     public ModelInfoView()
@@ -41,21 +45,45 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
         navigation.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         navigation.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         navigation.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        Grid.SetColumn(_page, 1); Grid.SetColumn(_next, 2);
-        navigation.Children.Add(_previous); navigation.Children.Add(_page); navigation.Children.Add(_next);
+        Grid.SetColumn(_page, 1);
+        Grid.SetColumn(_next, 2);
+        navigation.Children.Add(_previous);
+        navigation.Children.Add(_page);
+        navigation.Children.Add(_next);
         var commands = new StackPanel { Spacing = 8, Margin = new Thickness(8) };
-        commands.Children.Add(_sections); commands.Children.Add(navigation);
+        commands.Children.Add(_sections);
+        commands.Children.Add(navigation);
         var layout = new Grid();
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         Grid.SetRow(_details, 1);
-        layout.Children.Add(commands); layout.Children.Add(_details);
+        layout.Children.Add(commands);
+        layout.Children.Add(_details);
         Content = layout;
         _sections.SelectionChanged += OnSectionChanged;
         _previous.Click += OnPrevious;
         _next.Click += OnNext;
         RefreshCommands();
     }
+
+    /// <summary>
+    ///     Detaches all native events and source callbacks; borrowed window and source services remain owned by their
+    ///     caller.
+    /// </summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        Clear();
+        _disposed = true;
+        _sections.SelectionChanged -= OnSectionChanged;
+        _previous.Click -= OnPrevious;
+        _next.Click -= OnNext;
+        _details.Dispose();
+        _localization = null;
+    }
+
+    /// <summary>Reports a failed explicit category or page action to the containing workflow.</summary>
+    public event EventHandler<Exception>? Failed;
 
     /// <summary>Uses the containing window's retained localization service and stable automation namespace.</summary>
     /// <param name="localization">The borrowed window display owner.</param>
@@ -72,9 +100,10 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
                 throw new InvalidOperationException("The model result view belongs to another window.");
             return;
         }
+
         _localization = localization;
-        Slfx77.Multitool.WinUI.Localization.Localization.SetContext(this, localization);
-        Slfx77.Multitool.WinUI.Localization.Localization.SetContext(_details, localization);
+        Localization.Localization.SetContext(this, localization);
+        Localization.Localization.SetContext(_details, localization);
         if (_details.IsLoaded) _details.RefreshLocalizationContext();
         Bind(_sections, ComboBox.HeaderProperty, "SourceChecks.Section");
         Bind(_sections, AutomationProperties.NameProperty, "SourceChecks.Section");
@@ -99,7 +128,8 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ObjectDisposedException.ThrowIf(_disposed, this);
-        var localization = _localization ?? throw new InvalidOperationException("Initialize the model result view first.");
+        var localization =
+            _localization ?? throw new InvalidOperationException("Initialize the model result view first.");
         sourceCancellation.ThrowIfCancellationRequested();
         Clear();
         var binding = ++_binding;
@@ -115,9 +145,14 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
                     SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized)));
                 _sections.Items.Add(item);
             }
+
             if (_sections.Items.Count > 0) _sections.SelectedIndex = 0;
         }
-        finally { _updating = false; }
+        finally
+        {
+            _updating = false;
+        }
+
         PresentPage();
         _sourceRetirement = sourceCancellation.Register(() => DispatcherQueue.TryEnqueue(() =>
         {
@@ -130,21 +165,36 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
     {
         if (_disposed) return;
         ++_binding;
-        _sourceRetirement.Dispose(); _sourceRetirement = default;
-        _sourceToken = default; _presentation = null; _pageIndex = 0; _pageCount = 0;
+        _sourceRetirement.Dispose();
+        _sourceRetirement = default;
+        _sourceToken = default;
+        _presentation = null;
+        _pageIndex = 0;
+        _pageCount = 0;
         _updating = true;
-        try { _sections.Items.Clear(); }
-        finally { _updating = false; }
+        try
+        {
+            _sections.Items.Clear();
+        }
+        finally
+        {
+            _updating = false;
+        }
+
         _details.Clear();
         RefreshCommands();
     }
 
     /// <summary>Suspends native reference actions without replacing the current category, page or metadata.</summary>
     /// <param name="active">Whether the containing pane is currently active.</param>
-    public void SetPresentationActive(bool active) => _details.SetPresentationActive(active);
+    public void SetPresentationActive(bool active)
+    {
+        _details.SetPresentationActive(active);
+    }
 
     /// <summary>Resets paging only after an explicit category change.</summary>
-    /// <param name="sender">The retained category selector.</param><param name="args">The native selection event.</param>
+    /// <param name="sender">The retained category selector.</param>
+    /// <param name="args">The native selection event.</param>
     private void OnSectionChanged(object sender, SelectionChangedEventArgs args)
     {
         if (_disposed || _updating) return;
@@ -153,7 +203,8 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
     }
 
     /// <summary>Displays the preceding metadata page without rereading or retaining a model payload.</summary>
-    /// <param name="sender">The previous-page command.</param><param name="args">The native activation event.</param>
+    /// <param name="sender">The previous-page command.</param>
+    /// <param name="args">The native activation event.</param>
     private void OnPrevious(object sender, RoutedEventArgs args)
     {
         if (_disposed || _pageIndex == 0) return;
@@ -162,7 +213,8 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
     }
 
     /// <summary>Displays the next metadata page while preserving the original result and category identity.</summary>
-    /// <param name="sender">The next-page command.</param><param name="args">The native activation event.</param>
+    /// <param name="sender">The next-page command.</param>
+    /// <param name="args">The native activation event.</param>
     private void OnNext(object sender, RoutedEventArgs args)
     {
         if (_disposed || _pageIndex + 1 >= _pageCount) return;
@@ -173,20 +225,32 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
     /// <summary>Contains native event failures while reporting them through the application's existing diagnostic owner.</summary>
     private void PresentRequestedPage()
     {
-        try { PresentPage(); }
-        catch (Exception error) { Failed?.Invoke(this, error); }
+        try
+        {
+            PresentPage();
+        }
+        catch (Exception error)
+        {
+            Failed?.Invoke(this, error);
+        }
     }
 
     /// <summary>Builds one bounded native page and displays explicit item and page counts.</summary>
     private void PresentPage()
     {
         if (_disposed) return;
-        if (_sourceToken.IsCancellationRequested) { Clear(); return; }
+        if (_sourceToken.IsCancellationRequested)
+        {
+            Clear();
+            return;
+        }
+
         if (_presentation is null || _sections.SelectedItem is not ComboBoxItem { Tag: int section })
         {
             RefreshCommands();
             return;
         }
+
         try
         {
             var page = _presentation.CreatePage(section, _pageIndex, cancellationToken: _sourceToken);
@@ -198,7 +262,10 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
                 page.PageCount, page.TotalItems));
             RefreshCommands();
         }
-        catch (OperationCanceledException) when (_sourceToken.IsCancellationRequested) { Clear(); }
+        catch (OperationCanceledException) when (_sourceToken.IsCancellationRequested)
+        {
+            Clear();
+        }
     }
 
     /// <summary>Updates command admission independently of result data and native focus.</summary>
@@ -207,28 +274,18 @@ public sealed partial class ModelInfoView : UserControl, IDisposable
         _sections.IsEnabled = _presentation is not null && _sections.Items.Count > 0;
         _previous.IsEnabled = _presentation is not null && _pageIndex > 0;
         _next.IsEnabled = _presentation is not null && _pageIndex + 1 < _pageCount;
-        if (_presentation is null && _localization is not null) Bind(_page, TextBlock.TextProperty, "SourceChecks.Empty");
+        if (_presentation is null && _localization is not null)
+            Bind(_page, TextBlock.TextProperty, "SourceChecks.Empty");
     }
 
     /// <summary>Binds common vocabulary through the existing window without retaining another language controller.</summary>
-    /// <param name="target">The retained native target.</param><param name="property">Its display-only property.</param>
+    /// <param name="target">The retained native target.</param>
+    /// <param name="property">Its display-only property.</param>
     /// <param name="key">A shared catalog resource key.</param>
     private void Bind(DependencyObject target, DependencyProperty property, string key)
     {
         var localization = _localization!;
         localization.Bind(target, property, catalog => SharedStrings.Create(catalog.Culture,
             localization.Language.IsPseudoLocalized).GetString(key));
-    }
-
-    /// <summary>Detaches all native events and source callbacks; borrowed window and source services remain owned by their caller.</summary>
-    public void Dispose()
-    {
-        if (_disposed) return;
-        Clear(); _disposed = true;
-        _sections.SelectionChanged -= OnSectionChanged;
-        _previous.Click -= OnPrevious;
-        _next.Click -= OnNext;
-        _details.Dispose();
-        _localization = null;
     }
 }

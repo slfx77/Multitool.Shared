@@ -8,28 +8,32 @@ using Slfx77.Multitool.WinUI.Workflows;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Binds a retained native selector to authored scene identities without owning preparation, playback or source lifetime.</summary>
+/// <summary>
+///     Binds a retained native selector to authored scene identities without owning preparation, playback or source
+///     lifetime.
+/// </summary>
 internal sealed class NativeSceneSelectionControls : IDisposable
 {
-    private readonly ComboBox _selector;
     private readonly TextBlock _message;
-    private readonly IWindowWorkflowServices _window;
     private readonly Action<int> _requestSelection;
+    private readonly ComboBox _selector;
+    private readonly IWindowWorkflowServices _window;
+    private bool _busy;
+    private bool _canSelect;
+    private bool _disposed;
     private ModelDocument? _document;
+    private string? _failure;
     private ComboBoxItem[] _items = [];
     private int _selectedIndex = -1;
-    private string? _failure;
-    private bool _canSelect;
-    private bool _busy;
     private bool _updating;
-    private bool _disposed;
 
     /// <summary>Borrows the existing selector and window services, forwarding only explicit user selection to its presenter.</summary>
     /// <param name="selector">The persistent native combo box owned by the shared scene preview.</param>
     /// <param name="message">The retained native status text beside the preview's existing diagnostic controls.</param>
     /// <param name="window">Borrowed localization and diagnostics; this controller does not dispose them.</param>
     /// <param name="requestSelection">Starts presenter-owned preparation for an original zero-based scene index.</param>
-    internal NativeSceneSelectionControls(ComboBox selector, TextBlock message, IWindowWorkflowServices window, Action<int> requestSelection)
+    internal NativeSceneSelectionControls(ComboBox selector, TextBlock message, IWindowWorkflowServices window,
+        Action<int> requestSelection)
     {
         ArgumentNullException.ThrowIfNull(selector);
         ArgumentNullException.ThrowIfNull(message);
@@ -40,7 +44,8 @@ internal sealed class NativeSceneSelectionControls : IDisposable
         _window = window;
         _requestSelection = requestSelection;
         VerifyAccess();
-        _window.Localization.Bind(selector, AutomationProperties.NameProperty, _ => Strings.GetString("SceneSelection.Label"));
+        _window.Localization.Bind(selector, AutomationProperties.NameProperty,
+            _ => Strings.GetString("SceneSelection.Label"));
         _window.Localization.Bind(message, TextBlock.TextProperty, _ => FailureCaption());
         selector.SelectionChanged += OnSelectionChanged;
         RefreshAvailability();
@@ -49,6 +54,18 @@ internal sealed class NativeSceneSelectionControls : IDisposable
     /// <summary>Gets the common catalog for the current display language without changing scene data.</summary>
     private IStringCatalog Strings => SharedStrings.Create(_window.Localization.Language.Culture,
         _window.Localization.Language.IsPseudoLocalized);
+
+    /// <summary>Detaches native input and all owned display bindings while retaining the preview and window services.</summary>
+    public void Dispose()
+    {
+        VerifyAccess();
+        if (_disposed) return;
+        _disposed = true;
+        _selector.SelectionChanged -= OnSelectionChanged;
+        ClearBindingCore();
+        _window.Localization.SetRaw(_selector, AutomationProperties.NameProperty, "");
+        _window.Localization.SetRaw(_message, TextBlock.TextProperty, "");
+    }
 
     /// <summary>Binds the adopted scene, retaining existing item controls when the underlying document is unchanged.</summary>
     /// <param name="presentation">The presenter-owned document, selected scene and optional scene preparation capability.</param>
@@ -76,19 +93,27 @@ internal sealed class NativeSceneSelectionControls : IDisposable
                     var name = document.Scenes[index].Name;
                     var displayOrdinal = index + 1;
                     var item = _items[index] = new ComboBoxItem { Tag = index };
-                    AutomationProperties.SetAutomationId(item, prefix + ".Scene." + index.ToString(CultureInfo.InvariantCulture));
+                    AutomationProperties.SetAutomationId(item,
+                        prefix + ".Scene." + index.ToString(CultureInfo.InvariantCulture));
                     _window.Localization.BindChoice(item, _ => string.IsNullOrWhiteSpace(name)
-                        ? Strings.Format("SceneSelection.Unnamed", displayOrdinal) : name);
+                        ? Strings.Format("SceneSelection.Unnamed", displayOrdinal)
+                        : name);
                 }
+
                 _selector.ItemsSource = _items;
             }
+
             _selectedIndex = presentation.SceneIndex;
             _selector.SelectedIndex = _selectedIndex;
             _canSelect = document.Scenes.Count > 1 && presentation.PrepareSceneAsync is not null;
             _busy = false;
             _failure = null;
         }
-        finally { _updating = wasUpdating; }
+        finally
+        {
+            _updating = wasUpdating;
+        }
+
         RefreshAvailability();
     }
 
@@ -127,8 +152,15 @@ internal sealed class NativeSceneSelectionControls : IDisposable
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _items.Length);
         var wasUpdating = _updating;
         _updating = true;
-        try { _selectedIndex = index; _selector.SelectedIndex = index; }
-        finally { _updating = wasUpdating; }
+        try
+        {
+            _selectedIndex = index;
+            _selector.SelectedIndex = index;
+        }
+        finally
+        {
+            _updating = wasUpdating;
+        }
     }
 
     /// <summary>Forwards only a current native item selection; display refresh and programmatic restoration issue no command.</summary>
@@ -138,7 +170,8 @@ internal sealed class NativeSceneSelectionControls : IDisposable
     {
         if (_disposed || _updating || _busy || !_canSelect || !ReferenceEquals(sender, _selector) ||
             _selector.SelectedItem is not ComboBoxItem { Tag: int index } item ||
-            (uint)index >= (uint)_items.Length || !ReferenceEquals(_items[index], item) || index == _selectedIndex) return;
+            (uint)index >= (uint)_items.Length || !ReferenceEquals(_items[index], item) ||
+            index == _selectedIndex) return;
         _requestSelection(index);
     }
 
@@ -153,7 +186,10 @@ internal sealed class NativeSceneSelectionControls : IDisposable
 
     /// <summary>Formats the retained reason using the current display language without interpreting source identifiers.</summary>
     /// <returns>Empty text when no failure is retained, otherwise its localized presentation.</returns>
-    private string FailureCaption() => _failure is null ? "" : Strings.Format("SceneSelection.Unavailable", _failure);
+    private string FailureCaption()
+    {
+        return _failure is null ? "" : Strings.Format("SceneSelection.Unavailable", _failure);
+    }
 
     /// <summary>Clears metadata and native rows while suppressing their programmatic selection notifications.</summary>
     private void ClearBindingCore()
@@ -169,7 +205,11 @@ internal sealed class NativeSceneSelectionControls : IDisposable
             _failure = null;
             ClearItems();
         }
-        finally { _updating = wasUpdating; }
+        finally
+        {
+            _updating = wasUpdating;
+        }
+
         RefreshAvailability();
     }
 
@@ -184,19 +224,8 @@ internal sealed class NativeSceneSelectionControls : IDisposable
                 _window.Localization.SetRaw(caption, TextBlock.TextProperty, caption.Text);
             _window.Localization.SetRaw(item, AutomationProperties.NameProperty, AutomationProperties.GetName(item));
         }
-        _items = [];
-    }
 
-    /// <summary>Detaches native input and all owned display bindings while retaining the preview and window services.</summary>
-    public void Dispose()
-    {
-        VerifyAccess();
-        if (_disposed) return;
-        _disposed = true;
-        _selector.SelectionChanged -= OnSelectionChanged;
-        ClearBindingCore();
-        _window.Localization.SetRaw(_selector, AutomationProperties.NameProperty, "");
-        _window.Localization.SetRaw(_message, TextBlock.TextProperty, "");
+        _items = [];
     }
 
     /// <summary>Rejects changes after disposal or from outside the native control's dispatcher.</summary>

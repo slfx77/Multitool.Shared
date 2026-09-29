@@ -8,7 +8,8 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Exercises real streamed decoding with tiny independently authored inputs and explicit installed tools.</summary>
 public sealed class FfmpegMediaDecoderTests
 {
-    private const string UnequalFrames = "R0lGODlhBAAEAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEBAAAh+QQACgAAACwAAAAABAAEAAAICQABCBxIsCCAgAAh+QQBRgABACwAAAAABAAEAIEAAP8AAAAAAAAAAAAICQABCBxIsCCAgAA7";
+    private const string UnequalFrames =
+        "R0lGODlhBAAEAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEBAAAh+QQACgAAACwAAAAABAAEAAAICQABCBxIsCCAgAAh+QQBRgABACwAAAAABAAEAIEAAP8AAAAAAAAAAAAICQABCBxIsCCAgAA7";
 
     /// <summary>Actual static FFmpeg identity leaves the independent audio cursor at its original first sample.</summary>
     /// <remarks>This explicit check requires the configured FFmpeg executable to be a static native build.</remarks>
@@ -17,7 +18,8 @@ public sealed class FfmpegMediaDecoderTests
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         deadline.CancelAfter(TimeSpan.FromSeconds(30));
-        var path = Path.Combine(Path.GetTempPath(), "multitool-ffmpeg-identity-" + Guid.NewGuid().ToString("N") + ".wav");
+        var path = Path.Combine(Path.GetTempPath(),
+            "multitool-ffmpeg-identity-" + Guid.NewGuid().ToString("N") + ".wav");
         await File.WriteAllBytesAsync(path, Wave(), deadline.Token);
         try
         {
@@ -32,7 +34,10 @@ public sealed class FfmpegMediaDecoderTests
             Assert.Equal(0.25f, buffer[0]);
             Assert.Equal(-0.5f, buffer[1]);
         }
-        finally { File.Delete(path); }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     /// <summary>Preserves a short first frame and long final frame, replay position, exact colors and drained end-of-stream.</summary>
@@ -58,7 +63,8 @@ public sealed class FfmpegMediaDecoderTests
                 Assert.Equal(TimeSpan.FromMilliseconds(700), last.Duration);
                 Assert.Equal(new byte[] { 0, 0, 255, 255 }, last.Image.Pixels.Span[..4].ToArray());
                 Assert.Null(await decoder.ReadVideoAsync(deadline.Token));
-                var actual = await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromMilliseconds(400), decoder.Selection), deadline.Token);
+                var actual = await decoder.SeekAsync(
+                    new DecodedMediaSeekRequest(TimeSpan.FromMilliseconds(400), decoder.Selection), deadline.Token);
                 Assert.Equal(TimeSpan.FromMilliseconds(400), actual.Position);
                 var replayed = Assert.IsType<VideoFrame>(await decoder.ReadVideoAsync(deadline.Token));
                 Assert.Equal(last.Timestamp, replayed.Timestamp);
@@ -67,9 +73,13 @@ public sealed class FfmpegMediaDecoderTests
                 await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.Zero, decoder.Selection), deadline.Token);
                 Assert.Equal(first.Timestamp, (await decoder.ReadVideoAsync(deadline.Token))!.Timestamp);
             }
+
             using var exclusive = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
         }
-        finally { File.Delete(path); }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     /// <summary>Reads stereo PCM in small requests, verifies channel values and sample-clock positions, then repeats a seek.</summary>
@@ -97,28 +107,37 @@ public sealed class FfmpegMediaDecoderTests
                     Assert.Equal(0.25f, buffer[frame * 2]);
                     Assert.Equal(-0.5f, buffer[frame * 2 + 1]);
                 }
+
                 total += read.FrameCount;
             }
+
             Assert.Equal(4410, total);
             var selection = decoder.Selection;
-            await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromMilliseconds(50), selection), deadline.Token);
+            await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.FromMilliseconds(50), selection),
+                deadline.Token);
             var seek = await decoder.ReadAudioAsync(buffer, deadline.Token);
             Assert.Equal(2205, seek.StartFrame);
             Assert.Equal(TimeSpan.FromMilliseconds(50), seek.Timestamp);
             await decoder.SeekAsync(new DecodedMediaSeekRequest(TimeSpan.Zero, selection), deadline.Token);
             Assert.Equal(0, (await decoder.ReadAudioAsync(buffer, deadline.Token)).StartFrame);
         }
-        finally { File.Delete(path); }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     /// <summary>Requires explicit tools so absent dependencies are reported rather than counted as passing decoding checks.</summary>
     private static async Task<IDecodedMediaDecoder> OpenAsync(string path, CancellationToken cancellationToken)
     {
-        var ffmpeg = Environment.GetEnvironmentVariable("MULTITOOL_FFMPEG") ?? throw new InvalidOperationException("Set MULTITOOL_FFMPEG for explicit decoder checks.");
-        var ffprobe = Environment.GetEnvironmentVariable("MULTITOOL_FFPROBE") ?? throw new InvalidOperationException("Set MULTITOOL_FFPROBE for explicit decoder checks.");
+        var ffmpeg = Environment.GetEnvironmentVariable("MULTITOOL_FFMPEG") ??
+                     throw new InvalidOperationException("Set MULTITOOL_FFMPEG for explicit decoder checks.");
+        var ffprobe = Environment.GetEnvironmentVariable("MULTITOOL_FFPROBE") ??
+                      throw new InvalidOperationException("Set MULTITOOL_FFPROBE for explicit decoder checks.");
         var provider = new FfmpegDecoderProvider(ffmpeg, ffprobe);
         return await provider.TryOpenAsync(new MediaDecoderInput(path, Path.GetFileName(path)), cancellationToken)
-            ?? throw new InvalidOperationException("The explicit decoder did not admit the independently authored fixture.");
+               ?? throw new InvalidOperationException(
+                   "The explicit decoder did not admit the independently authored fixture.");
     }
 
     /// <summary>Authors a 0.1-second stereo PCM16 WAVE with distinct constant left and right amplitudes.</summary>
@@ -142,6 +161,7 @@ public sealed class FfmpegMediaDecoderTests
             BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(index), 8192);
             BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(index + 2), -16384);
         }
+
         return bytes;
     }
 }

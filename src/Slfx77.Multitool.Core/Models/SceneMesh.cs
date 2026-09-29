@@ -20,10 +20,13 @@ public sealed class SceneMesh
 
     /// <summary>The mesh label, independent of index identity.</summary>
     public string Name { get; }
+
     /// <summary>Ordered draw primitives.</summary>
     public IReadOnlyList<ScenePrimitive> Primitives { get; }
+
     /// <summary>Copied authored rest weights, or null for the implicit zero vector.</summary>
     public IReadOnlyList<float>? MorphWeights { get; }
+
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
 }

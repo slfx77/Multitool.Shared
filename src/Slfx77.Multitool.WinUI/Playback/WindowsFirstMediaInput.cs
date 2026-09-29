@@ -3,7 +3,10 @@ using Slfx77.Multitool.Media.Playback;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
-/// <summary>Prepares the existing native player from installed Windows codecs before consulting decoded fallback providers.</summary>
+/// <summary>
+///     Prepares the existing native player from installed Windows codecs before consulting decoded fallback
+///     providers.
+/// </summary>
 public static class WindowsFirstMediaInput
 {
     /// <summary>The exception-data key retaining a preparation cleanup failure without replacing the original error.</summary>
@@ -17,25 +20,36 @@ public static class WindowsFirstMediaInput
     /// <param name="inputOwner">Ownership transfers on entry, including after cancellation and failed preparation.</param>
     /// <param name="fallback">Ordered decoded providers, consulted only after a structured native unsupported-codec failure.</param>
     /// <param name="cancellationToken">The current source lifetime.</param>
-    /// <returns>A prepared source for NativeMediaSession.ReplaceAsync; its disposal drains playback before releasing input ownership.</returns>
-    /// <remarks>Successful Windows admission never searches for or launches FFmpeg. Missing input, access failures,
-    /// cancellation, native timeouts and ordinary decode errors do not trigger provider fallthrough. The native probe
-    /// includes selected-track support; it does not claim all future packets in a damaged source will decode.</remarks>
+    /// <returns>
+    ///     A prepared source for NativeMediaSession.ReplaceAsync; its disposal drains playback before releasing input
+    ///     ownership.
+    /// </returns>
+    /// <remarks>
+    ///     Successful Windows admission never searches for or launches FFmpeg. Missing input, access failures,
+    ///     cancellation, native timeouts and ordinary decode errors do not trigger provider fallthrough. The native probe
+    ///     includes selected-track support; it does not claim all future packets in a damaged source will decode.
+    /// </remarks>
     public static Task<PreparedMediaInput> CreateAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
-        DecodedMediaProviderChain fallback, CancellationToken cancellationToken = default) =>
-        CreateAsync(input, inputOwner, fallback, waveformCache: null, cancellationToken);
+        DecodedMediaProviderChain fallback, CancellationToken cancellationToken = default)
+    {
+        return CreateAsync(input, inputOwner, fallback, null, cancellationToken);
+    }
 
-    /// <summary>Prepares Windows-first playback and defers optional waveform persistence until the actual analysis decoder opens.</summary>
+    /// <summary>
+    ///     Prepares Windows-first playback and defers optional waveform persistence until the actual analysis decoder
+    ///     opens.
+    /// </summary>
     /// <param name="input">Immutable prepared content and original source occurrence.</param>
     /// <param name="inputOwner">Transferred input ownership, including failed preparation.</param>
     /// <param name="fallback">Ordered decoded providers used only after Windows declines.</param>
     /// <param name="waveformCache">Per-application storage; unknown decoder identity leaves waveform generation uncached.</param>
     /// <param name="cancellationToken">Cancels preparation and retains prerequisite-safe disposal.</param>
     public static async Task<PreparedMediaInput> CreateAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
-        DecodedMediaProviderChain fallback, MediaWaveformCacheOptions? waveformCache, CancellationToken cancellationToken = default)
+        DecodedMediaProviderChain fallback, MediaWaveformCacheOptions? waveformCache,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(inputOwner);
-        IAsyncDisposable? retained = inputOwner;
+        var retained = inputOwner;
         try
         {
             ArgumentNullException.ThrowIfNull(input);
@@ -46,20 +60,24 @@ public static class WindowsFirstMediaInput
             MediaFileMetadata metadata;
             try
             {
-                metadata = await NativeFileMediaProbe.ReadAsync(input.PreparedPath, cancellationToken).ConfigureAwait(false);
+                metadata = await NativeFileMediaProbe.ReadAsync(input.PreparedPath, cancellationToken)
+                    .ConfigureAwait(false);
             }
             catch (NativeMediaUnsupportedException)
             {
                 retained = null;
-                return await PrepareDecodedAsync(input, sharedOwner, fallback, waveformCache, cancellationToken).ConfigureAwait(false);
+                return await PrepareDecodedAsync(input, sharedOwner, fallback, waveformCache, cancellationToken)
+                    .ConfigureAwait(false);
             }
+
             cancellationToken.ThrowIfCancellationRequested();
             var native = PreparedMediaInput.FromFile(input.PreparedPath, sharedOwner);
             retained = native;
             native.MediaMetadata = metadata;
             native.EnableFallback(input, sharedOwner, fallback, waveformCache);
             native.WithNativeWaveformSource((track, catalog, token) =>
-                NativeFilePcmSource.OpenAsync(input.PreparedPath, track, catalog, sharedOwner.AcquireLease(), token),
+                    NativeFilePcmSource.OpenAsync(input.PreparedPath, track, catalog, sharedOwner.AcquireLease(),
+                        token),
                 createSourceCache: waveformCache is null ? null : source => waveformCache.CreateNative(input, source));
             retained = null;
             return native;
@@ -79,14 +97,18 @@ public static class WindowsFirstMediaInput
     /// <param name="cancellationToken">Current preparation lifetime.</param>
     /// <param name="nativeSelection">Optional complete native observations whose selected tracks must survive fallback.</param>
     /// <returns>A prepared decoded bridge with verified metadata and no further fallback registration.</returns>
-    /// <remarks>Each construction step becomes the retained cleanup owner before the next step starts. Failed cleanup
-    /// remains attached to the original exception through the documented retirement keys.</remarks>
-    internal static async Task<PreparedMediaInput> PrepareDecodedAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
-        DecodedMediaProviderChain fallback, MediaWaveformCacheOptions? waveformCache, CancellationToken cancellationToken,
+    /// <remarks>
+    ///     Each construction step becomes the retained cleanup owner before the next step starts. Failed cleanup
+    ///     remains attached to the original exception through the documented retirement keys.
+    /// </remarks>
+    internal static async Task<PreparedMediaInput> PrepareDecodedAsync(MediaDecoderInput input,
+        IAsyncDisposable inputOwner,
+        DecodedMediaProviderChain fallback, MediaWaveformCacheOptions? waveformCache,
+        CancellationToken cancellationToken,
         NativeMediaFallbackSelection? nativeSelection = null)
     {
         ArgumentNullException.ThrowIfNull(inputOwner);
-        IAsyncDisposable? retained = inputOwner;
+        var retained = inputOwner;
         try
         {
             ArgumentNullException.ThrowIfNull(input);
@@ -106,11 +128,16 @@ public static class WindowsFirstMediaInput
                 var requested = nativeSelection.Resolve(session.Description.Tracks);
                 if (requested != session.Selection)
                 {
-                    var aligned = await session.SeekAsync(new(session.Description.TimelineOrigin, requested), cancellationToken).ConfigureAwait(false);
-                    if (session.Selection != requested || aligned.Selection != requested || aligned.Position != session.Description.TimelineOrigin)
-                        throw new InvalidDataException("The fallback decoder did not align the corresponding tracks at their timeline origin.");
+                    var aligned = await session
+                        .SeekAsync(new DecodedMediaSeekRequest(session.Description.TimelineOrigin, requested),
+                            cancellationToken).ConfigureAwait(false);
+                    if (session.Selection != requested || aligned.Selection != requested ||
+                        aligned.Position != session.Description.TimelineOrigin)
+                        throw new InvalidDataException(
+                            "The fallback decoder did not align the corresponding tracks at their timeline origin.");
                 }
             }
+
             var selection = session.Selection;
             var video = session.Description.Tracks.FirstOrDefault(track => track.Id == selection.VideoTrackId)?.Video;
             var metadata = new MediaFileMetadata(session.Description.Duration, selection.AudioTrackId is null ? 0 : 1,
@@ -119,10 +146,16 @@ public static class WindowsFirstMediaInput
             var decoded = PreparedMediaInput.FromDecoded(session);
             retained = decoded;
             decoded.MediaMetadata = metadata;
-            ValueTask<IDecodedMediaSession> OpenIndependent(CancellationToken token) =>
-                OpenIndependentAsync(input, scanOwner, fallback, token);
-            decoded.WithDecodedWaveformSource(OpenIndependent, createSourceCache: waveformCache is null ? null :
-                (track, source) => waveformCache.CreateDecoded(input, session.Description, track, source));
+
+            ValueTask<IDecodedMediaSession> OpenIndependent(CancellationToken token)
+            {
+                return OpenIndependentAsync(input, scanOwner, fallback, token);
+            }
+
+            decoded.WithDecodedWaveformSource(OpenIndependent,
+                createSourceCache: waveformCache is null
+                    ? null
+                    : (track, source) => waveformCache.CreateDecoded(input, session.Description, track, source));
             if (session.Description.Duration is null)
                 decoded.WithTimelineSource(OpenIndependent);
             retained = null;
@@ -163,7 +196,10 @@ public static class WindowsFirstMediaInput
     /// <returns>Completion after cleanup was attempted and any unfinished ownership was made explicit.</returns>
     internal static async Task RetireAfterFailureAsync(IAsyncDisposable retained, Exception failure)
     {
-        try { await retained.DisposeAsync().ConfigureAwait(false); }
+        try
+        {
+            await retained.DisposeAsync().ConfigureAwait(false);
+        }
         catch (Exception retirement)
         {
             failure.Data[CleanupFailureDataKey] = retirement;

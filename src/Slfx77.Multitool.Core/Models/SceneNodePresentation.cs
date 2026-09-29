@@ -3,11 +3,13 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Immutable authored presentation rules for a node and its descendants.</summary>
-/// <remarks>Sky adds the camera's full world translation once per sky subtree without normalizing
-/// authored geometry onto a sphere. Billboard orientation is replaced about the node origin in the
-/// normalized +Y-up/+Z-front convention. These rules preserve AWE presentation; NIF front detection,
-/// bounds-center pivots, erection and minimum-arc modes require separate explicit policies. Flipbook
-/// members select inherited visibility from the existing absolute scene sample time.</remarks>
+/// <remarks>
+///     Sky adds the camera's full world translation once per sky subtree without normalizing
+///     authored geometry onto a sphere. Billboard orientation is replaced about the node origin in the
+///     normalized +Y-up/+Z-front convention. These rules preserve AWE presentation; NIF front detection,
+///     bounds-center pivots, erection and minimum-arc modes require separate explicit policies. Flipbook
+///     members select inherited visibility from the existing absolute scene sample time.
+/// </remarks>
 public sealed class SceneNodePresentation
 {
     /// <summary>Retains supported explicit presentation flags without modifying the source transform.</summary>
@@ -27,8 +29,10 @@ public sealed class SceneNodePresentation
 
     /// <summary>Whether this node explicitly begins sky presentation.</summary>
     public bool IsSky { get; }
+
     /// <summary>The explicit orientation replacement policy of this node only.</summary>
     public SceneBillboardMode Billboard { get; }
+
     /// <summary>The optional authored group/frame whose visibility is inherited by every descendant.</summary>
     public SceneFlipbookFrame? Flipbook { get; }
 
@@ -38,17 +42,23 @@ public sealed class SceneNodePresentation
     /// <param name="isSky">An independent sky rule to carry into the new presentation.</param>
     /// <param name="flipbook">An independent immutable visibility rule to retain.</param>
     /// <returns>A new presentation with the exactly expressible billboard and supplied independent rules.</returns>
-    /// <remarks>This performs no basis conversion, pivot bake, normalization or minimum-arc approximation.
-    /// Existing renderer restrictions on ancestry, skinning and world matrices remain separate.</remarks>
+    /// <remarks>
+    ///     This performs no basis conversion, pivot bake, normalization or minimum-arc approximation.
+    ///     Existing renderer restrictions on ancestry, skinning and world matrices remain separate.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">The source billboard or basis is null.</exception>
-    /// <exception cref="NotSupportedException">Unknown state, offsets, directions, roll, or facing semantics need explicit lowering.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     Unknown state, offsets, directions, roll, or facing semantics need explicit
+    ///     lowering.
+    /// </exception>
     public static SceneNodePresentation FromSourceBillboard(SceneBillboard source, SceneSourceBasis sourceBasis,
         bool isSky = false, SceneFlipbookFrame? flipbook = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(sourceBasis);
         if (!TryDeriveBillboard(source, sourceBasis, out var mode))
-            throw new NotSupportedException("The source billboard has no exact legacy presentation in its declared basis.");
+            throw new NotSupportedException(
+                "The source billboard has no exact legacy presentation in its declared basis.");
         return new SceneNodePresentation(isSky, mode, flipbook);
     }
 
@@ -63,16 +73,17 @@ public sealed class SceneNodePresentation
         mode = SceneBillboardMode.None;
         if (sourceBasis is not { Handedness: SceneHandedness.RightHanded } ||
             sourceBasis.Up != Vector3.UnitY || sourceBasis.Forward != Vector3.UnitZ ||
-            sourceBasis.Right is { } right && right != Vector3.UnitX ||
+            (sourceBasis.Right is { } right && right != Vector3.UnitX) ||
             source.Rigid != true || source.Pivot != Vector3.Zero || source.Anchor != Vector3.Zero ||
             source.Front != Vector3.UnitZ || source.Up != Vector3.UnitY ||
             source.LockedAxisFrame is not (null or SceneBillboardAxisFrame.Document) || source.Reflection is not null ||
-            source.PlaneFallbackCosine is not null || source.UnfacedDistanceSquared is not null || source.PlaneFallbackEdge is not null)
+            source.PlaneFallbackCosine is not null || source.UnfacedDistanceSquared is not null ||
+            source.PlaneFallbackEdge is not null)
             return false;
         if (source is { Aim: SceneBillboardAim.CameraPlane, LockedAxis: null, Roll: SceneBillboardRoll.Camera })
             mode = SceneBillboardMode.CameraPlane;
         else if (source is { Aim: SceneBillboardAim.CameraPosition, Roll: SceneBillboardRoll.FixedUp } &&
-            source.LockedAxis == Vector3.UnitY)
+                 source.LockedAxis == Vector3.UnitY)
             mode = SceneBillboardMode.AxialY;
         return mode != SceneBillboardMode.None;
     }

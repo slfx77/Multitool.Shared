@@ -9,7 +9,10 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks real GLB strip and fan import against independent expected topology and unchanged vertex domains.</summary>
 public sealed class SceneGlbTriangleTopologyTests
 {
-    /// <summary>Indexed strips and fans retain repeated source indices and alternate strip winding across degenerate triangles.</summary>
+    /// <summary>
+    ///     Indexed strips and fans retain repeated source indices and alternate strip winding across degenerate
+    ///     triangles.
+    /// </summary>
     /// <param name="mode">The authored glTF triangle-strip or triangle-fan mode.</param>
     [Theory]
     [InlineData(5)]
@@ -17,10 +20,12 @@ public sealed class SceneGlbTriangleTopologyTests
     public void IndexedTopologyPreservesDegeneratesAndEveryVertexAttribute(int mode)
     {
         var source = GlbImportFixture.Encode(Source());
-        var baseline = SceneGlbImporter.Read(source, "triangles", cancellationToken: TestContext.Current.CancellationToken);
+        var baseline =
+            SceneGlbImporter.Read(source, "triangles", cancellationToken: TestContext.Current.CancellationToken);
         var bytes = GlbImportFixture.Edit(source, root => root["meshes"]![0]!["primitives"]![0]!["mode"] = mode);
         var unchanged = bytes.ToArray();
-        var document = SceneGlbImporter.Read(bytes, "expanded", cancellationToken: TestContext.Current.CancellationToken);
+        var document =
+            SceneGlbImporter.Read(bytes, "expanded", cancellationToken: TestContext.Current.CancellationToken);
         int[] expected = mode == 5
             ? [4, 1, 1, 3, 1, 1, 1, 3, 0, 5, 0, 3]
             : [4, 1, 1, 4, 1, 3, 4, 3, 0, 4, 0, 5];
@@ -40,14 +45,16 @@ public sealed class SceneGlbTriangleTopologyTests
     public void NonindexedTopologyPreservesTheOriginalVertexDomain(int mode)
     {
         var source = GlbImportFixture.Encode(Source());
-        var baseline = SceneGlbImporter.Read(source, "triangles", cancellationToken: TestContext.Current.CancellationToken);
+        var baseline =
+            SceneGlbImporter.Read(source, "triangles", cancellationToken: TestContext.Current.CancellationToken);
         var bytes = GlbImportFixture.Edit(source, root =>
         {
             var primitive = root["meshes"]![0]!["primitives"]![0]!.AsObject();
             primitive["mode"] = mode;
             primitive.Remove("indices");
         });
-        var document = SceneGlbImporter.Read(bytes, "nonindexed", cancellationToken: TestContext.Current.CancellationToken);
+        var document =
+            SceneGlbImporter.Read(bytes, "nonindexed", cancellationToken: TestContext.Current.CancellationToken);
         int[] expected = mode == 5
             ? [0, 1, 2, 3, 2, 1, 2, 3, 4, 5, 4, 3]
             : [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5];
@@ -62,22 +69,32 @@ public sealed class SceneGlbTriangleTopologyTests
         var vertices = Enumerable.Range(0, 6).Select(index => new SceneVertex(
             new Vector3(index / 2, index % 2, 0), Vector3.UnitZ,
             new Vector4(index / 10f, .3f, .7f, 1), new Vector2(index / 4f, index / 8f))).ToArray();
-        var primitive = new ScenePrimitive("source", vertices, [4, 1, 1, 3, 0, 5], materialIndex: 0,
-            morphTargets: [new SceneMorphTarget("pose",
-                Enumerable.Range(0, 6).Select(index => new Vector3(index / 10f, 0, 0)),
-                Enumerable.Range(0, 6).Select(index => new Vector3(0, index / 20f, 0)),
-                Enumerable.Range(0, 6).Select(index => new Vector3(0, 0, index / 30f)))],
+        var primitive = new ScenePrimitive("source", vertices, [4, 1, 1, 3, 0, 5], 0,
+            morphTargets:
+            [
+                new SceneMorphTarget("pose",
+                    Enumerable.Range(0, 6).Select(index => new Vector3(index / 10f, 0, 0)),
+                    Enumerable.Range(0, 6).Select(index => new Vector3(0, index / 20f, 0)),
+                    Enumerable.Range(0, 6).Select(index => new Vector3(0, 0, index / 30f)))
+            ],
             skinInfluences: new SceneSkinInfluences(2, Enumerable.Range(0, 12).Select(index => index % 2),
                 Enumerable.Range(0, 12).Select(index => index % 2 == 0 ? .25f : .75f)),
-            tangents: new SceneTangents(Enumerable.Range(0, 6).Select(index => new Vector4(1, 0, 0, index % 2 == 0 ? 1 : -1))),
-            additionalTextureCoordinates: [new SceneTextureCoordinates(
-                Enumerable.Range(0, 6).Select(index => new Vector2(-index, index + 1)), TestContext.Current.CancellationToken)]);
+            tangents: new SceneTangents(Enumerable.Range(0, 6)
+                .Select(index => new Vector4(1, 0, 0, index % 2 == 0 ? 1 : -1))),
+            additionalTextureCoordinates:
+            [
+                new SceneTextureCoordinates(
+                    Enumerable.Range(0, 6).Select(index => new Vector2(-index, index + 1)),
+                    TestContext.Current.CancellationToken)
+            ]);
         return new ModelDocument("fixture", "topology", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("mesh", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0,
-                skinIndex: 0, morphWeights: [.5f]),
-             new SceneNode("joint-a", Matrix4x4.Identity, children: [2]), new SceneNode("joint-b", Matrix4x4.Identity)],
+            [
+                new SceneNode("mesh", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0,
+                    skinIndex: 0, morphWeights: [.5f]),
+                new SceneNode("joint-a", Matrix4x4.Identity, [2]), new SceneNode("joint-b", Matrix4x4.Identity)
+            ],
             [new SceneMesh("mesh", [primitive], morphWeights: [.25f])],
-            materials: [new SceneMaterial("unlit", Vector4.One, unlit: true)],
+            [new SceneMaterial("unlit", Vector4.One, unlit: true)],
             skins: [new SceneSkin("skin", [1, 2], [Matrix4x4.Identity, Matrix4x4.Identity])]);
     }
 

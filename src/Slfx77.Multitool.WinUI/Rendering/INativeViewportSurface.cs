@@ -5,8 +5,10 @@ public interface INativeViewportSurface : IDisposable
 {
     /// <summary>Gets the allocated pixel width.</summary>
     uint PixelWidth { get; }
+
     /// <summary>Gets the allocated pixel height.</summary>
     uint PixelHeight { get; }
+
     /// <summary>Resizes after the graphics owner has established GPU retirement safety.</summary>
     /// <param name="width">Positive pixel width.</param>
     /// <param name="height">Positive pixel height.</param>

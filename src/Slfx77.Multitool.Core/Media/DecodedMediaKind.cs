@@ -5,6 +5,7 @@ public enum DecodedMediaKind
 {
     /// <summary>Interleaved floating-point PCM audio.</summary>
     Audio,
+
     /// <summary>Complete RGBA presentation frames.</summary>
     Video
 }

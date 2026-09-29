@@ -33,7 +33,8 @@ public static class DependencyChecks
 
         var central = CentralSettings(document).ToArray();
         if (central.Length != 1 || !IsUnconditionalTrue(central[0]))
-            issues.Add("Directory.Packages.props requires exactly one unconditional true ManagePackageVersionsCentrally property.");
+            issues.Add(
+                "Directory.Packages.props requires exactly one unconditional true ManagePackageVersionsCentrally property.");
 
         return issues;
     }
@@ -115,14 +116,18 @@ public static class DependencyChecks
     }
 
     /// <summary>Retains every central-management declaration so duplicate or misplaced settings remain visible.</summary>
-    private static IEnumerable<XElement> CentralSettings(XDocument document) =>
-        document.Descendants().Where(element => element.Name.LocalName == "ManagePackageVersionsCentrally");
+    private static IEnumerable<XElement> CentralSettings(XDocument document)
+    {
+        return document.Descendants().Where(element => element.Name.LocalName == "ManagePackageVersionsCentrally");
+    }
 
     /// <summary>Accepts a literal true property only in a direct, unconditional project PropertyGroup.</summary>
-    private static bool IsUnconditionalTrue(XElement element) =>
-        element.Parent?.Name.LocalName == "PropertyGroup" && element.Parent.Parent == element.Document?.Root &&
-        !element.AncestorsAndSelf().Any(ancestor => ancestor.Attribute("Condition") is not null) &&
-        element.Value.Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
+    private static bool IsUnconditionalTrue(XElement element)
+    {
+        return element.Parent?.Name.LocalName == "PropertyGroup" && element.Parent.Parent == element.Document?.Root &&
+               !element.AncestorsAndSelf().Any(ancestor => ancestor.Attribute("Condition") is not null) &&
+               element.Value.Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
+    }
 
     /// <summary>Reads an MSBuild version attribute or child metadata element.</summary>
     private static string Version(XElement element)

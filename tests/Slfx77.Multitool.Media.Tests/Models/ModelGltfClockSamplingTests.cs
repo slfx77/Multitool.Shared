@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
@@ -79,7 +80,8 @@ public sealed class ModelGltfClockSamplingTests
             var lastBits = BitConverter.SingleToInt32Bits(range.Last);
             for (var sample = 0; sample <= 32; sample++)
             {
-                var seconds = BitConverter.Int32BitsToSingle(firstBits + (int)((long)(lastBits - firstBits) * sample / 32));
+                var seconds =
+                    BitConverter.Int32BitsToSingle(firstBits + (int)((long)(lastBits - firstBits) * sample / 32));
                 Assert.InRange(ModelGltfClockSampling.Map(clip, track, seconds),
                     MathF.Min(firstValue, lastValue), MathF.Max(firstValue, lastValue));
             }

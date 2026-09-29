@@ -67,11 +67,14 @@ public sealed class PamVideoPosterDecoderTests
     {
         Assert.Throws<InvalidDataException>(() => PamVideoPosterDecoder.Read(Frame(Header, new byte[8]), 1, 1));
         var tooTall = Header.Replace("HEIGHT 1", "HEIGHT 2", StringComparison.Ordinal);
-        Assert.Throws<InvalidDataException>(() => PamVideoPosterDecoder.Read(Frame(tooTall, Array.Empty<byte>()), 2, 1));
+        Assert.Throws<InvalidDataException>(() =>
+            PamVideoPosterDecoder.Read(Frame(tooTall, Array.Empty<byte>()), 2, 1));
         var excessive = Header.Replace("WIDTH 2", "WIDTH 2049", StringComparison.Ordinal);
-        Assert.Throws<InvalidDataException>(() => PamVideoPosterDecoder.Read(Frame(excessive, Array.Empty<byte>()), int.MaxValue, 1));
+        Assert.Throws<InvalidDataException>(() =>
+            PamVideoPosterDecoder.Read(Frame(excessive, Array.Empty<byte>()), int.MaxValue, 1));
         var enormous = Header.Replace("WIDTH 2", "WIDTH 2147483647", StringComparison.Ordinal);
-        Assert.Throws<InvalidDataException>(() => PamVideoPosterDecoder.Read(Frame(enormous, Array.Empty<byte>()), int.MaxValue, 1));
+        Assert.Throws<InvalidDataException>(() =>
+            PamVideoPosterDecoder.Read(Frame(enormous, Array.Empty<byte>()), int.MaxValue, 1));
     }
 
     /// <summary>Uses the complete 1024-byte ASCII budget but rejects even one further required header byte.</summary>

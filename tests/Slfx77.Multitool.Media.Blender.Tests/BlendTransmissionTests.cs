@@ -21,46 +21,65 @@ public sealed class BlendTransmissionTests
         var multiply = new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor);
         var equation = new SceneBlendEquation(arbitraryEquation ? SceneBlendTerm.One : multiply,
             arbitraryEquation ? SceneBlendTerm.One : SceneBlendTerm.Zero, clamp: false);
-        var layer = new SceneTextureLayer(SceneTextureLayerRole.Transmission, new(0, 0), SceneTextureSwizzle.Identity,
-            equation, equation, Vector4.One, arbitraryEquation ? Vector4.One : new(3, 1, 1, 1));
-        var material = SceneMaterial.FromSource("unsupported weight", new(Vector4.One, false,
+        var layer = new SceneTextureLayer(SceneTextureLayerRole.Transmission, new SceneTextureBinding(0, 0),
+            SceneTextureSwizzle.Identity,
+            equation, equation, Vector4.One, arbitraryEquation ? Vector4.One : new Vector4(3, 1, 1, 1));
+        var material = SceneMaterial.FromSource("unsupported weight", new SceneMaterialSource(Vector4.One, false,
             SceneLightingModel.MetallicRoughness, [layer], transmissionFactor: .5f));
-        var document = Single(materials: [material], images: [new("weight", BlendTestPng.Create(64, 192, 255, 17))],
-            samplers: [new(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
+        var document = Single(materials: [material],
+            images: [new SceneImage("weight", BlendTestPng.Create(64, 192, 255, 17))],
+            samplers: [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);
         Assert.NotNull(BlendTransmission.Limitation(material));
-        Assert.Throws<NotSupportedException>(() => BlendTransmission.RequireSupported(document, TestContext.Current.CancellationToken));
-        Assert.NotNull(BlendAnimationPropertyAdmission.Unsupported(document, new(ScenePropertyKind.LayerOffsetU, 0, 0)));
+        Assert.Throws<NotSupportedException>(() =>
+            BlendTransmission.RequireSupported(document, TestContext.Current.CancellationToken));
+        Assert.NotNull(BlendAnimationPropertyAdmission.Unsupported(document,
+            new ScenePropertyTarget(ScenePropertyKind.LayerOffsetU, 0, 0)));
     }
 
-    /// <summary>Independent source occurrences retain factor, linear-data sampling, animation targets and package-version admission.</summary>
+    /// <summary>
+    ///     Independent source occurrences retain factor, linear-data sampling, animation targets and package-version
+    ///     admission.
+    /// </summary>
     [Fact]
     public async Task SourceTransmissionPreservesAnimatedOccurrenceInIndependentPackage()
     {
         var binding = new SceneTextureBinding(0, 0)
         {
-            Transform = new SceneTextureTransform(new(.125f, -.25f), new(2, 3), .375f)
+            Transform = new SceneTextureTransform(new Vector2(.125f, -.25f), new Vector2(2, 3), .375f)
         };
-        var equation = new SceneBlendEquation(new(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero, clamp: false);
+        var equation =
+            new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
+                SceneBlendTerm.Zero, clamp: false);
+
         /// <summary>Builds distinct role occurrences even though their complete sampling bindings are equal.</summary>
-        SceneTextureLayer Layer(SceneTextureLayerRole role) =>
-            new(role, binding, SceneTextureSwizzle.Identity, equation, equation, Vector4.One, Vector4.One);
+        SceneTextureLayer Layer(SceneTextureLayerRole role)
+        {
+            return new SceneTextureLayer(role, binding, SceneTextureSwizzle.Identity, equation, equation, Vector4.One,
+                Vector4.One);
+        }
+
         var material = SceneMaterial.FromSource("source transmission",
-            new(Vector4.One, false, SceneLightingModel.MetallicRoughness,
-                [Layer(SceneTextureLayerRole.Occlusion), Layer(SceneTextureLayerRole.Transmission)], transmissionFactor: .625f),
-            new(new SceneBlendState(new(SceneBlendTerm.One, SceneBlendTerm.Zero), new(SceneBlendTerm.One, SceneBlendTerm.Zero), false)));
+            new SceneMaterialSource(Vector4.One, false, SceneLightingModel.MetallicRoughness,
+                [Layer(SceneTextureLayerRole.Occlusion), Layer(SceneTextureLayerRole.Transmission)],
+                transmissionFactor: .625f),
+            new SceneRenderState(new SceneBlendState(new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero),
+                new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero), false)));
         ScenePropertyTrack[] tracks =
         [
-            new(new(ScenePropertyKind.LayerOffsetU, 0, 0), new(1, [0, 2], [0, 1])),
-            new(new(ScenePropertyKind.LayerOffsetU, 0, 1), new(1, [0, 2], [.5f, -.5f]))
+            new(new ScenePropertyTarget(ScenePropertyKind.LayerOffsetU, 0, 0), new SceneCurve(1, [0, 2], [0, 1])),
+            new(new ScenePropertyTarget(ScenePropertyKind.LayerOffsetU, 0, 1), new SceneCurve(1, [0, 2], [.5f, -.5f]))
         ];
-        var document = Single(primitive: new("prim", Triangle(), [0, 1, 2], materialIndex: 0),
-            materials: [material], images: [new("weight", BlendTestPng.Create(64, 192, 255, 17))],
-            samplers: [new(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat)],
-            animations: [new("sampling", [], propertyTracks: tracks)]);
+        var document = Single(new ScenePrimitive("prim", Triangle(), [0, 1, 2], 0),
+            [material], [new SceneImage("weight", BlendTestPng.Create(64, 192, 255, 17))],
+            [new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat)],
+            [new SceneAnimation("sampling", [], propertyTracks: tracks)]);
         BlendTransmission.RequireSupported(document, TestContext.Current.CancellationToken);
-        var plan = BlendAdmission.Plan(document, UnlocatedEnvironment(), Options(), TestContext.Current.CancellationToken);
-        Assert.Equal(BlendReasonCodes.LayerTransmission, Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "layers/1").ReasonCode);
-        Assert.Equal(ModelFidelityOutcome.Converted, Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "transmission").Outcome);
+        var plan = BlendAdmission.Plan(document, UnlocatedEnvironment(), Options(),
+            TestContext.Current.CancellationToken);
+        Assert.Equal(BlendReasonCodes.LayerTransmission,
+            Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "layers/1").ReasonCode);
+        Assert.Equal(ModelFidelityOutcome.Converted,
+            Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "transmission").Outcome);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, document);
         Assert.Equal(11, package.Root.GetProperty("packageVersion").GetInt32());
@@ -70,15 +89,20 @@ public sealed class BlendTransmissionTests
         var layers = source.GetProperty("layers").EnumerateArray().ToArray();
         Assert.Equal("Transmission", layers[1].GetProperty("role").GetString());
         Assert.Equal(layers[0].GetProperty("binding").GetRawText(), layers[1].GetProperty("binding").GetRawText());
-        Assert.Equal(.375f, layers[1].GetProperty("binding").GetProperty("transform").GetProperty("rotation").GetSingle());
-        Assert.Equal("Non-Color", Assert.Single(package.Root.GetProperty("images").EnumerateArray()).GetProperty("colorSpace").GetString());
-        var channels = Assert.Single(package.Root.GetProperty("animations").EnumerateArray()).GetProperty("channels").EnumerateArray().ToArray();
+        Assert.Equal(.375f,
+            layers[1].GetProperty("binding").GetProperty("transform").GetProperty("rotation").GetSingle());
+        Assert.Equal("Non-Color",
+            Assert.Single(package.Root.GetProperty("images").EnumerateArray()).GetProperty("colorSpace").GetString());
+        var channels = Assert.Single(package.Root.GetProperty("animations").EnumerateArray()).GetProperty("channels")
+            .EnumerateArray().ToArray();
         Assert.Equal(2, channels.Length);
         for (var index = 0; index < channels.Length; index++)
         {
             Assert.Equal(index, channels[index].GetProperty("target").GetProperty("layerIndex").GetInt32());
-            Assert.Equal(tracks[index].Curve.Values, package.Floats(channels[index].GetProperty("values").GetProperty("path").GetString()!));
+            Assert.Equal(tracks[index].Curve.Values,
+                package.Floats(channels[index].GetProperty("values").GetProperty("path").GetString()!));
         }
+
         Assert.Equal(.625f, material.Source!.TransmissionFactor);
         Assert.Equal(binding, material.Layers[1].Binding);
     }
@@ -93,40 +117,55 @@ public sealed class BlendTransmissionTests
     [InlineData(1.5f, 11, true)]
     public void SourceFactorPreservesDeclarationAndRejectsUnsupportedRange(float? factor, int version, bool refused)
     {
-        var material = SceneMaterial.FromSource("factor", new(Vector4.One, false,
-            SceneLightingModel.MetallicRoughness, transmissionFactor: factor),
-            new(new SceneBlendState(new(SceneBlendTerm.One, SceneBlendTerm.Zero), new(SceneBlendTerm.One, SceneBlendTerm.Zero), false)));
+        var material = SceneMaterial.FromSource("factor", new SceneMaterialSource(Vector4.One, false,
+                SceneLightingModel.MetallicRoughness, transmissionFactor: factor),
+            new SceneRenderState(new SceneBlendState(new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero),
+                new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero), false)));
         var document = Single(materials: [material]);
-        var plan = BlendAdmission.Plan(document, UnlocatedEnvironment(), Options(), TestContext.Current.CancellationToken);
+        var plan = BlendAdmission.Plan(document, UnlocatedEnvironment(), Options(),
+            TestContext.Current.CancellationToken);
         var layout = BlenderPackageManifestBuilder.Build(BlenderPackageRequest.FromPlan(plan, plan.Recipe.ImagePacking),
             TestContext.Current.CancellationToken);
         Assert.Equal(version, layout.Manifest.PackageVersion);
         Assert.Equal(factor, Assert.Single(layout.Manifest.Materials).Source!.TransmissionFactor);
         Assert.Equal(refused, BlendTransmission.Limitation(material) is not null);
-        if (refused) Assert.Throws<NotSupportedException>(() => BlendTransmission.RequireSupported(document, TestContext.Current.CancellationToken));
+        if (refused)
+            Assert.Throws<NotSupportedException>(() =>
+                BlendTransmission.RequireSupported(document, TestContext.Current.CancellationToken));
         else BlendTransmission.RequireSupported(document, TestContext.Current.CancellationToken);
     }
 
-    /// <summary>The source-generated manifest preserves weight and full binding identity, and classifies its image as linear data.</summary>
+    /// <summary>
+    ///     The source-generated manifest preserves weight and full binding identity, and classifies its image as linear
+    ///     data.
+    /// </summary>
     [Fact]
     public void ManifestRetainsTransmissionFactorAndIndependentDataBinding()
     {
         var binding = new SceneTextureBinding(0, 1)
         {
             TextureCoordinateSet = 2,
-            Transform = new SceneTextureTransform(new(.25f, .5f), new(2, 3), .125f) { TextureCoordinateOverride = 4 }
+            Transform = new SceneTextureTransform(new Vector2(.25f, .5f), new Vector2(2, 3), .125f)
+                { TextureCoordinateOverride = 4 }
         };
         var material = new SceneMaterial("transmitting", Vector4.One, unlit: false)
         {
             LightingModel = SceneLightingModel.MetallicRoughness, TransmissionFactor = .625f,
             TransmissionTexture = binding, IndexOfRefraction = 1, RoughnessFactor = .25f
         };
-        var document = Single(materials: [material], images: [new SceneImage("weight", BlendTestPng.Create(64, 192, 255, 17))],
-            samplers: [new(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat), new(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat)]);
-        var plan = BlendAdmission.Plan(document, UnlocatedEnvironment(), Options(), TestContext.Current.CancellationToken);
+        var document = Single(materials: [material],
+            images: [new SceneImage("weight", BlendTestPng.Create(64, 192, 255, 17))],
+            samplers:
+            [
+                new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat),
+                new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.MirroredRepeat)
+            ]);
+        var plan = BlendAdmission.Plan(document, UnlocatedEnvironment(), Options(),
+            TestContext.Current.CancellationToken);
         var request = BlenderPackageRequest.FromPlan(plan, plan.Recipe.ImagePacking);
         var layout = BlenderPackageManifestBuilder.Build(request, TestContext.Current.CancellationToken);
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(layout.Manifest, BlenderPackageJsonContext.Default.BlenderPackageManifest);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(layout.Manifest,
+            BlenderPackageJsonContext.Default.BlenderPackageManifest);
         var restored = JsonSerializer.Deserialize(bytes, BlenderPackageJsonContext.Default.BlenderPackageManifest)!;
         var mapped = Assert.Single(restored.Materials);
 
@@ -156,7 +195,8 @@ public sealed class BlendTransmissionTests
     public void IncompatibleClosuresAreReportedAndRejected(string caseId)
     {
         var material = new SceneMaterial("unsupported", Vector4.One,
-            alphaMode: caseId == "blend" ? SceneAlphaMode.Blend : caseId == "additive" ? SceneAlphaMode.Additive : SceneAlphaMode.Opaque,
+            alphaMode: caseId == "blend" ? SceneAlphaMode.Blend :
+            caseId == "additive" ? SceneAlphaMode.Additive : SceneAlphaMode.Opaque,
             unlit: caseId == "unlit")
         {
             LightingModel = caseId == "lambert" ? SceneLightingModel.Lambert : SceneLightingModel.MetallicRoughness,
@@ -164,27 +204,34 @@ public sealed class BlendTransmissionTests
             RenderState = caseId == "source-blend" ? new SceneRenderState(Blend()) : null
         };
         var document = Single(materials: [material]);
-        var plan = BlendAdmission.Plan(document, UnlocatedEnvironment(), Options(), TestContext.Current.CancellationToken);
+        var plan = BlendAdmission.Plan(document, UnlocatedEnvironment(), Options(),
+            TestContext.Current.CancellationToken);
         var row = Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "transmission");
 
         Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
         Assert.Equal(BlendReasonCodes.OrdinaryTransmissionUnsupported, row.ReasonCode);
         Assert.NotNull(BlendTransmission.Limitation(material));
-        Assert.Throws<NotSupportedException>(() => BlendTransmission.RequireSupported(document, TestContext.Current.CancellationToken));
+        Assert.Throws<NotSupportedException>(() =>
+            BlendTransmission.RequireSupported(document, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Existing source blending with no ordinary transmission remains on its original path and has no extra transmission claim.</summary>
+    /// <summary>
+    ///     Existing source blending with no ordinary transmission remains on its original path and has no extra
+    ///     transmission claim.
+    /// </summary>
     [Fact]
     public void AbsentOrdinaryTransmissionDoesNotChangeSourceBlendAdmission()
     {
         var material = Blended(Blend());
         var document = Single(materials: [material]);
-        var plan = BlendAdmission.Plan(document, UnlocatedEnvironment(), Options(), TestContext.Current.CancellationToken);
+        var plan = BlendAdmission.Plan(document, UnlocatedEnvironment(), Options(),
+            TestContext.Current.CancellationToken);
 
         Assert.False(BlendTransmission.IsDeclared(material));
         Assert.Null(BlendTransmission.Limitation(material));
         Assert.DoesNotContain(plan.Fidelity.Rows, row => row.FeatureId == "transmission");
-        Assert.Contains(plan.Fidelity.Rows, row => row.FeatureId.StartsWith("renderState/blend", StringComparison.Ordinal));
+        Assert.Contains(plan.Fidelity.Rows,
+            row => row.FeatureId.StartsWith("renderState/blend", StringComparison.Ordinal));
         BlendTransmission.RequireSupported(document, TestContext.Current.CancellationToken);
     }
 
@@ -193,6 +240,6 @@ public sealed class BlendTransmissionTests
     private static SceneBlendState Blend()
     {
         var equation = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero);
-        return new(equation, equation);
+        return new SceneBlendState(equation, equation);
     }
 }

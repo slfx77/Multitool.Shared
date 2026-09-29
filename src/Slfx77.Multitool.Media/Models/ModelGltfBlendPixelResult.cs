@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Owns one derived PNG and measured stored-texel error without retaining source pixels.</summary>
@@ -17,9 +18,11 @@ internal sealed class ModelGltfBlendPixelResult
 
     /// <summary>The owned derived PNG, with opaque alpha; no source array is reused.</summary>
     internal byte[] Png { get; }
+
     /// <summary>The maximum absolute RGB quantization error against the shared float32 linear transfer at stored texels.</summary>
     /// <remarks>This does not bound interpolation, filtering, mip generation or complete rendered blending.</remarks>
     internal double MaximumLinearError { get; }
+
     /// <summary>The admitted source, conversion and encoder working-byte bound, independent of final PNG compression.</summary>
     internal long RequiredWorkingBytes { get; }
 }

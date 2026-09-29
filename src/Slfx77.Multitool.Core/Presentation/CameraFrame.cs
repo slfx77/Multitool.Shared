@@ -3,10 +3,13 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Presentation;
 
 /// <summary>One immutable camera basis, projection and clipped ray mapping shared by rendering and inspection.</summary>
-/// <remarks>Matrices multiply row vectors in a right-handed view, with Direct3D depth zero at the
-/// near plane and one at the far plane. Screen coordinates have their origin at the top left.
-/// This is a finite Float32 rendering profile rejecting subnormal matrix coefficients; it does not provide floating-origin precision,
-/// reversed depth, asymmetric frusta, source ownership or backend collision behavior.</remarks>
+/// <remarks>
+///     Matrices multiply row vectors in a right-handed view, with Direct3D depth zero at the
+///     near plane and one at the far plane. Screen coordinates have their origin at the top left.
+///     This is a finite Float32 rendering profile rejecting subnormal matrix coefficients; it does not provide
+///     floating-origin precision,
+///     reversed depth, asymmetric frusta, source ownership or backend collision behavior.
+/// </remarks>
 public sealed class CameraFrame
 {
     /// <summary>Calculates a complete finite view and projection for one allocated viewport aspect.</summary>
@@ -15,7 +18,10 @@ public sealed class CameraFrame
     /// <param name="aspectRatio">Positive finite viewport width divided by height.</param>
     /// <exception cref="ArgumentNullException">The pose or lens is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The aspect ratio is not positive and finite.</exception>
-    /// <exception cref="ArithmeticException">Matrices contain non-finite/subnormal coefficients or a required projection scale becomes zero.</exception>
+    /// <exception cref="ArithmeticException">
+    ///     Matrices contain non-finite/subnormal coefficients or a required projection scale
+    ///     becomes zero.
+    /// </exception>
     public CameraFrame(CameraPose pose, CameraLens lens, float aspectRatio)
     {
         ArgumentNullException.ThrowIfNull(pose);
@@ -47,14 +53,19 @@ public sealed class CameraFrame
 
     /// <summary>Gets the retained immutable eye and orientation.</summary>
     public CameraPose Pose { get; }
+
     /// <summary>Gets the retained immutable lens and clipping distances.</summary>
     public CameraLens Lens { get; }
+
     /// <summary>Gets the width-to-height ratio used to calculate this frame.</summary>
     public float AspectRatio { get; }
+
     /// <summary>Gets the row-vector world-to-view matrix.</summary>
     public Matrix4x4 View { get; }
+
     /// <summary>Gets the right-handed view-to-clip matrix with forward depth zero to one.</summary>
     public Matrix4x4 Projection { get; }
+
     /// <summary>Gets the row-vector product View * Projection used for drawing.</summary>
     public Matrix4x4 ViewProjection { get; }
 
@@ -63,8 +74,10 @@ public sealed class CameraFrame
     /// <returns>A ray whose distance interval intersects the frame's near and far clipping planes.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The location lies outside the normalized viewport or is non-finite.</exception>
     /// <exception cref="ArithmeticException">A calculated origin or direction is unrepresentable.</exception>
-    /// <remarks>The caller maps actual panel coordinates to the normalized viewport. Pixel centers use
-    /// (column + 0.5) / width and (row + 0.5) / height; no implicit DPI scale or half-pixel offset is applied.</remarks>
+    /// <remarks>
+    ///     The caller maps actual panel coordinates to the normalized viewport. Pixel centers use
+    ///     (column + 0.5) / width and (row + 0.5) / height; no implicit DPI scale or half-pixel offset is applied.
+    /// </remarks>
     public CameraRay CreateRay(Vector2 position)
     {
         if (!float.IsFinite(position.X) || !float.IsFinite(position.Y) ||
@@ -84,6 +97,7 @@ public sealed class CameraFrame
                 throw new ArithmeticException("The perspective ray cannot intersect the forward clipping planes.");
             return new CameraRay(Pose.Position, direction, Lens.Near / cosine, Lens.Far / cosine);
         }
+
         var origin = new Vector3(CameraMath.Scalar(Pose.Position.X + right.X * x + up.X * y),
             CameraMath.Scalar(Pose.Position.Y + right.Y * x + up.Y * y),
             CameraMath.Scalar(Pose.Position.Z + right.Z * x + up.Z * y));
@@ -95,11 +109,16 @@ public sealed class CameraFrame
     /// <param name="depth">Finite sampled depth in [0,1], with zero at the near plane and one at the far plane.</param>
     /// <returns>The finite world-space point represented by this frame's ray and actual Float32 projection.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The location or depth is outside its normalized range or non-finite.</exception>
-    /// <exception cref="ArithmeticException">The retained projection cannot recover a finite forward position or the point exceeds Float32.</exception>
-    /// <remarks>Pixel-center mapping is explicit, as for <see cref="CreateRay"/>. Depth is solved from the
-    /// actual projection coefficients rather than an inverse matrix or the original lens distances. A far
-    /// endpoint lost to Float32 projection rounding fails explicitly; no synthetic clipping-plane point is
-    /// returned. Raster depth does not establish a continuous CPU ray-triangle intersection or remove depth bias.</remarks>
+    /// <exception cref="ArithmeticException">
+    ///     The retained projection cannot recover a finite forward position or the point
+    ///     exceeds Float32.
+    /// </exception>
+    /// <remarks>
+    ///     Pixel-center mapping is explicit, as for <see cref="CreateRay" />. Depth is solved from the
+    ///     actual projection coefficients rather than an inverse matrix or the original lens distances. A far
+    ///     endpoint lost to Float32 projection rounding fails explicitly; no synthetic clipping-plane point is
+    ///     returned. Raster depth does not establish a continuous CPU ray-triangle intersection or remove depth bias.
+    /// </remarks>
     public Vector3 Unproject(Vector2 position, float depth)
     {
         if (!float.IsFinite(depth) || depth < 0 || depth > 1)

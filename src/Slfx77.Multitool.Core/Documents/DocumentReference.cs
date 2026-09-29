@@ -18,6 +18,7 @@ public sealed class DocumentReference
 
     /// <summary>Gets the immutable reference label.</summary>
     public DocumentText Label { get; }
+
     /// <summary>Gets the exact navigable target, or null for a display-only reference.</summary>
     public InspectionTarget? Target { get; }
 }

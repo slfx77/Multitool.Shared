@@ -1,23 +1,26 @@
 // SPDX-License-Identifier: 0BSD
+
 using Slfx77.Multitool.Core.Lifetime;
 using Vortice.Direct3D12;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 
 /// <summary>Owns a bounded native descriptor heap with separately owned, recyclable contiguous ranges.</summary>
-/// <remarks>The creating thread controls allocation and release. The borrowed device and every range must
-/// remain alive through their submitted uses. This owner creates no queue and proves no completion: return
-/// ranges or dispose the heap only after their GPU users retire. A range can be transferred to the existing
-/// submission-retirement owner for its final frame. Native handles are borrowed; callers must not dispose
-/// the heap separately, overwrite descriptors still in use, or retain a range's handles after release.</remarks>
+/// <remarks>
+///     The creating thread controls allocation and release. The borrowed device and every range must
+///     remain alive through their submitted uses. This owner creates no queue and proves no completion: return
+///     ranges or dispose the heap only after their GPU users retire. A range can be transferred to the existing
+///     submission-retirement owner for its final frame. Native handles are borrowed; callers must not dispose
+///     the heap separately, overwrite descriptors still in use, or retain a range's handles after release.
+/// </remarks>
 public sealed class ShaderDescriptorHeap : IDisposable
 {
     private readonly ID3D12Device _device;
-    private readonly DescriptorHeapType _type;
-    private readonly bool _shaderVisible;
-    private readonly int _threadId = Environment.CurrentManagedThreadId;
     private readonly ResourceRangePool _ranges;
     private readonly RetiredResourceDisposal _resources = new();
+    private readonly bool _shaderVisible;
+    private readonly int _threadId = Environment.CurrentManagedThreadId;
+    private readonly DescriptorHeapType _type;
     private ID3D12DescriptorHeap? _heap;
     private uint _increment;
     private bool _initializationAttempted;
@@ -39,9 +42,11 @@ public sealed class ShaderDescriptorHeap : IDisposable
             DescriptorHeapType.Sampler or DescriptorHeapType.RenderTargetView or DescriptorHeapType.DepthStencilView))
             throw new ArgumentOutOfRangeException(nameof(type));
         if (shaderVisible && type is DescriptorHeapType.RenderTargetView or DescriptorHeapType.DepthStencilView)
-            throw new ArgumentException("Render-target and depth/stencil descriptor heaps cannot be shader-visible.", nameof(shaderVisible));
+            throw new ArgumentException("Render-target and depth/stencil descriptor heaps cannot be shader-visible.",
+                nameof(shaderVisible));
         ArgumentOutOfRangeException.ThrowIfLessThan(capacity, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(capacity, shaderVisible && type == DescriptorHeapType.Sampler ? 2048 : 1_000_000);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(capacity,
+            shaderVisible && type == DescriptorHeapType.Sampler ? 2048 : 1_000_000);
         _device = device;
         _type = type;
         _shaderVisible = shaderVisible;
@@ -51,17 +56,42 @@ public sealed class ShaderDescriptorHeap : IDisposable
 
     /// <summary>Gets the immutable descriptor budget on the creating thread.</summary>
     public int Capacity => _ranges.Capacity;
+
     /// <summary>Gets descriptors retained by live range owners, including ranges awaiting GPU retirement.</summary>
     public int AllocatedCount => _ranges.AllocatedCount;
+
     /// <summary>Gets the number of live range owners.</summary>
     public int AllocationCount => _ranges.AllocationCount;
+
     /// <summary>Gets the peak simultaneously owned descriptor count.</summary>
     public int PeakAllocatedCount => _ranges.PeakAllocatedCount;
 
     /// <summary>Gets the borrowed native heap after successful initialization and before disposal begins.</summary>
     /// <exception cref="InvalidOperationException">Initialization is incomplete or access is on another thread.</exception>
     /// <exception cref="ObjectDisposedException">Disposal has begun.</exception>
-    public ID3D12DescriptorHeap Heap { get { VerifyReady(); return _heap!; } }
+    public ID3D12DescriptorHeap Heap
+    {
+        get
+        {
+            VerifyReady();
+            return _heap!;
+        }
+    }
+
+    /// <summary>Releases the heap after caller-proven retirement and invalidates every outstanding range.</summary>
+    /// <exception cref="InvalidOperationException">Access is on another thread.</exception>
+    /// <exception cref="AggregateException">Native release failed and remains owned for retry.</exception>
+    /// <remarks>
+    ///     This does not wait for the GPU. The caller must prove all users retired, including range
+    ///     owners transferred elsewhere. After successful disposal, old ranges can be disposed harmlessly.
+    /// </remarks>
+    public void Dispose()
+    {
+        VerifyAccess();
+        _stopping = true;
+        _resources.Dispose();
+        _ranges.Dispose();
+    }
 
     /// <summary>Allocates the native heap once while retaining failed or canceled initialization for cleanup.</summary>
     /// <param name="cancellationToken">Checked before and after noninterruptible native allocation.</param>
@@ -73,7 +103,8 @@ public sealed class ShaderDescriptorHeap : IDisposable
         VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
         cancellationToken.ThrowIfCancellationRequested();
-        if (_initializationAttempted) throw new InvalidOperationException("Descriptor heap initialization is one-shot.");
+        if (_initializationAttempted)
+            throw new InvalidOperationException("Descriptor heap initialization is one-shot.");
         _initializationAttempted = true;
         _heap = _device.CreateDescriptorHeap<ID3D12DescriptorHeap>(new DescriptorHeapDescription
         {
@@ -90,7 +121,10 @@ public sealed class ShaderDescriptorHeap : IDisposable
     /// <param name="count">Positive contiguous descriptor count within this heap's fixed budget.</param>
     /// <returns>A range owned by the caller until explicit retirement or the enclosing heap's retired disposal.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The count is outside one through Capacity.</exception>
-    /// <exception cref="InvalidOperationException">No contiguous span fits, initialization is incomplete, or access is on another thread.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     No contiguous span fits, initialization is incomplete, or access is on
+    ///     another thread.
+    /// </exception>
     /// <exception cref="ObjectDisposedException">Disposal has begun.</exception>
     public ShaderDescriptorRange Allocate(int count = 1)
     {
@@ -118,7 +152,8 @@ public sealed class ShaderDescriptorHeap : IDisposable
     {
         VerifyRange(range);
         ValidateOffset(range, offset);
-        return new CpuDescriptorHandle(_heap!.GetCPUDescriptorHandleForHeapStart(), checked(range.Start + offset), _increment);
+        return new CpuDescriptorHandle(_heap!.GetCPUDescriptorHandleForHeapStart(), checked(range.Start + offset),
+            _increment);
     }
 
     /// <summary>Resolves a live shader-visible descriptor without changing bindings or ownership.</summary>
@@ -132,7 +167,8 @@ public sealed class ShaderDescriptorHeap : IDisposable
         VerifyRange(range);
         if (!_shaderVisible) throw new InvalidOperationException("A CPU-only descriptor heap has no GPU descriptors.");
         ValidateOffset(range, offset);
-        return new GpuDescriptorHandle(_heap!.GetGPUDescriptorHandleForHeapStart(), checked(range.Start + offset), _increment);
+        return new GpuDescriptorHandle(_heap!.GetGPUDescriptorHandleForHeapStart(), checked(range.Start + offset),
+            _increment);
     }
 
     /// <summary>Rejects offsets which would cross an allocation boundary.</summary>
@@ -164,18 +200,5 @@ public sealed class ShaderDescriptorHeap : IDisposable
     {
         _heap?.Dispose();
         _heap = null;
-    }
-
-    /// <summary>Releases the heap after caller-proven retirement and invalidates every outstanding range.</summary>
-    /// <exception cref="InvalidOperationException">Access is on another thread.</exception>
-    /// <exception cref="AggregateException">Native release failed and remains owned for retry.</exception>
-    /// <remarks>This does not wait for the GPU. The caller must prove all users retired, including range
-    /// owners transferred elsewhere. After successful disposal, old ranges can be disposed harmlessly.</remarks>
-    public void Dispose()
-    {
-        VerifyAccess();
-        _stopping = true;
-        _resources.Dispose();
-        _ranges.Dispose();
     }
 }

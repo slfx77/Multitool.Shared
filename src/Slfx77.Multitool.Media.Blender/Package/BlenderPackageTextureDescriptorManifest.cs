@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: 0BSD
+
 namespace Slfx77.Multitool.Media.Blender.Package;
 
-/// <summary>The source texture declarations retained without decoding; unknown values stay null rather than being inferred.</summary>
+/// <summary>
+///     The source texture declarations retained without decoding; unknown values stay null rather than being
+///     inferred.
+/// </summary>
 /// <param name="Width">The declared base width, or null.</param>
 /// <param name="Height">The declared base height, or null.</param>
 /// <param name="Depth">The declared base depth, or null.</param>
@@ -18,7 +22,20 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="ColorSpaceEvidence">The reader's exact evidence, or null.</param>
 /// <param name="AlphaMeaning">The <c>SceneAlphaMeaning</c> member name.</param>
 /// <param name="Layout">The exact storage-layout description, or null.</param>
-public sealed record BlenderPackageTextureDescriptorManifest(int? Width, int? Height, int? Depth, int? ArrayLayers, bool? IsCube,
-    IReadOnlyList<BlenderPackageTextureMipManifest> MipLevels, string? PixelFormatNamespace, string? PixelFormatCode,
-    double? BitsPerPixel, string Channels, string? Compression, string ColorSpace, string ColorSpaceProvenance,
-    string? ColorSpaceEvidence, string AlphaMeaning, string? Layout);
+public sealed record BlenderPackageTextureDescriptorManifest(
+    int? Width,
+    int? Height,
+    int? Depth,
+    int? ArrayLayers,
+    bool? IsCube,
+    IReadOnlyList<BlenderPackageTextureMipManifest> MipLevels,
+    string? PixelFormatNamespace,
+    string? PixelFormatCode,
+    double? BitsPerPixel,
+    string Channels,
+    string? Compression,
+    string ColorSpace,
+    string ColorSpaceProvenance,
+    string? ColorSpaceEvidence,
+    string AlphaMeaning,
+    string? Layout);

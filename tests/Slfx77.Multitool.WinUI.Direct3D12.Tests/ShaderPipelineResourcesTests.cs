@@ -307,7 +307,7 @@ public sealed class ShaderPipelineResourcesTests
         RootSignature = root,
         VertexShader = Compile(VertexSource, "vs_5_1"),
         PixelShader = Compile(PixelSource, "ps_5_1"),
-        BlendState = BlendDescription.Opaque,
+        BlendState = IntegerTargetBlend(),
         RasterizerState = new RasterizerDescription
         {
             FillMode = FillMode.Wireframe,
@@ -329,6 +329,27 @@ public sealed class ShaderPipelineResourcesTests
         SampleDescription = new SampleDescription(1, 0),
         SampleMask = uint.MaxValue
     };
+
+    /// <summary>Disables arithmetic blending for the integer attachment while preserving all component writes.</summary>
+    /// <returns>An explicit nonblending state; the pinned library's Opaque preset still enables One/Zero blending.</returns>
+    private static BlendDescription IntegerTargetBlend()
+    {
+        var description = new BlendDescription { AlphaToCoverageEnable = false, IndependentBlendEnable = false };
+        description.RenderTarget[0] = new RenderTargetBlendDescription
+        {
+            BlendEnable = false,
+            LogicOpEnable = false,
+            SourceBlend = Blend.One,
+            DestinationBlend = Blend.Zero,
+            BlendOperation = BlendOperation.Add,
+            SourceBlendAlpha = Blend.One,
+            DestinationBlendAlpha = Blend.Zero,
+            BlendOperationAlpha = BlendOperation.Add,
+            LogicOp = LogicOp.Noop,
+            RenderTargetWriteMask = ColorWriteEnable.All
+        };
+        return description;
+    }
 
     /// <summary>Compiles the fixture's caller-owned HLSL through the shared compiler with test cancellation.</summary>
     /// <param name="source">The complete stage source with explicit register spaces.</param>

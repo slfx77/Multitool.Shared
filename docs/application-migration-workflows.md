@@ -14,6 +14,16 @@ continuing AWE renderer adoption. AWE remains the GUI reference and first consum
 the current shared fixed shader is a default backend, not completed BYOS. See
 [rendering donor clarification](native-viewer-migration.md#extraction-and-adoption-sequence).
 
+**BMT terrain ownership integrated:** runtime `1e4e745c`, test correction/Windows
+source `40a7464e`, records `3f38003d`, exact Shared pin `cb597c13`. Terrain native
+buffers use Shared ownership, while the cell cache retains failed uploads,
+publication, eviction and release. Deferred admission preserves CPU cells and LRU
+survivors; an older upload fence cannot free a later-evicted range. Locked portable
+and Windows Release pass; 116 affected cases plus eight corrected cache cases pass
+without skips. Component paths and records are mirrored into main BMT with staging
+preserved. See [terrain evidence and limits](native-terrain-ownership.md). This is
+the rendering prerequisite for AWE; wider migration and release gates remain open.
+
 **Animated transmission integrated — Shared runtime `7c30743`, verified
 pin `31605bc`; AWE adoption `3de7d42`, tested `da60d70`, records `73a8445`.**
 Static transmission and exact texture occurrences now survive source summaries,

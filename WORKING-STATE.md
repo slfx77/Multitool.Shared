@@ -9,13 +9,26 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: terrain cell, upload and cache ownership.**
-BMT baseline `12b3dadc` / Shared `cb597c13`; Foundation owns TerrainRenderer12,
-CachedCellMesh12, GpuTerrainArena12, GpuTerrainStagingRing12, portable cell/cache
-retirement helpers and focused tests. Retain ownership across failed upload,
-publication, eviction and disposal while preserving layout, shaders, distance/LRU
-policy and actual submission/fence timing. AWE stays at its verified checkpoint.
-No build live at claim; reconcile component into canonical BMT after review.
+**Completed increment: BMT terrain ownership.**
+Runtime `1e4e745c`, test cleanup/Windows source `40a7464e`, records `3f38003d`,
+unchanged Shared pin `cb597c13`. Terrain blocks/staging delegate to Shared native
+buffer ownership; cell admission, publication and retirement use the shared ledger.
+Failed uploads, queue transfers and release attempts remain owned and retryable.
+Older upload fences cannot release later-evicted cells. Repeated admission pressure
+does not evict extra survivors or discard/blacklist completed CPU cells.
+
+Locked portable/Windows Release pass. All 116 affected cases and eight corrected
+cache cases pass without skips. Initial test-only array warnings are repaired;
+remaining build warnings and actual payload identities are in the
+[component record](docs/native-terrain-ownership.md). No changed-file diagnostics
+or analyzer exceptions remain. The checks are component evidence, not complete
+world/GUI, platform or release acceptance.
+
+All thirteen runtime/test paths and the component record are mirrored into main
+BMT, preserving its index and staged diff. The entire dirty canonical tree is not
+the tested isolated payload. All checks are terminal; component claim released.
+AWE remains at its verified `238c8d2` / pin `b7f27857`. Continue the BMT-derived
+programmable renderer adoption in AWE; all six milestones/TB1-TB6 remain open.
 
 **Completed increment: BMT-derived native buffer ownership and AWE adoption.**
 Shared runtime `cb597c13` extracts committed buffer creation, persistent UPLOAD
@@ -54,8 +67,7 @@ retain the earlier repairs and verification. Other consumer pins remain intact.
 Checks are terminal and component claims released. Older mailbox/handoff/license
 deletion edits remain separate. No new checkout, backup or publication.
 
-**Next implementation:** terrain cache and upload failure retention, then further
-BMT-derived renderer integration into AWE. Native/browser replacement, portraits,
+**Next implementation:** continue BMT-derived renderer integration into AWE. Native/browser replacement, portraits,
 world/GUI fidelity, complexity/analyzer work and platform/release gates remain.
 All six milestones and TB1-TB6 stay active and incomplete.
 

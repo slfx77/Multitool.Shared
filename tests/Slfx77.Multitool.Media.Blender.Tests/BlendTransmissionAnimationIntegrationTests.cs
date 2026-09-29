@@ -72,9 +72,10 @@ public sealed class BlendTransmissionAnimationIntegrationTests
         Assert.Equal("X", receipt.GetProperty("weightChannel").GetString());
         Assert.Equal("sRGB", receipt.GetProperty("sharedImageSpace").GetString());
         Assert.Equal("sRGB", receipt.GetProperty("baseImageSpace").GetString());
+        Assert.Equal("sRGB", receipt.GetProperty("baseImageSpace").GetString());
         Assert.True(receipt.GetProperty("independentOccurrences").GetBoolean());
         Assert.True(receipt.GetProperty("transmissionDataCorrection").GetBoolean());
-        Assert.False(receipt.GetProperty("baseDataCorrection").GetBoolean());
+        Assert.True(receipt.GetProperty("baseDisplaySpaceRoundTrip").GetBoolean());
         Assert.Equal(3, receipt.GetProperty("actions").GetInt32());
         var evaluator = new ScenePoseEvaluator(source, token);
         var pose = evaluator.CreateWorkspace(0, token);
@@ -189,8 +190,32 @@ public sealed class BlendTransmissionAnimationIntegrationTests
                      for socket in list(node.inputs)[:2] if not socket.is_linked]
         if (.625, .625, .625) not in constants:
             raise RuntimeError("static source transmission factor is not in the connected weight chain")
-        def corrected(nodes):
-            return any(n.bl_idname == "ShaderNodeGroup" and n.node_tree.name == "mt_srgb_encode" for n in nodes)
+        def group(node, name):
+            return node.bl_idname == "ShaderNodeGroup" and node.node_tree.name == name
+
+        def linked_node(socket):
+            if len(socket.links) != 1:
+                raise RuntimeError("expected one connected color-domain input")
+            return socket.links[0].from_node
+
+        # Mixed images load as sRGB. The data role restores stored channels directly after sampling.
+        data_corrections = [n for n in transmitted if group(n, "mt_srgb_encode")]
+        data_corrected = (len(data_corrections) == 1 and
+                          linked_node(data_corrections[0].inputs["Color"]) == data_textures[0])
+
+        # The color role has its own legitimate display-space vertex-color round trip. It must decode
+        # that product back to linear RGB; merely finding an encode group here is not data correction.
+        base_decode = linked_node(principled[0].inputs["Base Color"])
+        if not group(base_decode, "mt_srgb_decode"):
+            raise RuntimeError("base display-space product is not decoded before Principled")
+        base_product = linked_node(base_decode.inputs["Color"])
+        if base_product.bl_idname != "ShaderNodeVectorMath" or base_product.operation != "MULTIPLY":
+            raise RuntimeError("base color does not retain display-space vertex modulation")
+        base_inputs = [linked_node(socket) for socket in list(base_product.inputs)[:2]]
+        base_encodes = [node for node in base_inputs if group(node, "mt_srgb_encode")]
+        vertex_colors = [node for node in base_inputs if node.bl_idname == "ShaderNodeVertexColor"]
+        base_round_trip = (len(base_encodes) == 1 and len(vertex_colors) == 1 and
+                           linked_node(base_encodes[0].inputs["Color"]) == color_textures[0])
 
         actions = [a for a in bpy.data.actions if a.get("mt_material_index") == 0 and "mt_animation_index" in a]
         factor = next(value[0] for value in constants if value == (.625, .625, .625))
@@ -198,7 +223,7 @@ public sealed class BlendTransmissionAnimationIntegrationTests
                   "weightChannel": weight_link.from_socket.name, "sharedImageSpace": data_image.colorspace_settings.name,
                   "baseImageSpace": color_image.colorspace_settings.name,
                   "independentOccurrences": data_textures[0] != color_textures[0],
-                  "transmissionDataCorrection": corrected(transmitted), "baseDataCorrection": corrected(colored),
+                  "transmissionDataCorrection": data_corrected, "baseDisplaySpaceRoundTrip": base_round_trip,
                   "actions": len(actions), "samples": []}
         for clip in (0, 1, 2, 0):
             matches = [a for a in actions if a["mt_animation_index"] == clip]

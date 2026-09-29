@@ -9,6 +9,15 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Active: BMT-derived frame-slot rendering and AWE adoption.**
+Extract the donor recorder into Shared, retaining two allocator/fence slots and
+actual submission outcomes. Adopt it in stock graphics and replace unconditional
+scene drains with exact pose-bank last-use fences and safe same-queue target reuse.
+Preserve dynamic animation, camera, inspection, capture and lifetime behavior.
+Baseline Shared `e54f4606`, BMT `3f38003d`/`cb597c13`, AWE `238c8d2`/`b7f27857`.
+Owned files: new recorder/helper/tests, stock device/context, scene buffers/targets,
+BMT recorder adapter and AWE pin/checks. No build live at claim.
+
 **Completed increment: BMT terrain ownership.**
 Runtime `1e4e745c`, test cleanup/Windows source `40a7464e`, records `3f38003d`,
 unchanged Shared pin `cb597c13`. Terrain blocks/staging delegate to Shared native

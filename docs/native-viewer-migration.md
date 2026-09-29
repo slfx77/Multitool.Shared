@@ -8,12 +8,24 @@ pinned submodules and portable processing remain required.
 
 ## Current boundary
 
+**AWE adoption, September 29:** canonical AWE `9ec200a` pins Shared `7825bd3`
+and includes the new Shaders project in its solution and dependency lock. Its
+existing SceneRenderer now consumes the extracted compiler/pipeline/pass/recording,
+retirement and descriptor implementation. Locked Windows Release has zero warnings;
+138 affected portable cases pass. Actual ASE, OMT and idle-portrait captures pass,
+and normal WinUI startup presents the scene and closes with zero remaining owners.
+The new resource cache is available but is not adopted by a production world
+streamer. Physical workflow interaction and broader game fidelity remain separate.
+See [consumer evidence](application-migration-workflows.md) and AWE's
+`docs/shared-programmable-rendering-adoption.md`; receipts `RenderingFoundationAwe*`.
+The earlier Shared-only checkpoints below retain their original validation scope.
+
 September 29: [declared native passes](shader-pass-execution.md) execute the
 production opaque snapshot/mip path. Shared `d5cc13b` fixes the discovered MSAA
 transmission edge by retaining original samples; the unchanged comparison now has
 zero differing pixels. [Transmission evidence](native-surface-transmission.md)
 records 128 checks/26 captures, alongside 73 focused cases and the existing
-76-check/17-capture multisample suite. Consumer pins are unchanged.
+76-check/17-capture multisample suite. Consumer pins were unchanged at that checkpoint.
 
 Shared `013e96e` adds the [public recording adapter](native-programmable-recording.md)
 over its stock device/surface/fence owners; the existing SceneRenderer now uses it.
@@ -38,7 +50,8 @@ The external native sample exercises real resource replacement and passes 105
 checks/six captures; 52 focused portable cases pass. This is a reusable ownership
 implementation, not a claim of production world-streaming adoption. BMT's
 ReferenceMeshCache12 adapter, texture completion identities, physical arena-block
-budgets and actual game-world workloads remain open. Consumer pins are unchanged.
+budgets and actual game-world workloads remain open. Consumer pins were unchanged
+at that extraction checkpoint; AWE's subsequent adoption is recorded above.
 
 The shared shell, settings, source controls, image controls, thumbnail gallery and
 ordinary audio/video presentation use native WinUI. `NativeMediaPreview` composes

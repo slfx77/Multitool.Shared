@@ -35,7 +35,26 @@ exclusive-layer selection and affected export paths. BMT owns its Shadowkey
 reader switch and corpus/pin checks; Blender retains the complete source clips.
 See [selection behavior and evidence](glb-exclusive-morph-selection.md).
 
-**Current AWE runtime `c6fe736` (documentation `6fd53e5`), unchanged Shared pin `a48c9a3`:**
+**Current AWE build `9ec200a`, exact Shared pin `7825bd3`:** the canonical AWE
+checkout adopts the extracted compiler, caller-defined pipelines, declared passes,
+recording adapter, submission retirement and descriptor ownership through the
+existing Shared SceneRenderer. The solution includes the optional Shaders project;
+the regenerated application lock adds project edges without changing third-party
+versions. No application shader or renderer copy was added. Locked portable and
+Windows Release builds pass (40 existing portable warnings; zero Windows warnings),
+and all 138 affected writer/timeline/native-preparation cases pass without skips.
+The actual native CLI captures ASE placements, a textured OMT door and the Reporter
+idle portrait; the portrait is byte-identical to its previous verified capture.
+Normal WinUI startup presents the exact normalized ASE document, then closes with
+zero graphics leases, owner failures or dropped trace events. The new shader and
+lifetime notices match the pinned source in the built payload. Receipts
+`RenderingFoundationAwe*` retain source/pin and payload hashes. This verifies
+consumer integration, not production world-streaming cache adoption or physical
+keyboard/camera/source-replacement interaction. AWE's component record is
+`docs/shared-programmable-rendering-adoption.md`. Other consumers retain their pins;
+AWE remains the active application before NMT, with full parity and release gates open.
+
+**Previous AWE runtime `c6fe736` (documentation `6fd53e5`), Shared pin `a48c9a3`:**
 Models invalidates replaced folder catalogs/previews while hidden or on archive
 publication, preserving independent direct-file inputs and accepted exports.
 Models/Levels no longer start browser compatibility after native execution

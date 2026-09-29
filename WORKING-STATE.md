@@ -9,6 +9,40 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**AWE rendering foundation adopted — built source `9ec200a`, Shared pin `7825bd3`.**
+The canonical AWE checkout now consumes the extracted compiler, programmable
+pipelines, declared passes, public recording adapter, submission retirement and
+owned descriptor tables through its existing Shared SceneRenderer. Commit
+`5694cf3` records the pin/solution and `9ec200a` the generated project lock edges;
+no application C# repair or third-party version change was needed. The checkout
+branch is `migration/foundation-pin`; this is not a claim that its `main` ref moved.
+
+Locked portable/Windows Release builds pass with 40 existing/zero warnings.
+All **138 affected portable cases pass**, without skips. Actual native captures
+cover checked-in ASE placements, the Jimmy Neutron OMT door and Reporter idle
+portrait; the portrait is byte-identical to the previous verified capture.
+The normal WinUI window presents the exact normalized ASE document and closes
+normally: source released, zero graphics leases, zero owner failures and no
+dropped trace events. PID50752 exits zero and is absent. Shader/lifetime notices
+are byte-identical to the pinned source in the built output; SharpGLTF resolves
+from the pinned patched Release project. Receipts `RenderingFoundationAwe*`
+retain exact source/pin, ten payload hashes and five notice comparisons.
+
+The available resource-residency cache is not production world-streaming adoption.
+Actual keyboard/camera/folder-to-archive replacement interaction, broader private
+game fidelity, publish/platform and quality gates remain open. No active AWE
+process, check or file claim remains. Peer paths and other application pins are
+preserved; no backups, extra checkouts or publication. See AWE
+`docs/shared-programmable-rendering-adoption.md` and the
+[application workflow](docs/application-migration-workflows.md).
+
+**Next:** continue AWE's remaining native-fidelity/browser-retirement and workflow
+lifecycle gates. BMT's ReferenceMeshCache12 adapter remains the first production
+world-cache boundary, retaining its provider/HDR/frame slots, complete retirement
+proof and physical arena accounting. All six milestones and TB1-TB6 remain active.
+
+Previous resource-cache checkpoint:
+
 **Exact-entry resource publication integrated — Shared runtime `d3e162c`.**
 Core now owns bounded reservation, candidate publication, pinned borrowing and
 retryable retirement for native-resource caches. The byte and entry limits include

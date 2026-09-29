@@ -34,12 +34,11 @@ public sealed class ModelGltfExclusiveMorphTimelineTests
         Assert.Equal(5, animation.Duration);
         var sampler = Assert.Single(animation.Channels).GetMorphSampler();
         Assert.Equal(interpolation.ToString().ToUpperInvariant(), sampler.InterpolationMode.ToString());
-        var curve = sampler.CreateCurveSampler();
         foreach (var time in new float[] { 0, .25f, 1, 1.75f, 2, 2.5f, 4, 5 })
         {
             var expected = time >= 2 ? .6 : interpolation == SceneInterpolation.Step ? .2 :
                 interpolation == SceneInterpolation.Linear ? .2 + .2 * time : Hermite(time / 2d);
-            Assert.InRange(Math.Abs(curve.GetPoint(time)[0] - expected), 0, 0.000002);
+            ModelMorphTargetExportTests.AssertWeights(sampler, time, [expected], 0.000002);
         }
         if (interpolation == SceneInterpolation.CubicSpline)
         {
@@ -108,9 +107,10 @@ public sealed class ModelGltfExclusiveMorphTimelineTests
         {
             var sampler = channel.GetSamplerOrNull<Vector4>();
             Assert.Equal(AnimationInterpolationMode.CUBICSPLINE, sampler.InterpolationMode);
-            Assert.Equal(new float[] { 0, 2, 5 }, sampler.GetCubicKeys().Select(key => key.Key));
+            var keys = sampler.GetCubicKeys().ToArray();
+            Assert.Equal(new float[] { 0, 2, 5 }, keys.Select(key => key.Key));
             foreach (var time in new float[] { 0, .5f, 1, 1.5f, 2, 3, 5 })
-                Assert.InRange(Math.Abs(sampler.CreateCurveSampler().GetPoint(time).W - (time >= 2 ? .6 : Hermite(time / 2d))), 0, 0.000002);
+                Assert.InRange(Math.Abs(SampleAlpha(keys, time) - (time >= 2 ? .6 : Hermite(time / 2d))), 0, 0.000002);
         }
         Assert.Equal(new float[] { 0, 2 }, property.Curve.Times);
     }
@@ -146,6 +146,32 @@ public sealed class ModelGltfExclusiveMorphTimelineTests
     /// <returns>The expected scalar before the held tail.</returns>
     private static double Hermite(double t) => (2 * t * t * t - 3 * t * t + 1) * .2 +
         (t * t * t - 2 * t * t + t) * .2 + (-2 * t * t * t + 3 * t * t) * .6 + (t * t * t - t * t) * -.2;
+
+    /// <summary>Samples serialized pointer derivatives using glTF's actual interval multiplier.</summary>
+    /// <param name="keys">Accessor data independently reloaded from the emitted GLB.</param>
+    /// <param name="time">Output time in seconds.</param>
+    /// <returns>The alpha component, with exact endpoint holding outside the channel interval.</returns>
+    /// <remarks>The vendored SharpGLTF convenience cubic sampler applies tangents without multiplying by the key
+    /// interval, so it is not a suitable glTF oracle for these non-unit spans. This equation uses only serialized
+    /// keys, while the expected fixture polynomial remains independent in <see cref="Hermite"/>.</remarks>
+    private static double SampleAlpha((float Key, (Vector4 TangentIn, Vector4 Value, Vector4 TangentOut) Value)[] keys,
+        float time)
+    {
+        if (time <= keys[0].Key) return keys[0].Value.Value.W;
+        for (var index = 1; index < keys.Length; index++)
+        {
+            if (time > keys[index].Key) continue;
+            var left = keys[index - 1];
+            var right = keys[index];
+            var duration = (double)right.Key - left.Key;
+            var t = (time - left.Key) / duration;
+            return (2 * t * t * t - 3 * t * t + 1) * left.Value.Value.W +
+                (t * t * t - 2 * t * t + t) * duration * left.Value.TangentOut.W +
+                (-2 * t * t * t + 3 * t * t) * right.Value.Value.W +
+                (t * t * t - t * t) * duration * right.Value.TangentIn.W;
+        }
+        return keys[^1].Value.Value.W;
+    }
 
     /// <summary>Creates the longer alternative whose duration must survive static omission.</summary>
     /// <returns>A valid complete-weight track with a five-second terminal key.</returns>

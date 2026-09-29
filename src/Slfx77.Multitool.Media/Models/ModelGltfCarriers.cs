@@ -321,7 +321,7 @@ internal static class ModelGltfCarriers
     {
         reserved += additional;
         if (reserved > MaximumMetadataBytes)
-            throw new NotSupportedException("The GLB metadata exceeds the conservative four MiB carrier budget; explicit summarized fidelity is required.");
+            throw new NotSupportedException("The GLB metadata exceeds the conservative four MiB carrier budget.");
     }
 
     /// <summary>Rejects identities that cannot refer to the original document rather than emitting misleading targets.</summary>

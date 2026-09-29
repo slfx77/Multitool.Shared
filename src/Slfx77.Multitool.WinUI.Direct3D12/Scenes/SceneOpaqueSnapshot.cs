@@ -80,7 +80,7 @@ internal sealed class SceneOpaqueSnapshot(Direct3D12Device device, uint sampleCo
         ArgumentOutOfRangeException.ThrowIfGreaterThan(width, 16384u);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(height, 16384u);
         ValidateSamplesSource(samplesSource, width, height);
-        device.PrepareResourceUpdates();
+        device.VerifyResourceUpdateAccess();
         if (_color is not null && width == _width && height == _height)
         {
             ArgumentOutOfRangeException.ThrowIfLessThan(maximumBytes, _allocation);
@@ -110,6 +110,7 @@ internal sealed class SceneOpaqueSnapshot(Direct3D12Device device, uint sampleCo
             allocation += sampleBytes;
         }
 
+        device.PrepareResourceUpdates();
         _resources.Dispose();
         _resources = new RetiredResourceDisposal();
         _color = null;

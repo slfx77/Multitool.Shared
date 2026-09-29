@@ -18,7 +18,12 @@ internal sealed class SceneSelectionOverlay(Direct3D12Device device) : IDisposab
     /// <summary>Logical bytes for twelve independent edges with full-float world positions.</summary>
     internal const int ByteLength = SceneSelectionGeometry.EdgeVertexCount * 12;
 
+    /// <summary>Two disjoint ranges share one aligned allocation without doubling its physical footprint.</summary>
+    internal const int AllocationByteLength = 2 * ByteLength;
+
     private readonly SceneUploadBuffer _vertices = new(device);
+    private readonly SceneBufferUse[] _uses = [new(device), new(device)];
+    private int _publishedSlot;
     private bool _visible;
 
     /// <summary>Releases the caller-retired upload; failed native release remains owned for retry.</summary>
@@ -31,7 +36,7 @@ internal sealed class SceneSelectionOverlay(Direct3D12Device device) : IDisposab
     /// <summary>Creates one fixed allocation already reserved within the scene's geometry budget.</summary>
     internal void Initialize()
     {
-        _vertices.Initialize(ByteLength);
+        _vertices.Initialize(AllocationByteLength);
     }
 
     /// <summary>Refreshes the twelve edges before recording, after the previous GPU readers retire.</summary>
@@ -49,7 +54,9 @@ internal sealed class SceneSelectionOverlay(Direct3D12Device device) : IDisposab
             return;
         Span<Vector3> vertices = stackalloc Vector3[SceneSelectionGeometry.EdgeVertexCount];
         SceneSelectionGeometry.WriteEdges(bounds, vertices);
-        _vertices.Write(vertices);
+        var next = 1 - _publishedSlot;
+        _vertices.Write(vertices, next * ByteLength, _uses[next]);
+        _publishedSlot = next;
         _visible = true;
     }
 
@@ -62,6 +69,7 @@ internal sealed class SceneSelectionOverlay(Direct3D12Device device) : IDisposab
     {
         if (!_visible) return;
         device.VerifyRecording(commands);
+        _uses[_publishedSlot].EnlistRead();
         var constants = new SceneShaderConstants(viewProjection, new Vector4(1, 0.6f, 0.1f, 0.95f),
             default, default, default);
         commands.SetGraphicsRootSignature(pipeline.RootSignature);
@@ -69,7 +77,7 @@ internal sealed class SceneSelectionOverlay(Direct3D12Device device) : IDisposab
         commands.SetGraphicsRoot32BitConstants(ScenePipelineResources.ConstantsRootParameter,
             SceneShaderConstants.DwordCount, &constants, 0);
         commands.IASetPrimitiveTopology(PrimitiveTopology.LineList);
-        var view = new VertexBufferView(_vertices.GpuAddress, ByteLength, 12);
+        var view = new VertexBufferView(_vertices.GpuAddress + (ulong)(_publishedSlot * ByteLength), ByteLength, 12);
         commands.IASetVertexBuffers(0, 1, &view);
         commands.DrawInstanced(SceneSelectionGeometry.EdgeVertexCount, 1, 0, 0);
     }

@@ -100,3 +100,22 @@ This owned extraction uses root 0BSD under the owner's existing instruction.
 It uses the existing Shared residency implementation, imports no game code or
 third-party allocator, and preserves the Vortice/SharpGen MIT notices. World
 eviction policy, source interpretation and GPU-retirement proof stay in adapters.
+
+## Two-frame command recording
+
+`NativeFrameRecorder`, its fence waiter and conditional lifetime helper extract
+owned BMT command recording from `3f38003d`. The inspected committed bytes under
+`Core/Formats/Nif/Rendering/Gpu/D3D12` are:
+
+| Donor file | SHA-256 |
+| --- | --- |
+| `GpuCommandRecorder12.cs` | `e90958bd73c2f73c081e826c5b1d6d8a65ae86bf050f897072f203fd86db87d3` |
+| `GpuConditionalSubmissionLifetime12.cs` | `08ac11b54ae887661457c52daa8e10691c615a43d2b25f69db03fdcd001b4db8` |
+
+| `D3D12FenceWaiter.cs` | `3e8c8fee629487cd1a856211bb397a39e69afb921b50d25a5f04575187bec669` |
+
+This extraction uses root 0BSD under the owner's existing instruction. It retains
+two allocator/fence slots, exact submission classification and completion-based
+resource retirement. Swap chains, frame clocks, world policy and game shaders
+remain in their adapters. No third-party implementation is copied; the existing
+Vortice/SharpGen dependency notices and versions remain unchanged.

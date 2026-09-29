@@ -65,6 +65,13 @@ public readonly ref struct Direct3D12FrameContext
         }
     }
 
+    /// <summary>Gets the reusable upload/descriptor slot whose previous submission completed before this callback.</summary>
+    /// <remarks>Caller-owned mutable resources indexed by this slot may be written here and retained through submission.</remarks>
+    public int FrameSlotIndex { get { VerifyActive(); return _device!.FrameSlotIndex; } }
+
+    /// <summary>Gets the bounded number of slots required by per-frame application resources.</summary>
+    public int FrameSlotCount { get { VerifyActive(); return Direct3D12Device.FrameSlotCount; } }
+
     /// <summary>Gets the borrowed open recorder; the shared owner closes and submits it after the callback.</summary>
     /// <exception cref="InvalidOperationException">This context has no matching active callback on the current thread.</exception>
     public ID3D12GraphicsCommandList CommandList

@@ -1,7 +1,8 @@
 using System.Diagnostics;
-using System.Runtime.InteropServices;
+using System.Runtime.ExceptionServices;
 using System.Text.Json.Nodes;
 using Slfx77.Multitool.Core.Lifetime;
+using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 using Slfx77.Multitool.WinUI.Rendering;
 using Vortice.Direct3D;
 using Vortice.Direct3D12;
@@ -9,36 +10,30 @@ using Vortice.DXGI;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12;
 
-/// <summary>Owns one hardware D3D12 device, serialized direct recorder and completion fence.</summary>
+/// <summary>Owns one hardware D3D12 device, two-slot direct recorder and completion fence.</summary>
 internal sealed class Direct3D12Device : IDisposable
 {
-    private readonly AutoResetEvent _fenceEvent = new(false);
     private readonly RetiredResourceDisposal _resources = new();
-    private readonly SubmissionResourceRetirement _submissionResources = new(65_536);
     private readonly int _threadId = Environment.CurrentManagedThreadId;
     private readonly Direct3D12Trace _trace;
-    private ID3D12CommandAllocator? _allocator;
     private long _callbackGeneration;
-    private ID3D12GraphicsCommandList? _commands;
     private bool _externalCallback;
     private ID3D12Fence? _fence;
+    private NativeFrameRecorder? _recorder;
     private bool _initializationAttempted;
     private bool _initialized;
-    private ulong _nextFence = 1;
     private bool _notifyingSubmission;
     private IDirect3D12RenderTarget? _recordingSurface;
     private bool _releasingResources;
     private bool _retirementProven;
     private bool _stopping;
-    private bool _submitted;
 
     /// <summary>Publishes the device owner before its fallible native initialization.</summary>
     /// <param name="trace">Borrowed optional diagnostic sink retained through device cleanup.</param>
     internal Direct3D12Device(Direct3D12Trace trace)
     {
         _trace = trace;
-        _resources.Add(() => ReleaseRetiredResources(true, true), "submission-owned resources");
-        _resources.Add(_fenceEvent, "completion event", 1);
+        _resources.Add(ReleaseRecorder, "native frame recorder");
     }
 
     /// <summary>Gets the initialized native factory retained through all surfaces.</summary>
@@ -51,7 +46,7 @@ internal sealed class Direct3D12Device : IDisposable
     internal ID3D12CommandQueue Queue { get; private set; } = null!;
 
     /// <summary>Gets whether all native prerequisites were initialized successfully.</summary>
-    internal bool IsInitialized => _initialized && !_stopping;
+    internal bool IsInitialized => _initialized && !_stopping && _recorder?.IsSubmissionPoisoned != true;
 
     /// <summary>Gets an identity tied to the actual native device object.</summary>
     internal long Identity => Device?.NativePointer.ToInt64() ?? 0;
@@ -60,16 +55,22 @@ internal sealed class Direct3D12Device : IDisposable
     internal string Adapter { get; private set; } = string.Empty;
 
     /// <summary>Gets the last fence target accepted by the actual shared direct queue.</summary>
-    internal ulong LastSignaledFence { get; private set; }
+    internal ulong LastSignaledFence => _recorder?.LastSignaledFenceValue ?? 0;
 
     /// <summary>Gets the last actual fence completion value which proved the submitted work drained.</summary>
-    internal ulong LastCompletedFence { get; private set; }
+    internal ulong LastCompletedFence => _recorder?.LastCompletedFenceValue ?? 0;
 
     /// <summary>Gets the current native fence value, including the device-terminal sentinel.</summary>
     internal ulong CompletedFenceValue => _fence?.CompletedValue ?? 0;
 
     /// <summary>Gets the conservative number of transferred resource registrations awaiting release.</summary>
-    internal int PendingSubmissionResources => _submissionResources.PendingResourceCount;
+    internal int PendingSubmissionResources => _recorder?.PendingResourceCount ?? 0;
+
+    /// <summary>Gets the allocator/upload slot retired before the current recording began.</summary>
+    internal int FrameSlotIndex => _recorder?.FrameIndex ?? 0;
+
+    /// <summary>Gets the fixed bounded number of native recordings allowed in flight.</summary>
+    internal const int FrameSlotCount = NativeFrameRecorder.FramesInFlight;
 
     /// <summary>Retains all native objects if GPU retirement is uncertain, then releases recorder prerequisites by stage.</summary>
     public void Dispose()
@@ -183,11 +184,8 @@ internal sealed class Direct3D12Device : IDisposable
         _resources.Add(Queue, "direct queue", 1);
         _fence = Device.CreateFence<ID3D12Fence>();
         _resources.Add(_fence, "direct fence", 1);
-        _allocator = Device.CreateCommandAllocator<ID3D12CommandAllocator>(CommandListType.Direct);
-        _resources.Add(_allocator, "command allocator");
-        _commands = Device.CreateCommandList<ID3D12GraphicsCommandList>(0, CommandListType.Direct, _allocator);
-        _resources.Add(_commands, "command list");
-        _commands.Close();
+        _recorder = new NativeFrameRecorder(Device, Queue, _fence);
+        _recorder.Initialize();
         _initialized = true;
         _trace.Write("device-created",
             new JsonObject { ["device"] = Identity, ["adapter"] = Adapter, ["software"] = false });
@@ -201,11 +199,31 @@ internal sealed class Direct3D12Device : IDisposable
     /// <exception cref="InvalidOperationException">The device is uninitialized, retiring, or recording a frame.</exception>
     internal void PrepareResourceUpdates()
     {
+        VerifyResourceUpdateAccess();
+        WaitForCompletion(false);
+    }
+
+    /// <summary>Admits CPU writes after the exact last recorded use, without draining unrelated later work.</summary>
+    /// <param name="lastUseFence">Last successful submission using the storage; zero for unused storage, MaxValue for uncertain use.</param>
+    /// <remarks>The caller owns the complete use history. Unknown history requires the parameterless full-drain overload.</remarks>
+    internal void PrepareResourceUpdates(ulong lastUseFence)
+    {
+        VerifyResourceUpdateAccess();
+        if (lastUseFence == ulong.MaxValue) WaitForCompletion(false);
+        else
+        {
+            _recorder!.WaitForFence(lastUseFence);
+            ReleaseRetiredResources(false, false);
+        }
+    }
+
+    /// <summary>Admits new independent allocations or same-queue reuse without authorizing CPU writes to in-flight storage.</summary>
+    internal void VerifyResourceUpdateAccess()
+    {
         VerifyAccess();
         if (!IsInitialized || _recordingSurface is not null || _releasingResources || _notifyingSubmission)
             throw new InvalidOperationException("Scene resources can change only between native frames.");
         Device.DeviceRemovedReason.CheckError();
-        WaitForCompletion(false);
     }
 
     /// <summary>Admits only this device's exact current shared recorder without callbacks or a new submission.</summary>
@@ -217,7 +235,7 @@ internal sealed class Direct3D12Device : IDisposable
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(commands);
         if (!IsInitialized || _recordingSurface is null || _releasingResources || _notifyingSubmission ||
-            !ReferenceEquals(commands, _commands))
+            !ReferenceEquals(commands, _recorder?.CommandList))
             throw new InvalidOperationException("Scene commands require this device's exact current frame recorder.");
     }
 
@@ -240,7 +258,7 @@ internal sealed class Direct3D12Device : IDisposable
         VerifyAccess();
         if (!IsInitialized || _recordingSurface is null || _releasingResources || _notifyingSubmission)
             throw new InvalidOperationException("Deferred resource ownership requires the current native recording.");
-        _submissionResources.Retain(resource, label, stage);
+        _recorder!.RetireAfterCurrentFrame(resource, label, stage);
     }
 
     /// <summary>Enlists one provisional publication owner in the exact current recording.</summary>
@@ -259,10 +277,10 @@ internal sealed class Direct3D12Device : IDisposable
         VerifyAccess();
         if (!IsInitialized || _recordingSurface is null || _releasingResources || _notifyingSubmission)
             throw new InvalidOperationException("Submission participants require the current native recording.");
-        _submissionResources.Enlist(participant);
+        _recorder!.EnlistCurrentFrame(participant);
     }
 
-    /// <summary>Drains the previous submission and begins one direct command list for the exact render target.</summary>
+    /// <summary>Waits only for the reused allocation slot and begins a recording for the exact render target.</summary>
     /// <param name="surface">Borrowed live target created by this device and retained through queue retirement.</param>
     /// <param name="reportCompletion">Whether a preceding completion may invoke the diagnostic sink.</param>
     /// <returns>
@@ -278,14 +296,15 @@ internal sealed class Direct3D12Device : IDisposable
         if (!ReferenceEquals(surface.Device, this))
             throw new ArgumentException("The surface belongs to a different graphics device.", nameof(surface));
         Device.DeviceRemovedReason.CheckError();
-        WaitForCompletion(reportCompletion);
+        _recorder!.WaitForFrameSlot();
+        ReleaseRetiredResources(false, false);
+        if (reportCompletion) ReportCompletion();
         var (buffer, _) = surface.CurrentTarget();
-        _allocator!.Reset();
-        _commands!.Reset(_allocator);
-        _submissionResources.BeginRecording();
+        _recorder.BeginFrame();
         _recordingSurface = surface;
-        _commands.ResourceBarrierTransition(buffer, surface.RestingState, ResourceStates.RenderTarget);
-        return _commands;
+        var commands = _recorder.CommandList;
+        commands.ResourceBarrierTransition(buffer, surface.RestingState, ResourceStates.RenderTarget);
+        return commands;
     }
 
     /// <summary>Restores the exact target's resting state, closes and submits its one recording without presenting a window.</summary>
@@ -303,48 +322,31 @@ internal sealed class Direct3D12Device : IDisposable
         if (!IsInitialized || !ReferenceEquals(_recordingSurface, surface))
             throw new InvalidOperationException("No matching native frame is being recorded.");
         var (buffer, _) = surface.CurrentTarget();
-        _commands!.ResourceBarrierTransition(buffer, ResourceStates.RenderTarget, surface.RestingState);
-        _commands.Close();
-        _submissionResources.MarkSubmissionPossible();
-        _recordingSurface = null;
-        _submitted = true;
-        try
-        {
-            Queue.ExecuteCommandList(_commands);
-        }
-        catch (Exception executeFailure)
-        {
-            try
-            {
-                ReportSubmission(SubmissionOutcome.SubmissionUncertain);
-            }
-            catch (Exception notificationFailure)
-            {
-                throw new AggregateException("Native execution and submission notification failed.", executeFailure,
-                    notificationFailure);
-            }
-
-            throw;
-        }
-
-        // Keep notifications outside the execute catch: callback failure cannot erase a known submission.
-        ReportSubmission(SubmissionOutcome.Submitted);
-    }
-
-    /// <summary>Dispatches a known execute outcome while preventing native ownership reentry.</summary>
-    /// <param name="outcome">Submitted after a normal Execute return, or uncertain after an ambiguous native failure.</param>
-    /// <exception cref="AggregateException">Independent publication callbacks failed after all participants were notified.</exception>
-    private void ReportSubmission(SubmissionOutcome outcome)
-    {
+        _recorder!.CommandList.ResourceBarrierTransition(buffer, ResourceStates.RenderTarget, surface.RestingState);
+        NativeFrameSubmissionResult result;
         _notifyingSubmission = true;
-        try
-        {
-            _submissionResources.ReportSubmission(outcome);
-        }
+        try { result = _recorder.EndFrame(); }
         finally
         {
             _notifyingSubmission = false;
+            if (!_recorder.IsFrameOpen) _recordingSurface = null;
         }
+        ThrowRecordingFailures(result.SubmissionFailure, result.NotificationFailure, result.CleanupFailure);
+    }
+
+    /// <summary>Preserves native and independent callback failures without changing the proven execution outcome.</summary>
+    /// <param name="primary">Original native recording/submission failure, if any.</param>
+    /// <param name="notification">Independent publication callback failure.</param>
+    /// <param name="cleanup">Independent retained cleanup failure.</param>
+    private static void ThrowRecordingFailures(Exception? primary, Exception? notification, Exception? cleanup)
+    {
+        if (primary is null && notification is null && cleanup is null) return;
+        var failures = new List<Exception>(3);
+        if (primary is not null) failures.Add(primary);
+        if (notification is not null) failures.Add(notification);
+        if (cleanup is not null) failures.Add(cleanup);
+        if (failures.Count == 1) ExceptionDispatchInfo.Capture(failures[0]).Throw();
+        throw new AggregateException("Native recording or independent lifetime callbacks failed.", failures);
     }
 
     /// <summary>Closes and submits the exact recorded swap-chain surface, then performs its actual native presentation.</summary>
@@ -388,7 +390,7 @@ internal sealed class Direct3D12Device : IDisposable
                 _trace.Write("retirement-proven", new JsonObject
                 {
                     ["device"] = Identity, ["target"] = LastSignaledFence,
-                    ["completed"] = LastCompletedFence, ["submitted"] = _submitted
+                    ["completed"] = LastCompletedFence, ["submitted"] = _recorder?.HasSubmittedWork ?? false
                 });
             return NativeViewportRetirement.Drained;
         }
@@ -423,57 +425,30 @@ internal sealed class Direct3D12Device : IDisposable
     /// </param>
     private void WaitForCompletion(bool reportCompletion = true, bool releaseResources = true)
     {
-        if (!_submitted)
-        {
-            if (releaseResources) ReleaseRetiredResources(false, false);
-            return;
-        }
-
-        var target = _nextFence;
-        _nextFence = checked(_nextFence + 1);
-        Queue.Signal(_fence!, target).CheckError();
-        LastSignaledFence = target;
-        _submissionResources.AssociateUnfenced(target);
-        if (_fence!.CompletedValue < target)
-        {
-            // The blocking wait below is the untraced interval in which a layout-driven resize can die.
-            if (reportCompletion)
-                _trace.WriteVerbose("fence-wait-begin", new JsonObject
-                    { ["device"] = Identity, ["target"] = target, ["completed"] = _fence.CompletedValue });
-            var waitStarted = Stopwatch.GetTimestamp();
-            var handle = _fenceEvent.SafeWaitHandle;
-            var retained = false;
-            try
-            {
-                handle.DangerousAddRef(ref retained);
-                var raw = handle.DangerousGetHandle();
-                _fence.SetEventOnCompletion(target, raw).CheckError();
-                var result = WaitForSingleObject(raw, 5000);
-                if (result != 0)
-                    throw new InvalidOperationException($"Native graphics fence wait failed: 0x{result:X8}.");
-            }
-            finally
-            {
-                if (retained) handle.DangerousRelease();
-                if (reportCompletion)
-                    _trace.WriteVerbose("fence-wait-end", new JsonObject
-                    {
-                        ["device"] = Identity, ["target"] = target,
-                        ["elapsedMs"] = Stopwatch.GetElapsedTime(waitStarted).TotalMilliseconds
-                    });
-            }
-        }
-
-        var completed = _fence.CompletedValue;
-        if (completed == ulong.MaxValue || completed < target)
-            throw new InvalidOperationException("Native graphics fence completion is not proven.");
-        LastCompletedFence = completed;
-        _submitted = false;
+        if (_recorder is not { IsInitialized: true }) return;
+        // Present may queue work after the frame's signal. A frame-only completion value
+        // cannot prove full retirement for resize, readback or shutdown.
+        var started = Stopwatch.GetTimestamp();
+        if (reportCompletion)
+            _trace.WriteVerbose("fence-wait-begin", new JsonObject
+                { ["device"] = Identity, ["target"] = LastSignaledFence, ["completed"] = CompletedFenceValue });
+        _recorder.WaitForGpuIdle();
+        if (reportCompletion)
+            _trace.WriteVerbose("fence-wait-end", new JsonObject
+                { ["device"] = Identity, ["target"] = LastSignaledFence,
+                  ["elapsedMs"] = Stopwatch.GetElapsedTime(started).TotalMilliseconds });
         if (releaseResources) ReleaseRetiredResources(false, false);
-        // Verbose recording reports every completion; the sampled default keeps ordinary traces small.
-        if (reportCompletion && (_trace.Verbose || target <= 3 || target % 30 == 0))
+        if (reportCompletion) ReportCompletion();
+    }
+
+    /// <summary>Reports observed completion without signaling or inferring a completed present.</summary>
+    private void ReportCompletion()
+    {
+        var target = LastCompletedFence;
+        if (_trace.Verbose || target <= 3 || target % 30 == 0)
             _trace.Write("fence-completed", new JsonObject
-                { ["device"] = Identity, ["target"] = target, ["completed"] = completed });
+                { ["device"] = Identity, ["target"] = target, ["completed"] = LastCompletedFence,
+                  ["signaled"] = LastSignaledFence });
     }
 
     /// <summary>Closes an unsubmitted frame after retirement so a sibling host can reuse the recorder.</summary>
@@ -484,28 +459,21 @@ internal sealed class Direct3D12Device : IDisposable
     /// <returns>Any independent participant callback failures; these do not undo the definite abandonment proof.</returns>
     private AggregateException? DiscardRecording()
     {
-        if (_recordingSurface is null) return null;
-        _commands!.Close();
-        _recordingSurface = null;
+        if (_recorder is not { IsFrameOpen: true }) { _recordingSurface = null; return null; }
+        NativeFrameAbortResult result;
         _notifyingSubmission = true;
-        try
-        {
-            _submissionResources.AbandonRecording();
-        }
-        catch (AggregateException failure)
-        {
-            _trace.Write("submission-notification-failed", new JsonObject
-            {
-                ["outcome"] = nameof(SubmissionOutcome.DefinitelyAbandoned), ["failure"] = failure.ToString()
-            });
-            return failure;
-        }
+        try { result = _recorder.AbortFrame(); }
         finally
         {
             _notifyingSubmission = false;
+            if (!_recorder.IsFrameOpen) _recordingSurface = null;
         }
-
-        return null;
+        if (result.RecordingFailure is not null) ExceptionDispatchInfo.Capture(result.RecordingFailure).Throw();
+        if (result.NotificationFailure is null && result.CleanupFailure is null) return null;
+        var failures = new List<Exception>(2);
+        if (result.NotificationFailure is not null) failures.Add(result.NotificationFailure);
+        if (result.CleanupFailure is not null) failures.Add(result.CleanupFailure);
+        return new AggregateException("Abandoned recording lifetime callbacks failed.", failures);
     }
 
     /// <summary>Releases eligible groups while excluding native reentry and retaining every failed cleanup for retry.</summary>
@@ -521,14 +489,14 @@ internal sealed class Direct3D12Device : IDisposable
         _releasingResources = true;
         try
         {
-            if (all) _submissionResources.ReleaseAllAfterRetirement();
-            else _submissionResources.ReleaseCompleted(LastCompletedFence);
+            if (all) _recorder?.ReleaseAllAfterRetirement();
+            else _recorder?.ReleaseCompletedResources();
         }
         catch (Exception failure) when (!propagateFailure)
         {
             _trace.Write("submission-release-pending", new JsonObject
             {
-                ["pending"] = _submissionResources.PendingResourceCount,
+                ["pending"] = PendingSubmissionResources,
                 ["failure"] = failure.ToString()
             });
         }
@@ -545,10 +513,11 @@ internal sealed class Direct3D12Device : IDisposable
             throw new InvalidOperationException("Native graphics must remain on its owning UI thread.");
     }
 
-    /// <summary>Calls the non-pumping Win32 wait used by the donor's native render loop.</summary>
-    /// <param name="handle">Event handle retained by DangerousAddRef for the complete call.</param>
-    /// <param name="milliseconds">Bounded wait duration.</param>
-    /// <returns>The actual Win32 wait result.</returns>
-    [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
+    /// <summary>Releases the caller-retired native recorder before its borrowed queue, fence and device.</summary>
+    private void ReleaseRecorder()
+    {
+        _releasingResources = true;
+        try { _recorder?.DisposeAfterRetirement(); }
+        finally { _releasingResources = false; }
+    }
 }

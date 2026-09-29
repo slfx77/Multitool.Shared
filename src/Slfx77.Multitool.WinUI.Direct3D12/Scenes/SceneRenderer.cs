@@ -292,7 +292,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         SampleCount = SceneMultisampling.SelectSampleCount(device, _preferredSampleCount, _hasTransmission);
         CaptureSample();
         VerifySamples();
-        var selectionBytes = SceneUploadBuffer.GetAllocationSize(device, SceneSelectionOverlay.ByteLength);
+        var selectionBytes = SceneUploadBuffer.GetAllocationSize(device, SceneSelectionOverlay.AllocationByteLength);
         if (selectionBytes > _budget.GeometryBytes)
             throw new InvalidOperationException("The scene geometry budget cannot admit its fixed selection outline.");
         _geometry = new SceneGeometryBuffers(device, _pose);
@@ -379,6 +379,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         {
             var commands = _device.BeginFrame(_inspectionTargets, false);
             recording = true;
+            _geometry!.EnlistRead();
             var (_, target) = _inspectionTargets.CurrentTarget();
             commands.SetGraphicsRootSignature(_pipeline.RootSignature);
             _textures!.Bind(commands);
@@ -563,6 +564,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     {
         var commands = context.CommandList;
         var color = context.ColorResource;
+        _geometry!.EnlistRead();
         _textures!.RecordUploads(commands);
         RestoreSceneBindings(commands, target);
         // Straight source alpha composes into premultiplied target color, including a translucent clear.

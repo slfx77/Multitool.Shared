@@ -90,7 +90,7 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
         ObjectDisposedException.ThrowIf(_stopping, this);
         if (_initializationAttempted) throw new InvalidOperationException("Upload initialization is one-shot.");
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(byteLength);
-        device.PrepareResourceUpdates();
+        device.VerifyResourceUpdateAccess();
         _initializationAttempted = true;
         var allocationBytes = checked((long)GetAllocationSize(device, byteLength));
         _blocks = new NativeBufferBlocks(device.Device, HeapType.Upload, allocationBytes, maximumBlocks: 1);
@@ -102,11 +102,12 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
     /// <typeparam name="T">Unmanaged source element with its exact native byte layout.</typeparam>
     /// <param name="data">Borrowed source bytes; this method never reads mapped upload memory.</param>
     /// <param name="byteOffset">Nonnegative destination byte offset within the admitted allocation.</param>
+    /// <param name="use">Complete exact-range read history, or null to require full queue retirement.</param>
     /// <exception cref="ArgumentOutOfRangeException">The offset or checked byte range is outside the buffer.</exception>
     /// <exception cref="OverflowException">The source byte count exceeds the managed span domain.</exception>
     /// <exception cref="InvalidOperationException">Initialization or GPU retirement is not proven.</exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
-    internal void Write<T>(ReadOnlySpan<T> data, int byteOffset = 0) where T : unmanaged
+    internal void Write<T>(ReadOnlySpan<T> data, int byteOffset = 0, SceneBufferUse? use = null) where T : unmanaged
     {
         VerifyReady();
         ArgumentOutOfRangeException.ThrowIfNegative(byteOffset);
@@ -114,7 +115,8 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
         if (byteOffset > ByteLength || byteCount > ByteLength - byteOffset)
             throw new ArgumentOutOfRangeException(nameof(byteOffset), "The write exceeds the upload buffer.");
         if (byteCount == 0) return;
-        device.PrepareResourceUpdates();
+        if (use is null) device.PrepareResourceUpdates();
+        else use.PrepareWrite(device);
         MemoryMarshal.AsBytes(data).CopyTo(new Span<byte>((byte*)_block!.MappedPointer + byteOffset, byteCount));
     }
 

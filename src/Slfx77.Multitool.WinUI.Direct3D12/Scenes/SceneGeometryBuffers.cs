@@ -19,6 +19,7 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
 {
     private readonly Dictionary<(int Mesh, int Primitive), SceneUploadBuffer> _indices = [];
     private readonly RetiredResourceDisposal _resources = new();
+    private readonly SceneBufferUse[] _bankUses = [new(device), new(device)];
     private bool _initializationAttempted;
     private bool _initialized;
     private int _nextInstance;
@@ -139,9 +140,10 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
         VerifyReady();
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(poseVersion);
         cancellationToken.ThrowIfCancellationRequested();
-        device.PrepareResourceUpdates();
+        var stagingBank = HasPose ? 1 - _publishedBank : 0;
+        _bankUses[stagingBank].PrepareWrite(device);
         cancellationToken.ThrowIfCancellationRequested();
-        _stagingBank = HasPose ? 1 - _publishedBank : 0;
+        _stagingBank = stagingBank;
         _stagingVersion = poseVersion;
         _stagingCancellationToken = cancellationToken;
         _nextInstance = 0;
@@ -236,7 +238,7 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
                             tangents.Values[sourceIndex], world, selectedCoordinates);
             }
 
-            _vertices[_stagingBank][instanceIndex].Write(chunk[..count], checked(offset * SceneGpuVertex.Stride));
+            _vertices[_stagingBank][instanceIndex].Write(chunk[..count], checked(offset * SceneGpuVertex.Stride), _bankUses[_stagingBank]);
             offset += count;
         }
 
@@ -256,6 +258,14 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
         _publishedBank = _stagingBank;
         PoseVersion = _stagingVersion;
         _staging = false;
+    }
+
+    /// <summary>Retains the published bank's exact last-use fence before recording any of its draw or copy commands.</summary>
+    internal void EnlistRead()
+    {
+        VerifyReady();
+        if (!HasPose) throw new InvalidOperationException("No complete pose bank is available for recording.");
+        _bankUses[_publishedBank].EnlistRead();
     }
 
     /// <summary>Returns the full-float vertex view for an exact placement in the complete published bank.</summary>

@@ -9,40 +9,37 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**BMT world root and terrain pipelines adopted — runtime `d75222f8`,
-corrected test source `d8cc0f4a`, Shared pin `20a96ce`.** Shared owns the world root signature
-and terrain's ten bounded native pipeline states. The existing thirteen root
-parameters, register spaces, samplers, game shaders, MSAA/reversed-Z states and
-lazy color/mirror variants remain unchanged. Terrain streaming and frame policy
-remain application-owned.
+**BMT sky pipeline ownership adopted — source `c716ac2a`, unchanged Shared pin
+`20a96ce`.** Sky geometry and celestial billboards now retain independent Shared
+pipeline families against the existing world root. BMT's portable
+`SkyPipelineFactory12` constructs the actual three geometry and two billboard
+states. Game shaders, weather, draw order, vertex layouts, blending, MSAA and
+clipping stay unchanged; the superseded private creators are removed.
 
-Shared dependent families retain the exact root until their pipelines release.
-Early parent disposal rejects live children and remains retryable; releasing the
-last child does not establish GPU retirement or dispose the parent automatically.
-Terrain cleanup drains CPU builds and releases caches/geometry before pipelines,
-retaining failed release actions for retry on the creating thread.
+All **35 focused cases pass**, without skips, including seven native sky
+captures through the production factory. These check color and alpha blending,
+geometry clipping versus unclipped billboards, and geometry-family recreation
+while the billboard family and root remain usable. Locked portable/Windows Release
+pass with 697/88 warnings. No portable analyzer crash is reported in the successful retry.
 
-All **19 Shared native cases** and **15 focused BMT cases** pass without
-skips. The production terrain factory supplies twelve real captures: all four
-color/mirror widths, wrong-winding rejection, nearer depth occlusion, single-sample
-shadow depth and family recreation against the retained world root. Locked
-portable/Windows Release pass with 744/114 warnings.
-Portable ILLink analysis still runs out of memory. Receipts: `SharedWorldRoot*` and `BmtWorldRoot*`.
-The first run passed 14/15; its new fixture supplied an invalid typeless depth
-view. The corrected fixture uses the production D32/MSAA view and passes a
-test-only rebuild with 611 existing warnings, also addressing sixteen
-new readonly-field diagnostics.
+The first portable build failed in Roslyn's analyzer driver with an out-of-memory
+exception. The successful retry limits its runtime to two logical processors;
+analyzers, isolated compilation, the eight GiB compiler heap cap and four GiB
+admission remain enabled. This is an invocation override, not a build-default
+change. The first Windows build's two new style diagnostics were fixed before
+final checks. Receipts: `BmtSkyPipeline*`; component record:
+BMT `docs/shared-sky-pipeline-adoption.md`.
 
-All five source/test paths and the exact pin are synchronized into canonical BMT;
-its existing index and staged changes remain intact. AWE stays `7b42197` / `7825bd3`.
-There is no new GUI/retail-world or fault-injected COM cleanup claim. Legacy raw-root
-families still require external disposal ordering; unpublished constructor cleanup,
-outer-owner retries and full streaming-cache retirement remain open.
+All eight source/test paths and the factory correction are synchronized into
+canonical Bethesda with staging preserved. No new Shared runtime, dependency or
+pin change; AWE remains `7b42197` / `7825bd3`. Callers still prove GPU retirement.
+No new GUI/retail-world or injected native-release-failure evidence is claimed;
+cleanup failures during unpublished construction and outer-owner retry gaps remain.
 
-**Next:** remaining world pipeline families, dynamic replacement, descriptor,
-submission and residency-cache production adoption, then remaining AWE fidelity
-and lifecycle work. All six milestones and TB1-TB6 remain active. All checks are
-terminal and the component claim is released. No new checkout, backup or publication.
+**Next:** water and dynamic reference families, then descriptor/submission/residency
+production adoption and remaining AWE fidelity/lifecycle work. All six milestones
+and TB1-TB6 remain active. Checks are terminal; the sky claim is released. No new
+checkout, backup or publication.
 
 Previous AWE adoption checkpoint:
 

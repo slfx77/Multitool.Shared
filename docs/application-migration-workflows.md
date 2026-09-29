@@ -14,6 +14,15 @@ continuing AWE renderer adoption. AWE remains the GUI reference and first consum
 the current shared fixed shader is a default backend, not completed BYOS. See
 [rendering donor clarification](native-viewer-migration.md#extraction-and-adoption-sequence).
 
+**BMT sky ownership adopted:** source `c716ac2a`, unchanged Shared pin `20a96ce`.
+Three geometry and two billboard states use independent dependent-root families;
+the actual portable application factory retains all game shaders/render policy.
+All 35 focused cases and seven native captures pass; locked portable/Windows
+Release pass. Canonical component files are synchronized with staging preserved.
+See BMT `docs/shared-sky-pipeline-adoption.md` and receipts `BmtSkyPipeline*` for
+analyzer memory limits and remaining lifetime/GUI evidence. Water, dynamic reference,
+descriptor/submission/residency adoption and all six milestones remain open.
+
 **BMT world-root/terrain ownership adopted:** runtime `d75222f8`, corrected test source
 `d8cc0f4a`, Shared pin `20a96ce`. Production root and ten terrain pipeline slots
 use the shared dependent owner without changing the game ABI or render policy.

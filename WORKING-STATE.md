@@ -9,6 +9,29 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Active: BMT physical geometry admission and shared byte-arena extraction.**
+BMT runtime `47501b68`, exception-contract note `2eda7959`, unchanged Shared pin
+`a8617ef`. Eleven component files are synchronized into the canonical application;
+its index and the existing submodule cleanup are preserved. Actual arena blocks
+now reserve device-reported memory through Shared residency; fragmented world
+pressure requests one exact resident eviction at a time.
+
+All 87 affected cases pass, including native WARP allocation/copy retirement.
+Portable compilation succeeds, but ILLink analyzer out-of-memory warnings remain
+an explicit quality gap after six/eight GiB compiler attempts. Windows Release
+`BmtPhysicalBackingGui01` is running with `/parallel-` and an explicit eight GiB
+compiler allowance; the four GiB build admission default remains unchanged.
+Receipts and canonical-sync records are under `TestOutput/archive-waveform-20260914`.
+
+In parallel, new Shared `Core/Lifetime/ByteArena*` types and focused tests extract
+BMT's growable best-fit allocator for later mesh/terrain adoption. The fixed
+`ResourceRangePool` retains its descriptor contract. No BMT edits during its build.
+The owner confirms another session finished the broad Shared cleanup and left it
+uncommitted; preserve that work. AWE remains `73a8445` / pin `31605bc`.
+All six milestones and TB1-TB6 remain open. No new checkout, backup or publication.
+
+Previous verified component:
+
 **Animated transmission integrated — Shared runtime `7c30743`, verified
 pin `31605bc`; AWE adoption `3de7d42`, tested `da60d70`, records `73a8445`.**
 Static transmission and exact texture occurrences now survive source summaries,

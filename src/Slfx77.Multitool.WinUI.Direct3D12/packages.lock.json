@@ -254,6 +254,12 @@
           "Slfx77.Multitool.Media": "[0.1.0-preview.20260910.1, )"
         }
       },
+      "slfx77.multitool.winui.direct3d12.shaders": {
+        "type": "Project",
+        "dependencies": {
+          "Vortice.D3DCompiler": "[3.8.3, )"
+        }
+      },
       "BCnEncoder.Net": {
         "type": "CentralTransitive",
         "requested": "[2.2.0, )",

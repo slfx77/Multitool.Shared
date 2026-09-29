@@ -35,3 +35,22 @@ Vortice.D3DCompiler 3.8.3 and its Vortice/SharpGen dependencies remain separatel
 licensed under their accompanying MIT notices. Those package implementations
 are dependencies, not relicensed source. Compilation uses Windows D3DCompiler;
 pack handling does not invoke Windows or a graphics device.
+
+## Programmable pipeline ownership
+
+`ShaderPipelineResources` extracts the existing owned Shared scene root/PSO
+ownership mechanics into a caller-defined layout and pipeline API. It reuses
+Core's `RetiredResourceDisposal`; game shader policy and ABI are not imported.
+The declaration surface was checked against these owned BMT donor files at
+`8108af4121f06f3d5e786e37e5ebda46fa3b1c5b`:
+
+| Donor file | SHA-256 of inspected checkout bytes |
+| --- | --- |
+| `GpuRootSignature12.cs` | `4302d1bd05503ace4b70c11ab4b7f782536ab02254e284119f48dd19bdb55c00` |
+| `D3D12/ReferencePipelineFactory12.cs` | `b6c3f8deca48bf84c3252e9b47fcbd91bb21e99944a8cd2618e1b9b596695dd3` |
+
+The new owned implementation is covered by root 0BSD. No recovered game HLSL,
+third-party parser or unresolved BMT implementation is relicensed by this
+extraction. Vortice.Direct3D12 3.8.2 and its transitive Vortice/SharpGen packages
+retain the existing accompanying MIT notices. Pipeline execution requires
+Windows and a supported D3D12 device; portable pack operations remain portable.

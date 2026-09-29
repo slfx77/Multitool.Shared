@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Models;
-using Vortice.Direct3D;
+using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 using Vortice.Direct3D12;
 using Vortice.DXGI;
 
@@ -51,6 +51,7 @@ internal sealed class ScenePipelineResources : IDisposable
     private readonly Direct3D12Device _device;
     private readonly uint _sampleCount;
     private readonly RetiredResourceDisposal _resources = new();
+    private ShaderPipelineResources? _pipelineResources;
     private readonly ID3D12PipelineState?[] _pipelines = new ID3D12PipelineState?[PipelineCount];
     private readonly ID3D12PipelineState?[] _inspectionPipelines = new ID3D12PipelineState?[InspectionPipelineCount];
     private ID3D12RootSignature? _rootSignature;
@@ -73,19 +74,7 @@ internal sealed class ScenePipelineResources : IDisposable
         if (sampleCount is not (1 or 4)) throw new ArgumentOutOfRangeException(nameof(sampleCount));
         _device = device;
         _sampleCount = sampleCount;
-        for (var index = 0; index < PipelineCount; index++)
-        {
-            var slot = index;
-            _resources.Add(() => ReleasePipeline(slot), "native scene pipeline");
-        }
-        for (var index = 0; index < InspectionPipelineCount; index++)
-        {
-            var slot = index;
-            _resources.Add(() => ReleaseInspectionPipeline(slot), "native surface-inspection pipeline");
-        }
-        _resources.Add(ReleaseSelectionPipeline, "native selection pipeline");
-        _resources.Add(ReleaseDownsamplePipeline, "native opaque-color downsample pipeline");
-        _resources.Add(ReleaseRootSignature, "native scene root signature", 1);
+        _resources.Add(ReleasePipelineResources, "native scene pipeline family");
     }
 
     /// <summary>Gets the borrowed root signature only after all pipeline variants initialize.</summary>
@@ -150,7 +139,7 @@ internal sealed class ScenePipelineResources : IDisposable
                         {
                             var index = ScenePipelineVariants.GetIndex((SceneAlphaMode)alpha,
                                 sided != 0, winding != 0, sky != 0, wireframe != 0);
-                            _pipelines[index] = _device.Device.CreateGraphicsPipelineState(
+                            _pipelines[index] = _pipelineResources!.CreateGraphics(index,
                                 CreateDescription((SceneAlphaMode)alpha, sided != 0, winding != 0,
                                     vertexShader, pixelShader, sky != 0, wireframe != 0, _sampleCount));
                         }
@@ -158,10 +147,10 @@ internal sealed class ScenePipelineResources : IDisposable
                 }
             }
         }
-        _selectionPipeline = _device.Device.CreateGraphicsPipelineState(CreateSelectionDescription(
+        _selectionPipeline = _pipelineResources!.CreateGraphics(PipelineCount, CreateSelectionDescription(
             SceneShaderCompiler.Compile(source, "VSSelection", "vs_5_1"),
             SceneShaderCompiler.Compile(source, "PSSelection", "ps_5_1")));
-        _downsamplePipeline = _device.Device.CreateGraphicsPipelineState(CreateDownsampleDescription(
+        _downsamplePipeline = _pipelineResources.CreateGraphics(PipelineCount + 1, CreateDownsampleDescription(
             SceneShaderCompiler.Compile(source, "VSFullscreen", "vs_5_1"),
             SceneShaderCompiler.Compile(source, "PSDownsample", "ps_5_1")));
         _initialized = true;
@@ -223,7 +212,7 @@ internal sealed class ScenePipelineResources : IDisposable
                 vertexShader, pixelShader, sky: false, wireframe: wireframe != 0);
             description.RenderTargetFormats = InspectionTargetFormats;
             var index = (sided * 2 + winding) * 2 + wireframe;
-            _inspectionPipelines[index] = _device.Device.CreateGraphicsPipelineState(description);
+            _inspectionPipelines[index] = _pipelineResources!.CreateGraphics(PipelineCount + 2 + index, description);
         }
         _inspectionInitialized = true;
     }
@@ -246,30 +235,13 @@ internal sealed class ScenePipelineResources : IDisposable
             [constants, textures, samplers, opaque], [clamp]);
     }
 
-    /// <summary>Owns serialization blobs explicitly and publishes the checked native result before blob cleanup.</summary>
-    /// <remarks>The pinned description convenience overload has an error-result path that returns success
-    /// with a null root signature. This uses its public serializer and the raw checked creation overload.</remarks>
+    /// <summary>Supplies the default scene layout to the common programmable pipeline owner.</summary>
     /// <exception cref="InvalidOperationException">Serialization fails or returns no signature; diagnostics are retained in the exception.</exception>
     private void InitializeRootSignature()
     {
-        Blob? signature = null;
-        Blob? errors = null;
-        try
-        {
-            var description = new VersionedRootSignatureDescription(CreateRootDescription());
-            var result = _device.Device.SerializeRootSignature(description, out signature, out errors);
-            if (result.Failure || signature is null)
-            {
-                var details = errors?.AsString() ?? "No root-signature diagnostic blob was returned.";
-                throw new InvalidOperationException($"Native scene root-signature serialization failed ({result}): {details}");
-            }
-            _rootSignature = _device.Device.CreateRootSignature(0, signature);
-        }
-        finally
-        {
-            try { errors?.Dispose(); }
-            finally { signature?.Dispose(); }
-        }
+        _pipelineResources = new ShaderPipelineResources(_device.Device, PipelineCount + InspectionPipelineCount + 2);
+        _pipelineResources.Initialize(new VersionedRootSignatureDescription(CreateRootDescription()));
+        _rootSignature = _pipelineResources.RootSignature;
     }
 
     /// <summary>Creates one explicit PSO description with full-float inputs and matching color/depth sample counts.</summary>
@@ -384,40 +356,16 @@ internal sealed class ScenePipelineResources : IDisposable
         if (!_initialized) throw new InvalidOperationException("The native scene pipeline family is not initialized.");
     }
 
-    /// <summary>Releases one retired PSO, retaining its exact slot if native release throws.</summary>
-    /// <param name="index">Fixed ownership slot registered before initialization.</param>
-    private void ReleasePipeline(int index)
+    /// <summary>Retires the shared pipeline owner before clearing this adapter's borrowed handle references.</summary>
+    /// <exception cref="AggregateException">Native releases failed; the entire owning prerequisite graph remains available for retry.</exception>
+    private void ReleasePipelineResources()
     {
-        _pipelines[index]?.Dispose();
-        _pipelines[index] = null;
-    }
-
-    /// <summary>Releases one retired optional inspection PSO without losing its handle when native release fails.</summary>
-    /// <param name="index">The bounded ownership slot registered before any lazy allocation.</param>
-    private void ReleaseInspectionPipeline(int index)
-    {
-        _inspectionPipelines[index]?.Dispose();
-        _inspectionPipelines[index] = null;
-    }
-
-    /// <summary>Releases the retired selection PSO, retaining its handle when native release fails.</summary>
-    private void ReleaseSelectionPipeline()
-    {
-        _selectionPipeline?.Dispose();
+        _pipelineResources?.Dispose();
+        _pipelineResources = null;
+        Array.Clear(_pipelines);
+        Array.Clear(_inspectionPipelines);
         _selectionPipeline = null;
-    }
-
-    /// <summary>Releases the retired downsample PSO, retaining its exact handle if native release fails.</summary>
-    private void ReleaseDownsamplePipeline()
-    {
-        _downsamplePipeline?.Dispose();
         _downsamplePipeline = null;
-    }
-
-    /// <summary>Releases the root signature only after every dependent pipeline has retired successfully.</summary>
-    private void ReleaseRootSignature()
-    {
-        _rootSignature?.Dispose();
         _rootSignature = null;
     }
 

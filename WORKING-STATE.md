@@ -9,6 +9,17 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Programmable pipeline ownership in progress (September 29).** Foundation is
+editing canonical `WinUI.Direct3D12.Shaders/ShaderPipelineResources.cs`, that
+project's references/locks, `Scenes/ScenePipelineResources.cs`, native tests and
+the shader component document. The default renderer now delegates root/PSO
+ownership to a bounded caller-defined graphics/compute owner. Full root layouts,
+stages, formats and state pass through; BMT's fixed game ABI stays in its adapter.
+Actual custom GPU and default-renderer checks are next. Candidate source is not
+yet validated for consumer adoption. BMT source/pins and peer paths are untouched.
+This advances construction/ownership; pass binding, scheduling, world residency
+and actual BMT renderer adoption remain required.
+
 **SA-K4 implemented and verified — Shared `303ce00`.** Oversized GLB fidelity
 carriers automatically summarize identical morph declarations within exact
 mesh/primitive domains. Inclusive sparse ranges retain every target; known error

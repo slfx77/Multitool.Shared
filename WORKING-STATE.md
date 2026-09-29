@@ -9,46 +9,35 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: fixed and optional BMT reference pipeline adoption - baseline
-`9c07c0fc`, unchanged Shared pin `d455164`.** Move the remaining opaque, shadow,
-reflection, game-specialized, grass, eye and skin native ownership into existing
-Shared dependent-root families. Active files: `ReferencePipelineFactory12`,
-matching support types, affected native/source-contract tests and component
-records. Preserve recipes, atomic optional publication, aliases, timing and
-caller-owned GPU retirement. Compile the actual native factory into the portable
-target for direct checks if its dependency boundary permits it. No new checks
-claimed; other consumer pins remain unchanged.
+**BMT fixed reference pipelines adopted — `bfd5c059`, unchanged Shared pin
+`d455164`.** The actual application factory delegates mandatory opaque/coverage,
+shadow/mirror, optional game specializations, grass, eye and skin pipelines to
+existing Shared dependent-root families and keyed caches. BMT retains shader
+recipes, admission, fallback, aliases and timing. Complete families publish
+atomically; grass replacement and runtime retirement retain failed releases.
+Rollback attempts independent siblings and reports both creation and cleanup
+failures.
 
-Previous completed component:
-**BMT dynamic reference pipelines adopted — runtime `5f7fb657`, test correction
-`197ae5bb`, exact Shared pin `d455164`.** Shared owns caller-keyed native
-pipeline caches through independent dependent-root families. BMT's three shader
-routes retain separate ordinary/depth-writing caches, raw blend keys, shader
-fallback and the existing render recipe. Failed cleanup remains reachable through
-route, factory and renderer disposal; packet transfer clears ownership only after
-success. Fixed-handle aliases retire once.
+All **135 affected cases pass**, without skips, including seven expanded
+native cases for the actual one-/four-sample factories, reversed-Z shadow depth,
+optional game families, lazy skin/eye reuse and grass-family replacement. Managed
+rollback tests cover deduplication, sibling cleanup, retry, commit and forgetting
+released owners. Locked portable/Windows Release pass with
+697/88 warnings. Receipts `BmtFixedPipeline*` identify exact
+source, pin and built payloads. The portable build retains the invocation-only
+two-processor bound, analyzers, isolated compiler, eight GiB cap and four GiB
+admission.
 
-All **124 affected BMT cases and 36 Shared native cases pass**, without skips.
-The BMT native fixture checks actual four-sample raster output for blending,
-maximum alpha, depth writes/tests, winding and decals, plus independent route
-replacement and embedded shader pipeline creation. Locked portable/Windows
-Release pass with 732/114 warnings. Nine new fixture initializer
-warnings are fixed; the corrected test-only build has 611 existing warnings
-and reuses the unchanged application payload. No analyzer crash. Portable builds
-retain the invocation-only two-processor bound, analyzers, isolated compilation,
-eight GiB compiler cap and four GiB admission. Receipts `BmtDynamicPipeline*`
-and `SharedDynamicPipeline*` identify source, pin and actual payloads.
+All ten component source/test files are synchronized into canonical BMT with
+its index unchanged. Native checks are synthetic; no GUI/retail-world or injected
+COM-release-failure claim. GPU retirement remains caller-owned, and unpublished
+constructor/outer-owner retry gaps remain. See BMT
+`docs/shared-fixed-reference-pipeline-adoption.md`.
 
-All seventeen component source/test paths, the correction and exact pin are
-synchronized into canonical BMT with its index unchanged. No GUI/retail-world or
-injected COM-release-failure claim. GPU retirement remains caller-owned;
-unpublished-constructor and outer legacy-owner retry gaps remain. See BMT
-`docs/shared-reference-pipeline-cache-adoption.md`.
-
-**Next:** fixed/optional reference families, then world descriptor/submission/
-residency adoption and remaining AWE work. Checks terminal; dynamic-route claim
-released. AWE remains `7b42197` / `7825bd3`; all six milestones/TB1-TB6 remain
-active. Other pins, peer edits, storage and publication are unchanged.
+**Next:** world descriptor/submission/residency adoption, followed by remaining
+AWE migration gates. Checks terminal; fixed-reference claim released. AWE remains
+`7b42197` / `7825bd3`; all six milestones/TB1-TB6 remain active. Other pins,
+peer edits, storage and publication remain unchanged.
 
 Previous AWE adoption checkpoint:
 

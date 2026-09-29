@@ -149,6 +149,16 @@ pin has changed for this increment.
 
 ## BMT adoption boundary
 
+**BMT fixed reference ownership adopted:** `bfd5c059`, unchanged Shared pin
+`d455164`. Mandatory, optional and lazy native states use existing Shared families
+and keyed caches; game recipes, aliases and shader admission remain BMT-owned.
+Atomic optional publication, grass replacement and retained runtime disposal
+are integrated. All 135 affected cases and locked portable/Windows Release
+pass. Canonical ten-file component synchronized with staging preserved. See BMT
+`docs/shared-fixed-reference-pipeline-adoption.md` and receipts
+`BmtFixedPipeline*`. World descriptor/submission/residency, broader lifecycle and
+remaining GUI/fidelity gates remain open.
+
 **BMT dynamic reference ownership adopted:** runtime `5f7fb657`, corrected tests
 `197ae5bb`, exact Shared pin `d455164`. Three shader routes use the reusable
 Shared cache with separate depth-writing families, raw keys and existing game

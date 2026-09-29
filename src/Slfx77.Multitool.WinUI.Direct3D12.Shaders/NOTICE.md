@@ -84,3 +84,19 @@ use the existing completion-based retirement contract. Inspected donor bytes:
 This new owned implementation uses root 0BSD. It imports no recovered game code
 or third-party allocator. Existing Vortice/SharpGen dependencies retain their
 accompanying MIT terms; no dependency version or broader BMT license changes.
+
+## Committed buffer blocks
+
+`NativeBufferBlocks` and `NativeBufferBlock` extract owned native buffer creation,
+mapping and physical-accounting code from BMT runtime `a4fd3803`. The inspected
+committed bytes under `Core/Formats/Nif/Rendering/Gpu/D3D12` are:
+
+| Donor file | SHA-256 |
+| --- | --- |
+| `GpuGeometryArena12.cs` | `1029dd0ddd13b1c9f7c5d2b415e27a4c95f5aac249d14c506b652a8a73da65d5` |
+| `GpuGeometryBlock12.cs` | `2b1c55135c118764d10b87a7ebbf152826e96f04d3e0c0b63ee24eca669ba7e6` |
+
+This owned extraction uses root 0BSD under the owner's existing instruction.
+It uses the existing Shared residency implementation, imports no game code or
+third-party allocator, and preserves the Vortice/SharpGen MIT notices. World
+eviction policy, source interpretation and GPU-retirement proof stay in adapters.

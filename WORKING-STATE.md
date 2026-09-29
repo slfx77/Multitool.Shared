@@ -9,6 +9,16 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Active: BMT-derived native buffer blocks.**
+Extract committed buffer creation, persistent UPLOAD mapping, DEFAULT backing,
+physical admission and retained release into Shared Direct3D12.Shaders; adopt
+through BMT's geometry arena and remove its duplicate block implementation.
+Current files: new NativeBufferBlocks/NativeBufferBlock/budget exception, focused
+native tests, BMT GpuGeometryArena12 and component records. BMT keeps game layout,
+staging, pending-copy holds and eviction policy. Source begins at Shared
+`39deb7b5`, BMT `7c6748aa` / pin `7cea6714`; checks and pin adoption are pending.
+This continues the BMT rendering prerequisite for AWE. No new checkout or backup.
+
 **Completed increment: shared byte-arena adoption and owner cleanup checkpoint.**
 Shared allocator runtime `b6a0f03b`, test/documentation correction `7cea6714`:
 23/23 focused cases pass. BMT runtime `a4fd3803`, records `7c6748aa`, exact Shared

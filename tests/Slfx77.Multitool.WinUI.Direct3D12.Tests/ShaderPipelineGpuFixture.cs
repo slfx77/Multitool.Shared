@@ -20,12 +20,13 @@ internal sealed class ShaderPipelineGpuFixture : IDisposable
     private bool _submitted;
 
     /// <summary>Creates a device, direct recorder and fence, cleaning up any unsubmitted partial construction.</summary>
-    internal ShaderPipelineGpuFixture()
+    /// <param name="warpOnly">Selects WARP explicitly instead of preferring a hardware adapter.</param>
+    internal ShaderPipelineGpuFixture(bool warpOnly = false)
     {
         try
         {
             Own(_completed);
-            Device = Own(CreateDevice());
+            Device = Own(warpOnly ? CreateWarpDevice() : CreateDevice());
             _queue = Own(
                 Device.CreateCommandQueue<ID3D12CommandQueue>(new CommandQueueDescription(CommandListType.Direct)));
             _fence = Own(Device.CreateFence<ID3D12Fence>());
@@ -111,13 +112,21 @@ internal sealed class ShaderPipelineGpuFixture : IDisposable
             }
         }
 
+        return CreateWarpDevice();
+    }
+
+    /// <summary>Creates a software device for deterministic native ownership and transfer tests.</summary>
+    /// <returns>An independently owned WARP device; native creation failures propagate.</returns>
+    internal static ID3D12Device CreateWarpDevice()
+    {
+        using var factory = DXGI.CreateDXGIFactory2<IDXGIFactory4>(false);
         using var warp = factory.EnumWarpAdapter<IDXGIAdapter>();
         var fallback = D3D12.D3D12CreateDevice(warp, FeatureLevel.Level_11_0, out ID3D12Device? software);
         if (fallback.Failure || software is null)
         {
             software?.Dispose();
             fallback.CheckError();
-            throw new InvalidOperationException("Neither hardware nor WARP returned a D3D12 device.");
+            throw new InvalidOperationException("WARP did not return a D3D12 device.");
         }
 
         return software;

@@ -9,6 +9,36 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Exact-entry resource publication integrated — Shared runtime `d3e162c`.**
+Core now owns bounded reservation, candidate publication, pinned borrowing and
+retryable retirement for native-resource caches. The byte and entry limits include
+pending and retiring owners. An exact accepted candidate can replace the resident;
+stale, abandoned and uncertain candidates cannot. Publication invokes no comparer
+or disposer. Actual release retains its charge on failure and needs independent
+proof covering every prior GPU use. The ordinary thumbnail LRU is unchanged.
+
+**52 portable cases pass**, including 14 new ownership cases, with no skips; locked
+Core Release retains 46 existing warnings. Windows gallery Release passes with
+five existing gallery warnings emitted by the incremental build and no changed-file
+diagnostics. The external sample uses real adapter-aligned constant buffers under
+a two-allocation budget. Its **105 GPU checks/six captures** verify old-value
+availability during replacement, retained retiring charges, pin reuse and an aborted
+replacement leaving the prior red pixels byte-identical. All final cache charges
+and graphics leases are zero; PID43132 exited zero. Review corrected the sample's
+published-entry pointer before testing. Receipts `ResourceResidency*` identify
+source and five actual GPU payload hashes. Every check retained four GiB admission;
+all handles are terminal. [Contract and evidence](docs/resource-cache-publication.md).
+
+This sample does not qualify actual BMT world-streaming adoption. No application
+source/pin, peer path, backup, checkout or publication changed. Claims released.
+**Next:** deliberate consumer adoption of the extracted compiler/pipeline/pass/
+retirement/descriptor/cache foundation; BMT ReferenceMeshCache12 remains the first
+production streaming adapter, retaining its provider/HDR/frame slots. Key-only
+texture completions and physical arena-block accounting need adapter work. All six
+milestones, TB1-TB6 and AWE/full application fidelity/release gates remain open.
+
+Previous descriptor checkpoint:
+
 **Owned descriptor residency integrated — Shared `6959576`, runtime `1a82883`.**
 Core's bounded contiguous range leases and the native shader descriptor owner
 replace raw heap construction and handle arithmetic in the actual scene texture,

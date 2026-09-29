@@ -73,8 +73,28 @@ frame-count retirement is added.
 
 ## Adoption and verification
 
-This increment's verification is pending. The native sample is not a production
-streaming world cache. BMT application source and its submodule pin remain unchanged.
+Runtime `d3e162c` passes locked Core Release and **52 focused portable cases**, including
+14 new ownership cases, without skips. Core retains 46 existing warnings. Windows
+gallery Release passes with five existing gallery warnings emitted by this incremental
+build and no changed-file diagnostics. No dependency versions or locks changed.
+
+The actual GPU recording suite passes **105 checks/six captures**. It checks the old
+resource during replacement, both aligned allocation charges before completion,
+readback-triggered release of displaced memory, pinned reuse without reallocation,
+and an aborted replacement retaining the old resource and byte-identical red pixels.
+Explicit final retirement/disposal returns cache charges and graphics leases to zero.
+The sample's current-entry pointer advances after publication, not after enlistment;
+review corrected that distinction before the first build.
+
+Receipts `ResourceResidencyCoreBuild01`, `ResourceResidencyCoreTests01`,
+`ResourceResidencyGalleryBuild01` and `ResourceResidencyRecordingGpu01` under
+`TestOutput/archive-waveform-20260914` retain the exact source; the GPU receipt also
+retains five payload hashes. PID43132 exited zero. All checks used the unchanged
+four GiB admission default. The existing scene rendering suites were not repeated:
+this increment changes only the new portable cache and its external sample consumer.
+
+The native sample is not a production streaming world cache. BMT application source
+and its submodule pin remain unchanged.
 The first production adapter boundary is `ReferenceMeshCache12`'s
 `TryStagePendingPublication`, commit/rollback sweeps, pending-node eviction and
 `PendingMeshPublication`. Its asynchronous decoding, collision recovery, retry

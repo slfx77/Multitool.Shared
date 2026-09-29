@@ -30,6 +30,16 @@ filtered-texture fixture sheds 131,072 aligned upload bytes and renders an ident
 later frame. Portable ownership tests and native recording/multisample/transmission
 checks pass; this does not complete world residency or consumer adoption.
 
+Shared `6959576` adds [owned descriptor ranges](descriptor-residency.md), adopted
+by the actual scene texture/material/sampler tables. Shared `d3e162c` adds
+[exact-entry cache publication and retirement](resource-cache-publication.md), with
+preallocation admission, retained retiring charges, pins and retryable release.
+The external native sample exercises real resource replacement and passes 105
+checks/six captures; 52 focused portable cases pass. This is a reusable ownership
+implementation, not a claim of production world-streaming adoption. BMT's
+ReferenceMeshCache12 adapter, texture completion identities, physical arena-block
+budgets and actual game-world workloads remain open. Consumer pins are unchanged.
+
 The shared shell, settings, source controls, image controls, thumbnail gallery and
 ordinary audio/video presentation use native WinUI. `NativeMediaPreview` composes
 `MediaPlayerElement` and stock transport controls. AWE Models, Levels and Files

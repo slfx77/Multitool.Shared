@@ -9,37 +9,36 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**BMT mesh cleanup verified — runtime `89a14105`, records `000f5f61`, unchanged Shared pin
-`d455164`.** The world and standalone materializer now retain one acquisition
-ledger before native allocation. Every acquired texture reference, including
-aliased references and Oblivion hair layers, follows that ledger through failure,
-publication and actual retirement. Cached meshes distinguish queued disposal from
-physical release. Texture eviction retains one texture/descriptor bundle; failed
-cleanup blocks slot reuse. The reference cache retains failed transfers and stages
-shutdown; deletion-queue diagnostics unregister only after cleanup succeeds.
+**BMT production mesh residency verified — runtime `618ece87`, corrected tests
+`77d3473b`, exact Shared pin `a8617ef`.** The real world cache delegates admission,
+publication and completed-release accounting to Shared. Batch, skinner and recording
+pins retain exact identities; uncertain submission never publishes. Native upload
+rollback owns partial ranges, staging and copy holds before fallible work. GPU-retired
+entries transfer to cache cleanup without blocking the frame that returns stale pins.
 
-Active source: `CachedNifMesh12`, `ReferenceMeshCache12`, `GpuMeshResources12`,
-`GpuMeshMaterializationRollback12`, `GpuTextureCache12`, `GpuTextureRetirement12`
-and `GpuDeletionQueue12`, plus their focused tests. All 16 changed source/test
-paths are synchronized into canonical BMT; its index remains byte-identical.
-Locked portable and Windows Release pass at `89a14105` with 697/88 existing
-warnings and no changed-file diagnostics. **All 73 focused cases pass**, no skips,
-including four actual WARP cases for geometry reuse and texture-slot ownership.
-Receipts `BmtMeshCleanupPortable02`, `Gui01` and `Tests02` retain the exact source,
-pin and built payload hashes. Historical Portable01/Tests01 preserve the initial
-warning and indentation-dependent source-assertion failure; both are repaired.
-All check handles are terminal and the cleanup claim is released. See BMT
-`docs/shared-mesh-resource-retirement.md`. No GUI launch or full world-fidelity
-acceptance is claimed.
+Active source: ReferenceMeshCache12, CachedNifMesh12, ReferenceRenderer12,
+ReferenceBatchSet/BatchMeshSnapshot, CpuMeshSkinner12/Entry, GpuCommandRecorder12,
+GpuMeshResources12/CandidateRetirement/ResidencyPins, GpuGeometryArena12,
+GpuGeometryUploadRetirement12 and GpuGeometryStagingRing12, plus focused tests.
+All 28 changed source/test paths and the exact pin are mirrored into canonical BMT;
+its index and prior staged changes are unchanged.
 
-**Next implementation:** adopt the verified Shared prepared-entry APIs (`2002748`,
-tested at `3b78a36`, 36 passing cases) and connect BMT's real mesh cache to exact
-residency entries, batch/skinner/recording pins and submission outcomes. Queued
-mesh disposal still does not prove physical release. Arena physical block charges
-remain distinct from mesh attribution. Then resume remaining AWE gates. AWE
-remains `7b42197` / `7825bd3`; all six milestones/TB1-TB6 and full platform,
-publish, GUI/retail-world and quality acceptance remain open. No new backup,
-checkout or public publication; other consumer pins and peer work are preserved.
+**Validation:** all **191 affected cases pass**, no skips, including native WARP
+geometry/upload/recorder checks and the new pin/retirement regressions. Locked
+portable Release passes at `618ece87`; test-only compiles at `77d3473b` clear the
+new path-prefix warning while retaining the identical application DLL. Windows
+Release also passes with 88 existing warnings and no changed-file diagnostics.
+All checks are terminal; the component claim is released. Shared `a8617ef` passes
+Core Release and 25 focused cases, no skips. Receipts `BmtMeshResidencyPortable02`/`04`, `Tests03` and `Gui02`
+record exact sources and payloads. Earlier receipts retain the repaired source
+assertions and analyzer warning.
+
+**Next:** remaining AWE implementation gates, preserving the BMT rendering donor
+prerequisite. BMT `docs/shared-mesh-residency-adoption.md` records this component.
+AWE stays `7b42197` / `7825bd3`. Physical arena-block admission, retail-world
+performance and GUI/fidelity, platform/publish and quality acceptance remain open
+alongside all six milestones/TB1-TB6. No new checkout, backup generation or public
+publication; peer files and other consumer pins remain preserved.
 
 Previous completed component:
 

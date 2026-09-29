@@ -14,6 +14,18 @@ continuing AWE renderer adoption. AWE remains the GUI reference and first consum
 the current shared fixed shader is a default backend, not completed BYOS. See
 [rendering donor clarification](native-viewer-migration.md#extraction-and-adoption-sequence).
 
+**BMT mesh residency verified:** runtime `618ece87`, corrected tests
+`77d3473b`, exact Shared pin `a8617ef`. Shared now owns the real mesh reservation,
+publication, exact draw pins and completed-release accounting. Upload rollback
+captures partial native acquisitions; retirement callbacks hand off cleanup so
+retained batch pins cannot stop frame advancement. Locked portable Release and
+191 affected cases pass without skips; Windows Release also passes, with no
+changed-file diagnostics. BMT `docs/shared-mesh-residency-adoption.md` records
+the exact builds, payloads and remaining limits.
+All 28 source/test paths are synchronized into canonical BMT with staging intact.
+See `docs/resource-cache-publication.md` and the `BmtMeshResidency*` receipts.
+Physical arena-block admission, retail-world and GUI/fidelity checks remain open.
+
 **BMT mesh cleanup verified:** runtime `89a14105`, records `000f5f61`, unchanged
 Shared pin `d455164`. World and standalone materialization retain geometry and
 every acquired texture reference through Shared cleanup before publication.

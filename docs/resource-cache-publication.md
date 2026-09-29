@@ -71,10 +71,33 @@ The prepared-pin and synchronous-ready additions pass locked Core Release and
 36 focused cases (13 new), without skips, at tested source `3b78a36` / runtime
 `2002748`. Build retains 46 existing warnings and no changed-file diagnostics.
 Receipts `PreparedResidencyCoreBuild01` and `PreparedResidencyCoreTests01` identify
-the source and actual Core/test payloads. No application pin changed. BMT's
-production adapter still needs retryable mesh/materialization ownership, completed
-physical retirement, draw pins and exact uncertain-outcome handling; its current
-mesh Dispose only queues native frees and cannot satisfy the accounting contract.
+the source and actual Core/test payloads. No application pin changed at that
+checkpoint. Production BMT adoption follows below.
+
+## Exact pin retention and production adoption
+
+Canonical Shared `a8617ef` adds `ResourceResidencyPin.Retain()`. It extends an
+existing exact resource borrow after replacement, key removal or cache closure,
+without querying the current key. Each borrow returns independently; an entry's
+pinned byte charge remains counted once. Disposed pins, foreign-thread access,
+ownership callback reentry and exhausted counts are rejected before mutation.
+Locked Core Release and 25 affected cases pass without skips, including eleven
+new retention cases (`ResidencyPinRetainCoreBuild02` / `Tests01`). The initial
+Build01 test callback compile failure is retained as historical evidence.
+
+BMT implementation `618ece87` pins these APIs and now delegates real world-mesh
+admission, publication and completed release to Shared. The renderer retains
+batch, animation and recording pins; initial upload ownership is captured before
+fallible native work. Completed recorder/eviction callbacks transfer retiring
+entries into cache-owned cleanup instead of blocking a frame on outstanding CPU
+pins. Cache maintenance contains release failures until those pins return; cache
+shutdown releases this cleanup before the residency cache and arena. Late callbacks
+for already-released entries are harmless. Locked portable Release and 191 affected
+cases pass without skips at runtime `618ece87` / corrected tests `77d3473b`.
+The test-only warning repair retains the same runtime DLL. Windows Release also
+passes with 88 existing warnings and no changed-file diagnostics. Receipts
+`BmtMeshResidency*` identify the exact sources and payloads. Arena-block physical
+budgets and retail-world performance/fidelity remain separate work.
 
 ## Native integration
 
@@ -114,12 +137,10 @@ retains five payload hashes. PID43132 exited zero. All checks used the unchanged
 four GiB admission default. The existing scene rendering suites were not repeated:
 this increment changes only the new portable cache and its external sample consumer.
 
-The native sample is not a production streaming world cache. BMT application source
-and its submodule pin remain unchanged.
-The first production adapter boundary is `ReferenceMeshCache12`'s
-`TryStagePendingPublication`, commit/rollback sweeps, pending-node eviction and
-`PendingMeshPublication`. Its asynchronous decoding, collision recovery, retry
-debt, visible-set policy, material interpretation, LRU and frame slots remain
+The native sample is separate from the production BMT adapter described above.
+`ReferenceMeshCache12` now delegates reservation, exact publication and completed
+release to Shared. Asynchronous decoding, collision recovery, retry debt,
+visible-set policy, material interpretation, LRU and frame slots remain
 application-owned.
 
 Do not copy two donor shortcuts into a reusable budget: `GpuTextureCache12`
@@ -128,5 +149,5 @@ its resident byte counter before deferred native disposal. Neither establishes a
 safe physical-memory admission rule. The existing BMT recorder's retirement must
 be retained until the adapter supplies equivalent proof covering all prior uses.
 
-Full world streaming, actual BMT adoption, source-replacement corpus checks and
-game-world performance/fidelity remain requirements of the existing program.
+Full world streaming, source-replacement corpus checks and game-world
+performance/fidelity remain requirements of the existing program.

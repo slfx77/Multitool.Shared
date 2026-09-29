@@ -54,6 +54,20 @@ copied. JSON is allocated only after a successful bounded reservation.
 Focused tests cover actual serialized 19-primitive/70-target output, full result
 rows, exact sparse ranges, maximum bounds, semantic grouping boundaries,
 unchanged small carriers, invalid identities, partial compression that remains
-oversized, and atomic cancellation/refusal. Build/test results are pending.
-Bethesda owns its application pin and retail `.3DC` cover-row acceptance; this
-document does not claim that consumer gate has passed.
+oversized, and atomic cancellation/refusal.
+
+Verified Shared **`303ce00`**, runtime `7ddbe53` plus diagnostic fix `f6e3fc2`:
+locked portable Release succeeds; **80 focused cases pass with no skips**,
+including seven new cases. The final build retains 108 existing warnings, with
+none in changed files. The initial build's one CA1859 diagnostic was fixed by
+using the owned list directly. The first test invocation rejected an unsupported
+interior wildcard before running tests; the corrected explicit filter passes.
+Receipts are `FidelitySummaryMediaBuild01/02` and
+`FidelitySummaryMediaTests01/02` under `TestOutput/archive-waveform-20260914`.
+All checks used the unchanged four GiB admission default and are terminal.
+
+Bethesda owns its application pin and retail `.3DC` cover-row acceptance. It can
+adopt `303ce00`, update its summarized-carrier reader if it inspects embedded rows,
+and replace the former budget-refusal expectation with successful export and
+complete external fidelity assertions. This does not claim its corpus gate,
+rendered-game parity, Linux execution or full migration/release acceptance.

@@ -9,6 +9,26 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**SA-K4 implemented and verified — Shared `303ce00`.** Oversized GLB fidelity
+carriers automatically summarize identical morph declarations within exact
+mesh/primitive domains. Inclusive sparse ranges retain every target; known error
+observations use their maximum and remain separate from unknown observations.
+Outcomes, descriptions and accepted bounds cannot merge across differences.
+Every original target is validated first. Full operation/CLI reports and small
+embedded carriers remain unchanged; the four MiB cap and atomic refusal remain.
+Changed files: `Media/Models/ModelGltfCarriers`, new `ModelGltfFidelitySummary`
+and `ModelGltfFidelityGroup`, and one focused test file.
+
+Locked portable Release passes with 108 existing warnings and no changed-file
+diagnostics; **80 focused cases pass, no skips**, including serialized
+19-primitive/70-target output. The initial analyzer warning was fixed; the first
+test filter was rejected before execution and its corrected invocation passes.
+Receipts: `FidelitySummaryMediaBuild01/02`, `FidelitySummaryMediaTests01/02`.
+[Schema and adoption](docs/glb-fidelity-summary.md). BMT owns its application pin
+and retail Redguard cover-row update; no consumer source or pin changed. File
+claims are released and all checks are terminal. AWE migration and the BMT-first
+BYOS extraction below remain the active program; this does not complete them.
+
 **SA-K3 implemented and verified — Shared `77e1f8a`, runtime `73a1fbb`.** GLB
 selection omits and reports vector/scalar morph tracks for directly declared,
 unselected exclusive members. Selected motion, clip indices, original clock

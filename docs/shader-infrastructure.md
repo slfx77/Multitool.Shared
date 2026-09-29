@@ -149,6 +149,16 @@ pin has changed for this increment.
 
 ## BMT adoption boundary
 
+**BMT water ownership adopted:** source `8d47e6d0`, unchanged Shared pin `20a96ce`.
+Eighteen base and six optional modern states use independent dependent-root
+families. Independent descriptions repair inherited FO76/Skyrim blend leakage;
+game shaders and frame policy remain application-owned. All 120 affected cases,
+six native raster captures and three compute readbacks pass; locked portable and
+Windows Release pass. Canonical component synchronized with staging preserved.
+See BMT `docs/shared-water-pipeline-adoption.md` and receipts `BmtWaterPipeline*`.
+Dynamic reference/world descriptor/submission/residency adoption and remaining
+GUI, fidelity, lifecycle and release gates stay open.
+
 **BMT sky ownership adopted:** source `c716ac2a`, unchanged Shared pin `20a96ce`.
 Three geometry and two billboard states use independent dependent-root families;
 the actual portable application factory retains all game shaders/render policy.

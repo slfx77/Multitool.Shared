@@ -9,37 +9,36 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**BMT sky pipeline ownership adopted — source `c716ac2a`, unchanged Shared pin
-`20a96ce`.** Sky geometry and celestial billboards now retain independent Shared
-pipeline families against the existing world root. BMT's portable
-`SkyPipelineFactory12` constructs the actual three geometry and two billboard
-states. Game shaders, weather, draw order, vertex layouts, blending, MSAA and
-clipping stay unchanged; the superseded private creators are removed.
+**BMT water pipeline ownership adopted — source `8d47e6d0`, unchanged Shared
+pin `20a96ce`.** Eighteen base and six modern pipelines use independent Shared
+dependent-root families. The portable application factory retains BMT's game
+shaders, macros, textures, descriptors and frame policy. Optional partial
+initialization and runtime release retain failed cleanup for creating-thread retry.
 
-All **35 focused cases pass**, without skips, including seven native sky
-captures through the production factory. These check color and alpha blending,
-geometry clipping versus unclipped billboards, and geometry-family recreation
-while the billboard family and root remain usable. Locked portable/Windows Release
-pass with 697/88 warnings. No portable analyzer crash is reported in the successful retry.
+**Compatibility repair:** pinned Vortice graphics descriptions are mutable classes.
+FO76 dual-source and Skyrim opaque variants previously aliased the ordinary
+description, leaking blend changes into later variants and modern templates.
+Independent copies now isolate these states; modern creation preserves both input
+templates. This is a rendering correction, not byte-identical pre-extraction output.
 
-The first portable build failed in Roslyn's analyzer driver with an out-of-memory
-exception. The successful retry limits its runtime to two logical processors;
-analyzers, isolated compilation, the eight GiB compiler heap cap and four GiB
-admission remain enabled. This is an invocation override, not a build-default
-change. The first Windows build's two new style diagnostics were fixed before
-final checks. Receipts: `BmtSkyPipeline*`; component record:
-BMT `docs/shared-sky-pipeline-adoption.md`.
+All **120 focused cases pass**, no skips, including six native raster captures
+and three compute readbacks from the real factory. Checks cover ordinary alpha,
+reversed-Z ties/occlusion, no water depth writes, FO76 transmission, Skyrim opaque
+fallback, FNV normal generation, modern coverage and independent family recreation.
+Locked portable/Windows Release pass with 697/88 warnings and no analyzer
+crashes. Portable compilation uses the invocation-only two-processor bound;
+analyzers, isolated compilation, eight GiB compiler cap and four GiB admission stay
+enabled. Receipts: `BmtWaterPipeline*`; BMT `docs/shared-water-pipeline-adoption.md`.
 
-All eight source/test paths and the factory correction are synchronized into
-canonical Bethesda with staging preserved. No new Shared runtime, dependency or
-pin change; AWE remains `7b42197` / `7825bd3`. Callers still prove GPU retirement.
-No new GUI/retail-world or injected native-release-failure evidence is claimed;
-cleanup failures during unpublished construction and outer-owner retry gaps remain.
+All fourteen source/test files are synchronized into canonical Bethesda with its
+index preserved. No Shared runtime, dependency or pin change. GPU retirement
+remains caller-owned. Retail-world/GUI and injected native-release-failure checks
+remain open, as do unpublished-constructor and outer-owner retry gaps.
 
-**Next:** water and dynamic reference families, then descriptor/submission/residency
-production adoption and remaining AWE fidelity/lifecycle work. All six milestones
-and TB1-TB6 remain active. Checks are terminal; the sky claim is released. No new
-checkout, backup or publication.
+**Next:** dynamic reference families, then world descriptor/submission/residency
+adoption and remaining AWE migration work. All six milestones and TB1-TB6 remain
+active. Checks are terminal; water claim released. AWE stays `7b42197` / `7825bd3`.
+No new checkout, backup or publication.
 
 Previous AWE adoption checkpoint:
 

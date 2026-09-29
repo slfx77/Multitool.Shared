@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | Animated transmission verified: Shared `31605bc`, AWE `73a8445` / runtime `3de7d42`, exact pin `31605bc`. Portable/Windows and focused Blender/GPU/AWE output checks pass. Claim released; no build live. Remaining AWE gates precede NMT; all six milestones/TB1-TB6 stay open. |
+| `foundation` | Shared foundation and AWE migration | Foundation claims BMT physical geometry-block admission using existing Shared residency at BMT `de8cbc26` / pin `a8617ef`. Exact arena/block owner, world pressure retry, focused native tests and canonical sync; no game shader or AWE pin change. AWE stays `73a8445` / `31605bc`. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Physical geometry-block admission claimed (September 29):** close the remaining BMT donor residency gap using existing Shared ResourceResidencyCache; reserve the device-reported committed allocation before native block creation and retain charges through mapping failures, pending copies, draw retirement and failed disposal. Foundation owns GpuGeometryArena12, its block owner/budget exception, ReferenceMeshCache12 pressure handling, focused tests and component records in existing BMT checkout `de8cbc26`; mirror reconciled changes into canonical BMT while preserving staging. Preserve logical per-mesh admission, allocation policy, game shaders and actual fence ownership. This is the accepted BMT-first rendering prerequisite for AWE, whose verified checkpoint remains `73a8445` / `31605bc`. No Shared runtime/pin change planned, no build live, backup, new checkout or publication. All six milestones and TB1-TB6 remain active.
 
 - **Animated transmission integrated (September 29):** Shared runtime `7c30743`, verified pin `31605bc`; AWE runtime `3de7d42`, tested `da60d70`, records `73a8445`. Exact source transmission and texture occurrences flow through composition, independent GLB/Blender output and native UV animation. Blender source-transmission packages use version 11; transmission-factor animation remains unsupported. Focused portable checks pass; actual Blender readback has zero UV error, mounted native GPU passes 166 checks/34 captures, and AWE native capture passes five commands/seven pixel checks. Locked AWE portable/Windows Release pass with 14 existing/zero warnings. See docs/animated-transmission-materials.md and AWE docs/native-animated-transmission.md for exact receipts and limits. Claim released; no checks live. BMT/other pins and peer edits preserved. Remaining AWE/portrait/lifecycle/quality/release work and all six milestones/TB1-TB6 remain active; no backups or publication.
 

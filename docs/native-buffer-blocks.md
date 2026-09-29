@@ -26,6 +26,15 @@ copy counts, draw retirement, pressure policy and structured budget exception.
 Its geometry arena delegates physical backing and removes the duplicate native
 block implementation. Terrain adoption remains subsequent work.
 
+The standard Shared scene renderer also delegates its `SceneUploadBuffer` to
+this owner. Both posed vertex banks, source-index buffers and texture upload
+staging retain their existing scene-wide admission and retirement checks. Each
+upload uses a one-slot owner; native buffer count and size are unchanged. This
+adds per-buffer residency metadata and two allocation-size queries during
+initialization beyond the existing scene preflight. It does not claim a memory
+or initialization-speed improvement; pooling that metadata requires separate
+measurement and must preserve failed-release ownership.
+
 Metadata is O(S + E), where S is the peak created slot count and E the retained
 residency-entry capacity. Slot lookup is O(1); growing through a new slot is
 O(delta S) amortized. Existing residency bookkeeping and native allocation/map/

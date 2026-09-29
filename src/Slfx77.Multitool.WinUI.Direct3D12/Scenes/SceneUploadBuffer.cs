@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
+using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 using Vortice.Direct3D12;
-using Range = Vortice.Direct3D12.Range;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
@@ -13,8 +13,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDisposable
 {
     private bool _initializationAttempted;
-    private void* _mapped;
-    private ID3D12Resource? _resource;
+    private NativeBufferBlocks? _blocks;
+    private NativeBufferBlock? _block;
     private bool _stopping;
 
     /// <summary>Gets the initialized logical byte count, bounded by the managed span and native view domains.</summary>
@@ -32,7 +32,7 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
         get
         {
             VerifyReady();
-            return _resource!;
+            return _block!.Resource;
         }
     }
 
@@ -44,19 +44,19 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
         get
         {
             VerifyReady();
-            return _resource!.GPUVirtualAddress;
+            return _block!.Resource.GPUVirtualAddress;
         }
     }
 
-    /// <summary>Releases an already-retired allocation; a failed COM release keeps its owner for retry.</summary>
-    /// <remarks>Persistent mapping requires no explicit Unmap. No CPU address may be used after release.</remarks>
+    /// <summary>Releases an already-retired allocation through its shared owner, retaining failed cleanup for retry.</summary>
+    /// <remarks>The shared owner unmaps and releases the buffer. No borrowed CPU address may be used after release.</remarks>
     public void Dispose()
     {
         device.VerifyAccess();
         _stopping = true;
-        _resource?.Dispose();
-        _resource = null;
-        _mapped = null;
+        _blocks?.Dispose();
+        _blocks = null;
+        _block = null;
         ByteLength = 0;
     }
 
@@ -78,10 +78,11 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
         return allocation.SizeInBytes;
     }
 
-    /// <summary>Publishes the resource before mapping it, keeping partial construction reachable on failure.</summary>
+    /// <summary>Retains a one-slot native owner before creation and mapping, keeping partial construction reachable on failure.</summary>
     /// <param name="byteLength">Positive logical byte count already admitted by the complete scene budget.</param>
     /// <exception cref="ArgumentOutOfRangeException">The size is not positive.</exception>
     /// <exception cref="InvalidOperationException">Initialization was already attempted or Map returned no writable address.</exception>
+    /// <exception cref="OverflowException">The adapter-reported physical allocation exceeds the shared owner's signed byte domain.</exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
     internal void Initialize(int byteLength)
     {
@@ -91,13 +92,9 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(byteLength);
         device.PrepareResourceUpdates();
         _initializationAttempted = true;
-        _resource = device.Device.CreateCommittedResource<ID3D12Resource>(
-            HeapProperties.UploadHeapProperties, HeapFlags.None,
-            ResourceDescription.Buffer(checked((ulong)byteLength)), ResourceStates.GenericRead);
-        void* mapped = null;
-        _resource.Map(0, new Range(0, 0), &mapped).CheckError();
-        _mapped = mapped;
-        if (_mapped == null) throw new InvalidOperationException("The upload resource has no mapped CPU address.");
+        var allocationBytes = checked((long)GetAllocationSize(device, byteLength));
+        _blocks = new NativeBufferBlocks(device.Device, HeapType.Upload, allocationBytes, maximumBlocks: 1);
+        _block = _blocks.EnsureBlock(0, byteLength);
         ByteLength = byteLength;
     }
 
@@ -118,7 +115,7 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
             throw new ArgumentOutOfRangeException(nameof(byteOffset), "The write exceeds the upload buffer.");
         if (byteCount == 0) return;
         device.PrepareResourceUpdates();
-        MemoryMarshal.AsBytes(data).CopyTo(new Span<byte>((byte*)_mapped + byteOffset, byteCount));
+        MemoryMarshal.AsBytes(data).CopyTo(new Span<byte>((byte*)_block!.MappedPointer + byteOffset, byteCount));
     }
 
     /// <summary>Rejects stale native addresses before inspecting or modifying resource contents.</summary>
@@ -128,7 +125,7 @@ internal sealed unsafe class SceneUploadBuffer(Direct3D12Device device) : IDispo
     {
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
-        if (_resource is null || _mapped == null || ByteLength == 0)
+        if (_block is null || ByteLength == 0 || _block.MappedPointer == IntPtr.Zero)
             throw new InvalidOperationException("The upload buffer is not initialized.");
     }
 }

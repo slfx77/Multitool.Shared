@@ -9,6 +9,35 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Submission publication integrated — Shared `c6309fa`, runtime `9855609`.**
+Core's existing retirement owner now supplies bounded, reference-deduplicated
+submission participants with explicit submitted, definitely abandoned and uncertain
+outcomes. Shared's device dispatches actual Execute facts before Present; later
+callback, presentation or signal failures cannot rewrite a known submission.
+The production texture graph now publishes readiness through that callback,
+replacing manual post-Present acknowledgment. Staging still requires completion
+proof. Callback errors stay visible and independent resources still retire.
+
+**47 portable cases pass**, including 21 new cases; locked Core Release retains
+46 existing warnings. Final Windows Release retains 31 existing warnings, with
+no changed-file findings. Actual GPU suites pass **79 recording checks/four
+captures** and **81 multisample/inspection checks/18 captures**, retaining existing
+pixels, staging retirement and zero final leases. Processes35572/7832 exit zero
+and are absent. All checks use the unchanged four GiB default and are terminal.
+The first Windows build's stale pipeline-probe call and analyzer finding are
+fixed; the first portable filter ran38 cases, with the nine disposal cases then
+run separately. Exact source/payload receipts: `SubmissionOutcome*` under the
+existing evidence root. [Contract and evidence](docs/submission-publication.md).
+
+No application source or pin changed. Peer paths and unrelated WORKING-STATE
+formatting remain preserved; no backups, checkouts or publication. Claims released.
+**Next:** world-cache admission and replacement identity, descriptor-slot lifetime
+and residency, then deliberate BMT adapter adoption with its provider/HDR/frame
+slots retained. This increment supplies actual Shared texture integration, not a
+complete world cache or game-world acceptance. All six milestones/TB1-TB6 remain open.
+
+Previous submission retirement checkpoint:
+
 **Submission resource retirement integrated — Shared `c960c25`, runtime `88f81fa`.**
 Core now owns bounded recording/submission/fence retirement bookkeeping, extracted
 from BMT donor `8108af41`. Shared's existing Direct3D12Device supplies its actual

@@ -50,6 +50,37 @@ the public rendering context preserves it alongside the original render error.
 Independent resource cleanup still runs. Terminal-device cleanup errors remain
 visible in the existing retirement trace.
 
+## Verification
+
+Runtime `9855609`, finalized by `c6309fa`, passes the locked portable Release
+build and **47 focused cases** without skips: 21 new participant cases, 17 existing
+submission-retirement cases and nine existing disposal cases. The latter ran
+separately after correcting their namespace in the class filter; the first run
+executed 38 cases. Core retained 46 existing warnings with no changed-file findings.
+
+Windows Release at `c6309fa` passes with 31 existing warnings and no changed-file
+findings. Its first build caught a remaining `CompleteUploads` call in the older
+pipeline probe and a concrete-return-type analyzer warning; both are corrected.
+The portable-tested Core source did not change in that correction.
+
+- The actual public recording suite passes **79 checks/four captures**. It
+  observes Submitted before any fence or release, rejects native reentry,
+  deduplicates references and reports deliberate notification failures without
+  suppressing other participants. Known Execute remains Submitted when a callback
+  throws. Canceled commands report DefinitelyAbandoned, preserving both the
+  cancellation and callback error while releasing resources without a fence.
+- The production multisample/inspection suite passes **81 checks/18 captures**.
+  Repeated textured frames retain the existing pixel assertions, and staging
+  retires after actual completion with a byte-identical subsequent image.
+
+Both processes (35572 and 7832) exit zero, are absent afterward and release every
+graphics lease. Receipts `SubmissionOutcomeCoreBuild01`, `CoreTests01`,
+`CleanupTests01`, `GalleryBuild01/02`, `RecordingGpu01` and `MultisampleGpu01` under
+`TestOutput/archive-waveform-20260914` identify source and five actual GPU payload
+hashes. The four GiB admission default remains unchanged. Actual device removal,
+injected native Execute/Signal failures, application adoption and private-world
+fidelity were not exercised by this increment; uncertainty is covered portably.
+
 ## Donor boundary
 
 The BMT mesh cache validates the exact pending publication, node and current
@@ -66,6 +97,6 @@ proof; a CPU descriptor overwrite is not rolled back by discarding commands.
 Raw device-removal fence sentinels remain invalid completion evidence.
 
 World-cache admission, descriptor-slot retirement, streaming budgets, BMT provider
-adoption and game-world fidelity remain subsequent work. This document describes
-implementation, not completed consumer or release acceptance. Verification for
-this increment is pending.
+adoption and game-world fidelity remain subsequent work. Shared implementation
+and the verified native paths do not establish complete consumer or release
+acceptance.

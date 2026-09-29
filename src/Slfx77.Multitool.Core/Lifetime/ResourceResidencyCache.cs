@@ -137,14 +137,30 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
     }
 
     /// <summary>Creates a pin before charging its entry once, regardless of that entry's existing pin count.</summary>
-    /// <param name="entry">Attached candidate or resident validated by the active ownership mutation.</param>
+    /// <param name="entry">Attached candidate, resident or already-pinned retired entry validated by the active ownership mutation.</param>
     /// <returns>A creating-thread borrow whose return does not establish resource retirement.</returns>
     private ResourceResidencyPin<TResource> CreatePin(ResourceResidencyEntry<TKey, TResource> entry)
     {
         if (entry.PinCount == int.MaxValue) throw new InvalidOperationException("Resource pin counts are exhausted.");
-        var pin = new ResourceResidencyPin<TResource>(entry.AttachedResource!, VerifyAccess, () => ReturnPin(entry));
+        var pin = new ResourceResidencyPin<TResource>(entry.AttachedResource!, VerifyAccess,
+            () => ReturnPin(entry), () => RetainPin(entry));
         if (entry.PinCount++ == 0) _pinnedBytes += entry.AllocationBytes;
         return pin;
+    }
+
+    /// <summary>Duplicates an existing exact-entry borrow without requiring current visibility or an open cache.</summary>
+    /// <param name="entry">Owner retained by a live source pin on the creating thread.</param>
+    /// <returns>A separate pin on the same resource, with its entry's byte charge still counted once.</returns>
+    private ResourceResidencyPin<TResource> RetainPin(ResourceResidencyEntry<TKey, TResource> entry)
+    {
+        BeginMutation(requireOpen: false);
+        try
+        {
+            if (entry.PinCount <= 0 || entry.AttachedResource is null)
+                throw new InvalidOperationException("The resource has no live pin to retain.");
+            return CreatePin(entry);
+        }
+        finally { _mutating = false; }
     }
 
     /// <summary>Invalidates a key's exact current slot and retires both candidates and residents without freeing bytes.</summary>

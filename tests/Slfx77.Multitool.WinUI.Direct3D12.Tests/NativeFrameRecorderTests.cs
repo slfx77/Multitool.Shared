@@ -46,10 +46,13 @@ public sealed class NativeFrameRecorderTests
     }
 
     /// <summary>Submits two slots without a drain and reuses slot zero while slot one's queue gate remains closed.</summary>
-    [Fact(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
-    public void TwoPendingSubmissionsReuseOnlyTheirOwnCompletedSlot()
+    /// <param name="waitTimeoutMilliseconds">Shared's default deadline or Bethesda's explicit unlimited-wait policy.</param>
+    [Theory(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
+    [InlineData(NativeFenceWaiter.DefaultTimeoutMilliseconds)]
+    [InlineData(uint.MaxValue)]
+    public void TwoPendingSubmissionsReuseOnlyTheirOwnCompletedSlot(uint waitTimeoutMilliseconds)
     {
-        using var fixture = new RecorderFixture();
+        using var fixture = new RecorderFixture(waitTimeoutMilliseconds);
         var recorder = fixture.Recorder;
         var first = fixture.CreateCopy(0x12345678U);
         var second = fixture.CreateCopy(0x87654321U);
@@ -364,14 +367,16 @@ public sealed class NativeFrameRecorderTests
         {
             if (ReleaseCount != 0) return;
             Attempts++;
+#pragma warning disable S3877 // Deliberate release failure verifies that the production owner retains resources for retry.
             if (failures-- > 0) throw new InvalidOperationException("Injected retained-resource release failure.");
+#pragma warning restore S3877
             callback?.Invoke();
             Resource?.Dispose();
             ReleaseCount++;
         }
     }
 
-    /// <summary>Retains the complete test device graph when native completion cannot be proven during bounded teardown.</summary>
+    /// <summary>Retains the complete test device graph when native completion cannot be proven during teardown.</summary>
     private sealed class RecorderFixture : IDisposable
     {
         private static readonly ConcurrentBag<RecorderFixture> Unretired = new();
@@ -380,14 +385,15 @@ public sealed class NativeFrameRecorderTests
         private bool _disposed;
 
         /// <summary>Creates an explicit WARP device and a shared recorder borrowing its direct queue and fence.</summary>
-        internal RecorderFixture()
+        /// <param name="waitTimeoutMilliseconds">Selected native wait policy; test queue gates always have an independent emergency release.</param>
+        internal RecorderFixture(uint waitTimeoutMilliseconds = NativeFenceWaiter.DefaultTimeoutMilliseconds)
         {
             try
             {
                 Device = Own(ShaderPipelineGpuFixture.CreateWarpDevice());
                 Queue = Own(Device.CreateCommandQueue<ID3D12CommandQueue>(new CommandQueueDescription(CommandListType.Direct)));
                 Fence = Own(Device.CreateFence<ID3D12Fence>());
-                Recorder = new NativeFrameRecorder(Device, Queue, Fence);
+                Recorder = new NativeFrameRecorder(Device, Queue, Fence, waitTimeoutMilliseconds);
                 Recorder.Initialize();
             }
             catch
@@ -397,10 +403,10 @@ public sealed class NativeFrameRecorderTests
             }
         }
 
-        internal ID3D12Device Device { get; } = null!;
-        internal ID3D12CommandQueue Queue { get; } = null!;
-        internal ID3D12Fence Fence { get; } = null!;
-        internal NativeFrameRecorder Recorder { get; } = null!;
+        internal ID3D12Device Device { get; }
+        internal ID3D12CommandQueue Queue { get; }
+        internal ID3D12Fence Fence { get; }
+        internal NativeFrameRecorder Recorder { get; }
 
         /// <summary>Retains test dependencies until the recorder has proved all queue uses retired.</summary>
         internal T Own<T>(T value) where T : IDisposable
@@ -486,7 +492,7 @@ public sealed class NativeFrameRecorderTests
         {
             Volatile.Write(ref _delayMilliseconds, 0);
             _release.Set();
-            _fence.Signal(1).CheckError();
+            _fence.Signal(1);
         }
 
         /// <summary>Signals from a separate CPU thread, recording unexpected native errors for the owner to report.</summary>
@@ -497,7 +503,7 @@ public sealed class NativeFrameRecorderTests
                 if (!_release.Wait(TimeSpan.FromSeconds(3))) Interlocked.Exchange(ref _forced, 1);
                 var delay = Volatile.Read(ref _delayMilliseconds);
                 if (delay > 0) Thread.Sleep(delay);
-                _fence.Signal(1).CheckError();
+                _fence.Signal(1);
             }
             catch (Exception error) { _failure = error; }
         }
@@ -506,11 +512,13 @@ public sealed class NativeFrameRecorderTests
         public void Dispose()
         {
             Open();
+#pragma warning disable S3877 // A failed test gate teardown must report failure rather than imply successful GPU retirement.
             if (!_worker.Join(TimeSpan.FromSeconds(5)))
                 throw new InvalidOperationException("The bounded native queue gate worker did not stop.");
             _fence.Dispose();
             _release.Dispose();
             if (_failure is not null) throw new InvalidOperationException("The native queue gate failed.", _failure);
+#pragma warning restore S3877
         }
     }
 }

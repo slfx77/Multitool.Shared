@@ -111,7 +111,6 @@ owned BMT command recording from `3f38003d`. The inspected committed bytes under
 | --- | --- |
 | `GpuCommandRecorder12.cs` | `e90958bd73c2f73c081e826c5b1d6d8a65ae86bf050f897072f203fd86db87d3` |
 | `GpuConditionalSubmissionLifetime12.cs` | `08ac11b54ae887661457c52daa8e10691c615a43d2b25f69db03fdcd001b4db8` |
-
 | `D3D12FenceWaiter.cs` | `3e8c8fee629487cd1a856211bb397a39e69afb921b50d25a5f04575187bec669` |
 
 This extraction uses root 0BSD under the owner's existing instruction. It retains

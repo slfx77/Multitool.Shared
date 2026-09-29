@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-// Adapted from owned BethesdaMultitool D3D12FenceWaiter with bounded waits and verified completion.
+// Adapted from owned BethesdaMultitool D3D12FenceWaiter with caller-selected waits and verified completion.
 
 using System.Runtime.InteropServices;
 using Vortice.Direct3D12;
@@ -9,17 +9,17 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 /// <summary>Waits for an exact native fence value without pumping the owning UI thread's messages.</summary>
 public static class NativeFenceWaiter
 {
-    /// <summary>Maximum duration of one ordinary recorder wait, in milliseconds.</summary>
+    /// <summary>Default duration of one recorder wait, in milliseconds; callers may explicitly override it.</summary>
     public const uint DefaultTimeoutMilliseconds = 5_000;
 
     /// <summary>Waits only when needed and verifies an ordinary completed value after the native event signals.</summary>
     /// <param name="fence">Borrowed fence; device-removal sentinel values never prove completion.</param>
     /// <param name="value">Exact signal to wait for, or zero for a no-op.</param>
     /// <param name="waitEvent">Exclusively used event, retained until any registered fence wait has retired.</param>
-    /// <param name="milliseconds">Finite positive timeout; cancellation or timeout grants no retirement permission.</param>
+    /// <param name="milliseconds">Positive timeout, or uint.MaxValue for an unlimited wait; timeout grants no retirement permission.</param>
     /// <returns>Observed healthy completion value, or zero for the no-op request.</returns>
     /// <exception cref="ArgumentNullException">The fence or event is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The target is the terminal sentinel or timeout is zero or infinite.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The target is the terminal sentinel or timeout is zero.</exception>
     /// <exception cref="TimeoutException">The GPU did not reach the requested fence within the bounded wait.</exception>
     /// <exception cref="InvalidOperationException">The native wait failed or ordinary completion was not observed.</exception>
     public static ulong WaitForFence(ID3D12Fence fence, ulong value, AutoResetEvent waitEvent,
@@ -27,8 +27,8 @@ public static class NativeFenceWaiter
     {
         ArgumentNullException.ThrowIfNull(fence);
         ArgumentNullException.ThrowIfNull(waitEvent);
-        if (value == ulong.MaxValue) throw new ArgumentOutOfRangeException(nameof(value));
-        if (milliseconds is 0 or uint.MaxValue) throw new ArgumentOutOfRangeException(nameof(milliseconds));
+        ArgumentOutOfRangeException.ThrowIfEqual(value, ulong.MaxValue);
+        ArgumentOutOfRangeException.ThrowIfZero(milliseconds);
         if (value == 0) return 0;
         var completed = ReadHealthyCompletion(fence);
         if (completed >= value) return completed;
@@ -70,7 +70,7 @@ public static class NativeFenceWaiter
 
     /// <summary>Blocks without the STA message pumping performed by managed WaitHandle waits.</summary>
     /// <param name="handle">Event handle pinned for the complete native call.</param>
-    /// <param name="milliseconds">Finite bounded wait duration.</param>
+    /// <param name="milliseconds">Positive timeout or uint.MaxValue for the Win32 unlimited-wait policy.</param>
     /// <returns>The native completion, timeout, or failure result.</returns>
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);

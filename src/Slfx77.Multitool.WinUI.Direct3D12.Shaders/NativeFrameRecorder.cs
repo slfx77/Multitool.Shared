@@ -24,6 +24,7 @@ public sealed class NativeFrameRecorder : IDisposable
     private readonly ID3D12Device _device;
     private readonly ID3D12CommandQueue _queue;
     private readonly ID3D12Fence _fence;
+    private readonly uint _waitTimeoutMilliseconds;
     private readonly ID3D12CommandAllocator?[] _allocators = new ID3D12CommandAllocator?[FramesInFlight];
     private readonly ulong[] _slotFences = new ulong[FramesInFlight];
     private readonly SubmissionResourceRetirement _submissions = new(65_536);
@@ -46,15 +47,20 @@ public sealed class NativeFrameRecorder : IDisposable
     /// <param name="device">Borrowed device used to allocate direct command machinery.</param>
     /// <param name="queue">Borrowed direct queue on that exact device, also used by caller-owned presentation.</param>
     /// <param name="fence">Borrowed exclusive recorder fence, with no uncompleted external signals.</param>
+    /// <param name="waitTimeoutMilliseconds">Positive native wait deadline, defaulting to five seconds; uint.MaxValue explicitly preserves an unlimited owner policy.</param>
     /// <exception cref="ArgumentNullException">A borrowed prerequisite is null.</exception>
-    public NativeFrameRecorder(ID3D12Device device, ID3D12CommandQueue queue, ID3D12Fence fence)
+    /// <exception cref="ArgumentOutOfRangeException">The wait deadline is zero.</exception>
+    public NativeFrameRecorder(ID3D12Device device, ID3D12CommandQueue queue, ID3D12Fence fence,
+        uint waitTimeoutMilliseconds = NativeFenceWaiter.DefaultTimeoutMilliseconds)
     {
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(queue);
         ArgumentNullException.ThrowIfNull(fence);
+        ArgumentOutOfRangeException.ThrowIfZero(waitTimeoutMilliseconds);
         _device = device;
         _queue = queue;
         _fence = fence;
+        _waitTimeoutMilliseconds = waitTimeoutMilliseconds;
         _resources.Add(ReleaseSubmissionResourcesAfterRetirement, "frame submission resources");
         _resources.Add(ReleaseCommandList, "frame command list", 1);
         for (var index = 0; index < FramesInFlight; index++)
@@ -235,7 +241,7 @@ public sealed class NativeFrameRecorder : IDisposable
         _hasUnfencedSubmission = true;
         try
         {
-            _queue.ExecuteCommandList(_commands!);
+            _queue.ExecuteCommandList(_commands);
             _queue.Signal(_fence, signal).CheckError();
         }
         catch (Exception failure)
@@ -388,7 +394,7 @@ public sealed class NativeFrameRecorder : IDisposable
     {
         _device.DeviceRemovedReason.CheckError();
         LastCompletedFenceValue = Math.Max(LastCompletedFenceValue,
-            NativeFenceWaiter.WaitForFence(_fence, target, _waitEvent!));
+            NativeFenceWaiter.WaitForFence(_fence, target, _waitEvent!, _waitTimeoutMilliseconds));
         _device.DeviceRemovedReason.CheckError();
     }
 

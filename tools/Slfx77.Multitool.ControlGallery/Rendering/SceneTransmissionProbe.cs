@@ -98,6 +98,10 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
                 foreach (var expected in fixture.Pixels) CheckPixel(fixture.Id, pixels, expected);
             }
             await CheckAnimatedMapsAsync(lease, surface, token);
+            var overlap = new SceneFrameOverlapProbe(lease, _trace, _output);
+            _cleanup.Add(overlap, "stock animated frame overlap probe");
+            await overlap.RunAsync(token);
+            Require(true, "actual stock scene pose and selection banks retain overlapping submissions");
             CheckComparisons();
             await CheckNativeBudgetAsync(primary.Document, lease, surface, token);
             await CheckMultisampleBudgetAsync(primary.Document, lease, surface, token);

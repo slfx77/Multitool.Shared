@@ -21,9 +21,11 @@ or the device reports removal. An uncertain wait retains prerequisites. Failed
 child cleanup blocks later dependency stages and can be retried by the owner.
 Native thread checks occur before changes to resources or ownership counts.
 
-Backend renderers record through `BeginFrame` and submit with `Present` for
-the exact same surface. The recorder is borrowed and must not be submitted
-independently. A frame failure stops the existing shared host and releases its
+Application renderers use the public [Direct3D12RenderContext](native-programmable-recording.md)
+for scoped preparation and recording. The production scene renderer uses that
+same adapter; Shared retains internal `BeginFrame`/`Present` authority for the
+exact surface. The recorder is borrowed and must not be submitted independently.
+A frame failure stops the existing shared host and releases its
 surface after graphics retirement. Its renderer and counted graphics lease remain
 owned until final disposal. Retirement closes an unsubmitted recording without executing
 its transitions, allowing a sibling host to reuse the recorder. A close failure

@@ -51,14 +51,43 @@ its specialized recording path and is protected by the same device-wide guards.
 
 ## Acceptance and boundary
 
-Implementation is in progress; no compilation or runtime acceptance is claimed
-yet. An external sample assembly without `InternalsVisibleTo` exercises a custom
-shader ABI through this public API, while a gallery probe observes actual pixels,
-abort behavior, sibling reuse and retirement. Existing scene GPU probes must pass
-after the production adoption.
+Shared `013e96e` passes the locked Windows Release build with 31 existing warnings
+and no changed-file diagnostics. Runtime is `5525228`; subsequent commits correct
+the external sample's Windows resource tooling and commit its exact project lock.
+The sample directly references the centrally pinned Windows SDK BuildTools package;
+the transitive Windows App SDK targets otherwise searched for an installed UAP SDK.
+The first two failed builds remain recorded. No dependency versions changed.
+
+The separate sample assembly has no `InternalsVisibleTo` access. Its application
+shader uses an `SV_VertexID` triangle and `b7, space2` constant, independent of the
+scene material ABI. The actual GPU probe passes **53 checks and four captures**,
+including literal pixels, repeated frames, resize, pre-cancellation, cancellation
+after drawing, original exception propagation, foreign-device rejection and
+device-wide callback exclusion. A deliberately aborted red draw leaves the prior
+green capture byte-identical; no presentation or submission fence is published.
+A sibling renderer continues successfully. Final graphics lease count is zero.
+
+The affected production scene suites also pass through this adapter: transmission
+has **128 checks/26 captures**, and multisample/inspection has **76 checks/17
+captures**. Assertions and pixel tolerances are unchanged. All three processes
+(22832, 42452, 47988) exit zero and are absent after cleanup. Receipts
+`PublicRecordingGalleryBuild03`, `PublicRecordingGpu01`,
+`PublicRecordingTransmissionGpu01` and `PublicRecordingMultisampleGpu01` under
+`TestOutput/archive-waveform-20260914` retain the exact source and five payload
+hashes. Every check uses the unchanged four GiB admission default.
+
+The external probe drives `INativeViewportRenderer` on mounted native panels; it
+does not qualify session-managed deferred disposal, physical input, cross-thread
+callbacks or device removal. The scoped types prevent ordinary context storage;
+the native handles are still borrowed by contract. No application pin or game
+renderer was changed, and no complete application BYOS acceptance is claimed.
 
 This makes the stock serialized D3D12 owner usable by an application renderer.
 BMT already uses the public viewport with its own graphics provider. Its multiple
 frame slots, world streaming, HDR targets and specialized pass policies are not
 silently replaced by this adapter. Those donor extractions and actual consumer
-adoption remain subsequent parts of the existing program.
+adoption remain subsequent parts of the existing program. The next donor increment
+is submission-scoped resource retirement from BMT `GpuCommandRecorder12`, first
+used to release Shared's one-shot texture upload staging after verified completion.
+It must distinguish definite aborts from uncertain submission, retain failed
+releases for retry, and preserve each backend's queue/fence and frame-slot policy.

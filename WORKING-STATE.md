@@ -9,6 +9,40 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Public native recording integrated — Shared `013e96e` (runtime `5525228`).**
+`Direct3D12RenderContext` now lets an application renderer prepare resources and
+record its own shaders on Shared's stock native device/surface/fence owners.
+Scoped contexts and device-wide guards reject reentry and premature ownership
+changes. The existing SceneRenderer uses the same adapter for live/offscreen
+drawing. A separate sample assembly demonstrates custom b7/space2 bindings with
+no friend access; no replacement viewport or game material ABI was introduced.
+
+Locked Windows Release passes with 31 existing warnings, no changed-file
+diagnostics. The external renderer passes **53 GPU checks/four captures**, including
+literal pixels, resize, cancellation, callback failure, sibling recovery and
+ownership guards. An aborted red frame leaves the previous green pixels identical
+and publishes no fence or presentation. Production transmission passes **128
+checks/26 captures** and multisample/inspection **76 checks/17 captures**, with
+unchanged assertions. All graphics leases retire; PIDs22832/42452/47988 exit zero
+and are absent. No separate application or session-managed disposal acceptance
+is claimed. [Contract, evidence and limits](docs/native-programmable-recording.md).
+
+Receipts `PublicRecordingRestore01/02`, `GalleryBuild01/02/03`, `Gpu01`,
+`TransmissionGpu01` and `MultisampleGpu01` retain the source and actual payloads.
+First two Windows builds failed sample PRI tool discovery; the pinned BuildTools
+reference repairs it without changing package versions. Restore02 waited for
+memory then passed. All checks used unchanged four GiB admission and are terminal.
+No consumer source/pin, peer path, backup, checkout or publication changed.
+Unrelated existing WORKING-STATE formatting remains unstaged. Adapter claims released.
+
+**Next implementation:** extract BMT's submission-scoped resource retirement,
+first releasing Shared's texture upload staging after actual GPU completion.
+Preserve definite-abort versus uncertain-submission ownership, retryable failed
+release, and BMT's existing provider/HDR/frame-slot policy. World residency,
+application adoption and all six milestones/TB1-TB6 remain outstanding.
+
+Previous transmission checkpoint:
+
 **Sharp transmission sample repair verified — `d5cc13b` (runtime `8d0110c`).**
 Canonical Shared now retains a bounded original-sample opaque copy alongside its
 resolved roughness mips. Only transmissive four-sample draws use sample-frequency

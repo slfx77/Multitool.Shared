@@ -13,9 +13,16 @@ production opaque snapshot/mip path. Shared `d5cc13b` fixes the discovered MSAA
 transmission edge by retaining original samples; the unchanged comparison now has
 zero differing pixels. [Transmission evidence](native-surface-transmission.md)
 records 128 checks/26 captures, alongside 73 focused cases and the existing
-76-check/17-capture multisample suite. Consumer pins are unchanged. BYOS still
-needs a guarded adapter to Shared's stock device/surface/fence recording owners;
-the public viewport host already exists and BMT uses it with its own provider.
+76-check/17-capture multisample suite. Consumer pins are unchanged.
+
+Shared `013e96e` adds the [public recording adapter](native-programmable-recording.md)
+over its stock device/surface/fence owners; the existing SceneRenderer now uses it.
+An external non-friend renderer supplies its own shaders and bindings and passes
+53 GPU checks/four captures. The two production suites above also pass on this
+source, with unchanged assertions. BMT already uses the public viewport with its
+own provider. Resource/world residency and actual application adapter adoption
+remain outstanding; the stock serialized owner does not replace BMT's frame slots
+or HDR policy.
 
 The shared shell, settings, source controls, image controls, thumbnail gallery and
 ordinary audio/video presentation use native WinUI. `NativeMediaPreview` composes

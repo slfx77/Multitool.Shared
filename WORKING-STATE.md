@@ -9,6 +9,19 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Active implementation: AWE retained-source Granny texture streaming.** Starting
+from canonical AWE `7b42197`, unchanged Shared pin `7825bd3`. Remove whole encoded
+companion caching from GrannyModelSourceTextures using existing Shared snapshots
+and image decoding. Preserve consumed-byte provenance, precedence, first-frame and
+alpha behavior, original PNG output, inspection retention, cancellation and source
+ownership. Active files are GrannyModelSourceTextures, relevant existing
+LooseImageFile/sibling helpers, focused streaming/reader tests and component docs.
+GUI preview and CLI model conversion already invoke the same registered readers.
+No build is live; validation follows the implementation checkpoint. Nonlinear
+Granny1 animation remains research-dependent; no assumed Granny2 mapping is added.
+
+Previous verified component:
+
 **BMT production mesh residency verified — runtime `618ece87`, corrected tests
 `77d3473b`, exact Shared pin `a8617ef`.** The real world cache delegates admission,
 publication and completed-release accounting to Shared. Batch, skinner and recording

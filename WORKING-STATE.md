@@ -9,36 +9,35 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**BMT water pipeline ownership adopted — source `8d47e6d0`, unchanged Shared
-pin `20a96ce`.** Eighteen base and six modern pipelines use independent Shared
-dependent-root families. The portable application factory retains BMT's game
-shaders, macros, textures, descriptors and frame policy. Optional partial
-initialization and runtime release retain failed cleanup for creating-thread retry.
+**BMT dynamic reference pipelines adopted — runtime `5f7fb657`, test correction
+`197ae5bb`, exact Shared pin `d455164`.** Shared owns caller-keyed native
+pipeline caches through independent dependent-root families. BMT's three shader
+routes retain separate ordinary/depth-writing caches, raw blend keys, shader
+fallback and the existing render recipe. Failed cleanup remains reachable through
+route, factory and renderer disposal; packet transfer clears ownership only after
+success. Fixed-handle aliases retire once.
 
-**Compatibility repair:** pinned Vortice graphics descriptions are mutable classes.
-FO76 dual-source and Skyrim opaque variants previously aliased the ordinary
-description, leaking blend changes into later variants and modern templates.
-Independent copies now isolate these states; modern creation preserves both input
-templates. This is a rendering correction, not byte-identical pre-extraction output.
+All **124 affected BMT cases and 36 Shared native cases pass**, without skips.
+The BMT native fixture checks actual four-sample raster output for blending,
+maximum alpha, depth writes/tests, winding and decals, plus independent route
+replacement and embedded shader pipeline creation. Locked portable/Windows
+Release pass with 732/114 warnings. Nine new fixture initializer
+warnings are fixed; the corrected test-only build has 611 existing warnings
+and reuses the unchanged application payload. No analyzer crash. Portable builds
+retain the invocation-only two-processor bound, analyzers, isolated compilation,
+eight GiB compiler cap and four GiB admission. Receipts `BmtDynamicPipeline*`
+and `SharedDynamicPipeline*` identify source, pin and actual payloads.
 
-All **120 focused cases pass**, no skips, including six native raster captures
-and three compute readbacks from the real factory. Checks cover ordinary alpha,
-reversed-Z ties/occlusion, no water depth writes, FO76 transmission, Skyrim opaque
-fallback, FNV normal generation, modern coverage and independent family recreation.
-Locked portable/Windows Release pass with 697/88 warnings and no analyzer
-crashes. Portable compilation uses the invocation-only two-processor bound;
-analyzers, isolated compilation, eight GiB compiler cap and four GiB admission stay
-enabled. Receipts: `BmtWaterPipeline*`; BMT `docs/shared-water-pipeline-adoption.md`.
+All seventeen component source/test paths, the correction and exact pin are
+synchronized into canonical BMT with its index unchanged. No GUI/retail-world or
+injected COM-release-failure claim. GPU retirement remains caller-owned;
+unpublished-constructor and outer legacy-owner retry gaps remain. See BMT
+`docs/shared-reference-pipeline-cache-adoption.md`.
 
-All fourteen source/test files are synchronized into canonical Bethesda with its
-index preserved. No Shared runtime, dependency or pin change. GPU retirement
-remains caller-owned. Retail-world/GUI and injected native-release-failure checks
-remain open, as do unpublished-constructor and outer-owner retry gaps.
-
-**Next:** dynamic reference families, then world descriptor/submission/residency
-adoption and remaining AWE migration work. All six milestones and TB1-TB6 remain
-active. Checks are terminal; water claim released. AWE stays `7b42197` / `7825bd3`.
-No new checkout, backup or publication.
+**Next:** fixed/optional reference families, then world descriptor/submission/
+residency adoption and remaining AWE work. Checks terminal; dynamic-route claim
+released. AWE remains `7b42197` / `7825bd3`; all six milestones/TB1-TB6 remain
+active. Other pins, peer edits, storage and publication are unchanged.
 
 Previous AWE adoption checkpoint:
 

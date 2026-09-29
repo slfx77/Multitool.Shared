@@ -149,6 +149,17 @@ pin has changed for this increment.
 
 ## BMT adoption boundary
 
+**BMT dynamic reference ownership adopted:** runtime `5f7fb657`, corrected tests
+`197ae5bb`, exact Shared pin `d455164`. Three shader routes use the reusable
+Shared cache with separate depth-writing families, raw keys and existing game
+recipes. Retained disposal and packet transfer preserve retry ownership. All
+124 consumer and 36 Shared focused cases pass, including native raster output;
+locked portable/Windows Release pass. Canonical component/pin synchronized with
+staging preserved. See BMT `docs/shared-reference-pipeline-cache-adoption.md` and
+receipts `BmtDynamicPipeline*` / `SharedDynamicPipeline*`. Fixed/optional reference
+families, world descriptor/submission/residency and remaining GUI/fidelity gates
+remain open.
+
 **BMT water ownership adopted:** source `8d47e6d0`, unchanged Shared pin `20a96ce`.
 Eighteen base and six optional modern states use independent dependent-root
 families. Independent descriptions repair inherited FO76/Skyrim blend leakage;

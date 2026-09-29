@@ -109,7 +109,7 @@ class PaletteNativeStateTests(unittest.TestCase):
         self.assertEqual("Node", json.loads(node["mt_native"])[0]["target"]["kind"])
         self.assertEqual(before, rows)
         self.assertEqual(["mt_native"], list(self.scene))
-        self.assertEqual("Palette", self.namespace["ELEMENT_KINDS"][-1])
+        self.assertEqual("Palette", self.namespace["ELEMENT_KINDS"][11])
 
     def test_palette_target_identity_must_be_a_nonnegative_top_level_index(self):
         """The metadata carrier does not repair malformed source identities or reinterpret mesh subindices."""

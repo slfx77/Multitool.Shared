@@ -254,6 +254,46 @@ existing notices and obligations until the distribution review is complete.
 
 ## Extraction and adoption sequence
 
+### Rendering donor clarification — September 28, 2026
+
+The owner reiterated that Bethesda is the rendering reference, including its
+partial Bring Your Own Shaders design for a programmable world explorer spanning
+simple and demanding games. AWE remains the GUI reference and first application
+migration. It must not define the upper limit of the shared renderer.
+
+At Shared `40054cb` / runtime `a48c9a3`, `SceneShaderCompiler` loads one embedded
+`Scene.hlsl`; `ScenePipelineResources` fixes vertex/resource bindings and pipeline
+families. This is a useful default renderer, not an implemented application shader
+extension API. BMT's current implementation checkout at `abc0c6ac` contains
+per-game shader seams (`GameShaderPair`, water/grass profiles), shader compilation
+and bytecode caching, background world preparation, residency and draw batching.
+Those implementations are the donor; their existing Bethesda-specific dependencies
+must remain behind application adapters. Neither source inspection nor Starfield
+format support proves performance or visual fidelity for a complete Starfield world.
+
+Before further AWE renderer migration:
+
+1. Extract BMT's reusable device/resource, pipeline, pass and world-residency
+   machinery into the existing Shared graphics family. Preserve the current
+   native host, normalized documents, ownership and application checkpoints.
+2. Establish application-supplied shader/pipeline and resource-binding contracts,
+   including pass dependencies, geometry/deformation, depth and inspection
+   outputs. Keep game interpretation and shader families in adapters; do not
+   require a Core edit or a new branch in the default shader for each game.
+3. Exercise an actual BMT rendering path through that shared implementation,
+   preserving its output, picking and resource lifetime. Use representative
+   world workloads for residency, cancellation, culling and frame-cost evidence.
+   A shader-swapping sample alone does not close this boundary.
+4. Adopt the extracted foundation in AWE, keeping the existing standard material
+   path as a default and retaining richer AWE/NMT deformation semantics. Resume
+   component retirement only after that consumer's parity checks pass.
+
+This refines the rendering work within milestone 4, not the six-milestone scope
+or AWE → NMT → BMT → OTV application order. Existing common UI/media work and
+portable GLB/Blender exports remain in place. The detailed historical sequence
+below describes completed increments; it does not authorize continuing a
+fixed-shader feature chase in place of this programmable boundary.
+
 1. Retain the completed native-host inventory and dependency/provenance boundaries.
    Continue the separate camera, picking and map inventory before extracting those
    implementations. Bethesda's renderer is not assumed to implement every AWT or

@@ -9,7 +9,32 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current source: AWE `0c036cb`, built runtime `eb8c116`, exact Shared pin `a48c9a3`.**
+**Next rendering work: BMT-first extraction for BYOS.** The owner's September 28
+clarification keeps AWE as the UI reference while making BMT the rendering donor
+before further AWE renderer migration. Shared's current fixed shader is a default
+backend, not a completed programmable shader API. Preserve completed adoption;
+extract BMT's reusable pipeline/resource/world machinery and keep game-specific
+shaders and interpretation behind adapters. See the revised
+[rendering sequence](docs/native-viewer-migration.md#extraction-and-adoption-sequence).
+
+**Current source: AWE `6fd53e5`, built runtime `c6fe736`, unchanged Shared pin `a48c9a3`.**
+Models now immediately retires a replaced folder catalog and its previews even
+while hidden or when Explore opens an archive. Independent direct-file models
+and accepted export jobs retain their lifetimes. Models and Levels use browser
+compatibility only for an explicit native capability refusal; execution failures
+remain failures against the original source/request. Changed files are AWE
+`App/Tabs/ModelsTab.xaml.cs`, `App/Tabs/LevelsTab.xaml.cs` and
+`App/Helpers/NativeModelPresenter.cs`; Shared runtime is unchanged.
+
+Locked Windows Release passes with zero warnings/errors
+(`PreviewRetirementAweGuiBuild01`). `PreviewRetirementAweGui01` timed out at the
+unchanged 4 GiB admission gate before launching AWE; interaction acceptance is
+pending and no legacy failure-injection coverage is claimed. Checks are terminal.
+No owned application is running. Remaining browser
+retirement, portrait coverage and application lifecycle/quality/release gates
+stay open. Other consumer pins and peer paths are unchanged.
+
+**Previous source: AWE `0c036cb`, built runtime `eb8c116`, exact Shared pin `a48c9a3`.**
 Native previews and captures now request four samples where supported, including
 derivative-smoothed cutouts, linear-light resolves and correct transparent output.
 Shared owns targets, sample admission, shaders, budgets and thumbnail invalidation;

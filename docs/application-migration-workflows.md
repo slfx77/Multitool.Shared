@@ -9,7 +9,23 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Current AWE runtime `eb8c116` (documentation `0c036cb`), exact Shared pin `a48c9a3`:**
+**Rendering prerequisite:** extract BMT's reusable programmable renderer before
+continuing AWE renderer adoption. AWE remains the GUI reference and first consumer;
+the current shared fixed shader is a default backend, not completed BYOS. See
+[rendering donor clarification](native-viewer-migration.md#extraction-and-adoption-sequence).
+
+**Current AWE runtime `c6fe736` (documentation `6fd53e5`), unchanged Shared pin `a48c9a3`:**
+Models invalidates replaced folder catalogs/previews while hidden or on archive
+publication, preserving independent direct-file inputs and accepted exports.
+Models/Levels no longer start browser compatibility after native execution
+failure; fallback requires explicit capability refusal. Locked Windows Release
+passes with zero warnings/errors (`PreviewRetirementAweGuiBuild01`). The focused
+source-replacement GUI attempt timed out before launch at the unchanged memory
+admission gate; interaction and legacy failure-injection coverage remain open.
+See AWE `docs/model-viewer-retention-v1.md`. This is lifecycle cleanup, not full
+native parity or application acceptance.
+
+**Previous AWE runtime `eb8c116` (documentation `0c036cb`), exact Shared pin `a48c9a3`:**
 Native preview and capture adopt the common four-sample renderer, derivative
 cutout coverage, bounded targets and gamma-correct resolve. No AWE shader copy
 or new rendering owner is introduced. Shared's actual GPU probe passes 75

@@ -102,3 +102,12 @@ release Shared's one-shot texture upload staging after verified completion. It
 distinguishes definite aborts from uncertain submission, retains failed releases
 for retry, and preserves each backend's queue/fence and frame-slot policy. Resource
 cache publication and world-streaming adoption remain subsequent donor work.
+
+The external sample now uses a b7/space2 constant-buffer descriptor table at
+`6959576`, replacing its original root constant while retaining the same literal
+pixel oracle. Its one-slot heap demonstrates owned descriptor reuse after actual
+completion; the recording suite now passes 82 checks/four captures. Production
+scene texture and sampler tables use the same allocator. See
+[owned descriptor residency](descriptor-residency.md) for current source, results
+and the remaining world-cache boundary; the counts above retain the original
+recording-adapter checkpoint.

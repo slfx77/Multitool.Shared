@@ -9,6 +9,32 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Owned descriptor residency integrated — Shared `6959576`, runtime `1a82883`.**
+Core's bounded contiguous range leases and the native shader descriptor owner
+replace raw heap construction and handle arithmetic in the actual scene texture,
+material, sampler and opaque-pass tables. Exact allocation identities prevent an
+old returned lease from freeing a new owner. The external shader sample uses a
+real one-slot constant-buffer table, retired through the existing submission owner.
+
+**50 portable and eight native cases pass**, no skips. Locked Core Release has
+46 existing warnings; final incremental native Release has zero. Windows Release
+has 31 existing warnings, no changed-file findings. A test-only cancellation
+warning was fixed in `6959576`. Actual GPU results are **82 recording/four captures,
+81 multisample/18 captures, and 128 transmission/26 captures**, unchanged pixel
+expectations and zero final leases. PID19240/57564/35516 exited zero; all handles
+are terminal. Receipts `DescriptorResidency*` retain exact source and five GPU
+payload hashes, with unchanged four GiB admission. [Contract and evidence](docs/descriptor-residency.md).
+
+No application source or pins changed. Peer paths and existing WORKING-STATE
+formatting remain preserved; no backups, checkouts or publication. Claims released.
+**Next:** exact-entry world-cache publication/replacement and reserved/resident/
+retiring byte admission, with BMT ReferenceMeshCache12 as the real streaming
+consumer. Keep its provider/HDR/frame slots and prior-use retirement proof;
+Shared whole-scene replacement is not streaming-cache adoption. All six milestones,
+TB1-TB6, actual application adoption and game-world acceptance remain open.
+
+Previous submission publication checkpoint:
+
 **Submission publication integrated — Shared `c6309fa`, runtime `9855609`.**
 Core's existing retirement owner now supplies bounded, reference-deduplicated
 submission participants with explicit submitted, definitely abandoned and uncertain

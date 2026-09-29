@@ -73,8 +73,39 @@ from mere allocator bookkeeping.
 
 ## Scope and verification
 
-Verification is pending for this increment. BMT application source and pins are
-unchanged. World-cache admission, pinned versus retiring byte accounting,
-asynchronous texture replacement, instance visibility and representative game
-workloads remain open. The existing managed thumbnail LRU keeps its synchronized,
-strict-budget, non-owning behavior; GPU residency is not substituted for that policy.
+Runtime `1a82883`, verified checkpoint `6959576`, passes the locked Core/native
+Release builds and Windows gallery Release build. The latter retains 31 existing
+warnings; Core retains 46. The final incremental native build has zero warnings.
+The only new diagnostic was test cancellation forwarding, corrected in `6959576`.
+No production code changed between those two commits.
+
+- **50 portable cases** pass, including 12 new range cases and existing submission
+  retirement/publication coverage. Eight native descriptor cases pass without skips.
+- **82 recording checks/four captures** pass through the external shader sample.
+  Its first descriptor remains live after presentation, is released by capture's
+  completion proof, and the same slot receives a new generation on later draws.
+  Cancellation returns the unsubmitted range without advancing the fence.
+- **81 multisample/inspection checks/18 captures** and **128 transmission checks/
+  26 captures** pass through the migrated production tables. Existing pixel
+  expectations and tolerances are unchanged. Final lease counts are zero.
+
+Receipts under `TestOutput/archive-waveform-20260914` are
+`DescriptorResidencyCoreBuild01`, `CoreTests01`, `NativeBuild01/02`,
+`NativeTests01/02`, `GalleryBuild01`, `RecordingGpu01`, `MultisampleGpu01` and
+`TransmissionGpu01`, each with the same `DescriptorResidency` prefix. GPU receipts
+retain five actual payload hashes; processes 19240, 57564 and 35516 exited zero.
+All checks used the existing four GiB admission default. This is committed-source
+component evidence with preserved peer documentation/license changes, not a clean
+recursive application publish or physical input acceptance.
+
+BMT application source and pins are unchanged. World-cache admission, pinned
+versus retiring byte accounting, asynchronous texture replacement, instance
+visibility and representative game workloads remain open. The existing managed
+thumbnail LRU keeps its synchronized, strict-budget, non-owning behavior; GPU
+residency is not substituted for that policy.
+
+The next donor boundary is `ReferenceMeshCache12`'s pending-entry publication and
+replacement, retaining exact entry identities and charging resources until their
+actual retirement. Its BMT adapter is the first production streaming consumer;
+Shared's current whole-scene replacement is not equivalent adoption. An abandoned
+new recording does not retire old cached resources used by earlier submissions.

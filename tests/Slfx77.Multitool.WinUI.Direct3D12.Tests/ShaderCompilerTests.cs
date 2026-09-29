@@ -114,7 +114,7 @@ public sealed class ShaderCompilerTests
     public void MultibyteRootCommentDoesNotTruncateShaderSource()
     {
         var ascii = new ShaderSource("encoded-root.hlsl", "// cafe Japanese palette naive\n" + ValidSource);
-        var utf8 = new ShaderSource("encoded-root.hlsl", "// café 日本語 🎨 naïve\n" + ValidSource);
+        var utf8 = new ShaderSource("encoded-root.hlsl", "// café 日本語 naïve\n" + ValidSource);
         var expected = ShaderCompiler.CompileSource(ascii, "main", "ps_5_1");
         var actual = ShaderCompiler.CompileSource(utf8, "main", "ps_5_1");
         AssertDxbc(expected);

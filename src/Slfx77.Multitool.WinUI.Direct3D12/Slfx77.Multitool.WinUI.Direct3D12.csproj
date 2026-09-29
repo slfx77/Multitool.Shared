@@ -6,6 +6,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Platforms>AnyCPU;x64</Platforms>
+    <!-- Keep locked restore independent of previously generated package imports. -->
+    <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
     <Description>Optional native Direct3D12 rendering for shared Multitool WinUI viewports.</Description>
     <PackageLicenseExpression>0BSD AND MIT</PackageLicenseExpression>
   </PropertyGroup>

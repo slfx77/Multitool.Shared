@@ -4,6 +4,8 @@
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Platforms>AnyCPU;x64</Platforms>
+    <!-- Match the referenced Windows libraries on the first locked restore. -->
+    <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
     <IsPackable>false</IsPackable>
     <Description>External public-API example of a caller-defined native Multitool renderer.</Description>
   </PropertyGroup>

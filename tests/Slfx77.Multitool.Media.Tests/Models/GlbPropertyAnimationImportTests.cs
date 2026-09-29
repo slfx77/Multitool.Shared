@@ -248,7 +248,7 @@ public sealed class GlbPropertyAnimationImportTests
         if (hasMap)
         {
             var layer = Assert.Single(material.Layers, layer => layer.Role == SceneTextureLayerRole.Transmission);
-            Assert.Equal(material.Texture, material.TransmissionTexture);
+            Assert.Equal(material.Texture!.Value with { Transform = null }, material.TransmissionTexture!.Value);
             Assert.Equal(material.TransmissionTexture, layer.Binding);
         }
         else

@@ -21,8 +21,10 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     private const int MaximumSamplerDescriptors = 2048;
     /// <summary>D3D12's explicit default RGBA component mapping: 0, 1, 2, 3 plus the always-set mapping bit.</summary>
     private const uint DefaultShaderComponentMapping = 5768;
-    /// <summary>One full-chain opaque-color view followed by up to fifteen source mip views.</summary>
-    internal const int OpaqueDescriptorCount = 16;
+    /// <summary>The separate multisample opaque view following the full-chain and fifteen individual mip views.</summary>
+    internal const int OpaqueSamplesDescriptor = 16;
+    /// <summary>Full-chain, fifteen individual mip views and one sample-preserving opaque view.</summary>
+    internal const int OpaqueDescriptorCount = 17;
     private const int MaterialRoleCount = 8;
 
     private readonly RetiredResourceDisposal _resources = new();
@@ -232,7 +234,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     }
 
     /// <summary>Gets a reserved CPU view slot in the existing heap for the owning renderer's opaque-color resources.</summary>
-    /// <param name="slot">Zero for the full chain or one through fifteen for individual mip views.</param>
+    /// <param name="slot">Zero for the full chain, one through fifteen for mips, or sixteen for the multisample view.</param>
     /// <returns>The descriptor location, initially a valid null sRGB view.</returns>
     /// <remarks>The caller must prove GPU users retired before rewriting any previously submitted descriptor.</remarks>
     internal CpuDescriptorHandle GetOpaqueCpuDescriptor(int slot)
@@ -243,7 +245,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     }
 
     /// <summary>Gets one opaque-color descriptor without changing the scene's bound descriptor heaps.</summary>
-    /// <param name="slot">Zero for the full chain or one through fifteen for individual mip views.</param>
+    /// <param name="slot">Zero for the full chain, one through fifteen for mips, or sixteen for the multisample view.</param>
     /// <returns>The borrowed shader-visible descriptor valid through scene retirement.</returns>
     internal GpuDescriptorHandle GetOpaqueGpuDescriptor(int slot)
     {
@@ -312,7 +314,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
             device.Device.CreateShaderResourceView(null, new ShaderResourceViewDescription
             {
                 Format = Format.B8G8R8A8_UNorm_SRgb,
-                ViewDimension = ShaderResourceViewDimension.Texture2D,
+                ViewDimension = slot == OpaqueSamplesDescriptor ? ShaderResourceViewDimension.Texture2DMultisampled : ShaderResourceViewDimension.Texture2D,
                 Shader4ComponentMapping = DefaultShaderComponentMapping,
                 Texture2D = new Texture2DShaderResourceView { MipLevels = 1 }
             }, new CpuDescriptorHandle(_textureHeap!.GetCPUDescriptorHandleForHeapStart(),

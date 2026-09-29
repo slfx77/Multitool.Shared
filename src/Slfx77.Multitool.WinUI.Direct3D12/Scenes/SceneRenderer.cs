@@ -198,7 +198,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _operating = true;
         try
         {
-            SampleCount = SceneMultisampling.SelectSampleCount(device, _preferredSampleCount);
+            SampleCount = SceneMultisampling.SelectSampleCount(device, _preferredSampleCount, requireSampleLoad: _hasTransmission);
             CaptureSample();
             VerifySamples();
             var selectionBytes = SceneUploadBuffer.GetAllocationSize(device, SceneSelectionOverlay.ByteLength);
@@ -216,6 +216,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             _pipeline = new ScenePipelineResources(device, SampleCount);
             _resources.Add(_pipeline, "scene pipelines");
             _pipeline.Initialize();
+            if (_hasTransmission) _pipeline.PrepareTransmissionPipelines();
             _targets = new SceneFrameTargets(device, SampleCount);
             _resources.Add(_targets, "scene frame targets");
             _initialized = true;
@@ -415,10 +416,11 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             {
                 if (_opaqueSnapshot is null)
                 {
-                    _opaqueSnapshot = new SceneOpaqueSnapshot(_device);
+                    _opaqueSnapshot = new SceneOpaqueSnapshot(_device, SampleCount);
                     _resources.Add(_opaqueSnapshot, "opaque scene transmission snapshot");
                 }
-                _opaqueSnapshot.Prepare(native.PixelWidth, native.PixelHeight, _budget.TransmissionBytes, _textures!, native.CurrentTarget().Buffer);
+                _opaqueSnapshot.Prepare(native.PixelWidth, native.PixelHeight, _budget.TransmissionBytes, _textures!,
+                    native.CurrentTarget().Buffer, SampleCount > 1 ? _targets.ColorResource : null);
             }
             var device = _device;
             var commands = device.BeginFrame(native);
@@ -474,6 +476,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _textures!.Bind(commands);
         commands.SetGraphicsRootSignature(_pipeline!.RootSignature);
         commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OpaqueTextureRootParameter, _textures.GetOpaqueGpuDescriptor(0));
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OpaqueSamplesRootParameter,
+            _textures.GetOpaqueGpuDescriptor(SceneTextureResources.OpaqueSamplesDescriptor));
         commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
         commands.RSSetViewport(new Viewport(0, 0, target.PixelWidth, target.PixelHeight, 0, 1));
         commands.RSSetScissorRect(checked((int)target.PixelWidth), checked((int)target.PixelHeight));
@@ -532,7 +536,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 : sampledMaterial.SpecularColor, material?.TransmissionFactor ?? 0);
         commands.SetPipelineState(inspection
             ? _pipeline!.GetInspectionPipeline(material?.DoubleSided == true, winding, _parameters.Wireframe)
-            : _pipeline!.GetPipeline(alphaMode, material?.DoubleSided == true, winding, sky, _parameters.Wireframe));
+            : _pipeline!.GetPipeline(alphaMode, material?.DoubleSided == true, winding, sky, _parameters.Wireframe,
+                sampleTransmission: !sky && material?.TransmissionFactor > 0));
         commands.SetGraphicsRoot32BitConstants(ScenePipelineResources.ConstantsRootParameter,
             SceneShaderConstants.DwordCount, &constants, 0);
         var binding = _textures!.GetMaterialBinding(primitive.MaterialIndex);

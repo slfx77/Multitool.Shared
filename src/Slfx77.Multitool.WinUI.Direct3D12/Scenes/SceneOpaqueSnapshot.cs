@@ -7,15 +7,18 @@ using Vortice.Mathematics;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Retains the opaque scene and a linear-filtered mip chain for thin-surface transmission.</summary>
+/// <summary>Retains opaque samples and a linear-filtered resolved mip chain for thin-surface transmission.</summary>
 /// <remarks>Like Bethesda's opaque water snapshot, this owner unbinds color targets before copying.
 /// Both live rendering and capture use this path. Resizing and disposal require GPU retirement;
 /// descriptors live in the renderer's existing heap, so sampling never changes descriptor heaps.</remarks>
 /// <param name="device">Borrowed device retained by the enclosing renderer.</param>
-internal sealed class SceneOpaqueSnapshot(Direct3D12Device device) : IDisposable
+/// <param name="sampleCount">One or four samples, matching the containing scene targets.</param>
+internal sealed class SceneOpaqueSnapshot(Direct3D12Device device, uint sampleCount = 1) : IDisposable
 {
+    private readonly uint _sampleCount = sampleCount is 1 or 4 ? sampleCount : throw new ArgumentOutOfRangeException(nameof(sampleCount));
     private RetiredResourceDisposal _resources = new();
     private ID3D12Resource? _color;
+    private ID3D12Resource? _samples;
     private ID3D12DescriptorHeap? _targets;
     private uint _targetIncrement;
     private uint _width;
@@ -25,19 +28,24 @@ internal sealed class SceneOpaqueSnapshot(Direct3D12Device device) : IDisposable
     private bool _stopping;
     private ShaderPassPlan? _passes;
     private ShaderPassResourceBinding? _snapshotBinding;
-    private readonly (ID3D12Resource Source, ShaderPassBindings Bindings)?[] _boundSources = new (ID3D12Resource, ShaderPassBindings)?[2];
+    private ShaderPassResourceBinding? _samplesBinding;
+    private readonly (ID3D12Resource Source, ID3D12Resource? Samples, ShaderPassBindings Bindings)?[] _boundSources =
+        new (ID3D12Resource, ID3D12Resource?, ShaderPassBindings)?[2];
     private int _nextSource;
     private ID3D12Resource? _preparedSource;
+    private ID3D12Resource? _preparedSamplesSource;
     private ShaderPassBindings? _preparedBindings;
 
-    /// <summary>Admits the entire aligned chain before replacing already-retired resources.</summary>
+    /// <summary>Admits both aligned snapshots before replacing already-retired resources.</summary>
     /// <param name="width">Positive physical width, at most the D3D12 texture limit.</param>
     /// <param name="height">Positive physical height, at most the D3D12 texture limit.</param>
     /// <param name="maximumBytes">Independent aligned snapshot allocation allowance.</param>
     /// <param name="textures">Initialized owner of the reserved snapshot descriptors.</param>
     /// <param name="source">Borrowed single-sample scene target for the next recording.</param>
+    /// <param name="samplesSource">Matching original multisample scene color, or null for a single-sample scene.</param>
     /// <exception cref="ArgumentOutOfRangeException">Dimensions or the allocation exceed their limits.</exception>
-    internal void Prepare(uint width, uint height, ulong maximumBytes, SceneTextureResources textures, ID3D12Resource source)
+    internal void Prepare(uint width, uint height, ulong maximumBytes, SceneTextureResources textures,
+        ID3D12Resource source, ID3D12Resource? samplesSource)
     {
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
@@ -45,11 +53,12 @@ internal sealed class SceneOpaqueSnapshot(Direct3D12Device device) : IDisposable
         ArgumentOutOfRangeException.ThrowIfZero(height);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(width, 16384u);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(height, 16384u);
+        ValidateSamplesSource(samplesSource, width, height);
         device.PrepareResourceUpdates();
         if (_color is not null && width == _width && height == _height)
         {
             ArgumentOutOfRangeException.ThrowIfLessThan(maximumBytes, _allocation);
-            PrepareSource(source);
+            PrepareSource(source, samplesSource);
             return;
         }
         var mips = checked((ushort)(1 + System.Numerics.BitOperations.Log2(Math.Max(width, height))));
@@ -60,16 +69,41 @@ internal sealed class SceneOpaqueSnapshot(Direct3D12Device device) : IDisposable
             throw new InvalidOperationException("The adapter rejected the opaque scene snapshot.");
         if (allocation > maximumBytes)
             throw new ArgumentOutOfRangeException(nameof(maximumBytes), "The opaque scene snapshot exceeds its allocation budget.");
+        var samplesDescription = ResourceDescription.Texture2D(Format.B8G8R8A8_Typeless, width, height,
+            1, 1, _sampleCount, 0, ResourceFlags.AllowRenderTarget);
+        if (_sampleCount > 1)
+        {
+            var sampleBytes = device.Device.GetResourceAllocationInfo(0, samplesDescription).SizeInBytes;
+            if (sampleBytes == 0 || sampleBytes == ulong.MaxValue)
+                throw new InvalidOperationException("The adapter rejected the multisample opaque snapshot.");
+            if (sampleBytes > maximumBytes - allocation)
+                throw new ArgumentOutOfRangeException(nameof(maximumBytes), "The opaque scene samples and mip chain exceed their combined allocation budget.");
+            allocation += sampleBytes;
+        }
         _resources.Dispose();
         _resources = new RetiredResourceDisposal();
         _color = null;
+        _samples = null;
         _targets = null;
         Array.Clear(_boundSources);
         _preparedSource = null;
+        _preparedSamplesSource = null;
         _preparedBindings = null;
         _color = device.Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.DefaultHeapProperties,
             HeapFlags.None, description, ResourceStates.PixelShaderResource);
         _resources.Add(_color, "opaque scene mip resource");
+        if (_sampleCount > 1)
+        {
+            _samples = device.Device.CreateCommittedResource<ID3D12Resource>(HeapProperties.DefaultHeapProperties,
+                HeapFlags.None, samplesDescription, ResourceStates.PixelShaderResource);
+            _resources.Add(_samples, "opaque scene individual samples");
+            device.Device.CreateShaderResourceView(_samples, new ShaderResourceViewDescription
+            {
+                Format = Format.B8G8R8A8_UNorm_SRgb,
+                ViewDimension = ShaderResourceViewDimension.Texture2DMultisampled,
+                Shader4ComponentMapping = 5768
+            }, textures.GetOpaqueCpuDescriptor(SceneTextureResources.OpaqueSamplesDescriptor));
+        }
         _targets = device.Device.CreateDescriptorHeap<ID3D12DescriptorHeap>(new DescriptorHeapDescription
         { Type = DescriptorHeapType.RenderTargetView, DescriptorCount = mips });
         _resources.Add(_targets, "opaque scene mip targets");
@@ -89,21 +123,51 @@ internal sealed class SceneOpaqueSnapshot(Direct3D12Device device) : IDisposable
         _height = height;
         _mips = mips;
         _allocation = allocation;
-        _passes = CreatePassPlan(mips);
+        _passes = CreatePassPlan(mips, _sampleCount > 1);
         _snapshotBinding = new ShaderPassResourceBinding(_color);
-        PrepareSource(source);
+        _samplesBinding = _samples is null ? null : new ShaderPassResourceBinding(_samples);
+        PrepareSource(source, samplesSource);
+    }
+
+    /// <summary>Checks sample-copy compatibility before allocation or command recording.</summary>
+    /// <param name="source">Borrowed original scene color, absent only in single-sample mode.</param>
+    /// <param name="width">Admitted physical snapshot width.</param>
+    /// <param name="height">Admitted physical snapshot height.</param>
+    /// <exception cref="ArgumentException">The source cannot supply an exact full-subresource sample copy.</exception>
+    private void ValidateSamplesSource(ID3D12Resource? source, uint width, uint height)
+    {
+        if (_sampleCount == 1)
+        {
+            if (source is not null) throw new ArgumentException("Single-sample snapshots do not accept a multisample source.", nameof(source));
+            return;
+        }
+        ArgumentNullException.ThrowIfNull(source);
+        ObjectDisposedException.ThrowIf(source.NativePointer == 0, source);
+        var description = source.Description;
+        if (description.Dimension != ResourceDimension.Texture2D || description.Format != Format.B8G8R8A8_Typeless ||
+            description.Width != width || description.Height != height || description.MipLevels != 1 ||
+            description.DepthOrArraySize != 1 || description.SampleDescription.Count != _sampleCount || description.SampleDescription.Quality != 0)
+            throw new ArgumentException("The opaque sample copy requires a matching BGRA scene texture and sample layout.", nameof(source));
     }
 
     /// <summary>Compiles the copy and dependent mip chain once per snapshot allocation.</summary>
     /// <param name="mips">Complete admitted snapshot level count.</param>
+    /// <param name="includeSamples">Includes a second copy retaining the original multisample color.</param>
     /// <returns>An immutable pass order with exact source and mip baseline states.</returns>
-    private static ShaderPassPlan CreatePassPlan(ushort mips)
+    private static ShaderPassPlan CreatePassPlan(ushort mips, bool includeSamples)
     {
-        var resources = new ShaderPassResource[mips + 1];
+        var resources = new ShaderPassResource[mips + 1 + (includeSamples ? 2 : 0)];
         resources[0] = new(0, 0, ResourceStates.RenderTarget);
         for (var mip = 0; mip < mips; mip++) resources[mip + 1] = new(1, checked((uint)mip), ResourceStates.PixelShaderResource);
         var passes = new ShaderPassDefinition[mips];
-        passes[0] = new("opaque-copy", [new(0, ResourceStates.CopySource), new(1, ResourceStates.CopyDest)], []);
+        if (includeSamples)
+        {
+            resources[mips + 1] = new(2, 0, ResourceStates.RenderTarget);
+            resources[mips + 2] = new(3, 0, ResourceStates.PixelShaderResource);
+            passes[0] = new("opaque-copy", [new(0, ResourceStates.CopySource), new(1, ResourceStates.CopyDest),
+                new(mips + 1, ResourceStates.CopySource), new(mips + 2, ResourceStates.CopyDest)], []);
+        }
+        else passes[0] = new("opaque-copy", [new(0, ResourceStates.CopySource), new(1, ResourceStates.CopyDest)], []);
         for (var mip = 1; mip < mips; mip++)
             passes[mip] = new($"opaque-mip-{mip}", [new(mip, ResourceStates.PixelShaderResource), new(mip + 1, ResourceStates.RenderTarget)], [passes[mip - 1].Name]);
         return new ShaderPassPlan(resources, passes);
@@ -111,19 +175,24 @@ internal sealed class SceneOpaqueSnapshot(Direct3D12Device device) : IDisposable
 
     /// <summary>Validates a target before frame recording and reuses at most two borrowed swap-chain binding sets.</summary>
     /// <param name="source">Next exact single-sample target, retained by the enclosing surface.</param>
-    private void PrepareSource(ID3D12Resource source)
+    /// <param name="samplesSource">Original color samples retained by the enclosing renderer, or null.</param>
+    private void PrepareSource(ID3D12Resource source, ID3D12Resource? samplesSource)
     {
         foreach (var entry in _boundSources)
-            if (entry is { } known && ReferenceEquals(known.Source, source))
+            if (entry is { } known && ReferenceEquals(known.Source, source) && ReferenceEquals(known.Samples, samplesSource))
             {
                 _preparedSource = source;
+                _preparedSamplesSource = samplesSource;
                 _preparedBindings = known.Bindings;
                 return;
             }
-        var bindings = _passes!.Bind([new ShaderPassResourceBinding(source), _snapshotBinding!]);
-        _boundSources[_nextSource] = (source, bindings);
+        var bindings = _sampleCount > 1
+            ? _passes!.Bind([new ShaderPassResourceBinding(source), _snapshotBinding!, new ShaderPassResourceBinding(samplesSource!), _samplesBinding!])
+            : _passes!.Bind([new ShaderPassResourceBinding(source), _snapshotBinding!]);
+        _boundSources[_nextSource] = (source, samplesSource, bindings);
         _nextSource = (_nextSource + 1) % _boundSources.Length;
         _preparedSource = source;
+        _preparedSamplesSource = samplesSource;
         _preparedBindings = bindings;
     }
 
@@ -178,6 +247,7 @@ internal sealed class SceneOpaqueSnapshot(Direct3D12Device device) : IDisposable
         if (pass == 0)
         {
             commands.CopyTextureRegion(new TextureCopyLocation(_color!, 0), 0, 0, 0, new TextureCopyLocation(source, 0));
+            if (_samples is not null) commands.CopyResource(_samples, _preparedSamplesSource!);
             return;
         }
         textures.Bind(commands);
@@ -200,11 +270,14 @@ internal sealed class SceneOpaqueSnapshot(Direct3D12Device device) : IDisposable
         _stopping = true;
         _resources.Dispose();
         _color = null;
+        _samples = null;
         _targets = null;
         _allocation = 0;
         _preparedSource = null;
+        _preparedSamplesSource = null;
         _preparedBindings = null;
         _snapshotBinding = null;
+        _samplesBinding = null;
         _passes = null;
         Array.Clear(_boundSources);
     }

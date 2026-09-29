@@ -21,6 +21,8 @@ internal sealed class ScenePipelineResources : IDisposable
     internal const uint MaterialSamplersRootParameter = 2;
     /// <summary>One opaque-scene color or mip resource at t8.</summary>
     internal const uint OpaqueTextureRootParameter = 3;
+    /// <summary>One retained four-sample opaque-scene texture at t9 for sample-matched transmission.</summary>
+    internal const uint OpaqueSamplesRootParameter = 4;
     /// <summary>The complete bounded family, including solid and material-bearing wireframe draws.</summary>
     internal const int PipelineCount = ScenePipelineVariants.Count;
     /// <summary>The bounded inspection family for material sidedness, rigid winding and wireframe rasterization.</summary>
@@ -54,6 +56,7 @@ internal sealed class ScenePipelineResources : IDisposable
     private ShaderPipelineResources? _pipelineResources;
     private readonly ID3D12PipelineState?[] _pipelines = new ID3D12PipelineState?[PipelineCount];
     private readonly ID3D12PipelineState?[] _inspectionPipelines = new ID3D12PipelineState?[InspectionPipelineCount];
+    private readonly ID3D12PipelineState?[] _transmissionPipelines = new ID3D12PipelineState?[PipelineCount];
     private ID3D12RootSignature? _rootSignature;
     private ID3D12PipelineState? _selectionPipeline;
     private ID3D12PipelineState? _downsamplePipeline;
@@ -61,6 +64,8 @@ internal sealed class ScenePipelineResources : IDisposable
     private bool _initialized;
     private bool _inspectionInitializationAttempted;
     private bool _inspectionInitialized;
+    private bool _transmissionInitializationAttempted;
+    private bool _transmissionInitialized;
     private bool _stopping;
 
     /// <summary>Publishes managed ownership and registers every future native release before allocating native resources.</summary>
@@ -127,6 +132,24 @@ internal sealed class ScenePipelineResources : IDisposable
         var pixelSource = "#define SCENE_SAMPLE_COUNT " + (_sampleCount == 4 ? "4\n" : "1\n") + source;
         var pixelShader = SceneShaderCompiler.Compile(pixelSource, "PSMain", "ps_5_1");
         InitializeRootSignature();
+        CreateScenePipelineFamily(_pipelines, 0, vertexShader, pixelShader);
+        _selectionPipeline = _pipelineResources!.CreateGraphics(PipelineCount, CreateSelectionDescription(
+            SceneShaderCompiler.Compile(source, "VSSelection", "vs_5_1"),
+            SceneShaderCompiler.Compile(source, "PSSelection", "ps_5_1")));
+        _downsamplePipeline = _pipelineResources.CreateGraphics(PipelineCount + 1, CreateDownsampleDescription(
+            SceneShaderCompiler.Compile(source, "VSFullscreen", "vs_5_1"),
+            SceneShaderCompiler.Compile(source, "PSDownsample", "ps_5_1")));
+        _initialized = true;
+    }
+
+    /// <summary>Creates one complete material/raster family with caller-selected shader frequency and fixed ownership slots.</summary>
+    /// <param name="pipelines">Preallocated borrowed-handle slots published only after native creation succeeds.</param>
+    /// <param name="firstSlot">First slot in the common owner, outside every other pipeline family's range.</param>
+    /// <param name="vertexShader">Prepared ordinary scene vertex bytecode.</param>
+    /// <param name="pixelShader">Prepared pixel-frequency or sample-frequency scene bytecode.</param>
+    private void CreateScenePipelineFamily(ID3D12PipelineState?[] pipelines, int firstSlot,
+        byte[] vertexShader, byte[] pixelShader)
+    {
         for (var alpha = 0; alpha < 4; alpha++)
         {
             for (var sided = 0; sided < 2; sided++)
@@ -139,7 +162,7 @@ internal sealed class ScenePipelineResources : IDisposable
                         {
                             var index = ScenePipelineVariants.GetIndex((SceneAlphaMode)alpha,
                                 sided != 0, winding != 0, sky != 0, wireframe != 0);
-                            _pipelines[index] = _pipelineResources!.CreateGraphics(index,
+                            pipelines[index] = _pipelineResources!.CreateGraphics(firstSlot + index,
                                 CreateDescription((SceneAlphaMode)alpha, sided != 0, winding != 0,
                                     vertexShader, pixelShader, sky != 0, wireframe != 0, _sampleCount));
                         }
@@ -147,13 +170,27 @@ internal sealed class ScenePipelineResources : IDisposable
                 }
             }
         }
-        _selectionPipeline = _pipelineResources!.CreateGraphics(PipelineCount, CreateSelectionDescription(
-            SceneShaderCompiler.Compile(source, "VSSelection", "vs_5_1"),
-            SceneShaderCompiler.Compile(source, "PSSelection", "ps_5_1")));
-        _downsamplePipeline = _pipelineResources.CreateGraphics(PipelineCount + 1, CreateDownsampleDescription(
-            SceneShaderCompiler.Compile(source, "VSFullscreen", "vs_5_1"),
-            SceneShaderCompiler.Compile(source, "PSDownsample", "ps_5_1")));
-        _initialized = true;
+    }
+
+    /// <summary>Prepares the bounded sample-frequency transmission family before recording; ordinary materials retain pixel frequency.</summary>
+    /// <exception cref="InvalidOperationException">The owner is unavailable, recording is active, preparation failed before, or native creation fails.</exception>
+    /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
+    /// <remarks>Single-sample rendering requires no extra family. A failed partial family remains owned for retirement and is never exposed.</remarks>
+    internal void PrepareTransmissionPipelines()
+    {
+        VerifyReady();
+        if (_sampleCount == 1 || _transmissionInitialized) return;
+        if (_transmissionInitializationAttempted)
+            throw new InvalidOperationException("Native sample-frequency transmission initialization previously failed.");
+        _device.PrepareResourceUpdates();
+        _transmissionInitializationAttempted = true;
+        var source = SceneShaderCompiler.ReadSource();
+        var vertexShader = SceneShaderCompiler.Compile(source, "VSMain", "vs_5_1");
+        var pixelSource = "#define SCENE_SAMPLE_COUNT 4\n#define SCENE_TRANSMISSION_SAMPLES 1\n" + source;
+        var pixelShader = SceneShaderCompiler.Compile(pixelSource, "PSMain", "ps_5_1");
+        CreateScenePipelineFamily(_transmissionPipelines, PipelineCount + InspectionPipelineCount + 2,
+            vertexShader, pixelShader);
+        _transmissionInitialized = true;
     }
 
     /// <summary>Gets a borrowed precreated pipeline with explicit material alpha, sidedness and known outer winding.</summary>
@@ -162,15 +199,23 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="flipWinding">Known common rigid outer reflection; never inferred from an arbitrary skin joint.</param>
     /// <param name="sky">Disables depth testing and writing for the camera-centered background pass.</param>
     /// <param name="wireframe">Selects precreated triangle-edge rasterization with the same material.</param>
+    /// <param name="sampleTransmission">Selects the separately prepared transmission family when four samples are active.</param>
     /// <returns>The native pipeline retained until successful owner retirement.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The alpha mode is undefined.</exception>
-    /// <exception cref="InvalidOperationException">Initialization is incomplete or access is on the wrong thread.</exception>
+    /// <exception cref="InvalidOperationException">Initialization is incomplete, sample transmission was not prepared, or access is on the wrong thread.</exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
     internal ID3D12PipelineState GetPipeline(SceneAlphaMode alphaMode, bool doubleSided, bool flipWinding,
-        bool sky = false, bool wireframe = false)
+        bool sky = false, bool wireframe = false, bool sampleTransmission = false)
     {
         VerifyReady();
-        return _pipelines[ScenePipelineVariants.GetIndex(alphaMode, doubleSided, flipWinding, sky, wireframe)]!;
+        var index = ScenePipelineVariants.GetIndex(alphaMode, doubleSided, flipWinding, sky, wireframe);
+        if (_sampleCount == 4 && sampleTransmission)
+        {
+            if (!_transmissionInitialized)
+                throw new InvalidOperationException("The sample-frequency transmission family must be prepared before recording.");
+            return _transmissionPipelines[index]!;
+        }
+        return _pipelines[index]!;
     }
 
     /// <summary>Gets a depth-writing integer-ID pipeline using the same source rasterization and root layout.</summary>
@@ -217,7 +262,7 @@ internal sealed class ScenePipelineResources : IDisposable
         _inspectionInitialized = true;
     }
 
-    /// <summary>Describes material constants, two eight-entry material tables and a separate opaque-scene texture.</summary>
+    /// <summary>Describes material constants, two material tables and separate resolved/sample-matched opaque-scene textures.</summary>
     /// <returns>A bounded root signature with one trilinear clamp sampler for opaque-scene sampling and mip generation.</returns>
     private static RootSignatureDescription1 CreateRootDescription()
     {
@@ -228,18 +273,20 @@ internal sealed class ScenePipelineResources : IDisposable
             new DescriptorRange1(DescriptorRangeType.Sampler, 8, 0)), ShaderVisibility.Pixel);
         var opaque = new RootParameter1(new RootDescriptorTable1(
             new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 8)), ShaderVisibility.Pixel);
+        var opaqueSamples = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 9)), ShaderVisibility.Pixel);
         var clamp = new StaticSamplerDescription(8, Filter.MinMagMipLinear,
             TextureAddressMode.Clamp, TextureAddressMode.Clamp, TextureAddressMode.Clamp,
             0f, 1, ComparisonFunction.Never, StaticBorderColor.OpaqueBlack, 0f, float.MaxValue, ShaderVisibility.Pixel);
         return new RootSignatureDescription1(RootSignatureFlags.AllowInputAssemblerInputLayout,
-            [constants, textures, samplers, opaque], [clamp]);
+            [constants, textures, samplers, opaque, opaqueSamples], [clamp]);
     }
 
     /// <summary>Supplies the default scene layout to the common programmable pipeline owner.</summary>
     /// <exception cref="InvalidOperationException">Serialization fails or returns no signature; diagnostics are retained in the exception.</exception>
     private void InitializeRootSignature()
     {
-        _pipelineResources = new ShaderPipelineResources(_device.Device, PipelineCount + InspectionPipelineCount + 2);
+        _pipelineResources = new ShaderPipelineResources(_device.Device, 2 * PipelineCount + InspectionPipelineCount + 2);
         _pipelineResources.Initialize(new VersionedRootSignatureDescription(CreateRootDescription()));
         _rootSignature = _pipelineResources.RootSignature;
     }
@@ -364,6 +411,7 @@ internal sealed class ScenePipelineResources : IDisposable
         _pipelineResources = null;
         Array.Clear(_pipelines);
         Array.Clear(_inspectionPipelines);
+        Array.Clear(_transmissionPipelines);
         _selectionPipeline = null;
         _downsamplePipeline = null;
         _rootSignature = null;

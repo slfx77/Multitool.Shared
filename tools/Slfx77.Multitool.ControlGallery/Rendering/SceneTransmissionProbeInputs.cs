@@ -58,8 +58,32 @@ internal static class SceneTransmissionProbeInputs
             map: [255, 255, 255, 0, 255, 255, 255, 255],
             samples: [Pixel(64, 64, 255, 255, 255), Pixel(192, 64, 188, 188, 188)]),
         Case("foreground", Sheet(1), foreground: true,
-            samples: [Pixel(128, 64, 0, 255, 0), Pixel(64, 64, 255, 0, 0), Pixel(192, 64, 0, 0, 255)])
+            samples: [Pixel(128, 64, 0, 255, 0), Pixel(64, 64, 255, 0, 0), Pixel(192, 64, 0, 0, 255)]),
+        Overlap()
     ];
+
+    /// <summary>Places clear glass in front of a tinted sheet so its overlap must reveal the original white opaque snapshot.</summary>
+    /// <returns>A farther tint remains visible on the left while a nearer full-transmission sheet exposes white on the right.</returns>
+    private static SceneTransmissionProbeCase Overlap()
+    {
+        const string id = "overlap-tint-clear";
+        SceneMaterial[] materials =
+        [
+            Sheet(1, tint: new Vector3(0.25f, 1, 0.0625f)),
+            Sheet(1),
+            Unlit("original-white-rear", 1, 1, 1)
+        ];
+        ScenePrimitive[] primitives =
+        [
+            Rectangle("farther-tint", 0.125f, 0.125f, 0.875f, 0.875f, 0.5f, 0),
+            Rectangle("nearer-clear", 0.5f, 0.125f, 0.875f, 0.875f, 0.75f, 1),
+            Rectangle("original-white-rear", 0, 0, 1, 1, 0, 2)
+        ];
+        var document = new ModelDocument("native-transmission-probe", id, [new SceneDefinition(id, [0])],
+            [new SceneNode("original-node", Matrix4x4.Identity, meshIndex: 0)],
+            [new SceneMesh(id, primitives)], materials, sourceIdentity: id);
+        return new(id, document, [Pixel(64, 64, 137, 255, 71), Pixel(192, 64, 255, 255, 255)]);
+    }
 
     /// <summary>Authors a lit opaque or masked dielectric without introducing alpha blending.</summary>
     private static SceneMaterial Sheet(float factor, float alpha = 1, Vector3? tint = null, float metal = 0,

@@ -49,7 +49,7 @@ public sealed class NativeSceneLimitsTests
         Assert.Equal(0ul, new NativeSceneLimits(0, 0, 0, 0).Budget.InspectionBytes);
         Assert.Equal(8UL * 1024 * 1024, new NativeSceneLimits(0, 0, 0).Budget.InspectionBytes);
         Assert.Equal(0ul, new NativeSceneLimits(1, 2, 3, transmissionBytes: 0).Budget.TransmissionBytes);
-        Assert.Equal(64UL * 1024 * 1024, new NativeSceneLimits(0, 0, 0).Budget.TransmissionBytes);
+        Assert.Equal(256UL * 1024 * 1024, new NativeSceneLimits(0, 0, 0).Budget.TransmissionBytes);
         Assert.Equal(0ul, new NativeSceneLimits(1, 2, 3, multisampleColorBytes: 0).Budget.MultisampleColorBytes);
         Assert.Equal(320UL * 1024 * 1024, new NativeSceneLimits(0, 0, 0).Budget.MultisampleColorBytes);
     }

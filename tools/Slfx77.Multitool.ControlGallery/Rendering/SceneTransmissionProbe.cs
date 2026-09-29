@@ -9,6 +9,8 @@ using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Direct3D12;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Slfx77.Multitool.WinUI.Rendering;
+using Vortice.Direct3D12;
+using Vortice.DXGI;
 
 namespace Slfx77.Multitool.ControlGallery.Rendering;
 
@@ -83,7 +85,8 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
             foreach (var fixture in cases)
             {
                 token.ThrowIfCancellationRequested();
-                var renderer = await PrepareRendererAsync(fixture.Document, lease, 4UL * Megabyte, token);
+                // Four-sample snapshot alignment plus the resolved mip chain needs more than the old resolved-only allowance.
+                var renderer = await PrepareRendererAsync(fixture.Document, lease, 8UL * Megabyte, token);
                 var frame = new NativeViewportFrame(_frames + 1, Stopwatch.GetTimestamp(), 0);
                 Require(renderer.Render(surface, in frame), fixture.Id + ": production frame presented");
                 _frames++;
@@ -95,6 +98,7 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
             }
             CheckComparisons();
             await CheckNativeBudgetAsync(primary.Document, lease, surface, token);
+            await CheckMultisampleBudgetAsync(primary.Document, lease, surface, token);
             await CheckOffscreenAsync(primary.Document, token);
             await CheckTransparentBackgroundAsync(token);
             Require(_checks.All(check => check!["passed"]!.GetValue<bool>()), "all transmission pixel and lifetime checks passed");
@@ -151,6 +155,54 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
             _graphics.Device.LastSignaledFence == fence, "zero transmission budget rejects live frame without submission");
     }
 
+    /// <summary>Measures both aligned snapshot allocations and rejects a resolved-only allowance before proving exact-sum admission.</summary>
+    /// <param name="document">The same full-clear fixture used by the unrestricted production capture.</param>
+    /// <param name="lease">The retained graphics owner enclosing every temporary renderer.</param>
+    /// <param name="surface">The existing live target with fixed physical dimensions.</param>
+    /// <param name="token">Cancellation retained through preparation, rendering and readback.</param>
+    private async Task CheckMultisampleBudgetAsync(ModelDocument document, Direct3D12GraphicsLease lease,
+        Direct3D12Surface surface, CancellationToken token)
+    {
+        var device = _graphics.Device!;
+        var width = checked((uint)SceneTransmissionProbeInputs.Width);
+        var height = checked((uint)SceneTransmissionProbeInputs.Height);
+        var mips = checked((ushort)(1 + System.Numerics.BitOperations.Log2(Math.Max(width, height))));
+        var resolvedDescription = ResourceDescription.Texture2D(Format.B8G8R8A8_Typeless, width, height,
+            1, mips, 1, 0, ResourceFlags.AllowRenderTarget);
+        var multisampleDescription = ResourceDescription.Texture2D(Format.B8G8R8A8_Typeless, width, height,
+            1, 1, 4, 0, ResourceFlags.AllowRenderTarget);
+        var resolvedBytes = device.Device.GetResourceAllocationInfo(0, resolvedDescription).SizeInBytes;
+        var multisampleBytes = device.Device.GetResourceAllocationInfo(0, multisampleDescription).SizeInBytes;
+        Require(resolvedBytes is > 0 and < ulong.MaxValue && multisampleBytes is > 0 and < ulong.MaxValue,
+            "adapter reports positive aligned mip-chain and four-sample snapshot allocations");
+        var totalBytes = checked(resolvedBytes + multisampleBytes);
+        var rejectedRenderer = await PrepareRendererAsync(document, lease, resolvedBytes, token);
+        var rejectedFence = device.LastSignaledFence;
+        var rejectedFrame = new NativeViewportFrame(102, Stopwatch.GetTimestamp(), 0);
+        ArgumentOutOfRangeException? rejected = null;
+        try { rejectedRenderer.Render(surface, in rejectedFrame); }
+        catch (ArgumentOutOfRangeException error) { rejected = error; }
+        Check(rejected?.ParamName == "maximumBytes" && rejectedRenderer.PresentedFrames == 0 &&
+            device.LastSignaledFence == rejectedFence,
+            "resolved-only transmission allowance rejects the additional multisample snapshot before submission", new JsonObject
+            {
+                ["resolvedMipBytes"] = resolvedBytes, ["multisampleSnapshotBytes"] = multisampleBytes,
+                ["requiredBytes"] = totalBytes, ["allowanceBytes"] = resolvedBytes,
+                ["samples"] = 4, ["mipLevels"] = mips, ["presentedFrames"] = rejectedRenderer.PresentedFrames,
+                ["fenceBefore"] = rejectedFence, ["fenceAfter"] = device.LastSignaledFence,
+                ["exceptionParameter"] = rejected?.ParamName
+            });
+        var acceptedRenderer = await PrepareRendererAsync(document, lease, totalBytes, token);
+        var acceptedFrame = new NativeViewportFrame(103, Stopwatch.GetTimestamp(), 0);
+        Require(acceptedRenderer.Render(surface, in acceptedFrame),
+            "exact combined snapshot allowance presents successfully after resolved-only rejection");
+        _frames++;
+        Require(acceptedRenderer.PresentedFrames == 1 && acceptedRenderer.PresentedGeneration == acceptedFrame.Generation,
+            "exact combined snapshot allowance acknowledges its requested production frame");
+        SavePixels("combined-budget-full", surface.CapturePresentedFrame(Megabyte, token));
+        Equivalent("combined-budget-full", "full", "exact combined snapshot allowance preserves full transmission pixels");
+    }
+
     /// <summary>Exercises public offscreen cancellation, explicit zero transmission allowance and successful post-failure parity.</summary>
     private async Task CheckOffscreenAsync(ModelDocument document, CancellationToken token)
     {
@@ -172,7 +224,7 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
         {
             canceled.Cancel();
             var rejected = false;
-            try { await _offscreen.CaptureAsync(Acquire, Request(4UL * Megabyte), canceled.Token); }
+            try { await _offscreen.CaptureAsync(Acquire, Request(8UL * Megabyte), canceled.Token); }
             catch (OperationCanceledException) { rejected = true; }
             Require(rejected && _acquisitions == 0, "pre-canceled public capture does not acquire source input");
         }
@@ -181,7 +233,7 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
         catch (ArgumentOutOfRangeException error) { budgetFailure = error; }
         Require(budgetFailure?.ParamName == "maximumBytes" && _acquisitions == 1 && _releases == 1,
             "public zero transmission budget rejects and releases its source");
-        var capture = await _offscreen.CaptureAsync(Acquire, Request(4UL * Megabyte), token);
+        var capture = await _offscreen.CaptureAsync(Acquire, Request(8UL * Megabyte), token);
         var bgra = capture.Pixels.ToArray();
         for (var offset = 0; offset < bgra.Length; offset += 4)
             (bgra[offset], bgra[offset + 2]) = (bgra[offset + 2], bgra[offset]);
@@ -323,6 +375,7 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
         Equivalent("full-alpha-zero", "full", "opaque alpha zero does not replace transmission with alpha coverage");
         Equivalent("half-alpha-low", "half", "partial transmission is independent of opaque material alpha");
         Equivalent("stripes-ior-one", "stripes-rear", "IOR one remains sharp even at authored roughness one", interior: true);
+        CheckOverlapSnapshot();
         foreach (var (id, pixels) in _pixels)
         {
             var nonOpaque = 0;
@@ -341,6 +394,30 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
                 ["metric"] = "Mean absolute adjacent horizontal red-byte difference; no shader blur kernel assumed.",
                 ["sharpContrast"] = sharp, ["roughContrast"] = rough, ["iorOneContrast"] = unitIor,
                 ["maximumRoughToSharpRatio"] = 0.65, ["minimumSharpContrast"] = 20
+            });
+    }
+
+    /// <summary>Compares the overlap against a separate tinted control while retaining literal white-rear pixel assertions.</summary>
+    private void CheckOverlapSnapshot()
+    {
+        var overlap = _pixels["overlap-tint-clear"];
+        var tint = _pixels["tint"];
+        var left = ComparePixels(overlap, tint, 48, 32, 112, 96, 2);
+        Check(left.Different == 0 && left.AlphaDifferent == 0,
+            "farther transmission tint remains visible outside the nearer clear sheet", new JsonObject
+            {
+                ["actual"] = "overlap-tint-clear", ["reference"] = "tint", ["region"] = new JsonArray(48, 32, 112, 96),
+                ["differentPixels"] = left.Different, ["maximumRgbDifference"] = left.Maximum,
+                ["alphaDifferentPixels"] = left.AlphaDifferent, ["rgbTolerance"] = 2
+            });
+        var right = ComparePixels(overlap, tint, 144, 32, 208, 96, 2);
+        Check(right.Different == 64 * 64 && right.AlphaDifferent == 0,
+            "nearer clear transmission samples the fixed opaque rear instead of the earlier tint", new JsonObject
+            {
+                ["actual"] = "overlap-tint-clear", ["reference"] = "tint", ["region"] = new JsonArray(144, 32, 208, 96),
+                ["differentPixels"] = right.Different, ["expectedDifferentPixels"] = 64 * 64,
+                ["alphaDifferentPixels"] = right.AlphaDifferent, ["rgbTolerance"] = 2,
+                ["literalWhiteReference"] = "overlap-tint-clear pixel patch at (192, 64)"
             });
     }
 
@@ -413,7 +490,7 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
                 {
                     BackgroundAlpha = alpha,
                     Preparation = new NativeScenePreparationOptions(Megabyte, Megabyte, Megabyte),
-                    Limits = new NativeSceneLimits(4UL * Megabyte, 4UL * Megabyte, 4UL * Megabyte, transmissionBytes: 4UL * Megabyte),
+                    Limits = new NativeSceneLimits(4UL * Megabyte, 4UL * Megabyte, 4UL * Megabyte, transmissionBytes: 8UL * Megabyte),
                     MaximumTargetBytes = Megabyte, MaximumReadbackBytes = Megabyte
                 };
                 var capture = await _offscreen!.CaptureAsync(cancellationToken =>

@@ -31,8 +31,18 @@ invented. These preview limits do not modify stored materials or export rules.
 `SceneOpaqueSnapshot` follows Bethesda's opaque-scene snapshot resource ordering:
 unbind targets, copy the color surface, restore its render-target state, and sample
 only shader-readable subresources. Live rendering and offscreen capture share the
-same renderer. The default independent snapshot allowance is 64 MiB, including
-the adapter's alignment and the complete mip chain. Non-transmissive scenes make
+same renderer. Four-sample transmission also copies the original color samples;
+sharp transmission reads the corresponding `SV_SampleIndex` through an sRGB
+multisample view. Only transmissive draws use sample-frequency shading. Between
+LOD zero and one, sampling interpolates from that exact sample into the resolved
+mip chain; rougher levels retain the existing approximation. Both copies remain
+fixed across overlapping sheets. See Microsoft's [sample-frequency semantics](https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-to-get-sample-position).
+
+The default independent snapshot allowance is 256 MiB, including both adapter-aligned
+resources and the complete mip chain. This preserves the previous approximate
+maximum dimensions when adding four retained color samples per pixel. Both costs
+are admitted before replacement allocation; explicit caller limits still apply.
+Non-transmissive scenes make
 no snapshot allocation. Resizing waits for prior GPU work before replacing the
 resource or its descriptors. Failed recordings retire their owner instead of
 replaying guessed resource states.
@@ -40,11 +50,15 @@ replaying guessed resource states.
 Eight texture roles now use contiguous per-material resource/sampler tables.
 Original image and sampler identities remain distinct. Identical complete sampler
 index layouts share a table; the existing native descriptor limits still apply.
-The shader constants occupy 52 DWORDs and the three descriptor tables occupy three,
-remaining below the 64-DWORD root-signature limit. Native thumbnail recipe v4
+The shader constants occupy 52 DWORDs and the four descriptor tables occupy four,
+remaining below the 64-DWORD root-signature limit. Native thumbnail recipe v7
 invalidates cached output made by the previous renderer.
 
-Shared `b25e023` is adopted by AWE `baf7346`. The final renderer is `a41fc00`;
+The sample-preserving repair is implemented; focused native compilation and GPU
+verification are pending. The existing failing edge assertion is unchanged, with
+additional overlapping-sheet and combined-allocation checks.
+
+Historical single-sample evidence: Shared `b25e023` is adopted by AWE `baf7346`. The renderer is `a41fc00`;
 `b25e023` only corrects the GPU oracle's half-alpha clear quantization tolerance.
 All 196 focused portable cases pass. The final native probe passes 114 assertions
 over 17 live scenes and 24 captures, including transparent-background alpha,

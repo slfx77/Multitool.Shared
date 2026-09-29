@@ -10,13 +10,14 @@ internal static class SceneMultisampling
     /// <summary>Selects four samples only when sRGB rendering, blending, resolve and matching depth support are available.</summary>
     /// <param name="device">Borrowed initialized device queried on its owning thread.</param>
     /// <param name="preferred">Four for multisampling when supported, or one for the existing direct-target path.</param>
+    /// <param name="requireSampleLoad">Also requires typed multisample shader reads for the opaque transmission snapshot.</param>
     /// <returns>Four at quality zero when every required capability is present; otherwise one.</returns>
     /// <remarks>Only reported capability absence selects one sample. Device/query failures propagate; allocation
     /// failures are handled by the target owner and never silently select a different rendering path.</remarks>
     /// <exception cref="ArgumentNullException">The device is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The preference is neither one nor four.</exception>
     /// <exception cref="InvalidOperationException">The device is unavailable or the call occurs on another thread.</exception>
-    internal static uint SelectSampleCount(Direct3D12Device device, uint preferred = 4)
+    internal static uint SelectSampleCount(Direct3D12Device device, uint preferred = 4, bool requireSampleLoad = false)
     {
         ArgumentNullException.ThrowIfNull(device);
         device.VerifyAccess();
@@ -24,8 +25,9 @@ internal static class SceneMultisampling
         if (preferred is not (1 or 4))
             throw new ArgumentOutOfRangeException(nameof(preferred), "Scene targets support one or four samples.");
         if (preferred == 1) return 1;
-        const FormatSupport1 colorRequired = FormatSupport1.Texture2D | FormatSupport1.RenderTarget |
+        var colorRequired = FormatSupport1.Texture2D | FormatSupport1.RenderTarget |
             FormatSupport1.Blendable | FormatSupport1.MultisampleRendertarget | FormatSupport1.MultisampleResolve;
+        if (requireSampleLoad) colorRequired |= FormatSupport1.MultisampleLoad | FormatSupport1.ShaderLoad;
         const FormatSupport1 depthRequired = FormatSupport1.Texture2D | FormatSupport1.DepthStencil;
         return SupportsFormat(device.Device, Format.B8G8R8A8_UNorm_SRgb, colorRequired) &&
             SupportsFormat(device.Device, Format.D32_Float, depthRequired) &&

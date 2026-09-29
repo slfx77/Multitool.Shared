@@ -8,6 +8,12 @@
 #if SCENE_SAMPLE_COUNT != 1 && SCENE_SAMPLE_COUNT != 4
 #error Native scene shaders support only one or four visible samples.
 #endif
+#ifndef SCENE_TRANSMISSION_SAMPLES
+#define SCENE_TRANSMISSION_SAMPLES 0
+#endif
+#if SCENE_TRANSMISSION_SAMPLES && SCENE_SAMPLE_COUNT != 4
+#error Sample-matched transmission requires four visible samples.
+#endif
 
 cbuffer SceneConstants : register(b0)
 {
@@ -53,6 +59,9 @@ Texture2D<float4> TransmissionTexture : register(t7);
 SamplerState TransmissionSampler : register(s7);
 Texture2D<float4> OpaqueScene : register(t8);
 SamplerState OpaqueSampler : register(s8);
+#if SCENE_TRANSMISSION_SAMPLES
+Texture2DMS<float4, 4> OpaqueSceneSamples : register(t9);
+#endif
 
 struct FullscreenPixel
 {
@@ -393,7 +402,11 @@ uint4 PSInspection(PixelInput input, uint triangleId : SV_PrimitiveID, bool fron
 
 // Base, emissive and specular-color RGB decode from sRGB; strength and other data use linear UNORM views.
 // Missing maps have bound fallback descriptors but do not activate their branches.
-float4 ShadeSurface(PixelInput input, bool frontFace, out float coverage, out float maskCoverage)
+float4 ShadeSurface(PixelInput input, bool frontFace, out float coverage, out float maskCoverage
+#if SCENE_TRANSMISSION_SAMPLES
+    , uint sampleIndex
+#endif
+)
 {
     // The flag is constant across the draw; derivatives precede all varying branches.
     [branch] if (Flags.w == 2.0f) input.Normal = FlatSurfaceNormal(input.WorldPosition);
@@ -486,8 +499,25 @@ float4 ShadeSurface(PixelInput input, bool frontFace, out float coverage, out fl
                 // mip approximation of the transmission lobe; no volume or arbitrary refraction is invented.
                 float iorRoughness = Pbr.x < 0.0f ? 1.0f : saturate(2.0f * (ior - 1.0f));
                 float lod = roughness * iorRoughness * (levels - 1);
-                float4 behind = OpaqueScene.SampleLevel(OpaqueSampler,
+                float4 behind;
+#if SCENE_TRANSMISSION_SAMPLES
+                // Sharp transmission reads the matching opaque sample, preserving correlation between
+                // background edges and the sheet's raster/depth coverage. The snapshot is fixed before
+                // transmissive draws; it never reads a preceding sheet from the current render target.
+                float2 opaqueUv = (floor(input.Position.xy) + 0.5f) / float2(width, height);
+                [branch] if (lod < 1.0f)
+                {
+                    behind = OpaqueSceneSamples.Load(int2(input.Position.xy), sampleIndex);
+                    // Interpolate continuously from sample-matched level zero into the resolved roughness
+                    // chain. Rough levels use pixel-center coordinates so sample positions do not shift blur.
+                    [branch] if (lod > 0.0f)
+                        behind = lerp(behind, OpaqueScene.SampleLevel(OpaqueSampler, opaqueUv, 1.0f), lod);
+                }
+                else behind = OpaqueScene.SampleLevel(OpaqueSampler, opaqueUv, lod);
+#else
+                behind = OpaqueScene.SampleLevel(OpaqueSampler,
                     input.Position.xy / float2(width, height), lod);
+#endif
                 float grazing = pow(1.0f - saturate(dot(normal, view)), 5.0f);
                 float3 fresnel = lerp(dielectricF0, specularStrength.xxx, grazing);
                 float3 throughput = (1.0f - fresnel) * ((1.0f - metallic) * transmission);
@@ -520,12 +550,19 @@ SurfaceOutput PSMain(PixelInput input, bool frontFace : SV_IsFrontFace
 #if SCENE_SAMPLE_COUNT > 1
     , uint rasterCoverage : SV_Coverage
 #endif
+#if SCENE_TRANSMISSION_SAMPLES
+    , uint sampleIndex : SV_SampleIndex
+#endif
 )
 {
     SurfaceOutput output;
     float coverage;
     float maskCoverage;
-    output.Color = ShadeSurface(input, frontFace, coverage, maskCoverage);
+    output.Color = ShadeSurface(input, frontFace, coverage, maskCoverage
+#if SCENE_TRANSMISSION_SAMPLES
+        , sampleIndex
+#endif
+    );
     output.Coverage = coverage.xxxx;
 #if SCENE_SAMPLE_COUNT > 1
     // Preserve triangle-edge raster coverage and the existing Blend/Add/transmission alpha calculation.

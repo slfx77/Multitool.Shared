@@ -30,6 +30,12 @@ internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCoun
     internal uint Width { get; private set; }
     /// <summary>Gets the last successfully prepared physical height.</summary>
     internal uint Height { get; private set; }
+    /// <summary>Gets the current renderable color resource with its original sample count, before resolve.</summary>
+    /// <remarks>Borrowed only through the enclosing renderer's GPU retirement; its baseline state is RenderTarget.</remarks>
+    internal ID3D12Resource ColorResource
+    {
+        get { VerifyReady(); return _color ?? _borrowedColor!; }
+    }
     /// <summary>Gets the adapter-reported depth allocation, including its native alignment.</summary>
     internal ulong DepthAllocationBytes { get; private set; }
     /// <summary>Gets both aligned owned color allocations, or zero when rendering directly into the borrowed target.</summary>

@@ -13,12 +13,12 @@ public sealed class NativeSceneLimits
     /// <param name="depthBytes">Maximum aligned current depth-buffer bytes.</param>
     /// <param name="inspectionBytes">Combined picking target, readback, descriptor and result allowance; zero disables allocation.</param>
     /// <param name="presentedNormalBytes">Total numeric CPU allowance for two camera-dependent normal workspaces; unused without facing joints.</param>
-    /// <param name="transmissionBytes">Aligned opaque snapshot and mip-chain allowance, unused without transmission.</param>
+    /// <param name="transmissionBytes">Combined aligned opaque samples and resolved mip-chain allowance, unused without transmission.</param>
     /// <param name="multisampleColorBytes">Combined aligned multisample color and resolve allowance; zero refuses multisample allocation.</param>
     /// <exception cref="ArgumentOutOfRangeException">The presented-normal allowance is negative.</exception>
     public NativeSceneLimits(ulong geometryBytes, ulong textureBytes, ulong depthBytes,
         ulong inspectionBytes = 8UL * 1024 * 1024, long presentedNormalBytes = 512L * 1024 * 1024,
-        ulong transmissionBytes = 64UL * 1024 * 1024, ulong multisampleColorBytes = 320UL * 1024 * 1024)
+        ulong transmissionBytes = 256UL * 1024 * 1024, ulong multisampleColorBytes = 320UL * 1024 * 1024)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(presentedNormalBytes);
         PresentedNormalBytes = presentedNormalBytes;
@@ -40,7 +40,7 @@ public sealed class NativeSceneLimits
     public ulong InspectionBytes { get; }
     /// <summary>Gets the total numeric CPU allowance for the renderer-owned camera-dependent normal buffers.</summary>
     public long PresentedNormalBytes { get; }
-    /// <summary>Gets the aligned opaque scene and roughness mip allowance; zero disables transmission allocation.</summary>
+    /// <summary>Gets the combined aligned opaque-sample and roughness-mip allowance; zero disables transmission allocation.</summary>
     public ulong TransmissionBytes { get; }
     /// <summary>Gets the combined aligned multisample color and resolve allowance; depth is budgeted separately.</summary>
     public ulong MultisampleColorBytes { get; }

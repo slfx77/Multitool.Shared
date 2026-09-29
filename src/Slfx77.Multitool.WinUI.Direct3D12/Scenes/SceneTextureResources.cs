@@ -1,6 +1,7 @@
 using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 using Vortice.Direct3D12;
 using Vortice.DXGI;
 
@@ -30,17 +31,15 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
 
     private readonly RetiredResourceDisposal _resources = new();
     private readonly RetiredResourceDisposal _uploads = new();
-    private readonly Dictionary<int, int> _imageDescriptors = [];
-    private readonly Dictionary<int, int> _samplerDescriptors = [];
-    private readonly Dictionary<int, (int Texture, int Sampler)> _materialDescriptors = [];
+    private readonly Dictionary<int, ShaderDescriptorRange> _imageDescriptors = [];
+    private readonly Dictionary<int, ShaderDescriptorRange> _samplerDescriptors = [];
+    private readonly Dictionary<int, (ShaderDescriptorRange Texture, ShaderDescriptorRange Sampler)> _materialDescriptors = [];
     private readonly Dictionary<int, (ID3D12Resource Color, ID3D12Resource Data, int ColorMips, int DataMips)> _imageViews = [];
-    private int _opaqueDescriptorStart;
+    private ShaderDescriptorRange? _opaqueDescriptors;
     private SceneTextureResource[] _textures = [];
     private ID3D12DescriptorHeap[] _heaps = [];
-    private ID3D12DescriptorHeap? _textureHeap;
-    private ID3D12DescriptorHeap? _samplerHeap;
-    private uint _textureIncrement;
-    private uint _samplerIncrement;
+    private ShaderDescriptorHeap? _textureHeap;
+    private ShaderDescriptorHeap? _samplerHeap;
     private bool _initializationAttempted;
     private bool _initialized;
     private bool _stopping;
@@ -86,23 +85,14 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
         var textureCount = checked(pixels.Images.Count + 1);
         var materials = ReferencedMaterials(cancellationToken);
         var materialTextureStart = checked(textureCount * 2);
-        var samplerTables = new Dictionary<(int, int, int, int, int, int, int, int), int>();
-        var materialOrdinal = 0;
+        var samplerTables = new HashSet<(int, int, int, int, int, int, int, int)>();
         foreach (var materialIndex in materials)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var material = materialIndex < 0 ? null : pixels.Pose.Document.Materials[materialIndex];
-            var key = MaterialSamplerKey(material);
-            if (!samplerTables.TryGetValue(key, out var samplerStart))
-            {
-                samplerStart = checked(samplers.Count + 1 + samplerTables.Count * MaterialRoleCount);
-                samplerTables.Add(key, samplerStart);
-            }
-            _materialDescriptors.Add(materialIndex,
-                (checked(materialTextureStart + materialOrdinal++ * MaterialRoleCount), samplerStart));
+            samplerTables.Add(MaterialSamplerKey(material));
         }
-        _opaqueDescriptorStart = checked(materialTextureStart + materials.Count * MaterialRoleCount);
-        var textureDescriptorCount = checked(_opaqueDescriptorStart + OpaqueDescriptorCount);
+        var textureDescriptorCount = checked(materialTextureStart + materials.Count * MaterialRoleCount + OpaqueDescriptorCount);
         var samplerCount = checked(samplers.Count + 1 + samplerTables.Count * MaterialRoleCount);
         if (textureDescriptorCount > MaximumTextureDescriptors || samplerCount > MaximumSamplerDescriptors)
             throw new InvalidOperationException("The scene exceeds the shader-visible texture or sampler descriptor cap.");
@@ -134,7 +124,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
         AllocationBytes = total;
         _uploadAllocationBytes = uploadTotal;
         _textureAllocationBytes = total - uploadTotal;
-        InitializeHeaps(textureDescriptorCount, samplerCount);
+        InitializeHeaps(textureDescriptorCount, samplerCount, cancellationToken);
         _textures = new SceneTextureResource[resourceCount];
         var resourceIndex = 0;
         for (var index = 0; index < plans.Count; index++)
@@ -149,24 +139,24 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
                 dataTexture = CreateTexture(data, cancellationToken);
                 _textures[resourceIndex++] = dataTexture;
             }
-            var firstDescriptor = checked(index * 2);
-            CreateTextureViews(primaryTexture.Resource, dataTexture.Resource, firstDescriptor,
+            var descriptors = _textureHeap!.Allocate(2);
+            CreateTextureViews(primaryTexture.Resource, dataTexture.Resource, descriptors,
                 plan.Primary.Mips.Count, (plan.Data ?? plan.Primary).Mips.Count);
-            _imageDescriptors.Add(plan.Primary.ImageIndex, firstDescriptor);
+            _imageDescriptors.Add(plan.Primary.ImageIndex, descriptors);
             _imageViews.Add(plan.Primary.ImageIndex, (primaryTexture.Resource, dataTexture.Resource,
                 plan.Primary.Mips.Count, (plan.Data ?? plan.Primary).Mips.Count));
         }
         var defaultSampler = CreateSampler(new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat));
-        device.Device.CreateSampler(ref defaultSampler,
-            _samplerHeap!.GetCPUDescriptorHandleForHeapStart());
-        var samplerIndex = 1;
+        var defaultSamplerDescriptor = _samplerHeap!.Allocate();
+        _samplerDescriptors.Add(-1, defaultSamplerDescriptor);
+        device.Device.CreateSampler(ref defaultSampler, defaultSamplerDescriptor.Cpu());
         foreach (var sourceIndex in samplers)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var sourceSampler = CreateSampler(pixels.Pose.Document.Samplers[sourceIndex]);
-            device.Device.CreateSampler(ref sourceSampler,
-                new CpuDescriptorHandle(_samplerHeap.GetCPUDescriptorHandleForHeapStart(), samplerIndex, _samplerIncrement));
-            _samplerDescriptors.Add(sourceIndex, samplerIndex++);
+            var descriptor = _samplerHeap.Allocate();
+            _samplerDescriptors.Add(sourceIndex, descriptor);
+            device.Device.CreateSampler(ref sourceSampler, descriptor.Cpu());
         }
         InitializeMaterialTables(materials, cancellationToken);
         InitializeOpaqueDescriptors();
@@ -236,15 +226,13 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     internal (GpuDescriptorHandle Texture, GpuDescriptorHandle Sampler) GetBinding(SceneTextureBinding? binding, bool linear = false)
     {
         VerifyReady();
-        var texture = 0;
-        var sampler = 0;
+        var texture = _imageDescriptors[-1];
+        var sampler = _samplerDescriptors[-1];
         if (binding is { } source && (source.ImageIndex < 0 || source.SamplerIndex < 0 ||
             !_imageDescriptors.TryGetValue(source.ImageIndex, out texture) ||
             !_samplerDescriptors.TryGetValue(source.SamplerIndex, out sampler)))
             throw new ArgumentException("The texture binding is outside the prepared selected source domain.", nameof(binding));
-        var descriptor = checked(texture + (linear ? 1 : 0));
-        return (new GpuDescriptorHandle(_textureHeap!.GetGPUDescriptorHandleForHeapStart(), descriptor, _textureIncrement),
-            new GpuDescriptorHandle(_samplerHeap!.GetGPUDescriptorHandleForHeapStart(), sampler, _samplerIncrement));
+        return (texture.Gpu(linear ? 1 : 0), sampler.Gpu());
     }
 
     /// <summary>Gets contiguous eight-role texture and sampler tables for one selected original material or the absent-material fallback.</summary>
@@ -256,8 +244,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
         VerifyReady();
         if (materialIndex < 0 || !_materialDescriptors.TryGetValue(materialIndex ?? -1, out var slots))
             throw new ArgumentException("The material is outside the prepared selected source domain.", nameof(materialIndex));
-        return (new GpuDescriptorHandle(_textureHeap!.GetGPUDescriptorHandleForHeapStart(), slots.Texture, _textureIncrement),
-            new GpuDescriptorHandle(_samplerHeap!.GetGPUDescriptorHandleForHeapStart(), slots.Sampler, _samplerIncrement));
+        return (slots.Texture.Gpu(), slots.Sampler.Gpu());
     }
 
     /// <summary>Gets a reserved CPU view slot in the existing heap for the owning renderer's opaque-color resources.</summary>
@@ -267,8 +254,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     internal CpuDescriptorHandle GetOpaqueCpuDescriptor(int slot)
     {
         VerifyOpaqueSlot(slot);
-        return new CpuDescriptorHandle(_textureHeap!.GetCPUDescriptorHandleForHeapStart(),
-            checked(_opaqueDescriptorStart + slot), _textureIncrement);
+        return _opaqueDescriptors!.Cpu(slot);
     }
 
     /// <summary>Gets one opaque-color descriptor without changing the scene's bound descriptor heaps.</summary>
@@ -277,8 +263,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     internal GpuDescriptorHandle GetOpaqueGpuDescriptor(int slot)
     {
         VerifyOpaqueSlot(slot);
-        return new GpuDescriptorHandle(_textureHeap!.GetGPUDescriptorHandleForHeapStart(),
-            checked(_opaqueDescriptorStart + slot), _textureIncrement);
+        return _opaqueDescriptors!.Gpu(slot);
     }
 
     /// <summary>Rejects out-of-range reserved descriptors and unavailable owner state.</summary>
@@ -304,39 +289,46 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
         return result;
     }
 
-    /// <summary>Creates consecutive descriptors directly from owned resources, preserving color/data views and original sampler identities.</summary>
-    /// <param name="materials">The preflighted material domain whose table starts are already assigned.</param>
+    /// <summary>Allocates material tables after image and individual sampler ranges, preserving their established shader layout.</summary>
+    /// <param name="materials">The preflighted material domain in its original sorted order.</param>
     /// <param name="cancellationToken">Cancellation checked per material before native descriptor creation.</param>
     /// <remarks>Equal eight-index sampler layouts share a table. Distinct source sampler indices remain distinct even when their values agree.</remarks>
     private void InitializeMaterialTables(IEnumerable<int> materials, CancellationToken cancellationToken)
     {
-        var initializedSamplers = new HashSet<int>();
+        var samplerTables = new Dictionary<(int, int, int, int, int, int, int, int), ShaderDescriptorRange>();
         foreach (var materialIndex in materials)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var material = materialIndex < 0 ? null : pixels.Pose.Document.Materials[materialIndex];
-            var slots = _materialDescriptors[materialIndex];
-            var createSamplers = initializedSamplers.Add(slots.Sampler);
+            var textureSlots = _textureHeap!.Allocate(MaterialRoleCount);
+            var samplerKey = MaterialSamplerKey(material);
+            var createSamplers = !samplerTables.TryGetValue(samplerKey, out var samplerSlots);
+            if (createSamplers)
+            {
+                samplerSlots = _samplerHeap!.Allocate(MaterialRoleCount);
+                samplerTables.Add(samplerKey, samplerSlots);
+            }
+            _materialDescriptors.Add(materialIndex, (textureSlots, samplerSlots!));
             for (var role = 0; role < MaterialRoleCount; role++)
             {
                 var binding = MaterialTexture(material, role);
                 var views = _imageViews[binding?.ImageIndex ?? -1];
                 var linear = role is 1 or 2 or 3 or 4 or 7;
-                CreateTextureView(linear ? views.Data : views.Color, slots.Texture + role,
+                CreateTextureView(linear ? views.Data : views.Color, textureSlots.Cpu(role),
                     linear ? views.DataMips : views.ColorMips, linear);
                 if (!createSamplers) continue;
                 var description = CreateSampler(binding is { } source
                     ? pixels.Pose.Document.Samplers[source.SamplerIndex]
                     : new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat));
-                device.Device.CreateSampler(ref description, new CpuDescriptorHandle(
-                    _samplerHeap!.GetCPUDescriptorHandleForHeapStart(), slots.Sampler + role, _samplerIncrement));
+                device.Device.CreateSampler(ref description, samplerSlots!.Cpu(role));
             }
         }
     }
 
-    /// <summary>Initializes all reserved opaque slots to valid null descriptors before any graphics command can reference them.</summary>
+    /// <summary>Allocates the final opaque range and initializes every slot before any graphics command can reference it.</summary>
     private void InitializeOpaqueDescriptors()
     {
+        _opaqueDescriptors = _textureHeap!.Allocate(OpaqueDescriptorCount);
         for (var slot = 0; slot < OpaqueDescriptorCount; slot++)
             device.Device.CreateShaderResourceView(null, new ShaderResourceViewDescription
             {
@@ -344,8 +336,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
                 ViewDimension = slot == OpaqueSamplesDescriptor ? ShaderResourceViewDimension.Texture2DMultisampled : ShaderResourceViewDimension.Texture2D,
                 Shader4ComponentMapping = DefaultShaderComponentMapping,
                 Texture2D = new Texture2DShaderResourceView { MipLevels = 1 }
-            }, new CpuDescriptorHandle(_textureHeap!.GetCPUDescriptorHandleForHeapStart(),
-                _opaqueDescriptorStart + slot, _textureIncrement));
+            }, _opaqueDescriptors.Cpu(slot));
     }
 
     /// <summary>Forms a table identity from all eight original sampler indices, with minus one for an absent texture.</summary>
@@ -423,22 +414,22 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     /// <summary>Creates exact color/data views, sharing level zero where their lower filtering interpretations permit it.</summary>
     /// <param name="color">The resource supplying the color view.</param>
     /// <param name="data">The resource supplying the linear-data view, possibly the same resource.</param>
-    /// <param name="firstDescriptor">The color slot; its following slot is linear UNORM.</param>
+    /// <param name="descriptors">The live two-slot range, with color first and linear UNORM second.</param>
     /// <param name="colorMips">Complete levels available to the sRGB view.</param>
     /// <param name="dataMips">Complete levels available to the linear view.</param>
-    private void CreateTextureViews(ID3D12Resource color, ID3D12Resource data, int firstDescriptor,
+    private void CreateTextureViews(ID3D12Resource color, ID3D12Resource data, ShaderDescriptorRange descriptors,
         int colorMips, int dataMips)
     {
-        CreateTextureView(color, firstDescriptor, colorMips, linear: false);
-        CreateTextureView(data, checked(firstDescriptor + 1), dataMips, linear: true);
+        CreateTextureView(color, descriptors.Cpu(), colorMips, linear: false);
+        CreateTextureView(data, descriptors.Cpu(1), dataMips, linear: true);
     }
 
     /// <summary>Creates one exact color or data view directly in its admitted shader-visible slot.</summary>
     /// <param name="resource">The retained resource supplying the correct filtered mip chain.</param>
-    /// <param name="descriptor">The already admitted descriptor ordinal.</param>
+    /// <param name="descriptor">The CPU handle obtained from the owning live descriptor range.</param>
     /// <param name="mips">The complete available mip count.</param>
     /// <param name="linear">Whether the view must preserve linear data rather than decode sRGB color.</param>
-    private void CreateTextureView(ID3D12Resource resource, int descriptor, int mips, bool linear)
+    private void CreateTextureView(ID3D12Resource resource, CpuDescriptorHandle descriptor, int mips, bool linear)
     {
         device.Device.CreateShaderResourceView(resource, new ShaderResourceViewDescription
         {
@@ -451,7 +442,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
                 MostDetailedMip = 0, MipLevels = checked((uint)mips),
                 PlaneSlice = 0, ResourceMinLODClamp = 0
             }
-        }, new CpuDescriptorHandle(_textureHeap!.GetCPUDescriptorHandleForHeapStart(), descriptor, _textureIncrement));
+        }, descriptor);
     }
 
     /// <summary>Queries every mip footprint and both aligned allocations before creating any resource.</summary>
@@ -511,31 +502,17 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     /// <summary>Creates both descriptor owners before populating any individual view or sampler.</summary>
     /// <param name="textureCount">Admitted individual, material-table and opaque-color view slots including fallbacks.</param>
     /// <param name="samplerCount">Admitted individual and deduplicated material-table sampler slots including defaults.</param>
-    private void InitializeHeaps(int textureCount, int samplerCount)
+    /// <param name="cancellationToken">Cancellation checked before each native heap allocation.</param>
+    private void InitializeHeaps(int textureCount, int samplerCount, CancellationToken cancellationToken)
     {
-        _resources.Add(ReleaseTextureHeap, "scene shader-visible texture views");
-        _resources.Add(ReleaseSamplerHeap, "scene shader-visible samplers");
-        _textureHeap = device.Device.CreateDescriptorHeap<ID3D12DescriptorHeap>(new DescriptorHeapDescription
-        { Type = DescriptorHeapType.ConstantBufferViewShaderResourceViewUnorderedAccessView, DescriptorCount = checked((uint)textureCount), Flags = DescriptorHeapFlags.ShaderVisible });
-        _samplerHeap = device.Device.CreateDescriptorHeap<ID3D12DescriptorHeap>(new DescriptorHeapDescription
-        { Type = DescriptorHeapType.Sampler, DescriptorCount = checked((uint)samplerCount), Flags = DescriptorHeapFlags.ShaderVisible });
-        _heaps = [_textureHeap, _samplerHeap];
-        _textureIncrement = device.Device.GetDescriptorHandleIncrementSize(DescriptorHeapType.ConstantBufferViewShaderResourceViewUnorderedAccessView);
-        _samplerIncrement = device.Device.GetDescriptorHandleIncrementSize(DescriptorHeapType.Sampler);
-    }
-
-    /// <summary>Releases the retained texture heap after GPU retirement, clearing its identity only after successful release.</summary>
-    private void ReleaseTextureHeap()
-    {
-        _textureHeap?.Dispose();
-        _textureHeap = null;
-    }
-
-    /// <summary>Releases the retained sampler heap after GPU retirement, clearing its identity only after successful release.</summary>
-    private void ReleaseSamplerHeap()
-    {
-        _samplerHeap?.Dispose();
-        _samplerHeap = null;
+        _textureHeap = new ShaderDescriptorHeap(device.Device,
+            DescriptorHeapType.ConstantBufferViewShaderResourceViewUnorderedAccessView, textureCount);
+        _resources.Add(_textureHeap, "scene shader-visible texture views");
+        _textureHeap.Initialize(cancellationToken);
+        _samplerHeap = new ShaderDescriptorHeap(device.Device, DescriptorHeapType.Sampler, samplerCount);
+        _resources.Add(_samplerHeap, "scene shader-visible samplers");
+        _samplerHeap.Initialize(cancellationToken);
+        _heaps = [_textureHeap.Heap, _samplerHeap.Heap];
     }
 
     /// <summary>Copies only real source row bytes into actual padded native row placements, without a full-image staging duplicate.</summary>
@@ -629,6 +606,9 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
         _resources.Dispose();
         _textures = [];
         _heaps = [];
+        _textureHeap = null;
+        _samplerHeap = null;
+        _opaqueDescriptors = null;
         _imageDescriptors.Clear();
         _samplerDescriptors.Clear();
         _materialDescriptors.Clear();

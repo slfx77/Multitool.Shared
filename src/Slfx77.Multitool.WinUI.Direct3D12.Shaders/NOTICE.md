@@ -68,3 +68,19 @@ Vortice/SharpGen MIT obligations. Inspected donor bytes:
 | `Gpu/D3D12/GpuTonemapPass12.cs` | `88b902a75e2da3cf0979293f2bbdf34bb863b3293314f0197b8ba8a04676a686` |
 | `Gpu/D3D12/GpuSwapChainSurface12.cs` | `25a9109d5fe2590ad0eab6e5d8b6afbcb37bbf5afdcad05846adbb9503431587` |
 | `Gpu/D3D12/GpuCommandRecorder12.cs` | `55e34fb64972ab17c945642ebd2746848b4dc3b2fb478816e3faf71997337978` |
+
+## Descriptor range ownership
+
+`ShaderDescriptorHeap` and `ShaderDescriptorRange`, with Core's portable range
+pool, implement the owned descriptor allocation and reuse responsibility observed
+in BMT `8108af41`. They replace bare slot returns with exact range ownership and
+use the existing completion-based retirement contract. Inspected donor bytes:
+
+| File under BMT `Core/Formats/Nif/Rendering/Gpu/D3D12` | SHA-256 |
+| --- | --- |
+| `GpuDescriptorHeapAllocator12.cs` | `a33ffefdbe92e5cc24e6a7e93347d2dca331cdfb37c7c599fc5b0ae4482cb415` |
+| `GpuPersistentDescriptorAllocator12.cs` | `d828b677234348b9aa881d4d3161f6c3baa47f02bf53ace48300b432622b74be` |
+
+This new owned implementation uses root 0BSD. It imports no recovered game code
+or third-party allocator. Existing Vortice/SharpGen dependencies retain their
+accompanying MIT terms; no dependency version or broader BMT license changes.

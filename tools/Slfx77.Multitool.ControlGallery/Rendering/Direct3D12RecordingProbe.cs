@@ -98,9 +98,15 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
             Require(((INativeViewportRenderer)renderer).Render(surface, in firstFrame),
                 "standard viewport interface presents the external application renderer");
             _frames++;
+            Require(renderer.LiveDescriptorCount == 1 && renderer.LastDescriptorIndex == 0 && renderer.LastDescriptorGeneration == 1,
+                "the first draw retains its actual b7 descriptor until GPU retirement");
             var original = Capture(surface, "public-green", 0, token);
+            Require(renderer.LiveDescriptorCount == 0,
+                "actual readback completion returns the submitted descriptor range");
             Present(renderer, surface, 1, "repeated red frame", token);
             Present(renderer, surface, 0, "repeated green frame", token);
+            Require(renderer.LastDescriptorIndex == 0 && renderer.LastDescriptorGeneration == 3 && renderer.LiveDescriptorCount == 1,
+                "repeated draws reuse one slot with distinct ownership generations after completion");
             CheckPreCancellation(renderer, surface, token);
             var foreignFrame = NextFrame();
             Expect<ArgumentException>(() => renderer.Render(foreignSurface, in foreignFrame, 0, null, token),
@@ -131,7 +137,7 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
             WriteJson("recording.json", new JsonObject
             {
                 ["state"] = State, ["captures"] = _captures.DeepClone(), ["failure"] = failure?.ToString(),
-                ["oracle"] = "External SV_VertexID triangle, b7/space2 root constant, literal opaque UNorm green/red over blue.",
+                ["oracle"] = "External SV_VertexID triangle, b7/space2 descriptor table over immutable constants, literal opaque UNorm green/red over blue.",
                 ["limitations"] = new JsonArray("This probe qualifies public native integration, not game material or world fidelity.")
             });
         }
@@ -251,7 +257,7 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
         var error = Expect<OperationCanceledException>(() => renderer.Render(surface, in frame, 1, cancellation.Cancel, cancellation.Token),
             "cancellation after a recorded draw aborts before presentation");
         Require(error.CancellationToken == cancellation.Token && renderer.PresentedFrames == 0 &&
-            renderer.State == NativeViewportRenderState.Faulted && _graphics.Device.LastSignaledFence == fence,
+            renderer.State == NativeViewportRenderState.Faulted && _graphics.Device.LastSignaledFence == fence && renderer.LiveDescriptorCount == 0,
             "admitted cancellation faults only its renderer and does not submit the partial frame");
     }
 

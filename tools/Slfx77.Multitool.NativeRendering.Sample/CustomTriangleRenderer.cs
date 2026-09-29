@@ -13,7 +13,8 @@ namespace Slfx77.Multitool.NativeRendering.Sample;
 /// <summary>Renders a caller-defined triangle through public device preparation and frame recording contracts.</summary>
 /// <remarks>This assembly has no access to Shared internals. The viewport session retains the graphics lease and
 /// surface, proves GPU retirement, and only then disposes this renderer. Returned native handles are borrowed
-/// within synchronous callbacks; this renderer owns only its shader pipelines and their root signature.</remarks>
+/// within synchronous callbacks. This renderer owns its shader pipelines, constant data and descriptor heap;
+/// each frame transfers its descriptor range to Shared for completion-based reuse.</remarks>
 public sealed class CustomTriangleRenderer : INativeViewportRenderer
 {
     private const string VertexSource = """
@@ -31,6 +32,9 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
     private readonly int _threadId = Environment.CurrentManagedThreadId;
     private Direct3D12RenderContext? _context;
     private ShaderPipelineResources? _pipelines;
+    private ShaderDescriptorHeap? _descriptors;
+    private ID3D12Resource? _colors;
+    private ID3D12DescriptorHeap[] _descriptorHeaps = [];
     private bool _initializationAttempted;
     private bool _inCallback;
     private bool _stopping;
@@ -50,7 +54,16 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
     /// <summary>Gets the last successfully presented caller frame generation.</summary>
     public long PresentedGeneration { get; private set; }
 
-    /// <summary>Compiles this application's shaders and creates its custom b7/space2 root signature once.</summary>
+    /// <summary>Gets the current descriptor count, including the latest frame until its GPU work retires.</summary>
+    public int LiveDescriptorCount => _descriptors?.AllocatedCount ?? 0;
+
+    /// <summary>Gets the generation of the last descriptor recorded, including an eventually abandoned frame.</summary>
+    public long LastDescriptorGeneration { get; private set; }
+
+    /// <summary>Gets the last recorded descriptor index; this sample deliberately has a one-slot heap.</summary>
+    public int LastDescriptorIndex { get; private set; } = -1;
+
+    /// <summary>Compiles this application's shaders and creates its custom b7/space2 descriptor-table layout once.</summary>
     /// <param name="graphics">Borrowed graphics lease retained by the containing viewport session.</param>
     public void Initialize(INativeViewportGraphicsLease graphics)
     {
@@ -140,14 +153,29 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
         }
     }
 
-    /// <summary>Registers pipeline ownership before fallible compilation, root serialization or native PSO creation.</summary>
+    /// <summary>Registers pipeline, descriptor and constant-data owners before their fallible native initialization.</summary>
     /// <param name="device">Borrowed device valid within the admitted preparation callback.</param>
     private void CreatePipelines(ID3D12Device device)
     {
         _pipelines = new ShaderPipelineResources(device, 1);
         _resources.Add(_pipelines, "application triangle pipelines");
         _pipelines.Initialize(new VersionedRootSignatureDescription(new RootSignatureDescription1(RootSignatureFlags.None,
-            [new RootParameter1(new RootConstants(7, 2, 1), ShaderVisibility.Pixel)], [])));
+            [new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(DescriptorRangeType.ConstantBufferView, 1, 7, 2)),
+                ShaderVisibility.Pixel)], [])));
+        _descriptors = new ShaderDescriptorHeap(device, DescriptorHeapType.ConstantBufferViewShaderResourceViewUnorderedAccessView, 1);
+        _resources.Add(_descriptors, "application descriptor heap");
+        _descriptors.Initialize();
+        _descriptorHeaps = [_descriptors.Heap];
+        _resources.Add(ReleaseColors, "application constant data");
+        _colors = device.CreateCommittedResource<ID3D12Resource>(HeapProperties.UploadHeapProperties, HeapFlags.None,
+            ResourceDescription.Buffer(512), ResourceStates.GenericRead);
+        var colors = _colors.Map<uint>(0, 128);
+        try
+        {
+            colors.Clear();
+            colors[64] = 1;
+        }
+        finally { _colors.Unmap(0); }
         var vertex = ShaderCompiler.CompileSource(new ShaderSource("application-triangle.vs.hlsl", VertexSource), "main", "vs_5_1");
         var pixel = ShaderCompiler.CompileSource(new ShaderSource("application-triangle.ps.hlsl", PixelSource), "main", "ps_5_1");
         _pipelines.CreateGraphics(0, new GraphicsPipelineStateDescription
@@ -173,7 +201,7 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
 
     /// <summary>Binds this application's complete fixed state and records its own HLSL draw on the borrowed recorder.</summary>
     /// <param name="context">Scoped frame access supplied by the shared device owner.</param>
-    /// <param name="color">Application root-constant selection.</param>
+    /// <param name="color">Application constant-data selection, using two immutable 256-byte-aligned records.</param>
     /// <param name="afterDraw">Optional synchronous application callback before presentation.</param>
     private void Record(in Direct3D12FrameContext context, uint color, Action? afterDraw)
     {
@@ -182,6 +210,16 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
         {
             if (context.ColorFormat != Format.B8G8R8A8_UNorm)
                 throw new InvalidOperationException("This example pipeline requires the stock UNorm presentation format.");
+            var descriptor = _descriptors!.Allocate();
+            try { context.RetireAfterFrame(descriptor, "application color descriptor"); }
+            catch { descriptor.Dispose(); throw; }
+            LastDescriptorGeneration = descriptor.Generation;
+            LastDescriptorIndex = descriptor.Index;
+            var colorView = new ConstantBufferViewDescription
+            {
+                BufferLocation = _colors!.GPUVirtualAddress + color * 256u, SizeInBytes = 256
+            };
+            context.Device.CreateConstantBufferView(colorView, descriptor.Cpu());
             var commands = context.CommandList;
             commands.OMSetRenderTargets(context.ColorTarget);
             commands.ClearRenderTargetView(context.ColorTarget, new Color4(0, 0, 1, 1));
@@ -189,7 +227,8 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
             commands.RSSetScissorRect(checked((int)context.PixelWidth), checked((int)context.PixelHeight));
             commands.SetPipelineState(_pipelines!.GetPipeline(0));
             commands.SetGraphicsRootSignature(_pipelines.RootSignature);
-            commands.SetGraphicsRoot32BitConstant(0, color, 0);
+            commands.SetDescriptorHeaps(_descriptorHeaps);
+            commands.SetGraphicsRootDescriptorTable(0, descriptor.Gpu());
             commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
             commands.DrawInstanced(3, 1, 0, 0);
             afterDraw?.Invoke();
@@ -221,7 +260,14 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Releases application-owned pipelines only after the containing session proves GPU retirement.</summary>
+    /// <summary>Clears immutable constant-buffer ownership only after retired native release succeeds.</summary>
+    private void ReleaseColors()
+    {
+        _colors?.Dispose();
+        _colors = null;
+    }
+
+    /// <summary>Releases application pipelines, descriptors and constant data after the containing session proves GPU retirement.</summary>
     /// <remarks>Failed release remains registered for a later retry; the borrowed graphics and surface are never disposed here.</remarks>
     public void Dispose()
     {
@@ -230,6 +276,7 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
         if (_stopping && !_resources.HasPending) return;
         _stopping = true;
         _resources.Dispose();
+        _descriptorHeaps = [];
         SetState(NativeViewportRenderState.Empty);
     }
 }

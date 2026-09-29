@@ -9,6 +9,19 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Active implementation: texture animation on transmitting GLB materials.**
+Starting canonical Shared `6e51e92`, AWE `4a6e4d2` / pin `7825bd3`.
+Remove the importer refusal through existing source material contracts, retaining
+the static transmission factor and exact texture occurrence through summaries,
+composition, GLB/Blender output and native sampled texture coordinates. Preserve
+the existing optical shader, alpha coverage and playback owner. Transmission-factor
+animation remains explicitly unsupported in this texture-transform increment.
+Foundation owns the corresponding Core/Media/Blender/native source, tests and
+deliberate AWE integration; other consumers and peer changes stay untouched.
+No build live; focused portable, native output and actual consumer checks follow.
+
+Previous verified component:
+
 **AWE retained Granny texture streaming verified — runtime `3c75f6e`, tested
 source `4c3449c`, records `4a6e4d2`, unchanged Shared pin `7825bd3`.**
 The production Granny1/2 preview/conversion resolver uses Shared snapshots and

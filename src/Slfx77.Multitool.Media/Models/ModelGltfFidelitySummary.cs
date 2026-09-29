@@ -77,7 +77,7 @@ internal sealed class ModelGltfFidelitySummary
     /// <param name="rows">At least two same-key rows in increasing original morph-target order.</param>
     /// <param name="token">Cancels target and bound traversal.</param>
     /// <returns>A summary with no invented targets, changed classifications or weakened accepted bounds.</returns>
-    private static ModelGltfFidelityGroup Group(IReadOnlyList<ModelFidelityRow> rows, CancellationToken token)
+    private static ModelGltfFidelityGroup Group(List<ModelFidelityRow> rows, CancellationToken token)
     {
         var first = rows[0];
         var ranges = new List<(int First, int Last)>();

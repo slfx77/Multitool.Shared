@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | Animated texture transforms on transmitting materials in progress from Shared `6e51e92`, AWE `4a6e4d2` / pin `7825bd3`. Owns source transmission factor/layer retention, importer/writer/native map propagation, focused checks and deliberate AWE adoption. No build live. Other pins and peer edits preserved; all six milestones/TB1-TB6 stay open. |
+| `foundation` | Shared foundation and AWE migration | Animated transmission verified: Shared `31605bc`, AWE `73a8445` / runtime `3de7d42`, exact pin `31605bc`. Portable/Windows and focused Blender/GPU/AWE output checks pass. Claim released; no build live. Remaining AWE gates precede NMT; all six milestones/TB1-TB6 stay open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Animated transmission integrated (September 29):** Shared runtime `7c30743`, verified pin `31605bc`; AWE runtime `3de7d42`, tested `da60d70`, records `73a8445`. Exact source transmission and texture occurrences flow through composition, independent GLB/Blender output and native UV animation. Blender source-transmission packages use version 11; transmission-factor animation remains unsupported. Focused portable checks pass; actual Blender readback has zero UV error, mounted native GPU passes 166 checks/34 captures, and AWE native capture passes five commands/seven pixel checks. Locked AWE portable/Windows Release pass with 14 existing/zero warnings. See docs/animated-transmission-materials.md and AWE docs/native-animated-transmission.md for exact receipts and limits. Claim released; no checks live. BMT/other pins and peer edits preserved. Remaining AWE/portrait/lifecycle/quality/release work and all six milestones/TB1-TB6 remain active; no backups or publication.
 
 - **Animated transmitting materials claimed (September 29):** close the actual GLB importer refusal when a transmitting material has animated texture transforms. Extend existing SceneMaterialSource/texture-role contracts to retain the static transmission factor and exact red-channel map occurrence; preserve it through summary, composition, GLB/Blender export and the native animated UV path. Native shaders, optical model, alpha coverage and playback owner remain the existing implementations. Factor-animation pointers remain outside this texture-transform increment and must still refuse explicitly. Foundation owns these exact Core/Media/Blender/native files, corresponding tests/fixture probes and deliberate canonical AWE adoption. Starting Shared `6e51e92`; AWE `4a6e4d2` / `7825bd3` remains verified until adoption. No BMT source/pin claim. No build live, backups, new checkout or publication. All six milestones/TB1-TB6 remain active.
 

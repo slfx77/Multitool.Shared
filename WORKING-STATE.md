@@ -9,16 +9,26 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation: texture animation on transmitting GLB materials.**
-Starting canonical Shared `6e51e92`, AWE `4a6e4d2` / pin `7825bd3`.
-Remove the importer refusal through existing source material contracts, retaining
-the static transmission factor and exact texture occurrence through summaries,
-composition, GLB/Blender output and native sampled texture coordinates. Preserve
-the existing optical shader, alpha coverage and playback owner. Transmission-factor
-animation remains explicitly unsupported in this texture-transform increment.
-Foundation owns the corresponding Core/Media/Blender/native source, tests and
-deliberate AWE integration; other consumers and peer changes stay untouched.
-No build live; focused portable, native output and actual consumer checks follow.
+**Animated transmission integrated — Shared runtime `7c30743`, verified
+pin `31605bc`; AWE adoption `3de7d42`, tested `da60d70`, records `73a8445`.**
+Static transmission and exact texture occurrences now survive source summaries,
+composition, GLB/Blender export and native UV animation. Blender uses package 11
+for source transmission; factor animation remains explicitly unsupported.
+
+Affected checks cover 22 Core, 74 Media, 28 native, 67 Blender, 96 Python and
+53 AWE cases without unresolved failures/skips. Actual Blender saved-file readback
+has zero UV error over 24 samples. The native GPU probe passes 166 checks and
+34 captures with zero differences from static controls and completed retirement.
+AWE's actual native capture passes five commands/seven pixel checks. Locked
+portable and Windows Release pass; final AWE warnings are 14 existing and zero.
+Earlier test-only corrections remain recorded in `AnimatedTransmission*` receipts.
+
+See [component evidence](docs/animated-transmission-materials.md) and AWE
+`docs/native-animated-transmission.md`. Canonical source is committed, checks are
+terminal and this component claim is released. Other pins and peer changes remain
+untouched. No backups, new checkouts or publication. Full GUI/private-corpus,
+portrait, lifecycle/quality/platform/release gates remain open; continue AWE before
+NMT with all six milestones and TB1-TB6 active.
 
 Previous verified component:
 

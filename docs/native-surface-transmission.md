@@ -4,6 +4,9 @@ Shared's Direct3D12 scene renderer implements the normalized transmission factor
 and texture for metallic-roughness materials. This closes an imported-GLB capability
 gap; application adoption and actual rendering acceptance are recorded separately.
 
+Animated source texture transforms are now integrated through GLB, Blender and
+native presentation. See [animation and AWE evidence](animated-transmission-materials.md).
+
 The implementation follows the [KHR_materials_transmission model](https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_materials_transmission/README.md):
 transmission replaces dielectric diffuse energy, retains specular reflection, uses
 the texture's linear red channel and base-color tint, and remains independent of

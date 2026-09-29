@@ -14,6 +14,27 @@ continuing AWE renderer adoption. AWE remains the GUI reference and first consum
 the current shared fixed shader is a default backend, not completed BYOS. See
 [rendering donor clarification](native-viewer-migration.md#extraction-and-adoption-sequence).
 
+**Animated transmission integrated — Shared runtime `7c30743`, verified
+pin `31605bc`; AWE adoption `3de7d42`, tested `da60d70`, records `73a8445`.**
+Static transmission and exact texture occurrences now survive source summaries,
+composition, GLB/Blender export and native UV animation. Blender uses package 11
+for source transmission; factor animation remains explicitly unsupported.
+
+Affected checks cover 22 Core, 74 Media, 28 native, 67 Blender, 96 Python and
+53 AWE cases without unresolved failures/skips. Actual Blender saved-file readback
+has zero UV error over 24 samples. The native GPU probe passes 166 checks and
+34 captures with zero differences from static controls and completed retirement.
+AWE's actual native capture passes five commands/seven pixel checks. Locked
+portable and Windows Release pass; final AWE warnings are 14 existing and zero.
+Earlier test-only corrections remain recorded in `AnimatedTransmission*` receipts.
+
+See [component evidence](animated-transmission-materials.md) and AWE
+`docs/native-animated-transmission.md`. Canonical source is committed, checks are
+terminal and this component claim is released. Other pins and peer changes remain
+untouched. No backups, new checkouts or publication. Full GUI/private-corpus,
+portrait, lifecycle/quality/platform/release gates remain open; continue AWE before
+NMT with all six milestones and TB1-TB6 active.
+
 **BMT mesh residency verified:** runtime `618ece87`, corrected tests
 `77d3473b`, exact Shared pin `a8617ef`. Shared now owns the real mesh reservation,
 publication, exact draw pins and completed-release accounting. Upload rollback

@@ -9,33 +9,33 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**BMT shader-pack adoption completed — runtime `a02bde1f`, test correction and
-Windows build `ed27673b`, unchanged Shared pin `9a32aa7`.** BMT's pack adapter now
-delegates parsing, validation, fingerprinting and serialization to Shared. Cached
-read-only bytecode flows through renderer helpers without a second payload copy.
-Game shaders, macro/PCF policy, atomic publication and uncached CLI generation
-remain. The existing Shared writer API was sufficient; no new API was retained.
+**BMT HDR pipeline ownership adopted — runtime `9be44d0f`, tested source
+`73bf2b6f`, unchanged Shared pin `9a32aa7`.** The actual display pass used by live
+surfaces and headless targets delegates its root and ten fixed pipelines to
+Shared. Game shaders, declarations, render states, HDR/bloom calculations and
+caller-owned transitions remain. Individual HDR cleanup retains failed releases
+for retry before releasing the shared pipeline family.
 
-All **184 focused cases pass**, no skips. Locked portable/Windows Release pass
-with 701/88 warnings and no changed-file diagnostics. One portable ILLink
-analyzer still runs out of memory; Windows has no analyzer crashes. Both retain
-isolated compilation and four GiB admission with an explicit eight GiB compiler
-heap cap. The only test repair updates the nullable-buffer source spelling; its
-test-only rebuild reuses unchanged runtime source. Fresh Windows compilation of
-all **124 permutations** produces the same 1,512,361-byte pack and SHA-256 as the
-previous verified compiler-adoption payload. Receipts `BmtSharedPack*` identify
-the actual source, pin and built assemblies, including the initial failed test
-and deliberately stopped redundant application rebuild.
+All **153 focused cases pass**, no skips. The same native fixture before and
+after adoption produces **192 byte-identical display frames** across eight
+presets, odd/even dimensions and four-sample targets. Each run also compares 192
+abandoned frames with a control sequence, wraps descriptor/history rings and
+checks explicit history resets. Locked portable/Windows Release pass with
+701/88 warnings. Portable analysis remains incomplete because an analyzer runs out of memory.
+Receipts `BmtHdrPipeline*` identify actual old/new runtime and test payloads.
+The baseline deliberately compiles only the new tests against the retained
+`a02bde1f` runtime; it does not claim the new runtime was already tested.
 
-All 24 changed source/test files and the assertion correction are synchronized
-to canonical BMT without changing its unrelated staging. Canonical main's older
-ref is not a claim of full-checkout equivalence. AWE stays `7b42197` / `7825bd3`.
-No GUI was launched; actual world fidelity and other consumer/quality/release
-gates remain open. [Implementation and evidence](docs/shader-infrastructure.md).
+The three changed files are synchronized into canonical BMT with its unrelated
+staging preserved. AWE remains `7b42197` / `7825bd3`. No GUI launch or world-corpus
+parity is claimed. Failed-constructor cleanup and outer legacy-owner retry gaps
+remain; this increment does not prove fault-injected COM release recovery through
+every caller. All checks are terminal; no file claim remains.
 
-**Next:** adopt the remaining BMT programmable pipeline/resource owners, then
-continue AWE fidelity, browser retirement and lifecycle work. All six milestones
-and TB1-TB6 remain active. No new checkout, backup or publication was made.
+**Next:** finish sprite caller thread ownership, dynamic world pipeline caches,
+descriptor/submission/cache adoption, then remaining AWE fidelity and lifecycle
+work. All six milestones and TB1-TB6 remain active. No new checkout, backup,
+dependency, pin change or publication was made.
 
 Previous AWE adoption checkpoint:
 

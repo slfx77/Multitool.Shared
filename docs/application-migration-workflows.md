@@ -14,6 +14,14 @@ continuing AWE renderer adoption. AWE remains the GUI reference and first consum
 the current shared fixed shader is a default backend, not completed BYOS. See
 [rendering donor clarification](native-viewer-migration.md#extraction-and-adoption-sequence).
 
+**BMT HDR pipeline ownership adopted:** runtime `9be44d0f`, tested `73bf2b6f`,
+unchanged pin `9a32aa7`. The production display pass uses Shared for its root and
+ten pipelines. All 153 focused cases and 192 before/after native frame comparisons
+pass; portable/Windows Release pass. Canonical component files are synchronized.
+Portable ILLink analysis and the remaining sprite/world ownership work stay open.
+See [implementation and acceptance limits](shader-infrastructure.md#bmt-adoption-boundary)
+and BMT `docs/shared-hdr-pipeline-adoption.md`.
+
 **BMT rendering prerequisite, September 29:** compiler and bytecode-pack adoption
 now execute Shared in production. Runtime `a02bde1f`, test correction/Windows build
 `ed27673b`, unchanged pin `9a32aa7`: 184 focused cases pass, locked portable/Windows

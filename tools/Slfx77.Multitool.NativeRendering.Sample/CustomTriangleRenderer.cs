@@ -16,7 +16,8 @@ namespace Slfx77.Multitool.NativeRendering.Sample;
 ///     This assembly has no access to Shared internals. The viewport session retains the graphics lease and
 ///     surface, proves GPU retirement, and only then disposes this renderer. Returned native handles are borrowed
 ///     within synchronous callbacks. This renderer owns its shader pipelines, constant data and descriptor heap;
-///     each frame transfers its descriptor range to Shared for completion-based reuse.
+///     each frame transfers its descriptor range to Shared for completion-based reuse. This intentionally
+///     single-descriptor example drains earlier uses through preparation before recording another frame.
 /// </remarks>
 public sealed class CustomTriangleRenderer : INativeViewportRenderer
 {
@@ -166,7 +167,9 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
         ArgumentOutOfRangeException.ThrowIfGreaterThan(color, 1u);
         try
         {
-            var presented = _context!.Render(surface, in frame, (Renderer: this, Color: color, AfterDraw: afterDraw),
+            // This sample reuses one descriptor and replaces colors after their earlier uses retire.
+            _context!.Prepare(this, static (in context, renderer) => renderer.VerifyReady(), cancellationToken);
+            var presented = _context.Render(surface, in frame, (Renderer: this, Color: color, AfterDraw: afterDraw),
                 static (in context, state) =>
                     state.Renderer.Record(in context, state.Color, state.AfterDraw), cancellationToken);
             if (presented)
@@ -320,11 +323,11 @@ public sealed class CustomTriangleRenderer : INativeViewportRenderer
     }
 
     /// <summary>Reuses a pinned resident or prepares an exact replacement before recording any GPU reference.</summary>
-    /// <param name="context">The stock frame callback, entered only after its previous submissions have drained.</param>
+    /// <param name="context">The stock frame callback, entered after this sample explicitly prepares and drains earlier uses.</param>
     /// <param name="color">Requested literal color, independent of cache identity.</param>
     /// <returns>A borrowed resource owned by the cache through every recorded use.</returns>
     /// <remarks>
-    ///     The old entry's earlier uses are already retired by BeginFrame. The new entry still needs
+    ///     The old entry's earlier uses are already retired by this sample's preparation call. The new entry still needs
     ///     this frame's proof. The retirement wrapper is registered before enlistment or native draw references;
     ///     it retains both charges until publication and retirement are known independently.
     /// </remarks>

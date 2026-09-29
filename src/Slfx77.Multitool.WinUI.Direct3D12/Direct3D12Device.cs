@@ -57,6 +57,9 @@ internal sealed class Direct3D12Device : IDisposable
     /// <summary>Gets the last fence target accepted by the actual shared direct queue.</summary>
     internal ulong LastSignaledFence => _recorder?.LastSignaledFenceValue ?? 0;
 
+    /// <summary>Gets the last successfully fenced command submission, excluding retirement-only queue signals.</summary>
+    internal ulong LastSubmittedFence => _recorder?.LastSubmittedFenceValue ?? 0;
+
     /// <summary>Gets the last actual fence completion value which proved the submitted work drained.</summary>
     internal ulong LastCompletedFence => _recorder?.LastCompletedFenceValue ?? 0;
 

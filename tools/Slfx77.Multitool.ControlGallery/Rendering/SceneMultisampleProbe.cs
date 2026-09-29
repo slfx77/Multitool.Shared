@@ -282,13 +282,13 @@ internal sealed class SceneMultisampleProbe : IAsyncDisposable
         var readback = new Direct3D12TargetReadback(_graphics.Device!);
         _cleanup.Add(readback, "budget control readback");
         readback.Initialize(target.CurrentTarget().Buffer, Megabyte);
-        var fence = _graphics.Device!.LastSignaledFence;
+        var fence = _graphics.Device!.LastSubmittedFence;
         ArgumentOutOfRangeException? rejected = null;
         try { renderer.RenderOffscreen(target, readback, token); }
         catch (ArgumentOutOfRangeException error) { rejected = error; }
-        Check(rejected is not null && renderer.PresentedFrames == 0 && _graphics.Device.LastSignaledFence == fence,
+        Check(rejected is not null && renderer.PresentedFrames == 0 && _graphics.Device.LastSubmittedFence == fence,
             "zero multisample budget rejects without GPU submission", new JsonObject { ["exception"] = rejected?.ToString(),
-                ["fenceBefore"] = fence, ["fenceAfter"] = _graphics.Device.LastSignaledFence });
+                ["fenceBefore"] = fence, ["fenceAfter"] = _graphics.Device.LastSubmittedFence });
     }
 
     /// <summary>Uses the public production capture and its real straight-alpha conversion to detect dark edge halos.</summary>

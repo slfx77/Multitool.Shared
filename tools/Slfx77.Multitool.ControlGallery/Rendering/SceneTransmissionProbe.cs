@@ -228,18 +228,18 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
         SavePixels(id, surface.CapturePresentedFrame(Megabyte, token));
     }
 
-    /// <summary>Proves zero snapshot allowance rejects a live frame before its fence or presentation advances.</summary>
+    /// <summary>Proves zero snapshot allowance rejects a live frame before command submission or presentation.</summary>
     private async Task CheckNativeBudgetAsync(ModelDocument document, Direct3D12GraphicsLease lease,
         Direct3D12Surface surface, CancellationToken token)
     {
         var renderer = await PrepareRendererAsync(document, lease, 0, token);
-        var fence = _graphics.Device!.LastSignaledFence;
+        var fence = _graphics.Device!.LastSubmittedFence;
         var frame = new NativeViewportFrame(101, Stopwatch.GetTimestamp(), 0);
         ArgumentOutOfRangeException? rejected = null;
         try { renderer.Render(surface, in frame); }
         catch (ArgumentOutOfRangeException error) { rejected = error; }
         Require(rejected?.ParamName == "maximumBytes" && renderer.PresentedFrames == 0 &&
-            _graphics.Device.LastSignaledFence == fence, "zero transmission budget rejects live frame without submission");
+            _graphics.Device.LastSubmittedFence == fence, "zero transmission budget rejects live frame without submission");
     }
 
     /// <summary>Measures both aligned snapshot allocations and rejects a resolved-only allowance before proving exact-sum admission.</summary>
@@ -264,19 +264,20 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
             "adapter reports positive aligned mip-chain and four-sample snapshot allocations");
         var totalBytes = checked(resolvedBytes + multisampleBytes);
         var rejectedRenderer = await PrepareRendererAsync(document, lease, resolvedBytes, token);
-        var rejectedFence = device.LastSignaledFence;
+        var rejectedFence = device.LastSubmittedFence;
         var rejectedFrame = new NativeViewportFrame(102, Stopwatch.GetTimestamp(), 0);
         ArgumentOutOfRangeException? rejected = null;
         try { rejectedRenderer.Render(surface, in rejectedFrame); }
         catch (ArgumentOutOfRangeException error) { rejected = error; }
         Check(rejected?.ParamName == "maximumBytes" && rejectedRenderer.PresentedFrames == 0 &&
-            device.LastSignaledFence == rejectedFence,
+            device.LastSubmittedFence == rejectedFence,
             "resolved-only transmission allowance rejects the additional multisample snapshot before submission", new JsonObject
             {
                 ["resolvedMipBytes"] = resolvedBytes, ["multisampleSnapshotBytes"] = multisampleBytes,
                 ["requiredBytes"] = totalBytes, ["allowanceBytes"] = resolvedBytes,
                 ["samples"] = 4, ["mipLevels"] = mips, ["presentedFrames"] = rejectedRenderer.PresentedFrames,
-                ["fenceBefore"] = rejectedFence, ["fenceAfter"] = device.LastSignaledFence,
+                ["fenceBefore"] = rejectedFence, ["fenceAfter"] = device.LastSubmittedFence,
+                ["fenceMeaning"] = "Command submission only; retirement signals do not submit a frame.",
                 ["exceptionParameter"] = rejected?.ParamName
             });
         var acceptedRenderer = await PrepareRendererAsync(document, lease, totalBytes, token);

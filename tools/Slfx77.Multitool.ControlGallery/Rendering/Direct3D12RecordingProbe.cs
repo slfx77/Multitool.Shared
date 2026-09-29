@@ -233,11 +233,11 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
         var renderer = CreateRenderer(lease, "throwing sample");
         var expected = new InvalidOperationException("Application callback failure after a recorded red draw.");
         var frame = NextFrame();
-        var fence = _graphics.Device!.LastSignaledFence;
+        var fence = _graphics.Device!.LastSubmittedFence;
         var actual = Expect<InvalidOperationException>(() => renderer.Render(surface, in frame, 1, () => throw expected, token),
             "a throwing application callback aborts the unsubmitted recording");
         Require(ReferenceEquals(expected, actual) && renderer.PresentedFrames == 0 &&
-            renderer.State == NativeViewportRenderState.Faulted && _graphics.Device.LastSignaledFence == fence,
+            renderer.State == NativeViewportRenderState.Faulted && _graphics.Device.LastSubmittedFence == fence,
             "callback failure preserves its exception and publishes no frame or submission fence");
         Expect<InvalidOperationException>(() => renderer.Render(surface, in frame, 0, null, token),
             "an aborted renderer cannot reuse its faulted recording context");
@@ -254,16 +254,16 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
         var renderer = CreateRenderer(lease, "canceling sample");
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         var frame = NextFrame();
-        var fence = _graphics.Device!.LastSignaledFence;
+        var fence = _graphics.Device!.LastSubmittedFence;
         var error = Expect<OperationCanceledException>(() => renderer.Render(surface, in frame, 1, cancellation.Cancel, cancellation.Token),
             "cancellation after a recorded draw aborts before presentation");
         Require(error.CancellationToken == cancellation.Token && renderer.PresentedFrames == 0 &&
-            renderer.State == NativeViewportRenderState.Faulted && _graphics.Device.LastSignaledFence == fence && renderer.LiveDescriptorCount == 0,
+            renderer.State == NativeViewportRenderState.Faulted && _graphics.Device.LastSubmittedFence == fence && renderer.LiveDescriptorCount == 0,
             "admitted cancellation faults only its renderer and does not submit the partial frame");
     }
 
     /// <summary>Exercises real native replacement, retained byte charges, pinned reuse and failed-publication recovery.</summary>
-    /// <param name="lease">Borrowed stock lease whose frame begin drains previous submitted uses.</param>
+    /// <param name="lease">Borrowed stock lease whose sample explicitly prepares and drains previous submitted uses.</param>
     /// <param name="surface">The mounted target used for literal pixel comparisons.</param>
     /// <param name="token">Enclosing run cancellation.</param>
     private void CheckColorReplacement(INativeViewportGraphicsLease lease, Direct3D12Surface surface, CancellationToken token)
@@ -293,13 +293,13 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
 
         var expected = new InvalidOperationException("Abort provisional cache replacement.");
         var frame = NextFrame();
-        var fence = _graphics.Device!.LastSignaledFence;
+        var fence = _graphics.Device!.LastSubmittedFence;
         var error = Expect<InvalidOperationException>(() => renderer.Render(surface, in frame, 0, () => throw expected, token),
             "a failing callback abandons the provisional native color replacement");
         Require(ReferenceEquals(error, expected) && renderer.PublishedColor == 1 &&
             renderer.ColorReservedBytes == 0 && renderer.ColorRetiringBytes == 0 && renderer.ColorTotalBytes == bytes &&
-            _graphics.Device.LastSignaledFence == fence,
-            "aborted replacement releases only the new allocation and retains the old resident without a new fence");
+            _graphics.Device.LastSubmittedFence == fence,
+            "aborted replacement releases only the new allocation and retains the old resident without a new frame submission");
         var retained = Capture(surface, "cache-aborted-green-retains-red", 1, token);
         Require(red.AsSpan().SequenceEqual(retained), "aborted cache replacement preserves the earlier native red pixels");
         Require(lease.EstablishRetirement(out failure) == NativeViewportRetirement.Drained && failure is null,
@@ -382,8 +382,8 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
         var releases = 0;
         _cleanup.Add(() => { if (!transferred) resources.Dispose(); }, "untransferred participant submission fixture");
         resources.Add(() => releases++, "participant submission resource");
-        var priorFence = _graphics.Device!.LastSignaledFence;
-        var beforeCompletion = false;
+        var priorFence = _graphics.Device!.LastSubmittedFence;
+        var beforeRetirement = false;
         var leaseDisposalRejected = false;
         var resizeRejected = false;
         var preparationRejected = false;
@@ -391,8 +391,10 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
         var throwing = new Direct3D12SubmissionProbeParticipant(_ => throw notificationFailure);
         var observed = new Direct3D12SubmissionProbeParticipant(outcome =>
         {
-            beforeCompletion = outcome == SubmissionOutcome.Submitted && releases == 0 &&
-                _graphics.Device.LastSignaledFence == priorFence && _graphics.Device.PendingSubmissionResources == 1;
+            beforeRetirement = outcome == SubmissionOutcome.Submitted && releases == 0 &&
+                _graphics.Device.LastSubmittedFence > priorFence &&
+                _graphics.Device.LastSignaledFence == _graphics.Device.LastSubmittedFence &&
+                _graphics.Device.PendingSubmissionResources == 1;
             leaseDisposalRejected = RejectsInvalidOperation(lease.Dispose);
             resizeRejected = RejectsInvalidOperation(() => surface.Resize(193, 120));
             preparationRejected = RejectsInvalidOperation(() => context.Prepare(0,
@@ -416,8 +418,8 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
         Require(throwing.NotificationCount == 1 && throwing.LastOutcome == SubmissionOutcome.Submitted &&
             observed.NotificationCount == 1 && observed.LastOutcome == SubmissionOutcome.Submitted && context.IsFaulted,
             "successful Execute remains Submitted and reference-duplicate participants are notified once");
-        Require(transferred && beforeCompletion,
-            "Submitted is delivered before a completion fence or deferred resource release");
+        Require(transferred && beforeRetirement,
+            "Submitted publishes its new frame fence before notification while deferred resources remain retained");
         Require(leaseDisposalRejected && resizeRejected && preparationRejected &&
             surface.PixelWidth == 192 && surface.PixelHeight == 120,
             "submission callbacks cannot dispose leases, resize surfaces or reenter preparation");
@@ -438,7 +440,7 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
         var observedAbandoned = new Direct3D12SubmissionProbeParticipant();
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         var abortedFrame = NextFrame();
-        priorFence = _graphics.Device.LastSignaledFence;
+        priorFence = _graphics.Device.LastSubmittedFence;
         var abortFailure = Expect<AggregateException>(() => aborted.Render(surface, in abortedFrame,
             (Throwing: throwingAbandoned, Observed: observedAbandoned, Resources: abandoned,
                 Accepted: (Action)(() => abandonedTransferred = true), Cancellation: cancellation),
@@ -461,8 +463,8 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
             observedAbandoned.NotificationCount == 1 && observedAbandoned.LastOutcome == SubmissionOutcome.DefinitelyAbandoned,
             "abandonment notifies each distinct participant once despite an earlier observer failure");
         Require(abandonedTransferred && abandonedReleases == 1 && aborted.IsFaulted &&
-            _graphics.Device.LastSignaledFence == priorFence && _graphics.Device.PendingSubmissionResources == 0,
-            "participant failure does not suppress definitely abandoned release or invent a fence");
+            _graphics.Device.LastSubmittedFence == priorFence && _graphics.Device.PendingSubmissionResources == 0,
+            "participant failure does not suppress definitely abandoned release or submit the abandoned frame");
         Require(lease.EstablishRetirement(out failure) == NativeViewportRetirement.Drained && failure is null &&
             abandonedReleases == 1 && throwingAbandoned.NotificationCount == 1 && observedAbandoned.NotificationCount == 1,
             "later retirement does not repeat abandonment callbacks or resource release");
@@ -525,7 +527,7 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
         abandoned.Add(() => abandonedReleases++, "definitely unsubmitted resource");
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
         var abortedFrame = NextFrame();
-        var priorFence = _graphics.Device!.LastSignaledFence;
+        var priorFence = _graphics.Device!.LastSubmittedFence;
         Expect<OperationCanceledException>(() => aborted.Render(surface, in abortedFrame,
             (Resources: abandoned, Accepted: (Action)(() => abandonedTransferred = true), Cancellation: canceled),
             static (in Direct3D12FrameContext recording,
@@ -536,8 +538,8 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
                 state.Cancellation.Cancel();
             }, canceled.Token), "cancellation after ownership transfer aborts an unsubmitted frame");
         Require(abandonedTransferred && abandonedReleases == 1 && aborted.IsFaulted &&
-            _graphics.Device.PendingSubmissionResources == 0 && _graphics.Device.LastSignaledFence == priorFence,
-            "definitely unsubmitted resources retire once without inventing a completion fence");
+            _graphics.Device.PendingSubmissionResources == 0 && _graphics.Device.LastSubmittedFence == priorFence,
+            "definitely unsubmitted resources retire once without submitting the abandoned frame");
     }
 
     /// <summary>Captures actual presented pixels and compares interior samples with literal UNorm colors.</summary>

@@ -81,12 +81,11 @@ internal sealed class SceneFrameOverlapProbe(Direct3D12GraphicsLease lease, Nati
                 "two real animated frames submit without a global drain or emergency gate release");
             Require(firstAddress != secondAddress && firstSelection != secondSelection,
                 "pending scene geometry and selected outline use distinct native storage banks");
-            using var canceled = new CancellationTokenSource();
-            canceled.Cancel();
+            var canceled = new CancellationToken(canceled: true);
             OperationCanceledException? cancellation = null;
-            try { renderer.RenderOffscreen(target, copies[6], canceled.Token); }
+            try { renderer.RenderOffscreen(target, copies[6], canceled); }
             catch (OperationCanceledException error) { cancellation = error; }
-            Require(cancellation?.CancellationToken == canceled.Token && device.LastSignaledFence == secondFence &&
+            Require(cancellation?.CancellationToken == canceled && device.LastSignaledFence == secondFence &&
                 geometry.GetVertexView(0).BufferLocation == secondAddress && renderer.State == NativeViewportRenderState.Ready,
                 "canceled frame preserves both pending submissions and the published pose bank");
 
@@ -140,9 +139,9 @@ internal sealed class SceneFrameOverlapProbe(Direct3D12GraphicsLease lease, Nati
             ["adapter"] = device.Adapter,
             ["scope"] = "Actual stock offscreen RenderTarget path; excludes DXGI Present pacing and application source readers."
         };
-        using var stream = new FileStream(Path.Combine(output, "scene-frame-overlap.json"), FileMode.CreateNew, FileAccess.Write);
-        using var writer = new StreamWriter(stream);
-        writer.WriteLine(receipt.ToJsonString());
+        await using var stream = new FileStream(Path.Combine(output, "scene-frame-overlap.json"), FileMode.CreateNew, FileAccess.Write);
+        await using var writer = new StreamWriter(stream);
+        await writer.WriteLineAsync(receipt.ToJsonString().AsMemory(), token);
         trace.Write("scene-frame-overlap-passed", (JsonObject)receipt.DeepClone());
     }
 

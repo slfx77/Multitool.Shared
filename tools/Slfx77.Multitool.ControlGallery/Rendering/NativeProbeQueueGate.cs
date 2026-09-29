@@ -66,7 +66,9 @@ internal sealed class NativeProbeQueueGate(Direct3D12Device device) : IDisposabl
         if (_disposed) return;
         Open();
         if (_worker is not null && !_worker.Join(TimeSpan.FromSeconds(5)))
+#pragma warning disable S3877 // Retain the fence and wait handle while the worker may still use them; the owner retries cleanup.
             throw new InvalidOperationException("The bounded probe queue gate did not stop.");
+#pragma warning restore S3877
         _worker = null;
         _fence?.Dispose();
         _fence = null;

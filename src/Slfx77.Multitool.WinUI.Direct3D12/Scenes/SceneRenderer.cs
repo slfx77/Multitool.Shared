@@ -379,7 +379,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         {
             var commands = _device.BeginFrame(_inspectionTargets, false);
             recording = true;
-            _geometry!.EnlistRead();
+            _geometry.EnlistRead();
             var (_, target) = _inspectionTargets.CurrentTarget();
             commands.SetGraphicsRootSignature(_pipeline.RootSignature);
             _textures!.Bind(commands);

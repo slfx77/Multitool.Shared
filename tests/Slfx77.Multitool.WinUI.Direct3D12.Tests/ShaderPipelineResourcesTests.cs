@@ -43,10 +43,9 @@ public sealed class ShaderPipelineResourcesTests
     }
 
     /// <summary>Rejects invalid capacity while preserving the caller's borrowed device.</summary>
-    /// <param name="capacity">A value outside the bounded one-through-65,536 domain.</param>
+    /// <param name="capacity">A value outside the bounded zero-through-65,536 domain.</param>
     [Theory(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
     [InlineData(-1)]
-    [InlineData(0)]
     [InlineData(65537)]
     public void InvalidCapacityDoesNotTakeDeviceOwnership(int capacity)
     {
@@ -59,6 +58,7 @@ public sealed class ShaderPipelineResourcesTests
     /// <summary>Admits both capacity endpoints without requiring or allocating a native root before initialization.</summary>
     /// <param name="capacity">The minimum or maximum admitted fixed capacity.</param>
     [Theory(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
+    [InlineData(0)]
     [InlineData(1)]
     [InlineData(65536)]
     public void CapacityEndpointsRemainUninitialized(int capacity)

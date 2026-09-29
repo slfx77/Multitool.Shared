@@ -9,28 +9,38 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: BMT byte-arena adoption through Shared.**
-Shared runtime `b6a0f03b`, test/documentation correction `7cea6714`; all 23 focused
-cases pass. Full Core/Media test-graph compilation succeeds with no changed-file
-diagnostics; the broader cleanup still emits existing/untriaged warnings.
+**Completed increment: shared byte-arena adoption and owner cleanup checkpoint.**
+Shared allocator runtime `b6a0f03b`, test/documentation correction `7cea6714`:
+23/23 focused cases pass. BMT runtime `a4fd3803`, records `7c6748aa`, exact Shared
+pin `7cea6714`: locked portable and Windows Release pass with 723/114 emitted
+warnings, no changed-file diagnostics or analyzer exceptions. All 102 focused
+cases pass without skips, including actual WARP range-release retry and geometry
+retirement. Current portable analysis completes; the earlier source-specific
+ILLink OOM remains historical evidence rather than a current failure.
 
-BMT `a4fd3803` replaces its duplicate allocator in mesh and terrain uploaders,
-uses exact owner tokens, and repairs repeated/failed terrain release. Pin
-`7cea6714` and all component source are mirrored into canonical BMT. Its index and
-local submodule work remain preserved. `BmtByteArenaPortable01` is running;
-Windows Release and actual consumer acceptance remain pending.
+Component source, records and pin are mirrored into canonical BMT, preserving its
+index/staged work and local submodule edits. The entire dirty canonical checkout
+is not the tested payload. See [byte-arena adoption](docs/byte-arena-allocation.md).
 
-The owner clarified that the large cleanup was their ReSharper run and authorized
-its checkpoint. Analyzer/build setup is `b0462da6`; ReSharper source/type cleanup
-is `afb7128b`, including five repaired generated preprocessor boundaries. Older
-mailbox, handoff and license-deletion edits remain separate. Coordination checks
-passed 19/20 under real build contention; rerun the two-slot fixture when builds
-are terminal. No new backup, checkout or publication.
+The owner's ReSharper cleanup is committed as `afb7128b`; existing analyzer/build
+configuration is separate in `b0462da6`. Five extracted SharpGLTF conditional
+scopes, Gallery restore/lock bootstrapping and one artwork initialization-order
+regression are repaired. Final Gallery source `ab510e1c` passes locked Windows
+Release with Full analysis (922 warnings, no errors/analyzer exceptions). The
+actual native artwork probe passes 44/44 checks, exits zero and confirms release
+and window closure. The explicit-order S3963 exception and fixture limits are in
+[cleanup records](docs/resharper-cleanup-20260929.md). Build-coordination tests
+pass 20/20 after the serialized rerun.
 
-Prior physical-block runtime `47501b68` / note `2eda7959` / records `f9a447e3`
-passed 87 checks and Windows Release. Portable ILLink OOM remains an explicit
-quality gap. Receipts are under `TestOutput/archive-waveform-20260914`.
-AWE remains `73a8445` / pin `31605bc`; all six milestones and TB1-TB6 remain open.
+Checks are terminal and these component claims are released. Receipts are under
+`TestOutput/archive-waveform-20260914`. Older mailbox/handoff/license-deletion
+edits remain separate; BMT has not adopted the newer cleanup checkpoint. No new
+backup, checkout or publication.
+
+**Next:** continue BMT-derived native ownership/fidelity work and AWE adoption,
+including terrain failure retention, remaining native/browser replacement,
+portraits and lifecycle/quality/platform/release gates. AWE remains `73a8445` /
+pin `31605bc`; all six milestones and TB1-TB6 remain active and incomplete.
 
 Previous verified component:
 

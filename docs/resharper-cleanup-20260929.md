@@ -24,11 +24,27 @@ is not completion of the analyzer-remediation program. All 20 build-coordination
 checks pass when run serially. The first run's two-slot fixture failed while a real
 BMT build occupied a global slot; its failed receipt is retained.
 
-The Windows gallery build is pending. Initial attempts found the missing gallery
-analyzer lock, then the runtime-list restore bootstrap inconsistency described
-above. Receipts `ByteArenaCoreBuild*`, `ByteArenaCoreTests*`,
-`cleanup-build-coordination*` and `OwnerCleanupGallery*` are under
-`TestOutput/archive-waveform-20260914`.
+The locked Windows Release gallery build passes at `ab510e1c` with Full analysis:
+922 emitted warnings, zero errors and no analyzer exceptions. Initial attempts
+found the missing gallery analyzer lock, then the runtime-list restore bootstrap
+inconsistency described above. The first successful build exposed a real artwork
+initialization defect: member reordering constructed its cache policy before the
+required identity string existed. `ab510e1c` assigns both in an explicit static
+constructor. Its S3963 warning is a narrow intentional exception: initialization
+order must remain independent of member reordering.
+
+The freshly built executable passes the existing native artwork probe's **44/44**
+checks, exits zero and confirms window closure and resource release. Checks cover
+actual Windows artwork pixels, aspect fitting, cold/warm persistent cache behavior,
+missing artwork, input ownership and pre-cancellation. Fixtures are synthetic MP3
+files with embedded PNG artwork; this does not establish broader handler/codec
+coverage, mid-extraction cancellation or consumer GUI parity.
+
+Receipts `ByteArenaCoreBuild*`, `ByteArenaCoreTests*`,
+`cleanup-build-coordination*`, `OwnerCleanupGallery*` and `OwnerCleanupArtwork01`
+are under `TestOutput/archive-waveform-20260914`. Final gallery receipt `05` and
+the artwork receipt retain the source and executed payload identities. No build
+or probe remains running.
 
 Changed sources invalidate affected source-hashed complexity reviews and graph
 artifacts. Full consumer parity, GUI interaction, remaining diagnostics,

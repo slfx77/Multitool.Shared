@@ -25,8 +25,34 @@ block slots. The always-on identity
 map adds managed bookkeeping compared with BMT's default diagnostic mode; no
 performance improvement is claimed without measurement.
 
-Implementation and consumer-adoption checks are pending. The first production
-consumers are BMT mesh and terrain arenas. They retain native upload, copy and
-retirement behavior while the duplicate portable allocator is removed only after
-the shared implementation passes its affected cases. Existing cleanup from another
-session remains uncommitted and must not be confused with verified committed source.
+BMT mesh and terrain arenas now consume this implementation; the application-local
+allocator has been removed. Runtime commit `a4fd3803` pins Shared
+`7cea67148743654b6fe8e9d91c906a4ce7f97e68`; BMT records commit `7c6748aa` documents
+that tested runtime. Native backing, stream layout, pending-copy holds and
+retirement remain application-owned. Terrain cells now transfer one retained free
+handle only after queue acceptance, and handles remain retryable after rejected
+release. BMT's former diagnostics-off double-free and untracked-liveness tests now
+require rejection before corruption and exact liveness.
+
+Validation on September 29, 2026 is tied to these receipts under
+`TestOutput/archive-waveform-20260914`:
+
+| Receipt | Source and result |
+| --- | --- |
+| `ByteArenaCoreBuild03`, `ByteArenaCoreTests02` | Shared `7cea6714`: build passed; **23/23** allocator tests passed, none skipped. The recorded Shared tree included uncommitted cleanup, so these are component results, not clean-checkout acceptance. |
+| `BmtByteArenaPortable01` | Clean BMT `a4fd3803`, exact Shared pin above: locked portable Release build passed, 723 emitted warnings. |
+| `BmtByteArenaTests01` | Same clean BMT source/pin: **102/102** focused cases passed, none skipped, including actual WARP terrain rejection/retry and existing geometry/upload retirement tests. |
+| `BmtByteArenaGui01` | Same clean BMT source/pin: locked Windows Release GUI build passed, 114 emitted warnings; no GUI launch. |
+| `BmtByteArenaCanonicalSync01`, `BmtByteArenaCanonicalSync02` | Runtime and subsequent records mirrored into canonical BMT; changed sources match, the index/staged diff remain unchanged, and pre-existing submodule changes are preserved. |
+
+The two BMT builds report no changed-file diagnostics or analyzer exceptions.
+All build/test runs retained the four GiB free-memory admission requirement; BMT
+builds used serial isolated compilation with an explicit eight GiB compiler
+allowance. Payload hashes remain in the test and GUI receipts. The entire dirty
+canonical BMT checkout was **not** validated. Shared's newer owner-authorized
+cleanup and analyzer changes are not adopted by this BMT pin.
+
+Remaining acceptance includes actual GUI/world interaction and fidelity, direct
+cached-cell lifecycle coverage, terrain cache failure retention, partial native
+upload ownership, native-release failure injection, and complete platform/publish
+checks. The successful extraction and focused tests do not close these gaps.

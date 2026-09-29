@@ -126,6 +126,7 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
             Capture(surface, "resized-green", 0, token);
             CheckSubmissionRetirement(lease, surface, token);
             CheckSubmissionParticipants(lease, surface, token);
+            CheckColorReplacement(lease, surface, token);
             Require(_graphics.LeaseCount == 2 && _foreignGraphics.LeaseCount == 1,
                 "rejected callback disposal leaves all borrowed graphics leases owned");
             _finished = true;
@@ -137,7 +138,7 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
             WriteJson("recording.json", new JsonObject
             {
                 ["state"] = State, ["captures"] = _captures.DeepClone(), ["failure"] = failure?.ToString(),
-                ["oracle"] = "External SV_VertexID triangle, b7/space2 descriptor table over immutable constants, literal opaque UNorm green/red over blue.",
+                ["oracle"] = "External SV_VertexID triangle, b7/space2 descriptor table over exact cached immutable color allocations, literal opaque UNorm green/red over blue.",
                 ["limitations"] = new JsonArray("This probe qualifies public native integration, not game material or world fidelity.")
             });
         }
@@ -259,6 +260,53 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
         Require(error.CancellationToken == cancellation.Token && renderer.PresentedFrames == 0 &&
             renderer.State == NativeViewportRenderState.Faulted && _graphics.Device.LastSignaledFence == fence && renderer.LiveDescriptorCount == 0,
             "admitted cancellation faults only its renderer and does not submit the partial frame");
+    }
+
+    /// <summary>Exercises real native replacement, retained byte charges, pinned reuse and failed-publication recovery.</summary>
+    /// <param name="lease">Borrowed stock lease whose frame begin drains previous submitted uses.</param>
+    /// <param name="surface">The mounted target used for literal pixel comparisons.</param>
+    /// <param name="token">Enclosing run cancellation.</param>
+    private void CheckColorReplacement(INativeViewportGraphicsLease lease, Direct3D12Surface surface, CancellationToken token)
+    {
+        var renderer = CreateRenderer(lease, "cache replacement sample");
+        Present(renderer, surface, 0, "initial cache resident", token);
+        var bytes = renderer.ColorAllocationBytes;
+        Require(bytes >= 256 && renderer.PublishedColor == 0 && renderer.ColorResidentBytes == bytes &&
+            renderer.ColorTotalBytes == bytes && renderer.ColorReservedBytes == 0,
+            "accepted submission publishes one exact native allocation with its aligned byte charge");
+        Present(renderer, surface, 1, "replacement cache resident", token, () =>
+            Require(renderer.PublishedColor == 0 && renderer.ColorResidentBytes == bytes &&
+                renderer.ColorReservedBytes == bytes && renderer.ColorTotalBytes == bytes * 2,
+                "recording a replacement keeps the old resident usable and charges both native allocations"));
+        Require(renderer.PublishedColor == 1 && renderer.ColorResidentBytes == bytes &&
+            renderer.ColorRetiringBytes == bytes && renderer.ColorTotalBytes == bytes * 2,
+            "publication retains the displaced allocation's charge until actual completion");
+        var red = Capture(surface, "cache-replacement-red", 1, token);
+        Require(renderer.ColorRetiringBytes == 0 && renderer.ColorTotalBytes == bytes,
+            "readback completion releases the displaced color without releasing the current resident");
+        Present(renderer, surface, 1, "pinned resident reuse", token);
+        Require(renderer.ColorPinnedBytes == bytes && renderer.ColorTotalBytes == bytes,
+            "repeated source selection pins the existing buffer without allocating its replacement");
+        Require(lease.EstablishRetirement(out var failure) == NativeViewportRetirement.Drained && failure is null &&
+            renderer.ColorPinnedBytes == 0 && renderer.PublishedColor == 1,
+            "actual retirement releases the frame pin and preserves the published resource");
+
+        var expected = new InvalidOperationException("Abort provisional cache replacement.");
+        var frame = NextFrame();
+        var fence = _graphics.Device!.LastSignaledFence;
+        var error = Expect<InvalidOperationException>(() => renderer.Render(surface, in frame, 0, () => throw expected, token),
+            "a failing callback abandons the provisional native color replacement");
+        Require(ReferenceEquals(error, expected) && renderer.PublishedColor == 1 &&
+            renderer.ColorReservedBytes == 0 && renderer.ColorRetiringBytes == 0 && renderer.ColorTotalBytes == bytes &&
+            _graphics.Device.LastSignaledFence == fence,
+            "aborted replacement releases only the new allocation and retains the old resident without a new fence");
+        var retained = Capture(surface, "cache-aborted-green-retains-red", 1, token);
+        Require(red.AsSpan().SequenceEqual(retained), "aborted cache replacement preserves the earlier native red pixels");
+        Require(lease.EstablishRetirement(out failure) == NativeViewportRetirement.Drained && failure is null,
+            "all cached-color uses retire before enclosing cache disposal");
+        renderer.Dispose();
+        Require(renderer.ColorTotalBytes == 0 && renderer.ColorPinnedBytes == 0,
+            "enclosing disposal releases every native allocation and its memory charge");
     }
 
     /// <summary>Rejects nested entry and lifetime mutation inside a callback while allowing the outer frame to complete.</summary>

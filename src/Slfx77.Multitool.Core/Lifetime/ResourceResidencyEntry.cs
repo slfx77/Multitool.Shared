@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: 0BSD
+namespace Slfx77.Multitool.Core.Lifetime;
+
+/// <summary>Owns one immutable reservation and resource identity through preparation, publication and retirement.</summary>
+/// <typeparam name="TKey">Complete source, occurrence and appearance identity within the enclosing cache.</typeparam>
+/// <typeparam name="TResource">Resource whose ownership transfers only when Attach succeeds.</typeparam>
+/// <remarks>Attach before fallible resource initialization, then call MarkPrepared before enlisting this entry
+/// in the existing submission owner. Dispose is an explicit caller-proven-retirement operation, not ordinary
+/// scope exit: earlier submissions must also have retired. No frame count, submission or pin return proves this.</remarks>
+public sealed class ResourceResidencyEntry<TKey, TResource> : ISubmissionParticipant, IDisposable
+    where TKey : notnull where TResource : class, IDisposable
+{
+    private readonly ResourceResidencyCache<TKey, TResource> _owner;
+    private readonly TKey _key;
+    private readonly long _generation;
+    private readonly long _allocationBytes;
+
+    /// <summary>Creates a reservation token before the cache changes any current entry.</summary>
+    /// <param name="owner">The sole cache authorized to mutate this token.</param>
+    /// <param name="slot">Exact key slot retained across removal and key recreation.</param>
+    /// <param name="key">Caller's immutable full cache key.</param>
+    /// <param name="generation">Monotonically increasing identity within the owner.</param>
+    /// <param name="allocationBytes">Complete admitted charge, retained until successful release.</param>
+    internal ResourceResidencyEntry(ResourceResidencyCache<TKey, TResource> owner,
+        ResourceResidencySlot<TKey, TResource> slot, TKey key, long generation, long allocationBytes)
+    {
+        _owner = owner;
+        Slot = slot;
+        _key = key;
+        _generation = generation;
+        _allocationBytes = allocationBytes;
+    }
+
+    /// <summary>Gets the caller-supplied identity, including after release, on the creating thread.</summary>
+    public TKey Key { get { _owner.VerifyAccess(); return _key; } }
+    /// <summary>Gets this token's generation within the exact cache instance.</summary>
+    public long Generation { get { _owner.VerifyAccess(); return _generation; } }
+    /// <summary>Gets the immutable byte charge, even after it has been returned.</summary>
+    public long AllocationBytes { get { _owner.VerifyAccess(); return _allocationBytes; } }
+    /// <summary>Gets the current state without inferring resource readiness or completion.</summary>
+    public ResourceResidencyState State { get { _owner.VerifyAccess(); return CurrentState; } }
+    /// <summary>Gets the attached resource for initialization or current use; retiring entries require an existing pin.</summary>
+    /// <exception cref="InvalidOperationException">No resource is attached or access is on another thread.</exception>
+    /// <exception cref="ObjectDisposedException">The entry is retiring or released.</exception>
+    public TResource Resource => _owner.Borrow(this);
+
+    /// <summary>Gets the exact retained key slot without dictionary lookup.</summary>
+    internal ResourceResidencySlot<TKey, TResource> Slot { get; }
+    /// <summary>Gets or sets state exclusively through the creating-thread cache.</summary>
+    internal ResourceResidencyState CurrentState { get; set; }
+    /// <summary>Gets or sets the resource held until its Dispose succeeds.</summary>
+    internal TResource? AttachedResource { get; set; }
+    /// <summary>Gets or sets the active borrow count without storing individual pins in the cache.</summary>
+    internal int PinCount { get; set; }
+    /// <summary>Gets or sets whether the entry has consumed its one submission outcome.</summary>
+    internal bool OutcomeReported { get; set; }
+
+    /// <summary>Transfers resource ownership before initialization; rejection leaves the incoming resource caller-owned.</summary>
+    /// <param name="resource">Unshared resource matching the complete reserved byte charge.</param>
+    /// <exception cref="ArgumentNullException">The resource is null.</exception>
+    /// <exception cref="InvalidOperationException">The entry is stale, already attached, or the resource is already owned.</exception>
+    /// <exception cref="ObjectDisposedException">The cache is closed or entry released.</exception>
+    public void Attach(TResource resource) => _owner.Attach(this, resource);
+
+    /// <summary>Marks the exact current attached candidate ready for submission without publishing it.</summary>
+    /// <exception cref="InvalidOperationException">The entry is stale, unattached or no longer reserved.</exception>
+    /// <exception cref="ObjectDisposedException">The cache is closed or entry released.</exception>
+    public void MarkPrepared() => _owner.MarkPrepared(this);
+
+    /// <summary>Publishes only a submitted, prepared, exact current candidate; other outcomes retain it for retirement.</summary>
+    /// <param name="outcome">Actual outcome supplied by the existing command submission owner.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The outcome is unknown.</exception>
+    /// <exception cref="InvalidOperationException">An outcome was already reported or access is invalid.</exception>
+    /// <exception cref="ObjectDisposedException">The entry has already released.</exception>
+    /// <remarks>This changes only preallocated references and counters. It invokes no comparer, resource disposer,
+    /// fence or native operation. Submitted means accepted ordering, not completed work.</remarks>
+    public void OnSubmissionOutcome(SubmissionOutcome outcome) => _owner.Report(this, outcome);
+
+    /// <summary>Releases this exact entry after the caller proves all of its GPU users have retired.</summary>
+    /// <exception cref="InvalidOperationException">Pins remain or access is invalid.</exception>
+    /// <remarks>A resource release failure retains its owner and full charge for retry. Same-thread calls after
+    /// successful release are harmless. Current-recording abandonment does not retire earlier uses of a resident.</remarks>
+    public void ReleaseAfterRetirement() => _owner.Release(this);
+
+    /// <summary>Equivalent to ReleaseAfterRetirement; requires the caller's complete retirement proof.</summary>
+    /// <exception cref="InvalidOperationException">Pins remain or access is invalid.</exception>
+    public void Dispose() => ReleaseAfterRetirement();
+}

@@ -1,0 +1,91 @@
+# Resource cache publication and retirement
+
+`ResourceResidencyCache<TKey,TResource>` extracts the reusable pending-publication
+responsibility from BMT's `ReferenceMeshCache12` at `8108af41`. It owns exact
+allocation identities and memory charges, not a world index, LRU policy, device,
+queue, frame clock or source snapshot. It is separate from the existing managed
+thumbnail `BoundedLruCache`, whose nonowning eviction semantics remain unchanged.
+
+## Preparing and publishing
+
+A cache instance defines an ownership domain. Adapters must include every relevant
+source generation, archive occurrence, asset variant and appearance in their keys;
+a display name or path alone does not establish those identities. Each reservation
+also has an exact object identity and a monotonically increasing generation.
+
+Reserve the measured allocation charge before creating native resources. Attach an
+owning resource wrapper before its fallible initialization, then mark it prepared.
+Rejected attachment leaves the supplied resource with its caller. The wrapper must
+retain partially initialized resources and support retry after partial disposal.
+
+The prepared entry implements the existing `ISubmissionParticipant` contract.
+Register it through the backend's submission owner before recording references to
+its resource. Only `Submitted` for the exact current pending entry publishes it.
+Definitely abandoned, uncertain and stale entries do not replace the old resident.
+Submission proves acceptance and ordering, not completion.
+
+Publication does not run native disposal, schedule retirement or invoke a caller's
+dictionary comparer. It changes preallocated entry/slot identity and accounting.
+A newer pending reservation, removal or recreation of the same key prevents an
+older asynchronous completion from publishing into that slot.
+
+## Memory and lifetime
+
+The hard byte admission limit covers **reserved + resident + retiring** bytes.
+Reserved includes attached resources being prepared. Replacing or removing a
+resident changes its category; its charge is retained until disposal succeeds.
+The entry-count limit likewise includes pending, current and retired allocations.
+Admission failure leaves the current resident and pending entry unchanged.
+
+Pins retain a borrowed resource against release. Pinned bytes count each pinned
+allocation once, even with several pins or after it moves to retiring. A pin does
+not establish GPU completion. Policies may inspect the counters to avoid evicting
+visible content; the cache does not invent an eviction order or exceed its limit
+to retain an oversized value.
+
+`ReleaseAfterRetirement` requires the caller to prove that **all** users have
+retired. It rejects pinned entries and retains both resource and charge when
+disposal fails. Retrying uses the same exact allocation identity. Removing a key
+or abandoning the recording of its replacement is not proof for an old value used
+by earlier submissions. Cache disposal also requires full retirement; independent
+releases are attempted and failed ones remain owned for retry.
+
+The declared byte charge must describe the intended budget. In an arena, a mesh's
+suballocation size is not the physical residency of the enclosing arena block.
+Adapters must account for blocks separately rather than adding the same physical
+allocation for every mesh or freeing its charge while a block remains resident.
+
+## Native integration
+
+The separate public-API `CustomTriangleRenderer` is an executable example. It uses
+one cache key with two aligned constant-buffer allocations of capacity: the old
+color and its replacement. It reserves the adapter-reported D3D12 allocation size,
+attaches an owner, prepares immutable data, and enlists the exact candidate before
+drawing through the existing descriptor table. Same-color draws pin and reuse the
+resident instead of reallocating it.
+
+The stock renderer's `BeginFrame` has already drained earlier submissions before
+the sample records a replacement. Its retirement wrapper uses that separate proof
+for the old value, and this frame's completion/definite-abort proof for the new
+candidate. It frees only entries in the retiring state. Successfully published
+resources stay owned by the cache for later draws. No independent GPU clock or
+frame-count retirement is added.
+
+## Adoption and verification
+
+This increment's verification is pending. The native sample is not a production
+streaming world cache. BMT application source and its submodule pin remain unchanged.
+The first production adapter boundary is `ReferenceMeshCache12`'s
+`TryStagePendingPublication`, commit/rollback sweeps, pending-node eviction and
+`PendingMeshPublication`. Its asynchronous decoding, collision recovery, retry
+debt, visible-set policy, material interpretation, LRU and frame slots remain
+application-owned.
+
+Do not copy two donor shortcuts into a reusable budget: `GpuTextureCache12`
+identifies completed work by key rather than exact entry identity, and decrements
+its resident byte counter before deferred native disposal. Neither establishes a
+safe physical-memory admission rule. The existing BMT recorder's retirement must
+be retained until the adapter supplies equivalent proof covering all prior uses.
+
+Full world streaming, actual BMT adoption, source-replacement corpus checks and
+game-world performance/fidelity remain requirements of the existing program.

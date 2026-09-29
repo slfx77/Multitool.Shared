@@ -14,6 +14,19 @@ continuing AWE renderer adoption. AWE remains the GUI reference and first consum
 the current shared fixed shader is a default backend, not completed BYOS. See
 [rendering donor clarification](native-viewer-migration.md#extraction-and-adoption-sequence).
 
+**BMT mesh cleanup verified:** runtime `89a14105`, records `000f5f61`, unchanged
+Shared pin `d455164`. World and standalone materialization retain geometry and
+every acquired texture reference through Shared cleanup before publication.
+Failed mesh/texture transfers remain retryable; texture slots follow resource
+release, and the Oblivion hair-layer reference leak is fixed. Locked portable and
+Windows Release pass; 73 focused cases pass without skips, including actual WARP
+range-reuse and descriptor-retirement cases. Sixteen source/test paths are in
+canonical BMT with its staging preserved. Receipts `BmtMeshCleanup*` and BMT
+`docs/shared-mesh-resource-retirement.md` record the source and payloads. This is
+the cleanup prerequisite, not the residency-entry/batch/skinner/recording-pin
+integration; that follows using the verified prepared-entry APIs. AWE and all
+six milestones/TB1-TB6 retain their remaining acceptance work.
+
 **BMT native ownership verified:** runtime `aefaade4`, docs `2c5d2847`, exact
 Shared pin `d455164`. Recorder/heap/deferred cleanup use Shared owners; old water
 CPU allocator removed. Locked portable/Windows Release and 130 focused cases

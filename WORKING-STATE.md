@@ -9,6 +9,14 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Active: terrain cell, upload and cache ownership.**
+BMT baseline `12b3dadc` / Shared `cb597c13`; Foundation owns TerrainRenderer12,
+CachedCellMesh12, GpuTerrainArena12, GpuTerrainStagingRing12, portable cell/cache
+retirement helpers and focused tests. Retain ownership across failed upload,
+publication, eviction and disposal while preserving layout, shaders, distance/LRU
+policy and actual submission/fence timing. AWE stays at its verified checkpoint.
+No build live at claim; reconcile component into canonical BMT after review.
+
 **Completed increment: BMT-derived native buffer ownership and AWE adoption.**
 Shared runtime `cb597c13` extracts committed buffer creation, persistent UPLOAD
 mapping, DEFAULT backing, physical admission and retained release. Scene adapter

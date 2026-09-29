@@ -22,12 +22,19 @@ public static class NativeFileAudioArtwork
     private const ulong MaximumEncodedBytes = 8UL * 1024 * 1024;
     private const int MaximumPixels = VideoPoster.MaximumDimension * VideoPoster.MaximumDimension;
 
-    private static readonly VideoPosterCachePolicy CachePolicy = new("shared-native-audio-art-v1",
-        CacheIdentity, "image-only;native-extraction;rgba8;aspect-fit;no-playback", RecipeId);
+    private static readonly VideoPosterCachePolicy CachePolicy;
+
+    /// <summary>Initializes the persistent identity before the policy that consumes it, independent of member ordering.</summary>
+    static NativeFileAudioArtwork()
+    {
+        CacheIdentity = RecipeId + "|windows=" + Environment.OSVersion.Version;
+        CachePolicy = new VideoPosterCachePolicy("shared-native-audio-art-v1",
+            CacheIdentity, "image-only;native-extraction;rgba8;aspect-fit;no-playback", RecipeId);
+    }
 
     /// <summary>The recipe and reported Windows version used for persistent decoder identity.</summary>
     /// <remarks>Installed thumbnail-handler changes are not fingerprinted; clear the application cache after such changes.</remarks>
-    public static string CacheIdentity { get; } = RecipeId + "|windows=" + Environment.OSVersion.Version;
+    public static string CacheIdentity { get; }
 
     /// <summary>Reads optional artwork through the existing occurrence/content-keyed persistent thumbnail cache.</summary>
     /// <param name="input">Caller-retained immutable prepared file and its original source occurrence.</param>

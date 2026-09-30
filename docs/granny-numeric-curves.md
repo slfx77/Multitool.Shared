@@ -642,3 +642,85 @@ All checks are terminal. AWE remains on the portrait-only e558ea72 pin; these
 writer changes are not yet adopted there. GLB hierarchy/geometry and skin bounds,
 large multi-track/clock-specific performance and consumer/release acceptance
 remain outstanding. The full six-milestone program is still active.
+
+
+### Selected rigid GLB hierarchy admission
+
+`da7ebc07` connects original rest matrices, actual two-TRS factor buffers and
+coordinate-root storage to the existing Core hierarchy arithmetic. Each original
+clip starts independently from rest; typed Granny targets activate native parent
+arithmetic only in their active clips unless the node explicitly declares it.
+Selected descendants keep their original parents. Original node identity survives
+helper insertion and output wrapping; excluded nodes retain nonexecuting source
+policy metadata without receiving an output-position claim.
+
+`SceneHierarchyPositionCertificate` propagates a common exact-real reference to
+rigid point or box bounds. The source point rounds in document space before ideal
+output conversion. The destination includes its rounded hierarchy and point
+evaluation. The declared point premise is binary32 round-to-nearest with arbitrary
+association, fused subsets and optional FTZ/DAZ; it is not an unqualified assertion
+about every engine vertex kernel. Per-node boxes avoid per-vertex/per-phase matrix
+allocations. Limits are 65,536 source nodes, 1,048,576 node-phase visits and
+33,554,432 vertex visits. The existing position allowance remains `.0005 * Scale`.
+
+The first actual publication fixture failed with a 2872.100601932479 position
+bound. Reflection against the exact built fixture established a factor bridge
+charge of 1024.0000000000043 for an almost-zero selector window, despite source
+error of about 4.1723e-7. `269b0077` uses the existing endpoint/analytic curvature
+proof before the broad bridge fallback; source discontinuity and time losses
+remain separate. It also proves the actual .NET 10 weighted branch for exactly
+equal or sign-equivalent quaternion endpoints, including a rounded-dot branch
+test and weighted-operation error. General rotations, conditional normalization,
+ordinary component budgets and original raw controls are unchanged. Seven new
+cases cover equivalent signs, threshold fallback, ambiguous arcs and real jumps.
+
+The pinned SharpGLTF `rest-matrix.1` patch avoids decomposing a stored matrix when
+the selected clip has no TRS channels for that node. Actual transform channels
+retain their existing path. `PATCH.json.additionalPatches` records the exact
+owner-extracted-file baseline, upstream origin and hashes; historical combined
+patches and imported MIT obligations remain intact. Production and Media.Tests
+load identical SharpGLTF/Core/Media hashes. The tested Media runtime is 269b0077;
+Core and SharpGLTF remain source-identical da7ebc07 payloads.
+
+Test-only checkpoints `e39a9b7b` and `04af577a` correct the source comparison setup:
+the pose evaluator receives original nodes, meshes and clips in document space,
+while the actual writer still receives all original units, axes and layers.
+Output conversion is independently applied to the source points. No exported
+fixture, geometry, raw control, expected output or numerical limit was weakened.
+The earlier unit/layer interpretation failures are retained alongside the original
+bound failure.
+
+All receipts are under `TestOutput/archive-waveform-20260914/`:
+
+| Receipt | Result |
+| --- | --- |
+| `RigidHierarchyBuild01` | SharpGLTF/Core/tests/Media/tests compile; eight new findings subsequently resolved or narrowly justified |
+| `RigidHierarchyCoreTests01` | 75 passed, no skips; 7.870 s |
+| `RigidHierarchyDiagnosis01.json` | Exact pre-fix loaded-payload identity and bridge/ordinary error values |
+| `RigidHierarchyBuild02` | Corrected Core tests and Media runtime compile; two remaining new test findings subsequently addressed |
+| `RigidHierarchyPositionTests02` | Rebuilt position subset: 8 passed, no skips; 1.394 s |
+| `RigidHierarchyTestsBuild04` | Final Media tests compile; 254 existing warnings, zero errors |
+| `RigidHierarchyMediaTests04` | All 59 affected cases passed, no skips; 2.011 s |
+
+Final affected warning totals are Core 194, Core tests 312, Media 199, Media tests
+254 and imported SharpGLTF 41. These remaining findings are not clean-quality
+acceptance. No new component diagnostics remain. Two scoped test-only exceptions
+retain exact authored key identity (S1244) and refusal to recursively delete
+outside the uniquely owned temporary directory (S3877). Compilations use Full
+analysis, existing locked assets, isolated serial compilers, the 4 GiB admission
+check and the maintained coordinator; they are not clean-recursive-publish checks.
+
+The original encoded fixture now passes complete rest/all-clip readback, two
+same-name clips, timing-only hold metadata, native versus implicit source policy,
+coordinate roots, selected/excluded identities, raw controls and actual point
+displacement. Unsupported skinning, morphs, lit normal/tangent transport, mixed
+component transforms, presentation extensions and excessive position error remain
+explicit refusals. Cancellation before analysis and at actual publication remains
+covered. No arbitrary-viewer, rendered-pixel or full-character claim is inferred.
+
+AWE remains clean at 4fcb0ec / pin e558ea72 and has not adopted these writer changes.
+The prior Blender saved-file checks were not repeated for this GLB-only change.
+All owned checks are terminal. Deformation/direction/remaining transform evidence,
+AWE adoption, actor/portrait parity and consumer/platform/release acceptance remain
+open. All six milestones and TB1-TB6 remain active; no new backup, checkout or
+public publication occurred.

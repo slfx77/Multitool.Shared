@@ -10,39 +10,36 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE Granny position and rotation curve fidelity.**
-Canonical Shared checkpoint is `c504b159`; Shared authoring remains in the main repository.
-AWE records `4fcb0ec`, runtime `a5771b9`, portrait adoption `1bd232e`, exact
-Shared pin `e558ea72`. That pin is a source-identical six-file backport onto
-`a234b63c`, excluding the Granny writer changes not yet adopted by AWE.
+Canonical Shared runtime checkpoint is `269b0077`, tests `04af577a`; Core and
+patched SharpGLTF payloads are `da7ebc07`. Authoring remains in the main repository.
+AWE is clean at `4fcb0ec`, runtime `a5771b9`, portrait adoption `1bd232e`, exact
+Shared pin `e558ea72`. That portrait-only pin has not adopted the newer writer work.
 
 Current writer completion work (September 30):
-- Original source-budget and static/animated Blender hierarchy failures are closed
-  at `b52d3713`, preserving raw controls, geometry and the 1e-6 allowance.
-- Bounded source-error tracing and exact caller-time quantization retain reference
-  values, derivatives, every qualified operation/store and fallback behavior.
-- Actual GLB planning retains the destination certificate with its exact factor
-  buffers and publishes separate runtime/local/selector rows. No arbitrary
-  glTF consumer or complete hierarchy/geometry acceptance is implied.
-- Full affected builds: zero errors; existing warning counts Core 194 / tests 312,
-  Blender 109 / tests 112. Prior unchanged Media evidence remains at b52d3713.
-  No new component diagnostics remain.
-- Core 67 and preparation 8 tests pass without skips. Managed Blender 72 pass with one
-  native-only case excluded. Four actual Blender save/reopen checks pass with
-  one managed-only check excluded (it passes in the managed run).
-- Saved-file checks include original static/animated hierarchy, same-name clip
-  switching, output basis, numeric actions and original control retention.
-- Active component files are committed: Core `SceneGranny1SrtCertificate*` and
-  conversion tests; Media `ModelGltfTrsDestination*`, Granny writer planning,
-  track/fidelity rows and tests; Blender hierarchy comparison and bounded
-  `BlendGrannySrtPreparation` owner, entry, tests and plan/package wiring.
-- Preparation bottleneck reduced: the unchanged 72-test managed Blender suite
-  takes 13.634 s versus 93.517 s at b52d3713; four actual saved/reopened checks
-  take 45.542 s versus 119.427 s. These are suite observations, not a general
-  throughput claim. The plan/request owner retains at most 64 entries / 16 MiB;
-  exact source, clock, width and duration identity prevents stale reuse. Oversized
-  results stay uncached; failures and cancellation never publish or evict entries.
-  Core reverse propagation skips exactly unreachable derivatives. Raw reference
-  values, source controls, bounds and clip metadata remain authoritative.
+- Selected unlit rigid GLB scenes now receive complete rest/all-clip hierarchy
+  and position bounds, including helper multiplication, source parent arithmetic,
+  actual output roots and source/destination point rounding.
+- Original node identities, raw controls, same-name clips and source policies
+  remain retained. Disconnected nodes have source-only metadata and no position claim.
+- Per-node boxes avoid per-vertex/per-phase allocations. Work is bounded by
+  65,536 source nodes, 1,048,576 node-phase visits and 33,554,432 vertex visits.
+- SharpGLTF rest-matrix.1 preserves stored matrices during clips without local
+  TRS channels. Actual TRS animation keeps its existing path. Patch provenance,
+  notices and loaded payload hashes are verified.
+- The original small fixture initially exposed an overly broad selector arc
+  and constant-rotation SLERP allowance. Analytic arc/weighted-branch proofs now
+  remove those excess charges while retaining actual discontinuities, time loss,
+  normalization error and the broad fallback. Fixtures and limits are unchanged.
+- Full affected compilation passes with zero errors; baseline warnings are
+  Core 194 / tests 312, Media 199 / tests 254, imported SharpGLTF 41.
+  No new component diagnostics remain. Narrow test-only exceptions preserve
+  exact key identity and refuse cleanup outside the owned temporary directory.
+- Core 75 and Media 59 pass without skips. The rebuilt position subset passes
+  all eight cases. Actual encoded readback covers rest, both same-name clips,
+  timing-only holds, source metadata, output coordinates, hidden geometry,
+  cancellation and unsupported-feature refusal. Intermediate failures are retained.
+- Existing Blender preparation/cache and saved-file checks remain valid for
+  their named unchanged payloads; they were not rerun for this GLB-only change.
 
 Latest visible increment:
 - Separate shallow right-facing character and lower-left isometric prop cameras;
@@ -84,11 +81,11 @@ Earlier writer verification remains scoped to its original execution:
 - `GrannyWriterBlenderNative01` and `GrannyWriterBlenderBuild02` stopped before
   native launch/correction compilation at the unchanged 4 GiB memory gate.
 
-Next: finish GLB hierarchy/geometry propagation and consumer adoption.
-Clock-specific and large multi-track performance remains subject to measured checks.
-All publication guards remain. Skin/vertex arithmetic, source/output rounding outside the stated matrix
-domain, remaining actor/portrait parity and platform/release acceptance stay open.
-All owned checks are terminal; no Blender process remains. AWE is open for the
+Next: complete the missing deformation/direction/component-animation certificates
+and AWE writer adoption. Selected unlit rigid admission does not cover skinning,
+morphs, lit normal/tangent transport, arbitrary viewer arithmetic or rendered pixels.
+Remaining actor/portrait parity, large multi-track performance and platform/release
+acceptance remain open. All owned checks are terminal. AWE remains open for the
 owner's visual review. No new native probe, full backup, checkout or publication
 occurred. All six milestones and TB1-TB6 remain active.
 [Writer details](docs/granny-numeric-curves.md) and the

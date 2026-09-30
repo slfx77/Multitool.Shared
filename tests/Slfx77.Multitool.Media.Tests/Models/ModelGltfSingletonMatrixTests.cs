@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
@@ -17,6 +18,7 @@ public sealed class ModelGltfSingletonMatrixTests : IDisposable
     private readonly string _directory = Directory.CreateTempSubdirectory("mt-glb-singleton-").FullName;
 
     /// <summary>Deletes only this test instance's resolved temporary output directory.</summary>
+    [SuppressMessage("Sonar", "S3877", Justification = "Disposal must refuse deletion outside the test-owned temporary directory.")]
     public void Dispose()
     {
         var path = Path.GetFullPath(_directory);
@@ -112,7 +114,7 @@ public sealed class ModelGltfSingletonMatrixTests : IDisposable
         var source = Fixture(false, basis ? "basis" : "moving");
         var writer = new ModelGlbWriter();
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
-        var plan = writer.Plan(source, environment, new ModelConvertOptions(), token);
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(), token));
         Assert.False(plan.IsSupported);
         Assert.Contains(plan.Fidelity.Rows, static row => row.ReasonCode == "animation.extension-unsupported");
         var path = Path.Combine(_directory, "refused.glb");

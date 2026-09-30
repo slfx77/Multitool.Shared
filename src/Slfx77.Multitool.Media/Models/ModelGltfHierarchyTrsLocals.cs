@@ -19,12 +19,12 @@ internal static class ModelGltfHierarchyTrsLocals
         if (node.LocalTrs is not { } rest)
             throw new NotSupportedException("Ordinary animated hierarchy nodes require their authored TRS rest.");
         var boundaries = new SortedSet<float> { first, last };
-        foreach (var track in tracks)
+        foreach (var times in tracks.Select(static track => track.Times))
         {
-            for (var key = Upper(track.Times, first); key < track.Times.Count && track.Times[key] < last; key++)
+            for (var key = Upper(times, first); key < times.Count && times[key] < last; key++)
             {
                 token.ThrowIfCancellationRequested();
-                boundaries.Add(track.Times[key]);
+                boundaries.Add(times[key]);
             }
         }
         var source = new B[16];
@@ -159,6 +159,8 @@ internal static class ModelGltfHierarchyTrsLocals
     }
 
     /// <summary>Handles actual held/key-point execution separately from continuous ordinary rotation spans.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Only identical stored seconds identify a singleton execution; approximate equality could discard a real interpolation interval.")]
     private static (B[] Reference, double SourceError, double DestinationError) Rotation(
         SceneTransformTrack? track, SceneTransformTrack? written, Quaternion rest, float first, float last)
     {

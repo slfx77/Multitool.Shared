@@ -186,6 +186,8 @@ internal static class ModelGltfHierarchyTrsRotation
     private static B[] Values(Quaternion value) => [B.Exact(value.X), B.Exact(value.Y), B.Exact(value.Z), B.Exact(value.W)];
 
     /// <summary>Encloses finite ordered endpoints without an unchecked midpoint-radius reconstruction.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Only equal binary endpoints form an exact singleton; an epsilon would erase a nonzero certified enclosure.")]
     internal static B Hull(double low, double high)
     {
         if (!double.IsFinite(low) || !double.IsFinite(high) || low > high)

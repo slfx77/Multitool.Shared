@@ -29,6 +29,8 @@ internal sealed class ModelGltfHierarchyTrsClip
     internal bool HasTracks => _tracks.Count != 0;
 
     /// <summary>Admits only source policies whose complete local runtime is certified by this component.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "The playback extent must be exactly representable as Float32; an epsilon would admit an uncovered time interval.")]
     internal static ModelGltfHierarchyTrsClip Prepare(ModelDocument source, SceneAnimation clip,
         HashSet<int> selected, ModelGltfGrannySrtPlan granny, CancellationToken token)
     {

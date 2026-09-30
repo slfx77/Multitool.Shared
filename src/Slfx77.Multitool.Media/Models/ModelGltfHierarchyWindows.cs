@@ -7,10 +7,37 @@ namespace Slfx77.Multitool.Media.Models;
 /// <summary>Partitions proof domains without resampling, copying animation keys or changing clocks.</summary>
 internal static class ModelGltfHierarchyWindows
 {
+    /// <summary>Refines a failed closed domain while preserving synchronized Float32 playback times across the full hierarchy.</summary>
+    /// <param name="window">The unchanged inclusive playback-time domain whose complete proof failed.</param>
+    /// <param name="left">The earlier closed child domain, or the first singleton for adjacent stored times.</param>
+    /// <param name="right">The later closed child domain, or the last singleton for adjacent stored times.</param>
+    /// <returns>False for invalid or singleton domains; their failed proof remains terminal.</returns>
+    /// <remarks>Adjacent Float32 endpoints have no other admitted playback time. Their separate complete
+    /// hierarchy and geometry proofs retain endpoint correlation that a local component hull loses.
+    /// The caller must charge and admit both children independently; this does not insert animation keys,
+    /// alter source clocks, or qualify arbitrary real-valued destination playback times.</remarks>
+    internal static bool TryRefine((float First, float Last) window,
+        out (float First, float Last) left, out (float First, float Last) right)
+    {
+        left = right = default;
+        if (TrySplit(window, out var middle))
+        {
+            left = (window.First, middle);
+            right = (middle, window.Last);
+            return true;
+        }
+        if (!float.IsFinite(window.First) || !float.IsFinite(window.Last) ||
+            !(window.First < window.Last) || !MathF.BitIncrement(window.First).Equals(window.Last))
+            return false;
+        left = (window.First, window.First);
+        right = (window.Last, window.Last);
+        return true;
+    }
+
     /// <summary>Finds a finite interior Float32 boundary for two closed, gap-free proof intervals.</summary>
     /// <param name="window">The inclusive playback-time domain to narrow without changing any emitted channel.</param>
     /// <param name="middle">The shared child endpoint when a strict interior stored time exists; otherwise zero.</param>
-    /// <returns>False for invalid, singleton or adjacent-Float32 endpoints; such failed proofs remain terminal.</returns>
+    /// <returns>False for invalid, singleton or adjacent-Float32 endpoints; adjacent domains require separate point proofs.</returns>
     /// <remarks>Binary64 addition avoids overflow for all finite Float32 endpoints. Each successful split
     /// strictly reduces its stored endpoint interval, so depth-first traversal has bounded auxiliary storage.</remarks>
     internal static bool TrySplit((float First, float Last) window, out float middle)

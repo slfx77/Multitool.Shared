@@ -11,6 +11,7 @@ namespace Slfx77.Multitool.Media.Models;
 /// disconnected nodes receive no rendered-position claim. Broad phases may be proved over synchronized retained
 /// factor windows and smaller proof-only intervals; failed broad evidence is discarded. Only one attempt's
 /// matrix evidence is retained at a time. Subdivision never adds animation keys or changes the playback clock.
+/// Adjacent Float32 times are proved as two synchronized complete poses, not a hull of independently selected endpoints.
 /// Morph deformation, surface-derived directions and uncertified local animation remain explicit refusals.
 /// </remarks>
 internal sealed class ModelGltfHierarchyProof
@@ -134,10 +135,10 @@ internal sealed class ModelGltfHierarchyProof
                                 index => scratch.RequireNodeWithinLimit(index, indices[index], options, token, clip, current), token);
                             scratch.RequireWithinLimit(indices, options, token, clip, current);
                         }
-                        catch (NotSupportedException) when (ModelGltfHierarchyWindows.TrySplit(current, out var middle))
+                        catch (NotSupportedException) when (ModelGltfHierarchyWindows.TryRefine(current, out var left, out var right))
                         {
-                            pending.Push((middle, current.Last));
-                            pending.Push((current.First, middle));
+                            pending.Push(right);
+                            pending.Push(left);
                             continue;
                         }
                         errors.Merge(scratch, token);

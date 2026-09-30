@@ -66,6 +66,8 @@ internal static class ModelGltfHierarchyTrsLocals
             translation.SourceImages, scale.SourceImages, out var sourceImages);
         var hasTargetImage = ModelGltfHierarchyTrsImages.TryEnclose(targetQuaternion,
             translation.DestinationImages, scale.DestinationImages, out var targetImages);
+        var comparison = WeightedComparisonErrors(Find(tracks, SceneTransformProperty.Rotation), first, last,
+            scale.Reference, scale.SourceError, scale.DestinationError);
         for (var row = 0; row < 3; row++)
         {
             for (var column = 0; column < 3; column++)
@@ -75,7 +77,8 @@ internal static class ModelGltfHierarchyTrsLocals
                 var sourceError = ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale.Reference[row], sourceRotation[lane], scale.SourceError[row]);
                 var targetError = ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale.Reference[row], targetRotation[lane], scale.DestinationError[row]);
                 Merge(lane, value, sourceError, targetError, source, destination, maximum, initial,
-                    hasSourceImage ? sourceImages[lane] : null, hasTargetImage ? targetImages[lane] : null);
+                    hasSourceImage ? sourceImages[lane] : null, hasTargetImage ? targetImages[lane] : null,
+                    comparison?[lane]);
             }
             Merge(12 + row, translation.Reference[row], translation.SourceError[row],
                 translation.DestinationError[row], source, destination, maximum, initial,
@@ -84,6 +87,50 @@ internal static class ModelGltfHierarchyTrsLocals
         source[15] = B.Exact(1);
         destination[15] = B.Exact(1);
         initial = false;
+    }
+
+    /// <summary>Bounds an additional local comparison around shared stored weights without replacing either runtime envelope.</summary>
+    /// <param name="track">The source rotation channel already admitted by the original local proof.</param>
+    /// <param name="first">First stored time on one unchanged interpolation branch.</param>
+    /// <param name="last">Last stored time on that branch.</param>
+    /// <param name="scale">The same moving scale reference used by the original matrix construction.</param>
+    /// <param name="sourceScaleError">Original source scale arithmetic allowances.</param>
+    /// <param name="destinationScaleError">Original destination scale arithmetic allowances.</param>
+    /// <returns>Independent complete per-lane comparison bounds, or null when the optional proof is unsupported.</returns>
+    /// <remarks>The original rotation, matrix, scale and finite-range checks still execute. Each returned value
+    /// bounds only this branch; it must not reduce a maximum retained from another branch. Work is logarithmic
+    /// in the retained key count plus constant matrix arithmetic; auxiliary storage is constant.</remarks>
+    private static double[]? WeightedComparisonErrors(SceneTransformTrack? track, float first, float last,
+        B[] scale, double[] sourceScaleError, double[] destinationScaleError)
+    {
+        if (track is null || track.State != SceneAnimationChannelState.Keyed ||
+            track.Interpolation != SceneInterpolation.Linear || first >= last) return null;
+        var upper = Upper(track.Times, first);
+        if (upper == 0 || upper == track.Times.Count) return null;
+        if (!ModelGltfHierarchyWeightedRotation.TryEnclose((track.Times[upper - 1], track.Times[upper]),
+                (first, last), Read(track.Values, upper - 1), Read(track.Values, upper),
+                out var reference, out var sourceError, out var destinationError)) return null;
+        try
+        {
+            var matrix = ModelGltfTrsMatrixArithmetic.Matrix(reference);
+            var source = ModelGltfTrsMatrixArithmetic.RotationErrors(reference, sourceError, 1);
+            var destination = ModelGltfTrsMatrixArithmetic.RotationErrors(reference, destinationError, 1);
+            var result = new double[16];
+            for (var row = 0; row < 3; row++)
+                for (var column = 0; column < 3; column++)
+                {
+                    var lane = row * 4 + column;
+                    result[lane] = A.Add(
+                        ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale[row], source[lane], sourceScaleError[row]),
+                        ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale[row], destination[lane], destinationScaleError[row]));
+                }
+            return result;
+        }
+        catch (NotSupportedException)
+        {
+            // Optional comparison arithmetic cannot revoke the original complete local proof.
+            return null;
+        }
     }
 
     /// <summary>Retains a common moving vector reference and separate binary64/source-store and binary32 destination errors.</summary>
@@ -239,10 +286,23 @@ internal static class ModelGltfHierarchyTrsLocals
         tracks.FirstOrDefault(track => track.Property == property);
 
     /// <summary>Publishes one affine lane while preserving moving-reference correlation in its local error.</summary>
+    /// <param name="lane">Row-major affine component index.</param>
+    /// <param name="reference">Original common moving reference for this branch.</param>
+    /// <param name="sourceError">Original source deviation from that reference.</param>
+    /// <param name="targetError">Original destination deviation from that reference.</param>
+    /// <param name="source">Receives the union of admitted source runtime images.</param>
+    /// <param name="destination">Receives the corresponding destination image union.</param>
+    /// <param name="maximum">Retains complete comparison bounds across all earlier branches.</param>
+    /// <param name="initial">Whether this is the first branch admitted into the image arrays.</param>
+    /// <param name="sourceImage">An optional independently proved image of the same source operation.</param>
+    /// <param name="destinationImage">An optional independently proved image of the same destination operation.</param>
+    /// <param name="comparisonError">An optional complete comparison bound for this branch only.</param>
+    /// <exception cref="NotSupportedException">An original runtime range cannot remain finite Float32.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
         "Separate reference, source error, destination error and output buffers preserve the proof's error domains explicitly.")]
     private static void Merge(int lane, B reference, double sourceError, double targetError, B[] source,
-        B[] destination, double[] maximum, bool initial, B? sourceImage, B? destinationImage)
+        B[] destination, double[] maximum, bool initial, B? sourceImage, B? destinationImage,
+        double? comparisonError = null)
     {
         var a = sourceError == 0 ? reference : reference + B.Around(0, sourceError);
         var b = targetError == 0 ? reference : reference + B.Around(0, targetError);
@@ -255,6 +315,8 @@ internal static class ModelGltfHierarchyTrsLocals
         var error = A.Add(sourceError, targetError);
         if (sourceImage is not null || destinationImage is not null)
             error = Math.Min(error, (b - a).Magnitude());
+        if (comparisonError is { } compared && double.IsFinite(compared) && compared >= 0)
+            error = Math.Min(error, compared);
         source[lane] = initial ? a : ModelGltfHierarchyTrsRotation.Hull(Math.Min(source[lane].Low, a.Low), Math.Max(source[lane].High, a.High));
         destination[lane] = initial ? b : ModelGltfHierarchyTrsRotation.Hull(Math.Min(destination[lane].Low, b.Low), Math.Max(destination[lane].High, b.High));
         maximum[lane] = Math.Max(maximum[lane], error);

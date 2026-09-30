@@ -9,62 +9,32 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: AWE native viewer adoption and remaining Granny export fidelity.**
-Continue from this checkpoint after compaction. Do not re-answer earlier portrait
-feedback as a new message. The owner requests occasional fresh visual evidence
-when implementation affects the GUI or rendered output.
+**Active: AWE native authored-camera integration and remaining Granny export fidelity.**
+Continue after compaction; do not re-answer old portrait feedback. The owner requests
+occasional fresh visual evidence when GUI or rendered output changes.
 
-Verified Core `9e5e6ae2`, Media `0423c0a6`. AWE stays clean `a36b6de`, compiled
-reader `0239331`, exact Shared pin `b3305e0f`; writer adoption remains pending.
+Core af17a926 / captions 3c2bb6a6: exact authored lenses, scene-node resolver,
+uniform cropping, infinite far/signed extents, capture JSON v3 and geometric picking.
+Native controller/input/playback/menu integration is being finalized in canonical
+Shared; preserve these edits. Shared UI follows the existing clock and owner.
+First focused Core build AuthoredCameraCoreBuild01 is awaiting the configured
+4 GiB admission. About 1.1 GiB free measured; a separate BMT build is untouched.
+No current camera test, GUI or release acceptance yet.
 
-Completed increment:
+Next: finish focused tests, scoped exact-pin adoption into AWE, build actual AWE,
+and capture camera selection/rendering/restore/animation behavior. Use the existing
+run-authored-camera.ps1 runner and actual UI Automation. No new checkout or backups.
+AWE remains clean a36b6de / reader0239331 / Shared b3305e0f until deliberate adoption.
 
-- Direct same-time source-to-destination bounds now propagate through hierarchy,
-  inverse-bind palettes and rigid/skinned positions. Original reference/error
-  arrays, independent arithmetic, weights and finite admission remain intact.
-- Full isolated Core/Core.Tests/Media.Tests builds pass with 194/313/254 existing
-  warnings, zero errors and no changed-file diagnostics.
-- All 285 Core and 157 Media focused cases pass without skips. Independent
-  transform/skin samples and a strict downstream-consumption regression pass.
-- Source commits `d575438c` / `9e5e6ae2`; all checks terminal, no runtime file
-  claim held. [Details and receipts](docs/granny-numeric-curves.md).
+Previous verified export increment: Core9e5e6ae2 / Media0423c0a6, 285 Core and157
+Media focused tests pass. Direct hierarchy/palette/point differences committed.
+Reporter Trace09 still has nine accepted/47pending and skin frontier
+0.000501849866934888; full clips, Cindy, saved readback, six-case writer gate and
+writer adoption remain open. Do not repeat unchanged capped traces.
 
-Unfinished export acceptance:
-
-- Reporter broad bounds remain above 0.0005. Trace09 retains the same 64
-  interval/status pairs as Trace08: nine accepted, 47 pending, attempt cap only.
-- Final adjacent skin bound remains 0.000501849866934888. Singleton children are
-  pending; no failing individual pose or complete clip is established.
-- Complete clips, Cindy, Blender readback, the six-case AWE writer gate,
-  consumer adoption and release acceptance remain open. Do not repeat the
-  unchanged capped trace or full writer as a substitute for implementation.
-
-Next execution item within the existing AWE workflow:
-
-- Add native authored-camera selection. ModelDocument.Cameras and node camera
-  indices already survive import/preparation; interactive controls offer only
-  generic named views. This is independent of the unfinished export proof.
-- Extend existing CameraLens/CameraFrame/input/presenter contracts, preserving
-  authored aspect, orthographic extents and infinite-far semantics; no silent
-  clipping or approximation. Keep source/document/node identities and the free
-  camera's retained state. Consider animation, resize, picking and capture.
-- Shared files to inspect: NativeSceneCameraControls, NativeSceneCameraInput,
-  NativeScenePresenter; Core CameraLens/CameraFrame/CameraRay and serialization;
-  AWE thin NativeModelPresenter adapter. No camera implementation edits yet.
-- Use the existing native control/localization patterns, focused acceptance and
-  an actual AWE screenshot or capture after integration. WinUI design and review
-  skills are loaded; no new XAML or UI build has started for this component.
-
-Current visual evidence:
-
-- [Actual renders/screenshots](docs/awe-visual-review-20260930.html),
-  [scope/details](docs/awe-visual-refresh-20260930.md). Last verified GUI:
-  AWE a5771b9 / Shared e558ea72; these captures do not validate current exports.
-- Character/prop framing feedback is implemented. Viewer-directed gaze still
-  requires verified eye controls; current captures retain authored gaze.
-
-All six milestones and TB1-TB6 remain active. Peer edits, other pins and corpora
-are preserved. No new checkout, backup, native probe or publication.
+Current visuals: [review](docs/awe-visual-review-20260930.html), portrait presets
+are implemented, eye gaze still authored pending verified eye-control mapping.
+All six milestones and TB1-TB6 remain active; other source/pins/corpora preserved.
 
 **Completed increment: BMT-derived frame-slot rendering and AWE adoption.**
 Implementation and scoped consumer checks are complete; the component claim is

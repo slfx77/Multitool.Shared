@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
@@ -11,6 +12,18 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks exact authored lens replay and version boundaries without changing legacy capture conventions.</summary>
 public sealed class AuthoredCameraCaptureTests
 {
+    /// <summary>Existing default JSON diagnostic sinks can observe an infinite authored camera without throwing.</summary>
+    [Fact]
+    public void InfiniteFarRemainsSerializableInExistingDiagnosticSinks()
+    {
+        var frame = new CameraFrame(new CameraPose(Vector3.Zero, -Vector3.UnitZ, Vector3.UnitY),
+            CameraLens.AuthoredPerspective(1, .1), 1);
+        using var document = JsonDocument.Parse(JsonSerializer.Serialize(frame));
+        Assert.Equal("Infinity", document.RootElement.GetProperty("Lens").GetProperty("Far").GetString());
+        using var ray = JsonDocument.Parse(JsonSerializer.Serialize(frame.CreateRay(new Vector2(.5f, .5f))));
+        Assert.Equal("Infinity", ray.RootElement.GetProperty("MaximumDistance").GetString());
+    }
+
     /// <summary>Infinite far, authored aspect and signed orthographic extents survive exact numeric replay.</summary>
     /// <param name="perspective">Whether the camera uses infinite perspective or mirrored orthographic projection.</param>
     /// <param name="layered">Whether concurrent animation layers must remain explicit.</param>

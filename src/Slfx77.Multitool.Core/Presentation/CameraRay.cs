@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json.Serialization;
 
 namespace Slfx77.Multitool.Core.Presentation;
 
@@ -35,5 +36,6 @@ public sealed class CameraRay
     public double MinimumDistance { get; }
 
     /// <summary>Gets the farthest admitted distance in document units, or positive infinity when no far plane exists.</summary>
+    [JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)]
     public double MaximumDistance { get; }
 }

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 
 namespace Slfx77.Multitool.Core.Presentation;
 
@@ -67,6 +68,7 @@ public sealed class CameraLens
     public float Near { get; }
 
     /// <summary>Gets the Float32 far distance, or positive infinity for an infinite authored perspective lens.</summary>
+    [JsonNumberHandling(JsonNumberHandling.AllowNamedFloatingPointLiterals)]
     public float Far { get; }
 
     /// <summary>Gets the exact supplied near-plane distance in document units.</summary>

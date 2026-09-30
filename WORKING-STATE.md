@@ -9,6 +9,29 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Active: AWE Granny position and rotation curve fidelity.**
+Shared numeric foundation `7d587f53` / analyzer correction `794270b2`; AWE reader
+`09ca3ef`, records `9d7b271`, unchanged consumer pin `3fb93288`. Bounded numeric
+ownership/sampling and analytic lowering are implemented. The AWE reader retains
+position/orientation degrees without changing playback. Existing external idle
+and portrait binding is documented accurately; no new retargeting system is needed.
+
+Full-analysis incremental Core/application/test builds pass with no changed-file
+findings. All 122 Shared and 59 AWE affected cases pass without skips. Five initial
+AWE failures were the omitted private oracle path, resolved with source/payload
+unchanged. Normal 4 GiB admission and hashed unchanged references are retained.
+All checks and workers are terminal; no build is running.
+
+Native measurements prove that Granny 1 degree-zero RT uses >= and quaternion
+amplitude survives in actual matrices. The proposed unit-normalized transform
+hookup was withdrawn before adoption. SRT composition and local-to-world each
+have an approximate-normalization stage; the curve virtual target and effective
+x87 precision remain unresolved. Next implementation: qualified knot/rotation
+policies, amplitude-preserving poses/mixing, both writers and AWE preparation.
+The numeric helpers are not yet a scene-track or writer RT integration. Details:
+[Granny numeric curves](docs/granny-numeric-curves.md). No pin moved; SA-K3/K4 remain
+implemented. All six milestones/TB1-TB6 and remaining acceptance stay active.
+
 **Completed increment: BMT-derived frame-slot rendering and AWE adoption.**
 Implementation and scoped consumer checks are complete; the component claim is
 released. Continue the remaining AWE native viewer and actor/portrait work before

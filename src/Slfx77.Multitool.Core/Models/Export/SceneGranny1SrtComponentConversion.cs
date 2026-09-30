@@ -124,7 +124,7 @@ public static class SceneGranny1SrtComponentConversion
         foreach (var row in source.ScaleRows) sourceBytes += ReserveCurve(row);
         // Per derived key: endpoint and four arrays, both growing-list capacities, pending stack,
         // certificate/point scratch, final key/value copies, and both retained/published segment copies.
-        var peak = checked(sourceBytes + 1536L * MaximumKeys + 64 * 1024);
+        var peak = checked(sourceBytes + 1536L * MaximumKeys + 64 * 1024 + SceneGranny1SrtCertificateTrace.MaximumScratchBytes);
         if (peak > MaximumWorkingBytes)
             throw new NotSupportedException("Granny SRT conversion exceeds its 128 MiB working allowance.");
     }

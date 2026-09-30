@@ -37,8 +37,8 @@ public sealed class SceneGranny1SrtNormalizationTests
             tightened |= actual[lane].Error < expected[lane].Error;
         }
         Assert.True(tightened);
-        Assert.True(actual.Any(static lane => lane.First.Magnitude() > 0));
-        Assert.True(actual.Any(static lane => lane.Second.Magnitude() > 0));
+        Assert.Contains(actual, static lane => lane.First.Magnitude() > 0);
+        Assert.Contains(actual, static lane => lane.Second.Magnitude() > 0);
     }
 
     /// <summary>Actual qualified Float32 normalization remains enclosed for mixed signs and independently perturbed inputs.</summary>
@@ -112,6 +112,93 @@ public sealed class SceneGranny1SrtNormalizationTests
             for (var lane = 0; lane < 16; lane++)
                 Assert.InRange(Math.Abs(Evaluate(result, seconds, lane) - actual[lane]), 0, result.MaximumAbsoluteComponentError);
         }
+    }
+
+    /// <summary>The independent GLB destination fixture receives the same source proof over its complete original interval.</summary>
+    [Fact]
+    public void OriginalGlbDestinationSourceMeetsUnchangedConversionBudget()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = new SceneGranny1SrtCurve(SceneGrannySrt.Identity,
+            new SceneGrannyCurve(1, 3, [0, 1], [0, 0, 0, 1, 2, 3]),
+            new SceneGrannyCurve(1, 4, [0, 1], [.05f, .02f, 0, .95f, .06f, .03f, .01f, .98f]),
+            [new(1, 3, [0, 1], [2, .125f, 0, 2, .2f, 0]),
+             new(1, 3, [0, 1], [0, 3, 0, 0, 3, 0]), new(1, 3, [0, 1], [0, 0, -1, 0, 0, -1])], token);
+        var result = SceneGranny1SrtComponentConversion.LowerWindow(source, 0, 1, token);
+        Assert.Same(source, result.Source);
+        Assert.InRange(result.MaximumNormalizedComponentError, 0, 1e-6);
+        for (var sample = 0; sample <= 32; sample++)
+        {
+            var seconds = sample / 32d;
+            var actual = Components(source.Sample(seconds, token));
+            for (var lane = 0; lane < 16; lane++)
+                Assert.InRange(Math.Abs(Evaluate(result, seconds, lane) - actual[lane]), 0, result.MaximumAbsoluteComponentError);
+        }
+    }
+
+    /// <summary>A shared perturbation's opposite paths cancel without erasing the final native subtraction's rounding charge.</summary>
+    [Fact]
+    public void CorrelatedTracePreservesReferenceAndDerivativesAndRetainsFinalRounding()
+    {
+        Span<SceneGranny1SrtCertificateTraceStep> steps = stackalloc SceneGranny1SrtCertificateTraceStep[8];
+        Span<Bound> adjoints = stackalloc Bound[8];
+        var trace = new SceneGranny1SrtCertificateTrace(steps);
+        var source = trace.Source(Node.Parameter(Node.Enclose(.25, .5), .0001));
+        var squared = trace.Product(source, source, Multiply(source.Taylor, source.Taylor));
+        var difference = trace.Sum(squared, squared, Subtract(squared.Taylor, squared.Taylor), true);
+        var refined = trace.Refine(difference, adjoints);
+        SameInterval(difference.Taylor.Value, refined.Value);
+        SameInterval(difference.Taylor.First, refined.First);
+        SameInterval(difference.Taylor.Second, refined.Second);
+        Assert.InRange(refined.Error, double.Epsilon, difference.Taylor.Error / 1000);
+        Assert.InRange(0d, refined.LowInclusive, refined.HighInclusive);
+    }
+
+    /// <summary>An exhausted optional trace retains the original complete scalar certificate exactly.</summary>
+    [Fact]
+    public void BoundedTraceExhaustionCannotWeakenOrRefuseTheOriginalProof()
+    {
+        var trace = new SceneGranny1SrtCertificateTrace([]);
+        var source = trace.Source(Node.Parameter(Node.Enclose(.25, .5), .0001));
+        var squared = trace.Product(source, source, Multiply(source.Taylor, source.Taylor));
+        var refined = trace.Refine(squared, []);
+        SameInterval(squared.Taylor.Value, refined.Value);
+        SameInterval(squared.Taylor.First, refined.First);
+        SameInterval(squared.Taylor.Second, refined.Second);
+        Assert.Equal(squared.Taylor.Error, refined.Error);
+    }
+
+    /// <summary>The complete unchanged parent graph retains every scalar reference and derivative enclosure over points and intervals.</summary>
+    [Fact]
+    public void FullSourceTraceRetainsScalarReferenceAndDerivativeEnclosures()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = OriginalHierarchyParent(token);
+        Span<Node> original = stackalloc Node[16];
+        Span<Node> refined = stackalloc Node[16];
+        (float Start, float Stop)[] windows = [(0, 0), (.25f, .75f), (1, 1)];
+        var tightened = false;
+        foreach (var window in windows)
+        {
+            SceneGranny1SrtCertificateMath.EncloseScalar(source, window.Start, window.Stop, original, token);
+            SceneGranny1SrtCertificateMath.Enclose(source, window.Start, window.Stop, refined, token);
+            for (var lane = 0; lane < 16; lane++)
+            {
+                SameInterval(original[lane].Value, refined[lane].Value);
+                SameInterval(original[lane].First, refined[lane].First);
+                SameInterval(original[lane].Second, refined[lane].Second);
+                Assert.InRange(refined[lane].Error, 0, original[lane].Error);
+                tightened |= refined[lane].Error < original[lane].Error;
+            }
+            for (var sample = 0; sample <= 8; sample++)
+            {
+                var seconds = window.Start + ((double)window.Stop - window.Start) * sample / 8;
+                var actual = Components(source.Sample(seconds, token));
+                for (var lane = 0; lane < 16; lane++)
+                    Assert.InRange(actual[lane], refined[lane].LowInclusive, refined[lane].HighInclusive);
+            }
+        }
+        Assert.True(tightened);
     }
 
     /// <summary>Reproduces the original operation graph solely to protect reference and derivative invariance during error refinement.</summary>

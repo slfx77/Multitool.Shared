@@ -1,24 +1,70 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
-using Node = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
-using static Slfx77.Multitool.Core.Models.Export.SceneGranny1SrtCertificateArithmetic;
+using Node = Slfx77.Multitool.Core.Models.Export.SceneGranny1SrtCertificateTerm;
+using Scalar = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
+using Arithmetic = Slfx77.Multitool.Core.Models.Export.SceneGranny1SrtCertificateArithmetic;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Encloses the full qualified SRT composition graph with the sampler's individual arithmetic and store order.</summary>
-internal static class SceneGranny1SrtCertificateMath
+internal ref struct SceneGranny1SrtCertificateMath
 {
+    private SceneGranny1SrtCertificateTrace _trace;
+
+    /// <summary>Retains caller-owned fixed-capacity scratch for the optional correlated error certificate.</summary>
+    /// <param name="steps">Scratch that cannot escape this single source interval evaluation.</param>
+    private SceneGranny1SrtCertificateMath(Span<SceneGranny1SrtCertificateTraceStep> steps)
+    {
+        _trace = new SceneGranny1SrtCertificateTrace(steps);
+    }
+
     /// <summary>Builds all row-vector local matrix lanes in private fixed-size storage.</summary>
     /// <param name="source">Raw source channels and the actual prepared Float32 rest mapping.</param>
     /// <param name="start">Inclusive stable-selector source start.</param>
     /// <param name="stop">Inclusive stable-selector source stop.</param>
     /// <param name="matrix">Sixteen private row-major lane outputs.</param>
     /// <param name="token">Cancels between bounded arithmetic stages and before publication.</param>
-    internal static void Enclose(SceneGranny1SrtCurve source, float start, float stop, Span<Node> matrix,
+    internal static void Enclose(SceneGranny1SrtCurve source, float start, float stop, Span<Scalar> matrix,
         CancellationToken token)
     {
-        var time = Store(Node.Parameter(Node.Enclose(start, stop), 0));
+        Span<SceneGranny1SrtCertificateTraceStep> steps = stackalloc SceneGranny1SrtCertificateTraceStep[SceneGranny1SrtCertificateTrace.Capacity];
+        Span<SceneClockInterval> adjoints = stackalloc SceneClockInterval[SceneGranny1SrtCertificateTrace.Capacity];
+        Span<Node> values = stackalloc Node[16];
+        var graph = new SceneGranny1SrtCertificateMath(steps);
+        graph.Evaluate(source, start, stop, values, token);
+        for (var lane = 0; lane < 16; lane++)
+        {
+            token.ThrowIfCancellationRequested();
+            matrix[lane] = graph._trace.Refine(values[lane], adjoints);
+        }
+    }
+
+    /// <summary>Evaluates the same expression using only its independently valid scalar bounds.</summary>
+    /// <param name="source">The unchanged qualified source and mapping.</param>
+    /// <param name="start">The inclusive stable-selector start.</param>
+    /// <param name="stop">The inclusive stable-selector stop.</param>
+    /// <param name="matrix">Sixteen original scalar certificates.</param>
+    /// <param name="token">Cancels between fixed-size expression stages.</param>
+    /// <remarks>This is the empty-trace fallback and permits exact reference/derivative invariance checks.</remarks>
+    internal static void EncloseScalar(SceneGranny1SrtCurve source, float start, float stop, Span<Scalar> matrix,
+        CancellationToken token)
+    {
+        Span<Node> values = stackalloc Node[16];
+        var graph = new SceneGranny1SrtCertificateMath([]);
+        graph.Evaluate(source, start, stop, values, token);
+        for (var lane = 0; lane < 16; lane++) matrix[lane] = values[lane].Taylor;
+    }
+
+    /// <summary>Executes the existing Taylor graph once while recording the same native operations for error correlation.</summary>
+    /// <param name="source">The unchanged qualified source and mapping.</param>
+    /// <param name="start">The inclusive stable-selector start.</param>
+    /// <param name="stop">The inclusive stable-selector stop.</param>
+    /// <param name="matrix">Sixteen private output terms.</param>
+    /// <param name="token">Cancels between fixed-size expression stages.</param>
+    private void Evaluate(SceneGranny1SrtCurve source, float start, float stop, Span<Node> matrix, CancellationToken token)
+    {
+        var time = Arithmetic.Store(Scalar.Parameter(Scalar.Enclose(start, stop), 0));
         Span<Node> position = stackalloc Node[3];
         Span<Node> rotation = stackalloc Node[4];
         Span<Node> scale = stackalloc Node[9];
@@ -27,11 +73,11 @@ internal static class SceneGranny1SrtCertificateMath
         rotation[3] = Node.Constant(1);
         ReadColumnMatrix(Matrix4x4.Identity, scale);
         if (source.Translation is { } translation)
-            SceneGranny1SrtCertificateCurve.Enclose(translation, start, stop, time, position);
+            ReadCurve(translation, start, stop, time, position);
         token.ThrowIfCancellationRequested();
         if (source.Rotation is { } orientation)
         {
-            SceneGranny1SrtCertificateCurve.Enclose(orientation, start, stop, time, rotation);
+            ReadCurve(orientation, start, stop, time, rotation);
             Normalize(rotation);
         }
         if (source.ScaleRows.Count != 0)
@@ -40,7 +86,7 @@ internal static class SceneGranny1SrtCertificateMath
             for (var row = 0; row < 3; row++)
             {
                 token.ThrowIfCancellationRequested();
-                SceneGranny1SrtCertificateCurve.Enclose(source.ScaleRows[row], start, stop, time, rows.Slice(row * 3, 3));
+                ReadCurve(source.ScaleRows[row], start, stop, time, rows.Slice(row * 3, 3));
             }
             Transpose(rows, scale);
         }
@@ -64,9 +110,9 @@ internal static class SceneGranny1SrtCertificateMath
 
     /// <summary>Executes the native fast quaternion polynomial, storing each output lane separately.</summary>
     /// <param name="rotation">Four XYZW nodes, replaced only after the original factor is formed.</param>
-    private static void Normalize(Span<Node> rotation)
+    private void Normalize(Span<Node> rotation)
     {
-        SceneGranny1SrtCertificateNormalization.Apply(rotation);
+        Normalize(rotation, composed: false);
     }
 
     /// <summary>Composes sampled SRT with the unchanged prepared mapping, including its full shear correction.</summary>
@@ -74,7 +120,7 @@ internal static class SceneGranny1SrtCertificateMath
     /// <param name="position">Three sampled position nodes, replaced with composed output.</param>
     /// <param name="rotation">Four sampled quaternion nodes, replaced with the composed nonunit quaternion.</param>
     /// <param name="scale">Nine sampled native column-layout scale nodes, replaced with corrected scale/shear.</param>
-    private static void Compose(SceneGrannySrt mapping, Span<Node> position, Span<Node> rotation, Span<Node> scale)
+    private void Compose(SceneGrannySrt mapping, Span<Node> position, Span<Node> rotation, Span<Node> scale)
     {
         Span<Node> mapRotation = stackalloc Node[4];
         ReadRotation(mapping.Rotation, mapRotation);
@@ -103,7 +149,7 @@ internal static class SceneGranny1SrtCertificateMath
     /// <summary>Preserves composed quaternion xyz spills and its reversed scalar normalization sum.</summary>
     /// <param name="source">Four source quaternion nodes, replaced after all original operands are captured.</param>
     /// <param name="mapping">Four original mapping quaternion constants.</param>
-    private static void ComposeRotation(Span<Node> source, ReadOnlySpan<Node> mapping)
+    private void ComposeRotation(Span<Node> source, ReadOnlySpan<Node> mapping)
     {
         var ax = source[0]; var ay = source[1]; var az = source[2]; var aw = source[3];
         var bx = mapping[0]; var by = mapping[1]; var bz = mapping[2]; var bw = mapping[3];
@@ -112,13 +158,13 @@ internal static class SceneGranny1SrtCertificateMath
         var z = Store(Add(Add(Subtract(Multiply(ay, bx), Multiply(ax, by)), Multiply(az, bw)), Multiply(aw, bz)));
         var w = Subtract(Multiply(aw, bw), Add(Add(Multiply(ax, bx), Multiply(az, bz)), Multiply(ay, by)));
         source[0] = x; source[1] = y; source[2] = z; source[3] = w;
-        SceneGranny1SrtCertificateNormalization.ApplyComposed(source);
+        Normalize(source, composed: true);
     }
 
     /// <summary>Builds the unrenormalized quaternion matrix with exactly the four native partial-product stores.</summary>
     /// <param name="rotation">Four original XYZW nodes.</param>
     /// <param name="result">Nine private column-layout matrix nodes.</param>
-    private static void RotationMatrix(ReadOnlySpan<Node> rotation, Span<Node> result)
+    private void RotationMatrix(ReadOnlySpan<Node> rotation, Span<Node> result)
     {
         var x = rotation[0]; var y = rotation[1]; var z = rotation[2]; var w = rotation[3];
         var xx = Multiply(x, x); var yy = Multiply(y, y); var zz = Multiply(z, z);
@@ -142,7 +188,7 @@ internal static class SceneGranny1SrtCertificateMath
     /// <param name="right">Nine right operand nodes.</param>
     /// <param name="result">Nine separate output nodes.</param>
     /// <param name="order">Three independent three-index reduction permutations.</param>
-    private static void MatrixProduct(ReadOnlySpan<Node> left, ReadOnlySpan<Node> right, Span<Node> result,
+    private void MatrixProduct(ReadOnlySpan<Node> left, ReadOnlySpan<Node> right, Span<Node> result,
         ReadOnlySpan<int> order)
     {
         for (var row = 0; row < 3; row++)
@@ -161,7 +207,7 @@ internal static class SceneGranny1SrtCertificateMath
     /// <param name="matrix">Nine column-layout nodes.</param>
     /// <param name="position">Three input position nodes.</param>
     /// <param name="result">Three separate output nodes.</param>
-    private static void Apply(ReadOnlySpan<Node> matrix, ReadOnlySpan<Node> position, Span<Node> result)
+    private void Apply(ReadOnlySpan<Node> matrix, ReadOnlySpan<Node> position, Span<Node> result)
     {
         for (var row = 0; row < 3; row++)
         {
@@ -199,4 +245,59 @@ internal static class SceneGranny1SrtCertificateMath
             for (var column = 0; column < 3; column++) destination[row * 3 + column] = source[column * 3 + row];
         }
     }
+
+    /// <summary>Records unchanged native normalization and then applies the independently valid scalar refinement.</summary>
+    /// <param name="rotation">The four original quaternion expression terms.</param>
+    /// <param name="composed">Selects the native WZYX sum after quaternion composition.</param>
+    private void Normalize(Span<Node> rotation, bool composed)
+    {
+        Span<Scalar> scalar = stackalloc Scalar[4];
+        for (var lane = 0; lane < 4; lane++) scalar[lane] = rotation[lane].Taylor;
+        Node sum;
+        if (composed)
+            sum = Add(Add(Add(Multiply(rotation[3], rotation[3]), Multiply(rotation[2], rotation[2])),
+                Multiply(rotation[1], rotation[1])), Multiply(rotation[0], rotation[0]));
+        else
+            sum = Add(Add(Add(Multiply(rotation[0], rotation[0]), Multiply(rotation[1], rotation[1])),
+                Multiply(rotation[2], rotation[2])), Multiply(rotation[3], rotation[3]));
+        var factor = Multiply(Subtract(Node.Constant(3), sum), Node.Constant(.5));
+        for (var lane = 0; lane < 4; lane++) rotation[lane] = Store(Multiply(rotation[lane], factor));
+        if (composed) SceneGranny1SrtCertificateNormalization.ApplyComposed(scalar);
+        else SceneGranny1SrtCertificateNormalization.Apply(scalar);
+        for (var lane = 0; lane < 4; lane++) rotation[lane] = new Node(scalar[lane], rotation[lane].Index);
+    }
+
+    /// <summary>Retains numeric source bounds without changing their interpolation, time store or original controls.</summary>
+    /// <param name="curve">One immutable original numeric channel.</param>
+    /// <param name="start">The inclusive stable-selector start.</param>
+    /// <param name="stop">The inclusive stable-selector stop.</param>
+    /// <param name="time">The original Float32 caller-time certificate.</param>
+    /// <param name="result">Three or four private source terms.</param>
+    private void ReadCurve(SceneGrannyCurve curve, float start, float stop, Scalar time, Span<Node> result)
+    {
+        Span<Scalar> scalar = stackalloc Scalar[4];
+        var components = scalar[..result.Length];
+        SceneGranny1SrtCertificateCurve.Enclose(curve, start, stop, time, components);
+        for (var lane = 0; lane < result.Length; lane++) result[lane] = _trace.Source(components[lane]);
+    }
+
+    /// <summary>Records exactly one qualified addition while retaining its original Taylor result.</summary>
+    /// <param name="first">The first source term.</param><param name="second">The second source term.</param>
+    /// <returns>The unchanged sum and its optional trace identity.</returns>
+    private Node Add(Node first, Node second) => _trace.Sum(first, second, Arithmetic.Add(first.Taylor, second.Taylor), false);
+
+    /// <summary>Records exactly one qualified subtraction while retaining its original Taylor result.</summary>
+    /// <param name="first">The minuend.</param><param name="second">The subtrahend.</param>
+    /// <returns>The unchanged difference and its optional trace identity.</returns>
+    private Node Subtract(Node first, Node second) => _trace.Sum(first, second, Arithmetic.Subtract(first.Taylor, second.Taylor), true);
+
+    /// <summary>Records exactly one qualified multiplication, including repeated use of the same source term.</summary>
+    /// <param name="first">The first factor.</param><param name="second">The second factor.</param>
+    /// <returns>The unchanged product and its optional trace identity.</returns>
+    private Node Multiply(Node first, Node second) => _trace.Product(first, second, Arithmetic.Multiply(first.Taylor, second.Taylor));
+
+    /// <summary>Records exactly one native Float32 store without changing the original scalar admission.</summary>
+    /// <param name="value">The original unstored term.</param>
+    /// <returns>The unchanged stored node and its optional trace identity.</returns>
+    private Node Store(Node value) => _trace.Store(value, Arithmetic.Store(value.Taylor));
 }

@@ -192,13 +192,13 @@ public sealed class SceneGrannyCurveTests
             ? new SceneGrannyCurve(1, 2, [0, 1], [4, 0, 8, float.MaxValue])
             : new SceneGrannyCurve(2, 2, [0, 1, 2], [4, 0, 8, 0, 16, float.MaxValue], 4);
         float[] output = [70, 80, 90];
-        Assert.Throws<ArithmeticException>(() => curve.Sample(10, output));
+        Assert.Throws<ArithmeticException>(() => curve.Sample(10, output, TestContext.Current.CancellationToken));
         Assert.Equal(new[] { 70f, 80, 90 }, output);
         Assert.Throws<OperationCanceledException>(() => curve.Sample(0, output, new CancellationToken(true)));
         Assert.Equal(new[] { 70f, 80, 90 }, output);
-        Assert.Throws<ArgumentOutOfRangeException>(() => curve.Sample(float.NaN, output));
+        Assert.Throws<ArgumentOutOfRangeException>(() => curve.Sample(float.NaN, output, TestContext.Current.CancellationToken));
         Assert.Equal(new[] { 70f, 80, 90 }, output);
-        Assert.Throws<ArgumentException>(() => curve.Sample(0, output.AsSpan(0, 1)));
+        Assert.Throws<ArgumentException>(() => curve.Sample(0, output.AsSpan(0, 1), TestContext.Current.CancellationToken));
         Assert.Equal(new[] { 70f, 80, 90 }, output);
         curve.Sample(0, output, TestContext.Current.CancellationToken);
         Assert.Equal(new[] { 4f, 0, 90 }, output);
@@ -224,7 +224,7 @@ public sealed class SceneGrannyCurveTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneGrannyCurve(2, 1, [0], [1], float.NaN));
     }
 
-    /// <summary>Unknown-length controls stop at the exact tuple budget without exhausting an unbounded producer.</summary>
+    /// <summary>Unknown-length controls stop at the exact tuple budget without exhausting an oversized producer.</summary>
     [Fact]
     public void UnknownLengthControlsRemainBounded()
     {
@@ -241,16 +241,18 @@ public sealed class SceneGrannyCurveTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneGrannyCurve(1, 1, times, [1]));
     }
 
-    /// <summary>Produces indefinitely to expose whether source admission actually observes its scalar budget.</summary>
+    /// <summary>Produces beyond the admitted scalar budget, rejecting runaway enumeration instead of hanging the test.</summary>
     /// <param name="onValue">Counts each value requested by the production constructor.</param>
-    /// <returns>An unbounded stream of finite source values.</returns>
+    /// <returns>An unknown-length sequence with more values than the tested curve admits.</returns>
     private static IEnumerable<float> CountedValues(Action onValue)
     {
-        while (true)
+        for (var index = 0; index < 32; index++)
         {
             onValue();
             yield return 1;
         }
+
+        throw new InvalidOperationException("Source admission did not stop at its control budget.");
     }
 
     /// <summary>Samples a scalar curve through the production atomic API.</summary>

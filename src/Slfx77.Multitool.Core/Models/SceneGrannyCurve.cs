@@ -55,9 +55,8 @@ public sealed class SceneGrannyCurve
         var ownedControls = CopyValues(controlPoints, expectedCount, nameof(controlPoints));
         if (ownedControls.Length != expectedCount)
             throw new ArgumentException("Each source knot requires one complete control tuple.", nameof(controlPoints));
-        foreach (var value in ownedControls)
-            if (!float.IsFinite(value))
-                throw new ArgumentOutOfRangeException(nameof(controlPoints), "Source controls must be finite.");
+        if (Array.Exists(ownedControls, static value => !float.IsFinite(value)))
+            throw new ArgumentOutOfRangeException(nameof(controlPoints), "Source controls must be finite.");
         Degree = degree;
         ComponentCount = componentCount;
         CurveDurationSeconds = curveDurationSeconds;
@@ -193,7 +192,7 @@ public sealed class SceneGrannyCurve
     /// <returns>An independent scalar array preserving every source bit pattern.</returns>
     private static float[] CopyValues(IEnumerable<float> source, int maximum, string name)
     {
-        ArgumentNullException.ThrowIfNull(source, name);
+        if (source is null) throw new ArgumentNullException(name);
         if (source is ICollection<float> collection)
         {
             if (collection.Count > maximum)

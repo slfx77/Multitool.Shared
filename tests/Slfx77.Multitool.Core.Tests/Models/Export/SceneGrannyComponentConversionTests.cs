@@ -34,8 +34,10 @@ public sealed class SceneGrannyComponentConversionTests
         float[] times = [.25f, .75f, 1.75f];
         var controls = new float[times.Length * width];
         for (var key = 0; key < times.Length; key++)
-        for (var component = 0; component < width; component++)
-            controls[key * width + component] = (component + 1) * (key * key + 2) * (component % 2 == 0 ? 1 : -1);
+        {
+            for (var component = 0; component < width; component++)
+                controls[key * width + component] = (component + 1) * (key * key + 2) * (component % 2 == 0 ? 1 : -1);
+        }
         var curve = new SceneGrannyCurve(degree, width, times, controls, degree == 2 ? 3.5f : 0);
         var result = Lower(curve, -.5f, 2.5f);
         Assert.Equal(width, result.ComponentCount);
@@ -50,8 +52,10 @@ public sealed class SceneGrannyComponentConversionTests
         var valueStride = degree == 2 ? width * 3 : width;
         var magnitude = 1d;
         for (var key = 0; key < result.Times.Length; key++)
-        for (var component = 0; component < width; component++)
-            magnitude = Math.Max(magnitude, Math.Abs((double)result.Values[key * valueStride + valueOffset + component]));
+        {
+            for (var component = 0; component < width; component++)
+                magnitude = Math.Max(magnitude, Math.Abs((double)result.Values[key * valueStride + valueOffset + component]));
+        }
         Assert.Equal(magnitude, result.Magnitude);
         // Export owns its derived arrays; modifying them never changes the retained source.
         result.Times[0] = 99;
@@ -100,7 +104,12 @@ public sealed class SceneGrannyComponentConversionTests
         foreach (var seconds in new[] { -3f, -2, -1.875f, -1.125f, -.25f, 0, .125f, .875f, 1.625f, 2, 2.75f, 3.875f, 4 })
         {
             double time = seconds;
-            var exact = time < -2 ? 10 : time < 0 ? 10 + 2.5 * (time + 2) * (time + 2) : 20 + 10 * time + 2.5 * time * time;
+            var exact = time switch
+            {
+                < -2 => 10,
+                < 0 => 10 + 2.5 * (time + 2) * (time + 2),
+                _ => 20 + 10 * time + 2.5 * time * time
+            };
             Assert.InRange(Math.Abs(Sample(result, seconds)[0] - exact), 0, result.MaximumAbsoluteComponentError + 1e-11);
         }
 

@@ -88,10 +88,12 @@ public static class SceneGrannyComponentConversion
         {
             cancellationToken.ThrowIfCancellationRequested();
             for (var tuple = 0; tuple < tuples; tuple++)
-            for (var component = 0; component < width; component++)
             {
-                var lane = component < 3 ? component : 4;
-                values[(key * tuples + tuple) * width + component] = lowered.Values[(key * tuples + tuple) * 16 + lane];
+                for (var component = 0; component < width; component++)
+                {
+                    var lane = component < 3 ? component : 4;
+                    values[(key * tuples + tuple) * width + component] = lowered.Values[(key * tuples + tuple) * 16 + lane];
+                }
             }
         }
 

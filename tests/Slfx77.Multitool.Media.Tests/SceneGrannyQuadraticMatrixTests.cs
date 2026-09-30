@@ -58,7 +58,7 @@ public sealed class SceneGrannyQuadraticMatrixTests
         var track = new SceneMatrixTrack(0, [-1], [Matrix(2)], SceneMatrixInterpolation.QuadraticGranny2, 7);
         var actual = Import(Encode(Document(track))).Animations[0].MatrixTracks[0];
         AssertTrack(track, actual);
-        Assert.Equal(Matrix(2), new SceneMatrixCurve(actual).Sample(99));
+        Assert.Equal(Matrix(2), new SceneMatrixCurve(actual).Sample(99, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Endpoint duration affects the curve even inside playback, so import cannot replace it with the clip interval.</summary>
@@ -72,9 +72,9 @@ public sealed class SceneGrannyQuadraticMatrixTests
         var actual = Import(Encode(Document(source, 9))).Animations[0];
         Assert.Equal(9f, actual.DurationSeconds);
         Assert.Equal(4f, actual.MatrixTracks[0].CurveDurationSeconds);
-        var expected = new SceneMatrixCurve(source).Sample(1.5f);
-        Assert.NotEqual(new SceneMatrixCurve(fallback).Sample(1.5f), expected);
-        Assert.Equal(expected, new SceneMatrixCurve(actual.MatrixTracks[0]).Sample(1.5f));
+        var expected = new SceneMatrixCurve(source).Sample(1.5f, TestContext.Current.CancellationToken);
+        Assert.NotEqual(new SceneMatrixCurve(fallback).Sample(1.5f, TestContext.Current.CancellationToken), expected);
+        Assert.Equal(expected, new SceneMatrixCurve(actual.MatrixTracks[0]).Sample(1.5f, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Previous policies keep their four-field version-one track declarations and default curve duration.</summary>

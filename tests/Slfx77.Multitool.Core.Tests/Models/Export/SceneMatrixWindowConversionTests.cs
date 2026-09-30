@@ -10,12 +10,23 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks signed source-window conversion and explicit prior-error reporting without executing matrix clocks.</summary>
 public sealed class SceneMatrixWindowConversionTests
 {
-    /// <summary>The original unclocked zero-origin entry point retains identical keys, values and segment policies.</summary>
+    /// <summary>Keyed policies retain identical outputs; a valid typed SRT source explicitly requires its own certificate.</summary>
     [Fact]
     public void ZeroOriginWindowMatchesOriginalLowerForEveryPolicy()
     {
         foreach (var policy in Enum.GetValues<SceneMatrixInterpolation>())
         {
+            if (policy == SceneMatrixInterpolation.Granny1Srt)
+            {
+                var token = TestContext.Current.CancellationToken;
+                var source = new SceneGranny1SrtCurve(SceneGrannySrt.Identity,
+                    new SceneGrannyCurve(0, 3, [0], [1, 2, 3]), null, cancellationToken: token);
+                var typed = new SceneMatrixTrack(0, source);
+                Assert.Equal(Matrix4x4.CreateTranslation(1, 2, 3), new SceneMatrixCurve(typed, token).Sample(0, token));
+                Assert.Throws<NotSupportedException>(() => SceneMatrixComponentConversion.Lower(typed, 3, token));
+                Assert.Throws<NotSupportedException>(() => Lower(typed, 0, 3));
+                continue;
+            }
             var track = Track([0, 1, 2], [10, 20, 50], policy,
                 policy == SceneMatrixInterpolation.QuadraticGranny2 ? 4 : 0);
             var old = SceneMatrixComponentConversion.Lower(track, 3, TestContext.Current.CancellationToken);

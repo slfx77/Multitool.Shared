@@ -114,7 +114,7 @@ public sealed class SceneGlbGrannySrtTests
                     source.AsObject().Remove("rotation");
                     source.AsObject().Remove("scaleRows");
                     break;
-                default: throw new ArgumentOutOfRangeException(nameof(fault));
+                default: throw new InvalidOperationException("Unknown malformed fixture mutation: " + fault);
             }
         });
         Assert.Throws<InvalidDataException>(() => SceneGlbImporter.Read(bytes, fault,
@@ -146,7 +146,7 @@ public sealed class SceneGlbGrannySrtTests
                 case "cycle": track["clock"]!["cycle"] = "0"; break;
                 case "provenance": track["sourcePolicy"]!["provenance"] = "UnverifiedRuntime"; break;
                 case "version-one-source": protocol["version"] = 1; break;
-                default: throw new ArgumentOutOfRangeException(nameof(fault));
+                default: throw new InvalidOperationException("Unknown unsupported fixture mutation: " + fault);
             }
         });
         Assert.Throws<NotSupportedException>(() => SceneGlbImporter.Read(bytes, fault,
@@ -223,7 +223,8 @@ public sealed class SceneGlbGrannySrtTests
     /// <returns>The source scene used by actual graph building and import.</returns>
     private static ModelDocument Scene(IEnumerable<SceneAnimation> animations) => new("fixture", "Granny SRT",
         [new SceneDefinition("scene", [0, 1])],
-        [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0), new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)],
+        [new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0),
+            new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
         [GlbImportFixture.Mesh()], [new SceneMaterial("surface", Vector4.One)], animations: animations);
 
     /// <summary>Uses the production graph and binary exporter with explicit native-sidecar intent.</summary>

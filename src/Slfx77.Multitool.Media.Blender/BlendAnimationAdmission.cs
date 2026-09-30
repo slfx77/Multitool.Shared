@@ -84,7 +84,7 @@ internal static class BlendAnimationAdmission
             if (curve.State == SceneAnimationChannelState.Keyed && !BlendAnimationGamebryoSquadCurves.IsSquad(curve) &&
                 curve.Interpolation is not
                     (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.CubicSpline
-                    or SceneInterpolation.Hermite or SceneInterpolation.Tbc or SceneInterpolation.BSpline
+                    or SceneInterpolation.Hermite or SceneInterpolation.Tbc or SceneInterpolation.BSpline or SceneInterpolation.Granny
                     or SceneInterpolation.GamebryoCounterWarpedNlerp))
                 return "This source curve policy requires native Blender conversion.";
             if (BlendAnimationGamebryoSquadCurves.IsSquad(curve) &&
@@ -156,6 +156,8 @@ internal static class BlendAnimationAdmission
                     $"Animation {index} animates camera-facing presentation that cannot be published: {presentationReason}");
             if (reason is not null)
             {
+                if (clip.TransformTracks.Any(static track => track.GrannyCurve is not null))
+                    throw new NotSupportedException($"Animation {index} declares Granny controls that cannot be published: {reason}");
                 // A Squad clip is typed like Euler, property and per-target morph clips: the certificate's own refusal reason,
                 // under either normalization policy, refuses the whole export instead of silently dropping the clip.
                 if (clip.TransformTracks.Any(static t => t.Interpolation == SceneInterpolation.GamebryoSquad))
@@ -273,6 +275,8 @@ internal static class BlendAnimationAdmission
             if (track.State == SceneAnimationChannelState.Keyed && track.Times.Count > 0)
                 result = Math.Max(result, track.Times[^1]);
             if (track.Spline is { } spline) result = Math.Max(result, spline.StopSeconds);
+            if (track.GrannyCurve is { } granny && clip.DurationSeconds is null)
+                result = Math.Max(result, Math.Max(granny.Times[^1], granny.CurveDurationSeconds));
         }
 
         foreach (var track in clip.EulerRotationTracks)

@@ -6,14 +6,15 @@ namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Owns unchanged numeric Granny controls and their explicit degree-zero, linear or quadratic source policy.</summary>
 /// <remarks>
-///     Degree zero selects the first strictly later control, clamping its index at the end. Degree one holds
+///     Degree zero selects the first strictly later control by default, or the first equal-or-later control when
+///     requested explicitly, clamping its index at the end. Degree one holds
 ///     before the first knot and extrapolates the final pair. Degree two uses the retained Granny quadratic
-///     polynomial with an explicit terminal duration. These policies match <see cref="SceneMatrixCurve"/>;
+///     polynomial with an explicit terminal duration. The default policies match <see cref="SceneMatrixCurve"/>;
 ///     format readers remain responsible for qualifying which policy applies to a source revision.
 ///     Controls are never normalized, hemisphere-adjusted, or replaced with sampled keys. Playback clocks
 ///     and quaternion normalization, when applicable, belong to the consuming animation channel.
-///     In particular, this numeric contract does not implement Granny 1's measured degree-zero exact-knot
-///     selection or its approximate quaternion normalization and resulting nonunit rotation matrices.
+///     Inclusive degree-zero selection preserves Granny 1's measured exact-knot ownership. This numeric contract
+///     does not implement its approximate quaternion normalization or resulting nonunit rotation matrices.
 /// </remarks>
 public sealed class SceneGrannyCurve
 {
@@ -28,21 +29,28 @@ public sealed class SceneGrannyCurve
     /// <param name="componentCount">The scalar width of each control, from one through four.</param>
     /// <param name="times">One finite nondecreasing knot per control; signed starts and repeated knots are retained.</param>
     /// <param name="controlPoints">Flattened control-major finite values, with one complete tuple per knot.</param>
-    /// <param name="curveDurationSeconds">Explicit positive quadratic terminal duration; zero for other degrees.</param>
+    /// <param name="curveDurationSeconds">Positive quadratic terminal duration; a singleton needs no terminal interval and may use zero. Zero for other degrees.</param>
+    /// <param name="knotSelection">The exact-knot ownership policy; inclusive selection is admitted only for degree zero.</param>
     /// <exception cref="ArgumentNullException">Either source sequence is null.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A degree, dimension, knot, scalar, duration or count is invalid.</exception>
-    /// <exception cref="ArgumentException">The knot order or complete control count is invalid.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A degree, dimension, knot, scalar, duration, count or selection value is invalid.</exception>
+    /// <exception cref="ArgumentException">The knot order, complete control count or degree/selection combination is invalid.</exception>
     public SceneGrannyCurve(int degree, int componentCount, IEnumerable<float> times,
-        IEnumerable<float> controlPoints, float curveDurationSeconds = 0)
+        IEnumerable<float> controlPoints, float curveDurationSeconds = 0,
+        SceneGrannyKnotSelection knotSelection = SceneGrannyKnotSelection.FirstAfter)
     {
         if (degree is < 0 or > 2) throw new ArgumentOutOfRangeException(nameof(degree));
         if (componentCount is < 1 or > 4) throw new ArgumentOutOfRangeException(nameof(componentCount));
+        if (!Enum.IsDefined(knotSelection)) throw new ArgumentOutOfRangeException(nameof(knotSelection));
+        if (degree != 0 && knotSelection == SceneGrannyKnotSelection.FirstAtOrAfter)
+            throw new ArgumentException("Inclusive knot selection is supported only for degree zero.", nameof(knotSelection));
         if (!float.IsFinite(curveDurationSeconds) ||
-            (degree == 2 ? curveDurationSeconds <= 0 : curveDurationSeconds != 0))
+            (degree == 2 ? curveDurationSeconds < 0 : curveDurationSeconds != 0))
             throw new ArgumentOutOfRangeException(nameof(curveDurationSeconds));
         var ownedTimes = CopyValues(times, MaximumControlPointCount, nameof(times));
         if (ownedTimes.Length == 0)
             throw new ArgumentOutOfRangeException(nameof(times), "The curve requires at least one control.");
+        if (degree == 2 && ownedTimes.Length > 1 && curveDurationSeconds == 0)
+            throw new ArgumentOutOfRangeException(nameof(curveDurationSeconds), "A multi-control quadratic requires a positive terminal duration.");
         for (var index = 0; index < ownedTimes.Length; index++)
         {
             if (!float.IsFinite(ownedTimes[index]))
@@ -60,6 +68,7 @@ public sealed class SceneGrannyCurve
         Degree = degree;
         ComponentCount = componentCount;
         CurveDurationSeconds = curveDurationSeconds;
+        KnotSelection = knotSelection;
         _times = ownedTimes;
         _controlPoints = ownedControls;
         Times = Array.AsReadOnly(ownedTimes);
@@ -81,8 +90,11 @@ public sealed class SceneGrannyCurve
     /// <summary>Privately owned unchanged source scalar values in control-major order.</summary>
     public IReadOnlyList<float> ControlPoints { get; }
 
-    /// <summary>The positive quadratic terminal duration, or zero for other degrees; independent of clip playback.</summary>
+    /// <summary>The quadratic terminal duration, optionally zero for a singleton; zero for other degrees and independent of clip playback.</summary>
     public float CurveDurationSeconds { get; }
+
+    /// <summary>The retained exact-knot ownership policy, independent of playback clocks and component interpretation.</summary>
+    public SceneGrannyKnotSelection KnotSelection { get; }
 
     /// <summary>Samples one finite component vector atomically with logarithmic lookup and bounded stack scratch.</summary>
     /// <param name="seconds">Finite signed source time, without clamping, looping or other clock transformation.</param>
@@ -105,7 +117,7 @@ public sealed class SceneGrannyCurve
             CopyControl(0, result);
         else
         {
-            var next = UpperBound(seconds);
+            var next = FindKnot(seconds);
             var knot = Math.Min(next, ControlPointCount - 1);
             if (Degree == 0) CopyControl(knot, result);
             else if (Degree == 2) SampleQuadratic(seconds, knot, result);
@@ -160,17 +172,19 @@ public sealed class SceneGrannyCurve
                                         weights.Current * _controlPoints[current + component]);
     }
 
-    /// <summary>Finds the first knot strictly after the sample time without scanning repeated-knot runs.</summary>
+    /// <summary>Finds the first qualifying knot under the retained policy without scanning repeated-knot runs.</summary>
     /// <param name="seconds">Finite source time.</param>
-    /// <returns>A source control index, or the control count when no later knot exists.</returns>
-    private int UpperBound(float seconds)
+    /// <returns>A source control index, or the control count when no knot satisfies the selected boundary rule.</returns>
+    private int FindKnot(float seconds)
     {
         var lower = 0;
         var upper = _times.Length;
+        var inclusive = KnotSelection == SceneGrannyKnotSelection.FirstAtOrAfter;
         while (lower < upper)
         {
             var middle = lower + (upper - lower) / 2;
-            if (_times[middle] <= seconds) lower = middle + 1;
+            var precedes = inclusive ? _times[middle] < seconds : _times[middle] <= seconds;
+            if (precedes) lower = middle + 1;
             else upper = middle;
         }
 

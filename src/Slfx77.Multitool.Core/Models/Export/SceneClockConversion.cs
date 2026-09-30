@@ -70,7 +70,8 @@ public static class SceneClockConversion
         {
             token.ThrowIfCancellationRequested();
             if (track.State != SceneAnimationChannelState.Keyed) continue;
-            AccumulateWindow(track.Clock, track.Times.Count == 0 ? 0 : track.Times[^1], track.Spline?.StopSeconds,
+            AccumulateWindow(track.Clock, track.Times.Count == 0 ? 0 : track.Times[^1],
+                track.GrannyCurve?.Times[^1] ?? track.Spline?.StopSeconds,
                 ref extent, periods);
         }
 

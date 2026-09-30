@@ -41,5 +41,10 @@ public enum SceneInterpolation
     ///     publishes a normalized orientation; embedded-controller matrix amplitude is not represented. Source time
     ///     fractions and the outer weight use Float32 operations, and an exact internal key ends the preceding segment.
     /// </remarks>
-    GamebryoSquad
+    GamebryoSquad,
+
+    /// <summary>Uses explicit nonuniform Granny controls for translation or scale, retaining degree and knot selection.</summary>
+    /// <remarks>Quaternion channels require separate source composition and matrix-amplitude policies and are not
+    /// admitted by this numeric transform policy. Controls are never replaced by sampled keys.</remarks>
+    Granny
 }

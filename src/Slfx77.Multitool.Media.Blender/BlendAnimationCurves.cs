@@ -97,6 +97,11 @@ internal static class BlendAnimationCurves
     {
         token.ThrowIfCancellationRequested();
         if (curve.Spline is not null) return LowerSpline(curve, token);
+        if (curve.TransformTrack?.GrannyCurve is not null)
+        {
+            var lowered = BlendAnimationGrannyCurves.Source(curve, token);
+            return (lowered.Times, lowered.Values, lowered.Interpolation, lowered.SegmentInterpolations);
+        }
         if (curve.MatrixTrack is { } matrix)
         {
             var lowered = SceneMatrixComponentConversion.Lower(matrix, curve.PlaybackDurationSeconds, token);

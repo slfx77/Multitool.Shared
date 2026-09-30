@@ -28,11 +28,16 @@ internal static class SceneTransformChannelValidation
         else if (track.GamebryoSquadPolicy is not null)
             Fail("A Gamebryo Squad normalization policy cannot be attached to another interpolation.");
 
+        if (track.Interpolation == SceneInterpolation.Granny &&
+            (track.State != SceneAnimationChannelState.Keyed || track.Property == SceneTransformProperty.Rotation))
+            Fail("Granny numeric interpolation requires keyed translation or scale; rotation needs a qualified amplitude policy.");
+
         var width = track.Property == SceneTransformProperty.Rotation ? 4 : 3;
         if (track.StaticValue is { } value) ValidateStatic(value, width);
         if (track.State != SceneAnimationChannelState.Keyed)
         {
             if (track.Times.Count != 0 || track.Values.Count != 0 || track.Spline is not null ||
+                track.GrannyCurve is not null ||
                 track.TbcParameters is not null || track.TbcEndpoints is not null)
                 Fail("Constant and undriven transform channels cannot carry key or curve payloads.");
             if (track.State == SceneAnimationChannelState.NotDriven && track.StaticValue is not null)
@@ -47,6 +52,15 @@ internal static class SceneTransformChannelValidation
         if (track.Interpolation == SceneInterpolation.Tbc && track.Property == SceneTransformProperty.Rotation)
             Fail(
                 "TBC quaternion rotation requires a quaternion-specific curve; component TBC is not a Squad approximation.");
+        if (track.Interpolation == SceneInterpolation.Granny)
+        {
+            if (track.GrannyCurve is null || track.GrannyCurve.ComponentCount != width ||
+                track.Times.Count != 0 || track.Values.Count != 0 || track.Spline is not null)
+                Fail("A keyed Granny transform requires an exact-width source curve and no other key or spline payload.");
+            return;
+        }
+
+        if (track.GrannyCurve is not null) Fail("Only keyed Granny interpolation can carry nonuniform Granny controls.");
         if (track.Interpolation == SceneInterpolation.BSpline)
         {
             if (track.Spline is null || track.Spline.ComponentCount != width || track.Times.Count != 0 ||

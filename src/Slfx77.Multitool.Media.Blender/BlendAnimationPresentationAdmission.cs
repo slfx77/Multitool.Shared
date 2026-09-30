@@ -465,6 +465,7 @@ internal sealed class BlendAnimationPresentationAdmission
     {
         if (!Uniform(curve.Values, token) || (curve.StaticValue is { } fallback && !Uniform(fallback, token)))
             return false;
+        if (curve.TransformTrack?.GrannyCurve is { } granny) return Uniform(granny.ControlPoints, token);
         if (curve.Spline is not { } spline) return true;
         if (!spline.IsQuantized) return Uniform(spline.ControlPoints, token);
         var quantized = spline.QuantizedControlPoints;

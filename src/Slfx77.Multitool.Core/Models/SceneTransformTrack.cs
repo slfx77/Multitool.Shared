@@ -36,13 +36,15 @@ public sealed class SceneTransformTrack
     ///     Required explicit nested normalization policy for GamebryoSquad; null for other
     ///     interpolation.
     /// </param>
+    /// <param name="grannyCurve">The original three-component controls for keyed Granny translation or scale;
+    /// ordinary key arrays must be empty. Quaternion curves require a separately qualified source policy.</param>
     public SceneTransformTrack(int nodeIndex, SceneTransformProperty property, IEnumerable<float> times,
         IEnumerable<float> values, SceneInterpolation interpolation = SceneInterpolation.Linear,
         SceneAnimationClock? clock = null,
         SceneAnimationChannelState state = SceneAnimationChannelState.Keyed, IEnumerable<float>? staticValue = null,
         SceneBSplineCurve? spline = null, IEnumerable<SceneTbcParameters>? tbcParameters = null,
         SceneTbcEndpointTangents? tbcEndpoints = null, SceneAnimationTrackSourcePolicy? sourcePolicy = null,
-        SceneGamebryoSquadPolicy? gamebryoSquadPolicy = null)
+        SceneGamebryoSquadPolicy? gamebryoSquadPolicy = null, SceneGrannyCurve? grannyCurve = null)
     {
         NodeIndex = nodeIndex;
         Property = property;
@@ -57,6 +59,7 @@ public sealed class SceneTransformTrack
         TbcEndpoints = tbcEndpoints;
         SourcePolicy = sourcePolicy;
         GamebryoSquadPolicy = gamebryoSquadPolicy;
+        GrannyCurve = grannyCurve;
     }
 
     /// <summary>Shares the owned immutable key buffers while retaining the component and interpolation declarations.</summary>
@@ -77,6 +80,7 @@ public sealed class SceneTransformTrack
         Spline = source.Spline;
         SourcePolicy = source.SourcePolicy;
         GamebryoSquadPolicy = source.GamebryoSquadPolicy;
+        GrannyCurve = source.GrannyCurve;
     }
 
     /// <summary>The exact target node; labels are not identities.</summary>
@@ -120,6 +124,9 @@ public sealed class SceneTransformTrack
 
     /// <summary>The declared nested normalization policy, retained even when its platform sampler is unsupported.</summary>
     public SceneGamebryoSquadPolicy? GamebryoSquadPolicy { get; }
+
+    /// <summary>Owned raw translation or scale controls, exact knot selection and independent terminal interval.</summary>
+    public SceneGrannyCurve? GrannyCurve { get; }
 
     /// <summary>Retargets a component channel without copying its key times, values, or cubic tangents.</summary>
     /// <param name="nodeIndex">The nonnegative exact target node in the composed document.</param>

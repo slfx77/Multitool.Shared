@@ -44,17 +44,18 @@ internal static class BlendAnimationMatrixNativePrecision
     ///     The tangent-conversion error in the same domain, zero when no ordinate collapsed. A
     ///     caller that also carries spans admitted by a clock's time tier adds it to their value error too.
     /// </param>
+    /// <param name="componentCount">Complete component width; sixteen for matrices or three for retained numeric transforms.</param>
     /// <returns>The outward sum of clock error and this tangent-conversion error, excluding prior error.</returns>
     /// <exception cref="NotSupportedException">The aggregate source, clock and tangent error exceeds its allowance.</exception>
     internal static double Apply(IReadOnlyList<float> times, float[] values, SceneInterpolation interpolation,
         IReadOnlyList<SceneInterpolation>? segments, SceneClockPrecision precision, double valueError,
-        CancellationToken token, out double nativeError)
+        CancellationToken token, out double nativeError, int componentCount = 16)
     {
         token.ThrowIfCancellationRequested();
         if (precision.Normalized)
             throw new NotSupportedException(
                 "Native matrix tangent conversion requires a fixed component-error domain.");
-        var absoluteError = Visit(times, values, interpolation, segments, false, token);
+        var absoluteError = Visit(times, values, interpolation, segments, false, token, componentCount);
         nativeError = absoluteError > 0 ? Math.BitIncrement(absoluteError * precision.Factor) : 0;
         var combined = nativeError <= 0 ? valueError
             : valueError <= 0 ? nativeError
@@ -62,14 +63,14 @@ internal static class BlendAnimationMatrixNativePrecision
         if (!precision.Admits(combined))
             throw new NotSupportedException(
                 "Native matrix tangent conversion exceeds the aggregate source and clock component-error allowance.");
-        if (absoluteError > 0) Visit(times, values, interpolation, segments, true, token);
+        if (absoluteError > 0) Visit(times, values, interpolation, segments, true, token, componentCount);
         token.ThrowIfCancellationRequested();
         return combined;
     }
 
     /// <summary>Counts the maximum changed control before a separate allocation-free mutation pass.</summary>
     private static double Visit(IReadOnlyList<float> times, float[] values, SceneInterpolation interpolation,
-        IReadOnlyList<SceneInterpolation>? segments, bool apply, CancellationToken token)
+        IReadOnlyList<SceneInterpolation>? segments, bool apply, CancellationToken token, int componentCount)
     {
         if (interpolation != SceneInterpolation.CubicSpline) return 0;
         var maximum = 0.0;
@@ -79,12 +80,13 @@ internal static class BlendAnimationMatrixNativePrecision
             if (segments is not null && segments[span] != SceneInterpolation.CubicSpline) continue;
             var seconds = ((double)times[span + 1] - times[span]) / 3;
             var duration = SceneClockInterval.Exact(times[span + 1]) - SceneClockInterval.Exact(times[span]);
-            for (var component = 0; component < 16; component++)
+            var stride = componentCount * 3;
+            for (var component = 0; component < componentCount; component++)
             {
-                maximum = Math.Max(maximum, Control(values, span * 48 + 32 + component,
-                    span * 48 + 16 + component, seconds, duration, apply));
-                maximum = Math.Max(maximum, Control(values, (span + 1) * 48 + component,
-                    (span + 1) * 48 + 16 + component, -seconds, duration, apply));
+                maximum = Math.Max(maximum, Control(values, span * stride + 2 * componentCount + component,
+                    span * stride + componentCount + component, seconds, duration, apply));
+                maximum = Math.Max(maximum, Control(values, (span + 1) * stride + component,
+                    (span + 1) * stride + componentCount + component, -seconds, duration, apply));
             }
         }
 

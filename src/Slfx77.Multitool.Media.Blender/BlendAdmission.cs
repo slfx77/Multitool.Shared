@@ -1470,6 +1470,8 @@ internal static class BlendAdmission
 
                 if (channel.Clock is not null)
                     rows.Add(AnimationDeclaration(target, supported, F($"animation/transform-tracks/{track}/clock")));
+                if (channel.GrannyCurve is not null)
+                    rows.Add(AnimationDeclaration(target, supported, F($"animation/transform-tracks/{track}/granny")));
                 if (channel.State != SceneAnimationChannelState.Keyed)
                     rows.Add(AnimationDeclaration(target, supported, F($"animation/transform-tracks/{track}/state")));
                 if (channel.State == SceneAnimationChannelState.Keyed && channel.StaticValue is not null)
@@ -1530,6 +1532,8 @@ internal static class BlendAdmission
                     if (curve.State == SceneAnimationChannelState.Keyed && BlendAnimationClockCurves.HasClock(curve))
                         AddClockRows(rows, target, curve, cancellationToken);
                     if (curve.Spline is not null) rows.Add(SplineRow(target, curve, cancellationToken));
+                    else if (curve.TransformTrack?.GrannyCurve is not null)
+                        rows.AddRange(BlendAnimationGrannyFidelity.Rows(target, curve, cancellationToken));
                     else if (BlendAnimationQuaternionCurves.IsPolynomial(curve))
                         rows.Add(QuaternionPolynomialRow(target, curve, cancellationToken));
                     else if (BlendAnimationGamebryoCurves.IsGamebryo(curve))

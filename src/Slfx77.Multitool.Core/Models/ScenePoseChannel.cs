@@ -79,6 +79,7 @@ internal static class ScenePoseChannel
         {
             for (var index = 0; index < destination.Length; index++) destination[index] = track.StaticValue![index];
         }
+        else if (track.GrannyCurve is { } granny) granny.Sample(seconds, destination, cancellationToken);
         else if (track.Spline is { } spline) spline.Sample(seconds, destination, cancellationToken);
         else if (track.Interpolation == SceneInterpolation.Tbc)
             SampleTbc(track.Times, track.Values, track.TbcParameters!, track.TbcEndpoints, seconds, destination,

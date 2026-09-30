@@ -9,6 +9,12 @@ namespace Slfx77.Multitool.Media.Blender;
 /// </remarks>
 internal static class BlendReasonCodes
 {
+    /// <summary>Retained Granny numeric controls become bounded native polynomial curves.</summary>
+    public const string AnimationGrannyComponents = "animation-granny-components";
+
+    /// <summary>Inclusive Granny boundaries retain Float32 ownership with an explicit source-time shift.</summary>
+    public const string AnimationGrannyBoundaryTime = "animation-granny-boundary-time";
+
     /// <summary>Analytic source spline spans become bounded native component curves.</summary>
     public const string AnimationSplineComponents = "animation-spline-components";
 

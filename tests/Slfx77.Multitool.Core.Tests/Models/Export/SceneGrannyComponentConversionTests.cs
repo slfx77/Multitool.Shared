@@ -6,13 +6,25 @@ using Xunit;
 using LoweredCurve = (int ComponentCount, float[] Times, float[] Values,
     Slfx77.Multitool.Core.Models.SceneInterpolation Interpolation,
     Slfx77.Multitool.Core.Models.SceneInterpolation[]? SegmentInterpolations,
-    double MaximumNormalizedComponentError, double MaximumAbsoluteComponentError, double Magnitude);
+    double MaximumNormalizedComponentError, double MaximumAbsoluteComponentError, double Magnitude,
+    double MaximumBoundaryShiftSeconds);
 
 namespace Slfx77.Multitool.Core.Tests;
 
 /// <summary>Checks numeric Granny lowering against source boundaries and independently evaluated exact polynomials.</summary>
 public sealed class SceneGrannyComponentConversionTests
 {
+    /// <summary>A degree-two singleton stays constant over the export window without a fabricated terminal interval.</summary>
+    [Fact]
+    public void SingletonQuadraticLowersWithoutInventingDuration()
+    {
+        var curve = new SceneGrannyCurve(2, 3, [4], [7, -3, 2]);
+        var result = Lower(curve, -2, 8);
+        CompareSource(curve, result, [-2, 0, 4, 8]);
+        Assert.Equal(2, curve.Degree);
+        Assert.Equal(0, curve.CurveDurationSeconds);
+    }
+
     /// <summary>Every supported scalar width retains independent raw amplitudes, source knots and sampling policies.</summary>
     /// <param name="degree">The retained next-key, linear or quadratic source degree.</param>
     /// <param name="width">The original scalar count, including raw nonunit four-component controls.</param>
@@ -47,6 +59,7 @@ public sealed class SceneGrannyComponentConversionTests
         Assert.Equal(degree == 2 ? 3.5f : 0, curve.CurveDurationSeconds);
         Assert.InRange(result.MaximumNormalizedComponentError, 0,
             SceneGrannyComponentConversion.MaximumNormalizedComponentError);
+        Assert.Equal(0, result.MaximumBoundaryShiftSeconds);
         CompareSource(curve, result, [-.5f, .125f, .25f, .5f, MathF.BitDecrement(.75f), .75f, 1.125f, 1.75f, 2.5f]);
         var valueOffset = degree == 2 ? width : 0;
         var valueStride = degree == 2 ? width * 3 : width;
@@ -77,6 +90,97 @@ public sealed class SceneGrannyComponentConversionTests
         Assert.Equal(90, Sample(result, 100)[0]);
         Assert.Equal(0, result.MaximumAbsoluteComponentError);
         Assert.Equal(0, result.MaximumNormalizedComponentError);
+    }
+
+    /// <summary>Inclusive degree zero keeps the first equal control and discloses delayed continuous-time transitions.</summary>
+    [Fact]
+    public void InclusiveRepeatedKnotsRetainExactFloatOwnershipAndReportTimeShift()
+    {
+        float[] times = [-2, -1, -1, 1, 1];
+        float[] values = [10, -10, 20, -20, 30, -30, 40, -40, 50, -50];
+        var curve = new SceneGrannyCurve(0, 2, times, values,
+            knotSelection: SceneGrannyKnotSelection.FirstAtOrAfter);
+        var result = Lower(curve, -3, 2);
+        Assert.Equal(SceneInterpolation.Step, result.Interpolation);
+        foreach (var (time, expected) in new (float, double)[]
+                 {
+                     (-3, 10), (-2, 10), (MathF.BitIncrement(-2), 20), (-1, 20),
+                     (MathF.BitIncrement(-1), 40), (1, 40), (MathF.BitIncrement(1), 50), (2, 50)
+                 })
+            Assert.Equal(new[] { expected, -expected }, Sample(result, time));
+        Assert.DoesNotContain(-1, result.Times);
+        Assert.Contains(MathF.BitIncrement(-1), result.Times);
+        Assert.Contains(MathF.BitIncrement(1), result.Times);
+        Assert.Equal(0, result.MaximumAbsoluteComponentError);
+        var shift = (double)MathF.BitIncrement(1) - 1;
+        Assert.InRange(result.MaximumBoundaryShiftSeconds, shift, Math.BitIncrement(shift));
+        // Real-valued destination time between the knot and its successor still holds the old tuple.
+        Assert.Equal(new double[] { 40, -40 }, Sample(result, 1 + shift / 2));
+        Assert.Equal(times, curve.Times);
+        Assert.Equal(values, curve.ControlPoints);
+    }
+
+    /// <summary>All represented subnormal samples around signed zero retain first-equal ownership without losing raw knot bits.</summary>
+    [Fact]
+    public void InclusiveSubnormalAndSignedZeroKnotsRemainExact()
+    {
+        float[] times = [-3 * float.Epsilon, -float.Epsilon, -0f, 0, float.Epsilon, 3 * float.Epsilon];
+        var curve = new SceneGrannyCurve(0, 1, times, [10, 20, 30, 40, 50, 60],
+            knotSelection: SceneGrannyKnotSelection.FirstAtOrAfter);
+        var result = Lower(curve, -4 * float.Epsilon, 4 * float.Epsilon);
+        double[] expected = [10, 10, 20, 20, 30, 50, 60, 60, 60];
+        for (var sample = -4; sample <= 4; sample++)
+            Assert.Equal(expected[sample + 4], Sample(result, sample * float.Epsilon)[0]);
+        Assert.Equal(30, Sample(result, -0f)[0]);
+        Assert.Equal(30, Sample(result, 0f)[0]);
+        Assert.Equal(Math.BitIncrement((double)float.Epsilon), result.MaximumBoundaryShiftSeconds);
+        Assert.Equal(times.Select(BitConverter.SingleToInt32Bits), curve.Times.Select(BitConverter.SingleToInt32Bits));
+    }
+
+    /// <summary>Maximum finite knots select their first equal control without infinity or reachable-control truncation.</summary>
+    [Fact]
+    public void InclusiveMaximumFiniteDuplicatesUseFirstEqualTerminalControl()
+    {
+        var previous = MathF.BitDecrement(float.MaxValue);
+        var earlier = MathF.BitDecrement(previous);
+        var curve = new SceneGrannyCurve(0, 1, [earlier, previous, float.MaxValue, float.MaxValue], [10, 20, 30, 40],
+            knotSelection: SceneGrannyKnotSelection.FirstAtOrAfter);
+        var result = Lower(curve, earlier, float.MaxValue);
+        Assert.Equal(10, Sample(result, earlier)[0]);
+        Assert.Equal(20, Sample(result, previous)[0]);
+        Assert.Equal(30, Sample(result, float.MaxValue)[0]);
+        Assert.All(result.Times, time => Assert.True(float.IsFinite(time)));
+        var shift = (double)float.MaxValue - previous;
+        Assert.InRange(result.MaximumBoundaryShiftSeconds, shift, Math.BitIncrement(shift));
+        Assert.Equal(4, curve.ControlPointCount);
+        Assert.Equal(new float[] { 10, 20, 30, 40 }, curve.ControlPoints);
+        var point = Lower(curve, float.MaxValue, float.MaxValue);
+        Assert.Equal(new float[] { 30 }, point.Values);
+        Assert.Equal(0, point.MaximumBoundaryShiftSeconds);
+        var constant = Lower(new SceneGrannyCurve(0, 1, [float.MaxValue, float.MaxValue], [7, 8],
+            knotSelection: SceneGrannyKnotSelection.FirstAtOrAfter), -1, float.MaxValue);
+        Assert.Equal(new float[] { 7 }, constant.Values);
+        Assert.Equal(0, constant.MaximumBoundaryShiftSeconds);
+    }
+
+    /// <summary>Only inclusive transitions inside the selected window contribute a temporal displacement bound.</summary>
+    [Fact]
+    public void InclusiveWindowEndpointsDoNotChargeOutsideTransitions()
+    {
+        var curve = new SceneGrannyCurve(0, 1, [0, 1, 2], [10, 20, 30],
+            knotSelection: SceneGrannyKnotSelection.FirstAtOrAfter);
+        var before = Lower(curve, -1, 0);
+        Assert.Equal(10, Sample(before, 0)[0]);
+        Assert.Equal(0, before.MaximumBoundaryShiftSeconds);
+        var point = Lower(curve, 1, 1);
+        Assert.Equal(new float[] { 20 }, point.Values);
+        Assert.Equal(0, point.MaximumBoundaryShiftSeconds);
+        var after = Lower(curve, MathF.BitIncrement(1), 1.5f);
+        Assert.Equal(30, Sample(after, MathF.BitIncrement(1))[0]);
+        Assert.Equal(0, after.MaximumBoundaryShiftSeconds);
+        var tail = Lower(curve, 2, 3);
+        Assert.Equal(30, Sample(tail, 3)[0]);
+        Assert.Equal(0, tail.MaximumBoundaryShiftSeconds);
     }
 
     /// <summary>A repeated terminal linear pair selects its preceding control rather than dividing by zero or holding the last.</summary>
@@ -193,6 +297,9 @@ public sealed class SceneGrannyComponentConversionTests
         var tooMany = SceneGrannyComponentConversion.MaximumKeys + 1;
         var oversized = new SceneGrannyCurve(0, 1, Enumerable.Repeat(0f, tooMany), Enumerable.Repeat(1f, tooMany));
         Assert.Throws<NotSupportedException>(() => Lower(oversized, 0, 0));
+        var unreachable = new SceneGrannyCurve(0, 1, Enumerable.Repeat(float.MaxValue, tooMany),
+            Enumerable.Repeat(1f, tooMany), knotSelection: SceneGrannyKnotSelection.FirstAtOrAfter);
+        Assert.Throws<NotSupportedException>(() => Lower(unreachable, float.MaxValue, float.MaxValue));
         var times = Enumerable.Range(0, 32_769).Select(static index => (float)index).ToArray();
         var expanded = new SceneGrannyCurve(1, 1, times, Enumerable.Repeat(1f, times.Length));
         Assert.Throws<NotSupportedException>(() => Lower(expanded, 0, times[^1]));
@@ -232,7 +339,7 @@ public sealed class SceneGrannyComponentConversionTests
     /// <param name="curve">The admitted scalar output and segment policies.</param>
     /// <param name="time">The finite evaluation time.</param>
     /// <returns>Each scalar value evaluated in double precision.</returns>
-    private static double[] Sample(LoweredCurve curve, float time)
+    private static double[] Sample(LoweredCurve curve, double time)
     {
         var upper = Array.FindIndex(curve.Times, key => key > time);
         var lower = upper < 0 ? curve.Times.Length - 1 : Math.Max(0, upper - 1);

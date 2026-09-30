@@ -25,6 +25,90 @@ public sealed class SceneGrannyCurveTests
         Assert.Equal(expected, SampleScalar(curve, seconds));
     }
 
+    /// <summary>Inclusive degree zero keeps the first exact duplicate, including the largest finite knot.</summary>
+    /// <param name="seconds">Finite sample time at or between the authored knots.</param>
+    /// <param name="expected">The first control whose knot is equal to or greater than the sample.</param>
+    [Theory]
+    [InlineData(float.MinValue, 5)]
+    [InlineData(-3, 10)]
+    [InlineData(-2, 10)]
+    [InlineData(-1, 30)]
+    [InlineData(-float.Epsilon, 30)]
+    [InlineData(-0f, 30)]
+    [InlineData(0f, 30)]
+    [InlineData(float.Epsilon, 50)]
+    [InlineData(1, 50)]
+    [InlineData(2, 60)]
+    [InlineData(float.MaxValue, 60)]
+    public void InclusiveDegreeZeroSelectsFirstEqualKnot(float seconds, float expected)
+    {
+        var curve = new SceneGrannyCurve(0, 1,
+            [float.MinValue, -2, -2, -0f, 0f, 1, float.MaxValue, float.MaxValue],
+            [5, 10, 20, 30, 40, 50, 60, 70], knotSelection: SceneGrannyKnotSelection.FirstAtOrAfter);
+        Assert.Equal(expected, SampleScalar(curve, seconds));
+        Assert.Equal(SceneGrannyKnotSelection.FirstAtOrAfter, curve.KnotSelection);
+    }
+
+    /// <summary>Inclusive exact ownership differs from the unchanged default; outside the knot domain both clamp the index.</summary>
+    [Fact]
+    public void InclusiveDuplicateRunsKeepFirstExactAndFinalClampedControls()
+    {
+        var inclusive = new SceneGrannyCurve(0, 1, [-2, -2, -2], [10, 20, 30],
+            knotSelection: SceneGrannyKnotSelection.FirstAtOrAfter);
+        var legacy = new SceneGrannyCurve(0, 1, [-2, -2, -2], [10, 20, 30]);
+        Assert.Equal(10, SampleScalar(inclusive, MathF.BitDecrement(-2)));
+        Assert.Equal(10, SampleScalar(inclusive, -2));
+        Assert.Equal(30, SampleScalar(inclusive, MathF.BitIncrement(-2)));
+        Assert.Equal(30, SampleScalar(inclusive, float.MaxValue));
+        Assert.Equal(10, SampleScalar(legacy, MathF.BitDecrement(-2)));
+        Assert.Equal(30, SampleScalar(legacy, -2));
+        Assert.Equal(SceneGrannyKnotSelection.FirstAfter, legacy.KnotSelection);
+        var maximum = new SceneGrannyCurve(0, 1, [float.MaxValue, float.MaxValue], [10, 20]);
+        Assert.Equal(20, SampleScalar(maximum, float.MaxValue));
+    }
+
+    /// <summary>Inclusive selection owns its original signed-zero knots and controls and preserves atomic cancellation.</summary>
+    [Fact]
+    public void InclusivePolicyRetainsSourceBitsAndAtomicPublication()
+    {
+        float[] times = [-0f, 0f, 2];
+        float[] controls = [-0f, 2, 3, 4, 5, 6];
+        var curve = new SceneGrannyCurve(0, 2, times, controls,
+            knotSelection: SceneGrannyKnotSelection.FirstAtOrAfter);
+        times[0] = 99;
+        controls[1] = 99;
+        Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(curve.Times[0]));
+        Assert.Equal(0, BitConverter.SingleToInt32Bits(curve.Times[1]));
+        Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(curve.ControlPoints[0]));
+        Assert.Equal(2, curve.ControlPoints[1]);
+        float[] output = [-1, -2, -3];
+        Assert.Throws<OperationCanceledException>(() => curve.Sample(0, output, new CancellationToken(true)));
+        Assert.Equal(new[] { -1f, -2, -3 }, output);
+        curve.Sample(0, output, TestContext.Current.CancellationToken);
+        Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(output[0]));
+        Assert.Equal(2, output[1]);
+        Assert.Equal(-3, output[2]);
+    }
+
+    /// <summary>Unknown policies and unqualified inclusive interpolation degrees fail at source admission.</summary>
+    [Fact]
+    public void InvalidKnotSelectionIsRejectedBeforeSampling()
+    {
+        foreach (var invalid in new[] { (SceneGrannyKnotSelection)(-1), (SceneGrannyKnotSelection)2 })
+        {
+            var error = Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new SceneGrannyCurve(0, 1, [0], [1], knotSelection: invalid));
+            Assert.Equal("knotSelection", error.ParamName);
+        }
+
+        foreach (var degree in new[] { 1, 2 })
+        {
+            var error = Assert.Throws<ArgumentException>(() => new SceneGrannyCurve(degree, 1, [0], [1],
+                degree == 2 ? 4 : 0, SceneGrannyKnotSelection.FirstAtOrAfter));
+            Assert.Equal("knotSelection", error.ParamName);
+        }
+    }
+
     /// <summary>Linear interpolation holds only at the start and preserves authored end extrapolation.</summary>
     /// <param name="seconds">Absolute source time.</param>
     /// <param name="expected">The independently evaluated linear control value.</param>
@@ -219,9 +303,23 @@ public sealed class SceneGrannyCurveTests
         Assert.Throws<ArgumentException>(() => new SceneGrannyCurve(1, 1, [1, 0], [1, 2]));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneGrannyCurve(1, 1, [float.NaN], [1]));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneGrannyCurve(1, 1, [0], [float.PositiveInfinity]));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneGrannyCurve(2, 1, [0], [1]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneGrannyCurve(2, 1, [0, 1], [1, 2]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SceneGrannyCurve(2, 1, [0], [1], -1));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneGrannyCurve(1, 1, [0], [1], 2));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneGrannyCurve(2, 1, [0], [1], float.NaN));
+    }
+
+    /// <summary>A single quadratic control has no terminal interval and remains constant without inventing a duration.</summary>
+    [Fact]
+    public void SingletonQuadraticRetainsDegreeWithoutATerminalInterval()
+    {
+        var curve = new SceneGrannyCurve(2, 1, [4], [7]);
+        Assert.Equal(2, curve.Degree);
+        Assert.Equal(0, curve.CurveDurationSeconds);
+        foreach (var time in new[] { -float.MaxValue, -1, 0, 4, float.MaxValue })
+        {
+            Assert.Equal(7, SampleScalar(curve, time));
+        }
     }
 
     /// <summary>Unknown-length controls stop at the exact tuple budget without exhausting an oversized producer.</summary>

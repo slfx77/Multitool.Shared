@@ -100,6 +100,17 @@ internal static class BlendAnimationMetadata
             }
 
             if (curve.StaticValue is { } fallback) Vector(writer, "staticValue", fallback, token);
+            if (curve.TransformTrack?.GrannyCurve is { } granny)
+            {
+                writer.WriteStartObject("grannyCurve");
+                writer.WriteNumber("degree", granny.Degree);
+                writer.WriteNumber("componentCount", granny.ComponentCount);
+                writer.WriteNumber("curveDurationSeconds", granny.CurveDurationSeconds);
+                Text(writer, "knotSelection", granny.KnotSelection.ToString());
+                Vector(writer, "times", granny.Times, token);
+                Vector(writer, "controlPoints", granny.ControlPoints, token);
+                writer.WriteEndObject();
+            }
             if (curve.Spline is { } spline)
             {
                 writer.WriteStartObject("spline");

@@ -37,6 +37,7 @@ internal static class BlendAnimationClockCurves
         Lower(BlendAnimationCurve curve, CancellationToken token)
     {
         if (curve.MatrixTrack is not null) return BlendAnimationMatrixClockCurves.Lower(curve, token);
+        if (curve.TransformTrack?.GrannyCurve is not null) return BlendAnimationGrannyCurves.LowerClock(curve, token);
         var source = BlendAnimationCurves.LowerSource(curve, token);
         var retimed = Lower(curve, source.Times, source.Values, source.Interpolation, token);
         if (BlendAnimationGamebryoSquadCurves.IsSquad(curve))
@@ -86,10 +87,11 @@ internal static class BlendAnimationClockCurves
             SceneClockPrecision precision, CancellationToken token)
     {
         var perKey = sizeof(float) * (1L + curve.Width * (interpolation == SceneInterpolation.CubicSpline ? 3L : 1L)) +
-                     curve.Width * 80L + (curve.MatrixTrack is null ? 0 : sizeof(int));
+                     curve.Width * 80L +
+                     (curve.MatrixTrack is null && curve.TransformTrack?.GrannyCurve is null ? 0 : sizeof(int));
         var keyLimit = (int)Math.Min(1_048_576, 128L * 1024 * 1024 / perKey);
         var tiered = precision.WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds);
-        if (curve.MatrixTrack is not null)
+        if (curve.MatrixTrack is not null || curve.TransformTrack?.GrannyCurve is not null)
         {
             var mixed = SceneClockConversion.RetimeSegmentsWithEvidence(times, values, curve.Width, interpolation,
                 segments,

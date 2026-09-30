@@ -252,7 +252,9 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
                        ReferenceEquals(inspection.Domain?.CatalogIdentity, document);
         _back.IsEnabled = current && inspection?.HistoryCount > 0;
         _clear.IsEnabled = current && (selected || inspection?.HistoryCount > 0);
-        _source.Visibility = canNavigate ? Visibility.Visible : Visibility.Collapsed;
+        // Empty selection guidance needs the full width, including with long localized captions.
+        _back.Visibility = _clear.Visibility = _clear.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
+        _source.Visibility = canNavigate && selected ? Visibility.Visible : Visibility.Collapsed;
         _source.IsEnabled = current && selected && canNavigate;
         if (selected)
         {

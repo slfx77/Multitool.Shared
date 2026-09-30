@@ -60,7 +60,7 @@ internal static class ModelGltfTrsDestinationArithmetic
     {
         if (!double.IsFinite(fractionError) || fractionError < 0 || fractionError > 4 * UnitRoundoff)
             throw new NotSupportedException("The supplied destination fraction error is outside the qualified domain.");
-        var quaternionError = QuaternionError(first.Rotation, last.Rotation, linear);
+        var quaternionError = QuaternionError(first.Rotation, last.Rotation, linear, fractionError);
         var qMagnitude = Add(1, quaternionError);
         // Each quadratic term changes by at most 2e + e². A quaternion matrix component contains at most
         // two such terms, multiplied by two. Eight rounded operations cover doubled-component and product-first
@@ -93,8 +93,9 @@ internal static class ModelGltfTrsDestinationArithmetic
     /// <summary>Bounds the sampled, conditionally sanitized quaternion against ideal normalized endpoint SLERP.</summary>
     /// <param name="first">Exact stored first quaternion.</param><param name="last">Exact stored last quaternion.</param>
     /// <param name="linear">Whether to enclose all intermediate samples instead of only held endpoints.</param>
+    /// <param name="fractionError">Qualified stored-time fraction error, charged against changing aligned endpoints.</param>
     /// <returns>A Euclidean vector error covering either conditional normalization branch.</returns>
-    private static double QuaternionError(Quaternion first, Quaternion last, bool linear)
+    private static double QuaternionError(Quaternion first, Quaternion last, bool linear, double fractionError)
     {
         Span<Bound> a = stackalloc Bound[4];
         Span<Bound> b = stackalloc Bound[4];
@@ -105,9 +106,10 @@ internal static class ModelGltfTrsDestinationArithmetic
             throw new NotSupportedException("Stored destination quaternion norms leave the qualified finite domain.");
         var normError = Math.Max((aNorm - Bound.Exact(1)).Magnitude(), (bNorm - Bound.Exact(1)).Magnitude());
         double rawError = 0, idealChordError = 0, signError = 0;
-        if (linear && !TryEquivalentLinearError(first, last, out rawError))
+        var weighted = linear && TryLinearBranchError(first, last, fractionError, out rawError);
+        if (linear && (!weighted || first != last && first != -last))
         {
-            rawError = SceneQuaternionComponentConversion.RawRuntimeChordError(first, last);
+            if (!weighted) rawError = SceneQuaternionComponentConversion.RawRuntimeChordError(first, last);
             if (Quaternion.Dot(first, last) < 0)
                 for (var lane = 0; lane < 4; lane++) b[lane] = Bound.Exact(0) - b[lane];
             Span<Bound> reference = stackalloc Bound[4];
@@ -145,47 +147,63 @@ internal static class ModelGltfTrsDestinationArithmetic
         return Add(Multiply(2, deviation), 64 * UnitRoundoff);
     }
 
-    /// <summary>Bounds the actual near-collinear weighted branch for identical or antipodal stored endpoints.</summary>
+    /// <summary>Bounds the actual near-collinear weighted branch when its stored dot and sign are proven.</summary>
     /// <param name="first">Finite first quaternion in the previously admitted norm domain.</param>
-    /// <param name="last">Finite second quaternion; only exact equivalent component tuples qualify.</param>
+    /// <param name="last">Finite second quaternion, including changing or antipodal stored components.</param>
+    /// <param name="fractionError">Actual binary32 fraction versus exact stored-key seconds.</param>
     /// <param name="error">Receives the raw Euclidean weighted-arithmetic error, without normalization.</param>
     /// <returns>Whether the stored dot product provably selects .NET 10's linear SLERP branch.</returns>
-    private static bool TryEquivalentLinearError(Quaternion first, Quaternion last, out double error)
+    private static bool TryLinearBranchError(Quaternion first, Quaternion last, double fractionError, out double error)
     {
         error = 0;
-        if (first != last && first != -last) return false;
-        Span<Bound> components = stackalloc Bound[4];
-        Raw(first, components);
-        var squaredNorm = Bound.Exact(0);
-        for (var lane = 0; lane < 4; lane++) squaredNorm += components[lane] * components[lane];
-        // All four products have the same sign. Four products and three additions, in any association,
-        // have this conservative absolute error; fused operations only remove rounding. The positive lower
-        // bound also proves the sign correction for antipodal endpoints, without relying on a sampled dot.
+        Span<Bound> a = stackalloc Bound[4];
+        Span<Bound> b = stackalloc Bound[4];
+        Raw(first, a); Raw(last, b);
+        var dot = Bound.Exact(0);
+        double products = 0;
+        for (var lane = 0; lane < 4; lane++)
+        {
+            var product = a[lane] * b[lane];
+            dot += product;
+            products = Add(products, product.Magnitude());
+        }
+        // Four products and three additions are bounded by the sum of absolute products, even when
+        // components cancel or a SIMD reduction changes their association. A strict signed interval plus
+        // this rounding radius proves both the antipodal choice and the actual branch; uncertainty falls back.
         double dotError = 0;
         for (var operation = 0; operation < 7; operation++)
-            dotError = Add(dotError, Round(Add(squaredNorm.High, dotError)));
-        if (!((squaredNorm - Bound.Exact(dotError)).Low > 1f - 1e-6f)) return false;
-        // This dot floor puts the endpoint norm near or above one. The weighted error below is less than
-        // 16u times the admitted norm (at most two), so the raw norm stays above the general 1/32 floor.
+            dotError = Add(dotError, Round(Add(products, dotError)));
+        var positive = dot.Low > dotError;
+        var negative = dot.High < -dotError;
+        if (!positive && !negative) return false;
+        var alignedDot = negative ? Bound.Exact(0) - dot : dot;
+        if (!((alignedDot - Bound.Exact(dotError)).Low > 1f - 1e-6f)) return false;
+        if (negative)
+        {
+            // Negating finite Float32 components is exact, including the sampler's antipodal sign correction.
+            Raw(-last, b);
+        }
 
         // Pinned key selection brackets the stored second; monotonic rounded subtraction and division keep
-        // the stored t in [0,1]. The aligned real weights sum to one, regardless
-        // of its time-fraction error. Charge the rounded (1-t), both weighted products and their final sum.
-        // An antipodal sign multiplication is exact. No sine evaluation or ideal chord curvature occurs.
+        // stored t in [0,1]. The exact weighted expression is affine in that shared t: its timing error is
+        // |B-A|*fractionError, not two independent endpoint errors. Charge the rounded (1-t), both weighted
+        // products and their final sum separately. The caller still charges ideal normalized-arc curvature
+        // for changing endpoints, their original amplitude errors and either sanitation branch.
         var weightError = Round(1);
         Span<Bound> componentErrors = stackalloc Bound[4];
         for (var lane = 0; lane < 4; lane++)
         {
-            var magnitude = components[lane].Magnitude();
+            var magnitude = Math.Max(a[lane].Magnitude(), b[lane].Magnitude());
             if (magnitude == 0)
             {
                 componentErrors[lane] = Bound.Exact(0);
                 continue;
             }
-            var weightContribution = Multiply(magnitude, weightError);
-            var productErrors = Multiply(2, Round(magnitude));
+            var weightContribution = Multiply(a[lane].Magnitude(), weightError);
+            var productErrors = Add(Round(Add(a[lane].Magnitude(), weightContribution)), Round(b[lane].Magnitude()));
             var sumMagnitude = Add(Add(magnitude, weightContribution), productErrors);
-            componentErrors[lane] = Bound.Exact(Add(Add(weightContribution, productErrors), Round(sumMagnitude)));
+            var timing = Multiply((b[lane] - a[lane]).Magnitude(), fractionError);
+            componentErrors[lane] = Bound.Exact(Add(timing, Add(Add(weightContribution, productErrors), Round(sumMagnitude))));
         }
         error = SceneQuaternionGeometry.Norm(componentErrors).High;
         return true;

@@ -57,6 +57,73 @@ public sealed class ModelGltfTrsDestinationCertificateTests
         }
     }
 
+    /// <summary>Changing stored keys use their proven weighted branch while retaining spherical-reference and timing errors.</summary>
+    /// <param name="oppositeSign">Whether the changing second rotation is stored antipodally.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EncodedChangingNearCollinearRotationsRetainSmallCompleteBounds(bool oppositeSign)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var a = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .2f);
+        var b = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .2008f);
+        var storedB = oppositeSign ? -b : b;
+        var first = new SceneTrs(Vector3.Zero, a, Vector3.One);
+        var last = first with { Rotation = storedB };
+        var errors = ModelGltfTrsDestinationArithmetic.FactorErrors(first, last, true,
+            ModelGltfTrsDestinationArithmetic.FractionError(2, 3));
+        Assert.NotEqual(a, b);
+        Assert.InRange(errors.Take(12).Max(), double.Epsilon, .000075);
+        var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [2, 3],
+            [a.X, a.Y, a.Z, a.W, storedB.X, storedB.Y, storedB.Z, storedB.W]);
+        var document = new ModelDocument("fixture", "changing weighted rotation", [new SceneDefinition("scene", [0])],
+            [new SceneNode("factor", first)], [], animations: [new SceneAnimation("rotation", [], transformTracks: [track])]);
+        var bytes = GltfExporter.Encode(SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, token), token);
+        using var stream = new MemoryStream(bytes, false);
+        var model = ModelRoot.ReadGLB(stream);
+        var node = Assert.Single(model.LogicalNodes);
+        var clip = Assert.Single(model.LogicalAnimations);
+        var keys = clip.FindRotationChannel(node).GetRotationSampler().GetLinearKeys().ToArray();
+        Assert.Equal(a, keys[0].Value);
+        Assert.Equal(storedB, keys[1].Value);
+        var angleA = 2 * Math.Atan2(a.Z, a.W);
+        var angleB = 2 * Math.Atan2(b.Z, b.W);
+        for (var sample = 0; sample <= 128; sample++)
+        {
+            var seconds = 2 + sample / 128f;
+            var angle = angleA + (angleB - angleA) * (seconds - 2d);
+            var actual = node.GetLocalTransform(clip, seconds).Matrix;
+            Assert.InRange(Math.Abs(actual.M11 - Math.Cos(angle)), 0, errors[0]);
+            Assert.InRange(Math.Abs(actual.M12 - Math.Sin(angle)), 0, errors[1]);
+            Assert.InRange(Math.Abs(actual.M21 + Math.Sin(angle)), 0, errors[4]);
+            Assert.InRange(Math.Abs(actual.M22 - Math.Cos(angle)), 0, errors[5]);
+        }
+        Assert.NotEqual(node.GetLocalTransform(clip, 2).Matrix, node.GetLocalTransform(clip, 3).Matrix);
+    }
+
+    /// <summary>A possible rounded-dot threshold crossing retains the general proof instead of asserting a weighted branch.</summary>
+    [Fact]
+    public void ChangingEndpointsWithUncertainRoundedDotRetainGeneralBound()
+    {
+        var first = new SceneTrs(Vector3.Zero, Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .2f), Vector3.One);
+        var last = first with { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .2008f) };
+        var uncertain = last with { Rotation = last.Rotation * (1 - 12 * (float)ModelGltfTrsDestinationArithmetic.UnitRoundoff) };
+        var fraction = ModelGltfTrsDestinationArithmetic.FractionError(0, 1);
+        var tight = ModelGltfTrsDestinationArithmetic.FactorErrors(first, last, true, fraction);
+        var fallback = ModelGltfTrsDestinationArithmetic.FactorErrors(first, uncertain, true, fraction);
+        Assert.True(fallback[0] > tight[0]);
+        var angleA = 2 * Math.Atan2(first.Rotation.Z, first.Rotation.W);
+        var angleB = 2 * Math.Atan2(uncertain.Rotation.Z, uncertain.Rotation.W);
+        for (var sample = 0; sample <= 64; sample++)
+        {
+            var amount = sample / 64f;
+            var actual = new AffineTransform(Vector3.One, Quaternion.Slerp(first.Rotation, uncertain.Rotation, amount), Vector3.Zero).Matrix;
+            var angle = angleA + (angleB - angleA) * amount;
+            Assert.InRange(Math.Abs(actual.M11 - Math.Cos(angle)), 0, fallback[0]);
+            Assert.InRange(Math.Abs(actual.M12 - Math.Sin(angle)), 0, fallback[1]);
+        }
+    }
+
     /// <summary>Equal amplitudes below the exact branch threshold retain the general SLERP proof and its real amplitude change.</summary>
     [Fact]
     public void EquivalentEndpointsBelowLinearThresholdKeepGeneralCertificate()

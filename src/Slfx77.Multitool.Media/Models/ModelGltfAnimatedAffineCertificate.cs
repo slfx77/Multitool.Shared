@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -17,11 +18,13 @@ internal static class ModelGltfAnimatedAffineCertificate
         var b = Matrix(parent, parent, 0);
         var error = 0d;
         for (var row = 0; row < 4; row++)
-        for (var column = 0; column < 4; column++)
         {
-            var sum = Bound.Exact(0);
-            for (var inner = 0; inner < 4; inner++) sum += a[row * 4 + inner] * b[inner * 4 + column];
-            error = Math.Max(error, (sum - reference[row * 4 + column]).Magnitude());
+            for (var column = 0; column < 4; column++)
+            {
+                var sum = Bound.Exact(0);
+                for (var inner = 0; inner < 4; inner++) sum += a[row * 4 + inner] * b[inner * 4 + column];
+                error = Math.Max(error, (sum - reference[row * 4 + column]).Magnitude());
+            }
         }
         return error;
     }
@@ -97,7 +100,9 @@ internal static class ModelGltfAnimatedAffineCertificate
         ReadOnlySpan<Bound> scales = [Hull(first.Scale.X, last.Scale.X), Hull(first.Scale.Y, last.Scale.Y),
             Hull(first.Scale.Z, last.Scale.Z)];
         for (var row = 0; row < 3; row++)
-        for (var column = 0; column < 3; column++) result[row * 4 + column] *= scales[row];
+        {
+            for (var column = 0; column < 3; column++) result[row * 4 + column] *= scales[row];
+        }
         result[12] = Hull(first.Translation.X, last.Translation.X);
         result[13] = Hull(first.Translation.Y, last.Translation.Y);
         result[14] = Hull(first.Translation.Z, last.Translation.Z);
@@ -118,6 +123,8 @@ internal static class ModelGltfAnimatedAffineCertificate
     private static Bound Hull(double first, double last) => Hull(Bound.Exact(first), Bound.Exact(last));
 
     /// <summary>Encloses two intervals using the existing outward midpoint-radius constructor.</summary>
+    [SuppressMessage("Major Code Smell", "S1244", Justification =
+        "An exactly degenerate interval must remain exact; a tolerance would discard a nonzero certified width.")]
     private static Bound Hull(Bound first, Bound last)
     {
         var low = Math.Min(first.Low, last.Low);

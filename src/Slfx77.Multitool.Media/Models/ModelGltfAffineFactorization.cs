@@ -120,12 +120,15 @@ internal static class ModelGltfAffineFactorization
     {
         if (rank == 1)
         {
-            var axis = Math.Abs(left[0]) <= Math.Abs(left[3]) && Math.Abs(left[0]) <= Math.Abs(left[6]) ? 0 :
-                Math.Abs(left[3]) <= Math.Abs(left[6]) ? 1 : 2;
+            var axis = Math.Abs(left[3]) <= Math.Abs(left[6]) ? 1 : 2;
+            if (Math.Abs(left[0]) <= Math.Abs(left[3]) && Math.Abs(left[0]) <= Math.Abs(left[6])) axis = 0;
             // Cross the retained unit column with its least-aligned coordinate axis.
-            var x = axis == 1 ? -left[6] : axis == 2 ? left[3] : 0;
-            var y = axis == 2 ? -left[0] : axis == 0 ? left[6] : 0;
-            var z = axis == 0 ? -left[3] : axis == 1 ? left[0] : 0;
+            var (x, y, z) = axis switch
+            {
+                0 => (0d, left[6], -left[3]),
+                1 => (-left[6], 0d, left[0]),
+                _ => (left[3], -left[0], 0d)
+            };
             var length = Math.Sqrt(x * x + y * y + z * z);
             left[1] = x / length;
             left[4] = y / length;

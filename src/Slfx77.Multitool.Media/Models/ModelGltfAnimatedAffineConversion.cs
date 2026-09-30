@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -9,7 +11,7 @@ namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Derives certified animated two-TRS helpers from the existing analytic Granny local-matrix converter.</summary>
 /// <remarks>Refinement factors the exact retained matrix chord, never fitted source poses. Original controls and
-/// all prior error terms remain owned by the result. Singular endpoint factorization, unproved factor continuity,
+/// all prior error terms remain owned by the result. Unproved endpoint reconstruction or factor continuity,
 /// Float32 time exhaustion and bounded work/memory exhaustion explicitly refuse the whole conversion.</remarks>
 internal static class ModelGltfAnimatedAffineConversion
 {
@@ -94,9 +96,11 @@ internal static class ModelGltfAnimatedAffineConversion
         var reference = Reference(source, segment, seconds);
         var matrix = new Matrix4x4();
         for (var row = 0; row < 4; row++)
-        for (var column = 0; column < 4; column++) matrix[row, column] = (float)reference[row * 4 + column].Center();
+        {
+            for (var column = 0; column < 4; column++) matrix[row, column] = (float)reference[row * 4 + column].Center();
+        }
         if (!ModelGltfAffineFactorization.TryFactorAnimated(matrix, out var child, out var parent, out _))
-            throw new NotSupportedException(FormattableString.Invariant(
+            throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
                 $"Animated affine endpoint {seconds:R} has no finite rank-completed two-TRS factorization."));
         if (previous is not null)
             (child, parent) = ModelGltfAnimatedAffineAlignment.Align(child, parent, previous);
@@ -106,6 +110,8 @@ internal static class ModelGltfAnimatedAffineConversion
     }
 
     /// <summary>Evaluates only the already-certified piecewise matrix chord with outward real arithmetic.</summary>
+    [SuppressMessage("Major Code Smell", "S1244", Justification =
+        "Exact retained Float32 knot identity selects the original endpoint rather than a recomputed interval.")]
     private static Bound[] Reference(SceneGranny1SrtComponentConversionResult source, int segment, float seconds)
     {
         var result = new Bound[16];

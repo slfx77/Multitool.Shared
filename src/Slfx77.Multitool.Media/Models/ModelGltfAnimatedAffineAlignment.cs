@@ -23,29 +23,33 @@ internal static class ModelGltfAnimatedAffineAlignment
         {
             var parity = Parity(permutation);
             for (var x = -1; x <= 1; x += 2)
-            for (var y = -1; y <= 1; y += 2)
             {
-                // P is proper. A=(U P)(P^T D P)(P^T V) retains the complete signed affine map.
-                var z = parity * x * y;
-                ReadOnlySpan<int> signs = [x, y, z];
-                var a = Matrix4x4.Identity;
-                var b = Matrix4x4.Identity;
-                for (var row = 0; row < 3; row++)
-                for (var column = 0; column < 3; column++)
+                for (var y = -1; y <= 1; y += 2)
                 {
-                    a[row, column] = left[row, permutation[column]] * signs[column];
-                    b[row, column] = right[permutation[row], column] * signs[row];
+                    // P is proper. A=(U P)(P^T D P)(P^T V) retains the complete signed affine map.
+                    var z = parity * x * y;
+                    ReadOnlySpan<int> signs = [x, y, z];
+                    var a = Matrix4x4.Identity;
+                    var b = Matrix4x4.Identity;
+                    for (var row = 0; row < 3; row++)
+                    {
+                        for (var column = 0; column < 3; column++)
+                        {
+                            a[row, column] = left[row, permutation[column]] * signs[column];
+                            b[row, column] = right[permutation[row], column] * signs[row];
+                        }
+                    }
+                    var candidateChild = child with { Rotation = Unit(Quaternion.CreateFromRotationMatrix(a)) };
+                    var candidateParent = parent with
+                    {
+                        Rotation = Unit(Quaternion.CreateFromRotationMatrix(b)),
+                        Scale = new Vector3(scales[permutation[0]], scales[permutation[1]], scales[permutation[2]])
+                    };
+                    var candidateScore = Score(candidateChild, candidateParent, previous);
+                    if (!(candidateScore < score)) continue;
+                    best = (candidateChild, candidateParent);
+                    score = candidateScore;
                 }
-                var candidateChild = child with { Rotation = Unit(Quaternion.CreateFromRotationMatrix(a)) };
-                var candidateParent = parent with
-                {
-                    Rotation = Unit(Quaternion.CreateFromRotationMatrix(b)),
-                    Scale = new Vector3(scales[permutation[0]], scales[permutation[1]], scales[permutation[2]])
-                };
-                var candidateScore = Score(candidateChild, candidateParent, previous);
-                if (!(candidateScore < score)) continue;
-                best = (candidateChild, candidateParent);
-                score = candidateScore;
             }
         }
         return best;
@@ -57,12 +61,16 @@ internal static class ModelGltfAnimatedAffineAlignment
         ModelGltfAnimatedAffineCertificate.Angle(previous.Parent.Rotation, parent.Rotation);
 
     /// <summary>Returns the determinant sign of one three-axis permutation.</summary>
-    private static int Parity(IReadOnlyList<int> permutation)
+    private static int Parity(int[] permutation)
     {
         var inversions = 0;
         for (var first = 0; first < 3; first++)
-        for (var second = first + 1; second < 3; second++)
-            if (permutation[first] > permutation[second]) inversions++;
+        {
+            for (var second = first + 1; second < 3; second++)
+            {
+                if (permutation[first] > permutation[second]) inversions++;
+            }
+        }
         return (inversions & 1) == 0 ? 1 : -1;
     }
 

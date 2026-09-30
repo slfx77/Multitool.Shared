@@ -154,8 +154,8 @@ public sealed class ModelGltfAnimatedAffineConversionTests
         Assert.Equal(tracks.Length, clip.TransformTracks.Count);
         foreach (var expected in tracks)
         {
-            var actual = Assert.Single(clip.TransformTracks.Where(track =>
-                track.NodeIndex == expected.NodeIndex && track.Property == expected.Property));
+            var actual = Assert.Single(clip.TransformTracks, track =>
+                track.NodeIndex == expected.NodeIndex && track.Property == expected.Property);
             Assert.Equal(expected.Times, actual.Times);
             Assert.Equal(expected.Values, actual.Values);
             Assert.Equal(SceneInterpolation.Linear, actual.Interpolation);
@@ -205,7 +205,11 @@ public sealed class ModelGltfAnimatedAffineConversionTests
     {
         var a = Unit(first.Rotation); var b = Unit(last.Rotation);
         var dot = a.Zip(b, static (x, y) => x * y).Sum();
-        if (dot < 0) { for (var lane = 0; lane < 4; lane++) b[lane] = -b[lane]; dot = -dot; }
+        if (dot < 0)
+        {
+            for (var lane = 0; lane < 4; lane++) b[lane] = -b[lane];
+            dot = -dot;
+        }
         var angle = Math.Acos(Math.Clamp(dot, 0, 1));
         var left = angle < 1e-12 ? 1 - u : Math.Sin((1 - u) * angle) / Math.Sin(angle);
         var right = angle < 1e-12 ? u : Math.Sin(u * angle) / Math.Sin(angle);
@@ -240,8 +244,13 @@ public sealed class ModelGltfAnimatedAffineConversionTests
     {
         var result = new double[16];
         for (var row = 0; row < 4; row++)
-        for (var column = 0; column < 4; column++)
-        for (var inner = 0; inner < 4; inner++) result[row * 4 + column] += first[row * 4 + inner] * second[inner * 4 + column];
+        {
+            for (var column = 0; column < 4; column++)
+            {
+                for (var inner = 0; inner < 4; inner++)
+                    result[row * 4 + column] += first[row * 4 + inner] * second[inner * 4 + column];
+            }
+        }
         return result;
     }
 

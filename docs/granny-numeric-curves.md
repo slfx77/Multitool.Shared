@@ -724,3 +724,79 @@ All owned checks are terminal. Deformation/direction/remaining transform evidenc
 AWE adoption, actor/portrait parity and consumer/platform/release acceptance remain
 open. All six milestones and TB1-TB6 remain active; no new backup, checkout or
 public publication occurred.
+
+
+## Selected GLB skin and authored-direction admission
+
+Implementation/tests `d5bb5809`, runtime correction `0a1131a6`, extend the previous
+rigid proof with selected skin positions and authored lit normal/tangent/bitangent
+transport. No source control, fixture, component allowance, `.0005 * Scale`
+position allowance or 0.1-degree direction allowance changed.
+
+Core owns palette preparation and the complete ordered influence certificate.
+It preserves original source weights, repeated/zero/signed slots, actual stored
+destination weights, exact inverse binds and source/destination output order.
+Source points use the maintained ordered binary64 accumulation followed by one
+Float32 store; destination bounds cover all-slot binary32 weighted-point and
+weighted-matrix schedules, arbitrary association, fused subsets and FTZ/DAZ.
+Media uses the writer's existing signed-lane policy and the exact shared per-lane
+conversion. It requires every palette joint in the retained proof forest and
+never applies a skin instance's mesh-world transform twice.
+
+The separate direction certificate uses the complete blended map before inverse
+transpose. It preserves determinant signs, conditioning, raw forward tangent and
+signed bitangent inputs, actual rounded written directions and source Float32
+storage before ideal output conversion. Its named destination profile uses
+binary32 scaled cofactors, correctly rounded normalization and gradual underflow.
+It does not qualify approximate reciprocal/rsqrt, FTZ/DAZ direction arithmetic,
+cross products reconstructed after transformation, normal-map sampling or pixels.
+Broad intervals without a determinant/direction floor explicitly need narrower
+certified windows; they are not silently treated as static.
+
+Both certificates keep a common exact-real reference and separate source/target
+errors. Skin comparison references now use the hierarchy's exact construction
+order: equivalent three- and four-term outward-interval calculations had different
+endpoints and could falsely fail strict output-context validation. The correction
+preserves arithmetic order and ownership instead of weakening equality.
+
+Work bounds remain explicit: 65,536 nodes/joints per palette, 1,048,576 node- or
+joint-phase visits, 33,554,432 scanned vertices, 67,108,864 influence/direction-phase
+visits and 65,536 slots per vertex. Palettes are prepared once per skin/phase;
+scratch slot arrays are reused across vertices. These limits are not a benchmark.
+
+| Receipt | Result |
+| --- | --- |
+| `DeformationBuild01` | Full affected graph compiled; six new analyzer findings examined |
+| `DeformationCoreTests01` | 38 passed; no skips |
+| `DeformationMediaTests01` | 148 passed; no skips |
+| `DeformationBuild02` | Final graph compiled, zero errors; warnings 195, 312, 201, 254 for Core, Core tests, Media, Media tests |
+| `DeformationCoreTests02` | 38 passed; no skips |
+| `DeformationMediaTests02` | 148 passed; no skips |
+| `DeformationPayload02.json` | Built and test-loaded Core, Media and patched SharpGLTF hashes match |
+
+Receipts are retained under `TestOutput/archive-waveform-20260914/`. Checks use the
+maintained coordinator, 4 GiB admission, isolated serial 8 GiB-capped compiler,
+Full analyzers and existing locked assets. They are not clean recursive publish
+or GUI/platform acceptance. No new actionable component finding remains. S1244
+is narrowly excepted for exact stored-weight equality in
+`SceneSkinPositionCertificate.EncloseBox`, exact unit-normal storage identity in
+`ModelGltfDirectionStorage.Normal`, and the exact unit-weight-sum branch in
+`ModelGltfSignedLanes.WrittenWeight`; replacing these with tolerances would suppress
+real conversion changes or alter the original writer's storage policy. The existing
+certificate exceptions retain explicit numeric API parameters and exact interval
+identity. Test cleanup refuses paths outside each uniquely owned temporary root.
+
+Saved-file tests cover six complete influences and padding, nonunit source sums,
+nonidentity binds, non-topological joints, differently placed shared skins, all
+original clips/rest, source metadata, actual normal/tangent storage changes,
+reflected/sheared maps and independent source arithmetic. Counterexamples verify
+that four-slot truncation and a second mesh placement violate the unchanged bound.
+Singular, flat, missing-direction, morph, stale/canceled and malformed inputs keep
+explicit refusals. Existing geometry/signed-lane/direction tests also pass.
+
+AWE remains clean at `4fcb0ec`, exact Shared pin `e558ea72`; no application adopts
+this writer increment yet. Morphs, mixed component tracks, surface-derived
+directions, certified subdivision for broad animated maps, specialized presentation
+and actual actor export/render parity remain open. Previous Blender, portrait and
+GUI results stay scoped to their original payloads. All checks are terminal and
+all six milestones/TB1-TB6 remain active. No new backup, checkout or publication.

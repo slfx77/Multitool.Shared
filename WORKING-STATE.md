@@ -10,36 +10,41 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE Granny position and rotation curve fidelity.**
-Canonical Shared runtime checkpoint is `269b0077`, tests `04af577a`; Core and
-patched SharpGLTF payloads are `da7ebc07`. Authoring remains in the main repository.
+Canonical Shared runtime checkpoint is `0a1131a6`, following implementation/tests
+`d5bb5809`; patched SharpGLTF remains the earlier `da7ebc07` payload. Authoring remains in the main repository.
 AWE is clean at `4fcb0ec`, runtime `a5771b9`, portrait adoption `1bd232e`, exact
 Shared pin `e558ea72`. That portrait-only pin has not adopted the newer writer work.
 
 Current writer completion work (September 30):
-- Selected unlit rigid GLB scenes now receive complete rest/all-clip hierarchy
-  and position bounds, including helper multiplication, source parent arithmetic,
-  actual output roots and source/destination point rounding.
-- Original node identities, raw controls, same-name clips and source policies
-  remain retained. Disconnected nodes have source-only metadata and no position claim.
-- Per-node boxes avoid per-vertex/per-phase allocations. Work is bounded by
-  65,536 source nodes, 1,048,576 node-phase visits and 33,554,432 vertex visits.
-- SharpGLTF rest-matrix.1 preserves stored matrices during clips without local
-  TRS channels. Actual TRS animation keeps its existing path. Patch provenance,
-  notices and loaded payload hashes are verified.
-- The original small fixture initially exposed an overly broad selector arc
-  and constant-rotation SLERP allowance. Analytic arc/weighted-branch proofs now
-  remove those excess charges while retaining actual discontinuities, time loss,
-  normalization error and the broad fallback. Fixtures and limits are unchanged.
-- Full affected compilation passes with zero errors; baseline warnings are
-  Core 194 / tests 312, Media 199 / tests 254, imported SharpGLTF 41.
-  No new component diagnostics remain. Narrow test-only exceptions preserve
-  exact key identity and refuse cleanup outside the owned temporary directory.
-- Core 75 and Media 59 pass without skips. The rebuilt position subset passes
-  all eight cases. Actual encoded readback covers rest, both same-name clips,
-  timing-only holds, source metadata, output coordinates, hidden geometry,
-  cancellation and unsupported-feature refusal. Intermediate failures are retained.
-- Existing Blender preparation/cache and saved-file checks remain valid for
-  their named unchanged payloads; they were not rerun for this GLB-only change.
+- Current files: Core/Models/Export/SceneSkinPosition* and SceneDirection*,
+  Media/Models/ModelGltfHierarchy* and shared geometry storage, plus the
+  matching Core and actual GLB readback tests. All authoring is in canonical Shared.
+- GLB selected hierarchy now covers rigid and all-influence skinned positions,
+  plus authored lit normals, tangents and raw forward bitangents. Every original
+  clip/rest phase and actual output-coordinate root participates.
+- Actual stored weight and direction conversions are shared with the writer.
+  Skin bounds retain every slot, joint identity, inverse bind and weight delta;
+  source Float32 storage precedes ideal output conversion. Mesh-world placement
+  is not applied twice. Source controls and all numerical limits are unchanged.
+- Direction evidence uses blended maps before inverse transpose, preserves
+  reflected determinant signs and separately charges written direction changes.
+  Explicit arithmetic profiles do not qualify arbitrary shaders, transformed
+  cross-product basis reconstruction, normal-map sampling or rendered pixels.
+- Work remains bounded: 65,536 nodes/joints per palette, 1,048,576 node/joint-phase
+  visits, 33,554,432 scanned vertices and 67,108,864 influence/direction-phase visits.
+- Full affected compilation: zero errors; warnings Core 195 / tests 312,
+  Media 201 / tests 254. New actionable findings are corrected.
+  Exact stored-weight and unit-value comparisons retain narrow documented S1244
+  exceptions; existing diagnostics remain outside clean-quality acceptance.
+- All 38 focused Core and 148 Media cases pass without skips. Saved GLBs cover
+  six influences, nonunit sums, duplicate placements, nonidentity inverse binds,
+  reflected/sheared lit maps, normalized direction storage, all phases, raw
+  metadata, cancellation and explicit unsupported-domain refusal.
+- Production/test-loaded Core, Media and patched SharpGLTF hashes match.
+  Receipts: DeformationBuild02, DeformationCoreTests02, DeformationMediaTests02,
+  DeformationPayload02.json. Original passing run and diagnostics are retained.
+- Earlier rigid/local and Blender checks remain scoped to their original
+  receipts; unrelated Blender/native/GUI checks were not repeated.
 
 Latest visible increment:
 - Separate shallow right-facing character and lower-left isometric prop cameras;
@@ -81,13 +86,15 @@ Earlier writer verification remains scoped to its original execution:
 - `GrannyWriterBlenderNative01` and `GrannyWriterBlenderBuild02` stopped before
   native launch/correction compilation at the unchanged 4 GiB memory gate.
 
-Next: complete the missing deformation/direction/component-animation certificates
-and AWE writer adoption. Selected unlit rigid admission does not cover skinning,
-morphs, lit normal/tangent transport, arbitrary viewer arithmetic or rendered pixels.
-Remaining actor/portrait parity, large multi-track performance and platform/release
-acceptance remain open. All owned checks are terminal. AWE remains open for the
-owner's visual review. No new native probe, full backup, checkout or publication
-occurred. All six milestones and TB1-TB6 remain active.
+Next: complete morph and mixed component-animation evidence, then AWE writer
+adoption and actual actor export/render parity. Broad animated maps without a
+proved determinant/conditioning floor remain explicitly unsupported and need
+certified parameter subdivision. Surface-derived directions and specialized
+presentation also remain open. This component does not qualify arbitrary viewer
+arithmetic, reconstructed transformed tangent bases or rendered pixels.
+All owned checks are terminal. AWE remains open at its unchanged verified portrait
+pin for the owner's review. No native probe, backup, checkout or publication was
+created. All six milestones and TB1-TB6 remain active.
 [Writer details](docs/granny-numeric-curves.md) and the
 [WinUI review](docs/winui-export-review-20260930.md) retain evidence and limits.
 

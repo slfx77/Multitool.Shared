@@ -17,7 +17,7 @@ public sealed class SceneSkinStoredDotArithmeticTests
     [Fact]
     public void CancellingStoredProductsImproveTheLegacyBoundAcrossIndependentSchedules()
     {
-        var high = MathF.BitIncrement(MathF.BitIncrement(1024));
+        const float high = 1024 + 1f / 512;
         Scalar[] point = [Scalar.Constant(1024.25), Scalar.Constant(-1024), Scalar.Constant(Tiny), Scalar.Constant(1)];
         Scalar[] operands = [new(Bound.FromBounds(1024, high), default, default, 0), Scalar.Constant(1024),
             Scalar.Constant(1), Scalar.Constant(-.25)];
@@ -30,7 +30,7 @@ public sealed class SceneSkinStoredDotArithmeticTests
 
         float[] positions = [1024.25f, -1024, Tiny, 1];
         float[] coefficients = [1024, 1024, 1, -.25f];
-        float[] moving = [1024, MathF.BitIncrement(1024), high];
+        float[] moving = [1024, 1024 + 1f / 1024, high];
         foreach (var value in moving)
         {
             coefficients[0] = value;

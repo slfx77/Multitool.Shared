@@ -28,6 +28,8 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         InitializeComponent();
         _activity = new PresentationActivity(this, HideFlyouts);
         ViewSelector.SettingsFailed += OnSettingsFailed;
+        foreach (var command in Commands.Children)
+            ((FrameworkElement)command).SizeChanged += OnCommandSizeChanged;
         Unloaded += OnUnloaded;
     }
 
@@ -159,9 +161,8 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         Grid.SetColumn(Commands, stacked ? 0 : 1);
         Grid.SetColumnSpan(Commands, stacked ? 2 : 1);
         Grid.SetColumnSpan(SearchBox, stacked ? 2 : 1);
-        Commands.Margin = commandCount == 0
-            ? new Thickness(0)
-            : stacked ? new Thickness(0, 8, 0, 0) : new Thickness(8, 0, 0, 0);
+        var margin = stacked ? new Thickness(0, 8, 0, 0) : new Thickness(8, 0, 0, 0);
+        Commands.Margin = commandCount == 0 ? new Thickness(0) : margin;
         ArrangeCommandRows(stacked ? Math.Max(0, width) : double.PositiveInfinity);
         return base.MeasureOverride(availableSize);
     }
@@ -178,8 +179,9 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
     {
         var row = 0;
         var rowWidth = 0.0;
-        foreach (FrameworkElement command in Commands.Children)
+        foreach (var child in Commands.Children)
         {
+            var command = (FrameworkElement)child;
             if (command.Visibility != Visibility.Visible) continue;
             var desiredWidth = Math.Max(0, command.DesiredSize.Width - command.Margin.Left);
             var left = rowWidth > 0 ? rowWidth + 8 : 0;
@@ -196,6 +198,15 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
             Commands.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         while (Commands.RowDefinitions.Count > row + 1)
             Commands.RowDefinitions.RemoveAt(Commands.RowDefinitions.Count - 1);
+    }
+
+    /// <summary>Remeasures command offsets after a retained native template adopts new text or font metrics.</summary>
+    /// <param name="sender">The command group whose native arranged size changed.</param>
+    /// <param name="args">Its new measured and arranged dimensions.</param>
+    /// <remarks>Template remeasurement can occur after the toolbar's measure pass during live localization.</remarks>
+    private void OnCommandSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        if (!_disposed) InvalidateMeasure();
     }
 
     /// <summary>Configures both toolbar modes through the same live bindings without rewriting search, filter or action state.</summary>
@@ -291,6 +302,8 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         Unloaded -= OnUnloaded;
         SearchBox.TextChanged -= OnSearchTextChanged;
         ViewSelector.SettingsFailed -= OnSettingsFailed;
+        foreach (var command in Commands.Children)
+            ((FrameworkElement)command).SizeChanged -= OnCommandSizeChanged;
         SearchChanged = null;
         SettingsFailed = null;
         _localization = null;

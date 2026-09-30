@@ -1860,3 +1860,57 @@ Shared pin `b3305e0f`; its consumer build has not adopted these writer changes.
 No GLB publication, complete-clip readback, Blender validation, or release
 acceptance is claimed. Existing Cindy bounds and the six-case consumer writer
 gate remain open. All six milestones and TB1-TB6 retain their full scope.
+
+## Stored palette images and sparse skin reduction (September 30)
+
+`WriterReporterSkinEndpointCensus01` completes all 1,395 vertices for six
+windows around Float32 time bits 805865609 (`4.967054E-10`). The previous
+partial-scan failure was not the mesh maximum: vertex 336 reaches
+`0.0005073051440570291` at that endpoint. The next stored time reaches
+`0.0005377045536206992`. These vertices have one unit influence and three
+exact-zero slots, using palette joint 41 / node 83.
+
+Shared `ede649f3` retains the actual source and destination palette images
+already produced by the admitted matrix multiplication. Optional skin
+refinement uses those images for arithmetic-only costs; inherited world,
+bind, weight and comparison-reference errors remain separately charged.
+It also counts exact nonzero written weights for normal reduction roundoff,
+while retaining the original full-slot overflow admission and underflow
+allowance. One active term still charges its possible final fused store.
+No input slots, source keys, arithmetic schedules or tolerances are removed.
+
+`WriterSkinPaletteCoreBuild01` passes Full, isolated, locked/no-restore Core,
+Core.Tests and Media.Tests builds with 194/313/254 warnings, zero errors,
+and no findings in the changed files. Media runtime remains `fc9ba462`.
+`WriterSkinPaletteCoreTests01` passes 267 cases; `WriterSkinPaletteMediaTests01`
+passes 131, with no skips. Fifteen new cases exercise retained asymmetric
+images, unchanged inherited errors/reference/direction evidence, mixed
+weights, both skin groupings, permutations, fused arithmetic, final stores,
+flushing and overflow refusal.
+
+`WriterReporterSkinEndpointCensus02` passes all six full-mesh checks. The
+endpoint maximum falls to `0.00043987961944494326`, its next stored time to
+`0.00047071858680541184`, and the previous/earlier accepted window to
+`0.0004316432770642409`. The allowance remains `0.0005`.
+
+`WriterReporterAdaptiveTrace04` accepts the larger genuine interval
+`[0, 4.967054E-10]`, completing all 1,482 callbacks. It then reaches a terminal
+unsplittable refusal after 50 attempts: the adjacent stored-time pair
+`[4.967054E-10, 4.9670545E-10]` has no interior stored time, but its combined
+skin bound is `0.0005403339464228169` (first failed partial scan). Its two
+individual endpoint checks pass in the census. Next: retain the discrete
+endpoint alternatives through hierarchy and skin evidence, rather than lose
+their correlation in a combined interval. There are 47 pending windows;
+this is not a complete partition, clip or throughput result.
+
+The final adjacent times have Float32 bits 805865609/805865610.
+`ModelGltfHierarchyTrsLocals.Enclose` evaluates held boundaries separately,
+then `Merge` hulls their local lanes before the world hierarchy and geometry
+checks. That admits cross-endpoint combinations although only two synchronized
+times are possible. Preserve those alternatives through the complete proof;
+passing each local independently is insufficient.
+
+All checks are terminal and payload hashes remain unchanged. AWE remains
+clean `a36b6de`, reader `0239331`, exact Shared pin `b3305e0f`. No full writer
+was repeated, GLB published, consumer pin advanced or new backup created.
+Complete clips, Cindy, Blender readback and all broader acceptance remain open.

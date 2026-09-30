@@ -10,40 +10,40 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE Granny position and rotation curve fidelity.**
-Verified Core `f4408cbe`, Media `fc9ba462`; runtime changes are committed in
+Verified Core `ede649f3`, Media `fc9ba462`; runtime changes are committed in
 canonical Shared. AWE remains clean `a36b6de`, compiled reader `0239331`, exact
 Shared pin `b3305e0f`. It has not adopted these writer changes.
 
 Implemented and checked:
 
-- Stored quaternion images now cover weighted and sine interpolation, retaining
-  separate source/destination time fractions and normalization policies.
-- Original keys, finite admission, numerical limits and the four-ULP sine
-  allowance are unchanged. Endpoint holds remain separate.
-- Full Media/Media.Tests builds pass: 201/254 existing warnings, zero errors,
-  no new changed-file findings. All 131 affected cases pass without skips.
-- Reporter Trace01 found a persistent node6 rotation floor. Weighted refinement
-  clears it; sine refinement clears the later node16 rigid floor.
-- Trace03 accepts 19 windows in 64 attempts. The first accepted genuine interval
-  [0,2.483527E-10] completes all 1,482 callbacks: rigid 0.0003256208421231932,
-  skin 0.0004991093683254557. This does not prove a full partition or clip.
-- Earlier prepared-influence caching and checked early rejection remain in use;
-  their bounded-memory and measured results are retained in the component record.
+- Actual stored quaternion and skin palette images refine arithmetic bounds.
+  Sparse reductions count exact nonzero written weights while preserving full
+  overflow admission, flushing allowances, inherited errors and tolerances.
+- Full Core/Core.Tests/Media.Tests builds pass: 194/313/254 warnings, zero errors,
+  no changed-file findings. All 267 Core and 131 Media cases pass without skips.
+- Reporter Census02 passes all six complete 1,395-vertex windows. The previously
+  failing endpoint improves from 0.0005073051440570291 to 0.00043987961944494326.
+  The next singleton is 0.00047071858680541184, below the unchanged 0.0005 limit.
+- Trace04 accepts [0,4.967054E-10], twice the first accepted width in Trace03,
+  then reaches a terminal adjacent-time refusal. This is not a complete clip.
 
 Remaining work and next action:
 
-- Node84 skin first exceeds the unchanged 0.0005 allowance at
-  0.0005039997504237446 near endpoint 4.967054E-10. This is a failed partial
-  scan, not a complete mesh maximum. Distinguish held endpoint from surrounding
-  stored-value intervals, then tighten the remaining skin correlation.
-- No full writer was rerun after these bounded traces. No GLB was published or
-  read back, and practical full-clip export performance is still unproved.
+- The adjacent pair [4.967054E-10,4.9670545E-10] has no interior stored time,
+  yet its combined skin bound is 0.0005403339464228169 (first failed partial
+  scan). Both singleton endpoints pass. Retain discrete endpoint alternatives
+  through hierarchy and skin evidence. ModelGltfHierarchyTrsLocals.Merge
+  currently hulls the held local lanes before world accumulation.
+- Trace04 stops after 50 attempts with one accepted and 47 pending windows.
+  No full writer was repeated, GLB published or read back. Practical complete
+  export performance is still unproved.
 - Cindy source bounds, complete clips, Blender readback, the six-case AWE writer
   suite, consumer adoption and release acceptance remain open.
 
-Current files: ModelGltfHierarchyRotationImages, ModelGltfHierarchyTrsLocals,
-ModelGltfHierarchyTrsRotation and ModelGltfHierarchyRotationImageTests. All are
-committed; all checks are terminal. [Details and receipts](docs/granny-numeric-curves.md).
+Current files: SceneSkinPositionArithmetic, SceneSkinPositionCertificate,
+SceneSkinPositionJoint, SceneSkinInfluencePreparation, SceneSkinPositionRefinement,
+SceneSkinPaletteRuntimeImageTests and SceneSkinSparseReductionTests. Committed
+`ede649f3`; all checks terminal. [Details and receipts](docs/granny-numeric-curves.md).
 
 Portraits and GUI:
 

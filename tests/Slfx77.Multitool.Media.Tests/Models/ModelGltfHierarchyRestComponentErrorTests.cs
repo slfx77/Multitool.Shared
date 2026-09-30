@@ -12,6 +12,29 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks independently retained rest-pose errors against actual encoded local and helper transforms.</summary>
 public sealed class ModelGltfHierarchyRestComponentErrorTests
 {
+    /// <summary>Encoded near-identity rest factors retain exact destination images instead of symmetric reconstruction noise.</summary>
+    [Fact]
+    public void RestKeepsTheActualHeldDiagonalImageThroughEncoding()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var trs = new SceneTrs(new Vector3(1.25f, -4, 8), new Quaternion(-3e-14f, 2e-14f, -4e-14f, 1),
+            new Vector3(-1, .99999994f, .5f));
+        var node = new SceneNode("held image", trs);
+        var local = ModelGltfHierarchyLocals.Rest(node, null, null, token);
+        var factor = Assert.Single(local.DestinationFactors);
+        var actual = Encode(Document(node), token).LogicalNodes[0].LocalMatrix;
+        AssertLocalDifference(actual, node.LocalTransform, local.MaximumLocalComponentErrors);
+        for (var row = 0; row < 3; row++)
+        {
+            var lane = row * 5;
+            Assert.Equal((double)actual[row, row], factor.Components[lane].Low);
+            Assert.Equal((double)actual[row, row], factor.Components[lane].High);
+            Assert.InRange(local.MaximumLocalComponentErrors[lane], 0, 1e-20);
+        }
+        Assert.Equal(trs, node.LocalTrs);
+        Assert.Equal(trs.ToMatrix(), node.LocalTransform);
+    }
+
     /// <summary>Rotation construction retains its allowance without spreading it into unchanged translation components.</summary>
     /// <param name="middleScale">An ordinary or singular authored scale; reflection remains on the first axis.</param>
     [Theory]

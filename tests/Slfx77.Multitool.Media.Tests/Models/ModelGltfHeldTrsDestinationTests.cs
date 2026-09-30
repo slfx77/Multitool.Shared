@@ -12,6 +12,71 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks the complete held-factor domain against encoded playback and independent normalized matrices.</summary>
 public sealed class ModelGltfHeldTrsDestinationTests
 {
+    /// <summary>Direct held images enclose pinned destination matrices with reflection, nonunit amplitude and tiny products.</summary>
+    [Fact]
+    public void ActualImagesRetainTheRawQuaternionAndSignedScaleProducts()
+    {
+        Quaternion[] rotations = [Quaternion.Identity, new(-3e-14f, 2e-14f, -4e-14f, 1),
+            new(.3f, -.4f, .2f, MathF.Sqrt(.71f)),
+            Quaternion.CreateFromAxisAngle(Vector3.UnitX, .3f) * 1.003f,
+            new(MathF.ScaleB(1, -75), MathF.ScaleB(1, -75), 0, 1)];
+        Vector3[] scales = [Vector3.One, new(-1, 0, float.Epsilon), new(-2.25f, .99999994f, 1.5f)];
+        foreach (var rotation in rotations)
+            foreach (var scale in scales)
+            {
+                var factor = new SceneTrs(new Vector3(1.25f, -4, float.Epsilon), rotation, scale);
+                Assert.True(ModelGltfHeldTrsDestinationArithmetic.TryImages(factor, out var images));
+                var actual = new AffineTransform(scale, rotation, factor.Translation);
+                Assert.Equal(rotation, actual.Rotation);
+                for (var lane = 0; lane < 16; lane++)
+                    Assert.InRange((double)actual.Matrix[lane / 4, lane % 4], images[lane].Low, images[lane].High);
+                for (var column = 0; column < 3; column++)
+                {
+                    Assert.Equal((double)factor.Translation[column], images[12 + column].Low);
+                    Assert.Equal(images[12 + column].Low, images[12 + column].High);
+                    Assert.Equal(0d, images[4 * column + 3].Low);
+                    Assert.Equal(0d, images[4 * column + 3].High);
+                }
+                Assert.Equal(1d, images[15].Low);
+                Assert.Equal(1d, images[15].High);
+            }
+    }
+
+    /// <summary>Stored images preserve a singleton scale on diagonals whose tiny rotations round to one.</summary>
+    [Fact]
+    public void NearIdentityImagesPreserveExactStoredDiagonalValues()
+    {
+        var factor = new SceneTrs(Vector3.Zero, new Quaternion(-3e-14f, 2e-14f, -4e-14f, 1),
+            new Vector3(-1, .99999994f, 0));
+        Assert.True(ModelGltfHeldTrsDestinationArithmetic.TryImages(factor, out var images));
+        for (var row = 0; row < 3; row++)
+        {
+            Assert.Equal((double)factor.Scale[row], images[5 * row].Low);
+            Assert.Equal((double)factor.Scale[row], images[5 * row].High);
+        }
+        for (var column = 0; column < 3; column++)
+        {
+            Assert.Equal(0d, images[8 + column].Low);
+            Assert.Equal(0d, images[8 + column].High);
+        }
+    }
+
+    /// <summary>Nonfinite and overflowing optional factors never supply a partial image.</summary>
+    [Fact]
+    public void InvalidHeldImagesKeepTheExistingFallbackAvailable()
+    {
+        var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
+        SceneTrs[] invalid = [identity with { Translation = new Vector3(float.NaN, 0, 0) },
+            identity with { Scale = new Vector3(float.PositiveInfinity, 1, 1) },
+            identity with { Rotation = new Quaternion(float.NaN, 0, 0, 1) },
+            identity with { Rotation = new Quaternion(0, 0, 1.003f, 0), Scale = new Vector3(float.MaxValue, 1, 1) }];
+        foreach (var factor in invalid)
+        {
+            Assert.False(ModelGltfHeldTrsDestinationArithmetic.TryImages(factor, out var images));
+            Assert.Empty(images);
+        }
+    }
+
     /// <summary>A held near-unit quaternion avoids an unexecuted normalization allowance without changing its amplitude.</summary>
     /// <param name="amplitude">Stored multiplier, either ordinary factor rounding or accepted raw nonunit amplitude.</param>
     /// <param name="nominalUnit">Selects the independently specified unit-amplitude expectation.</param>
@@ -83,6 +148,8 @@ public sealed class ModelGltfHeldTrsDestinationTests
         var last = first with { Rotation = new Quaternion(0, 0, 0, length) };
         Assert.False(ModelGltfHeldTrsDestinationArithmetic.TryErrors(first, last, out var refused));
         Assert.Empty(refused);
+        Assert.False(ModelGltfHeldTrsDestinationArithmetic.TryImages(last, out var images));
+        Assert.Empty(images);
         var errors = ModelGltfTrsDestinationArithmetic.FactorErrors(first, last, false, 0);
         CheckMatrix(new AffineTransform(last.Scale, last.Rotation, last.Translation).Matrix, Ideal(last), errors);
         Assert.True(errors[0] > .00001);

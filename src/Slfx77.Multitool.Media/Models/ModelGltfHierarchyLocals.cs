@@ -139,6 +139,21 @@ internal static class ModelGltfHierarchyLocals
                 ideal[lane].Magnitude() > float.MaxValue)
                 throw new NotSupportedException("The destination rest matrix may leave finite binary32.");
         }
+        // Symmetric bounds around ideal normalized factors lose the stored images' asymmetry.
+        // Preserve raw held images only when sanitation is independently proved; the original finite
+        // checks above still govern admission. Both ranges enclose the same executed destination.
+        if (ModelGltfHeldTrsDestinationArithmetic.TryImages(trs, out var stored))
+        {
+            var intersection = new Bound[16];
+            for (var lane = 0; lane < ideal.Length; lane++)
+            {
+                var low = Math.Max(ideal[lane].Low, stored[lane].Low);
+                var high = Math.Min(ideal[lane].High, stored[lane].High);
+                if (low > high) return new SceneAffineMatrixEnvelope(ideal);
+                intersection[lane] = Bound.FromBounds(low, high);
+            }
+            return new SceneAffineMatrixEnvelope(intersection);
+        }
         return new SceneAffineMatrixEnvelope(ideal);
     }
 

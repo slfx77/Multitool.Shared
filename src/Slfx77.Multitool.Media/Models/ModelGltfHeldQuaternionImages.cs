@@ -17,36 +17,49 @@ internal static class ModelGltfHeldQuaternionImages
     /// <param name="q">Four exact stored XYZW inputs, with no preceding quaternion error.</param>
     /// <param name="errors">Receives sixteen component bounds, or an empty array when the optional proof fails.</param>
     /// <returns>Whether exact Float32 inputs and finite intermediate images were proved.</returns>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
-        "Only an exact singleton equal to a stored Float32 value admits the image proof; approximate equality would discard input error.")]
     internal static bool TryErrors(IReadOnlyList<B> q, out double[] errors)
     {
         errors = [];
+        if (!TryImages(q, out var images)) return false;
+        var reference = ModelGltfTrsMatrixArithmetic.Matrix(q);
+        var result = new double[16];
+        for (var row = 0; row < 3; row++)
+            for (var column = 0; column < 3; column++)
+            {
+                var lane = row * 4 + column;
+                result[lane] = (images[lane] - reference[lane]).Magnitude();
+                if (!double.IsFinite(result[lane])) return false;
+            }
+        errors = result;
+        return true;
+    }
+
+    /// <summary>Retains actual stored matrix ranges without recentering them on the ideal polynomial.</summary>
+    /// <param name="q">Four exact raw Float32 components in XYZW order; callers qualify any sanitation separately.</param>
+    /// <param name="images">Receives sixteen actual component ranges, or an empty array on optional-proof failure.</param>
+    /// <returns>Whether all supported construction schedules have finite Float32 images.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Only an exact singleton equal to a stored Float32 value admits the image proof; approximate equality would discard input error.")]
+    internal static bool TryImages(IReadOnlyList<B> q, out B[] images)
+    {
+        images = [];
         if (q.Count != 4) return false;
         if (q.Any(static value => !value.Low.Equals(value.High) || !float.IsFinite((float)value.Low) ||
                 !((double)(float)value.Low).Equals(value.Low))) return false;
         try
         {
-            var images = new B[16];
-            images[0] = Diagonal(q[1], q[2]);
-            images[5] = Diagonal(q[0], q[2]);
-            images[10] = Diagonal(q[0], q[1]);
-            images[1] = OffDiagonal(q[0], q[1], q[2], q[3], false);
-            images[4] = OffDiagonal(q[0], q[1], q[2], q[3], true);
-            images[2] = OffDiagonal(q[0], q[2], q[1], q[3], true);
-            images[8] = OffDiagonal(q[0], q[2], q[1], q[3], false);
-            images[6] = OffDiagonal(q[1], q[2], q[0], q[3], false);
-            images[9] = OffDiagonal(q[1], q[2], q[0], q[3], true);
-            var reference = ModelGltfTrsMatrixArithmetic.Matrix(q);
-            var result = new double[16];
-            for (var row = 0; row < 3; row++)
-                for (var column = 0; column < 3; column++)
-                {
-                    var lane = row * 4 + column;
-                    result[lane] = (images[lane] - reference[lane]).Magnitude();
-                    if (!double.IsFinite(result[lane])) return false;
-                }
-            errors = result;
+            var result = new B[16];
+            result[0] = Diagonal(q[1], q[2]);
+            result[5] = Diagonal(q[0], q[2]);
+            result[10] = Diagonal(q[0], q[1]);
+            result[1] = OffDiagonal(q[0], q[1], q[2], q[3], false);
+            result[4] = OffDiagonal(q[0], q[1], q[2], q[3], true);
+            result[2] = OffDiagonal(q[0], q[2], q[1], q[3], true);
+            result[8] = OffDiagonal(q[0], q[2], q[1], q[3], false);
+            result[6] = OffDiagonal(q[1], q[2], q[0], q[3], false);
+            result[9] = OffDiagonal(q[1], q[2], q[0], q[3], true);
+            result[15] = B.Exact(1);
+            images = result;
             return true;
         }
         catch (NotSupportedException)
@@ -98,7 +111,7 @@ internal static class ModelGltfHeldQuaternionImages
     /// <param name="value">Every possible real input including earlier rounding choices.</param>
     /// <returns>Exact widened Float32 endpoints enclosing all stored values.</returns>
     /// <exception cref="NotSupportedException">An input or endpoint image is nonfinite.</exception>
-    private static B Store(B value)
+    internal static B Store(B value)
     {
         var low = (float)value.Low;
         var high = (float)value.High;

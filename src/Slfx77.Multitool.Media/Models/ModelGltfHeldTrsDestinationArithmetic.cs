@@ -17,6 +17,42 @@ namespace Slfx77.Multitool.Media.Models;
 /// </remarks>
 internal static class ModelGltfHeldTrsDestinationArithmetic
 {
+    /// <summary>Encloses actual held SRT construction directly, preserving asymmetric and singleton stored images.</summary>
+    /// <param name="factor">Exact stored components before the pinned destination's conditional sanitation.</param>
+    /// <param name="images">Receives sixteen finite actual ranges, including copied translation and affine constants.</param>
+    /// <returns>Whether sanitation retains the raw rotation and every stored scale product is finite.</returns>
+    /// <remarks>The pinned destination forms Scale * QuaternionMatrix and then assigns translation. A diagonal
+    /// scale leaves exactly one product in each finite linear lane; zero products and additions do not round.
+    /// This does not qualify LINEAR interpolation, hierarchy multiplication or an uncertain normalization branch.</remarks>
+    internal static bool TryImages(SceneTrs factor, out Bound[] images)
+    {
+        images = [];
+        var q = Components(factor.Rotation);
+        var norm = SceneQuaternionGeometry.Norm(q);
+        if (!(norm.Low >= .5 && norm.High <= 2) || !RetainsRotation(q) ||
+            !ModelGltfHeldQuaternionImages.TryImages(q, out var rotation)) return false;
+        try
+        {
+            for (var row = 0; row < 3; row++)
+            {
+                if (!float.IsFinite(factor.Scale[row]) || !float.IsFinite(factor.Translation[row])) return false;
+                var scale = Bound.Exact(factor.Scale[row]);
+                for (var column = 0; column < 3; column++)
+                {
+                    var lane = row * 4 + column;
+                    rotation[lane] = ModelGltfHeldQuaternionImages.Store(scale * rotation[lane]);
+                }
+                rotation[12 + row] = Bound.Exact(factor.Translation[row]);
+            }
+            images = rotation;
+            return true;
+        }
+        catch (NotSupportedException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Bounds both possible held endpoints against their independently normalized ideal factor matrices.</summary>
     /// <param name="first">Exact first retained factor.</param><param name="last">Exact last retained factor.</param>
     /// <param name="errors">Receives sixteen complete component bounds only when both branch proofs pass.</param>

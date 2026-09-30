@@ -84,10 +84,6 @@ internal sealed class BlendGrannySrtPreparation
     /// <summary>Scans the bounded collection under the owner's lock using identity rather than clip display names.</summary>
     /// <param name="curve">The complete source and playback context being requested.</param>
     /// <returns>The retained result, or null on a miss.</returns>
-    private BlendGrannySrtDestinationResult? Find(BlendAnimationCurve curve)
-    {
-        foreach (var entry in _entries)
-            if (entry.Matches(curve)) return entry.Result;
-        return null;
-    }
+    private BlendGrannySrtDestinationResult? Find(BlendAnimationCurve curve) =>
+        _entries.FirstOrDefault(entry => entry.Matches(curve))?.Result;
 }

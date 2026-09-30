@@ -62,7 +62,7 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="stop">The inclusive stable-selector stop.</param>
     /// <param name="matrix">Sixteen private output terms.</param>
     /// <param name="token">Cancels between fixed-size expression stages.</param>
-    private void Evaluate(SceneGranny1SrtCurve source, float start, float stop, Span<Node> matrix, CancellationToken token)
+    private void Evaluate(SceneGranny1SrtCurve source, float start, float stop, scoped Span<Node> matrix, CancellationToken token)
     {
         var time = Arithmetic.Store(Scalar.Parameter(Scalar.Enclose(start, stop), 0));
         Span<Node> position = stackalloc Node[3];
@@ -78,7 +78,7 @@ internal ref struct SceneGranny1SrtCertificateMath
         if (source.Rotation is { } orientation)
         {
             ReadCurve(orientation, start, stop, time, rotation);
-            Normalize(rotation);
+            Normalize(rotation, composed: false);
         }
         if (source.ScaleRows.Count != 0)
         {
@@ -108,19 +108,12 @@ internal ref struct SceneGranny1SrtCertificateMath
         token.ThrowIfCancellationRequested();
     }
 
-    /// <summary>Executes the native fast quaternion polynomial, storing each output lane separately.</summary>
-    /// <param name="rotation">Four XYZW nodes, replaced only after the original factor is formed.</param>
-    private void Normalize(Span<Node> rotation)
-    {
-        Normalize(rotation, composed: false);
-    }
-
     /// <summary>Composes sampled SRT with the unchanged prepared mapping, including its full shear correction.</summary>
     /// <param name="mapping">Exact prepared Float32 source constants.</param>
     /// <param name="position">Three sampled position nodes, replaced with composed output.</param>
     /// <param name="rotation">Four sampled quaternion nodes, replaced with the composed nonunit quaternion.</param>
     /// <param name="scale">Nine sampled native column-layout scale nodes, replaced with corrected scale/shear.</param>
-    private void Compose(SceneGrannySrt mapping, Span<Node> position, Span<Node> rotation, Span<Node> scale)
+    private void Compose(SceneGrannySrt mapping, scoped Span<Node> position, scoped Span<Node> rotation, scoped Span<Node> scale)
     {
         Span<Node> mapRotation = stackalloc Node[4];
         ReadRotation(mapping.Rotation, mapRotation);
@@ -149,7 +142,7 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <summary>Preserves composed quaternion xyz spills and its reversed scalar normalization sum.</summary>
     /// <param name="source">Four source quaternion nodes, replaced after all original operands are captured.</param>
     /// <param name="mapping">Four original mapping quaternion constants.</param>
-    private void ComposeRotation(Span<Node> source, ReadOnlySpan<Node> mapping)
+    private void ComposeRotation(scoped Span<Node> source, scoped ReadOnlySpan<Node> mapping)
     {
         var ax = source[0]; var ay = source[1]; var az = source[2]; var aw = source[3];
         var bx = mapping[0]; var by = mapping[1]; var bz = mapping[2]; var bw = mapping[3];
@@ -164,7 +157,7 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <summary>Builds the unrenormalized quaternion matrix with exactly the four native partial-product stores.</summary>
     /// <param name="rotation">Four original XYZW nodes.</param>
     /// <param name="result">Nine private column-layout matrix nodes.</param>
-    private void RotationMatrix(ReadOnlySpan<Node> rotation, Span<Node> result)
+    private void RotationMatrix(scoped ReadOnlySpan<Node> rotation, scoped Span<Node> result)
     {
         var x = rotation[0]; var y = rotation[1]; var z = rotation[2]; var w = rotation[3];
         var xx = Multiply(x, x); var yy = Multiply(y, y); var zz = Multiply(z, z);
@@ -188,8 +181,8 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="right">Nine right operand nodes.</param>
     /// <param name="result">Nine separate output nodes.</param>
     /// <param name="order">Three independent three-index reduction permutations.</param>
-    private void MatrixProduct(ReadOnlySpan<Node> left, ReadOnlySpan<Node> right, Span<Node> result,
-        ReadOnlySpan<int> order)
+    private void MatrixProduct(scoped ReadOnlySpan<Node> left, scoped ReadOnlySpan<Node> right, scoped Span<Node> result,
+        scoped ReadOnlySpan<int> order)
     {
         for (var row = 0; row < 3; row++)
         {
@@ -207,7 +200,7 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="matrix">Nine column-layout nodes.</param>
     /// <param name="position">Three input position nodes.</param>
     /// <param name="result">Three separate output nodes.</param>
-    private void Apply(ReadOnlySpan<Node> matrix, ReadOnlySpan<Node> position, Span<Node> result)
+    private void Apply(scoped ReadOnlySpan<Node> matrix, scoped ReadOnlySpan<Node> position, scoped Span<Node> result)
     {
         for (var row = 0; row < 3; row++)
         {
@@ -249,7 +242,7 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <summary>Records unchanged native normalization and then applies the independently valid scalar refinement.</summary>
     /// <param name="rotation">The four original quaternion expression terms.</param>
     /// <param name="composed">Selects the native WZYX sum after quaternion composition.</param>
-    private void Normalize(Span<Node> rotation, bool composed)
+    private void Normalize(scoped Span<Node> rotation, bool composed)
     {
         Span<Scalar> scalar = stackalloc Scalar[4];
         for (var lane = 0; lane < 4; lane++) scalar[lane] = rotation[lane].Taylor;
@@ -273,7 +266,7 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="stop">The inclusive stable-selector stop.</param>
     /// <param name="time">The original Float32 caller-time certificate.</param>
     /// <param name="result">Three or four private source terms.</param>
-    private void ReadCurve(SceneGrannyCurve curve, float start, float stop, Scalar time, Span<Node> result)
+    private void ReadCurve(SceneGrannyCurve curve, float start, float stop, Scalar time, scoped Span<Node> result)
     {
         Span<Scalar> scalar = stackalloc Scalar[4];
         var components = scalar[..result.Length];

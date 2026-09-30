@@ -15,7 +15,10 @@ internal static class ModelGltfHierarchyWindows
     /// <remarks>Adjacent Float32 endpoints have no other admitted playback time. Their separate complete
     /// hierarchy and geometry proofs retain endpoint correlation that a local component hull loses.
     /// The caller must charge and admit both children independently; this does not insert animation keys,
-    /// alter source clocks, or qualify arbitrary real-valued destination playback times.</remarks>
+    /// alter source clocks, or qualify arbitrary real-valued destination playback times.
+    /// The partition decision uses constant time and auxiliary storage.</remarks>
+    [SuppressMessage("Sonar", "S1244", Justification =
+        "Exact Float32 adjacency is the proof premise. A tolerance could skip unproved interior playback times.")]
     internal static bool TryRefine((float First, float Last) window,
         out (float First, float Last) left, out (float First, float Last) right)
     {

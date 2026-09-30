@@ -111,7 +111,12 @@ public sealed class ModelGltfHierarchyRestComponentErrorTests
         var hierarchy = Assert.Single(SceneHierarchyArithmeticCertificate.Enclose([local], token));
         Assert.All(hierarchy.SourceArithmeticErrors, static error => Assert.Equal(0d, error));
         AssertLocalDifference(model.LogicalNodes[0].WorldMatrix, matrix, hierarchy.DestinationErrors);
-        Assert.True(hierarchy.DestinationErrors[12] > local.MaximumLocalComponentErrors[12]);
+        // The child's affine translation row copies the stored normal parent translation exactly.
+        // Retaining that actual image removes the earlier artificial positive rounding floor.
+        Assert.Equal(Vector3.Zero, actualChild.Translation);
+        Assert.Equal(matrix.Translation, actualParent.Translation);
+        Assert.Equal(matrix.Translation, model.LogicalNodes[0].WorldMatrix.Translation);
+        Assert.InRange(hierarchy.DestinationErrors[12], 0, 1e-12);
         Assert.Equal(matrix, source.Nodes[0].LocalTransform);
         Assert.Null(source.Nodes[0].LocalTrs);
         Assert.Single(source.Nodes);

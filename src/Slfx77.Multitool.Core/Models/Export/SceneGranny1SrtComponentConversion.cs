@@ -208,6 +208,7 @@ public static class SceneGranny1SrtComponentConversion
         var proof = SceneGranny1SrtCertificate.Enclose(source, seconds, seconds, token);
         var result = new Endpoint(seconds);
         var runtime = 0d; var normalizedRuntime = 0d; var storage = 0d; var normalizedStorage = 0d;
+        var total = 0d; var normalizedTotal = 0d;
         for (var lane = 0; lane < 16; lane++)
         {
             var component = proof.Components[lane];
@@ -223,8 +224,12 @@ public static class SceneGranny1SrtComponentConversion
             normalizedRuntime = Math.Max(normalizedRuntime, Ratio(component.MaximumRuntimeError, scale));
             storage = Math.Max(storage, error);
             normalizedStorage = Math.Max(normalizedStorage, Ratio(error, scale));
+            var laneTotal = Sum(component.MaximumRuntimeError, error, 0);
+            total = Math.Max(total, laneTotal);
+            normalizedTotal = Math.Max(normalizedTotal, Ratio(laneTotal, scale));
         }
         result.Error = new SceneGranny1SrtComponentSegment(seconds, seconds, runtime, normalizedRuntime, storage, normalizedStorage, 0, 0,
+            total, normalizedTotal,
             referenceMagnitude: result.Scale.Max());
         if (result.Error.MaximumNormalizedComponentError > MaximumNormalizedComponentError)
             throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
@@ -252,6 +257,7 @@ public static class SceneGranny1SrtComponentConversion
         var adjacent = MathF.BitIncrement(start.Time) >= stop.Time;
         var runtime = 0d; var normalizedRuntime = 0d; var storage = 0d; var normalizedStorage = 0d;
         var approximation = 0d; var normalizedApproximation = 0d;
+        var total = 0d; var normalizedTotal = 0d;
         var referenceMagnitude = 1d;
         for (var lane = 0; lane < 16; lane++)
         {
@@ -278,9 +284,13 @@ public static class SceneGranny1SrtComponentConversion
             normalizedStorage = Math.Max(normalizedStorage, Ratio(keyError, scale));
             approximation = Math.Max(approximation, chord);
             normalizedApproximation = Math.Max(normalizedApproximation, Ratio(chord, scale));
+            var laneTotal = Sum(runtimeError, keyError, chord);
+            total = Math.Max(total, laneTotal);
+            normalizedTotal = Math.Max(normalizedTotal, Ratio(laneTotal, scale));
         }
         var segment = new SceneGranny1SrtComponentSegment(start.Time, stop.Time, runtime, normalizedRuntime,
-            storage, normalizedStorage, approximation, normalizedApproximation, referenceMagnitude: referenceMagnitude);
+            storage, normalizedStorage, approximation, normalizedApproximation, total, normalizedTotal,
+            referenceMagnitude: referenceMagnitude);
         if (double.IsFinite(segment.MaximumAbsoluteComponentError) &&
             segment.MaximumNormalizedComponentError <= MaximumNormalizedComponentError) return segment;
         rejected = segment;
@@ -314,6 +324,8 @@ public static class SceneGranny1SrtComponentConversion
             Math.Max(start.Error.MaximumNormalizedRuntimeError, stop.Error.MaximumNormalizedRuntimeError),
             Math.Max(start.Error.MaximumAbsoluteStorageError, stop.Error.MaximumAbsoluteStorageError),
             Math.Max(start.Error.MaximumNormalizedStorageError, stop.Error.MaximumNormalizedStorageError), 0, 0,
+            Math.Max(start.Error.MaximumAbsoluteComponentError, stop.Error.MaximumAbsoluteComponentError),
+            Math.Max(start.Error.MaximumNormalizedComponentError, stop.Error.MaximumNormalizedComponentError),
             bridge, normalizedBridge, displacement, Math.Max(start.Error.ReferenceMagnitude, stop.Error.ReferenceMagnitude));
         if (result.MaximumNormalizedComponentError > MaximumNormalizedComponentError)
             throw new NotSupportedException("A Granny SRT bridge's endpoint certificates exceed the unchanged component budget.");
@@ -334,6 +346,13 @@ public static class SceneGranny1SrtComponentConversion
     /// <returns>Whether this present domain changes its selected control.</returns>
     private static bool Crosses(SceneGrannyCurve? curve, float start, float stop) => curve is not null &&
         SceneGranny1SrtCertificateCurve.Select(curve.Times, start) != SceneGranny1SrtCertificateCurve.Select(curve.Times, stop);
+
+    /// <summary>Sums one component's distinct errors before aggregation across components.</summary>
+    /// <param name="runtime">The complete source-runtime error for this component.</param>
+    /// <param name="storage">Its endpoint storage error.</param><param name="approximation">Its chord error.</param>
+    /// <returns>A conservative absolute total, retaining outward binary64 rounding.</returns>
+    private static double Sum(double runtime, double storage, double approximation) =>
+        (Bound.Exact(runtime) + Bound.Exact(storage) + Bound.Exact(approximation)).High;
 
     /// <summary>Divides a nonnegative error by its positive reference scale with outward rounding.</summary>
     /// <param name="error">The nonnegative absolute bound.</param><param name="scale">The finite reference envelope, at least one.</param>

@@ -115,20 +115,30 @@ internal ref struct SceneGranny1SrtCertificateTrace
     internal readonly Node Refine(Term value, Span<Bound> adjoints)
     {
         if (!_available || value.Index < 0) return value.Taylor;
-        var work = adjoints[.._count];
-        work.Clear();
-        work[value.Index] = Bound.Exact(1);
         var error = Bound.Exact(0);
-        for (var index = value.Index; index >= 0; index--)
+        var output = _steps[value.Index];
+        if (output.First < 0 && output.Second < 0)
         {
-            var derivative = work[index];
-            // Cleared, unreachable adjoints contribute exactly zero. Do not manufacture subnormal intervals
-            // through outward-rounded zero products or visit that unrelated branch's predecessors.
-            if (derivative.Low == 0 && derivative.High == 0) continue;
-            var step = _steps[index];
-            error += Bound.Exact(derivative.Magnitude()) * Bound.Exact(step.Noise);
-            if (step.First >= 0) work[step.First] += derivative * step.FirstPartial;
-            if (step.Second >= 0) work[step.Second] += derivative * step.SecondPartial;
+            // A source or unique stored image is independent of all earlier trace steps. Execute
+            // the identical outward arithmetic without clearing or scanning unrelated scratch.
+            error += Bound.Exact(1) * Bound.Exact(output.Noise);
+        }
+        else
+        {
+            var work = adjoints[.._count];
+            work.Clear();
+            work[value.Index] = Bound.Exact(1);
+            for (var index = value.Index; index >= 0; index--)
+            {
+                var derivative = work[index];
+                // Cleared, unreachable adjoints contribute exactly zero. Do not manufacture subnormal intervals
+                // through outward-rounded zero products or visit that unrelated branch's predecessors.
+                if (derivative.Low == 0 && derivative.High == 0) continue;
+                var step = _steps[index];
+                error += Bound.Exact(derivative.Magnitude()) * Bound.Exact(step.Noise);
+                if (step.First >= 0) work[step.First] += derivative * step.FirstPartial;
+                if (step.Second >= 0) work[step.Second] += derivative * step.SecondPartial;
+            }
         }
         if (!double.IsFinite(error.High) || error.High < 0) return value.Taylor;
         var original = value.Taylor;

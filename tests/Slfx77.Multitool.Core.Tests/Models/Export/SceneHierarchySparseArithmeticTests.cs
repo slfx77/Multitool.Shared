@@ -3,6 +3,8 @@
 using System.Numerics;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+using Scalar = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
 
 namespace Slfx77.Multitool.Core.Tests;
 
@@ -45,15 +47,19 @@ public sealed class SceneHierarchySparseArithmeticTests
             SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(local)),
             SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(parent)))[0];
         for (var first = 0; first < 4; first++)
-        for (var second = 0; second < 4; second++)
-        for (var third = 0; third < 4; third++)
         {
-            if (first == second || first == third || second == third) continue;
-            int[] order = [first, second, third, 6 - first - second - third];
-            foreach (var flush in new[] { false, true })
+            for (var second = 0; second < 4; second++)
             {
-                AssertEnclosed(Dot(left, right, order, flush, false), result);
-                AssertEnclosed(Dot(left, right, order, flush, true), result);
+                for (var third = 0; third < 4; third++)
+                {
+                    if (first == second || first == third || second == third) continue;
+                    int[] order = [first, second, third, 6 - first - second - third];
+                    foreach (var flush in new[] { false, true })
+                    {
+                        AssertEnclosed(Dot(left, right, order, flush, false), result);
+                        AssertEnclosed(Dot(left, right, order, flush, true), result);
+                    }
+                }
             }
         }
     }
@@ -72,6 +78,85 @@ public sealed class SceneHierarchySparseArithmeticTests
         AssertEnclosed(.75f, result[1]);
         Assert.True(result[0].Error >= .25);
         Assert.True(result[1].Error >= .75);
+    }
+
+    /// <summary>Repeated identity edges retain their actual Float32 constants despite outward reference width and flush bounds.</summary>
+    [Fact]
+    public void CopiedIdentityConstantsRemainAvailableToLaterNonunitProducts()
+    {
+        var identity = SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity));
+        var parent = identity;
+        for (var edge = 0; edge < 16; edge++) parent = SceneHierarchyArithmetic.FloatProduct(identity, parent);
+        var matrix = Matrix4x4.Identity with { M11 = .1234567f, M22 = -13.25f, M33 = float.Epsilon, M41 = 12 };
+        var result = SceneHierarchyArithmetic.FloatProduct(
+            SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(matrix)), parent);
+        Assert.InRange(result[0].Error, 0, 1e-30);
+        Assert.InRange(result[5].Error, 0, 1e-30);
+        AssertEnclosed(matrix.M11, result[0]);
+        AssertEnclosed(matrix.M22, result[5]);
+        AssertEnclosed(matrix.M33, result[10]);
+        AssertEnclosed(0, result[10]);
+    }
+
+    /// <summary>A sole runtime zero does not erase a distinct ideal reference or its derivative evidence.</summary>
+    [Fact]
+    public void RuntimeZeroPreservesNonzeroReferenceAndChargesItsDistance()
+    {
+        var local = SceneHierarchyArithmetic.Identity();
+        var parent = SceneHierarchyArithmetic.Identity();
+        var center = Math.ScaleB(1d, -151);
+        local[0] = new Scalar(Bound.Exact(center), Bound.Exact(7), Bound.Exact(-9), center);
+        var original = SceneHierarchyArithmetic.ExactProduct(local, parent)[0];
+        var result = SceneHierarchyArithmetic.FloatProduct(local, parent)[0];
+        Assert.Equal(original.Value.Low, result.Value.Low);
+        Assert.Equal(original.Value.High, result.Value.High);
+        Assert.Equal(original.First.Low, result.First.Low);
+        Assert.Equal(original.First.High, result.First.High);
+        Assert.Equal(original.Second.Low, result.Second.Low);
+        Assert.Equal(original.Second.High, result.Second.High);
+        Assert.Equal(original.Value.Magnitude(), result.Error);
+        Assert.True(result.Value.Low > 0);
+        AssertEnclosed(0, result);
+    }
+
+    /// <summary>A small inherited error can still prove signed one, while an admitted adjacent value remains distinct.</summary>
+    /// <param name="sign">The positive or negative unit neighborhood.</param>
+    [Theory]
+    [InlineData(1f)]
+    [InlineData(-1f)]
+    public void SingletonUnitProofRetainsInheritedErrorAndRejectsAdjacentValues(float sign)
+    {
+        var local = SceneHierarchyArithmetic.Identity();
+        var parent = SceneHierarchyArithmetic.Identity();
+        local[0] = Scalar.Constant(.1234567f);
+        var radius = Math.ScaleB(1d, -27);
+        parent[0] = new Scalar(Bound.Exact(sign), Bound.Exact(0), Bound.Exact(0), radius);
+        var narrowed = SceneHierarchyArithmetic.FloatProduct(local, parent)[0];
+        AssertEnclosed(.1234567f * sign, narrowed);
+        Assert.InRange(narrowed.Error, radius * .1234567f, radius * .1234567f * 1.0001);
+
+        var adjacent = sign > 0 ? MathF.BitIncrement(sign) : MathF.BitDecrement(sign);
+        var distance = Math.Abs((double)adjacent - sign);
+        parent[0] = new Scalar(Bound.Exact(sign), Bound.Exact(0), Bound.Exact(0), distance);
+        var widened = SceneHierarchyArithmetic.FloatProduct(local, parent)[0];
+        AssertEnclosed(.1234567f * sign, widened);
+        AssertEnclosed(.1234567f * adjacent, widened);
+        Assert.True(widened.Error > distance * .1234567f);
+    }
+
+    /// <summary>A runtime interval containing the smallest nonzero Float32 value cannot be treated as constant zero.</summary>
+    [Fact]
+    public void AdjacentSubnormalPreventsZeroCollapse()
+    {
+        var local = SceneHierarchyArithmetic.Identity();
+        var parent = SceneHierarchyArithmetic.Identity();
+        local[0] = new Scalar(Bound.Exact(0), Bound.Exact(0), Bound.Exact(0), Math.ScaleB(1d, -149));
+        parent[0] = Scalar.Constant(2);
+        var result = SceneHierarchyArithmetic.FloatProduct(local, parent)[0];
+        AssertEnclosed(2 * float.Epsilon, result);
+        AssertEnclosed(-2 * float.Epsilon, result);
+        AssertEnclosed(0, result);
+        Assert.True(result.Error >= 2d * float.Epsilon);
     }
 
     /// <summary>Executes one actual binary32 schedule with optional input/output subnormal flushing.</summary>

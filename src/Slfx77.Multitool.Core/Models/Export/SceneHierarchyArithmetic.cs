@@ -81,11 +81,16 @@ internal static class SceneHierarchyArithmetic
             {
                 double absoluteSum = 0, roundoff = 0;
                 var activeProducts = 0;
+                var structuralZero = true;
                 for (var lane = 0; lane < 4; lane++)
                 {
                     var leftValue = local[row * 4 + lane];
                     var rightValue = parent[lane * 4 + column];
-                    if (IsExact(leftValue, 0) || IsExact(rightValue, 0)) continue;
+                    if (IsRuntimeConstant(leftValue, 0) || IsRuntimeConstant(rightValue, 0))
+                    {
+                        structuralZero &= IsReferenceConstant(leftValue, 0) || IsReferenceConstant(rightValue, 0);
+                        continue;
+                    }
                     activeProducts++;
                     var left = Magnitude(leftValue);
                     var right = Magnitude(rightValue);
@@ -110,24 +115,68 @@ internal static class SceneHierarchyArithmetic
                 RequireFloatMagnitude(Sum(absoluteSum, roundoff));
                 var reference = result[row * 4 + column];
                 var value = new Scalar(reference.Value, reference.First, reference.Second, Sum(reference.Error, roundoff));
+                if (activeProducts == 0)
+                {
+                    // Structural zero retains the original exact-zero behavior. A Float32-lattice proof may
+                    // instead establish actual zero around a nonzero ideal reference: retain that reference
+                    // and derivatives, charging its entire distance to the independently proved actual zero.
+                    value = structuralZero
+                        ? new Scalar(Bound.Exact(0), reference.First, reference.Second, 0)
+                        : new Scalar(reference.Value, reference.First, reference.Second, reference.Value.Magnitude());
+                }
                 RequireFloatRange(value);
                 result[row * 4 + column] = value;
             }
         return result;
     }
 
-    /// <summary>Recognizes a numeric constant only when no inherited error can move the actual operand.</summary>
+    /// <summary>Recognizes a structural real-reference constant without using the runtime Float32 lattice.</summary>
     /// <param name="value">An enclosed runtime Float32 operand.</param><param name="constant">Exact structural value.</param>
-    /// <returns>Whether the operand is exactly the supplied value throughout the parameter window.</returns>
+    /// <returns>Whether the reference and runtime are both exactly the supplied value throughout the window.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Exact singleton constants and zero inherited error are required to remove a rounding operation; an epsilon would be unsound.")]
-    private static bool IsExact(Scalar value, double constant) =>
+    private static bool IsReferenceConstant(Scalar value, double constant) =>
         value.Error.Equals(0d) && value.Value.Low.Equals(constant) && value.Value.High.Equals(constant);
+
+    /// <summary>Proves a zero or signed-unit actual operand even when outward reference arithmetic introduced width.</summary>
+    /// <param name="value">An enclosure whose actual values are already finite Float32 matrix entries.</param>
+    /// <param name="constant">The requested numeric zero, positive one or negative one.</param>
+    /// <returns>Whether the complete runtime interval admits only the requested representable Float32 value.</returns>
+    /// <remarks>The interval must contain the constant and exclude both adjacent Float32 values strictly. Exact
+    /// binary64 neighbor constants avoid host Float32 conversion or denormal-mode dependence. Inherited error and
+    /// reference derivatives remain intact; this proof only removes an inapplicable new rounding operation.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Exact zero and signed-one constants select their exact adjacent Float32 values; approximate equality would select the wrong lattice interval.")]
+    private static bool IsRuntimeConstant(Scalar value, double constant)
+    {
+        if (IsReferenceConstant(value, constant)) return true;
+        var low = value.LowInclusive;
+        var high = value.HighInclusive;
+        if (low > constant || high < constant) return false;
+        double previous, next;
+        if (constant.Equals(0d))
+        {
+            previous = -Math.ScaleB(1d, -149);
+            next = Math.ScaleB(1d, -149);
+        }
+        else if (constant.Equals(1d))
+        {
+            previous = 1 - Math.ScaleB(1d, -24);
+            next = 1 + Math.ScaleB(1d, -23);
+        }
+        else if (constant.Equals(-1d))
+        {
+            previous = -1 - Math.ScaleB(1d, -23);
+            next = -1 + Math.ScaleB(1d, -24);
+        }
+        else return false;
+        return low > previous && high < next;
+    }
 
     /// <summary>Recognizes multiplication by signed one without assuming a particular matrix or processor.</summary>
     /// <param name="value">An enclosed runtime Float32 operand.</param>
     /// <returns>Whether multiplication can only copy or negate the other Float32 operand.</returns>
-    private static bool IsUnit(Scalar value) => IsExact(value, 1) || IsExact(value, -1);
+    private static bool IsUnit(Scalar value) => IsRuntimeConstant(value, 1) || IsRuntimeConstant(value, -1);
 
     /// <summary>Extracts immutable reference intervals with the exact affine border.</summary>
     internal static SceneAffineMatrixEnvelope Envelope(Scalar[] matrix) => new(matrix.Select(value => value.Value).ToArray());

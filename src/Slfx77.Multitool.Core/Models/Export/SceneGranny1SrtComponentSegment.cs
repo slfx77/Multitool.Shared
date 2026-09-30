@@ -5,6 +5,7 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <summary>Separates smooth local-matrix approximation from a disclosed Float32 selector bridge.</summary>
 /// <remarks>All normalized bounds use max(1, the component's analytic reference envelope) before taking
 /// maxima across components. Runtime, key storage and continuous linear-approximation errors are separate.
+/// Totals sum those errors within each component before taking a maximum, preserving component correlation.
 /// Bridge value error is a separate complete bound, not an increment to the ordinary total, and does not satisfy
 /// the ordinary 1e-6 admission by implication.</remarks>
 public readonly struct SceneGranny1SrtComponentSegment
@@ -14,12 +15,15 @@ public readonly struct SceneGranny1SrtComponentSegment
     /// <param name="runtime">Maximum absolute source runtime error.</param><param name="normalizedRuntime">Its normalized bound.</param>
     /// <param name="storage">Maximum absolute emitted-key storage error.</param><param name="normalizedStorage">Its normalized bound.</param>
     /// <param name="approximation">Maximum absolute smooth interpolation error.</param><param name="normalizedApproximation">Its normalized bound.</param>
+    /// <param name="component">Maximum of the complete per-component absolute sums.</param>
+    /// <param name="normalizedComponent">Maximum of those sums divided by their respective component scales.</param>
     /// <param name="bridge">Maximum complete absolute bridge value error, or zero for a smooth interval.</param>
     /// <param name="normalizedBridge">The normalized bridge value bound.</param>
     /// <param name="boundaryShift">Maximum bridge time displacement in seconds, or zero.</param>
     /// <param name="referenceMagnitude">Maximum per-component reference envelope or one, matching normalization.</param>
     internal SceneGranny1SrtComponentSegment(float start, float stop, double runtime, double normalizedRuntime,
         double storage, double normalizedStorage, double approximation, double normalizedApproximation,
+        double component, double normalizedComponent,
         double bridge = 0, double normalizedBridge = 0, double boundaryShift = 0, double referenceMagnitude = 1)
     {
         StartSeconds = start;
@@ -30,8 +34,8 @@ public readonly struct SceneGranny1SrtComponentSegment
         MaximumNormalizedStorageError = normalizedStorage;
         MaximumAbsoluteApproximationError = approximation;
         MaximumNormalizedApproximationError = normalizedApproximation;
-        MaximumAbsoluteComponentError = Sum(runtime, storage, approximation);
-        MaximumNormalizedComponentError = Sum(normalizedRuntime, normalizedStorage, normalizedApproximation);
+        MaximumAbsoluteComponentError = component;
+        MaximumNormalizedComponentError = normalizedComponent;
         MaximumAbsoluteBridgeError = bridge;
         MaximumNormalizedBridgeError = normalizedBridge;
         MaximumBoundaryShiftSeconds = boundaryShift;
@@ -58,9 +62,9 @@ public readonly struct SceneGranny1SrtComponentSegment
     public double MaximumAbsoluteApproximationError { get; }
     /// <summary>The corresponding normalized smooth-interpolation error.</summary>
     public double MaximumNormalizedApproximationError { get; }
-    /// <summary>The outward sum of runtime, storage and smooth-approximation bounds, excluding bridge value error.</summary>
+    /// <summary>The maximum outward per-component sum of runtime, storage and approximation bounds, excluding bridge value error.</summary>
     public double MaximumAbsoluteComponentError { get; }
-    /// <summary>The outward sum admitted against the ordinary component budget, excluding bridge value error.</summary>
+    /// <summary>The maximum normalized per-component sum admitted against the ordinary budget, excluding bridge value error.</summary>
     public double MaximumNormalizedComponentError { get; }
     /// <summary>The complete absolute value bound across a bridge, including either endpoint's runtime and key error.</summary>
     public double MaximumAbsoluteBridgeError { get; }
@@ -71,9 +75,4 @@ public readonly struct SceneGranny1SrtComponentSegment
     /// <summary>Max(1, every component's reference envelope); covers all denominators used to normalize this interval.</summary>
     public double ReferenceMagnitude { get; }
 
-    /// <summary>Adds nonnegative proved bounds with outward binary64 rounding.</summary>
-    /// <param name="first">The source-runtime bound.</param><param name="second">The key-storage bound.</param>
-    /// <param name="third">The interpolation bound.</param><returns>A conservative total.</returns>
-    private static double Sum(double first, double second, double third) =>
-        (SceneClockInterval.Exact(first) + SceneClockInterval.Exact(second) + SceneClockInterval.Exact(third)).High;
 }

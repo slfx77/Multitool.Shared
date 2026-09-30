@@ -104,11 +104,11 @@ internal sealed class ModelGltfHierarchyGeometry
                 {
                     if (primitive.SkinInfluences is not null)
                         throw new NotSupportedException("A drawn influence stream has no bound source skin.");
-                    foreach (var vertex in primitive.Vertices)
+                    foreach (var position in primitive.Vertices.Select(static vertex => vertex.Position))
                     {
                         token.ThrowIfCancellationRequested();
-                        bounds[index].Minimum = Vector3.Min(bounds[index].Minimum, vertex.Position);
-                        bounds[index].Maximum = Vector3.Max(bounds[index].Maximum, vertex.Position);
+                        bounds[index].Minimum = Vector3.Min(bounds[index].Minimum, position);
+                        bounds[index].Maximum = Vector3.Max(bounds[index].Maximum, position);
                     }
                 }
             }

@@ -112,8 +112,11 @@ internal static class ModelGltfSignedLanes
     /// <param name="sum">The original ordered binary64 sum.</param>
     /// <param name="positiveSum">The ordered sum of positive lanes.</param>
     /// <returns>The writer's Float32 value; unchanged unit sums retain their exact original value.</returns>
-    internal static float WrittenWeight(float weight, bool signed, double sum, double positiveSum) =>
-        signed ? Lowered(weight, positiveSum) : sum == 1 ? weight : (float)(weight / sum);
+    internal static float WrittenWeight(float weight, bool signed, double sum, double positiveSum)
+    {
+        if (signed) return Lowered(weight, positiveSum);
+        return sum.Equals(1d) ? weight : (float)(weight / sum);
+    }
 
     /// <summary>Measures the displacement of every drawn primitive that carries a writable signed vertex.</summary>
     /// <param name="source">The structurally validated source.</param>

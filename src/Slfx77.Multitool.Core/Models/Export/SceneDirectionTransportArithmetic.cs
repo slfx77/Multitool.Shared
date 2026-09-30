@@ -116,8 +116,8 @@ internal static class SceneDirectionTransportArithmetic
     {
         if (degrees == 0) return 0;
         if (degrees >= 90) return 180;
-        // sin(theta) <= theta. Mapping the inscribed error ball gives asin(kappa*sin(theta));
-        // asin(r) <= pi*r/2 supplies a rigorous linear angular bound without a transcendental-error premise.
+        // The angular radius bounds its sine. Mapping the inscribed error ball gives an arcsine bound;
+        // the chord from zero to pi/2 bounds arcsine above without a transcendental-error premise.
         var ratio = Product(condition, Product(degrees,
             (Bound.Exact(Math.BitIncrement(Math.PI)) / Bound.Exact(180)).High));
         return ratio >= 1 ? 180 : Product(90, ratio);

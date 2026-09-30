@@ -123,7 +123,7 @@ public static class SceneSkinPositionCertificate
             var weight = new Scalar(Bound.Exact(sourceWeight), default, default, delta);
             for (var axis = 0; axis < 3; axis++)
             {
-                if (sourceWeight != 0)
+                if (!sourceWeight.Equals(0f))
                 {
                     var value = Arithmetic.SourceDot(point, joint.Source, axis).Multiply(Scalar.Constant(sourceWeight))
                         .Round(Arithmetic.DoubleRoundoff, double.Epsilon);
@@ -142,7 +142,7 @@ public static class SceneSkinPositionCertificate
                     var term = Arithmetic.MultiplyFloat(joint.Destination[row * 4 + axis], weight);
                     matrix[lane] = matrix[lane].Add(term);
                     matrixMagnitudes[lane] = Arithmetic.Sum(matrixMagnitudes[lane], Arithmetic.Magnitude(term));
-                    if (row < 3 && sourceWeight != 0)
+                    if (row < 3 && !sourceWeight.Equals(0f))
                     {
                         // Both actual operands are Float32, so their binary64 product is exact. Source normal
                         // preparation stores only the ordered binary64 sum, not a Float32 blended matrix.

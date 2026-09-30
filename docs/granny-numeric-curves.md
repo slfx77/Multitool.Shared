@@ -9,6 +9,11 @@ Windows compilation with Full analysis. These changes continue the existing AWE
 animation and portrait work within milestones 3-5 and TB1-TB6. Application
 migration remains incomplete.
 
+The retained native SRT scene source is committed as `c2df000e`, its native GLB
+carrier as `b4c74d64`, and cross-clip rest retention as `dec840b1` / `4949fb9e`.
+Focused checks pass; AWE remains at `043e5fc` with pin `eb567b6d`. Its new raw-source
+adapter is pending in the main checkout, without production adoption or a build.
+
 ## Implemented
 
 - `SceneGrannyCurve` owns bounded, unchanged one-to-four-component controls,
@@ -157,11 +162,49 @@ This scope does not establish universal x87 exponent/subnormal equivalence,
 other runtime revisions, a continuous export bound, animation blending or rendered
 actor parity. No private input or runtime is copied into tracked tests.
 
+## Typed native scene source
+
+`SceneGranny1SrtCurve` retains the original bind frame and independent position,
+raw quaternion and complete scale/shear domains. The qualified default-animation
+caller stores time as Float32 before key selection. A partial track starts from
+identity components; an entirely absent track is omitted. Three synchronized
+scale rows preserve all nine signed lanes without matrix decomposition.
+
+Static evidence in `rt-srt-scale-empty-policy.md` qualifies the nine-lane sampler
+at `10020020` and the default caller at `10026a10`. The raw sampler skips absent
+channels; its caller initializes partial tracks to identity and skips composition
+when all channels are absent. The caller stores incoming double time at
+`10026a1d` before widening it for the source sampler. The standalone numeric
+sampler's incoming-double selection remains unchanged. These findings reuse the
+identified runtime and retained captures; no new runtime process was launched.
+
+The existing `SceneMatrixTrack` carries this source directly. Pose evaluation,
+retargeting, clocks, inspection dumps and cancellation use the same scene pipeline.
+Typed nodes select the qualified parent-product arithmetic; ordinary nodes keep
+their existing behavior. Reset and failed evaluation preserve the published pose.
+Two per-node policy bytes across the workspace banks are included in numeric
+buffer admission only when a document contains typed sources. Layered local
+matrices retain Shared's declared elementwise mixing; native Granny layer blending
+is not claimed.
+
+The native GLB matrix protocol adds version two with explicit keyed-matrix and
+Granny SRT variants. It stores bind frames, raw controls, knots and clock scalars
+in binary accessors, preserving Float32 bits and source identity. Ordinary-only
+documents retain version one. The bounded importer restores owned source curves
+and rejects unsupported policies or malformed shapes. A native round trip does
+not constitute standard GLB or Blender conversion: both still require a certified
+lowering of the complete SRT expression.
+
+AWE's pending `GrnSrtCurvePreparation` adapter retains original 0506/1204 values,
+transposes each native scale matrix once and delegates evaluation to Shared.
+The adapter is not yet wired into production preparation. Its split RT/scale
+hierarchy and legacy browser path must be reconciled before consumer admission.
+
 ## Remaining implementation and acceptance
 
-- Integrate the qualified knot and quaternion arithmetic into existing typed
-  matrix tracks, pose construction and mixing without losing nonunit amplitude.
-- Complete quaternion/SRT source retention through the scene and both writers without
+- Adopt the typed source in AWE's actual prepared hierarchy and native viewers,
+  retaining skin-palette identity and legacy browser compatibility until parity.
+- Complete quaternion/SRT conversion through both interchange writers without
   substituting unit quaternion projection for the engine's complete composition.
   GLB and Blender remain independent outputs with retained clips and reported loss.
 - Qualify other revisions, repeated nonzero-degree position knots and the existing
@@ -174,6 +217,28 @@ actor parity. No private input or runtime is copied into tracked tests.
 
 Receipts are under Shared `TestOutput/archive-waveform-20260914`.
 
+- `GrannySceneBuild02` compiles Core and Media at `06c95579` with Full analysis;
+  Core has 194 existing warnings and zero errors. Test-only source `093beed7`
+  retains those runtime hashes and passes `GrannySceneCoreTests03`: all 171
+  affected cases, zero skips, including the retained native source/world evidence.
+  The first run's new test conflated exact clock input with native arithmetic
+  output; the corrected test retains exact matrix comparisons. The enum-based
+  conversion test now exercises the new typed policy's explicit refusal while
+  preserving every original keyed-policy assertion. Newly cancelable sampler
+  calls use test cancellation without changing original expected values.
+- `GrannySceneMediaBuild05` compiles runtime/test source `4949fb9e` against the
+  retained Core payload: 197 existing Media warnings, 254 existing test warnings,
+  zero errors and no findings in the new component paths. `GrannySceneMediaTests04`
+  passes all 91 cases without skips. Both native export intents survive two
+  actual binary round trips with exact bind/control/clock bits and evaluated
+  poses. The v1 regression also checks geometry and raw matrix identity.
+- Failed `GrannyScene*` receipts remain. New fixtures required explicit authored
+  components and actual geometry; reflection-disabled test execution required
+  direct metadata comparisons. The resulting round-trip check exposed and fixed
+  a production importer bug: a matrix channel in one clip erased base components
+  used by a standard channel in another. Raw matrix nodes remain undecomposed.
+  Final Core/test and Media/test receipts identify their separate source commits
+  and payloads; these are incremental checks, not new GUI or publish evidence.
 - `GrannySrtCoreBuild01` / `GrannySrtCoreTests01` compile Shared `16e49edb`
   and pass all 62 affected SRT, source-curve, scalar-enclosure and existing Squad
   cases without skips. This includes all 24 captured local-to-world pairs and

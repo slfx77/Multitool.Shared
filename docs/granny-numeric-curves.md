@@ -598,3 +598,47 @@ terminal, with no Blender process left running. AWE remains on the reviewed
 portrait pin and has not adopted these writer changes. GLB hierarchy and geometry,
 skin/vertex arithmetic, preparation performance and consumer acceptance remain
 outstanding; the overall six-milestone program is incomplete.
+
+
+### Bounded preparation reuse and measured improvement
+
+`5d844480` retains completed immutable SRT conversions within the writer plan and
+its package requests. Admission, fidelity, resolve and mapping share the same
+owner. Its key uses exact track and clock references, width and playback-duration
+bits; names and per-clip metadata remain separate. Retention is limited to 64
+entries and 16 MiB, with FIFO eviction and conservative charges for both source
+and destination arrays, interval certificates, enclosures and bookkeeping. Raw
+source buffers remain borrowed from the immutable document. Oversized results
+remain usable without retention. Failures and canceled work neither publish nor
+evict successful entries; cancellation applies to cache hits too.
+
+The same increment skips exact-zero reverse adjoints before outward arithmetic
+can invent tiny contributions from unrelated branches. Nonzero sensitivities,
+including tiny ones, retain their error contribution. Source controls, reference
+values, derivatives and numerical acceptance limits remain unchanged.
+
+`b99829cd` and `c504b159` correct the two new analyzer findings (parameter order and
+lookup style). Final Full compilation passes with baseline Core/tests warnings
+194/312 and Blender/tests 109/112, zero errors. Intermediate build receipts remain
+retained. All receipts are under `TestOutput/archive-waveform-20260914/`:
+
+| Receipt | Result | Duration |
+| --- | --- | --- |
+| `GrannyPreparationCoreTests01` | 67 passed, no skips | 10.848 s |
+| `GrannyPreparationCacheTests01` | 8 passed, no skips | 2.720 s |
+| `GrannyPreparationBlenderTests01` | Existing 72 passed; native-only case excluded | 13.634 s |
+| `GrannyPreparationBlenderNative01` | 4 actual Blender save/reopen checks passed; managed-only case excluded | 45.542 s |
+
+The unchanged managed suite previously took 93.517 s at b52d3713; the four native
+checks took 119.427 s. The new cache tests run separately. This is evidence for the
+identified fixture-suite bottleneck, not an isolated universal throughput claim.
+The cache tests cover source/window/clock identity, immutable buffer reuse,
+cancellation, failed input, both retention limits, oversized results and actual
+plan-to-request-to-manifest ownership. Existing tests still check raw source bits,
+independent clip metadata, original hierarchies, output basis and saved-file values.
+Core's 5d844480 payload is unchanged by the later Blender-only corrections.
+
+All checks are terminal. AWE remains on the portrait-only e558ea72 pin; these
+writer changes are not yet adopted there. GLB hierarchy/geometry and skin bounds,
+large multi-track/clock-specific performance and consumer/release acceptance
+remain outstanding. The full six-milestone program is still active.

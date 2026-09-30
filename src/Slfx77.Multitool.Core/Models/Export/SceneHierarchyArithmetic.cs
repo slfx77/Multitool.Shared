@@ -115,8 +115,11 @@ internal static class SceneHierarchyArithmetic
     }
 
     /// <summary>Adds nonnegative error bounds upward, retaining a provably exact zero without artificial subnormal noise.</summary>
-    internal static double Sum(double first, double second) => first <= 0 ? second : second <= 0 ? first :
-        (Bound.Exact(first) + Bound.Exact(second)).High;
+    internal static double Sum(double first, double second)
+    {
+        if (first <= 0) return second;
+        return second <= 0 ? first : (Bound.Exact(first) + Bound.Exact(second)).High;
+    }
 
     /// <summary>Multiplies nonnegative bounds upward with exact-zero handling.</summary>
     private static double Product(double first, double second) => first <= 0 || second <= 0 ? 0 :

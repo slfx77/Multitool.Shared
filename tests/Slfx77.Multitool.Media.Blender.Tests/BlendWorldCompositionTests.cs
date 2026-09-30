@@ -11,6 +11,27 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Prevents static native parent arithmetic from becoming an unreported, unbounded Blender conversion.</summary>
 public sealed class BlendWorldCompositionTests
 {
+    /// <summary>A typed child activates native parent arithmetic even when the static node policy is ordinary.</summary>
+    [Fact]
+    public async Task TypedChildRetainsImplicitNativeParentLimitation()
+    {
+        using var tree = new BlendTestTree();
+        var token = TestContext.Current.CancellationToken;
+        var source = new SceneGranny1SrtCurve(SceneGrannySrt.Identity,
+            new SceneGrannyCurve(1, 3, [0, 1], [0, 0, 0, 1, 0, 0]), null, cancellationToken: token);
+        var document = new ModelDocument("granny1", "implicit world arithmetic", [new SceneDefinition("scene", [0])],
+            [new SceneNode("parent", Matrix4x4.Identity, [1]), new SceneNode("child", Matrix4x4.Identity)], [],
+            animations: [new SceneAnimation("motion", [], matrixTracks: [new SceneMatrixTrack(1, source)], durationSeconds: 1)]);
+        var plan = await BlendTestWriter.PlanAsync(tree, document);
+        var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Node(1), "transform/world-composition");
+        Assert.Equal(BlendReasonCodes.NodeWorldCompositionUnsupported, row.ReasonCode);
+        Assert.Null(row.Bounds);
+        Assert.Contains("Granny1Pc53", row.Description, StringComparison.Ordinal);
+        Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(
+            new BlenderPackageRequest(plan.Document, plan.Options, plan.Fidelity, []), token));
+        Assert.Equal(SceneWorldComposition.Standard, document.Nodes[1].WorldComposition);
+    }
+
     /// <summary>Static tagged nodes have exact indexed limitations while ordinary siblings retain their previous rows.</summary>
     [Fact]
     public async Task StaticPolicyIsInspectableWithoutClaimingAWorldBound()

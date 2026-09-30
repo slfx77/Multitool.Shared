@@ -1189,6 +1189,7 @@ internal static class BlendAdmission
         CancellationToken cancellationToken)
     {
         var worlds = WorldMatrices(document);
+        var worldLimitations = BlendWorldComposition.Limitations(document, cancellationToken);
         for (var index = 0; index < document.Nodes.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -1198,7 +1199,7 @@ internal static class BlendAdmission
                 rows.Add(Row(target, "visibility/rest", ModelFidelityOutcome.Converted, BlendReasonCodes.NodeHiddenRest,
                     "Authored hidden rest is retained on the transform controller. Native visibility drivers hide its geometry and descendants; animation can change the local value and restores this rest between clips."));
             rows.Add(TransformRow(target, node, nativeAnimation));
-            if (BlendWorldComposition.Limitation(node) is { } worldLimitation)
+            if (worldLimitations.TryGetValue(index, out var worldLimitation))
                 rows.Add(Row(target, "transform/world-composition", ModelFidelityOutcome.Degraded,
                     BlendReasonCodes.NodeWorldCompositionUnsupported, worldLimitation));
             if (node.Role is { } role && role != SceneNodeRole.Transform)

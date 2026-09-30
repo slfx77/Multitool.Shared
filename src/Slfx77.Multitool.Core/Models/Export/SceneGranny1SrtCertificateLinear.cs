@@ -27,16 +27,24 @@ internal static class SceneGranny1SrtCertificateLinear
     /// </remarks>
     internal static Node Refine(Node amount, double first, double last, Node original)
     {
-        var actualAmount = new Node(Node.Enclose(amount.LowInclusive, amount.HighInclusive),
-            Bound.Exact(0), Bound.Exact(0), 0);
-        var arithmetic = Add(Multiply(Subtract(Node.Constant(1), actualAmount), Node.Constant(first)),
-            Multiply(actualAmount, Node.Constant(last)));
-        var difference = Bound.Exact(last) - Bound.Exact(first);
-        var carried = (Bound.Exact(difference.Magnitude()) * Bound.Exact(amount.Error) +
-            Bound.Exact(arithmetic.Error)).High;
-        var reference = Bound.Exact(first) + difference * amount.Value;
-        var stored = new Node(reference, Bound.Exact(0), Bound.Exact(0), carried).StoreFloat32();
-        if (!stored.IsFinite) return original;
-        return new Node(original.Value, original.First, original.Second, Math.Min(original.Error, stored.Error));
+        try
+        {
+            var actualAmount = new Node(Node.Enclose(amount.LowInclusive, amount.HighInclusive),
+                Bound.Exact(0), Bound.Exact(0), 0);
+            var arithmetic = Add(Multiply(Subtract(Node.Constant(1), actualAmount), Node.Constant(first)),
+                Multiply(actualAmount, Node.Constant(last)));
+            var difference = Bound.Exact(last) - Bound.Exact(first);
+            var carried = (Bound.Exact(difference.Magnitude()) * Bound.Exact(amount.Error) +
+                Bound.Exact(arithmetic.Error)).High;
+            var reference = Bound.Exact(first) + difference * amount.Value;
+            // Use the same complete-input spacing and unique-image proof as quadratic curves.
+            // A constant linear channel can otherwise retain a fictitious relative store error.
+            var stored = Store(new Node(reference, Bound.Exact(0), Bound.Exact(0), carried));
+            return new Node(original.Value, original.First, original.Second, Math.Min(original.Error, stored.Error));
+        }
+        catch (NotSupportedException)
+        {
+            return original;
+        }
     }
 }

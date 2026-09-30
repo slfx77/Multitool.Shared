@@ -93,7 +93,7 @@ internal ref struct SceneGranny1SrtCertificateMath
         token.ThrowIfCancellationRequested();
         Compose(source.Mapping, position, rotation, scale);
         token.ThrowIfCancellationRequested();
-        Normalize(rotation);
+        Normalize(rotation, composed: false);
         Span<Node> rotationMatrix = stackalloc Node[9];
         Span<Node> geometry = stackalloc Node[9];
         RotationMatrix(rotation, rotationMatrix);

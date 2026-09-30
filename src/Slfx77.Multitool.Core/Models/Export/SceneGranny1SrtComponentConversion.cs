@@ -54,7 +54,9 @@ public static class SceneGranny1SrtComponentConversion
     /// <exception cref="NotSupportedException">The source, proof, value precision, key count or storage budget is inadmissible.</exception>
     /// <exception cref="OperationCanceledException">Conversion was canceled.</exception>
     /// <remarks>At most 65,536 point certificates and twice that many interval attempts are performed.
-    /// Each certificate uses logarithmic source lookup and fixed-size expression work; auxiliary memory is bounded.</remarks>
+    /// Each certificate uses logarithmic source lookup and fixed-size expression work; auxiliary memory is bounded.
+    /// Cancellation after initialization retains available conversion counters and the last rejected interval in
+    /// the original exception's Data under GrannySrt-prefixed keys; no partial converted curve is published.</remarks>
     public static SceneGranny1SrtComponentConversionResult LowerWindow(SceneGranny1SrtCurve source,
         float startSeconds, float stopSeconds, CancellationToken cancellationToken = default)
     {
@@ -71,56 +73,96 @@ public static class SceneGranny1SrtComponentConversion
         var work = new Stack<(Endpoint Start, Endpoint Stop)>();
         var createdKeys = 1;
         var attempts = 0;
-        for (var boundary = 1; boundary < boundaries.Length; boundary++)
+        var boundary = 0;
+        var activeStart = startSeconds;
+        var activeStop = startSeconds;
+        SceneGranny1SrtComponentSegment? lastRejected = null;
+        try
         {
-            AdmitKey(ref createdKeys);
-            var end = Point(source, boundaries[boundary], cancellationToken);
-            work.Push((keys[^1], end));
-            while (work.TryPop(out var interval))
+            for (boundary = 1; boundary < boundaries.Length; boundary++)
+            {
+                activeStart = keys[^1].Time;
+                activeStop = boundaries[boundary];
+                AdmitKey(ref createdKeys);
+                var end = Point(source, boundaries[boundary], cancellationToken);
+                work.Push((keys[^1], end));
+                while (work.TryPop(out var interval))
+                {
+                    activeStart = interval.Start.Time;
+                    activeStop = interval.Stop.Time;
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (++attempts > 2 * MaximumKeys)
+                        throw new NotSupportedException("Granny SRT conversion exceeded its bounded certificate work allowance.");
+                    SceneGranny1SrtComponentSegment? accepted;
+                    SceneGranny1SrtComponentSegment? rejected = null;
+                    if (CrossesSelector(source, interval.Start.Time, interval.Stop.Time))
+                        accepted = Bridge(interval.Start, interval.Stop);
+                    else
+                        accepted = Smooth(source, interval.Start, interval.Stop, out rejected, cancellationToken);
+                    if (rejected is { } rejectedProof) lastRejected = rejectedProof;
+                    if (accepted is { } segment)
+                    {
+                        keys.Add(interval.Stop);
+                        segments.Add(segment);
+                        continue;
+                    }
+                    var middleTime = (float)(((double)interval.Start.Time + interval.Stop.Time) * .5);
+                    if (!(middleTime > interval.Start.Time && middleTime < interval.Stop.Time))
+                    {
+                        if (rejected is { } evidence)
+                            throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                                $"A Granny SRT interval cannot meet the component budget at Float32 time resolution. Source interval=[{interval.Start.Time:R}, {interval.Stop.Time:R}]; runtime absolute={evidence.MaximumAbsoluteRuntimeError:R}, normalized={evidence.MaximumNormalizedRuntimeError:R}; storage absolute={evidence.MaximumAbsoluteStorageError:R}, normalized={evidence.MaximumNormalizedStorageError:R}; approximation absolute={evidence.MaximumAbsoluteApproximationError:R}, normalized={evidence.MaximumNormalizedApproximationError:R}; normalized total={evidence.MaximumNormalizedComponentError:R}, limit={MaximumNormalizedComponentError:R}."));
+                        throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                            $"A Granny SRT interval cannot meet the component budget at Float32 time resolution. Source interval=[{interval.Start.Time:R}, {interval.Stop.Time:R}] has no finite complete interval certificate."));
+                    }
+                    AdmitKey(ref createdKeys);
+                    var middle = Point(source, middleTime, cancellationToken);
+                    work.Push((middle, interval.Stop));
+                    work.Push((interval.Start, middle));
+                }
+            }
+            var times = new float[keys.Count];
+            var values = new float[checked(keys.Count * 16)];
+            var magnitude = 1d;
+            for (var key = 0; key < keys.Count; key++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (++attempts > 2 * MaximumKeys)
-                    throw new NotSupportedException("Granny SRT conversion exceeded its bounded certificate work allowance.");
-                SceneGranny1SrtComponentSegment? accepted;
-                SceneGranny1SrtComponentSegment? rejected = null;
-                if (CrossesSelector(source, interval.Start.Time, interval.Stop.Time))
-                    accepted = Bridge(interval.Start, interval.Stop);
-                else
-                    accepted = Smooth(source, interval.Start, interval.Stop, out rejected, cancellationToken);
-                if (accepted is { } segment)
-                {
-                    keys.Add(interval.Stop);
-                    segments.Add(segment);
-                    continue;
-                }
-                var middleTime = (float)(((double)interval.Start.Time + interval.Stop.Time) * .5);
-                if (!(middleTime > interval.Start.Time && middleTime < interval.Stop.Time))
-                {
-                    if (rejected is { } evidence)
-                        throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
-                            $"A Granny SRT interval cannot meet the component budget at Float32 time resolution. Source interval=[{interval.Start.Time:R}, {interval.Stop.Time:R}]; runtime absolute={evidence.MaximumAbsoluteRuntimeError:R}, normalized={evidence.MaximumNormalizedRuntimeError:R}; storage absolute={evidence.MaximumAbsoluteStorageError:R}, normalized={evidence.MaximumNormalizedStorageError:R}; approximation absolute={evidence.MaximumAbsoluteApproximationError:R}, normalized={evidence.MaximumNormalizedApproximationError:R}; normalized total={evidence.MaximumNormalizedComponentError:R}, limit={MaximumNormalizedComponentError:R}."));
-                    throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
-                        $"A Granny SRT interval cannot meet the component budget at Float32 time resolution. Source interval=[{interval.Start.Time:R}, {interval.Stop.Time:R}] has no finite complete interval certificate."));
-                }
-                AdmitKey(ref createdKeys);
-                var middle = Point(source, middleTime, cancellationToken);
-                work.Push((middle, interval.Stop));
-                work.Push((interval.Start, middle));
+                times[key] = keys[key].Time;
+                keys[key].Values.CopyTo(values, key * 16);
+                foreach (var value in keys[key].Values) magnitude = Math.Max(magnitude, Math.Abs((double)value));
             }
-        }
-        var times = new float[keys.Count];
-        var values = new float[checked(keys.Count * 16)];
-        var magnitude = 1d;
-        for (var key = 0; key < keys.Count; key++)
-        {
+            var result = new SceneGranny1SrtComponentConversionResult(source, times, values, segments.ToArray(), first.Error, magnitude);
             cancellationToken.ThrowIfCancellationRequested();
-            times[key] = keys[key].Time;
-            keys[key].Values.CopyTo(values, key * 16);
-            foreach (var value in keys[key].Values) magnitude = Math.Max(magnitude, Math.Abs((double)value));
+            return result;
         }
-        var result = new SceneGranny1SrtComponentConversionResult(source, times, values, segments.ToArray(), first.Error, magnitude);
-        cancellationToken.ThrowIfCancellationRequested();
-        return result;
+        catch (OperationCanceledException failure)
+        {
+            // Allocate diagnostic metadata only after cancellation. Preserve the same exception, token and stack;
+            // admitted keys include an in-progress point, whereas accepted keys form the completed prefix.
+            failure.Data["GrannySrt.Attempts"] = attempts;
+            failure.Data["GrannySrt.AdmittedKeys"] = createdKeys;
+            failure.Data["GrannySrt.AcceptedKeys"] = keys.Count;
+            failure.Data["GrannySrt.AcceptedSegments"] = segments.Count;
+            failure.Data["GrannySrt.PendingIntervals"] = work.Count;
+            failure.Data["GrannySrt.BoundaryIndex"] = boundary;
+            failure.Data["GrannySrt.BoundaryCount"] = boundaries.Length;
+            failure.Data["GrannySrt.ActiveStartSeconds"] = activeStart;
+            failure.Data["GrannySrt.ActiveStopSeconds"] = activeStop;
+            failure.Data["GrannySrt.LastAcceptedSeconds"] = keys[^1].Time;
+            if (lastRejected is { } rejected)
+            {
+                failure.Data["GrannySrt.RejectedStartSeconds"] = rejected.StartSeconds;
+                failure.Data["GrannySrt.RejectedStopSeconds"] = rejected.StopSeconds;
+                failure.Data["GrannySrt.RejectedRuntimeAbsolute"] = rejected.MaximumAbsoluteRuntimeError;
+                failure.Data["GrannySrt.RejectedRuntimeNormalized"] = rejected.MaximumNormalizedRuntimeError;
+                failure.Data["GrannySrt.RejectedStorageAbsolute"] = rejected.MaximumAbsoluteStorageError;
+                failure.Data["GrannySrt.RejectedStorageNormalized"] = rejected.MaximumNormalizedStorageError;
+                failure.Data["GrannySrt.RejectedApproximationAbsolute"] = rejected.MaximumAbsoluteApproximationError;
+                failure.Data["GrannySrt.RejectedApproximationNormalized"] = rejected.MaximumNormalizedApproximationError;
+                failure.Data["GrannySrt.RejectedTotalNormalized"] = rejected.MaximumNormalizedComponentError;
+            }
+            throw;
+        }
     }
 
     /// <summary>Charges all untrimmed source domains and worst-case buffers before output-sized allocation.</summary>

@@ -60,9 +60,16 @@ internal static class SceneHierarchyArithmetic
     }
 
     /// <summary>Encloses any four-product, three-add binary32 dot reduction, with optional FMA and subnormal flushing.</summary>
+    /// <param name="local">Sixteen row-major references and inherited errors for actual finite Float32 local entries.</param>
+    /// <param name="parent">The corresponding parent entries, over the same parameter window.</param>
+    /// <returns>Ideal affine products with inherited and newly introduced arithmetic errors kept separate.</returns>
+    /// <exception cref="NotSupportedException">A finite Float32 intermediate or result cannot be proved.</exception>
     /// <remarks>
-    /// Each multiply charges possible denormal input loss, correctly rounded product error and output flushing. Each
-    /// of three additions conservatively charges rounding against the complete absolute term sum plus all prior error.
+    /// Actual operands are finite Float32 matrix entries, not arbitrary real numbers within their envelopes. Zero
+    /// products and signed-unit multiplication are numerically exact apart from the retained flushing allowances.
+    /// Other products charge denormal input loss, correctly rounded product error and output flushing. At most k-1
+    /// additions round a nonzero sum of k possibly nonzero products; additions of zero only contribute flushing.
+    /// All three additions' flushing allowances are charged before the remaining rounding, covering any ordering.
     /// This covers every reduction order and fused subsets, without assuming the source's reduction order. It does not
     /// cover approximate multiplication, non-nearest rounding, nonfinite intermediates or undocumented local TRS math.
     /// </remarks>
@@ -73,24 +80,31 @@ internal static class SceneHierarchyArithmetic
             for (var column = 0; column < 3; column++)
             {
                 double absoluteSum = 0, roundoff = 0;
+                var activeProducts = 0;
                 for (var lane = 0; lane < 4; lane++)
                 {
-                    var left = Magnitude(local[row * 4 + lane]);
-                    var right = Magnitude(parent[lane * 4 + column]);
+                    var leftValue = local[row * 4 + lane];
+                    var rightValue = parent[lane * 4 + column];
+                    if (IsExact(leftValue, 0) || IsExact(rightValue, 0)) continue;
+                    activeProducts++;
+                    var left = Magnitude(leftValue);
+                    var right = Magnitude(rightValue);
                     var product = Product(left, right);
                     absoluteSum = Sum(absoluteSum, product);
                     var inputLoss = Sum(Product(MinimumNormalFloat, Sum(left, right)),
                         Product(MinimumNormalFloat, MinimumNormalFloat));
-                    var operationLoss = Sum(Product(Scalar.Float32RoundingUnit, Sum(product, inputLoss)), MinimumNormalFloat);
+                    var operationLoss = MinimumNormalFloat;
+                    if (!IsUnit(leftValue) && !IsUnit(rightValue))
+                        operationLoss = Sum(Product(Scalar.Float32RoundingUnit, Sum(product, inputLoss)), operationLoss);
                     roundoff = Sum(roundoff, Sum(inputLoss, operationLoss));
                     RequireFloatMagnitude(Sum(product, Sum(inputLoss, operationLoss)));
                 }
-                for (var addition = 0; addition < 3; addition++)
+                // Moving every possible addition flush before all remaining normal roundings safely covers
+                // associations which first add zero terms and perform the last nonzero addition afterward.
+                if (activeProducts > 0) roundoff = Sum(roundoff, Product(9, MinimumNormalFloat));
+                for (var addition = 1; addition < activeProducts; addition++)
                 {
-                    var flushedInputs = Product(2, MinimumNormalFloat);
-                    var operationLoss = Sum(Product(Scalar.Float32RoundingUnit,
-                        Sum(absoluteSum, Sum(roundoff, flushedInputs))), MinimumNormalFloat);
-                    roundoff = Sum(roundoff, Sum(flushedInputs, operationLoss));
+                    roundoff = Sum(roundoff, Product(Scalar.Float32RoundingUnit, Sum(absoluteSum, roundoff)));
                 }
                 // An arbitrary legal association may form the entire absolute sum before cancellation.
                 RequireFloatMagnitude(Sum(absoluteSum, roundoff));
@@ -101,6 +115,19 @@ internal static class SceneHierarchyArithmetic
             }
         return result;
     }
+
+    /// <summary>Recognizes a numeric constant only when no inherited error can move the actual operand.</summary>
+    /// <param name="value">An enclosed runtime Float32 operand.</param><param name="constant">Exact structural value.</param>
+    /// <returns>Whether the operand is exactly the supplied value throughout the parameter window.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Exact singleton constants and zero inherited error are required to remove a rounding operation; an epsilon would be unsound.")]
+    private static bool IsExact(Scalar value, double constant) =>
+        value.Error.Equals(0d) && value.Value.Low.Equals(constant) && value.Value.High.Equals(constant);
+
+    /// <summary>Recognizes multiplication by signed one without assuming a particular matrix or processor.</summary>
+    /// <param name="value">An enclosed runtime Float32 operand.</param>
+    /// <returns>Whether multiplication can only copy or negate the other Float32 operand.</returns>
+    private static bool IsUnit(Scalar value) => IsExact(value, 1) || IsExact(value, -1);
 
     /// <summary>Extracts immutable reference intervals with the exact affine border.</summary>
     internal static SceneAffineMatrixEnvelope Envelope(Scalar[] matrix) => new(matrix.Select(value => value.Value).ToArray());

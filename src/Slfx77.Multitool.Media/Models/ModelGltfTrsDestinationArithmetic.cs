@@ -23,14 +23,23 @@ internal static class ModelGltfTrsDestinationArithmetic
     /// <summary>The binary32 round-to-nearest unit roundoff.</summary>
     internal const double UnitRoundoff = 1d / 16_777_216;
 
-    /// <summary>Bounds the exact pinned sampler's fraction, refusing intervals outside the shared SLERP premise.</summary>
+    /// <summary>Bounds the pinned sampler's fraction at finite Float32 playback seconds within the shared SLERP premise.</summary>
     /// <param name="first">Stored first second.</param><param name="last">Stored later second.</param>
     /// <returns>Maximum absolute fraction error relative to exact stored-key seconds.</returns>
     internal static double FractionError(float first, float last)
     {
-        var duration = Bound.Exact(last) - Bound.Exact(first);
-        if (!(duration.Low > 0) || !float.IsFinite(first) || !float.IsFinite(last))
+        if (!float.IsFinite(first) || !float.IsFinite(last) || !(first < last))
             throw new NotSupportedException("A destination sampler requires finite increasing stored seconds.");
+        // CurveSampler selects an exact stored key before forming the fraction. Adjacent binary32 keys have
+        // no representable interior playback second: the first uses 0 / delta, while the last selects its own
+        // key (or the following interval with amount zero). Both are exact endpoint interpolation, even for
+        // 0 and float.Epsilon. This says nothing about an imagined binary64 playback time between these keys.
+        if (MathF.BitIncrement(first) == last) return 0;
+        var duration = Bound.Exact(last) - Bound.Exact(first);
+        // With gradual underflow, every binary32 number is an integer multiple of float.Epsilon. A positive
+        // difference below the minimum normal value is exactly representable, as are all interior numerators.
+        // For a nonzero numerator the quotient is >= 2^-23, hence normal; only its final division rounds.
+        if (duration.High < MathF.ScaleB(1, -126)) return UnitRoundoff;
         // Both native subtractions have this absolute error. The numerator lies in [0, duration].
         var differenceError = Round(duration.High);
         var lower = (Bound.Exact(duration.Low) - Bound.Exact(differenceError)).Low;

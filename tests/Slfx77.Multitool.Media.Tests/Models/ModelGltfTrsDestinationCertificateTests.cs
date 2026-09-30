@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
+using SharpGLTF.Animations;
 using SharpGLTF.Schema2;
 using SharpGLTF.Transforms;
 using Slfx77.Multitool.Core.Models;
@@ -147,11 +148,51 @@ public sealed class ModelGltfTrsDestinationCertificateTests
             AssertActual(proof, model, seconds, source.Sample(seconds, token));
     }
 
-    /// <summary>Underflow-sensitive time divisions and potentially overflowing affine operations remain explicit refusals.</summary>
+    /// <summary>Actual pinned key selection admits adjacent playback times, including signed zero and subnormals.</summary>
+    [Fact]
+    public void AdjacentFloat32TimesUseExactEndpointSelection()
+    {
+        foreach (var first in new[] { -float.Epsilon, -0f, 0f, float.Epsilon, 8192f, MathF.BitDecrement(float.MaxValue) })
+        {
+            var last = MathF.BitIncrement(first);
+            (float Key, int Value)[] keys = [(first, 0), (last, 1)];
+            Assert.Equal(0d, ModelGltfTrsDestinationArithmetic.FractionError(first, last));
+            Assert.Equal((0, 1, 0f), keys.FindRangeContainingOffset(first));
+            Assert.Equal((1, 1, 0f), keys.FindRangeContainingOffset(last));
+        }
+    }
+
+    /// <summary>Subnormal differences with real interior playback times are exact; the final quotient alone rounds.</summary>
+    /// <param name="firstUnit">First key in units of the smallest positive binary32 value.</param>
+    /// <param name="lastUnit">Last key in the same exact integer domain.</param>
+    [Theory]
+    [InlineData(-2, 1)]
+    [InlineData(0, 3)]
+    [InlineData(2, 5)]
+    [InlineData(-4, -1)]
+    public void SubnormalInteriorFractionsFollowActualPinnedSampler(int firstUnit, int lastUnit)
+    {
+        var first = firstUnit * float.Epsilon;
+        var last = lastUnit * float.Epsilon;
+        var bound = ModelGltfTrsDestinationArithmetic.FractionError(first, last);
+        (float Key, int Value)[] keys = [(first, 0), (last, 1)];
+        Assert.Equal(ModelGltfTrsDestinationArithmetic.UnitRoundoff, bound);
+        for (var unit = firstUnit; unit <= lastUnit; unit++)
+        {
+            var (a, b, amount) = keys.FindRangeContainingOffset(unit * float.Epsilon);
+            var expected = (unit - (double)firstUnit) / (lastUnit - firstUnit);
+            var actual = a + (b - a) * (double)amount;
+            Assert.InRange(Math.Abs(actual - expected), 0, bound);
+        }
+    }
+
+    /// <summary>Invalid time intervals and potentially overflowing affine operations remain explicit refusals.</summary>
     [Fact]
     public void UnqualifiedArithmeticDoesNotProduceEvidence()
     {
-        Assert.Throws<NotSupportedException>(() => ModelGltfTrsDestinationArithmetic.FractionError(0, float.Epsilon));
+        Assert.Throws<NotSupportedException>(() => ModelGltfTrsDestinationArithmetic.FractionError(0, 0));
+        Assert.Throws<NotSupportedException>(() => ModelGltfTrsDestinationArithmetic.FractionError(1, 0));
+        Assert.Throws<NotSupportedException>(() => ModelGltfTrsDestinationArithmetic.FractionError(0, float.PositiveInfinity));
         var first = new SceneTrs(new Vector3(float.MaxValue), Quaternion.Identity, Vector3.One);
         var last = first with { Translation = new Vector3(-float.MaxValue) };
         Assert.Throws<NotSupportedException>(() => ModelGltfTrsDestinationArithmetic.FactorErrors(first, last, true,

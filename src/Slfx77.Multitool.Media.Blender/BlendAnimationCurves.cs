@@ -43,6 +43,11 @@ internal static class BlendAnimationCurves
         IReadOnlyList<SceneInterpolation>? SegmentInterpolations, BlendNativeOrdinateEvidence Ordinates)
         LowerNative(BlendAnimationCurve curve, CancellationToken token)
     {
+        if (curve.MatrixTrack?.GrannySrt is not null)
+        {
+            var certified = BlendGrannySrtDestinationCertificate.Analyze(curve, token);
+            return (certified.Times, certified.Values, SceneInterpolation.Linear, certified.SegmentInterpolations, default);
+        }
         var lowered = LowerBridged(curve, token);
         var values = BlendAnimationQuaternionSigns.Applies(curve)
             ? BlendAnimationQuaternionSigns.Continue(lowered.Times, lowered.Values, lowered.Interpolation,

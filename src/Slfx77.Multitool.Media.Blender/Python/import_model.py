@@ -294,6 +294,30 @@ def _require_blender_version():
         sys.exit(2)
 
 
+def _require_granny_srt_runtime(manifest):
+    """Qualify typed SRT F-curve arithmetic inside the existing process before any scene mutation."""
+    for clip in manifest.get("animations") or []:
+        if not isinstance(clip, dict):
+            continue  # Structural validation reports malformed animation declarations.
+        metadata = clip.get("metadata")
+        if not isinstance(metadata, dict):
+            continue
+        for channel in metadata.get("channels") or []:
+            if not isinstance(channel, dict):
+                continue
+            if "grannySrt" not in channel and channel.get("interpolation") != "Granny1Srt":
+                continue
+            build_hash = getattr(bpy.app, "build_hash", b"")
+            if isinstance(build_hash, bytes):
+                build_hash = build_hash.decode("ascii", errors="replace")
+            if tuple(bpy.app.version) != (5, 1, 1) or build_hash != "b70da489d7f4":
+                raise PackageError(
+                    "Qualified Granny SRT export requires Blender 5.1.1 (build b70da489d7f4); "
+                    "running %s (build %s). No scene data has been created."
+                    % (bpy.app.version_string, build_hash or "unknown"))
+            return
+
+
 def _parse_arguments(argv):
     """Return (package_path, output_path) from the arguments after ``--``."""
     if "--" in argv:
@@ -751,8 +775,28 @@ def _make_root(manifest):
     # object (units/basis roots are scale x rotation, always decomposable).
     obj.rotation_mode = "QUATERNION"
     obj.matrix_world = matrix
+    # The manifest contains stored matrix components, while Blender reconstructs its root through object TRS.
+    # Certify this complete static value before any hierarchy bound can rely on the declared root envelope.
+    # Keep this allowance synchronized with BlendRootPrecision.MaximumNormalizedError; identity is exact.
+    bpy.context.view_layer.update()
+    evaluated_root = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world
+    root_values = _matrix_to_row_major(matrix)
+    exact_identity = all(value == (1.0 if index % 5 == 0 else 0.0) for index, value in enumerate(root_values))
+    root_allowance = 0.0 if exact_identity else math.nextafter(
+        1e-6 * max(1.0, max(abs(value) for value in root_values)), math.inf)
+    root_observed = 0.0
+    for index, (expected, actual) in enumerate(zip(root_values, _matrix_to_row_major(evaluated_root))):
+        difference = abs(actual - expected)
+        error = math.nextafter(difference, math.inf) if difference > 0.0 else 0.0
+        allowance = 0.0 if index % 4 == 3 else root_allowance
+        if not math.isfinite(actual) or not math.isfinite(error) or error > allowance:
+            raise PackageError("Evaluated output root component %d exceeds its declared bound (%r > %r)." %
+                               (index, error, allowance))
+        root_observed = max(root_observed, error)
     _set_prop(obj, "mt_name", "mt_root")
     _set_prop(obj, "mt_root_matrix", _matrix_to_row_major(matrix))
+    _set_prop(obj, "mt_root_component_error_bound", root_allowance)
+    _set_prop(obj, "mt_root_component_error_observed", root_observed)
     _set_prop(obj, "mt_root_scale", _root_scale(manifest))
     if manifest.get("units") is not None:
         _set_prop(obj, "mt_units", manifest["units"])
@@ -4246,6 +4290,7 @@ def _create_node_object(ctx, index, entry, world):
     _set_prop(obj, "mt_name", name)
     _set_prop(obj, "mt_node_index", index)
     _set_prop(obj, "mt_local_matrix", [float(value) for value in entry.get("localMatrix") or []])
+    _set_prop(obj, "mt_world_composition", entry.get("worldComposition"))
     if entry.get("role") is not None:
         _set_prop(obj, "mt_role", _enum(entry.get("role"), NODE_ROLES, what="node role"))
     _set_prop(obj, "mt_presentation", entry.get("presentation"))
@@ -5753,12 +5798,42 @@ def _animation_owner_reserve(manifest, entries):
     return owners, reserve
 
 
+def _static_native_hierarchy(manifest):
+    """Admit empty direct-matrix payloads only with retained source policies and a complete bounded node report."""
+    if manifest.get("animations") or manifest.get("animationCount", 0) != 0:
+        return False
+    nodes = manifest.get("nodes") or []
+    if not nodes or not any(node.get("worldComposition") == "Granny1Pc53" for node in nodes):
+        return False
+    if any(node.get("worldComposition") not in (None, "Standard", "Granny1Pc53") for node in nodes):
+        return False
+    rows = {}
+    for row in manifest.get("fidelity") or []:
+        if row.get("featureId") != "transform/world-composition":
+            continue
+        target = row.get("target") or {}
+        index = target.get("index")
+        if target.get("kind") != "Node" or type(index) is not int or not 0 <= index < len(nodes) or index in rows:
+            return False
+        maximum, observed = row.get("maximumError"), row.get("observedError")
+        if (row.get("pending") or row.get("outcome") != "Approximated"
+                or row.get("reasonCode") != "node-world-composition-bounded"
+                or row.get("boundsUnit") != "matrix-component"
+                or type(maximum) not in (int, float) or not math.isfinite(maximum) or maximum < 0
+                or type(observed) not in (int, float) or not math.isfinite(observed) or not 0 <= observed <= maximum):
+            return False
+        rows[index] = row
+    return len(rows) == len(nodes)
+
+
 def _animation_prepare(manifest, package):
     """Validate all v4 identities, streams, coordinates and budgets before touching any Blender scene data."""
     if _evaluation_version(manifest) != 4:
         return []
     entries = manifest.get("animations")
-    if not isinstance(entries, list) or not entries:
+    if not entries and _static_native_hierarchy(manifest):
+        entries = []
+    elif not isinstance(entries, list) or not entries:
         raise PackageError("Version 4 requires nonempty numeric clips.")
     original_count = _animation_integer(manifest.get("animationCount"), "animationCount")
     if original_count < len(entries):
@@ -6292,8 +6367,8 @@ def _check_manifest(manifest):
     projected = any(skin.get("bindProjection") is not None for skin in manifest.get("skins") or [])
     if projected != (version == BIND_PROJECTION_PACKAGE_VERSION):
         raise PackageError("Bind projection requires package version 3, and version 3 requires a bind projection.")
-    if bool(manifest.get("animations")) != (version == 4):
-        raise PackageError("Numeric animation payload requires version 4; static packages remain version 2 or 3.")
+    if bool(manifest.get("animations")) != (version == 4) and not (version == 4 and _static_native_hierarchy(manifest)):
+        raise PackageError("Version 4 requires numeric clips or a complete bounded native static hierarchy; ordinary static packages remain version 2 or 3.")
     count = _optional_int(manifest.get("animationCount"), 0)
     if count and version != 4:
         _progress("import_model: %d animation(s) are counted but not packaged (Dropped later-cut(1b)); "
@@ -6353,6 +6428,7 @@ def _import(package_path, output_path):
     try:
         manifest = package.read_manifest()
         _check_manifest(manifest)
+        _require_granny_srt_runtime(manifest)
         with tempfile.TemporaryDirectory(prefix="mt-import-", ignore_cleanup_errors=True) as directory:
             ctx = _BuildContext(manifest, package, directory)
             _build(ctx)

@@ -141,9 +141,10 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
             return new ModelWriteResult(ModelItemOutcome.Skipped, request.OutputPath, 0,
                 plan.Fidelity, "The planned output already exists.");
         if (environment.ExecutablePath is null) throw new InvalidOperationException(NotLocatedMessage);
+        BlendGrannyRuntimeAdmission.RequireCandidate(plan.Document, environment.ExecutableVersion, cancellationToken);
         var resolved = BlendAdmission.Resolve(plan, environment, cancellationToken);
         BlendTransmission.RequireSupported(plan.Document, cancellationToken);
-        BlendWorldComposition.RequireSupported(plan.Document, cancellationToken);
+        BlendWorldComposition.RequireSupported(plan.Document, plan.Options.Scale, cancellationToken);
         var outputDirectory = Path.GetDirectoryName(request.OutputPath)
                               ?? throw new ArgumentException("The output path has no directory.", nameof(request));
 

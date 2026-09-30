@@ -127,12 +127,12 @@ public sealed class BlendGrannySrtTests
         Assert.Equal(2, package.Root.GetProperty("animations")[0].GetProperty("durationSeconds").GetSingle());
     }
 
-    /// <summary>Local lowering cannot bypass the independent static hierarchy guard.</summary>
+    /// <summary>Local lowering cannot bypass an unproved nonidentity authored TRS rest in the same native hierarchy.</summary>
     [Fact]
     public async Task NativeHierarchyPolicyStillRefusesPackageWithoutDroppingTheClip()
     {
         var source = RichSource();
-        var document = Document(source, duration: .75f, nativeHierarchy: true);
+        var document = Document(source, duration: .75f, nativeHierarchy: true, nonidentityRest: true);
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, document);
         Assert.DoesNotContain(plan.Fidelity.Rows, static row => row.Outcome == ModelFidelityOutcome.Dropped);
@@ -179,17 +179,22 @@ public sealed class BlendGrannySrtTests
     /// <param name="duration">Explicit playback duration, or null for source extent inference.</param>
     /// <param name="outer">Optional clip clock.</param><param name="copies">Number of same-name clips.</param>
     /// <param name="nativeHierarchy">Whether the independent qualified hierarchy policy remains declared.</param>
+    /// <param name="nonidentityRest">Whether the fixture retains a richer authored TRS without a local native certificate.</param>
     /// <returns>A prepared document suitable for real package generation.</returns>
     private static ModelDocument Document(SceneGranny1SrtCurve source, SceneAnimationClock? clock = null,
-        float? duration = 1, SceneAnimationClock? outer = null, int copies = 1, bool nativeHierarchy = false)
+        float? duration = 1, SceneAnimationClock? outer = null, int copies = 1, bool nativeHierarchy = false,
+        bool nonidentityRest = false)
     {
         var track = new SceneMatrixTrack(0, source, clock,
             new SceneAnimationTrackSourcePolicy(7, SceneValueProvenance.Authored, "raw typed source"));
         var clips = Enumerable.Range(0, copies).Select(_ => new SceneAnimation("same", [], matrixTracks: [track],
             durationSeconds: duration, clock: outer));
-        return BlendTestDocuments.Single(animations: clips,
-            nodes: [new SceneNode("actor", Matrix4x4.Identity, meshIndex: 0)
-            { WorldComposition = nativeHierarchy ? SceneWorldComposition.Granny1Pc53 : SceneWorldComposition.Standard }],
+        var policy = nativeHierarchy ? SceneWorldComposition.Granny1Pc53 : SceneWorldComposition.Standard;
+        var node = nonidentityRest
+            ? new SceneNode("actor", new SceneTrs(Vector3.UnitX, Quaternion.Identity, Vector3.One), meshIndex: 0)
+                { WorldComposition = policy }
+            : new SceneNode("actor", Matrix4x4.Identity, meshIndex: 0) { WorldComposition = policy };
+        return BlendTestDocuments.Single(animations: clips, nodes: [node],
             units: new SceneUnits(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
     }
 

@@ -43,4 +43,7 @@ public sealed record BlenderPackageNodeManifest(
 
     /// <summary>The exact authored camera-table index, independent of mesh and skin attachments.</summary>
     public int? Camera { get; init; }
+
+    /// <summary>Original nonstandard source parent arithmetic, retained as provenance independently of bounded destination evaluation.</summary>
+    public string? WorldComposition { get; init; }
 }

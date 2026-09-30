@@ -8,12 +8,12 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Prevents static native parent arithmetic from becoming an unreported, unbounded Blender conversion.</summary>
+/// <summary>Checks bounded native raw hierarchies and retains explicit refusals for unsupported local constructions.</summary>
 public sealed class BlendWorldCompositionTests
 {
-    /// <summary>A typed child activates native parent arithmetic even when the static node policy is ordinary.</summary>
+    /// <summary>A typed child receives a complete world bound even when the static node policy is ordinary.</summary>
     [Fact]
-    public async Task TypedChildRetainsImplicitNativeParentLimitation()
+    public async Task TypedChildReceivesImplicitNativeParentCertificate()
     {
         using var tree = new BlendTestTree();
         var token = TestContext.Current.CancellationToken;
@@ -24,15 +24,17 @@ public sealed class BlendWorldCompositionTests
             animations: [new SceneAnimation("motion", [], matrixTracks: [new SceneMatrixTrack(1, source)], durationSeconds: 1)]);
         var plan = await BlendTestWriter.PlanAsync(tree, document);
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Node(1), "transform/world-composition");
-        Assert.Equal(BlendReasonCodes.NodeWorldCompositionUnsupported, row.ReasonCode);
-        Assert.Null(row.Bounds);
-        Assert.Contains("Granny1Pc53", row.Description, StringComparison.Ordinal);
-        Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(
-            new BlenderPackageRequest(plan.Document, plan.Options, plan.Fidelity, []), token));
+        Assert.Equal(BlendReasonCodes.NodeWorldCompositionBounded, row.ReasonCode);
+        Assert.True(row.Bounds!.IsWithinLimit);
+        Assert.Equal(2, plan.Fidelity.Rows.Count(static value => value.FeatureId == "transform/world-composition"));
+        var manifest = BlenderPackageWriter.BuildManifest(
+            new BlenderPackageRequest(plan.Document, plan.Options, plan.Fidelity, []), token);
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, manifest.PackageVersion);
+        Assert.Single(manifest.Animations!);
         Assert.Equal(SceneWorldComposition.Standard, document.Nodes[1].WorldComposition);
     }
 
-    /// <summary>Static tagged nodes have exact indexed limitations while ordinary siblings retain their previous rows.</summary>
+    /// <summary>Unsupported static authored TRS keeps exact indexed limitations while ordinary siblings retain their rows.</summary>
     [Fact]
     public async Task StaticPolicyIsInspectableWithoutClaimingAWorldBound()
     {
@@ -102,7 +104,7 @@ public sealed class BlendWorldCompositionTests
         var ordinary = await BlendTestWriter.PlanAsync(tree, Fixture(SceneWorldComposition.Standard));
         Assert.DoesNotContain(ordinary.Fidelity.Rows,
             static row => row.ReasonCode == BlendReasonCodes.NodeWorldCompositionUnsupported);
-        BlendWorldComposition.RequireSupported(ordinary.Document, TestContext.Current.CancellationToken);
+        BlendWorldComposition.RequireSupported(ordinary.Document, ordinary.Options.Scale, TestContext.Current.CancellationToken);
         var manifest = BlenderPackageWriter.BuildManifest(
             new BlenderPackageRequest(ordinary.Document, ordinary.Options, ordinary.Fidelity, []),
             TestContext.Current.CancellationToken);
@@ -117,7 +119,8 @@ public sealed class BlendWorldCompositionTests
         return new ModelDocument("granny1", "static world arithmetic", [new SceneDefinition("scene", [0])],
             [
                 new SceneNode("same", Matrix4x4.CreateTranslation(1, 2, 3), [1, 2]),
-                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0) { WorldComposition = policy },
+                new SceneNode("same", new SceneTrs(new Vector3(1, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: 0)
+                { WorldComposition = policy },
                 new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)
             ],
             [new SceneMesh("mesh", [BlendTestScenes.Quad()])],

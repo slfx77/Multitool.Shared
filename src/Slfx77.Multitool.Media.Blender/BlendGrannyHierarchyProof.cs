@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Globalization;
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>Bounds native raw-matrix document worlds against Blender's direct-matrix hierarchy over rest and every clip.</summary>
+/// <remarks>Only one phase and one channel's derived buffers are retained at a time. Source controls and clip identities
+/// remain unchanged. This is output-space matrix evidence, not skinning, action blending, vertex or pixel fidelity.</remarks>
+internal sealed class BlendGrannyHierarchyProof
+{
+    /// <summary>Maximum original-node visits across rest and all clips, checked before allocating phase arrays.</summary>
+    internal const int MaximumNodePhaseVisits = 1_048_576;
+
+    /// <summary>Publishes private per-node maxima after every required phase has a finite certificate.</summary>
+    /// <param name="errors">Complete output-space absolute matrix-component bounds in original-node order.</param>
+    /// <param name="phaseCount">The included rest phase plus every original clip.</param>
+    private BlendGrannyHierarchyProof(double[] errors, int phaseCount)
+    {
+        MaximumAbsoluteComponentErrors = Array.AsReadOnly(errors);
+        PhaseCount = phaseCount;
+    }
+
+    /// <summary>Maximum complete source-versus-destination matrix-component error for each original node over every phase.</summary>
+    internal IReadOnlyList<double> MaximumAbsoluteComponentErrors { get; }
+
+    /// <summary>The original clip count plus one independent true-rest phase.</summary>
+    internal int PhaseCount { get; }
+
+    /// <summary>Certifies eligible complete scenes without carrying an animated local value into an absent-track clip.</summary>
+    /// <param name="document">The structurally validated source with at least one native hierarchy policy.</param>
+    /// <param name="parents">Original parent indices gathered once by the caller.</param>
+    /// <param name="optionScale">The same output scale used by the package and verified conversion root.</param>
+    /// <param name="token">Cancels source scans, local conversion and hierarchy propagation.</param>
+    /// <returns>An immutable aggregate only after every original node and phase is bounded.</returns>
+    /// <exception cref="NotSupportedException">A layout, animation path, work extent or finite bound is unsupported.</exception>
+    internal static BlendGrannyHierarchyProof Analyze(ModelDocument document, IReadOnlyList<int?> parents,
+        double optionScale, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var phaseCount = (long)document.Animations.Count + 1;
+        if (document.Nodes.Count > SceneHierarchyArithmeticCertificate.MaximumNodes ||
+            phaseCount > MaximumNodePhaseVisits || (long)document.Nodes.Count * phaseCount > MaximumNodePhaseVisits)
+            throw new NotSupportedException("Native Blender hierarchy certification exceeds 1,048,576 node-phase visits or 65,536 nodes.");
+        var rest = new SceneAffineMatrixEnvelope[document.Nodes.Count];
+        for (var index = 0; index < rest.Length; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var node = document.Nodes[index];
+            if (node.LocalTrs is { } trs && !IsIdentity(trs))
+                throw Unsupported(index, "nonidentity authored TRS requires a separate local native evaluation certificate");
+            if (node.Billboard is not null || BlendBillboardConstraints.IsCameraFacing(node))
+                throw Unsupported(index, "camera-facing or billboard transforms require a separate local certificate");
+            rest[index] = SceneAffineMatrixEnvelope.FromMatrix(node.LocalTransform);
+        }
+        foreach (var clip in document.Animations)
+        {
+            token.ThrowIfCancellationRequested();
+            if (clip.TransformTracks.Count != 0 || clip.EulerRotationTracks.Count != 0 || clip.TransformBases.Count != 0)
+                throw new NotSupportedException("Native Blender hierarchy certification does not yet bound component, Euler or transform-basis animation. Every clip is retained; package execution is refused.");
+            foreach (var track in clip.MatrixTracks)
+            {
+                token.ThrowIfCancellationRequested();
+                if (track.GrannySrt is null)
+                    throw Unsupported(track.NodeIndex, "ordinary matrix animation requires its own destination local certificate");
+            }
+        }
+        var output = BlendRootPrecision.Context(document, optionScale);
+        var errors = new double[document.Nodes.Count];
+        Accumulate(document, parents, rest, null, output, errors, token);
+        foreach (var clip in document.Animations)
+        {
+            token.ThrowIfCancellationRequested();
+            Accumulate(document, parents, rest, clip, output, errors, token);
+        }
+        return new BlendGrannyHierarchyProof(errors, (int)phaseCount);
+    }
+
+    /// <summary>Constructs one independent rest-or-clip hierarchy and merges its bounds before releasing the phase buffers.</summary>
+    /// <param name="document">The unchanged source.</param><param name="parents">Its original topology.</param>
+    /// <param name="rest">Exact true-rest local envelopes.</param><param name="clip">Null for rest, otherwise one complete clip.</param>
+    /// <param name="output">The conditional evaluated-root proof enforced by the importer.</param>
+    /// <param name="maximumErrors">The private per-original-node aggregate.</param><param name="token">Cancels bounded work.</param>
+    private static void Accumulate(ModelDocument document, IReadOnlyList<int?> parents,
+        SceneAffineMatrixEnvelope[] rest, SceneAnimation? clip, SceneHierarchyOutputTransform output,
+        double[] maximumErrors, CancellationToken token)
+    {
+        var identity = SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity);
+        var nodes = new SceneHierarchyConversionNode[rest.Length];
+        for (var index = 0; index < nodes.Length; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            nodes[index] = new SceneHierarchyConversionNode(parents[index], rest[index], 0, [identity, rest[index]],
+                document.Nodes[index].WorldComposition);
+        }
+        if (clip is not null)
+        {
+            var duration = BlendAnimationAdmission.Duration(clip, token);
+            for (var index = 0; index < clip.MatrixTracks.Count; index++)
+            {
+                token.ThrowIfCancellationRequested();
+                var track = clip.MatrixTracks[index];
+                var view = new BlendAnimationCurve("matrix-tracks", index, track.NodeIndex, "LocalMatrix", 0, 16,
+                    track.Times, [], SceneInterpolation.Linear, SceneAnimationChannelState.Keyed, null,
+                    null, null, track.SourcePolicy, track, duration, ClipClock: clip.Clock, TrackClock: track.Clock);
+                var local = BlendGrannySrtDestinationCertificate.Analyze(view, token);
+                nodes[track.NodeIndex] = new SceneHierarchyConversionNode(parents[track.NodeIndex],
+                    local.SourceRuntimeLocalEnvelope, local.CompleteAbsoluteLocalError,
+                    [identity, local.RuntimeLocalEnvelope], SceneWorldComposition.Granny1Pc53);
+            }
+        }
+        var proof = SceneHierarchyArithmeticCertificate.Enclose(nodes, output, token);
+        for (var index = 0; index < proof.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            maximumErrors[index] = Math.Max(maximumErrors[index], proof[index].MaximumAbsoluteComponentError);
+        }
+    }
+
+    /// <summary>Admits only an exact identity authored TRS, whose native basis remains identity before the stored matrix.</summary>
+    /// <param name="value">The original authored components.</param><returns>Whether no nontrivial TRS evaluation is required.</returns>
+    private static bool IsIdentity(SceneTrs value) => value.Translation == Vector3.Zero &&
+        value.Rotation == Quaternion.Identity && value.Scale == Vector3.One;
+
+    /// <summary>Preserves the exact unsupported node identity without suggesting that a missing local proof is a dropped clip.</summary>
+    /// <param name="node">The original index.</param><param name="reason">The concrete missing proof.</param>
+    /// <returns>The refusal propagated to indexed inspectable plan rows.</returns>
+    private static NotSupportedException Unsupported(int node, string reason) => new(string.Create(CultureInfo.InvariantCulture,
+        $"Node {node}: {reason}. No complete output-space hierarchy bound is established."));
+}

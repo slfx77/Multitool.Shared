@@ -31,10 +31,12 @@ internal static class BlenderPackageManifestBuilder
         var document = request.Document;
         SceneValidation.ValidateStructure(document, cancellationToken);
         SceneValidation.RequirePreparedMaterials(document, cancellationToken);
-        BlendWorldComposition.RequireSupported(document, cancellationToken);
+        var nativeHierarchy = BlendWorldComposition.RequireSupported(document, request.Options.Scale, cancellationToken) is not null;
         var nativeAnimation = BlendAdmission.RequireSupportedAnimation(document, cancellationToken);
         if (nativeAnimation && request.BindProjections.Any(static projection => projection is not null))
             throw new NotSupportedException("Animated Blender bindings cannot use a static rest-only bind projection.");
+        if (nativeHierarchy && request.BindProjections.Any(static projection => projection is not null))
+            throw new NotSupportedException("Native direct-matrix hierarchy layout cannot change a static rest-only bind projection; this combination requires a separate binding certificate.");
         ValidateLayerSelection(document, request.Options.Layers, cancellationToken);
 
         var streams = new List<BlenderPackageEntry>();
@@ -116,7 +118,7 @@ internal static class BlenderPackageManifestBuilder
         }
 
         var animations = BlenderPackageAnimationMapper.Map(document, streams, cancellationToken);
-        var evaluationVersion = animations.Count != 0
+        var evaluationVersion = animations.Count != 0 || nativeHierarchy
             ? BlenderPackageManifest.AnimationPackageVersion
             : request.BindProjections.Any(static projection => projection is not null)
                 ? BlenderPackageManifest.BindProjectionPackageVersion
@@ -232,7 +234,12 @@ internal static class BlenderPackageManifestBuilder
                 ToArray(node.LocalTransform), trs,
                 node.MeshIndex, node.SkinIndex, OptionalName(node.Role), node.MorphWeights?.ToArray(), billboard,
                 presentation,
-                node.ExtrasJson) { Visible = node.Visible ? null : false, Camera = node.CameraIndex });
+                node.ExtrasJson)
+            {
+                Visible = node.Visible ? null : false,
+                Camera = node.CameraIndex,
+                WorldComposition = node.WorldComposition == SceneWorldComposition.Standard ? null : Name(node.WorldComposition)
+            });
         }
 
         return nodes.AsReadOnly();

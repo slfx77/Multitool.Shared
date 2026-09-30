@@ -53,14 +53,28 @@ internal static class BlendAnimationGrannySrtCurves
         SceneClockTimeTier TimeTier) LowerClock(BlendAnimationCurve curve, CancellationToken token)
     {
         var source = Source(curve, token);
+        return LowerClock(curve, source, token);
+    }
+
+    /// <summary>Retimes a previously certified source without repeating its analytic conversion.</summary>
+    /// <param name="curve">The immutable channel and playback context.</param><param name="source">Its source certificate.</param>
+    /// <param name="token">Cancels bounded retiming.</param>
+    /// <returns>Retimed buffers; <see cref="ClockBridgeError"/> must additionally be charged for source STEP spans.</returns>
+    internal static (float[] Times, float[] Values, SceneInterpolation Interpolation, double KeyErrorUlp,
+        double ValueError, SceneClockPrecision Precision, SceneInterpolation[]? SegmentInterpolations,
+        SceneClockTimeTier TimeTier) LowerClock(BlendAnimationCurve curve,
+        SceneGranny1SrtComponentConversionResult source, CancellationToken token)
+    {
         var factor = Math.BitIncrement(1 / source.Magnitude);
         var prior = source.MaximumAbsoluteComponentError > 0
             ? Math.BitIncrement(source.MaximumAbsoluteComponentError * factor) : 0;
         var precision = new SceneClockPrecision(SceneGranny1SrtComponentConversion.MaximumNormalizedComponentError,
             "local Granny SRT matrix components / max(1, certified source envelope and lowered keys)",
             "ratio", factor, false, false, prior);
+        // The common retimer cannot accept mixed STEP/LINEAR inputs. Only for clock preparation,
+        // connect the stored endpoints linearly and separately charge the full bridge variation.
         var output = BlendAnimationClockCurves.Retime(curve, source.Times, source.Values,
-            SceneInterpolation.Linear, Segments(source, token), precision, token);
+            SceneInterpolation.Linear, null, precision, token);
         var error = BlendAnimationMatrixNativePrecision.Apply(output.Times, output.Values,
             output.Interpolation, output.SegmentInterpolations, precision, output.ValueError, token, out var nativeError);
         var tier = output.TimeTier;
@@ -72,5 +86,23 @@ internal static class BlendAnimationGrannySrtCurves
             };
         return (output.Times, output.Values, output.Interpolation, output.KeyErrorUlp,
             error, precision, output.SegmentInterpolations, tier);
+    }
+
+    /// <summary>Bounds replacing each source STEP span with its endpoint chord before clock conversion.</summary>
+    /// <param name="source">The unchanged source keys and original outgoing policies.</param>
+    /// <param name="token">Cancels the bounded component traversal.</param>
+    /// <returns>The maximum complete endpoint jump; ordinary LINEAR spans incur no charge.</returns>
+    internal static double ClockBridgeError(SceneGranny1SrtComponentConversionResult source, CancellationToken token)
+    {
+        var error = 0d;
+        for (var key = 0; key < source.Segments.Count; key++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (source.Segments[key].Interpolation != SceneInterpolation.Step) continue;
+            for (var lane = 0; lane < 16; lane++)
+                error = Math.Max(error, (SceneClockInterval.Exact(source.Values[(key + 1) * 16 + lane]) -
+                    SceneClockInterval.Exact(source.Values[key * 16 + lane])).Magnitude());
+        }
+        return error;
     }
 }

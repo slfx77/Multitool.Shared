@@ -1,65 +1,73 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Collections.ObjectModel;
 using System.Globalization;
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Blender;
 
-/// <summary>Reports and rejects native parent arithmetic that Blender cannot yet reproduce with a proved bound.</summary>
+/// <summary>Admits native parent arithmetic only when the complete direct-matrix Blender hierarchy has a finite proof.</summary>
 internal static class BlendWorldComposition
 {
-    /// <summary>Identifies an unsupported parent-composition policy independently of the node's local transform.</summary>
-    /// <param name="node">The immutable source node, including static rest or an undriven joint.</param>
-    /// <param name="implicitNativeParent">Whether a typed animated child activates native multiplication despite an ordinary static policy.</param>
-    /// <returns>A concrete no-bound limitation, or null for ordinary parent arithmetic.</returns>
-    internal static string? Limitation(SceneNode node, bool implicitNativeParent = false)
-    {
-        if (node.WorldComposition == SceneWorldComposition.Standard && !implicitNativeParent) return null;
-        var policy = implicitNativeParent ? SceneWorldComposition.Granny1Pc53 : node.WorldComposition;
-        return string.Create(CultureInfo.InvariantCulture,
-            $"Node world-composition policy {policy} is unsupported by the Blender hierarchy. Its native parent multiplication and rounding are not reproduced, including explicit static policies and implicit typed animation policies. No world-space error bound is established. Blend execution and package construction are refused until a bounded conversion exists.");
-    }
-
-    /// <summary>Collects explicit node policies and typed animated children whose sampler activates native parent arithmetic.</summary>
+    /// <summary>Collects native identities and either certifies all phases or retains a concrete limitation for each native node.</summary>
     /// <param name="document">A structurally validated document with exact node and track identities.</param>
-    /// <param name="token">Cancels every bounded node and track traversal.</param>
-    /// <returns>Indexed limitations; root-only typed animation performs no source parent multiplication.</returns>
-    /// <remarks>Time is O(nodes + edges + matrix tracks), and auxiliary space is O(nodes).</remarks>
-    internal static IReadOnlyDictionary<int, string> Limitations(ModelDocument document, CancellationToken token)
+    /// <param name="optionScale">The same scale used by the output-root manifest.</param>
+    /// <param name="token">Cancels topology, source and proof traversal.</param>
+    /// <returns>A complete proof or immutable indexed refusal reasons; ordinary scenes retain their previous path.</returns>
+    internal static BlendWorldCompositionResult Analyze(ModelDocument document, double optionScale, CancellationToken token)
     {
-        var hasParent = new bool[document.Nodes.Count];
-        foreach (var node in document.Nodes)
-        {
-            token.ThrowIfCancellationRequested();
-            foreach (var child in node.Children) hasParent[child] = true;
-        }
-        var implicitNative = new bool[document.Nodes.Count];
-        foreach (var clip in document.Animations)
-            foreach (var track in clip.MatrixTracks)
-            {
-                token.ThrowIfCancellationRequested();
-                if (track.GrannySrt is not null && hasParent[track.NodeIndex]) implicitNative[track.NodeIndex] = true;
-            }
-        var result = new Dictionary<int, string>();
+        token.ThrowIfCancellationRequested();
+        var parents = new int?[document.Nodes.Count];
+        var native = new bool[document.Nodes.Count];
         for (var index = 0; index < document.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (Limitation(document.Nodes[index], implicitNative[index]) is { } limitation) result.Add(index, limitation);
+            var node = document.Nodes[index];
+            native[index] = node.WorldComposition != SceneWorldComposition.Standard;
+            foreach (var child in node.Children) parents[child] = index;
         }
-        return result;
+        foreach (var clip in document.Animations)
+        {
+            token.ThrowIfCancellationRequested();
+            foreach (var track in clip.MatrixTracks)
+            {
+                token.ThrowIfCancellationRequested();
+                if (track.GrannySrt is not null && parents[track.NodeIndex] is not null) native[track.NodeIndex] = true;
+            }
+        }
+        var limitations = new Dictionary<int, string>();
+        BlendGrannyHierarchyProof? proof = null;
+        if (native.Contains(true))
+        {
+            try
+            {
+                proof = BlendGrannyHierarchyProof.Analyze(document, parents, optionScale, token);
+            }
+            catch (NotSupportedException error)
+            {
+                for (var index = 0; index < native.Length; index++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    if (native[index]) limitations.Add(index, string.Create(CultureInfo.InvariantCulture,
+                        $"Node world-composition policy {SceneWorldComposition.Granny1Pc53} has no complete Blender hierarchy certificate: {error.Message} No world-space error bound is established. Blend execution and package construction are refused; source policies and clips remain retained."));
+                }
+            }
+        }
+        return new BlendWorldCompositionResult(proof, new ReadOnlyDictionary<int, string>(limitations));
     }
 
-    /// <summary>Rejects unsupported hierarchy arithmetic before a package or Blender output can be staged.</summary>
-    /// <param name="document">The unchanged document retained by the inspectable writer plan.</param>
-    /// <param name="cancellationToken">Cancels before or during the node scan.</param>
-    /// <exception cref="NotSupportedException">A node declares parent arithmetic without a bounded Blender conversion.</exception>
-    /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
-    internal static void RequireSupported(ModelDocument document, CancellationToken cancellationToken)
+    /// <summary>Rejects incomplete hierarchy arithmetic before a package or Blender output can be staged.</summary>
+    /// <param name="document">The unchanged source retained by the writer plan.</param>
+    /// <param name="optionScale">The exact selected output scale.</param>
+    /// <param name="cancellationToken">Cancels before or during certification.</param>
+    /// <returns>The complete native hierarchy proof, or null when no native policy requires the direct-matrix path.</returns>
+    /// <exception cref="NotSupportedException">A native hierarchy has no complete bounded Blender conversion.</exception>
+    internal static BlendGrannyHierarchyProof? RequireSupported(ModelDocument document, double optionScale,
+        CancellationToken cancellationToken)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        var limitations = Limitations(document, cancellationToken);
-        if (limitations.Count == 0) return;
-        var first = limitations.First();
+        var result = Analyze(document, optionScale, cancellationToken);
+        if (result.Limitations.Count == 0) return result.Proof;
+        var first = result.Limitations.First();
         throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture, $"Node {first.Key}: {first.Value}"));
     }
 }

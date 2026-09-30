@@ -67,7 +67,7 @@ internal static class BlendAdmission
         var bindProjections =
             AddSkinRows(document, options, rootScale, nativeAnimation, lanes, rows, cancellationToken);
         AddAnimatedWeightRows(document, nativeAnimation, rows, cancellationToken);
-        AddNodeRows(document, nativeAnimation, rows, cancellationToken);
+        AddNodeRows(document, nativeAnimation, options.Scale, rows, cancellationToken);
         BlendCameraProjection.AddRows(document, rootScale, rows, cancellationToken);
         BlendReflectedFaceAdmission.AddRows(document, rows, rootMatrix, cancellationToken);
         rows.AddRange(SceneBillboardSourceScaleFidelity.CreateRows(document, cancellationToken));
@@ -1185,11 +1185,16 @@ internal static class BlendAdmission
         }
     }
 
-    private static void AddNodeRows(ModelDocument document, bool nativeAnimation, List<ModelFidelityRow> rows,
+    /// <summary>Reports node presentation and all-phase hierarchy bounds without changing source transforms or clip identities.</summary>
+    /// <param name="document">The unchanged source.</param><param name="nativeAnimation">Whether native animation requires direct matrix layout.</param>
+    /// <param name="optionScale">The selected scale used by the actual conversion root.</param>
+    /// <param name="rows">The source-indexed report receiving complete bounds or explicit limitations.</param>
+    /// <param name="cancellationToken">Cancels local and hierarchy certification and node reporting.</param>
+    private static void AddNodeRows(ModelDocument document, bool nativeAnimation, double optionScale, List<ModelFidelityRow> rows,
         CancellationToken cancellationToken)
     {
         var worlds = WorldMatrices(document);
-        var worldLimitations = BlendWorldComposition.Limitations(document, cancellationToken);
+        var world = BlendWorldComposition.Analyze(document, optionScale, cancellationToken);
         for (var index = 0; index < document.Nodes.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -1198,10 +1203,16 @@ internal static class BlendAdmission
             if (!node.Visible)
                 rows.Add(Row(target, "visibility/rest", ModelFidelityOutcome.Converted, BlendReasonCodes.NodeHiddenRest,
                     "Authored hidden rest is retained on the transform controller. Native visibility drivers hide its geometry and descendants; animation can change the local value and restores this rest between clips."));
-            rows.Add(TransformRow(target, node, nativeAnimation));
-            if (worldLimitations.TryGetValue(index, out var worldLimitation))
+            rows.Add(TransformRow(target, node, nativeAnimation || world.Proof is not null));
+            if (world.Limitations.TryGetValue(index, out var worldLimitation))
                 rows.Add(Row(target, "transform/world-composition", ModelFidelityOutcome.Degraded,
                     BlendReasonCodes.NodeWorldCompositionUnsupported, worldLimitation));
+            else if (world.Proof is { } proof)
+                rows.Add(Row(target, "transform/world-composition", ModelFidelityOutcome.Approximated,
+                    BlendReasonCodes.NodeWorldCompositionBounded,
+                    F($"The complete rest phase and all {proof.PhaseCount - 1} original clips have an analytic output-space matrix bound. True rest is restored for absent tracks. Qualified source parent arithmetic is completed before ideal output conversion; Blender executes identity basis times parent-inverse times its actual parent world. The bound includes every local source/clock/native-curve loss, hierarchy amplification and Float32 products, and the output root's component allowance verified before save. It covers independent clip playback, not action blending, skins, vertices or pixels. Raw source policies and controls remain retained."),
+                    new ModelFidelityBounds("maximum absolute output-space world matrix-component error over rest and every clip",
+                        "matrix-component", proof.MaximumAbsoluteComponentErrors[index], proof.MaximumAbsoluteComponentErrors[index])));
             if (node.Role is { } role && role != SceneNodeRole.Transform)
                 rows.Add(Row(target, "role", ModelFidelityOutcome.Metadata, BlendReasonCodes.NodeRole,
                     F($"Role {role} kept as mt_role; the object is created like any other node.")));
@@ -1363,7 +1374,11 @@ internal static class BlendAdmission
             BlendFidelityBounds.BillboardOrientation());
     }
 
-    private static ModelFidelityRow TransformRow(SceneElementRef target, SceneNode node, bool nativeAnimation)
+    /// <summary>Describes the actual authored-TRS, direct-matrix or decomposed static layout selected by the importer.</summary>
+    /// <param name="target">The exact original node identity.</param><param name="node">Its unchanged local declaration.</param>
+    /// <param name="directMatrixLayout">Whether native animation or a certified native hierarchy selects evaluation layout four.</param>
+    /// <returns>The corresponding local-transform fidelity row.</returns>
+    private static ModelFidelityRow TransformRow(SceneElementRef target, SceneNode node, bool directMatrixLayout)
     {
         if (node.LocalTrs is { } trs)
         {
@@ -1378,7 +1393,7 @@ internal static class BlendAdmission
         // A camera-facing node keeps its decomposed controller in every package version: its facing constraint must see an
         // unsheared basis, so a shear residual stays on the constant pivot empty below the constraint (as in a static package).
         var facing = BlendBillboardConstraints.IsCameraFacing(node);
-        if (nativeAnimation && !facing)
+        if (directMatrixLayout && !facing)
             return Row(target, "transform", ModelFidelityOutcome.Converted, BlendReasonCodes.NodeMatrix,
                 "The complete affine matrix is stored in the object's native parent-inverse matrix with identity local components, retaining shear, reflection and singular scale.");
         var m = node.LocalTransform;

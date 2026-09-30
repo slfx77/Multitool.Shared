@@ -9,7 +9,8 @@ namespace Slfx77.Multitool.Media.Models;
 /// <remarks>
 /// Rest and every clip are independent phases. Selected source node identities survive compact proof traversal;
 /// disconnected nodes receive no rendered-position claim. Broad phases may be proved over synchronized retained
-/// factor windows; failed broad evidence is discarded. Only one attempt's matrix evidence is retained at a time.
+/// factor windows and smaller proof-only intervals; failed broad evidence is discarded. Only one attempt's
+/// matrix evidence is retained at a time. Subdivision never adds animation keys or changes the playback clock.
 /// Morph deformation, surface-derived directions and uncertified local animation remain explicit refusals.
 /// </remarks>
 internal sealed class ModelGltfHierarchyProof
@@ -43,7 +44,7 @@ internal sealed class ModelGltfHierarchyProof
     /// <summary>Completed rest/clip windows whose maxima contribute to the published proof.</summary>
     internal int WindowCount { get; }
 
-    /// <summary>All charged windows, including discarded broad attempts before retained-boundary subdivision.</summary>
+    /// <summary>All charged windows, including discarded attempts before retained-boundary and proof-only subdivision.</summary>
     internal int ProofAttemptCount { get; }
 
     /// <summary>Certifies selected rigid and skinned geometry without changing controls, helper topology or numerical limits.</summary>
@@ -102,25 +103,43 @@ internal sealed class ModelGltfHierarchyProof
             var ordinary = ModelGltfHierarchyTrsClip.Prepare(source, source.Animations[clip], selected, granny, token);
             work.Charge();
             scratch.Clear();
-            var nodes = Nodes(rest, tracks, compact, ordinary, null, token);
             try
             {
+                var nodes = Nodes(rest, tracks, compact, ordinary, null, token);
                 scratch.Accumulate(geometry, nodes, output, token);
                 scratch.RequireWithinLimit(indices, options, token, clip);
             }
-            catch (NotSupportedException) when (tracks.Any(static track => track.Factors.Times.Count > 2) || ordinary.HasTracks)
+            catch (NotSupportedException) when (tracks.Length > 0 || ordinary.HasTracks)
             {
                 // An interval hull can contain singular maps even though every source pose is invertible.
-                // Retry only at already emitted boundaries: keys, source controls and allowances stay intact.
+                // Start at emitted boundaries, then narrow only the proof domains. Original keys, source
+                // controls, clock/selector errors and allowances remain intact. Depth-first traversal retains
+                // at most one sibling per Float32 bisection level, not a complete tree of phase evidence.
+                var pending = new Stack<(float First, float Last)>();
                 foreach (var window in ModelGltfHierarchyWindows.Partition(tracks, ordinary, token))
                 {
-                    work.Charge();
-                    scratch.Clear();
-                    nodes = Nodes(rest, tracks, compact, ordinary, window, token);
-                    scratch.Accumulate(geometry, nodes, output, token);
-                    scratch.RequireWithinLimit(indices, options, token, clip, window);
-                    errors.Merge(scratch, token);
-                    windows++;
+                    pending.Push(window);
+                    while (pending.TryPop(out var current))
+                    {
+                        token.ThrowIfCancellationRequested();
+                        // Admission is outside the retry catch: an exhausted budget is a terminal refusal.
+                        work.Charge();
+                        scratch.Clear();
+                        try
+                        {
+                            var nodes = Nodes(rest, tracks, compact, ordinary, current, token);
+                            scratch.Accumulate(geometry, nodes, output, token);
+                            scratch.RequireWithinLimit(indices, options, token, clip, current);
+                        }
+                        catch (NotSupportedException) when (ModelGltfHierarchyWindows.TrySplit(current, out var middle))
+                        {
+                            pending.Push((middle, current.Last));
+                            pending.Push((current.First, middle));
+                            continue;
+                        }
+                        errors.Merge(scratch, token);
+                        windows++;
+                    }
                 }
                 continue;
             }

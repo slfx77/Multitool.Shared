@@ -4,9 +4,26 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Merges existing emitted factor boundaries without resampling, copying keys or changing clocks.</summary>
+/// <summary>Partitions proof domains without resampling, copying animation keys or changing clocks.</summary>
 internal static class ModelGltfHierarchyWindows
 {
+    /// <summary>Finds a finite interior Float32 boundary for two closed, gap-free proof intervals.</summary>
+    /// <param name="window">The inclusive playback-time domain to narrow without changing any emitted channel.</param>
+    /// <param name="middle">The shared child endpoint when a strict interior stored time exists; otherwise zero.</param>
+    /// <returns>False for invalid, singleton or adjacent-Float32 endpoints; such failed proofs remain terminal.</returns>
+    /// <remarks>Binary64 addition avoids overflow for all finite Float32 endpoints. Each successful split
+    /// strictly reduces its stored endpoint interval, so depth-first traversal has bounded auxiliary storage.</remarks>
+    internal static bool TrySplit((float First, float Last) window, out float middle)
+    {
+        middle = 0;
+        if (!float.IsFinite(window.First) || !float.IsFinite(window.Last) || window.First >= window.Last)
+            return false;
+        var candidate = (float)(((double)window.First + window.Last) / 2);
+        if (!(candidate > window.First && candidate < window.Last)) return false;
+        middle = candidate;
+        return true;
+    }
+
     /// <summary>Merges ordinary original-key boundaries with retained affine-factor boundaries over one shared clip.</summary>
     /// <remarks>At most 1,048,576 union entries are retained; no animation keys or source controls are changed.</remarks>
     [SuppressMessage("Sonar", "S1244", Justification = "Exact matching endpoints are required; an epsilon could omit part of a channel's domain.")]

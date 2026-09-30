@@ -8,7 +8,8 @@ namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Connects selected geometry to hierarchy evidence without changing positions, slots or source ownership.</summary>
 /// <remarks>Rigid boxes are scanned once. Each skin palette is prepared once per phase; all vertex influences
-/// are then evaluated using bounded reusable scratch arrays and the writer's actual weight conversion.</remarks>
+/// are then evaluated using bounded reusable scratch arrays and the writer's actual weight conversion. Exact
+/// ordered influence preparation is shared through a bounded cache scoped to that palette and phase.</remarks>
 internal sealed class ModelGltfHierarchyGeometry
 {
     internal const long MaximumInfluencePhaseVisits = 64L * 1024 * 1024;
@@ -152,7 +153,8 @@ internal sealed class ModelGltfHierarchyGeometry
             IReadOnlyList<Matrix4x4> binds = skin.BindMode == SceneSkinBindMode.JointLocalIdentity && skin.InverseBindMatrices.Count == 0
                 ? Enumerable.Repeat(Matrix4x4.Identity, joints.Length).ToArray() : skin.InverseBindMatrices;
             var palette = SceneSkinPositionCertificate.Prepare(joints, binds, output, token);
-            foreach (var index in group) AccumulateSkin(index, palette, output, skinErrors, directionErrors, token);
+            var influences = new ModelGltfSkinInfluenceCache(palette);
+            foreach (var index in group) AccumulateSkin(index, influences, output, skinErrors, directionErrors, token);
         }
     }
 
@@ -174,7 +176,7 @@ internal sealed class ModelGltfHierarchyGeometry
     }
 
     /// <summary>Certifies every stored point using all original and actual written lanes, never the mesh world a second time.</summary>
-    private void AccumulateSkin(int index, SceneSkinPositionPalette palette, SceneHierarchyOutputTransform output,
+    private void AccumulateSkin(int index, ModelGltfSkinInfluenceCache influences, SceneHierarchyOutputTransform output,
         double[] errors, double[] directionErrors, CancellationToken token)
     {
         var mesh = _source.Nodes[_indices[index]].MeshIndex!.Value;
@@ -204,8 +206,8 @@ internal sealed class ModelGltfHierarchyGeometry
                     if (original[slot] > 0 && written[slot] == 0)
                         throw new NotSupportedException("A positive skin influence underflows in the actual GLB weight conversion.");
                 }
-                var proof = SceneSkinPositionCertificate.Enclose(palette, joints,
-                    original, written, primitive.Vertices[vertex].Position, token);
+                var prepared = influences.GetOrPrepare(joints, original, written, token);
+                var proof = SceneSkinPositionCertificate.Enclose(prepared, primitive.Vertices[vertex].Position, token);
                 errors[index] = Math.Max(errors[index], proof.MaximumEuclideanDisplacement);
                 if (lit)
                     directionErrors[index] = Math.Max(directionErrors[index],

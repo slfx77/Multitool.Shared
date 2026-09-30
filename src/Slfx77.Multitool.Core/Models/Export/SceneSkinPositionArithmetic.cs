@@ -11,6 +11,14 @@ internal static class SceneSkinPositionArithmetic
     internal const double DoubleRoundoff = 1d / 9007199254740992;
     private const double MinimumNormalFloat = 1d / 85070591730234615865843651857942052864d;
 
+    /// <summary>Bounds the exact change between two finite stored weights without widening an unchanged value.</summary>
+    /// <param name="source">Original Float32 weight.</param><param name="destination">Actual written Float32 weight.</param>
+    /// <returns>Zero for identical numeric weights, otherwise an outward absolute difference.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "This compares exact finite stored weights, including equal signed zeros; a tolerance would erase real conversion error.")]
+    internal static double WeightChange(float source, float destination) => source.Equals(destination) ? 0 :
+        (Bound.Exact(destination) - Bound.Exact(source)).Magnitude();
+
     /// <summary>Evaluates the source's ordered binary64 dot; products of two actual Float32 operands are exact in binary64.</summary>
     internal static Scalar SourceDot(ReadOnlySpan<Scalar> point, ReadOnlySpan<Scalar> palette, int axis)
     {

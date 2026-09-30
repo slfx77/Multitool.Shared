@@ -50,8 +50,7 @@ internal static class SceneSkinInfluencePreparation
             var sourceWeight = source[slot];
             var destinationWeight = destination[slot];
             var joint = palette.Joint(indices[slot]);
-            var delta = sourceWeight.Equals(destinationWeight) ? 0 :
-                (Bound.Exact(destinationWeight) - Bound.Exact(sourceWeight)).Magnitude();
+            var delta = Arithmetic.WeightChange(sourceWeight, destinationWeight);
             var weight = new Scalar(Bound.Exact(sourceWeight), default, default, delta);
             for (var row = 0; row < 4; row++)
                 for (var axis = 0; axis < 3; axis++)

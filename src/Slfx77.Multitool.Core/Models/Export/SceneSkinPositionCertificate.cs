@@ -68,17 +68,6 @@ public static class SceneSkinPositionCertificate
         return new SceneSkinPositionPalette(result, output);
     }
 
-    /// <summary>Certifies one exact Float32 position and its complete source/written influence vector.</summary>
-    /// <param name="palette">Prepared joint arithmetic for this phase.</param><param name="jointIndices">Exact shared slot identities.</param>
-    /// <param name="sourceWeights">Finite original weights, including negative values and nonunit sums.</param>
-    /// <param name="destinationWeights">Finite actual written weights in the same unchanged slots.</param>
-    /// <param name="position">The same finite stored point on both sides.</param><param name="cancellationToken">Cancellation per influence.</param>
-    /// <returns>Complete displacement and separately inspectable weight conversion bounds.</returns>
-    public static SceneSkinPositionError Enclose(SceneSkinPositionPalette palette, ReadOnlySpan<int> jointIndices,
-        ReadOnlySpan<float> sourceWeights, ReadOnlySpan<float> destinationWeights, Vector3 position,
-        CancellationToken cancellationToken = default) => EncloseBox(palette, jointIndices, sourceWeights,
-            destinationWeights, position, position, cancellationToken);
-
     /// <summary>Prepares an immutable complete influence vector for reuse across positions in the same palette phase.</summary>
     /// <param name="palette">Exact phase and output context retained by the prepared owner.</param>
     /// <param name="jointIndices">Ordered identities, including duplicates and zero-weight slots.</param>
@@ -91,6 +80,17 @@ public static class SceneSkinPositionCertificate
         ReadOnlySpan<int> jointIndices, ReadOnlySpan<float> sourceWeights, ReadOnlySpan<float> destinationWeights,
         CancellationToken cancellationToken = default) =>
         SceneSkinInfluencePreparation.Prepare(palette, jointIndices, sourceWeights, destinationWeights, cancellationToken);
+
+    /// <summary>Certifies one exact Float32 position and its complete source/written influence vector.</summary>
+    /// <param name="palette">Prepared joint arithmetic for this phase.</param><param name="jointIndices">Exact shared slot identities.</param>
+    /// <param name="sourceWeights">Finite original weights, including negative values and nonunit sums.</param>
+    /// <param name="destinationWeights">Finite actual written weights in the same unchanged slots.</param>
+    /// <param name="position">The same finite stored point on both sides.</param><param name="cancellationToken">Cancellation per influence.</param>
+    /// <returns>Complete displacement and separately inspectable weight conversion bounds.</returns>
+    public static SceneSkinPositionError Enclose(SceneSkinPositionPalette palette, ReadOnlySpan<int> jointIndices,
+        ReadOnlySpan<float> sourceWeights, ReadOnlySpan<float> destinationWeights, Vector3 position,
+        CancellationToken cancellationToken = default) => EncloseBox(palette, jointIndices, sourceWeights,
+            destinationWeights, position, position, cancellationToken);
 
     /// <summary>Certifies one stored position using retained ordered influences and their exact palette phase.</summary>
     /// <param name="influences">Immutable influence and matrix evidence.</param>
@@ -156,8 +156,7 @@ public static class SceneSkinPositionCertificate
             var sourceWeight = sourceWeights[slot];
             var destinationWeight = destinationWeights[slot];
             var joint = palette.Joint(index);
-            var delta = sourceWeight.Equals(destinationWeight) ? 0 :
-                (Bound.Exact(destinationWeight) - Bound.Exact(sourceWeight)).Magnitude();
+            var delta = Arithmetic.WeightChange(sourceWeight, destinationWeight);
             var weight = new Scalar(Bound.Exact(sourceWeight), default, default, delta);
             for (var axis = 0; axis < 3; axis++)
             {

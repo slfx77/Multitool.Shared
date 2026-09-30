@@ -70,11 +70,14 @@ public sealed class ModelGltfHierarchyTrsImageTests
     public void HeldAnimationRetainsRealNormalizationDifferenceAndTightRuntimeImages()
     {
         var token = TestContext.Current.CancellationToken;
-        var rotation = Quaternion.CreateFromAxisAngle(Vector3.Normalize(new Vector3(1, -2, 3)), 1.1f) * 1.005f;
+        // Keep the authored key inside Core's unit-quaternion validation tolerance while retaining
+        // a real difference between source normalization and the destination's wider sanitation band.
+        var rotation = Quaternion.CreateFromAxisAngle(Vector3.Normalize(new Vector3(1, -2, 3)), 1.1f) * 1.000025f;
         var translation = new Vector3(4096.125f, -8192.5f, 12.75f);
         var scale = new Vector3(-1.25f, .75f, 1.5f);
         var node = new SceneNode("held rotation", new SceneTrs(translation, Quaternion.Identity, scale));
-        var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [.125f, .875f],
+        float[] times = [.125f, .875f];
+        var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, times,
             [rotation.X, rotation.Y, rotation.Z, rotation.W, rotation.X, rotation.Y, rotation.Z, rotation.W],
             SceneInterpolation.Step);
         var clip = new SceneAnimation("held rotation", [], transformTracks: [track], durationSeconds: 1);
@@ -102,10 +105,10 @@ public sealed class ModelGltfHierarchyTrsImageTests
                 Assert.InRange(destinationEnvelope.Components[lane].High - destinationEnvelope.Components[lane].Low, 0, .00002);
             }
         }
-        Assert.True(maximumDifference > .001, "The fixture must retain an actual source/destination normalization difference.");
+        Assert.True(maximumDifference > .00001, "The fixture must retain an actual source/destination normalization difference.");
         for (var lane = 12; lane < 16; lane++) Assert.Equal(0d, proof.MaximumLocalComponentErrors[lane]);
         Assert.Equal(rotation.W, track.Values[3]);
-        Assert.Equal(new float[] { .125f, .875f }, track.Times);
+        Assert.Equal(times, track.Times);
     }
 
     /// <summary>Malformed, nonfinite, empty Float32 domains and overflowing construction leave the optional image unavailable.</summary>
@@ -160,7 +163,7 @@ public sealed class ModelGltfHierarchyTrsImageTests
     /// <param name="lane">The selected component index.</param>
     /// <param name="corner">A bit mask choosing upper rather than lower endpoints.</param>
     /// <returns>The selected exact Float32 component.</returns>
-    private static float Corner(IReadOnlyList<B> values, int lane, int corner) =>
+    private static float Corner(B[] values, int lane, int corner) =>
         (float)((corner & (1 << lane)) == 0 ? values[lane].Low : values[lane].High);
 
     /// <summary>Checks all affine components of an actual runtime matrix against the retained same-runtime image.</summary>

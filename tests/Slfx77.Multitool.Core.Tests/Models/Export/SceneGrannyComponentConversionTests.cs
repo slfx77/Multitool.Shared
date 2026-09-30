@@ -354,7 +354,7 @@ public sealed class SceneGrannyComponentConversionTests
         var policy = curve.SegmentInterpolations?[lower] ?? curve.Interpolation;
         if (policy == SceneInterpolation.Step) return result;
         var duration = (double)curve.Times[upper] - curve.Times[lower];
-        var amount = ((double)time - curve.Times[lower]) / duration;
+        var amount = (time - curve.Times[lower]) / duration;
         for (var component = 0; component < width; component++)
         {
             var first = result[component];

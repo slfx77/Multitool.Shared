@@ -34,7 +34,6 @@ public sealed class SceneGrannyCurveTests
     [InlineData(-2, 10)]
     [InlineData(-1, 30)]
     [InlineData(-float.Epsilon, 30)]
-    [InlineData(-0f, 30)]
     [InlineData(0f, 30)]
     [InlineData(float.Epsilon, 50)]
     [InlineData(1, 50)]
@@ -47,6 +46,19 @@ public sealed class SceneGrannyCurveTests
             [5, 10, 20, 30, 40, 50, 60, 70], knotSelection: SceneGrannyKnotSelection.FirstAtOrAfter);
         Assert.Equal(expected, SampleScalar(curve, seconds));
         Assert.Equal(SceneGrannyKnotSelection.FirstAtOrAfter, curve.KnotSelection);
+    }
+
+    /// <summary>Both zero encodings select the first equal source knot while source bits remain unchanged.</summary>
+    [Fact]
+    public void InclusiveSignedZerosRetainSourceBitsAndTheSameOwner()
+    {
+        var negativeZero = BitConverter.Int32BitsToSingle(int.MinValue);
+        var curve = new SceneGrannyCurve(0, 1, [negativeZero, 0, 1], [3, 5, 7],
+            knotSelection: SceneGrannyKnotSelection.FirstAtOrAfter);
+        Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(curve.Times[0]));
+        Assert.Equal(0, BitConverter.SingleToInt32Bits(curve.Times[1]));
+        Assert.Equal(3, SampleScalar(curve, negativeZero));
+        Assert.Equal(3, SampleScalar(curve, 0));
     }
 
     /// <summary>Inclusive exact ownership differs from the unchanged default; outside the knot domain both clamp the index.</summary>

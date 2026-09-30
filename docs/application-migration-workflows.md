@@ -9,6 +9,20 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**AWE authored native cameras — September 30:** runtime `d07cd98` adopts scoped
+Shared pin `91d6b0c6`, source-identical camera paths from canonical `04324be6`.
+The native View menu selects original scene camera placements through the existing
+animation clock and retains the free camera. Locked Full Windows Release passes;
+156 focused Core and 93 native policy cases pass. Actual GUI checks cover animated
+perspective, signed orthographic projection, explicit invalid-camera refusal,
+free-camera restoration and rasterized click inspection. Three native CLI captures
+replay version-three camera state. Screenshots are in the
+[existing visual review](awe-visual-review-20260930.html#authored-cameras), with
+[scope, failures and remaining checks](native-authored-cameras.md).
+The movement hint still needs authored-camera wording; camera-specific keyboard,
+live language and source-replacement interaction remain open. Granny writer
+adoption, broader AWE migration and all six milestones/TB1–TB6 remain unfinished.
+
 **Visual review and portrait clarification (September 30):**
 [AWE visual review](awe-visual-review-20260930.html) keeps actual native renders
 separate from application screenshots and identifies their source checkpoints.

@@ -9,32 +9,46 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: AWE native authored-camera integration and remaining Granny export fidelity.**
-Continue after compaction; do not re-answer old portrait feedback. The owner requests
-occasional fresh visual evidence when GUI or rendered output changes.
+**Active: AWE native camera polish and remaining Granny export fidelity.**
+Continue the implementation after compaction; do not re-answer old portrait feedback
+or restart the program. The owner requests occasional actual visual evidence.
 
-Core af17a926 / captions 3c2bb6a6: exact authored lenses, scene-node resolver,
-uniform cropping, infinite far/signed extents, capture JSON v3 and geometric picking.
-Native controller/input/playback/menu integration is being finalized in canonical
-Shared; preserve these edits. Shared UI follows the existing clock and owner.
-First focused Core build AuthoredCameraCoreBuild01 is awaiting the configured
-4 GiB admission. About 1.1 GiB free measured; a separate BMT build is untouched.
-No current camera test, GUI or release acceptance yet.
+Completed camera increment: canonical Shared 04324be6; AWE runtime d07cd98,
+records 41d81a6, exact scoped Shared pin 91d6b0c6, unchanged reader 0239331.
+Shared implements authored-camera selection in the existing View menu and animation
+clock, retained free camera, exact lenses, uniform cropping, signed projection,
+infinite far, picking, capture v3 and cache identity. Source-identical adoption
+keeps unaccepted Granny writer changes outside the AWE payload.
 
-Next: finish focused tests, scoped exact-pin adoption into AWE, build actual AWE,
-and capture camera selection/rendering/restore/animation behavior. Use the existing
-run-authored-camera.ps1 runner and actual UI Automation. No new checkout or backups.
-AWE remains clean a36b6de / reader0239331 / Shared b3305e0f until deliberate adoption.
+Verification: Core 156 and native-policy 93 focused cases pass without skips.
+Locked Full AWE Windows Release passes (762 warnings, zero errors). Actual GUI
+shows animated camera t0/t2, mirrored orthographic projection, explicit reflected
+basis refusal, exact free-camera restoration and rasterized node 2 selection.
+Natural playback: 95 acknowledged frames, maximum eye error 0.0000004 document units.
+Three native CLI captures replay v3 camera states. GUI closes normally, zero graphics
+leases, no owner cleanup failure, no dropped trace events. All owned checks terminal.
+Receipts: AuthoredCameraCoreBuild03/CoreTests03, NativeBuild01/NativeTests01,
+AuthoredCameraAweGuiBuild01/Gui02/Ui03/UiContinuation01/Capture01 under the existing
+TestOutput/archive-waveform-20260914 root. Fixture 02 corrected illegal shear in
+Fixture 01; prior harness failures are preserved and explained in the component doc.
 
-Previous verified export increment: Core9e5e6ae2 / Media0423c0a6, 285 Core and157
-Media focused tests pass. Direct hierarchy/palette/point differences committed.
-Reporter Trace09 still has nine accepted/47pending and skin frontier
+Fresh actual screenshots: [visual review](docs/awe-visual-review-20260930.html#authored-cameras).
+[Camera component](docs/native-authored-cameras.md) and tracked validation JSON separate
+implementation, consumer acceptance and remaining work. The source-camera document
+in AWE retains its earlier import/export and inspector evidence.
+
+Next concrete work: replace the generic free-camera movement hint while following
+an authored camera, then focused actual keyboard/language/source-replacement and
+invalid animated-basis/capture-command interactions. Do not repeat passing unchanged
+camera mathematics or full suites. Review the already recorded S1244 exact identity
+exception in SameCamera without changing it to approximate equality.
+
+Granny export remains open: prior Core9e5e6ae2/Media0423c0a6 retains 285 Core/157 Media
+passing checks. Reporter Trace09: nine accepted/47 pending, skin frontier
 0.000501849866934888; full clips, Cindy, saved readback, six-case writer gate and
-writer adoption remain open. Do not repeat unchanged capped traces.
-
-Current visuals: [review](docs/awe-visual-review-20260930.html), portrait presets
-are implemented, eye gaze still authored pending verified eye-control mapping.
-All six milestones and TB1-TB6 remain active; other source/pins/corpora preserved.
+writer adoption unfinished. Do not rerun unchanged capped traces. Portrait eye gaze
+remains authored pending verified rig bindings. All six milestones/TB1–TB6 active.
+No new checkout, bulk backup or public publication; peer files and other pins preserved.
 
 **Completed increment: BMT-derived frame-slot rendering and AWE adoption.**
 Implementation and scoped consumer checks are complete; the component claim is

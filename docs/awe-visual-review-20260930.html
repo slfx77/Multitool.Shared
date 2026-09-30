@@ -52,10 +52,11 @@
   <header>
     <h1>AWE native rendering: visual review</h1>
     <p class="muted">Fresh native render and GUI captures: September 30, 2026 · Historical comparisons: September 25–29</p>
-    <p class="intro">The new character render and actual AWE screenshots are shown first. Characters now use the shallower right-facing portrait framing; prop gallery thumbnails use a separate lower-left isometric preset. Click any image to open the original.</p>
+    <p class="intro">Actual AWE screenshots of native authored cameras are shown first: an animated perspective camera, mirrored orthographic projection, and click inspection. The character and prop framing comparisons follow unchanged. Click any image to open the original.</p>
     <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. The latest Shared export changes are outside this narrow AWE backport; this page does not claim completed migration or a clean release.</p>
   </header>
   <nav aria-label="Review sections">
+    <a href="#authored-cameras">Native authored cameras</a>
     <a href="#updated-character">Updated character framing</a>
     <a href="#updated-prop">Updated prop framing</a>
     <a href="#fresh-gui">Fresh GUI screenshots</a>
@@ -64,6 +65,50 @@
     <a href="#jimmy">Historical Jimmy portrait</a>
     <a href="#door">Jimmy Neutron model</a>
   </nav>
+
+  <section id="authored-cameras" aria-labelledby="authored-cameras-title">
+    <h2 id="authored-cameras-title">Native authored cameras in AWE</h2>
+    <p>The native viewer now follows camera placements from the loaded scene using the same animation sample as its geometry. The View menu distinguishes repeated camera names by node index. Returning to Free camera restores the retained viewing pose and lens.</p>
+    <p class="notice"><strong>Synthetic landmark fixture.</strong> These are actual application screenshots of <code>AuthoredCameraViewerFixture02</code>, with colored geometric landmarks and an animated camera parent. They demonstrate this camera workflow, not game rendering fidelity, complete migration, or release acceptance.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUi03/02-perspective-t0.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUi03/02-perspective-t0.png" width="1486" height="933" alt="Actual AWE native viewer showing the synthetic colored landmarks from authored perspective camera node 8, paused at zero seconds."></a></div>
+        <figcaption><h3>Perspective camera at 0 seconds</h3>Placement node 8 uses its authored aspect and infinite far plane. The sampled eye position is <code>(6, 6, 10)</code>.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUi03/03-perspective-t2.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUi03/03-perspective-t2.png" width="1486" height="933" alt="The same AWE fixture and authored perspective camera after seeking to two seconds, showing the changed landmark framing."></a></div>
+        <figcaption><h3>The same camera at 2 seconds</h3>The camera parent moves the eye to <code>(8, 6, 10)</code>, retaining its orientation. The animation transport remains paused at the requested time.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUi03/04-mirrored-orthographic.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUi03/04-mirrored-orthographic.png" width="1486" height="933" loading="lazy" alt="Actual AWE native orthographic view of the landmark fixture with the horizontal projection mirrored by its authored negative half-extent."></a></div>
+        <figcaption><h3>Signed orthographic projection</h3>Placement node 9 remains at <code>(7, 6, 10)</code>. Its negative horizontal half-extent mirrors the view, with the red landmark to the right of the blue landmark. The authored near plane is zero.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/08-authored-inspection.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/08-authored-inspection.png" width="1486" height="933" loading="lazy" alt="Actual AWE authored-camera viewport with a selected landmark outlined and the shared inspection details visible."></a></div>
+        <figcaption><h3>Inspection from the displayed camera</h3>A stationary click highlights the selected landmark and shows its inspection details. Picking uses the actual presented authored camera while free-camera movement controls are disabled.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">September 30 · AWE <code>d07cd9829c144a7d6df3fbdfde0737aebfc495fd</code><br>Shared pin <code>91d6b0c6c46e59a1b45f90601f5633afb1ffb5f7</code><br><a href="native-authored-cameras.md">Implementation and acceptance record</a> · <a href="../TestOutput/archive-waveform-20260914/AuthoredCameraViewerFixture02/fixture.json">Exact synthetic fixture</a> · <a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweGui02/process.json">Exact application process and payload receipt</a></p>
+    <details>
+      <summary>Camera menu, rejection, free-camera restoration, and receipt limits</summary>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/07-authored-menu.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/07-authored-menu.png" width="1908" height="961" loading="lazy" alt="Tool montage of the actual AWE window and camera-menu popup windows, listing separate authored camera placements and Free camera."></a></div>
+        <figcaption><strong>Tool montage of actual windows.</strong> The capture tool combined the application and its popup windows into this image; it is not a single-window screenshot. The two Survey placements remain distinct by node index.</figcaption>
+      </figure>
+      <div class="grid">
+        <figure>
+          <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/05-invalid-camera-refused.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/05-invalid-camera-refused.png" width="1486" height="933" loading="lazy" alt="AWE reports an invalid reflected camera basis while retaining the prior orthographic camera pose and lens."></a></div>
+          <figcaption><h3>Invalid placement refused</h3>The reflected basis at node 10 is rejected explicitly. The previous camera pose and lens remain selected.</figcaption>
+        </figure>
+        <figure>
+          <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/06-free-restored.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/06-free-restored.png" width="1486" height="933" loading="lazy" alt="AWE returns to the retained free-camera view with navigation controls enabled and animation still paused at two seconds."></a></div>
+          <figcaption><h3>Free camera restored</h3>The retained free pose and lens return, navigation becomes available again, and the clip stays at 2 seconds.</figcaption>
+        </figure>
+      </div>
+      <p class="meta">The <a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUi03/authored-camera-ui.json">first receipt</a> passed its first four observations, then failed an incorrect assertion that the complete projection would remain identical when the error row resized the viewport. The <a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/authored-camera-ui.json">continuation receipt</a> checks the retained pose and lens and passes rejection and free-camera restoration. The resize correctly recalculates the projection. The original failed receipt remains available.</p>
+      <p class="meta">The application exited with code 0. Its <a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweGui02/parity.jsonl">closed native trace</a> records zero remaining graphics leases, no owner-cleanup failures, and no dropped events. The trace's generic visual-parity field remains unassessed; the screenshots provide the separate visual review for this fixture.</p>
+    </details>
+  </section>
 
   <section id="updated-character" aria-labelledby="updated-character-title">
     <h2 id="updated-character-title">NewsReporter: updated character framing</h2>

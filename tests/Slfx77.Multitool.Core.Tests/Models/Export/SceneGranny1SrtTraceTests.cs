@@ -24,7 +24,7 @@ public sealed class SceneGranny1SrtTraceTests
     public void SingleStoreImageRetainsReferenceErrorAndDerivatives(double reference, double inputError)
     {
         var input = new Node(Bound.Exact(reference), Bound.Exact(2), Bound.Exact(-3), inputError);
-        var original = Arithmetic.Store(input);
+        var original = input.StoreFloat32();
         var proof = Stored(input);
         Assert.Equal(original.Value, proof.Value);
         Assert.Equal(original.First, proof.First);

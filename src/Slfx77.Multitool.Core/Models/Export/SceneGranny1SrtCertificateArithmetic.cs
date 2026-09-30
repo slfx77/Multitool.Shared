@@ -44,13 +44,29 @@ internal static class SceneGranny1SrtCertificateArithmetic
             (value.Second / positive) * sign, (Bound.Exact(value.Error) / positive).High));
     }
 
-    /// <summary>Charges exactly one declared Float32 storage boundary after its separately charged arithmetic.</summary>
+    /// <summary>Bounds one Float32 store, retaining a unique rounded image when the complete runtime input proves it.</summary>
     /// <param name="value">The un-stored reference and preceding runtime error.</param>
-    /// <returns>The finite stored result envelope.</returns>
+    /// <returns>The unchanged reference and derivatives with a finite stored-result error allowance.</returns>
+    [SuppressMessage("Sonar", "S1244", Justification =
+        "Only equal rounded interval endpoints prove one Float32 numeric image; an epsilon could erase a real storage transition.")]
     internal static Node Store(Node value)
     {
         var result = value.StoreFloat32();
         result.RequireFinite();
+        var low = (float)value.LowInclusive;
+        var high = (float)value.HighInclusive;
+        if (low == high)
+        {
+            // The generic store above has already proved finite input and finite endpoint images. Monotone
+            // round-to-nearest then sends the entire runtime interval, including every preceding arithmetic
+            // error, to this same Float32 value. Its distance from the original reference encloses the complete
+            // stored error; do not retain fictitious independent relative noise after that contraction.
+            // Reference derivatives remain those of the unrounded expression. Signed zero is numerically
+            // identical in this component-error proof, which does not certify sign-bit preservation.
+            var error = (Bound.Exact(low) - value.Value).Magnitude();
+            if (double.IsFinite(error))
+                return new Node(result.Value, result.First, result.Second, Math.Min(result.Error, error));
+        }
         return result;
     }
 

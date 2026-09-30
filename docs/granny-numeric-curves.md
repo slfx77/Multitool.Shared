@@ -910,3 +910,109 @@ Reporter channel/basis counts were not measured because the bounded read-only
 dump timed out at memory admission. Do not reinterpret the generic refusal as
 proving that only the basis path is missing, or substitute native-only sidecars
 for standard GLB animation.
+
+### Numeric stores, quadratic coefficients and Reporter census — September 30
+
+Shared `3e4d6350` contracts a numeric Float32 store only when both endpoints of
+the complete incoming runtime interval round to the same finite value. The
+original reference and derivatives remain unchanged. `ffe184e5` then bounds the
+quadratic sampler's shared coefficient errors against control differences,
+charging its original arithmetic order and final store separately. Neither
+change alters controls, source execution, the `1e-6` allowance or the independent
+destination/geometry limits.
+
+`WriterNumericStoreBuild01` and `WriterQuadraticBuild01` compile Core and
+Core.Tests with Full analysis, isolated serial compilation and the normal
+4 GiB admission gate. Both have 195/312 existing warnings, zero errors and no
+new changed-file diagnostics. `WriterNumericStoreCore01` passes 43 cases;
+`WriterQuadraticCore01` passes all 47 affected cases without skips. These are
+component checks, not consumer or platform acceptance.
+
+Two bounded diagnostics reuse the original AWE reader/test payload and load
+canonical Core explicitly before it. They record each actual loaded assembly
+and source-pair hash; this deliberately mixed payload is not an AWE adoption.
+The store-only run passes Jimmy's first track, refuses its second and cancels
+its third at the 100-second overall deadline; Cindy was not reached. The
+quadratic run examines only the first three of Jimmy's 34 and Cindy's 31 tracks,
+with ten seconds per track and no tolerance changes:
+
+| Source | Passed | Refused | Canceled |
+| --- | ---: | ---: | ---: |
+| Jimmy, first three tracks | 1 | 1 | 1 |
+| Cindy, first three tracks | 1 | 2 | 0 |
+
+Each first track emits five keys with normalized bound `2.78155e-7`. Jimmy's
+second still reaches Float32 time resolution; its third exhausts the diagnostic
+time allowance. Cindy's next failures are endpoint totals `1.043681002e-6` and
+`1.003690651e-6`. The source-proof work is improved but incomplete. Full writer
+tests were not rerun against an unchanged failing consumer. Receipts are
+`WriterNumericStoreCorpusDiagnostic01` and `WriterQuadraticCorpusDiagnostic01`;
+the original executed scripts and earlier failures remain preserved.
+
+`ReporterAnimationCensus01` successfully reads the exact production pair through
+the compiled AWE reader. Its four-second clip has 81 ordinary unclocked LINEAR
+TRS tracks (42 translation, 39 rotation), each with 241 keys, and one unclocked
+ordinary singleton NEXT_KEY matrix track. The latter targets node 50
+`Box07_scaleShear`, parent 8 `Box07`, skin 0 slot 8. Its reflected/sheared rest
+and clip matrices differ by up to `5.96046447753906e-8`; both must survive.
+TransformBases is empty. The earlier generic matrix/basis refusal therefore
+did not identify an actual Reporter basis channel.
+
+`WriterCorpusReporterBlender03` again writes successfully, but its separate
+saved-file readback cannot start at 3,649,753,088 free bytes under the unchanged
+4 GiB admission rule. It remains one failed case, with no saved-pose result.
+No further identical retry was made. AWE remains clean at `a36b6de`, with the
+previously compiled `0239331` runtime and exact Shared pin `b3305e0f`; only its
+documentation differs. Ordinary GLB singleton/parent-animation integration is
+the separate active implementation, not yet counted as production acceptance.
+
+### Ordinary matrix and TRS GLB integration — September 30
+
+Shared `922befc0` connects ordinary unclocked singleton matrix tracks to the
+existing affine factor, destination and hierarchy pipeline. It preserves the
+original rest matrix separately from the clip matrix, original skin indices,
+reflections and shear. A source-only `multitoolMatrixSources` carrier retains
+the original matrix bits, time, interpolation and helper identities; it does
+not substitute a native sidecar for standard GLB animation. Moving ordinary
+matrices and transform bases remain explicit unsupported cases.
+
+Ordinary unclocked LINEAR/STEP TRS channels can accompany these matrix tracks.
+Their original keys remain unchanged. The local certificate compares the actual
+Core and pinned SharpGLTF samplers against one common quaternion expression,
+including their different time arithmetic and normalization. Complete hierarchy
+checks reuse original key boundaries when a whole-clip enclosure is too broad;
+they do not add keys or change the fixed loss allowances.
+
+The first build found a test variable typed as the abstract plan; `ca2093ec`
+fixes that compile error and documents exact-domain comparisons. The next build
+passes with zero errors, 205 Media warnings and 254 Media.Tests warnings. Its
+75-case run passes 73 cases, including all seven new direct sampler cases.
+The two failures are retained: ordinary-parent integration exposed cancellation
+in midpoint/radius interval reconstruction near zero, and an existing refusal
+assertion requires the lowercase word `component`.
+
+`393d9a02` preserves supplied, already-enclosed interval endpoints directly,
+fixes that message without changing the refusal, and removes the four new
+Media analyzer findings. The interval factory documents that callers must
+supply rigorous bounds; it introduces no epsilon or relaxed domain guard.
+The unchanged saved-file singleton test remains the regression check.
+
+`WriterReporterGlbDiagnostic01` and `02` stopped before writer planning because
+the reflection host first wrapped a path as a PowerShell object, then failed
+to resolve ImageSharp. These are harness failures, not production writer results.
+Their executed scripts and exact mixed payload hashes remain available. The
+corrected diagnostic explicitly binds dependencies before reading the same
+production pair; it still does not count as consumer adoption.
+
+`WriterOrdinaryMatrixBuild03` compiles Core, Media and Media.Tests at `393d9a02`
+with Full analysis and the existing isolated/serial build policy. It passes
+with 195/201/254 existing warnings and zero errors. The four new runtime
+diagnostics from build 02 are gone. No GUI, publish or new consumer build is
+implied by this component result.
+
+`WriterOrdinaryMatrixTests02` cannot start: it exhausts the normal 120-second
+admission wait while system free memory is approximately 1.16 GiB. No tests
+execute, so the corrected 75-case run and real Reporter export remain pending.
+The earlier 73/75 result is not reclassified as a pass. The prepared diagnostic
+is not launched again under the same memory condition. AWE source and its exact
+`b3305e0f` pin remain unchanged; all owned build/test processes are terminal.

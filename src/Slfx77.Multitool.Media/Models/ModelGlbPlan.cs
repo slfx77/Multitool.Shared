@@ -73,6 +73,9 @@ internal sealed class ModelGlbPlan : ModelWritePlan
     internal IReadOnlyDictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence> SignedLanes { get; init; } =
         new Dictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence>();
 
+    /// <summary>Complete selected hierarchy and rigid-position evidence; null when unnecessary or unsupported.</summary>
+    internal ModelGltfHierarchyProof? HierarchyProof { get; init; }
+
     /// <summary>The source-bound typed SRT factors and merged original-rest helper topology.</summary>
     internal ModelGltfGrannySrtPlan GrannySrt { get; init; } = new([], [], [], []);
 }

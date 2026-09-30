@@ -120,6 +120,8 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         ModelGltfCarriers.Apply(graph.Model, plan.Document, prepared.Fidelity.Rows, plan.Layers, plan.AffineNodes,
             cancellationToken);
         ModelGltfGrannySrtMetadata.Apply(graph.Model, plan.Document, plan.GrannySrt, plan.Layers, cancellationToken);
+        if (plan.HierarchyProof is not null)
+            ModelGltfHierarchyMetadata.Apply(graph.Model, plan.Document, plan.GrannySrt, cancellationToken);
         request.Progress?.Report(new ModelWriteProgress("stage", "models", 0, 1));
         var published =
             GltfExporter.SaveToPathWithLength(graph, request.OutputPath, plan.Options.Overwrite, cancellationToken);

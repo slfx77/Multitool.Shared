@@ -4,10 +4,13 @@ Upstream: [SharpGLTF v1.0.6](https://github.com/vpenades/SharpGLTF/tree/5153478a
 MIT, commit `5153478a209ca2e276d8092f7166ff9d7ae4974f`.
 The imported closure is 118 Core files, two linked shared C# files, and five
 original license/build/signing metadata files. `UPSTREAM.json` retains their
-original hashes. Seven source files differ. `PATCH.json` records their original and
-patched hashes, bundle identity `multitool.validation.1.animation-pointer.2.camera.1`, and
-the current combined artifact
+original hashes. The historical combined patch changes seven source files.
+`PATCH.json` retains their original and patched hashes and the combined artifact
 `patches/0004-preserve-camera-lens-validation.patch`.
+The current bundle identity is
+`multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1`.
+Its additional `0005` patch applies to the owner-extracted `NodeCurveSamplers.cs`,
+with an explicit maintained-source base and separate hashes; see below.
 The earlier `patches/0001-validate-all-skin-sets.patch` and
 `patches/0002-validate-skin-sets-and-numeric-animation-pointer.patch` are retained
 unchanged.
@@ -106,8 +109,8 @@ original project from entering this assembly. Other upstream target frameworks
 are retained as source metadata but have not been built by this candidate.
 The wrapper retains assembly version `1.0.0.0` and file version `1.0.0.1` for the
 existing compatibility boundary. Its informational version now includes
-`multitool.validation.1.animation-pointer.2`, identifying the complete maintained
-bundle. The existing notice-copy rule includes all three patch artifacts, the current
+`multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1`, identifying the maintained
+bundle. The existing notice-copy rule includes every patch artifact, the current
 manifest and this description in build/publish output.
 
 In this isolated checkout, Media references the source project directly. Its
@@ -173,3 +176,26 @@ without float loss and retain rejection of required-invalid source values.
 
 References: [perspective schema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/camera.perspective.schema.json),
 [orthographic schema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/camera.orthographic.schema.json).
+
+## Unchanged matrix defaults during animation
+
+`Schema2/NodeCurveSamplers.cs` returns `TargetNode.LocalTransform` directly when
+the selected animation has no translation, rotation or scale sampler for that
+node. Previously, `GetLocalTransform` always decomposed the node's stored matrix
+and reconstructed TRS, even for unrelated, morph-only or property-only clips.
+That could change unchanged local matrices and coordinate parents. Nodes with
+any actual TRS sampler retain the existing component-sampling path.
+
+Owner commit `afb7128b4ba858717f26236b25b2dc619f32acae` extracted this type from
+upstream `Schema2/gltf.Node.cs`. Consequently,
+`patches/0005-preserve-unchanged-animation-rest-matrix.patch` is an incremental
+patch against that maintained extracted file, not an upstream-applicable combined
+patch. `PATCH.json.additionalPatches` records its exact base commit, source origin,
+base Git-blob SHA-256, patched-file SHA-256 and patch SHA-256. Earlier patch artifacts
+and `UPSTREAM.json` remain historical provenance and are unchanged.
+
+`ModelGltfHierarchyLocalsTests` exercises encoded/reloaded matrices through
+`GetLocalTransform` and `GetWorldMatrix` in unrelated clips, verifies that actual
+TRS channels still animate, and checks reflected/rounded coordinate parents.
+The tests and local certificates do not establish geometry or complete consumer
+publication acceptance; execution results belong to the integrating receipt.

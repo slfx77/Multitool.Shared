@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: 0BSD
+
+namespace Slfx77.Multitool.Core.Models.Export;
+
+/// <summary>Bounds rigid point displacement under the explicitly declared source and destination point-arithmetic profile.</summary>
+/// <remarks>
+/// Components and displacement use the hierarchy's comparison-space units. This covers the same exact Float32 input
+/// position on both sides (every position when a box is supplied), without skinning, morphs, vertex decoding, normals, constraints or pixel fidelity. Source
+/// point rounding occurs in document space before ideal output conversion. Point arithmetic is conservatively declared
+/// binary32 round-to-nearest dot evaluation with arbitrary association, fused subsets and optional FTZ/DAZ; this result
+/// does not independently qualify an engine's vertex kernel. The source hierarchy's previously qualified policy remains
+/// part of the supplied hierarchy evidence.
+/// </remarks>
+public sealed class SceneHierarchyPositionError
+{
+    /// <summary>Publishes completed private axis evidence and an outward Euclidean displacement bound.</summary>
+    /// <param name="reference">Three exact-real comparison-space position enclosures.</param>
+    /// <param name="source">Source point and hierarchy arithmetic errors after ideal output conversion.</param>
+    /// <param name="destination">Destination conversion, hierarchy and point arithmetic errors.</param>
+    /// <exception cref="NotSupportedException">A combined axis or Euclidean bound is not finite.</exception>
+    internal SceneHierarchyPositionError(SceneClockInterval[] reference, double[] source, double[] destination)
+    {
+        var combined = new double[3];
+        for (var axis = 0; axis < 3; axis++)
+        {
+            combined[axis] = SceneHierarchyArithmetic.Sum(source[axis], destination[axis]);
+            if (!double.IsFinite(combined[axis]) || combined[axis] < 0)
+                throw new NotSupportedException("Rigid position displacement has no finite axis bound.");
+            MaximumAbsoluteAxisError = Math.Max(MaximumAbsoluteAxisError, combined[axis]);
+        }
+        ReferencePosition = Array.AsReadOnly(reference);
+        SourceArithmeticErrors = Array.AsReadOnly(source);
+        DestinationErrors = Array.AsReadOnly(destination);
+        MaximumAbsoluteAxisErrors = Array.AsReadOnly(combined);
+        MaximumEuclideanDisplacement = EuclideanBound(combined, MaximumAbsoluteAxisError);
+    }
+
+    /// <summary>Three exact-real position enclosures in comparison-space X, Y, Z order.</summary>
+    public IReadOnlyList<SceneClockInterval> ReferencePosition { get; }
+    /// <summary>Source hierarchy and point arithmetic versus the common reference, after ideal output conversion.</summary>
+    public IReadOnlyList<double> SourceArithmeticErrors { get; }
+    /// <summary>Destination conversion, hierarchy and point arithmetic versus the same reference.</summary>
+    public IReadOnlyList<double> DestinationErrors { get; }
+    /// <summary>Three outward source-plus-destination bounds on actual coordinate differences.</summary>
+    public IReadOnlyList<double> MaximumAbsoluteAxisErrors { get; }
+    /// <summary>The maximum of the three absolute coordinate-error bounds.</summary>
+    public double MaximumAbsoluteAxisError { get; }
+    /// <summary>The outward Euclidean displacement bound in the hierarchy's comparison-space units.</summary>
+    public double MaximumEuclideanDisplacement { get; }
+
+    /// <summary>Bounds the vector norm without overflowing intermediate squares of finite large axis bounds.</summary>
+    /// <param name="errors">Three nonnegative finite axis bounds.</param>
+    /// <param name="scale">Their maximum, used only for exact-real rescaling.</param>
+    /// <returns>An outward finite norm bound, including exact zero when all errors are zero.</returns>
+    private static double EuclideanBound(IReadOnlyList<double> errors, double scale)
+    {
+        if (scale <= 0) return 0;
+        var sum = SceneClockInterval.Exact(0);
+        foreach (var error in errors)
+            sum += (SceneClockInterval.Exact(error) / SceneClockInterval.Exact(scale)).Square();
+        var result = (sum.Sqrt() * SceneClockInterval.Exact(scale)).High;
+        if (!double.IsFinite(result)) throw new NotSupportedException("Rigid position displacement has no finite Euclidean bound.");
+        return result;
+    }
+}

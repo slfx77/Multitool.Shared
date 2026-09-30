@@ -1,5 +1,5 @@
 {
-  "id": "multitool.validation.1.animation-pointer.2.camera.1",
+  "id": "multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1",
   "upstreamCommit": "5153478a209ca2e276d8092f7166ff9d7ae4974f",
   "patch": "patches/0004-preserve-camera-lens-validation.patch",
   "patchSha256": "4d4b3e80267802cd5114eede1332e4d70b71ce302f4b695b2c1e91f0e4c56950",
@@ -38,6 +38,24 @@
       "path": "src/SharpGLTF.Core/Schema2/gltf.Camera.cs",
       "upstreamSha256": "e6aafb99008708a874dea73af651cdc00e662e9cb4e0b6f56eca6717b15d6a7b",
       "patchedSha256": "4342620d4b2c87df4b650eea97d15cea3cf0643f020993dcc2a8658389f55fe2"
+    }
+  ],
+  "additionalPatches": [
+    {
+      "id": "multitool.rest-matrix.1",
+      "baseRepository": "Multitool.Shared",
+      "baseCommit": "afb7128b4ba858717f26236b25b2dc619f32acae",
+      "baseDescription": "Owner-extracted NodeCurveSamplers.cs; this incremental patch applies after the maintained type extraction, not directly to the upstream combined gltf.Node.cs.",
+      "patch": "patches/0005-preserve-unchanged-animation-rest-matrix.patch",
+      "patchSha256": "53c9651d6acb03e4b5f4963039659ceb3940298fba63799fbde29f2c9f24dcba",
+      "files": [
+        {
+          "path": "src/SharpGLTF.Core/Schema2/NodeCurveSamplers.cs",
+          "upstreamOriginPath": "src/SharpGLTF.Core/Schema2/gltf.Node.cs",
+          "baseGitBlobSha256": "cbc8282066e6d7e9fdf3e8b6cc1e7e019b3c4c8ceb7fb361d7d605c42e5841bb",
+          "patchedSha256": "fb5bc08e32bcbd23593630024775349353a6f59be790b21dd735b0860eeac948"
+        }
+      ]
     }
   ]
 }

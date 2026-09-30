@@ -36,7 +36,7 @@ internal static class ModelGltfLowering
             var skinMap = new int[source.Skins.Count];
             Array.Fill(skinMap, -1);
             var skins = Skins(plan, skinMap, token);
-            var nodes = Nodes(layered, plan.Draw, skinMap, token);
+            var nodes = Nodes(layered, plan.Draw, skinMap, plan.HierarchyProof is not null, token);
             var resources = ModelGltfResources.Compact(materials, images.OutputImages, source.Samplers, token);
             ResolveImageRetention(plan, images, resources.Images, fidelity, token);
             var derived = new ModelDocument(source.SourceFormat, source.Name, Scenes(layered, token), nodes, meshes,
@@ -235,12 +235,13 @@ internal static class ModelGltfLowering
     /// <param name="layered">The source hierarchy after admitted visibility selection.</param>
     /// <param name="draw">The compact output mesh bindings.</param>
     /// <param name="skins">The compact output skin bindings.</param>
+    /// <param name="standardHierarchy">Whether completed hierarchy evidence permits the ordinary destination policy.</param>
     /// <param name="token">Cancels copying between nodes.</param>
     /// <returns>
     ///     Nodes without already-accounted source roles or presentation extensions; camera placement metadata remains
     ///     intact.
     /// </returns>
-    private static IEnumerable<SceneNode> Nodes(ModelDocument layered, ModelGltfDrawPlan draw, int[] skins,
+    private static IEnumerable<SceneNode> Nodes(ModelDocument layered, ModelGltfDrawPlan draw, int[] skins, bool standardHierarchy,
         CancellationToken token)
     {
         for (var index = 0; index < layered.Nodes.Count; index++)
@@ -253,9 +254,9 @@ internal static class ModelGltfLowering
             var extras = node.CameraIndex is not null ? node.ExtrasJson : null;
             yield return node.LocalTrs is { } trs
                 ? new SceneNode(node.Name, trs, node.Children, mesh, extras, skin,
-                    morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = node.WorldComposition }
+                    morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = standardHierarchy ? SceneWorldComposition.Standard : node.WorldComposition }
                 : new SceneNode(node.Name, node.LocalTransform, node.Children, mesh, extras, skin,
-                    morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = node.WorldComposition };
+                    morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = standardHierarchy ? SceneWorldComposition.Standard : node.WorldComposition };
         }
     }
 

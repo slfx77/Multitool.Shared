@@ -33,12 +33,19 @@ internal static class ModelGltfAdmission
             ModelGltfGrannySrtAnimation.Targets(source, cancellationToken));
         var grannySrt = ModelGltfGrannySrtAnimation.Plan(source, staticAffine, limitations, cancellationToken);
         var affineNodes = grannySrt.Recipes;
+        ModelGltfHierarchyProof? hierarchy = null;
+        string? hierarchyFailure = null;
+        if (grannySrt.Targets.Count != 0 || source.Nodes.Any(static node => node.WorldComposition != SceneWorldComposition.Standard))
+        {
+            try { hierarchy = ModelGltfHierarchyProof.Analyze(source, coordinates, layers, draw, grannySrt, options, cancellationToken); }
+            catch (NotSupportedException error) { hierarchyFailure = error.Message; limitations.Add(error.Message); }
+        }
         var signedLanes = ModelGltfSignedLanes.Measure(source, draw, cancellationToken);
         var rows = new ModelFidelityReport(Rows(source, coordinates, layers, draw, materials, images,
-            affineNodes, signedLanes, grannySrt, options, limitations, cancellationToken), cancellationToken);
+            affineNodes, signedLanes, grannySrt, hierarchy, hierarchyFailure, options, limitations, cancellationToken), cancellationToken);
         return new ModelGlbPlan(source, environment, options, coordinates, layers, draw, materials, images, affineNodes,
             rows,
-            limitations, cancellationToken) { SignedLanes = signedLanes, GrannySrt = grannySrt };
+            limitations, cancellationToken) { SignedLanes = signedLanes, GrannySrt = grannySrt, HierarchyProof = hierarchy };
     }
 
     /// <summary>Streams feature rows so the report stops oversized sources before an unbounded intermediate row list exists.</summary>
@@ -51,6 +58,8 @@ internal static class ModelGltfAdmission
     /// <param name="affineNodes">Measured static matrix factorization recipes.</param>
     /// <param name="signedLanes">The measured displacement of each drawn primitive's signed-lane lowering.</param>
     /// <param name="grannySrt">Exact typed-source factors and local certificates, before hierarchy admission.</param>
+    /// <param name="hierarchy">Completed selected hierarchy and rigid-position evidence, when required and supported.</param>
+    /// <param name="hierarchyFailure">The actual missing certificate or exceeded bound, without replacing the source.</param>
     /// <param name="options">Output scaling used by the pending static position budget.</param>
     /// <param name="limitations">Receives unsupported source behaviors.</param>
     /// <param name="token">Cancels feature traversal.</param>
@@ -59,13 +68,15 @@ internal static class ModelGltfAdmission
         ModelGltfLayerPlan layers, ModelGltfDrawPlan draw, Dictionary<int, ModelGltfMaterialPlan> materials,
         Dictionary<int, ModelGltfImagePlan> images, IReadOnlyDictionary<int, ModelGltfAffineNode> affineNodes,
         IReadOnlyDictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence> signedLanes,
-        ModelGltfGrannySrtPlan grannySrt,
+        ModelGltfGrannySrtPlan grannySrt, ModelGltfHierarchyProof? hierarchy, string? hierarchyFailure,
         ModelConvertOptions options, List<string> limitations, CancellationToken token)
     {
         foreach (var row in coordinates.Fidelity) yield return row;
         foreach (var row in layers.Fidelity) yield return row;
         foreach (var row in draw.Fidelity) yield return row;
         foreach (var row in grannySrt.Fidelity) yield return row;
+        if (hierarchy is not null)
+            foreach (var row in hierarchy.Rows(options, token)) yield return row;
         foreach (var row in ModelGltfCarriers.Plan(source, token)) yield return row;
         foreach (var row in ModelGltfCameras.Plan(source, coordinates.RoundedFactor, limitations, token))
             yield return row;
@@ -130,11 +141,19 @@ internal static class ModelGltfAdmission
             var node = source.Nodes[index];
             if (node.WorldComposition != SceneWorldComposition.Standard || grannySrt.Targets.Contains(index))
             {
-                const string reason = "The node requires qualified native parent-composition arithmetic. Standard glTF does not retain its reduction/store order, and no hierarchy-rounding bound has been established.";
-                limitations.Add(reason);
-                yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index),
-                    "transform/world-composition", ModelFidelityOutcome.Degraded,
-                    "node.world-composition-unsupported", reason);
+                if (hierarchy is null)
+                {
+                    var reason = hierarchyFailure ?? "No complete native GLB hierarchy and geometry bound is established.";
+                    limitations.Add(reason);
+                    yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index),
+                        "transform/world-composition", ModelFidelityOutcome.Degraded,
+                        "node.world-composition-unsupported", reason);
+                }
+                else if (!hierarchy.Contains(index))
+                    yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index),
+                        "transform/world-composition", ModelFidelityOutcome.Metadata,
+                        "node.world-composition-unselected",
+                        "The node is outside all selected scenes. Its original policy is retained as nonexecuting source metadata; no output-space hierarchy or position bound is claimed for this detached node.");
             }
             if (!node.Visible)
                 yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "visibility/rest",

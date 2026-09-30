@@ -182,6 +182,9 @@ public readonly struct NodeCurveSamplers : IEquatable<NodeCurveSamplers>
 
     public AffineTransform GetLocalTransform(float time)
     {
+        // An unrelated, morph-only or property-only clip must not decompose and reconstruct the authored rest matrix.
+        if (!HasTransformCurves) return TargetNode.LocalTransform;
+
         var xform = TargetNode.LocalTransform.GetDecomposed();
 
         var s = Scale?.CreateCurveSampler()?.GetPoint(time) ?? xform.Scale;

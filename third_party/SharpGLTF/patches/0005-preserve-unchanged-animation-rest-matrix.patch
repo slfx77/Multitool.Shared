@@ -1,0 +1,12 @@
+--- a/src/SharpGLTF.Core/Schema2/NodeCurveSamplers.cs
++++ b/src/SharpGLTF.Core/Schema2/NodeCurveSamplers.cs
+@@ -182,6 +182,9 @@
+ 
+     public AffineTransform GetLocalTransform(float time)
+     {
++        // An unrelated, morph-only or property-only clip must not decompose and reconstruct the authored rest matrix.
++        if (!HasTransformCurves) return TargetNode.LocalTransform;
++
+         var xform = TargetNode.LocalTransform.GetDecomposed();
+ 
+         var s = Scale?.CreateCurveSampler()?.GetPoint(time) ?? xform.Scale;

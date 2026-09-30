@@ -119,9 +119,14 @@ public static class SceneHierarchyArithmeticCertificate
         {
             var ideal = SceneHierarchyArithmetic.Nodes(output.IdealSourceTransform);
             reference = SceneHierarchyArithmetic.ExactProduct(documentReference, ideal);
-            var sourceOutput = SceneHierarchyArithmetic.ExactProduct(
-                SceneHierarchyArithmetic.Nodes(sourceDocumentWorld, sourceDocumentErrors), ideal);
-            sourceErrors = SceneHierarchyArithmetic.Errors(sourceOutput);
+            // Ideal output conversion performs no runtime operation. With no carried source deviation its error is
+            // identically zero; generic outward 0 + 0 and 0 * magnitude bounds must not invent a runtime charge.
+            if (sourceDocumentErrors.Any(static error => error > 0))
+            {
+                var sourceOutput = SceneHierarchyArithmetic.ExactProduct(
+                    SceneHierarchyArithmetic.Nodes(sourceDocumentWorld, sourceDocumentErrors), ideal);
+                sourceErrors = SceneHierarchyArithmetic.Errors(sourceOutput);
+            }
         }
 
         var localErrors = new double[16];

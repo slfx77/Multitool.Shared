@@ -90,6 +90,7 @@ public sealed class SceneHierarchyOutputTransformTests
             Assert.Equal(document[index].SourceArithmeticErrors, converted[index].SourceDocumentArithmeticErrors);
         }
         AssertContained(sourceOutput, converted[1].ReferenceWorld.Components[12], converted[1].SourceArithmeticErrors[12]);
+        Assert.True(converted[1].SourceArithmeticErrors[12] > 0);
         AssertContained(targetOutput.M41, converted[1].ReferenceWorld.Components[12], converted[1].DestinationErrors[12]);
         Assert.InRange(Math.Abs(sourceOutput - targetOutput.M41), 0, converted[1].MaximumAbsoluteComponentError);
         Assert.InRange(8d, converted[1].SourceDocumentWorld.Components[12].Low, converted[1].SourceDocumentWorld.Components[12].High);
@@ -109,7 +110,7 @@ public sealed class SceneHierarchyOutputTransformTests
         rootErrors[0] = .125;
         var output = new SceneHierarchyOutputTransform(SceneAffineMatrixEnvelope.FromMatrix(ideal),
             SceneAffineMatrixEnvelope.FromMatrix(actual), rootErrors);
-        rootErrors[0] = 0;
+        Array.Clear(rootErrors);
         SceneHierarchyConversionNode[] nodes =
         [
             new(null, rootEnvelope, 0, [rootEnvelope], SceneWorldComposition.Granny1Pc53),
@@ -122,6 +123,7 @@ public sealed class SceneHierarchyOutputTransformTests
         Assert.Equal(.125, output.MaximumRootComponentErrors[0]);
         Assert.Equal(48d, sourceOutput);
         Assert.Equal(51f, target.M41);
+        Assert.All(proof[0].SourceArithmeticErrors, error => Assert.Equal(0d, error));
         Assert.True(proof[0].DestinationErrors[12] >= 2);
         Assert.True(proof[1].DestinationErrors[12] >= 3);
         Assert.True(proof[1].MaximumAbsoluteComponentError >= 3);

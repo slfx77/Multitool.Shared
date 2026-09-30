@@ -11,6 +11,8 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Checks bounded native raw hierarchies and retains explicit refusals for unsupported local constructions.</summary>
 public sealed class BlendWorldCompositionTests
 {
+    private static readonly float[] AuthoredTranslation = [1f, 0f, 0f];
+
     /// <summary>A typed child receives a complete world bound even when the static node policy is ordinary.</summary>
     [Fact]
     public async Task TypedChildReceivesImplicitNativeParentCertificate()
@@ -58,7 +60,7 @@ public sealed class BlendWorldCompositionTests
         Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, manifest.EvaluationVersion ?? manifest.PackageVersion);
         Assert.Null(manifest.Animations);
         var retainedTrs = Assert.IsType<BlenderPackageTrsManifest>(manifest.Nodes[1].Trs);
-        Assert.Equal(new[] { 1f, 0f, 0f }, retainedTrs.Translation);
+        Assert.Equal(AuthoredTranslation, retainedTrs.Translation);
         Assert.Equal(document.Nodes[1].LocalTransform.M41, manifest.Nodes[1].LocalMatrix[12]);
         Assert.Same(document, plan.Document);
         Assert.Empty(document.Animations);

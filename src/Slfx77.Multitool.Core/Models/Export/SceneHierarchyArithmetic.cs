@@ -36,7 +36,39 @@ internal static class SceneHierarchyArithmetic
     }
 
     /// <summary>Encloses the qualified Granny parent-reduction schedule, including its intermediate translation store.</summary>
+    /// <param name="local">Sixteen local references and inherited errors for stored source operands.</param>
+    /// <param name="parent">Sixteen corresponding parent references and inherited errors.</param>
+    /// <returns>The unchanged native reference and derivatives with separately bounded runtime error.</returns>
+    /// <exception cref="NotSupportedException">The original native finite arithmetic admission fails.</exception>
+    /// <remarks>The complete original schedule is admitted before optional binade-specific store bounds are
+    /// evaluated. Both translation stores remain in their original order, with gradual underflow. Destination
+    /// Float32 reduction orders and denormal-flushing allowances are independent of this source refinement.</remarks>
     internal static Scalar[] NativeProduct(Scalar[] local, Scalar[] parent)
+    {
+        var result = NativeProductCore(local, parent, false);
+        try
+        {
+            var refined = NativeProductCore(local, parent, true);
+            for (var index = 0; index < result.Length; index++)
+            {
+                var original = result[index];
+                result[index] = new Scalar(original.Value, original.First, original.Second,
+                    Math.Min(original.Error, refined[index].Error));
+            }
+        }
+        catch (NotSupportedException)
+        {
+            // Original admission is complete; unavailable optional rounding evidence retains that proof.
+        }
+        return result;
+    }
+
+    /// <summary>Evaluates the exact qualified native operation order with the selected store bound.</summary>
+    /// <param name="local">Original stored local operands.</param><param name="parent">Original stored parent operands.</param>
+    /// <param name="refineStores">Whether to narrow only the rounding allowance at the existing store boundaries.</param>
+    /// <returns>Sixteen completed native scalars, or an exception on the selected finite arithmetic domain.</returns>
+    /// <exception cref="NotSupportedException">A completed result has no finite Float32 enclosure.</exception>
+    private static Scalar[] NativeProductCore(Scalar[] local, Scalar[] parent, bool refineStores)
     {
         ReadOnlySpan<int> order = [1, 2, 0, 2, 1, 0, 1, 0, 2, 2, 1, 0];
         var result = Identity();
@@ -51,12 +83,29 @@ internal static class SceneHierarchyArithmetic
                     value = value.Add(NativeTerm(local[row * 4 + lane], parent[lane * 4 + column]))
                         .Round(DoubleRoundoff, double.Epsilon);
                 }
-                value = value.StoreFloat32();
-                if (row == 3) value = value.Add(parent[12 + column]).Round(DoubleRoundoff, double.Epsilon).StoreFloat32();
+                value = NativeStore(value, refineStores);
+                if (row == 3) value = NativeStore(value.Add(parent[12 + column]).Round(DoubleRoundoff, double.Epsilon), refineStores);
                 RequireFloatRange(value);
                 result[row * 4 + column] = value;
             }
         return result;
+    }
+
+    /// <summary>Retains incoming error while optionally charging the exact interval's largest Float32 half-spacing.</summary>
+    /// <param name="value">The complete pre-store native reference and independently accumulated runtime error.</param>
+    /// <param name="refine">Whether the already-admitted optional pass may use the tighter store radius.</param>
+    /// <returns>The original store proof or its finite error refinement, with identical Taylor fields.</returns>
+    /// <remarks>The rounding helper covers every real input in the full widened interval, including gradual
+    /// subnormal rounding. This is not a claim that source and destination stores share a rounding result.</remarks>
+    private static Scalar NativeStore(Scalar value, bool refine)
+    {
+        var original = value.StoreFloat32();
+        if (!refine || !original.IsFinite) return original;
+        var rounding = Float32RoundingBound.MaximumRoundoff(value.LowInclusive, value.HighInclusive);
+        var error = Sum(value.Error, rounding);
+        return double.IsFinite(error)
+            ? new Scalar(original.Value, original.First, original.Second, Math.Min(original.Error, error))
+            : original;
     }
 
     /// <summary>Retains an asymmetric runtime image while preserving the qualified native proof and original reference.</summary>

@@ -47,8 +47,7 @@ internal static class SceneSkinPositionComparison
                 {
                     var radius = comparison[row * 4 + axis];
                     var delta = Bound.FromBounds(-radius, radius);
-                    var weightChange = writtenWeight.Equals(sourceWeight) ? Bound.Exact(0) :
-                        Bound.Exact(writtenWeight) - Bound.Exact(sourceWeight);
+                    var weightChange = Arithmetic.SignedWeightChange(sourceWeight, writtenWeight);
                     // Both forms preserve the shared palette value even when stored weights differ.
                     difference = Intersect(difference, Add(Multiply(delta, Bound.Exact(writtenWeight)), Multiply(source, weightChange)));
                     difference = Intersect(difference, Add(Multiply(delta, Bound.Exact(sourceWeight)), Multiply(destination, weightChange)));

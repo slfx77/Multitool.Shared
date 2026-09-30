@@ -14,10 +14,15 @@ internal static class SceneSkinPositionArithmetic
     /// <summary>Bounds the exact change between two finite stored weights without widening an unchanged value.</summary>
     /// <param name="source">Original Float32 weight.</param><param name="destination">Actual written Float32 weight.</param>
     /// <returns>Zero for identical numeric weights, otherwise an outward absolute difference.</returns>
+    internal static double WeightChange(float source, float destination) => SignedWeightChange(source, destination).Magnitude();
+
+    /// <summary>Retains the signed exact change between finite stored weights for paired palette coefficients.</summary>
+    /// <param name="source">Original Float32 weight.</param><param name="destination">Actual written Float32 weight.</param>
+    /// <returns>Exact zero for identical weights, otherwise an outward enclosure of destination minus source.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "This compares exact finite stored weights, including equal signed zeros; a tolerance would erase real conversion error.")]
-    internal static double WeightChange(float source, float destination) => source.Equals(destination) ? 0 :
-        (Bound.Exact(destination) - Bound.Exact(source)).Magnitude();
+    internal static Bound SignedWeightChange(float source, float destination) => source.Equals(destination) ? Bound.Exact(0) :
+        Bound.Exact(destination) - Bound.Exact(source);
 
     /// <summary>Evaluates the source's ordered binary64 dot; products of two actual Float32 operands are exact in binary64.</summary>
     internal static Scalar SourceDot(ReadOnlySpan<Scalar> point, ReadOnlySpan<Scalar> palette, int axis)

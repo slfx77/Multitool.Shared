@@ -85,9 +85,16 @@ public sealed class BlendGrannySrtHierarchyIntegrationTests
         Assert.Equal(animated ? 15 : 1, samples.GetArrayLength());
         // Evaluate the unchanged source matrices in their original numeric coordinate space.
         // ApplyRoot below then applies the declared units/basis once, after native parent composition.
-        // The pose evaluator intentionally rejects unlowered output-coordinate declarations.
+        // The pose evaluator intentionally rejects unlowered output-coordinate and polygon declarations.
+        // This oracle compares matrices only; the exported input retains the original polygon mesh.
+        var poseNodes = document.Nodes.Select(static node =>
+        {
+            Assert.Null(node.LocalTrs);
+            return new SceneNode(node.Name, node.LocalTransform, node.Children)
+                { WorldComposition = node.WorldComposition };
+        });
         var sourcePose = new ModelDocument(document.SourceFormat, document.Name, document.Scenes,
-            document.Nodes, document.Meshes, animations: document.Animations);
+            poseNodes, [], animations: document.Animations);
         var evaluator = new ScenePoseEvaluator(sourcePose, token);
         var workspace = evaluator.CreateWorkspace(0, token);
         var root = BlenderPackageRootManifest.FromDocument(document, plan.Options.Scale).Matrix;

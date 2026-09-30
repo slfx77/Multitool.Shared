@@ -112,6 +112,16 @@ internal static class ModelGltfHierarchyTrsLocals
             var sourceArithmetic = A.Multiply(magnitude, 32d / 9007199254740992);
             sourceErrors[lane] = A.Add(sourceArithmetic, A.Round(A.Add(magnitude, sourceArithmetic)));
             targetErrors[lane] = VectorError(a, b, fractionError);
+            // Preserve the original arithmetic and finite-domain checks before refining a narrow window.
+            // Whole-segment roundoff floors need not survive when all stored results lie in a smaller image.
+            if ((values[lane] + B.Around(0, sourceErrors[lane])).Magnitude() <= float.MaxValue &&
+                (values[lane] + B.Around(0, targetErrors[lane])).Magnitude() <= float.MaxValue &&
+                ModelGltfHierarchyVectorImages.TryErrors((track.Times[lower], track.Times[upper]),
+                    (first, last), (a, b), values[lane], out var sourceImageError, out var targetImageError))
+            {
+                sourceErrors[lane] = Math.Min(sourceErrors[lane], sourceImageError);
+                targetErrors[lane] = Math.Min(targetErrors[lane], targetImageError);
+            }
         }
         return (values, sourceErrors, targetErrors);
     }

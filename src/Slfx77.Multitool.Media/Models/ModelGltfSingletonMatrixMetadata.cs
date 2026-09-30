@@ -36,10 +36,10 @@ internal static class ModelGltfSingletonMatrixMetadata
                 6L * (clip.SourcePolicy?.Evidence?.Length ?? 0) +
                 6L * (clip.SourcePolicy?.AccumulationRoot?.Evidence?.Length ?? 0) +
                 6L * (clip.SourcePolicy?.AccumulationRoot?.SourceName?.Length ?? 0));
-            foreach (var track in group.Select(static item => item.Source))
+            foreach (var evidence in group.Select(static item => item.Source.SourcePolicy?.Evidence))
             {
-                ModelGltfAnimationMetadata.RequireUnicodeText(track.SourcePolicy?.Evidence, token);
-                reservation = checked(reservation + 2048 + 6L * (track.SourcePolicy?.Evidence?.Length ?? 0));
+                ModelGltfAnimationMetadata.RequireUnicodeText(evidence, token);
+                reservation = checked(reservation + 2048 + 6L * (evidence?.Length ?? 0));
             }
             if (reservation > ModelGltfCarriers.MaximumMetadataBytes)
                 throw new NotSupportedException("Retained singleton matrix metadata exceeds the existing four MiB carrier allowance.");

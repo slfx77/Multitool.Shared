@@ -57,7 +57,7 @@ internal sealed class ModelGltfHierarchyTrsClip
             if (source.Nodes[track.NodeIndex].LocalTrs is null)
                 throw new NotSupportedException("Ordinary hierarchy requires an authored TRS rest pose.");
             if (granny.Recipes.ContainsKey(track.NodeIndex))
-                throw new NotSupportedException("Component animation on a factored matrix target needs its separate reset/topology certificate.");
+                throw new NotSupportedException("A component animation on a factored matrix target needs its separate reset/topology certificate.");
             if (clip.MatrixTracks.Any(matrix => matrix.NodeIndex == track.NodeIndex))
                 throw new NotSupportedException("Simultaneous component and matrix animation on one node is not certified for GLB hierarchy output.");
             keys += track.Times.Count;

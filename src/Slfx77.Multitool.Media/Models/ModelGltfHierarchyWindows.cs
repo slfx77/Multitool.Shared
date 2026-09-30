@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
+
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Merges existing emitted factor boundaries without resampling, copying keys or changing clocks.</summary>
@@ -7,6 +9,7 @@ internal static class ModelGltfHierarchyWindows
 {
     /// <summary>Merges ordinary original-key boundaries with retained affine-factor boundaries over one shared clip.</summary>
     /// <remarks>At most 1,048,576 union entries are retained; no animation keys or source controls are changed.</remarks>
+    [SuppressMessage("Sonar", "S1244", Justification = "Exact matching endpoints are required; an epsilon could omit part of a channel's domain.")]
     internal static IEnumerable<(float First, float Last)> Partition(IReadOnlyList<ModelGltfGrannySrtTrack> tracks,
         ModelGltfHierarchyTrsClip ordinary, CancellationToken token)
     {
@@ -16,13 +19,13 @@ internal static class ModelGltfHierarchyWindows
             yield break;
         }
         var boundaries = new SortedSet<float>(ordinary.Boundaries);
-        foreach (var track in tracks)
+        foreach (var times in tracks.Select(static track => track.Factors.Times))
         {
             token.ThrowIfCancellationRequested();
-            if (!track.Factors.Times[0].Equals(ordinary.Boundaries[0]) ||
-                !track.Factors.Times[^1].Equals(ordinary.Boundaries[^1]))
+            if (!times[0].Equals(ordinary.Boundaries[0]) ||
+                !times[^1].Equals(ordinary.Boundaries[^1]))
                 throw new NotSupportedException("Ordinary and matrix hierarchy channels do not share the complete output domain.");
-            foreach (var time in track.Factors.Times)
+            foreach (var time in times)
             {
                 token.ThrowIfCancellationRequested();
                 boundaries.Add(time);

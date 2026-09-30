@@ -185,16 +185,11 @@ internal static class ModelGltfHierarchyTrsRotation
     /// <summary>Copies exact quaternion components into constant interval lanes.</summary>
     private static B[] Values(Quaternion value) => [B.Exact(value.X), B.Exact(value.Y), B.Exact(value.Z), B.Exact(value.W)];
 
-    /// <summary>Encloses finite ordered endpoints without an unchecked midpoint-radius reconstruction.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
-        "Only equal binary endpoints form an exact singleton; an epsilon would erase a nonzero certified enclosure.")]
+    /// <summary>Retains already enclosed finite endpoints without midpoint cancellation or additional widening.</summary>
     internal static B Hull(double low, double high)
     {
         if (!double.IsFinite(low) || !double.IsFinite(high) || low > high)
             throw new NotSupportedException("Ordinary hierarchy component bounds are not finite and ordered.");
-        if (low.Equals(high)) return B.Exact(low);
-        var center = low * .5 + high * .5;
-        var radius = Math.Max((B.Exact(center) - B.Exact(low)).High, (B.Exact(high) - B.Exact(center)).High);
-        return B.Around(center, radius);
+        return B.FromBounds(low, high);
     }
 }

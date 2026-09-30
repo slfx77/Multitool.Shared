@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: 0BSD
+
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+using Scalar = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
+
+namespace Slfx77.Multitool.Core.Models.Export;
+
+/// <summary>Uses the existing scalar error algebra for explicitly declared skin point and blend schedules.</summary>
+internal static class SceneSkinPositionArithmetic
+{
+    internal const double DoubleRoundoff = 1d / 9007199254740992;
+    private const double MinimumNormalFloat = 1d / 85070591730234615865843651857942052864d;
+
+    /// <summary>Evaluates the source's ordered binary64 dot; products of two actual Float32 operands are exact in binary64.</summary>
+    internal static Scalar SourceDot(ReadOnlySpan<Scalar> point, ReadOnlySpan<Scalar> palette, int axis)
+    {
+        var value = point[0].Multiply(palette[axis]);
+        value = value.Add(point[1].Multiply(palette[4 + axis])).Round(DoubleRoundoff, double.Epsilon);
+        value = value.Add(point[2].Multiply(palette[8 + axis])).Round(DoubleRoundoff, double.Epsilon);
+        return value.Add(palette[12 + axis]).Round(DoubleRoundoff, double.Epsilon);
+    }
+
+    /// <summary>Bounds a binary32 four-term dot under arbitrary association, fused subsets and optional denormal flushing.</summary>
+    /// <param name="point">Four exact position lanes, ending in one.</param>
+    /// <param name="palette">Sixteen row-major components, or twelve components addressed by stride three.</param>
+    /// <param name="axis">Output coordinate.</param><param name="stride">Four for a palette, three for a blended matrix.</param>
+    internal static Scalar DestinationDot(ReadOnlySpan<Scalar> point, ReadOnlySpan<Scalar> palette, int axis, int stride = 4)
+    {
+        var sum = Scalar.Constant(0);
+        double magnitude = 0;
+        for (var row = 0; row < 4; row++)
+        {
+            var term = MultiplyFloat(point[row], palette[row * stride + axis]);
+            sum = sum.Add(term);
+            magnitude = SceneHierarchyArithmetic.Sum(magnitude, Magnitude(term));
+        }
+        return FinishFloatSum(sum, magnitude, 4);
+    }
+
+    /// <summary>Charges one correctly rounded binary32 product and optional input/output denormal flushing.</summary>
+    internal static Scalar MultiplyFloat(Scalar first, Scalar second)
+    {
+        var value = first.Multiply(second);
+        var left = Magnitude(first);
+        var right = Magnitude(second);
+        var inputLoss = Sum(Product(MinimumNormalFloat, Sum(left, right)), Product(MinimumNormalFloat, MinimumNormalFloat));
+        var error = Sum(inputLoss, Sum(Product(Scalar.Float32RoundingUnit,
+            Sum(Product(left, right), inputLoss)), MinimumNormalFloat));
+        var result = new Scalar(value.Value, value.First, value.Second, Sum(value.Error, error));
+        RequireFloat(result);
+        return result;
+    }
+
+    /// <summary>Bounds every association of a completed term sum without allocating or storing its individual terms.</summary>
+    /// <param name="sum">Exact-real sum with all operand, multiplication and conversion errors.</param>
+    /// <param name="magnitude">Sum of every actual term magnitude, including its already propagated errors.</param>
+    /// <param name="count">Number of terms, including zero slots that a destination may evaluate or skip.</param>
+    internal static Scalar FinishFloatSum(Scalar sum, double magnitude, int count)
+    {
+        double rounding = 0;
+        // gamma bounds arbitrary reduction orders in O(1); the numerator covers at most count additions,
+        // including an implementation that begins with zero. Every addition may flush two inputs and its output.
+        var operations = Math.Max(0, count);
+        var product = Bound.Exact(operations) * Bound.Exact(Scalar.Float32RoundingUnit);
+        if (!(product.High < 1)) throw new NotSupportedException("The skin reduction exceeds its finite arithmetic domain.");
+        if (operations > 0)
+        {
+            var absolute = Bound.Exact(operations) * Bound.Exact(3 * MinimumNormalFloat);
+            rounding = ((product * Bound.Exact(magnitude) + absolute) / (Bound.Exact(1) - product)).High;
+        }
+        RequireFloatMagnitude(Sum(magnitude, rounding));
+        var result = new Scalar(sum.Value, sum.First, sum.Second, Sum(sum.Error, rounding));
+        RequireFloat(result);
+        return result;
+    }
+
+    /// <summary>Bounds actual magnitude relative to the common exact-real reference.</summary>
+    internal static double Magnitude(Scalar value) => Sum(value.Value.Magnitude(), value.Error);
+    /// <summary>Adds nonnegative error bounds with exact-zero handling.</summary>
+    internal static double Sum(double first, double second) => SceneHierarchyArithmetic.Sum(first, second);
+    /// <summary>Multiplies nonnegative bounds outward without introducing noise for an exact zero.</summary>
+    internal static double Product(double first, double second) => first <= 0 || second <= 0 ? 0 :
+        (Bound.Exact(first) * Bound.Exact(second)).High;
+    /// <summary>Rejects a possibly nonfinite scalar or actual binary32 result.</summary>
+    internal static void RequireFloat(Scalar value)
+    {
+        value.RequireFinite();
+        RequireFloatMagnitude(Magnitude(value));
+    }
+    /// <summary>Rejects possible finite-range overflow before publishing a destination certificate.</summary>
+    private static void RequireFloatMagnitude(double value)
+    {
+        if (!double.IsFinite(value) || value > float.MaxValue)
+            throw new NotSupportedException("Skin position arithmetic has no finite binary32 enclosure.");
+    }
+}

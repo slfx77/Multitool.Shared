@@ -269,9 +269,7 @@ internal static class ModelGltfGeometry
 
             if (squared == 1) continue;
             changed = true;
-            var length = Math.Sqrt(squared);
-            var normal = new Vector3((float)(vertex.Normal.X / length),
-                (float)(vertex.Normal.Y / length), (float)(vertex.Normal.Z / length));
+            var normal = ModelGltfDirectionStorage.Normal(vertex.Normal);
             maximumDegrees = Math.Max(maximumDegrees, DirectionDegrees(vertex.Normal, normal));
             if (apply)
             {
@@ -399,14 +397,13 @@ internal static class ModelGltfGeometry
             if (MathF.Abs(direction.LengthSquared() - 1) <= 0.0001f) continue;
             changed = true;
             normalizedCount++;
-            var length = Math.Sqrt(squared);
-            var normalized = new Vector3((float)(direction.X / length),
-                (float)(direction.Y / length), (float)(direction.Z / length));
+            var stored = ModelGltfDirectionStorage.Tangent(value);
+            var normalized = new Vector3(stored.X, stored.Y, stored.Z);
             maximumDegrees = Math.Max(maximumDegrees, DirectionDegrees(direction, normalized));
             if (apply)
             {
                 values ??= tangents.Values.ToArray();
-                values[index] = new Vector4(normalized, value.W);
+                values[index] = stored;
             }
         }
 
@@ -529,7 +526,7 @@ internal static class ModelGltfGeometry
             {
                 if ((slot & 1023) == 0) token.ThrowIfCancellationRequested();
                 var weight = skin.Weights[offset + slot];
-                var normalized = signed ? ModelGltfSignedLanes.Lowered(weight, positiveSum) : (float)(weight / sum);
+                var normalized = ModelGltfSignedLanes.WrittenWeight(weight, signed, sum, positiveSum);
                 // Losing a positive influence to float32 underflow violates slot fidelity even if the sum remains valid.
                 if (weight > 0 && normalized == 0) invalid = true;
                 if (weights is not null) weights[offset + slot] = normalized;

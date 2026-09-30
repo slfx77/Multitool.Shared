@@ -1,0 +1,198 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
+using Arithmetic = Slfx77.Multitool.Core.Models.Export.SceneDirectionTransportArithmetic;
+
+namespace Slfx77.Multitool.Core.Models.Export;
+
+/// <summary>Certifies normal and forward tangent directions from correlated affine-map evidence.</summary>
+/// <remarks>
+/// Source normals use the managed evaluator's scaled binary64 cofactors, determinant sign, scaled normalization and
+/// final Float32 store. Source tangents and signed cross products use binary64 forward transport and one Float32 store,
+/// without premature normalization or Gram-Schmidt. The destination profile uses the corresponding scaled-cofactor
+/// normal algorithm in binary32, correctly rounded sqrt/division, and binary32 raw-cross/forward transport. Round-to-nearest,
+/// gradual underflow and three-product/two-add reduction (or fused operations removing rounding) are premises; approximate
+/// reciprocal/rsqrt, arbitrary shader inverses, FTZ/DAZ, pixels and mixing are not qualified. Supplied matrix errors must
+/// already include hierarchy, inverse binds, all skin weights and map accumulation as applicable. Authored and written
+/// direction inputs remain distinct. Broad animated intervals are supported when determinant and direction floors are
+/// proved; unresolved intervals require subdivision or an explicit unsupported report. Work and auxiliary space are O(1).
+/// </remarks>
+[SuppressMessage("Sonar", "S107", Justification = "The numeric overloads keep original/written vectors, source/destination evidence, output ownership and cancellation explicit; forwarding overloads preserve those distinct contracts.")]
+public static class SceneDirectionTransportCertificate
+{
+    /// <summary>Names the explicitly qualified destination direction-arithmetic premises.</summary>
+    public const string DestinationRuntimeProfile = "binary32-scaled-cofactor-normal-raw-forward-basis-gradual-v1";
+    /// <summary>The source evaluator's exclusive reciprocal infinity-condition threshold, 2^-40.</summary>
+    public const double DefaultMinimumReciprocalCondition = 1d / 1099511627776;
+
+    /// <summary>Bounds two actual maps against the same correlated affine reference in one coordinate space.</summary>
+    /// <param name="reference">Common exact-real affine-map envelope.</param><param name="sourceErrors">Sixteen source-versus-reference errors.</param>
+    /// <param name="destinationErrors">Sixteen destination-versus-reference errors.</param><param name="normal">Original finite nonzero normal.</param>
+    /// <param name="tangent">Optional original tangent XYZ and exact handedness +/-1.</param>
+    /// <param name="destinationNormal">Actually written normal, or the original when null.</param>
+    /// <param name="destinationTangent">Actually written tangent, or the original when null.</param>
+    /// <param name="minimumReciprocalCondition">Exclusive finite condition threshold in [0,1).</param>
+    /// <param name="cancellationToken">Cancels before bounded stages and before publication.</param>
+    /// <returns>Separate source/destination angular radii and complete normal/tangent-basis differences.</returns>
+    /// <exception cref="ArgumentException">A shape, affine-border error or tangent declaration is invalid.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A numeric input is invalid or nonfinite.</exception>
+    /// <exception cref="NotSupportedException">The determinant, runtime condition or nonzero direction cannot be certified.</exception>
+    public static SceneDirectionTransportError Enclose(SceneAffineMatrixEnvelope reference,
+        IReadOnlyList<double> sourceErrors, IReadOnlyList<double> destinationErrors, Vector3 normal,
+        Vector4? tangent = null, Vector3? destinationNormal = null, Vector4? destinationTangent = null,
+        double minimumReciprocalCondition = DefaultMinimumReciprocalCondition,
+        CancellationToken cancellationToken = default) => Enclose(reference, sourceErrors, reference, destinationErrors,
+        normal, tangent, null, destinationNormal, destinationTangent, minimumReciprocalCondition, cancellationToken);
+
+    /// <summary>Retains source direction evaluation before ideal output conversion and target evaluation in comparison space.</summary>
+    /// <param name="hierarchy">Completed rigid hierarchy evidence in both coordinate spaces.</param>
+    /// <param name="normal">Original finite nonzero normal.</param><param name="tangent">Optional original raw tangent and sign.</param>
+    /// <param name="output">The identical ideal output context used by the hierarchy, or null.</param>
+    /// <param name="destinationNormal">Actually written normal, or the original when null.</param>
+    /// <param name="destinationTangent">Actually written tangent, or the original when null.</param>
+    /// <param name="minimumReciprocalCondition">Exclusive reciprocal-condition threshold in [0,1).</param>
+    /// <param name="cancellationToken">Cancels before bounded stages and publication.</param>
+    /// <returns>Comparison-space angular errors without moving source Float32 storage across the output transform.</returns>
+    public static SceneDirectionTransportError Enclose(SceneHierarchyNodeError hierarchy, Vector3 normal,
+        Vector4? tangent = null, SceneHierarchyOutputTransform? output = null, Vector3? destinationNormal = null,
+        Vector4? destinationTangent = null, double minimumReciprocalCondition = DefaultMinimumReciprocalCondition,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(hierarchy);
+        return Enclose(hierarchy.SourceDocumentWorld, hierarchy.SourceDocumentArithmeticErrors,
+            hierarchy.ReferenceWorld, hierarchy.DestinationErrors, normal, tangent, output, destinationNormal,
+            destinationTangent, minimumReciprocalCondition, cancellationToken);
+    }
+
+    /// <summary>Reuses complete blended-map evidence without moving source direction rounding after output conversion.</summary>
+    /// <param name="map">The all-influence source and target map evidence from skin preparation.</param>
+    /// <param name="normal">Original finite nonzero normal.</param><param name="tangent">Optional original tangent and sign.</param>
+    /// <param name="output">The exact ideal output context used by the skin certificate.</param>
+    /// <param name="destinationNormal">Actually written normal, or the original when null.</param>
+    /// <param name="destinationTangent">Actually written tangent, or the original when null.</param>
+    /// <param name="minimumReciprocalCondition">Exclusive reciprocal infinity-condition threshold.</param>
+    /// <param name="cancellationToken">Cancels bounded stages and publication.</param>
+    /// <returns>Complete normal and optional forward-basis angular evidence.</returns>
+    public static SceneDirectionTransportError Enclose(SceneSkinLinearMapEvidence map, Vector3 normal,
+        Vector4? tangent = null, SceneHierarchyOutputTransform? output = null, Vector3? destinationNormal = null,
+        Vector4? destinationTangent = null, double minimumReciprocalCondition = DefaultMinimumReciprocalCondition,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        return Enclose(map.SourceDocumentReference, map.SourceDocumentErrors, map.Reference, map.DestinationErrors,
+            normal, tangent, output, destinationNormal, destinationTangent, minimumReciprocalCondition, cancellationToken);
+    }
+
+    /// <summary>Accepts generalized complete maps, including all-slot skin blends, while preserving source output order.</summary>
+    /// <param name="sourceDocumentReference">Exact-real original complete map, before ideal output conversion.</param>
+    /// <param name="sourceDocumentErrors">Sixteen source map errors before output conversion; accumulation is caller-owned evidence.</param>
+    /// <param name="comparisonReference">The source reference exactly postmultiplied by the ideal output context.</param>
+    /// <param name="destinationErrors">Sixteen target map errors against the comparison reference.</param>
+    /// <param name="normal">Original finite nonzero normal.</param><param name="tangent">Original optional raw tangent and sign.</param>
+    /// <param name="output">The exact output context; its ideal linear map must have a finite condition proof.</param>
+    /// <param name="destinationNormal">Actually written normal, or the original when null.</param>
+    /// <param name="destinationTangent">Actually written tangent, or the original when null.</param>
+    /// <param name="minimumReciprocalCondition">Exclusive reciprocal infinity-condition threshold in [0,1).</param>
+    /// <param name="cancellationToken">Cancels bounded stages and final publication.</param>
+    /// <returns>Immutable angular/conditioning evidence, never an angular-budget admission decision.</returns>
+    /// <exception cref="ArgumentException">The comparison reference does not match the supplied output context.</exception>
+    /// <exception cref="NotSupportedException">A complete nonzero-direction proof is unavailable for this window/profile.</exception>
+    public static SceneDirectionTransportError Enclose(SceneAffineMatrixEnvelope sourceDocumentReference,
+        IReadOnlyList<double> sourceDocumentErrors, SceneAffineMatrixEnvelope comparisonReference,
+        IReadOnlyList<double> destinationErrors, Vector3 normal, Vector4? tangent = null,
+        SceneHierarchyOutputTransform? output = null, Vector3? destinationNormal = null,
+        Vector4? destinationTangent = null, double minimumReciprocalCondition = DefaultMinimumReciprocalCondition,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(sourceDocumentReference);
+        ArgumentNullException.ThrowIfNull(comparisonReference);
+        cancellationToken.ThrowIfCancellationRequested();
+        ValidateErrors(sourceDocumentErrors);
+        ValidateErrors(destinationErrors);
+        ValidateVector(normal);
+        var writtenNormal = destinationNormal ?? normal;
+        ValidateVector(writtenNormal);
+        ValidateTangent(tangent);
+        ValidateTangent(destinationTangent);
+        if (tangent is null && destinationTangent is not null)
+            throw new ArgumentException("A written tangent needs its original direction for comparison.", nameof(destinationTangent));
+        var writtenTangent = destinationTangent ?? tangent;
+        if (!double.IsFinite(minimumReciprocalCondition) || minimumReciprocalCondition < 0 || minimumReciprocalCondition >= 1)
+            throw new ArgumentOutOfRangeException(nameof(minimumReciprocalCondition));
+        RequireMatchingOutput(sourceDocumentReference, comparisonReference, output);
+        var amplification = output is null ? 1 : Arithmetic.Condition(output.IdealSourceTransform);
+        var source = Arithmetic.Evaluate(sourceDocumentReference, sourceDocumentErrors, normal, tangent, false, minimumReciprocalCondition);
+        cancellationToken.ThrowIfCancellationRequested();
+        var destination = Arithmetic.Evaluate(comparisonReference, destinationErrors, writtenNormal, writtenTangent, true, minimumReciprocalCondition);
+        var changed = Arithmetic.InputChanges(comparisonReference, normal, writtenNormal, tangent, writtenTangent);
+        var normalResult = new SceneDirectionAngularError(OutputAngle(source.Normal, amplification, output is not null),
+            Arithmetic.Sum(destination.Normal, changed.Normal));
+        SceneDirectionAngularError? tangentResult = null, bitangentResult = null;
+        if (tangent is not null)
+        {
+            tangentResult = new SceneDirectionAngularError(OutputAngle(source.Tangent!.Value, amplification, output is not null),
+                Arithmetic.Sum(destination.Tangent!.Value, changed.Tangent));
+            bitangentResult = new SceneDirectionAngularError(OutputAngle(source.Bitangent!.Value, amplification, output is not null),
+                Arithmetic.Sum(destination.Bitangent!.Value, changed.Bitangent));
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return new SceneDirectionTransportError(normalResult, tangentResult, bitangentResult,
+            source.Condition, destination.Condition, source.Sign, destination.Sign);
+    }
+
+    /// <summary>Preserves original source arithmetic when no actual output transform is present.</summary>
+    /// <param name="angle">Original source angular radius.</param><param name="condition">Output condition bound.</param>
+    /// <param name="hasOutput">Whether source directions are subsequently mapped into another comparison space.</param>
+    /// <returns>The original or condition-amplified radius.</returns>
+    private static double OutputAngle(double angle, double condition, bool hasOutput) => hasOutput ? Arithmetic.Amplify(angle, condition) : angle;
+
+    /// <summary>Rejects malformed error domains without modifying or retaining mutable caller arrays.</summary>
+    /// <param name="errors">Sixteen finite nonnegative affine component bounds.</param>
+    private static void ValidateErrors(IReadOnlyList<double> errors)
+    {
+        ArgumentNullException.ThrowIfNull(errors);
+        if (errors.Count != 16) throw new ArgumentException("Direction maps require sixteen affine component errors.", nameof(errors));
+        for (var lane = 0; lane < 16; lane++)
+        {
+            if (!double.IsFinite(errors[lane]) || errors[lane] < 0) throw new ArgumentOutOfRangeException(nameof(errors));
+            if ((lane & 3) == 3 && errors[lane] > 0) throw new ArgumentException("Structural affine-border errors must be zero.", nameof(errors));
+        }
+    }
+
+    /// <summary>Requires an actual nonzero authored/written direction instead of inventing a reconstruction.</summary>
+    /// <param name="vector">Float32 direction before transport or normalization.</param>
+    private static void ValidateVector(Vector3 vector)
+    {
+        if (!float.IsFinite(vector.X) || !float.IsFinite(vector.Y) || !float.IsFinite(vector.Z) || vector == Vector3.Zero)
+            throw new ArgumentOutOfRangeException(nameof(vector), "Direction transport requires a finite nonzero authored vector.");
+    }
+
+    /// <summary>Validates actual tangent amplitudes and exact authored handedness.</summary>
+    /// <param name="tangent">Optional XYZ direction and +/-1 handedness.</param>
+    private static void ValidateTangent(Vector4? tangent)
+    {
+        if (tangent is not { } value) return;
+        ValidateVector(new Vector3(value.X, value.Y, value.Z));
+        if (value.W is not (-1 or 1)) throw new ArgumentOutOfRangeException(nameof(tangent), "Tangent handedness must be positive or negative one.");
+    }
+
+    /// <summary>Rejects omitted or unrelated output transforms instead of comparing different ideal directions.</summary>
+    /// <param name="source">The original document-space map.</param><param name="comparison">Recorded comparison-space map.</param>
+    /// <param name="output">The identical ideal transform used to derive the comparison map.</param>
+    [SuppressMessage("Sonar", "S1244", Justification = "Exact recorded interval identity is required; an epsilon could admit a different output space.")]
+    private static void RequireMatchingOutput(SceneAffineMatrixEnvelope source, SceneAffineMatrixEnvelope comparison,
+        SceneHierarchyOutputTransform? output)
+    {
+        var expected = output is null ? source : SceneHierarchyArithmetic.Envelope(SceneHierarchyArithmetic.ExactProduct(
+            SceneHierarchyArithmetic.Nodes(source), SceneHierarchyArithmetic.Nodes(output.IdealSourceTransform)));
+        for (var index = 0; index < 9; index++)
+        {
+            var lane = index / 3 * 4 + index % 3;
+            var a = expected.Components[lane];
+            var b = comparison.Components[lane];
+            if (a.Low != b.Low || a.High != b.High)
+                throw new ArgumentException("Direction output context must match the recorded comparison-space reference.", nameof(output));
+        }
+    }
+}

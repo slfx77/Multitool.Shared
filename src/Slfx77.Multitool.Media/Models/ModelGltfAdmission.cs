@@ -58,7 +58,7 @@ internal static class ModelGltfAdmission
     /// <param name="affineNodes">Measured static matrix factorization recipes.</param>
     /// <param name="signedLanes">The measured displacement of each drawn primitive's signed-lane lowering.</param>
     /// <param name="grannySrt">Exact typed-source factors and local certificates, before hierarchy admission.</param>
-    /// <param name="hierarchy">Completed selected hierarchy and rigid-position evidence, when required and supported.</param>
+    /// <param name="hierarchy">Completed selected hierarchy, rigid/skin position and authored-direction evidence, when required and supported.</param>
     /// <param name="hierarchyFailure">The actual missing certificate or exceeded bound, without replacing the source.</param>
     /// <param name="options">Output scaling used by the pending static position budget.</param>
     /// <param name="limitations">Receives unsupported source behaviors.</param>

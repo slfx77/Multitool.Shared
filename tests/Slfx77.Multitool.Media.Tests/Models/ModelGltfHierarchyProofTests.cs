@@ -117,10 +117,9 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
     /// <summary>Independent unsupported deformation, direction, component and magnitude scopes never publish a GLB.</summary>
     /// <param name="unsupported">The one deliberately unsupported selected source feature.</param>
     [Theory]
-    [InlineData("skin")]
     [InlineData("morph")]
     [InlineData("component")]
-    [InlineData("lit")]
+    [InlineData("flat")]
     [InlineData("large-position")]
     public async Task UnsupportedSelectedWorkCannotBorrowTheRigidCertificate(string unsupported)
     {
@@ -134,10 +133,9 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
         Assert.DoesNotContain(plan.Fidelity.Rows, static row => row.ReasonCode == "node.rigid-world-positions-bounded");
         var limitation = unsupported switch
         {
-            "skin" => "skinning",
             "morph" => "deformation",
             "component" => "component",
-            "lit" => "normal and tangent",
+            "flat" => "surface-derived",
             _ => "rigid output-position allowance"
         };
         Assert.Contains(plan.Limitations, reason => reason.Contains(limitation, StringComparison.Ordinal));
@@ -250,7 +248,7 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
              new(new Vector3(.125f, .5f, -.125f), Vector3.UnitZ, Vector4.One, Vector2.UnitY)],
             [0, 1, 2], materialIndex: 0,
             morphTargets: unsupported == "morph" ? [new SceneMorphTarget("morph", [Vector3.Zero, Vector3.UnitX, Vector3.Zero])] : null,
-            skinInfluences: unsupported == "skin" ? new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]) : null);
+            normalMode: unsupported == "flat" ? SceneNormalMode.Flat : SceneNormalMode.Vertex);
         var excluded = new ScenePrimitive("excluded lit triangle", primitive.Vertices, primitive.Indices, materialIndex: 1);
         var parent = Matrix4x4.CreateScale(.75f, 1, 1.25f) * Matrix4x4.CreateRotationZ(.125f) *
             Matrix4x4.CreateTranslation(unsupported == "large-position" ? 1_000_000 : .5f, -.25f, .125f);
@@ -268,15 +266,14 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
             : new SceneAnimation("held", [], durationSeconds: 1,
                 clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp)));
         return new ModelDocument("fixture", "hierarchy", [new SceneDefinition("selected", [1])],
-            [new SceneNode("child", new SceneTrs(new Vector3(.125f, .25f, -.125f), Quaternion.Identity, Vector3.One), meshIndex: 0,
-                 skinIndex: unsupported == "skin" ? 0 : null)
+            [new SceneNode("child", new SceneTrs(new Vector3(.125f, .25f, -.125f), Quaternion.Identity, Vector3.One), meshIndex: 0)
                  { WorldComposition = declared ? SceneWorldComposition.Granny1Pc53 : SceneWorldComposition.Standard },
              new SceneNode("matrix parent", parent, [0, 2]) { WorldComposition = SceneWorldComposition.Granny1Pc53 },
              new SceneNode("excluded", Matrix4x4.CreateTranslation(1_000_000, 0, 0), meshIndex: 1)
                  { WorldComposition = SceneWorldComposition.Granny1Pc53 }],
             [new SceneMesh("selected", [primitive]), new SceneMesh("excluded", [excluded])],
-            [new SceneMaterial("surface", Vector4.One, unlit: unsupported != "lit"), new SceneMaterial("excluded lit", Vector4.One, unlit: false)],
-            animations: clips, skins: unsupported == "skin" ? [new SceneSkin("skin", [0], [Matrix4x4.Identity], 1)] : null,
+            [new SceneMaterial("surface", Vector4.One, unlit: unsupported != "flat"), new SceneMaterial("excluded lit", Vector4.One, unlit: false)],
+            animations: clips,
             units: new SceneUnits(.5, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitZ, Vector3.UnitY, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored, right: Vector3.UnitX),

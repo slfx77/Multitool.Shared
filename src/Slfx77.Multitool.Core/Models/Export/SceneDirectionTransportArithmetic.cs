@@ -1,0 +1,350 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+using Scalar = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
+
+#pragma warning disable S1244 // Exact arithmetic-profile literals and zero bounds select operation schedules, not approximate values.
+
+namespace Slfx77.Multitool.Core.Models.Export;
+
+/// <summary>Propagates common-reference polynomial errors through cofactor normals and raw forward tangent bases.</summary>
+internal static class SceneDirectionTransportArithmetic
+{
+    private const double DoubleUnit = 1d / 9007199254740992;
+    private const double FloatUnit = 1d / 16777216;
+
+    /// <summary>Bounds one execution's directions without subtracting independently selected matrix envelopes.</summary>
+    /// <param name="reference">Common exact-real affine reference.</param><param name="errors">Already charged map errors.</param>
+    /// <param name="normal">Actual authored or written normal.</param><param name="tangent">Optional actual tangent and sign.</param>
+    /// <param name="binary32">Selects the declared target profile instead of the source double profile.</param>
+    /// <param name="minimumCondition">Exclusive reciprocal infinity-condition threshold.</param>
+    /// <returns>Angular radii, runtime condition floor and invariant determinant sign.</returns>
+    internal static (double Normal, double? Tangent, double? Bitangent, double Condition, int Sign) Evaluate(
+        SceneAffineMatrixEnvelope reference, IReadOnlyList<double> errors, Vector3 normal, Vector4? tangent,
+        bool binary32, double minimumCondition)
+    {
+        var unit = binary32 ? FloatUnit : DoubleUnit;
+        var underflow = binary32 ? float.Epsilon : double.Epsilon;
+        var map = Map(reference, errors);
+        double maximum = 0;
+        foreach (var value in map) maximum = Math.Max(maximum, Magnitude(value));
+        if (!(maximum > 0)) throw Unresolved();
+        if (binary32 && (maximum > float.MaxValue ||
+            Product(8, Sum(Math.Abs((double)normal.X), Sum(Math.Abs((double)normal.Y), Math.Abs((double)normal.Z)))) > float.MaxValue))
+            throw new NotSupportedException("Direction transport may overflow the actual scaled binary32 normal kernel.");
+        var scale = Math.ScaleB(1, Math.ILogB(maximum) + 1);
+        var scaled = new Scalar[9];
+        for (var lane = 0; lane < 9; lane++)
+        {
+            var value = map[lane];
+            scaled[lane] = new Scalar(value.Value / Bound.Exact(scale), Bound.Exact(0), Bound.Exact(0),
+                Divide(value.Error, scale)).Round(unit, underflow);
+        }
+        // Actual max-absolute scaling uses a varying positive divisor sigma <= scale. Transporting each
+        // operation back by sigma/scale (or its square/cube) preserves relative error and only shrinks the
+        // absolute underflow allowance. These virtual scaled nodes therefore bound that actual algorithm.
+        var cofactor = Cofactors(scaled, unit, underflow);
+        var determinant = Dot([scaled[0], scaled[1], scaled[2]], [cofactor[0], cofactor[1], cofactor[2]], unit, underflow);
+        var determinantFloor = PositiveMagnitude(determinant.Value);
+        var runtimeDeterminantFloor = SubtractFloor(determinantFloor, determinant.Error);
+        if (!(runtimeDeterminantFloor > 0)) throw Unresolved();
+        var conditionDenominator = Product(RowNorm(scaled, false), RowNorm(cofactor, true));
+        // Two row sums, their product and the final reciprocal-condition division execute in the chosen precision.
+        for (var operation = 0; operation < 8; operation++)
+            conditionDenominator = Sum(conditionDenominator, Sum(Product(unit, conditionDenominator), underflow));
+        var condition = (Bound.Exact(runtimeDeterminantFloor) / Bound.Exact(conditionDenominator)).Low;
+        condition = SubtractFloor(condition, Sum(Product(unit, condition), underflow));
+        if (!(condition > minimumCondition))
+            throw new NotSupportedException("Direction transport cannot prove the requested reciprocal condition; narrow the parameter window or retain the diagnostic.");
+        var input = Vector(normal);
+        var transported = Forward(cofactor, input, unit, underflow);
+        var normalFloor = ProductFloor(NormFloor(input), DivideFloor(determinantFloor, NormUpper(scaled, false)));
+        var normalError = Direction(transported, normalFloor, binary32, true);
+        double? tangentError = null, bitangentError = null;
+        if (tangent is { } basis)
+        {
+            var tangentInput = Vector(new Vector3(basis.X, basis.Y, basis.Z));
+            var bitangentInput = Cross(input, tangentInput, basis.W, unit, underflow);
+            var rawCofactor = Cofactors(map, 0, 0);
+            var rawDeterminant = Dot([map[0], map[1], map[2]], [rawCofactor[0], rawCofactor[1], rawCofactor[2]], 0, 0);
+            var singularFloor = DivideFloor(PositiveMagnitude(rawDeterminant.Value), NormUpper(rawCofactor, false));
+            tangentError = Direction(Forward(map, tangentInput, unit, underflow),
+                ProductFloor(NormFloor(tangentInput), singularFloor), binary32, false);
+            bitangentError = Direction(Forward(map, bitangentInput, unit, underflow),
+                ProductFloor(NormFloor(bitangentInput), singularFloor), binary32, false);
+        }
+        return (normalError, tangentError, bitangentError, condition, determinant.Value.Low > 0 ? 1 : -1);
+    }
+
+    /// <summary>Bounds the spectral condition of an exact-real linear map without assuming orthogonality.</summary>
+    /// <param name="reference">Affine envelope over the complete common parameter window.</param>
+    /// <returns>An upper bound usable for either forward or inverse-transpose directional amplification.</returns>
+    internal static double Condition(SceneAffineMatrixEnvelope reference)
+    {
+        var map = Map(reference, new double[16]);
+        var cofactor = Cofactors(map, 0, 0);
+        var determinant = Dot([map[0], map[1], map[2]], [cofactor[0], cofactor[1], cofactor[2]], 0, 0);
+        var floor = PositiveMagnitude(determinant.Value);
+        if (!(floor > 0)) throw Unresolved();
+        return Divide(Product(NormUpper(map, false), NormUpper(cofactor, false)), floor);
+    }
+
+    /// <summary>Bounds changed authored versus written input directions after the reference linear map.</summary>
+    /// <param name="reference">Common comparison-space map.</param><param name="sourceNormal">Original normal.</param>
+    /// <param name="destinationNormal">Actually written normal.</param><param name="sourceTangent">Original optional tangent.</param>
+    /// <param name="destinationTangent">Actually written optional tangent.</param>
+    /// <returns>Normal, tangent and bitangent input-change angular radii after map conditioning.</returns>
+    internal static (double Normal, double Tangent, double Bitangent) InputChanges(SceneAffineMatrixEnvelope reference,
+        Vector3 sourceNormal, Vector3 destinationNormal, Vector4? sourceTangent, Vector4? destinationTangent)
+    {
+        var condition = Condition(reference);
+        var source = Vector(sourceNormal);
+        var destination = Vector(destinationNormal);
+        var normal = InputChange(source, destination, condition);
+        if (sourceTangent is not { } a || destinationTangent is not { } b) return (normal, 0, 0);
+        var ta = Vector(new Vector3(a.X, a.Y, a.Z));
+        var tb = Vector(new Vector3(b.X, b.Y, b.Z));
+        return (normal, InputChange(ta, tb, condition),
+            InputChange(Cross(source, ta, a.W, 0, 0), Cross(destination, tb, b.W, 0, 0), condition));
+    }
+
+    /// <summary>Amplifies an already qualified angular radius through an exact ideal output transform.</summary>
+    /// <param name="degrees">The source document-space angular radius.</param><param name="condition">Spectral-condition upper bound.</param>
+    /// <returns>A comparison-space radius; 180 degrees denotes no useful directional agreement, never acceptance.</returns>
+    internal static double Amplify(double degrees, double condition)
+    {
+        if (degrees == 0) return 0;
+        if (degrees >= 90) return 180;
+        // sin(theta) <= theta. Mapping the inscribed error ball gives asin(kappa*sin(theta));
+        // asin(r) <= pi*r/2 supplies a rigorous linear angular bound without a transcendental-error premise.
+        var ratio = Product(condition, Product(degrees,
+            (Bound.Exact(Math.BitIncrement(Math.PI)) / Bound.Exact(180)).High));
+        return ratio >= 1 ? 180 : Product(90, ratio);
+    }
+
+    /// <summary>Builds nine scalar nodes retaining source identity and separate supplied deviations.</summary>
+    /// <param name="reference">Common affine reference.</param><param name="errors">Sixteen admitted component errors.</param>
+    /// <returns>Row-major linear nodes; translation does not affect directions.</returns>
+    private static Scalar[] Map(SceneAffineMatrixEnvelope reference, IReadOnlyList<double> errors)
+    {
+        var result = new Scalar[9];
+        for (var row = 0; row < 3; row++)
+        {
+            for (var column = 0; column < 3; column++)
+            {
+                var lane = row * 4 + column;
+                result[row * 3 + column] = new Scalar(reference.Components[lane], Bound.Exact(0), Bound.Exact(0), errors[lane]);
+            }
+        }
+        return result;
+    }
+
+    /// <summary>Expands the same row-vector cofactor matrix used by the source, without an accidental transpose.</summary>
+    /// <param name="map">Nine row-major linear components.</param><param name="unit">Operation relative error.</param>
+    /// <param name="underflow">Operation absolute underflow allowance.</param><returns>Nine row-major cofactors.</returns>
+    private static Scalar[] Cofactors(Scalar[] map, double unit, double underflow)
+    {
+        var result = new Scalar[9];
+        for (var row = 0; row < 3; row++)
+        {
+            for (var column = 0; column < 3; column++)
+            {
+                var a = (row + 1) % 3;
+                var b = (row + 2) % 3;
+                var x = (column + 1) % 3;
+                var y = (column + 2) % 3;
+                result[row * 3 + column] = Operation(
+                    Operation(map[a * 3 + x].Multiply(map[b * 3 + y]), unit, underflow)
+                    .Subtract(Operation(map[a * 3 + y].Multiply(map[b * 3 + x]), unit, underflow)), unit, underflow);
+            }
+        }
+        return result;
+    }
+
+    /// <summary>Transforms a raw row-vector direction before any normalization.</summary>
+    /// <param name="map">Nine row-major map or cofactor entries.</param><param name="input">Three raw components.</param>
+    /// <param name="unit">Operation relative error.</param><param name="underflow">Absolute underflow allowance.</param>
+    /// <returns>Three reference outputs with separately propagated execution errors.</returns>
+    private static Scalar[] Forward(Scalar[] map, Scalar[] input, double unit, double underflow) =>
+        [Dot(input, [map[0], map[3], map[6]], unit, underflow),
+         Dot(input, [map[1], map[4], map[7]], unit, underflow),
+         Dot(input, [map[2], map[5], map[8]], unit, underflow)];
+
+    /// <summary>Encloses three products followed by two ordered additions, including fused implementations that remove rounding.</summary>
+    /// <param name="left">Three first operands.</param><param name="right">Three matching operands.</param>
+    /// <param name="unit">Operation relative error.</param><param name="underflow">Absolute underflow allowance.</param>
+    /// <returns>The exact common expression and carried execution error.</returns>
+    private static Scalar Dot(Scalar[] left, Scalar[] right, double unit, double underflow)
+    {
+        var result = Operation(left[0].Multiply(right[0]), unit, underflow);
+        for (var lane = 1; lane < 3; lane++)
+            result = Operation(result.Add(Operation(left[lane].Multiply(right[lane]), unit, underflow)), unit, underflow);
+        return result;
+    }
+
+    /// <summary>Retains authored cross-product amplitudes and handedness before forward transport.</summary>
+    /// <param name="normal">Raw normal.</param><param name="tangent">Raw tangent.</param><param name="sign">Exact positive or negative one.</param>
+    /// <param name="unit">Arithmetic relative error.</param><param name="underflow">Absolute underflow allowance.</param>
+    /// <returns>Three signed cross components; no normalization or orthogonalization is performed.</returns>
+    private static Scalar[] Cross(Scalar[] normal, Scalar[] tangent, float sign, double unit, double underflow)
+    {
+        var result = new Scalar[3];
+        for (var lane = 0; lane < 3; lane++)
+        {
+            var a = (lane + 1) % 3;
+            var b = (lane + 2) % 3;
+            result[lane] = Operation(Operation(normal[a].Multiply(tangent[b]), unit, underflow)
+                .Subtract(Operation(normal[b].Multiply(tangent[a]), unit, underflow)), unit, underflow)
+                .Multiply(Scalar.Constant(sign));
+        }
+        return result;
+    }
+
+    /// <summary>Bounds a nonzero transported direction, preserving the source's final raw Float32 tangent store.</summary>
+    /// <param name="vector">Three reference outputs and execution errors.</param><param name="algebraicFloor">Singular-value-based norm floor.</param>
+    /// <param name="binary32">Whether the target uses binary32 arithmetic.</param><param name="normal">Whether scaled normalization precedes storage.</param>
+    /// <returns>A degree radius against the exact reference direction.</returns>
+    private static double Direction(Scalar[] vector, double algebraicFloor, bool binary32, bool normal)
+    {
+        var floor = Math.Max(NormFloor(vector), algebraicFloor);
+        if (!(floor > 0)) throw Unresolved();
+        if (!normal)
+        {
+            for (var lane = 0; lane < vector.Length; lane++)
+            {
+                vector[lane] = vector[lane].StoreFloat32();
+                vector[lane].RequireFinite();
+            }
+        }
+        var error = NormErrors(vector);
+        var ratio = Divide(error, floor);
+        if (!(ratio < 1)) throw Unresolved();
+        var degrees = Product(90, ratio);
+        if (normal)
+        {
+            // Max-component scaling leaves one component exactly +/-1 and all others <=1. Six division,
+            // product/add and correctly rounded sqrt stages plus final component division have a conservative
+            // unit-vector error <=64u. Source uses binary64 then one Float32 store; target already uses binary32.
+            var normalization = Product(64, binary32 ? FloatUnit : DoubleUnit);
+            if (!binary32) normalization = Sum(normalization,
+                Sum(Product(FloatUnit, Sum(1, normalization)), Product(2, float.Epsilon)));
+            degrees = Sum(degrees, Product(90, normalization));
+        }
+        return degrees;
+    }
+
+    /// <summary>Bounds the angular change of two finite fixed input directions through an invertible common map.</summary>
+    /// <param name="first">Original exact input expression.</param><param name="last">Written exact input expression.</param>
+    /// <param name="condition">Map spectral-condition upper bound.</param><returns>Conservative mapped angle in degrees.</returns>
+    private static double InputChange(Scalar[] first, Scalar[] last, double condition)
+    {
+        var firstNorm = NormInterval(first);
+        var lastNorm = NormInterval(last);
+        if (!(firstNorm.Low > 0) || !(lastNorm.Low > 0)) throw Unresolved();
+        var sum = Bound.Exact(0);
+        for (var lane = 0; lane < 3; lane++)
+            sum += (first[lane].Value / firstNorm - last[lane].Value / lastNorm).Square();
+        var distance = sum.Sqrt().High;
+        var mapped = Product(condition, distance);
+        return mapped >= 1 ? 180 : Product(90, mapped);
+    }
+
+    /// <summary>Captures unchanged Float32 vector components as exact real constants.</summary>
+    /// <param name="vector">Finite original or written vector.</param><returns>Three constant scalar nodes.</returns>
+    private static Scalar[] Vector(Vector3 vector) => [Scalar.Constant(vector.X), Scalar.Constant(vector.Y), Scalar.Constant(vector.Z)];
+
+    /// <summary>Charges one explicitly qualified operation and rejects possible nonfinite binary32 arithmetic.</summary>
+    /// <param name="value">Reference operation and propagated errors.</param><param name="unit">Relative rounding unit, or zero for exact reference.</param>
+    /// <param name="underflow">Absolute rounding allowance.</param><returns>The charged finite operation.</returns>
+    private static Scalar Operation(Scalar value, double unit, double underflow)
+    {
+        var result = unit == 0 ? value : value.Round(unit, underflow);
+        result.RequireFinite();
+        if (unit == FloatUnit && Magnitude(result) > float.MaxValue)
+            throw new NotSupportedException("Direction transport may overflow the declared binary32 arithmetic.");
+        return result;
+    }
+
+    /// <summary>Bounds a row infinity norm, or the adjugate row norm obtained from cofactor columns.</summary>
+    /// <param name="matrix">Nine matrix or cofactor nodes.</param><param name="transpose">Whether rows are read as columns.</param>
+    /// <returns>A finite upper infinity norm including all runtime error.</returns>
+    private static double RowNorm(Scalar[] matrix, bool transpose)
+    {
+        double maximum = 0;
+        for (var row = 0; row < 3; row++)
+        {
+            double sum = 0;
+            for (var column = 0; column < 3; column++) sum = Sum(sum, Magnitude(matrix[transpose ? column * 3 + row : row * 3 + column]));
+            maximum = Math.Max(maximum, sum);
+        }
+        return maximum;
+    }
+
+    /// <summary>Bounds a reference vector or matrix Frobenius norm.</summary>
+    /// <param name="values">Reference scalar components.</param><param name="errors">Whether to include runtime deviations.</param>
+    /// <returns>A finite norm upper bound.</returns>
+    private static double NormUpper(Scalar[] values, bool errors)
+    {
+        var sum = Bound.Exact(0);
+        foreach (var value in values) sum += Bound.Exact(errors ? Magnitude(value) : value.Value.Magnitude()).Square();
+        return Finite(sum.Sqrt().High);
+    }
+
+    /// <summary>Encloses a reference vector's exact Euclidean length.</summary>
+    /// <param name="values">Reference components, without runtime deviations.</param><returns>A nonnegative length interval.</returns>
+    private static Bound NormInterval(Scalar[] values)
+    {
+        var sum = Bound.Exact(0);
+        foreach (var value in values) sum += value.Value.Square();
+        return sum.Sqrt();
+    }
+
+    /// <summary>Returns a nonnegative direct reference norm floor.</summary>
+    /// <param name="values">Reference vector components.</param><returns>Zero when independent intervals cannot prove a nonzero vector.</returns>
+    private static double NormFloor(Scalar[] values) => Math.Max(0, NormInterval(values).Low);
+
+    /// <summary>Bounds the Euclidean length of an execution's separate component deviations.</summary>
+    /// <param name="values">Reference scalars carrying runtime errors.</param><returns>Finite error norm.</returns>
+    private static double NormErrors(Scalar[] values)
+    {
+        var sum = Bound.Exact(0);
+        foreach (var value in values) sum += Bound.Exact(value.Error).Square();
+        return Finite(sum.Sqrt().High);
+    }
+
+    /// <summary>Bounds a scalar's reference plus runtime magnitude.</summary>
+    /// <param name="value">Qualified scalar node.</param><returns>A finite nonnegative magnitude.</returns>
+    private static double Magnitude(Scalar value) => Sum(value.Value.Magnitude(), value.Error);
+
+    /// <summary>Extracts an absolute floor only when the interval has a proven invariant nonzero sign.</summary>
+    /// <param name="value">Finite determinant or scalar enclosure.</param><returns>Positive floor, or zero if its sign is unresolved.</returns>
+    private static double PositiveMagnitude(Bound value) => value.Low > 0 ? value.Low : Math.Max(0, -value.High);
+
+    /// <summary>Adds nonnegative bounds with outward rounding.</summary>
+    /// <param name="first">First nonnegative radius.</param><param name="last">Second radius.</param><returns>Finite outward sum.</returns>
+    internal static double Sum(double first, double last) => Finite(SceneHierarchyArithmetic.Sum(first, last));
+    /// <summary>Multiplies nonnegative bounds with outward rounding.</summary>
+    /// <param name="first">First nonnegative magnitude.</param><param name="last">Second magnitude.</param><returns>Finite outward product.</returns>
+    private static double Product(double first, double last) => first == 0 || last == 0 ? 0 :
+        Finite((Bound.Exact(first) * Bound.Exact(last)).High);
+    /// <summary>Divides finite nonnegative bounds using a proved positive lower denominator.</summary>
+    /// <param name="value">Nonnegative numerator.</param><param name="divisor">Positive lower denominator.</param><returns>Finite quotient upper bound.</returns>
+    private static double Divide(double value, double divisor) => value == 0 ? 0 : Finite((Bound.Exact(value) / Bound.Exact(divisor)).High);
+    /// <summary>Returns an outward lower quotient for positive norm and determinant floors.</summary>
+    /// <param name="value">Nonnegative numerator floor.</param><param name="divisor">Positive denominator upper bound.</param><returns>Nonnegative quotient floor.</returns>
+    private static double DivideFloor(double value, double divisor) => Math.Max(0, (Bound.Exact(value) / Bound.Exact(divisor)).Low);
+    /// <summary>Returns an outward lower product of nonnegative floors.</summary>
+    /// <param name="first">First floor.</param><param name="last">Second floor.</param><returns>Nonnegative product floor.</returns>
+    private static double ProductFloor(double first, double last) => Math.Max(0, (Bound.Exact(first) * Bound.Exact(last)).Low);
+    /// <summary>Subtracts a certified error without claiming a negative magnitude floor.</summary>
+    /// <param name="value">Reference magnitude floor.</param><param name="error">Execution error radius.</param><returns>Nonnegative remaining floor.</returns>
+    private static double SubtractFloor(double value, double error) => Math.Max(0, (Bound.Exact(value) - Bound.Exact(error)).Low);
+    /// <summary>Refuses nonfinite bounds rather than publishing a fabricated directional radius.</summary>
+    /// <param name="value">Candidate nonnegative bound.</param><returns>The unchanged finite bound.</returns>
+    private static double Finite(double value) => double.IsFinite(value) && value >= 0 ? value : throw Unresolved();
+    /// <summary>Explains the unresolved map/vector domain so callers can narrow the parameter interval.</summary>
+    /// <returns>A concrete unsupported-domain exception without discarding source evidence.</returns>
+    private static NotSupportedException Unresolved() => new("Direction transport cannot prove a finite nonzero vector and invariant determinant; narrow the parameter window or retain the diagnostic.");
+}
+#pragma warning restore S1244

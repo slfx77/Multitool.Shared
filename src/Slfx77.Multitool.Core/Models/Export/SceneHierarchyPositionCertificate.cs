@@ -117,7 +117,7 @@ public static class SceneHierarchyPositionCertificate
     /// <param name="output">The caller's original ideal output context, or null.</param>
     /// <exception cref="ArgumentException">Reconstructing the reference does not match the recorded hierarchy evidence.</exception>
     [SuppressMessage("Sonar", "S1244", Justification = "Reference envelopes must be exactly the recorded hierarchy construction; a tolerance could admit a different coordinate space.")]
-    private static void RequireMatchingOutput(SceneHierarchyNodeError hierarchy, SceneHierarchyOutputTransform? output)
+    internal static void RequireMatchingOutput(SceneHierarchyNodeError hierarchy, SceneHierarchyOutputTransform? output)
     {
         var expected = output is null ? hierarchy.SourceDocumentWorld : SceneHierarchyArithmetic.Envelope(
             SceneHierarchyArithmetic.ExactProduct(SceneHierarchyArithmetic.Nodes(hierarchy.SourceDocumentWorld),

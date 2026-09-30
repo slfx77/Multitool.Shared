@@ -106,6 +106,15 @@ internal static class ModelGltfSignedLanes
         return weight < 0 ? 0f : weight > 0 ? (float)(weight / positiveSum) : weight;
     }
 
+    /// <summary>Returns the exact stored lane used by both geometry lowering and complete hierarchy certification.</summary>
+    /// <param name="weight">The original finite weight, retaining its slot.</param>
+    /// <param name="signed">Whether this vertex contains a permitted signed lane.</param>
+    /// <param name="sum">The original ordered binary64 sum.</param>
+    /// <param name="positiveSum">The ordered sum of positive lanes.</param>
+    /// <returns>The writer's Float32 value; unchanged unit sums retain their exact original value.</returns>
+    internal static float WrittenWeight(float weight, bool signed, double sum, double positiveSum) =>
+        signed ? Lowered(weight, positiveSum) : sum == 1 ? weight : (float)(weight / sum);
+
     /// <summary>Measures the displacement of every drawn primitive that carries a writable signed vertex.</summary>
     /// <param name="source">The structurally validated source.</param>
     /// <param name="draw">The drawn meshes and kept primitives.</param>

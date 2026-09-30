@@ -1,17 +1,16 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Globalization;
-using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Connects retained local certificates to actual helper hierarchy and rigid output-position bounds.</summary>
+/// <summary>Connects retained local certificates to actual helper hierarchy and rigid/skinned output-position bounds.</summary>
 /// <remarks>
 /// Rest and every clip are independent phases. Selected source node identities survive compact proof traversal;
 /// disconnected nodes receive no rendered-position claim. Only one phase's matrix evidence is retained at a time.
-/// Skinning, morph deformation, lit normal/tangent transport and uncertified local animation remain explicit refusals.
+/// Morph deformation, surface-derived directions and uncertified local animation remain explicit refusals.
 /// </remarks>
 internal sealed class ModelGltfHierarchyProof
 {
@@ -20,13 +19,22 @@ internal sealed class ModelGltfHierarchyProof
     private readonly int[] _sourceIndices;
     private readonly double[] _matrixErrors;
     private readonly double[] _positionErrors;
+    private readonly double[] _skinPositionErrors;
+    private readonly bool[] _skinned;
+    private readonly double[] _directionErrors;
+    private readonly bool[] _lit;
 
     /// <summary>Retains only completed per-source-node maxima across every required phase.</summary>
-    private ModelGltfHierarchyProof(int[] sourceIndices, double[] matrixErrors, double[] positionErrors, int phaseCount)
+    private ModelGltfHierarchyProof(int[] sourceIndices, double[] matrixErrors, double[] positionErrors,
+        double[] skinPositionErrors, double[] directionErrors, ModelGltfHierarchyGeometry geometry, int phaseCount)
     {
         _sourceIndices = sourceIndices;
         _matrixErrors = matrixErrors;
         _positionErrors = positionErrors;
+        _skinPositionErrors = skinPositionErrors;
+        _skinned = Enumerable.Range(0, sourceIndices.Length).Select(geometry.HasSkin).ToArray();
+        _directionErrors = directionErrors;
+        _lit = Enumerable.Range(0, sourceIndices.Length).Select(geometry.IsLit).ToArray();
         PhaseCount = phaseCount;
     }
 
@@ -36,7 +44,7 @@ internal sealed class ModelGltfHierarchyProof
     /// <summary>True rest plus every original clip, including clips without a transform on a particular node.</summary>
     internal int PhaseCount { get; }
 
-    /// <summary>Certifies selected rigid geometry without changing controls, helper topology or numerical limits.</summary>
+    /// <summary>Certifies selected rigid and skinned geometry without changing controls, helper topology or numerical limits.</summary>
     /// <param name="source">The structurally validated immutable source.</param>
     /// <param name="coordinates">The actual output-parent recipe.</param>
     /// <param name="layers">The retained roots and child edges.</param>
@@ -74,13 +82,15 @@ internal sealed class ModelGltfHierarchyProof
             rest[index] = ModelGltfHierarchyLocals.Rest(node, granny.Recipes.GetValueOrDefault(original),
                 parents[original] is { } parent ? compact[parent] : null, token);
         }
-        var bounds = GeometryBounds(source, draw, indices, token);
+        var geometry = ModelGltfHierarchyGeometry.Prepare(source, draw, indices, compact, phaseCount, token);
         ValidateClips(source, selected, granny, token);
         var output = ModelGltfHierarchyLocals.Output(coordinates, token);
         var matrixErrors = new double[indices.Length];
         var positionErrors = new double[indices.Length];
+        var skinPositionErrors = new double[indices.Length];
+        var directionErrors = new double[indices.Length];
         var tracksByClip = granny.Tracks.ToLookup(static track => track.AnimationIndex);
-        Accumulate(bounds, rest, output, matrixErrors, positionErrors, token);
+        Accumulate(geometry, rest, output, matrixErrors, (positionErrors, skinPositionErrors, directionErrors), token);
         for (var clip = 0; clip < source.Animations.Count; clip++)
         {
             token.ThrowIfCancellationRequested();
@@ -94,14 +104,23 @@ internal sealed class ModelGltfHierarchyProof
                     local.SourceRuntimeLocalEnvelope, local.CompleteAbsoluteLocalError,
                     [local.ChildRuntimeEnvelope, local.ParentRuntimeEnvelope], SceneWorldComposition.Granny1Pc53);
             }
-            Accumulate(bounds, nodes, output, matrixErrors, positionErrors, token);
+            Accumulate(geometry, nodes, output, matrixErrors, (positionErrors, skinPositionErrors, directionErrors), token);
         }
         var limit = .0005 * options.Scale;
         for (var index = 0; index < positionErrors.Length; index++)
+        {
             if (!double.IsFinite(positionErrors[index]) || positionErrors[index] > limit)
                 throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
                     $"Node {indices[index]} exceeds the complete rigid output-position allowance: {positionErrors[index]:R} > {limit:R}."));
-        return new ModelGltfHierarchyProof(indices, matrixErrors, positionErrors, (int)phaseCount);
+            if (!double.IsFinite(skinPositionErrors[index]) || skinPositionErrors[index] > limit)
+                throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                    $"Node {indices[index]} exceeds the complete skinned output-position allowance: {skinPositionErrors[index]:R} > {limit:R}."));
+            if (!double.IsFinite(directionErrors[index]) || directionErrors[index] > ModelGltfHierarchyDirections.MaximumDegrees)
+                throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                    $"Node {indices[index]} exceeds the complete world-direction allowance: {directionErrors[index]:R} > {ModelGltfHierarchyDirections.MaximumDegrees:R} degrees."));
+        }
+        return new ModelGltfHierarchyProof(indices, matrixErrors, positionErrors, skinPositionErrors,
+            directionErrors, geometry, (int)phaseCount);
     }
 
     /// <summary>Reports separate matrix and rigid-position scopes under the explicitly named runtime arithmetic.</summary>
@@ -116,14 +135,26 @@ internal sealed class ModelGltfHierarchyProof
             var target = new SceneElementRef(SceneElementKind.Node, _sourceIndices[index]);
             yield return new ModelFidelityRow(target, "transform/world-composition", ModelFidelityOutcome.Approximated,
                 "node.world-composition-bounded",
-                $"Rest and all {PhaseCount - 1} clips use {ModelGltfTrsDestinationCertificate.RuntimeProfile}. Complete source/local errors, actual helper multiplication, parent propagation and the output root are included. Matrix-only nodes without transform channels retain their stored matrices. This is not arbitrary-viewer, blending, skinning, normal or pixel equivalence.",
+                $"Rest and all {PhaseCount - 1} clips use {ModelGltfTrsDestinationCertificate.RuntimeProfile}. Complete source/local errors, actual helper multiplication, parent propagation and the output root are included. Matrix-only nodes without transform channels retain their stored matrices. Skin positions have a separate row; this matrix bound does not claim arbitrary-viewer, normal or pixel equivalence.",
                 new ModelFidelityBounds("complete output-space world matrix component error", "component units",
                     _matrixErrors[index], _matrixErrors[index]));
             yield return new ModelFidelityRow(target, "transform/rigid-world-positions", ModelFidelityOutcome.Approximated,
                 "node.rigid-world-positions-bounded",
-                "Selected unlit rigid vertices and node origins include complete hierarchy error and source/destination binary32 point arithmetic, with arbitrary association, fused subsets and optional FTZ/DAZ. Source points are transformed in document space before ideal output conversion. All phases are covered; skinning, morphs, normals and arbitrary engine vertex kernels are excluded.",
+                "Selected rigid vertices and node origins include complete hierarchy error and source/destination binary32 point arithmetic, with arbitrary association, fused subsets and optional FTZ/DAZ. Source points are transformed in document space before ideal output conversion. All phases are covered; skinning, morphs, normals and arbitrary engine vertex kernels are excluded from this position row.",
                 new ModelFidelityBounds("complete rigid output-position displacement", "output-coordinate units",
                     .0005 * options.Scale, _positionErrors[index]));
+            if (_skinned[index])
+                yield return new ModelFidelityRow(target, "transform/skinned-world-positions", ModelFidelityOutcome.Approximated,
+                    "node.skinned-world-positions-bounded",
+                    "All selected skinned vertices, original clips and influence slots include inverse-bind palette rounding, complete joint hierarchy errors and the actual written weight changes. Source uses ordered binary64 point/weight accumulation then Float32 storage before ideal output conversion. Destination binary32 arithmetic covers weighted-point and weighted-matrix grouping, arbitrary association, fused subsets and FTZ/DAZ. No extra mesh-world transform is applied. Morphs, direction transport and arbitrary engine kernels remain outside this position bound.",
+                    new ModelFidelityBounds("complete skinned output-position displacement", "output-coordinate units",
+                        .0005 * options.Scale, _skinPositionErrors[index]));
+            if (_lit[index])
+                yield return new ModelFidelityRow(target, "transform/world-directions", ModelFidelityOutcome.Approximated,
+                    "node.world-directions-bounded",
+                    "Every authored lit normal and available tangent/bitangent includes complete map errors, actual rounded output direction storage and every original phase. Skin maps blend all lanes before inverse transpose. Source scaled binary64 cofactors and direction evaluation store Float32 before ideal output conversion. The named destination uses binary32 scaled cofactors, exact determinant sign and safe normalization with round-to-nearest gradual underflow. Arbitrary shader inverse/rsqrt approximations, normal-map sampling and pixel equivalence are not qualified.",
+                    new ModelFidelityBounds("complete normal/tangent/bitangent direction error", "degrees",
+                        ModelGltfHierarchyDirections.MaximumDegrees, _directionErrors[index]));
         }
     }
 
@@ -166,40 +197,6 @@ internal sealed class ModelGltfHierarchyProof
         return retained;
     }
 
-    /// <summary>Scans selected rigid vertices once and includes their origins in bounded per-node boxes.</summary>
-    /// <remarks>Subsequent phases certify the complete box, avoiding per-vertex matrix allocations.</remarks>
-    private static (Vector3 Minimum, Vector3 Maximum)[] GeometryBounds(ModelDocument source, ModelGltfDrawPlan draw,
-        int[] indices, CancellationToken token)
-    {
-        var result = new (Vector3 Minimum, Vector3 Maximum)[indices.Length];
-        long visits = 0;
-        for (var index = 0; index < indices.Length; index++)
-        {
-            token.ThrowIfCancellationRequested();
-            var original = indices[index];
-            if (draw.NodeMeshIndices[original] is null || source.Nodes[original].MeshIndex is not { } mesh) continue;
-            if (source.Nodes[original].SkinIndex is not null)
-                throw new NotSupportedException("Native GLB hierarchy skinning still requires complete palette and weighted-vertex evidence.");
-            foreach (var primitiveIndex in draw.KeptPrimitiveIndices[mesh])
-            {
-                var primitive = source.Meshes[mesh].Primitives[primitiveIndex];
-                if (primitive.SkinInfluences is not null || primitive.MorphTargets.Count != 0)
-                    throw new NotSupportedException("Native GLB hierarchy deformation requires separate skin and morph position bounds.");
-                if (primitive.MaterialIndex is not { } material || !source.Materials[material].Unlit)
-                    throw new NotSupportedException("Lit native GLB hierarchy requires complete normal and tangent transport bounds.");
-                foreach (var position in primitive.Vertices.Select(static vertex => vertex.Position))
-                {
-                    token.ThrowIfCancellationRequested();
-                    if (++visits > MaximumVertexVisits)
-                        throw new NotSupportedException("GLB hierarchy geometry scanning exceeds 33,554,432 vertex visits.");
-                    result[index].Minimum = Vector3.Min(result[index].Minimum, position);
-                    result[index].Maximum = Vector3.Max(result[index].Maximum, position);
-                }
-            }
-        }
-        return result;
-    }
-
     /// <summary>Requires a complete local certificate for every selected animated transform in every original clip.</summary>
     private static void ValidateClips(ModelDocument source, HashSet<int> selected, ModelGltfGrannySrtPlan granny,
         CancellationToken token)
@@ -224,19 +221,17 @@ internal sealed class ModelGltfHierarchyProof
         }
     }
 
-    /// <summary>Propagates one phase and encloses every position in each selected rigid box.</summary>
-    private static void Accumulate((Vector3 Minimum, Vector3 Maximum)[] bounds,
+    /// <summary>Propagates one phase and encloses selected rigid points and every complete skin influence vector.</summary>
+    private static void Accumulate(ModelGltfHierarchyGeometry geometry,
         SceneHierarchyConversionNode[] nodes, SceneHierarchyOutputTransform output, double[] matrixErrors,
-        double[] positionErrors, CancellationToken token)
+        (double[] Rigid, double[] Skin, double[] Directions) geometryErrors, CancellationToken token)
     {
         var proof = SceneHierarchyArithmeticCertificate.Enclose(nodes, output, token);
         for (var index = 0; index < nodes.Length; index++)
         {
             token.ThrowIfCancellationRequested();
             matrixErrors[index] = Math.Max(matrixErrors[index], proof[index].MaximumAbsoluteComponentError);
-            positionErrors[index] = Math.Max(positionErrors[index],
-                SceneHierarchyPositionCertificate.EncloseBox(proof[index], bounds[index].Minimum,
-                    bounds[index].Maximum, output, token).MaximumEuclideanDisplacement);
         }
+        geometry.Accumulate(proof, output, geometryErrors.Rigid, geometryErrors.Skin, geometryErrors.Directions, token);
     }
 }

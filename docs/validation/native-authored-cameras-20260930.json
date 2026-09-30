@@ -97,5 +97,31 @@
   ],
   "captionReviewException": "S1244 at NativeSceneCameraInput.SameCamera: exact source lens identity is required, not approximate geometric equality.",
   "fixtureSha256": "C60991156BABFF8EB00BAD5D21AA5AA8E82060A31ACE62734288BFF925F677EC",
-  "scope": "Synthetic opaque unlit scene; no completed migration, retail fidelity, clean checkout, publish or platform release claim."
+  "scope": "Synthetic opaque unlit scene; no completed migration, retail fidelity, clean checkout, publish or platform release claim.",
+  "cameraPolish": {
+    "canonicalCommits": [
+      "66f12e0e",
+      "4e89ef41"
+    ],
+    "consumerCommit": "2b5a89704230f649391ed68ac08f76974a26772a",
+    "sharedPin": "6bd2d2fe2644befef26fd508684f7de5e169f67c",
+    "buildReceipt": "AuthoredCameraPolishAweBuild02/result.json",
+    "guiReceipt": "AuthoredCameraPolishAweGui02/process.json",
+    "interactionReceipt": "AuthoredCameraPolishAweUi04/interaction-acceptance.json",
+    "captureReplay": "AuthoredCameraCopiedReplay02/result.json",
+    "layoutReview": "Actual English and pseudo-localized prompt fully visible at1486x933; settings restored.",
+    "passed": [
+      "source replacement clears authored camera",
+      "invalid animated camera pauses and disables capture",
+      "seek0and4 recovers without reselecting",
+      "language retains source/pose/lens atzero",
+      "copiedv3capture command replays natively",
+      "zero graphics leases and owner failures on normal shutdown"
+    ],
+    "remaining": [
+      "physical keyboard focus was refused byWindows",
+      "nonzero-time in-place language change was not isolated from navigation",
+      "GUI Save image picker interaction remains untested"
+    ]
+  }
 }

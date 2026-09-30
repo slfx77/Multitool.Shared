@@ -56,6 +56,7 @@
     <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. The latest Shared export changes are outside this narrow AWE backport; this page does not claim completed migration or a clean release.</p>
   </header>
   <nav aria-label="Review sections">
+    <a href="#camera-polish">Camera interaction and layout update</a>
     <a href="#authored-cameras">Native authored cameras</a>
     <a href="#updated-character">Updated character framing</a>
     <a href="#updated-prop">Updated prop framing</a>
@@ -65,6 +66,44 @@
     <a href="#jimmy">Historical Jimmy portrait</a>
     <a href="#door">Jimmy Neutron model</a>
   </nav>
+
+  <section id="camera-polish" aria-labelledby="camera-polish-title">
+    <h2 id="camera-polish-title">Camera guidance that fits</h2>
+    <p>Fresh actual AWE screenshots after fixing the inspection prompt. It explains authored-camera interaction and uses the full card width when there is no selection or history. The camera, source and animation view remain retained during language changes.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweGui02/english-hint-fixed.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweGui02/english-hint-fixed.png" width="1486" height="933" alt="Actual AWE authored camera with complete English guidance below the animation controls and no empty selection commands."></a></div>
+        <figcaption><h3>English</h3>The disabled selection commands no longer crowd the guidance. They remain available when a selection or inspection history exists.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweGui02/localized-hint-fixed.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweGui02/localized-hint-fixed.png" width="1486" height="933" alt="Actual AWE with expanded pseudo-localized strings; the complete authored camera guidance fits in the inspection card."></a></div>
+        <figcaption><h3>Long-string layout check</h3>The brackets and tildes deliberately expand captions. The guidance now fits; System default language was restored after the check.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">AWE <code>2b5a8970</code> · Shared pin <code>6bd2d2fe</code> · canonical layout change <code>4e89ef41</code> · <a href="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweGui02/process.json">Built payload and normal shutdown</a></p>
+    <details>
+      <summary>Before the layout fix, animated error recovery, and copied capture replay</summary>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweUi04/02-localized-hint.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweUi04/02-localized-hint.png" width="1486" height="933" loading="lazy" alt="Before: the expanded camera prompt is clipped beside disabled inspection commands."></a></div>
+        <figcaption><strong>Before:</strong> the long prompt clipped beside disabled commands. This was found in the actual consumer and fixed in Shared.</figcaption>
+      </figure>
+      <div class="grid">
+        <figure>
+          <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweUi04/04-invalid-animation.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweUi04/04-invalid-animation.png" width="1486" height="933" loading="lazy" alt="AWE pauses at a deliberately invalid animated camera basis and disables Save image."></a></div>
+          <figcaption><h3>Invalid animated pose</h3>At two seconds, Fixture03 deliberately reflects the camera basis. Playback pauses, capture is disabled, and the prior image is not accepted as a current frame.</figcaption>
+        </figure>
+        <figure>
+          <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweUi04/05-recovered-animation.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweUi04/05-recovered-animation.png" width="1486" height="933" loading="lazy" alt="AWE recovers the same authored camera after seeking to four seconds; its error disappears and Save image is enabled."></a></div>
+          <figcaption><h3>Seek to recover</h3>Seeking to zero or four seconds restores the same camera without reloading or reselecting it.</figcaption>
+        </figure>
+      </div>
+      <figure class="small">
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraCopiedReplay02/capture.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraCopiedReplay02/capture.png" width="553" height="439" loading="lazy" alt="Actual native CLI render from the capture command copied in AWE at two seconds."></a></div>
+        <figcaption>The copied GUI capture command replays through the actual native CLI, retaining the camera, lens, dimensions and two-second animation time. <a href="../TestOutput/archive-waveform-20260914/AuthoredCameraCopiedReplay02/result.json">Replay receipt</a>.</figcaption>
+      </figure>
+      <p class="meta">These are synthetic camera fixtures, not game-fidelity evidence. <a href="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweUi04/interaction-acceptance.json">Interaction evidence</a> records source replacement, language retention and recovery. Physical keyboard checks remain open because Windows refused foreground activation. Earlier harness failures remain retained and explained in the <a href="native-authored-cameras.md">component record</a>.</p>
+    </details>
+  </section>
 
   <section id="authored-cameras" aria-labelledby="authored-cameras-title">
     <h2 id="authored-cameras-title">Native authored cameras in AWE</h2>

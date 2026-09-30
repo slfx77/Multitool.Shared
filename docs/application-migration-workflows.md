@@ -19,9 +19,16 @@ free-camera restoration and rasterized click inspection. Three native CLI captur
 replay version-three camera state. Screenshots are in the
 [existing visual review](awe-visual-review-20260930.html#authored-cameras), with
 [scope, failures and remaining checks](native-authored-cameras.md).
-The movement hint still needs authored-camera wording; camera-specific keyboard,
-live language and source-replacement interaction remain open. Granny writer
-adoption, broader AWE migration and all six milestones/TB1–TB6 remain unfinished.
+Polish adoption `2b5a8970` / pin `6bd2d2fe` adds context-aware guidance and fixes
+its long-string clipping. Actual language/source retention, folder replacement,
+invalid animated-basis recovery and copied-command native replay now pass;
+[fresh screenshots](awe-visual-review-20260930.html#camera-polish) show the result.
+Physical keyboard remains unverified because Windows refused foreground focus.
+Separately, Core `782a6ac2` tightens exact unit-weight skin bounds; 52 focused cases
+pass and bounded Reporter Trace10 moves the previous refusal below its unchanged
+limit. Complete clips and writer adoption remain open; see
+[numeric evidence](granny-numeric-curves.md). Broader AWE migration and all six
+milestones/TB1–TB6 remain unfinished.
 
 **Visual review and portrait clarification (September 30):**
 [AWE visual review](awe-visual-review-20260930.html) keeps actual native renders

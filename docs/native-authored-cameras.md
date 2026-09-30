@@ -98,13 +98,42 @@ theming defect. `NativeSceneCameraInput.SameCamera` deliberately compares exact
 `SourceNear` identity; the new S1244 diagnostic is a narrow identity-check exception,
 not a geometric tolerance comparison. Existing unrelated diagnostics remain open.
 
-The inspection panel still displays its generic free-camera movement hint while
-an authored camera disables movement. Update this retained, localized hint before
-closing camera UI polish. Physical keyboard, live language, source replacement,
-animated-invalid-basis recovery and capture-command copy/replay interaction remain
-explicit GUI acceptance gaps. Core tests already cover source selection, sampled
-parents, invalid bases and version-three state serialization, but do not replace
-these application interactions.
+Context-sensitive inspection guidance is implemented in Shared `66f12e0e` and
+adopted in AWE `7551418`, pin `6a74d310`. Its incremental locked Release build
+passes (Core 195 warnings, native 104, application zero; zero errors). Actual UI
+Automation checks retain the source, authored camera pose and lens when changing
+language through Settings and returning to Models at time zero. This does not
+claim retaining nonzero playback time across navigation, which intentionally stops
+playback. The camera menu updates its captions; System default language is restored.
+
+Opening Fixture03 through the actual folder picker creates source request 2 and
+clears the preceding authored-camera selection. Camera node 11 follows clip 1:
+seeking to its reflected basis at two seconds reports an error, pauses playback,
+withdraws current presentation evidence and disables capture. Seeking to zero and
+four seconds restores presentation and capture without reselecting the camera.
+The GUI copies a version-three capture command with the acknowledged eye `(8,6,10)`,
+two-second time and null far plane. Its actual native CLI replay passes at AWE
+`2b5a8970`, producing the requested 553 by 439 image; receipt
+`AuthoredCameraCopiedReplay02` records the exact arguments and output. The first
+replay wrapper returned before its WinExe child; its generated image is retained,
+and the corrected wrapper waits for the owned process and records exit zero.
+Normal GUI shutdown releases all graphics leases without owner errors.
+Evidence: `AuthoredCameraPolishAweGui01` and
+`AuthoredCameraPolishAweUi04/interaction-acceptance.json` under the existing output root.
+
+Pseudo-localization exposed clipped inspection guidance beside disabled commands.
+Shared `4e89ef41` hides commands when there is no selection or history; AWE
+`2b5a8970` adopts pin `6bd2d2fe`. Its incremental locked Full Release build passes
+with the same 195/104/zero warning counts and zero errors. Actual English and
+pseudo-localized screenshots show the complete prompt at the same window size;
+camera pose, lens and request remain retained. Evidence:
+`AuthoredCameraPolishAweBuild02` and `AuthoredCameraPolishAweGui02`.
+Physical keyboard input remains unverified because Windows refused foreground
+activation. Earlier harness failures retain their receipts: ComboBox items require
+their popup HWND, the Assets group must be expanded before Models navigation, and
+the separate PickerHost dialog is identified by its exact owner HWND. These are
+automation corrections, not application fixes. No repeated unchanged math suite
+was required for this control-only change.
 
 Remaining program work, including Granny writer fidelity, game rendering,
 portraits, the other applications, quality and platform release checks, is unchanged.

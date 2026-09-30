@@ -9,46 +9,48 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: AWE native camera polish and remaining Granny export fidelity.**
-Continue the implementation after compaction; do not re-answer old portrait feedback
+**Active: AWE export failure context and remaining native/browser adoption.**
+Continue implementation after compaction; do not re-answer old portrait feedback
 or restart the program. The owner requests occasional actual visual evidence.
 
-Completed camera increment: canonical Shared 04324be6; AWE runtime d07cd98,
-records 41d81a6, exact scoped Shared pin 91d6b0c6, unchanged reader 0239331.
-Shared implements authored-camera selection in the existing View menu and animation
-clock, retained free camera, exact lenses, uniform cropping, signed projection,
-infinite far, picking, capture v3 and cache identity. Source-identical adoption
-keeps unaccepted Granny writer changes outside the AWE payload.
+Completed camera polish: canonical Shared 66f12e0e/4e89ef41; AWE runtime 2b5a8970,
+records 1d9a8e9, exact scoped pin 6bd2d2fe, unchanged reader 0239331. Authored-camera
+guidance is contextual and empty selection commands collapse to prevent long-string
+clipping. Locked Full incremental build passes 195 Core/104 native / zero application
+warnings, zero errors. Actual English/pseudo screenshots pass. Language retains
+source/pose/lens at zero, folder replacement clears old camera identity, invalid
+animated basis pauses and disables capture, and seek 0/4 restores presentation.
+Copied GUI v3 capture command replays natively. Normal shutdown has zero graphics
+leases, owner failures and dropped trace events. All owned checks are terminal.
+Fresh screenshots: [visual review](docs/awe-visual-review-20260930.html#camera-polish).
+[Camera record](docs/native-authored-cameras.md) retains earlier 249 focused tests,
+harness corrections, physical-keyboard limitation and remaining interaction gaps.
+Receipts: AuthoredCameraPolishAweBuild01/02, Gui01/02, Ui01–04,
+AuthoredCameraCopiedReplay01/02 under TestOutput/archive-waveform-20260914.
+No rerun of unchanged camera mathematics; no clean-checkout/publish claim.
 
-Verification: Core 156 and native-policy 93 focused cases pass without skips.
-Locked Full AWE Windows Release passes (762 warnings, zero errors). Actual GUI
-shows animated camera t0/t2, mirrored orthographic projection, explicit reflected
-basis refusal, exact free-camera restoration and rasterized node 2 selection.
-Natural playback: 95 acknowledged frames, maximum eye error 0.0000004 document units.
-Three native CLI captures replay v3 camera states. GUI closes normally, zero graphics
-leases, no owner cleanup failure, no dropped trace events. All owned checks terminal.
-Receipts: AuthoredCameraCoreBuild03/CoreTests03, NativeBuild01/NativeTests01,
-AuthoredCameraAweGuiBuild01/Gui02/Ui03/UiContinuation01/Capture01 under the existing
-TestOutput/archive-waveform-20260914 root. Fixture 02 corrected illegal shear in
-Fixture 01; prior harness failures are preserved and explained in the component doc.
+Granny implementation: canonical 782a6ac2 specializes exact unchanged single +1
+influences while preserving both grouping/admission proofs and full-slot flushing.
+SingleUnitSkinCore01 passes 52 focused cases without skips, locked Full 196/313
+warnings and zero errors. Two S1244 exact-unit classifications are documented
+exceptions; no approximate admission. Independent numeric review passed.
+ReporterAdaptiveTrace10 gives 11 accepted and 43 pending at 64 attempts; attempt 63 covers
+the old refused pair with 0.0004686416700428216 versus prior 0.000501849866934888,
+below unchanged 0.0005. This moves that frontier only, not complete clips/readback.
+Canonical Media remains 0423c0a6. Numeric changes are not adopted into AWE yet.
 
-Fresh actual screenshots: [visual review](docs/awe-visual-review-20260930.html#authored-cameras).
-[Camera component](docs/native-authored-cameras.md) and tracked validation JSON separate
-implementation, consumer acceptance and remaining work. The source-camera document
-in AWE retains its earlier import/export and inspector evidence.
-
-Next concrete work: replace the generic free-camera movement hint while following
-an authored camera, then focused actual keyboard/language/source-replacement and
-invalid animated-basis/capture-command interactions. Do not repeat passing unchanged
-camera mathematics or full suites. Review the already recorded S1244 exact identity
-exception in SameCamera without changing it to approximate equality.
-
-Granny export remains open: prior Core9e5e6ae2/Media0423c0a6 retains 285 Core/157 Media
-passing checks. Reporter Trace09: nine accepted/47 pending, skin frontier
-0.000501849866934888; full clips, Cindy, saved readback, six-case writer gate and
-writer adoption unfinished. Do not rerun unchanged capped traces. Portrait eye gaze
-remains authored pending verified rig bindings. All six milestones/TB1–TB6 active.
-No new checkout, bulk backup or public publication; peer files and other pins preserved.
+Next concrete implementation: in Media ModelGltfHierarchyGeometry.AccumulateSkin,
+attach exact offending vertex/primitive/mesh/skin, original/written influences and
+per-axis proof bounds to the existing position-admission NotSupportedException.Data;
+rethrow the original exception. Keep the subsequent direction callback separate.
+Serialize that context after exception unwrapping in the existing managed adaptive
+trace. Preserve early termination, traversal, message/reason codes and budgets.
+Then use exact failed-point evidence for targeted refinement; do not repeat unchanged
+64-attempt traces or full writers. Full clips, Cindy, Blender saved readback,
+six-case writer gate/adoption and all six milestones/TB1–TB6 remain open.
+Portrait gaze remains authored pending verified rig bindings. Narrow browser toolbar
+layout under long strings also remains visible in the screenshots.
+No new checkout, bulk backup or public publication; peer files and pins preserved.
 
 **Completed increment: BMT-derived frame-slot rendering and AWE adoption.**
 Implementation and scoped consumer checks are complete; the component claim is

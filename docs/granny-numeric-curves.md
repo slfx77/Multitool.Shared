@@ -2147,3 +2147,38 @@ adoption and release acceptance. The next independent visible AWE increment is
 native authored-camera selection, already listed in the migration workflow;
 this does not retire or replace the export work. No new checkout, backup, native
 probe or publication was created.
+
+
+## Exact unit-influence skin refinement — September 30
+
+Core `782a6ac2` recognizes one unchanged +1 weight with all other retained
+weights exactly zero. Both destination grouping orders reduce to the same stored
+palette dot. The optional refinement removes redundant normal rounding charges,
+while preserving the original full-slot finite admission, dot schedule coverage,
+input/output denormal flushing, inherited errors, weight conversion and source
+reference. It does not specialize arbitrary nonunit or all-zero weights.
+
+`SingleUnitSkinCore01` passes locked Full isolated Core/Core.Tests compilation
+(196/313 warnings, zero errors) and all 52 focused cases without skips in 3.321s.
+The two new S1244 findings on `SceneSkinPositionRefinement.Refine` are a narrow
+exact-stored-unit classification exception: approximate equality would incorrectly
+admit nonunit weights. Independent review found no numeric correctness issue.
+Tests cover stored/fused execution, signed zeros, amplified subnormal flushing,
+changed/nonunit/negative/multiple weights, canceled work and overflowing inactive
+point dots; original full-slot admission remains mandatory.
+
+The unchanged bounded `WriterReporterAdaptiveTrace10` accepts 11 windows with
+43 pending at its 64-attempt cap, versus Trace09's nine accepted and 47 pending.
+Attempt 63 covers the earlier refused adjacent interval and completes geometry
+with skin bound **0.0004686416700428216**, below the unchanged **0.0005** limit;
+the prior partial-scan refusal was **0.000501849866934888**. This moves that
+specific frontier, not complete-clip acceptance. No broad performance comparison
+is claimed across these runs. The trace still covers only the first partition,
+using canonical Core, unchanged Media `0423c0a6` and the retained AWE reader
+`0239331`; no current consumer writer adoption or saved readback is established.
+
+Next work needs the first offending skin vertex and its influence pattern from
+early checked admission, then a targeted refinement. Do not repeat the unchanged
+64-attempt trace or full writer. Complete clips, Cindy, Blender readback and the
+six-case writer/adoption gate remain open. AWE's separate camera adoption now uses
+`2b5a8970` / pin `6bd2d2fe`; this numeric change is not included in that payload.

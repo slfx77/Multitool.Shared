@@ -28,7 +28,7 @@ internal static class ModelGltfGrannyNumeric
             {
                 new(target, feature, prepared.ValueError > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
                     "animation.granny-converted",
-                    "Analytic Granny component spans become standard keys over the admitted clip interval. The continuous Bernstein certificate includes Float32 polynomial storage, composed-clock value error and mixed-interval cubic fitting. It excludes source-sampler arithmetic, destination evaluation and amplification by parent transforms or geometry. Float32 boundary bridges and inclusive transition shifts are separate time-domain rows. Exact degree, knots, controls, terminal duration and selection policy remain in source-indexed metadata; standard GLB readback plays the derived keys without reapplying the source clock.",
+                    "Analytic Granny component spans become standard keys over the admitted clip interval. The Bernstein certificate includes Float32 polynomial storage, composed-clock value error and mixed-interval cubic fitting on certified polynomial spans. Adjacent Float32 intervals with source jumps or quadratic chord substitution have no representable interior source sample; their continuous-interior approximation is bounded separately in time, not by this component certificate. Source-sampler arithmetic, destination evaluation and amplification by parent transforms or geometry are excluded. Exact degree, knots, controls, terminal duration and selection policy remain in source-indexed metadata; standard GLB readback plays the derived keys without reapplying the source clock.",
                     new ModelFidelityBounds(prepared.Precision.Domain, prepared.Precision.Unit,
                         prepared.ValueLimit, prepared.ValueError))
             };
@@ -49,7 +49,7 @@ internal static class ModelGltfGrannyNumeric
                     prepared.BoundaryShiftSeconds));
             if (prepared.BridgeSeconds > 0)
                 rows.Add(TimeRow(target, feature + "/boundary-bridge", "animation.granny-boundary-bridge",
-                    "Discontinuous analytic spans are joined only between adjacent Float32 source times. No representable source sample lies inside a bridge; a continuous destination interpolates there instead of reproducing an instantaneous jump. The bound measures the bridge width in source seconds, not an amplitude bound or destination-clock displacement.",
+                    "Genuine source jumps and quadratic intervals without a representable interior Float32 sample use a linear chord between their retained endpoint samples. A continuous destination may interpolate an instantaneous jump or replace a curved interior there. The bound measures the complete interval width in source seconds, not amplitude error or destination-clock displacement; ordinary continuous linear intervals do not incur this approximation.",
                     prepared.BridgeSeconds));
             return rows;
         }
@@ -79,7 +79,7 @@ internal static class ModelGltfGrannyNumeric
                 SceneGrannyComponentConversion.MaximumKeys, token)
             : (Minimum: 0f, Maximum: (float)window.Seconds);
         var lowered = SceneGrannyComponentConversion.LowerWindow(curve, reached.Minimum, reached.Maximum, token);
-        var bridgeSeconds = SourceBridgeSeconds(lowered.Times, lowered.Interpolation, lowered.SegmentInterpolations, token);
+        var bridgeSeconds = SceneGrannyComponentBoundaries.MeasureBridgedIntervalSeconds(curve, lowered.Times, lowered.Interpolation, lowered.SegmentInterpolations, token);
         if (lowered.MaximumBoundaryShiftSeconds > SceneClockPrecision.ImperceptibleTimeSeconds ||
             bridgeSeconds > SceneClockPrecision.ImperceptibleTimeSeconds)
             throw new NotSupportedException("A Granny source-boundary transition exceeds the supported sub-millisecond time allowance.");
@@ -155,7 +155,9 @@ internal static class ModelGltfGrannyNumeric
                 var first = values[(segment * 3 + 1) * width + component];
                 var second = values[((segment + 1) * 3 + 1) * width + component];
                 var slope = 0f;
+#pragma warning disable S1244 // Exactly equal endpoint components have zero slope and error; a tolerance would erase a real source delta.
                 if (!first.Equals(second))
+#pragma warning restore S1244
                 {
                     var delta = Interval.Exact(second) - Interval.Exact(first);
                     slope = (float)(delta / duration).Center();
@@ -170,22 +172,6 @@ internal static class ModelGltfGrannyNumeric
         }
 
         return error;
-    }
-
-    /// <summary>Measures source discontinuity bridges without confusing their time extent with component precision.</summary>
-    private static double SourceBridgeSeconds(IReadOnlyList<float> times, SceneInterpolation interpolation,
-        IReadOnlyList<SceneInterpolation>? policies, CancellationToken token)
-    {
-        if (policies is null && interpolation != SceneInterpolation.Linear) return 0;
-        var result = 0d;
-        for (var index = 0; index < times.Count - 1; index++)
-        {
-            token.ThrowIfCancellationRequested();
-            if ((policies?[index] ?? interpolation) == SceneInterpolation.Linear &&
-                MathF.BitIncrement(times[index]).Equals(times[index + 1]))
-                result = Math.Max(result, Math.BitIncrement((double)times[index + 1] - times[index]));
-        }
-        return result;
     }
 
     /// <summary>Retains every source scalar and its interpretation without reapplying it to standard GLB readback.</summary>

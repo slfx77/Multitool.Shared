@@ -82,6 +82,53 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
                                                   row.Description.Contains("time allowance", StringComparison.Ordinal));
     }
 
+    /// <summary>Adjacent source knots can form an ordinary continuous ramp even when Float32 spacing exceeds the jump allowance.</summary>
+    [Fact]
+    public async Task ContinuousLargeTimeAdjacentKnotsDoNotBecomeDiscontinuityBridges()
+    {
+        var first = 8192f;
+        var last = MathF.BitIncrement(first);
+        var curve = new SceneGrannyCurve(1, 3, [first, last], [0, 0, 0, 1, 2, 3]);
+        var plan = await RoundTrip(Document(curve, SceneTransformProperty.Translation, last), curve,
+            SceneTransformProperty.Translation, [0, MathF.BitDecrement(first), first, last]);
+        Assert.DoesNotContain(plan.Fidelity.Rows, row => row.ReasonCode == "animation.granny-boundary-bridge");
+    }
+
+    /// <summary>Repeated-knot jumps retain their source-time evidence and still refuse a bridge beyond the supported limit.</summary>
+    [Theory]
+    [InlineData(1, false, false)]
+    [InlineData(1, true, false)]
+    [InlineData(2, false, false)]
+    [InlineData(2, true, false)]
+    [InlineData(1, false, true)]
+    [InlineData(1, true, true)]
+    [InlineData(2, false, true)]
+    [InlineData(2, true, true)]
+    public async Task GenuineRepeatedKnotJumpsRetainBoundaryAdmission(int degree, bool coarse, bool terminal)
+    {
+        var boundary = coarse ? 16384f : 1f;
+        var times = degree == 1 ? new[] { boundary - 1, boundary, boundary, boundary + 1 }
+            : new[] { boundary - 1, boundary, boundary, boundary, boundary + 1 };
+        if (terminal) times[^1] = boundary;
+        var controls = new float[times.Length * 3];
+        controls[2 * 3] = 8;
+        var curve = new SceneGrannyCurve(degree, 3, times, controls, degree == 2 ? boundary + 2 : 0);
+        var plan = await Plan(new ModelGlbWriter(), Document(curve, SceneTransformProperty.Translation, boundary + 1));
+        if (coarse)
+        {
+            Assert.False(plan.IsSupported);
+            Assert.Contains(plan.Fidelity.Rows, row => row.ReasonCode == "animation.granny-unrepresentable" &&
+                row.Description.Contains("time allowance", StringComparison.Ordinal));
+        }
+        else
+        {
+            Assert.True(plan.IsSupported, string.Join("; ", plan.Limitations));
+            var evidence = Assert.Single(plan.Fidelity.Rows, row => row.ReasonCode == "animation.granny-boundary-bridge");
+            Assert.True(evidence.Bounds!.ObservedError >= (double)boundary - MathF.BitDecrement(boundary));
+            Assert.True(evidence.Bounds.IsWithinLimit);
+        }
+    }
+
     /// <summary>A composed clock reaches signed source time and extrapolated final pairs without applying either clock twice.</summary>
     [Fact]
     public async Task ComposedClocksUseSignedReachedHull()

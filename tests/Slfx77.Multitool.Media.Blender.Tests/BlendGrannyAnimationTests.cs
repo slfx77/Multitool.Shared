@@ -12,6 +12,22 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Reads actual Granny packages and checks source retention, mixed numeric sampling and separately scoped fidelity.</summary>
 public sealed class BlendGrannyAnimationTests
 {
+    /// <summary>Quadratic interiors between adjacent source floats carry a separate time bound even without duplicate knots.</summary>
+    [Fact]
+    public async Task AdjacentQuadraticInteriorHasSeparateTimeEvidence()
+    {
+        var second = MathF.BitIncrement(1);
+        var third = MathF.BitIncrement(second);
+        var curve = new SceneGrannyCurve(2, 3, [1, second, third],
+            [0, 0, 0, 2, 2, 2, 0, 0, 0], third - 1);
+        using var tree = new BlendTestTree();
+        var plan = await BlendTestWriter.PlanAsync(tree, Document(curve, null));
+        var rows = plan.Fidelity.Rows.Where(static row => row.ReasonCode == "animation-granny-interval-time").ToArray();
+        Assert.Equal(2, rows.Length);
+        Assert.All(rows, static row => Assert.True(row.Bounds!.IsWithinLimit));
+        Assert.All(rows, static row => Assert.Equal("seconds", row.Bounds!.Unit));
+    }
+
     /// <summary>Translation and scale preserve complete raw controls and the declared policy for each supported degree.</summary>
     /// <param name="degree">The numeric source degree.</param>
     /// <param name="inclusive">Uses measured inclusive selection for degree zero.</param>

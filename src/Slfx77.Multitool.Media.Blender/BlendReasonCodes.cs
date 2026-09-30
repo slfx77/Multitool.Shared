@@ -9,6 +9,9 @@ namespace Slfx77.Multitool.Media.Blender;
 /// </remarks>
 internal static class BlendReasonCodes
 {
+    /// <summary>An adjacent source interval has a time bound separate from polynomial component-storage error.</summary>
+    internal const string AnimationGrannyIntervalTime = "animation-granny-interval-time";
+
     /// <summary>Retained Granny numeric controls become bounded native polynomial curves.</summary>
     public const string AnimationGrannyComponents = "animation-granny-components";
 

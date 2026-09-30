@@ -137,8 +137,10 @@ public sealed class SceneGrannyTransformTests
                 state: SceneAnimationChannelState.Constant, staticValue: [1, 2, 3])
         ];
         foreach (var track in invalid)
+        {
             Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(
                 Single([new SceneAnimation("invalid", [], transformTracks: [track])]), TestContext.Current.CancellationToken));
+        }
     }
 
     /// <summary>Builds one exact-node keyed component without creating ordinary synthetic keys.</summary>

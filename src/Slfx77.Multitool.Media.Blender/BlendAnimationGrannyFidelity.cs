@@ -31,5 +31,13 @@ internal static class BlendAnimationGrannyFidelity
                 "Inclusive degree-zero ownership becomes STEP transitions at the Float32 successor of each original knot. This is exact at finite Float32 source sample times, with each continuous-time boundary delayed by at most the reported source-time bound. It is not a bound on playback time after clock mapping or on the size of a discontinuous value jump. Original knots and inclusive selection remain in metadata.",
                 new ModelFidelityBounds("inclusive Granny boundary placement in source time", "seconds",
                     source.MaximumBoundaryShiftSeconds, source.MaximumBoundaryShiftSeconds));
+        var bridged = SceneGrannyComponentBoundaries.MeasureBridgedIntervalSeconds(curve.TransformTrack!.GrannyCurve!,
+            source.Times, source.Interpolation, source.SegmentInterpolations, token);
+        if (bridged > 0)
+            yield return new ModelFidelityRow(target, feature + "/bridged-interval-time", ModelFidelityOutcome.Approximated,
+                BlendReasonCodes.AnimationGrannyIntervalTime,
+                "Between adjacent Float32 source times, native curves interpolate across a source jump or a quadratic interval whose continuous interior is not polynomial-certified. No finite Float32 sample lies inside that interval. This bound measures source-time interval width, not value error, world error or destination-clock displacement; ordinary continuous linear spans are excluded.",
+                new ModelFidelityBounds("Granny adjacent source interval represented by a bridge", "seconds",
+                    SceneClockPrecision.ImperceptibleTimeSeconds, bridged));
     }
 }

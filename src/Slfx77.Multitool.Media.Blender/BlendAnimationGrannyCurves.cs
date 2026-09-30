@@ -27,7 +27,12 @@ internal static class BlendAnimationGrannyCurves
             ? SceneClockSampling.ReachedRange(curve.ClipClock, curve.TrackClock,
                 curve.PlaybackDurationSeconds, SceneGrannyComponentConversion.MaximumKeys, token)
             : (Minimum: 0f, Maximum: curve.PlaybackDurationSeconds);
-        return SceneGrannyComponentConversion.LowerWindow(granny, range.Minimum, range.Maximum, token);
+        var lowered = SceneGrannyComponentConversion.LowerWindow(granny, range.Minimum, range.Maximum, token);
+        var bridged = SceneGrannyComponentBoundaries.MeasureBridgedIntervalSeconds(granny, lowered.Times,
+            lowered.Interpolation, lowered.SegmentInterpolations, token);
+        if (Math.Max(bridged, lowered.MaximumBoundaryShiftSeconds) > SceneClockPrecision.ImperceptibleTimeSeconds)
+            throw new NotSupportedException("A Granny source-boundary interval exceeds the supported sub-millisecond time allowance.");
+        return lowered;
     }
 
     /// <summary>Retimes all mixed segments while charging the prior source-storage error to the same component allowance.</summary>

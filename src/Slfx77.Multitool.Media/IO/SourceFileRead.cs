@@ -7,6 +7,86 @@ public static class SourceFileRead
 {
     private const int ReadChunkBytes = 64 * 1024;
 
+    /// <summary>Reads a borrowed input to EOF within a retained-byte budget, including forward-only archive entries.</summary>
+    /// <param name="input">Readable input consumed from its current position and left open on every outcome.</param>
+    /// <param name="maximumBytes">Maximum result size; zero permits only an empty remaining input.</param>
+    /// <param name="cancellationToken">Cancels between bounded reads and copies, and before returning the result.</param>
+    /// <returns>One independently owned contiguous encoded payload.</returns>
+    /// <exception cref="ArgumentNullException">The input is null.</exception>
+    /// <exception cref="ArgumentException">The input is not readable.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The budget is outside the managed array range.</exception>
+    /// <exception cref="NotSupportedException">The remaining payload exceeds the budget.</exception>
+    /// <exception cref="IOException">Reading fails, or a seekable input changes its declared extent.</exception>
+    /// <exception cref="OperationCanceledException">The operation is canceled.</exception>
+    /// <remarks>
+    ///     Seekable inputs use one payload allocation. Forward-only inputs retain at most the budget in
+    ///     chunks, then allocate the result; peak payload storage is at most twice the budget plus chunk
+    ///     metadata. Read requests are at most 64 KiB. An oversized forward-only input consumes at most
+    ///     one byte beyond the budget. The caller serializes access and owns the stream lifetime.
+    /// </remarks>
+    public static byte[] ReadToEndBytes(Stream input, int maximumBytes, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(maximumBytes, Array.MaxLength);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!input.CanRead) throw new ArgumentException("The source must be readable.", nameof(input));
+        return input.CanSeek
+            ? ReadBoundedBytes(input, maximumBytes, null, cancellationToken)
+            : ReadForwardBytes(input, maximumBytes, cancellationToken);
+    }
+
+    /// <summary>Retains bounded chunks without seeking or repeatedly growing and copying a contiguous buffer.</summary>
+    /// <param name="input">Borrowed forward-only input, already validated as readable.</param>
+    /// <param name="maximumBytes">Validated result budget no greater than the managed array limit.</param>
+    /// <param name="cancellationToken">Cancellation checked around reads, allocations and each chunk copy.</param>
+    /// <returns>The exact bytes before EOF, independently owned by the caller.</returns>
+    /// <exception cref="NotSupportedException">A byte exists beyond the permitted payload.</exception>
+    private static byte[] ReadForwardBytes(Stream input, int maximumBytes, CancellationToken cancellationToken)
+    {
+        List<byte[]> chunks = [];
+        var total = 0;
+        var atEnd = false;
+        while (total < maximumBytes && !atEnd)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var chunk = GC.AllocateUninitializedArray<byte>(Math.Min(ReadChunkBytes, maximumBytes - total));
+            var filled = 0;
+            while (filled < chunk.Length)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var read = input.Read(chunk.AsSpan(filled));
+                cancellationToken.ThrowIfCancellationRequested();
+                if (read == 0)
+                {
+                    atEnd = true;
+                    break;
+                }
+                filled += read;
+            }
+            if (filled != 0) chunks.Add(chunk);
+            total += filled;
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!atEnd)
+        {
+            var extra = input.ReadByte();
+            cancellationToken.ThrowIfCancellationRequested();
+            if (extra != -1) throw new NotSupportedException("The encoded source exceeds the input byte budget.");
+        }
+        var bytes = GC.AllocateUninitializedArray<byte>(total);
+        var offset = 0;
+        foreach (var chunk in chunks)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var count = Math.Min(chunk.Length, total - offset);
+            chunk.AsSpan(0, count).CopyTo(bytes.AsSpan(offset));
+            offset += count;
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return bytes;
+    }
+
     /// <summary>Reads a file within an explicit input budget, checking cancellation between bounded reads.</summary>
     /// <param name="path">The exact source file, opened once for reading.</param>
     /// <param name="maximumBytes">Maximum retained encoded input size; zero permits only an empty file.</param>

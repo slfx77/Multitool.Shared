@@ -59,6 +59,52 @@ public sealed class ModelGltfTrsMatrixArithmeticTests
         Assert.Equal(.0001, ModelGltfTrsMatrixArithmetic.ScaleError(rotation, B.Exact(-1), .0001, 0));
     }
 
+    /// <summary>A near-zero quarter-turn lane uses its own polynomial magnitude while retaining perturbation and native arithmetic.</summary>
+    /// <param name="perturbation">The actual retained-quaternion displacement used by the independent schedules.</param>
+    /// <param name="maximumBound">A regression ceiling separating the complete bound from the former generic unit-lane charge.</param>
+    [Theory]
+    [InlineData(0f, .000000125)]
+    [InlineData(.000001f, .000007)]
+    public void QuarterTurnPolynomialBoundsIncludePerturbationAndFusedSchedules(float perturbation, double maximumBound)
+    {
+        var component = MathF.Sqrt(.5f);
+        var reference = new Quaternion(0, 0, component, component);
+        var actual = new Quaternion(0, 0, component + perturbation, component - perturbation);
+        B[] values = [B.Exact(0), B.Exact(0), B.Exact(reference.Z), B.Exact(reference.W)];
+        B[] delta = [B.Exact(0), B.Exact(0), B.Exact(actual.Z) - values[2], B.Exact(actual.W) - values[3]];
+        var errors = ModelGltfTrsMatrixArithmetic.RotationErrors(values,
+            SceneQuaternionGeometry.Norm(delta).High, SceneQuaternionGeometry.Norm(values).High);
+        var polynomial = ModelGltfTrsMatrixArithmetic.Matrix(values);
+        Assert.InRange(polynomial[0].Magnitude(), 0, .00000004);
+        Assert.InRange(errors[0], 0, maximumBound);
+        Matrix4x4[] executed = [Matrix4x4.CreateFromQuaternion(actual), ScalarMatrix(actual), FusedMatrix(actual)];
+        foreach (var matrix in executed)
+        {
+            for (var row = 0; row < 3; row++)
+            {
+                for (var column = 0; column < 3; column++)
+                {
+                    var lane = row * 4 + column;
+                    var enclosure = polynomial[lane] + B.Around(0, errors[lane]);
+                    Assert.InRange((double)matrix[row, column], enclosure.Low, enclosure.High);
+                }
+            }
+        }
+    }
+
+    /// <summary>Executes independently fused product/sum and reverse diagonal-subtraction schedules.</summary>
+    /// <param name="q">The unchanged raw quaternion, including any nonunit perturbation.</param>
+    /// <returns>The numerical row-vector quaternion matrix for this actual Float32 schedule.</returns>
+    private static Matrix4x4 FusedMatrix(Quaternion q) => new(
+        MathF.FusedMultiplyAdd(-2 * q.Y, q.Y, MathF.FusedMultiplyAdd(-2 * q.Z, q.Z, 1)),
+        MathF.FusedMultiplyAdd(2 * q.X, q.Y, 2 * q.Z * q.W), MathF.FusedMultiplyAdd(2 * q.X, q.Z, -2 * q.Y * q.W), 0,
+        MathF.FusedMultiplyAdd(2 * q.X, q.Y, -2 * q.Z * q.W),
+        MathF.FusedMultiplyAdd(-2 * q.X, q.X, MathF.FusedMultiplyAdd(-2 * q.Z, q.Z, 1)),
+        MathF.FusedMultiplyAdd(2 * q.Y, q.Z, 2 * q.X * q.W), 0,
+        MathF.FusedMultiplyAdd(2 * q.X, q.Z, 2 * q.Y * q.W), MathF.FusedMultiplyAdd(2 * q.Y, q.Z, -2 * q.X * q.W),
+        MathF.FusedMultiplyAdd(-2 * q.X, q.X, MathF.FusedMultiplyAdd(-2 * q.Y, q.Y, 1)), 0,
+        0, 0, 0, 1);
+
     /// <summary>Executes the separate-product, sequential-subtraction quaternion formula independently of the certificate.</summary>
     private static Matrix4x4 ScalarMatrix(Quaternion q) => new(
         1 - 2 * q.Y * q.Y - 2 * q.Z * q.Z, 2 * q.X * q.Y + 2 * q.Z * q.W, 2 * q.X * q.Z - 2 * q.Y * q.W, 0,

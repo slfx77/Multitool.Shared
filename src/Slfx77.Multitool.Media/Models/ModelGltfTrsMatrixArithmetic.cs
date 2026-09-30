@@ -50,6 +50,7 @@ internal static class ModelGltfTrsMatrixArithmetic
         var result = new double[16];
         if (inputError.Equals(0d) && IsExactCardinal(reference)) return result;
         var actual = reference.Select(value => A.Add(Math.Min(value.Magnitude(), referenceNorm), inputError)).ToArray();
+        var polynomial = Matrix(reference);
         var normSquared = A.Multiply(referenceNorm, referenceNorm);
         var squaredError = A.Multiply(inputError, inputError);
         for (var row = 0; row < 3; row++)
@@ -91,6 +92,10 @@ internal static class ModelGltfTrsMatrixArithmetic
                 }
                 var arithmetic = products;
                 if (row == column) arithmetic = A.Add(arithmetic, A.Round(A.Add(reductionMagnitude, products)));
+                // The final operation evaluates this lane's polynomial, not the worst lane permitted by
+                // the quaternion norm. Both enclosures are independently valid; sensitivity and every
+                // earlier operation error still enlarge the final pre-rounding interval below.
+                referenceMagnitude = Math.Min(referenceMagnitude, polynomial[row * 4 + column].Magnitude());
                 arithmetic = A.Add(arithmetic, A.Round(A.Add(A.Add(referenceMagnitude, sensitivity), arithmetic)));
                 result[row * 4 + column] = A.Add(sensitivity, arithmetic);
             }

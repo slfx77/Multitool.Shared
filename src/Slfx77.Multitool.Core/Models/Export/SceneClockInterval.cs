@@ -89,7 +89,14 @@ public readonly struct SceneClockInterval
     {
         if (!(b.Low > 0) || !double.IsFinite(b.High))
             throw new NotSupportedException("A quaternion spline bound has no positive finite divisor.");
-        return a * new SceneClockInterval(Math.BitDecrement(1 / b.High), Math.BitIncrement(1 / b.Low));
+        // Direct endpoint division avoids overflowing a reciprocal for tiny positive divisors
+        // even when every quotient is small and finite (for example, normalized error bounds).
+        var p = a.Low / b.Low;
+        var q = a.Low / b.High;
+        var r = a.High / b.Low;
+        var s = a.High / b.High;
+        return new SceneClockInterval(Math.BitDecrement(Math.Min(Math.Min(p, q), Math.Min(r, s))),
+            Math.BitIncrement(Math.Max(Math.Max(p, q), Math.Max(r, s))));
     }
 
     /// <summary>Squares one value rather than treating its two occurrences as independent operands.</summary>

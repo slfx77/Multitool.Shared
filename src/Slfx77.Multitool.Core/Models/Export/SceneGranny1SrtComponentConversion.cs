@@ -82,10 +82,11 @@ public static class SceneGranny1SrtComponentConversion
                 if (++attempts > 2 * MaximumKeys)
                     throw new NotSupportedException("Granny SRT conversion exceeded its bounded certificate work allowance.");
                 SceneGranny1SrtComponentSegment? accepted;
+                SceneGranny1SrtComponentSegment? rejected = null;
                 if (CrossesSelector(source, interval.Start.Time, interval.Stop.Time))
                     accepted = Bridge(interval.Start, interval.Stop);
                 else
-                    accepted = Smooth(source, interval.Start, interval.Stop, cancellationToken);
+                    accepted = Smooth(source, interval.Start, interval.Stop, out rejected, cancellationToken);
                 if (accepted is { } segment)
                 {
                     keys.Add(interval.Stop);
@@ -94,7 +95,13 @@ public static class SceneGranny1SrtComponentConversion
                 }
                 var middleTime = (float)(((double)interval.Start.Time + interval.Stop.Time) * .5);
                 if (!(middleTime > interval.Start.Time && middleTime < interval.Stop.Time))
-                    throw new NotSupportedException("A Granny SRT interval cannot meet the component budget at Float32 time resolution.");
+                {
+                    if (rejected is { } evidence)
+                        throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                            $"A Granny SRT interval cannot meet the component budget at Float32 time resolution. Source interval=[{interval.Start.Time:R}, {interval.Stop.Time:R}]; runtime absolute={evidence.MaximumAbsoluteRuntimeError:R}, normalized={evidence.MaximumNormalizedRuntimeError:R}; storage absolute={evidence.MaximumAbsoluteStorageError:R}, normalized={evidence.MaximumNormalizedStorageError:R}; approximation absolute={evidence.MaximumAbsoluteApproximationError:R}, normalized={evidence.MaximumNormalizedApproximationError:R}; normalized total={evidence.MaximumNormalizedComponentError:R}, limit={MaximumNormalizedComponentError:R}."));
+                    throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                        $"A Granny SRT interval cannot meet the component budget at Float32 time resolution. Source interval=[{interval.Start.Time:R}, {interval.Stop.Time:R}] has no finite complete interval certificate."));
+                }
                 AdmitKey(ref createdKeys);
                 var middle = Point(source, middleTime, cancellationToken);
                 work.Push((middle, interval.Stop));
@@ -187,15 +194,20 @@ public static class SceneGranny1SrtComponentConversion
     /// <summary>Applies the analytic second-derivative chord bound, returning null only when refinement is still required.</summary>
     /// <param name="source">The complete retained source.</param>
     /// <param name="start">The owned left endpoint and point errors.</param><param name="stop">The owned right endpoint.</param>
+    /// <param name="rejected">The already computed inadmissible totals, if available, for terminal diagnostics only.</param>
     /// <param name="token">Cancels analytic interval certification.</param>
     /// <returns>An admitted smooth interval, or null for an unbounded or overly imprecise enclosure.</returns>
     private static SceneGranny1SrtComponentSegment? Smooth(SceneGranny1SrtCurve source, Endpoint start, Endpoint stop,
-        CancellationToken token)
+        out SceneGranny1SrtComponentSegment? rejected, CancellationToken token)
     {
+        rejected = null;
         SceneGranny1SrtCertificateInterval proof;
         try { proof = SceneGranny1SrtCertificate.Enclose(source, start.Time, stop.Time, token); }
         catch (NotSupportedException) { return null; }
         var width = Bound.Exact(stop.Time) - Bound.Exact(start.Time);
+        // Enclose has proved unchanged selectors. Since start < stop, this comparison proves exact Float32
+        // adjacency without an epsilon. Every continuous caller time then stores to one of these two endpoints.
+        var adjacent = MathF.BitIncrement(start.Time) >= stop.Time;
         var runtime = 0d; var normalizedRuntime = 0d; var storage = 0d; var normalizedStorage = 0d;
         var approximation = 0d; var normalizedApproximation = 0d;
         var referenceMagnitude = 1d;
@@ -206,8 +218,20 @@ public static class SceneGranny1SrtComponentConversion
             referenceMagnitude = Math.Max(referenceMagnitude, scale);
             var chord = (Bound.Exact(component.SecondDerivative.Magnitude()) * width.Square() / Bound.Exact(8)).High;
             var keyError = Math.Max(start.Storage[lane], stop.Storage[lane]);
-            runtime = Math.Max(runtime, component.MaximumRuntimeError);
-            normalizedRuntime = Math.Max(normalizedRuntime, Ratio(component.MaximumRuntimeError, scale));
+            var runtimeError = component.MaximumRuntimeError;
+            if (adjacent)
+            {
+                // Let q(t) be the caller's nearest Float32 endpoint and f the unchanged smooth reference.
+                // |runtime(q(t)) - f(t)| <= max(endpoint runtime errors) + sup|f'| * |q(t) - t|,
+                // with |q(t) - t| <= width/2, including ties. This covers the complete rounding cells,
+                // not only their endpoints, and includes the time-store charge exactly once.
+                var endpointRuntime = Math.Max(start.Runtime[lane], stop.Runtime[lane]);
+                var cellRuntime = (Bound.Exact(endpointRuntime) +
+                    Bound.Exact(component.FirstDerivative.Magnitude()) * width * Bound.Exact(.5)).High;
+                runtimeError = Math.Min(runtimeError, cellRuntime);
+            }
+            runtime = Math.Max(runtime, runtimeError);
+            normalizedRuntime = Math.Max(normalizedRuntime, Ratio(runtimeError, scale));
             storage = Math.Max(storage, keyError);
             normalizedStorage = Math.Max(normalizedStorage, Ratio(keyError, scale));
             approximation = Math.Max(approximation, chord);
@@ -215,8 +239,10 @@ public static class SceneGranny1SrtComponentConversion
         }
         var segment = new SceneGranny1SrtComponentSegment(start.Time, stop.Time, runtime, normalizedRuntime,
             storage, normalizedStorage, approximation, normalizedApproximation, referenceMagnitude: referenceMagnitude);
-        return double.IsFinite(segment.MaximumAbsoluteComponentError) &&
-            segment.MaximumNormalizedComponentError <= MaximumNormalizedComponentError ? segment : null;
+        if (double.IsFinite(segment.MaximumAbsoluteComponentError) &&
+            segment.MaximumNormalizedComponentError <= MaximumNormalizedComponentError) return segment;
+        rejected = segment;
+        return null;
     }
 
     /// <summary>Discloses both time displacement and finite value error where only two Float32 source inputs exist.</summary>

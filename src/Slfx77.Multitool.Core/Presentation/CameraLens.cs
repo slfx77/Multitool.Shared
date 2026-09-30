@@ -132,13 +132,10 @@ public sealed class CameraLens
         if (!double.IsFinite(near) || near <= 0) throw new ArgumentOutOfRangeException(nameof(near));
         if (far.HasValue && (!double.IsFinite(far.Value) || far.Value <= near))
             throw new ArgumentOutOfRangeException(nameof(far));
-        if (aspectRatio.HasValue)
-        {
-            if (!double.IsFinite(aspectRatio.Value) || aspectRatio.Value <= 0)
-                throw new ArgumentOutOfRangeException(nameof(aspectRatio));
-            // Aspect has no Float32 compatibility field. The cropped projection, not this
-            // source ratio, determines whether the renderer can represent its coefficients.
-        }
+        // Aspect has no Float32 compatibility field. The cropped projection, not this
+        // source ratio, determines whether the renderer can represent its coefficients.
+        if (aspectRatio.HasValue && (!double.IsFinite(aspectRatio.Value) || aspectRatio.Value <= 0))
+            throw new ArgumentOutOfRangeException(nameof(aspectRatio));
 
         _ = Representable(fieldOfViewRadians, nameof(fieldOfViewRadians));
         return new CameraLens(near, far, fieldOfViewRadians, aspectRatio, null, null);
@@ -158,13 +155,11 @@ public sealed class CameraLens
     ///     The frame preserves uniform scale by cropping these authored extents to its viewport.
     ///     A negative half-extent reverses that projected axis; it is not replaced with its absolute value.
     /// </remarks>
-    [SuppressMessage("ReSharper", "CompareOfFloatsByEqualityOperator")]
-    [SuppressMessage("Major Code Smell", "S1244", Justification = "Only an exact zero half-extent is invalid; no tolerance defines the authored camera domain.")]
     public static CameraLens AuthoredOrthographic(double horizontalHalfExtent, double verticalHalfExtent,
         double near, double far)
     {
-        if (horizontalHalfExtent == 0) throw new ArgumentOutOfRangeException(nameof(horizontalHalfExtent));
-        if (verticalHalfExtent == 0) throw new ArgumentOutOfRangeException(nameof(verticalHalfExtent));
+        ArgumentOutOfRangeException.ThrowIfZero(horizontalHalfExtent);
+        ArgumentOutOfRangeException.ThrowIfZero(verticalHalfExtent);
         _ = Representable(horizontalHalfExtent, nameof(horizontalHalfExtent));
         _ = Representable(verticalHalfExtent, nameof(verticalHalfExtent));
         if (!double.IsFinite(near) || near < 0) throw new ArgumentOutOfRangeException(nameof(near));

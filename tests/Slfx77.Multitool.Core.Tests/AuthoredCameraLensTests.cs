@@ -163,7 +163,7 @@ public sealed class AuthoredCameraLensTests
         Assert.Throws<ArgumentOutOfRangeException>(() => CameraLens.AuthoredPerspective(1, 1, double.PositiveInfinity));
         Assert.Throws<ArgumentOutOfRangeException>(() => CameraLens.AuthoredPerspective(1, 1, double.MaxValue));
         Assert.Throws<ArgumentOutOfRangeException>(() => CameraLens.AuthoredPerspective(1, 1, 10, 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => CameraLens.AuthoredPerspective(1, 1, 10, double.Epsilon));
+        Assert.Equal(double.Epsilon, CameraLens.AuthoredPerspective(1, 1, 10, double.Epsilon).AuthoredAspectRatio);
         Assert.Equal(double.MaxValue, CameraLens.AuthoredPerspective(1, 1, 10, double.MaxValue).AuthoredAspectRatio);
         Assert.Throws<ArgumentOutOfRangeException>(() => CameraLens.AuthoredOrthographic(0, 1, 0, 10));
         Assert.Throws<ArgumentOutOfRangeException>(() => CameraLens.AuthoredOrthographic(1, 0, 0, 10));
@@ -180,11 +180,13 @@ public sealed class AuthoredCameraLensTests
     public void UnrepresentableProjectionCoefficientsAreRejected()
     {
         var tinyField = CameraLens.AuthoredPerspective(float.Epsilon, 1, 10);
+        var tinyAspect = CameraLens.AuthoredPerspective(1, 1, 10, double.Epsilon);
         var tinyNear = CameraLens.AuthoredPerspective(1, float.Epsilon, 1);
         var overflowingDepth = CameraLens.AuthoredPerspective(1, 0.75 * float.MaxValue, float.MaxValue);
         var tinyHorizontalScale = CameraLens.AuthoredOrthographic(float.MaxValue, 1, 0, 10);
         var tinyDepthScale = CameraLens.AuthoredOrthographic(1, 1, 0, float.MaxValue);
         Assert.Throws<ArithmeticException>(() => Frame(tinyField, 1));
+        Assert.Throws<ArithmeticException>(() => Frame(tinyAspect, 1));
         Assert.Throws<ArithmeticException>(() => Frame(tinyNear, 1));
         Assert.Throws<ArithmeticException>(() => Frame(overflowingDepth, 1));
         Assert.Throws<ArithmeticException>(() => Frame(tinyHorizontalScale, float.MaxValue));

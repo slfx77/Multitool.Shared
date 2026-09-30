@@ -42,11 +42,13 @@ public static class SceneCaptureStateJson
     public static string ToJson(SceneCaptureState state)
     {
         ArgumentNullException.ThrowIfNull(state);
+        var version = state.AnimationLayers is null ? 1 : 2;
+        if (state.Lens.IsAuthored) version = 3;
         var buffer = new ArrayBufferWriter<byte>(1024);
         using (var writer = new Utf8JsonWriter(buffer))
         {
             writer.WriteStartObject();
-            writer.WriteNumber("version", state.Lens.IsAuthored ? 3 : state.AnimationLayers is null ? 1 : 2);
+            writer.WriteNumber("version", version);
             writer.WriteNumber("sceneIndex", state.SceneIndex);
             writer.WriteNumber("width", state.Width);
             writer.WriteNumber("height", state.Height);

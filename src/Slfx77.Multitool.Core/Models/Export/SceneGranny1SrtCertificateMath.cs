@@ -25,6 +25,15 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="stop">Inclusive stable-selector source stop.</param>
     /// <param name="matrix">Sixteen private row-major lane outputs.</param>
     /// <param name="token">Cancels between bounded arithmetic stages and before publication.</param>
+    /// <remarks>
+    /// After the ordinary proof, one sequential optional graph removes only the common caller-time error.
+    /// For the full exact-real matrix f and native execution g, |g(Float32(t)) - f(t)| is bounded by the
+    /// zero-caller-error graph plus sup|f'| times the one time-store allowance. Monotonic rounding keeps both times
+    /// within the original Float32 endpoint domain, whose source selectors were already proved stable. Every
+    /// coefficient, normalization, mapping, scale/shear and final matrix operation retains its original rounding.
+    /// The matrix derivatives and reference are never replaced, and each valid alternative only reduces Error.
+    /// Existing fixed scratch is reused after the first trace is fully consumed; this does not retain two graphs.
+    /// </remarks>
     internal static void Enclose(SceneGranny1SrtCurve source, float start, float stop, Span<Scalar> matrix,
         CancellationToken token)
     {
@@ -32,11 +41,35 @@ internal ref struct SceneGranny1SrtCertificateMath
         Span<SceneClockInterval> adjoints = stackalloc SceneClockInterval[SceneGranny1SrtCertificateTrace.Capacity];
         Span<Node> values = stackalloc Node[16];
         var graph = new SceneGranny1SrtCertificateMath(steps);
-        graph.Evaluate(source, start, stop, values, token);
+        graph.Evaluate(source, start, stop, values, null, token);
         for (var lane = 0; lane < 16; lane++)
         {
             token.ThrowIfCancellationRequested();
             matrix[lane] = graph._trace.Refine(values[lane], adjoints);
+        }
+        var time = SceneGranny1SrtCertificateTime.Enclose(start, stop);
+        if (time.Error <= 0 || !time.IsFinite) return;
+        try
+        {
+            // Every rounded caller time remains in the same Float32 endpoint interval. The first pass proved
+            // each source selector stable there. Reuse the scratch only after all first-pass terms are consumed.
+            graph = new SceneGranny1SrtCertificateMath(steps);
+            var storedTime = new Scalar(time.Value, time.First, time.Second, 0);
+            graph.Evaluate(source, start, stop, values, storedTime, token);
+            for (var lane = 0; lane < 16; lane++)
+            {
+                token.ThrowIfCancellationRequested();
+                var original = matrix[lane];
+                var stored = graph._trace.Refine(values[lane], adjoints);
+                if (!original.IsFinite || !stored.IsFinite) continue;
+                var displacement = Math.BitIncrement(original.First.Magnitude() * time.Error);
+                var error = Math.BitIncrement(stored.Error + displacement);
+                matrix[lane] = new Scalar(original.Value, original.First, original.Second, Math.Min(original.Error, error));
+            }
+        }
+        catch (NotSupportedException)
+        {
+            // This is an optional alternative certificate; finite first-pass lane bounds remain valid.
         }
     }
 
@@ -52,7 +85,7 @@ internal ref struct SceneGranny1SrtCertificateMath
     {
         Span<Node> values = stackalloc Node[16];
         var graph = new SceneGranny1SrtCertificateMath([]);
-        graph.Evaluate(source, start, stop, values, token);
+        graph.Evaluate(source, start, stop, values, null, token);
         for (var lane = 0; lane < 16; lane++) matrix[lane] = values[lane].Taylor;
     }
 
@@ -61,8 +94,10 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="start">The inclusive stable-selector start.</param>
     /// <param name="stop">The inclusive stable-selector stop.</param>
     /// <param name="matrix">Sixteen private output terms.</param>
+    /// <param name="suppliedTime">Null for the ordinary caller proof, or the same parameter with caller-store error removed.</param>
     /// <param name="token">Cancels between fixed-size expression stages.</param>
-    private void Evaluate(SceneGranny1SrtCurve source, float start, float stop, scoped Span<Node> matrix, CancellationToken token)
+    private void Evaluate(SceneGranny1SrtCurve source, float start, float stop, scoped Span<Node> matrix,
+        Scalar? suppliedTime, CancellationToken token)
     {
         Span<Node> position = stackalloc Node[3];
         Span<Node> rotation = stackalloc Node[4];
@@ -72,11 +107,11 @@ internal ref struct SceneGranny1SrtCertificateMath
         rotation[3] = Node.Constant(1);
         ReadColumnMatrix(Matrix4x4.Identity, scale);
         if (source.Translation is { } translation)
-            ReadCurve(translation, start, stop, position);
+            ReadCurve(translation, start, stop, suppliedTime, position);
         token.ThrowIfCancellationRequested();
         if (source.Rotation is { } orientation)
         {
-            ReadCurve(orientation, start, stop, rotation);
+            ReadCurve(orientation, start, stop, suppliedTime, rotation);
             Normalize(rotation, composed: false);
         }
         if (source.ScaleRows.Count != 0)
@@ -85,7 +120,7 @@ internal ref struct SceneGranny1SrtCertificateMath
             for (var row = 0; row < 3; row++)
             {
                 token.ThrowIfCancellationRequested();
-                ReadCurve(source.ScaleRows[row], start, stop, rows.Slice(row * 3, 3));
+                ReadCurve(source.ScaleRows[row], start, stop, suppliedTime, rows.Slice(row * 3, 3));
             }
             Transpose(rows, scale);
         }
@@ -263,10 +298,14 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="curve">One immutable original numeric channel.</param>
     /// <param name="start">The inclusive stable-selector start.</param>
     /// <param name="stop">The inclusive stable-selector stop.</param>
+    /// <param name="suppliedTime">An explicit stored-time proof for the optional pass, or null to retain caller-time rounding.</param>
     /// <param name="result">Three or four private source terms.</param>
-    private void ReadCurve(SceneGrannyCurve curve, float start, float stop, scoped Span<Node> result)
+    private void ReadCurve(SceneGrannyCurve curve, float start, float stop, Scalar? suppliedTime, scoped Span<Node> result)
     {
-        SceneGranny1SrtCertificateCurveTrace.EncloseCallerTime(ref _trace, curve, start, stop, result);
+        if (suppliedTime is { } time)
+            SceneGranny1SrtCertificateCurveTrace.Enclose(ref _trace, curve, start, stop, time, result);
+        else
+            SceneGranny1SrtCertificateCurveTrace.EncloseCallerTime(ref _trace, curve, start, stop, result);
     }
 
     /// <summary>Records exactly one qualified addition while retaining its original Taylor result.</summary>

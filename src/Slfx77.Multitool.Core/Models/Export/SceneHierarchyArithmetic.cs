@@ -129,6 +129,8 @@ internal static class SceneHierarchyArithmetic
                 RequireFloatRange(value);
                 if (SceneHierarchyFloatCopy.TryEnclose(local, parent, row, column, reference, out var copiedError))
                     value = new Scalar(value.Value, value.First, value.Second, Math.Min(value.Error, copiedError));
+                if (SceneHierarchyFloatImages.TryError(local, parent, row, column, reference, out var imageError))
+                    value = new Scalar(value.Value, value.First, value.Second, Math.Min(value.Error, imageError));
                 result[row * 4 + column] = value;
             }
         return result;

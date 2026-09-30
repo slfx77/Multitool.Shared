@@ -74,10 +74,10 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
 
         // The source evaluator operates in document space; output conversion is applied independently in
         // CheckPoints. Keep every original node, mesh, skin and clip, while omitting only interpretation metadata
-        // from this evaluator projection. The writer above still receives the original units and Z-up basis.
+        // from this evaluator projection. Layer visibility is also writer-owned and does not change source pose.
+        // The writer above still receives all original unit, Z-up basis and layer declarations.
         var poseDocument = new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
-            source.Meshes, source.Materials, animations: source.Animations, skins: source.Skins,
-            layerSets: source.LayerSets);
+            source.Meshes, source.Materials, animations: source.Animations, skins: source.Skins);
         var evaluator = new ScenePoseEvaluator(poseDocument, token);
         var workspace = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateRest(workspace, token);

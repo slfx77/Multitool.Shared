@@ -62,6 +62,37 @@ public sealed class SceneGlbNativeAnimationTests
         AssertPoses(source, imported);
     }
 
+    /// <summary>Matrix animation in another clip cannot erase a standard channel's authored base components.</summary>
+    [Fact]
+    public void VersionOneCrossClipMatrixTargetsRetainAuthoredComponentsWithoutDecomposingRawRest()
+    {
+        var authored = new SceneTrs(new Vector3(4, 5, 6), Quaternion.Identity, new Vector3(2, -3, 4));
+        var source = new ModelDocument("fixture", "cross-clip rest", [new SceneDefinition("scene", [0, 1])],
+            [new SceneNode("same", authored), new SceneNode("same", Matrix4x4.Identity)], [], animations:
+            [
+                new SceneAnimation("same", [], transformTracks:
+                    [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [4, 5, 6, 7, 8, 9])]),
+                new SceneAnimation("same", [], matrixTracks:
+                [
+                    new SceneMatrixTrack(0, [0, 1], [authored.ToMatrix(), Shear(1)], SceneMatrixInterpolation.LinearClamped),
+                    new SceneMatrixTrack(1, [0, 1], [Matrix4x4.Identity, Shear(2)], SceneMatrixInterpolation.LinearClamped)
+                ])
+            ]);
+        var bytes = Encode(source);
+        var graph = ModelRoot.ParseGLB(bytes);
+        Assert.Equal(1, graph.Extras!["multitoolMatrixAnimations"]!["version"]!.GetValue<int>());
+        var imported = SceneGlbImporter.Read(bytes, "cross-clip", cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(authored, imported.Nodes[0].LocalTrs);
+        Assert.Equal(source.Nodes[0].LocalTransform, imported.Nodes[0].LocalTransform);
+        Assert.Null(imported.Nodes[1].LocalTrs);
+        Assert.Equal(Matrix4x4.Identity, imported.Nodes[1].LocalTransform);
+        AssertPoses(source, imported);
+        var second = SceneGlbImporter.Read(Encode(imported), "again", cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(authored, second.Nodes[0].LocalTrs);
+        Assert.Null(second.Nodes[1].LocalTrs);
+        AssertPoses(source, second);
+    }
+
     /// <summary>All four encoded matrix policies retain exact repeated or endpoint-domain keys when their policy permits them.</summary>
     /// <param name="policy">The exact source matrix interpolation policy.</param>
     /// <param name="intent">Viewer or explicit matrix-sidecar interchange policy.</param>

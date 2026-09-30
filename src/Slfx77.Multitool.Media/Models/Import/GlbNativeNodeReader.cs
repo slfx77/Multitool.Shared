@@ -7,7 +7,7 @@ namespace Slfx77.Multitool.Media.Models.Import;
 /// <summary>Restores exact authored matrices that standard glTF cannot express through the pinned graph library.</summary>
 internal static class GlbNativeNodeReader
 {
-    /// <summary>Applies version-one rest matrices and retains raw-matrix identity on full-matrix animation targets.</summary>
+    /// <summary>Applies native rest matrices while preserving declared components used by standard transform channels.</summary>
     /// <param name="context">The admitted original graph and aggregate allocation budget.</param>
     /// <param name="nodes">Standard nodes with their original bindings and typed presentation.</param>
     /// <param name="animations">Restored animation clips whose matrix target indices refer to these nodes.</param>
@@ -43,6 +43,20 @@ internal static class GlbNativeNodeReader
             }
         }
 
+        HashSet<int>? componentTargets = null;
+        if (animations.Any(static animation => animation.MatrixTracks.Count != 0))
+        {
+            componentTargets = new HashSet<int>();
+            foreach (var animation in animations)
+            foreach (var track in animation.TransformTracks)
+            {
+                context.Check();
+                if (componentTargets.Contains(track.NodeIndex)) continue;
+                context.Budget.Add(64);
+                componentTargets.Add(track.NodeIndex);
+            }
+        }
+
         foreach (var animation in animations)
         {
             foreach (var track in animation.MatrixTracks)
@@ -51,6 +65,14 @@ internal static class GlbNativeNodeReader
                 if ((uint)track.NodeIndex >= (uint)nodes.Count)
                     throw new InvalidDataException("Native matrix animation targets an absent node.");
                 if (overrides.ContainsKey(track.NodeIndex)) continue;
+                var original = context.Root.GetProperty("nodes")[track.NodeIndex];
+                // Standard glTF component channels include the format's identity defaults when explicit default
+                // fields were omitted by serialization. Retain those already-read components; never decompose
+                // a raw/native matrix to manufacture them merely because another clip contains a matrix track.
+                if (nodes[track.NodeIndex].LocalTrs is not null &&
+                    (componentTargets?.Contains(track.NodeIndex) == true || original.TryGetProperty("translation", out _) ||
+                     original.TryGetProperty("rotation", out _) || original.TryGetProperty("scale", out _)))
+                    continue;
                 context.Budget.Add(128);
                 overrides.Add(track.NodeIndex, nodes[track.NodeIndex].LocalTransform);
             }

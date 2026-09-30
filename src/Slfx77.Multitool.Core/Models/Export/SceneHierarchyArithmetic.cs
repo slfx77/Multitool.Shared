@@ -113,6 +113,8 @@ internal static class SceneHierarchyArithmetic
                 }
                 // An arbitrary legal association may form the entire absolute sum before cancellation.
                 RequireFloatMagnitude(Sum(absoluteSum, roundoff));
+                if (activeProducts > 1)
+                    roundoff = Math.Min(roundoff, SceneHierarchyDotArithmetic.Enclose(local, parent, row, column));
                 var reference = result[row * 4 + column];
                 var value = new Scalar(reference.Value, reference.First, reference.Second, Sum(reference.Error, roundoff));
                 if (activeProducts == 0)
@@ -147,7 +149,7 @@ internal static class SceneHierarchyArithmetic
     /// reference derivatives remain intact; this proof only removes an inapplicable new rounding operation.</remarks>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Exact zero and signed-one constants select their exact adjacent Float32 values; approximate equality would select the wrong lattice interval.")]
-    private static bool IsRuntimeConstant(Scalar value, double constant)
+    internal static bool IsRuntimeConstant(Scalar value, double constant)
     {
         if (IsReferenceConstant(value, constant)) return true;
         var low = value.LowInclusive;

@@ -159,6 +159,91 @@ public sealed class SceneHierarchySparseArithmeticTests
         Assert.True(result.Error >= 2d * float.Epsilon);
     }
 
+    /// <summary>All permutations, sequential/fused reductions and balanced trees retain cancellation and flushing behavior.</summary>
+    /// <param name="small">Whether terms straddle normal/subnormal boundaries.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FourProductGroupingBoundCoversIndependentExecution(bool small)
+    {
+        float[] left = small
+            ? [MinimumNormal, -MathF.BitDecrement(MinimumNormal), float.Epsilon, 1]
+            : [100_000_000, -100_000_000, .5f, 1];
+        float[] right = [1, 1, 1, small ? 2 * float.Epsilon : .1234567f];
+        var local = Matrix4x4.Identity with { M41 = left[0], M42 = left[1], M43 = left[2] };
+        var parent = Matrix4x4.Identity with { M11 = right[0], M21 = right[1], M31 = right[2], M41 = right[3] };
+        var proof = SceneHierarchyArithmetic.FloatProduct(
+            SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(local)),
+            SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(parent)))[12];
+        if (!small) Assert.InRange(proof.Error, 0, 24);
+        for (var first = 0; first < 4; first++)
+        {
+            for (var second = 0; second < 4; second++)
+            {
+                for (var third = 0; third < 4; third++)
+                {
+                    if (first == second || first == third || second == third) continue;
+                    int[] order = [first, second, third, 6 - first - second - third];
+                    foreach (var flush in new[] { false, true })
+                    {
+                        AssertEnclosed(Dot(left, right, order, flush, false), proof);
+                        AssertEnclosed(Dot(left, right, order, flush, true), proof);
+                        AssertEnclosed(BalancedDot(left, right, order, flush, false), proof);
+                        AssertEnclosed(BalancedDot(left, right, order, flush, true), proof);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>New dot-rounding bounds leave the common ideal reference and inherited input deviations intact.</summary>
+    [Fact]
+    public void GroupingRefinementRetainsReferenceAndInheritedInputErrors()
+    {
+        var local = SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(
+            Matrix4x4.CreateTranslation(1.25f, -.5f, .75f)));
+        var parent = SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(
+            Matrix4x4.Identity with { M11 = .7f, M21 = -.3f, M31 = .4f, M41 = .1f }));
+        local[12] = new Scalar(local[12].Value, Bound.Exact(2), Bound.Exact(-3), .125);
+        parent[4] = new Scalar(parent[4].Value, Bound.Exact(-1), Bound.Exact(4), .0625);
+        var reference = SceneHierarchyArithmetic.ExactProduct(local, parent)[12];
+        var result = SceneHierarchyArithmetic.FloatProduct(local, parent)[12];
+        Assert.Equal(reference.Value, result.Value);
+        Assert.Equal(reference.First, result.First);
+        Assert.Equal(reference.Second, result.Second);
+        Assert.True(result.Error >= reference.Error);
+        foreach (var shift in new[] { -1, 0, 1 })
+        {
+            float[] a = [1.25f + shift * .125f, -.5f, .75f, 1];
+            float[] b = [.7f, -.3f + shift * .0625f, .4f, .1f];
+            AssertEnclosed(Dot(a, b, [0, 1, 2, 3], false, false), result);
+            AssertEnclosed(Dot(a, b, [2, 0, 3, 1], false, true), result);
+        }
+    }
+
+    /// <summary>A possibly overflowing legal grouping is still refused even if another grouping could cancel its terms.</summary>
+    [Fact]
+    public void GroupingRefinementCannotHideIntermediateOverflow()
+    {
+        var local = SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(
+            Matrix4x4.CreateTranslation(float.MaxValue, float.MaxValue, -float.MaxValue)));
+        var parent = SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(
+            Matrix4x4.Identity with { M11 = 1, M21 = 1, M31 = 1 }));
+        Assert.Throws<NotSupportedException>(() => SceneHierarchyArithmetic.FloatProduct(local, parent));
+    }
+
+    /// <summary>Executes two independently rounded pair sums followed by their rounded sum.</summary>
+    /// <param name="left">Four actual Float32 left operands.</param><param name="right">Corresponding right operands.</param>
+    /// <param name="order">The tested permutation.</param><param name="flush">Whether inputs/results flush subnormals.</param>
+    /// <param name="fused">Whether each pair uses an FMA for its second product.</param>
+    /// <returns>The independently computed actual Float32 result.</returns>
+    private static float BalancedDot(float[] left, float[] right, int[] order, bool flush, bool fused)
+    {
+        var first = Dot(left, right, order[..2], flush, fused);
+        var last = Dot(left, right, order[2..], flush, fused);
+        return Flush(Flush(first, flush) + Flush(last, flush), flush);
+    }
+
     /// <summary>Executes one actual binary32 schedule with optional input/output subnormal flushing.</summary>
     /// <param name="left">Four left operands.</param><param name="right">Four right operands.</param>
     /// <param name="order">The tested permutation.</param><param name="flush">Whether to simulate DAZ and FTZ.</param>

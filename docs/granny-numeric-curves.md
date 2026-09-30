@@ -435,7 +435,68 @@ eight new checks for signed extrapolation, an independent quadratic derivative,
 nonunit quaternion geometry, asymmetric shear, selector jumps, immutable results,
 budgets and invalid/canceled inputs. No new native runtime process was invoked.
 
-This utility is not yet wired into either writer or adopted by AWE. Destination
+At that checkpoint, this utility was not wired into either writer or adopted by AWE. Destination
 clock/interpolation arithmetic, hierarchy composition, layering, factorization
 and vertex displacement require their own bounds; the result does not certify
 them. Standard GLB and Blender integration remain independent next steps.
+
+## Independent writer integration — September 30
+
+Shared `451483ee` connects raw SRT sources to Blender matrix channels and retains
+their original scalar bits. `fb6bf2bf` adds analytically bounded animated two-TRS
+GLB factors, including rank-completed candidates checked against their actual
+source matrices. `71a33e28` and `f45f6fa1` propagate independent local conversion
+and parent-arithmetic bounds, keeping native document-world evaluation before
+ideal output-basis conversion. `7a7ce471` preserves exact zero source error in
+that ideal conversion without changing shared scalar or Squad arithmetic.
+
+`fe099ead` connects GLB factor planning, original rest defaults, helper channels,
+skin identities and nonexecuting raw metadata to the actual writer. Five new
+tests exercise those stages, clock ownership and alternative clips. Standard GLB
+publication for these native hierarchies remains refused until destination TRS
+runtime, complete hierarchy and geometry evidence are integrated. A serialization
+stage test is not complete writer admission or an AWE adoption claim.
+
+The Blender candidate `c9dcf590` adds native LINEAR/STEP evaluation and key-search
+bounds, complete rest-and-every-clip hierarchy admission, verified output-root
+envelopes, static matrix-preserving layout, retained world-policy metadata and
+explicit Blender 5.1.1/build-b70da489d7f4 execution qualification for typed SRT.
+Clock, smooth approximation, selector, native evaluation and snap losses remain
+separate. Unsupported transform combinations still refuse the whole conversion.
+Saved world-matrix tests cover static scenes and same-name clips with missing
+tracks; these do not certify skinning, vertices, action blending or pixels.
+
+Validation receipts are beneath `TestOutput/archive-waveform-20260914/`:
+
+- `GrannyHierarchyAffineBuild01`: compiled the initial common hierarchy and
+  affine implementation; `GrannyHierarchyTests01` passed 34 with one explicitly
+  disabled native-evidence check, and `GrannyAnimatedAffineTests01` passed 18.
+- `GrannyOutputHierarchyBuild01`: compiled the output extension. Its first test
+  attempt rejected a wildcard filter before running tests. The corrected filter
+  ran 41 cases, exposing the exact-zero propagation failure repaired above.
+- `GrannyWriterIntegrationBuild01`: all six projects compiled with zero errors;
+  Core/Media/Media.Tests/Blender/Blender.Tests/Core.Tests warning counts were
+  194/197/254/116/113/312. New Blender findings have source corrections; other
+  project counts match their previous baselines. The receipt plus
+  `granny-writer-build01-source.json` identifies the tested working source.
+- `GrannyWriterHierarchyTests01`: 41 passed, no skips, including retained native
+  evidence. `GrannyWriterAffineTests01`: 23 passed, no skips.
+- `GrannyWriterBlender01`: 68 passed, three failed, one explicit native test
+  excluded. Two failures exposed tiny key spans that native fuzzy lookup resolves
+  before easing; the candidate now proves that branch and retains snap/load
+  charges. The third was an ambiguous test row query, now exact. Original failing
+  numeric fixtures and assertions are preserved. Corrections require a new run.
+- The 49 existing Python numeric-animation checks and seven new runtime/static
+  admission checks pass. Their AST loader now includes the added production
+  helper; no importer behavior is mocked to bypass the new admission.
+- `GrannyWriterBlenderNative01`: stopped before launch at the unchanged 4 GiB
+  admission gate, with 1.41 GiB free. No saved-file result is claimed.
+- `GrannyWriterBlenderBuild02`: the correction rebuild also stopped before
+  compilation at that admission gate. The corrected candidate is checkpointed,
+  but the three previous failing cases have not been rerun. No check is active.
+
+AWE remains at runtime `b2cc32c`, records `99fcaba`, and Shared pin `a234b63c`.
+The writer candidates are not adopted. Native actor/portrait, skin/geometry,
+GUI, platform and release acceptance remain open. The separate
+[WinUI export review](winui-export-review-20260930.md) records narrow application
+presentation fixes and their own build/interaction limits.

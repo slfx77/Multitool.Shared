@@ -10,39 +10,49 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE Granny position and rotation curve fidelity.**
-The native AWE preparation increment is committed and checked: runtime `b2cc32c`,
-records `99fcaba`, exact Shared pin `a234b63c`. Original curves, raw quaternion
-amplitudes, exact name/parent bindings, complete affine transforms, full skin
-influences and declared world arithmetic survive. The appearance recipe is v2;
-legacy preparation remains independent. Separate matrix/component clips retain
-their authored rest components.
+Canonical Shared runtime checkpoint is `c9dcf590`; all authored Shared changes
+are in the main repository, not consumer submodules. AWE remains records
+`99fcaba`, runtime `b2cc32c`, exact Shared pin `a234b63c`.
 
-Verified AWE: all 162 affected cases pass without skips; full portable and Windows
-Release pass with 570/755 warnings, zero errors. Incremental corrections emit
-109/0/16 Blender/application/test warnings, with no new component findings.
-Current Windows binaries are recorded, but this increment has not exercised the
-GUI. The initial 126/127 compatibility-test helper failure is retained; original
-fixtures, native observations and geometry/pose assertions remain unchanged.
+Completed implementation increments:
+- `451483ee`: source-retaining Blender SRT matrix channels.
+- `fb6bf2bf`: bounded animated affine GLB factors.
+- `71a33e28` / `f45f6fa1` / `7a7ce471`: complete hierarchy and output-space
+  arithmetic, including exact zero source-error preservation.
+- `fe099ead`: actual GLB writer planning/channels/rest/skin and source metadata;
+  full native hierarchy publication remains guarded pending destination proof.
+- `c9dcf590`: Blender scalar/clock/key-snap and all-phase hierarchy admission,
+  static direct-matrix layout, source policy retention, conditional output-root
+  verification and exact qualified Blender execution identity.
 
-Later Shared implementation is also committed and checked:
-- `93868f46` / `beb63858`: basis-only clip rest retention; 108 Media cases pass.
-- `f9ce397c`: adaptive local SRT component conversion; 30 Core cases pass,
-  including eight new cases. Full builds have 197/254 Media/test and 194/312
-  Core/test existing warnings, zero errors and no new component findings.
+Latest verification:
+- Six-project Full build: zero errors, warnings 194/197/254/116/113/312.
+  New Blender findings have source corrections; other counts match baselines.
+- Core 41 and Media 23 affected cases pass with no skips.
+- Blender initial managed run: 68 pass, three fail, one explicit native case
+  excluded. Tiny key-span admission and test-row selection are fixed in source;
+  corrected execution is pending. Existing numeric fixtures/assertions remain.
+- Python numeric/admission checks: 49 + 7 pass.
+- `GrannyWriterBlenderNative01` and `GrannyWriterBlenderBuild02` stopped before
+  native launch/correction compilation at the unchanged 4 GiB memory gate.
+  Last observed free memory: 2.19 GiB. All checks terminal, no owned build live.
 
-The new converter owns `Core/Models/Export/SceneGranny1SrtComponentConversion.cs`,
-its matching Result, Segment and Endpoint types, and focused tests. It derives
-keys analytically, retains the existing precision/key/memory limits, and reports
-runtime, storage, interpolation and selector-bridge losses separately. These
-later Shared increments are not yet in AWE's verified pin.
+Uncommitted AWE work from the requested WinUI code review is confined to
+`src/AweMultitool/App/Tabs/ModelsTab.xaml` and `ModelsTab.xaml.cs`: preserve the
+completed conversion report when retirement/presentation fails, clear stale
+reports, and announce terminal status once through contained native automation.
+No pin change. Windows compile and actual screen-reader behavior are unverified.
+The earlier AWE 162-case portable/Windows acceptance does not cover these edits.
 
-Next implementation: wire bounded local conversion into GLB and Blender
-independently, retain source metadata, and account for hierarchy, clock and
-output-runtime arithmetic before publication. Source-space versus Y-up rounding,
-native inverse/skinning arithmetic and actor/portrait parity remain gaps. Neither
-export refusal nor an unwired converter completes conversion. All checks are
-terminal; no build is live. All six milestones and TB1-TB6 remain active.
-[Component details](docs/granny-numeric-curves.md) retain exact receipts and scope.
+Next: rebuild/retest the Blender corrections and run actual saved-file root and
+hierarchy checks when admission is available; build the two AWE UI fixes; finish
+GLB destination/hierarchy/geometry proof, then deliberately adopt a checked pin.
+Skin/vertex arithmetic, source/output rounding outside the stated matrix domain,
+actor/portrait parity, GUI and platform/release acceptance remain open. No native
+probe, full backup, new checkout or publication occurred. All six milestones
+and TB1-TB6 remain active.
+[Component details](docs/granny-numeric-curves.md) and the
+[WinUI review](docs/winui-export-review-20260930.md) retain evidence and limits.
 
 **Completed increment: BMT-derived frame-slot rendering and AWE adoption.**
 Implementation and scoped consumer checks are complete; the component claim is

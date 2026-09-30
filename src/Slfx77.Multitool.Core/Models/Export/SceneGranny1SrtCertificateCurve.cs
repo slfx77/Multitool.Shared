@@ -15,7 +15,21 @@ internal static class SceneGranny1SrtCertificateCurve
     /// <param name="time">The caller's continuous time with its single Float32-store error already included.</param>
     /// <param name="result">Private fixed-width output for the source lanes.</param>
     internal static void Enclose(SceneGrannyCurve curve, float start, float stop, Node time, Span<Node> result)
+        => Enclose(curve, start, stop, time, result, []);
+
+    /// <summary>Also retains the common coefficient perturbations for optional cross-lane error propagation.</summary>
+    /// <param name="curve">The unchanged raw numeric source.</param>
+    /// <param name="start">Inclusive Float32 start on one selector branch.</param>
+    /// <param name="stop">Inclusive Float32 stop on the same selector branch.</param>
+    /// <param name="time">Continuous caller time including its one Float32-store error.</param>
+    /// <param name="result">The unchanged independently certified scalar outputs.</param>
+    /// <param name="coefficients">Either empty or one private correlation descriptor per output lane.</param>
+    internal static void Enclose(SceneGrannyCurve curve, float start, float stop, Node time, Span<Node> result,
+        Span<SceneGranny1SrtCertificateCoefficientLane> coefficients)
     {
+        if (!coefficients.IsEmpty && coefficients.Length != curve.ComponentCount)
+            throw new ArgumentException("Coefficient scratch must match the source width.", nameof(coefficients));
+        coefficients.Clear();
         var selected = Select(curve.Times, start);
         if (selected != Select(curve.Times, stop))
             throw new NotSupportedException("A Granny SRT certificate cannot cross a source selector boundary.");
@@ -34,6 +48,8 @@ internal static class SceneGranny1SrtCertificateCurve
                 var last = Control(curve, selected, lane);
                 var original = Store(Add(Multiply(Subtract(Node.Constant(1), amount), first), Multiply(amount, last)));
                 result[lane] = SceneGranny1SrtCertificateLinear.Refine(amount, first.Value.Low, last.Value.Low, original);
+                if (!coefficients.IsEmpty)
+                    coefficients[lane] = SceneGranny1SrtCertificateCoefficientLane.Linear(amount, first.Value.Low, last.Value.Low);
             }
             return;
         }
@@ -53,6 +69,9 @@ internal static class SceneGranny1SrtCertificateCurve
             var original = Store(Add(Add(Multiply(earlier, first), Multiply(previous, middle)), Multiply(current, last)));
             result[lane] = SceneGranny1SrtCertificateQuadratic.Refine(mix, current,
                 first.Value.Low, middle.Value.Low, last.Value.Low, original);
+            if (!coefficients.IsEmpty)
+                coefficients[lane] = SceneGranny1SrtCertificateCoefficientLane.Quadratic(mix, current,
+                    first.Value.Low, middle.Value.Low, last.Value.Low);
         }
     }
 

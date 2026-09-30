@@ -10,9 +10,12 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <summary>Bounds correlated errors through the fixed native SRT expression without changing its scalar certificates.</summary>
 /// <remarks>
 /// Each input error and each binary64 or Float32 rounding is represented by one bounded additive perturbation.
-/// Forward enclosures include every combination of those perturbations. Reverse interval differentiation then
-/// bounds each output's derivative with respect to each perturbation over that entire box. The multivariate
-/// mean-value theorem bounds the output error by the sum of these derivative magnitudes times perturbation bounds.
+/// Ordinary forward enclosures include every combination of incoming perturbations. An affine numeric-source
+/// boundary may instead retain its independently certified scalar envelope: for each actual source time, the common
+/// straight-line perturbation path is q_ref + lambda*(q_actual-q_ref), wholly inside that envelope. Downstream
+/// forward enclosures and reverse interval differentiation cover every point of these same paths. The integral
+/// mean-value theorem bounds output error by derivative magnitudes times perturbation bounds; unrelated off-path
+/// assignments of the correlated source perturbations need not fit the narrowed affine-source envelope.
 /// Repeated use of an intermediate shares one derivative accumulator, so algebraic cancellation is retained.
 /// No measured residual participates in this proof. The trace is optional, fixed-capacity and specific to the
 /// qualified SRT graph; failure retains the independently valid scalar certificate.
@@ -42,6 +45,35 @@ internal ref struct SceneGranny1SrtCertificateTrace
     /// <returns>The unchanged source plus its trace identity, or an untraced fallback.</returns>
     internal Term Source(Node source) => Append(source,
         new Step(source.Value, source.Error, -1, -1, Bound.Exact(0), Bound.Exact(0), source.Error));
+
+    /// <summary>Retains shared coefficient dependencies at an exactly affine numeric-source error boundary.</summary>
+    /// <param name="source">The unchanged scalar certificate enclosing the actual source lane and its ideal reference.</param>
+    /// <param name="first">A zero-reference shared coefficient perturbation, or exact zero.</param>
+    /// <param name="second">The second zero-reference shared coefficient perturbation, or exact zero.</param>
+    /// <param name="firstWeight">An enclosure of the exact-real first control difference.</param>
+    /// <param name="secondWeight">An enclosure of the exact-real second control difference.</param>
+    /// <param name="independentError">The native reduction/store noise with all coefficient error excluded.</param>
+    /// <returns>The unchanged source and an optional affine dependency step, or its independent-source fallback.</returns>
+    /// <remarks>
+    /// The caller must prove q_actual-q_ref = w1*delta1 + w2*delta2 + eta, with the same coefficient identities
+    /// reused across lanes. Scaling every actual perturbation by lambda gives exactly q_ref+lambda*(q_actual-q_ref).
+    /// For lambda in [0,1], the already valid scalar source envelope therefore encloses the whole dependent path,
+    /// even when unrelated assignments from the coefficient/noise box would exceed it. Only this affine input
+    /// boundary uses that convexity argument; arbitrary intermediate error tightening is not permitted.
+    /// Reference/derivatives remain unchanged, no artificial arithmetic noise is added, and eta is charged once.
+    /// </remarks>
+    internal Term AffineSource(Node source, Term first, Term second, Bound firstWeight, Bound secondWeight,
+        double independentError)
+    {
+        if (!_available) return new Term(source, -1);
+        if (!source.IsFinite || !double.IsFinite(independentError) || independentError < 0 ||
+            !double.IsFinite(firstWeight.Low) || !double.IsFinite(firstWeight.High) || firstWeight.Low > firstWeight.High ||
+            !double.IsFinite(secondWeight.Low) || !double.IsFinite(secondWeight.High) || secondWeight.Low > secondWeight.High ||
+            (first.Index < 0 && first.Taylor.Error > 0) || (second.Index < 0 && second.Taylor.Error > 0))
+            return Source(source);
+        return Append(source, new Step(source.Value, source.Error, first.Index, second.Index,
+            firstWeight, secondWeight, independentError));
+    }
 
     /// <summary>Records a rounded addition or subtraction while preserving the supplied original Taylor result.</summary>
     /// <param name="first">The first original expression term.</param>

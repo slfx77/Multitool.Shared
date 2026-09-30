@@ -268,10 +268,7 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="result">Three or four private source terms.</param>
     private void ReadCurve(SceneGrannyCurve curve, float start, float stop, Scalar time, scoped Span<Node> result)
     {
-        Span<Scalar> scalar = stackalloc Scalar[4];
-        var components = scalar[..result.Length];
-        SceneGranny1SrtCertificateCurve.Enclose(curve, start, stop, time, components);
-        for (var lane = 0; lane < result.Length; lane++) result[lane] = _trace.Source(components[lane]);
+        SceneGranny1SrtCertificateCurveTrace.Enclose(ref _trace, curve, start, stop, time, result);
     }
 
     /// <summary>Records exactly one qualified addition while retaining its original Taylor result.</summary>

@@ -15,7 +15,7 @@ namespace Slfx77.Multitool.Media.Models;
 internal static class ModelGltfHierarchyTrsRotation
 {
     /// <summary>Encloses held source/destination quaternions after their actual, possibly different normalization.</summary>
-    internal static (B[] Reference, double SourceError, double DestinationError) Held(
+    internal static (B[] Reference, double SourceError, double DestinationError, double ReferenceNorm) Held(
         Quaternion sourceValue, Quaternion writtenValue, bool normalizeSource)
     {
         var source = normalizeSource ? NormalizeSource(sourceValue) : sourceValue;
@@ -24,7 +24,8 @@ internal static class ModelGltfHierarchyTrsRotation
         var reference = Values(source);
         var target = Values(destination);
         for (var lane = 0; lane < 4; lane++) difference[lane] = target[lane] - reference[lane];
-        return (reference, 0, SceneQuaternionGeometry.Norm(difference).High);
+        return (reference, 0, SceneQuaternionGeometry.Norm(difference).High,
+            SceneQuaternionGeometry.Norm(reference).High);
     }
 
     /// <summary>Bounds every source and target sample on a subset of one unchanged LINEAR quaternion segment.</summary>
@@ -33,7 +34,7 @@ internal static class ModelGltfHierarchyTrsRotation
     /// <param name="amount">Exact stored-time fraction interval, before either sampler's division rounding.</param>
     /// <param name="fractionError">A bound covering both source and destination fraction rounding.</param>
     /// <returns>Common normalized reference and separate runtime quaternion vector errors.</returns>
-    internal static (B[] Reference, double SourceError, double DestinationError) Linear(
+    internal static (B[] Reference, double SourceError, double DestinationError, double ReferenceNorm) Linear(
         Quaternion first, Quaternion last, B amount, double fractionError)
     {
         if (amount.Low < 0 || amount.High > 1 || !double.IsFinite(fractionError) || fractionError < 0 ||
@@ -54,7 +55,8 @@ internal static class ModelGltfHierarchyTrsRotation
         }
         B leftWeight, rightWeight, normSquared;
         double leftError, rightError;
-        if (cosine > 1f - 1e-6f)
+        var weighted = cosine > 1f - 1e-6f;
+        if (weighted)
         {
             leftWeight = B.Exact(1) - amount;
             rightWeight = amount;
@@ -103,6 +105,13 @@ internal static class ModelGltfHierarchyTrsRotation
             var left = A.Multiply(leftError, a[lane].Magnitude());
             var right = A.Multiply(rightError, b[lane].Magnitude());
             var error = A.Add(left, right);
+            if (weighted)
+            {
+                // Both weights use the same stored amount. Its perturbation multiplies B-A exactly;
+                // the separately rounded (1-amount) still contributes its own error on A.
+                error = A.Add(A.Multiply((b[lane] - a[lane]).Magnitude(), fractionError),
+                    A.Multiply(a[lane].Magnitude(), A.Round(1)));
+            }
             error = A.Add(error, A.Add(A.Round(A.Add(leftMagnitude, left)), A.Round(A.Add(rightMagnitude, right))));
             error = A.Add(error, A.Round(A.Add(A.Add(leftMagnitude, rightMagnitude), error)));
             laneErrors[lane] = B.Exact(error);
@@ -111,10 +120,17 @@ internal static class ModelGltfHierarchyTrsRotation
         var rawError = SceneQuaternionGeometry.Norm(laneErrors).High;
         if (!((B.Exact(norm.Low) - B.Exact(rawError)).Low >= 1d / 32) || A.Add(norm.High, rawError) > 4)
             throw new NotSupportedException("Ordinary hierarchy rotation leaves the finite normalization profile.");
-        var normalizedError = (B.Exact(2) * B.Exact(rawError) / B.Exact(norm.Low)).High;
-        // Source: binary64 dot/sqrt/divide followed by four Float32 stores. 4u encloses the vector store error
-        // and the much smaller positive binary64 norm arithmetic over the proved [1/32,4] domain.
-        var sourceError = A.Add(normalizedError, 4 * A.UnitRoundoff);
+        // The normalization Jacobian has operator norm 1/|q|. Every point of the perturbation segment has
+        // norm at least norm.Low-rawError, so its integrated displacement is bounded without the factor-two
+        // triangle inequality. The positive floor above also rules out crossing the origin.
+        var normalizedError = (B.Exact(rawError) / (B.Exact(norm.Low) - B.Exact(rawError))).High;
+        // Source products of Float32 components are exact in binary64. Positive summation, sqrt and four
+        // divisions are covered by 32u64; the Euclidean Float32-store error is u32 times the vector norm
+        // plus two minimum subnormals, rather than charging four independent full-magnitude stores.
+        const double normalizationArithmetic = 32d / 9007199254740992;
+        var sourceStores = A.Add(A.Multiply(A.UnitRoundoff, A.Add(1, normalizationArithmetic)),
+            2d * float.Epsilon);
+        var sourceError = A.Add(normalizedError, A.Add(normalizationArithmetic, sourceStores));
         var normalizedTarget = A.Add(normalizedError, 64 * A.UnitRoundoff);
         var rawTarget = A.Add(rawError, (norm - B.Exact(1)).Magnitude());
         var actualLow = (B.Exact(norm.Low) - B.Exact(rawError)).Low;
@@ -128,7 +144,7 @@ internal static class ModelGltfHierarchyTrsRotation
         var normalized = computedLow > 1 + (double).00769f || computedHigh < 1 - (double).00769f;
         var targetError = skipped ? rawTarget : Math.Max(rawTarget, normalizedTarget);
         if (normalized) targetError = normalizedTarget;
-        return (reference, sourceError, targetError);
+        return (reference, sourceError, targetError, 1);
     }
 
     /// <summary>Bounds argument, four-ulp sine, reciprocal multiplication and stored weight arithmetic.</summary>

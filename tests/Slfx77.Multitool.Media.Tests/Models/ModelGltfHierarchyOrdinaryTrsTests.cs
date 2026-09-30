@@ -12,6 +12,59 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks ordinary hierarchy bounds against the actual Core pose and encoded SharpGLTF samplers.</summary>
 public sealed class ModelGltfHierarchyOrdinaryTrsTests
 {
+    /// <summary>Held exact rotation and signed-unit scales do not accumulate nonexistent sparse-dot operations.</summary>
+    [Fact]
+    public void HeldCardinalLocalUsesProvedExactIntegerArithmetic()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var rest = new SceneTrs(new Vector3(100, 200, 300), Quaternion.Identity, new Vector3(1, -1, 1));
+        var node = new SceneNode("held", rest);
+        var translation = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1],
+            [100, 200, 300, 101, 202, 303], SceneInterpolation.Step);
+        var clip = new SceneAnimation("held", [], transformTracks: [translation], durationSeconds: 1);
+        var written = ModelGltfTransformChannels.Lower(clip, token).ToArray();
+        var proof = ModelGltfHierarchyTrsLocals.Enclose(node, [translation], written, null, 0, 1, token);
+        Assert.Equal(0, proof.MaximumLocalComponentError);
+        Check(rest.ToMatrix(), proof.SourceLocal);
+        Check(rest.ToMatrix(), Assert.Single(proof.DestinationFactors));
+    }
+
+    /// <summary>Shared-coefficient Lerp keeps large translations bounded without charging eight unrelated full sums.</summary>
+    [Fact]
+    public void LargeMovingTranslationKeepsOriginalKeysAndTightNativeBounds()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var rest = new SceneTrs(new Vector3(100, 200, 300), Quaternion.Identity, Vector3.One);
+        var node = new SceneNode("translation", rest);
+        var track = new SceneTransformTrack(0, SceneTransformProperty.Translation, [.125f, .875f],
+            [100, 200, 300, 100.125f, 199.75f, 300.0625f]);
+        var clip = new SceneAnimation("translation", [], transformTracks: [track], durationSeconds: 1);
+        var written = ModelGltfTransformChannels.Lower(clip, token).ToArray();
+        var proof = ModelGltfHierarchyTrsLocals.Enclose(node, [track], written, null, 0, 1, token);
+        Assert.InRange(proof.MaximumLocalComponentError, 0, .0001);
+        var document = new ModelDocument("fixture", "translation", [new SceneDefinition("scene", [0])],
+            [node], [], animations: [clip]);
+        var bytes = GltfExporter.Encode(SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, token), token);
+        using var stream = new MemoryStream(bytes, false);
+        var graph = ModelRoot.ReadGLB(stream);
+        var animation = Assert.Single(graph.LogicalAnimations);
+        var evaluator = new ScenePoseEvaluator(document, token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        for (var sample = 0; sample <= 256; sample++)
+        {
+            var seconds = sample / 256f;
+            evaluator.EvaluateClip(pose, 0, seconds, token);
+            var actual = graph.LogicalNodes[0].GetLocalTransform(animation, seconds).Matrix;
+            Check(pose.LocalMatrices.Span[0], proof.SourceLocal);
+            Check(actual, Assert.Single(proof.DestinationFactors));
+            for (var lane = 0; lane < 3; lane++)
+                Assert.InRange(Math.Abs((double)actual[3, lane] - pose.LocalMatrices.Span[0][3, lane]),
+                    0, proof.MaximumLocalComponentError);
+        }
+        Assert.Equal(new float[] { .125f, .875f }, track.Times);
+        Assert.Equal(new float[] { 100, 200, 300, 100.125f, 199.75f, 300.0625f }, track.Values);
+    }
+
     /// <summary>Different key domains, endpoint holds and quaternion signs retain complete local bounds without refitting keys.</summary>
     /// <param name="step">Uses held STEP values instead of moving LINEAR interpolation.</param>
     /// <param name="negativeLast">Stores the equivalent antipodal final quaternion without rewriting the source.</param>

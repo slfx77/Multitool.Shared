@@ -57,17 +57,17 @@ internal static class ModelGltfHierarchyTrsLocals
         var scale = Vector(Find(tracks, SceneTransformProperty.Scale), rest.Scale, first, last);
         var rotation = Rotation(Find(tracks, SceneTransformProperty.Rotation),
             Find(written, SceneTransformProperty.Rotation), rest.Rotation, first, last);
-        var matrix = Matrix(rotation.Reference);
-        var sourceRotation = RotationError(rotation.Reference, rotation.SourceError);
-        var targetRotation = RotationError(rotation.Reference, rotation.DestinationError);
+        var matrix = ModelGltfTrsMatrixArithmetic.Matrix(rotation.Reference);
+        var sourceRotation = ModelGltfTrsMatrixArithmetic.RotationErrors(rotation.Reference, rotation.SourceError, rotation.ReferenceNorm);
+        var targetRotation = ModelGltfTrsMatrixArithmetic.RotationErrors(rotation.Reference, rotation.DestinationError, rotation.ReferenceNorm);
         for (var row = 0; row < 3; row++)
         {
             for (var column = 0; column < 3; column++)
             {
                 var lane = row * 4 + column;
                 var value = matrix[lane] * scale.Reference[row];
-                var sourceError = ScaleError(matrix[lane], scale.Reference[row], sourceRotation, scale.SourceError[row]);
-                var targetError = ScaleError(matrix[lane], scale.Reference[row], targetRotation, scale.DestinationError[row]);
+                var sourceError = ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale.Reference[row], sourceRotation[lane], scale.SourceError[row]);
+                var targetError = ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale.Reference[row], targetRotation[lane], scale.DestinationError[row]);
                 Merge(lane, value, sourceError, targetError, source, destination, ref maximum, initial);
             }
             Merge(12 + row, translation.Reference[row], translation.SourceError[row],
@@ -76,44 +76,6 @@ internal static class ModelGltfHierarchyTrsLocals
         source[15] = B.Exact(1);
         destination[15] = B.Exact(1);
         initial = false;
-    }
-
-    /// <summary>Combines one exact-scale/rotation product with independently bounded inputs and native matrix arithmetic.</summary>
-    private static double ScaleError(B rotation, B scale, double rotationError, double scaleError)
-    {
-        var error = A.Add(A.Add(A.Multiply(scale.Magnitude(), rotationError),
-            A.Multiply(rotation.Magnitude(), scaleError)), A.Multiply(rotationError, scaleError));
-        var magnitude = A.Multiply(A.Add(rotation.Magnitude(), rotationError), A.Add(scale.Magnitude(), scaleError));
-        // Both source S*R and target S*R execute a four-term matrix dot. Source's following pure-translation
-        // product copies these finite lanes exactly (one multiply by one and additions of exact zero).
-        for (var operation = 0; operation < 4; operation++) error = A.Add(error, A.Round(A.Add(magnitude, error)));
-        return error;
-    }
-
-    /// <summary>Bounds polynomial quaternion matrix sensitivity and binary32 construction without normalization assumptions.</summary>
-    private static double RotationError(B[] reference, double inputError)
-    {
-        var magnitude = reference.Max(static value => value.Magnitude());
-        var error = A.Multiply(4, A.Add(A.Multiply(2 * magnitude, inputError), A.Multiply(inputError, inputError)));
-        var actual = A.Add(magnitude, inputError);
-        var value = A.Add(1, A.Multiply(4, A.Multiply(actual, actual)));
-        for (var operation = 0; operation < 8; operation++) error = A.Add(error, A.Round(A.Add(value, error)));
-        return error;
-    }
-
-    /// <summary>Encloses the exact quaternion matrix polynomial in the scene's row-vector convention.</summary>
-    private static B[] Matrix(B[] q)
-    {
-        var x = q[0]; var y = q[1]; var z = q[2]; var w = q[3];
-        var one = B.Exact(1); var two = B.Exact(2);
-        var result = new B[16];
-        result[0] = one - two * (y.Square() + z.Square());
-        result[1] = two * (x * y + z * w); result[2] = two * (x * z - y * w);
-        result[4] = two * (x * y - z * w); result[5] = one - two * (x.Square() + z.Square());
-        result[6] = two * (y * z + x * w); result[8] = two * (x * z + y * w);
-        result[9] = two * (y * z - x * w); result[10] = one - two * (x.Square() + y.Square());
-        result[15] = one;
-        return result;
     }
 
     /// <summary>Retains a common moving vector reference and separate binary64/source-store and binary32 destination errors.</summary>
@@ -144,24 +106,42 @@ internal static class ModelGltfHierarchyTrsLocals
         {
             var a = track.Values[lower * 3 + lane]; var b = track.Values[upper * 3 + lane];
             var magnitude = Math.Max(Math.Abs((double)a), Math.Abs((double)b));
-            var difference = (B.Exact(b) - B.Exact(a)).Magnitude();
             values[lane] = B.Exact(a) + (B.Exact(b) - B.Exact(a)) * amount;
             // Exact retained Float32 operands, two binary64 subtractions/division, weighted products/sum,
             // then one Float32 store. 32 binary64 unit roundoffs conservatively cover all intermediate terms.
             var sourceArithmetic = A.Multiply(magnitude, 32d / 9007199254740992);
             sourceErrors[lane] = A.Add(sourceArithmetic, A.Round(A.Add(magnitude, sourceArithmetic)));
-            var targetError = A.Multiply(difference, fractionError);
-            var sum = A.Add(Math.Abs((double)a), Math.Abs((double)b));
-            for (var operation = 0; operation < 8; operation++) targetError = A.Add(targetError, A.Round(A.Add(sum, targetError)));
-            targetErrors[lane] = targetError;
+            targetErrors[lane] = VectorError(a, b, fractionError);
         }
         return (values, sourceErrors, targetErrors);
+    }
+
+    /// <summary>Encloses both weighted and difference-form binary32 Lerp with one shared rounded time fraction.</summary>
+    private static double VectorError(float first, float last, double fractionError)
+    {
+        if (first.Equals(0f) && last.Equals(0f)) return 0;
+        var firstMagnitude = Math.Abs((double)first);
+        var lastMagnitude = Math.Abs((double)last);
+        var magnitude = Math.Max(firstMagnitude, lastMagnitude);
+        var difference = (B.Exact(last) - B.Exact(first)).Magnitude();
+        var timing = A.Multiply(difference, fractionError);
+        // The actual fraction is in [0,1]: its numerator is monotone and no larger than its divisor.
+        // Shared r gives (1-r)A+rB = A+(B-A)r before the independently rounded operations.
+        var complement = A.Multiply(firstMagnitude, A.Round(1));
+        var weightedProducts = A.Add(A.Round(A.Add(firstMagnitude, complement)), A.Round(lastMagnitude));
+        var weighted = A.Add(timing, A.Add(complement, weightedProducts));
+        weighted = A.Add(weighted, A.Round(A.Add(magnitude, weighted)));
+        var differenceError = A.Round(difference);
+        var productError = A.Round(A.Add(difference, differenceError));
+        var differenceForm = A.Add(timing, A.Add(differenceError, productError));
+        differenceForm = A.Add(differenceForm, A.Round(A.Add(magnitude, differenceForm)));
+        return Math.Max(weighted, differenceForm);
     }
 
     /// <summary>Handles actual held/key-point execution separately from continuous ordinary rotation spans.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Only identical stored seconds identify a singleton execution; approximate equality could discard a real interpolation interval.")]
-    private static (B[] Reference, double SourceError, double DestinationError) Rotation(
+    private static (B[] Reference, double SourceError, double DestinationError, double ReferenceNorm) Rotation(
         SceneTransformTrack? track, SceneTransformTrack? written, Quaternion rest, float first, float last)
     {
         if (track is null) return ModelGltfHierarchyTrsRotation.Held(rest, rest, false);

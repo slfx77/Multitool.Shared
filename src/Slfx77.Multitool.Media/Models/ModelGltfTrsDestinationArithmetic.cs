@@ -60,6 +60,8 @@ internal static class ModelGltfTrsDestinationArithmetic
     {
         if (!double.IsFinite(fractionError) || fractionError < 0 || fractionError > 4 * UnitRoundoff)
             throw new NotSupportedException("The supplied destination fraction error is outside the qualified domain.");
+        if (!linear && ModelGltfHeldTrsDestinationArithmetic.TryErrors(first, last, out var heldErrors))
+            return heldErrors;
         var quaternionError = QuaternionError(first.Rotation, last.Rotation, linear, fractionError);
         var qMagnitude = Add(1, quaternionError);
         // Each quadratic term changes by at most 2e + e². A quaternion matrix component contains at most

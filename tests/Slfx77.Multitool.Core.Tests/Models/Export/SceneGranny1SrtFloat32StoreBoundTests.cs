@@ -66,7 +66,9 @@ public sealed class SceneGranny1SrtFloat32StoreBoundTests
         var midpoint = ((double)high + MathF.BitDecrement(high)) * .5;
         Assert.Equal(Math.Abs((double)(float)midpoint - midpoint), bound);
         AssertCast(midpoint, bound);
-        AssertBox(-high, -low, bound);
+        var reflectedLow = -high;
+        var reflectedHigh = -low;
+        AssertBox(reflectedLow, reflectedHigh, bound);
     }
 
     /// <summary>The last finite rounding cell uses its virtual successor spacing and rejects its overflow midpoint.</summary>

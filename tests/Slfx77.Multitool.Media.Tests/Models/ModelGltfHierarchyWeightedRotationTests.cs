@@ -14,31 +14,36 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks correlated weighted rotation evidence against actual source and saved destination samples.</summary>
 public sealed class ModelGltfHierarchyWeightedRotationTests
 {
-    private static readonly float[] InteriorTimes = [.25f, .5f];
+    private static readonly float[] InteriorFractions = [.25f, .5f];
 
     /// <summary>Broad moving references bound real playback without charging motion between unrelated samples as error.</summary>
     /// <param name="antipodal">Retains the opposite authored sign on the last key.</param>
     /// <param name="nonunit">Uses admitted but unequal endpoint amplitudes instead of approximately unit keys.</param>
+    /// <param name="laterKeys">Uses a positive later segment whose time subtractions are exact under the admitted ratio.</param>
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    [InlineData(true, true)]
-    public void BroadReferenceBoundsActualSourceAndSavedDestination(bool antipodal, bool nonunit)
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, true)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(true, true, true)]
+    public void BroadReferenceBoundsActualSourceAndSavedDestination(bool antipodal, bool nonunit, bool laterKeys)
     {
         var token = TestContext.Current.CancellationToken;
         var axis = Vector3.Normalize(new Vector3(1, -2, 3));
         var first = Quaternion.CreateFromAxisAngle(axis, .3f) * (nonunit ? 1.00004f : 1);
         var last = Quaternion.CreateFromAxisAngle(axis, .3001f) * (nonunit ? .99997f : 1);
         if (antipodal) last = -last;
-        (float First, float Last) keys = (0, .9f);
-        (float First, float Last) window = (.1f, .8f);
+        (float First, float Last) keys = laterKeys ? (1, 1.9f) : (0, .9f);
+        (float First, float Last) window = laterKeys ? (1.1f, 1.8f) : (.1f, .8f);
         Assert.True(MathF.Abs(Quaternion.Dot(first, last)) > 1f - 1e-6f);
         Assert.True(ModelGltfHierarchyWeightedRotation.TryEnclose(keys, window, first, last,
             out var reference, out var sourceError, out var destinationError));
         Assert.True(double.IsFinite(sourceError) && sourceError >= 0);
         Assert.True(double.IsFinite(destinationError) && destinationError >= 0);
-        var document = Document(keys.Last, first, last);
+        var document = Document(keys, first, last);
         var track = Assert.Single(Assert.Single(document.Animations).TransformTracks);
         var bytes = GltfExporter.Encode(SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, token), token);
         using var stream = new MemoryStream(bytes, false);
@@ -54,9 +59,10 @@ public sealed class ModelGltfHierarchyWeightedRotationTests
         var normalizationDifferenceSeen = false;
         foreach (var seconds in SampleTimes(window))
         {
-            var point = ReferenceAt(first, last, seconds / keys.Last);
+            var amount = CheckFractions(keys, seconds);
+            var point = ReferenceAt(first, last, amount);
             CheckReference(point, reference);
-            var source = SourceAt(first, last, (float)((double)seconds / keys.Last));
+            var source = SourceAt(first, last, amount);
             var destination = graph.LogicalNodes[0].GetLocalTransform(animation, seconds);
             CheckError(source, point, sourceError);
             CheckError(destination.Rotation, point, destinationError);
@@ -113,6 +119,50 @@ public sealed class ModelGltfHierarchyWeightedRotationTests
         Assert.Equal(expectNormalized, normalizedSeen);
     }
 
+    /// <summary>Admitted key-ratio boundaries retain actual fraction agreement for subnormal and very large finite times.</summary>
+    [Fact]
+    public void ExactSubtractionBoundarySpansRetainNumericPremises()
+    {
+        var large = float.MaxValue / 2;
+        ((float First, float Last) Keys, (float First, float Last) Window)[] admitted =
+        [
+            ((8 * float.Epsilon, 16 * float.Epsilon), (10 * float.Epsilon, 14 * float.Epsilon)),
+            ((1, 2), (1.25f, 1.75f)),
+            ((large, float.MaxValue), (large * 1.25f, large * 1.75f))
+        ];
+        var first = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .3f);
+        var last = -Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .3001f);
+        foreach (var item in admitted)
+        {
+            Assert.True(ModelGltfHierarchyWeightedRotation.TryEnclose(item.Keys, item.Window, first, last,
+                out var reference, out var sourceError, out var destinationError));
+            for (var sample = 0; sample <= 4; sample++)
+            {
+                var seconds = (float)(item.Window.First + ((double)item.Window.Last - item.Window.First) * sample / 4);
+                var amount = CheckFractions(item.Keys, seconds);
+                var point = ReferenceAt(first, last, amount);
+                CheckReference(point, reference);
+                CheckError(SourceAt(first, last, amount), point, sourceError);
+                CheckError(new AffineTransform(Vector3.One, Quaternion.Slerp(first, last, amount), Vector3.Zero).Rotation,
+                    point, destinationError);
+            }
+        }
+        ((float First, float Last) Keys, (float First, float Last) Window)[] refused =
+        [
+            ((1, MathF.BitIncrement(2)), (1.25f, 1.75f)),
+            ((8 * float.Epsilon, 17 * float.Epsilon), (10 * float.Epsilon, 14 * float.Epsilon)),
+            ((-1, -.5f), (-.875f, -.625f))
+        ];
+        foreach (var item in refused)
+        {
+            Assert.False(ModelGltfHierarchyWeightedRotation.TryEnclose(item.Keys, item.Window, first, last,
+                out var reference, out var sourceError, out var destinationError));
+            Assert.Empty(reference);
+            Assert.Equal(0, sourceError);
+            Assert.Equal(0, destinationError);
+        }
+    }
+
     /// <summary>Unqualified clocks, branches and malformed values leave optional evidence empty.</summary>
     [Fact]
     public void UnqualifiedInputsPreserveFallbackWithoutPartialEvidence()
@@ -144,25 +194,43 @@ public sealed class ModelGltfHierarchyWeightedRotationTests
     }
 
     /// <summary>Creates a structurally admitted ordinary rotation source without changing the two raw key amplitudes or signs.</summary>
-    private static ModelDocument Document(float duration, Quaternion first, Quaternion last)
+    /// <param name="keys">The unchanged first and last key times; the clip ends at the last key.</param>
+    /// <param name="first">The retained first quaternion.</param><param name="last">The retained final quaternion.</param>
+    /// <returns>A single-node rotation document with the specified authored keys.</returns>
+    private static ModelDocument Document((float First, float Last) keys, Quaternion first, Quaternion last)
     {
-        var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, duration],
+        var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [keys.First, keys.Last],
             [first.X, first.Y, first.Z, first.W, last.X, last.Y, last.Z, last.W]);
         return new ModelDocument("fixture", "correlated weighted rotation", [new SceneDefinition("scene", [0])],
             [new SceneNode("rotation", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))], [],
-            animations: [new SceneAnimation("rotation", [], transformTracks: [track], durationSeconds: duration)]);
+            animations: [new SceneAnimation("rotation", [], transformTracks: [track], durationSeconds: keys.Last)]);
     }
 
     /// <summary>Samples a broad interval and adjacent representable times around two interior points.</summary>
+    /// <param name="window">The finite sample interval, used to derive all interior sample centers.</param>
+    /// <returns>Stored times within this window, including both endpoints.</returns>
     private static IEnumerable<float> SampleTimes((float First, float Last) window)
     {
         for (var sample = 0; sample <= 64; sample++)
             yield return (float)(window.First + ((double)window.Last - window.First) * sample / 64);
-        foreach (var center in InteriorTimes)
+        foreach (var fraction in InteriorFractions)
         {
+            var center = (float)(window.First + ((double)window.Last - window.First) * fraction);
             var seconds = MathF.BitDecrement(MathF.BitDecrement(center));
-            for (var sample = 0; sample < 5; sample++, seconds = MathF.BitIncrement(seconds)) yield return seconds;
+            for (var sample = 0; sample < 5; sample++, seconds = MathF.BitIncrement(seconds))
+                if (seconds >= window.First && seconds <= window.Last) yield return seconds;
         }
+    }
+
+    /// <summary>Checks actual runtime fraction bits at one time; sampled agreement is not a replacement for the general theorem.</summary>
+    /// <param name="keys">The original retained key times.</param><param name="seconds">One stored sample time.</param>
+    /// <returns>The common stored fraction observed at this sample.</returns>
+    private static float CheckFractions((float First, float Last) keys, float seconds)
+    {
+        var source = (float)(((double)seconds - keys.First) / ((double)keys.Last - keys.First));
+        var destination = (seconds - keys.First) / (keys.Last - keys.First);
+        Assert.Equal(BitConverter.SingleToInt32Bits(source), BitConverter.SingleToInt32Bits(destination));
+        return source;
     }
 
     /// <summary>Evaluates the pointwise real weighted expression from retained keys and stored weights before normalization.</summary>

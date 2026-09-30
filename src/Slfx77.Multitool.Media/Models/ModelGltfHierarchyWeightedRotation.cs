@@ -21,7 +21,7 @@ namespace Slfx77.Multitool.Media.Models;
 internal static class ModelGltfHierarchyWeightedRotation
 {
     /// <summary>Bounds both actual interpolation paths against one normalized moving reference without changing their runtime images.</summary>
-    /// <param name="keys">Original increasing stored key times; only an exact zero first key is admitted.</param>
+    /// <param name="keys">Original increasing nonnegative stored key times, with a zero origin or last key at most twice the first.</param>
     /// <param name="window">A finite, non-singleton stored-time domain strictly inside the unchanged key segment.</param>
     /// <param name="first">Original first XYZW key, also retained by the destination.</param>
     /// <param name="last">Original last key with its authored sign, also retained by the destination.</param>
@@ -35,6 +35,11 @@ internal static class ModelGltfHierarchyWeightedRotation
     /// a non-tie quotient N/D is more than 2^-48 from any Float32 midpoint, while binary64 rounding moves it
     /// at most 2^-53. Exact midpoints have at most 25 significant bits and are exact in binary64, so ties agree.
     /// Zero results and subnormal Float32 outputs use the same argument on the coarser midpoint grid.
+    /// For 0 &lt; firstKey &lt; lastKey &lt;= 2*firstKey, Sterbenz's lemma makes both t-firstKey and
+    /// lastKey-firstKey exact Float32 values throughout the admitted time window, including subnormal
+    /// differences under gradual underflow. Binary64 subtraction therefore supplies the same operands,
+    /// and the division argument applies unchanged. The factor-of-two guard is evaluated in binary64
+    /// to avoid Float32 overflow; negative keys and wider nonzero-origin spans remain unsupported.
     /// This proves pointwise fraction equality, not equality inferred from overlapping interval images.
     /// </remarks>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
@@ -44,10 +49,11 @@ internal static class ModelGltfHierarchyWeightedRotation
     {
         reference = [];
         sourceError = destinationError = 0;
-        if (!keys.First.Equals(0f) || !float.IsFinite(keys.Last) || !(keys.Last > 0) ||
+        if (!float.IsFinite(keys.First) || keys.First < 0 || !float.IsFinite(keys.Last) || !(keys.Last > keys.First) ||
             !float.IsFinite(window.First) || !float.IsFinite(window.Last) ||
             !(window.First > keys.First && window.First < window.Last && window.Last < keys.Last) ||
             !Finite(first) || !Finite(last)) return false;
+        if (!keys.First.Equals(0f) && (double)keys.Last > 2d * keys.First) return false;
         var cosine = Quaternion.Dot(first, last);
         if (!float.IsFinite(cosine)) return false;
         if (cosine < 0)
@@ -63,8 +69,10 @@ internal static class ModelGltfHierarchyWeightedRotation
             var normA = SceneQuaternionGeometry.Norm(a);
             var normB = SceneQuaternionGeometry.Norm(b);
             if (!(normA.Low >= .5 && normA.High <= 2 && normB.Low >= .5 && normB.High <= 2)) return false;
-            var amount = UnitDomain(ModelGltfHeldQuaternionImages.Store(
-                B.FromBounds(window.First, window.Last) / B.Exact(keys.Last)));
+            // Admission proves these endpoint and denominator subtractions exact in both formats.
+            var numerator = B.FromBounds((double)window.First - keys.First, (double)window.Last - keys.First);
+            var denominator = B.Exact((double)keys.Last - keys.First);
+            var amount = UnitDomain(ModelGltfHeldQuaternionImages.Store(numerator / denominator));
             var exactComplement = UnitDomain(B.Exact(1) - amount);
             var complement = ModelGltfHeldQuaternionImages.Store(exactComplement);
             var complementError = Math.Min(Rounding(exactComplement), (complement - exactComplement).Magnitude());

@@ -118,7 +118,7 @@ public static class SceneGrannySrtMath
     /// <returns>The native-ordered equivalent of local times parent, including translation.</returns>
     /// <exception cref="ArgumentException">Either input is not finite and affine.</exception>
     /// <exception cref="ArithmeticException">A Float32 matrix or position store is nonfinite.</exception>
-    public static Matrix4x4 ComposeWorld(in Matrix4x4 local, in Matrix4x4 parent)
+    public static Matrix4x4 ComposeWorld(Matrix4x4 local, Matrix4x4 parent)
     {
         if (!SceneValidation.IsFiniteAffine(local)) throw new ArgumentException("A finite affine local matrix is required.", nameof(local));
         if (!SceneValidation.IsFiniteAffine(parent)) throw new ArgumentException("A finite affine parent matrix is required.", nameof(parent));
@@ -215,13 +215,15 @@ public static class SceneGrannySrtMath
     private static void Multiply(ReadOnlySpan<float> left, ReadOnlySpan<float> right, Span<float> result, ReadOnlySpan<int> order)
     {
         for (var row = 0; row < 3; row++)
-        for (var column = 0; column < 3; column++)
         {
-            var first = order[column * 3]; var second = order[column * 3 + 1]; var third = order[column * 3 + 2];
-            var firstTerm = (double)left[row * 3 + first] * right[first * 3 + column];
-            var secondTerm = (double)left[row * 3 + second] * right[second * 3 + column];
-            var thirdTerm = (double)left[row * 3 + third] * right[third * 3 + column];
-            result[row * 3 + column] = Store((firstTerm + secondTerm) + thirdTerm);
+            for (var column = 0; column < 3; column++)
+            {
+                var first = order[column * 3]; var second = order[column * 3 + 1]; var third = order[column * 3 + 2];
+                var firstTerm = (double)left[row * 3 + first] * right[first * 3 + column];
+                var secondTerm = (double)left[row * 3 + second] * right[second * 3 + column];
+                var thirdTerm = (double)left[row * 3 + third] * right[third * 3 + column];
+                result[row * 3 + column] = Store((firstTerm + secondTerm) + thirdTerm);
+            }
         }
     }
 
@@ -253,7 +255,7 @@ public static class SceneGrannySrtMath
     /// <summary>Copies a row-vector matrix into the native column-vector scratch layout without arithmetic.</summary>
     /// <param name="matrix">The source affine matrix; its translation is handled separately.</param>
     /// <param name="result">Nine private output lanes receiving the transposed upper block.</param>
-    private static void ReadColumnMatrix(in Matrix4x4 matrix, Span<float> result)
+    private static void ReadColumnMatrix(Matrix4x4 matrix, Span<float> result)
     {
         result[0] = matrix.M11; result[1] = matrix.M21; result[2] = matrix.M31;
         result[3] = matrix.M12; result[4] = matrix.M22; result[5] = matrix.M32;
@@ -274,7 +276,9 @@ public static class SceneGrannySrtMath
     private static void Transpose(ReadOnlySpan<float> source, Span<float> result)
     {
         for (var row = 0; row < 3; row++)
-        for (var column = 0; column < 3; column++) result[row * 3 + column] = source[column * 3 + row];
+        {
+            for (var column = 0; column < 3; column++) result[row * 3 + column] = source[column * 3 + row];
+        }
     }
 
     /// <summary>Models an explicit native Float32 store, rejecting overflow instead of repairing the source transform.</summary>

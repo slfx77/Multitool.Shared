@@ -97,6 +97,15 @@ internal readonly struct SceneScalarTaylorNode
             Sum(Error, other.Error));
     }
 
+    /// <summary>Encloses one Float32 addition of two nodes.</summary>
+    /// <param name="other">The right operand.</param>
+    /// <param name="roundingUnit">The unit roundoff charged for the operation.</param>
+    /// <returns>The sum node.</returns>
+    internal SceneScalarTaylorNode Add(SceneScalarTaylorNode other, double roundingUnit)
+    {
+        return Add(other).Round(roundingUnit, Float32SubnormalUnit);
+    }
+
     /// <summary>Subtracts reference polynomials and propagates existing errors without charging runtime rounding.</summary>
     /// <param name="other">The subtrahend and its already charged runtime error.</param>
     /// <returns>The enclosing difference, with unchanged arithmetic policy.</returns>
@@ -104,6 +113,15 @@ internal readonly struct SceneScalarTaylorNode
     {
         return new SceneScalarTaylorNode(Value - other.Value, First - other.First, Second - other.Second,
             Sum(Error, other.Error));
+    }
+
+    /// <summary>Encloses one Float32 subtraction of two nodes.</summary>
+    /// <param name="other">The subtrahend.</param>
+    /// <param name="roundingUnit">The unit roundoff charged for the operation.</param>
+    /// <returns>The difference node.</returns>
+    internal SceneScalarTaylorNode Subtract(SceneScalarTaylorNode other, double roundingUnit)
+    {
+        return Subtract(other).Round(roundingUnit, Float32SubnormalUnit);
     }
 
     /// <summary>Multiplies reference polynomials using the product rule without charging runtime rounding.</summary>
@@ -117,6 +135,15 @@ internal readonly struct SceneScalarTaylorNode
         var carried = Sum(Sum(Product(Error, other.Value.Magnitude()), Product(other.Error, Value.Magnitude())),
             Product(Error, other.Error));
         return new SceneScalarTaylorNode(value, first, second, carried);
+    }
+
+    /// <summary>Encloses one Float32 multiplication of two nodes, treating both operands as independent enclosures.</summary>
+    /// <param name="other">The right operand; a square of one node passes the node itself and only loosens the enclosure.</param>
+    /// <param name="roundingUnit">The unit roundoff charged for the operation.</param>
+    /// <returns>The product node.</returns>
+    internal SceneScalarTaylorNode Multiply(SceneScalarTaylorNode other, double roundingUnit)
+    {
+        return Multiply(other).Round(roundingUnit, Float32SubnormalUnit);
     }
 
     /// <summary>Charges one explicitly selected arithmetic or storage rounding without changing the reference derivatives.</summary>
@@ -145,32 +172,7 @@ internal readonly struct SceneScalarTaylorNode
         return Round(Float32RoundingUnit, Float32SubnormalUnit);
     }
 
-    /// <summary>Encloses one Float32 addition of two nodes.</summary>
-    /// <param name="other">The right operand.</param>
-    /// <param name="roundingUnit">The unit roundoff charged for the operation.</param>
-    /// <returns>The sum node.</returns>
-    internal SceneScalarTaylorNode Add(SceneScalarTaylorNode other, double roundingUnit)
-    {
-        return Add(other).Round(roundingUnit, Float32SubnormalUnit);
-    }
 
-    /// <summary>Encloses one Float32 subtraction of two nodes.</summary>
-    /// <param name="other">The subtrahend.</param>
-    /// <param name="roundingUnit">The unit roundoff charged for the operation.</param>
-    /// <returns>The difference node.</returns>
-    internal SceneScalarTaylorNode Subtract(SceneScalarTaylorNode other, double roundingUnit)
-    {
-        return Subtract(other).Round(roundingUnit, Float32SubnormalUnit);
-    }
-
-    /// <summary>Encloses one Float32 multiplication of two nodes, treating both operands as independent enclosures.</summary>
-    /// <param name="other">The right operand; a square of one node passes the node itself and only loosens the enclosure.</param>
-    /// <param name="roundingUnit">The unit roundoff charged for the operation.</param>
-    /// <returns>The product node.</returns>
-    internal SceneScalarTaylorNode Multiply(SceneScalarTaylorNode other, double roundingUnit)
-    {
-        return Multiply(other).Round(roundingUnit, Float32SubnormalUnit);
-    }
 
     /// <summary>
     ///     Encloses the Float32 reciprocal square root <c>1f / MathF.Sqrt(s)</c> of this squared-length node, the Xbox 360

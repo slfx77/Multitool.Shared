@@ -31,22 +31,80 @@ public sealed class PortraitFramingTests
     }
 
     /// <summary>
-    ///     The explicit facing/right/up components define true isometric orientation rather than a game-global axis
-    ///     convention.
+    ///     Each preset retains its declared azimuth and elevation relative to subject axes rather than game-global axes.
     /// </summary>
-    [Fact]
-    public void IsometricAnglesUseActorFacingAndUp()
+    /// <param name="orientation">Explicit portrait camera preset.</param>
+    /// <param name="azimuth">Expected signed angle toward facing crossed with up, in radians.</param>
+    /// <param name="elevation">Expected elevation above the subject's horizontal plane, in radians.</param>
+    [Theory]
+    [InlineData(PortraitFramingOrientation.CharacterFacingRight, Math.PI / 6, Math.PI / 18)]
+    [InlineData(PortraitFramingOrientation.ObjectFrontLowerLeft, -Math.PI / 4, .6154797086703874)]
+    public void PresetAnglesUseSubjectFacingAndUp(PortraitFramingOrientation orientation,
+        double azimuth, double elevation)
     {
-        var frame = PortraitFraming.Create(Actor(), Vector3.UnitZ, Vector3.UnitY, 1, .1, Region());
+        var frame = PortraitFraming.Create(Actor(), Vector3.UnitZ, Vector3.UnitY, 1, .1, Region(), orientation);
         var eyeDirection = -frame.Pose.Forward;
         var front = Vector3.Dot(eyeDirection, Vector3.UnitZ);
         var right = Vector3.Dot(eyeDirection, -Vector3.UnitX);
         var height = Vector3.Dot(eyeDirection, Vector3.UnitY);
-        Assert.InRange(Math.Abs(front - 1 / Math.Sqrt(3)), 0, .000001);
-        Assert.InRange(Math.Abs(right - front), 0, .000001);
-        Assert.InRange(Math.Abs(height - front), 0, .000001);
-        Assert.InRange(Math.Abs(Math.Atan2(right, front) - Math.PI / 4), 0, .000001);
-        Assert.InRange(Math.Abs(Math.Asin(height) - Math.Atan(1 / Math.Sqrt(2))), 0, .000001);
+        Assert.InRange(Math.Abs(front - Math.Cos(elevation) * Math.Cos(azimuth)), 0, .000001);
+        Assert.InRange(Math.Abs(right - Math.Cos(elevation) * Math.Sin(azimuth)), 0, .000001);
+        Assert.InRange(Math.Abs(height - Math.Sin(elevation)), 0, .000001);
+        Assert.InRange(Math.Abs(Math.Atan2(right, front) - azimuth), 0, .000001);
+        Assert.InRange(Math.Abs(Math.Asin(height) - elevation), 0, .000001);
+    }
+
+    /// <summary>Actual image projection retains explicit character-right or object-lower-left facing with or without anatomy.</summary>
+    /// <param name="orientation">Subject profile, never inferred from the optional region.</param>
+    /// <param name="rotated">Whether to rotate Y-up coordinates into Z-up coordinates.</param>
+    /// <param name="hasRegion">Whether a resolved anatomical crop is available.</param>
+    [Theory]
+    [InlineData(PortraitFramingOrientation.CharacterFacingRight, false, false)]
+    [InlineData(PortraitFramingOrientation.CharacterFacingRight, false, true)]
+    [InlineData(PortraitFramingOrientation.CharacterFacingRight, true, false)]
+    [InlineData(PortraitFramingOrientation.CharacterFacingRight, true, true)]
+    [InlineData(PortraitFramingOrientation.ObjectFrontLowerLeft, false, false)]
+    [InlineData(PortraitFramingOrientation.ObjectFrontLowerLeft, false, true)]
+    [InlineData(PortraitFramingOrientation.ObjectFrontLowerLeft, true, false)]
+    [InlineData(PortraitFramingOrientation.ObjectFrontLowerLeft, true, true)]
+    public void SubjectFrontProjectsToSelectedImageSide(PortraitFramingOrientation orientation,
+        bool rotated, bool hasRegion)
+    {
+        var actor = Actor();
+        var region = Region();
+        var facing = Vector3.UnitZ;
+        var up = Vector3.UnitY;
+        if (rotated)
+        {
+            // Two cyclic permutations send +Y to +Z without reflecting the subject.
+            actor = new Bounds3(Cycle(Cycle(actor.Minimum)), Cycle(Cycle(actor.Maximum)));
+            region = new PortraitRegion(Cycle(Cycle(region.FaceAnchor)),
+                new Bounds3(Cycle(Cycle(region.HeadAndShouldersBounds.Minimum)),
+                    Cycle(Cycle(region.HeadAndShouldersBounds.Maximum))));
+            facing = Cycle(Cycle(facing));
+            up = Cycle(Cycle(up));
+        }
+
+        var frame = PortraitFraming.Create(actor, facing, up, .75f, .1, hasRegion ? region : null, orientation);
+        var anchor = hasRegion ? region.FaceAnchor : actor.Center;
+        var projectedAnchor = Project(frame, anchor);
+        var projectedFront = Project(frame, anchor + facing);
+        var delta = projectedFront - projectedAnchor;
+
+        Assert.False(frame.Lens.IsPerspective);
+        Assert.InRange(Math.Abs(projectedAnchor.X), 0, .00001f);
+        Assert.InRange(Math.Abs(projectedAnchor.Y), 0, .00001f);
+        if (orientation == PortraitFramingOrientation.CharacterFacingRight)
+            Assert.True(delta.X > 0, "The character's authored facing must project rightward.");
+        else
+            Assert.True(delta.X < 0, "The object's authored front must project leftward.");
+        Assert.True(delta.Y < 0, "Negative clip Y projects downward in the rendered image.");
+        AssertContained(frame, actor, !hasRegion);
+        if (hasRegion) AssertContained(frame, region.HeadAndShouldersBounds, true);
+
+        if (orientation != PortraitFramingOrientation.CharacterFacingRight) return;
+        var defaultFrame = PortraitFraming.Create(actor, facing, up, .75f, .1, hasRegion ? region : null);
+        Assert.Equal(frame.ViewProjection, defaultFrame.ViewProjection);
     }
 
     /// <summary>Rotating document axes, bounds and face together rotates the frame without altering the crop or clipping.</summary>
@@ -161,6 +219,9 @@ public sealed class PortraitFramingTests
         var huge = new Bounds3(new Vector3(-float.MaxValue), new Vector3(float.MaxValue));
         Assert.Throws<ArithmeticException>(() =>
             PortraitFraming.Create(huge, Vector3.UnitZ, Vector3.UnitY, 1, 1, Region()));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            PortraitFraming.Create(Actor(), Vector3.UnitZ, Vector3.UnitY, 1, 1,
+                orientation: (PortraitFramingOrientation)int.MaxValue));
     }
 
     /// <summary>

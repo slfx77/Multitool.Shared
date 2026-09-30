@@ -65,7 +65,7 @@ public sealed class PortraitRegion
         return Measure(pose, faceAnchor, regionNodeIndices, null, cancellationToken);
     }
 
-    /// <summary>Measures indexed posed geometry directly in the requested isometric portrait orientation.</summary>
+    /// <summary>Measures indexed posed geometry directly in the default shallow character portrait orientation.</summary>
     /// <param name="pose">A published pose borrowed only during this call.</param>
     /// <param name="faceAnchor">The adapter's face point in posed document coordinates.</param>
     /// <param name="regionNodeIndices">Exact anatomical joint and rigid mesh nodes; descendants are not inferred.</param>
@@ -87,8 +87,34 @@ public sealed class PortraitRegion
         IReadOnlyCollection<int> regionNodeIndices, Vector3 facing, Vector3 up,
         CancellationToken cancellationToken = default)
     {
+        return FromPose(pose, faceAnchor, regionNodeIndices, facing, up,
+            PortraitFramingOrientation.CharacterFacingRight, cancellationToken);
+    }
+
+    /// <summary>Measures indexed posed geometry in the explicit orientation used by the subsequent portrait camera.</summary>
+    /// <param name="pose">A published pose borrowed only during this call.</param>
+    /// <param name="faceAnchor">The adapter's face or object anchor in posed document coordinates.</param>
+    /// <param name="regionNodeIndices">Exact joint and rigid mesh nodes; descendants are not inferred.</param>
+    /// <param name="facing">Nonzero subject-facing direction, matching the subsequent portrait frame.</param>
+    /// <param name="up">Nonparallel subject-up reference, matching the subsequent portrait frame.</param>
+    /// <param name="orientation">Explicit character or object camera recipe; anatomy availability does not select it.</param>
+    /// <param name="cancellationToken">Cancellation checked during admission and the complete indexed-geometry scan.</param>
+    /// <returns>An immutable region retaining world bounds and eight oriented framing corners.</returns>
+    /// <exception cref="ArgumentException">An input node, anchor, axes or orientation is invalid.</exception>
+    /// <exception cref="InvalidOperationException">The pose has not been published.</exception>
+    /// <exception cref="InvalidDataException">No indexed geometry belongs to the supplied nodes.</exception>
+    /// <exception cref="ArithmeticException">The oriented corners cannot be represented in finite document coordinates.</exception>
+    /// <remarks>
+    ///     All positive skin influences participate. The region owns its eight corners and borrows no source positions
+    ///     after return. Use the same orientation in <see cref="PortraitFraming.Create"/> to retain this measured crop.
+    ///     Time is O(nodes + indexed vertices × skin stride), with O(nodes) auxiliary storage.
+    /// </remarks>
+    public static PortraitRegion FromPose(ScenePoseWorkspace pose, Vector3 faceAnchor,
+        IReadOnlyCollection<int> regionNodeIndices, Vector3 facing, Vector3 up,
+        PortraitFramingOrientation orientation, CancellationToken cancellationToken = default)
+    {
         cancellationToken.ThrowIfCancellationRequested();
-        var (direction, upHint) = PortraitFraming.IsometricDirections(facing, up);
+        var (direction, upHint) = PortraitFraming.Directions(facing, up, orientation);
         return Measure(pose, faceAnchor, regionNodeIndices,
             new CameraPose(Vector3.Zero, -direction, upHint), cancellationToken);
     }
@@ -97,7 +123,7 @@ public sealed class PortraitRegion
     /// <param name="pose">Published pose supplying exact instance geometry.</param>
     /// <param name="faceAnchor">Finite reference point for the crop and orientation coordinates.</param>
     /// <param name="regionNodeIndices">Explicit source node identities.</param>
-    /// <param name="orientation">Optional isometric basis; null preserves world-box framing.</param>
+    /// <param name="orientation">Optional portrait basis; null preserves world-box framing.</param>
     /// <param name="cancellationToken">Cancellation checked during validation and geometry traversal.</param>
     /// <returns>A complete immutable region without a retained workspace reference.</returns>
     private static PortraitRegion Measure(ScenePoseWorkspace pose, Vector3 faceAnchor,
@@ -161,7 +187,7 @@ public sealed class PortraitRegion
     /// <summary>Projects one actual vertex without overflowing Float32 endpoint subtraction.</summary>
     /// <param name="point">Finite indexed posed vertex.</param>
     /// <param name="origin">The resolved face point.</param>
-    /// <param name="basis">The requested isometric camera axes.</param>
+    /// <param name="basis">The requested portrait camera axes.</param>
     /// <param name="minimum">Three minimum camera-axis components updated in place.</param>
     /// <param name="maximum">Three maximum camera-axis components updated in place.</param>
     private static void IncludeOriented(Vector3 point, Vector3 origin, CameraPose basis,

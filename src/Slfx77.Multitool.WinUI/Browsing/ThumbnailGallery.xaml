@@ -50,6 +50,10 @@
         <ItemsPanelTemplate x:Key="ThumbnailPanel">
             <ItemsWrapGrid Orientation="Horizontal" ItemWidth="112" ItemHeight="136" CacheLength="2.0" />
         </ItemsPanelTemplate>
+        <!-- ViewMode selects this resource from code when switching to the virtualized list. -->
+        <ItemsPanelTemplate x:Key="ListPanel">
+            <ItemsStackPanel Orientation="Vertical" CacheLength="2.0" />
+        </ItemsPanelTemplate>
         <DataTemplate x:Key="ThumbnailTemplate" x:DataType="images:ThumbnailTile">
             <Grid AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
                   AutomationProperties.HelpText="{x:Bind PresentationMetadata, Mode=OneWay}"

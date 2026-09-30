@@ -12,24 +12,30 @@ public sealed class PortraitRegionPoseTests
     /// <summary>Depth-diagonal geometry fits its actual screen extents instead of the larger projected world box.</summary>
     /// <param name="aspect">Output width divided by height.</param>
     /// <param name="rotated">Whether to cyclically rotate the game coordinate system and actor axes.</param>
+    /// <param name="orientation">Explicit camera recipe used by both independent geometry and region measurement.</param>
     [Theory]
-    [InlineData(.5f, false)]
-    [InlineData(1f, false)]
-    [InlineData(2f, false)]
-    [InlineData(1f, true)]
-    public void OrientedGeometryCropAvoidsWorldBoxInflationAndPreservesFullDepth(float aspect, bool rotated)
+    [InlineData(.5f, false, PortraitFramingOrientation.CharacterFacingRight)]
+    [InlineData(1f, false, PortraitFramingOrientation.CharacterFacingRight)]
+    [InlineData(2f, false, PortraitFramingOrientation.CharacterFacingRight)]
+    [InlineData(1f, true, PortraitFramingOrientation.CharacterFacingRight)]
+    [InlineData(.5f, false, PortraitFramingOrientation.ObjectFrontLowerLeft)]
+    [InlineData(2f, false, PortraitFramingOrientation.ObjectFrontLowerLeft)]
+    [InlineData(1f, true, PortraitFramingOrientation.ObjectFrontLowerLeft)]
+    public void OrientedGeometryCropAvoidsWorldBoxInflationAndPreservesFullDepth(float aspect, bool rotated,
+        PortraitFramingOrientation orientation)
     {
-        var source = DiagonalScene(rotated);
+        var source = DiagonalScene(rotated, orientation);
         var pose = RestPose(source);
         var anchor = RotateAxes(new Vector3(3, 7, -2), rotated);
         var facing = RotateAxes(Vector3.UnitZ, rotated);
         var up = RotateAxes(Vector3.UnitY, rotated);
         var fullBounds = new Bounds3(new Vector3(-100), new Vector3(100));
-        var region = PortraitRegion.FromPose(pose, anchor, [0], facing, up, TestContext.Current.CancellationToken);
+        var region = PortraitRegion.FromPose(pose, anchor, [0], facing, up, orientation,
+            TestContext.Current.CancellationToken);
         var legacy = PortraitRegion.FromPose(pose, anchor, [0], TestContext.Current.CancellationToken);
 
-        var frame = PortraitFraming.Create(fullBounds, facing, up, aspect, .01, region);
-        var legacyFrame = PortraitFraming.Create(fullBounds, facing, up, aspect, .01, legacy);
+        var frame = PortraitFraming.Create(fullBounds, facing, up, aspect, .01, region, orientation);
+        var legacyFrame = PortraitFraming.Create(fullBounds, facing, up, aspect, .01, legacy, orientation);
 
         Assert.Equal(anchor, region.FaceAnchor);
         Assert.Equal(legacy.HeadAndShouldersBounds.Minimum, region.HeadAndShouldersBounds.Minimum);
@@ -326,12 +332,23 @@ public sealed class PortraitRegionPoseTests
 
     /// <summary>Builds a four-vertex surface with exact screen half-extents two and one but a long depth diagonal.</summary>
     /// <param name="rotated">Whether to rotate all document coordinates cyclically.</param>
+    /// <param name="orientation">Declared camera preset used to author independent screen-space geometry.</param>
     /// <returns>A rigid source with one independently authored translation clip.</returns>
-    private static ModelDocument DiagonalScene(bool rotated)
+    private static ModelDocument DiagonalScene(bool rotated,
+        PortraitFramingOrientation orientation = PortraitFramingOrientation.CharacterFacingRight)
     {
-        var right = new Vector3(1, 0, 1) / MathF.Sqrt(2);
-        var up = new Vector3(1, 2, -1) / MathF.Sqrt(6);
-        var forward = new Vector3(1, -1, -1) / MathF.Sqrt(3);
+        var right = new Vector3(1, 0, -1) / MathF.Sqrt(2);
+        var up = new Vector3(-1, 2, -1) / MathF.Sqrt(6);
+        var forward = new Vector3(-1, -1, -1) / MathF.Sqrt(3);
+        if (orientation == PortraitFramingOrientation.CharacterFacingRight)
+        {
+            var sinElevation = MathF.Sin(MathF.PI / 18);
+            var cosElevation = MathF.Cos(MathF.PI / 18);
+            var cosAzimuth = MathF.Sqrt(3) / 2;
+            right = new Vector3(cosAzimuth, 0, .5f);
+            up = new Vector3(.5f * sinElevation, cosElevation, -cosAzimuth * sinElevation);
+            forward = new Vector3(.5f * cosElevation, -sinElevation, -cosAzimuth * cosElevation);
+        }
         var anchor = new Vector3(3, 7, -2);
         Vector3[] components = [new(-2, -1, 20), new(-2, 1, -20), new(2, 1, 20), new(2, -1, -20)];
         var vertices = components.Select(value => new SceneVertex(

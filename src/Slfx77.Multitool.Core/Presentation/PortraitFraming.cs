@@ -3,7 +3,7 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Presentation;
 
 /// <summary>
-///     Creates a finite orthographic isometric portrait using explicit actor axes and an optional resolved face
+///     Creates a finite orthographic portrait using explicit subject axes, a selected orientation and an optional resolved face
 ///     region.
 /// </summary>
 /// <remarks>
@@ -12,6 +12,12 @@ namespace Slfx77.Multitool.Core.Presentation;
 /// </remarks>
 public static class PortraitFraming
 {
+    /// <summary>
+    ///     Identifies the shared character and object camera recipes for persistent thumbnail keys. Include the selected
+    ///     orientation as well; changes to framing semantics require a new version.
+    /// </summary>
+    public const string RecipeVersion = "orthographic-character-right-30-10-object-lower-left-isometric-v1";
+
     /// <summary>Centers a resolved face and contains its region while retaining full composed-actor depth.</summary>
     /// <param name="fullActorBounds">Bounds of the complete posed actor and resolved equipment in document coordinates.</param>
     /// <param name="facing">Nonzero direction from the actor toward its front; its length is immaterial.</param>
@@ -22,6 +28,7 @@ public static class PortraitFraming
     ///     Optional adapter-resolved face and head-and-shoulders region, including oriented geometry bounds
     ///     when supplied.
     /// </param>
+    /// <param name="orientation">Explicit character or object presentation, independent of whether a face region is available.</param>
     /// <returns>An orthographic frame, or a full-actor frame when no face region was supplied.</returns>
     /// <exception cref="ArgumentException">Bounds, axes, aspect or minimum radius are invalid.</exception>
     /// <exception cref="ArithmeticException">
@@ -29,17 +36,19 @@ public static class PortraitFraming
     ///     interval.
     /// </exception>
     /// <remarks>
-    ///     The eye lies at 45 degrees azimuth toward facing crossed with up and at
-    ///     atan(1 / sqrt(2)) elevation (approximately 35.264 degrees) above the actor's horizontal plane.
+    ///     The character eye lies at 30 degrees azimuth toward facing crossed with up and at 10 degrees elevation.
+    ///     Object framing uses 45 degrees azimuth on the opposite side and atan(1 / sqrt(2)) elevation (approximately
+    ///     35.264 degrees). Neither preset changes authored eye gaze or the supplied pose.
     ///     The crop has ten percent padding and is symmetric about the face, not the region's center.
     ///     Clipping includes full actor, equipment and supplied region bounds even when the crop excludes their screen area.
     ///     A null region explicitly fits the full actor; it does not invent an anatomical anchor.
     /// </remarks>
     public static CameraFrame Create(Bounds3 fullActorBounds, Vector3 facing, Vector3 up,
-        float aspectRatio, double minimumRadius, PortraitRegion? region = null)
+        float aspectRatio, double minimumRadius, PortraitRegion? region = null,
+        PortraitFramingOrientation orientation = PortraitFramingOrientation.CharacterFacingRight)
     {
         ArgumentNullException.ThrowIfNull(fullActorBounds);
-        var (direction, upHint) = IsometricDirections(facing, up);
+        var (direction, upHint) = Directions(facing, up, orientation);
         var depthBounds = region is null ? fullActorBounds : IncludeRegion(fullActorBounds, region);
         var baseline = CameraFraming.Orthographic(depthBounds, direction, upHint, aspectRatio, minimumRadius);
         if (region is null) return baseline;
@@ -58,16 +67,40 @@ public static class PortraitFraming
         return frame;
     }
 
-    /// <summary>Resolves the same isometric orientation for geometry measurement and final portrait framing.</summary>
+    /// <summary>Resolves the same selected orientation for geometry measurement and final portrait framing.</summary>
     /// <param name="facing">Nonzero actor-facing reference.</param>
     /// <param name="up">Nonparallel actor-up reference.</param>
+    /// <param name="orientation">Explicit character or object camera recipe.</param>
     /// <returns>The center-to-eye direction and orthogonalized actor-up hint.</returns>
-    internal static (Vector3 EyeDirection, Vector3 UpHint) IsometricDirections(Vector3 facing, Vector3 up)
+    /// <exception cref="ArgumentOutOfRangeException">The orientation is unknown or the axes cannot form a camera basis.</exception>
+    internal static (Vector3 EyeDirection, Vector3 UpHint) Directions(Vector3 facing, Vector3 up,
+        PortraitFramingOrientation orientation)
     {
+        double front;
+        double side;
+        double height;
+        switch (orientation)
+        {
+            case PortraitFramingOrientation.CharacterFacingRight:
+                const double azimuth = Math.PI / 6;
+                const double elevation = Math.PI / 18;
+                front = Math.Cos(elevation) * Math.Cos(azimuth);
+                side = Math.Cos(elevation) * Math.Sin(azimuth);
+                height = Math.Sin(elevation);
+                break;
+            case PortraitFramingOrientation.ObjectFrontLowerLeft:
+                front = 1;
+                side = -1;
+                height = 1;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(orientation));
+        }
+
         var axes = new CameraPose(Vector3.Zero, facing, up);
-        var direction = CameraMath.Unit((double)axes.Forward.X + axes.Right.X + axes.Up.X,
-            (double)axes.Forward.Y + axes.Right.Y + axes.Up.Y,
-            (double)axes.Forward.Z + axes.Right.Z + axes.Up.Z, nameof(facing));
+        var direction = CameraMath.Unit(front * axes.Forward.X + side * axes.Right.X + height * axes.Up.X,
+            front * axes.Forward.Y + side * axes.Right.Y + height * axes.Up.Y,
+            front * axes.Forward.Z + side * axes.Right.Z + height * axes.Up.Z, nameof(facing));
         return (direction, axes.Up);
     }
 

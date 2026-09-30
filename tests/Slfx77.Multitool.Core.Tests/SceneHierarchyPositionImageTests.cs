@@ -22,8 +22,13 @@ public sealed class SceneHierarchyPositionImageTests
         var result = SceneHierarchyPositionCertificate.Enclose(evidence, Vector3.Zero, cancellationToken: token);
         var triangle = new SceneHierarchyPositionError(result.ReferencePosition.ToArray(),
             result.SourceArithmeticErrors.ToArray(), result.DestinationErrors.ToArray());
-        Assert.Equal(0, result.ReferencePosition[0].Low);
-        Assert.Equal(0, result.ReferencePosition[0].High);
+        var originalReference = SceneHierarchyArithmetic.ExactProduct(SceneHierarchyArithmetic.Identity(),
+            SceneHierarchyArithmetic.Nodes(evidence.ReferenceWorld));
+        Assert.Equal(originalReference[12].Value, result.ReferencePosition[0]);
+        // The ideal origin is zero, but outward interval additions need not retain singleton endpoints.
+        // Compare with the original reference evaluation and exclude either actual translated position.
+        Assert.InRange(0d, result.ReferencePosition[0].Low, result.ReferencePosition[0].High);
+        Assert.True(result.ReferencePosition[0].High < source.M41);
         Assert.True(result.SourceArithmeticErrors[0] >= .25);
         Assert.True(result.DestinationErrors[0] >= .3125);
         Assert.Equal(triangle.SourceArithmeticErrors, result.SourceArithmeticErrors);

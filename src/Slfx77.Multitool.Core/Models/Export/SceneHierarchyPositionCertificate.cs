@@ -99,7 +99,7 @@ public static class SceneHierarchyPositionCertificate
         for (var axis = 0; axis < 3; axis++)
         {
             // Exact-real (p * documentWorld) * idealOutput equals p * comparisonWorld; only the source execution
-            // rounds its document-space point before output conversion. Broad motion envelopes are never subtracted.
+            // rounds its document-space point before output conversion. These errors retain the common reference.
             reference[axis] = destinationPoint[12 + axis].Value;
             sourceErrors[axis] = sourcePoint[12 + axis].Error;
             destinationErrors[axis] = destinationPoint[12 + axis].Error;

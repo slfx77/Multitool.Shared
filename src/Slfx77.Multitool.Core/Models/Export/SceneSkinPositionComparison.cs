@@ -87,8 +87,11 @@ internal static class SceneSkinPositionComparison
     /// <summary>Adds independent interval operands while retaining a structurally exact zero identity.</summary>
     /// <param name="first">First exact-real enclosure.</param><param name="second">Second exact-real enclosure.</param>
     /// <returns>The outward sum, without widening an unchanged operand when the other is exactly zero.</returns>
-    private static Bound Add(Bound first, Bound second) => first.Magnitude().Equals(0d) ? second :
-        second.Magnitude().Equals(0d) ? first : first + second;
+    private static Bound Add(Bound first, Bound second)
+    {
+        if (first.Magnitude().Equals(0d)) return second;
+        return second.Magnitude().Equals(0d) ? first : first + second;
+    }
 
     /// <summary>Multiplies independent interval operands with exact-zero preservation.</summary>
     /// <param name="first">First exact-real enclosure.</param><param name="second">Second exact-real enclosure.</param>

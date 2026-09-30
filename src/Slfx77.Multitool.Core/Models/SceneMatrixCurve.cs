@@ -28,14 +28,26 @@ public sealed class SceneMatrixCurve
         _track = track;
     }
 
-    /// <summary>Samples the original keys without modifying them or reusing the preceding frame's matrix.</summary>
-    /// <param name="seconds">A finite absolute sample time; samples before the first source knot hold its matrix.</param>
+    /// <summary>Samples the original keys or typed source without modifying them or reusing the preceding frame's matrix.</summary>
+    /// <param name="seconds">A finite source time; the declared policy determines padding, clamping or extrapolation.</param>
     /// <returns>The authored or interpolated local matrix, including shear.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The sample time is not finite.</exception>
     /// <exception cref="ArithmeticException">Explicit end extrapolation overflows finite matrix components.</exception>
     public Matrix4x4 Sample(float seconds)
+        => Sample(seconds, CancellationToken.None);
+
+    /// <summary>Samples authored matrix keys or the retained native SRT source without accumulating deformation.</summary>
+    /// <param name="seconds">Finite source time after any containing clip and track clocks.</param>
+    /// <param name="cancellationToken">Cancels before sampling and throughout the typed source pipeline.</param>
+    /// <returns>The complete finite local affine matrix.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Time is nonfinite.</exception>
+    /// <exception cref="ArithmeticException">The source cannot produce a finite affine matrix.</exception>
+    /// <exception cref="OperationCanceledException">Sampling is canceled.</exception>
+    public Matrix4x4 Sample(float seconds, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (!float.IsFinite(seconds)) throw new ArgumentOutOfRangeException(nameof(seconds));
+        if (_track.GrannySrt is { } source) return source.Sample(seconds, cancellationToken);
         var times = _track.Times;
         var matrices = _track.Matrices;
         if (times.Count == 1) return matrices[0];

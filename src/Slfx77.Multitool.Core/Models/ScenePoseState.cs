@@ -12,10 +12,12 @@ internal sealed class ScenePoseState
     /// <param name="hasTransformBases">Whether complete per-layer component sampling requires node scratch.</param>
     /// <param name="hasMorphTargetTracks">Whether morph layers require an independent accumulated weight per target.</param>
     /// <param name="hasPropertyTracks">Whether typed property values and their mixing weights are allocated.</param>
+    /// <param name="hasGrannySrtTracks">Whether native parent arithmetic requires per-node participation flags.</param>
     /// <param name="cancellationToken">Cancellation observed between individual allocations.</param>
     internal ScenePoseState(ModelDocument document, IReadOnlyList<ScenePoseInstance> instances,
         int maximumAnimationLayers,
-        bool hasTransformBases, bool hasMorphTargetTracks, bool hasPropertyTracks, CancellationToken cancellationToken)
+        bool hasTransformBases, bool hasMorphTargetTracks, bool hasPropertyTracks, bool hasGrannySrtTracks,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         Properties = hasPropertyTracks ? new ScenePropertyPoseState(document, cancellationToken) : null;
@@ -27,6 +29,7 @@ internal sealed class ScenePoseState
         var animatedNodeCount = document.Animations.Count == 0 ? 0 : document.Nodes.Count;
         BlendWeights = new ScenePoseBlendWeights[animatedNodeCount];
         LayerTargets = new byte[animatedNodeCount];
+        GrannyWorldComposition = new byte[hasGrannySrtTracks ? document.Nodes.Count : 0];
         MorphWeights = new float[document.Nodes.Count][];
         MorphTargetBlendWeights = new double[hasMorphTargetTracks ? document.Nodes.Count : 0][];
         var maximumMorphTargets = 0;
@@ -91,6 +94,10 @@ internal sealed class ScenePoseState
 
     /// <summary>Private per-node transform ownership flags and transient per-layer sampling markers.</summary>
     internal byte[] LayerTargets { get; }
+
+    /// <summary>Reset per sample; a positive typed source contribution selects native parent matrix arithmetic.</summary>
+    /// <remarks>Layered local matrices retain Shared's declared elementwise blending, not native Granny layer blending.</remarks>
+    internal byte[] GrannyWorldComposition { get; }
 
     /// <summary>Private maximum-width morph channel sampling scratch.</summary>
     internal float[] MorphScratch { get; }

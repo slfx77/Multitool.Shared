@@ -104,7 +104,17 @@ internal static class SceneAnimationValidation
     internal static void ValidateMatrixTrack(SceneMatrixTrack track, bool allowSignedTimes,
         CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (!Enum.IsDefined(track.Interpolation)) Fail("Unknown matrix interpolation policy.");
+        if (track.Interpolation == SceneMatrixInterpolation.Granny1Srt || track.GrannySrt is not null)
+        {
+#pragma warning disable S1244 // Zero is the exact absent legacy-duration sentinel for this typed source.
+            if (track.Interpolation != SceneMatrixInterpolation.Granny1Srt || track.GrannySrt is null ||
+                track.Times.Count != 0 || track.Matrices.Count != 0 || track.CurveDurationSeconds != 0)
+                Fail("Granny 1 matrix channels require their typed source and no ordinary matrix keys or curve duration.");
+#pragma warning restore S1244
+            return;
+        }
         if (!float.IsFinite(track.CurveDurationSeconds) || track.CurveDurationSeconds < 0 ||
             (track.Interpolation != SceneMatrixInterpolation.QuadraticGranny2 && track.CurveDurationSeconds != 0))
             Fail(

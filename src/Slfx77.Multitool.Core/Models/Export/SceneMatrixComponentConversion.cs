@@ -29,7 +29,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 ///     are preserved; adjacent Float32 boundary pairs have LINEAR bridges with no representable interior time.
 ///     Outside the returned window the destination must hold its endpoints; original unbounded extrapolation is
 ///     not claimed. Ordinary polynomial spans have an analytic Bernstein-control storage-error certificate, bounded
-///     by 1e-6 times max(1, the component's source cubic-control envelope). This is neither bitwise sampler parity
+    ///     by 1e-6 times max(1, the component's source cubic-control envelope). Typed Granny 1 SRT sources require
+    ///     a separate native-arithmetic certificate and are explicitly refused here. This is neither bitwise sampler parity
 ///     nor a bound on source/native evaluation arithmetic, additional destination Bezier-handle storage, frame
 ///     mapping, matrix conditioning or vertex motion. The certificate covers the returned Float32 values and derivatives.
 ///     The destination must retain the returned Float32 times and use each optional segment interpolation override.
@@ -124,6 +125,9 @@ public static class SceneMatrixComponentConversion
         ConvertWindow(SceneMatrixTrack track, float startSeconds, float stopSeconds, bool allowSignedSourceTimes,
             CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (track.GrannySrt is not null || track.Interpolation == SceneMatrixInterpolation.Granny1Srt)
+            throw new NotSupportedException("Granny 1 SRT matrix channels require certified native arithmetic lowering; ordinary matrix control conversion cannot represent them.");
         CheckBudget(track.Times.Count, 1);
         // SceneMatrixCurve's internal context flag admits signed source knots. Sample itself never maps clocks.
         var sampler = new SceneMatrixCurve(track, allowSignedSourceTimes, cancellationToken);

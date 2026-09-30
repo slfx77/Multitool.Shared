@@ -57,6 +57,8 @@ public sealed class SceneGranny1NativePipelineTests
             var mapping = SceneGrannySrtMath.CreateMapping(rawRest, rawRest);
             var positionCurve = Curve(input, "positions", 3);
             var rotationCurve = Curve(input, "orientations", 4);
+            var sourceCurve = new SceneGranny1SrtCurve(rawRest, positionCurve, rotationCurve,
+                cancellationToken: TestContext.Current.CancellationToken);
             var samples = capture.GetProperty("samples").EnumerateArray().ToArray();
             var localCount = 0;
             foreach (var local in samples.Where(sample => sample.GetProperty("Local").GetBoolean() &&
@@ -81,6 +83,10 @@ public sealed class SceneGranny1NativePipelineTests
                 Assert.Equal(Matrix(Values(local, "ScaleShear")), composed.ScaleShear);
 
                 var matrix = SceneGrannySrtMath.ToLocalMatrix(composed);
+                Assert.Equal(composed, sourceCurve.SampleFrame(local.GetProperty("NativeTime").GetDouble(),
+                    TestContext.Current.CancellationToken));
+                Assert.Equal(matrix, sourceCurve.Sample(local.GetProperty("NativeTime").GetDouble(),
+                    TestContext.Current.CancellationToken));
                 Assert.Equal(new Vector3(Values(world, "Position")), matrix.Translation);
                 Assert.Equal(Values(world, "FullMatrix").Select(BitConverter.SingleToInt32Bits),
                     MatrixValues(matrix).Select(BitConverter.SingleToInt32Bits));

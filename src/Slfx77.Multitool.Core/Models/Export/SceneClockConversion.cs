@@ -112,8 +112,8 @@ public static class SceneClockConversion
         foreach (var track in clip.MatrixTracks)
         {
             token.ThrowIfCancellationRequested();
-            AccumulateWindow(track.Clock, track.Times.Count == 0 ? 0 : track.Times[^1], track.CurveDurationSeconds,
-                ref extent, periods);
+            AccumulateWindow(track.Clock, track.GrannySrt?.StopSeconds ?? (track.Times.Count == 0 ? 0 : track.Times[^1]),
+                track.CurveDurationSeconds, ref extent, periods);
         }
 
         if (periods.Count == 0) return (extent, false, true);

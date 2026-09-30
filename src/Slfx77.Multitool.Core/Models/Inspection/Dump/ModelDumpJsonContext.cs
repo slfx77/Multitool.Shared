@@ -69,6 +69,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
         typeof(ModelDumpListJsonConverter<SceneMorphTargetTrack>),
         typeof(ModelDumpListJsonConverter<SceneTbcParameters>),
         typeof(ModelDumpListJsonConverter<SceneMatrixTrack>),
+        typeof(ModelDumpListJsonConverter<SceneGrannyCurve>),
         typeof(ModelDumpListJsonConverter<SceneTransformBasis>),
         typeof(ModelDumpListJsonConverter<SceneTextureLayer>),
         typeof(ModelDumpListJsonConverter<SceneImageMipLevel>),
@@ -134,6 +135,8 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(SceneBSplineCurve))]
 [JsonSerializable(typeof(SceneGrannyCurve))]
 [JsonSerializable(typeof(SceneMatrixTrack))]
+[JsonSerializable(typeof(SceneGranny1SrtCurve))]
+[JsonSerializable(typeof(SceneGrannySrt))]
 [JsonSerializable(typeof(SceneTransformBasis))]
 [JsonSerializable(typeof(SceneTextureLayer))]
 [JsonSerializable(typeof(SceneImageMipLevel))]
@@ -174,6 +177,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(IReadOnlyList<SceneMorphTargetTrack>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneTbcParameters>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneMatrixTrack>))]
+[JsonSerializable(typeof(IReadOnlyList<SceneGrannyCurve>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneTransformBasis>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneTextureLayer>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneImageMipLevel>))]

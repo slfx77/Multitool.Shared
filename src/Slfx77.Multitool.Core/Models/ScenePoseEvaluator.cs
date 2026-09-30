@@ -75,8 +75,11 @@ public sealed class ScenePoseEvaluator
             var tracks = document.Animations[clip].MatrixTracks;
             _matrixCurves[clip] = new SceneMatrixCurve[tracks.Count];
             for (var track = 0; track < tracks.Count; track++)
+            {
+                if (tracks[track].GrannySrt is not null) HasGrannySrtTracks = true;
                 _matrixCurves[clip][track] = new SceneMatrixCurve(tracks[track],
                     document.Animations[clip].Clock is not null, cancellationToken);
+            }
         }
     }
 
@@ -91,6 +94,9 @@ public sealed class ScenePoseEvaluator
 
     /// <summary>Whether pose banks retain typed material, layer and local visibility output.</summary>
     internal bool HasPropertyTracks { get; }
+
+    /// <summary>Whether pose banks require per-node native parent-composition flags.</summary>
+    internal bool HasGrannySrtTracks { get; }
 
     /// <summary>Returns the already validated source parent for internal geometric queries without copying the hierarchy.</summary>
     /// <param name="nodeIndex">An original node index already admitted by the calling query.</param>
@@ -271,6 +277,8 @@ public sealed class ScenePoseEvaluator
     ///     If any positive layer supplies a transform basis for a node, every layer driving that node's
     ///     components or basis contributes its complete sampled local matrix, including authored components
     ///     without channels. These matrices use one weight per contributing layer and authored rest residual.
+    ///     A positive Granny SRT matrix contribution selects its native parent-matrix arithmetic for that node;
+    ///     local matrix mixing remains the Shared policy above, not native Granny layer blending.
     ///     No implicit looping, additive blending or previous-frame accumulation occurs.
     /// </remarks>
     public void EvaluateLayers(ScenePoseWorkspace workspace, IReadOnlyList<SceneAnimationLayer> layers,
@@ -329,6 +337,8 @@ public sealed class ScenePoseEvaluator
         bytes = checked(bytes + 2L * layerCapacity * Unsafe.SizeOf<SceneAnimationLayer>());
         if (HasTransformBases)
             bytes = checked(bytes + 2L * Document.Nodes.Count * Unsafe.SizeOf<SceneTrs>());
+        if (HasGrannySrtTracks)
+            bytes = checked(bytes + 2L * Document.Nodes.Count * sizeof(byte));
         var maximumMorphTargets = 0;
         foreach (var node in Document.Nodes)
         {
@@ -412,6 +422,7 @@ public sealed class ScenePoseEvaluator
         {
             cancellationToken.ThrowIfCancellationRequested();
             state.LocalMatrices[node] = Document.Nodes[node].LocalTransform;
+            if (state.GrannyWorldComposition.Length != 0) state.GrannyWorldComposition[node] = 0;
             state.Components[node] = Document.Nodes[node].LocalTrs.GetValueOrDefault();
             var destination = state.MorphWeights[node];
             if (SceneMorphDefaults.Get(Document, node) is not { } defaults) Array.Clear(destination);
@@ -482,7 +493,9 @@ public sealed class ScenePoseEvaluator
             cancellationToken.ThrowIfCancellationRequested();
             var channel = clip.MatrixTracks[track];
             var trackSeconds = channel.Clock?.Map(clipSeconds) ?? clipSeconds;
-            state.LocalMatrices[channel.NodeIndex] = _matrixCurves[clipIndex][track].Sample(trackSeconds);
+            state.LocalMatrices[channel.NodeIndex] =
+                _matrixCurves[clipIndex][track].Sample(trackSeconds, cancellationToken);
+            if (channel.GrannySrt is not null) state.GrannyWorldComposition[channel.NodeIndex] = 1;
         }
 
         foreach (var track in clip.MorphTracks)
@@ -510,9 +523,13 @@ public sealed class ScenePoseEvaluator
         foreach (var node in _order)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var world = _parents[node] < 0
-                ? state.LocalMatrices[node]
-                : state.LocalMatrices[node] * state.WorldMatrices[_parents[node]];
+            var world = state.LocalMatrices[node];
+            if (_parents[node] >= 0)
+            {
+                world = state.GrannyWorldComposition.Length != 0 && state.GrannyWorldComposition[node] != 0
+                    ? SceneGrannySrtMath.ComposeWorld(state.LocalMatrices[node], state.WorldMatrices[_parents[node]])
+                    : state.LocalMatrices[node] * state.WorldMatrices[_parents[node]];
+            }
             if (!SceneValidation.IsFiniteAffine(world))
                 throw new ArithmeticException("Pose composition produced a non-finite affine transform.");
             state.WorldMatrices[node] = world;

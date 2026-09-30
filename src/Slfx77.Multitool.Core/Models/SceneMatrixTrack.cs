@@ -33,6 +33,25 @@ public sealed class SceneMatrixTrack
         SourcePolicy = sourcePolicy;
     }
 
+    /// <summary>Retains a qualified Granny 1 source without inventing matrix keys or decomposing its affine result.</summary>
+    /// <param name="nodeIndex">The exact target node, validated against the containing document.</param>
+    /// <param name="grannySrt">Immutable raw source channels, bind frame and prepared native mapping.</param>
+    /// <param name="clock">Optional source controller clock applied after the containing clip clock.</param>
+    /// <param name="sourcePolicy">Optional original priority and evidence, without inferred layer arbitration.</param>
+    /// <exception cref="ArgumentNullException">The typed source is null.</exception>
+    public SceneMatrixTrack(int nodeIndex, SceneGranny1SrtCurve grannySrt, SceneAnimationClock? clock = null,
+        SceneAnimationTrackSourcePolicy? sourcePolicy = null)
+    {
+        ArgumentNullException.ThrowIfNull(grannySrt);
+        NodeIndex = nodeIndex;
+        GrannySrt = grannySrt;
+        Times = Array.Empty<float>();
+        Matrices = Array.Empty<Matrix4x4>();
+        Interpolation = SceneMatrixInterpolation.Granny1Srt;
+        Clock = clock;
+        SourcePolicy = sourcePolicy;
+    }
+
     /// <summary>Shares immutable source keys while retaining the exact matrix sampler and source curve duration.</summary>
     /// <param name="source">The original track whose payload remains unchanged.</param>
     /// <param name="nodeIndex">The validated node index in the composed document.</param>
@@ -45,16 +64,20 @@ public sealed class SceneMatrixTrack
         Clock = source.Clock;
         CurveDurationSeconds = source.CurveDurationSeconds;
         SourcePolicy = source.SourcePolicy;
+        GrannySrt = source.GrannySrt;
     }
 
     /// <summary>The exact target node, independent of repeated labels or mesh instances.</summary>
     public int NodeIndex { get; }
 
-    /// <summary>Source key times in seconds.</summary>
+    /// <summary>Source key times in seconds, empty when the track retains a typed Granny SRT source.</summary>
     public IReadOnlyList<float> Times { get; }
 
-    /// <summary>Authored local row-vector matrices, including shear and singular scale.</summary>
+    /// <summary>Authored local row-vector matrices, including shear and singular scale; empty for typed Granny SRT sources.</summary>
     public IReadOnlyList<Matrix4x4> Matrices { get; }
+
+    /// <summary>The original qualified Granny 1 source, or null for ordinary authored matrix keys.</summary>
+    public SceneGranny1SrtCurve? GrannySrt { get; }
 
     /// <summary>The exact matrix sampling convention.</summary>
     public SceneMatrixInterpolation Interpolation { get; }
@@ -70,7 +93,7 @@ public sealed class SceneMatrixTrack
 
     /// <summary>Retargets a matrix channel without copying keys, changing interpolation, or decomposing authored transforms.</summary>
     /// <param name="nodeIndex">The nonnegative exact target node in the composed document.</param>
-    /// <returns>A track sharing the original immutable matrices and times, including the unchanged native curve duration.</returns>
+    /// <returns>A track sharing the original keys or typed source, including the unchanged native curve duration.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The node index is negative.</exception>
     internal SceneMatrixTrack WithNodeIndex(int nodeIndex)
     {

@@ -25,5 +25,8 @@ public enum SceneMatrixInterpolation
     ///     Uses Granny 2's degree-two controls and strict next-knot search without cycling control indices.
     ///     Nondecreasing source knots and the track's curve duration determine final-segment extrapolation.
     /// </summary>
-    QuadraticGranny2
+    QuadraticGranny2,
+
+    /// <summary>Evaluates retained Granny 1.2b default-animation SRT channels and their native affine composition.</summary>
+    Granny1Srt
 }

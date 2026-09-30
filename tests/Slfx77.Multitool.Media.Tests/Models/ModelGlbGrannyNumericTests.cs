@@ -157,7 +157,7 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
         Assert.Empty(clockFree.Times);
         var composition = ModelSceneComposer.Compose("placed",
             [new ModelScenePlacement("first", source, Matrix4x4.Identity), new ModelScenePlacement("second", source, Matrix4x4.Identity)],
-            source.Units, cancellationToken: TestContext.Current.CancellationToken);
+            source.Units!, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(2, composition.Document.Animations.Count);
         var copied = Assert.Single(composition.Document.Animations[1].TransformTracks);
         Assert.Same(curve, copied.GrannyCurve);

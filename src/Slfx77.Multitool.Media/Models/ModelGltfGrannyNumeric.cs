@@ -136,14 +136,14 @@ internal static class ModelGltfGrannyNumeric
 
     /// <summary>Fits linear segments with independent cubic endpoint tangents and an outward Bernstein error bound.</summary>
     /// <remarks>Only owned derived tangent lanes change. Nonfinite slopes refuse rather than changing source jumps.</remarks>
-    private static double FitLinearSegments(IReadOnlyList<float> times, float[] values, int width,
-        SceneInterpolation interpolation, IReadOnlyList<SceneInterpolation>? policies, CancellationToken token)
+    private static double FitLinearSegments(float[] times, float[] values, int width,
+        SceneInterpolation interpolation, SceneInterpolation[]? policies, CancellationToken token)
     {
         if (policies is null) return 0;
-        if (policies.Count != times.Count - 1)
+        if (policies.Length != times.Length - 1)
             throw new InvalidDataException("Granny mixed interpolation has an inconsistent segment count.");
         var error = 0d;
-        for (var segment = 0; segment < policies.Count; segment++)
+        for (var segment = 0; segment < policies.Length; segment++)
         {
             token.ThrowIfCancellationRequested();
             if (policies[segment] == interpolation) continue;
@@ -207,5 +207,9 @@ internal static class ModelGltfGrannyNumeric
     private static double UpperProduct(double left, double right) => left <= 0 || right <= 0 ? 0 : Math.BitIncrement(left * right);
 
     /// <summary>Combines independent same-domain error bounds without losing a nonzero rounded contribution.</summary>
-    private static double Sum(double first, double second) => first <= 0 ? second : second <= 0 ? first : Math.BitIncrement(first + second);
+    private static double Sum(double first, double second)
+    {
+        if (first <= 0) return second;
+        return second <= 0 ? first : Math.BitIncrement(first + second);
+    }
 }

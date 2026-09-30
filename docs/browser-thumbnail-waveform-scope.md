@@ -74,11 +74,24 @@ sources, use the first decodable frame without decoding the whole file.
 
 The accepted crop is **head and shoulders**, centered on the actor's face. For a
 3D actor, compose the full resolved actor in its idle pose before cropping. Use a
-fixed orthographic isometric view, nominally 45 degrees in azimuth and approximately
-35.3 degrees in elevation relative to the adapter's facing and up axes. Resolve
-head anchors and bounds through the game adapter. Bethesda's existing `HeadOnly`
-rendering skips skeleton composition and is not sufficient evidence of an idle
-portrait.
+shallow orthographic three-quarter view with the character facing **screen-right**.
+The shared character preset uses 30 degrees in azimuth and 10 degrees in elevation
+relative to the adapter's facing and up axes. Resolve head anchors and bounds
+through the game adapter. Bethesda's existing `HeadOnly` rendering skips skeleton
+composition and is not sufficient evidence of an idle portrait.
+
+Where the adapter supplies verified eye controls, aim the eyes toward the portrait
+camera using a capture-owned pose override. Preserve the live inspector pose and
+resolved appearance. Otherwise retain the authored gaze; eye-region landmarks,
+eyelids and eyebrows alone do not establish poseable eyes. Viewer-directed gaze
+remains unfinished in the current AWE adapter.
+
+Props use a separate **true isometric** preset, with their front facing the image's
+**lower-left**: 45 degrees in azimuth and approximately 35.3 degrees in elevation.
+Both presets use the adapter's facing and up axes, and their recipe identity must
+invalidate older cached artwork. These distinct presets follow the owner's
+Garry's Mod reference; [actual captures and implementation limits](awe-visual-refresh-20260930.md)
+record their current AWE adoption.
 
 The portrait uses the same resolved equipment as the inspector, including authored
 or runtime state and any explicitly selected seeded preview. Carry the exact

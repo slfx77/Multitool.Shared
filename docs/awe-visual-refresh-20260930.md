@@ -62,6 +62,16 @@ replacement from the character folder to the OMT archive completes successfully.
 The screen captures retain the derived-appearance warning. Eye posing is not
 implemented by this change, and screen-reader announcements remain unverified.
 
+The subsequent adapter check distinguishes face landmarks from gaze controls:
+Granny 1 identifies eyelids, and Biologist's named controls identify eyebrows.
+Reporter's weighted facial controls have not been verified as independently
+poseable eyeballs or pupils. Its retained normalized model has no morph targets.
+Shared capture reads the borrowed pose without mutating it. Viewer-directed
+gaze therefore still needs verified eye geometry, pivots/axes and movement
+limits, followed by a capture-owned pose override; rotating a landmark alone
+would not establish correct eye motion. The checked BMT eye assembly/material
+paths do not supply a reusable gaze solver.
+
 Historical renders on the page establish only the listed checkpoint behavior;
 they do not establish current Granny export fidelity, all actor bindings,
 complete AWE migration or release readiness.

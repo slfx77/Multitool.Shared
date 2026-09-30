@@ -1315,3 +1315,60 @@ not controlled benchmark claims. This still covers only tracks 0–2 of the
 34/31-track original PC Final idle clips. All owned checks are terminal;
 complete clips, both writer integrations/readbacks and AWE adoption remain
 open. AWE stays clean `a36b6de`, compiled reader `0239331`, pin `b3305e0f`.
+
+### Held quaternion images and quadratic mix correlation — September 30
+
+`135f10d2` adds two bounded refinements without changing playback arithmetic,
+source controls, Taylor values/derivatives or any export tolerance.
+
+- The quadratic coefficient `(u+v)-v*u` retains repeated-input correlation
+  through the exact difference `(1-v)*du+(1-u)*dv-du*dv`. Complete ideal input
+  domains bound the coefficients, including signed/extrapolated inputs. The
+  original binary64 add/product/subtract rounding is evaluated separately over
+  complete actual input boxes before the qualified final Float32 store. An
+  optional proof failure retains the original scalar bound.
+- Exact held Float32 quaternion components admit direct interval images of
+  the declared matrix operations. Every intermediate includes both rounded
+  and unrounded results to enclose fusion; each final lane must store. The
+  proof includes product-first and doubled-component schedules, all three
+  diagonal reduction groupings and distinct subnormal doubling schedules.
+  It preserves raw quaternion amplitude and intersects the existing bound
+  only after its finite-domain checks, with exactly zero upstream error.
+  Near-identity diagonals that always store as one no longer receive a
+  fictitious unit-scale Float32 rounding allowance.
+
+Eight Core cases cover coefficient correlation, signed/extrapolated controls,
+actual source sampling and fallback. Four additional Media cases cover held
+raw quaternions, native/scalar/fused construction, subnormal schedule differences,
+near-identity behavior and rejection of unqualified optional inputs. These
+cases supplement the existing nonzero-input-error and hierarchy checks.
+
+`WriterMixImageBuild01` compiles all four projects at `135f10d2`; Core/Media
+checks pass 186/100 cases. Analysis finds a reversed-parameter-name warning in
+the independent native-order test, two intentional exact-value checks and one
+loop simplification. `b555a914` clarifies those test names, uses the equivalent
+predicate and documents why exact stored-value admission is required.
+`WriterMixImageBuild02` rebuilds Media/Media.Tests/Core.Tests with Full analysis,
+201/254/313 warnings and zero errors; no changed-file findings remain. Core's
+unchanged compiled payload remains `135f10d2` (195 warnings, zero errors).
+Final Core/Media tests again pass 186/100 without skips. The complete runs retain
+normal 4 GiB admission, isolated serial compilation and exact payload receipts.
+
+`WriterMixImageCorpus01` retains four passes/two cancellations. Jimmy node 36
+advances through 4.3814516 seconds; its last rejected interval is
+`[4.3810434, 4.3818593]`, with runtime/storage/chord normalized bounds about
+`9.17659e-7 / 4.76392e-8 / 2.26640e-7`, total `1.1573134933931517e-6`.
+Cindy node 34 advances through 2.3530912 seconds; its last rejected interval is
+`[2.3530912, 2.3530917]`, with `9.76281e-7 / 3.61599e-8 / 2.90055e-13`, total
+`1.0124406597525687e-6`. Both retain the ten-second limit. The earlier two
+nonconstant passes remain 1,008/776 keys; no additional full track completes.
+These progress measurements are not controlled throughput benchmarks.
+
+`WriterReporterGlbDiagnostic12` uses Core `135f10d2`, Media `b555a914` and the
+unchanged compiled AWE reader `0239331`. The prior rest-node-6 gate now passes;
+the next refusal is rest node 8 at `0.0005449685847450162 > 0.0005`. There is
+still no published GLB or saved-file readback pass. Both writer integrations,
+complete animation clips, AWE adoption and release acceptance remain open.
+No source/position/direction allowance, application source or consumer pin
+changes. Exact scripts and prior failed receipts are preserved. All owned
+checks are terminal.

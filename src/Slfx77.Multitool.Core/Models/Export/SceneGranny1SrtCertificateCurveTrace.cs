@@ -32,6 +32,34 @@ internal static class SceneGranny1SrtCertificateCurveTrace
         var components = scalar[..result.Length];
         var lanes = coefficients[..result.Length];
         SceneGranny1SrtCertificateCurve.Enclose(curve, start, stop, time, components, lanes);
+        Record(ref trace, components, lanes, result);
+    }
+
+    /// <summary>Records the production caller-time proof while retaining the original shared coefficient noise.</summary>
+    /// <param name="trace">The fixed-capacity SRT trace, with unchanged scalar fallback.</param>
+    /// <param name="curve">The immutable numeric source.</param>
+    /// <param name="start">Inclusive finite Float32 endpoint on one selector branch.</param>
+    /// <param name="stop">The finite Float32 end of that branch interval.</param>
+    /// <param name="result">Three or four source terms in caller-owned private scratch.</param>
+    internal static void EncloseCallerTime(ref SceneGranny1SrtCertificateTrace trace, SceneGrannyCurve curve,
+        float start, float stop, scoped Span<Term> result)
+    {
+        Span<Node> scalar = stackalloc Node[4];
+        Span<SceneGranny1SrtCertificateCoefficientLane> coefficients = stackalloc SceneGranny1SrtCertificateCoefficientLane[4];
+        var components = scalar[..result.Length];
+        var lanes = coefficients[..result.Length];
+        SceneGranny1SrtCertificateCurve.EncloseCallerTime(curve, start, stop, components, lanes);
+        Record(ref trace, components, lanes, result);
+    }
+
+    /// <summary>Records the original coefficient dependencies against independently proved per-lane envelopes.</summary>
+    /// <param name="trace">The current bounded trace.</param>
+    /// <param name="components">Unchanged Taylor data with each lane's complete scalar runtime bound.</param>
+    /// <param name="lanes">Shared coefficient descriptors retaining all original perturbation allowances.</param>
+    /// <param name="result">The private terms published after their source steps are recorded.</param>
+    private static void Record(ref SceneGranny1SrtCertificateTrace trace, scoped ReadOnlySpan<Node> components,
+        scoped ReadOnlySpan<SceneGranny1SrtCertificateCoefficientLane> lanes, scoped Span<Term> result)
+    {
         var initialized = false;
         var first = Term.Constant(0);
         var second = Term.Constant(0);

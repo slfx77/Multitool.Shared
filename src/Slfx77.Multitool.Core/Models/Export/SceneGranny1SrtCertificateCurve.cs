@@ -33,6 +33,71 @@ internal static class SceneGranny1SrtCertificateCurve
         var selected = Select(curve.Times, start);
         if (selected != Select(curve.Times, stop))
             throw new NotSupportedException("A Granny SRT certificate cannot cross a source selector boundary.");
+        Evaluate(curve, selected, time, result, coefficients);
+    }
+
+    /// <summary>Separates the qualified caller's one time store from subsequent numeric sampler arithmetic.</summary>
+    /// <param name="curve">The unchanged raw source, including its degree, signed knots and controls.</param>
+    /// <param name="start">Inclusive finite Float32 source-time start.</param>
+    /// <param name="stop">Inclusive finite Float32 source-time end on the same selector branch.</param>
+    /// <param name="result">Private fixed-width output with the original reference and derivatives.</param>
+    /// <param name="coefficients">Either empty or original coefficient-error descriptors, without relabeling their noise.</param>
+    /// <remarks>
+    /// This entry constructs its own qualified caller time; arbitrary supplied time nodes must use Enclose instead.
+    /// For every unrounded t in the domain, s = Float32(t) remains inside its Float32 endpoints by monotonic rounding.
+    /// Selection is fixed before either arithmetic pass and never repeated on s. With f the exact-real branch
+    /// polynomial and g its native arithmetic, |g(s) - f(t)| is at most |g(s) - f(s)| + sup|f'| |s - t|.
+    /// A second, nonrecursive evaluation bounds the first term on the entire original domain with only caller-time
+    /// error removed. Every later binary64 operation and explicit dt/u/mix/output Float32 store remains charged.
+    /// The derivative encloses the same polynomial between t and s, including padding and extrapolation. Only Error
+    /// may tighten; Taylor fields and optional shared coefficient descriptors retain their original meanings.
+    /// </remarks>
+    internal static void EncloseCallerTime(SceneGrannyCurve curve, float start, float stop, Span<Node> result,
+        Span<SceneGranny1SrtCertificateCoefficientLane> coefficients)
+    {
+        if (!float.IsFinite(start) || !float.IsFinite(stop) || stop < start)
+            throw new NotSupportedException("A Granny SRT caller-time domain must have finite ordered Float32 endpoints.");
+        if (!coefficients.IsEmpty && coefficients.Length != curve.ComponentCount)
+            throw new ArgumentException("Coefficient scratch must match the source width.", nameof(coefficients));
+        coefficients.Clear();
+        var selected = Select(curve.Times, start);
+        if (selected != Select(curve.Times, stop))
+            throw new NotSupportedException("A Granny SRT certificate cannot cross a source selector boundary.");
+        var time = SceneGranny1SrtCertificateTime.Enclose(start, stop);
+        Evaluate(curve, selected, time, result, coefficients);
+        if (curve.Degree == 0 || time.Error <= 0 || !time.IsFinite) return;
+
+        Span<Node> storedTimeResult = stackalloc Node[4];
+        try
+        {
+            var storedTime = new Node(time.Value, time.First, time.Second, 0);
+            Evaluate(curve, selected, storedTime, storedTimeResult, []);
+        }
+        catch (NotSupportedException)
+        {
+            // Optional interval arithmetic may be unbounded; retain every original scalar and coefficient bound.
+            return;
+        }
+        for (var lane = 0; lane < curve.ComponentCount; lane++)
+        {
+            var original = result[lane];
+            var stored = storedTimeResult[lane];
+            if (!original.IsFinite || !stored.IsFinite) continue;
+            var displacement = Math.BitIncrement(original.First.Magnitude() * time.Error);
+            var error = Math.BitIncrement(stored.Error + displacement);
+            result[lane] = new Node(original.Value, original.First, original.Second, Math.Min(original.Error, error));
+        }
+    }
+
+    /// <summary>Executes the unchanged native arithmetic on one already selected padded polynomial branch.</summary>
+    /// <param name="curve">The immutable numeric source.</param>
+    /// <param name="selected">The original selector index, shared by every optional proof pass.</param>
+    /// <param name="time">The full parameter domain and the error charged before numeric evaluation.</param>
+    /// <param name="result">Private output for each source component.</param>
+    /// <param name="coefficients">Optional descriptors of the actual shared coefficient errors in this pass.</param>
+    private static void Evaluate(SceneGrannyCurve curve, int selected, Node time, Span<Node> result,
+        Span<SceneGranny1SrtCertificateCoefficientLane> coefficients)
+    {
         if (curve.Degree == 0)
         {
             for (var lane = 0; lane < curve.ComponentCount; lane++) result[lane] = Control(curve, selected, lane);

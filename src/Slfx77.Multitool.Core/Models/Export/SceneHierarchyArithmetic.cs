@@ -127,6 +127,8 @@ internal static class SceneHierarchyArithmetic
                         : new Scalar(reference.Value, reference.First, reference.Second, reference.Value.Magnitude());
                 }
                 RequireFloatRange(value);
+                if (SceneHierarchyFloatCopy.TryEnclose(local, parent, row, column, reference, out var copiedError))
+                    value = new Scalar(value.Value, value.First, value.Second, Math.Min(value.Error, copiedError));
                 result[row * 4 + column] = value;
             }
         return result;
@@ -200,7 +202,9 @@ internal static class SceneHierarchyArithmetic
     }
 
     /// <summary>Multiplies nonnegative bounds upward with exact-zero handling.</summary>
-    private static double Product(double first, double second) => first <= 0 || second <= 0 ? 0 :
+    /// <param name="first">First nonnegative magnitude bound.</param><param name="second">Second magnitude bound.</param>
+    /// <returns>The outward upper product, preserving an exactly zero magnitude.</returns>
+    internal static double Product(double first, double second) => first <= 0 || second <= 0 ? 0 :
         (Bound.Exact(first) * Bound.Exact(second)).High;
 
     /// <summary>Bounds the actual operand magnitude after inherited errors.</summary>

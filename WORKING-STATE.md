@@ -10,56 +10,49 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE Granny position and rotation curve fidelity.**
-Canonical Media runtime `5ca1022b`, compiled Core `d69634b8`, corrected
-Media.Tests `9a27200d`. AWE is clean `a36b6de`, compiled reader `0239331`,
-exact Shared pin `b3305e0f`; this writer increment is not adopted.
+Verified Core `6c87bcd7`, Media `22999800`, test payloads `6c87bcd7`.
+AWE remains clean `a36b6de`, compiled reader `0239331`, exact Shared pin
+`b3305e0f`. These writer increments are not yet adopted by the application.
 
 Implemented and checked:
 
-- Runtime images through hierarchy and skin palettes retain their prior behavior.
-- `bb7c6da1` adds bounded proof-only interval subdivision. Original animation keys,
-  source controls, clocks, topology and fidelity limits remain unchanged.
-- `5ca1022b` refines ordinary vector interpolation using stored source/destination
-  sample images, retaining the original reference, finite checks and fallback.
-- Full Media/test builds pass with the unchanged 201/254 warnings and zero errors.
-  Final 109 focused cases pass without skips; saved two-key animation remains
-  unchanged and actual source/output samples fit their bounds. Normal 4 GiB
-  admission and source 1e-6/position .0005*Scale/direction .1-degree limits remain.
-- Earlier 243 Core cases remain tied to the unchanged Core payload; no new Core
-  run or full consumer/release build is substituted for them.
+- Actual local TRS images retain distinct source/destination normalization.
+- Skin position bounds preserve inverse-bind cancellation while charging actual
+  palette, point, weight, reduction and output arithmetic for both groupings.
+- Exact stored zero/unit products retain inherited errors and denormal handling;
+  unrounded intermediates keep their original arithmetic profile.
+- Full final builds: 195/313/254 existing warnings, zero errors. All 248 Core and
+  115 Media cases pass without skips. Core02 timed out before test admission;
+  successful Core03 is a separate retained run. New analyzer findings are resolved.
+- Reporter singleton zero now passes: 0.0004991093683254557 <= 0.0005 across all
+  1,395 vertices, worst vertex 336/palette 41. Scan 2.612 seconds; complete census 9.27 seconds.
+  This verifies one pose, not the neighboring interval or complete animation.
 
-Actual progress and remaining gates:
+Remaining work and next action:
 
-- Reporter passes rest, including skin. Subdivision gets past the original rigid
-  animation refusal but exposes node84's animated skin floor at [0,float.Epsilon].
-  Reporter18: 0.004700453892658354; Reporter19 after vector refinement:
-  0.004665884750168774. Both exceed 0.0005. No GLB or readback pass.
-- A bounded census reproduces the earlier skin bound at both singleton endpoints.
-  Translation floors were a measured local contributor, but their refinement has
-  only a small effect on the complete skin bound. Next: joint/hierarchy/skin
-  arithmetic at the exact initial animation boundary, not further time splitting.
-- Cindy 34 source bounds, complete clips, Blender readback, the six-case AWE
-  production writer suite, consumer adoption and release checks remain open.
-  The earlier shared-time trace regression remains completely reverted.
-- [Detailed results](docs/granny-numeric-curves.md). Receipts: WriterAdaptiveWindow*,
-  WriterVectorImage*, Reporter diagnostics18-19 and the two window censuses.
-  Failed results and exact executed diagnostic scripts are retained.
+- Reporter22 cancels after 120 seconds during full writer planning. No GLB is published
+  and no saved-file readback passes. Original keys and tolerances are unchanged.
+- Investigate proof throughput and later animation windows, beginning with repeated
+  position-independent skin calculations while preserving all vertices/influences.
+- Cindy source bounds, complete clips, Blender readback, the six-case AWE writer
+  suite, consumer adoption and release acceptance remain open.
 
-Latest visible increment remains verified:
+Current component files: ModelGltfHierarchyTrsImages/TrsLocals/TrsRotation,
+ModelGltfHeldQuaternionImages/HierarchyVectorImages, SceneSkinBindError,
+SceneSkinPositionRefinement/Arithmetic/Certificate/Joint and focused tests.
+All are committed in canonical Shared; all current check handles are terminal.
+[Detailed results and exact receipts](docs/granny-numeric-curves.md).
 
-- Characters face screen-right in shallow three-quarter portraits; props face
-  lower-left isometrically. Cache/crop recipes agree. Eye aiming still needs
-  verified pose controls; current captures retain the authored gaze.
-- Actual GUI source replacement, List/Thumbnail switching and inspector collapse
-  pass after restoring the cleanup-deleted ListPanel resource.
-- [Actual renders/screenshots](docs/awe-visual-review-20260930.html) and
+Portraits and GUI:
+
+- Characters face screen-right; props face lower-left isometrically. Eye aiming
+  still needs verified controls; captures retain authored gaze.
+- [Actual renders/screenshots](docs/awe-visual-review-20260930.html),
   [scope/details](docs/awe-visual-refresh-20260930.md). Last verified GUI:
   AWE a5771b9 / Shared e558ea72; those captures do not validate current exports.
 
-Current component files: ModelGltfHierarchyProof/Windows/TrsLocals/VectorImages
-and Adaptive/VectorImage tests. All checks are terminal. All six milestones and
-TB1-TB6 remain active. Peer edits, other pins and corpora are preserved; no new
-checkout, backup, native probe or publication.
+All six milestones and TB1-TB6 remain active. Peer edits, other pins and corpora
+are preserved. No new checkout, backup, native probe or publication.
 
 **Completed increment: BMT-derived frame-slot rendering and AWE adoption.**
 Implementation and scoped consumer checks are complete; the component claim is

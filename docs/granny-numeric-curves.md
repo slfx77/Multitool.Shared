@@ -1640,3 +1640,70 @@ not close it. No GLB/readback or consumer adoption is claimed. Next work is the
 joint/hierarchy/skin arithmetic at that exact boundary, followed by full clips,
 Cindy's source bounds, both writers and actual application adoption. All checks
 are terminal; no new native probe, checkout, backup or publication was made.
+
+## Stored local matrices and inverse-bind correlation (September 30)
+
+Media `22999800` retains source and destination TRS matrix images independently,
+including their different held-quaternion normalization. Moving operands retain
+their existing sampler bounds; the matrix kernel admits the existing polynomial,
+store and fused schedules. Original finite admission runs before intersection,
+and unavailable optional images preserve the prior proof. Keys, sampling,
+reference functions and all fidelity limits remain unchanged.
+
+`WriterLocalMatrixImageBuild01` passes Full isolated Media compilation with
+201 existing warnings and zero errors. The new tests compare actual Core and
+SharpGLTF matrices, adjacent operand boxes, normalization differences and finite
+refusals. Their initial integration fixture used an invalid nonunit rotation key;
+`efbf828a` places it inside Core's unchanged validation domain and removes two
+new analyzer findings. Final `WriterLocalMatrixImageTestBuild02` has 254 existing
+warnings and zero errors; `WriterLocalMatrixImageMedia02` passes **115/115**,
+no skips. Initial failed receipts remain available.
+
+Reporter20 reduces the initial animated skin bound from `0.004665884750168774`
+to `0.0022158480991412324`, still above `0.0005`. Managed census03 identifies
+the same single-influence vertex335/palette41/node83. Most local images are
+already zero to one Float32 ULP wide. The remaining palette linear and translation
+terms lose cancellation of their common joint-world perturbation; source and
+destination local differences remain real and must not be erased.
+
+Core `cea734d5` preserves that relationship through the exact-real bind-space
+point in the error analysis. It separately charges actual palette multiplication,
+source ordered binary64 point/weight arithmetic and final Float32 storage,
+both destination weighted-point and weighted-matrix groupings, changed weights,
+and the existing ideal source output conversion. Original finite validation and
+direction-map evidence are unchanged. The optional pass uses fixed stack storage,
+retains every influence and publishes only complete finite refinements.
+
+`WriterSkinCorrelationBuild01` passes with 202/313/254 warnings and zero errors;
+all **247 Core / 115 Media** cases pass without skips. Reporter21 improves to
+`0.0005222708064430335 > 0.0005` at node84/[0,float.Epsilon], still refused.
+
+Core `6c87bcd7` also recognizes exact zero and signed-unit products only where
+both operands are stored Float32 values. Unrounded dot/blend intermediates keep
+their earlier treatment. Overflow admission, inherited conversion error and
+denormal flushing remain charged. Unchanged zero-weight slots skip duplicate
+optional evaluation only after original validation; reductions retain the full
+slot count. Seven new analyzer findings are corrected, including narrowly
+documented exact-comparison premises. `WriterSkinCorrelationBuild02` passes
+with the original 195/313/254 warnings and zero errors. Final
+`WriterSkinCorrelationCore03` / `Media02` pass **248/248 and 115/115**, without
+skips. Core02 timed out waiting for build admission and executed no tests; its
+receipt is preserved separately from the completed rerun.
+
+Reporter22 reaches its 120-second cancellation during writer planning; it does
+not publish a GLB or pass saved-file readback. The bounded managed census04 then
+checks all 1,395 vertices at singleton time zero against the exact same payload:
+the maximum is **0.0004991093683254557**, below the unchanged **0.0005** limit.
+The new worst vertex is 336, again with one unit influence at palette41/node83.
+The vertex scan takes 2.612 seconds, and the complete census takes 9.27 seconds.
+This verifies that pose only, not the complete animation or the neighboring
+Float32 interval. Legacy uncorrelated contributions in the census are explicitly
+labeled; they are not a decomposition of the new refined bound.
+
+Next: inspect proof throughput and later windows, beginning with repeated
+position-independent skin calculations, while retaining every actual vertex,
+influence, direction and clock domain. Complete clips, Cindy source bounds,
+Blender readback, the six-case writer suite and application adoption remain open.
+AWE is unchanged at `a36b6de`, compiled reader `0239331`, Shared pin `b3305e0f`.
+All checks are terminal; no tolerance, source/key, fixture, pin or publication
+change was used to pass the initial pose.

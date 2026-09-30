@@ -63,6 +63,33 @@ internal static class SceneHierarchyArithmetic
         return result;
     }
 
+    /// <summary>Retains an asymmetric runtime image while preserving the qualified native proof and original reference.</summary>
+    /// <param name="local">Original local references and errors.</param><param name="parent">Original parent references and errors.</param>
+    /// <param name="localRuntime">Independent actual local matrix envelope for the same window.</param>
+    /// <param name="parentRuntime">Independent actual parent matrix envelope for that window.</param>
+    /// <param name="runtime">Receives the valid original runtime hull intersected with the optional native image.</param>
+    /// <returns>The original Taylor fields with errors only reduced by an independently valid image.</returns>
+    /// <remarks>The image pass executes the same PC53 products, ordered sums and translation's intermediate Float32 store.
+    /// Its Error belongs to its image reference and is never copied into the original hierarchy proof.</remarks>
+    internal static Scalar[] NativeProduct(Scalar[] local, Scalar[] parent, SceneAffineMatrixEnvelope localRuntime,
+        SceneAffineMatrixEnvelope parentRuntime, out SceneAffineMatrixEnvelope runtime)
+    {
+        var result = NativeProduct(local, parent);
+        runtime = RuntimeEnvelope(result);
+        try
+        {
+            var actualLocal = Nodes(RuntimeEnvelope(local, localRuntime));
+            var actualParent = Nodes(RuntimeEnvelope(parent, parentRuntime));
+            var imageProof = NativeProduct(actualLocal, actualParent);
+            runtime = RefineRuntime(result, RuntimeEnvelope(imageProof));
+        }
+        catch (NotSupportedException)
+        {
+            // The original native proof succeeded. Optional image arithmetic cannot invalidate that fallback.
+        }
+        return result;
+    }
+
     /// <summary>Evaluates the exact qualified native operation order with the selected store bound.</summary>
     /// <param name="local">Original stored local operands.</param><param name="parent">Original stored parent operands.</param>
     /// <param name="refineStores">Whether to narrow only the rounding allowance at the existing store boundaries.</param>
@@ -106,33 +133,6 @@ internal static class SceneHierarchyArithmetic
         return double.IsFinite(error)
             ? new Scalar(original.Value, original.First, original.Second, Math.Min(original.Error, error))
             : original;
-    }
-
-    /// <summary>Retains an asymmetric runtime image while preserving the qualified native proof and original reference.</summary>
-    /// <param name="local">Original local references and errors.</param><param name="parent">Original parent references and errors.</param>
-    /// <param name="localRuntime">Independent actual local matrix envelope for the same window.</param>
-    /// <param name="parentRuntime">Independent actual parent matrix envelope for that window.</param>
-    /// <param name="runtime">Receives the valid original runtime hull intersected with the optional native image.</param>
-    /// <returns>The original Taylor fields with errors only reduced by an independently valid image.</returns>
-    /// <remarks>The image pass executes the same PC53 products, ordered sums and translation's intermediate Float32 store.
-    /// Its Error belongs to its image reference and is never copied into the original hierarchy proof.</remarks>
-    internal static Scalar[] NativeProduct(Scalar[] local, Scalar[] parent, SceneAffineMatrixEnvelope localRuntime,
-        SceneAffineMatrixEnvelope parentRuntime, out SceneAffineMatrixEnvelope runtime)
-    {
-        var result = NativeProduct(local, parent);
-        runtime = RuntimeEnvelope(result);
-        try
-        {
-            var actualLocal = Nodes(RuntimeEnvelope(local, localRuntime));
-            var actualParent = Nodes(RuntimeEnvelope(parent, parentRuntime));
-            var imageProof = NativeProduct(actualLocal, actualParent);
-            runtime = RefineRuntime(result, RuntimeEnvelope(imageProof));
-        }
-        catch (NotSupportedException)
-        {
-            // The original native proof succeeded. Optional image arithmetic cannot invalidate that fallback.
-        }
-        return result;
     }
 
     /// <summary>Encloses any four-product, three-add binary32 dot reduction, with optional FMA and subnormal flushing.</summary>

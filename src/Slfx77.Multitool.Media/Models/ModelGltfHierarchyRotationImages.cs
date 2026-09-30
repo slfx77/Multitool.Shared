@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+using A = Slfx77.Multitool.Media.Models.ModelGltfTrsDestinationArithmetic;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Encloses stored ordinary quaternion samples on a retained near-collinear key branch.</summary>
+/// <remarks>Source and destination form their own stored time fractions and normalize independently.
+/// Rounded and fused weighted sums remain enclosed. These optional images refine an already admitted
+/// local proof; they do not replace its finite checks, change keys, or equate overlapping runtime images.
+/// Work and auxiliary storage are constant per branch.</remarks>
+internal static class ModelGltfHierarchyRotationImages
+{
+    /// <summary>Bounds the weighted SLERP branch followed by each consumer's actual normalization policy.</summary>
+    /// <param name="keys">Finite increasing original Float32 key times.</param>
+    /// <param name="window">Inclusive playback seconds before the last key, on the same interpolation branch.
+    /// Terminal endpoint holds are handled separately by the caller.</param>
+    /// <param name="first">The original first quaternion, before normalization.</param>
+    /// <param name="last">The original last quaternion, retaining its authored sign.</param>
+    /// <param name="source">Receives four source component images after binary64 normalization and Float32 storage.</param>
+    /// <param name="destination">Receives four images after the destination's conditional binary32 normalization.</param>
+    /// <returns>False, with empty outputs, when the branch or finite normalization domain is unqualified.</returns>
+    internal static bool TryEnclose((float First, float Last) keys, (float First, float Last) window,
+        Quaternion first, Quaternion last, out B[] source, out B[] destination)
+    {
+        source = destination = [];
+        if (!float.IsFinite(keys.First) || !float.IsFinite(keys.Last) || keys.First >= keys.Last ||
+            !float.IsFinite(window.First) || !float.IsFinite(window.Last) || window.First > window.Last ||
+            window.First < keys.First || window.Last >= keys.Last || !Finite(first) || !Finite(last)) return false;
+        var cosine = Quaternion.Dot(first, last);
+        if (!float.IsFinite(cosine) || !(MathF.Abs(cosine) > 1f - 1e-6f)) return false;
+        if (cosine < 0) last = -last;
+        try
+        {
+            var numerator = B.FromBounds(window.First, window.Last) - B.Exact(keys.First);
+            var denominator = B.Exact(keys.Last) - B.Exact(keys.First);
+            var sourceAmount = UnitDomain(Store(numerator / denominator));
+            var destinationAmount = UnitDomain(Store(Store(numerator) / Store(denominator)));
+            var sourceRaw = Weighted(first, last, sourceAmount);
+            var destinationRaw = Weighted(first, last, destinationAmount);
+            var sourceImages = NormalizeSource(sourceRaw);
+            var destinationImages = SanitizeDestination(destinationRaw);
+            source = sourceImages;
+            destination = destinationImages;
+            return true;
+        }
+        catch (NotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Encloses the mandatory stored quaternion after the rounded complement and weighted products.</summary>
+    /// <param name="first">First retained key.</param><param name="last">Last key after exact sign alignment.</param>
+    /// <param name="amount">Actual stored interpolation fraction, enclosed within zero and one.</param>
+    /// <returns>Four mandatory Float32 result images covering fused and separately rounded products.</returns>
+    private static B[] Weighted(Quaternion first, Quaternion last, B amount)
+    {
+        var complement = Store(B.Exact(1) - amount);
+        var a = Values(first);
+        var b = Values(last);
+        var result = new B[4];
+        for (var lane = 0; lane < result.Length; lane++)
+            result[lane] = Store(Optional(complement * a[lane]) + Optional(amount * b[lane]));
+        return result;
+    }
+
+    /// <summary>Encloses Core's ordered binary64 norm and divisions, then stores the four results.</summary>
+    /// <param name="raw">Actual stored SLERP component images.</param>
+    /// <returns>Normalized source images without introducing the destination's sanitation threshold.</returns>
+    /// <exception cref="NotSupportedException">The norm is not proved positive and finite.</exception>
+    private static B[] NormalizeSource(B[] raw)
+    {
+        var squared = raw[0].Square() + raw[1].Square() + raw[2].Square() + raw[3].Square();
+        var length = squared.Sqrt();
+        RequireLength(length);
+        var result = new B[4];
+        for (var lane = 0; lane < result.Length; lane++) result[lane] = Store(raw[lane] / length);
+        return result;
+    }
+
+    /// <summary>Retains both destination outcomes when its rounded length comparison is unresolved.</summary>
+    /// <param name="raw">Actual stored SLERP component images.</param>
+    /// <returns>Raw, normalized, or united component images according to the proved comparison.</returns>
+    /// <exception cref="NotSupportedException">A finite positive destination norm cannot be established.</exception>
+    private static B[] SanitizeDestination(B[] raw)
+    {
+        var squared = raw[0].Square() + raw[1].Square() + raw[2].Square() + raw[3].Square();
+        // Four positive stored products and their three additions cost less than gamma(7).
+        // Sixteen unit roundoffs plus subnormal terms cover any association and fused subsets.
+        var error = A.Add(A.Multiply(16 * A.UnitRoundoff, squared.High), 16d * float.Epsilon);
+        var sum = squared + B.Around(0, error);
+        var length = Store(B.FromBounds(Math.Max(0, sum.Low), sum.High).Sqrt());
+        RequireLength(length);
+        var difference = Store(length - B.Exact(1));
+        var maximum = difference.Magnitude();
+        const float threshold = .00769f;
+        if (maximum <= threshold) return raw;
+        var minimum = difference.Low <= 0 && difference.High >= 0
+            ? 0 : Math.Min(Math.Abs(difference.Low), Math.Abs(difference.High));
+        var result = new B[4];
+        for (var lane = 0; lane < result.Length; lane++)
+        {
+            var normalized = Store(raw[lane] / length);
+            result[lane] = minimum > threshold ? normalized : Hull(raw[lane], normalized);
+        }
+        return result;
+    }
+
+    /// <summary>Checks an actual divisor before any normalized images can be published.</summary>
+    /// <param name="length">Enclosed runtime length.</param>
+    /// <exception cref="NotSupportedException">The norm may be zero, negative, or nonfinite.</exception>
+    private static void RequireLength(B length)
+    {
+        if (!(length.Low > 0) || !double.IsFinite(length.High))
+            throw new NotSupportedException("An ordinary rotation has no finite positive normalization image.");
+    }
+
+    /// <summary>Restricts a monotone fraction to its independently known bracketed domain.</summary>
+    /// <param name="amount">Rounded quotient of nonnegative, ordered time differences.</param>
+    /// <returns>The enclosed stored amount between zero and one.</returns>
+    private static B UnitDomain(B amount) => B.FromBounds(Math.Max(0, amount.Low), Math.Min(1, amount.High));
+
+    /// <summary>Allows a product store to execute or disappear through fusion.</summary>
+    /// <param name="value">The pre-store interval.</param><returns>Both execution images.</returns>
+    private static B Optional(B value) => Hull(value, Store(value));
+
+    /// <summary>Reuses the qualified monotone Float32 store with gradual underflow.</summary>
+    /// <param name="value">Complete pre-store interval.</param><returns>Actual finite stored endpoints.</returns>
+    /// <exception cref="NotSupportedException">The real input or its stored result is nonfinite.</exception>
+    private static B Store(B value) => ModelGltfHeldQuaternionImages.Store(value);
+
+    /// <summary>Contains two independently proved runtime alternatives.</summary>
+    /// <param name="first">First image.</param><param name="second">Alternative image.</param>
+    /// <returns>The smallest enclosing interval without recentering.</returns>
+    private static B Hull(B first, B second) => B.FromBounds(Math.Min(first.Low, second.Low), Math.Max(first.High, second.High));
+
+    /// <summary>Copies a raw stored quaternion without normalization or new arithmetic.</summary>
+    /// <param name="value">Original XYZW components.</param><returns>Four singleton intervals.</returns>
+    private static B[] Values(Quaternion value) => [B.Exact(value.X), B.Exact(value.Y), B.Exact(value.Z), B.Exact(value.W)];
+
+    /// <summary>Rejects nonfinite input components before selecting a runtime branch.</summary>
+    /// <param name="value">A retained quaternion.</param><returns>Whether all four components are finite.</returns>
+    private static bool Finite(Quaternion value) =>
+        float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z) && float.IsFinite(value.W);
+}

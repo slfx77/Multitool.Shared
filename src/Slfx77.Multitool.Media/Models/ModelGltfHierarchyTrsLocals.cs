@@ -178,7 +178,17 @@ internal static class ModelGltfHierarchyTrsLocals
         var lower = upper - 1;
         var amount = Fraction(track.Times[lower], track.Times[upper], first, last);
         var error = A.FractionError(track.Times[lower], track.Times[upper]);
-        return ModelGltfHierarchyTrsRotation.Linear(Read(track.Values, lower), Read(track.Values, upper), amount, error);
+        var firstKey = Read(track.Values, lower);
+        var lastKey = Read(track.Values, upper);
+        var result = ModelGltfHierarchyTrsRotation.Linear(firstKey, lastKey, amount, error);
+        // Keep the original profile and finite-domain admission before refining the actual stored images.
+        // In particular, a narrow interpolation interval is not a held sample, and equal envelopes do
+        // not establish equal source/destination fractions or normalization results.
+        if (ModelGltfHierarchyRotationImages.TryEnclose((track.Times[lower], track.Times[upper]),
+                (first, last), firstKey, lastKey, out var sourceImages, out var destinationImages))
+            return (result.Reference, result.SourceError, result.DestinationError, result.ReferenceNorm,
+                sourceImages, destinationImages);
+        return result;
     }
 
     /// <summary>Executes an exactly specified held or singleton-time raw sample, before each consumer's normalization.</summary>

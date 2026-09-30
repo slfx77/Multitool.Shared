@@ -495,8 +495,106 @@ Validation receipts are beneath `TestOutput/archive-waveform-20260914/`:
   compilation at that admission gate. The corrected candidate is checkpointed,
   but the three previous failing cases have not been rerun. No check is active.
 
-AWE remains at runtime `b2cc32c`, records `99fcaba`, and Shared pin `a234b63c`.
-The writer candidates are not adopted. Native actor/portrait, skin/geometry,
-GUI, platform and release acceptance remain open. The separate
+AWE subsequently adopted the portrait-only backport: runtime `a5771b9`, records
+`4fcb0ec`, and Shared pin `e558ea72`. The writer candidates are not adopted.
+Skin/geometry, remaining actor/portrait, GUI, platform and release acceptance
+remain open. The separate
 [WinUI export review](winui-export-review-20260930.md) records narrow application
 presentation fixes and their own build/interaction limits.
+
+### Correction execution and static package repair
+
+`GrannyWriterBlenderBuild03` compiles the corrected runtime and tests with
+109/112 warnings and zero errors. `GrannyWriterBlender02` passes 72 managed
+cases; one explicitly native case is excluded from that managed run. This
+closes the three earlier managed failures without changing their numeric inputs
+or acceptance limits.
+
+Shared `f103e0cb` fixes a further static-package crash: the importer admitted an
+empty animation domain but divided its rest-action budget by the clip count.
+An empty domain now reserves no owners or actions. The actual preparation path
+still validates matrices, skins and hierarchy before scene construction. Five
+static-preparation and 49 existing numeric Python cases pass. Build04 embeds
+this correction and compiles with the same 109/112 warnings and zero errors.
+
+`GrannyWriterBlenderNative02` successfully writes, reopens and checks numeric
+animation actions and evaluated output roots in Blender. Both hierarchy cases
+remain incomplete: the static case reached saved-file readback but its test
+oracle used source unit and polygon declarations rejected by the legacy pose
+evaluator; the animated case refused at source-point certification before
+staging. `368624ba` corrects the comparison coordinate space; the subsequent
+HierarchyNative01 receipt exposed the polygon part of that same oracle issue.
+The matrix-only oracle repair preserves the exported source geometry and applies
+its output units/basis after native source hierarchy composition.
+
+The unchanged animated fixture's generic error propagation exceeds the fixed
+1e-6 component allowance. Observed smaller errors identify an overly conservative
+bound but do not prove a continuous allowance. Correlated fast-normalization
+propagation and the GLB destination-TRS certificate remain active implementation
+work; neither these observations nor the passed numeric/root checks establish
+complete hierarchy, geometry or consumer acceptance.
+
+### Source and destination runtime corrections
+
+Core `b52d3713` retains the original qualified operations, controls, reference
+values and derivatives while tightening the independent error bounds. A fixed
+1,024-operation trace accounts for repeated intermediate values through the
+existing SRT expression; unsupported trace refinement retains the prior scalar
+proof. Its scratch has an explicit 128 KiB charge inside the unchanged working
+budget. Caller-time error covers only rounding cells reached inside the original
+closed interval, including non-Float32 interior times; exact Float32 points store
+without an invented cast error. The original 1e-6 allowance is unchanged.
+
+`GrannyWriterCorrelatedCoreBuild04` passes Full Core and test compilation with
+194/312 existing warnings and zero errors. `GrannyWriterCorrelatedCoreTests02`
+passes all 65 cases, no skips, in 18.478 seconds. This includes the original
+hierarchy parent over its entire interval, the independent GLB source fixture,
+raw-control retention, reference/derivative invariance, quantization and bounded
+fallback. Earlier failing receipts are retained: Core destination tests 50/51,
+then correlated tests 54/55; two intermediate builds exposed scratch-span
+lifetime declarations and a missed overload caller. This suite timing is not a
+before/after throughput benchmark: the original parent formerly refused early.
+
+GLB `471f211d` adds a local destination certificate for the pinned SharpGLTF
+sampler and .NET 10 arithmetic, including time fractions, quaternion interpolation,
+conditional normalization, vector interpolation and local matrix construction.
+`8bd5e827` admits exact key selection and gradual-underflow time intervals without
+assuming binary64 playback times between adjacent Float32 keys. `8ee6845e`
+retains these exact factor-bound results in actual writer planning and separate
+runtime, ordinary-local and selector fidelity rows. The earlier source/clock/
+ideal-factor bounds remain separate. Arbitrary glTF consumers, rounded factor
+products, complete hierarchy, output-space geometry and skinning remain outside
+this certificate; existing whole-writer publication guards stay in place.
+
+`GrannyWriterDestinationTargetsBuild01` passes Full Media/Media.Tests and
+Blender/Blender.Tests compilation with the prior 197/254 and 109/112 warning
+counts, zero errors and no new component diagnostics. Against those exact built
+payloads:
+
+- `GrannyWriterDestinationMediaTests02`: all 36 pass, no skips, 4.769 seconds.
+  Actual encoded GLB sampling covers changing rotations, conditional normalization,
+  exact/subnormal timestamps, selector bridges, clocks and retained writer bounds.
+- `GrannyWriterBlender03`: 72 pass in 93.517 seconds; one native-only case is
+  excluded from this managed run. No managed failure remains in this scope.
+- `GrannyWriterBlenderNative03`: all four native checks pass in 119.427 seconds.
+  The managed-only root case is excluded here and passes in the managed suite.
+  Blender saves and reopens numeric actions, output roots, static hierarchy and
+  the original animated hierarchy through same-name clip switching. This closes
+  the two earlier hierarchy failures without changing their source geometry,
+  original animated controls, comparison assertions or numerical allowance.
+
+The managed Blender run increased from the earlier 20.470 seconds to 93.517
+seconds. These are suite observations, not an isolated throughput benchmark.
+Repeated conversion in admission, fidelity analysis and packaging is a concrete
+next optimization target. Inspection also found a redundant typed-SRT ordinate
+conversion and reverse-trace work on exactly unreachable adjoints. Reuse must
+remain inside a bounded plan/request owner, preserve exact source and clock/window
+identity, retain separate clip metadata, and never cache cancellation or failure.
+No cache or performance fix is claimed by this checkpoint.
+
+The original Media 28/31 and native hierarchy failure receipts remain retained;
+their original encoded and saved-file fixtures now pass. All owned checks are
+terminal, with no Blender process left running. AWE remains on the reviewed
+portrait pin and has not adopted these writer changes. GLB hierarchy and geometry,
+skin/vertex arithmetic, preparation performance and consumer acceptance remain
+outstanding; the overall six-milestone program is incomplete.

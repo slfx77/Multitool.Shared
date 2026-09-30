@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated September 29, 2026. The six-milestone completion program, original
+Updated September 30, 2026. The six-milestone completion program, original
 requirement identifiers and TB1-TB6 remain active and incomplete. AWE is the
 active Foundation consumer; migrate AWE, then Neversoft, Bethesda and Oregon Trail.
 The owner authorized Foundation to take pending Shared work on September 27;
@@ -10,10 +10,33 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE Granny position and rotation curve fidelity.**
-Canonical Shared is `4e89a03e`; Shared authoring remains in the main repository.
+Canonical Shared checkpoint is `b52d3713`; Shared authoring remains in the main repository.
 AWE records `4fcb0ec`, runtime `a5771b9`, portrait adoption `1bd232e`, exact
 Shared pin `e558ea72`. That pin is a source-identical six-file backport onto
 `a234b63c`, excluding the unvalidated Granny writer changes below.
+
+Current writer completion work (September 30):
+- Original source-budget and static/animated Blender hierarchy failures are closed
+  at `b52d3713`, preserving raw controls, geometry and the 1e-6 allowance.
+- Bounded source-error tracing and exact caller-time quantization retain reference
+  values, derivatives, every qualified operation/store and fallback behavior.
+- Actual GLB planning retains the destination certificate with its exact factor
+  buffers and publishes separate runtime/local/selector rows. No arbitrary
+  glTF consumer or complete hierarchy/geometry acceptance is implied.
+- Full affected builds: zero errors; existing warning counts Core 194 / tests 312,
+  Media 197 / tests 254, Blender 109 / tests 112. No new component diagnostics remain.
+- Core 65 and Media 36 tests pass without skips. Managed Blender 72 pass with one
+  native-only case excluded. Four actual Blender save/reopen checks pass with
+  one managed-only check excluded (it passes in the managed run).
+- Saved-file checks include original static/animated hierarchy, same-name clip
+  switching, output basis, numeric actions and original control retention.
+- Active component files are committed: Core `SceneGranny1SrtCertificate*` and
+  conversion tests; Media `ModelGltfTrsDestination*`, Granny writer planning,
+  track/fidelity rows and tests; Blender hierarchy comparison test.
+- Preparation performance remains open: managed Blender suite 20.470 s -> 93.517 s.
+  Source inspection identifies repeated conversion across admission, fidelity
+  and packaging. Next use a bounded plan/request owner; do not cache failures,
+  cancellation or mismatched source/clock/window identities.
 
 Latest visible increment:
 - Separate shallow right-facing character and lower-left isometric prop cameras;
@@ -50,18 +73,18 @@ Earlier writer verification remains scoped to its original execution:
 - Core 41 and Media 23 affected cases pass, with no skips.
 - Blender initial managed run: 68 pass, three fail, one explicit native case
   excluded. Tiny key-span admission and test-row selection are fixed in source;
-  corrected execution remains pending. Existing fixtures/assertions remain.
+  the corrected managed execution now passes as recorded above. Original fixtures/assertions remain.
 - Python numeric/admission checks: 49 + 7 pass.
 - `GrannyWriterBlenderNative01` and `GrannyWriterBlenderBuild02` stopped before
   native launch/correction compilation at the unchanged 4 GiB memory gate.
 
-Next: rebuild/retest Blender corrections and saved-file hierarchy/root checks;
-finish GLB destination/hierarchy/geometry proof before broader consumer adoption.
-Skin/vertex arithmetic, source/output rounding outside the stated matrix domain,
-remaining actor/portrait parity and platform/release acceptance remain open.
-All checks are terminal; no owned build or Blender process is live. AWE remains
-open for the owner's visual review. No new native probe, full backup, checkout
-or publication occurred. All six milestones and TB1-TB6 remain active.
+Next: reduce repeated preparation without changing output, then finish GLB
+hierarchy/geometry propagation and consumer adoption. All publication guards
+remain. Skin/vertex arithmetic, source/output rounding outside the stated matrix
+domain, remaining actor/portrait parity and platform/release acceptance stay open.
+All owned checks are terminal; no Blender process remains. AWE is open for the
+owner's visual review. No new native probe, full backup, checkout or publication
+occurred. All six milestones and TB1-TB6 remain active.
 [Writer details](docs/granny-numeric-curves.md) and the
 [WinUI review](docs/winui-export-review-20260930.md) retain evidence and limits.
 

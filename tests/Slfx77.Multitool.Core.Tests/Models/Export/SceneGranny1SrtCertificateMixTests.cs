@@ -98,10 +98,10 @@ public sealed class SceneGranny1SrtCertificateMixTests
     }
 
     /// <summary>Retains the original qualified add/product/subtract/store schedule for exact field comparison.</summary>
-    /// <param name="first">First ideal input with complete runtime error.</param>
-    /// <param name="second">Second ideal input with complete runtime error.</param>
+    /// <param name="u">First ideal input with complete runtime error.</param>
+    /// <param name="v">Second ideal input with complete runtime error.</param>
     /// <returns>The existing independently propagated coefficient certificate.</returns>
-    private static Node Original(Node first, Node second) => Store(Subtract(Add(first, second), Multiply(second, first)));
+    private static Node Original(Node u, Node v) => Store(Subtract(Add(u, v), Multiply(v, u)));
 
     /// <summary>Exercises both error signs and interior reference points against an independently evaluated actual weighted coefficient.</summary>
     /// <param name="first">The bounded ideal first input and its perturbation radius.</param>

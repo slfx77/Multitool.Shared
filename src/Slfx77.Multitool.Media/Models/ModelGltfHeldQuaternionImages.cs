@@ -17,13 +17,14 @@ internal static class ModelGltfHeldQuaternionImages
     /// <param name="q">Four exact stored XYZW inputs, with no preceding quaternion error.</param>
     /// <param name="errors">Receives sixteen component bounds, or an empty array when the optional proof fails.</param>
     /// <returns>Whether exact Float32 inputs and finite intermediate images were proved.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Only an exact singleton equal to a stored Float32 value admits the image proof; approximate equality would discard input error.")]
     internal static bool TryErrors(IReadOnlyList<B> q, out double[] errors)
     {
         errors = [];
         if (q.Count != 4) return false;
-        foreach (var value in q)
-            if (!value.Low.Equals(value.High) || !float.IsFinite((float)value.Low) ||
-                !((double)(float)value.Low).Equals(value.Low)) return false;
+        if (q.Any(static value => !value.Low.Equals(value.High) || !float.IsFinite((float)value.Low) ||
+                !((double)(float)value.Low).Equals(value.Low))) return false;
         try
         {
             var images = new B[16];

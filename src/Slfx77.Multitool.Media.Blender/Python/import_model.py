@@ -4242,7 +4242,9 @@ def _display_size(ctx):
 def _create_node_object(ctx, index, entry, world):
     """Create a node's controller, and for a camera-facing node its presentation child and pivot empty.
 
-    v4 static affine matrices live on the controller's parent inverse without TRS decomposition, except on a
+    v4 static affine matrices live on the controller's parent inverse without TRS decomposition. A completely
+    certified native hierarchy uses this layout even when original TRS is retained as metadata; its all-clip
+    admission prohibits component/Euler/basis animation. Ordinary authored TRS keeps its original layout. Except on a
     camera-facing node: its facing constraint on the presentation child must see the decomposed, unsheared basis (Blender's
     COPY_ROTATION and TRACK_TO rebuild from location, rotation and size and would discard a shear, and DAMPED_TRACK and
     LOCKED_TRACK would read their axes from it), so it keeps the v2/v3 decomposition in every version, its shear residual on
@@ -4259,7 +4261,8 @@ def _create_node_object(ctx, index, entry, world):
             raise PackageError("Node %d names the absent mesh %s." % (index, mesh_index))
         primitives = ctx.manifest["meshes"][int(mesh_index)].get("primitives") or []
     facing = _camera_facing(entry)
-    direct_matrix = _evaluation_version(ctx.manifest) == 4 and entry.get("trs") is None and not facing
+    direct_matrix = (_evaluation_version(ctx.manifest) == 4 and not facing
+                     and (entry.get("trs") is None or getattr(ctx, "native_hierarchy", False)))
     if direct_matrix:
         _local = _to_matrix(_animation_matrix(entry.get("localMatrix"), "native matrix node %d" % index))
         translation, rotation, scale, residual = (0, 0, 0), (1, 0, 0, 0), (1, 1, 1), Matrix.Identity(4)
@@ -4290,6 +4293,8 @@ def _create_node_object(ctx, index, entry, world):
     _set_prop(obj, "mt_name", name)
     _set_prop(obj, "mt_node_index", index)
     _set_prop(obj, "mt_local_matrix", [float(value) for value in entry.get("localMatrix") or []])
+    if direct_matrix and entry.get("trs") is not None:
+        _set_prop(obj, "mt_source_trs", entry["trs"])
     _set_prop(obj, "mt_world_composition", entry.get("worldComposition"))
     if entry.get("role") is not None:
         _set_prop(obj, "mt_role", _enum(entry.get("role"), NODE_ROLES, what="node role"))
@@ -5800,32 +5805,60 @@ def _animation_owner_reserve(manifest, entries):
     return owners, reserve
 
 
-def _static_native_hierarchy(manifest):
-    """Admit empty direct-matrix payloads only with retained source policies and a complete bounded node report."""
-    if manifest.get("animations") or manifest.get("animationCount", 0) != 0:
+def _animation_native_hierarchy(manifest):
+    """Select exact rest matrices only for a complete bounded hierarchy with no component-transform execution.
+
+    The manifest retains authored TRS unchanged. Identity object components and the exact stored local matrix
+    implement the proof's two factors; raw TRS is provenance, not a second runtime transform. Ordinary packages
+    retain their prior layout. A claimed but incomplete proof or conflicting clip fails before scene mutation.
+    """
+    declared = [row for row in manifest.get("fidelity") or []
+                if row.get("featureId") == "transform/world-composition"]
+    if not declared:
+        return False
+    # Unsupported plan rows are inspectable metadata, never authority for the new layout.
+    if not any(row.get("reasonCode") == "node-world-composition-bounded" for row in declared):
         return False
     nodes = manifest.get("nodes") or []
-    if not nodes or not any(node.get("worldComposition") == "Granny1Pc53" for node in nodes):
-        return False
-    if any(node.get("worldComposition") not in (None, "Standard", "Granny1Pc53") for node in nodes):
-        return False
+    if not nodes or any(node.get("worldComposition") not in (None, "Standard", "Granny1Pc53") for node in nodes):
+        raise PackageError("A bounded native hierarchy requires known source node policies.")
     rows = {}
-    for row in manifest.get("fidelity") or []:
-        if row.get("featureId") != "transform/world-composition":
-            continue
+    for row in declared:
         target = row.get("target") or {}
         index = target.get("index")
         if target.get("kind") != "Node" or type(index) is not int or not 0 <= index < len(nodes) or index in rows:
-            return False
+            raise PackageError("A bounded native hierarchy requires unique original node identities.")
         maximum, observed = row.get("maximumError"), row.get("observedError")
         if (row.get("pending") or row.get("outcome") != "Approximated"
                 or row.get("reasonCode") != "node-world-composition-bounded"
                 or row.get("boundsUnit") != "matrix-component"
                 or type(maximum) not in (int, float) or not math.isfinite(maximum) or maximum < 0
                 or type(observed) not in (int, float) or not math.isfinite(observed) or not 0 <= observed <= maximum):
-            return False
+            raise PackageError("A bounded native hierarchy requires complete finite node bounds.")
         rows[index] = row
-    return len(rows) == len(nodes)
+    if len(rows) != len(nodes):
+        raise PackageError("A bounded native hierarchy requires a report for every original node.")
+    for node in nodes:
+        if node.get("billboard") is not None or _camera_facing(node):
+            raise PackageError("A bounded native hierarchy cannot substitute camera-facing transforms.")
+    for clip in manifest.get("animations") or []:
+        for channel in clip.get("channels") or []:
+            if channel.get("property") in ("Translation", "Rotation", "Scale", "EulerRotation", "PostTransform"):
+                raise PackageError("A bounded native hierarchy cannot execute component, Euler or basis transforms.")
+    return True
+
+
+def _static_native_hierarchy(manifest):
+    """Admit empty direct-matrix payloads only with explicit source policies and complete bounded node reports."""
+    if manifest.get("animations") or manifest.get("animationCount", 0) != 0:
+        return False
+    nodes = manifest.get("nodes") or []
+    if not any(node.get("worldComposition") == "Granny1Pc53" for node in nodes):
+        return False
+    try:
+        return _animation_native_hierarchy(manifest)
+    except PackageError:
+        return False
 
 
 def _animation_prepare(manifest, package):
@@ -5841,10 +5874,15 @@ def _animation_prepare(manifest, package):
     if original_count < len(entries):
         raise PackageError("Version 4 has more packaged clips than original animation identities.")
     nodes = manifest.get("nodes") or []
+    native_hierarchy = _animation_native_hierarchy(manifest)
     _animation_skin_preflight(manifest, package)
     for node_index, node in enumerate(nodes):
-        if node.get("trs") is None:
+        if node.get("trs") is None or native_hierarchy:
             _animation_matrix(node.get("localMatrix"), "native matrix node %d" % node_index)
+        if native_hierarchy and node.get("trs") is not None:
+            if not isinstance(node["trs"], dict):
+                raise PackageError("A bounded native hierarchy has malformed authored TRS metadata.")
+            _animation_rest_trs(node["trs"])
         if node.get("morphWeights") is not None:
             _animation_morph_defaults(manifest, node_index)
     clips, identities = [], set()
@@ -6383,6 +6421,8 @@ def _check_manifest(manifest):
 def _build(ctx):
     """Create the whole scene in document index order (plan section 1.14 item 2)."""
     ctx.animations = _animation_prepare(ctx.manifest, ctx.package)
+    ctx.native_hierarchy = (_evaluation_version(ctx.manifest) == 4
+                            and _animation_native_hierarchy(ctx.manifest))
     ctx.visibility_enabled = any(_animation_visibility_rest(node) == 0 for node in ctx.manifest.get("nodes") or [])
     for clip in ctx.animations:
         for channel in clip["channels"]:

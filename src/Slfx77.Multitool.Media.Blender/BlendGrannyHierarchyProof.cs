@@ -50,10 +50,12 @@ internal sealed class BlendGrannyHierarchyProof
         {
             token.ThrowIfCancellationRequested();
             var node = document.Nodes[index];
-            if (node.LocalTrs is { } trs && !IsIdentity(trs))
-                throw Unsupported(index, "nonidentity authored TRS requires a separate local native evaluation certificate");
             if (node.Billboard is not null || BlendBillboardConstraints.IsCameraFacing(node))
                 throw Unsupported(index, "camera-facing or billboard transforms require a separate local certificate");
+            // The certified native layout stores this exact Float32 matrix on parent-inverse,
+            // including when authored TRS is retained beside it as source metadata. No Blender
+            // quaternion/scale evaluation is substituted. The all-clip guard below is essential:
+            // component or basis animation requires its own distinct destination layout proof.
             rest[index] = SceneAffineMatrixEnvelope.FromMatrix(node.LocalTransform);
         }
         foreach (var clip in document.Animations)
@@ -119,11 +121,6 @@ internal sealed class BlendGrannyHierarchyProof
             maximumErrors[index] = Math.Max(maximumErrors[index], proof[index].MaximumAbsoluteComponentError);
         }
     }
-
-    /// <summary>Admits only an exact identity authored TRS, whose native basis remains identity before the stored matrix.</summary>
-    /// <param name="value">The original authored components.</param><returns>Whether no nontrivial TRS evaluation is required.</returns>
-    private static bool IsIdentity(SceneTrs value) => value.Translation == Vector3.Zero &&
-        value.Rotation == Quaternion.Identity && value.Scale == Vector3.One;
 
     /// <summary>Preserves the exact unsupported node identity without suggesting that a missing local proof is a dropped clip.</summary>
     /// <param name="node">The original index.</param><param name="reason">The concrete missing proof.</param>

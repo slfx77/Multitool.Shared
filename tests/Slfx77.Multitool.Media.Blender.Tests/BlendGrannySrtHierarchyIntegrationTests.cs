@@ -24,9 +24,11 @@ public sealed class BlendGrannySrtHierarchyIntegrationTests
         owners = {index: next(o for o in scene.objects if o.get("mt_node_index") == index
                              and o.animation_data is not None and o.animation_data.action is not None
                              and o.animation_data.action.get("mt_node_index") == index) for index in ((0, 1) if actions else ())}
-        nodes = [next(o for o in scene.objects if o.get("mt_node_index") == index
-                      and "mt_local_matrix" in o) for index in range(3)]
-        result = {"samples": [], "actions": []}
+        nodes = sorted((o for o in scene.objects if "mt_node_index" in o and "mt_local_matrix" in o),
+                       key=lambda o: o["mt_node_index"])
+        result = {"samples": [], "actions": [], "sourceTrs": [json.loads(o["mt_source_trs"])
+                   if "mt_source_trs" in o else None for o in nodes],
+                  "bases": [[float(o.matrix_basis[row][column]) for column in range(4) for row in range(4)] for o in nodes]}
         for clip in ((0, 1, 0) if actions else (-1,)):
             for index, owner in owners.items():
                 action = next(a for a in actions if a["mt_animation_index"] == clip and a["mt_node_index"] == index)
@@ -48,10 +50,13 @@ public sealed class BlendGrannySrtHierarchyIntegrationTests
         """;
 
     /// <summary>Checks raw quaternion amplitude, shear, parent policies, output basis and undriven rest through clip switching.</summary>
+    /// <param name="animated">Whether clips execute instead of static rest only.</param>
+    /// <param name="authoredTrsAncestor">Whether an AWE-shaped authored Y-up ancestor and authored child rest use the direct native layout.</param>
     [Theory(Explicit = true)]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task SavedWorldMatricesStayWithinPublishedBoundsAfterClipSwitching(bool animated)
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public async Task SavedWorldMatricesStayWithinPublishedBoundsAfterClipSwitching(bool animated, bool authoredTrsAncestor)
     {
         var executable = Environment.GetEnvironmentVariable("MULTITOOL_BLENDER_PATH");
         Assert.SkipWhen(string.IsNullOrWhiteSpace(executable), "Set MULTITOOL_BLENDER_PATH for saved hierarchy readback.");
@@ -61,7 +66,7 @@ public sealed class BlendGrannySrtHierarchyIntegrationTests
         cancellation.CancelAfter(TimeSpan.FromMinutes(3));
         var token = cancellation.Token;
         using var tree = new BlendTestTree();
-        var document = Fixture(animated, token);
+        var document = Fixture(animated, authoredTrsAncestor, token);
         var writer = BlendTestWriter.Create(tree);
         var options = new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -81,6 +86,22 @@ public sealed class BlendGrannySrtHierarchyIntegrationTests
         var receipt = await ReadAsync(tree, executable, path, token);
         using var result = JsonDocument.Parse(receipt);
         Assert.Equal(animated ? 6 : 0, result.RootElement.GetProperty("actions").GetArrayLength());
+        if (authoredTrsAncestor)
+        {
+            foreach (var index in new[] { 0, 3 })
+            {
+                var expectedTrs = Assert.IsType<SceneTrs>(document.Nodes[index].LocalTrs);
+                var retained = result.RootElement.GetProperty("sourceTrs")[index];
+                Assert.Equal(new[] { expectedTrs.Translation.X, expectedTrs.Translation.Y, expectedTrs.Translation.Z },
+                    retained.GetProperty("translation").EnumerateArray().Select(static value => value.GetSingle()));
+                Assert.Equal(new[] { expectedTrs.Rotation.X, expectedTrs.Rotation.Y, expectedTrs.Rotation.Z, expectedTrs.Rotation.W },
+                    retained.GetProperty("rotation").EnumerateArray().Select(static value => value.GetSingle()));
+                Assert.Equal(new[] { expectedTrs.Scale.X, expectedTrs.Scale.Y, expectedTrs.Scale.Z },
+                    retained.GetProperty("scale").EnumerateArray().Select(static value => value.GetSingle()));
+                Assert.Equal(Enumerable.Range(0, 16).Select(static lane => lane % 5 == 0 ? 1f : 0f),
+                    result.RootElement.GetProperty("bases")[index].EnumerateArray().Select(static value => value.GetSingle()));
+            }
+        }
         var samples = result.RootElement.GetProperty("samples");
         Assert.Equal(animated ? 15 : 1, samples.GetArrayLength());
         // Evaluate the unchanged source matrices in their original numeric coordinate space.
@@ -89,9 +110,9 @@ public sealed class BlendGrannySrtHierarchyIntegrationTests
         // This oracle compares matrices only; the exported input retains the original polygon mesh.
         var poseNodes = document.Nodes.Select(static node =>
         {
-            Assert.Null(node.LocalTrs);
-            return new SceneNode(node.Name, node.LocalTransform, node.Children)
-                { WorldComposition = node.WorldComposition };
+            return node.LocalTrs is { } trs
+                ? new SceneNode(node.Name, trs, node.Children) { WorldComposition = node.WorldComposition }
+                : new SceneNode(node.Name, node.LocalTransform, node.Children) { WorldComposition = node.WorldComposition };
         });
         var sourcePose = new ModelDocument(document.SourceFormat, document.Name, document.Scenes,
             poseNodes, [], animations: document.Animations);
@@ -119,7 +140,7 @@ public sealed class BlendGrannySrtHierarchyIntegrationTests
     }
 
     /// <summary>Builds a three-node chain whose second same-name clip leaves the parent at its actual authored rest.</summary>
-    private static ModelDocument Fixture(bool animated, CancellationToken token)
+    private static ModelDocument Fixture(bool animated, bool authoredTrsAncestor, CancellationToken token)
     {
         var parent = new SceneGranny1SrtCurve(SceneGrannySrt.Identity,
             new SceneGrannyCurve(1, 3, [0, 1], [1, 2, 3, 2, -1, 4]),
@@ -130,10 +151,17 @@ public sealed class BlendGrannySrtHierarchyIntegrationTests
         var child = new SceneGranny1SrtCurve(new SceneGrannySrt(new Vector3(2, 0, 0),
                 new Quaternion(.1f, -.2f, .25f, 1.2f), Matrix4x4.Identity),
             new SceneGrannyCurve(1, 3, [0, 1], [2, 0, 0, 2, 1, 0]), null, cancellationToken: token);
-        return new ModelDocument("granny1", "same-name hierarchy", [new SceneDefinition("scene", [0])],
-            [new SceneNode("same", Matrix4x4.CreateTranslation(-2, 1, 0), [1]) { WorldComposition = SceneWorldComposition.Granny1Pc53 },
+        var first = authoredTrsAncestor
+            ? new SceneNode("same", new SceneTrs(new Vector3(-2, 1, 0), Quaternion.Identity, Vector3.One), [1])
+                { WorldComposition = SceneWorldComposition.Granny1Pc53 }
+            : new SceneNode("same", Matrix4x4.CreateTranslation(-2, 1, 0), [1]) { WorldComposition = SceneWorldComposition.Granny1Pc53 };
+        List<SceneNode> nodes = [first,
              new SceneNode("same", Matrix4x4.CreateTranslation(0, -2, 1), [2]) { WorldComposition = SceneWorldComposition.Granny1Pc53 },
-             new SceneNode("same", Matrix4x4.CreateTranslation(0, 0, 3), meshIndex: 0) { WorldComposition = SceneWorldComposition.Granny1Pc53 }],
+             new SceneNode("same", Matrix4x4.CreateTranslation(0, 0, 3), meshIndex: 0) { WorldComposition = SceneWorldComposition.Granny1Pc53 }];
+        if (authoredTrsAncestor)
+            nodes.Add(new SceneNode("yup", new SceneTrs(Vector3.Zero,
+                Quaternion.CreateFromAxisAngle(Vector3.UnitX, -MathF.PI / 2), Vector3.One), [0]));
+        return new ModelDocument("granny1", "same-name hierarchy", [new SceneDefinition("scene", [authoredTrsAncestor ? 3 : 0])], nodes,
             [new SceneMesh("mesh", [BlendTestScenes.Quad()])],
             animations: animated ? [new SceneAnimation("same", [], matrixTracks: [new SceneMatrixTrack(0, parent), new SceneMatrixTrack(1, child)], durationSeconds: 1),
                 new SceneAnimation("same", [], matrixTracks: [new SceneMatrixTrack(1, child)], durationSeconds: 1)] : [],

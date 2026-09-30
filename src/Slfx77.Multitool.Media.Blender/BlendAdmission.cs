@@ -1206,7 +1206,7 @@ internal static class BlendAdmission
             if (!node.Visible)
                 rows.Add(Row(target, "visibility/rest", ModelFidelityOutcome.Converted, BlendReasonCodes.NodeHiddenRest,
                     "Authored hidden rest is retained on the transform controller. Native visibility drivers hide its geometry and descendants; animation can change the local value and restores this rest between clips."));
-            rows.Add(TransformRow(target, node, nativeAnimation || world.Proof is not null));
+            rows.Add(TransformRow(target, node, nativeAnimation || world.Proof is not null, world.Proof is not null));
             if (world.Limitations.TryGetValue(index, out var worldLimitation))
                 rows.Add(Row(target, "transform/world-composition", ModelFidelityOutcome.Degraded,
                     BlendReasonCodes.NodeWorldCompositionUnsupported, worldLimitation));
@@ -1380,9 +1380,14 @@ internal static class BlendAdmission
     /// <summary>Describes the actual authored-TRS, direct-matrix or decomposed static layout selected by the importer.</summary>
     /// <param name="target">The exact original node identity.</param><param name="node">Its unchanged local declaration.</param>
     /// <param name="directMatrixLayout">Whether native animation or a certified native hierarchy selects evaluation layout four.</param>
+    /// <param name="certifiedNativeHierarchy">Whether every rest/clip phase uses the certified complete-matrix layout, retaining authored TRS as metadata.</param>
     /// <returns>The corresponding local-transform fidelity row.</returns>
-    private static ModelFidelityRow TransformRow(SceneElementRef target, SceneNode node, bool directMatrixLayout)
+    private static ModelFidelityRow TransformRow(SceneElementRef target, SceneNode node, bool directMatrixLayout,
+        bool certifiedNativeHierarchy)
     {
+        if (certifiedNativeHierarchy && node.LocalTrs is not null)
+            return Row(target, "transform", ModelFidelityOutcome.Converted, BlendReasonCodes.NodeMatrix,
+                "The exact authored local matrix is stored in the object's native parent-inverse matrix with identity local components. Original translation, rotation and scale remain in the manifest and saved source metadata; no component, Euler or basis animation is admitted by this hierarchy profile.");
         if (node.LocalTrs is { } trs)
         {
             return trs.Scale.X < 0 || trs.Scale.Y < 0 || trs.Scale.Z < 0

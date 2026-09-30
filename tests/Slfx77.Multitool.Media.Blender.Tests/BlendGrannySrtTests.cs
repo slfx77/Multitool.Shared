@@ -127,20 +127,21 @@ public sealed class BlendGrannySrtTests
         Assert.Equal(2, package.Root.GetProperty("animations")[0].GetProperty("durationSeconds").GetSingle());
     }
 
-    /// <summary>Local lowering cannot bypass an unproved nonidentity authored TRS rest in the same native hierarchy.</summary>
+    /// <summary>Certified direct-matrix rest retains nonidentity authored TRS without dropping the original typed clip.</summary>
     [Fact]
-    public async Task NativeHierarchyPolicyStillRefusesPackageWithoutDroppingTheClip()
+    public async Task NativeHierarchyRetainsAuthoredTrsWithoutDroppingTheClip()
     {
         var source = RichSource();
         var document = Document(source, duration: .75f, nativeHierarchy: true, nonidentityRest: true);
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, document);
         Assert.DoesNotContain(plan.Fidelity.Rows, static row => row.Outcome == ModelFidelityOutcome.Dropped);
-        Assert.Contains(plan.Fidelity.Rows, static row => row.ReasonCode == BlendReasonCodes.NodeWorldCompositionUnsupported);
-        var path = Path.Combine(tree.OutputDirectory, "refused.zip");
-        await Assert.ThrowsAsync<NotSupportedException>(() => ModelBlendWriter.WritePackageAsync(plan, path,
-            TestContext.Current.CancellationToken));
-        Assert.False(File.Exists(path));
+        Assert.DoesNotContain(plan.Fidelity.Rows, static row => row.ReasonCode == BlendReasonCodes.NodeWorldCompositionUnsupported);
+        Assert.True(BlendFidelityRows.Single(plan, BlendFidelityRows.Node(0), "transform/world-composition").Bounds!.IsWithinLimit);
+        var path = Path.Combine(tree.OutputDirectory, "retained.zip");
+        await ModelBlendWriter.WritePackageAsync(plan, path, TestContext.Current.CancellationToken);
+        Assert.True(File.Exists(path));
+        Assert.Equal(Vector3.UnitX, document.Nodes[0].LocalTrs!.Value.Translation);
         Assert.Same(source, document.Animations[0].MatrixTracks[0].GrannySrt);
     }
 
@@ -179,7 +180,7 @@ public sealed class BlendGrannySrtTests
     /// <param name="duration">Explicit playback duration, or null for source extent inference.</param>
     /// <param name="outer">Optional clip clock.</param><param name="copies">Number of same-name clips.</param>
     /// <param name="nativeHierarchy">Whether the independent qualified hierarchy policy remains declared.</param>
-    /// <param name="nonidentityRest">Whether the fixture retains a richer authored TRS without a local native certificate.</param>
+    /// <param name="nonidentityRest">Whether the fixture retains richer authored TRS alongside its exact native rest matrix.</param>
     /// <returns>A prepared document suitable for real package generation.</returns>
     private static ModelDocument Document(SceneGranny1SrtCurve source, SceneAnimationClock? clock = null,
         float? duration = 1, SceneAnimationClock? outer = null, int copies = 1, bool nativeHierarchy = false,

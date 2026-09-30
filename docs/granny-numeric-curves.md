@@ -1509,3 +1509,80 @@ affected cases without skips. No further real-corpus run is substituted for
 the exact earlier receipts. All owned checks are terminal. Remaining work is
 the Cindy source bound, complete skin/hierarchy evidence, full clips, saved
 outputs/readbacks and actual AWE writer adoption; the program remains active.
+
+## Retained runtime images for skinning (September 30)
+
+`1a7b79c7` reuses the existing four-term image proof in destination skin dots.
+Stored inverse-bind palette entries retain their Float32 lattice; blended
+matrix entries remain continuous. Both raw and stored dot results remain in
+the image, preserving the declared fused-arithmetic profile. Original finite
+checks run before any bound refinement. Seven focused cases cover these
+storage distinctions, complete signed/repeated influence vectors and refusal.
+
+`d69634b8` retains actual matrix intervals through hierarchy and skin-palette
+preparation, instead of reconstructing every actual operand solely from a
+symmetric reference-plus-error range. Internal source images stay in document
+space; destination images include executed output roots and helper factors.
+The common reference matrices and Taylor fields remain unchanged. Standard
+products reuse one stored-image calculation; native source products retain
+their PC53 reduction order and intermediate translation store. Optional
+contradictory or invalid images fall back to the established domain. A broad
+but finite root-conversion allowance does not gain a new Float32-range
+restriction. Thirteen focused cases cover actual ancestry, output coordinates,
+bind products, one-sided stored intervals, native stores and original overflow
+refusal. Source controls, weights, grouping profiles and fidelity limits are
+unchanged.
+
+`WriterRuntimeImageBuild01` builds Core/Core.Tests/Media.Tests at `d69634b8`
+with Full isolated analysis and normal 4 GiB admission. There are zero errors;
+the initial warning counts are 195/314/254. The one new Core-test style finding
+is corrected in `80e9bb30`, and `WriterRuntimeImageTestBuild02` rebuilds only
+Core.Tests with the original 313 warnings. Core remains the exact `d69634b8`
+payload; the unchanged Media runtime remains `806cd6f1`.
+
+The first 243 Core cases pass. The first Media run passes 103/104: its remaining
+assertion requires a positive translation-rounding floor even though the encoded
+child's zero translation copies the normal stored parent translation exactly.
+`78d803d3` replaces that artificial lower-bound assertion with checks of both
+encoded helper translations, the actual world translation and the tight upper
+bound. All existing reconstruction and runtime-difference checks remain.
+`WriterRuntimeImageMediaBuild02` rebuilds only Media.Tests with 254 warnings and
+zero errors. Final `WriterRuntimeImageCore02`/`Media02` pass **243/243 and 104/104**,
+with zero skips and no new diagnostics. Their actual library/test versions and
+hashes are retained in the receipts; the test-only commits do not relabel the
+runtime payloads.
+
+Actual Reporter diagnostic17 at Core `d69634b8` now passes the complete rest
+phase, including the former node84 skin gate. It reaches animation 0 and then
+refuses node2's rigid output-position bound: `0.0015953766951813954 > 0.0005`
+over source interval `[0, 0.016666668]`. No GLB is published and no saved-file
+readback passes. Animated local/hierarchy window evidence is the next issue;
+later skin/direction phases, complete clips and consumer adoption remain open.
+AWE stays clean at `a36b6de`, compiled reader `0239331`, pin `b3305e0f`.
+All checks are terminal. No new source-curve prefix timing is claimed, no reader
+or tolerance is changed, and no other checkout, backup or publication is made.
+
+### Withdrawn shared-time trace
+
+`1257c1a9` connected raw numeric curves to one caller-time trace. Its Full
+isolated Core/Core.Tests/Media.Tests builds passed with 195/313/254 warnings,
+zero errors and no changed-file findings. The 242 Core and 104 Media cases
+passed without skips (`WriterSharedTimeSkinBuild01`, `Core01`, `Media01`).
+
+Actual `WriterSharedTimeSkinCorpus01` worsened the same six-track prefix to
+two passes and four cancellations. Previously passing Jimmy37 reached only
+0.0025558632 seconds within its ten-second cap; its runtime bound alone was
+`1.014521832802679e-6`. Cindy33 reached 1.617804 seconds with a rejected total
+`1.0005374705849325e-6`; Cindy34 reached 1.8674502 seconds. Even constant-track
+bounds widened from about `7.99e-15` to `1.5894572832518608e-7`. These expose
+lost bound quality as well as execution cost. `147eb4cd` reverts the entire
+shared-time component, including its twelve tests. The source-curve files
+again match `ee2950b7`; no new prefix timing claim follows from that fact.
+
+Reporter diagnostic16 uses Core `1257c1a9`, Media `806cd6f1` and the retained
+AWE reader `0239331`. This asset uses ordinary TRS, so the timing experiment
+does not affect its path. The skin-dot change reduces its node84 rest bound
+to `0.0010905031365853034`, still above `0.0005`. No GLB is published and no
+readback passes. This receipt is separate from the subsequent runtime-image
+implementation. Exact failed outcomes, source/payload identities and executed
+scripts remain in `TestOutput/archive-waveform-20260914`.

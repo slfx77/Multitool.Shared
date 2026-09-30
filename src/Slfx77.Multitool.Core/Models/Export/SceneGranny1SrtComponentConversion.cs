@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Globalization;
 using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 using Endpoint = Slfx77.Multitool.Core.Models.Export.SceneGranny1SrtComponentEndpoint;
 
@@ -177,7 +178,8 @@ public static class SceneGranny1SrtComponentConversion
         result.Error = new SceneGranny1SrtComponentSegment(seconds, seconds, runtime, normalizedRuntime, storage, normalizedStorage, 0, 0,
             referenceMagnitude: result.Scale.Max());
         if (result.Error.MaximumNormalizedComponentError > MaximumNormalizedComponentError)
-            throw new NotSupportedException("A Granny SRT endpoint's runtime and storage certificate exceeds the unchanged component budget.");
+            throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                $"A Granny SRT endpoint's runtime and storage certificate exceeds the unchanged component budget. Source seconds={seconds:R}; runtime absolute={runtime:R}, normalized={normalizedRuntime:R}; storage absolute={storage:R}, normalized={normalizedStorage:R}; normalized total={result.Error.MaximumNormalizedComponentError:R}, limit={MaximumNormalizedComponentError:R}."));
         token.ThrowIfCancellationRequested();
         return result;
     }

@@ -66,10 +66,7 @@ internal static class SceneGranny1SrtCertificateMath
     /// <param name="rotation">Four XYZW nodes, replaced only after the original factor is formed.</param>
     private static void Normalize(Span<Node> rotation)
     {
-        var sum = Add(Add(Add(Multiply(rotation[0], rotation[0]), Multiply(rotation[1], rotation[1])),
-            Multiply(rotation[2], rotation[2])), Multiply(rotation[3], rotation[3]));
-        var factor = Multiply(Subtract(Node.Constant(3), sum), Node.Constant(.5));
-        for (var lane = 0; lane < 4; lane++) rotation[lane] = Store(Multiply(rotation[lane], factor));
+        SceneGranny1SrtCertificateNormalization.Apply(rotation);
     }
 
     /// <summary>Composes sampled SRT with the unchanged prepared mapping, including its full shear correction.</summary>
@@ -114,10 +111,8 @@ internal static class SceneGranny1SrtCertificateMath
         var y = Store(Add(Add(Subtract(Multiply(ax, bz), Multiply(az, bx)), Multiply(ay, bw)), Multiply(aw, by)));
         var z = Store(Add(Add(Subtract(Multiply(ay, bx), Multiply(ax, by)), Multiply(az, bw)), Multiply(aw, bz)));
         var w = Subtract(Multiply(aw, bw), Add(Add(Multiply(ax, bx), Multiply(az, bz)), Multiply(ay, by)));
-        var factor = Multiply(Subtract(Node.Constant(3), Add(Add(Add(Multiply(w, w), Multiply(z, z)),
-            Multiply(y, y)), Multiply(x, x))), Node.Constant(.5));
-        source[0] = Store(Multiply(x, factor)); source[1] = Store(Multiply(y, factor));
-        source[2] = Store(Multiply(z, factor)); source[3] = Store(Multiply(w, factor));
+        source[0] = x; source[1] = y; source[2] = z; source[3] = w;
+        SceneGranny1SrtCertificateNormalization.ApplyComposed(source);
     }
 
     /// <summary>Builds the unrenormalized quaternion matrix with exactly the four native partial-product stores.</summary>

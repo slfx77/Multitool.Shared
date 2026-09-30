@@ -169,9 +169,12 @@ internal static class ModelGltfHierarchyTrsRotation
     }
 
     /// <summary>Encloses sine by its unit Lipschitz constant around a rigorously enclosed polynomial center.</summary>
-    private static B SinRange(B argument, float omega)
+    /// <param name="argument">An outward argument interval independently known to lie between zero and omega.</param>
+    /// <param name="omega">The finite positive angle already admitted below pi/2 plus .001.</param>
+    /// <returns>The mathematical sine image without the separately charged runtime four-ULP allowance.</returns>
+    internal static B SinRange(B argument, float omega)
     {
-        // Both call sites have already proved amount in [0,1] and omega in (0,pi/2+.001]. Intersect the
+        // Callers have already proved amount in [0,1] and omega in (0,pi/2+.001]. Intersect the
         // outward arithmetic with that known domain; this does not discard any mathematical argument.
         argument = Hull(Math.Max(0, argument.Low), Math.Min(omega, argument.High));
         var center = argument.Center();

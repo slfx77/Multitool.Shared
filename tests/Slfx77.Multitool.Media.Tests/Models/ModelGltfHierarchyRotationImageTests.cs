@@ -11,23 +11,25 @@ using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
-/// <summary>Checks optional weighted-branch rotation images against actual source poses and destination playback.</summary>
+/// <summary>Checks ordinary rotation images against actual source poses and destination playback.</summary>
 public sealed class ModelGltfHierarchyRotationImageTests
 {
     /// <summary>Every stored time in small genuine intervals remains enclosed without replacing changing, antipodal, or equal keys.</summary>
     /// <param name="antipodal">Stores the final equivalent orientation with the opposite quaternion sign.</param>
-    /// <param name="equal">Keeps the final authored orientation equal to the first instead of moving it.</param>
+    /// <param name="lastAngle">Selects equal keys, the near-collinear weighted branch, or the genuine sine branch.</param>
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    [InlineData(true, true)]
-    public void ContiguousStoredTimesEncloseActualSourceAndEncodedDestination(bool antipodal, bool equal)
+    [InlineData(false, .3001f)]
+    [InlineData(true, .3001f)]
+    [InlineData(false, .3f)]
+    [InlineData(true, .3f)]
+    [InlineData(false, 1.2f)]
+    [InlineData(true, 1.2f)]
+    public void ContiguousStoredTimesEncloseActualSourceAndEncodedDestination(bool antipodal, float lastAngle)
     {
         var token = TestContext.Current.CancellationToken;
         var axis = Vector3.Normalize(new Vector3(1, -2, 3));
         var first = Quaternion.CreateFromAxisAngle(axis, .3f) * 1.000001f;
-        var last = equal ? first : Quaternion.CreateFromAxisAngle(axis, .3001f) * 1.000001f;
+        var last = Quaternion.CreateFromAxisAngle(axis, lastAngle) * 1.000001f;
         if (antipodal) last = -last;
         (float First, float Last) keys = (.1f, .9f);
         var source = Document(keys, first, last);
@@ -113,16 +115,15 @@ public sealed class ModelGltfHierarchyRotationImageTests
         Assert.Equal(expectNormalized, normalizedSeen);
     }
 
-    /// <summary>Unqualified domains and genuine sine-branch rotations return no partial optional image.</summary>
+    /// <summary>Sine images enclose runtime samples while invalid domains return no partial output and original profile refusals remain intact.</summary>
     [Fact]
     public void UnsupportedAndMalformedInputsReturnEmptyImagesWithoutReplacingTheOriginalProof()
     {
         var token = TestContext.Current.CancellationToken;
         var identity = Quaternion.Identity;
         var rotated = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, 1.2f);
-        Assert.False(ModelGltfHierarchyRotationImages.TryEnclose((0, 1), (.25f, .75f), identity, rotated, out var sourceImage, out var targetImage));
-        Assert.Empty(sourceImage);
-        Assert.Empty(targetImage);
+        Assert.True(ModelGltfHierarchyRotationImages.TryEnclose((0, 1), (.25f, .75f), identity, rotated, out var sourceImage, out var targetImage));
+        Assert.True(ModelGltfHierarchyTrsImages.TryEnclose(sourceImage, ZeroVector(), UnitVector(), out var sourceMatrices));
         var source = Document((0, 1), identity, rotated);
         var track = Assert.Single(Assert.Single(source.Animations).TransformTracks);
         var local = ModelGltfHierarchyTrsLocals.Enclose(source.Nodes[0], [track], [track], null, .25f, .75f, token);
@@ -132,8 +133,10 @@ public sealed class ModelGltfHierarchyRotationImageTests
         {
             evaluator.EvaluateClip(pose, 0, seconds, token);
             Check(pose.LocalMatrices.Span[0], local.SourceLocal.Components);
-            Check(new AffineTransform(Vector3.One, Quaternion.Slerp(identity, rotated, seconds), Vector3.Zero).Matrix,
-                local.DestinationFactors[0].Components);
+            Check(pose.LocalMatrices.Span[0], sourceMatrices);
+            var destination = new AffineTransform(Vector3.One, Quaternion.Slerp(identity, rotated, seconds), Vector3.Zero);
+            Check(destination.Rotation, targetImage);
+            Check(destination.Matrix, local.DestinationFactors[0].Components);
         }
         ((float First, float Last) Keys, (float First, float Last) Window, Quaternion First, Quaternion Last)[] invalid =
         [
@@ -153,6 +156,13 @@ public sealed class ModelGltfHierarchyRotationImageTests
             Assert.Empty(sourceImage);
             Assert.Empty(targetImage);
         }
+        foreach (var amplitude in new[] { .25f, 2.5f })
+        {
+            var outsideProfile = Document((0, 1), identity * amplitude, rotated * amplitude);
+            var invalidTrack = Assert.Single(Assert.Single(outsideProfile.Animations).TransformTracks);
+            Assert.Throws<NotSupportedException>(() => ModelGltfHierarchyTrsLocals.Enclose(outsideProfile.Nodes[0],
+                [invalidTrack], [invalidTrack], null, .25f, .75f, token));
+        }
     }
 
     /// <summary>Builds a public source evaluator fixture with unchanged ordinary XYZW keys.</summary>
@@ -163,7 +173,7 @@ public sealed class ModelGltfHierarchyRotationImageTests
     {
         var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [keys.First, keys.Last],
             [first.X, first.Y, first.Z, first.W, last.X, last.Y, last.Z, last.W]);
-        return new ModelDocument("fixture", "weighted rotation images", [new SceneDefinition("scene", [0])],
+        return new ModelDocument("fixture", "ordinary rotation images", [new SceneDefinition("scene", [0])],
             [new SceneNode("rotation", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))], [],
             animations: [new SceneAnimation("rotation", [], transformTracks: [track], durationSeconds: 1)]);
     }
@@ -187,9 +197,9 @@ public sealed class ModelGltfHierarchyRotationImageTests
 
     /// <summary>Checks all post-sanitation quaternion components against the corresponding destination runtime image.</summary>
     /// <param name="actual">The actual pinned-library rotation.</param><param name="images">Four XYZW component intervals.</param>
-    private static void Check(Quaternion actual, IReadOnlyList<B> images)
+    private static void Check(Quaternion actual, B[] images)
     {
-        Assert.Equal(4, images.Count);
+        Assert.Equal(4, images.Length);
         float[] values = [actual.X, actual.Y, actual.Z, actual.W];
         for (var lane = 0; lane < values.Length; lane++) Assert.InRange((double)values[lane], images[lane].Low, images[lane].High);
     }

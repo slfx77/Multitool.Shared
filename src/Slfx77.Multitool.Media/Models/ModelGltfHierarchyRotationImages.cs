@@ -6,14 +6,15 @@ using A = Slfx77.Multitool.Media.Models.ModelGltfTrsDestinationArithmetic;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Encloses stored ordinary quaternion samples on a retained near-collinear key branch.</summary>
+/// <summary>Encloses stored ordinary quaternion samples on a retained weighted or sine key branch.</summary>
 /// <remarks>Source and destination form their own stored time fractions and normalize independently.
-/// Rounded and fused weighted sums remain enclosed. These optional images refine an already admitted
+/// Rounded and fused weighted sums remain enclosed, with the existing four-ULP sine premise retained.
+/// These optional images refine an already admitted
 /// local proof; they do not replace its finite checks, change keys, or equate overlapping runtime images.
 /// Work and auxiliary storage are constant per branch.</remarks>
 internal static class ModelGltfHierarchyRotationImages
 {
-    /// <summary>Bounds the weighted SLERP branch followed by each consumer's actual normalization policy.</summary>
+    /// <summary>Bounds ordinary SLERP followed by each consumer's actual normalization policy.</summary>
     /// <param name="keys">Finite increasing original Float32 key times.</param>
     /// <param name="window">Inclusive playback seconds before the last key, on the same interpolation branch.
     /// Terminal endpoint holds are handled separately by the caller.</param>
@@ -30,16 +31,20 @@ internal static class ModelGltfHierarchyRotationImages
             !float.IsFinite(window.First) || !float.IsFinite(window.Last) || window.First > window.Last ||
             window.First < keys.First || window.Last >= keys.Last || !Finite(first) || !Finite(last)) return false;
         var cosine = Quaternion.Dot(first, last);
-        if (!float.IsFinite(cosine) || !(MathF.Abs(cosine) > 1f - 1e-6f)) return false;
-        if (cosine < 0) last = -last;
+        if (!float.IsFinite(cosine)) return false;
+        if (cosine < 0)
+        {
+            last = -last;
+            cosine = -cosine;
+        }
         try
         {
             var numerator = B.FromBounds(window.First, window.Last) - B.Exact(keys.First);
             var denominator = B.Exact(keys.Last) - B.Exact(keys.First);
             var sourceAmount = UnitDomain(Store(numerator / denominator));
             var destinationAmount = UnitDomain(Store(Store(numerator) / Store(denominator)));
-            var sourceRaw = Weighted(first, last, sourceAmount);
-            var destinationRaw = Weighted(first, last, destinationAmount);
+            var sourceRaw = Sample(first, last, sourceAmount, cosine);
+            var destinationRaw = Sample(first, last, destinationAmount, cosine);
             var sourceImages = NormalizeSource(sourceRaw);
             var destinationImages = SanitizeDestination(destinationRaw);
             source = sourceImages;
@@ -52,19 +57,49 @@ internal static class ModelGltfHierarchyRotationImages
         }
     }
 
-    /// <summary>Encloses the mandatory stored quaternion after the rounded complement and weighted products.</summary>
+    /// <summary>Encloses stored weights and the mandatory quaternion result on the selected unchanged SLERP branch.</summary>
     /// <param name="first">First retained key.</param><param name="last">Last key after exact sign alignment.</param>
     /// <param name="amount">Actual stored interpolation fraction, enclosed within zero and one.</param>
+    /// <param name="cosine">The actual nonnegative stored key dot, after sign alignment.</param>
     /// <returns>Four mandatory Float32 result images covering fused and separately rounded products.</returns>
-    private static B[] Weighted(Quaternion first, Quaternion last, B amount)
+    /// <exception cref="NotSupportedException">The sine branch leaves its existing qualified constant domain.</exception>
+    private static B[] Sample(Quaternion first, Quaternion last, B amount, float cosine)
     {
-        var complement = Store(B.Exact(1) - amount);
+        var leftWeight = Store(B.Exact(1) - amount);
+        var rightWeight = amount;
+        if (cosine <= 1f - 1e-6f)
+        {
+            var omega = MathF.Acos(cosine);
+            var inverseSine = 1 / MathF.Sin(omega);
+            if (!float.IsFinite(omega) || !(omega > 0) || omega > Math.PI / 2 + .001 ||
+                !float.IsFinite(inverseSine) || !(inverseSine > 0))
+                throw new NotSupportedException("Ordinary quaternion images have unqualified sine constants.");
+            leftWeight = SineWeight(leftWeight, omega, inverseSine);
+            rightWeight = SineWeight(rightWeight, omega, inverseSine);
+        }
         var a = Values(first);
         var b = Values(last);
         var result = new B[4];
         for (var lane = 0; lane < result.Length; lane++)
-            result[lane] = Store(Optional(complement * a[lane]) + Optional(amount * b[lane]));
+            result[lane] = Store(Optional(leftWeight * a[lane]) + Optional(rightWeight * b[lane]));
         return result;
+    }
+
+    /// <summary>Bounds a stored sine weight using its actual argument domain and the unchanged four-ULP premise.</summary>
+    /// <param name="amount">A stored amount or complement within zero and one.</param>
+    /// <param name="omega">The qualified stored nonnegative angle.</param>
+    /// <param name="inverseSine">The actual stored reciprocal-sine constant used by the sampler.</param>
+    /// <returns>Every admitted Float32 sine result multiplied by the retained constant and stored again.</returns>
+    /// <exception cref="NotSupportedException">An argument, sine, or product image is not finite.</exception>
+    private static B SineWeight(B amount, float omega, float inverseSine)
+    {
+        var argument = Store(amount * B.Exact(omega));
+        var sine = ModelGltfHierarchyTrsRotation.SinRange(argument, omega);
+        // Four ulps are at most eight unit roundoffs times the local magnitude plus four
+        // minimum subnormals. A singleton argument still retains this platform allowance.
+        var error = A.Add(A.Multiply(8 * A.UnitRoundoff, sine.Magnitude()), 4d * float.Epsilon);
+        var storedSine = Store(sine + B.Around(0, error));
+        return Store(storedSine * B.Exact(inverseSine));
     }
 
     /// <summary>Encloses Core's ordered binary64 norm and divisions, then stores the four results.</summary>

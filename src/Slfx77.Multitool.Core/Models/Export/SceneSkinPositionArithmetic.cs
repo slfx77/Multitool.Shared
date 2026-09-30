@@ -50,6 +50,18 @@ internal static class SceneSkinPositionArithmetic
             magnitude = SceneHierarchyArithmetic.Sum(magnitude, Magnitude(term));
         }
         var result = FinishFloatSum(sum, magnitude, 4);
+        if (stride == 4)
+        {
+            // The unchanged generic pass admitted every product and the full sum first. The subset
+            // proof charges only new rounding over actual stored operands; inherited operand errors
+            // are propagated independently without introducing another reference or execution order.
+            var exact = Scalar.Constant(0);
+            for (var row = 0; row < 4; row++) exact = exact.Add(point[row].Multiply(operands[row]));
+            var arithmetic = SceneHierarchyDotArithmetic.Enclose(point, operands);
+            var candidate = Sum(exact.Error, arithmetic);
+            if (double.IsFinite(candidate))
+                result = new Scalar(result.Value, result.First, result.Second, Math.Min(result.Error, candidate));
+        }
         // Preserve the old finite admission and broad fused-operation profile. Blended matrix operands
         // may remain unrounded; neither this optional dot nor its following weighted reduction must store.
         if (SceneHierarchyFloatImages.TryIntermediateError(point, operands, result, stride == 4, out var error))

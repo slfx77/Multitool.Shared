@@ -24,6 +24,26 @@ internal static class SceneHierarchyDotArithmetic
     /// <returns>A conservative nonnegative error, or infinity if the optional refinement cannot prove finite rounding.</returns>
     internal static double Enclose(Scalar[] local, Scalar[] parent, int row, int column)
     {
+        Span<Scalar> left = stackalloc Scalar[4];
+        Span<Scalar> right = stackalloc Scalar[4];
+        for (var lane = 0; lane < 4; lane++)
+        {
+            left[lane] = local[row * 4 + lane];
+            right[lane] = parent[lane * 4 + column];
+        }
+        return Enclose(left, right);
+    }
+
+    /// <summary>Bounds only new arithmetic for a four-product dot of already stored Float32 operands.</summary>
+    /// <param name="leftOperands">Four complete stored-operand envelopes, including inherited uncertainty.</param>
+    /// <param name="rightOperands">Four matching stored-operand envelopes.</param>
+    /// <returns>A finite arithmetic-only allowance, or infinity when the optional domain cannot be proved.</returns>
+    /// <remarks>The complete source-reference operand error must be propagated separately. Raw fused results
+    /// and stored results are both admitted; the stored alternative bounds the final rounding of a raw subset.
+    /// This overload does not establish finite admission or qualify continuous unrounded leaf operands.</remarks>
+    internal static double Enclose(ReadOnlySpan<Scalar> leftOperands, ReadOnlySpan<Scalar> rightOperands)
+    {
+        if (leftOperands.Length != 4 || rightOperands.Length != 4) return double.PositiveInfinity;
         Span<Bound> sums = stackalloc Bound[16];
         Span<double> errors = stackalloc double[16];
         Span<bool> zero = stackalloc bool[16];
@@ -33,8 +53,8 @@ internal static class SceneHierarchyDotArithmetic
         for (var lane = 0; lane < 4; lane++)
         {
             var slot = 1 << lane;
-            var left = local[row * 4 + lane];
-            var right = parent[lane * 4 + column];
+            var left = leftOperands[lane];
+            var right = rightOperands[lane];
             zero[slot] = SceneHierarchyArithmetic.IsRuntimeConstant(left, 0) ||
                          SceneHierarchyArithmetic.IsRuntimeConstant(right, 0);
             if (zero[slot]) continue;

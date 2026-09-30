@@ -58,6 +58,7 @@ internal static class SceneGranny1SrtCertificateCurve
         var u = Store(Divide(delta, t0 - t1));
         var v = Divide(Subtract(time, Node.Constant(t2)), t0 - t2);
         var mix = Store(Subtract(Add(u, v), Multiply(v, u)));
+        mix = SceneGranny1SrtCertificateMix.Refine(u, v, mix);
         var current = Multiply(Divide(delta, next - t1), u);
         var earlier = Subtract(Node.Constant(1), mix);
         var previous = Subtract(mix, current);

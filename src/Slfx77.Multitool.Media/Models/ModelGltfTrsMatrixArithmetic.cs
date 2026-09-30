@@ -100,6 +100,11 @@ internal static class ModelGltfTrsMatrixArithmetic
                 result[row * 4 + column] = A.Add(sensitivity, arithmetic);
             }
         }
+        // Held inputs admit a direct image proof across the same operation schedules. This preserves
+        // exact stored diagonals near identity without changing the ideal polynomial or raw amplitude.
+        // Run after the original finite-domain checks and retain its independent conservative bound.
+        if (inputError.Equals(0d) && ModelGltfHeldQuaternionImages.TryErrors(reference, out var held))
+            for (var lane = 0; lane < result.Length; lane++) result[lane] = Math.Min(result[lane], held[lane]);
         return result;
     }
 

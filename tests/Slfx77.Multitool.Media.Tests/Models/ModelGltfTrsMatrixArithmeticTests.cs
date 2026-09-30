@@ -11,6 +11,84 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks the shared matrix arithmetic certificate against independent native and scalar operation schedules.</summary>
 public sealed class ModelGltfTrsMatrixArithmeticTests
 {
+    /// <summary>Exact held controls retain raw amplitude and enclose independently executed product, grouping and fused schedules.</summary>
+    [Fact]
+    public void HeldQuaternionImagesEncloseNativeScalarAndFusedMatrices()
+    {
+        Quaternion[] controls = [Quaternion.Identity, new(-1, 0, 0, 0), new(.3f, -.4f, .2f, .8f),
+            new(.5f, .5f, .5f, .5f), new(.01f, .02f, 1.75f, .5f),
+            new(0, 0, MathF.Sqrt(.5f), MathF.Sqrt(.5f)), new(-3e-14f, 2e-14f, -4e-14f, 1),
+            new(float.Epsilon, MathF.ScaleB(1, -75), MathF.ScaleB(1, -74), 1)];
+        foreach (var q in controls)
+        {
+            B[] values = [B.Exact(q.X), B.Exact(q.Y), B.Exact(q.Z), B.Exact(q.W)];
+            Assert.True(ModelGltfHeldQuaternionImages.TryErrors(values, out var imageErrors));
+            var errors = ModelGltfTrsMatrixArithmetic.RotationErrors(values, 0, SceneQuaternionGeometry.Norm(values).High);
+            var polynomial = ModelGltfTrsMatrixArithmetic.Matrix(values);
+            Matrix4x4[] executed = [Matrix4x4.CreateFromQuaternion(q), ScalarMatrix(q), FusedMatrix(q), ProductFirstMatrix(q)];
+            foreach (var matrix in executed)
+                for (var row = 0; row < 3; row++)
+                    for (var column = 0; column < 3; column++)
+                    {
+                        var lane = row * 4 + column;
+                        var enclosure = polynomial[lane] + B.Around(0, errors[lane]);
+                        Assert.InRange((double)matrix[row, column], enclosure.Low, enclosure.High);
+                        enclosure = polynomial[lane] + B.Around(0, imageErrors[lane]);
+                        Assert.InRange((double)matrix[row, column], enclosure.Low, enclosure.High);
+                    }
+        }
+    }
+
+    /// <summary>Near-identity diagonals store as exactly one; upstream uncertainty still disables this held-input refinement.</summary>
+    [Fact]
+    public void HeldNearIdentityDiagonalsAvoidAUnitMagnitudeRoundingCharge()
+    {
+        B[] values = [B.Exact(-3e-14f), B.Exact(2e-14f), B.Exact(-4e-14f), B.Exact(1)];
+        var norm = SceneQuaternionGeometry.Norm(values).High;
+        var exact = ModelGltfTrsMatrixArithmetic.RotationErrors(values, 0, norm);
+        var uncertain = ModelGltfTrsMatrixArithmetic.RotationErrors(values, .0001, norm);
+        foreach (var lane in new[] { 0, 5, 10 })
+        {
+            // Every omitted square is below 1e-26. The enclosure retains binary64 outward arithmetic,
+            // but a binary32 unit-scale error would be fictitious for these exact held components.
+            Assert.InRange(exact[lane], 0, 1e-12);
+            Assert.True(uncertain[lane] > 1e-8);
+        }
+    }
+
+    /// <summary>Doubling after a subnormal product and doubling before that product retain different valid stored images.</summary>
+    [Fact]
+    public void SubnormalProductsDoNotAssumeRoundingCommutesWithDoubling()
+    {
+        var tiny = MathF.ScaleB(1, -75);
+        var q = new Quaternion(tiny, tiny, 0, 1);
+        var products = ProductFirstMatrix(q);
+        var components = ScalarMatrix(q);
+        Assert.Equal(0, products.M12);
+        Assert.Equal(float.Epsilon, components.M12);
+        B[] values = [B.Exact(q.X), B.Exact(q.Y), B.Exact(q.Z), B.Exact(q.W)];
+        var errors = ModelGltfTrsMatrixArithmetic.RotationErrors(values, 0, SceneQuaternionGeometry.Norm(values).High);
+        var enclosure = ModelGltfTrsMatrixArithmetic.Matrix(values)[1] + B.Around(0, errors[1]);
+        Assert.InRange((double)products.M12, enclosure.Low, enclosure.High);
+        Assert.InRange((double)components.M12, enclosure.Low, enclosure.High);
+    }
+
+    /// <summary>Unknown domains, non-stored values and nonfinite optional images leave the conservative caller proof available.</summary>
+    [Fact]
+    public void OptionalImageProofRejectsUnqualifiedInputs()
+    {
+        B[][] invalid = [[], [B.Exact(0), B.Exact(0), B.Exact(1)],
+            [B.FromBounds(0, .001), B.Exact(0), B.Exact(0), B.Exact(1)],
+            [B.Exact(.1), B.Exact(0), B.Exact(0), B.Exact(1)],
+            [B.Exact(double.NaN), B.Exact(0), B.Exact(0), B.Exact(1)],
+            [B.Exact(float.MaxValue), B.Exact(float.MaxValue), B.Exact(0), B.Exact(1)]];
+        foreach (var values in invalid)
+        {
+            Assert.False(ModelGltfHeldQuaternionImages.TryErrors(values, out var errors));
+            Assert.Empty(errors);
+        }
+    }
+
     /// <summary>Nonunit and perturbed quaternion operands retain all nine lane bounds under reflected and ordinary scale.</summary>
     /// <param name="perturbation">Actual source-to-runtime component change; the certificate receives its Euclidean norm.</param>
     [Theory]
@@ -111,4 +189,18 @@ public sealed class ModelGltfTrsMatrixArithmeticTests
         2 * q.X * q.Y - 2 * q.Z * q.W, 1 - 2 * q.X * q.X - 2 * q.Z * q.Z, 2 * q.Y * q.Z + 2 * q.X * q.W, 0,
         2 * q.X * q.Z + 2 * q.Y * q.W, 2 * q.Y * q.Z - 2 * q.X * q.W, 1 - 2 * q.X * q.X - 2 * q.Y * q.Y, 0,
         0, 0, 0, 1);
+
+    /// <summary>Executes product-first quaternion construction with explicit binary32 product and sum stores.</summary>
+    /// <param name="q">The unchanged raw control; no normalization is performed.</param>
+    /// <returns>The matrix after doubling the stored product sums.</returns>
+    private static Matrix4x4 ProductFirstMatrix(Quaternion q)
+    {
+        var xx = q.X * q.X; var yy = q.Y * q.Y; var zz = q.Z * q.Z;
+        var xy = q.X * q.Y; var xz = q.X * q.Z; var yz = q.Y * q.Z;
+        var xw = q.X * q.W; var yw = q.Y * q.W; var zw = q.Z * q.W;
+        return new Matrix4x4(1 - 2 * (yy + zz), 2 * (xy + zw), 2 * (xz - yw), 0,
+            2 * (xy - zw), 1 - 2 * (xx + zz), 2 * (yz + xw), 0,
+            2 * (xz + yw), 2 * (yz - xw), 1 - 2 * (xx + yy), 0,
+            0, 0, 0, 1);
+    }
 }

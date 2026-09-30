@@ -2030,3 +2030,64 @@ AWE source/pin. AWE remains clean `a36b6de`, reader `0239331`, Shared pin
 `b3305e0f`. Complete clips, Cindy bounds, Blender readback, the six-case consumer
 writer gate, adoption and release acceptance remain open. All six milestones
 and TB1-TB6 retain their scope; no new backup, clone or publication was created.
+
+## Retained runtime hierarchy and skin comparison (September 30)
+
+Shared `488e2ac5`, with style/test correction `461f84e2`, retains actual runtime
+operand ranges through hierarchy and rigid-point arithmetic. The original
+reference-relative errors and finite admission still run first. Dot-product
+rounding is bounded over the intersected actual operand ranges; it no longer
+uses an unnecessarily broad reference box when narrower runtime evidence exists.
+
+Rigid points retain their rounded source/destination images. An independent
+comparison applies ideal output conversion after the stored source point and
+can tighten the combined displacement without changing either reference-error
+array. Skin comparison accumulates written-weight destination palettes minus
+source-weight source palettes after ideal linear conversion, then applies the
+shared input point. This preserves common-point correlation across boxes while
+charging source and destination execution independently. Source final Float32
+stores, both destination grouping orders, signed/changed weights, full retained
+slot counts, direction evidence and overflow admission remain intact.
+
+`WriterRuntimeComparisonCoreBuild01` passes with 195/313/254 Core/Core.Tests/
+Media.Tests warnings and zero errors. One new S3358 in the comparison helper is
+corrected to an explicit branch. The first Core run is 275/276: a new test
+incorrectly expected literal zero interval endpoints from outward arithmetic.
+The corrected test compares the original exact-product reference, contains the
+ideal origin and excludes either actual translated position; no production
+bound or tolerance is relaxed. Historical failed evidence is retained.
+
+Final `WriterRuntimeComparisonCoreBuild02` at `461f84e2` passes Full isolated,
+locked/no-restore compilation with 194/313/254 existing warnings, zero errors
+and no changed-file diagnostics. `WriterRuntimeComparisonCoreTests02` passes
+all 276 cases without skips in 6.832 seconds; nine new cases cover runtime
+operand ranges, asymmetric comparison, output order, independent execution
+schedules, mixed skin weights and original rejection behavior.
+`WriterRuntimeComparisonMediaTests02` passes all 157 cases without skips in
+15.398 seconds. Media runtime remains the verified `0423c0a6` payload.
+
+The actual Reporter result is narrower than the synthetic improvement:
+`WriterReporterLocalWorldContributions07` gives first-refusal bounds
+0.0013244332743925931 on [0, 0.016666668] and 0.0006978273295009886 on
+[0, 0.000001]. Broad-window improvement is negligible and both exceed 0.0005.
+`WriterReporterAdaptiveTrace08` follows the same 64 interval/status pairs as
+Trace07: nine accepted, 47 pending, attempt cap only. The first accepted rigid
+bound improves from 0.0003302798006283726 to 0.00030164661718657705; its skin
+bound remains 0.00043987961944494326. The final adjacent pair's rigid bound
+improves to 0.00015577402240796195, but its skin bound remains
+0.000501849866934888. Singleton children remain pending; this is not a proven
+failing individual pose, complete animation certificate or saved readback.
+
+Next implementation: preserve direct source-to-destination world-difference
+bounds through parent-child composition, then carry them into palette and skin
+comparison. Current reference-relative errors are propagated independently;
+subtracting actual images later loses common-time correlation over moving
+intervals. An optional direct comparison must retain the existing arithmetic
+profiles, independent execution losses and finite admission. Do not repeat the
+unchanged capped trace or full writer in place of that implementation.
+
+All checks are terminal. Receipts identify Core `461f84e2`, Media `0423c0a6`,
+reader `0239331`, unchanged canonical payloads and clean AWE `a36b6de` with pin
+`b3305e0f`. Complete clips, Cindy, Blender readback, consumer adoption and release
+acceptance remain open. All six milestones/TB1-TB6 retain their scope; no new
+backup, checkout, native probe or publication was created.

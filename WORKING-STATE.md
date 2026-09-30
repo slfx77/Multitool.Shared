@@ -10,46 +10,48 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE Granny position and rotation curve fidelity.**
-Verified Core `ede649f3`, Media `0423c0a6`; current runtime changes are committed
-in canonical Shared. AWE remains clean `a36b6de`, compiled reader `0239331`,
-exact Shared pin `b3305e0f`. It has not adopted these writer changes.
+Continue the existing plan after compaction; earlier portrait feedback has already
+been addressed. The owner requests occasional fresh visual evidence for changes
+that affect application presentation or rendered output, not repeated responses
+to old messages.
 
-Implemented and checked:
+Verified Core `461f84e2`, Media `0423c0a6`. AWE remains clean `a36b6de`, compiled
+reader `0239331`, exact Shared pin `b3305e0f`; writer adoption is pending.
 
-- Shared stored-fraction comparison now covers zero-origin and exact later-key
-  spans, preserving original keys, source/target schedules and fallback behavior.
-- Quaternion component errors survive normalization and matrix construction;
-  unrelated lane errors no longer receive the same Euclidean radius everywhere.
-- Doubled subnormal products/reductions retain both rounding orders, fixing a
-  real half-subnormal matrix arithmetic gap. Source/target profiles are unchanged.
-- Full isolated Media/Media.Tests builds pass with 201/254 existing warnings,
-  zero errors and no changed-file findings. All 157 focused cases pass, no skips.
-- Actual saved-GLB coverage, discrete endpoint proof, palette images and sparse
-  skin reduction remain. Core's unchanged 267-case result is retained.
+Completed increment:
 
-Measured limits and next action:
+- Actual operand ranges refine hierarchy and rigid-point arithmetic while keeping
+  the original reference-relative errors and finite admission.
+- Paired skin coefficients retain the common input point, with independent source
+  and destination execution losses and unchanged weight/direction evidence.
+- Full isolated Core/Core.Tests/Media.Tests compilation passes with 194/313/254
+  existing warnings, zero errors and no changed-file diagnostics.
+- All 276 Core and 157 Media focused cases pass without skips. The first Core
+  run's new literal-zero reference assertion was corrected to the original
+  outward interval; no production accuracy requirement changed.
+- Reporter broad bounds remain above 0.0005. Trace08 has the same 64 interval/status
+  pairs as Trace07: nine accepted, 47 pending. Rigid bounds improve, but the final
+  skin bound remains 0.000501849866934888. Singleton children remain pending.
 
-- Reporter first-refusal bounds are now 0.0013244332751700053 on the first key
-  span and 0.0006992812935516644 on [0, 0.000001], another 8-9% improvement.
-  Both exceed 0.0005; these are partial-scan bounds, not rendered error measures.
-- Trace07 follows the same 64 interval/status pairs as Trace06: nine accepted,
-  47 pending, attempt cap only. Local refinement has not advanced that frontier.
-- Next: preserve more correlation in hierarchy/skin comparison so complete clips
-  can pass within the original work budget; do not repeat the unchanged writer.
-- Adjacent times at bits 805865622/805865623 still have combined skin bound
-  0.000501849866934888. Singleton children are pending, not proven failing poses.
-- Complete clips, Cindy bounds, Blender readback, the six-case AWE writer suite,
-  consumer adoption and release acceptance remain open.
+In progress:
 
-Current files: ModelGltfQuaternionComponentErrors, ModelGltfHierarchyWeightedRotation,
-ModelGltfHierarchyTrsLocals, ModelGltfTrsMatrixArithmetic and their focused tests.
-Committed `255f1901`/`5eda5c96`/`0423c0a6`; all checks terminal, no runtime file
-claim held. [Details and receipts](docs/granny-numeric-curves.md).
+- Retain direct source-to-destination world differences through hierarchy edges,
+  then palette and rigid/skin comparison. Existing image subtraction loses
+  shared-time correlation on moving intervals.
+- Files: SceneHierarchyArithmeticCertificate, SceneHierarchyNodeError, new
+  SceneHierarchyComparison, SceneSkinPositionJoint/Certificate/Comparison,
+  SceneHierarchyPositionCertificate, new palette comparison and focused tests.
+- Preserve original arithmetic profiles, local contracts, output grouping and
+  finite admission; no relaxed tolerances or omitted geometry/animation.
+- Complete clips, Cindy, Blender readback, the six-case AWE writer gate, adoption
+  and release acceptance remain open. Do not rerun the unchanged full writer.
+
+All previous checks are terminal. [Details and receipts](docs/granny-numeric-curves.md).
 
 Portraits and GUI:
 
-- Characters face screen-right; props face lower-left isometrically. Eye aiming
-  still needs verified controls; captures retain authored gaze.
+- Characters face screen-right; props face lower-left isometrically. Viewer gaze
+  still needs verified eye controls; current captures retain authored gaze.
 - [Actual renders/screenshots](docs/awe-visual-review-20260930.html),
   [scope/details](docs/awe-visual-refresh-20260930.md). Last verified GUI:
   AWE a5771b9 / Shared e558ea72; those captures do not validate current exports.

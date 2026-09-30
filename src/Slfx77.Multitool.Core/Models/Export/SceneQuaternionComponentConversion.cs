@@ -33,6 +33,33 @@ public static class SceneQuaternionComponentConversion
     private const double UnitRoundoff = 1d / 16_777_216;
     private const double NormalizationError = 1d / 524_288;
 
+    /// <summary>Bounds raw .NET 10 SLERP against the exact linear chord of its sign-aligned raw endpoints.</summary>
+    /// <param name="first">Finite nonzero original first quaternion, with length in [0.5, 2].</param>
+    /// <param name="last">Finite nonzero original last quaternion, with length in [0.5, 2].</param>
+    /// <returns>A conservative Euclidean four-vector error over the complete normalized parameter interval.</returns>
+    /// <exception cref="ArgumentException">An endpoint is nonfinite or zero.</exception>
+    /// <exception cref="NotSupportedException">An endpoint magnitude or trigonometric coefficient leaves the qualified domain.</exception>
+    /// <remarks>
+    /// The chord uses the original first value and negates the last value exactly when their Float32 dot product is
+    /// negative, matching Quaternion.Slerp. The same SourceSpan certificate used by Lower charges the sine-reference
+    /// curvature divided by eight and its complete runtime/endpoint rounding radius. The retained 320u radius already
+    /// includes the nonzero sine-reference endpoint residual caused by rounded Acos and reciprocal Sin; it is not
+    /// treated as a curve that exactly reaches the raw endpoints. No endpoint is normalized.
+    /// The class's .NET 10, four-ulp MathF.Sin and at-most-four-unit-roundoff parameter premises apply. This is not
+    /// an arbitrary glTF implementation guarantee, a quaternion normalization bound, or an angular bound.
+    /// Work and auxiliary storage are constant; no output keys are allocated.
+    /// </remarks>
+    public static double RawRuntimeChordError(Quaternion first, Quaternion last)
+    {
+        if (!Finite(first) || !Finite(last) || !(Length(first) > 0) || !(Length(last) > 0))
+            throw new ArgumentException("Quaternion endpoints must be finite and nonzero.");
+        if (Length(first) is < .5 or > 2 || Length(last) is < .5 or > 2)
+            throw new NotSupportedException("The qualified raw SLERP certificate requires endpoint lengths in [0.5,2].");
+        if (Quaternion.Dot(first, last) < 0) last = -last;
+        var span = new SourceSpan(0, 1, first, last);
+        return Up(Up(span.SecondDerivative / 8) + span.RoundingRadius);
+    }
+
     /// <summary>Returns the maximum continuous angular bound of the same admitted leaves used by Lower.</summary>
     /// <param name="times">Immutable finite, strictly increasing Float32 seconds, including signed times; at least one key.</param>
     /// <param name="values">Immutable key-major XYZW components, with four finite components per nonzero quaternion.</param>

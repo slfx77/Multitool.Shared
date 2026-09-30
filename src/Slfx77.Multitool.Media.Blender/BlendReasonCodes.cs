@@ -446,6 +446,9 @@ internal static class BlendReasonCodes
     /// <summary>An authored matrix without shear or reflection is set as the local matrix.</summary>
     public const string NodeMatrix = "node-matrix";
 
+    /// <summary>The node's native parent-composition arithmetic has no implemented bounded Blender conversion.</summary>
+    public const string NodeWorldCompositionUnsupported = "node-world-composition-unsupported";
+
     /// <summary>A reflection is carried as negative scale.</summary>
     public const string NodeReflection = "node-reflection";
 

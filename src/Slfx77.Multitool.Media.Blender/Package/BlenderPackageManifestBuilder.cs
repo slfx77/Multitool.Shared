@@ -24,13 +24,14 @@ internal static class BlenderPackageManifestBuilder
     /// </exception>
     /// <exception cref="NotSupportedException">
     ///     A source material still requires reader preparation or a typed
-    ///     animation collection has no implemented importer representation.
+    ///     animation collection or node world-composition policy has no implemented importer representation.
     /// </exception>
     internal static BlenderPackageLayout Build(BlenderPackageRequest request, CancellationToken cancellationToken)
     {
         var document = request.Document;
         SceneValidation.ValidateStructure(document, cancellationToken);
         SceneValidation.RequirePreparedMaterials(document, cancellationToken);
+        BlendWorldComposition.RequireSupported(document, cancellationToken);
         var nativeAnimation = BlendAdmission.RequireSupportedAnimation(document, cancellationToken);
         if (nativeAnimation && request.BindProjections.Any(static projection => projection is not null))
             throw new NotSupportedException("Animated Blender bindings cannot use a static rest-only bind projection.");

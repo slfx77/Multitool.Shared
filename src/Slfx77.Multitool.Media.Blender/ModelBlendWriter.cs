@@ -121,7 +121,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     /// <exception cref="InvalidDataException">Blender exited with a nonzero code or produced no usable .blend file.</exception>
     /// <exception cref="NotSupportedException">
     ///     A material requires reader preparation or combines ordinary transmission with
-    ///     an unsupported closure.
+    ///     an unsupported closure, or a node declares native parent arithmetic without a bounded conversion.
     /// </exception>
     /// <remarks>
     ///     Unresolved source-material requirements are rejected first. For prepared documents, an existing
@@ -143,6 +143,7 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
         if (environment.ExecutablePath is null) throw new InvalidOperationException(NotLocatedMessage);
         var resolved = BlendAdmission.Resolve(plan, environment, cancellationToken);
         BlendTransmission.RequireSupported(plan.Document, cancellationToken);
+        BlendWorldComposition.RequireSupported(plan.Document, cancellationToken);
         var outputDirectory = Path.GetDirectoryName(request.OutputPath)
                               ?? throw new ArgumentException("The output path has no directory.", nameof(request));
 
@@ -236,7 +237,10 @@ public sealed class ModelBlendWriter : IModelWriter, IModelFidelityResolver, IMo
     /// <param name="cancellationToken">Cancels packaging.</param>
     /// <returns>Completion of the package write.</returns>
     /// <exception cref="ArgumentException">The plan was not produced by this writer or the path is not fully qualified.</exception>
-    /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
+    /// <exception cref="NotSupportedException">
+    ///     A source material still requires preparation, or a node declares native parent arithmetic without a bounded
+    ///     conversion. No independently runnable package is written for that unsupported hierarchy.
+    /// </exception>
     public static Task WritePackageAsync(ModelWritePlan plan, string packagePath,
         CancellationToken cancellationToken = default)
     {

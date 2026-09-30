@@ -1198,6 +1198,9 @@ internal static class BlendAdmission
                 rows.Add(Row(target, "visibility/rest", ModelFidelityOutcome.Converted, BlendReasonCodes.NodeHiddenRest,
                     "Authored hidden rest is retained on the transform controller. Native visibility drivers hide its geometry and descendants; animation can change the local value and restores this rest between clips."));
             rows.Add(TransformRow(target, node, nativeAnimation));
+            if (BlendWorldComposition.Limitation(node) is { } worldLimitation)
+                rows.Add(Row(target, "transform/world-composition", ModelFidelityOutcome.Degraded,
+                    BlendReasonCodes.NodeWorldCompositionUnsupported, worldLimitation));
             if (node.Role is { } role && role != SceneNodeRole.Transform)
                 rows.Add(Row(target, "role", ModelFidelityOutcome.Metadata, BlendReasonCodes.NodeRole,
                     F($"Role {role} kept as mt_role; the object is created like any other node.")));

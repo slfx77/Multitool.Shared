@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Media.Blender.Package;
+using Xunit;
+
+namespace Slfx77.Multitool.Media.Blender.Tests;
+
+/// <summary>Prevents static native parent arithmetic from becoming an unreported, unbounded Blender conversion.</summary>
+public sealed class BlendWorldCompositionTests
+{
+    /// <summary>Static tagged nodes have exact indexed limitations while ordinary siblings retain their previous rows.</summary>
+    [Fact]
+    public async Task StaticPolicyIsInspectableWithoutClaimingAWorldBound()
+    {
+        using var tree = new BlendTestTree();
+        var document = Fixture();
+        var plan = await BlendTestWriter.PlanAsync(tree, document);
+        var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Node(1), "transform/world-composition");
+
+        BlendFidelityRows.Expect(row, ModelFidelityOutcome.Degraded,
+            BlendReasonCodes.NodeWorldCompositionUnsupported);
+        Assert.Null(row.Bounds);
+        Assert.Contains("No world-space error bound", row.Description, StringComparison.Ordinal);
+        Assert.Contains("refused", row.Description, StringComparison.Ordinal);
+        Assert.Empty(BlendFidelityRows.Matching(plan, BlendFidelityRows.Node(0), "world-composition"));
+        Assert.Empty(BlendFidelityRows.Matching(plan, BlendFidelityRows.Node(2), "world-composition"));
+        Assert.Same(document, plan.Document);
+        Assert.Empty(document.Animations);
+        Assert.Equal(SceneWorldComposition.Granny1Pc53, document.Nodes[1].WorldComposition);
+        Assert.Same(plan.Fidelity,
+            ModelBlendWriter.ResolvePlan(plan, plan.Environment, TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>A located Blender still cannot run or create output directories for an unsupported static hierarchy.</summary>
+    [Fact]
+    public async Task ExecutionRefusesBeforeStagingOrInvokingBlender()
+    {
+        using var tree = new BlendTestTree();
+        var invoked = false;
+        var writer = new ModelBlendWriter(tree.Settings)
+        {
+            RunOverride = (_, _, _, _) =>
+            {
+                invoked = true;
+                throw new InvalidOperationException("Unsupported world arithmetic must not reach Blender.");
+            }
+        };
+        var document = Fixture();
+        var plan = writer.Plan(document, BlendTestDocuments.LocatedEnvironment(tree.CreateExecutable("tool")),
+            BlendTestWriter.Options(), TestContext.Current.CancellationToken);
+        var outputRoot = Path.Combine(tree.Root, "not-created");
+        var output = Path.Combine(outputRoot, "model.blend");
+
+        var error = await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(
+            new ModelWriteRequest(plan, output), TestContext.Current.CancellationToken));
+
+        Assert.Contains("Node 1", error.Message, StringComparison.Ordinal);
+        Assert.Contains(nameof(SceneWorldComposition.Granny1Pc53), error.Message, StringComparison.Ordinal);
+        Assert.False(invoked);
+        Assert.False(Directory.Exists(outputRoot));
+        Assert.Same(document, plan.Document);
+    }
+
+    /// <summary>An independently runnable package cannot erase the policy even when constructed outside the writer.</summary>
+    [Fact]
+    public async Task PackageConstructionRefusesBeforeWritingButOrdinaryNodesRemainSupported()
+    {
+        using var tree = new BlendTestTree();
+        var plan = await BlendTestWriter.PlanAsync(tree, Fixture());
+        var request = new BlenderPackageRequest(plan.Document, plan.Options, plan.Fidelity, []);
+        Assert.Throws<NotSupportedException>(() =>
+            BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken));
+        var path = Path.Combine(tree.Root, "not-created", "model.zip");
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            ModelBlendWriter.WritePackageAsync(plan, path, TestContext.Current.CancellationToken));
+        Assert.False(Directory.Exists(Path.GetDirectoryName(path)));
+
+        var ordinary = await BlendTestWriter.PlanAsync(tree, Fixture(SceneWorldComposition.Standard));
+        Assert.DoesNotContain(ordinary.Fidelity.Rows,
+            static row => row.ReasonCode == BlendReasonCodes.NodeWorldCompositionUnsupported);
+        BlendWorldComposition.RequireSupported(ordinary.Document, TestContext.Current.CancellationToken);
+        var manifest = BlenderPackageWriter.BuildManifest(
+            new BlenderPackageRequest(ordinary.Document, ordinary.Options, ordinary.Fidelity, []),
+            TestContext.Current.CancellationToken);
+        Assert.NotNull(manifest);
+    }
+
+    /// <summary>Creates duplicate display names with one exact tagged child and an ordinary sibling using the same mesh.</summary>
+    /// <param name="policy">The child policy; Standard supplies the unchanged-format control.</param>
+    /// <returns>A prepared static scene with no animation from which to infer a world-arithmetic policy.</returns>
+    private static ModelDocument Fixture(SceneWorldComposition policy = SceneWorldComposition.Granny1Pc53)
+    {
+        return new ModelDocument("granny1", "static world arithmetic", [new SceneDefinition("scene", [0])],
+            [
+                new SceneNode("same", Matrix4x4.CreateTranslation(1, 2, 3), [1, 2]),
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0) { WorldComposition = policy },
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)
+            ],
+            [new SceneMesh("mesh", [BlendTestScenes.Quad()])],
+            units: BlendTestScenes.NifUnits, sourceBasis: BlendTestScenes.YUp);
+    }
+}

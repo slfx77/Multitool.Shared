@@ -22,15 +22,16 @@ internal static class ModelGltfAffineLowering
     /// <param name="source">The structurally validated original node domain.</param>
     /// <param name="limitations">Receives singular, unstable or oversized factorization limitations.</param>
     /// <param name="token">Cancels between constant-work matrix factorizations.</param>
+    /// <param name="animatedNodes">Nodes whose rest defaults are admitted by the dedicated animated factorization stage.</param>
     /// <returns>Frozen recipes whose appended helper indices follow source-node order.</returns>
     internal static IReadOnlyDictionary<int, ModelGltfAffineNode> Plan(ModelDocument source,
-        ICollection<string> limitations, CancellationToken token)
+        ICollection<string> limitations, CancellationToken token, IReadOnlySet<int>? animatedNodes = null)
     {
         var result = new Dictionary<int, ModelGltfAffineNode>();
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (!RequiresLowering(source.Nodes[index])) continue;
+            if (animatedNodes?.Contains(index) == true || !RequiresLowering(source.Nodes[index])) continue;
             if (source.Nodes.Count + (long)result.Count >= 65536)
             {
                 limitations.Add("Static affine lowering exceeds its 65,536-node measurement domain.");

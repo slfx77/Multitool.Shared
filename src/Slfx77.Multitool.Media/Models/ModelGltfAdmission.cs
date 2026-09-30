@@ -29,13 +29,16 @@ internal static class ModelGltfAdmission
         if (!coordinates.IsSupported) limitations.Add(coordinates.Description);
         if (!layers.IsSupported) limitations.Add(layers.Limitation!);
         if (!draw.IsSupported) limitations.Add(draw.Limitation!);
-        var affineNodes = ModelGltfAffineLowering.Plan(source, limitations, cancellationToken);
+        var staticAffine = ModelGltfAffineLowering.Plan(source, limitations, cancellationToken,
+            ModelGltfGrannySrtAnimation.Targets(source, cancellationToken));
+        var grannySrt = ModelGltfGrannySrtAnimation.Plan(source, staticAffine, limitations, cancellationToken);
+        var affineNodes = grannySrt.Recipes;
         var signedLanes = ModelGltfSignedLanes.Measure(source, draw, cancellationToken);
         var rows = new ModelFidelityReport(Rows(source, coordinates, layers, draw, materials, images,
-            affineNodes, signedLanes, options, limitations, cancellationToken), cancellationToken);
+            affineNodes, signedLanes, grannySrt, options, limitations, cancellationToken), cancellationToken);
         return new ModelGlbPlan(source, environment, options, coordinates, layers, draw, materials, images, affineNodes,
             rows,
-            limitations, cancellationToken) { SignedLanes = signedLanes };
+            limitations, cancellationToken) { SignedLanes = signedLanes, GrannySrt = grannySrt };
     }
 
     /// <summary>Streams feature rows so the report stops oversized sources before an unbounded intermediate row list exists.</summary>
@@ -47,6 +50,7 @@ internal static class ModelGltfAdmission
     /// <param name="images">Receives sampled image and recognized recipe-input metadata plans.</param>
     /// <param name="affineNodes">Measured static matrix factorization recipes.</param>
     /// <param name="signedLanes">The measured displacement of each drawn primitive's signed-lane lowering.</param>
+    /// <param name="grannySrt">Exact typed-source factors and local certificates, before hierarchy admission.</param>
     /// <param name="options">Output scaling used by the pending static position budget.</param>
     /// <param name="limitations">Receives unsupported source behaviors.</param>
     /// <param name="token">Cancels feature traversal.</param>
@@ -55,11 +59,13 @@ internal static class ModelGltfAdmission
         ModelGltfLayerPlan layers, ModelGltfDrawPlan draw, Dictionary<int, ModelGltfMaterialPlan> materials,
         Dictionary<int, ModelGltfImagePlan> images, IReadOnlyDictionary<int, ModelGltfAffineNode> affineNodes,
         IReadOnlyDictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence> signedLanes,
+        ModelGltfGrannySrtPlan grannySrt,
         ModelConvertOptions options, List<string> limitations, CancellationToken token)
     {
         foreach (var row in coordinates.Fidelity) yield return row;
         foreach (var row in layers.Fidelity) yield return row;
         foreach (var row in draw.Fidelity) yield return row;
+        foreach (var row in grannySrt.Fidelity) yield return row;
         foreach (var row in ModelGltfCarriers.Plan(source, token)) yield return row;
         foreach (var row in ModelGltfCameras.Plan(source, coordinates.RoundedFactor, limitations, token))
             yield return row;
@@ -122,7 +128,7 @@ internal static class ModelGltfAdmission
         {
             token.ThrowIfCancellationRequested();
             var node = source.Nodes[index];
-            if (node.WorldComposition != SceneWorldComposition.Standard)
+            if (node.WorldComposition != SceneWorldComposition.Standard || grannySrt.Targets.Contains(index))
             {
                 const string reason = "The node requires qualified native parent-composition arithmetic. Standard glTF does not retain its reduction/store order, and no hierarchy-rounding bound has been established.";
                 limitations.Add(reason);
@@ -266,7 +272,7 @@ internal static class ModelGltfAdmission
             var metadataOnly = (selectionChanged || animation.Clock is not null || animation.Events.Count != 0 ||
                                 declaredChannels) &&
                                animation.MatrixTracks.Count == 0 && animation.TransformBases.Count == 0 && !playback;
-            var unsupported = animation.MatrixTracks.Count != 0 || animation.TransformBases.Count != 0 ||
+            var unsupported = animation.MatrixTracks.Any(static track => track.GrannySrt is null) || animation.TransformBases.Count != 0 ||
                               (!playback && !metadataOnly);
             if (unsupported)
                 limitations.Add(
@@ -370,6 +376,13 @@ internal static class ModelGltfAdmission
             // Granny lowering explicitly covers the authored closed interval, including extrapolated endpoints.
             if (track.GrannyCurve is { } granny)
                 end = Math.Max(end, animation.DurationSeconds ?? Math.Max(0, granny.Times[^1]));
+        }
+
+        foreach (var track in animation.MatrixTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.GrannySrt is { } source)
+                end = Math.Max(end, animation.DurationSeconds ?? Math.Max(0, source.StopSeconds));
         }
 
         foreach (var track in animation.PropertyTracks)

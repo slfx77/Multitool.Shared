@@ -33,6 +33,14 @@ internal static class ModelGltfAnimatedAffineConversion
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(source);
+        return Lower(ModelGltfAnimatedAffineInput.Unchanged(source), token);
+    }
+
+    /// <summary>Factors independently owned output-time chords while retaining original local-source evidence.</summary>
+    internal static ModelGltfAnimatedAffineResult Lower(ModelGltfAnimatedAffineInput source, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(source);
         var inputBytes = InputBytes(source);
         CheckBudget(inputBytes, 2);
         var first = Point(source, 0, source.Times[0], null);
@@ -44,7 +52,7 @@ internal static class ModelGltfAnimatedAffineConversion
         for (var sourceIndex = 0; sourceIndex < source.Segments.Count; sourceIndex++)
         {
             var original = source.Segments[sourceIndex];
-            pending.Push(original.StopSeconds);
+            pending.Push(source.Times[sourceIndex + 1]);
             while (pending.TryPop(out var stop))
             {
                 token.ThrowIfCancellationRequested();
@@ -53,20 +61,22 @@ internal static class ModelGltfAnimatedAffineConversion
                 CheckBudget(inputBytes, checked(keys.Count + pending.Count + 2));
                 var start = keys[^1];
                 var end = Point(source, sourceIndex, stop, start);
-                var admitted = ModelGltfAnimatedAffineCertificate.TryBound(start, end, original.IsSelectorBridge,
-                    out var error, out var child, out var parent);
+                var admitted = original.LinearBridge
+                    ? ModelGltfAnimatedAffineCertificate.TryBoundBridge(start, end, out var error, out var child, out var parent)
+                    : ModelGltfAnimatedAffineCertificate.TryBound(start, end, original.IsSelectorBridge,
+                        out error, out child, out parent);
                 var limit = Bound.Exact(MaximumNormalizedFactorError) * Bound.Exact(original.ReferenceMagnitude);
-                if (admitted && error <= limit.Low)
+                if (admitted && (original.LinearBridge || error <= limit.Low))
                 {
                     if (keys.Count >= MaximumKeys)
                         throw new NotSupportedException("Animated affine conversion exceeded 65,536 derived keys.");
-                    segments.Add(new ModelGltfAnimatedAffineSegment(start.Seconds, stop, sourceIndex,
+                    segments.Add(new ModelGltfAnimatedAffineSegment(start.Seconds, stop, original.SourceSegmentIndex,
                         original.Interpolation, original.MaximumAbsoluteComponentError, original.MaximumAbsoluteBridgeError,
                         original.MaximumBoundaryShiftSeconds, error, original.ReferenceMagnitude, child, parent));
                     keys.Add(end);
                     continue;
                 }
-                if (original.IsSelectorBridge)
+                if (original.IsSelectorBridge || original.LinearBridge)
                     throw new NotSupportedException("An animated affine selector endpoint exceeds the stored-factor allowance.");
                 var middle = (float)(((double)start.Seconds + stop) * .5);
                 if (!(middle > start.Seconds && middle < stop))
@@ -90,7 +100,7 @@ internal static class ModelGltfAnimatedAffineConversion
     }
 
     /// <summary>Factors a stored source endpoint or an outward interval of its original matrix chord.</summary>
-    private static ModelGltfAnimatedAffineEndpoint Point(SceneGranny1SrtComponentConversionResult source,
+    private static ModelGltfAnimatedAffineEndpoint Point(ModelGltfAnimatedAffineInput source,
         int segment, float seconds, ModelGltfAnimatedAffineEndpoint? previous)
     {
         var reference = Reference(source, segment, seconds);
@@ -112,7 +122,7 @@ internal static class ModelGltfAnimatedAffineConversion
     /// <summary>Evaluates only the already-certified piecewise matrix chord with outward real arithmetic.</summary>
     [SuppressMessage("Major Code Smell", "S1244", Justification =
         "Exact retained Float32 knot identity selects the original endpoint rather than a recomputed interval.")]
-    private static Bound[] Reference(SceneGranny1SrtComponentConversionResult source, int segment, float seconds)
+    private static Bound[] Reference(ModelGltfAnimatedAffineInput source, int segment, float seconds)
     {
         var result = new Bound[16];
         var first = source.Times[segment];
@@ -134,7 +144,7 @@ internal static class ModelGltfAnimatedAffineConversion
     }
 
     /// <summary>Retains finite first-point evidence even when no interval exists.</summary>
-    private static ModelGltfAnimatedAffineSegment PointBound(SceneGranny1SrtComponentConversionResult source,
+    private static ModelGltfAnimatedAffineSegment PointBound(ModelGltfAnimatedAffineInput source,
         ModelGltfAnimatedAffineEndpoint first)
     {
         if (!ModelGltfAnimatedAffineCertificate.TryBound(first, first, true, out var error, out var child, out var parent) ||
@@ -145,14 +155,16 @@ internal static class ModelGltfAnimatedAffineConversion
     }
 
     /// <summary>Charges both retained converter evidence and all original raw source controls.</summary>
-    private static long InputBytes(SceneGranny1SrtComponentConversionResult source)
+    private static long InputBytes(ModelGltfAnimatedAffineInput source)
     {
         if (source.Times.Count == 0 || source.Times.Count > MaximumKeys ||
             source.Values.Count != checked(16 * source.Times.Count) || source.Segments.Count != source.Times.Count - 1)
             throw new NotSupportedException("Animated affine conversion requires a bounded complete local converter result.");
         var bytes = checked(4096L + source.Times.Count * (sizeof(float) * 17L + 256));
-        bytes += CurveBytes(source.Source.Translation) + CurveBytes(source.Source.Rotation);
-        foreach (var row in source.Source.ScaleRows) bytes += CurveBytes(row);
+        bytes += CurveBytes(source.Source.Source.Translation) + CurveBytes(source.Source.Source.Rotation);
+        foreach (var row in source.Source.Source.ScaleRows) bytes += CurveBytes(row);
+        if (!ReferenceEquals(source.Times, source.Source.Times))
+            bytes = checked(bytes + source.Source.Times.Count * (sizeof(float) * 17L + 256));
         return bytes;
     }
 

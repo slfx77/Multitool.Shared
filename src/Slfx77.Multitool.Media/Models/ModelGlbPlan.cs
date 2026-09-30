@@ -72,4 +72,7 @@ internal sealed class ModelGlbPlan : ModelWritePlan
     /// </summary>
     internal IReadOnlyDictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence> SignedLanes { get; init; } =
         new Dictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence>();
+
+    /// <summary>The source-bound typed SRT factors and merged original-rest helper topology.</summary>
+    internal ModelGltfGrannySrtPlan GrannySrt { get; init; } = new([], [], [], []);
 }

@@ -12,11 +12,11 @@ namespace Slfx77.Multitool.Media.Models;
 internal sealed class ModelGltfAnimatedAffineResult
 {
     /// <summary>Publishes fully prepared factor buffers and immutable source-indexed interval evidence.</summary>
-    internal ModelGltfAnimatedAffineResult(SceneGranny1SrtComponentConversionResult source,
+    internal ModelGltfAnimatedAffineResult(ModelGltfAnimatedAffineInput input,
         float[] times, SceneTrs[] children, SceneTrs[] parents,
         ModelGltfAnimatedAffineSegment firstPoint, ModelGltfAnimatedAffineSegment[] segments)
     {
-        Source = source;
+        Input = input;
         Times = Array.AsReadOnly(times);
         Children = Array.AsReadOnly(children);
         Parents = Array.AsReadOnly(parents);
@@ -25,8 +25,10 @@ internal sealed class ModelGltfAnimatedAffineResult
     }
 
     /// <summary>The exact existing local converter result, including raw controls and all earlier error terms.</summary>
-    internal SceneGranny1SrtComponentConversionResult Source { get; }
-    /// <summary>Strictly increasing Float32 source seconds, with no clock retiming.</summary>
+    internal SceneGranny1SrtComponentConversionResult Source => Input.Source;
+    /// <summary>The independent chord owner retaining any actual output clock and selector adaptation.</summary>
+    internal ModelGltfAnimatedAffineInput Input { get; }
+    /// <summary>Strictly increasing Float32 seconds in the input owner's declared domain.</summary>
     internal IReadOnlyList<float> Times { get; }
     /// <summary>Proper rotations on the retained original node, one per key.</summary>
     internal IReadOnlyList<SceneTrs> Children { get; }

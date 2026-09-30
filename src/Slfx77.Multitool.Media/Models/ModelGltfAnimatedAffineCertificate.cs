@@ -60,6 +60,29 @@ internal static class ModelGltfAnimatedAffineCertificate
             parent.All(static value => double.IsFinite(value.Low) && double.IsFinite(value.High));
     }
 
+    /// <summary>Encloses a complete selector transition without applying the ordinary smooth-span allowance.</summary>
+    /// <remarks>Every shortest unit-quaternion arc has length at most pi/2, bounded here by two.
+    /// The full factor product and original chord hull give a finite amplitude bound even for an antipodal-axis
+    /// choice. This deliberately conservative bridge evidence never authorizes an ordinary interval.</remarks>
+    internal static bool TryBoundBridge(ModelGltfAnimatedAffineEndpoint first, ModelGltfAnimatedAffineEndpoint last,
+        out double error, out Bound[] child, out Bound[] parent)
+    {
+        child = Matrix(first.Child, last.Child, 2);
+        parent = Matrix(first.Parent, last.Parent, 2);
+        error = 0;
+        for (var row = 0; row < 4; row++)
+        {
+            for (var column = 0; column < 4; column++)
+            {
+                var actual = Bound.Exact(0);
+                for (var inner = 0; inner < 4; inner++) actual += child[row * 4 + inner] * parent[inner * 4 + column];
+                var reference = Hull(first.Reference[row * 4 + column], last.Reference[row * 4 + column]);
+                error = Math.Max(error, (actual - reference).Magnitude());
+            }
+        }
+        return double.IsFinite(error);
+    }
+
     /// <summary>Encloses the shortest normalized quaternion arc without evaluating transcendental functions.</summary>
     internal static double Angle(Quaternion first, Quaternion last)
     {

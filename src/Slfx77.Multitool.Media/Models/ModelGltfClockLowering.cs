@@ -37,7 +37,7 @@ internal static class ModelGltfClockLowering
 
     private const double UnitTolerance = SceneClockConversion.UnitTolerance;
 
-    /// <summary>Finds clip, transform, Euler, morph or property clocks; matrix-track clocks are not lowered here.</summary>
+    /// <summary>Finds clip and channel clocks, including typed matrix clocks lowered by their dedicated coordinator.</summary>
     /// <param name="clip">The source clip.</param>
     /// <param name="token">Cancels track traversal.</param>
     /// <returns>Whether this stage has a clock to lower or to retain as metadata.</returns>
@@ -69,6 +69,12 @@ internal static class ModelGltfClockLowering
         }
 
         foreach (var track in clip.PropertyTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.Clock is not null) return true;
+        }
+
+        foreach (var track in clip.MatrixTracks)
         {
             token.ThrowIfCancellationRequested();
             if (track.Clock is not null) return true;
@@ -270,7 +276,7 @@ internal static class ModelGltfClockLowering
         var clipExact = true;
         var clipFailed = false;
         var clipFailureReported = false;
-        var grannyClock = false;
+        var grannyClock = clip.MatrixTracks.Any(static track => track.GrannySrt is not null);
         for (var index = 0; index < clip.TransformTracks.Count; index++)
         {
             token.ThrowIfCancellationRequested();

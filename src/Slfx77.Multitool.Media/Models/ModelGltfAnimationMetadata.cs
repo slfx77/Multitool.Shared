@@ -91,7 +91,7 @@ internal static class ModelGltfAnimationMetadata
         for (var track = 0; track < clip.MatrixTracks.Count; track++)
         {
             token.ThrowIfCancellationRequested();
-            if (clip.MatrixTracks[track].Clock is not null)
+            if (clip.MatrixTracks[track].Clock is not null && clip.MatrixTracks[track].GrannySrt is null)
                 yield return MatrixClockRow(target,
                     "animation/matrix-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/clock", limitations);
         }
@@ -131,7 +131,7 @@ internal static class ModelGltfAnimationMetadata
     {
         return ModelGltfTransformChannels.HasMetadata(clip, token) || ModelGltfMorphChannels.HasMetadata(clip, token) ||
                clip.MorphTargetTracks.Count != 0 || clip.PropertyTracks.Count != 0 ||
-               clip.EulerRotationTracks.Count != 0;
+               clip.EulerRotationTracks.Count != 0 || clip.MatrixTracks.Any(static track => track.GrannySrt is not null);
     }
 
     /// <summary>Blocks publication of a matrix-track clock, which the clock stage does not lower.</summary>

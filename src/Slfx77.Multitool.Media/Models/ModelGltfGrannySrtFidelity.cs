@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: 0BSD
+
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Reports local source, ideal helper, transition and clock errors without implying hierarchy or skin fidelity.</summary>
+internal static class ModelGltfGrannySrtFidelity
+{
+    /// <summary>Publishes independently scoped bounds from exactly the factor buffers used by the writer.</summary>
+    internal static IEnumerable<ModelFidelityRow> Rows(int clip, string feature,
+        ModelGltfAnimatedAffineResult factors, CancellationToken token)
+    {
+        var target = new SceneElementRef(SceneElementKind.Animation, clip);
+        var source = factors.Source;
+        yield return Row(target, feature + "/source", "animation.granny-srt-local",
+            "Raw signed quaternion amplitudes and complete scale/shear use the qualified source evaluator. The continuous local matrix conversion includes source runtime, Float32 key storage and analytic chord approximation. It excludes clocks, factorization, destination arithmetic and hierarchy.",
+            "source local matrix component / certified analytic magnitude", "ratio",
+            SceneGranny1SrtComponentConversion.MaximumNormalizedComponentError, source.MaximumNormalizedComponentError);
+        var factor = factors.FirstPoint.MaximumAbsoluteFactorError / factors.FirstPoint.ReferenceMagnitude;
+        double transition = 0, outputWidth = 0;
+        foreach (var segment in factors.Segments)
+        {
+            token.ThrowIfCancellationRequested();
+            if (segment.MaximumBoundaryShiftSeconds > 0)
+            {
+                transition = Math.Max(transition, segment.MaximumAbsoluteBridgedComponentError);
+                outputWidth = Math.Max(outputWidth, segment.MaximumBoundaryShiftSeconds);
+            }
+            else factor = Math.Max(factor, Math.BitIncrement(segment.MaximumAbsoluteFactorError / segment.ReferenceMagnitude));
+        }
+        yield return Row(target, feature + "/factors", "animation.granny-srt-two-trs",
+            "The original node and appended parent retain independently certified stored factors. Smooth intervals bound ideal shortest normalized quaternion SLERP and real linear scale/translation against the analytic matrix chord. This allowance is additional to source conversion; destination runtime and parent composition remain separate.",
+            "ideal helper local matrix component / certified source magnitude", "ratio",
+            ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError, factor);
+        if (source.MaximumBoundaryShiftSeconds > 0)
+            yield return Row(target, feature + "/source-selector-time", "animation.granny-srt-source-selector-time",
+                "The original selector bridge width is retained in source seconds, independently of output clocks.",
+                "source selector bridge width", "seconds", SceneClockPrecision.ImperceptibleTimeSeconds,
+                source.MaximumBoundaryShiftSeconds);
+        if (outputWidth > 0)
+        {
+            yield return Row(target, feature + "/output-selector-time", "animation.granny-srt-output-selector-time",
+                "A selector transition uses an explicit continuous matrix/helper bridge. Its output-time interval has this width; no ordinary smooth-value allowance is claimed within that interval.",
+                "output selector transition width", "seconds", SceneClockPrecision.ImperceptibleTimeSeconds, outputWidth);
+            yield return Row(target, feature + "/selector-value", "animation.granny-srt-selector-value",
+                "The complete conservative transition amplitude includes source selector error, held-to-linear matrix adaptation, clock error and the full ideal helper interpolation envelope. It is separate from ordinary 1e-6 bounds and excludes destination runtime and hierarchy.",
+                "selector transition local matrix components", "component units", transition, transition);
+        }
+        if (factors.Input.MaximumAbsoluteClockError > 0 || factors.Input.ClockTimeTier is not null)
+        {
+            var error = factors.Input.MaximumAbsoluteClockError;
+            yield return Row(target, feature + "/clock-value", "animation.granny-srt-clock-value",
+                "The existing numeric clock certificate retimes all sixteen matrix lanes before helper factoring, including its independently admitted visual-time tier. Source errors remain retained separately; the original source result is never relabeled with output times.",
+                "additional clock local matrix component error", "component units", error, error);
+            yield return Row(target, feature + "/clock-key-time", "animation.granny-srt-clock-key-time",
+                "Output key placement retains the clock converter's independent Float32 time-displacement evidence.",
+                "output key time displacement", "ulp", SceneClockConversion.MaximumKeyTimeErrorUlp,
+                factors.Input.MaximumClockKeyErrorUlp);
+        }
+    }
+
+    /// <summary>Creates a finite scoped conversion row without calling a bound a rendered measurement.</summary>
+    private static ModelFidelityRow Row(SceneElementRef target, string feature, string reason, string description,
+        string domain, string unit, double maximum, double observed) => new(target, feature,
+        observed > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted, reason, description,
+        new ModelFidelityBounds(domain, unit, maximum, observed));
+}

@@ -41,7 +41,7 @@ internal static class ModelGltfLowering
             ResolveImageRetention(plan, images, resources.Images, fidelity, token);
             var derived = new ModelDocument(source.SourceFormat, source.Name, Scenes(layered, token), nodes, meshes,
                 resources.Materials, resources.Images, resources.Samplers,
-                Animations(source, plan.Layers, plan.Coordinates.RoundedFactor!.Value, token),
+                Animations(source, plan.Layers, plan.GrannySrt, plan.Coordinates.RoundedFactor!.Value, token),
                 layered.DefaultSceneIndex, source.SourceIdentity, skins: skins,
                 units: source.Units, sourceBasis: source.SourceBasis, palettes: source.Palettes,
                 cameras: source.Cameras) { SourceProvenance = source.SourceProvenance };
@@ -275,22 +275,26 @@ internal static class ModelGltfLowering
     /// <summary>Retains admitted standard channels and authored durations without clip extras.</summary>
     /// <param name="source">The original animation domain whose unsupported extensions were rejected in planning.</param>
     /// <param name="layers">The reported static exclusive-layer morph omissions.</param>
+    /// <param name="grannySrt">Completed helper channels retaining exact original clip identities.</param>
     /// <param name="outputFactor">The same rounded translation-unit factor used during admission.</param>
     /// <param name="token">Cancels clip copying.</param>
     /// <returns>Clips sharing immutable channel payloads with unchanged node targets.</returns>
     private static IEnumerable<SceneAnimation> Animations(ModelDocument source, ModelGltfLayerPlan layers,
+        ModelGltfGrannySrtPlan grannySrt,
         double outputFactor, CancellationToken token)
     {
-        foreach (var animation in source.Animations)
+        for (var index = 0; index < source.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();
+            var animation = source.Animations[index];
             // Source-only declarations remain root metadata; an empty standard animation is not a carrier.
             var selected = ModelGltfExclusiveMorphs.Filter(animation, layers, token);
             if (!ModelGltfTransformChannels.HasStandardPlayback(selected, token)) continue;
             yield return new SceneAnimation(animation.Name, ModelGltfMorphChannels.Lower(animation, layers, token)
                     .Concat(ModelGltfMorphTargetChannels.Lower(source, animation, layers, token)),
-                transformTracks: ModelGltfTransformChannels.Lower(animation, token, outputFactor)
-                    .Concat(ModelGltfEulerChannels.Lower(animation, token)),
+                transformTracks: ModelGltfGrannySrtAnimation.Channels(source, index, grannySrt,
+                    ModelGltfTransformChannels.Lower(animation, token, outputFactor)
+                    .Concat(ModelGltfEulerChannels.Lower(animation, token)).ToArray(), token),
                 durationSeconds: animation.DurationSeconds);
         }
     }

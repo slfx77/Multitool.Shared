@@ -21,6 +21,35 @@ internal static class ModelGltfCarriers
     /// <summary>The stable document feature for explicitly supplied original-input provenance.</summary>
     internal const string SourceProvenanceFeatureId = "carriers/source-provenance";
 
+    /// <summary>Creates bounded animation-only carriers without replacing a viewer graph's native matrix or presentation extras.</summary>
+    /// <param name="source">The unchanged original scene supplying exact numeric payloads and source indices.</param>
+    /// <param name="report">The completed, scoped animation conversion report.</param>
+    /// <param name="token">Cancels reservations, row validation and JSON construction.</param>
+    /// <returns>Unparented carrier objects ready to merge after reserved-key collision checks.</returns>
+    /// <exception cref="NotSupportedException">The new carriers exceed the existing four MiB metadata allowance.</exception>
+    internal static (JsonObject? Metadata, JsonObject Fidelity) CreateAnimationCarriers(ModelDocument source,
+        ModelFidelityReport report, CancellationToken token)
+    {
+        long reserved = 512;
+        Reserve(ref reserved, ModelGltfAnimationMetadata.Reservation(source, null, token));
+        foreach (var row in report.Rows)
+        {
+            token.ThrowIfCancellationRequested();
+            ValidateTarget(source, row.Target);
+            ReserveFidelityRow(ref reserved, row);
+        }
+        var metadata = ModelGltfAnimationMetadata.Create(source, token);
+        var fidelity = Fidelity(source, report.Rows, null, token);
+        fidelity["schemaVersion"] = 1;
+        fidelity["scope"] = "GrannyNumericAnimation";
+        var bytes = (long)Encoding.UTF8.GetByteCount(fidelity.ToJsonString()) +
+            (metadata is null ? 0 : Encoding.UTF8.GetByteCount(metadata.ToJsonString())) + 128;
+        if (bytes > MaximumMetadataBytes)
+            throw new NotSupportedException("The GLB animation conversion carriers exceed the four MiB metadata budget.");
+        token.ThrowIfCancellationRequested();
+        return (metadata, fidelity);
+    }
+
     /// <summary>Describes whether the source supplies the approved relative path and original-payload digest.</summary>
     /// <param name="source">The borrowed source document; opaque source identity is never interpreted.</param>
     /// <param name="cancellationToken">Cancellation observed before returning the plan.</param>

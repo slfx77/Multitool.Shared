@@ -46,6 +46,29 @@ public static class SceneGltfBuilder
         return BuildCore(document, intent, false, cancellationToken);
     }
 
+    /// <summary>Builds the existing viewer or interchange graph after certified lowering of retained Granny numeric channels.</summary>
+    /// <param name="document">The immutable source; all non-Granny scene resources, indices and sidecar channels remain intact.</param>
+    /// <param name="intent">The same strict interchange, viewer or explicit matrix-sidecar policy accepted by <see cref="Build"/>.</param>
+    /// <param name="cancellationToken">Cancels admission, curve lowering, metadata preparation and graph construction.</param>
+    /// <returns>An owned graph with exact source descriptors and scoped <see cref="GltfDocument.AnimationFidelity"/> evidence.</returns>
+    /// <remarks>
+    ///     This reuses the model writer's Granny conversion and budgets without applying its independent material,
+    ///     geometry, coordinate or selection profile. Source units define the translation certificate; an absent unit
+    ///     declaration retains the documented factor-one assumption. Other source interpolation and metadata remain
+    ///     subject to the existing strict builder. A clip clock shared with non-Granny channels requires whole-clip
+    ///     lowering and is explicitly refused here. No matrix clock is silently changed.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The source is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The intent is unknown.</exception>
+    /// <exception cref="InvalidDataException">The source is invalid or collides with reserved metadata.</exception>
+    /// <exception cref="NotSupportedException">Conversion fidelity, a budget, or the selected representation is unsupported.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation prevents publication of the graph.</exception>
+    public static GltfDocument BuildWithGrannyAnimation(ModelDocument document, GltfExportIntent intent,
+        CancellationToken cancellationToken = default)
+    {
+        return ModelGltfGrannyScene.Build(document, intent, cancellationToken);
+    }
+
     /// <summary>Builds a lowered model-writer graph using only its level-zero PNG images.</summary>
     /// <param name="document">The already lowered graph; admission and fidelity accounting belong to the model writer.</param>
     /// <param name="intent">The declared animation representation, validated by the same strict builder as legacy callers.</param>

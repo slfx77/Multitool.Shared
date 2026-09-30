@@ -1,4 +1,5 @@
 using SharpGLTF.Schema2;
+using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
 
@@ -28,6 +29,14 @@ public sealed class GltfDocument
         Intent = intent;
     }
 
+    /// <summary>Attaches the immutable conversion report for a certified animation-only builder without copying the graph.</summary>
+    internal GltfDocument(ModelRoot model, string sourceFormat, string sourceName, GltfExportIntent intent,
+        ModelFidelityReport animationFidelity) : this(model, sourceFormat, sourceName, intent)
+    {
+        ArgumentNullException.ThrowIfNull(animationFidelity);
+        AnimationFidelity = animationFidelity;
+    }
+
     /// <summary>The caller-owned glTF graph, including all application-defined extras and extensions.</summary>
     public ModelRoot Model { get; }
 
@@ -39,4 +48,8 @@ public sealed class GltfDocument
 
     /// <summary>The rendering policy already applied before final encoding.</summary>
     public GltfExportIntent Intent { get; }
+
+    /// <summary>Scoped numeric animation-lowering evidence, or null when the legacy builder performed no certified lowering.</summary>
+    /// <remarks>This report does not claim complete material, geometry or native-sidecar interchange fidelity.</remarks>
+    public ModelFidelityReport? AnimationFidelity { get; }
 }

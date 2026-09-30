@@ -23,8 +23,23 @@ internal sealed class ModelGltfHierarchyErrors(int count)
     }
 
     /// <summary>Propagates the exact selected hierarchy and complete geometry for one time window.</summary>
+    /// <param name="geometry">Prepared selected geometry in compact node order.</param>
+    /// <param name="nodes">Complete local hierarchy evidence for this independent attempt.</param>
+    /// <param name="output">The unchanged source and destination output context.</param>
+    /// <param name="token">Cancels hierarchy and geometry traversal.</param>
     internal void Accumulate(ModelGltfHierarchyGeometry geometry, SceneHierarchyConversionNode[] nodes,
-        SceneHierarchyOutputTransform output, CancellationToken token)
+        SceneHierarchyOutputTransform output, CancellationToken token) =>
+        AccumulateChecked(geometry, nodes, output, token, null);
+
+    /// <summary>Propagates hierarchy and geometry while allowing an already excessive node bound to end the attempt early.</summary>
+    /// <param name="geometry">Prepared selected geometry, retaining its existing traversal order.</param>
+    /// <param name="nodes">Complete local hierarchy evidence for this independent attempt.</param>
+    /// <param name="output">The unchanged source and destination output context.</param>
+    /// <param name="token">Cancels hierarchy and geometry traversal.</param>
+    /// <param name="validateNode">Optional synchronous admission check after geometry updates the indicated compact node.</param>
+    /// <remarks>A callback failure leaves partial scratch evidence for the caller to discard; no admitted result is merged here.</remarks>
+    internal void AccumulateChecked(ModelGltfHierarchyGeometry geometry, SceneHierarchyConversionNode[] nodes,
+        SceneHierarchyOutputTransform output, CancellationToken token, Action<int>? validateNode)
     {
         var proof = SceneHierarchyArithmeticCertificate.Enclose(nodes, output, token);
         for (var index = 0; index < nodes.Length; index++)
@@ -32,7 +47,7 @@ internal sealed class ModelGltfHierarchyErrors(int count)
             token.ThrowIfCancellationRequested();
             Matrices[index] = proof[index].MaximumAbsoluteComponentError;
         }
-        geometry.Accumulate(proof, output, Rigid, Skin, Directions, token);
+        geometry.AccumulateChecked(proof, output, Rigid, Skin, Directions, token, validateNode);
     }
 
     /// <summary>Admits a completed window only under the original output-position and angular allowances.</summary>
@@ -45,15 +60,27 @@ internal sealed class ModelGltfHierarchyErrors(int count)
     internal void RequireWithinLimit(int[] indices, ModelConvertOptions options, CancellationToken token,
         int animationIndex = -1, (float First, float Last)? window = null)
     {
-        var limit = .0005 * options.Scale;
         for (var index = 0; index < indices.Length; index++)
-        {
-            token.ThrowIfCancellationRequested();
-            Require(indices[index], Rigid[index], limit, "rigid output-position allowance", animationIndex, window);
-            Require(indices[index], Skin[index], limit, "skinned output-position allowance", animationIndex, window);
-            Require(indices[index], Directions[index], ModelGltfHierarchyDirections.MaximumDegrees,
-                "world-direction allowance (degrees)", animationIndex, window);
-        }
+            RequireNodeWithinLimit(index, indices[index], options, token, animationIndex, window);
+    }
+
+    /// <summary>Rejects one node as soon as its accumulated monotone bound exceeds an unchanged phase allowance.</summary>
+    /// <param name="index">Compact index into this attempt's error arrays.</param>
+    /// <param name="originalNode">Original source identity used in the existing failure diagnostic.</param>
+    /// <param name="options">Output scaling used by the unchanged displacement allowance.</param>
+    /// <param name="token">Cancels before examining the node.</param>
+    /// <param name="animationIndex">The original clip index, or minus one for rest.</param>
+    /// <param name="window">The retained source-time interval, or null for the complete phase.</param>
+    /// <exception cref="NotSupportedException">A bound is nonfinite or exceeds its allowance.</exception>
+    internal void RequireNodeWithinLimit(int index, int originalNode, ModelConvertOptions options,
+        CancellationToken token, int animationIndex = -1, (float First, float Last)? window = null)
+    {
+        token.ThrowIfCancellationRequested();
+        var limit = .0005 * options.Scale;
+        Require(originalNode, Rigid[index], limit, "rigid output-position allowance", animationIndex, window);
+        Require(originalNode, Skin[index], limit, "skinned output-position allowance", animationIndex, window);
+        Require(originalNode, Directions[index], ModelGltfHierarchyDirections.MaximumDegrees,
+            "world-direction allowance (degrees)", animationIndex, window);
     }
 
     /// <summary>Merges an admitted complete window, leaving the retained result independent of reusable scratch.</summary>

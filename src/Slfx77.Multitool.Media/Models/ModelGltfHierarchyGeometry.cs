@@ -131,14 +131,26 @@ internal sealed class ModelGltfHierarchyGeometry
     /// <param name="token">Cancels every vertex and palette.</param>
     internal void Accumulate(IReadOnlyList<SceneHierarchyNodeError> hierarchy, SceneHierarchyOutputTransform output,
         double[] rigidErrors, double[] skinErrors, double[] directionErrors, CancellationToken token)
+        => AccumulateChecked(hierarchy, output, rigidErrors, skinErrors, directionErrors, token, null);
+
+    /// <summary>Stops a rejected proof attempt at its first excessive bound; successful attempts still visit all geometry.</summary>
+    /// <param name="hierarchy">Matching compact hierarchy evidence.</param><param name="output">Its exact output context.</param>
+    /// <param name="rigidErrors">Per-node rigid maxima.</param><param name="skinErrors">Per-node skin maxima.</param>
+    /// <param name="directionErrors">Per-node angular maxima.</param><param name="token">Cancellation during traversal.</param>
+    /// <param name="validateNode">Optional admission check after each completed bound; may reject the entire scratch attempt.</param>
+    /// <remarks>A rejected attempt must be discarded, never merged as completed evidence. The caller still charges
+    /// its full original work budget before traversal and performs final admission after a successful return.</remarks>
+    internal void AccumulateChecked(IReadOnlyList<SceneHierarchyNodeError> hierarchy, SceneHierarchyOutputTransform output,
+        double[] rigidErrors, double[] skinErrors, double[] directionErrors, CancellationToken token, Action<int>? validateNode)
     {
         for (var index = 0; index < _indices.Length; index++)
         {
             token.ThrowIfCancellationRequested();
             rigidErrors[index] = Math.Max(rigidErrors[index], SceneHierarchyPositionCertificate.EncloseBox(
                 hierarchy[index], _rigidBounds[index].Minimum, _rigidBounds[index].Maximum, output, token).MaximumEuclideanDisplacement);
+            validateNode?.Invoke(index);
             if (IsLit(index) && !HasSkin(index))
-                AccumulateRigidDirections(index, hierarchy[index], output, directionErrors, token);
+                AccumulateRigidDirections(index, hierarchy[index], output, directionErrors, token, validateNode);
         }
         foreach (var group in _skinNodes)
         {
@@ -154,13 +166,13 @@ internal sealed class ModelGltfHierarchyGeometry
                 ? Enumerable.Repeat(Matrix4x4.Identity, joints.Length).ToArray() : skin.InverseBindMatrices;
             var palette = SceneSkinPositionCertificate.Prepare(joints, binds, output, token);
             var influences = new ModelGltfSkinInfluenceCache(palette);
-            foreach (var index in group) AccumulateSkin(index, influences, output, skinErrors, directionErrors, token);
+            foreach (var index in group) AccumulateSkin(index, influences, output, skinErrors, directionErrors, token, validateNode);
         }
     }
 
     /// <summary>Visits authored directions of each lit rigid occurrence against its own complete world proof.</summary>
     private void AccumulateRigidDirections(int index, SceneHierarchyNodeError hierarchy, SceneHierarchyOutputTransform output,
-        double[] errors, CancellationToken token)
+        double[] errors, CancellationToken token, Action<int>? validateNode)
     {
         var mesh = _source.Nodes[_indices[index]].MeshIndex!.Value;
         foreach (var primitiveIndex in _draw.KeptPrimitiveIndices[mesh])
@@ -171,13 +183,14 @@ internal sealed class ModelGltfHierarchyGeometry
             {
                 token.ThrowIfCancellationRequested();
                 errors[index] = Math.Max(errors[index], ModelGltfHierarchyDirections.Enclose(hierarchy, primitive, vertex, output, token));
+                validateNode?.Invoke(index);
             }
         }
     }
 
     /// <summary>Certifies every stored point using all original and actual written lanes, never the mesh world a second time.</summary>
     private void AccumulateSkin(int index, ModelGltfSkinInfluenceCache influences, SceneHierarchyOutputTransform output,
-        double[] errors, double[] directionErrors, CancellationToken token)
+        double[] errors, double[] directionErrors, CancellationToken token, Action<int>? validateNode)
     {
         var mesh = _source.Nodes[_indices[index]].MeshIndex!.Value;
         var positiveJoints = new HashSet<int>();
@@ -209,9 +222,13 @@ internal sealed class ModelGltfHierarchyGeometry
                 var prepared = influences.GetOrPrepare(joints, original, written, token);
                 var proof = SceneSkinPositionCertificate.Enclose(prepared, primitive.Vertices[vertex].Position, token);
                 errors[index] = Math.Max(errors[index], proof.MaximumEuclideanDisplacement);
+                validateNode?.Invoke(index);
                 if (lit)
+                {
                     directionErrors[index] = Math.Max(directionErrors[index],
                         ModelGltfHierarchyDirections.Enclose(proof.LinearMap, primitive, vertex, output, token));
+                    validateNode?.Invoke(index);
+                }
             }
         }
     }

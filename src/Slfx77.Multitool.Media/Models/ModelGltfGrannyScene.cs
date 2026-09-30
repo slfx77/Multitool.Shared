@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Globalization;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -55,7 +56,7 @@ internal static class ModelGltfGrannyScene
     {
         yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document), "animation/granny-unit-convention",
             ModelFidelityOutcome.Metadata, "animation.granny-unit-convention",
-            FormattableString.Invariant($"The animation-only builder leaves geometry and numeric coordinates unchanged. Translation certificates use the source meters-per-unit factor {factor:R} with provenance {source.Units?.Provenance ?? SceneValueProvenance.Unknown}. Unknown provenance is an arithmetic assumption, not verified physical units. This report covers Granny numeric lowering only; existing matrix and presentation sidecars retain their selected builder intent."));
+            string.Create(CultureInfo.InvariantCulture, $"The animation-only builder leaves geometry and numeric coordinates unchanged. Translation certificates use the source meters-per-unit factor {factor:R} with provenance {source.Units?.Provenance ?? SceneValueProvenance.Unknown}. Unknown provenance is an arithmetic assumption, not verified physical units. This report covers Granny numeric lowering only; existing matrix and presentation sidecars retain their selected builder intent."));
         for (var clipIndex = 0; clipIndex < source.Animations.Count; clipIndex++)
         {
             token.ThrowIfCancellationRequested();

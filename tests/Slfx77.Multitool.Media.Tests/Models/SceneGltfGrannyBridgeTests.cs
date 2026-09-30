@@ -51,7 +51,7 @@ public sealed class SceneGltfGrannyBridgeTests
         Assert.Equal("GrannyNumericAnimation", carrier["scope"]!.GetValue<string>());
         Assert.Equal(report.Rows.Count, carrier["rows"]!.AsArray().Count);
         var carriedRow = Assert.Single(carrier["rows"]!.AsArray(), item => item!["reasonCode"]!.GetValue<string>() == row.ReasonCode)!;
-        Assert.Equal(row.Bounds!.ObservedError!.Value, carriedRow["bounds"]!["observedError"]!.GetValue<double>());
+        Assert.Equal(row.Bounds.ObservedError!.Value, carriedRow["bounds"]!["observedError"]!.GetValue<double>());
         var readback = SceneGlbImporter.Read(encoded, "readback", cancellationToken: token);
         Assert.Equal(2, readback.Animations.Count);
         for (var index = 0; index < 2; index++)

@@ -31,7 +31,8 @@ public sealed class SceneHierarchyRuntimePropagationTests
             var envelope = SceneAffineMatrixEnvelope.FromMatrix(local);
             nodes[index] = new SceneHierarchyConversionNode(index == 0 ? null : index - 1,
                 envelope, 0, [envelope], native ? SceneWorldComposition.Granny1Pc53 : SceneWorldComposition.Standard);
-            source[index] = index == 0 ? local : native
+            if (index == 0) source[index] = local;
+            else source[index] = native
                 ? SceneGrannySrtMath.ComposeWorld(local, source[index - 1]) : local * source[index - 1];
             destination[index] = local * (index == 0 ? root : destination[index - 1]);
         }

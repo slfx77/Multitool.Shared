@@ -61,12 +61,15 @@ internal static class ModelGltfAnimatedAffineCertificate
     }
 
     /// <summary>Encloses a complete selector transition without applying the ordinary smooth-span allowance.</summary>
-    /// <remarks>Every shortest unit-quaternion arc has length at most pi/2, bounded here by two.
-    /// The full factor product and original chord hull give a finite amplitude bound even for an antipodal-axis
-    /// choice. This deliberately conservative bridge evidence never authorizes an ordinary interval.</remarks>
+    /// <remarks>The emitted factor interpolation is compared with the same matrix chord, so the endpoint and analytic
+    /// curvature certificate applies when its shortest arcs are proved. Source selector loss and time displacement
+    /// remain separate bridge evidence. If an arc cannot be proved, every shortest unit-quaternion arc has length
+    /// at most pi/2, bounded here by two; the full factor product and original chord hull retain a finite amplitude
+    /// bound even for an ambiguous orthogonal-axis choice. Neither branch authorizes an ordinary source interval.</remarks>
     internal static bool TryBoundBridge(ModelGltfAnimatedAffineEndpoint first, ModelGltfAnimatedAffineEndpoint last,
         out double error, out Bound[] child, out Bound[] parent)
     {
+        if (TryBound(first, last, false, out error, out child, out parent)) return true;
         child = Matrix(first.Child, last.Child, 2);
         parent = Matrix(first.Parent, last.Parent, 2);
         error = 0;

@@ -116,7 +116,7 @@ public sealed class ModelGltfHierarchyLocalsTests
         var proof = ModelGltfHierarchyLocals.Output(coordinates, token);
         var model = Encode(ModelGltfCoordinates.Apply(document, coordinates, token), token);
         var root = model.LogicalNodes[1];
-        Assert.True(proof.MaximumRootComponentErrors.Any(static value => value > 0));
+        Assert.Contains(proof.MaximumRootComponentErrors, static value => value > 0);
         Assert.Equal(coordinates.RootTransform, root.LocalMatrix);
         AssertInside(root.LocalMatrix, proof.ActualDestinationRoot);
         foreach (var clip in model.LogicalAnimations)

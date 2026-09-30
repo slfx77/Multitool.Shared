@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Numerics;
 using System.Text.Json.Nodes;
@@ -18,6 +19,7 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
     private readonly string _directory = Directory.CreateTempSubdirectory("mt-glb-hierarchy-").FullName;
 
     /// <summary>Deletes only the unique directory owned by this test instance.</summary>
+    [SuppressMessage("Sonar", "S3877", Justification = "Recursive cleanup must refuse an invalid ownership boundary before touching the filesystem.")]
     public void Dispose()
     {
         var path = Path.GetFullPath(_directory);
@@ -152,7 +154,7 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, token));
         Assert.True(plan.IsSupported, string.Join("\n", plan.Limitations));
         using var canceled = new CancellationTokenSource();
-        canceled.Cancel();
+        await canceled.CancelAsync();
         Assert.Throws<OperationCanceledException>(() => ModelGltfHierarchyProof.Analyze(source, plan.Coordinates,
             plan.Layers, plan.Draw, plan.GrannySrt, options, canceled.Token));
         using var atStage = CancellationTokenSource.CreateLinkedTokenSource(token);

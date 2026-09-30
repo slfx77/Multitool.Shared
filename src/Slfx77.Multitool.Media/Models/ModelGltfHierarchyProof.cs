@@ -142,14 +142,13 @@ internal sealed class ModelGltfHierarchyProof
         {
             token.ThrowIfCancellationRequested();
             if ((uint)node >= source.Nodes.Count) throw new InvalidDataException("A retained scene node is out of range.");
-            foreach (var child in layers.Nodes[node].Children)
-                if (result.Add(child)) pending.Push(child);
+            foreach (var child in layers.Nodes[node].Children.Where(result.Add)) pending.Push(child);
         }
         return result;
     }
 
     /// <summary>Requires retained nodes to keep their original parent, including ancestors preserved solely for transforms.</summary>
-    private static int?[] Parents(ModelDocument source, ModelGltfLayerPlan layers, IReadOnlySet<int> selected,
+    private static int?[] Parents(ModelDocument source, ModelGltfLayerPlan layers, HashSet<int> selected,
         CancellationToken token)
     {
         var original = new int?[source.Nodes.Count];
@@ -188,13 +187,13 @@ internal sealed class ModelGltfHierarchyProof
                     throw new NotSupportedException("Native GLB hierarchy deformation requires separate skin and morph position bounds.");
                 if (primitive.MaterialIndex is not { } material || !source.Materials[material].Unlit)
                     throw new NotSupportedException("Lit native GLB hierarchy requires complete normal and tangent transport bounds.");
-                foreach (var vertex in primitive.Vertices)
+                foreach (var position in primitive.Vertices.Select(static vertex => vertex.Position))
                 {
                     token.ThrowIfCancellationRequested();
                     if (++visits > MaximumVertexVisits)
                         throw new NotSupportedException("GLB hierarchy geometry scanning exceeds 33,554,432 vertex visits.");
-                    result[index].Minimum = Vector3.Min(result[index].Minimum, vertex.Position);
-                    result[index].Maximum = Vector3.Max(result[index].Maximum, vertex.Position);
+                    result[index].Minimum = Vector3.Min(result[index].Minimum, position);
+                    result[index].Maximum = Vector3.Max(result[index].Maximum, position);
                 }
             }
         }
@@ -202,7 +201,7 @@ internal sealed class ModelGltfHierarchyProof
     }
 
     /// <summary>Requires a complete local certificate for every selected animated transform in every original clip.</summary>
-    private static void ValidateClips(ModelDocument source, IReadOnlySet<int> selected, ModelGltfGrannySrtPlan granny,
+    private static void ValidateClips(ModelDocument source, HashSet<int> selected, ModelGltfGrannySrtPlan granny,
         CancellationToken token)
     {
         var completed = granny.Tracks.Select(static track => (track.AnimationIndex, track.TrackIndex)).ToHashSet();

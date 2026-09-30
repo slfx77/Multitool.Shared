@@ -212,7 +212,7 @@ public sealed class SceneHierarchyPositionCertificateTests
     /// <param name="proof">The completed rigid point evidence.</param>
     /// <param name="source">The actual rounded source point after ideal output conversion.</param>
     /// <param name="destination">The actual Float32 destination point.</param>
-    private static void AssertContained(SceneHierarchyPositionError proof, IReadOnlyList<double> source, Vector3 destination)
+    private static void AssertContained(SceneHierarchyPositionError proof, double[] source, Vector3 destination)
     {
         double[] target = [destination.X, destination.Y, destination.Z];
         double squared = 0;

@@ -105,7 +105,7 @@ internal static class ModelGltfTrsDestinationArithmetic
             throw new NotSupportedException("Stored destination quaternion norms leave the qualified finite domain.");
         var normError = Math.Max((aNorm - Bound.Exact(1)).Magnitude(), (bNorm - Bound.Exact(1)).Magnitude());
         double rawError = 0, idealChordError = 0, signError = 0;
-        if (linear)
+        if (linear && !TryEquivalentLinearError(first, last, out rawError))
         {
             rawError = SceneQuaternionComponentConversion.RawRuntimeChordError(first, last);
             if (Quaternion.Dot(first, last) < 0)
@@ -143,6 +143,52 @@ internal static class ModelGltfTrsDestinationArithmetic
         if (Add(2, rawError) > 4)
             throw new NotSupportedException("The destination quaternion exceeds the qualified normalization domain.");
         return Add(Multiply(2, deviation), 64 * UnitRoundoff);
+    }
+
+    /// <summary>Bounds the actual near-collinear weighted branch for identical or antipodal stored endpoints.</summary>
+    /// <param name="first">Finite first quaternion in the previously admitted norm domain.</param>
+    /// <param name="last">Finite second quaternion; only exact equivalent component tuples qualify.</param>
+    /// <param name="error">Receives the raw Euclidean weighted-arithmetic error, without normalization.</param>
+    /// <returns>Whether the stored dot product provably selects .NET 10's linear SLERP branch.</returns>
+    private static bool TryEquivalentLinearError(Quaternion first, Quaternion last, out double error)
+    {
+        error = 0;
+        if (first != last && first != -last) return false;
+        Span<Bound> components = stackalloc Bound[4];
+        Raw(first, components);
+        var squaredNorm = Bound.Exact(0);
+        for (var lane = 0; lane < 4; lane++) squaredNorm += components[lane] * components[lane];
+        // All four products have the same sign. Four products and three additions, in any association,
+        // have this conservative absolute error; fused operations only remove rounding. The positive lower
+        // bound also proves the sign correction for antipodal endpoints, without relying on a sampled dot.
+        double dotError = 0;
+        for (var operation = 0; operation < 7; operation++)
+            dotError = Add(dotError, Round(Add(squaredNorm.High, dotError)));
+        if (!((squaredNorm - Bound.Exact(dotError)).Low > 1f - 1e-6f)) return false;
+        // This dot floor puts the endpoint norm near or above one. The weighted error below is less than
+        // 16u times the admitted norm (at most two), so the raw norm stays above the general 1/32 floor.
+
+        // Pinned key selection brackets the stored second; monotonic rounded subtraction and division keep
+        // the stored t in [0,1]. The aligned real weights sum to one, regardless
+        // of its time-fraction error. Charge the rounded (1-t), both weighted products and their final sum.
+        // An antipodal sign multiplication is exact. No sine evaluation or ideal chord curvature occurs.
+        var weightError = Round(1);
+        Span<Bound> componentErrors = stackalloc Bound[4];
+        for (var lane = 0; lane < 4; lane++)
+        {
+            var magnitude = components[lane].Magnitude();
+            if (magnitude == 0)
+            {
+                componentErrors[lane] = Bound.Exact(0);
+                continue;
+            }
+            var weightContribution = Multiply(magnitude, weightError);
+            var productErrors = Multiply(2, Round(magnitude));
+            var sumMagnitude = Add(Add(magnitude, weightContribution), productErrors);
+            componentErrors[lane] = Bound.Exact(Add(Add(weightContribution, productErrors), Round(sumMagnitude)));
+        }
+        error = SceneQuaternionGeometry.Norm(componentErrors).High;
+        return true;
     }
 
     /// <summary>Bounds both ordinary Vector3.Lerp algebraic schedules with the pinned fraction and finite intermediates.</summary>

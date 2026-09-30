@@ -14,6 +14,70 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Exercises actual encoded SharpGLTF playback against source-local bounds and independent factor products.</summary>
 public sealed class ModelGltfTrsDestinationCertificateTests
 {
+    /// <summary>Equivalent stored signs use the actual weighted branch, retaining a nonzero arithmetic and normalization bound.</summary>
+    /// <param name="oppositeSign">Whether the second encoded quaternion uses its equivalent antipodal representation.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EncodedEquivalentRotationsUseBoundedWeightedArithmetic(bool oppositeSign)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var rotation = new Quaternion(.3f, 0, 0, MathF.Sqrt(1 - .3f * .3f));
+        var lastRotation = oppositeSign ? -rotation : rotation;
+        var first = new SceneTrs(new Vector3(2, -3, 4), rotation, new Vector3(2, -1, 3));
+        var last = first with { Rotation = lastRotation };
+        var errors = ModelGltfTrsDestinationArithmetic.FactorErrors(first, last, true,
+            ModelGltfTrsDestinationArithmetic.FractionError(2, 3));
+        // The old general sine allowance exceeds this useful local budget even though no sine branch executes.
+        Assert.InRange(errors.Take(12).Max(), double.Epsilon, .00015);
+        var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [2, 3],
+            [rotation.X, rotation.Y, rotation.Z, rotation.W,
+             lastRotation.X, lastRotation.Y, lastRotation.Z, lastRotation.W]);
+        var document = new ModelDocument("fixture", "equivalent rotations", [new SceneDefinition("scene", [0])],
+            [new SceneNode("factor", first)], [], animations: [new SceneAnimation("rotation", [], transformTracks: [track])]);
+        var bytes = GltfExporter.Encode(SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, token), token);
+        using var stream = new MemoryStream(bytes, false);
+        var model = ModelRoot.ReadGLB(stream);
+        var node = Assert.Single(model.LogicalNodes);
+        var clip = Assert.Single(model.LogicalAnimations);
+        var keys = clip.FindRotationChannel(node).GetRotationSampler().GetLinearKeys().ToArray();
+        Assert.Equal(rotation, keys[0].Value);
+        Assert.Equal(lastRotation, keys[1].Value);
+        // Independent real normalized X-axis rotation, rather than another invocation of the native quaternion matrix.
+        var angle = 2 * Math.Atan2(rotation.X, rotation.W);
+        var cosine = Math.Cos(angle);
+        var sine = Math.Sin(angle);
+        double[] ideal = [2, 0, 0, 0, 0, -cosine, -sine, 0, 0, -3 * sine, 3 * cosine, 0, 2, -3, 4, 1];
+        for (var index = 0; index <= 128; index++)
+        {
+            var seconds = 2 + index / 128f;
+            var actual = node.GetLocalTransform(clip, seconds).Matrix;
+            for (var lane = 0; lane < 16; lane++)
+                Assert.InRange(Math.Abs(actual[lane / 4, lane % 4] - ideal[lane]), 0, errors[lane]);
+        }
+    }
+
+    /// <summary>Equal amplitudes below the exact branch threshold retain the general SLERP proof and its real amplitude change.</summary>
+    [Fact]
+    public void EquivalentEndpointsBelowLinearThresholdKeepGeneralCertificate()
+    {
+        var rotation = new Quaternion(.3f, 0, 0, MathF.Sqrt(1 - .3f * .3f));
+        var first = new SceneTrs(Vector3.Zero, rotation, Vector3.One);
+        var below = first with { Rotation = rotation * .999f };
+        Assert.True(Quaternion.Dot(below.Rotation, below.Rotation) <= 1f - 1e-6f);
+        var fraction = ModelGltfTrsDestinationArithmetic.FractionError(0, 1);
+        var refined = ModelGltfTrsDestinationArithmetic.FactorErrors(first, first, true, fraction);
+        var general = ModelGltfTrsDestinationArithmetic.FactorErrors(below, below, true, fraction);
+        Assert.True(general[5] > refined[5]);
+        var idealCosine = Math.Cos(2 * Math.Atan2(rotation.X, rotation.W));
+        for (var index = 0; index <= 64; index++)
+        {
+            var sample = Quaternion.Slerp(below.Rotation, below.Rotation, index / 64f);
+            var actual = new AffineTransform(Vector3.One, sample, Vector3.Zero).Matrix;
+            Assert.InRange(Math.Abs(actual.M22 - idealCosine), 0, general[5]);
+        }
+    }
+
     /// <summary>Full varying rotations, reflected shear and translation survive the actual writer/consumer path within the proof.</summary>
     [Fact]
     public void EncodedVaryingFactorsBoundActualSharpGltfLocalPlayback()

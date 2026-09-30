@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -62,6 +63,7 @@ public sealed class ModelGltfAnimatedAffineBridgeTests
     }
 
     /// <summary>Actual source lowering preserves a genuine discontinuity's large value loss and adjacent-float time window.</summary>
+    [SuppressMessage("Sonar", "S1244", Justification = "Exact authored key identity selects the selector interval; a tolerance could select its adjacent-float neighbor.")]
     [Fact]
     public void LinearizedSelectorRetainsSourceDeltaAndTimeWithTightHelperBound()
     {
@@ -101,7 +103,7 @@ public sealed class ModelGltfAnimatedAffineBridgeTests
     }
 
     /// <summary>Requires all independently evaluated matrix components to lie within the published factor envelope.</summary>
-    private static void AssertMatrixInside(Matrix4x4 actual, IReadOnlyList<SceneClockInterval> enclosure)
+    private static void AssertMatrixInside(Matrix4x4 actual, SceneClockInterval[] enclosure)
     {
         for (var lane = 0; lane < 16; lane++)
             Assert.InRange((double)actual[lane / 4, lane % 4], enclosure[lane].Low, enclosure[lane].High);

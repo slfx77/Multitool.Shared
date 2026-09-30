@@ -72,7 +72,13 @@ public sealed class ModelGltfHierarchyProofTests : IDisposable
         Assert.Equal(new Vector3(0, 0, -.75f), Vector3.TransformNormal(Vector3.UnitY, coordinateRoot.LocalMatrix));
         Assert.Equal(new Vector3(0, .75f, 0), Vector3.TransformNormal(Vector3.UnitZ, coordinateRoot.LocalMatrix));
 
-        var evaluator = new ScenePoseEvaluator(source, token);
+        // The source evaluator operates in document space; output conversion is applied independently in
+        // CheckPoints. Keep every original node, mesh, skin and clip, while omitting only interpretation metadata
+        // from this evaluator projection. The writer above still receives the original units and Z-up basis.
+        var poseDocument = new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
+            source.Meshes, source.Materials, animations: source.Animations, skins: source.Skins,
+            layerSets: source.LayerSets);
+        var evaluator = new ScenePoseEvaluator(poseDocument, token);
         var workspace = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateRest(workspace, token);
         CheckPoints(source, workspace, graph, null, 0, result.Fidelity);

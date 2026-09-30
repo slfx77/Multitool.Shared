@@ -19,12 +19,12 @@
                  VerticalAlignment="Center"
                  AutomationProperties.AutomationId="Browser.Search"
                  TextChanged="OnSearchTextChanged" />
-        <WrapPanel x:Name="Commands" Grid.Column="1" Margin="8,0,0,0"
-                   ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center">
+        <Grid x:Name="Commands" Grid.Column="1" Margin="8,0,0,0"
+              RowSpacing="8" VerticalAlignment="Center">
             <browsing:BrowserViewSelector x:Name="ViewSelector"
-                                          VerticalAlignment="Center" />
+                                          HorizontalAlignment="Left" VerticalAlignment="Center" />
             <DropDownButton x:Name="FiltersButton"
-                            VerticalAlignment="Center" Visibility="Collapsed"
+                            HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed"
                             AutomationProperties.AutomationId="Browser.Filters">
                 <DropDownButton.Flyout>
                     <Flyout x:Name="FiltersFlyout">
@@ -38,7 +38,7 @@
                 </DropDownButton.Flyout>
             </DropDownButton>
             <DropDownButton x:Name="ActionsButton"
-                            MinWidth="0" Padding="8,0" VerticalAlignment="Center"
+                            MinWidth="0" Padding="8,0" HorizontalAlignment="Left" VerticalAlignment="Center"
                             Visibility="Collapsed"
                             AutomationProperties.AutomationId="Browser.Actions">
                 <SymbolIcon Symbol="More" />
@@ -53,6 +53,6 @@
                     </Flyout>
                 </DropDownButton.Flyout>
             </DropDownButton>
-        </WrapPanel>
+        </Grid>
     </Grid>
 </UserControl>

@@ -138,7 +138,7 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
     /// <remarks>
     ///     Measures the three retained command groups at their current natural widths, including live
     ///     translations and text scaling. Search keeps at least 160 effective pixels on a shared row;
-    ///     narrower panes give it the full row. The stock WrapPanel wraps commands on subsequent rows.
+    ///     narrower panes give it the full row. Native grid rows retain commands that no longer fit.
     ///     No controls, queries, selection, focus, or event subscriptions are replaced during reflow.
     /// </remarks>
     protected override Size MeasureOverride(Size availableSize)
@@ -149,8 +149,8 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         {
             if (command.Visibility != Visibility.Visible) continue;
             command.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            if (commandCount++ > 0) commandWidth += Commands.ItemSpacing;
-            commandWidth += command.DesiredSize.Width;
+            if (commandCount++ > 0) commandWidth += 8;
+            commandWidth += command.DesiredSize.Width - ((FrameworkElement)command).Margin.Left;
         }
 
         var width = availableSize.Width - Padding.Left - Padding.Right - BorderThickness.Left - BorderThickness.Right;
@@ -162,7 +162,40 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         Commands.Margin = commandCount == 0
             ? new Thickness(0)
             : stacked ? new Thickness(0, 8, 0, 0) : new Thickness(8, 0, 0, 0);
+        ArrangeCommandRows(stacked ? Math.Max(0, width) : double.PositiveInfinity);
         return base.MeasureOverride(availableSize);
+    }
+
+    /// <summary>Assigns whole command groups to native rows without reparenting focused or open controls.</summary>
+    /// <param name="availableWidth">The available command-row width; infinity keeps a single compact row.</param>
+    /// <remarks>
+    ///     Leading margins position the three groups independently, so a long caption on a later row
+    ///     cannot widen an earlier row's columns. Existing desired widths include their prior margins;
+    ///     removing those margins before calculating prevents feedback across measure passes. The grid
+    ///     determines each row's natural height and inherits flow direction, themes and native focus.
+    /// </remarks>
+    private void ArrangeCommandRows(double availableWidth)
+    {
+        var row = 0;
+        var rowWidth = 0.0;
+        foreach (FrameworkElement command in Commands.Children)
+        {
+            if (command.Visibility != Visibility.Visible) continue;
+            var desiredWidth = Math.Max(0, command.DesiredSize.Width - command.Margin.Left);
+            var left = rowWidth > 0 ? rowWidth + 8 : 0;
+            if (left > 0 && left + desiredWidth > availableWidth)
+            {
+                row++;
+                left = 0;
+            }
+            Grid.SetRow(command, row);
+            command.Margin = new Thickness(left, 0, 0, 0);
+            rowWidth = left + desiredWidth;
+        }
+        while (Commands.RowDefinitions.Count <= row)
+            Commands.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        while (Commands.RowDefinitions.Count > row + 1)
+            Commands.RowDefinitions.RemoveAt(Commands.RowDefinitions.Count - 1);
     }
 
     /// <summary>Configures both toolbar modes through the same live bindings without rewriting search, filter or action state.</summary>

@@ -33,6 +33,7 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
     private string? _failure;
     private bool _forceRefresh;
     private long _generation;
+    private bool _lastFollowsAuthoredCamera;
     private NativeSceneInspectionSnapshot? _lastInspection;
     private LocalizationController? _localization;
     private Action<NativeSceneInspectionSnapshot>? _navigateSource;
@@ -175,6 +176,7 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         _navigateSource = null;
         _sourceCancellation = default;
         _lastInspection = null;
+        _lastFollowsAuthoredCamera = false;
         _failure = null;
         RefreshState(true);
         return generation;
@@ -202,7 +204,7 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
     }
 
     /// <summary>
-    ///     Reads fresh controller evidence and updates controls only when selection, evidence or display language
+    ///     Reads fresh controller evidence and updates controls only when selection, camera mode, evidence or display language
     ///     changes.
     /// </summary>
     /// <param name="force">Whether captions or a new binding require updating otherwise identical scalar state.</param>
@@ -235,8 +237,10 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         var current = IsCurrent();
         // This getter expires stale geometry after camera/sample changes; saved snapshots never authorize evidence.
         var inspection = current ? _view!.Inspection : null;
-        if (!force && Equals(inspection, _lastInspection)) return;
+        var followsAuthoredCamera = current && _view!.Snapshot.AuthoredCameraNodeIndex.HasValue;
+        if (!force && Equals(inspection, _lastInspection) && followsAuthoredCamera == _lastFollowsAuthoredCamera) return;
         _lastInspection = inspection;
+        _lastFollowsAuthoredCamera = followsAuthoredCamera;
         var document = _document;
         var sceneIndex = current ? _view!.Snapshot.SceneIndex : null;
         var request = _request;
@@ -270,7 +274,8 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
         }
         else
         {
-            SummaryText.Text = strings.GetString("SceneInspection.Prompt");
+            SummaryText.Text = strings.GetString(followsAuthoredCamera
+                ? "SceneInspection.AuthoredCameraPrompt" : "SceneInspection.Prompt");
             _identity.Text = "";
             _provenance.Text = "";
             _evidence.Text = "";

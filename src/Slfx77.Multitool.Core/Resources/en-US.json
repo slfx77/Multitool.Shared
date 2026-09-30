@@ -375,6 +375,7 @@
   "SceneDiagnostics.Encoding": "{0} encoding {1}, subformat {2}",
   "SceneDiagnostics.Unknown": "Unknown",
   "SceneInspection.Prompt": "Drag to orbit or look; middle or right drag to pan. Click a scene part to inspect it.",
+  "SceneInspection.AuthoredCameraPrompt": "Following an authored camera. Click a scene part to inspect it. Choose Free camera from View to move freely.",
   "SceneInspection.Result": "{0} — node {1}, primitive {2}, triangle {3}.",
   "SceneInspection.Selected": "{0} — node {1}.",
   "SceneInspection.Unnamed": "Unnamed scene part",

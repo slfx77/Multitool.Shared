@@ -41,6 +41,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     private ModelDocument? _expectedDocument;
     private bool _failureReported;
     private TaskCompletionSource<float>? _layoutCompletion;
+    private bool _legacyFollowsAuthoredCamera;
     private NativeSceneInspectionSnapshot? _legacyInspection;
     private long _operation;
     private CancellationTokenSource? _pendingScene;
@@ -647,6 +648,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         _expectedDocument = null;
         _view.Visibility = Visibility.Collapsed;
         _legacyInspection = null;
+        _legacyFollowsAuthoredCamera = false;
         if (_inspectionControls is null) BindInspection("SceneInspection.Prompt");
         await _view.ClearAsync();
         if (_disposed || operation != _operation) return;
@@ -779,9 +781,11 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     {
         if (_disposed || _inspectionControls is not null) return;
         var result = _view.Inspection;
-        if (Equals(result, _legacyInspection)) return;
-        _legacyInspection = result;
         var state = _view.Snapshot;
+        var followsAuthoredCamera = state.IsSourceCurrent && state.AuthoredCameraNodeIndex.HasValue;
+        if (Equals(result, _legacyInspection) && followsAuthoredCamera == _legacyFollowsAuthoredCamera) return;
+        _legacyInspection = result;
+        _legacyFollowsAuthoredCamera = followsAuthoredCamera;
         if (state.IsSourceCurrent && result.SelectedNodeIndex is { } node && state.Document is { } document &&
             (uint)node < (uint)document.Nodes.Count && ReferenceEquals(result.Domain?.CatalogIdentity, document))
         {
@@ -790,7 +794,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
                     evidence.PrimitiveIndex, evidence.TriangleIndex);
             else BindInspection("SceneInspection.Selected", document.Nodes[node].Name, node);
         }
-        else BindInspection("SceneInspection.Prompt");
+        else BindInspection(followsAuthoredCamera ? "SceneInspection.AuthoredCameraPrompt" : "SceneInspection.Prompt");
     }
 
     /// <summary>Binds shared inspection vocabulary through the same window language owner, independent of domain catalogs.</summary>
@@ -821,7 +825,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             state.PresentedRevision, state.PresentationGeneration, state.PresentedCamera,
             state.IsSourceCurrent, state.IsPlaying, state.Wireframe, state.RetainedCleanupFailures,
             state.ClipIndex, state.Position, state.PresentationTimeSeconds, state.PlaybackIntervalEndSeconds,
-            state.PlaybackLoop,
+            state.PlaybackLoop, state.AuthoredCameraNodeIndex,
             exactNormalizedDocument =
                 _expectedDocument is not null && ReferenceEquals(state.Document, _expectedDocument),
             failure = state.Failure?.ToString()

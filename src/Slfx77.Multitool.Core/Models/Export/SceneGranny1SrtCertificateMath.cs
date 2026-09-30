@@ -64,7 +64,7 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="token">Cancels between fixed-size expression stages.</param>
     private void Evaluate(SceneGranny1SrtCurve source, float start, float stop, scoped Span<Node> matrix, CancellationToken token)
     {
-        var time = Arithmetic.Store(Scalar.Parameter(Scalar.Enclose(start, stop), 0));
+        var time = SceneGranny1SrtCertificateTime.Enclose(start, stop);
         Span<Node> position = stackalloc Node[3];
         Span<Node> rotation = stackalloc Node[4];
         Span<Node> scale = stackalloc Node[9];

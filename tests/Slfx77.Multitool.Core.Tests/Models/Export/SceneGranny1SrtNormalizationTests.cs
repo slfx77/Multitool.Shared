@@ -201,6 +201,49 @@ public sealed class SceneGranny1SrtNormalizationTests
         Assert.True(tightened);
     }
 
+    /// <summary>Exact endpoints do not acquire a fictitious time-store error, including signed and extreme Float32 times.</summary>
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(1f)]
+    [InlineData(-1f)]
+    [InlineData(float.Epsilon)]
+    [InlineData(float.MaxValue)]
+    public void SingletonTimeStoresExactlyWithoutChangingReferenceOrDerivatives(float seconds)
+    {
+        var original = Store(Node.Parameter(Node.Enclose(seconds, seconds), 0));
+        var actual = SceneGranny1SrtCertificateTime.Enclose(seconds, seconds);
+        SameInterval(original.Value, actual.Value);
+        SameInterval(original.First, actual.First);
+        SameInterval(original.Second, actual.Second);
+        Assert.Equal(0, actual.Error);
+    }
+
+    /// <summary>Closed intervals retain the full quantization error at real interior times without importing an outside binade.</summary>
+    [Theory]
+    [InlineData(0f, 1f, -25)]
+    [InlineData(-1f, 0f, -25)]
+    [InlineData(-2f, -1f, -24)]
+    [InlineData(1f, 2f, -24)]
+    [InlineData(-float.Epsilon, float.Epsilon, -150)]
+    public void ContinuousTimeIncludesInteriorHalfUlpAndPreservesOriginalReference(float start, float stop, int radiusPower)
+    {
+        var original = Store(Node.Parameter(Node.Enclose(start, stop), 0));
+        var actual = SceneGranny1SrtCertificateTime.Enclose(start, stop);
+        SameInterval(original.Value, actual.Value);
+        SameInterval(original.First, actual.First);
+        SameInterval(original.Second, actual.Second);
+        Assert.Equal(Math.ScaleB(1, radiusPower), actual.Error);
+        double[] times = [start, stop,
+            ((double)start + MathF.BitIncrement(start)) * .5,
+            ((double)MathF.BitDecrement(stop) + stop) * .5,
+            start + ((double)stop - start) * .3141592653589793];
+        foreach (var seconds in times)
+        {
+            Assert.InRange(seconds, start, stop);
+            Assert.InRange(Math.Abs((double)(float)seconds - seconds), 0, actual.Error);
+        }
+    }
+
     /// <summary>Reproduces the original operation graph solely to protect reference and derivative invariance during error refinement.</summary>
     /// <param name="source">The original nodes with nontrivial derivative and incoming error data.</param>
     /// <param name="composed">Selects the original reversed reduction used after quaternion composition.</param>

@@ -1115,3 +1115,97 @@ does not establish the later animation phases. All owned checks are terminal.
 Next work is the remaining rest/hierarchy rounding conservatism and complete
 Jimmy/Cindy source-curve completion, followed by actual consumer adoption.
 AWE stays clean at `a36b6de`, compiled `0239331`, Shared pin `b3305e0f`.
+
+### Sparse products and correlated component admission — September 30
+
+`7a97c61f` removes normal-rounding charges for proved zero products and
+signed-unit copies in finite Float32 hierarchy multiplication. All possible
+addition flushes are charged before remaining normal roundings, preserving
+arbitrary association, fused operations and FTZ/DAZ coverage. The conversion
+also attaches completed-work counters and the last rejected interval to the
+original cancellation exception; successful refinement adds no diagnostic
+strings or source evaluations.
+
+`WriterSparseHierarchyBuild01` builds Core/Core.Tests/Media/Media.Tests with
+195/315/201/254 warnings and zero errors. The two additional test indentation
+warnings are corrected in the subsequent checkpoint. `WriterSparseHierarchyCore01`
+passes 60 of 61 cases: an exactly zero output retains artificial binary64
+outward noise (`1.1363509854348671e-322`), violating its unchanged zero assertion.
+`WriterSparseHierarchyMedia01` passes all 92 cases without skips.
+`WriterReporterGlbDiagnostic07` advances past rest node 3, but refuses rest
+node 6 at `0.000831019718278098 > 0.0005`. No GLB/readback pass is inferred.
+
+`WriterSparseHierarchyCorpus01` checks the same three prefix tracks per actor
+with ten seconds per track: two pass, four cancel, none refuse. Jimmy's second
+track has 4,079 accepted segments at 3.0322514 seconds; its third has 6,593
+accepted segments but reaches only 0.0026259744 seconds. Cindy's corresponding
+tracks have 6,957/7,104 accepted segments and reach 2.9239585/0.6263069 seconds.
+These counters distinguish expensive progress from a stalled operation.
+
+The bounded three-certificate census for Jimmy node 36 isolates a rejected
+interval `[3.0322514, 3.0322518]`. Summing independent normalized maxima gives
+`1.0160289190313918e-6`; summing within each component before taking the maximum
+gives `9.92469860854589e-7`, below the unchanged `1e-6` limit. Runtime/curvature
+maxima come from lane 13; the storage maximum comes from lane 14. The corrected
+receipt and executed script are retained beside the diagnostic. An initial
+PowerShell overload error selected integer `Math.Max` and is explicitly
+superseded, not used as evidence. No full-track rerun or native probe was used
+for that census.
+
+`5a547733` retains these correlated absolute/normalized totals while preserving
+the separate report columns and complete selector-bridge bounds. It also
+recognizes zero/signed-one Float32 operands from their entire runtime enclosure
+and strictly excluded representable neighbors, retaining nonzero ideal
+references and inherited errors. This preserves structural simplifications
+through copied hierarchy edges. The original exact-zero assertion is unchanged;
+five new cases cover copied identities, inherited uncertainty and subnormals.
+Predecessor-free source/store trace leaves execute the identical outward
+arithmetic without clearing/scanning unrelated reverse-derivative scratch.
+No source curves, output limits or renderer behavior change.
+
+`WriterCorrelatedBoundsBuild01` rebuilds only Core and Core.Tests with Full
+analysis, isolated compilation, normal 4 GiB admission, 195/313 warnings and
+zero errors. No changed-file findings remain. `WriterCorrelatedBoundsCore01`
+passes all 75 hierarchy, conversion and trace cases without skips. The earlier
+exact-zero failure is fixed with its assertion unchanged.
+
+`WriterCorrelatedBoundsCorpus01` still passes two prefix tracks and cancels
+four at the same ten-second cap. Jimmy's completed prefixes are
+3.0396113/0.0022578915 seconds; Cindy's are 3.1878817/1.1584866 seconds.
+These are progress observations, not a controlled throughput benchmark.
+Remaining rejected intervals are dominated by runtime/storage bounds near
+`1e-6`, with negligible curvature. Jimmy's third track alone has runtime bound
+`1.0133501344727315e-6`; correlation between report columns cannot remove that
+separate limitation. Full clips and consumer adoption remain open.
+
+`WriterReporterGlbDiagnostic08` uses verified Core `5a547733`, unchanged Media
+`7a97c61f` and reader `0239331`. It encounters a nonfinite Euclidean error bound
+before publication. A tiny positive normalization divisor overflows the
+reciprocal used by interval division, even when the actual quotient is finite.
+`e537215a` replaces reciprocal multiplication with four direct endpoint
+quotients, each enclosed outward. Mixed signs, subnormal results and true
+overflow remain explicit; zero-containing/nonfinite divisors still refuse.
+The change includes dedicated division and tiny-displacement regressions.
+The earlier failed receipt is retained; no saved-file success is inferred.
+
+`WriterFiniteRatioBuild01` passes Full Core/Core.Tests compilation with
+195/313 warnings, zero errors and no changed-file findings. The existing
+intentional caller-array S4143 exception remains separate. `WriterFiniteRatioCore01`
+passes all 151 affected interval, clock, source-curve, hierarchy and deformation
+cases without skips, including the unchanged earlier assertions.
+`WriterReporterGlbDiagnostic09` verifies Core `e537215a` against Media `7a97c61f`
+using their separate terminal build receipts. Tiny-displacement normalization
+no longer refuses; the actual remaining refusal is **rest pose, node 6** at
+`0.0008215901348216573 > 0.0005`. No GLB is published or read back, and later
+animation/skin acceptance remains unproved. AWE's compiled reader, clean source
+and exact pin stay unchanged. All owned checks are terminal.
+
+Next implementation candidate: `SceneGranny1SrtCertificateMath.ReadCurve`
+currently turns each quaternion lane into an independent trace source, losing
+shared linear or quadratic coefficient-error identities before normalization.
+The existing scalar quadratic refinement already separates shared coefficient
+and lane-local expression/store error. Carrying those shared identities into
+the current trace could tighten normalization without changing source arithmetic.
+This information loss is confirmed in code; attribution to Jimmy's limiting
+lane is unmeasured. Retain scalar fallback, the complete pre-store box and native
+reduction order, and avoid charging the same coefficient error twice.

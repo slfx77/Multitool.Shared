@@ -144,7 +144,7 @@ public static class SceneSkinPositionCertificate
                 for (var axis = 0; axis < 3; axis++)
                 {
                     var lane = row * 3 + axis;
-                    var term = Arithmetic.MultiplyFloat(joint.Destination[row * 4 + axis], weight);
+                    var term = Arithmetic.MultiplyStoredFloat(joint.Destination[row * 4 + axis], weight);
                     matrix[lane] = matrix[lane].Add(term);
                     matrixMagnitudes[lane] = Arithmetic.Sum(matrixMagnitudes[lane], Arithmetic.Magnitude(term));
                     if (row < 3 && !sourceWeight.Equals(0f))

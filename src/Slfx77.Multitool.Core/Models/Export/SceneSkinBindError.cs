@@ -79,8 +79,10 @@ internal sealed class SceneSkinBindError
     /// <param name="jointErrors">World-matrix component deviations in this execution's coordinate domain.</param>
     /// <param name="paletteRoundoff">Only the actual inverse-bind times joint multiplication's rounding.</param>
     /// <returns>The optional exact-real point-dot allowance, with infinity preserving the caller's original proof.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Homogeneous one and zero point error are structural proof premises; approximate equality would discard real uncertainty.")]
     private double Error(ReadOnlySpan<Scalar> point, int axis, IReadOnlyList<double> jointErrors,
-        IReadOnlyList<double> paletteRoundoff)
+        double[] paletteRoundoff)
     {
         if (point.Length != 4 || (uint)axis >= 3 || !point[3].Value.Low.Equals(1d) ||
             !point[3].Value.High.Equals(1d)) return double.PositiveInfinity;
@@ -125,22 +127,15 @@ internal sealed class SceneSkinBindError
     /// <summary>Checks that bind correlation uses precisely one stored value per lane, with no unstated bind uncertainty.</summary>
     /// <param name="bind">Validated affine matrix envelope supplied by palette preparation.</param>
     /// <returns>Whether every component is an exact finite Float32 singleton.</returns>
-    private static bool ExactStoredBind(SceneAffineMatrixEnvelope bind)
-    {
-        foreach (var value in bind.Components)
-            if (!value.Low.Equals(value.High) || !float.IsFinite((float)value.Low) ||
-                !((double)(float)value.Low).Equals(value.Low)) return false;
-        return true;
-    }
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Only exact singleton stored binds permit cancellation without an additional bind-error term.")]
+    private static bool ExactStoredBind(SceneAffineMatrixEnvelope bind) =>
+        bind.Components.All(static value => value.Low.Equals(value.High) && float.IsFinite((float)value.Low) &&
+            ((double)(float)value.Low).Equals(value.Low));
 
     /// <summary>Rejects an optional matrix error array with an unsupported size or nonfinite allowance.</summary>
     /// <param name="errors">One nonnegative allowance per row-major affine component.</param>
     /// <returns>Whether all sixteen entries are finite and nonnegative.</returns>
-    private static bool FiniteErrors(IReadOnlyList<double> errors)
-    {
-        if (errors.Count != 16) return false;
-        foreach (var error in errors)
-            if (!double.IsFinite(error) || error < 0) return false;
-        return true;
-    }
+    private static bool FiniteErrors(IReadOnlyList<double> errors) =>
+        errors.Count == 16 && errors.All(static error => double.IsFinite(error) && error >= 0);
 }

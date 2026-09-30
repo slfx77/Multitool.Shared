@@ -47,11 +47,14 @@ internal static class SceneSkinPositionRefinement
             for (var slot = 0; slot < indices.Length; slot++)
             {
                 token.ThrowIfCancellationRequested();
+                var sourceWeight = sourceWeights[slot];
+                // The original pass already validated this identity and all palette/point arithmetic.
+                // An unchanged zero slot contributes no product; final reductions still charge the full slot count.
+                if (sourceWeight.Equals(0f) && writtenWeights[slot].Equals(0f)) continue;
                 var joint = palette.Joint(indices[slot]);
                 if (joint.BindError is not { } bind) return;
                 RuntimeOperands(joint.Source, sourcePalette);
                 RuntimeOperands(joint.Destination, destinationPalette);
-                var sourceWeight = sourceWeights[slot];
                 var writtenWeight = Scalar.Constant(writtenWeights[slot]);
                 for (var axis = 0; axis < 3; axis++)
                 {
@@ -73,7 +76,7 @@ internal static class SceneSkinPositionRefinement
                     for (var axis = 0; axis < 3; axis++)
                     {
                         var lane = row * 3 + axis;
-                        var term = Arithmetic.MultiplyFloat(destinationPalette[row * 4 + axis], writtenWeight);
+                        var term = Arithmetic.MultiplyStoredFloat(destinationPalette[row * 4 + axis], writtenWeight);
                         matrix[lane] = matrix[lane].Add(term);
                         matrixMagnitudes[lane] = Arithmetic.Sum(matrixMagnitudes[lane], Arithmetic.Magnitude(term));
                     }

@@ -4,6 +4,8 @@ using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Xunit;
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+using Scalar = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
 
 namespace Slfx77.Multitool.Core.Tests;
 
@@ -116,6 +118,52 @@ public sealed class SceneSkinBindCorrelationTests
             [Matrix4x4.Identity], cancellationToken: canceled.Token));
         Assert.Throws<OperationCanceledException>(() => SceneSkinPositionCertificate.Enclose(palette,
             [0], [1], [1], Vector3.Zero, canceled.Token));
+    }
+
+    /// <summary>Stored zero and signed units avoid normal product rounding without erasing carried error, flushing, or finite admission.</summary>
+    [Fact]
+    public void StoredProductsRetainTheirExactnessPremisesAndOriginalFallback()
+    {
+        var normal = Scalar.Constant(65536);
+        var minimumNormal = (double)MathF.ScaleB(1, -126);
+        foreach (var sign in new[] { -1f, 1f })
+        {
+            var product = SceneSkinPositionArithmetic.MultiplyStoredFloat(normal, Scalar.Constant(sign));
+            Assert.InRange(65536d * sign, product.LowInclusive, product.HighInclusive);
+            Assert.InRange(product.Error, 0, 3 * minimumNormal);
+            var original = SceneSkinPositionArithmetic.MultiplyFloat(normal, Scalar.Constant(sign));
+            Assert.True(original.Error > .001);
+
+            var inherited = new Scalar(Bound.Exact(65536), Bound.Exact(.5), Bound.Exact(-.25), .125);
+            var retained = SceneSkinPositionArithmetic.MultiplyStoredFloat(Scalar.Constant(sign), inherited);
+            var originalInherited = SceneSkinPositionArithmetic.MultiplyFloat(Scalar.Constant(sign), inherited);
+            Assert.InRange(retained.Error, .125, .1250000001);
+            Assert.InRange((65536d - .125) * sign, retained.LowInclusive, retained.HighInclusive);
+            Assert.InRange((65536d + .125) * sign, retained.LowInclusive, retained.HighInclusive);
+            Assert.Equal(originalInherited.First, retained.First);
+            Assert.Equal(originalInherited.Second, retained.Second);
+
+            var tiny = 32 * float.Epsilon;
+            var subnormal = SceneSkinPositionArithmetic.MultiplyStoredFloat(Scalar.Constant(tiny), Scalar.Constant(sign));
+            Assert.InRange((double)(tiny * sign), subnormal.LowInclusive, subnormal.HighInclusive);
+            Assert.InRange(0d, subnormal.LowInclusive, subnormal.HighInclusive);
+            Assert.InRange(subnormal.Error, tiny, 3 * minimumNormal);
+        }
+        var zero = SceneSkinPositionArithmetic.MultiplyStoredFloat(normal, Scalar.Constant(0));
+        Assert.InRange(0d, zero.LowInclusive, zero.HighInclusive);
+        Assert.InRange(zero.Error, 0, double.Epsilon);
+
+        var uncertainUnit = new Scalar(Bound.Exact(1), default, default, .001);
+        var changed = SceneSkinPositionArithmetic.MultiplyStoredFloat(normal, uncertainUnit);
+        Assert.Equal(SceneSkinPositionArithmetic.MultiplyFloat(normal, uncertainUnit), changed);
+        Assert.True(changed.Error > 65);
+        var moving = Scalar.Parameter(Bound.FromBounds(.5, .75), .001);
+        Assert.Equal(SceneSkinPositionArithmetic.MultiplyFloat(normal, moving),
+            SceneSkinPositionArithmetic.MultiplyStoredFloat(normal, moving));
+        Assert.Throws<NotSupportedException>(() => SceneSkinPositionArithmetic.MultiplyStoredFloat(
+            Scalar.Constant(float.MaxValue), Scalar.Constant(2)));
+        Assert.Throws<NotSupportedException>(() => SceneSkinPositionArithmetic.MultiplyStoredFloat(
+            Scalar.Constant(float.MaxValue), Scalar.Constant(1)));
     }
 
     /// <summary>Declares each actual changed affine lane independently instead of broadcasting a uniform conversion error.</summary>

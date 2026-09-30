@@ -32,7 +32,7 @@ internal static class SceneSkinPositionArithmetic
         for (var row = 0; row < 4; row++)
         {
             operands[row] = palette[row * stride + axis];
-            var term = MultiplyFloat(point[row], operands[row]);
+            var term = stride == 4 ? MultiplyStoredFloat(point[row], operands[row]) : MultiplyFloat(point[row], operands[row]);
             sum = sum.Add(term);
             magnitude = SceneHierarchyArithmetic.Sum(magnitude, Magnitude(term));
         }
@@ -56,6 +56,26 @@ internal static class SceneSkinPositionArithmetic
         var result = new Scalar(value.Value, value.First, value.Second, Sum(value.Error, error));
         RequireFloat(result);
         return result;
+    }
+
+    /// <summary>Retains exact zero and signed-unit products when both actual operands are stored Float32 values.</summary>
+    /// <param name="first">First stored operand, with its complete reference and conversion error.</param>
+    /// <param name="second">Second stored operand, with the same storage premise.</param>
+    /// <returns>The original finite product proof, optionally refined by exact copying, negation or zero.</returns>
+    /// <remarks>All original overflow checks run first. Signed-unit multiplication introduces no normal rounding;
+    /// input and output denormal flushing remain covered. This must not be used for an unrounded fused intermediate.</remarks>
+    internal static Scalar MultiplyStoredFloat(Scalar first, Scalar second)
+    {
+        var original = MultiplyFloat(first, second);
+        if (SceneHierarchyArithmetic.IsRuntimeConstant(first, 0) || SceneHierarchyArithmetic.IsRuntimeConstant(second, 0))
+            return new Scalar(original.Value, original.First, original.Second,
+                Math.Min(original.Error, original.Value.Magnitude()));
+        if (!SceneHierarchyArithmetic.IsRuntimeConstant(first, 1) && !SceneHierarchyArithmetic.IsRuntimeConstant(first, -1) &&
+            !SceneHierarchyArithmetic.IsRuntimeConstant(second, 1) && !SceneHierarchyArithmetic.IsRuntimeConstant(second, -1))
+            return original;
+        var exactProduct = first.Multiply(second);
+        return new Scalar(original.Value, original.First, original.Second,
+            Math.Min(original.Error, Sum(exactProduct.Error, 2 * MinimumNormalFloat)));
     }
 
     /// <summary>Bounds every association of a completed term sum without allocating or storing its individual terms.</summary>

@@ -40,11 +40,13 @@ internal static class SceneSkinPositionRefinement
         Span<double> sourceInherited = stackalloc double[3];
         Span<double> destinationInherited = stackalloc double[3];
         Span<double> pointMagnitudes = stackalloc double[3];
+        Span<double> singleUnitErrors = stackalloc double[3];
         Span<Bound> comparisonCoefficients = stackalloc Bound[12];
         source.Clear(); destination.Clear();
         sourceInherited.Clear(); destinationInherited.Clear(); pointMagnitudes.Clear();
         comparisonCoefficients.Clear();
         var activeCount = 0;
+        var singleUnitSlot = -1;
         try
         {
             for (var slot = 0; slot < indices.Length; slot++)
@@ -54,6 +56,8 @@ internal static class SceneSkinPositionRefinement
                 // The original pass already validated this identity and all palette/point arithmetic.
                 // An unchanged zero slot contributes no product; admission and flushing still charge every slot.
                 if (sourceWeight.Equals(0f) && writtenWeights[slot].Equals(0f)) continue;
+                singleUnitSlot = singleUnitSlot == -1 && sourceWeight.Equals(1f) && writtenWeights[slot].Equals(1f)
+                    ? slot : -2;
                 if (!writtenWeights[slot].Equals(0f)) activeCount++;
                 var joint = palette.Joint(indices[slot]);
                 if (joint.BindError is not { } bind) return null;
@@ -74,7 +78,10 @@ internal static class SceneSkinPositionRefinement
                             .Round(Arithmetic.DoubleRoundoff, double.Epsilon);
                         source[axis] = source[axis].Add(value).Round(Arithmetic.DoubleRoundoff, double.Epsilon);
                     }
-                    var term = Arithmetic.MultiplyFloat(Arithmetic.DestinationDot(point, destinationPalette, axis), writtenWeight);
+                    var dot = Arithmetic.DestinationDot(point, destinationPalette, axis);
+                    if (singleUnitSlot == slot)
+                        singleUnitErrors[axis] = Arithmetic.SingleUnitInfluenceError(dot, indices.Length);
+                    var term = Arithmetic.MultiplyFloat(dot, writtenWeight);
                     destination[axis] = destination[axis].Add(term);
                     pointMagnitudes[axis] = Arithmetic.Sum(pointMagnitudes[axis], Arithmetic.Magnitude(term));
                 }
@@ -101,6 +108,9 @@ internal static class SceneSkinPositionRefinement
                 }
                 var grouped = Arithmetic.DestinationDot(point, influences.RefinementMatrix, axis, 3);
                 var rounding = Math.Max(destination[axis].Error, grouped.Error);
+                // Both complete grouping proofs and their finite admission ran above. A sole unchanged +1
+                // influence reduces both executions to this stored-palette dot, including its final store.
+                if (singleUnitSlot >= 0) rounding = Math.Min(rounding, singleUnitErrors[axis]);
                 destinationArithmetic[axis] = rounding;
                 refinedDestination[axis] = Arithmetic.Sum(destinationInherited[axis], Arithmetic.Sum(weightErrors[axis], rounding));
                 if (!double.IsFinite(refinedSource[axis]) || !double.IsFinite(refinedDestination[axis])) return null;

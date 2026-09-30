@@ -140,6 +140,30 @@ internal static class SceneSkinPositionArithmetic
             Math.Min(original.Error, Sum(sum.Error, rounding)));
     }
 
+    /// <summary>Retains one completed stored-palette dot without charging redundant normal unit-weight operations.</summary>
+    /// <param name="dot">The arithmetic-only DestinationDot result over actual stored palette operands.</param>
+    /// <param name="count">All validated influence slots, including unchanged zero-weight identities.</param>
+    /// <returns>The dot error plus unit-copy flushing and the original full-slot reduction flushing allowance.</returns>
+    /// <exception cref="NotSupportedException">The supplied dot or full-count arithmetic cannot be proved finite.</exception>
+    /// <remarks>
+    /// The caller must first complete both original finite grouping proofs and establish exactly one matching
+    /// source/written +1 weight with every other weight exactly zero. A weighted matrix then retains each stored
+    /// palette component or its flushed subnormal zero; DestinationDot already covers both operand choices.
+    /// Weighted-point multiplication by one and zero additions require no further normal rounding: a stored dot
+    /// stays stored, and a fused raw dot requires only the final store already covered by DestinationDot.
+    /// Possible unit-copy input/output flushing and every original reduction slot remain charged. This does not
+    /// apply to arbitrary single nonzero weights, changed weights, or an unqualified continuous matrix operand.
+    /// Work and auxiliary storage are constant; source arithmetic and inherited errors are not changed.
+    /// </remarks>
+    internal static double SingleUnitInfluenceError(Scalar dot, int count)
+    {
+        if (count is < 1 or > SceneSkinPositionCertificate.MaximumInfluences)
+            throw new NotSupportedException("Single-unit skin refinement requires a validated influence count.");
+        RequireFloat(dot);
+        var flushing = FinishSparseFloatSum(Scalar.Constant(0), 0, count, 1).Error;
+        return Sum(dot.Error, Sum(2 * MinimumNormalFloat, flushing));
+    }
+
     /// <summary>Bounds actual magnitude relative to the common exact-real reference.</summary>
     internal static double Magnitude(Scalar value) => Sum(value.Value.Magnitude(), value.Error);
     /// <summary>Adds nonnegative error bounds with exact-zero handling.</summary>

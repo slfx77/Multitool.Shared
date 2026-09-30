@@ -104,6 +104,12 @@ internal static class BlendAnimationCurves
         }
         if (curve.MatrixTrack is { } matrix)
         {
+            if (matrix.GrannySrt is not null)
+            {
+                var source = BlendAnimationGrannySrtCurves.Source(curve, token);
+                return (source.Times, source.Values, SceneInterpolation.Linear,
+                    BlendAnimationGrannySrtCurves.Segments(source, token));
+            }
             var lowered = SceneMatrixComponentConversion.Lower(matrix, curve.PlaybackDurationSeconds, token);
             return (lowered.Times, lowered.Values, lowered.Interpolation, lowered.SegmentInterpolations);
         }

@@ -97,6 +97,7 @@ internal static class BlendAnimationMetadata
                 Vector(writer, "sourceTimes", matrix.Times, token);
                 if (matrix.CurveDurationSeconds is { } curveDuration)
                     writer.WriteNumber("curveDurationSeconds", curveDuration);
+                if (matrix.GrannySrt is { } srt) GrannySrt(writer, srt, token);
             }
 
             if (curve.StaticValue is { } fallback) Vector(writer, "staticValue", fallback, token);
@@ -179,6 +180,71 @@ internal static class BlendAnimationMetadata
         RequireBudget(writer);
         writer.Flush();
         return Encoding.UTF8.GetString(stream.GetBuffer(), 0, checked((int)stream.Length));
+    }
+
+    /// <summary>Retains exact raw SRT bits separately from derived matrix keys in the existing opaque action metadata.</summary>
+    /// <param name="writer">The bounded containing metadata writer.</param>
+    /// <param name="source">The immutable qualified source, whose mapping is derived from its unchanged target bind.</param>
+    /// <param name="token">Cancels every raw scalar traversal.</param>
+    private static void GrannySrt(Utf8JsonWriter writer, SceneGranny1SrtCurve source, CancellationToken token)
+    {
+        writer.WriteStartObject("grannySrt");
+        writer.WriteNumber("version", 1);
+        writer.WriteString("policy", "GRANNY1_1_2B_PC53_DEFAULT");
+        writer.WriteString("matrixConvention", "RowVector");
+        writer.WriteString("scalarEncoding", "Float32Int32Bits");
+        var bind = source.BindFrame;
+        var p = bind.Translation;
+        var q = bind.Rotation;
+        var s = bind.ScaleShear;
+        Bits(writer, "bindFrameBits", [p.X, p.Y, p.Z, q.X, q.Y, q.Z, q.W,
+            s.M11, s.M12, s.M13, s.M21, s.M22, s.M23, s.M31, s.M32, s.M33], token);
+        writer.WritePropertyName("translation");
+        GrannyNumeric(writer, source.Translation, token);
+        writer.WritePropertyName("rotation");
+        GrannyNumeric(writer, source.Rotation, token);
+        writer.WriteStartArray("scaleRows");
+        foreach (var row in source.ScaleRows) GrannyNumeric(writer, row, token);
+        writer.WriteEndArray();
+        writer.WriteEndObject();
+        RequireBudget(writer);
+    }
+
+    /// <summary>Writes one unchanged optional numeric domain, including otherwise inactive duration and selection metadata.</summary>
+    /// <param name="writer">The bounded parent writer with its property or array element already selected.</param>
+    /// <param name="source">The optional original numeric domain; null preserves missing-channel identity semantics.</param>
+    /// <param name="token">Cancels scalar encoding.</param>
+    private static void GrannyNumeric(Utf8JsonWriter writer, SceneGrannyCurve? source, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (source is null)
+        {
+            writer.WriteNullValue();
+            return;
+        }
+        writer.WriteStartObject();
+        writer.WriteNumber("degree", source.Degree);
+        writer.WriteNumber("componentCount", source.ComponentCount);
+        writer.WriteNumber("curveDurationBits", BitConverter.SingleToInt32Bits(source.CurveDurationSeconds));
+        writer.WriteString("knotSelection", source.KnotSelection.ToString());
+        Bits(writer, "timeBits", source.Times, token);
+        Bits(writer, "controlBits", source.ControlPoints, token);
+        writer.WriteEndObject();
+    }
+
+    /// <summary>Preserves original finite Float32 encodings, including signed zero, without JSON number normalization.</summary>
+    /// <param name="writer">The bounded metadata writer.</param><param name="name">The invariant array field.</param>
+    /// <param name="values">The original finite scalar encodings.</param><param name="token">Cancels each write.</param>
+    private static void Bits(Utf8JsonWriter writer, string name, IReadOnlyList<float> values, CancellationToken token)
+    {
+        writer.WriteStartArray(name);
+        foreach (var value in values)
+        {
+            token.ThrowIfCancellationRequested();
+            writer.WriteNumberValue(BitConverter.SingleToInt32Bits(value));
+            RequireBudget(writer);
+        }
+        writer.WriteEndArray();
     }
 
     /// <summary>Retains a source clock independently of baked destination keys and playback duration.</summary>

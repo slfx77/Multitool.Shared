@@ -9,6 +9,19 @@ namespace Slfx77.Multitool.Media.Blender;
 /// </remarks>
 internal static class BlendReasonCodes
 {
+    /// <summary>Qualified local Granny SRT expressions become bounded full matrix channels.</summary>
+    public const string AnimationGrannySrtComponents = "animation-granny-srt-components";
+    /// <summary>Qualified source arithmetic is bounded against its continuous reference.</summary>
+    public const string AnimationGrannySrtRuntime = "animation-granny-srt-runtime";
+    /// <summary>Analytic endpoint values have bounded Float32 storage loss.</summary>
+    public const string AnimationGrannySrtStorage = "animation-granny-srt-storage";
+    /// <summary>Analytic second derivatives bound each ordinary linear matrix span.</summary>
+    public const string AnimationGrannySrtApproximation = "animation-granny-srt-approximation";
+    /// <summary>Selector bridges carry a separate source-time displacement bound.</summary>
+    public const string AnimationGrannySrtBoundaryTime = "animation-granny-srt-boundary-time";
+    /// <summary>Selector bridges carry a complete value bound independent of the ordinary component allowance.</summary>
+    public const string AnimationGrannySrtBoundaryValue = "animation-granny-srt-boundary-value";
+
     /// <summary>An adjacent source interval has a time bound separate from polynomial component-storage error.</summary>
     internal const string AnimationGrannyIntervalTime = "animation-granny-interval-time";
 

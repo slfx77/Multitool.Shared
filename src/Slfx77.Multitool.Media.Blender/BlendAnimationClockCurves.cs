@@ -36,6 +36,7 @@ internal static class BlendAnimationClockCurves
         SceneClockTimeTier TimeTier)
         Lower(BlendAnimationCurve curve, CancellationToken token)
     {
+        if (curve.MatrixTrack?.GrannySrt is not null) return BlendAnimationGrannySrtCurves.LowerClock(curve, token);
         if (curve.MatrixTrack is not null) return BlendAnimationMatrixClockCurves.Lower(curve, token);
         if (curve.TransformTrack?.GrannyCurve is not null) return BlendAnimationGrannyCurves.LowerClock(curve, token);
         var source = BlendAnimationCurves.LowerSource(curve, token);

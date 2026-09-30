@@ -156,7 +156,8 @@ internal static class BlendAnimationAdmission
                     $"Animation {index} animates camera-facing presentation that cannot be published: {presentationReason}");
             if (reason is not null)
             {
-                if (clip.TransformTracks.Any(static track => track.GrannyCurve is not null))
+                if (clip.TransformTracks.Any(static track => track.GrannyCurve is not null) ||
+                    clip.MatrixTracks.Any(static track => track.GrannySrt is not null))
                     throw new NotSupportedException($"Animation {index} declares Granny controls that cannot be published: {reason}");
                 // A Squad clip is typed like Euler, property and per-target morph clips: the certificate's own refusal reason,
                 // under either normalization policy, refuses the whole export instead of silently dropping the clip.
@@ -307,6 +308,7 @@ internal static class BlendAnimationAdmission
         if (clip.DurationSeconds is null)
             foreach (var track in clip.MatrixTracks)
             {
+                if (track.GrannySrt is { } srt) result = Math.Max(result, srt.StopSeconds);
                 result = Math.Max(result, track.CurveDurationSeconds);
                 if (track.Times.Count > 0) result = Math.Max(result, track.Times[^1]);
             }

@@ -1507,7 +1507,7 @@ internal static class BlendAdmission
                     rows.Add(Row(target, F($"animation/matrix-tracks/{track}/components"),
                         ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationMatrixLocation,
                         "Every key keeps the camera-facing node's rest basis, so the curve's translation lanes (M41..M43) drive the decomposed controller's location F-curves; the constant basis stays in the controller's decomposed rotation and scale and any shear residual on the constant pivot empty, never applied twice. Source endpoint and knot-selection policies are retained on representable Float32 times; discontinuities may use adjacent-float bridges."));
-                else if (supported)
+                else if (supported && clip.MatrixTracks[track].GrannySrt is null)
                     rows.Add(Row(target, F($"animation/matrix-tracks/{track}/components"),
                         ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationMatrixComponents,
                         "The full affine curve drives native parent-inverse matrix components without TRS decomposition. Source endpoint and knot-selection policies are retained on representable Float32 times; discontinuities may use adjacent-float bridges. Bounded coefficient conversion does not establish a world-position or engine-arithmetic error bound."));
@@ -1537,6 +1537,8 @@ internal static class BlendAdmission
                     if (curve.Spline is not null) rows.Add(SplineRow(target, curve, cancellationToken));
                     else if (curve.TransformTrack?.GrannyCurve is not null)
                         rows.AddRange(BlendAnimationGrannyFidelity.Rows(target, curve, cancellationToken));
+                    else if (curve.MatrixTrack?.GrannySrt is not null)
+                        rows.AddRange(BlendAnimationGrannySrtFidelity.Rows(target, curve, cancellationToken));
                     else if (BlendAnimationQuaternionCurves.IsPolynomial(curve))
                         rows.Add(QuaternionPolynomialRow(target, curve, cancellationToken));
                     else if (BlendAnimationGamebryoCurves.IsGamebryo(curve))

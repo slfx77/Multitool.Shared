@@ -48,33 +48,35 @@ internal static class GlbNativeNodeReader
         {
             componentTargets = new HashSet<int>();
             foreach (var animation in animations)
-            foreach (var track in animation.TransformTracks)
             {
-                context.Check();
-                if (componentTargets.Contains(track.NodeIndex)) continue;
-                context.Budget.Add(64);
-                componentTargets.Add(track.NodeIndex);
+                foreach (var nodeIndex in animation.TransformTracks.Select(static track => track.NodeIndex))
+                {
+                    context.Check();
+                    if (componentTargets.Contains(nodeIndex)) continue;
+                    context.Budget.Add(64);
+                    componentTargets.Add(nodeIndex);
+                }
             }
         }
 
         foreach (var animation in animations)
         {
-            foreach (var track in animation.MatrixTracks)
+            foreach (var nodeIndex in animation.MatrixTracks.Select(static track => track.NodeIndex))
             {
                 context.Check();
-                if ((uint)track.NodeIndex >= (uint)nodes.Count)
+                if ((uint)nodeIndex >= (uint)nodes.Count)
                     throw new InvalidDataException("Native matrix animation targets an absent node.");
-                if (overrides.ContainsKey(track.NodeIndex)) continue;
-                var original = context.Root.GetProperty("nodes")[track.NodeIndex];
+                if (overrides.ContainsKey(nodeIndex)) continue;
+                var original = context.Root.GetProperty("nodes")[nodeIndex];
                 // Standard glTF component channels include the format's identity defaults when explicit default
                 // fields were omitted by serialization. Retain those already-read components; never decompose
                 // a raw/native matrix to manufacture them merely because another clip contains a matrix track.
-                if (nodes[track.NodeIndex].LocalTrs is not null &&
-                    (componentTargets?.Contains(track.NodeIndex) == true || original.TryGetProperty("translation", out _) ||
+                if (nodes[nodeIndex].LocalTrs is not null &&
+                    (componentTargets?.Contains(nodeIndex) == true || original.TryGetProperty("translation", out _) ||
                      original.TryGetProperty("rotation", out _) || original.TryGetProperty("scale", out _)))
                     continue;
                 context.Budget.Add(128);
-                overrides.Add(track.NodeIndex, nodes[track.NodeIndex].LocalTransform);
+                overrides.Add(nodeIndex, nodes[nodeIndex].LocalTransform);
             }
         }
 

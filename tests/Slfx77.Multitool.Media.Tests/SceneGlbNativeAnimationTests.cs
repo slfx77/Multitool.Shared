@@ -68,7 +68,8 @@ public sealed class SceneGlbNativeAnimationTests
     {
         var authored = new SceneTrs(new Vector3(4, 5, 6), Quaternion.Identity, new Vector3(2, -3, 4));
         var source = new ModelDocument("fixture", "cross-clip rest", [new SceneDefinition("scene", [0, 1])],
-            [new SceneNode("same", authored), new SceneNode("same", Matrix4x4.Identity)], [], animations:
+            [new SceneNode("same", authored, meshIndex: 0), new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)],
+            [GlbImportFixture.Mesh()], [new SceneMaterial("surface", Vector4.One)], animations:
             [
                 new SceneAnimation("same", [], transformTracks:
                     [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [4, 5, 6, 7, 8, 9])]),

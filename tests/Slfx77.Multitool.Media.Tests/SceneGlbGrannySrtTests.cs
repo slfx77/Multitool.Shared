@@ -249,7 +249,7 @@ public sealed class SceneGlbGrannySrtTests
             Assert.Equal(first.DurationSeconds ?? (index == 2 ? 2 : 1), second.DurationSeconds);
             Assert.Equal(first.TransformTracks.Count, second.TransformTracks.Count);
             AssertClock(first.Clock, second.Clock);
-            Assert.Equal(JsonSerializer.Serialize(first.SourcePolicy), JsonSerializer.Serialize(second.SourcePolicy));
+            AssertClipPolicy(first.SourcePolicy, second.SourcePolicy);
             Assert.Equal(first.MatrixTracks.Count, second.MatrixTracks.Count);
             for (var track = 0; track < first.MatrixTracks.Count; track++)
             {
@@ -258,7 +258,7 @@ public sealed class SceneGlbGrannySrtTests
                 Assert.Equal(left.NodeIndex, right.NodeIndex);
                 Assert.Equal(left.Interpolation, right.Interpolation);
                 AssertClock(left.Clock, right.Clock);
-                Assert.Equal(JsonSerializer.Serialize(left.SourcePolicy), JsonSerializer.Serialize(right.SourcePolicy));
+                AssertTrackPolicy(left.SourcePolicy, right.SourcePolicy);
                 Assert.Equal(left.Times, right.Times);
                 Assert.Equal(left.Matrices, right.Matrices);
                 if (left.GrannySrt is not { } source) { Assert.Null(right.GrannySrt); continue; }
@@ -274,6 +274,40 @@ public sealed class SceneGlbGrannySrtTests
                         restored.Sample(time, TestContext.Current.CancellationToken));
             }
         }
+    }
+
+    /// <summary>Compares every optional clip declaration without reflection or source-weight normalization.</summary>
+    /// <param name="expected">The original optional source policy.</param>
+    /// <param name="actual">The imported optional source policy.</param>
+    private static void AssertClipPolicy(SceneAnimationSourcePolicy? expected, SceneAnimationSourcePolicy? actual)
+    {
+        if (expected is null) { Assert.Null(actual); return; }
+        Assert.NotNull(actual);
+        Assert.Equal(expected.Provenance, actual.Provenance);
+        Assert.Equal(expected.Evidence, actual.Evidence);
+        if (expected.Weight is { } weight)
+            Assert.Equal(BitConverter.SingleToInt32Bits(weight),
+                BitConverter.SingleToInt32Bits(Assert.IsType<float>(actual.Weight)));
+        else
+            Assert.Null(actual.Weight);
+        if (expected.AccumulationRoot is not { } root) { Assert.Null(actual.AccumulationRoot); return; }
+        var restoredRoot = Assert.IsType<SceneAnimationAccumulationRoot>(actual.AccumulationRoot);
+        Assert.Equal(root.NodeIndex, restoredRoot.NodeIndex);
+        Assert.Equal(root.SourceName, restoredRoot.SourceName);
+        Assert.Equal(root.Provenance, restoredRoot.Provenance);
+        Assert.Equal(root.Evidence, restoredRoot.Evidence);
+    }
+
+    /// <summary>Compares exact track priority and supplied evidence without serialization.</summary>
+    /// <param name="expected">The original optional source policy.</param>
+    /// <param name="actual">The imported optional source policy.</param>
+    private static void AssertTrackPolicy(SceneAnimationTrackSourcePolicy? expected, SceneAnimationTrackSourcePolicy? actual)
+    {
+        if (expected is null) { Assert.Null(actual); return; }
+        Assert.NotNull(actual);
+        Assert.Equal(expected.Priority, actual.Priority);
+        Assert.Equal(expected.Provenance, actual.Provenance);
+        Assert.Equal(expected.Evidence, actual.Evidence);
     }
 
     /// <summary>Checks restored source clocks before they can affect pose comparison.</summary>

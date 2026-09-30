@@ -10,37 +10,40 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE Granny position and rotation curve fidelity.**
-Verified Core `6c87bcd7`, Media `22999800`, test payloads `6c87bcd7`.
-AWE remains clean `a36b6de`, compiled reader `0239331`, exact Shared pin
-`b3305e0f`. These writer increments are not yet adopted by the application.
+Verified Core `f4408cbe`, Media `120f06bc`; all runtime changes are committed in
+canonical Shared. AWE remains clean `a36b6de`, compiled reader `0239331`, exact
+Shared pin `b3305e0f`. It has not adopted these writer changes.
 
 Implemented and checked:
 
-- Actual local TRS images retain distinct source/destination normalization.
-- Skin position bounds preserve inverse-bind cancellation while charging actual
-  palette, point, weight, reduction and output arithmetic for both groupings.
-- Exact stored zero/unit products retain inherited errors and denormal handling;
-  unrounded intermediates keep their original arithmetic profile.
-- Full final builds: 195/313/254 existing warnings, zero errors. All 248 Core and
-  115 Media cases pass without skips. Core02 timed out before test admission;
-  successful Core03 is a separate retained run. New analyzer findings are resolved.
-- Reporter singleton zero now passes: 0.0004991093683254557 <= 0.0005 across all
-  1,395 vertices, worst vertex 336/palette 41. Scan 2.612 seconds; complete census 9.27 seconds.
-  This verifies one pose, not the neighboring interval or complete animation.
+- Core owns immutable complete influence vectors and prepares position-independent
+  matrix evidence once. The existing one-shot APIs use the same implementation.
+- The GLB writer reuses exact ordered signatures in a palette/phase-local cache,
+  capped at 1,024 entries / 8 MiB. Capped misses remain fully evaluated.
+- Failed geometry attempts stop at an excessive bound. Passing attempts retain
+  every vertex/direction check, original work charging and final admission.
+- Final Full builds: Core/Core.Tests/Media/Media.Tests 194/313/201/254 existing
+  warnings, zero errors. All 252 Core and 121 Media cases pass without skips.
+- Reporter Pair02 warms both full scans, then alternates three paired trials.
+  All 552,420 evidence scalars match bitwise. Scoped API totals take 22-44% less
+  time and allocate about 89% less; this is not a whole-export benchmark.
+- Probes02 rejects the larger sampled windows after 3/5 node callbacks, before
+  skin evaluation. The adjacent Float32 interval [0,float.Epsilon] completes
+  all 1,482 callbacks and admits skin maximum 0.0004991093683254557 <= 0.0005.
 
 Remaining work and next action:
 
-- Reporter22 cancels after 120 seconds during full writer planning. No GLB is published
-  and no saved-file readback passes. Original keys and tolerances are unchanged.
-- Investigate proof throughput and later animation windows, beginning with repeated
-  position-independent skin calculations while preserving all vertices/influences.
+- Reporter23 still cancels after 120 seconds during subdivided animation skin
+  planning. No GLB is published or read back. Source keys and tolerances remain.
+- Determine accepted/failing subdivision progression and tighten correlated
+  interval evidence. Do not rerun an unchanged full writer simply for more time.
 - Cindy source bounds, complete clips, Blender readback, the six-case AWE writer
   suite, consumer adoption and release acceptance remain open.
 
-Current component files: ModelGltfHierarchyTrsImages/TrsLocals/TrsRotation,
-ModelGltfHeldQuaternionImages/HierarchyVectorImages, SceneSkinBindError,
-SceneSkinPositionRefinement/Arithmetic/Certificate/Joint and focused tests.
-All are committed in canonical Shared; all current check handles are terminal.
+Current component files: SceneSkinInfluencePreparation/PositionInfluences,
+SceneSkinPositionCertificate/Refinement/Arithmetic, ModelGltfSkinInfluenceCache/Entry,
+ModelGltfHierarchyErrors/Geometry/Proof and focused tests. All are committed;
+all check handles are terminal.
 [Detailed results and exact receipts](docs/granny-numeric-curves.md).
 
 Portraits and GUI:

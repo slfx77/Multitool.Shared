@@ -1707,3 +1707,85 @@ Blender readback, the six-case writer suite and application adoption remain open
 AWE is unchanged at `a36b6de`, compiled reader `0239331`, Shared pin `b3305e0f`.
 All checks are terminal; no tolerance, source/key, fixture, pin or publication
 change was used to pass the initial pose.
+
+## Prepared skin influences (September 30)
+
+The managed `WriterReporterSkinInfluenceCensus01` scan identifies 53 exact ordered
+influence signatures across 1,395 Reporter vertices, retaining all 5,580 slots.
+Those signatures permit 1,342 preparation reuses. There are 1,021 distinct
+signature/position pairs; this increment does not cache complete point results.
+On Core `6c87bcd7` / Media `22999800`, certificate calls consume 3,095 ms of the
+3,157 ms singleton scan. The maximum remains `0.0004991093683254557`.
+
+Core `a3ab580d` extracts immutable `SceneSkinPositionInfluences` owners and prepares
+the original weighted matrix, linear direction map and optional arithmetic-only
+matrix once. Input slices are copied without pruning, normalization or reordering.
+The existing one-shot APIs delegate to the same preparation and point evaluation.
+Every position keeps its finite admission, bind correlation, weight error, both
+destination groupings and output-transform order.
+
+Shared `f4408cbe` adds the production GLB cache for each exact palette phase.
+Keys include every ordered joint and source/written Float32 bit, including signed
+zero; hash matches require complete comparison. Retention is capped at 1,024
+entries and an 8 MiB conservative allowance. Full-cache misses still prepare and
+evaluate normally. No result or palette evidence crosses animation intervals.
+Classification, positive-weight underflow checks, directions and work budgets are
+unchanged. The exact stored-weight comparison is centralized and documented;
+no numerical tolerance has changed.
+
+`WriterPreparedSkinBuild02` passes Full, isolated, locked/no-restore compilation
+of Core, Core.Tests, Media and Media.Tests at `f4408cbe`: respectively
+194/313/201/254 warnings, zero errors, with no new changed-file findings.
+`WriterPreparedSkinCoreTests01` passes all 252 cases; `WriterPreparedSkinMediaTests01`
+passes all 119 cases, without skips.
+
+`WriterReporterPreparedInfluencePair02` warms both complete singleton scans before
+three alternating-order paired trials. Every trial compares all 1,395 vertices,
+including every reference, error, weight and linear-map field. All 552,420 scalar
+comparisons are bitwise equal. Uncached/prepared totals are 374.73/211.13,
+315.60/245.07 and 333.26/191.18 milliseconds: 22–44% less time in this local
+measurement. Current-thread allocations fall from 9,307,504 to 1,066,880 bytes
+(about 89%). Prepared totals include all 53 unique preparations; decoding,
+signature construction and comparison are excluded. These are public-API
+measurements, not whole-export or cross-machine benchmarks. Pair01 is retained
+but its single-vertex warmup and fixed execution order are not the speed evidence.
+
+`WriterReporterProofWindowProbes01` exercises production geometry and final
+admission for three explicit domains. The first partition `[0, 0.016666668]`
+fails the rigid-position limit at node 2; its full geometry scan takes 3,322 ms.
+The smaller prefix `[0, 1.5894573E-08]` fails at node 4 after a 474 ms scan.
+The adjacent Float32 interval `[0, float.Epsilon]` passes all checks, including
+the unchanged skin maximum `0.0004991093683254557`, in a 313 ms geometry scan.
+This extends the earlier singleton evidence only to that adjacent interval.
+The full clip is still unproved; these probes do not establish its largest
+admissible window. AWE remains at its prior source and pin.
+
+Shared `8bf8086e` / `120f06bc` now rejects already-failed scratch attempts during
+geometry traversal, before visiting the rest of a mesh. Passing attempts still
+visit all geometry, retain the original work charge and pass final admission.
+The legacy full-scan diagnostic path delegates to the same traversal without
+the early admission callback. Failed partial buffers are discarded; their values
+are never merged into a completed clip. A refusal may now report the first
+excessive vertex bound rather than a full rejected-window maximum.
+
+`WriterEarlyAdmissionMediaBuild02` passes Full Media/Media.Tests compilation
+(201/254 existing warnings, zero errors). Build01 retains the resolved parameter
+ordering and test-allocation warnings. `WriterEarlyAdmissionMediaTests01` passes
+all 121 cases, including complete-evidence equality, rejected-attempt clearing
+and cancellation. Core stays at verified `f4408cbe` with 252 passing cases.
+
+`WriterReporterProofWindowProbes02` exercises the actual checked traversal:
+the two rejected domains stop after three and five node callbacks, before the
+skin scan, with the same refusal bounds and phase diagnostics. The adjacent-zero
+domain completes all 1,482 callbacks (87 node bounds and 1,395 skin positions),
+then passes final admission with unchanged rigid and skin maxima. Partial
+rejected buffers are explicitly marked incomplete. These fresh-process probe
+timings have different warmup order and are not a paired speed benchmark.
+
+`WriterReporterGlbDiagnostic23` still reaches its 120-second cancellation during
+the subdivided animation skin scan. No GLB is published or read back. The
+measured preparation improvement does not complete the full-animation gate.
+Next: determine the accepted/failing subdivision progression and tighten the
+remaining correlated interval evidence without changing source keys or limits.
+Complete clips, Cindy bounds, Blender readback, consumer adoption and release
+gates remain open.

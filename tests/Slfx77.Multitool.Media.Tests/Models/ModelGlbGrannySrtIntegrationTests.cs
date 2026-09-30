@@ -23,12 +23,21 @@ public sealed class ModelGlbGrannySrtIntegrationTests
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(), token));
 
-        Assert.Single(plan.GrannySrt.Tracks);
+        var retained = Assert.Single(plan.GrannySrt.Tracks);
+        Assert.Same(source.Animations[0].MatrixTracks[0], retained.Source);
+        Assert.Same(retained.Source.GrannySrt, retained.Destination.Factors.Source.Source);
         Assert.Single(plan.GrannySrt.Recipes);
         Assert.False(plan.IsSupported);
         Assert.Contains(plan.Fidelity.Rows, static row => row.ReasonCode == "node.world-composition-unsupported");
         Assert.DoesNotContain(plan.Fidelity.Rows, static row => row.ReasonCode == "animation.extension-unsupported");
         Assert.Contains(plan.Fidelity.Rows, static row => row.ReasonCode == "animation.granny-srt-two-trs");
+        var runtime = Assert.Single(plan.Fidelity.Rows,
+            static row => row.ReasonCode == "animation.granny-srt-destination-runtime");
+        Assert.Contains(ModelGltfTrsDestinationCertificate.RuntimeProfile, runtime.Description, StringComparison.Ordinal);
+        Assert.Equal(retained.Destination.MaximumAbsoluteDestinationError, runtime.Bounds!.ObservedError);
+        var local = Assert.Single(plan.Fidelity.Rows,
+            static row => row.ReasonCode == "animation.granny-srt-ordinary-local");
+        Assert.Equal(retained.Destination.MaximumAbsoluteOrdinaryLocalError, local.Bounds!.ObservedError);
         Assert.Throws<NotSupportedException>(() => writer.ResolveFidelity(plan, token));
         Assert.Equal(SceneWorldComposition.Standard, source.Nodes[0].WorldComposition);
         Assert.Equal(2f, source.Animations[0].MatrixTracks[0].GrannySrt!.Rotation!.ControlPoints[3]);
@@ -147,9 +156,13 @@ public sealed class ModelGlbGrannySrtIntegrationTests
         Assert.Contains(input.Source.Segments, static segment => segment.Interpolation == SceneInterpolation.Step);
         Assert.All(input.Segments, static segment => Assert.Equal(SceneInterpolation.Linear, segment.Interpolation));
         var factors = ModelGltfAnimatedAffineConversion.Lower(input, token);
-        var evidence = ModelGltfGrannySrtFidelity.Rows(0, "source", factors, token).ToArray();
+        var destination = ModelGltfTrsDestinationCertificate.Analyze(factors, token);
+        var evidence = ModelGltfGrannySrtFidelity.Rows(0, "source", destination, token).ToArray();
         Assert.Contains(evidence, static row => row.ReasonCode == "animation.granny-srt-output-selector-time");
         Assert.Contains(evidence, static row => row.ReasonCode == "animation.granny-srt-selector-value" && row.Bounds!.ObservedError > 0);
+        var runtime = Assert.Single(evidence,
+            static row => row.ReasonCode == "animation.granny-srt-selector-runtime-value");
+        Assert.Equal(destination.MaximumAbsoluteBridgeLocalError, runtime.Bounds!.ObservedError);
         Assert.Equal(raw.Translation!.ControlPoints, input.Source.Source.Translation!.ControlPoints);
     }
 

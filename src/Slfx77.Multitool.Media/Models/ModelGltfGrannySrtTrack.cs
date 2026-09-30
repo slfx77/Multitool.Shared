@@ -6,4 +6,8 @@ namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Keeps exact source clip/track identities beside the corresponding certified helper channels.</summary>
 internal sealed record ModelGltfGrannySrtTrack(int AnimationIndex, int TrackIndex, SceneMatrixTrack Source,
-    ModelGltfAnimatedAffineResult Factors);
+    ModelGltfTrsDestinationResult Destination)
+{
+    /// <summary>The exact helper buffers whose local destination arithmetic was certified during planning.</summary>
+    internal ModelGltfAnimatedAffineResult Factors => Destination.Factors;
+}

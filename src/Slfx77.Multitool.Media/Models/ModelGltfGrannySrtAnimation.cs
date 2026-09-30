@@ -63,11 +63,13 @@ internal static class ModelGltfGrannySrtAnimation
                 {
                     var input = ModelGltfGrannySrtInput.Prepare(clip, track, token);
                     var factors = ModelGltfAnimatedAffineConversion.Lower(input, token);
-                    retainedBytes = checked(retainedBytes + 4096 + factors.Times.Count * 2048L + input.Source.Times.Count * 512L);
+                    var destination = ModelGltfTrsDestinationCertificate.Analyze(factors, token);
+                    // Include the three retained destination/source matrix envelopes and their result owner.
+                    retainedBytes = checked(retainedBytes + 5120 + factors.Times.Count * 2048L + input.Source.Times.Count * 512L);
                     if (retainedBytes > ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)
                         throw new NotSupportedException("The combined Granny GLB animation plan exceeds 128 MiB.");
-                    tracks.Add(new ModelGltfGrannySrtTrack(clipIndex, trackIndex, track, factors));
-                    rows.AddRange(ModelGltfGrannySrtFidelity.Rows(clipIndex, feature, factors, token));
+                    tracks.Add(new ModelGltfGrannySrtTrack(clipIndex, trackIndex, track, destination));
+                    rows.AddRange(ModelGltfGrannySrtFidelity.Rows(clipIndex, feature, destination, token));
                 }
                 catch (NotSupportedException exception)
                 {

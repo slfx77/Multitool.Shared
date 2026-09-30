@@ -5,13 +5,14 @@ using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Reports local source, ideal helper, transition and clock errors without implying hierarchy or skin fidelity.</summary>
+/// <summary>Reports source, ideal helper, qualified local runtime, transition and clock errors without implying hierarchy or skin fidelity.</summary>
 internal static class ModelGltfGrannySrtFidelity
 {
     /// <summary>Publishes independently scoped bounds from exactly the factor buffers used by the writer.</summary>
     internal static IEnumerable<ModelFidelityRow> Rows(int clip, string feature,
-        ModelGltfAnimatedAffineResult factors, CancellationToken token)
+        ModelGltfTrsDestinationResult destination, CancellationToken token)
     {
+        var factors = destination.Factors;
         var target = new SceneElementRef(SceneElementKind.Animation, clip);
         var source = factors.Source;
         yield return Row(target, feature + "/source", "animation.granny-srt-local",
@@ -34,6 +35,17 @@ internal static class ModelGltfGrannySrtFidelity
             "The original node and appended parent retain independently certified stored factors. Smooth intervals bound ideal shortest normalized quaternion SLERP and real linear scale/translation against the analytic matrix chord. This allowance is additional to source conversion; destination runtime and parent composition remain separate.",
             "ideal helper local matrix component / certified source magnitude", "ratio",
             ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError, factor);
+        yield return Row(target, feature + "/destination-runtime", "animation.granny-srt-destination-runtime",
+            $"Additional local transform evaluation error under {ModelGltfTrsDestinationCertificate.RuntimeProfile}. " +
+            "Stored-time division, Quaternion.Slerp, conditional quaternion normalization, Vector3.Lerp and local matrix construction are included. " +
+            "This qualifies the pinned SharpGLTF/.NET 10 arithmetic only; other viewers, factor multiplication, hierarchy, output coordinates and skinning are not certified.",
+            "additional exact-product local component error from destination factor evaluation", "component units",
+            destination.MaximumAbsoluteDestinationError, destination.MaximumAbsoluteDestinationError);
+        yield return Row(target, feature + "/ordinary-local", "animation.granny-srt-ordinary-local",
+            "The complete ordinary-span local bound retains source, clock, stored-factor, ideal interpolation and qualified destination evaluation errors. " +
+            "The source and ideal-factor 1e-6 allowances remain separate. This is an absolute component bound before rounded factor multiplication, hierarchy and geometry propagation.",
+            "ordinary local source-to-destination exact-product component error", "component units",
+            destination.MaximumAbsoluteOrdinaryLocalError, destination.MaximumAbsoluteOrdinaryLocalError);
         if (source.MaximumBoundaryShiftSeconds > 0)
             yield return Row(target, feature + "/source-selector-time", "animation.granny-srt-source-selector-time",
                 "The original selector bridge width is retained in source seconds, independently of output clocks.",
@@ -47,6 +59,11 @@ internal static class ModelGltfGrannySrtFidelity
             yield return Row(target, feature + "/selector-value", "animation.granny-srt-selector-value",
                 "The complete conservative transition amplitude includes source selector error, held-to-linear matrix adaptation, clock error and the full ideal helper interpolation envelope. It is separate from ordinary 1e-6 bounds and excludes destination runtime and hierarchy.",
                 "selector transition local matrix components", "component units", transition, transition);
+            yield return Row(target, feature + "/selector-runtime-value", "animation.granny-srt-selector-runtime-value",
+                "The selector-transition bound includes the earlier source, clock and ideal-factor amplitude plus qualified destination local evaluation. " +
+                "It does not claim the ordinary smooth-span allowance or include rounded factor multiplication, hierarchy or geometry.",
+                "selector local source-to-destination exact-product component error", "component units",
+                destination.MaximumAbsoluteBridgeLocalError, destination.MaximumAbsoluteBridgeLocalError);
         }
         if (factors.Input.MaximumAbsoluteClockError > 0 || factors.Input.ClockTimeTier is not null)
         {

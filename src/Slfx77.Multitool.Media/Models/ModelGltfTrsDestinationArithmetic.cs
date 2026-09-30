@@ -238,7 +238,7 @@ internal static class ModelGltfTrsDestinationArithmetic
     internal static double Round(double magnitude)
     {
         RequireFloat(magnitude);
-        return Add(Multiply(magnitude, UnitRoundoff), float.Epsilon);
+        return Float32RoundingBound.MaximumRoundoff(-magnitude, magnitude);
     }
 
     /// <summary>Adds nonnegative bounds outward, preserving exact zero.</summary>

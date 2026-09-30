@@ -10,13 +10,45 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: BMT-derived frame-slot rendering and AWE adoption.**
-Extract the donor recorder into Shared, retaining two allocator/fence slots and
-actual submission outcomes. Adopt it in stock graphics and replace unconditional
-scene drains with exact pose-bank last-use fences and safe same-queue target reuse.
-Preserve dynamic animation, camera, inspection, capture and lifetime behavior.
-Baseline Shared `e54f4606`, BMT `3f38003d`/`cb597c13`, AWE `238c8d2`/`b7f27857`.
-Owned files: new recorder/helper/tests, stock device/context, scene buffers/targets,
-BMT recorder adapter and AWE pin/checks. No build live at claim.
+Shared runtime `360bd475`, wait policy and native overlap probe `9e8aff2c`,
+sample compatibility `965026f1`, and submission diagnostics/fixture repairs `3fb93288`.
+Two allocator slots, immediate submission fences, exact pose/selection-bank reads,
+and unchanged target/snapshot reuse are implemented. Full retirement still covers
+presentation queued after a frame signal. BMT adapter `a7e03df9` / `f317eae1`
+pins `9e8aff2c`; its existing unlimited wait policy is explicit.
+
+Locked Full portable compilation passes; all nine focused native recorder cases
+pass without skips. Full Windows Gallery compilation and the complete transmission,
+multisample and recording suites now pass at `3fb93288`, with normal retirement
+and process closure. The 27 new overlap checks and seven captures preserve exact
+serial pixels. The earlier budget-fixture failure is corrected by comparing actual
+frame submissions, separately from retirement-only signals; its receipt is retained.
+Isolated BMT portable compilation and all 36 focused cases pass without skips.
+BMT Windows `BmtFrameRecorderWindows01` and AWE portable
+`NativeFrameRecorderAwePortable01` are running; do not start duplicate builds.
+Sample-only `965026f1` preserves its single-descriptor preparation policy.
+The first BMT build was deliberately stopped for the wait-policy correction;
+no runtime failure is claimed.
+
+After the independent review build and dump-corpus worker ended, all eight BMT
+component paths and pin `9e8aff2c` were mirrored into the main checkout for review.
+The hunk merge preserves its independent GpuDevice12 sample-count changes, outer
+index/staged diff and three local Blender test edits; no running binary was changed.
+The whole dirty main checkout is not the tested isolated payload. Receipt:
+`BmtFrameRecorderCanonicalMirror01`. Canonical AWE adoption is committed as `e54e771` / `3fb93288`;
+consumer build/capture acceptance is pending. Component ownership remains active.
+
+The next AWE fidelity increment is Granny 1 quadratic scale/shear. Controlled
+local runtime measurements are under AWE's ignored `TestOutput/Granny1Abi20260929`.
+They discriminate degree two from linear interpolation; end-of-clip behavior and
+the actual managed pipeline still need qualification. No tracked runtime changes
+or completed fidelity claim have been made for that increment.
+
+Use the coordinator's existing `BuildProjectReferences=false` and `--no-restore`
+for subsequent fixture-only development reruns, rebuilding changed projects in
+dependency order and recording reused DLL/PDB origins. A commit suffix alone can
+otherwise recompile unchanged Core/Media code. This does not replace final full
+locked consumer/release gates or permit reuse after dependency-input changes.
 
 **Completed increment: BMT terrain ownership.**
 Runtime `1e4e745c`, test cleanup/Windows source `40a7464e`, records `3f38003d`,

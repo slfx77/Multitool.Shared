@@ -7,7 +7,7 @@ namespace Slfx77.Multitool.Media.Models.Import;
 /// <summary>Restores exact authored matrices that standard glTF cannot express through the pinned graph library.</summary>
 internal static class GlbNativeNodeReader
 {
-    /// <summary>Applies native rest matrices while preserving declared components used by standard transform channels.</summary>
+    /// <summary>Applies native rest matrices while preserving components required by transform channels or per-clip bases.</summary>
     /// <param name="context">The admitted original graph and aggregate allocation budget.</param>
     /// <param name="nodes">Standard nodes with their original bindings and typed presentation.</param>
     /// <param name="animations">Restored animation clips whose matrix target indices refer to these nodes.</param>
@@ -59,7 +59,8 @@ internal static class GlbNativeNodeReader
             componentTargets = new HashSet<int>();
             foreach (var animation in animations)
             {
-                foreach (var nodeIndex in animation.TransformTracks.Select(static track => track.NodeIndex))
+                foreach (var nodeIndex in animation.TransformTracks.Select(static track => track.NodeIndex)
+                             .Concat(animation.TransformBases.Select(static basis => basis.NodeIndex)))
                 {
                     context.Check();
                     if (componentTargets.Contains(nodeIndex)) continue;
@@ -78,7 +79,7 @@ internal static class GlbNativeNodeReader
                     throw new InvalidDataException("Native matrix animation targets an absent node.");
                 if (overrides.ContainsKey(nodeIndex)) continue;
                 var original = context.Root.GetProperty("nodes")[nodeIndex];
-                // Standard glTF component channels include the format's identity defaults when explicit default
+                // Component channels and per-clip bases include the format's identity defaults when explicit default
                 // fields were omitted by serialization. Retain those already-read components; never decompose
                 // a raw/native matrix to manufacture them merely because another clip contains a matrix track.
                 if (nodes[nodeIndex].LocalTrs is not null &&

@@ -94,6 +94,50 @@ public sealed class SceneGlbNativeAnimationTests
         AssertPoses(source, second);
     }
 
+    /// <summary>A basis-only clip retains authored components even when another clip supplies full matrix motion.</summary>
+    /// <param name="identity">Whether all authored components equal the omitted glTF defaults.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void BasisOnlyCrossClipTargetsRetainAuthoredComponents(bool identity)
+    {
+        var authored = identity
+            ? new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One)
+            : new SceneTrs(new Vector3(4, 5, 6), Quaternion.Identity, new Vector3(2, -3, 4));
+        var source = new ModelDocument("fixture", "basis cross-clip rest", [new SceneDefinition("scene", [0, 1])],
+            [new SceneNode("same", authored, meshIndex: 0), new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)],
+            [GlbImportFixture.Mesh()], [new SceneMaterial("surface", Vector4.One)], animations:
+            [
+                new SceneAnimation("same", [], durationSeconds: 1,
+                    transformBases: [new SceneTransformBasis(0, Shear(.5f))]),
+                new SceneAnimation("same", [], matrixTracks:
+                [
+                    new SceneMatrixTrack(0, [0, 1], [authored.ToMatrix(), Shear(1)], SceneMatrixInterpolation.LinearClamped),
+                    new SceneMatrixTrack(1, [0, 1], [Matrix4x4.Identity, Shear(2)], SceneMatrixInterpolation.LinearClamped)
+                ])
+            ]);
+        var bytes = Encode(source);
+        using (var json = JsonDocument.Parse(GlbSourceAdmission.JsonChunk(bytes, new SceneGlbImportLimits())))
+        {
+            var node = json.RootElement.GetProperty("nodes")[0];
+            if (identity)
+            {
+                Assert.False(node.TryGetProperty("translation", out _));
+                Assert.False(node.TryGetProperty("rotation", out _));
+                Assert.False(node.TryGetProperty("scale", out _));
+            }
+        }
+        var imported = SceneGlbImporter.Read(bytes, "basis cross-clip", cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(authored, imported.Nodes[0].LocalTrs);
+        Assert.Equal(Shear(.5f), Assert.Single(imported.Animations[0].TransformBases).PostTransform);
+        Assert.Null(imported.Nodes[1].LocalTrs);
+        AssertPoses(source, imported);
+        var again = SceneGlbImporter.Read(Encode(imported), "again", cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(authored, again.Nodes[0].LocalTrs);
+        Assert.Null(again.Nodes[1].LocalTrs);
+        AssertPoses(source, again);
+    }
+
     /// <summary>All four encoded matrix policies retain exact repeated or endpoint-domain keys when their policy permits them.</summary>
     /// <param name="policy">The exact source matrix interpolation policy.</param>
     /// <param name="intent">Viewer or explicit matrix-sidecar interchange policy.</param>

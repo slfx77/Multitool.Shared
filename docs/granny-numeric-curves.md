@@ -1,10 +1,13 @@
-# Granny numeric curves and remaining RT integration
+# Granny numeric curves and transform integration
 
-Shared implementation `7d587f53`, analyzer cleanup `794270b2`;
-AWE degree retention `09ca3ef`, unchanged
-Shared consumer pin `3fb93288`. These changes continue the existing AWE animation
-and portrait work within milestones 3-5 and TB1-TB6. They do not complete that
-application's migration.
+Shared numeric implementation `7d587f53` / `794270b2`, pose/Blender integration
+`8188cd68`, GLB `da7a67aa`, common interval evidence `c0f06c0c`, and compatibility
+bridge `e3136128` / analyzer correction `eb567b6d` are committed. AWE integration
+`3561498`, export repair `f553f8a`, and test import `c0c54e8` pass the 75 affected
+cases. AWE `06fcda8` adopts exact Shared pin `eb567b6d` and passes locked
+Windows compilation with Full analysis. These changes continue the existing AWE
+animation and portrait work within milestones 3-5 and TB1-TB6. Application
+migration remains incomplete.
 
 ## Implemented
 
@@ -23,15 +26,42 @@ application's migration.
   and returns compact keys, segment policies and a component-storage bound.
   The bound does not include source/runtime arithmetic, quaternion angular error,
   clock mapping or destination evaluation. No fixed-rate sampling estimate is used.
-- AWE retains original position and orientation degree words independently of
-  control counts, including unsupported degrees and raw quaternion signs and
-  magnitudes. This changes inspection data, not playback policy.
+- AWE retains the curve factory type, position/orientation degree words and raw
+  controls. External type-one position curves of degrees zero through two use
+  Shared's numeric payload in native and export preparation. Inspection arrays,
+  exact bone identity and authored clip duration remain intact. Unsupported
+  types/degrees, nonfinite data and repeated position knots produce explicit
+  limitations. Self-contained translation and rotation policies remain unchanged.
 - AWE's existing selected external-animation and registered idle/portrait paths
   are documented accurately. They already join authored names and parent
   relationships; a new retargeting framework is unnecessary.
 
-The new numeric helper is not connected to `SceneTransformTrack` or either
-writer. No consumer is advanced to it as an engine-faithful RT implementation.
+`SceneTransformTrack` now retains the immutable numeric curve for keyed translation
+and scale. Pose evaluation, composition and inspection preserve its payload;
+quaternion admission is deliberately separate. Inclusive degree-zero selection
+retains the first equal-or-later control, including duplicate and maximum finite
+knots. Conversion reports its successor-boundary displacement in source seconds,
+separately from component storage error. A singleton quadratic may retain degree
+two with zero terminal duration because there is no interpolation interval.
+
+The Blender writer lowers the actual signed source interval reached by clocks,
+retains mixed segment policies and original source metadata, and charges prior
+storage error to subsequent clock/handle conversion. It refuses an unsupported
+typed curve rather than dropping its clip. GLB preserves the raw descriptor and
+emits standard lowered channels; import plays those channels without applying
+the source clock again. Both writers share source-interval analysis. Smooth linear
+adjacency is exact; genuine jumps and uncertified quadratic interiors between
+adjacent Float32 times receive separate time-domain evidence. These changes do not
+claim engine-faithful Granny rotation or complete actor rendering.
+
+The actual AWE browser and disk paths use `SceneGltfBuilder.BuildWithGrannyAnimation`
+for retained numeric curves. This entry point reuses the same conversion and
+budgets while preserving original scene indices, ordinary channels, and native
+matrix/presentation sidecars. `GltfDocument.AnimationFidelity` and the bounded
+`multitoolAnimationFidelity` carrier expose the scoped conversion evidence.
+Unsupported mixed clip clocks and strict matrix interchange remain explicit
+refusals. AWE's internal preparation payload does not alter its frozen public
+prepared-input fingerprint; original assertions and baseline artifacts are intact.
 
 ## Native evidence that constrains the next implementation
 
@@ -53,21 +83,32 @@ No private runtime, model or derived game payload is distributed here.
    earlier captures remain historical. This is an oracle calling convention,
    not a proposed application clock.
 4. Ordinary unit-authored quaternion controls produce a nonunit sampled
-   quaternion, and the native rotation matrix uses that amplitude directly.
+   quaternion, and the native local rotation-only matrix uses that amplitude.
    At degree-two time .25, the norm is .99717434; exact unit projection changes
    a matrix component by .00524659. A raw sign/magnitude discriminator produces
    a norm near 351 and a much larger matrix difference.
-5. Two iterations of `q *= (3 - dot(q,q)) / 2` fit measured samples. Exact native
-   operation order and intermediate precision are not yet qualified. Measured
-   errors are finite observations, not universal approximation bounds. Raw
-   sign/magnitude behavior is separately measured only for degree two.
+5. Two iterations of `q *= (3 - dot(q,q)) / 2` fit those local samples, but are
+   not an unconditional curve rule. The full SRT path changes scale/shear during
+   composition, even when authored scale is identity. Rotation-only matrix
+   differences therefore do not establish full-world geometric loss.
 
-Follow-up static inspection identifies one approximate-normalization step in SRT
-composition and another in local-to-world construction, with different summation
-and float-storage order. The curve's indirect target and effective x87 precision
-are unresolved. Therefore the measured two-step fit must not become an
-unconditional curve rule. `rt-normalization-static.md` records exact addresses,
-call paths and these limits for the identified private runtime.
+Follow-up static inspection resolves payload type one to virtual target `1001f8c0`
+and raw component sampler `1001fd10`. Curve sampling, SRT composition (`10021b90`)
+and world construction (`100220b0`) each have a fast normalization stage with
+different summation and float-storage order. Captured control87 is `0x9001f`,
+53-bit precision and round-to-nearest. The inclusive selector precedes degree
+dispatch; repeated nonzero-degree knots remain outside application qualification.
+
+Full-world captures reject replacing these stages with one normalized quaternion
+matrix: the ordinary degree-two sample at .25 differs by .08023129 for a single
+fast step, and .00904499 for exact normalization. Raw sign/magnitude controls
+produce world entries around 3.193e25. These are finite fixture observations,
+not universal error bounds. Translation follows absolute source positions within
+the observed 3.82e-5. `rt-curve-normalization-resolved.md`,
+`rt-world-corrected.json` and `rt-world-direct-comparison.json` retain the exact
+source/runtime identities, raw readback and limits. The initial harness failure
+on a nonfinite derived scale decomposition is preserved; the corrected capture
+records the actual full matrix independently.
 
 The proposed unit-normalized transform hookup was withdrawn before compilation
 or consumer adoption. Its small draft patch remains in ignored local evidence.
@@ -77,11 +118,12 @@ Silently normalizing those quaternions would change actual native transforms.
 
 - Define explicit revision-qualified knot and quaternion arithmetic policies,
   preserving nonunit matrix amplitude through pose construction and mixing.
-- Retain source curves and identity through composition, clocks, dump/readback,
-  both exporters and application adapters. GLB and Blender remain independent
-  outputs, with retained clips and bounded, reported losses.
-- Integrate AWE position/rotation preparation after those paths exist. Keep
-  absolute external controls and existing self-animation policy distinct.
+- Complete quaternion/SRT source retention, evaluation and both writers without
+  substituting unit quaternion projection for the engine's complete composition.
+  GLB and Blender remain independent outputs with retained clips and reported loss.
+- Qualify other revisions, repeated nonzero-degree position knots and the existing
+  self-contained compatibility policy. Keep them separate from verified external
+  type-one position handling; no arbitrary terminal interval or fixed-rate bake.
 - Verify native matrices and rendered actor/portrait output against the qualified
   source; repeated knots, other runtime revisions and unmeasured paths remain gaps.
 
@@ -89,6 +131,48 @@ Silently normalizing those quaternions would change actual native transforms.
 
 Receipts are under Shared `TestOutput/archive-waveform-20260914`.
 
+- `GrannyTransformCoreBlenderBuild04` at `c0f06c0c` and
+  `GrannyTransformMediaBuild02` at `7c7e6176` pass Full-analysis incremental
+  compilation with zero errors. Remaining warning counts are Core 195,
+  Processing 4, Blender 109, Media 199, and their test projects 312/107/254.
+  New component findings are corrected. Narrow S1244 exceptions retain exact
+  Float32 adjacency, signed-zero equality and zero mathematical slope; epsilon
+  comparisons would change source ownership or erase a real component delta.
+- `GrannyTransformCoreTests03` passes 148 cases; `GrannyTransformGlbTests02`
+  passes all 46 Granny/B-spline cases; `GrannyTransformBlenderTests02` passes
+  38 cases. `GrannyTransformBlenderNative02` writes and reopens an actual Blender
+  5.1 file and checks 32 sampled location/scale poses plus raw source metadata.
+  Every run has zero skips. Build/source/payload identities are in each receipt.
+- `GrannyTransformBridgeBuild02` at `eb567b6d` compiles Media and its tests with
+  Full analysis: 199/254 existing warnings, zero errors and no new bridge findings.
+  `GrannyTransformBridgeTests02` passes all 52 Granny, B-spline and native-sidecar
+  bridge cases without skips. Original source metadata, output clip indices,
+  bounds, native matrix sidecars, cancellation and refusals are covered.
+- `GrannyTransformAwePortable01` builds committed AWE `3561498` against pin
+  `7c7e6176` with locked restore and Full analysis: 562 warnings, zero errors.
+  The bridge build reuses hashed unchanged dependencies from that full build.
+  `GrannyTransformAweBridgeBuild01` compiles the new Media and application at
+  `f553f8a` / pin `e3136128` (200/0 warnings), then finds a missing namespace in
+  the new test. `GrannyTransformAweBridgeBuild02` at `c0c54e8` compiles only the
+  corrected tests (14 existing warnings), retaining the recorded runtime hashes.
+- `GrannyTransformAweTests02` passes all 75 cases without skips, including the
+  existing native-oracle, matrix, binding and portrait cases and the two new
+  browser/disk position-curve checks. Explicit private fixtures are recorded in
+  `environment.json`. The earlier 67/73 receipt retains the six compatibility
+  failures; all six pass after the source repair without changed assertions or
+  regenerated frozen baselines. The test helper's generic `restoreRequested`
+  field does not mean test execution performed a restore.
+- `GrannyTransformAweWindows01` builds AWE `06fcda8` / exact pin `eb567b6d`
+  with locked restore and Full analysis: 758 warnings, zero errors, clean source
+  status before and after. The changed component paths have no reported findings.
+  `payload.json` records the actual application, Core, Media, WinUI and native
+  rendering binaries. This is a Windows compile, not GUI interaction or publish.
+- Earlier receipts remain: the initial missing namespace, corrected local
+  analyzer findings, an invalid test-filter argument, and two GLB test failures.
+  The GLB failures came from the imported SharpGLTF test sampler omitting cubic
+  tangent duration scaling. The corrected checks reuse the existing independent
+  serialized-key evaluator and still compare actual imported poses; tolerances
+  are unchanged. Production code does not call that vendor sampler.
 - `GrannyNumericBuild01` compiles Core and its test executable with Full analysis
   at `7d587f53`. `GrannyNumericTests01` passes 122 affected cases without skips,
   including existing matrix-policy and analytic-conversion regressions. The
@@ -110,4 +194,4 @@ Receipts are under Shared `TestOutput/archive-waveform-20260914`.
 
 No current GUI, publish or full application acceptance is claimed by this
 component record. Native observations qualify their stated runtime/input scope;
-they do not turn the standalone numeric helpers into completed RT adoption.
+position adoption does not complete rotation/SRT fidelity or the AWE migration.

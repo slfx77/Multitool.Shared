@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Globalization;
 using System.Numerics;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
@@ -240,8 +241,8 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
             var graph = ModelRoot.Load(path);
             var graphAnimation = Assert.Single(graph.LogicalAnimations);
             var sampler = property == SceneTransformProperty.Translation
-                ? graphAnimation.FindTranslationChannel(graph.LogicalNodes[0]).GetTranslationSampler().CreateCurveSampler()
-                : graphAnimation.FindScaleChannel(graph.LogicalNodes[0]).GetScaleSampler().CreateCurveSampler();
+                ? graphAnimation.FindTranslationChannel(graph.LogicalNodes[0]).GetTranslationSampler()
+                : graphAnimation.FindScaleChannel(graph.LogicalNodes[0]).GetScaleSampler();
             var readback = SceneGlbImporter.Read(await File.ReadAllBytesAsync(path, token), "readback", cancellationToken: token);
             var importedClip = Assert.Single(readback.Animations);
             Assert.Null(importedClip.Clock);
@@ -272,14 +273,16 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
                 sourceTime = sourceTrack.Clock?.Map(sourceTime) ?? sourceTime;
                 curve.Sample(sourceTime, expectedValues, token);
                 var expected = new Vector3(expectedValues[0], expectedValues[1], expectedValues[2]);
-                var actual = sampler.GetPoint(time);
+                var actual = SampleSerializedVector(sampler, time);
                 var allowance = property == SceneTransformProperty.Translation ? 0.0005f : 0.00002f;
-                Assert.InRange(Vector3.Distance(expected, actual), 0, allowance);
+                Assert.True(Vector3.Distance(expected, actual) <= allowance,
+                    string.Create(CultureInfo.InvariantCulture, $"{property}, degree {curve.Degree}, time {time:R}, source time {sourceTime:R}: expected {expected}, serialized {actual}, allowance {allowance:R}."));
                 evaluator.EvaluateClip(pose, 0, time, token);
                 var matrix = pose.LocalMatrices.Span[importedTrack.NodeIndex];
                 var imported = property == SceneTransformProperty.Translation
                     ? matrix.Translation : new Vector3(matrix.M11, matrix.M22, matrix.M33);
-                Assert.InRange(Vector3.Distance(actual, imported), 0, allowance);
+                Assert.True(Vector3.Distance(actual, imported) <= allowance,
+                    string.Create(CultureInfo.InvariantCulture, $"{property}, degree {curve.Degree}, time {time:R}: serialized {actual}, imported pose {imported}, allowance {allowance:R}."));
             }
             return plan;
         }
@@ -287,6 +290,22 @@ public sealed class ModelGlbGrannyNumericTests : IProgress<ModelWriteProgress>
         {
             directory.Delete(true);
         }
+    }
+
+    /// <summary>Evaluates serialized glTF cubic derivatives with their segment duration, independently of the production lowerer.</summary>
+    /// <param name="sampler">The actual emitted accessor-backed standard channel.</param>
+    /// <param name="time">The finite destination time to inspect.</param>
+    /// <returns>The standard endpoint hold, STEP/LINEAR value, or duration-scaled Hermite value.</returns>
+    /// <remarks>
+    ///     The vendored SharpGLTF generic CubicSampler treats raw derivatives as normalized-segment tangents.
+    ///     Read accessor keys directly here, as the existing B-spline export tests do, so a non-unit interval tests
+    ///     the encoded glTF contract rather than that runtime sampler's missing duration multiplication.
+    /// </remarks>
+    private static Vector3 SampleSerializedVector(IAnimationSampler<Vector3> sampler, float time)
+    {
+        if (sampler.InterpolationMode != AnimationInterpolationMode.CUBICSPLINE)
+            return sampler.CreateCurveSampler().GetPoint(time);
+        return SerializedGlbVectorSampler.SampleCubic(sampler.GetCubicKeys().ToArray(), time);
     }
 
     /// <summary>Plans through the public writer and its actual preflight result.</summary>

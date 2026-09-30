@@ -83,7 +83,12 @@ public sealed class BlendGrannySrtHierarchyIntegrationTests
         Assert.Equal(animated ? 6 : 0, result.RootElement.GetProperty("actions").GetArrayLength());
         var samples = result.RootElement.GetProperty("samples");
         Assert.Equal(animated ? 15 : 1, samples.GetArrayLength());
-        var evaluator = new ScenePoseEvaluator(document, token);
+        // Evaluate the unchanged source matrices in their original numeric coordinate space.
+        // ApplyRoot below then applies the declared units/basis once, after native parent composition.
+        // The pose evaluator intentionally rejects unlowered output-coordinate declarations.
+        var sourcePose = new ModelDocument(document.SourceFormat, document.Name, document.Scenes,
+            document.Nodes, document.Meshes, animations: document.Animations);
+        var evaluator = new ScenePoseEvaluator(sourcePose, token);
         var workspace = evaluator.CreateWorkspace(0, token);
         var root = BlenderPackageRootManifest.FromDocument(document, plan.Options.Scale).Matrix;
         foreach (var sample in samples.EnumerateArray())

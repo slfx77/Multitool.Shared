@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Globalization;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -17,7 +18,7 @@ internal static class BlendAnimationGrannyFidelity
         CancellationToken token)
     {
         var source = BlendAnimationGrannyCurves.Source(curve, token);
-        var feature = FormattableString.Invariant($"animation/{curve.SourceDomain}/{curve.SourceTrack}/granny");
+        var feature = string.Create(CultureInfo.InvariantCulture, $"animation/{curve.SourceDomain}/{curve.SourceTrack}/granny");
         yield return new ModelFidelityRow(target, feature + "/components",
             source.MaximumNormalizedComponentError > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
             BlendReasonCodes.AnimationGrannyComponents,

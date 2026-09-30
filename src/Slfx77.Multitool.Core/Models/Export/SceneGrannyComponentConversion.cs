@@ -136,7 +136,8 @@ public static class SceneGrannyComponentConversion
         {
             token.ThrowIfCancellationRequested();
             var source = curve.Times[key];
-            if (source.Equals(float.MaxValue))
+            // Validated finite values at this ceiling have no finite successor.
+            if (source >= float.MaxValue)
             {
                 times[key] = source;
                 count = key + 1;

@@ -400,3 +400,42 @@ native inverse-bind or weighted-vertex arithmetic, arbitrary source-world versus
 Y-up presentation rounding, other Granny revisions, full actor appearance or GUI
 parity. Certified standard GLB and Blender conversion remain separate required
 work; native source retention and explicit export refusal do not complete them.
+
+The subsequent Shared readback repair `93868f46` also retains default authored
+components required by a basis-only clip when another clip drives the same node
+with full matrices. `beb63858` corrects the new test's use of the existing integer
+shear-fixture helper. `GrannyNativeBasisMediaBuild01` compiled the runtime with
+197 existing warnings before exposing that test-only error; `Build02` compiles
+the corrected tests with 254 existing warnings and zero errors. The corresponding
+`GrannyNativeBasisMediaTests01` passes all 108 selected cases with no skips,
+including two actual round trips with default/nondefault components and a separate
+raw-matrix control node. Source/payload identities remain in each receipt.
+This later repair is not yet in AWE's verified `a234b63c` pin.
+
+## Bounded local SRT component conversion
+
+Shared `f9ce397c` adds `SceneGranny1SrtComponentConversion`. It derives endpoint
+values from analytic point enclosures and adaptively bounds linear spans using
+the second derivative. Qualified runtime arithmetic, endpoint storage and smooth
+interpolation errors remain separate, with their admitted total at most 1e-6
+after normalization. Raw source controls and quaternion amplitudes are retained.
+The result's magnitude includes admitted reference envelopes as well as stored
+keys; writers choosing another normalization must re-charge the absolute bounds.
+
+Adjacent Float32 selector crossings retain explicit STEP policies with separate
+finite time-displacement and complete value-error bounds. Their value loss is
+not presented as satisfying the ordinary smooth-span allowance. The converter
+retains the 65,536-key limit and 128 MiB working allowance, cancellation and
+whole-window refusal when it cannot prove its bounds.
+
+`GrannySrtComponentBuild01` passes Full Core/test compilation with 194/312
+existing warnings, zero errors and no new component findings.
+`GrannySrtComponentTests01` passes all 30 focused cases without skips, including
+eight new checks for signed extrapolation, an independent quadratic derivative,
+nonunit quaternion geometry, asymmetric shear, selector jumps, immutable results,
+budgets and invalid/canceled inputs. No new native runtime process was invoked.
+
+This utility is not yet wired into either writer or adopted by AWE. Destination
+clock/interpolation arithmetic, hierarchy composition, layering, factorization
+and vertex displacement require their own bounds; the result does not certify
+them. Standard GLB and Blender integration remain independent next steps.

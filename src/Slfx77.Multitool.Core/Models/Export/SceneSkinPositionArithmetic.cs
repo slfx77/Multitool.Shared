@@ -28,13 +28,20 @@ internal static class SceneSkinPositionArithmetic
     {
         var sum = Scalar.Constant(0);
         double magnitude = 0;
+        Span<Scalar> operands = stackalloc Scalar[4];
         for (var row = 0; row < 4; row++)
         {
-            var term = MultiplyFloat(point[row], palette[row * stride + axis]);
+            operands[row] = palette[row * stride + axis];
+            var term = MultiplyFloat(point[row], operands[row]);
             sum = sum.Add(term);
             magnitude = SceneHierarchyArithmetic.Sum(magnitude, Magnitude(term));
         }
-        return FinishFloatSum(sum, magnitude, 4);
+        var result = FinishFloatSum(sum, magnitude, 4);
+        // Preserve the old finite admission and broad fused-operation profile. Blended matrix operands
+        // may remain unrounded; neither this optional dot nor its following weighted reduction must store.
+        if (SceneHierarchyFloatImages.TryIntermediateError(point, operands, result, stride == 4, out var error))
+            result = new Scalar(result.Value, result.First, result.Second, Math.Min(result.Error, error));
+        return result;
     }
 
     /// <summary>Charges one correctly rounded binary32 product and optional input/output denormal flushing.</summary>

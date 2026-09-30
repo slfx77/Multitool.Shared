@@ -8,8 +8,9 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <summary>Encloses stored affine dot products with explicit Float32 images for every reduction order.</summary>
 /// <remarks>
 /// Leaf operands are already finite Float32 values. Each subset admits both exact and stored intermediate
-/// results, covering unfused arithmetic and fused subsets. Only the final result must store. Optional denormal
-/// input/output flushing is included throughout. Sixteen stack entries give fixed work and storage per dot;
+/// results, covering unfused arithmetic and fused subsets. Hierarchy results must store; skin intermediates
+/// may retain their raw result and continuous blended operands. Optional denormal input/output flushing is
+/// included throughout. Sixteen stack entries give fixed work and storage per dot;
 /// the resulting image does not replace the caller's ideal reference, derivatives or finite-domain checks.
 /// </remarks>
 internal static class SceneHierarchyFloatImages
@@ -25,16 +26,48 @@ internal static class SceneHierarchyFloatImages
     /// <returns>Whether the optional image proof succeeds; false preserves the caller's existing bound.</returns>
     internal static bool TryError(Scalar[] local, Scalar[] parent, int row, int column, Scalar reference, out double error)
     {
+        Span<Scalar> left = stackalloc Scalar[4];
+        Span<Scalar> right = stackalloc Scalar[4];
+        for (var lane = 0; lane < 4; lane++)
+        {
+            left[lane] = local[row * 4 + lane];
+            right[lane] = parent[lane * 4 + column];
+        }
+        return TryDotError(left, right, reference, true, true, out error);
+    }
+
+    /// <summary>Bounds a skin dot while retaining both raw and stored outputs for subsequent fused arithmetic.</summary>
+    /// <param name="point">Four position operands known to be stored Float32 values.</param>
+    /// <param name="palette">Four complete palette or blended-matrix operands.</param>
+    /// <param name="reference">Original ideal dot, including its unchanged derivative fields.</param>
+    /// <param name="storedPalette">Whether palette operands have an established Float32 boundary; false retains continuous blend images.</param>
+    /// <param name="error">Receives the entire optional-output image's deviation from the original reference.</param>
+    /// <returns>Whether a finite optional proof exists; false leaves the original skin arithmetic bound in effect.</returns>
+    internal static bool TryIntermediateError(ReadOnlySpan<Scalar> point, ReadOnlySpan<Scalar> palette,
+        Scalar reference, bool storedPalette, out double error) =>
+        TryDotError(point, palette, reference, storedPalette, false, out error);
+
+    /// <summary>Encloses one four-product expression with explicit operand and result storage premises.</summary>
+    /// <param name="leftOperands">Four stored Float32 operands.</param>
+    /// <param name="rightOperands">Four stored or continuous intermediate operands.</param>
+    /// <param name="reference">The unchanged ideal dot.</param>
+    /// <param name="storedRight">Whether right operands may be restricted to the Float32 lattice.</param>
+    /// <param name="storedResult">Whether the final dot must store before any subsequent arithmetic.</param>
+    /// <param name="error">Receives a complete finite image difference.</param>
+    /// <returns>False on invalid widths, empty operand domains or nonfinite optional arithmetic.</returns>
+    private static bool TryDotError(ReadOnlySpan<Scalar> leftOperands, ReadOnlySpan<Scalar> rightOperands,
+        Scalar reference, bool storedRight, bool storedResult, out double error)
+    {
         error = 0;
-        if (!reference.IsFinite) return false;
+        if (!reference.IsFinite || leftOperands.Length != 4 || rightOperands.Length != 4) return false;
         Span<Bound> images = stackalloc Bound[16];
         images.Clear();
         try
         {
             for (var lane = 0; lane < 4; lane++)
             {
-                if (!TryOperand(local[row * 4 + lane], out var left) ||
-                    !TryOperand(parent[lane * 4 + column], out var right)) return false;
+                if (!TryOperand(leftOperands[lane], true, out var left) ||
+                    !TryOperand(rightOperands[lane], storedRight, out var right)) return false;
                 images[1 << lane] = Optional(left * right);
             }
             for (var mask = 1; mask < 16; mask++)
@@ -50,7 +83,8 @@ internal static class SceneHierarchyFloatImages
                     initialized = true;
                 }
             }
-            var difference = Store(images[15]) - reference.Value;
+            var output = storedResult ? Store(images[15]) : images[15];
+            var difference = output - reference.Value;
             error = difference.Magnitude();
             return double.IsFinite(error);
         }
@@ -60,17 +94,23 @@ internal static class SceneHierarchyFloatImages
         }
     }
 
-    /// <summary>Restricts only a stored leaf to its admitted Float32 lattice, then includes input flushing.</summary>
-    /// <param name="value">Complete reference and inherited error for an actual stored operand.</param>
-    /// <param name="image">Receives all admitted Float32 values and possible denormal zero.</param>
-    /// <returns>False if the finite envelope admits no finite Float32 operand.</returns>
-    private static bool TryOperand(Scalar value, out Bound image)
+    /// <summary>Retains a complete operand image, restricting only established stored leaves to the Float32 lattice.</summary>
+    /// <param name="value">Complete reference and inherited error for an actual operand.</param>
+    /// <param name="stored">Whether the operand has a guaranteed Float32 storage boundary.</param>
+    /// <param name="image">Receives all admitted values and possible denormal zero.</param>
+    /// <returns>False if the envelope is nonfinite or a required stored-operand lattice is empty.</returns>
+    private static bool TryOperand(Scalar value, bool stored, out Bound image)
     {
         image = default;
         if (!value.IsFinite) return false;
         var low = value.LowInclusive;
         var high = value.HighInclusive;
         if (!double.IsFinite(low) || !double.IsFinite(high)) return false;
+        if (!stored)
+        {
+            image = Flush(Bound.FromBounds(low, high));
+            return true;
+        }
         var first = (float)low;
         var last = (float)high;
         if (first < low) first = MathF.BitIncrement(first);

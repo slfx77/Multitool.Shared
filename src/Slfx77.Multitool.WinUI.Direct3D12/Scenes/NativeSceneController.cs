@@ -67,9 +67,10 @@ internal sealed class NativeSceneController : IAsyncDisposable
             var presented = !_disposed && request is not null && !request.IsRetiring &&
                             !request.Token.IsCancellationRequested &&
                             viewport?.HasPresentedFrame == true && playback is not null &&
+                            playback.CameraFailure is null &&
                             playback.PresentedGeneration == viewport.Session?.Generation &&
                             playback.PresentedSampleRevision == revision;
-            var failure = _failure ?? playback?.SamplingFailure;
+            var failure = _failure ?? playback?.SamplingFailure ?? playback?.CameraFailure;
             var state = _disposed
                 ? NativeSceneViewState.Disposed
                 :
@@ -100,7 +101,8 @@ internal sealed class NativeSceneController : IAsyncDisposable
                 PresentationTimeSeconds = playback?.PresentationTimeSeconds ?? 0,
                 AnimationTimeline = playback?.Timeline,
                 IsSourceCurrent = request is not null && IsCurrent(request),
-                Wireframe = playback?.Appearance.Wireframe == true
+                Wireframe = playback?.Appearance.Wireframe == true,
+                AuthoredCameraNodeIndex = playback?.AuthoredCameraNodeIndex
             };
         }
     }
@@ -648,7 +650,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
         if (!IsCurrent(request) || command != _cameraCommand)
             throw new OperationCanceledException("A newer source or appearance command superseded this fill mode.");
         request.Viewport!.ResetPresentation();
-        request.Playback.SetAppearance(appearance.WithWireframe(wireframe));
+        request.Playback.SetAppearance(appearance.WithWireframe(wireframe), preserveAuthoredCamera: true);
         QueueState();
     }
 
@@ -1233,6 +1235,12 @@ internal sealed class NativeSceneController : IAsyncDisposable
             throw new InvalidOperationException("The camera input owner is no longer registered.");
         _cameraCommand++;
         InvalidateInspectionEvidence();
+        if (_current is { } request && IsCurrent(request) &&
+            request.Playback is { AuthoredCameraNodeIndex: not null } playback)
+        {
+            request.Viewport!.ResetPresentation();
+            playback.SetAuthoredCamera(null);
+        }
     }
 
     /// <summary>Captures the exact adopted native domain for one explicit input binding.</summary>
@@ -1330,7 +1338,8 @@ internal sealed class NativeSceneController : IAsyncDisposable
     internal bool TrySetCamera(NativeSceneCameraInput input, NativeSceneCameraInputDomain domain, long binding,
         CameraNavigationState state)
     {
-        if (_capturing || !input.IsBindingCurrent(domain, binding) || !CanNavigate(input, domain)) return false;
+        if (_capturing || !input.IsBindingCurrent(domain, binding) || !CanNavigate(input, domain) ||
+            domain.Request.Playback!.AuthoredCameraNodeIndex.HasValue) return false;
         var surface = domain.Session.Surface!;
         _ = state.CreateFrame(surface.PixelWidth, surface.PixelHeight);
         var appearance = domain.Request.Playback!.Appearance.WithCamera(state.Pose, state.Lens);
@@ -1341,6 +1350,35 @@ internal sealed class NativeSceneController : IAsyncDisposable
         QueueState();
         return command == _cameraCommand && input.IsBindingCurrent(domain, binding) &&
                IsCameraInputCurrent(input, domain) && ReferenceEquals(domain.Request.Playback.Appearance, appearance);
+    }
+
+    /// <summary>Chooses a camera placement from the same current pose after complete source and projection checks.</summary>
+    /// <param name="input">Exact registered input owner.</param>
+    /// <param name="domain">Expected source/native domain.</param>
+    /// <param name="binding">Expected input binding generation.</param>
+    /// <param name="nodeIndex">Original selected-scene camera node, or null to restore the retained free camera.</param>
+    /// <returns>False when capture, retirement or a newer camera command prevents publication.</returns>
+    /// <exception cref="ArgumentException">The placement is invalid for the current scene.</exception>
+    /// <exception cref="ArithmeticException">The current authored pose or projection is unrepresentable.</exception>
+    internal bool TrySetAuthoredCamera(NativeSceneCameraInput input, NativeSceneCameraInputDomain domain,
+        long binding, int? nodeIndex)
+    {
+        if (_capturing || !input.IsBindingCurrent(domain, binding) || !CanNavigate(input, domain)) return false;
+        var playback = domain.Request.Playback!;
+        var surface = domain.Session.Surface!;
+        var aspect = surface.PixelWidth / (float)surface.PixelHeight;
+        var camera = nodeIndex.HasValue
+            ? SceneAuthoredCamera.ResolveFrame(domain.Request.Prepared!.Samples.Pose, nodeIndex.Value, aspect,
+                domain.Request.Token)
+            : playback.Appearance.CreateFrame(aspect);
+        _ = playback.Appearance.CreateParameters(camera);
+        var command = ++_cameraCommand;
+        InvalidateInspectionEvidence();
+        domain.Viewport.ResetPresentation();
+        playback.SetAuthoredCamera(nodeIndex);
+        QueueState();
+        return command == _cameraCommand && input.IsBindingCurrent(domain, binding) &&
+               IsCameraInputCurrent(input, domain) && playback.AuthoredCameraNodeIndex == nodeIndex;
     }
 
     /// <summary>Retries retained input owners while preserving every failure for a later attempt.</summary>

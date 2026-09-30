@@ -20,7 +20,9 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     private readonly CancellationToken _sourceCancellation;
     private readonly int _thread = Environment.CurrentManagedThreadId;
     private CameraFrame _camera;
+    private float _cameraAspect = 1;
     private bool _cameraDirty;
+    private long _cameraRevision;
     private bool _disposed;
     private bool _operating;
     private SceneAnimationLayer[] _timelineLayers = [];
@@ -39,6 +41,7 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         _prepared = prepared;
         Appearance = appearance;
         _sourceCancellation = sourceCancellation;
+        AuthoredCameras = SceneAuthoredCamera.EnumeratePlacements(prepared.Samples.Pose, sourceCancellation);
         _camera = appearance.CreateFrame(1);
         _renderer = new SceneRenderer(prepared.Samples, prepared.Pixels, limits.Budget,
             appearance.CreateParameters(_camera), 4);
@@ -69,10 +72,19 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     /// <summary>Gets the latest CPU sampling failure; a subsequent successful sample clears it.</summary>
     internal Exception? SamplingFailure { get; private set; }
 
+    /// <summary>Gets a recoverable authored-camera failure; a valid selection or sampled pose clears it.</summary>
+    internal Exception? CameraFailure { get; private set; }
+
+    /// <summary>Gets original camera-placement node indices in the exact retained scene.</summary>
+    internal IReadOnlyList<int> AuthoredCameras { get; }
+
+    /// <summary>Gets the selected authored placement, or null while using the retained free camera.</summary>
+    internal int? AuthoredCameraNodeIndex { get; private set; }
+
     /// <summary>Gets the exact camera from the last successful native Present.</summary>
     internal CameraFrame? PresentedCamera { get; private set; }
 
-    /// <summary>Gets the actual current immutable appearance for registered camera input.</summary>
+    /// <summary>Gets the retained free camera and current lighting, including while an authored camera is selected.</summary>
     internal NativeSceneAppearance Appearance { get; private set; }
 
     /// <summary>Gets the complete sample revision acknowledged by the last real Present.</summary>
@@ -117,6 +129,7 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
     /// <returns>True only after the native renderer actually presents.</returns>
     /// <remarks>
     ///     CPU sampling failure stops playback and leaves the preceding complete pair drawable.
+    ///     An invalid authored camera pauses and suppresses drawing until a valid pose or camera is selected.
     ///     Native failures still propagate to the viewport's terminal failure/retirement path.
     /// </remarks>
     public bool Render(INativeViewportSurface surface, in NativeViewportFrame frame)
@@ -162,14 +175,43 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
 
             if (_sourceCancellation.IsCancellationRequested) return false;
             var aspect = surface.PixelWidth / (float)surface.PixelHeight;
-            if (_cameraDirty || aspect != _camera.AspectRatio)
+            if (_cameraDirty || aspect != _cameraAspect ||
+                (AuthoredCameraNodeIndex.HasValue && _cameraRevision != _prepared.Samples.Revision))
             {
-                var camera = Appearance.CreateFrame(aspect);
-                _renderer.SetParameters(Appearance.CreateParameters(camera));
-                _camera = camera;
+                CameraFrame camera;
+                SceneRenderParameters parameters;
+                _cameraAspect = aspect;
+                _cameraRevision = _prepared.Samples.Revision;
                 _cameraDirty = false;
+                if (AuthoredCameraNodeIndex is { } cameraNode)
+                {
+                    try
+                    {
+                        camera = SceneAuthoredCamera.ResolveFrame(_prepared.Samples.Pose, cameraNode, aspect,
+                            _sourceCancellation);
+                        parameters = Appearance.CreateParameters(camera);
+                    }
+                    catch (Exception failure)
+                    {
+                        CameraFailure = failure;
+                        _clock.Pause();
+                        NotifyState();
+                        return false;
+                    }
+                }
+                else
+                {
+                    camera = Appearance.CreateFrame(aspect);
+                    parameters = Appearance.CreateParameters(camera);
+                }
+
+                CameraFailure = null;
+                _renderer.SetParameters(parameters);
+                _camera = camera;
             }
 
+            // A failed pose must never be presented with the preceding pose's authored camera.
+            if (CameraFailure is not null) return false;
             var presented = _renderer.Render(surface, frame);
             if (presented) PresentedCamera = _camera;
             return presented;
@@ -194,11 +236,30 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
 
     /// <summary>Changes the existing camera and lighting without replacing the source or native owners.</summary>
     /// <param name="appearance">Complete immutable settings for the next actual surface aspect.</param>
-    internal void SetAppearance(NativeSceneAppearance appearance)
+    /// <param name="preserveAuthoredCamera">True only for camera-independent appearance changes such as wireframe.</param>
+    internal void SetAppearance(NativeSceneAppearance appearance, bool preserveAuthoredCamera = false)
     {
         VerifyIdle();
         ArgumentNullException.ThrowIfNull(appearance);
         Appearance = appearance;
+        if (!preserveAuthoredCamera) AuthoredCameraNodeIndex = null;
+        CameraFailure = null;
+        _cameraDirty = true;
+        NotifyState();
+    }
+
+    /// <summary>Selects a source placement without modifying the free camera or advancing the scene clock.</summary>
+    /// <param name="nodeIndex">Original selected-scene camera node, or null to restore the free camera.</param>
+    /// <exception cref="ArgumentException">The node is not a camera placement in this retained scene.</exception>
+    /// <exception cref="OperationCanceledException">The retained source is no longer current.</exception>
+    internal void SetAuthoredCamera(int? nodeIndex)
+    {
+        VerifyIdle();
+        _sourceCancellation.ThrowIfCancellationRequested();
+        if (nodeIndex.HasValue && !AuthoredCameras.Contains(nodeIndex.Value))
+            throw new ArgumentException("The selected node is not an authored camera in this scene.", nameof(nodeIndex));
+        AuthoredCameraNodeIndex = nodeIndex;
+        CameraFailure = null;
         _cameraDirty = true;
         NotifyState();
     }

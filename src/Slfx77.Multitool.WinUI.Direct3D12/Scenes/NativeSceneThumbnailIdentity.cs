@@ -61,6 +61,16 @@ internal static class NativeSceneThumbnailIdentity
             writer.Write(appearance.Lens.VerticalExtent);
             writer.Write(appearance.Lens.Near);
             writer.Write(appearance.Lens.Far);
+            if (appearance.Lens.IsAuthored)
+            {
+                writer.Write("authored-uniform-crop-v1");
+                writer.Write(appearance.Lens.SourceNear);
+                writer.Write(appearance.Lens.SourceFar ?? double.PositiveInfinity);
+                writer.Write(appearance.Lens.AuthoredFieldOfViewRadians ?? 0);
+                writer.Write(appearance.Lens.AuthoredAspectRatio ?? 0);
+                writer.Write(appearance.Lens.AuthoredHorizontalHalfExtent ?? 0);
+                writer.Write(appearance.Lens.AuthoredVerticalHalfExtent ?? 0);
+            }
             WriteVector(writer, appearance.Background);
             WriteVector(writer, appearance.LightDirection);
             writer.Write(appearance.LightIntensity);

@@ -18,6 +18,22 @@ public sealed class NativeSceneThumbnailIdentityTests
 {
     private const int MaximumLayers = (ThumbnailCacheKey.MaximumIdentityBytes - 512) / 12;
 
+    /// <summary>Exact authored values distinguish cache recipes even when the legacy Float32 aliases coincide.</summary>
+    [Fact]
+    public void AuthoredLensDoublesAndProjectionPolicyInvalidateIdentity()
+    {
+        var key = SourceKey("authored-camera");
+        var first = CameraLens.AuthoredPerspective(1, .1, 100, 2);
+        var second = CameraLens.AuthoredPerspective(Math.BitIncrement(1d), .1, 100, 2);
+        Assert.Equal(first.VerticalExtent, second.VerticalExtent);
+        Assert.NotEqual(Create(key, Request(appearance: Appearance(lens: first))),
+            Create(key, Request(appearance: Appearance(lens: second))));
+        Assert.NotEqual(Create(key, Request(appearance: Appearance(lens: first))),
+            Create(key, Request(appearance: Appearance(lens: CameraLens.Perspective(1, .1f, 100)))));
+        Assert.NotEqual(Create(key, Request(appearance: Appearance(lens: first))),
+            Create(key, Request(appearance: Appearance(lens: CameraLens.AuthoredPerspective(1, .1, null, 2)))));
+    }
+
     /// <summary>
     ///     Equivalent independently constructed requests produce the same identity under different number-formatting
     ///     cultures.

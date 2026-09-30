@@ -16,6 +16,36 @@ public sealed class ScenePresentationRenderingTests
     /// <summary>Absolute positions covering forward playback, reseeking and the cycle endpoint.</summary>
     private static readonly float[] FlipbookSampleTimes = [0, 0.75f, 0, 1];
 
+    /// <summary>Authored background projection keeps infinite far and signed-axis orientation without stretching.</summary>
+    /// <param name="perspective">Whether the world camera uses an infinite perspective lens.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AuthoredBackgroundRetainsCropAndOrientation(bool perspective)
+    {
+        var lens = perspective ? CameraLens.AuthoredPerspective(1, .1, null, 2)
+            : CameraLens.AuthoredOrthographic(-4, 2, 0, 100);
+        var camera = new CameraFrame(new CameraPose(Vector3.Zero, -Vector3.UnitZ, Vector3.UnitY), lens, 1);
+        var sky = SceneSkyProjection.Create(camera);
+        Assert.Equal(camera.ProjectionReversesOrientation, (sky.M11 < 0) != (sky.M22 < 0));
+        Assert.InRange(Math.Abs(Math.Abs(sky.M11) - Math.Abs(sky.M22)), 0, .00001f);
+        if (perspective) Assert.Equal(camera.ViewProjection, sky);
+        var near = Clip(new Vector3(1, 1, -10), sky);
+        var far = Clip(new Vector3(2, 2, -20), sky);
+        Assert.InRange(Vector2.Distance(near, far), 0, .00001f);
+    }
+
+    /// <summary>A valid cropped world camera does not fail because an intermediate sky aspect exceeds Float32.</summary>
+    [Fact]
+    public void ExtremeAuthoredExtentsRetainRepresentableCroppedBackground()
+    {
+        var camera = new CameraFrame(new CameraPose(Vector3.Zero, -Vector3.UnitZ, Vector3.UnitY),
+            CameraLens.AuthoredOrthographic(1e20, 1e-20, 0, 100), 1);
+        var sky = SceneSkyProjection.Create(camera);
+        Assert.InRange(sky.M11, 1.7f, 1.8f);
+        Assert.Equal(sky.M11, sky.M22);
+    }
+
     /// <summary>Background order is stable and blended world ordering uses the billboard's rendered orientation.</summary>
     /// <param name="typed">Whether the source declares a typed node-axis turn instead of the legacy Y-axis policy.</param>
     [Theory]

@@ -14,6 +14,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// </remarks>
 public sealed class NativeSceneCameraControls : UserControl, IDisposable
 {
+    private readonly MenuFlyoutSubItem _authored = new();
+    private readonly List<ToggleMenuFlyoutItem> _authoredRows = [];
+    private readonly ToggleMenuFlyoutItem _freeCamera = new();
     private readonly ComboBoxItem _fly = new() { Tag = CameraMotionMode.Fly };
     private readonly Button _frame = new() { MinWidth = 0 };
     private readonly ComboBox _mode = new() { MinWidth = 86, HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -53,6 +56,9 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
         Content = panel;
         _mode.Items.Add(_orbit);
         _mode.Items.Add(_fly);
+        _authored.Items.Add(_freeCamera);
+        _viewMenu.Items.Add(_authored);
+        _viewMenu.Items.Add(new MenuFlyoutSeparator());
         _viewMenu.Items.Add(_perspective);
         _viewMenu.Items.Add(_orthographic);
         _viewMenu.Items.Add(new MenuFlyoutSeparator());
@@ -74,6 +80,9 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
         AutomationProperties.SetAutomationId(_perspective, "SceneCamera.Projection.Perspective");
         AutomationProperties.SetAutomationId(_orthographic, "SceneCamera.Projection.Orthographic");
         AutomationProperties.SetAutomationId(_status, "SceneCamera.Status");
+        AutomationProperties.SetAutomationId(_authored, "SceneCamera.Authored");
+        AutomationProperties.SetAutomationId(_freeCamera, "SceneCamera.Free");
+        _freeCamera.Click += OnAuthoredCamera;
         _mode.SelectionChanged += OnModeChanged;
         _perspective.Click += OnProjection;
         _orthographic.Click += OnProjection;
@@ -100,6 +109,7 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
             _perspective.Click -= OnProjection;
             _orthographic.Click -= OnProjection;
             _frame.Click -= OnFrame;
+            _freeCamera.Click -= OnAuthoredCamera;
             foreach (var item in _namedViews) item.Click -= OnNamedView;
             if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
             _localization = null;
@@ -128,6 +138,7 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
         _inputBinding = inputBinding;
         _sourceCancellation = sourceCancellation;
         input.StateChanged += OnInputChanged;
+        BindAuthoredRows(input);
         RefreshState();
     }
 
@@ -145,6 +156,7 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
         var generation = checked(++_generation);
         if (_input is not null) _input.StateChanged -= OnInputChanged;
         _input = null;
+        ClearAuthoredRows();
         _inputBinding = 0;
         _sourceCancellation = default;
         _error = null;
@@ -197,11 +209,22 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
                 }
                 : null;
             if (generation != _generation) return;
-            _perspective.IsChecked = current && input!.State?.Lens.IsPerspective == true;
-            _orthographic.IsChecked = current && input!.State?.Lens.IsPerspective == false;
-            _mode.IsEnabled = current;
+            var authoredNode = current ? input!.AuthoredCameraNodeIndex : null;
+            var free = current && authoredNode is null;
+            var lens = authoredNode is { } node && input!.AuthoredCameraDocument is { } document
+                ? document.Cameras[document.Nodes[node].CameraIndex!.Value].Perspective is not null
+                : input?.State?.Lens.IsPerspective;
+            _perspective.IsChecked = current && lens == true;
+            _orthographic.IsChecked = current && lens == false;
+            _freeCamera.IsChecked = free;
+            _authored.IsEnabled = current && _authoredRows.Count != 0;
+            foreach (var row in _authoredRows) row.IsChecked = authoredNode == (int)row.Tag;
+            _perspective.IsEnabled = free;
+            _orthographic.IsEnabled = free;
+            foreach (var row in _namedViews) row.IsEnabled = free;
+            _mode.IsEnabled = free;
             _views.IsEnabled = current;
-            _frame.IsEnabled = current;
+            _frame.IsEnabled = free;
             var error = _error ?? input?.Failure?.Message;
             _status.Text = error is null ? "" : _strings.Format("SceneCamera.Error", error);
             _status.Visibility = _status.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -275,6 +298,62 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
         RunCommand(static input => input.Frame());
     }
 
+    /// <summary>Creates source-bound rows using placement indices, retaining duplicate labels as distinct choices.</summary>
+    /// <param name="input">The newly bound input owner whose document supplies labels only.</param>
+    private void BindAuthoredRows(NativeSceneCameraInput input)
+    {
+        foreach (var node in input.AuthoredCameras)
+        {
+            var row = new ToggleMenuFlyoutItem { Tag = node };
+            AutomationProperties.SetAutomationId(row, "SceneCamera.Authored.Node." + node);
+            row.Click += OnAuthoredCamera;
+            _authoredRows.Add(row);
+            _authored.Items.Add(row);
+        }
+        RefreshAuthoredCaptions();
+    }
+
+    /// <summary>Detaches old source rows before any delayed popup event can issue a selection.</summary>
+    private void ClearAuthoredRows()
+    {
+        foreach (var row in _authoredRows)
+        {
+            row.Click -= OnAuthoredCamera;
+            _authored.Items.Remove(row);
+        }
+        _authoredRows.Clear();
+    }
+
+    /// <summary>Selects an exact current placement or restores the retained free view without changing playback.</summary>
+    /// <param name="sender">The current source's native camera row.</param>
+    /// <param name="args">The explicit native invocation.</param>
+    private void OnAuthoredCamera(object sender, RoutedEventArgs args)
+    {
+        if (ReferenceEquals(sender, _freeCamera)) RunCommand(static input => input.SelectAuthoredCamera(null));
+        else if (sender is ToggleMenuFlyoutItem row && _authoredRows.Contains(row) && row.Tag is int node)
+            RunCommand(input => input.SelectAuthoredCamera(node));
+    }
+
+    /// <summary>Refreshes retained placement captions without changing selection or depending on unique names.</summary>
+    private void RefreshAuthoredCaptions()
+    {
+        _authored.Text = _strings.GetString("SceneCamera.Authored");
+        _freeCamera.Text = _strings.GetString("SceneCamera.Free");
+        var document = _input?.AuthoredCameraDocument;
+        foreach (var row in _authoredRows)
+        {
+            var node = (int)row.Tag;
+            var placement = document?.Nodes[node];
+            var camera = placement?.CameraIndex is { } cameraIndex ? document!.Cameras[cameraIndex] : null;
+            var label = !string.IsNullOrWhiteSpace(camera?.Name) ? camera.Name : placement?.Name;
+            if (string.IsNullOrWhiteSpace(label)) label = _strings.GetString("SceneCamera.Unnamed");
+            row.Text = _strings.Format("SceneCamera.Placement", label, node);
+            ToolTipService.SetToolTip(row, _strings.GetString("SceneCamera.AuthoredHelp"));
+            AutomationProperties.SetName(row, row.Text);
+            AutomationProperties.SetHelpText(row, _strings.GetString("SceneCamera.AuthoredHelp"));
+        }
+    }
+
     /// <summary>Clears stale source commands or refreshes the same retained source's actual state.</summary>
     /// <param name="sender">The observed input owner.</param>
     /// <param name="args">Its queued state change.</param>
@@ -306,6 +385,7 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
         AutomationProperties.SetName(_frame, (string)_frame.Content);
         ToolTipService.SetToolTip(_mode, _strings.GetString("SceneCamera.ModeHelp"));
         ToolTipService.SetToolTip(_frame, _strings.GetString("SceneCamera.FrameHelp"));
+        RefreshAuthoredCaptions();
     }
 
     /// <summary>Changes display text only; source binding, movement mode and camera state remain untouched.</summary>

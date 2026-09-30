@@ -662,7 +662,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         {
             bound = _input.IsBound, mode = _input.Mode.ToString(), camera = _input.State,
             failure = _input.Failure?.ToString(), _view.Snapshot.SampleRevision,
-            _view.Snapshot.RequestIdentity
+            _view.Snapshot.RequestIdentity, _view.Snapshot.AuthoredCameraNodeIndex
         });
     }
 

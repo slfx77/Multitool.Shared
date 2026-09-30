@@ -17,6 +17,23 @@ internal static class SceneSkyProjection
     internal static Matrix4x4 Create(CameraFrame camera)
     {
         ArgumentNullException.ThrowIfNull(camera);
+        if (camera.Lens.IsAuthored)
+        {
+            var authored = camera.Lens;
+            var aspect = authored.IsPerspective ? authored.AuthoredAspectRatio :
+                Math.Abs(authored.AuthoredHorizontalHalfExtent!.Value / authored.AuthoredVerticalHalfExtent!.Value);
+            var backgroundLens = CameraLens.AuthoredPerspective(authored.AuthoredFieldOfViewRadians ?? Math.PI / 3,
+                authored.SourceNear > 0 ? Math.Min(authored.SourceNear, 0.1) : 0.1,
+                authored.SourceFar is { } far ? Math.Max(far, 32000) : null, aspect);
+            var background = new CameraFrame(camera.Pose, backgroundLens, camera.AspectRatio);
+            var projection = background.Projection;
+            if (!authored.IsPerspective)
+            {
+                projection.M11 *= Math.Sign(authored.AuthoredHorizontalHalfExtent!.Value);
+                projection.M22 *= Math.Sign(authored.AuthoredVerticalHalfExtent!.Value);
+            }
+            return background.View * projection;
+        }
         var fieldOfView = camera.Lens.IsPerspective ? camera.Lens.VerticalExtent : MathF.PI / 3;
         var lens = CameraLens.Perspective(fieldOfView, Math.Min(camera.Lens.Near, 0.1f),
             Math.Max(camera.Lens.Far, 32000f));

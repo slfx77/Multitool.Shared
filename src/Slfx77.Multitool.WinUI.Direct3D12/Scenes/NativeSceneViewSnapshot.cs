@@ -66,4 +66,7 @@ public sealed record NativeSceneViewSnapshot(
 
     /// <summary>Gets the current appearance's triangle-edge mode without exposing a mutable renderer.</summary>
     public bool Wireframe { get; init; }
+
+    /// <summary>Gets the original authored camera-placement node, or null for the retained free camera.</summary>
+    public int? AuthoredCameraNodeIndex { get; init; }
 }

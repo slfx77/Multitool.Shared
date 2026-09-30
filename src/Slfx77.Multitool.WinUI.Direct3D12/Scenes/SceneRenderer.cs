@@ -637,6 +637,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             instance.SkinIndex is not null, geometricSign, material?.DoubleSided == true);
         var inspectionFaces = SceneWindingPolicy.RasterFaces(faces, winding);
         var sky = _presentation?.IsSky(instance.NodeIndex) == true;
+        // Projection reflection changes screen winding, not geometric front/back or the normal basis.
+        // Compensate it in raster state only; inspection face filters retain their world-space meaning.
+        if (_parameters.Camera?.ProjectionReversesOrientation == true) winding = !winding;
         var projection = sky ? _skyProjection : _parameters.ViewProjection;
         // The correction is orthogonal, including reflection. Transforming the world light into the original posed basis gives
         // the same lighting result without copying vertices or changing authored bases.

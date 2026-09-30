@@ -201,9 +201,9 @@ public static class SceneSkinPositionCertificate
             destinationErrors[axis] = Math.Max(destination[axis].Error, grouped.Error);
         }
         cancellationToken.ThrowIfCancellationRequested();
-        SceneSkinPositionRefinement.Refine(influences,
+        var comparison = SceneSkinPositionRefinement.Refine(influences,
             point, weightErrors, sourceErrors, destinationErrors, cancellationToken);
-        return new SceneSkinPositionError(new SceneHierarchyPositionError(references, sourceErrors, destinationErrors),
+        return new SceneSkinPositionError(new SceneHierarchyPositionError(references, sourceErrors, destinationErrors, comparison),
             weightErrors.ToArray(), influences.LinearMap);
     }
 

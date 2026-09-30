@@ -16,7 +16,7 @@ public sealed class SceneSkinPositionError
     /// <summary>Complete source/destination hierarchy, palette, point, weight and arithmetic evidence.</summary>
     public SceneHierarchyPositionError Position { get; }
     /// <summary>Exact-real effect of changed stored weights on actual destination palettes, by output axis.
-    /// This term is already included in Position; adding it again would double-count the conversion.</summary>
+    /// Position already accounts for the weight conversion effect; adding this separate bound again would double-count it.</summary>
     public IReadOnlyList<double> WeightConversionAxisErrors { get; }
     /// <summary>Separate blended linear-map evidence for direction consumers; point displacement does not certify directions.</summary>
     public SceneSkinLinearMapEvidence LinearMap { get; }

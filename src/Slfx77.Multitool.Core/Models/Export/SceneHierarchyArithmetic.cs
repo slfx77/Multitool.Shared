@@ -109,14 +109,16 @@ internal static class SceneHierarchyArithmetic
     /// <param name="parentRuntime">Independent actual parent image for that same window.</param>
     /// <param name="runtime">Receives a stored product image intersected with the original valid runtime hull.</param>
     /// <returns>Unchanged Taylor fields with conservative image-refined errors.</returns>
-    /// <remarks>All original product and reduction overflow checks execute first. One image DP per component then
-    /// uses the actual operand images; only a failed optional image retries the old symmetric-image fallback.</remarks>
+    /// <remarks>All original product and reduction overflow checks execute first. Actual operand images may then
+    /// narrow new arithmetic rounding while the unchanged exact product retains every inherited error. One image
+    /// DP per component follows; only a failed optional image retries the old symmetric-image fallback.</remarks>
     internal static Scalar[] FloatProduct(Scalar[] local, Scalar[] parent, SceneAffineMatrixEnvelope localRuntime,
         SceneAffineMatrixEnvelope parentRuntime, out SceneAffineMatrixEnvelope runtime)
     {
         var result = FloatProductCore(local, parent, false);
         var actualLocal = RuntimeEnvelope(local, localRuntime);
         var actualParent = RuntimeEnvelope(parent, parentRuntime);
+        RefineFloatArithmetic(local, parent, actualLocal, actualParent, result);
         var images = RuntimeEnvelope(result).Components.ToArray();
         for (var row = 0; row < 4; row++)
             for (var column = 0; column < 3; column++)
@@ -138,6 +140,45 @@ internal static class SceneHierarchyArithmetic
             }
         runtime = RefineRuntime(result, new SceneAffineMatrixEnvelope(images));
         return result;
+    }
+
+    /// <summary>Bounds only newly introduced rounding over independently retained actual operand images.</summary>
+    /// <param name="local">Original local references with every inherited component error.</param>
+    /// <param name="parent">Original parent references and inherited errors for the same parameter window.</param>
+    /// <param name="actualLocal">Qualified actual local image intersected with its original runtime hull.</param>
+    /// <param name="actualParent">Qualified actual parent image intersected with its original runtime hull.</param>
+    /// <param name="result">Completed original finite proof whose errors may be reduced without changing Taylor fields.</param>
+    /// <remarks>
+    /// The unchanged exact product propagates operand errors against the original reference. Error-free nodes of
+    /// the actual images serve only as rounding domains for the existing dot DP; their reference or error is never
+    /// substituted for inherited evidence. This retains every association, fused subset and denormal-flushing
+    /// allowance. Unsupported optional arithmetic leaves the original proof intact. Work and storage are O(1)
+    /// for sixteen affine lanes and fixed-size four-product dots; every original finite check precedes this call.
+    /// </remarks>
+    private static void RefineFloatArithmetic(Scalar[] local, Scalar[] parent,
+        SceneAffineMatrixEnvelope actualLocal, SceneAffineMatrixEnvelope actualParent, Scalar[] result)
+    {
+        try
+        {
+            var inherited = ExactProduct(local, parent);
+            var localOperands = Nodes(actualLocal);
+            var parentOperands = Nodes(actualParent);
+            for (var row = 0; row < 4; row++)
+                for (var column = 0; column < 3; column++)
+                {
+                    var index = row * 4 + column;
+                    var arithmetic = SceneHierarchyDotArithmetic.Enclose(localOperands, parentOperands, row, column);
+                    var candidate = Sum(inherited[index].Error, arithmetic);
+                    if (!double.IsFinite(candidate)) continue;
+                    var original = result[index];
+                    result[index] = new Scalar(original.Value, original.First, original.Second,
+                        Math.Min(original.Error, candidate));
+                }
+        }
+        catch (NotSupportedException)
+        {
+            // Optional rounding-domain work cannot invalidate the already admitted original product.
+        }
     }
 
     /// <summary>Runs unchanged admission and arithmetic bounds, optionally retaining the original symmetric image refinement.</summary>

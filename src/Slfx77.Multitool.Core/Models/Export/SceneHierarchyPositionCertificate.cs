@@ -52,7 +52,8 @@ public static class SceneHierarchyPositionCertificate
     /// <exception cref="OperationCanceledException">Cancellation was requested; no partial result is published.</exception>
     /// <remarks>
     /// Source and destination use the same point inside the box, not independently selected positions. Their errors
-    /// are measured against the same exact-real expression and combined without subtracting broad position envelopes.
+    /// are measured against the same exact-real expression. An independent actual-image comparison can tighten
+    /// the combined displacement; broad motion or point images never replace a tighter common-reference proof.
     /// The box is a conservative hull and may contain positions absent from the mesh. Input positions are already
     /// Float32, so no vertex-decoding or coordinate-quantization claim is inferred. A singleton retains the point API's
     /// exact original reference and error arithmetic. The fixed work does not depend on mesh vertex count.
@@ -77,9 +78,11 @@ public static class SceneHierarchyPositionCertificate
         point[12] = Coordinate(minimum.X, maximum.X);
         point[13] = Coordinate(minimum.Y, maximum.Y);
         point[14] = Coordinate(minimum.Z, maximum.Z);
+        var pointRuntime = SceneHierarchyArithmetic.Envelope(point);
         var sourceWorld = SceneHierarchyArithmetic.Nodes(hierarchy.SourceDocumentWorld, hierarchy.SourceDocumentArithmeticErrors);
         SceneHierarchyArithmetic.RequireFloatMatrix(sourceWorld);
-        var sourcePoint = SceneHierarchyArithmetic.FloatProduct(point, sourceWorld);
+        var sourcePoint = SceneHierarchyArithmetic.FloatProduct(point, sourceWorld,
+            pointRuntime, hierarchy.SourceDocumentRuntimeWorld, out var sourceRuntime);
         cancellationToken.ThrowIfCancellationRequested();
         if (output is not null)
             sourcePoint = SceneHierarchyArithmetic.ExactProduct(sourcePoint,
@@ -87,7 +90,8 @@ public static class SceneHierarchyPositionCertificate
 
         var destinationWorld = SceneHierarchyArithmetic.Nodes(hierarchy.ReferenceWorld, hierarchy.DestinationErrors);
         SceneHierarchyArithmetic.RequireFloatMatrix(destinationWorld);
-        var destinationPoint = SceneHierarchyArithmetic.FloatProduct(point, destinationWorld);
+        var destinationPoint = SceneHierarchyArithmetic.FloatProduct(point, destinationWorld,
+            pointRuntime, hierarchy.DestinationRuntimeWorld, out var destinationRuntime);
         cancellationToken.ThrowIfCancellationRequested();
         var reference = new SceneClockInterval[3];
         var sourceErrors = new double[3];
@@ -100,9 +104,41 @@ public static class SceneHierarchyPositionCertificate
             sourceErrors[axis] = sourcePoint[12 + axis].Error;
             destinationErrors[axis] = destinationPoint[12 + axis].Error;
         }
-        var result = new SceneHierarchyPositionError(reference, sourceErrors, destinationErrors);
+        var comparison = CompareRuntimePoints(sourceRuntime, destinationRuntime, output);
+        var result = new SceneHierarchyPositionError(reference, sourceErrors, destinationErrors, comparison);
         cancellationToken.ThrowIfCancellationRequested();
         return result;
+    }
+
+    /// <summary>Provides an independent actual-point difference bound without substituting runtime images for the original reference.</summary>
+    /// <param name="source">Complete stored document-space source point image, after point arithmetic.</param>
+    /// <param name="destination">Complete destination point image in comparison space.</param>
+    /// <param name="output">Ideal post-transform applied only after the source point's Float32 evaluation.</param>
+    /// <returns>Three complete coordinate-difference bounds, or null if optional finite evidence is unavailable.</returns>
+    /// <remarks>The images may vary independently here. Their difference is always an enclosure, but can be
+    /// wider than the existing common-reference proof for broad motion or point boxes. The caller retains the
+    /// smaller independent bound on each axis while preserving both individual reference-relative errors.</remarks>
+    private static double[]? CompareRuntimePoints(SceneAffineMatrixEnvelope source,
+        SceneAffineMatrixEnvelope destination, SceneHierarchyOutputTransform? output)
+    {
+        try
+        {
+            if (output is not null)
+                source = SceneHierarchyArithmetic.Envelope(SceneHierarchyArithmetic.ExactProduct(
+                    SceneHierarchyArithmetic.Nodes(source), SceneHierarchyArithmetic.Nodes(output.IdealSourceTransform)));
+            var result = new double[3];
+            for (var axis = 0; axis < result.Length; axis++)
+            {
+                var difference = source.Components[12 + axis] - destination.Components[12 + axis];
+                if (!double.IsFinite(difference.Low) || !double.IsFinite(difference.High)) return null;
+                result[axis] = difference.Magnitude();
+            }
+            return result;
+        }
+        catch (NotSupportedException)
+        {
+            return null;
+        }
     }
 
     /// <summary>Encloses one exact stored input-coordinate range without inventing an input rounding error.</summary>

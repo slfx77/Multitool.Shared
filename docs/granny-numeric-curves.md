@@ -114,11 +114,54 @@ The proposed unit-normalized transform hookup was withdrawn before compilation
 or consumer adoption. Its small draft patch remains in ignored local evidence.
 Silently normalizing those quaternions would change actual native transforms.
 
+## Qualified Granny 1 arithmetic
+
+`SceneGrannySrt` retains finite position, raw quaternion amplitude and complete
+signed scale/shear. `SceneGrannySrtMath` implements the measured rest mapping,
+SRT composition, local geometry and parent geometry stages with their individual
+Float32 storage boundaries and summation orders. Matrices use Shared's row-vector
+convention at the public boundary. Composition does not decompose the geometry
+or replace the nonorthogonal quaternion matrix's transpose with an inverse.
+
+The original 0506 loader copies the rest frame without quaternion normalization.
+The default animation mapping uses that target rest frame for both operands;
+it is not exactly identity for a nonunit source frame. AWE's internal immutable
+`GrnRawBindFrame` retains the original unsigned parent word and all 16 float lanes
+before existing normalization. Legacy nodes, inverse binds, public fingerprints
+and self-contained animation behavior remain unchanged. Conversion to the shared
+row-vector convention belongs to the future adapter, not this raw carrier.
+
+`SceneGranny1CurveSampler` is an explicit revision-qualified evaluator over the
+existing immutable numeric controls. It does not change `SceneGrannyCurve.Sample`.
+It selects the first equal-or-later knot using the incoming double time, then
+stores time as Float32 for evaluation. Constructor padding, the degree-one
+weighted sum, and degree-two `dt`, `u` and combined-weight stores follow the
+measured source. Zero divisors, nonfinite arithmetic and cancellation fail before
+publishing any destination components; no constant shortcut or guessed
+zero-weight fallback replaces the native expression. This policy does not use
+the legacy curve's duration or knot-selection option.
+
+The reusable `SceneScalarTaylorNode` separates an exact-real value/derivative
+enclosure from explicitly charged arithmetic and Float32 storage error. Existing
+Gamebryo Squad certificates delegate to it with their original operation schedule.
+It is preparation for a complete SRT export certificate, not that certificate.
+
+The evidence directory retains `rt-srt-arithmetic.py`, `rt-srt-mapping.py`,
+`rt-srt-padded-curve.py`, `rt-srt-derivation.md` and the source-hashed
+`rt-srt-final-receipt.json`. Existing captures cover 24 local-to-world pairs and
+12 complete target source-to-world samples, including signed nonunit controls.
+The independent calculation matches those 12 targets numerically exactly.
+The C# tests compare the production implementation directly with the hashed
+captures when `MULTITOOL_GRANNY1_ORACLE_EVIDENCE` identifies that external directory.
+This scope does not establish universal x87 exponent/subnormal equivalence,
+other runtime revisions, a continuous export bound, animation blending or rendered
+actor parity. No private input or runtime is copied into tracked tests.
+
 ## Remaining implementation and acceptance
 
-- Define explicit revision-qualified knot and quaternion arithmetic policies,
-  preserving nonunit matrix amplitude through pose construction and mixing.
-- Complete quaternion/SRT source retention, evaluation and both writers without
+- Integrate the qualified knot and quaternion arithmetic into existing typed
+  matrix tracks, pose construction and mixing without losing nonunit amplitude.
+- Complete quaternion/SRT source retention through the scene and both writers without
   substituting unit quaternion projection for the engine's complete composition.
   GLB and Blender remain independent outputs with retained clips and reported loss.
 - Qualify other revisions, repeated nonzero-degree position knots and the existing
@@ -131,6 +174,22 @@ Silently normalizing those quaternions would change actual native transforms.
 
 Receipts are under Shared `TestOutput/archive-waveform-20260914`.
 
+- `GrannySrtCoreBuild01` / `GrannySrtCoreTests01` compile Shared `16e49edb`
+  and pass all 62 affected SRT, source-curve, scalar-enclosure and existing Squad
+  cases without skips. This includes all 24 captured local-to-world pairs and
+  all 12 complete source-to-world targets; the latter retain exact geometry bits.
+  Analyzer correction `85668522` passes `GrannySrtCoreBuild02` with 194 existing
+  Core and 312 existing test warnings, zero errors and no changed-file findings.
+  `GrannySrtCoreTests02` passes all 33 SRT/sampler/scalar cases after that correction.
+  Existing Squad arithmetic and assertions are unchanged by overload reordering.
+  Explicit fixture paths are recorded separately in each test's `environment.json`.
+- `GrannyRawBindAweBuild01` compiles AWE runtime `6deebce` at unchanged Shared
+  pin `eb567b6d`; `GrannyRawBindAweBuild02` compiles cancellation-corrected tests
+  `9b3b2b3` while retaining hashed runtime/dependency payloads. Application and
+  final test warning counts are zero and 14 existing warnings, respectively.
+  `GrannyRawBindAweTests01` passes all 79 affected cases without skips. Raw-bind
+  retention is integrated; the newer shared SRT arithmetic is not yet adopted
+  by AWE's scene or either writer. These checks add no GUI or publish claim.
 - `GrannyTransformCoreBlenderBuild04` at `c0f06c0c` and
   `GrannyTransformMediaBuild02` at `7c7e6176` pass Full-analysis incremental
   compilation with zero errors. Remaining warning counts are Core 195,

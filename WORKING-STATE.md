@@ -10,41 +10,43 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE Granny position and rotation curve fidelity.**
-Canonical Shared runtime checkpoint is `0a1131a6`, following implementation/tests
-`d5bb5809`; patched SharpGLTF remains the earlier `da7ebc07` payload. Authoring remains in the main repository.
-AWE is clean at `4fcb0ec`, runtime `a5771b9`, portrait adoption `1bd232e`, exact
-Shared pin `e558ea72`. That portrait-only pin has not adopted the newer writer work.
+Canonical Shared runtime is `b3305e0f`, following window/hierarchy changes
+`f894689f` / `bd961b8b`, source-bound corrections `42b6291b` and test corrections
+`8124de4d` / `e0a37592`. AWE `ea70167` adds production writer cases; `0239331`
+adopts exact Shared pin `b3305e0f`. Authoring remains in canonical Shared.
 
-Current writer completion work (September 30):
-- Current files: Core/Models/Export/SceneSkinPosition* and SceneDirection*,
-  Media/Models/ModelGltfHierarchy* and shared geometry storage, plus the
-  matching Core and actual GLB readback tests. All authoring is in canonical Shared.
-- GLB selected hierarchy now covers rigid and all-influence skinned positions,
-  plus authored lit normals, tangents and raw forward bitangents. Every original
-  clip/rest phase and actual output-coordinate root participates.
-- Actual stored weight and direction conversions are shared with the writer.
-  Skin bounds retain every slot, joint identity, inverse bind and weight delta;
-  source Float32 storage precedes ideal output conversion. Mesh-world placement
-  is not applied twice. Source controls and all numerical limits are unchanged.
-- Direction evidence uses blended maps before inverse transpose, preserves
-  reflected determinant signs and separately charges written direction changes.
-  Explicit arithmetic profiles do not qualify arbitrary shaders, transformed
-  cross-product basis reconstruction, normal-map sampling or rendered pixels.
-- Work remains bounded: 65,536 nodes/joints per palette, 1,048,576 node/joint-phase
-  visits, 33,554,432 scanned vertices and 67,108,864 influence/direction-phase visits.
-- Full affected compilation: zero errors; warnings Core 195 / tests 312,
-  Media 201 / tests 254. New actionable findings are corrected.
-  Exact stored-weight and unit-value comparisons retain narrow documented S1244
-  exceptions; existing diagnostics remain outside clean-quality acceptance.
-- All 38 focused Core and 148 Media cases pass without skips. Saved GLBs cover
-  six influences, nonunit sums, duplicate placements, nonidentity inverse binds,
-  reflected/sheared lit maps, normalized direction storage, all phases, raw
-  metadata, cancellation and explicit unsupported-domain refusal.
-- Production/test-loaded Core, Media and patched SharpGLTF hashes match.
-  Receipts: DeformationBuild02, DeformationCoreTests02, DeformationMediaTests02,
-  DeformationPayload02.json. Original passing run and diagnostics are retained.
-- Earlier rigid/local and Blender checks remain scoped to their original
-  receipts; unrelated Blender/native/GUI checks were not repeated.
+Implemented and checked in this increment:
+- GLB hierarchy proof subdivides over retained factor boundaries without changing
+  source controls, keys, clips, numerical limits or geometry. Failed broad
+  attempts publish no maxima but consume the work budget.
+- Certified Blender hierarchies retain authored TRS as exact rest matrices and
+  metadata, including AWE's coordinate-conversion ancestor. Unsupported mixed
+  component animation remains guarded before staging.
+- Correlated interpolation errors, exact Float32 store images and provably
+  weighted quaternion branches have tighter complete bounds. No sampled residual
+  is used as proof; uncertain runtime branches retain conservative fallback.
+- Six-project compilation and affected Media rebuild pass with Full analysis,
+  isolated serial compilation and existing memory/locking policy. Existing
+  warnings remain; this is not a clean-quality or publish claim.
+- Core 34, Media 63, Blender managed 33 and native saved-file 3 pass. The managed
+  run excludes one explicit native case. Python importer/layout checks pass 57.
+  Built and test-loaded Core/Media/patched SharpGLTF hashes match.
+
+Actual AWE adoption:
+- Locked portable Release build passes: 566 warnings, zero errors; no findings
+  in the two new corpus test files. The source/payload receipt identifies actual
+  compilation after the pin commit, separately from the earlier wrapper start.
+- All six real Jimmy/Cindy/Reporter GLB/Blender cases execute: zero pass, six
+  fail, no skips. Five are implementation refusals; one is memory admission.
+- Jimmy/Cindy source endpoint and interval bounds still exceed `1e-6` in both
+  writers. Reporter GLB still needs its matrix/basis animation path connected.
+- Reporter Blender's isolated retry writes successfully, then cannot launch the
+  separate saved-file readback below the unchanged 4 GiB admission threshold.
+  Saved character pose parity remains unverified; the failing test is retained.
+- Current code areas for the next work: Core/Models/Export/SceneGranny1Srt*,
+  Media/Models/ModelGltf* animation planning and the production AWE corpus cases.
+- WriterWindows* and WriterCorpus* receipts preserve earlier failures and exact
+  source/payload scopes. [Writer record](docs/granny-numeric-curves.md) has details.
 
 Latest visible increment:
 - Separate shallow right-facing character and lower-left isometric prop cameras;
@@ -66,37 +68,14 @@ Latest visible increment:
 - The two earlier Models export UI corrections are committed as `a5771b9` and
   included in this build. Screen-reader announcements remain unverified.
 
-Earlier writer implementation increments, unchanged by the visual pass:
-- `451483ee`: source-retaining Blender SRT matrix channels.
-- `fb6bf2bf`: bounded animated affine GLB factors.
-- `71a33e28` / `f45f6fa1` / `7a7ce471`: hierarchy and output-space arithmetic,
-  including exact zero source-error preservation.
-- `fe099ead`: actual GLB writer planning/channels/rest/skin and source metadata;
-  full native hierarchy publication remains guarded pending destination proof.
-- `c9dcf590`: Blender scalar/clock/key-snap and all-phase hierarchy admission,
-  static direct-matrix layout, source policy retention and output-root checks.
-
-Earlier writer verification remains scoped to its original execution:
-- Six-project Full build: zero errors, warnings 194/197/254/116/113/312.
-- Core 41 and Media 23 affected cases pass, with no skips.
-- Blender initial managed run: 68 pass, three fail, one explicit native case
-  excluded. Tiny key-span admission and test-row selection are fixed in source;
-  the corrected managed execution now passes as recorded above. Original fixtures/assertions remain.
-- Python numeric/admission checks: 49 + 7 pass.
-- `GrannyWriterBlenderNative01` and `GrannyWriterBlenderBuild02` stopped before
-  native launch/correction compilation at the unchanged 4 GiB memory gate.
-
-Next: complete morph and mixed component-animation evidence, then AWE writer
-adoption and actual actor export/render parity. Broad animated maps without a
-proved determinant/conditioning floor remain explicitly unsupported and need
-certified parameter subdivision. Surface-derived directions and specialized
-presentation also remain open. This component does not qualify arbitrary viewer
-arithmetic, reconstructed transformed tangent bases or rendered pixels.
-All owned checks are terminal. AWE remains open at its unchanged verified portrait
-pin for the owner's review. No native probe, backup, checkout or publication was
-created. All six milestones and TB1-TB6 remain active.
-[Writer details](docs/granny-numeric-curves.md) and the
-[WinUI review](docs/winui-export-review-20260930.md) retain evidence and limits.
+Next: repair the production source-bound and Reporter GLB animation gaps,
+then finish the unchanged real-character writer cases and Windows consumer checks.
+The currently open GUI is the earlier reviewed portrait payload. Morphs, remaining
+mixed channels, surface-derived directions, specialized rendering, eye posing,
+actual actor export/render fidelity and platform/release acceptance remain open.
+All owned build/test processes are terminal. Other consumer pins, peer source and
+staging remain preserved. No new checkout, backup, native DLL probe or publication.
+All six milestones and TB1-TB6 remain active.
 
 **Completed increment: BMT-derived frame-slot rendering and AWE adoption.**
 Implementation and scoped consumer checks are complete; the component claim is

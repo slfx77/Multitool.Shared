@@ -800,3 +800,113 @@ directions, certified subdivision for broad animated maps, specialized presentat
 and actual actor export/render parity remain open. Previous Blender, portrait and
 GUI results stay scoped to their original payloads. All checks are terminal and
 all six milestones/TB1-TB6 remain active. No new backup, checkout or publication.
+
+## Retained animation windows and authored Blender rest transforms
+
+Shared `f894689f` adds synchronized GLB hierarchy windows over the union of the
+already-emitted factor keys. Every original clip and rest phase remains required.
+Failed whole-clip attempts contribute no maxima to the published result, but do
+consume the same bounded work allowance as admitted windows. Local windows retain
+their original source/factor owner, selector bridges and source/clock errors;
+they neither resample keys nor change controls. The fast path remains one proof
+per phase. Reported counts distinguish phases, admitted windows and all attempts.
+
+Shared `bd961b8b` fixes an actual AWE Blender adoption blocker: its authored `yup`
+ancestor now uses the retained exact rest matrix in a complete certified native
+hierarchy, with identity basis and source TRS preserved as metadata. Ordinary
+component-animated packages retain their separate path. Native hierarchies with
+unproved component/Euler/basis animation still refuse before staging. Saved-file
+readback covers static and animated parents, the AWE-shaped ancestor and clip
+switching; no source component or numerical allowance changes.
+
+The first window run exposed two conservative source-bound failures, repaired in
+`42b6291b`: degree-one interpolation carries the shared coefficient perturbation
+once as `|B-A| * coefficientError`, while charging every actual native arithmetic
+operation; an entire runtime interval that provably rounds to one Float32 value
+uses that exact stored-image error. Reference values and derivatives are retained.
+No sampled residual is used as a proof. Prefix, suffix, extrapolation, signed and
+subnormal values, quantizer boundaries and the original dense-key/held-rotation
+fixtures remain covered. Independent review found no defect in either refinement.
+
+| Receipt | Source and result |
+| --- | --- |
+| `WriterWindowsBuild01` | `bd961b8b`; four affected projects build, zero errors; new findings corrected in `8124de4d` |
+| `WriterWindowsPython01.json` | `bd961b8b`; 57 importer/layout/numeric Python checks pass |
+| `WriterWindowsMedia01` | Test-filter invocation rejected; no executed tests |
+| `WriterWindowsMedia02` | `bd961b8b`; 57 pass, 3 fail; unchanged fixtures expose source-bound failures |
+| `WriterWindowsBlender01` | `bd961b8b`; 28 pass, 5 stale/assertion-selection failures corrected in `8124de4d`, 1 explicit test excluded |
+| `WriterWindowsBlenderNative01` | `bd961b8b`; 3 actual Blender 5.1 save/reopen cases pass |
+| `WriterWindowsBuild02` | `42b6291b`; all six affected projects build, zero errors; existing warnings remain |
+| `WriterWindowsCore01` | `42b6291b`; 34 pass, no skips, including original source-bound regressions |
+| `WriterWindowsMedia03` | `42b6291b`; 59 pass, 1 conservative destination rotation-bound failure, no skips |
+| `WriterWindowsBlender02` | `42b6291b`; 33 pass, 1 explicit native test excluded |
+| `WriterWindowsBlenderNative02` | `42b6291b`; 3 actual Blender 5.1 save/reopen cases pass, no skips |
+| `WriterWindowsMediaBuild03` | `b3305e0f`; Media and Media.Tests compile, 201/254 existing warnings, zero errors and no new scoped findings |
+| `WriterWindowsMedia04` | `b3305e0f`; all 63 affected cases pass, no skips, 30.998 s |
+| `WriterWindowsPayload03.json` | Production and test-loaded Core/Media/patched SharpGLTF hashes match |
+
+The remaining GLB rejection was the destination's general sine-branch allowance
+being charged to provably near-collinear weighted interpolation. `b3305e0f`
+bounds the strict stored-dot/sign decision, shared fraction error and actual
+weighted operations directly. The original amplitude, normalized arc curvature,
+norm floor and both sanitation branches remain included. Uncertain decisions
+keep the conservative general proof. Encoded positive/antipodal changing keys and
+threshold uncertainty are covered; the original rotating lit fixture now passes.
+Independent review found no defect in this refinement. The `.0005 * Scale`
+position limit and all original controls remain unchanged. `e0a37592` removes the
+new CA1861 test diagnostic by reusing its immutable expected array; the earlier
+native Blender results are not reclassified as testing a changed runtime.
+
+AWE `ea70167` adds six explicit production writer cases for Jimmy, Cindy and
+Reporter model/idle pairs, separately for GLB and Blender. They exercise the
+registered source, reader, writer and saved-file readback, after source retirement.
+After the Shared checks, AWE `0239331` adopts exact pin `b3305e0f` in its canonical
+checkout. `WriterCorpusAweBuild01` passes locked portable Release compilation
+with Full analysis, 566 warnings and zero errors; neither new corpus test file
+has a diagnostic. Its wrapper recorded the older commit before pin checkout
+returned. `launch-source.json` records that actual dotnet compilation began after
+the submodule checkout and parent commit, and `loaded-payload.json` confirms AWE
+and tests identify `0239331`, with Core/Media/Blender identifying `b3305e0f` and
+the intended patched SharpGLTF. The original wrapper fields are retained; this
+is not clean-checkout publish or Windows GUI acceptance.
+
+`WriterCorpusAweTests01` executes all six cases with the present private fixtures:
+zero pass, six fail, no skips, 84.959 seconds. These failures remain open:
+
+- Jimmy and Cindy, both formats: source endpoint certificates at zero exceed
+  the unchanged `1e-6` component budget. The first reported totals are
+  `1.1423146005562665e-6` and `1.916416153175915e-6`; GLB reports additional bone
+  endpoints and an interval reaching Float32 time resolution. The synthetic
+  source-bound repairs do not establish these production characters' acceptance.
+- Reporter GLB: its remaining matrix/affine-basis animation path is explicitly
+  rejected. Implement its applicable existing normalized animation path without
+  dropping channels, then rerun the same production case.
+- Reporter Blender: the first run stops before native launch at the 4 GiB free
+  memory gate. With memory recovered, the isolated unchanged case
+  `WriterCorpusReporterBlender02` successfully writes the file, but its separate
+  saved-file readback launch is refused at 3,666,575,360 available bytes. This
+  proves conversion ran, not saved pose fidelity; the case still fails.
+
+All build/test processes are terminal. AWE's source/pin integration is committed,
+but character writer acceptance is incomplete. The currently open Windows GUI
+remains the earlier reviewed portrait payload. Current portrait presets,
+authored-gaze limitations, morph/mixed-channel work, other platform checks and
+the six-milestone program remain open as previously recorded. No corpus copies,
+new checkout, backup, native DLL probe or public publication was introduced.
+
+The bounded follow-up locates the next source-proof seam at the degree-two
+numeric sampler's `SceneGranny1SrtCertificateArithmetic.Store`: its generic
+Float32 allowance becomes an independent `Trace.Source` error before downstream
+rounded-image contraction. Extend the complete-runtime-box contraction there,
+preserving the exact-real reference and derivatives, then reassess remaining
+shared quadratic coefficients. This is a repair lead, not a claim that it closes
+every production failure; endpoint observations alone are not continuous proof.
+
+Reporter investigation locates both ordinary matrix and post-TRS basis guards in
+`ModelGltfAdmission` and strict `SceneGltfBuilder`. Reuse existing matrix component
+conversion, affine factorization/helpers and complete hierarchy certification;
+preserve original skin identities and clip-dependent basis behavior. Exact
+Reporter channel/basis counts were not measured because the bounded read-only
+dump timed out at memory admission. Do not reinterpret the generic refusal as
+proving that only the basis path is missing, or substitute native-only sidecars
+for standard GLB animation.

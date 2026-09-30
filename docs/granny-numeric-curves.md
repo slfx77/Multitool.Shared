@@ -1,6 +1,16 @@
 # Granny numeric curves and transform integration
 
-## Current skin-position work — September 30, 2026
+## Current result - September 30, 2026
+
+Stored-palette dot refinement `06c044c7`, with test-only correction `5d140d7b`,
+passes 85 focused cases. Trace14 lowers the remaining bound to
+**0.0005157255245918199**, still above unchanged **0.0005**, without admitting
+another window. Complete clips, saved readback and writer adoption remain open.
+[Current implementation and evidence](#skin-failure-context-bind-comparison-and-stored-dot-arithmetic--september-30)
+follow the retained historical checkpoints below. AWE runtime `e0de00df` / pin
+`177aea09` includes the independent native layout repair, not this writer change.
+
+## Earlier skin-position checkpoint - Trace12
 
 Canonical Media `a59fb6f5` attaches an owned failure snapshot to the original
 position-admission exception: source node, mesh, primitive, vertex, skin, ordered

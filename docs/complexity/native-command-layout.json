@@ -1,0 +1,67 @@
+{
+  "schema": "callable-review-v1",
+  "sourceCommit": "c534cd43029276115408797f6b48fed601e738c3",
+  "scope": "Changed layout callables only; not a repository-wide review completion claim.",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/ResponsiveCommandPanel.cs",
+      "callable": "protected override Size MeasureOverride(Size availableSize)",
+      "sourceSha256": "37c3f0b9a89d5654129bd22ff87c88f0ade6ce9507ad7293daf743d5d676337f",
+      "callableSha256": "ec67519547122ad07641436fdb16be684bcc4318091150b8878ca34729501e0b",
+      "inputVariables": "N = number of retained child controls",
+      "time": "O(N) plus child measurement",
+      "auxiliarySpace": "O(1)",
+      "externalCosts": "Each child measures once at natural size; oversized children measure once more at constrained width. Native child measurement may traverse its own visual tree.",
+      "status": "source-reviewed",
+      "assumptions": "Native UI thread; short retained command collection; no source or presentation ownership. Source changes invalidate this record."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/ResponsiveCommandPanel.cs",
+      "callable": "protected override Size ArrangeOverride(Size finalSize)",
+      "sourceSha256": "37c3f0b9a89d5654129bd22ff87c88f0ade6ce9507ad7293daf743d5d676337f",
+      "callableSha256": "9ecf175afc7f4a8c4bb86f376aefdd2dab4229205d6611e6b36a85062cdb86de",
+      "inputVariables": "N = number of retained child controls",
+      "time": "O(N) plus child arrangement",
+      "auxiliarySpace": "O(1)",
+      "externalCosts": "Each native child is arranged once; descendants retain their native arrangement cost.",
+      "status": "source-reviewed",
+      "assumptions": "Native UI thread; short retained command collection; no source or presentation ownership. Source changes invalidate this record."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePreview.cs",
+      "callable": "public NativeScenePreview()",
+      "sourceSha256": "7f23dee91c17e27dfab14349b64ef37272f73cad4c6ceee4b7c08038593d9d81",
+      "callableSha256": "ae86bc0f0816ce1bb97c7312a72c42a831931b8d6af03ef11ac1821dfbdfed1d",
+      "inputVariables": "Fixed exposed control set",
+      "time": "O(1) excluding constructed controls",
+      "auxiliarySpace": "O(1) additional layout objects",
+      "externalCosts": "Existing native control constructors and ApplyAutomationPrefix; no graphics device or source allocation.",
+      "status": "source-reviewed",
+      "assumptions": "Native UI thread; short retained command collection; no source or presentation ownership. Source changes invalidate this record."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraControls.cs",
+      "callable": "public NativeSceneCameraControls()",
+      "sourceSha256": "835287b4e27815920a54f5cbf8848f0344bf5845f14ae558dc846758c1360cd3",
+      "callableSha256": "f6b677e1687044699a54e2b1e6051f8c1463dcedda2f823c42d15ad1f2157ce0",
+      "inputVariables": "V = number of CameraNamedView enum values",
+      "time": "O(V) excluding native control costs",
+      "auxiliarySpace": "O(V) retained menu items and handlers",
+      "externalCosts": "Native control creation, retained captions/state refresh; existing input binding remains separate.",
+      "status": "source-reviewed",
+      "assumptions": "Native UI thread; short retained command collection; no source or presentation ownership. Source changes invalidate this record."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneRenderControls.cs",
+      "callable": "public NativeSceneRenderControls()",
+      "sourceSha256": "7603614facb1d864da9d13db488ec44dff4f2e074564a0ffd2614e89da9d2329",
+      "callableSha256": "ba8130abae551c44af5f3df2ac39515c7dde243b8f81a4a6c8c2ba8a564c8d60",
+      "inputVariables": "Fixed rendering command set",
+      "time": "O(1) excluding native control costs",
+      "auxiliarySpace": "O(1) retained commands and handlers",
+      "externalCosts": "Native control creation and existing caption/state refresh; no capture job or graphics owner is created.",
+      "status": "source-reviewed",
+      "assumptions": "Native UI thread; short retained command collection; no source or presentation ownership. Source changes invalidate this record."
+    }
+  ]
+}

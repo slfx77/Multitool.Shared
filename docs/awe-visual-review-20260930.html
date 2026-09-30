@@ -52,10 +52,11 @@
   <header>
     <h1>AWE native rendering: visual review</h1>
     <p class="muted">Fresh native render and GUI captures: September 30, 2026 · Historical comparisons: September 25–29</p>
-    <p class="intro">The latest actual AWE browser screenshots come first, followed by native authored cameras: an animated perspective camera, mirrored orthographic projection, and click inspection. The character and prop framing comparisons follow unchanged. Click any image to open the original.</p>
+    <p class="intro">The latest actual AWE screenshots show responsive native viewer commands and browser search, followed by authored cameras: an animated perspective camera, mirrored orthographic projection, and click inspection. The character and prop framing comparisons follow unchanged. Click any image to open the original.</p>
     <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. The latest Shared export changes are outside this narrow AWE backport; this page does not claim completed migration or a clean release.</p>
   </header>
   <nav aria-label="Review sections">
+    <a href="#native-commands">Responsive native viewer commands</a>
     <a href="#browser-toolbar">Responsive browser search</a>
     <a href="#camera-polish">Camera interaction and layout update</a>
     <a href="#authored-cameras">Native authored cameras</a>
@@ -67,6 +68,24 @@
     <a href="#jimmy">Historical Jimmy portrait</a>
     <a href="#door">Jimmy Neutron model</a>
   </nav>
+
+  <section id="native-commands">
+    <h2>Native viewer commands stay visible with long captions</h2>
+    <p>The shared camera and rendering controls now wrap when their labels outgrow the available width. English keeps one compact row; expanded pseudo-localized captions use two rows. These are actual captures from the same AWE process, with Fly mode and wireframe retained through the language change.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/NativeCommandAweUi04/01-english-fly-wireframe.png"><img src="../TestOutput/archive-waveform-20260914/NativeCommandAweUi04/01-english-fly-wireframe.png" alt="Actual AWE viewer with Fly, View, Frame, Wireframe and Save image on one row"></a></div>
+        <figcaption>English: all five commands fit on one row above the native viewport.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/NativeCommandAweUi04/02-pseudo-fly-wireframe.png"><img src="../TestOutput/archive-waveform-20260914/NativeCommandAweUi04/02-pseudo-fly-wireframe.png" alt="Actual AWE viewer with expanded labels wrapping rendering controls onto a second row"></a></div>
+        <figcaption>Expanded captions: rendering commands wrap below the camera commands without clipping or overlap.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">AWE runtime <code>e0de00df</code> · exact Shared pin <code>177aea09</code> · canonical layout <code>c534cd43</code>. The source, camera pose and lens remain retained. The viewport resizes to accommodate the second command row.</p>
+    <p><a href="../TestOutput/archive-waveform-20260914/NativeCommandAweUi04/03-system-orbit-solid.png">Restored system language, Orbit and solid rendering</a> · <a href="native-command-layout.md">Implementation, checks and remaining gaps</a></p>
+    <p class="notice">This synthetic scene checks controls and lifecycle, not new game rendering fidelity. The Release build and corrected GUI check pass; narrow-width, keyboard, high-contrast and text-scaling checks remain open. Full animation exports remain separate unfinished work.</p>
+  </section>
 
   <section id="browser-toolbar" aria-labelledby="browser-toolbar-title">
     <h2 id="browser-toolbar-title">Search with room to type</h2>

@@ -9,6 +9,23 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**AWE native command reflow - September 30:** runtime `e0de00df` adopts exact
+Shared pin `177aea09`, source-identical to canonical layout `c534cd43`.
+Camera/source/render command groups use the shared retained native panel. The
+locked Full incremental Release build passes with existing 104 WinUI / 104 native
+warnings, zero application warnings and zero errors. Actual English/pseudo/restored
+checks pass: one/two/one rows, retained Fly/wireframe, functioning View menu,
+unchanged source/camera and normal zero-leak closure. [Fresh actual captures](awe-visual-review-20260930.html#native-commands)
+and [component limits](native-command-layout.md) distinguish this from release
+and game-fidelity acceptance. Earlier popup/bounds harness failures are retained.
+
+Core `06c044c7` additionally tightens stored-palette dot rounding, preserving the
+original finite proof and independent operand error. Test correction `5d140d7b`
+passes all 85 focused cases. Trace14 reduces the last bound to 0.0005157255245918199,
+still above unchanged 0.0005; no additional interval is admitted. Separate remaining
+term attribution, complete clips and writer adoption remain open. These numerical
+changes stay outside AWE's usable pin; [details](granny-numeric-curves.md).
+
 **AWE responsive browser — September 30:** runtime `b0784f13` adopts exact
 Shared pin `efdd5ec3`, source-identical toolbar through canonical `ef7acdab`.
 Search gains a full row when needed; retained native commands reflow after live
@@ -17,8 +34,8 @@ WinUI warnings, zero application warnings/errors). Actual Models search/query,
 list/thumbnail, checkbox filters and English/pseudo/restored bounds pass;
 [actual screenshots](awe-visual-review-20260930.html#browser-toolbar) and
 [remaining interaction gaps](browser-filter-toolbar-v1.md) stay explicit.
-Normal closure releases all graphics leases. The separate native viewer top
-controls still overflow in long-label mode and remain the next visible repair.
+Normal closure releases all graphics leases. The separate native viewer overflow
+observed at this historical checkpoint is repaired by the later increment above.
 
 Media `a59fb6f5` adds exact first-refused skin point context; 18 focused tests pass.
 Core `00711ba3` preserves bind-space comparison cancellation for exact unit

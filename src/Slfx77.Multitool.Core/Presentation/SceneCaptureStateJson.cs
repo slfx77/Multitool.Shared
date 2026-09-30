@@ -15,7 +15,7 @@ public static class SceneCaptureStateJson
     /// <summary>The unchanged maximum version-one UTF-8 JSON payload, including whitespace.</summary>
     public const int MaximumUtf8Bytes = 16 * 1024;
 
-    /// <summary>The maximum explicit version-two layered UTF-8 JSON payload, including whitespace.</summary>
+    /// <summary>The maximum version-two layered or version-three authored UTF-8 JSON payload, including whitespace.</summary>
     public const int MaximumLayeredUtf8Bytes = 512 * 1024;
 
     private static readonly string[] StateFields =
@@ -29,12 +29,14 @@ public static class SceneCaptureStateJson
     private static readonly string[] LayerFields = ["clipIndex", "timeSeconds", "weight"];
     private static readonly string[] CameraFields = ["position", "forward", "right", "up"];
     private static readonly string[] LensFields = ["kind", "verticalExtent", "near", "far"];
+    private static readonly string[] AuthoredPerspectiveFields = ["kind", "fieldOfViewRadians", "aspectRatio", "near", "far"];
+    private static readonly string[] AuthoredOrthographicFields = ["kind", "xMagnitude", "yMagnitude", "near", "far"];
 
     /// <summary>Writes one compact, invariant capture state with explicit camera basis and independent clocks.</summary>
     /// <param name="state">The already validated immutable scene specification.</param>
     /// <returns>
-    ///     Unchanged version-one JSON for legacy selection, or version two for explicit layers; numbers remain culture
-    ///     invariant.
+    ///     Unchanged version-one JSON for legacy selection, version two for explicit layers, or version three
+    ///     for exact authored lenses with optional layers; numbers remain culture invariant.
     /// </returns>
     /// <exception cref="ArgumentNullException">The state is null.</exception>
     public static string ToJson(SceneCaptureState state)
@@ -44,7 +46,7 @@ public static class SceneCaptureStateJson
         using (var writer = new Utf8JsonWriter(buffer))
         {
             writer.WriteStartObject();
-            writer.WriteNumber("version", state.AnimationLayers is null ? 1 : 2);
+            writer.WriteNumber("version", state.Lens.IsAuthored ? 3 : state.AnimationLayers is null ? 1 : 2);
             writer.WriteNumber("sceneIndex", state.SceneIndex);
             writer.WriteNumber("width", state.Width);
             writer.WriteNumber("height", state.Height);
@@ -54,12 +56,7 @@ public static class SceneCaptureStateJson
             WriteVector(writer, "right", state.Camera.Right);
             WriteVector(writer, "up", state.Camera.Up);
             writer.WriteEndObject();
-            writer.WriteStartObject("lens");
-            writer.WriteString("kind", state.Lens.IsPerspective ? "perspective" : "orthographic");
-            writer.WriteNumber("verticalExtent", state.Lens.VerticalExtent);
-            writer.WriteNumber("near", state.Lens.Near);
-            writer.WriteNumber("far", state.Lens.Far);
-            writer.WriteEndObject();
+            WriteLens(writer, state.Lens);
             WriteVector(writer, "background", state.Background);
             WriteVector(writer, "lightDirection", state.LightDirection);
             WriteVector(writer, "ambient", state.Ambient);
@@ -83,6 +80,7 @@ public static class SceneCaptureStateJson
 
                 writer.WriteEndArray();
             }
+            else if (state.Lens.IsAuthored) writer.WriteNull("animationLayers");
 
             writer.WriteEndObject();
         }
@@ -92,8 +90,8 @@ public static class SceneCaptureStateJson
 
     /// <summary>Parses one complete supported specification and rejects ambiguous, oversized or unsupported input.</summary>
     /// <param name="json">
-    ///     At most 16 KiB for legacy version one, or 512 KiB for explicit layered version two, including
-    ///     whitespace.
+    ///     At most 16 KiB for legacy version one, or 512 KiB for layered version two or authored version three,
+    ///     including whitespace.
     /// </param>
     /// <returns>A validated immutable specification, retaining exact serialized camera basis components.</returns>
     /// <exception cref="ArgumentNullException">The JSON is null.</exception>
@@ -113,19 +111,20 @@ public static class SceneCaptureStateJson
         {
             using var document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 8 });
             var element = document.RootElement;
-            var layered = element.ValueKind == JsonValueKind.Object &&
-                          element.TryGetProperty("version", out var version) &&
-                          version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out var number) &&
-                          number == 2;
+            var number = element.ValueKind == JsonValueKind.Object &&
+                         element.TryGetProperty("version", out var version) &&
+                         version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out var parsedVersion)
+                ? parsedVersion : 0;
+            var layered = number is 2 or 3;
             if (!layered && byteCount > MaximumUtf8Bytes)
                 throw new FormatException("Scene capture state exceeds the 16 KiB JSON limit.");
             var root = ReadObject(element, layered ? LayeredStateFields : StateFields);
-            if (root["version"].GetInt32() != (layered ? 2 : 1))
+            if (number is < 1 or > 3)
                 throw new FormatException("Unsupported scene capture state version.");
             var camera = ReadObject(root["camera"], CameraFields);
             var pose = CameraPose.FromBasis(ReadVector(camera["position"]), ReadVector(camera["forward"]),
                 ReadVector(camera["right"]), ReadVector(camera["up"]));
-            var lens = ReadLens(root["lens"]);
+            var lens = number == 3 ? ReadAuthoredLens(root["lens"]) : ReadLens(root["lens"]);
             return new SceneCaptureState(root["sceneIndex"].GetInt32(), root["width"].GetInt32(),
                 root["height"].GetInt32(),
                 pose, lens, ReadVector(root["background"]), ReadVector(root["lightDirection"]),
@@ -133,7 +132,8 @@ public static class SceneCaptureStateJson
                 ReadFloat(root["lightIntensity"]), root["wireframe"].GetBoolean(),
                 root["clipIndex"].ValueKind == JsonValueKind.Null ? null : root["clipIndex"].GetInt32(),
                 ReadFloat(root["clipTimeSeconds"]), ReadDouble(root["presentationTimeSeconds"]),
-                layered ? ReadLayers(root["animationLayers"]) : null);
+                layered && !(number == 3 && root["animationLayers"].ValueKind == JsonValueKind.Null)
+                    ? ReadLayers(root["animationLayers"]) : null);
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException or InvalidOperationException
                                               or ArithmeticException)
@@ -197,6 +197,63 @@ public static class SceneCaptureStateJson
             "orthographic" => CameraLens.Orthographic(extent, near, far),
             _ => throw new FormatException("Unsupported capture lens kind.")
         };
+    }
+
+    /// <summary>Writes old lenses unchanged and authored lenses with exact source values and explicit infinite far.</summary>
+    /// <param name="writer">The active bounded capture writer.</param>
+    /// <param name="lens">The immutable free or authored projection.</param>
+    private static void WriteLens(Utf8JsonWriter writer, CameraLens lens)
+    {
+        writer.WriteStartObject("lens");
+        writer.WriteString("kind", lens.IsPerspective ? "perspective" : "orthographic");
+        if (!lens.IsAuthored)
+        {
+            writer.WriteNumber("verticalExtent", lens.VerticalExtent);
+            writer.WriteNumber("near", lens.Near);
+            writer.WriteNumber("far", lens.Far);
+        }
+        else
+        {
+            if (lens.IsPerspective)
+            {
+                writer.WriteNumber("fieldOfViewRadians", lens.AuthoredFieldOfViewRadians!.Value);
+                if (lens.AuthoredAspectRatio is { } aspect) writer.WriteNumber("aspectRatio", aspect);
+                else writer.WriteNull("aspectRatio");
+            }
+            else
+            {
+                writer.WriteNumber("xMagnitude", lens.AuthoredHorizontalHalfExtent!.Value);
+                writer.WriteNumber("yMagnitude", lens.AuthoredVerticalHalfExtent!.Value);
+            }
+            writer.WriteNumber("near", lens.SourceNear);
+            if (lens.SourceFar is { } far) writer.WriteNumber("far", far);
+            else writer.WriteNull("far");
+        }
+        writer.WriteEndObject();
+    }
+
+    /// <summary>Reads the version-three authored projection without replacing its aspect, signed extents or far policy.</summary>
+    /// <param name="element">The exact authored lens object.</param>
+    /// <returns>The source-faithful immutable lens using uniform viewport cropping.</returns>
+    /// <exception cref="FormatException">Required fields, lens kind or numeric domains are invalid.</exception>
+    private static CameraLens ReadAuthoredLens(JsonElement element)
+    {
+        if (element.ValueKind != JsonValueKind.Object || !element.TryGetProperty("kind", out var kind))
+            throw new FormatException("Capture state requires an authored lens kind.");
+        if (kind.GetString() == "perspective")
+        {
+            var fields = ReadObject(element, AuthoredPerspectiveFields);
+            return CameraLens.AuthoredPerspective(ReadDouble(fields["fieldOfViewRadians"]), ReadDouble(fields["near"]),
+                fields["far"].ValueKind == JsonValueKind.Null ? null : ReadDouble(fields["far"]),
+                fields["aspectRatio"].ValueKind == JsonValueKind.Null ? null : ReadDouble(fields["aspectRatio"]));
+        }
+        if (kind.GetString() == "orthographic")
+        {
+            var fields = ReadObject(element, AuthoredOrthographicFields);
+            return CameraLens.AuthoredOrthographic(ReadDouble(fields["xMagnitude"]), ReadDouble(fields["yMagnitude"]),
+                ReadDouble(fields["near"]), ReadDouble(fields["far"]));
+        }
+        throw new FormatException("Unsupported authored capture lens kind.");
     }
 
     /// <summary>Reads exactly three finite Float32 components in source coordinate order.</summary>

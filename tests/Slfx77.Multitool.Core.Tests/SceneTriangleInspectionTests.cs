@@ -10,6 +10,21 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Independent scalar geometry, exact occurrence identity and bounded provider admission tests.</summary>
 public sealed class SceneTriangleInspectionTests
 {
+    /// <summary>Authored zero-near and infinite-far lenses retain exact geometric hit admission.</summary>
+    /// <param name="perspective">Whether to exercise the infinite-far perspective case.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AuthoredClipDomainsRemainInspectable(bool perspective)
+    {
+        var depth = perspective ? 1_000_000f : 0f;
+        var (_, pose) = Rest(Scene([Triangle(depth)]));
+        var lens = perspective ? CameraLens.AuthoredPerspective(1, 1) : CameraLens.AuthoredOrthographic(-2, 2, 0, 4);
+        var frame = new CameraFrame(new CameraPose(Vector3.Zero, -Vector3.UnitZ, Vector3.UnitY), lens, 1);
+        var result = Assert.Single(Query(Provider(pose), pose, frame.CreateRay(new Vector2(.5f, .5f))));
+        Assert.Equal((double)depth, result.Distance);
+    }
+
     /// <summary>Admits exact near/far contacts but rejects their adjacent Float32 planes and behind-eye geometry.</summary>
     [Fact]
     public void ClosedClipIntervalDoesNotExpandToAdjacentPlanes()

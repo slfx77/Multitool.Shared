@@ -267,16 +267,16 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
 
     /// <summary>Defends the existing camera-ray contract without changing its direction or clipping interval.</summary>
     /// <param name="ray">Immutable portable camera ray.</param>
-    /// <exception cref="ArithmeticException">The retained ray is not finite, directed and positively clipped.</exception>
+    /// <exception cref="ArithmeticException">The ray is not finite and directed, or its nonnegative clip interval is invalid.</exception>
     private static void RequireRay(CameraRay ray)
     {
         if (!float.IsFinite(ray.Origin.X) || !float.IsFinite(ray.Origin.Y) || !float.IsFinite(ray.Origin.Z) ||
             !float.IsFinite(ray.Direction.X) || !float.IsFinite(ray.Direction.Y) || !float.IsFinite(ray.Direction.Z) ||
             ray.Direction == Vector3.Zero || !double.IsFinite(ray.MinimumDistance) ||
-            !double.IsFinite(ray.MaximumDistance) ||
-            ray.MinimumDistance <= 0 || ray.MaximumDistance < ray.MinimumDistance)
+            double.IsNaN(ray.MaximumDistance) ||
+            ray.MinimumDistance < 0 || ray.MaximumDistance < ray.MinimumDistance)
             throw new ArithmeticException(
-                "Inspection requires a finite directed camera ray and closed positive clip interval.");
+                "Inspection requires a finite directed camera ray and nonnegative clip interval, optionally without a far limit.");
     }
 
     /// <summary>

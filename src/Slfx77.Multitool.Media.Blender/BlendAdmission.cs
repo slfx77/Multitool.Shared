@@ -72,7 +72,7 @@ internal static class BlendAdmission
         BlendCameraProjection.AddRows(document, rootScale, rows, cancellationToken);
         BlendReflectedFaceAdmission.AddRows(document, rows, rootMatrix, cancellationToken);
         rows.AddRange(SceneBillboardSourceScaleFidelity.CreateRows(document, cancellationToken));
-        AddAnimationRows(document, rows, cancellationToken, preparation);
+        AddAnimationRows(document, rows, preparation, cancellationToken);
         rows.AddRange(ScenePaletteFidelity.CreateOmissionRows(document, cancellationToken));
 
         if (rows.Count > ModelFidelityReport.MaximumRows)
@@ -1432,7 +1432,7 @@ internal static class BlendAdmission
     /// <param name="cancellationToken">Cancels between clips and source declarations.</param>
     /// <param name="preparation">The plan-owned completed SRT conversions, independent of clip labels and metadata.</param>
     private static void AddAnimationRows(ModelDocument document, List<ModelFidelityRow> rows,
-        CancellationToken cancellationToken, BlendGrannySrtPreparation preparation)
+        BlendGrannySrtPreparation preparation, CancellationToken cancellationToken)
     {
         var skins = BlendAnimationSkinAdmission.Create(document, cancellationToken);
         var presentation = BlendAnimationPresentationAdmission.Create(document, cancellationToken);

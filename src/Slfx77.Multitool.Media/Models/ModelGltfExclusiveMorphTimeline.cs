@@ -154,7 +154,7 @@ internal static class ModelGltfExclusiveMorphTimeline
             transforms[0] = new SceneTransformTrack(track.NodeIndex, track.Property, curve.Times, curve.Values,
                 track.Interpolation,
                 track.Clock, track.State, track.StaticValue, track.Spline, track.TbcParameters, track.TbcEndpoints,
-                track.SourcePolicy, track.GamebryoSquadPolicy);
+                track.SourcePolicy, track.GamebryoSquadPolicy, track.GrannyCurve);
         }
         else throw new InvalidDataException("A lowered standard clip has no geometry channel.");
 

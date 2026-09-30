@@ -107,7 +107,7 @@ internal static class ModelGltfClockLowering
             : new SceneTransformTrack(track.NodeIndex, track.Property, track.Times, track.Values, track.Interpolation,
                 null, track.State,
                 track.StaticValue, track.Spline, track.TbcParameters, track.TbcEndpoints, track.SourcePolicy,
-                track.GamebryoSquadPolicy);
+                track.GamebryoSquadPolicy, track.GrannyCurve);
     }
 
     /// <summary>Copies a morph track without its clock.</summary>
@@ -270,11 +270,18 @@ internal static class ModelGltfClockLowering
         var clipExact = true;
         var clipFailed = false;
         var clipFailureReported = false;
+        var grannyClock = false;
         for (var index = 0; index < clip.TransformTracks.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var track = clip.TransformTracks[index];
             if (clip.Clock is null && track.Clock is null) continue;
+            if (track.GrannyCurve is not null)
+            {
+                // Its reached hull, mixed policies and value/time certificates are admitted together by the Granny planner.
+                grannyClock = true;
+                continue;
+            }
             var feature = "animation/transform-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock";
             if (track.State != SceneAnimationChannelState.Keyed)
             {
@@ -481,7 +488,11 @@ internal static class ModelGltfClockLowering
             if (timeRow is not null) yield return timeRow;
         }
 
-        if (clip.Clock is not null && !clipFailed)
+        if (clip.Clock is not null && !clipFailed && grannyClock)
+            yield return new ModelFidelityRow(target, "animation/clock", ModelFidelityOutcome.Metadata,
+                "animation.clock-channel-certificates",
+                "The source clip clock remains in metadata. Granny channels carry their complete composed-clock placement, value and time certificates in their source-indexed Granny rows; other channel certificates retain their own identities.");
+        else if (clip.Clock is not null && !clipFailed)
             yield return clipExact
                 ? IdentityRow(target, "animation/clock")
                 : RetimedRow(target, "animation/clock", window.Seconds, clipError);

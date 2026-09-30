@@ -51,6 +51,9 @@ internal static class ModelGltfAnimationMetadata
             token.ThrowIfCancellationRequested();
             var channel = clip.TransformTracks[track];
             var clocked = clip.Clock is not null || channel.Clock is not null;
+            if (channel.GrannyCurve is not null)
+                foreach (var row in ModelGltfGrannyNumeric.Plan(clip, channel, index, track, outputFactor,
+                             splineBudget, limitations, token)) yield return row;
             foreach (var row in ModelGltfTransformChannels.Plan(channel, clocked, index, track, outputFactor,
                          splineBudget, limitations, token)) yield return row;
         }

@@ -16,7 +16,7 @@ internal static class ModelGltfTransformChannels
     internal static bool HasMetadata(SceneTransformTrack track)
     {
         return track.State != SceneAnimationChannelState.Keyed || track.StaticValue is not null ||
-               track.Spline is not null ||
+               track.Spline is not null || track.GrannyCurve is not null ||
                ModelGltfSourceCurves.IsSource(track.Interpolation) ||
                track.Interpolation is SceneInterpolation.GamebryoCounterWarpedNlerp
                    or SceneInterpolation.GamebryoSquad ||
@@ -175,6 +175,12 @@ internal static class ModelGltfTransformChannels
                 continue;
             }
 
+            if (track.GrannyCurve is not null)
+            {
+                yield return ModelGltfGrannyNumeric.Prepare(clip, track, outputFactor, token).Track;
+                continue;
+            }
+
             var lowered = LowerKeyed(ModelGltfClockLowering.WithoutClock(track), token);
             yield return window is { } timeline && (clip.Clock is not null || track.Clock is not null)
                 ? ModelGltfClockLowering.Retime(lowered, clip, track, timeline, token, outputFactor)
@@ -195,6 +201,8 @@ internal static class ModelGltfTransformChannels
         token.ThrowIfCancellationRequested();
         if (track.Clock is not null)
             throw new NotSupportedException("Declared transform clocks require explicit GLB timeline lowering.");
+        if (track.GrannyCurve is not null)
+            throw new NotSupportedException("Granny component lowering requires the complete clip interval.");
         if (track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp)
             return ModelGltfGamebryoRotation.Lower(track, token);
         if (track.Interpolation == SceneInterpolation.GamebryoSquad)
@@ -252,7 +260,10 @@ internal static class ModelGltfTransformChannels
             if (HasMetadata(track))
                 bytes += 512 + (long)(track.StaticValue?.Count ?? 0) * 32 +
                          ModelGltfSourceCurves.Reservation(track.TbcParameters, track.TbcEndpoints) +
-                         (track.Spline is null ? 0 : 512);
+                         (track.Spline is null ? 0 : 512) +
+                         (track.GrannyCurve is { } granny
+                             ? 512 + 32L * (granny.Times.Count + (long)granny.ControlPoints.Count)
+                             : 0);
             if (bytes > ModelGltfCarriers.MaximumMetadataBytes)
                 throw new NotSupportedException(
                     "The GLB transform-channel metadata exceeds the four MiB carrier budget.");
@@ -294,6 +305,7 @@ internal static class ModelGltfTransformChannels
             ModelGltfSourceCurves.AppendMetadata(row, track.TbcParameters, track.TbcEndpoints, token);
             if (track.GamebryoSquadPolicy is { } policy) row["gamebryoSquadPolicy"] = policy.ToString();
             if (track.Spline is { } spline) row["spline"] = ModelGltfBSpline.Descriptor(spline);
+            if (track.GrannyCurve is { } granny) row["grannyCurve"] = ModelGltfGrannyNumeric.Descriptor(granny, token);
             if (track.Clock is { } clock) row["clock"] = ModelGltfClockLowering.Descriptor(clock);
             result.Add(row);
         }

@@ -359,6 +359,9 @@ internal static class ModelGltfAdmission
             token.ThrowIfCancellationRequested();
             if (track.Times.Count != 0) end = Math.Max(end, track.Times[^1]);
             if (track.Spline is { } spline) end = Math.Max(end, spline.StopSeconds);
+            // Granny lowering explicitly covers the authored closed interval, including extrapolated endpoints.
+            if (track.GrannyCurve is { } granny)
+                end = Math.Max(end, animation.DurationSeconds ?? Math.Max(0, granny.Times[^1]));
         }
 
         foreach (var track in animation.PropertyTracks)

@@ -52,43 +52,6 @@ internal static class SceneGranny1SrtCertificateCurveTrace
         Record(ref trace, components, lanes, result);
     }
 
-    /// <summary>Connects one curve's actual numeric operation graph to the caller-time term shared by the full frame.</summary>
-    /// <param name="trace">The one fixed-capacity trace that owns the supplied time term.</param>
-    /// <param name="curve">The unchanged numeric source.</param>
-    /// <param name="start">The inclusive finite Float32 source-time start.</param>
-    /// <param name="stop">The finite Float32 end on the same selector branch.</param>
-    /// <param name="time">That trace's canonical SceneGranny1SrtCertificateTime node for exactly these endpoints.</param>
-    /// <param name="result">Private terms retaining the established scalar reference, derivatives and fallback.</param>
-    /// <remarks>
-    /// The production frame creates time once and reuses its identity for every position, rotation and scale row.
-    /// Ordinary intermediate trace boxes retain every upstream perturbation; the final scalar certificate is never
-    /// used to narrow those boxes. This preserves Store's complete-image premise. Unlike the older affine-source
-    /// graph, this path does not constrain an intermediate to an actual-endpoint source envelope. Its optional trace
-    /// can consequently be broader, while the independently valid scalar fallback remains unchanged. Point and
-    /// degree-zero sources retain their existing affine implementation, and fixed-capacity exhaustion stays safe.
-    /// </remarks>
-    internal static void EncloseSharedCallerTime(ref SceneGranny1SrtCertificateTrace trace, SceneGrannyCurve curve,
-        float start, float stop, Term time, scoped Span<Term> result)
-    {
-        if (curve.Degree == 0 || time.Taylor.Error <= 0 || time.Index < 0)
-        {
-            EncloseCallerTime(ref trace, curve, start, stop, result);
-            return;
-        }
-        Span<Node> scalar = stackalloc Node[4];
-        var components = scalar[..result.Length];
-        SceneGranny1SrtCertificateCurve.EncloseCallerTime(curve, start, stop, components, []);
-        try
-        {
-            SceneGranny1SrtCertificateCurveGraph.Record(ref trace, curve, start, time, components, result);
-        }
-        catch (NotSupportedException)
-        {
-            // The original scalar proof has already succeeded. An unbounded optional graph cannot invalidate it.
-            for (var lane = 0; lane < result.Length; lane++) result[lane] = trace.Source(components[lane]);
-        }
-    }
-
     /// <summary>Records the original coefficient dependencies against independently proved per-lane envelopes.</summary>
     /// <param name="trace">The current bounded trace.</param>
     /// <param name="components">Unchanged Taylor data with each lane's complete scalar runtime bound.</param>

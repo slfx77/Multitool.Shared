@@ -111,35 +111,6 @@ internal ref struct SceneGranny1SrtCertificateTrace
             Binary64Unit, double.Epsilon);
     }
 
-    /// <summary>Records one native binary64 division by an exact retained source-knot difference.</summary>
-    /// <param name="value">The numerator term with its original expression identity.</param>
-    /// <param name="divisor">The actual finite nonzero binary64 denominator, not a pre-rounded reciprocal.</param>
-    /// <param name="result">The independently certified scalar quotient retained for fallback.</param>
-    /// <returns>The unchanged scalar quotient with its shared upstream dependencies, or the scalar fallback.</returns>
-    /// <remarks>The derivative interval encloses exact reciprocal multiplication mathematically; execution still
-    /// charges one division, and no reciprocal rounding or additional multiply is substituted for that operation.</remarks>
-    internal Term Divide(Term value, double divisor, Node result)
-    {
-        if (!_available) return new Term(result, -1);
-        if (!double.IsFinite(divisor) || Math.Abs(divisor) <= 0)
-        {
-            _available = false;
-            return new Term(result, -1);
-        }
-        var input = Read(value);
-        var positive = Bound.Exact(Math.Abs(divisor));
-        var sign = Bound.Exact(divisor < 0 ? -1 : 1);
-        var partial = (Bound.Exact(1) / positive) * sign;
-        if (!double.IsFinite(partial.Low) || !double.IsFinite(partial.High))
-        {
-            _available = false;
-            return new Term(result, -1);
-        }
-        var quotient = new Node((input.Value / positive) * sign, Bound.Exact(0), Bound.Exact(0),
-            (Bound.Exact(input.Error) / positive).High);
-        return Rounded(quotient, result, value.Index, -1, partial, Bound.Exact(0), Binary64Unit, double.Epsilon);
-    }
-
     /// <summary>Records an explicit Float32 store, retaining an exact runtime image when its whole input rounds identically.</summary>
     /// <param name="value">The original expression before its store.</param>
     /// <param name="result">The unchanged scalar stored result.</param>

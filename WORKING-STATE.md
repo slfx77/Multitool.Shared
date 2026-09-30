@@ -10,67 +10,66 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE Granny position and rotation curve fidelity.**
-Canonical and compiled Core are `e537215a`; compiled Media is `7a97c61f`.
-AWE stays clean at `a36b6de`, compiled reader `0239331`, exact Shared pin
-`b3305e0f`. Changes are committed in canonical Shared; this increment has not
-been adopted by the consumer.
+Canonical/compiled Core: `ca631b3f`. Compiled Media: `57988994`.
+AWE remains clean `a36b6de`, compiled reader `0239331`, exact Shared pin
+`b3305e0f`. All runtime changes are committed in the main Shared checkout;
+this increment has not been adopted by the application.
 
 Implemented and checked:
-- Existing Float32 spacing/cell proofs, held/ordinary TRS arithmetic and
-  per-component hierarchy/rest bounds remain in place.
-- `7a97c61f`: sparse hierarchy products retain every possible flush before
-  rounding. Cancellation reports completed work and the last rejected interval.
-- `5a547733`: component totals sum correlated lane errors before aggregation;
-  Float32 singleton proofs preserve structural constants across hierarchy edges.
-  Nonzero ideal references and inherited errors stay represented. Source/store
-  trace leaves skip unrelated scratch using the identical outward calculation.
-- `e537215a`: direct interval division avoids reciprocal overflow when both
-  numerator and divisor are tiny. Genuine overflow remains explicit.
-- Final Core/Core.Tests build passes Full isolated serial compilation with
-  normal 4 GiB admission, 195/313 warnings and zero errors. No changed-file
-  findings remain; the earlier intentional caller-array S4143 exception remains.
-- All 151 affected Core checks pass without skips. Media's 92 focused checks
-  passed at `7a97c61f`; they are not relabeled as a newer consumer check.
-- Fixed source/factor `1e-6`, position `.0005 * Scale` and direction `.1 degree`
-  limits, original curves, geometry and animation semantics are unchanged.
 
-Actual remaining gates:
-- Reporter diagnostic09 uses separately verified Core `e537215a`, Media
-  `7a97c61f` and the old compiled AWE reader. It still refuses rest pose node6:
-  `0.0008215901348216573 > 0.0005`. No GLB/readback pass; later animation/skin
-  phases are unproved. Earlier failures remain preserved in their receipts.
-- The bounded Jimmy/Cindy prefix check at `5a547733` covers only three tracks
-  of 34/31: two pass, four reach the ten-second cap. Remaining runtime/storage
-  bounds dominate curvature. Jimmy's third track advances only .00226 seconds
-  after 5,669 segments; complete tracks and clips are still unfinished.
-- A three-certificate census independently confirms a cross-lane aggregation
-  false refinement, now repaired. Progress observations are not throughput
-  benchmark claims. An invalid PowerShell-overload census is explicitly superseded.
-- Reporter Blender saved-file readback remains open after earlier memory
-  admission prevented it. The six-case AWE production suite still fails at its
-  older pin. No consumer build, complete migration, publish or release claim.
-- [Writer record](docs/granny-numeric-curves.md) retains source/payload identities
-  and WriterSparseHierarchy*, WriterCorrelatedBounds*, WriterFiniteRatio* and
-  WriterReporterGlbDiagnostic* receipts under TestOutput/archive-waveform-20260914.
+- `5b3d4b9f` bounds hierarchy dot rounding across all supported groupings,
+  fused operations and flushing. Inherited errors/overflow checks remain.
+- `5539e3ad` uses each quaternion polynomial lane for final-store magnitude.
+- `3fd106e2` preserves shared source-coefficient errors; `57988994` retains
+  the same ideal function's affine reference hull through native stores.
+  Original Taylor values/derivatives, source arithmetic and fallback remain.
+- `eb4c7988` shares the existing binary32-spacing bound between Core/Media.
+  `ca631b3f` fixes a missed linear-curve store call found by a new test.
+- Full isolated serial builds pass with normal 4 GiB admission: Core/tests
+  195/313 warnings, Media/tests 201/254 warnings, zero errors. No changed-file
+  findings; the earlier intentional caller-array S4143 exception remains.
+- Final Core checks: 178/178 pass, zero skips, including the unchanged
+  previously failing linear-constant assertion. Media: 96/96 pass at 57988994.
+- Fixed source/factor 1e-6, position .0005*Scale and direction .1-degree limits,
+  original geometry, controls and animation semantics remain unchanged.
+
+Actual progress and remaining gates:
+
+- Jimmy node 37 and Cindy node 33 now complete their full 0..6.683334-second
+  tracks with 1,008/776 keys under the unchanged error limit. The six-track
+  prefix check now passes four/cancels two, up from two/four. This covers
+  only tracks 0-2 of the 34/31-track original PC Final idle clips.
+- Jimmy node 36/Cindy node 34 still reach the ten-second cap. Final accepted
+  prefixes end at 3.0396256/1.1578358 seconds; rejected totals are
+  1.0009384602e-6/1.0005177259e-6. Runtime and storage still contribute.
+  Run timings are observations, not controlled throughput benchmarks.
+- Reporter diagnostic 11 (Core/Media 57988994 with old compiled AWE reader)
+  still refuses rest node 6 at 0.0006194018578835771 > 0.0005. No GLB/readback
+  pass, later animation/skin acceptance, complete consumer or release claim.
+- Bounded rest-ancestry and node 37 censuses isolate the remaining rounding
+  and reference-range issues. Exact payloads/scripts and prior failures are
+  retained in WriterCurveCorrelation*, WriterReferenceHull*, WriterLinearStore*,
+  WriterReporterRestCensus01 and WriterReporterGlbDiagnostic11 receipts.
+- Reporter Blender saved-file readback, complete clips, the six-case AWE
+  production writer suite and deliberate consumer adoption remain open.
+  [Writer record](docs/granny-numeric-curves.md) contains the detailed evidence.
 
 Latest visible increment remains verified:
-- Characters face screen-right in shallow three-quarter portraits; props face
-  lower-left in true isometric framing. Cropping and cache recipes agree.
-- Actual GUI startup, source replacement, List/Thumbnail switching and inspector
-  collapse pass after restoring the cleanup-deleted ListPanel resource.
-- Core portrait checks: 76 pass; Windows build: 755 warnings, zero errors.
-- Actual native renders/screenshots: [visual review](docs/awe-visual-review-20260930.html)
-  and [details](docs/awe-visual-refresh-20260930.md). Eyes retain authored gaze;
-  viewer-directed posing is open. Last verified GUI: AWE `a5771b9` / Shared `e558ea72`.
 
-Next: close the remaining rest/hierarchy bound and source runtime/storage
-floor, then complete saved-file checks and deliberate AWE consumer adoption.
-Current files: Core/Models/Export/SceneGranny1Srt*, SceneHierarchy* and
-SceneClockInterval; Media/Models/ModelGltfHierarchy* and focused tests.
-All owned processes are terminal. All six milestones and TB1-TB6, physical GUI
-fidelity, eye posing, platform and release gates remain open. Other pins, peer
-source/staging and corpora are preserved. No new checkout, backup, native probe
-or publication.
+- Characters face screen-right in shallow three-quarter portraits; props
+  face lower-left in true isometric framing. Crop/cache recipes agree.
+- Actual GUI source replacement, List/Thumbnail switching and inspector
+  collapse pass after restoring the cleanup-deleted ListPanel resource.
+- Actual renders/screenshots: [visual review](docs/awe-visual-review-20260930.html)
+  and [details](docs/awe-visual-refresh-20260930.md). Eyes retain authored gaze;
+  viewer-directed posing is open. Last verified GUI: AWE a5771b9 / Shared e558ea72.
+
+Next: finish the remaining numeric tracks and hierarchy bounds, then saved-file
+checks and AWE adoption. Current files: Core/Models/Export/SceneGranny1Srt*,
+SceneHierarchy*, Float32RoundingBound; Media/Models/ModelGltfTrs* and focused tests.
+All owned processes are terminal. All six milestones/TB1-TB6, physical fidelity,
+eye posing, platforms and release gates remain open. Other pins, peer edits,
+staging and corpora are preserved. No new checkout, backup, native probe or publication.
 
 **Completed increment: BMT-derived frame-slot rendering and AWE adoption.**
 Implementation and scoped consumer checks are complete; the component claim is

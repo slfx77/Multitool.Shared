@@ -1209,3 +1209,109 @@ the current trace could tighten normalization without changing source arithmetic
 This information loss is confirmed in code; attribution to Jimmy's limiting
 lane is unmeasured. Retain scalar fallback, the complete pre-store box and native
 reduction order, and avoid charging the same coefficient error twice.
+
+### Correlated source lanes and reduction rounding — September 30
+
+`5b3d4b9f` bounds four-term hierarchy dot arithmetic with fixed subset tables.
+Every binary grouping remains admitted, including separate products, fused
+operations and input/output flushing. The calculation retains inherited input
+error and the earlier possible-overflow rejection; it intersects two valid
+rounding bounds rather than changing source or destination arithmetic. Proven
+zero terms and signed-unit copies avoid unnecessary normal-rounding charges.
+The tables require sixteen stack cells and work independent of scene size.
+
+`5539e3ad` uses the actual quaternion polynomial lane magnitude for its final
+matrix rounding allowance. Earlier product/reduction errors and quaternion
+normalization policy remain intact. Quarter-turn lanes near zero no longer
+receive an unrelated unit-magnitude final-store allowance.
+
+`3fd106e2` retains shared linear/quadratic coefficient perturbations across
+numeric source lanes in the existing SRT trace. Independent reduction/store
+noise is computed over complete actual coefficient boxes in the original
+operation order. No source controls, scalar references or time derivatives
+change. The exact affine source boundary preserves its independently certified
+scalar envelope: at each time, the actual-noise straight-line path stays inside
+that convex envelope. Downstream nonlinear bounds still cover their ordinary
+propagated domains. Finite/capacity failures and degree-zero curves retain the
+existing scalar fallback. This source-boundary argument does not authorize
+arbitrary narrowing of intermediate arithmetic.
+
+`WriterCurveCorrelationBuild01` passes Full isolated serial compilation of
+Core/Core.Tests/Media/Media.Tests at `3fd106e2`, with 195/313/201/254 warnings,
+zero errors and no changed-file diagnostics. Focused runs pass 165 Core and
+94 Media cases without skips. `WriterReporterGlbDiagnostic10` reduces the
+rest-node-6 refusal to `0.0006447551160204919 > 0.0005`; it still publishes no
+GLB. `WriterReporterRestCensus01` reproduces that bound through the same
+rest-local/hierarchy/point implementation, without export. Node 6's source
+point-axis errors are approximately `[0.00002078, 0.00017552, 0.00004169]`;
+destination errors are `[0.00007153, 0.00041648, 0.00019647]`. Ancestor TRS
+reconstruction and hierarchy arithmetic remain significant. Complete ancestry
+and exact payloads are recorded; this is diagnosis, not consumer acceptance.
+
+`WriterCurveCorrelationCorpus01` again completes the two constant prefix tracks
+and cancels four animated tracks at ten seconds each. Jimmy's accepted prefixes
+reach 3.040677/0.0028554283 seconds; Cindy's reach 2.7151043/1.158655 seconds.
+There is no newly completed nonconstant track or controlled speedup claim.
+One bounded 270-ms node-37 census identifies M32 as limiting: scalar runtime
+`2.2914626471258697e-6`, traced runtime `1.022779345443433e-6`, normalized
+`1.021771107821401e-6`. Storage/curvature are negligible. Both point-certificate
+bounds are about `8.79176305708e-7`; the observed endpoint deviation is about
+`2.3841677e-7`. Endpoint observations do not establish a whole-interval bound.
+The original Taylor reference hull still loses coefficient correlation; the
+already derived affine ideal hull is the next implementation target.
+
+`eb4c7988` extracts the existing binary32-spacing calculation into the public
+Core `Float32RoundingBound` helper. The internal Granny call site delegates to
+it, and Media TRS rounding now reuses it instead of `magnitude*u + epsilon`.
+Media retains its stricter preexisting intermediate-overflow rejection. The
+generic helper's gradual-underflow contract, input-uncertainty requirement and
+invalid-input infinity result remain explicit. No runtime arithmetic or
+accuracy limit changes.
+
+`57988994` retains the exact affine ideal-reference hull inside each numeric
+source trace term. The finite intersection encloses the same ideal function
+as the original Taylor value, while preserving the complete original runtime
+error allowance and all returned Taylor fields. Invalid/disjoint optional
+hulls keep the scalar fallback. A unique-image Float32 store now carries that
+propagated ideal reference in its proof leaf instead of restoring the wider
+Taylor hull. Six focused cases cover the interval/point distinction, nonzero
+unique-image residuals, original field retention and invalid-hull fallback.
+
+`WriterReferenceHullBuild01` passes the same four Full/isolated builds with
+195/313/201/254 warnings, zero errors and no changed-file findings. Media's
+96 focused cases pass. Core passes 177/178: the new constant-linear interval
+test exposes a remaining raw `Node.StoreFloat32()` call in linear refinement,
+which retains `5.9604644983557508e-8` despite a unique store image. Quadratic
+refinement already uses the qualified store helper. `ca631b3f` uses that same
+complete-input helper for linear refinement, preserving the failing assertion
+and retaining the original scalar fallback on a nonfinite optional proof.
+
+`WriterReferenceHullCorpus01` now completes four of the same six prefix tracks.
+Jimmy node 37 completes its full 0..6.683334-second span in 1.453 seconds with
+1,008 keys and maximum normalized error `9.95790638289314e-7`; Cindy node 33
+completes in 1.024 seconds with 776 keys and `9.997285356144608e-7`. Jimmy node
+36 and Cindy node 34 still reach ten seconds, having accepted prefixes through
+3.0407515/1.1587052 seconds. These are bounded track results, not whole-clip,
+writer, consumer or release acceptance. `WriterReporterGlbDiagnostic11` still
+refuses rest node 6 at `0.0006194018578835771 > 0.0005`. No output/readback pass
+is claimed; the original threshold remains unchanged.
+
+`WriterLinearStoreBuild01` rebuilds Core/Core.Tests at `ca631b3f` with Full
+analysis, isolated compilation, normal 4 GiB admission, 195/313 warnings and
+zero errors. No changed-file findings remain. `WriterLinearStoreCore01` passes
+all 178 affected cases, zero skips, including the unchanged previously failing
+constant-linear assertion. Media's 96 passing cases and Reporter diagnostic11
+remain tied to their actual `57988994` payload; they are not relabeled as
+consumer or release checks at the newer Core checkpoint.
+
+`WriterLinearStoreCorpus01` retains four passes/two cancellations, with no
+refusals. Jimmy node 37/Cindy node 33 remain complete at 1,008/776 keys;
+the two constant tracks now have maximum normalized bound about `7.99e-15`.
+The remaining accepted prefixes reach Jimmy 3.0396256 and Cindy 1.1578358
+seconds at the same ten-second cap. Last rejected totals are
+`1.0009384602068554e-6` and `1.0005177258801069e-6`, respectively, with both
+runtime and storage contributing. Timing differences between these runs are
+not controlled benchmark claims. This still covers only tracks 0–2 of the
+34/31-track original PC Final idle clips. All owned checks are terminal;
+complete clips, both writer integrations/readbacks and AWE adoption remain
+open. AWE stays clean `a36b6de`, compiled reader `0239331`, pin `b3305e0f`.

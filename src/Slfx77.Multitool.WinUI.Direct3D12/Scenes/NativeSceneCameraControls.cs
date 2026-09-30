@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Presentation;
+using Slfx77.Multitool.WinUI.Layout;
 using Slfx77.Multitool.WinUI.Localization;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -41,14 +42,9 @@ public sealed class NativeSceneCameraControls : UserControl, IDisposable
     /// <summary>Creates retained native menus without acquiring a source or changing any camera.</summary>
     public NativeSceneCameraControls()
     {
-        var commands = new Grid { ColumnSpacing = 8 };
-        commands.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        commands.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        commands.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var commands = new ResponsiveCommandPanel();
         commands.Children.Add(_mode);
-        Grid.SetColumn(_views, 1);
         commands.Children.Add(_views);
-        Grid.SetColumn(_frame, 2);
         commands.Children.Add(_frame);
         var panel = new StackPanel { Spacing = 8 };
         panel.Children.Add(commands);

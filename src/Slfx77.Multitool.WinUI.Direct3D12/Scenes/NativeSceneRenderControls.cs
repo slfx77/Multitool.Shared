@@ -9,6 +9,7 @@ using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Media.Images;
+using Slfx77.Multitool.WinUI.Layout;
 using Slfx77.Multitool.WinUI.Localization;
 using Slfx77.Multitool.WinUI.Rendering;
 using Slfx77.Multitool.WinUI.Workflows;
@@ -52,7 +53,7 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
     public NativeSceneRenderControls()
     {
         var panel = new StackPanel { Spacing = 8 };
-        var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var commands = new ResponsiveCommandPanel();
         commands.Children.Add(_toggle);
         commands.Children.Add(_capture);
         panel.Children.Add(commands);

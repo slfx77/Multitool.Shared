@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.WinUI.Layout;
 using Slfx77.Multitool.WinUI.Maps;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -23,20 +24,13 @@ public sealed class NativeScenePreview : UserControl
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        var commands = new Grid { ColumnSpacing = 8, Margin = new Thickness(0, 0, 0, 8) };
-        commands.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        commands.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        commands.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var commands = new ResponsiveCommandPanel { Margin = new Thickness(0, 0, 0, 8) };
         ViewMode.Items.Add(SceneModeItem);
         ViewMode.Items.Add(MapModeItem);
         ViewMode.SelectedIndex = 0;
-        var sourceCommands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        sourceCommands.Children.Add(ViewMode);
-        sourceCommands.Children.Add(SceneSelector);
-        commands.Children.Add(sourceCommands);
-        Grid.SetColumn(CameraControls, 1);
+        commands.Children.Add(ViewMode);
+        commands.Children.Add(SceneSelector);
         commands.Children.Add(CameraControls);
-        Grid.SetColumn(RenderControls, 2);
         RenderControls.VerticalAlignment = VerticalAlignment.Top;
         commands.Children.Add(RenderControls);
         AnimationControls.Margin = new Thickness(0, 8, 0, 0);

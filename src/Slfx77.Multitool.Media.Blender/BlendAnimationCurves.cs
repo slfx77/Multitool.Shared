@@ -12,15 +12,16 @@ internal static class BlendAnimationCurves
     /// <summary>Returns native numeric buffers, deriving source tangents once through the common conversion implementation.</summary>
     /// <param name="curve">The admitted numeric source channel.</param>
     /// <param name="token">Cancels source tangent conversion before returning any derived buffers.</param>
+    /// <param name="preparation">Optional plan-owned reuse of completed typed SRT buffers.</param>
     /// <returns>
     ///     Borrowed ordinary buffers or privately owned derived derivatives, with their native policy; the same buffers
     ///     as <see cref="LowerNative" />, without its evidence.
     /// </returns>
     internal static (IReadOnlyList<float> Times, IReadOnlyList<float> Values, SceneInterpolation Interpolation,
         IReadOnlyList<SceneInterpolation>? SegmentInterpolations)
-        Lower(BlendAnimationCurve curve, CancellationToken token)
+        Lower(BlendAnimationCurve curve, CancellationToken token, BlendGrannySrtPreparation? preparation = null)
     {
-        var native = LowerNative(curve, token);
+        var native = LowerNative(curve, token, preparation);
         return (native.Times, native.Values, native.Interpolation, native.SegmentInterpolations);
     }
 
@@ -30,6 +31,7 @@ internal static class BlendAnimationCurves
     /// </summary>
     /// <param name="curve">The admitted numeric source channel.</param>
     /// <param name="token">Cancels source conversion, clock retiming, bridging, sign continuity and ordinate flattening.</param>
+    /// <param name="preparation">Optional bounded owner shared by admission and package construction.</param>
     /// <returns>
     ///     The native buffers of <see cref="LowerBridged" />; for the channels
     ///     <see cref="BlendAnimationQuaternionSigns.Applies" /> selects, key signs kept continuous
@@ -41,11 +43,11 @@ internal static class BlendAnimationCurves
     /// </returns>
     internal static (IReadOnlyList<float> Times, IReadOnlyList<float> Values, SceneInterpolation Interpolation,
         IReadOnlyList<SceneInterpolation>? SegmentInterpolations, BlendNativeOrdinateEvidence Ordinates)
-        LowerNative(BlendAnimationCurve curve, CancellationToken token)
+        LowerNative(BlendAnimationCurve curve, CancellationToken token, BlendGrannySrtPreparation? preparation = null)
     {
         if (curve.MatrixTrack?.GrannySrt is not null)
         {
-            var certified = BlendGrannySrtDestinationCertificate.Analyze(curve, token);
+            var certified = preparation?.Get(curve, token) ?? BlendGrannySrtDestinationCertificate.Analyze(curve, token);
             return (certified.Times, certified.Values, SceneInterpolation.Linear, certified.SegmentInterpolations, default);
         }
         var lowered = LowerBridged(curve, token);

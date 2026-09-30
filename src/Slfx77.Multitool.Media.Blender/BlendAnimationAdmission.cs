@@ -121,6 +121,7 @@ internal static class BlendAnimationAdmission
     /// <summary>Validates all emitted clips within one aggregate numeric budget; typed unsupported clips refuse atomically.</summary>
     /// <param name="document">The structurally validated source.</param>
     /// <param name="token">Cancels before and during numeric conversion scans.</param>
+    /// <param name="preparation">Optional bounded reuse of completed SRT conversions; admission still validates every clip.</param>
     /// <returns>Whether any complete native clip will be emitted, selecting animated rather than static bind preparation.</returns>
     /// <exception cref="NotSupportedException">
     ///     A typed clip or emitted numeric payload cannot be represented, or a clip that is
@@ -128,7 +129,7 @@ internal static class BlendAnimationAdmission
     ///     <see cref="BlendAnimationPresentationAdmission" />
     ///     refuses (whatever the clip's track kinds: that refusal never drops a clip).
     /// </exception>
-    internal static bool Validate(ModelDocument document, CancellationToken token)
+    internal static bool Validate(ModelDocument document, CancellationToken token, BlendGrannySrtPreparation? preparation = null)
     {
         long bytes = 0, keys = 0, metadataBytes = 0, nativeBytes = 0;
         var hasNativeClips = false;
@@ -188,7 +189,7 @@ internal static class BlendAnimationAdmission
                     rotationModes[curve.Node] = curve.Property;
                 }
 
-                var (times, values, interpolation, segments) = BlendAnimationCurves.Lower(curve, token);
+                var (times, values, interpolation, segments) = BlendAnimationCurves.Lower(curve, token, preparation);
                 // The same exact rest lanes the package mapper writes (see BlendAnimationPresentationAdmission.Pin).
                 values = presentation.Pin(curve, values, interpolation, token);
                 var count = times.Count;

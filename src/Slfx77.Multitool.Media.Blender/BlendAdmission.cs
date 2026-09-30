@@ -50,7 +50,8 @@ internal static class BlendAdmission
         ArgumentNullException.ThrowIfNull(options);
         cancellationToken.ThrowIfCancellationRequested();
         SceneValidation.RequirePreparedMaterials(document, cancellationToken);
-        var nativeAnimation = RequireSupportedAnimation(document, cancellationToken);
+        var preparation = new BlendGrannySrtPreparation();
+        var nativeAnimation = RequireSupportedAnimation(document, cancellationToken, preparation);
 
         var rows = new List<ModelFidelityRow>();
         var metersPerUnit = document.Units?.MetersPerUnit ?? 1;
@@ -71,7 +72,7 @@ internal static class BlendAdmission
         BlendCameraProjection.AddRows(document, rootScale, rows, cancellationToken);
         BlendReflectedFaceAdmission.AddRows(document, rows, rootMatrix, cancellationToken);
         rows.AddRange(SceneBillboardSourceScaleFidelity.CreateRows(document, cancellationToken));
-        AddAnimationRows(document, rows, cancellationToken);
+        AddAnimationRows(document, rows, cancellationToken, preparation);
         rows.AddRange(ScenePaletteFidelity.CreateOmissionRows(document, cancellationToken));
 
         if (rows.Count > ModelFidelityReport.MaximumRows)
@@ -88,7 +89,7 @@ internal static class BlendAdmission
                 "The Blender plan's fidelity rows exceed the shared report budget: " + error.Message, error);
         }
 
-        var recipe = new BlendRecipe(rootMatrix, rootScale, rootAxis, rootRadians, packing, materials, bindProjections);
+        var recipe = new BlendRecipe(rootMatrix, rootScale, rootAxis, rootRadians, packing, materials, bindProjections, preparation);
         return new BlendWritePlan(document, environment, options, report, recipe, cancellationToken);
     }
 
@@ -113,7 +114,7 @@ internal static class BlendAdmission
             throw new ArgumentException("The plan was admitted against a different preflight environment.",
                 nameof(environment));
         SceneValidation.RequirePreparedMaterials(plan.Document, cancellationToken);
-        RequireSupportedAnimation(plan.Document, cancellationToken);
+        RequireSupportedAnimation(plan.Document, cancellationToken, plan.Recipe.GrannySrtPreparation);
         if (plan.Fidelity.PendingCount != 0)
             throw new InvalidOperationException(
                 "The Blender plan carries pending rows, which this cut has no resolver for.");
@@ -123,11 +124,13 @@ internal static class BlendAdmission
     /// <summary>Admits complete native numeric clips and refuses unsupported typed collections before publication.</summary>
     /// <param name="document">The immutable source; unsupported legacy clips retain explicit dropped rows.</param>
     /// <param name="cancellationToken">Cancels numeric and metadata admission.</param>
+    /// <param name="preparation">Optional bounded owner for successful source conversions.</param>
     /// <returns>Whether a complete native clip selects animated bind preparation.</returns>
     /// <exception cref="NotSupportedException">An animation cannot be represented within the native payload limits.</exception>
-    internal static bool RequireSupportedAnimation(ModelDocument document, CancellationToken cancellationToken)
+    internal static bool RequireSupportedAnimation(ModelDocument document, CancellationToken cancellationToken,
+        BlendGrannySrtPreparation? preparation = null)
     {
-        return BlendAnimationAdmission.Validate(document, cancellationToken);
+        return BlendAnimationAdmission.Validate(document, cancellationToken, preparation);
     }
 
     /// <summary>Computes the root scale and the exact source-up-to-+Z rotation.</summary>
@@ -1427,8 +1430,9 @@ internal static class BlendAdmission
     /// <param name="document">The immutable source after numeric admission.</param>
     /// <param name="rows">The ordered fidelity rows receiving source-indexed animation outcomes.</param>
     /// <param name="cancellationToken">Cancels between clips and source declarations.</param>
+    /// <param name="preparation">The plan-owned completed SRT conversions, independent of clip labels and metadata.</param>
     private static void AddAnimationRows(ModelDocument document, List<ModelFidelityRow> rows,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, BlendGrannySrtPreparation preparation)
     {
         var skins = BlendAnimationSkinAdmission.Create(document, cancellationToken);
         var presentation = BlendAnimationPresentationAdmission.Create(document, cancellationToken);
@@ -1554,7 +1558,7 @@ internal static class BlendAdmission
                     else if (curve.TransformTrack?.GrannyCurve is not null)
                         rows.AddRange(BlendAnimationGrannyFidelity.Rows(target, curve, cancellationToken));
                     else if (curve.MatrixTrack?.GrannySrt is not null)
-                        rows.AddRange(BlendAnimationGrannySrtFidelity.Rows(target, curve, cancellationToken));
+                        rows.AddRange(BlendAnimationGrannySrtFidelity.Rows(target, curve, cancellationToken, preparation));
                     else if (BlendAnimationQuaternionCurves.IsPolynomial(curve))
                         rows.Add(QuaternionPolynomialRow(target, curve, cancellationToken));
                     else if (BlendAnimationGamebryoCurves.IsGamebryo(curve))
@@ -1583,6 +1587,9 @@ internal static class BlendAdmission
     private static ModelFidelityRow? NativeOrdinateRow(SceneElementRef target, BlendAnimationCurve curve,
         CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
+        // Typed SRT emits LINEAR/STEP matrix lanes without cubic handle ordinates.
+        if (curve.MatrixTrack?.GrannySrt is not null) return null;
         var evidence = BlendAnimationCurves.LowerNative(curve, token).Ordinates;
         if (evidence.Count == 0) return null;
         return Row(target,

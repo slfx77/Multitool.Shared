@@ -32,7 +32,7 @@ internal static class BlenderPackageManifestBuilder
         SceneValidation.ValidateStructure(document, cancellationToken);
         SceneValidation.RequirePreparedMaterials(document, cancellationToken);
         var nativeHierarchy = BlendWorldComposition.RequireSupported(document, request.Options.Scale, cancellationToken) is not null;
-        var nativeAnimation = BlendAdmission.RequireSupportedAnimation(document, cancellationToken);
+        var nativeAnimation = BlendAdmission.RequireSupportedAnimation(document, cancellationToken, request.GrannySrtPreparation);
         if (nativeAnimation && request.BindProjections.Any(static projection => projection is not null))
             throw new NotSupportedException("Animated Blender bindings cannot use a static rest-only bind projection.");
         if (nativeHierarchy && request.BindProjections.Any(static projection => projection is not null))
@@ -117,7 +117,7 @@ internal static class BlenderPackageManifestBuilder
                 row.Bounds?.MaximumError, row.Bounds?.ObservedError));
         }
 
-        var animations = BlenderPackageAnimationMapper.Map(document, streams, cancellationToken);
+        var animations = BlenderPackageAnimationMapper.Map(document, streams, cancellationToken, request.GrannySrtPreparation);
         var evaluationVersion = animations.Count != 0 || nativeHierarchy
             ? BlenderPackageManifest.AnimationPackageVersion
             : request.BindProjections.Any(static projection => projection is not null)

@@ -23,10 +23,11 @@ internal sealed class BlendRecipe
     ///     Optional static bind projections in skin order; null entries retain the existing bind
     ///     handling.
     /// </param>
+    /// <param name="grannySrtPreparation">The bounded completed conversions shared with requests from this plan.</param>
     /// <exception cref="ArgumentNullException">A list is null.</exception>
     public BlendRecipe(Matrix4x4 rootMatrix, double rootScale, Vector3 rootRotationAxis, double rootRotationRadians,
         IEnumerable<BlenderPackageImagePacking> imagePacking, IEnumerable<BlendMaterialRecipe?> materials,
-        IEnumerable<BlendBindProjection?>? bindProjections = null)
+        IEnumerable<BlendBindProjection?>? bindProjections = null, BlendGrannySrtPreparation? grannySrtPreparation = null)
     {
         ArgumentNullException.ThrowIfNull(imagePacking);
         ArgumentNullException.ThrowIfNull(materials);
@@ -37,7 +38,11 @@ internal sealed class BlendRecipe
         ImagePacking = Array.AsReadOnly(imagePacking.ToArray());
         Materials = Array.AsReadOnly(materials.ToArray());
         BindProjections = Array.AsReadOnly(bindProjections?.ToArray() ?? []);
+        GrannySrtPreparation = grannySrtPreparation ?? new BlendGrannySrtPreparation();
     }
+
+    /// <summary>Bounded successful SRT preparation reused by admission, fidelity and package construction.</summary>
+    internal BlendGrannySrtPreparation GrannySrtPreparation { get; }
 
     /// <summary>The root matrix the script applies once on the root empty.</summary>
     public Matrix4x4 RootMatrix { get; }

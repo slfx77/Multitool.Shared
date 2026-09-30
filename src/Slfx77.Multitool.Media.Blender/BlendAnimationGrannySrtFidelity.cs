@@ -13,11 +13,12 @@ internal static class BlendAnimationGrannySrtFidelity
     /// <param name="target">The exact containing clip.</param>
     /// <param name="curve">The original typed matrix source and playback context.</param>
     /// <param name="token">Cancels source-window and optional clock certification.</param>
+    /// <param name="preparation">Optional plan owner retaining the exact buffers admission validated.</param>
     /// <returns>Scoped ordinary-span bounds plus separate finite selector-bridge time and value bounds.</returns>
     internal static IEnumerable<ModelFidelityRow> Rows(SceneElementRef target, BlendAnimationCurve curve,
-        CancellationToken token)
+        CancellationToken token, BlendGrannySrtPreparation? preparation = null)
     {
-        var destination = BlendGrannySrtDestinationCertificate.Analyze(curve, token);
+        var destination = preparation?.Get(curve, token) ?? BlendGrannySrtDestinationCertificate.Analyze(curve, token);
         var source = destination.Source;
         var feature = string.Create(CultureInfo.InvariantCulture,
             $"animation/{curve.SourceDomain}/{curve.SourceTrack}/granny-srt");

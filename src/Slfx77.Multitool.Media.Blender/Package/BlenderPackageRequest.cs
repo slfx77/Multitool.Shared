@@ -61,6 +61,7 @@ public sealed class BlenderPackageRequest
     ///     omits all of a material's rows is rejected; only the derived path (null, the public constructor) checks a material
     ///     whose rows the report omits entirely (a hand-built report) by the recipe alone.
     /// </param>
+    /// <param name="grannySrtPreparation">Optional bounded preparation owner retained from the writer plan.</param>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     /// <exception cref="ArgumentException">
     ///     Packing, projection or display counts, values or fidelity decisions do not match
@@ -68,7 +69,7 @@ public sealed class BlenderPackageRequest
     /// </exception>
     internal BlenderPackageRequest(ModelDocument document, ModelConvertOptions options, ModelFidelityReport fidelity,
         IEnumerable<BlenderPackageImagePacking> imagePacking, IEnumerable<BlendBindProjection?>? bindProjections,
-        IEnumerable<BlendDisplayRecipe?>? displayBlends)
+        IEnumerable<BlendDisplayRecipe?>? displayBlends, BlendGrannySrtPreparation? grannySrtPreparation = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(options);
@@ -116,7 +117,11 @@ public sealed class BlenderPackageRequest
 
         BindProjections = Array.AsReadOnly(projections);
         DisplayBlends = Array.AsReadOnly(ValidateDisplays(document, fidelity, displayBlends));
+        GrannySrtPreparation = grannySrtPreparation ?? new BlendGrannySrtPreparation();
     }
+
+    /// <summary>Bounded completed source conversions; requests from a plan retain the same owner.</summary>
+    internal BlendGrannySrtPreparation GrannySrtPreparation { get; }
 
     /// <summary>The exact source document, never modified by packaging.</summary>
     public ModelDocument Document { get; }
@@ -155,7 +160,8 @@ public sealed class BlenderPackageRequest
         ArgumentNullException.ThrowIfNull(plan);
         var blendPlan = plan as BlendWritePlan;
         return new BlenderPackageRequest(plan.Document, plan.Options, resolvedFidelity ?? plan.Fidelity, imagePacking,
-            blendPlan?.Recipe.BindProjections, blendPlan?.Recipe.Materials.Select(static recipe => recipe?.Display));
+            blendPlan?.Recipe.BindProjections, blendPlan?.Recipe.Materials.Select(static recipe => recipe?.Display),
+            blendPlan?.Recipe.GrannySrtPreparation);
     }
 
     /// <summary>

@@ -87,6 +87,8 @@ internal ref struct SceneGranny1SrtCertificateTrace
     /// <param name="value">An original output term whose reference and derivatives remain unchanged.</param>
     /// <param name="adjoints">Caller-owned scratch for all recorded operation derivatives.</param>
     /// <returns>The original scalar data with the smaller valid finite error bound, or unchanged fallback.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Only an exact zero derivative interval has no contribution; an epsilon or zero-containing test could discard a real error path.")]
     internal readonly Node Refine(Term value, Span<Bound> adjoints)
     {
         if (!_available || value.Index < 0) return value.Taylor;
@@ -96,8 +98,11 @@ internal ref struct SceneGranny1SrtCertificateTrace
         var error = Bound.Exact(0);
         for (var index = value.Index; index >= 0; index--)
         {
-            var step = _steps[index];
             var derivative = work[index];
+            // Cleared, unreachable adjoints contribute exactly zero. Do not manufacture subnormal intervals
+            // through outward-rounded zero products or visit that unrelated branch's predecessors.
+            if (derivative.Low == 0 && derivative.High == 0) continue;
+            var step = _steps[index];
             error += Bound.Exact(derivative.Magnitude()) * Bound.Exact(step.Noise);
             if (step.First >= 0) work[step.First] += derivative * step.FirstPartial;
             if (step.Second >= 0) work[step.Second] += derivative * step.SecondPartial;

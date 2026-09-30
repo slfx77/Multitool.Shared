@@ -65,6 +65,58 @@ public sealed class SceneGranny1SrtTraceTests
         }
     }
 
+    /// <summary>A proved tighter ideal hull survives a unique-image store without replacing the public Taylor graph.</summary>
+    [Fact]
+    public void UniqueStoreImageUsesItsIndependentIdealHull()
+    {
+        const double reference = .2500000009313226;
+        var original = new Node(Bound.FromBounds(.24, .26), Bound.Exact(2), Bound.Exact(-3), 1e-12);
+        Span<SceneGranny1SrtCertificateTraceStep> steps = stackalloc SceneGranny1SrtCertificateTraceStep[4];
+        Span<Bound> adjoints = stackalloc Bound[4];
+        var trace = new SceneGranny1SrtCertificateTrace(steps);
+        // The ideal function is known at this parameter point; the old Taylor interval is merely a wider enclosure.
+        var source = trace.AffineSource(original, Bound.Exact(reference), Term.Constant(0), Term.Constant(0),
+            Bound.Exact(0), Bound.Exact(0), original.Error);
+        var storedOriginal = Arithmetic.Store(original);
+        var stored = trace.Store(source, storedOriginal);
+        var proof = trace.Refine(stored, adjoints);
+        Assert.Equal(storedOriginal.Value, proof.Value);
+        Assert.Equal(storedOriginal.First, proof.First);
+        Assert.Equal(storedOriginal.Second, proof.Second);
+        Assert.Equal(Bound.Exact(reference), steps[stored.Index].Reference);
+        Assert.InRange(proof.Error, double.Epsilon, storedOriginal.Error / 4);
+        for (var sample = 0; sample <= 16; sample++)
+        {
+            var actual = (float)(reference + original.Error * (sample / 8d - 1));
+            Assert.Equal(.25f, actual);
+            Assert.InRange(Math.Abs((double)actual - reference), 0, proof.Error);
+        }
+    }
+
+    /// <summary>Unusable or disjoint optional ideal enclosures leave the complete independent source certificate intact.</summary>
+    /// <param name="reference">A nonfinite or disjoint proposed ideal singleton.</param>
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(1d)]
+    public void InvalidAffineIdealHullRetainsIndependentSource(double reference)
+    {
+        Span<SceneGranny1SrtCertificateTraceStep> steps = stackalloc SceneGranny1SrtCertificateTraceStep[4];
+        Span<Bound> adjoints = stackalloc Bound[4];
+        var trace = new SceneGranny1SrtCertificateTrace(steps);
+        var original = new Node(Bound.FromBounds(.2, .3), Bound.Exact(1), Bound.Exact(-1), .001);
+        var expected = trace.Source(original);
+        var actual = trace.AffineSource(original, Bound.Exact(reference), Term.Constant(0), Term.Constant(0),
+            Bound.Exact(0), Bound.Exact(0), original.Error);
+        Assert.Equal(steps[expected.Index].Reference, steps[actual.Index].Reference);
+        var expectedProof = trace.Refine(expected, adjoints);
+        var actualProof = trace.Refine(actual, adjoints);
+        Assert.Equal(expectedProof.Value, actualProof.Value);
+        Assert.Equal(expectedProof.First, actualProof.First);
+        Assert.Equal(expectedProof.Second, actualProof.Second);
+        Assert.Equal(expectedProof.Error, actualProof.Error);
+    }
+
     /// <summary>The unchanged held half-turn source passes the fixed budget without erasing its selector discontinuity.</summary>
     [Fact]
     public void HeldCardinalRotationMeetsUnchangedBudgetAndPreservesReferenceGraph()

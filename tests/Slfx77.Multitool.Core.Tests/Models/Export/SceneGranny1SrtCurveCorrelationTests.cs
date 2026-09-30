@@ -165,7 +165,7 @@ public sealed class SceneGranny1SrtCurveCorrelationTests
         var trace = new SceneGranny1SrtCertificateTrace(steps);
         var original = new Node(Bound.Exact(.25), Bound.Exact(2), Bound.Exact(3), .001);
         var expected = trace.Source(original);
-        var actual = trace.AffineSource(original, Term.Constant(0), Term.Constant(0),
+        var actual = trace.AffineSource(original, original.Value, Term.Constant(0), Term.Constant(0),
             Bound.Exact(1), Bound.Exact(0), double.PositiveInfinity);
         var expectedProof = trace.Refine(expected, adjoints);
         var actualProof = trace.Refine(actual, adjoints);
@@ -173,6 +173,49 @@ public sealed class SceneGranny1SrtCurveCorrelationTests
         Assert.Equal(expectedProof.First, actualProof.First);
         Assert.Equal(expectedProof.Second, actualProof.Second);
         Assert.Equal(expectedProof.Error, actualProof.Error);
+    }
+
+    /// <summary>A constant source's interval no longer loses its unique Float32 image merely because basis weights vary.</summary>
+    /// <param name="degree">The qualified linear or quadratic expression, executed without a constant-curve shortcut.</param>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void ConstantIntervalRetainsPointSizedStoreEvidenceAndOriginalTaylorData(int degree)
+    {
+        var curve = new SceneGrannyCurve(degree, 4, [-1, 0, 1],
+            [.5f, -.5f, .25f, .75f, .5f, -.5f, .25f, .75f, .5f, -.5f, .25f, .75f], degree == 2 ? 2 : 0);
+        var interval = StoredFirstLane(curve, .25f, .75f, out var original);
+        var point = StoredFirstLane(curve, .5f, .5f, out _);
+        Assert.Equal(original.Value, interval.Value);
+        Assert.Equal(original.First, interval.First);
+        Assert.Equal(original.Second, interval.Second);
+        Assert.InRange(interval.Error, double.Epsilon, point.Error * 2);
+        Assert.True(interval.Error < original.Error / 1000);
+        Span<float> actual = stackalloc float[4];
+        for (var sample = 0; sample <= 32; sample++)
+        {
+            SceneGranny1CurveSampler.Sample(curve, .25 + sample / 64d, actual, TestContext.Current.CancellationToken);
+            Assert.Equal(.5f, actual[0]);
+            Assert.InRange(Math.Abs((double)actual[0] - .5), 0, interval.Error);
+        }
+    }
+
+    /// <summary>Records the actual source seam and its following Float32 store in bounded trace storage.</summary>
+    /// <param name="curve">The unchanged qualified numeric channel.</param>
+    /// <param name="first">Inclusive stable-selector start.</param>
+    /// <param name="last">Inclusive stable-selector stop.</param>
+    /// <param name="original">The unchanged independently certified scalar store, before trace refinement.</param>
+    /// <returns>The same Taylor data with the optional source-correlated store error.</returns>
+    private static Node StoredFirstLane(SceneGrannyCurve curve, float first, float last, out Node original)
+    {
+        Span<SceneGranny1SrtCertificateTraceStep> steps = stackalloc SceneGranny1SrtCertificateTraceStep[32];
+        Span<Bound> adjoints = stackalloc Bound[32];
+        Span<Term> terms = stackalloc Term[4];
+        var trace = new SceneGranny1SrtCertificateTrace(steps);
+        SceneGranny1SrtCertificateCurveTrace.Enclose(ref trace, curve, first, last,
+            SceneGranny1SrtCertificateTime.Enclose(first, last), terms);
+        original = Arithmetic.Store(terms[0].Taylor);
+        return trace.Refine(trace.Store(terms[0], original), adjoints);
     }
 
     /// <summary>Retains three signed, nonunit quaternion controls with opposite vector lanes and varying amplitude.</summary>

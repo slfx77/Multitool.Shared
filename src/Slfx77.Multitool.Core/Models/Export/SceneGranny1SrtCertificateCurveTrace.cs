@@ -19,8 +19,9 @@ internal static class SceneGranny1SrtCertificateCurveTrace
     /// <remarks>
     /// Zero-reference coefficient sources represent actual-minus-ideal coefficient errors. Their trace identities
     /// are reused by every lane, so reverse differentiation can retain cancellation across quaternion components.
-    /// Each affine lane step adds only the native reduction and store noise, preserving its original scalar forward
-    /// envelope along the common straight-line perturbation path. No artificial multiply/add rounding is introduced.
+    /// Each affine lane step adds only the native reduction and store noise. Its ideal-reference enclosure intersects
+    /// the original value hull with the exact affine identity, retaining the entire original runtime-error allowance
+    /// along the common straight-line perturbation path. No artificial multiply/add rounding is introduced.
     /// No source coefficients, controls or source-time derivatives are replaced by this auxiliary decomposition.
     /// </remarks>
     internal static void Enclose(ref SceneGranny1SrtCertificateTrace trace, SceneGrannyCurve curve,
@@ -49,7 +50,7 @@ internal static class SceneGranny1SrtCertificateCurveTrace
                 second = trace.Source(Noise(errors.SecondError));
                 initialized = true;
             }
-            result[lane] = trace.AffineSource(original, first, second, errors.FirstWeight, errors.SecondWeight,
+            result[lane] = trace.AffineSource(original, errors.Reference, first, second, errors.FirstWeight, errors.SecondWeight,
                 errors.IndependentError);
         }
     }

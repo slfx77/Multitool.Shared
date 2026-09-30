@@ -48,6 +48,7 @@ internal ref struct SceneGranny1SrtCertificateTrace
 
     /// <summary>Retains shared coefficient dependencies at an exactly affine numeric-source error boundary.</summary>
     /// <param name="source">The unchanged scalar certificate enclosing the actual source lane and its ideal reference.</param>
+    /// <param name="reference">A separately proved finite enclosure of that same ideal function, not of rounded runtime values.</param>
     /// <param name="first">A zero-reference shared coefficient perturbation, or exact zero.</param>
     /// <param name="second">The second zero-reference shared coefficient perturbation, or exact zero.</param>
     /// <param name="firstWeight">An enclosure of the exact-real first control difference.</param>
@@ -57,21 +58,27 @@ internal ref struct SceneGranny1SrtCertificateTrace
     /// <remarks>
     /// The caller must prove q_actual-q_ref = w1*delta1 + w2*delta2 + eta, with the same coefficient identities
     /// reused across lanes. Scaling every actual perturbation by lambda gives exactly q_ref+lambda*(q_actual-q_ref).
-    /// For lambda in [0,1], the already valid scalar source envelope therefore encloses the whole dependent path,
+    /// Intersecting two ideal enclosures is valid because both contain the same exact function; the full original
+    /// source error remains unchanged. For lambda in [0,1], this reference plus the original source error therefore encloses the whole dependent path,
     /// even when unrelated assignments from the coefficient/noise box would exceed it. Only this affine input
     /// boundary uses that convexity argument; arbitrary intermediate error tightening is not permitted.
     /// Reference/derivatives remain unchanged, no artificial arithmetic noise is added, and eta is charged once.
     /// </remarks>
-    internal Term AffineSource(Node source, Term first, Term second, Bound firstWeight, Bound secondWeight,
+    internal Term AffineSource(Node source, Bound reference, Term first, Term second, Bound firstWeight, Bound secondWeight,
         double independentError)
     {
         if (!_available) return new Term(source, -1);
         if (!source.IsFinite || !double.IsFinite(independentError) || independentError < 0 ||
+            !double.IsFinite(reference.Low) || !double.IsFinite(reference.High) || reference.Low > reference.High ||
             !double.IsFinite(firstWeight.Low) || !double.IsFinite(firstWeight.High) || firstWeight.Low > firstWeight.High ||
             !double.IsFinite(secondWeight.Low) || !double.IsFinite(secondWeight.High) || secondWeight.Low > secondWeight.High ||
             (first.Index < 0 && first.Taylor.Error > 0) || (second.Index < 0 && second.Taylor.Error > 0))
             return Source(source);
-        return Append(source, new Step(source.Value, source.Error, first.Index, second.Index,
+        var low = Math.Max(source.Value.Low, reference.Low);
+        var high = Math.Min(source.Value.High, reference.High);
+        if (low > high) return Source(source);
+        var enclosedReference = Bound.FromBounds(low, high);
+        return Append(source, new Step(enclosedReference, source.Error, first.Index, second.Index,
             firstWeight, secondWeight, independentError));
     }
 
@@ -120,12 +127,14 @@ internal ref struct SceneGranny1SrtCertificateTrace
         {
             // Round-to-nearest is monotone. Every independently perturbed runtime input therefore stores this
             // same finite value, even when the preceding binary64 operations were inexact. Bound that image
-            // against the unchanged exact-real reference instead of charging fictitious independent store noise.
-            // The new leaf cuts only upstream runtime sensitivities, never the reference or its derivatives.
+            // against the independently propagated ideal reference instead of charging fictitious independent store
+            // noise. That reference encloses the same exact expression as result.Value, possibly more tightly after
+            // affine source correlation. Keep it in the proof leaf; the returned original Taylor data is unchanged.
+            // The new leaf cuts only upstream runtime sensitivities, never the ideal function or its derivatives.
             // Signed zero is numerically identical here: this graph certifies component error, not zero sign bits.
-            var error = (Bound.Exact(low) - result.Value).Magnitude();
+            var error = (Bound.Exact(low) - input.Value).Magnitude();
             if (double.IsFinite(error))
-                return Append(result, new Step(result.Value, error, -1, -1, Bound.Exact(0), Bound.Exact(0), error));
+                return Append(result, new Step(input.Value, error, -1, -1, Bound.Exact(0), Bound.Exact(0), error));
         }
         var noise = SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(input.LowInclusive, input.HighInclusive);
         if (!double.IsFinite(noise))

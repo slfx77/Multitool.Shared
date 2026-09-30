@@ -99,23 +99,24 @@ internal sealed class ModelGltfHierarchyProof
         {
             token.ThrowIfCancellationRequested();
             var tracks = tracksByClip[clip].Where(track => compact.ContainsKey(track.Source.NodeIndex)).ToArray();
+            var ordinary = ModelGltfHierarchyTrsClip.Prepare(source, source.Animations[clip], selected, granny, token);
             work.Charge();
             scratch.Clear();
-            var nodes = Nodes(rest, tracks, compact, null, token);
+            var nodes = Nodes(rest, tracks, compact, ordinary, null, token);
             try
             {
                 scratch.Accumulate(geometry, nodes, output, token);
                 scratch.RequireWithinLimit(indices, options, token);
             }
-            catch (NotSupportedException) when (tracks.Any(static track => track.Factors.Times.Count > 2))
+            catch (NotSupportedException) when (tracks.Any(static track => track.Factors.Times.Count > 2) || ordinary.HasTracks)
             {
                 // An interval hull can contain singular maps even though every source pose is invertible.
                 // Retry only at already emitted boundaries: keys, source controls and allowances stay intact.
-                foreach (var window in ModelGltfHierarchyWindows.Partition(tracks, token))
+                foreach (var window in ModelGltfHierarchyWindows.Partition(tracks, ordinary, token))
                 {
                     work.Charge();
                     scratch.Clear();
-                    nodes = Nodes(rest, tracks, compact, window, token);
+                    nodes = Nodes(rest, tracks, compact, ordinary, window, token);
                     scratch.Accumulate(geometry, nodes, output, token);
                     scratch.RequireWithinLimit(indices, options, token);
                     errors.Merge(scratch, token);
@@ -212,16 +213,15 @@ internal sealed class ModelGltfHierarchyProof
         {
             token.ThrowIfCancellationRequested();
             var clip = source.Animations[index];
-            if (clip.TransformTracks.Any(track => selected.Contains(track.NodeIndex) && track.State != SceneAnimationChannelState.NotDriven) ||
-                clip.EulerRotationTracks.Any(track => selected.Contains(track.NodeIndex)) ||
+            if (clip.EulerRotationTracks.Any(track => selected.Contains(track.NodeIndex)) ||
                 clip.TransformBases.Any(basis => selected.Contains(basis.NodeIndex)) ||
                 clip.MorphTracks.Any(track => selected.Contains(track.NodeIndex)) ||
                 clip.MorphTargetTracks.Any(track => selected.Contains(track.NodeIndex)))
-                throw new NotSupportedException("Native GLB hierarchy requires local certificates for component, Euler, basis and morph animation before those clips can be published.");
+                throw new NotSupportedException("Native GLB hierarchy requires local certificates for Euler, basis and morph animation before those clips can be published.");
             for (var track = 0; track < clip.MatrixTracks.Count; track++)
             {
                 if (!selected.Contains(clip.MatrixTracks[track].NodeIndex)) continue;
-                if (clip.MatrixTracks[track].GrannySrt is null || !completed.Contains((index, track)))
+                if (!completed.Contains((index, track)))
                     throw new NotSupportedException("A selected matrix channel has no complete retained GLB local certificate.");
             }
         }
@@ -230,7 +230,7 @@ internal sealed class ModelGltfHierarchyProof
     /// <summary>Restores every node before substituting active tracks with whole-domain or retained-window evidence.</summary>
     private static SceneHierarchyConversionNode[] Nodes(SceneHierarchyConversionNode[] rest,
         IReadOnlyList<ModelGltfGrannySrtTrack> tracks, Dictionary<int, int> compact,
-        (float First, float Last)? window, CancellationToken token)
+        ModelGltfHierarchyTrsClip ordinary, (float First, float Last)? window, CancellationToken token)
     {
         var nodes = (SceneHierarchyConversionNode[])rest.Clone();
         foreach (var track in tracks)
@@ -242,8 +242,10 @@ internal sealed class ModelGltfHierarchyProof
                 : track.Destination;
             nodes[index] = new SceneHierarchyConversionNode(rest[index].ParentIndex,
                 local.SourceRuntimeLocalEnvelope, local.CompleteAbsoluteLocalError,
-                [local.ChildRuntimeEnvelope, local.ParentRuntimeEnvelope], SceneWorldComposition.Granny1Pc53);
+                [local.ChildRuntimeEnvelope, local.ParentRuntimeEnvelope], track.Source.GrannySrt is not null
+                    ? SceneWorldComposition.Granny1Pc53 : rest[index].SourceWorldComposition);
         }
+        ordinary.Apply(nodes, compact, window, token);
         return nodes;
     }
 }

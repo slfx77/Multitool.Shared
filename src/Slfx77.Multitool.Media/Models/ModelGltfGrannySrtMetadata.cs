@@ -17,7 +17,8 @@ internal static class ModelGltfGrannySrtMetadata
     internal static void Apply(ModelRoot graph, ModelDocument source, ModelGltfGrannySrtPlan plan,
         ModelGltfLayerPlan layers, CancellationToken token)
     {
-        if (plan.Targets.Count == 0) return;
+        ModelGltfSingletonMatrixMetadata.Apply(graph, source, plan, layers, token);
+        if (!plan.Tracks.Any(static track => track.Source.GrannySrt is not null)) return;
         token.ThrowIfCancellationRequested();
         var extras = graph.Extras as JsonObject ?? throw new InvalidDataException("The model writer's root carriers are missing.");
         long jsonReservation = Encoding.UTF8.GetByteCount(extras.ToJsonString()) + 1024;

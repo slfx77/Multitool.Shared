@@ -5,6 +5,41 @@ namespace Slfx77.Multitool.Media.Models;
 /// <summary>Merges existing emitted factor boundaries without resampling, copying keys or changing clocks.</summary>
 internal static class ModelGltfHierarchyWindows
 {
+    /// <summary>Merges ordinary original-key boundaries with retained affine-factor boundaries over one shared clip.</summary>
+    /// <remarks>At most 1,048,576 union entries are retained; no animation keys or source controls are changed.</remarks>
+    internal static IEnumerable<(float First, float Last)> Partition(IReadOnlyList<ModelGltfGrannySrtTrack> tracks,
+        ModelGltfHierarchyTrsClip ordinary, CancellationToken token)
+    {
+        if (!ordinary.HasTracks)
+        {
+            foreach (var window in Partition(tracks, token)) yield return window;
+            yield break;
+        }
+        var boundaries = new SortedSet<float>(ordinary.Boundaries);
+        foreach (var track in tracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!track.Factors.Times[0].Equals(ordinary.Boundaries[0]) ||
+                !track.Factors.Times[^1].Equals(ordinary.Boundaries[^1]))
+                throw new NotSupportedException("Ordinary and matrix hierarchy channels do not share the complete output domain.");
+            foreach (var time in track.Factors.Times)
+            {
+                token.ThrowIfCancellationRequested();
+                boundaries.Add(time);
+                if (boundaries.Count > ModelGltfHierarchyProof.MaximumNodePhaseVisits)
+                    throw new NotSupportedException("The synchronized hierarchy boundary union exceeds its fixed storage budget.");
+            }
+        }
+        float? previous = null;
+        foreach (var time in boundaries)
+        {
+            token.ThrowIfCancellationRequested();
+            if (previous is { } first) yield return (first, time);
+            previous = time;
+        }
+        if (boundaries.Count == 1) yield return (boundaries.Min, boundaries.Min);
+    }
+
     /// <summary>Streams closed adjacent windows covering the common output domain of retained tracks.</summary>
     /// <param name="tracks">Already admitted factor buffers in one original clip.</param>
     /// <param name="token">Cancels initialization and every boundary advance.</param>

@@ -291,7 +291,8 @@ internal static class ModelGltfAdmission
             var metadataOnly = (selectionChanged || animation.Clock is not null || animation.Events.Count != 0 ||
                                 declaredChannels) &&
                                animation.MatrixTracks.Count == 0 && animation.TransformBases.Count == 0 && !playback;
-            var unsupported = animation.MatrixTracks.Any(static track => track.GrannySrt is null) || animation.TransformBases.Count != 0 ||
+            var unsupported = animation.MatrixTracks.Any(static track => track.GrannySrt is null &&
+                                  !ModelGltfSingletonMatrix.IsSupported(track)) || animation.TransformBases.Count != 0 ||
                               (!playback && !metadataOnly);
             if (unsupported)
                 limitations.Add(
@@ -402,6 +403,8 @@ internal static class ModelGltfAdmission
             token.ThrowIfCancellationRequested();
             if (track.GrannySrt is { } source)
                 end = Math.Max(end, animation.DurationSeconds ?? Math.Max(0, source.StopSeconds));
+            else if (ModelGltfSingletonMatrix.IsSupported(track))
+                end = Math.Max(end, animation.DurationSeconds ?? Math.Max(0, track.Times[0]));
         }
 
         foreach (var track in animation.PropertyTracks)

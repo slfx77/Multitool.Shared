@@ -1,0 +1,198 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using SharpGLTF.Transforms;
+using Slfx77.Multitool.Core.Models.Export;
+using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+using A = Slfx77.Multitool.Media.Models.ModelGltfTrsDestinationArithmetic;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Compares the same retained quaternion keys under Core and the pinned SharpGLTF runtime.</summary>
+/// <remarks>The common reference is the normalized sine-weight expression using the actual Float32 dot,
+/// Acos and reciprocal-Sin constants. No endpoint-chord deviation is charged as a conversion loss. The existing
+/// .NET 10 and four-ulp MathF.Sin premises apply; all other operations have explicit round-to-nearest bounds.</remarks>
+internal static class ModelGltfHierarchyTrsRotation
+{
+    /// <summary>Encloses held source/destination quaternions after their actual, possibly different normalization.</summary>
+    internal static (B[] Reference, double SourceError, double DestinationError) Held(
+        Quaternion sourceValue, Quaternion writtenValue, bool normalizeSource)
+    {
+        var source = normalizeSource ? NormalizeSource(sourceValue) : sourceValue;
+        var destination = new AffineTransform(Vector3.One, writtenValue, Vector3.Zero).Rotation;
+        var difference = new B[4];
+        var reference = Values(source);
+        var target = Values(destination);
+        for (var lane = 0; lane < 4; lane++) difference[lane] = target[lane] - reference[lane];
+        return (reference, 0, SceneQuaternionGeometry.Norm(difference).High);
+    }
+
+    /// <summary>Bounds every source and target sample on a subset of one unchanged LINEAR quaternion segment.</summary>
+    /// <param name="first">Original first XYZW key, also written verbatim.</param>
+    /// <param name="last">Original last key, also written verbatim.</param>
+    /// <param name="amount">Exact stored-time fraction interval, before either sampler's division rounding.</param>
+    /// <param name="fractionError">A bound covering both source and destination fraction rounding.</param>
+    /// <returns>Common normalized reference and separate runtime quaternion vector errors.</returns>
+    internal static (B[] Reference, double SourceError, double DestinationError) Linear(
+        Quaternion first, Quaternion last, B amount, double fractionError)
+    {
+        if (amount.Low < 0 || amount.High > 1 || !double.IsFinite(fractionError) || fractionError < 0 ||
+            fractionError > 4 * A.UnitRoundoff)
+            throw new NotSupportedException("Ordinary hierarchy SLERP requires a bracketed normalized-time domain.");
+        var a = Values(first);
+        var b = Values(last);
+        var normA = SceneQuaternionGeometry.Norm(a);
+        var normB = SceneQuaternionGeometry.Norm(b);
+        if (!(normA.Low >= .5 && normA.High <= 2 && normB.Low >= .5 && normB.High <= 2))
+            throw new NotSupportedException("Ordinary hierarchy SLERP leaves the qualified endpoint-norm domain.");
+        var cosine = Quaternion.Dot(first, last);
+        if (cosine < 0)
+        {
+            last = -last;
+            b = Values(last);
+            cosine = -cosine;
+        }
+        B leftWeight, rightWeight, normSquared;
+        double leftError, rightError;
+        if (cosine > 1f - 1e-6f)
+        {
+            leftWeight = B.Exact(1) - amount;
+            rightWeight = amount;
+            leftError = A.Add(fractionError, A.Round(1));
+            rightError = fractionError;
+            // A normalized-time affine chord has a convex squared norm. Its distance from unit length is
+            // bounded by endpoint amplitude error plus the exact shared t(1-t) separation term.
+            var distance = B.Exact(0);
+            for (var lane = 0; lane < 4; lane++) distance += (a[lane] - b[lane]).Square();
+            var low = Math.Min(normA.Square().Low, normB.Square().Low);
+            var high = Math.Max(normA.Square().High, normB.Square().High);
+            normSquared = Hull((B.Exact(low) - distance / B.Exact(4)).Low, high);
+        }
+        else
+        {
+            var omega = MathF.Acos(cosine);
+            var inverseSine = 1 / MathF.Sin(omega);
+            if (!float.IsFinite(omega) || !(omega > 0) || omega > Math.PI / 2 + .001 ||
+                !float.IsFinite(inverseSine) || !(inverseSine > 0))
+                throw new NotSupportedException("Ordinary hierarchy SLERP has unqualified trigonometric constants.");
+            leftWeight = SinRange((B.Exact(1) - amount) * B.Exact(omega), omega) * B.Exact(inverseSine);
+            rightWeight = SinRange(amount * B.Exact(omega), omega) * B.Exact(inverseSine);
+            leftError = WeightError(omega, inverseSine, A.Add(fractionError, A.Round(1)));
+            rightError = WeightError(omega, inverseSine, fractionError);
+            var dot = B.Exact(0);
+            for (var lane = 0; lane < 4; lane++) dot += a[lane] * b[lane];
+            var sin = Trig(omega, false);
+            var cos = Trig(omega, true);
+            var weightMaximum = A.Multiply(Math.Min(1, omega), inverseSine);
+            // w0²+w1²+2*cos(omega)*w0*w1 == (sin(omega)*inverseSine)².
+            // The remaining terms contain only the retained endpoint Gram errors, not independent moving boxes.
+            var gramError = A.Add(A.Add((normA.Square() - B.Exact(1)).Magnitude(),
+                (normB.Square() - B.Exact(1)).Magnitude()), A.Multiply(2, (dot - cos).Magnitude()));
+            gramError = A.Multiply(gramError, A.Multiply(weightMaximum, weightMaximum));
+            normSquared = (sin * B.Exact(inverseSine)).Square() + B.Around(0, gramError);
+        }
+        if (!(normSquared.Low > 0))
+            throw new NotSupportedException("Ordinary hierarchy SLERP has no certified normalization floor.");
+        var norm = normSquared.Sqrt();
+        var reference = new B[4];
+        var laneErrors = new B[4];
+        for (var lane = 0; lane < 4; lane++)
+        {
+            var leftMagnitude = A.Multiply(leftWeight.Magnitude(), a[lane].Magnitude());
+            var rightMagnitude = A.Multiply(rightWeight.Magnitude(), b[lane].Magnitude());
+            var left = A.Multiply(leftError, a[lane].Magnitude());
+            var right = A.Multiply(rightError, b[lane].Magnitude());
+            var error = A.Add(left, right);
+            error = A.Add(error, A.Add(A.Round(A.Add(leftMagnitude, left)), A.Round(A.Add(rightMagnitude, right))));
+            error = A.Add(error, A.Round(A.Add(A.Add(leftMagnitude, rightMagnitude), error)));
+            laneErrors[lane] = B.Exact(error);
+            reference[lane] = (leftWeight * a[lane] + rightWeight * b[lane]) / norm;
+        }
+        var rawError = SceneQuaternionGeometry.Norm(laneErrors).High;
+        if (!((B.Exact(norm.Low) - B.Exact(rawError)).Low >= 1d / 32) || A.Add(norm.High, rawError) > 4)
+            throw new NotSupportedException("Ordinary hierarchy rotation leaves the finite normalization profile.");
+        var normalizedError = (B.Exact(2) * B.Exact(rawError) / B.Exact(norm.Low)).High;
+        // Source: binary64 dot/sqrt/divide followed by four Float32 stores. 4u encloses the vector store error
+        // and the much smaller positive binary64 norm arithmetic over the proved [1/32,4] domain.
+        var sourceError = A.Add(normalizedError, 4 * A.UnitRoundoff);
+        var normalizedTarget = A.Add(normalizedError, 64 * A.UnitRoundoff);
+        var rawTarget = A.Add(rawError, (norm - B.Exact(1)).Magnitude());
+        var actualLow = (B.Exact(norm.Low) - B.Exact(rawError)).Low;
+        var actualHigh = A.Add(norm.High, rawError);
+        var lengthError = A.Multiply(16 * A.UnitRoundoff, actualHigh);
+        // Sanitized uses abs(Length()-1) > 0.00769. Include the Length and subtraction rounding before
+        // selecting a branch; an unresolved comparison retains both possible normalization outcomes.
+        var computedLow = (B.Exact(actualLow) - B.Exact(lengthError)).Low;
+        var computedHigh = (B.Exact(actualHigh) + B.Exact(lengthError)).High;
+        var skipped = computedLow > 1 - (double).00769f && computedHigh < 1 + (double).00769f;
+        var normalized = computedLow > 1 + (double).00769f || computedHigh < 1 - (double).00769f;
+        var targetError = skipped ? rawTarget : Math.Max(rawTarget, normalizedTarget);
+        if (normalized) targetError = normalizedTarget;
+        return (reference, sourceError, targetError);
+    }
+
+    /// <summary>Bounds argument, four-ulp sine, reciprocal multiplication and stored weight arithmetic.</summary>
+    private static double WeightError(float omega, float inverseSine, double amountError)
+    {
+        var argumentError = A.Add(A.Multiply(omega, amountError), A.Round(A.Multiply(omega, A.Add(1, amountError))));
+        var sineError = A.Add(argumentError,
+            A.Add(A.Multiply(8 * A.UnitRoundoff, A.Add(Math.Min(1, omega), argumentError)), 4d * float.Epsilon));
+        var error = A.Multiply(inverseSine, sineError);
+        return A.Add(error, A.Round(A.Add(A.Multiply(inverseSine, Math.Min(1, omega)), error)));
+    }
+
+    /// <summary>Encloses sine by its unit Lipschitz constant around a rigorously enclosed polynomial center.</summary>
+    private static B SinRange(B argument, float omega)
+    {
+        // Both call sites have already proved amount in [0,1] and omega in (0,pi/2+.001]. Intersect the
+        // outward arithmetic with that known domain; this does not discard any mathematical argument.
+        argument = Hull(Math.Max(0, argument.Low), Math.Min(omega, argument.High));
+        var center = argument.Center();
+        var radius = (argument - B.Exact(center)).Magnitude();
+        var value = Trig(center, false) + B.Around(0, radius);
+        return Hull(Math.Max(0, value.Low), Math.Min(1, value.High));
+    }
+
+    /// <summary>Uses 24 alternating Taylor terms and an outward first-omitted-term bound on |x| less than two.</summary>
+    private static B Trig(double value, bool cosine)
+    {
+        if (!double.IsFinite(value) || Math.Abs(value) >= 2)
+            throw new NotSupportedException("Ordinary hierarchy trigonometric enclosure leaves its bounded domain.");
+        var squared = B.Exact(value).Square();
+        var term = cosine ? B.Exact(1) : B.Exact(value);
+        var sum = term;
+        for (var index = 1; index < 24; index++)
+        {
+            var degree = 2 * index + (cosine ? 0 : 1);
+            term = B.Exact(0) - term * squared / B.Exact((double)degree * (degree - 1));
+            sum += term;
+        }
+        var nextDegree = cosine ? 48 : 49;
+        var remainder = (term * squared / B.Exact((double)nextDegree * (nextDegree - 1))).Magnitude();
+        return sum + B.Around(0, remainder);
+    }
+
+    /// <summary>Mirrors the qualified source's held-key binary64 normalization and final Float32 stores.</summary>
+    private static Quaternion NormalizeSource(Quaternion value)
+    {
+        var length = Math.Sqrt((double)value.X * value.X + (double)value.Y * value.Y +
+            (double)value.Z * value.Z + (double)value.W * value.W);
+        if (!double.IsFinite(length) || !(length > 0)) throw new NotSupportedException("A held rotation is undefined.");
+        return new Quaternion((float)(value.X / length), (float)(value.Y / length),
+            (float)(value.Z / length), (float)(value.W / length));
+    }
+
+    /// <summary>Copies exact quaternion components into constant interval lanes.</summary>
+    private static B[] Values(Quaternion value) => [B.Exact(value.X), B.Exact(value.Y), B.Exact(value.Z), B.Exact(value.W)];
+
+    /// <summary>Encloses finite ordered endpoints without an unchecked midpoint-radius reconstruction.</summary>
+    internal static B Hull(double low, double high)
+    {
+        if (!double.IsFinite(low) || !double.IsFinite(high) || low > high)
+            throw new NotSupportedException("Ordinary hierarchy component bounds are not finite and ordered.");
+        if (low.Equals(high)) return B.Exact(low);
+        var center = low * .5 + high * .5;
+        var radius = Math.Max((B.Exact(center) - B.Exact(low)).High, (B.Exact(high) - B.Exact(center)).High);
+        return B.Around(center, radius);
+    }
+}

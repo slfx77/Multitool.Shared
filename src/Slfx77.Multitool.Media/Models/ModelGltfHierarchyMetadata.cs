@@ -24,12 +24,14 @@ internal static class ModelGltfHierarchyMetadata
         token.ThrowIfCancellationRequested();
         var extras = graph.Extras as JsonObject ?? throw new InvalidDataException("The model writer's root carriers are missing.");
         long reserved = Encoding.UTF8.GetByteCount(extras.ToJsonString()) + 256L;
+        var nativeTargets = granny.Tracks.Where(static track => track.Source.GrannySrt is not null)
+            .Select(static track => track.Source.NodeIndex).ToHashSet();
         var nodes = new JsonArray();
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var policy = source.Nodes[index].WorldComposition;
-            if (policy == SceneWorldComposition.Standard && !granny.Targets.Contains(index)) continue;
+            if (policy == SceneWorldComposition.Standard && !nativeTargets.Contains(index)) continue;
             reserved += 192;
             if (reserved > ModelGltfCarriers.MaximumMetadataBytes)
                 throw new NotSupportedException("The source hierarchy declarations exceed the four MiB carrier budget.");
@@ -37,7 +39,7 @@ internal static class ModelGltfHierarchyMetadata
             {
                 ["sourceNode"] = index,
                 ["worldComposition"] = policy.ToString(),
-                ["implicitGrannyWhenTracked"] = granny.Targets.Contains(index)
+                ["implicitGrannyWhenTracked"] = nativeTargets.Contains(index)
             });
         }
         extras[ExtrasName] = new JsonObject

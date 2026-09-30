@@ -161,10 +161,14 @@ internal static class ModelGltfAnimatedAffineConversion
             source.Values.Count != checked(16 * source.Times.Count) || source.Segments.Count != source.Times.Count - 1)
             throw new NotSupportedException("Animated affine conversion requires a bounded complete local converter result.");
         var bytes = checked(4096L + source.Times.Count * (sizeof(float) * 17L + 256));
-        bytes += CurveBytes(source.Source.Source.Translation) + CurveBytes(source.Source.Source.Rotation);
-        foreach (var row in source.Source.Source.ScaleRows) bytes += CurveBytes(row);
-        if (!ReferenceEquals(source.Times, source.Source.Times))
-            bytes = checked(bytes + source.Source.Times.Count * (sizeof(float) * 17L + 256));
+        if (source.GrannySource is { } granny)
+        {
+            bytes += CurveBytes(granny.Source.Translation) + CurveBytes(granny.Source.Rotation);
+            foreach (var row in granny.Source.ScaleRows) bytes += CurveBytes(row);
+            if (!ReferenceEquals(source.Times, granny.Times))
+                bytes = checked(bytes + granny.Times.Count * (sizeof(float) * 17L + 256));
+        }
+        else bytes = checked(bytes + 256 + sizeof(float) * 17L);
         return bytes;
     }
 

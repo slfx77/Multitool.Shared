@@ -14,11 +14,17 @@ internal static class ModelGltfGrannySrtFidelity
     {
         var factors = destination.Factors;
         var target = new SceneElementRef(SceneElementKind.Animation, clip);
-        var source = factors.Source;
-        yield return Row(target, feature + "/source", "animation.granny-srt-local",
-            "Raw signed quaternion amplitudes and complete scale/shear use the qualified source evaluator. The continuous local matrix conversion includes source runtime, Float32 key storage and analytic chord approximation. It excludes clocks, factorization, destination arithmetic and hierarchy.",
-            "source local matrix component / certified analytic magnitude", "ratio",
-            SceneGranny1SrtComponentConversion.MaximumNormalizedComponentError, source.MaximumNormalizedComponentError);
+        var source = factors.Input.GrannySource;
+        var prefix = source is null ? "animation.singleton-matrix" : "animation.granny-srt";
+        if (source is null)
+            yield return Row(target, feature + "/source", prefix + "-local",
+                "The ordinary source sampler returns its sole authored matrix at every finite source time. Exact copied STEP keys retain that value throughout the output clip; the original node rest, source key time, interpolation and matrix remain separate. No source interpolation or storage loss is introduced.",
+                "source singleton local matrix component error", "component units", 0, 0);
+        else
+            yield return Row(target, feature + "/source", prefix + "-local",
+                "Raw signed quaternion amplitudes and complete scale/shear use the qualified source evaluator. The continuous local matrix conversion includes source runtime, Float32 key storage and analytic chord approximation. It excludes clocks, factorization, destination arithmetic and hierarchy.",
+                "source local matrix component / certified analytic magnitude", "ratio",
+                SceneGranny1SrtComponentConversion.MaximumNormalizedComponentError, source.MaximumNormalizedComponentError);
         var factor = factors.FirstPoint.MaximumAbsoluteFactorError / factors.FirstPoint.ReferenceMagnitude;
         double transition = 0, outputWidth = 0;
         foreach (var segment in factors.Segments)
@@ -31,22 +37,22 @@ internal static class ModelGltfGrannySrtFidelity
             }
             else factor = Math.Max(factor, Math.BitIncrement(segment.MaximumAbsoluteFactorError / segment.ReferenceMagnitude));
         }
-        yield return Row(target, feature + "/factors", "animation.granny-srt-two-trs",
+        yield return Row(target, feature + "/factors", prefix + "-two-trs",
             "The original node and appended parent retain independently certified stored factors. Smooth intervals bound ideal shortest normalized quaternion SLERP and real linear scale/translation against the analytic matrix chord. This allowance is additional to source conversion; destination runtime and parent composition remain separate.",
             "ideal helper local matrix component / certified source magnitude", "ratio",
             ModelGltfAnimatedAffineConversion.MaximumNormalizedFactorError, factor);
-        yield return Row(target, feature + "/destination-runtime", "animation.granny-srt-destination-runtime",
+        yield return Row(target, feature + "/destination-runtime", prefix + "-destination-runtime",
             $"Additional local transform evaluation error under {ModelGltfTrsDestinationCertificate.RuntimeProfile}. " +
             "Stored-time division, Quaternion.Slerp, conditional quaternion normalization, Vector3.Lerp and local matrix construction are included. " +
             "This qualifies the pinned SharpGLTF/.NET 10 arithmetic only; other viewers, factor multiplication, hierarchy, output coordinates and skinning are not certified.",
             "additional exact-product local component error from destination factor evaluation", "component units",
             destination.MaximumAbsoluteDestinationError, destination.MaximumAbsoluteDestinationError);
-        yield return Row(target, feature + "/ordinary-local", "animation.granny-srt-ordinary-local",
+        yield return Row(target, feature + "/ordinary-local", prefix + "-ordinary-local",
             "The complete ordinary-span local bound retains source, clock, stored-factor, ideal interpolation and qualified destination evaluation errors. " +
             "The source and ideal-factor 1e-6 allowances remain separate. This is an absolute component bound before rounded factor multiplication, hierarchy and geometry propagation.",
             "ordinary local source-to-destination exact-product component error", "component units",
             destination.MaximumAbsoluteOrdinaryLocalError, destination.MaximumAbsoluteOrdinaryLocalError);
-        if (source.MaximumBoundaryShiftSeconds > 0)
+        if (source is { MaximumBoundaryShiftSeconds: > 0 })
             yield return Row(target, feature + "/source-selector-time", "animation.granny-srt-source-selector-time",
                 "The original selector bridge width is retained in source seconds, independently of output clocks.",
                 "source selector bridge width", "seconds", SceneClockPrecision.ImperceptibleTimeSeconds,

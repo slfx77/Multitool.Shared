@@ -131,7 +131,8 @@ internal static class ModelGltfAnimationMetadata
     {
         return ModelGltfTransformChannels.HasMetadata(clip, token) || ModelGltfMorphChannels.HasMetadata(clip, token) ||
                clip.MorphTargetTracks.Count != 0 || clip.PropertyTracks.Count != 0 ||
-               clip.EulerRotationTracks.Count != 0 || clip.MatrixTracks.Any(static track => track.GrannySrt is not null);
+               clip.EulerRotationTracks.Count != 0 || clip.MatrixTracks.Any(static track => track.GrannySrt is not null ||
+                   ModelGltfSingletonMatrix.IsSupported(track));
     }
 
     /// <summary>Blocks publication of a matrix-track clock, which the clock stage does not lower.</summary>

@@ -51,7 +51,8 @@ internal static class ModelGltfTransformChannels
     internal static bool HasStandardPlayback(SceneAnimation clip, CancellationToken token)
     {
         if (clip.MorphTracks.Count != 0 || clip.MorphTargetTracks.Count != 0 ||
-            clip.EulerRotationTracks.Count != 0 || clip.MatrixTracks.Any(static track => track.GrannySrt is not null)) return true;
+            clip.EulerRotationTracks.Count != 0 || clip.MatrixTracks.Any(static track => track.GrannySrt is not null ||
+                ModelGltfSingletonMatrix.IsSupported(track))) return true;
         foreach (var track in clip.TransformTracks)
         {
             token.ThrowIfCancellationRequested();
@@ -67,7 +68,8 @@ internal static class ModelGltfTransformChannels
     /// <returns>Whether morph or keyed transform data defines a timeline.</returns>
     internal static bool HasKeyedPlayback(SceneAnimation clip, CancellationToken token)
     {
-        if (clip.MorphTracks.Count != 0 || clip.MatrixTracks.Any(static track => track.GrannySrt is not null)) return true;
+        if (clip.MorphTracks.Count != 0 || clip.MatrixTracks.Any(static track => track.GrannySrt is not null ||
+                ModelGltfSingletonMatrix.IsSupported(track))) return true;
         foreach (var track in clip.TransformTracks)
         {
             token.ThrowIfCancellationRequested();

@@ -57,15 +57,19 @@ internal static class ModelGltfGrannySrtAnimation
             {
                 token.ThrowIfCancellationRequested();
                 var track = clip.MatrixTracks[trackIndex];
-                if (track.GrannySrt is null) continue;
-                var feature = string.Create(CultureInfo.InvariantCulture, $"animation/matrix-tracks/{trackIndex}/granny-srt");
+                var singleton = ModelGltfSingletonMatrix.IsSupported(track);
+                if (track.GrannySrt is null && !singleton) continue;
+                var kind = singleton ? "singleton-matrix" : "granny-srt";
+                var feature = string.Create(CultureInfo.InvariantCulture, $"animation/matrix-tracks/{trackIndex}/{kind}");
                 try
                 {
-                    var input = ModelGltfGrannySrtInput.Prepare(clip, track, token);
+                    var input = singleton ? ModelGltfSingletonMatrix.Prepare(clip, track, token) :
+                        ModelGltfGrannySrtInput.Prepare(clip, track, token);
                     var factors = ModelGltfAnimatedAffineConversion.Lower(input, token);
                     var destination = ModelGltfTrsDestinationCertificate.Analyze(factors, token);
                     // Include the three retained destination/source matrix envelopes and their result owner.
-                    retainedBytes = checked(retainedBytes + 5120 + factors.Times.Count * 2048L + input.Source.Times.Count * 512L);
+                    retainedBytes = checked(retainedBytes + 5120 + factors.Times.Count * 2048L +
+                        (input.GrannySource?.Times.Count ?? 1) * 512L);
                     if (retainedBytes > ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)
                         throw new NotSupportedException("The combined Granny GLB animation plan exceeds 128 MiB.");
                     tracks.Add(new ModelGltfGrannySrtTrack(clipIndex, trackIndex, track, destination));
@@ -75,7 +79,7 @@ internal static class ModelGltfGrannySrtAnimation
                 {
                     limitations.Add(exception.Message);
                     rows.Add(new ModelFidelityRow(new SceneElementRef(SceneElementKind.Animation, clipIndex), feature,
-                        ModelFidelityOutcome.Degraded, "animation.granny-srt-unsupported", exception.Message));
+                        ModelFidelityOutcome.Degraded, "animation." + kind + "-unsupported", exception.Message));
                 }
             }
         }
@@ -91,7 +95,7 @@ internal static class ModelGltfGrannySrtAnimation
             foreach (var track in clip.MatrixTracks)
             {
                 token.ThrowIfCancellationRequested();
-                if (track.GrannySrt is not null) result.Add(track.NodeIndex);
+                if (track.GrannySrt is not null || ModelGltfSingletonMatrix.IsSupported(track)) result.Add(track.NodeIndex);
             }
         }
         return result;

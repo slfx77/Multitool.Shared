@@ -2229,3 +2229,79 @@ early checked admission, then a targeted refinement. Do not repeat the unchanged
 64-attempt trace or full writer. Complete clips, Cindy, Blender readback and the
 six-case writer/adoption gate remain open. AWE's separate camera adoption now uses
 `2b5a8970` / pin `6bd2d2fe`; this numeric change is not included in that payload.
+
+## Skin failure context, bind comparison and stored-dot arithmetic — September 30
+
+Media `a59fb6f5` attaches owned vertex, mesh, primitive, skin, joint, weight and
+per-axis error snapshots when early skin-position admission refuses an export.
+The original exception and message remain intact; direction checks, cancellation,
+traversal order and work charging are unchanged. `SkinPositionFailureMedia02`
+passes all 18 directly affected tests. The first receipt's compile failure is
+preserved; the corrected helper uses the existing `SourceArithmeticErrors` API.
+
+Core `00711ba3` carries the exact-real bind-space point into direct joint-world
+comparison for one unchanged +1 influence with only unchanged zero companions.
+It separately charges source and destination palette rounding, source point
+storage after ideal output conversion, and both destination grouping schedules.
+The original reference-relative and weight error arrays remain unchanged.
+`BindComparisonCore01` passes all 56 focused cases. Trace12 accepts the previously
+refused adjacent interval `[4.967054E-10, 4.9670545E-10]` with complete geometry
+bound **0.00046567532174693734**, versus Trace11's partial refusal at
+**0.0005112979228902802**. Ten accepted windows and 45 pending at the 64-attempt
+cap do not establish complete-clip acceptance; a coarser accepted interval can
+replace two accepted singleton children, so accepted counts alone are not a
+progress metric. The next refusal identifies vertex 155, joint 40 / source node
+82, with the same unit-weight pattern.
+
+Core `06c044c7` reuses the existing four-product hierarchy rounding proof for
+stored-palette skin dots. Its subset table encloses every supported association
+and fused subset over actual operand ranges. Exact-product inherited error is
+propagated separately, and only the error field is tightened after the original
+full finite admission. Continuous blended-matrix operands retain the old path;
+references, derivatives, denormal handling, full influence slots and the 0.0005
+position limit are unchanged. Work and stack storage remain constant per dot.
+
+The first focused run compiled but passed 84/85 tests: the new improvement
+fixture's two-ULP motion already had a tight whole-image bound, invalidating its
+assumed 20% reduction. Test-only correction `5d140d7b` uses a sixteen-ULP moving
+domain and its midpoint to distinguish image width from arithmetic-only error.
+The correctness checks and threshold are unchanged. `StoredDotCore02` passes
+locked Full isolated Core/Core.Tests compilation and all 85 focused tests without
+skips; changed files have no diagnostics. Independent runtime samples cover all
+24 term permutations, ordinary/FMA/mixed execution, DAZ/FTZ, inherited error and
+unchanged reference derivatives. Continuous operands and overflowing cancellation
+retain their original behavior. Both the failed and passing receipts are kept.
+
+`WriterReporterAdaptiveTrace13` stopped at checkout-lock admission while the
+separate AWE GUI session held its lease. It loaded no payload and performed no
+numerical attempt. After that lease ended, `WriterReporterAdaptiveTrace14`
+completed using Core `5d140d7b` from `StoredDotCore02`, unchanged Media `a59fb6f5`
+from `SkinPositionFailureMedia02`, and the retained AWE reader `0239331`.
+
+Trace14 has the same 64 interval/status pairs as Trace12: ten accepted windows,
+45 pending, and the attempt cap as its only stop reason. It improves bounds
+without moving the accepted-window frontier:
+
+| Recorded interval | Trace12 skin bound | Trace14 skin bound | Result |
+| --- | ---: | ---: | --- |
+| `[4.967054E-10, 9.934108E-10]` | 0.0005882446767953771 | 0.0005397095582130281 | Same first refusal: vertex 155, joint 40 |
+| `[4.967054E-10, 4.9670545E-10]` | 0.00046567532174693734 | 0.00039694116803463324 | Complete geometry remains accepted |
+| `[4.9670634E-10, 4.9670684E-10]` | 0.0005641905247985539 | 0.0005157255245918199 | Same final recorded refusal |
+
+The last refusal still exceeds 0.0005. Its combined coordinate bounds are
+`[0.0003306337190513698, 0.0003148666295651155, 0.00023981902786908226]`,
+with zero weight-conversion allowance. Source error arrays are unchanged;
+destination arithmetic supplies this improvement. Further work must identify and
+reduce remaining independently justified world/palette/point terms, rather than
+repeat the unchanged trace or relax the limit. Their separate contributions have
+not yet been measured at vertex 155, position
+`[-107.5554, -2.4374638, 125.226814]`; dominant-term attribution remains needed.
+No terminal failing singleton,
+complete clip, Cindy result, saved readback or six-case consumer adoption is
+established by these bounded checks.
+
+All numerical processes are terminal. Trace14 confirms unchanged canonical
+payloads and clean AWE `e0de00df` / pin `177aea09`; its managed reader remains the
+older explicitly recorded binary, so this is not current consumer integration
+or release acceptance. No additional clone, backup, native probe, full writer
+run or publication was performed. All six milestones and TB1-TB6 remain in scope.

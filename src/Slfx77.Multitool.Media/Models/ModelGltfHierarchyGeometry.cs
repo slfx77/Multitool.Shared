@@ -222,7 +222,16 @@ internal sealed class ModelGltfHierarchyGeometry
                 var prepared = influences.GetOrPrepare(joints, original, written, token);
                 var proof = SceneSkinPositionCertificate.Enclose(prepared, primitive.Vertices[vertex].Position, token);
                 errors[index] = Math.Max(errors[index], proof.MaximumEuclideanDisplacement);
-                validateNode?.Invoke(index);
+                try
+                {
+                    validateNode?.Invoke(index);
+                }
+                catch (NotSupportedException failure)
+                {
+                    ModelGltfSkinPositionFailure.Attach(failure, _source,
+                        (index, _indices[index], mesh, primitiveIndex, vertex), joints, original, written, proof);
+                    throw;
+                }
                 if (lit)
                 {
                     directionErrors[index] = Math.Max(directionErrors[index],

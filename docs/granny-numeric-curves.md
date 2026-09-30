@@ -1586,3 +1586,57 @@ to `0.0010905031365853034`, still above `0.0005`. No GLB is published and no
 readback passes. This receipt is separate from the subsequent runtime-image
 implementation. Exact failed outcomes, source/payload identities and executed
 scripts remain in `TestOutput/archive-waveform-20260914`.
+
+## Proof-only animation windows and stored vector samples (September 30)
+
+The managed `WriterReporterAnimationWindowCensus02` reproduces node2's first
+animation bound, then measures the same unchanged channels over smaller domains:
+full interval `0.0015953766951813954`, half `0.0005530991308560943`, quarter
+`0.00023974417844332944`, singleton zero `0.000017423577271287286`. The first
+harness attempt failed reflection argument conversion and is preserved separately.
+
+`bb7c6da1` adds bounded, depth-first subdivision of proof intervals after the
+original retained-key partition. Closed children share one exact Float32 endpoint;
+adjacent timestamps cannot divide further. Every attempted window is charged
+before allocation, failed scratch is discarded, and cancellation or exhausted
+work limits remain terminal. Original keys, clocks, factor losses, topology and
+fidelity limits are unchanged. This also admits two-key clips whose whole-span
+direction hull is singular without inserting additional output keys.
+
+`cc09790f` adds three tests, including actual saved-file key/value identity and
+independent position/direction sampling. Full isolated Media and Media.Tests
+builds pass with the unchanged 201/254 warnings and zero errors; all 107 focused
+cases pass without skips (`WriterAdaptiveWindowRuntimeBuild01`, `TestBuild01`,
+`Media01`). Core remains the previously verified `d69634b8` payload.
+
+Actual `WriterReporterGlbDiagnostic18` advances to the animated skin gate, then
+refuses node84 at `0.004700453892658354 > 0.0005` on `[0, float.Epsilon]`.
+The bounded `WriterReporterSkinWindowCensus01` reproduces exactly that bound at
+both singleton endpoints. Recorded translation allowances dominate their local
+rotation/scale allowances; the eight retained rows are not a global ranking.
+No output/readback or consumer-adoption pass is claimed. AWE remains clean
+`a36b6de`, compiled reader `0239331`, pin `b3305e0f`.
+
+`5ca1022b` then adds optional stored-image refinement for ordinary vector
+interpolation. Binary64 weighted source evaluation and Float32 weighted/difference
+destination evaluation retain their actual mandatory stores and possible fused
+intermediates. Original finite checks and the common moving reference remain;
+successful image distances can only reduce the previous error bounds. No original
+key or sample calculation changes. Two tests check exact and neighboring stored
+times against actual source and encoded samplers, with unchanged keys and the
+original opposite-maximum overflow refusal.
+
+`WriterVectorImageBuild01` passes with 201 Media warnings and 255 test warnings,
+zero errors. The new test-only comparison finding is corrected by explicit case
+intent in `9a27200d`; `WriterVectorImageTestBuild02` returns to 254 test warnings.
+Final `WriterVectorImageMedia02` passes all **109/109**, zero skips, in 13.485s.
+Media stays the exact `5ca1022b` runtime and Core stays `d69634b8`; hashes and
+test-only correspondence are recorded in the receipts.
+
+Actual `WriterReporterGlbDiagnostic19` improves the initial animated skin bound
+only slightly, to `0.004665884750168774 > 0.0005` at node84/[0,float.Epsilon].
+The complete skin gate remains unfinished; narrowed local translations alone do
+not close it. No GLB/readback or consumer adoption is claimed. Next work is the
+joint/hierarchy/skin arithmetic at that exact boundary, followed by full clips,
+Cindy's source bounds, both writers and actual application adoption. All checks
+are terminal; no new native probe, checkout, backup or publication was made.

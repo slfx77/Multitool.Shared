@@ -319,3 +319,84 @@ Receipts are under Shared `TestOutput/archive-waveform-20260914`.
 No current GUI, publish or full application acceptance is claimed by this
 component record. Native observations qualify their stated runtime/input scope;
 position adoption does not complete rotation/SRT fidelity or the AWE migration.
+
+## Complete local SRT and native rig integration
+
+`cf1df3bc` adds analytic enclosures for all sixteen local affine components,
+their first and second derivatives, and separate runtime-rounding errors. The
+certificate executes the qualified operation graph over the existing scalar
+interval implementation; it does not fit sampled poses. Inclusive selector
+crossings, undefined divisors, nonfinite bounds and the 65,536-boundary budget
+remain explicit refusals. Adjacent Float32 selector bridges still require a
+separate discontinuity/time-displacement treatment by the output converter.
+
+`898043e4` declares `SceneNode.WorldComposition` independently of animation.
+Static, unmatched and reset bones can retain qualified Granny parent arithmetic
+without adding dynamic workspace buffers. Composition and node-copy paths retain
+the policy; newly introduced placement nodes remain ordinary. Default policies
+do not add a field to existing machine dumps. Native `multitoolNodeMatrices`
+version two retains policy-only TRS and raw-matrix entries; ordinary output keeps
+version one. Standard GLB explicitly reports the missing hierarchy-rounding bound.
+
+`GrannyNativeRigSharedBuild01` compiles Core, Media and their test projects with
+Full analysis, zero errors and respectively 194/197/312/254 existing warnings.
+`GrannyNativeRigCoreTests01` passes 183 cases; `GrannyNativeRigMediaTests01`
+passes 106, both without skips. These include the retained native observations,
+independent analytic derivatives, static/animated policy separation, actual binary
+round trips and strict unsupported-policy handling. Receipts retain exact payload
+hashes. No new native runtime probes or regenerated baselines were used.
+
+AWE `ef6a2bc` retains source curves through its existing exact authored
+name/parent mapping. Complete raw local transforms and typed channels occupy the
+existing skin joint indices; the old RT parents become identity only in this
+native projection. Source-space raw rest worlds supply derived affine inverse
+binds. All skin influences and source trees survive. The legacy/browser and
+self-animation preparations remain independent. The appearance recipe advances
+to v2, invalidating old cached portraits.
+
+An explicitly selected clip with absent channels keeps its timing without
+invented motion. Unsupported native binds retain a diagnostic compatibility
+preview; direct native construction refuses them. The original factory-zero
+external fixture checks that compatibility path; it is not treated as a qualified
+type-one source. Existing frozen native captures and legacy parser assertions
+remain independent checks.
+
+`a2a85c30` adds explicit Blender planning and execution treatment for declared
+native world composition. Planning records `node-world-composition-unsupported`
+with no invented bound; execution and direct package creation refuse before
+staging any output. `a234b63c` corrects two diagnostic-formatting findings.
+`GrannyNativeRigBlenderBuild02` passes with 109 runtime and 112 test warnings,
+zero errors and no new component findings. `GrannyNativeRigBlenderTests02`
+passes 41 affected cases with no skips. This guard does not complete conversion.
+
+AWE `b2cc32c` pins `a234b63c` and repairs its metadata adapter's independent
+matrix/component clip handling. A full-matrix clip no longer erases authored
+components needed by a different clip on the same node. Matrix-only targets
+retain their existing raw-matrix representation; no components are fabricated.
+
+- `GrannyNativeRigAwePortable01` passes locked Full compilation at `ef6a2bc`
+  / `a2a85c30`: 570 warnings, zero errors, clean application status.
+- `GrannyNativeRigAwePortable02` incrementally compiles Blender, AWE and tests
+  at `b2cc32c` / `a234b63c`: respectively 109/0/16 warnings, zero errors and
+  no changed-component findings. The receipt checks unchanged dependency
+  hashes against the full build; only the declared Blender correction is rebuilt.
+- `GrannyNativeRigAweTests02` passes all 162 selected cases without skips.
+  Actual parsed private inputs are compared against the twelve retained native
+  observations. Synthetic cases cover raw binds, source forests, all-absent
+  clips, unsupported fallback, full skin influences, source ownership, native
+  GLB readback, mixed-clip switching and the existing independent legacy paths.
+- `GrannyNativeRigAweTests01` retains its 126/127 result. The original
+  factory-zero fixture's expected-result helper requested native admission;
+  the corrected test explicitly checks refusal and compares both independently
+  prepared legacy results through the same disclosed compatibility adapter.
+  Original inputs, pose/geometry assertions and frozen native samples are intact.
+
+- `GrannyNativeRigAweWindows01` passes locked Windows Release at `b2cc32c`
+  / `a234b63c`: 755 warnings and zero errors, clean source before/after and no
+  changed-component findings. `payload.json` records the actual Windows binaries.
+
+These changes do not establish
+native inverse-bind or weighted-vertex arithmetic, arbitrary source-world versus
+Y-up presentation rounding, other Granny revisions, full actor appearance or GUI
+parity. Certified standard GLB and Blender conversion remain separate required
+work; native source retention and explicit export refusal do not complete them.

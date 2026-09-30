@@ -10,29 +10,36 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE Granny position and rotation curve fidelity.**
-Shared typed SRT sources and existing scene integration are committed as
-`c2df000e`; native GLB retention as `b4c74d64`; cross-clip authored-rest repair as
-`dec840b1` / `4949fb9e`. Core and Media retain their existing layering.
+The native preparation increment is committed and checked. Shared implementation
+is `a234b63c`; canonical AWE runtime is `b2cc32c`, records `99fcaba`, exact pin
+`a234b63c`. External preparation keeps original curves, exact name/parent bindings,
+complete raw affine transforms, source-space binds and full influences. Static
+nodes retain declared world arithmetic; native GLB retains that policy. Legacy
+preparation remains independent, and the appearance recipe is v2. Mixed matrix
+and component clips on the same node preserve the authored component base.
 
-Full-analysis component builds pass with zero errors. Core 171 and Media 91
-affected checks pass without skips; all checks are terminal. Receipts identify
-runtime and test payloads separately. The original native source/world evidence
-is retained; native GLB checks compare actual binary round trips and poses.
-The initial failures and their fixture, assertion and importer corrections remain
-recorded. No GUI, continuous export bound or complete migration claim is made.
+Core 183 / Media 106 / Blender 41 / AWE 162 affected cases pass without skips.
+The full locked portable build has 570 warnings; the incremental correction has
+109/0/16 Blender/application/test warnings; Windows Release has 755 warnings.
+All have zero errors; new component findings are corrected. The first 126/127
+consumer receipt retains its compatibility-test helper failure. No source fixture,
+frozen native observation or pose/geometry tolerance was weakened. Current Windows
+binaries are recorded, but this increment has not launched or exercised the GUI.
+All checks are terminal and no build is live.
 
-AWE stays at `043e5fc`, exact Shared pin `eb567b6d`. Two pending main-checkout files
-are `Core/Formats/Granny/GrnSrtCurvePreparation.cs` and its matching test file.
-They preserve raw quaternion/scale sources and transpose native matrix lanes once;
-this adapter has not yet been built or wired into production preparation.
+Current new implementation is canonical Shared's
+`Core/Models/Export/SceneGranny1SrtComponentConversion.cs`,
+`SceneGranny1SrtComponentConversionResult.cs`,
+`SceneGranny1SrtComponentSegment.cs` and focused tests. This bounded local
+converter uses analytic interval bounds and retains explicit temporal-bridge
+losses; it is not yet committed, built, wired into writers or adopted by AWE.
 
-Next: deliberately adopt the verified Shared source in AWE, reconcile its split
-RT/scale hierarchy and skin identities, and connect native scene preparation.
-Complete certified standard GLB and Blender conversion independently, preserving
-clips and reporting losses; then finish actor/portrait appearance checks.
-Legacy browser compatibility remains until parity. All six milestones and
-TB1-TB6 remain open. [Component details](docs/granny-numeric-curves.md) retain
-exact receipts and qualification limits.
+Next: finish local lowering, independent bounded standard GLB/Blender conversion,
+then actor/portrait integration. Source-space versus Y-up rounding and native
+inverse/skinning arithmetic remain gaps. Export refusal is not conversion
+completion. No fresh native process, backup, checkout or publication. All six
+milestones and TB1-TB6 remain active.
+[Component details](docs/granny-numeric-curves.md) retain exact receipts and scope.
 
 **Completed increment: BMT-derived frame-slot rendering and AWE adoption.**
 Implementation and scoped consumer checks are complete; the component claim is

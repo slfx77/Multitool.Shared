@@ -53,6 +53,12 @@ internal static class SceneGranny1SrtCertificateArithmetic
     {
         var result = value.StoreFloat32();
         result.RequireFinite();
+        // A fixed binade's half spacing is an absolute round-to-nearest bound. Unlike u*|x|,
+        // it does not grow across that binade or charge a full subnormal when half suffices.
+        // Include every carried input error when choosing the maximum spacing.
+        var noise = SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(value.LowInclusive, value.HighInclusive);
+        var storedError = (Bound.Exact(value.Error) + Bound.Exact(noise)).High;
+        result = new Node(result.Value, result.First, result.Second, Math.Min(result.Error, storedError));
         var low = (float)value.LowInclusive;
         var high = (float)value.HighInclusive;
         if (low == high)

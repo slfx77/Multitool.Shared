@@ -44,7 +44,7 @@ public sealed class SceneGranny1SrtCertificateStoreTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void DistinctRuntimeImagesRetainGenericAllowance(bool subnormal)
+    public void DistinctRuntimeImagesRetainCompleteAbsoluteAllowance(bool subnormal)
     {
         var reference = subnormal ? 0 : 1d;
         var upstreamError = subnormal ? (double)float.Epsilon : 1e-6;
@@ -54,12 +54,19 @@ public sealed class SceneGranny1SrtCertificateStoreTests
         Assert.Equal(generic.Value, stored.Value);
         Assert.Equal(generic.First, stored.First);
         Assert.Equal(generic.Second, stored.Second);
-        Assert.Equal(generic.Error, stored.Error);
+        Assert.True(stored.Error < generic.Error);
+        Assert.True(stored.Error >= upstreamError);
         var first = (float)(reference - upstreamError);
         var last = (float)(reference + upstreamError);
         Assert.NotEqual(first, last);
         Assert.InRange(Math.Abs((double)first - reference), 0, stored.Error);
         Assert.InRange(Math.Abs((double)last - reference), 0, stored.Error);
+        for (var sample = 0; sample <= 64; sample++)
+        {
+            var actual = (float)(reference + upstreamError * (sample / 32d - 1));
+            Assert.InRange(Math.Abs((double)actual - reference), 0, stored.Error);
+            Assert.InRange(actual, stored.LowInclusive, stored.HighInclusive);
+        }
     }
 
     /// <summary>Outward enclosure around a ties-to-even boundary must not assert a unique image.</summary>
@@ -71,7 +78,9 @@ public sealed class SceneGranny1SrtCertificateStoreTests
         Assert.NotEqual((float)input.LowInclusive, (float)input.HighInclusive);
         var generic = input.StoreFloat32();
         var stored = Arithmetic.Store(input);
-        Assert.Equal(generic.Error, stored.Error);
+        Assert.True(stored.Error < generic.Error);
+        foreach (var actual in new[] { (float)input.LowInclusive, (float)input.HighInclusive })
+            Assert.InRange(Math.Abs((double)actual - midpoint), 0, stored.Error);
         Assert.InRange(Math.Abs((double)(float)midpoint - midpoint), 0, stored.Error);
     }
 

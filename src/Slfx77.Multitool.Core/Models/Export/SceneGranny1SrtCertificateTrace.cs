@@ -95,8 +95,15 @@ internal ref struct SceneGranny1SrtCertificateTrace
             if (double.IsFinite(error))
                 return Append(result, new Step(result.Value, error, -1, -1, Bound.Exact(0), Bound.Exact(0), error));
         }
-        return Rounded(input, result, value.Index, -1, Bound.Exact(1), Bound.Exact(0),
-            Node.Float32RoundingUnit, float.Epsilon);
+        var noise = SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(input.LowInclusive, input.HighInclusive);
+        if (!double.IsFinite(noise))
+        {
+            // The independent trace box can be wider than the scalar certificate. A possible
+            // Float32 overflow invalidates this optional refinement, not the scalar fallback.
+            _available = false;
+            return new Term(result, -1);
+        }
+        return Rounded(input, result, value.Index, -1, Bound.Exact(1), Bound.Exact(0), 0, noise);
     }
 
     /// <summary>Intersects the complete output's scalar bound with an independent reverse-Jacobian error certificate.</summary>

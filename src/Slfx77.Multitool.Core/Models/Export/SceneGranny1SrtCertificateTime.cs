@@ -25,13 +25,7 @@ internal static class SceneGranny1SrtCertificateTime
     {
         var parameter = Node.Parameter(Node.Enclose(start, stop), 0);
         var original = SceneGranny1SrtCertificateArithmetic.Store(parameter);
-        var error = 0d;
-        if (start != stop)
-        {
-            var firstGap = (double)MathF.BitIncrement(start) - start;
-            var lastGap = (double)stop - MathF.BitDecrement(stop);
-            error = Math.Max(firstGap, lastGap) * .5;
-        }
+        var error = start == stop ? 0 : SceneGranny1SrtFloat32StoreBound.MaximumRoundoff(start, stop);
         return new Node(original.Value, original.First, original.Second, Math.Min(original.Error, error));
     }
 }

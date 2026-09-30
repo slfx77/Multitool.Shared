@@ -68,7 +68,7 @@ internal static class ModelGltfTrsMatrixArithmetic
                         A.Multiply(2, squaredError));
                     var firstProduct = A.Multiply(2, A.Multiply(actual[first], actual[first]));
                     var secondProduct = A.Multiply(2, A.Multiply(actual[second], actual[second]));
-                    products = A.Add(A.Round(firstProduct), A.Round(secondProduct));
+                    products = A.Add(DoubledRound(firstProduct), DoubledRound(secondProduct));
                     // Covers both 1-(2yy+2zz) and (1-2yy)-2zz schedules. Doubling is exact for the
                     // qualified finite operands; the first reduction may be a sum or subtraction.
                     reductionMagnitude = Math.Max(A.Add(firstProduct, secondProduct),
@@ -85,18 +85,19 @@ internal static class ModelGltfTrsMatrixArithmetic
                         _ => (1, 2, 0, 3)
                     };
                     sensitivity = A.Add(A.Multiply(A.Multiply(2, referenceNorm), inputError), squaredError);
-                    products = A.Add(A.Round(A.Multiply(2, A.Multiply(actual[a], actual[b]))),
-                        A.Round(A.Multiply(2, A.Multiply(actual[c], actual[d]))));
+                    products = A.Add(DoubledRound(A.Multiply(2, A.Multiply(actual[a], actual[b]))),
+                        DoubledRound(A.Multiply(2, A.Multiply(actual[c], actual[d]))));
                     reductionMagnitude = 0;
                     referenceMagnitude = normSquared;
                 }
                 var arithmetic = products;
-                if (row == column) arithmetic = A.Add(arithmetic, A.Round(A.Add(reductionMagnitude, products)));
+                if (row == column) arithmetic = A.Add(arithmetic, DoubledRound(A.Add(reductionMagnitude, products)));
                 // The final operation evaluates this lane's polynomial, not the worst lane permitted by
                 // the quaternion norm. Both enclosures are independently valid; sensitivity and every
                 // earlier operation error still enlarge the final pre-rounding interval below.
                 referenceMagnitude = Math.Min(referenceMagnitude, polynomial[row * 4 + column].Magnitude());
-                arithmetic = A.Add(arithmetic, A.Round(A.Add(A.Add(referenceMagnitude, sensitivity), arithmetic)));
+                var finalMagnitude = A.Add(A.Add(referenceMagnitude, sensitivity), arithmetic);
+                arithmetic = A.Add(arithmetic, row == column ? A.Round(finalMagnitude) : DoubledRound(finalMagnitude));
                 result[row * 4 + column] = A.Add(sensitivity, arithmetic);
             }
         }
@@ -107,6 +108,89 @@ internal static class ModelGltfTrsMatrixArithmetic
             for (var lane = 0; lane < result.Length; lane++) result[lane] = Math.Min(result[lane], held[lane]);
         return result;
     }
+
+    /// <summary>Bounds matrix construction using independently proved component perturbations rather than a uniform quaternion radius.</summary>
+    /// <param name="reference">Four finite moving XYZW intervals of the common quaternion reference.</param>
+    /// <param name="inputErrors">Four nonnegative absolute component errors, including all earlier normalization and stores.</param>
+    /// <param name="referenceNorm">A finite upper bound on the pointwise reference norm.</param>
+    /// <returns>Sixteen matrix component errors, with zero error on copied affine border entries.</returns>
+    /// <exception cref="NotSupportedException">Input evidence is malformed or intermediate Float32 finiteness is not proved.</exception>
+    /// <remarks>Polynomial differences retain the same moving reference in both evaluations. Runtime arithmetic
+    /// is bounded separately over the perturbed quaternion image by the existing schedule proof. No equality
+    /// between independently executed source and destination operations is assumed. Work and storage are constant.</remarks>
+    internal static double[] RotationComponentErrors(IReadOnlyList<B> reference,
+        IReadOnlyList<double> inputErrors, double referenceNorm)
+    {
+        if (reference.Count != 4 || inputErrors.Count != 4 || !double.IsFinite(referenceNorm) || referenceNorm < 0)
+            throw new NotSupportedException("Component rotation evidence requires four finite lanes and a nonnegative norm bound.");
+        var actual = new B[4];
+        var magnitudes = new double[4];
+        var squaredError = B.Exact(0);
+        for (var lane = 0; lane < 4; lane++)
+        {
+            var value = reference[lane];
+            var error = inputErrors[lane];
+            if (!double.IsFinite(value.Low) || !double.IsFinite(value.High) || value.Low > value.High ||
+                !double.IsFinite(error) || error < 0)
+                throw new NotSupportedException("Quaternion component evidence must be finite and ordered.");
+            var low = Math.Max(-referenceNorm, value.Low);
+            var high = Math.Min(referenceNorm, value.High);
+            if (low > high) throw new NotSupportedException("Quaternion component and norm evidence are inconsistent.");
+            var component = B.FromBounds(low, high);
+            actual[lane] = error.Equals(0d) ? component : component + B.Around(0, error);
+            magnitudes[lane] = component.Magnitude();
+            squaredError += B.Exact(error).Square();
+        }
+        var arithmetic = RotationErrors(actual, 0, A.Add(referenceNorm, squaredError.Sqrt().High));
+        for (var row = 0; row < 3; row++)
+            for (var column = 0; column < 3; column++)
+            {
+                double sensitivity;
+                if (row == column)
+                {
+                    var first = row == 0 ? 1 : 0;
+                    var second = row == 2 ? 1 : 2;
+                    // 2*((q+e)^2-q^2) is bounded by 4*|q|*|e|+2*e^2 for each participating lane.
+                    sensitivity = A.Add(
+                        A.Multiply(4, A.Add(A.Multiply(magnitudes[first], inputErrors[first]),
+                            A.Multiply(magnitudes[second], inputErrors[second]))),
+                        A.Multiply(2, A.Add(A.Multiply(inputErrors[first], inputErrors[first]),
+                            A.Multiply(inputErrors[second], inputErrors[second]))));
+                }
+                else
+                {
+                    var (a, b, c, d) = (row, column) switch
+                    {
+                        (0, 1) or (1, 0) => (0, 1, 2, 3),
+                        (0, 2) or (2, 0) => (0, 2, 1, 3),
+                        _ => (1, 2, 0, 3)
+                    };
+                    sensitivity = A.Multiply(2, A.Add(ProductDisplacement(a, b, magnitudes, inputErrors),
+                        ProductDisplacement(c, d, magnitudes, inputErrors)));
+                }
+                var index = row * 4 + column;
+                arithmetic[index] = A.Add(arithmetic[index], sensitivity);
+            }
+        return arithmetic;
+    }
+
+    /// <summary>Bounds a bilinear product's change, including the cross term of two independent component errors.</summary>
+    /// <param name="first">First quaternion lane.</param><param name="second">Second quaternion lane.</param>
+    /// <param name="magnitudes">Pointwise reference component magnitude bounds.</param>
+    /// <param name="errors">Complete per-component perturbation radii.</param>
+    /// <returns>An outward absolute product displacement.</returns>
+    private static double ProductDisplacement(int first, int second, IReadOnlyList<double> magnitudes,
+        IReadOnlyList<double> errors) => A.Add(A.Add(A.Multiply(magnitudes[first], errors[second]),
+        A.Multiply(magnitudes[second], errors[first])), A.Multiply(errors[first], errors[second]));
+
+    /// <summary>Covers rounding a doubled result and doubling an independently stored product or reduction.</summary>
+    /// <param name="magnitude">Finite magnitude bound after the exact mathematical doubling.</param>
+    /// <returns>The larger rounding radius of the two admitted operation orders.</returns>
+    /// <exception cref="NotSupportedException">The original finite Float32 magnitude admission fails.</exception>
+    /// <remarks>Normal spacing scales by two. Subnormal spacing does not: doubling a half-subnormal
+    /// rounding error costs a full subnormal. Keep both radii rather than commute rounding with doubling.</remarks>
+    private static double DoubledRound(double magnitude) =>
+        Math.Max(A.Round(magnitude), A.Multiply(2, A.Round(magnitude / 2)));
 
     /// <summary>Proves the integer-only cardinal case independently of a particular CPU or observed matrix execution.</summary>
     /// <param name="reference">Four exact-or-enclosed XYZW components.</param>

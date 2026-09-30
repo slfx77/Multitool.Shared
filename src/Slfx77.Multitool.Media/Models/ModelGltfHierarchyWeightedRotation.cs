@@ -42,13 +42,31 @@ internal static class ModelGltfHierarchyWeightedRotation
     /// to avoid Float32 overflow; negative keys and wider nonzero-origin spans remain unsupported.
     /// This proves pointwise fraction equality, not equality inferred from overlapping interval images.
     /// </remarks>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
-        "Only an exactly zero stored first key proves identical source/destination subtraction operands; a tolerance would invalidate the division theorem.")]
     internal static bool TryEnclose((float First, float Last) keys, (float First, float Last) window,
-        Quaternion first, Quaternion last, out B[] reference, out double sourceError, out double destinationError)
+        Quaternion first, Quaternion last, out B[] reference, out double sourceError, out double destinationError) =>
+        TryEncloseComponents(keys, window, first, last, out reference, out sourceError, out destinationError, out _, out _);
+
+    /// <summary>Retains optional component-sized quaternion evidence alongside the complete original Euclidean bounds.</summary>
+    /// <param name="keys">Original increasing stored key times in the exact-subtraction domain of <see cref="TryEnclose"/>.</param>
+    /// <param name="window">Non-singleton stored-time interval strictly inside that key segment.</param>
+    /// <param name="first">First retained raw XYZW key.</param><param name="last">Last retained raw key with authored sign.</param>
+    /// <param name="reference">Receives the common pointwise normalized moving reference.</param>
+    /// <param name="sourceError">Receives the complete original source Euclidean error.</param>
+    /// <param name="destinationError">Receives the complete original destination Euclidean error.</param>
+    /// <param name="sourceComponents">Receives four independent component bounds, or an empty array if optional evidence is unavailable.</param>
+    /// <param name="destinationComponents">Receives corresponding destination component bounds or an empty array.</param>
+    /// <returns>Whether the original weighted-branch proof is admitted; component refinement does not change its admission.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Exact zero selects identity subtraction; nonzero keys must separately satisfy the exact Sterbenz ratio. A tolerance invalidates the common-fraction proof.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "The original reference and Euclidean proof remain explicit alongside optional component evidence; no hidden mutable result state is introduced.")]
+    internal static bool TryEncloseComponents((float First, float Last) keys, (float First, float Last) window,
+        Quaternion first, Quaternion last, out B[] reference, out double sourceError, out double destinationError,
+        out double[] sourceComponents, out double[] destinationComponents)
     {
         reference = [];
         sourceError = destinationError = 0;
+        sourceComponents = destinationComponents = [];
         if (!float.IsFinite(keys.First) || keys.First < 0 || !float.IsFinite(keys.Last) || !(keys.Last > keys.First) ||
             !float.IsFinite(window.First) || !float.IsFinite(window.Last) ||
             !(window.First > keys.First && window.First < window.Last && window.Last < keys.Last) ||
@@ -97,6 +115,10 @@ internal static class ModelGltfHierarchyWeightedRotation
             var rawError = SceneQuaternionGeometry.Norm(laneErrors).High;
             var (source, destination) = NormalizationErrors(norm, rawError);
             if (!double.IsFinite(source) || !double.IsFinite(destination)) return false;
+            Span<double> rawComponents = stackalloc double[4];
+            for (var lane = 0; lane < rawComponents.Length; lane++) rawComponents[lane] = laneErrors[lane].High;
+            ModelGltfQuaternionComponentErrors.TryEnclose(result, norm, rawComponents,
+                out sourceComponents, out destinationComponents);
             reference = result;
             sourceError = source;
             destinationError = destination;

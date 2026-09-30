@@ -107,14 +107,17 @@ internal static class ModelGltfHierarchyTrsLocals
             track.Interpolation != SceneInterpolation.Linear || first >= last) return null;
         var upper = Upper(track.Times, first);
         if (upper == 0 || upper == track.Times.Count) return null;
-        if (!ModelGltfHierarchyWeightedRotation.TryEnclose((track.Times[upper - 1], track.Times[upper]),
+        if (!ModelGltfHierarchyWeightedRotation.TryEncloseComponents((track.Times[upper - 1], track.Times[upper]),
                 (first, last), Read(track.Values, upper - 1), Read(track.Values, upper),
-                out var reference, out var sourceError, out var destinationError)) return null;
+                out var reference, out var sourceError, out var destinationError,
+                out var sourceComponents, out var destinationComponents)) return null;
         try
         {
             var matrix = ModelGltfTrsMatrixArithmetic.Matrix(reference);
             var source = ModelGltfTrsMatrixArithmetic.RotationErrors(reference, sourceError, 1);
             var destination = ModelGltfTrsMatrixArithmetic.RotationErrors(reference, destinationError, 1);
+            RefineRotationComponents(reference, sourceComponents, source);
+            RefineRotationComponents(reference, destinationComponents, destination);
             var result = new double[16];
             for (var row = 0; row < 3; row++)
                 for (var column = 0; column < 3; column++)
@@ -130,6 +133,24 @@ internal static class ModelGltfHierarchyTrsLocals
         {
             // Optional comparison arithmetic cannot revoke the original complete local proof.
             return null;
+        }
+    }
+
+    /// <summary>Intersects optional component evidence only after the complete Euclidean matrix proof has succeeded.</summary>
+    /// <param name="reference">The already admitted pointwise unit moving quaternion reference.</param>
+    /// <param name="components">Optional independent quaternion component errors.</param>
+    /// <param name="errors">Existing complete matrix lane bounds, refined in place when supported.</param>
+    private static void RefineRotationComponents(B[] reference, double[] components, double[] errors)
+    {
+        if (components.Length != 4) return;
+        try
+        {
+            var candidate = ModelGltfTrsMatrixArithmetic.RotationComponentErrors(reference, components, 1);
+            for (var lane = 0; lane < errors.Length; lane++) errors[lane] = Math.Min(errors[lane], candidate[lane]);
+        }
+        catch (NotSupportedException)
+        {
+            // Optional component evidence never revokes the complete original admission or comparison.
         }
     }
 

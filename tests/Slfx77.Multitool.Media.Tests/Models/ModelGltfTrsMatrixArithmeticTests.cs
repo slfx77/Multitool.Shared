@@ -73,6 +73,77 @@ public sealed class ModelGltfTrsMatrixArithmeticTests
         Assert.InRange((double)components.M12, enclosure.Low, enclosure.High);
     }
 
+    /// <summary>Two half-subnormal products can both vanish before doubling, leaving a full two-subnormal displacement.</summary>
+    /// <param name="sign">Reverses both small components to cover positive and negative doubled stores.</param>
+    [Theory]
+    [InlineData(1f)]
+    [InlineData(-1f)]
+    public void DoubledSubnormalProductStoresRetainBothIndependentLosses(float sign)
+    {
+        var q = new Quaternion(.5f, sign * float.Epsilon, .5f, sign * float.Epsilon);
+        var productFirst = ProductFirstMatrix(q);
+        var componentFirst = ScalarMatrix(q);
+        Assert.Equal(0, productFirst.M12);
+        Assert.Equal(sign * 2 * float.Epsilon, componentFirst.M12);
+        B[] reference = [B.Exact(q.X), B.Exact(q.Y), B.Exact(q.Z), B.Exact(q.W)];
+        var norm = SceneQuaternionGeometry.Norm(reference).High;
+        var scalarErrors = ModelGltfTrsMatrixArithmetic.RotationErrors(reference, 0, norm);
+        var componentErrors = ModelGltfTrsMatrixArithmetic.RotationComponentErrors(reference, [0, 0, 0, 0], norm);
+        var polynomial = ModelGltfTrsMatrixArithmetic.Matrix(reference);
+        Assert.InRange(sign * 2d * float.Epsilon, polynomial[1].Low, polynomial[1].High);
+        Matrix4x4[] schedules = [Matrix4x4.CreateFromQuaternion(q), componentFirst, FusedMatrix(q), productFirst];
+        foreach (var actual in schedules)
+        {
+            for (var row = 0; row < 3; row++)
+            {
+                for (var column = 0; column < 3; column++)
+                {
+                    var lane = row * 4 + column;
+                    var scalar = polynomial[lane] + B.Around(0, scalarErrors[lane]);
+                    var component = polynomial[lane] + B.Around(0, componentErrors[lane]);
+                    Assert.InRange((double)actual[row, column], scalar.Low, scalar.High);
+                    Assert.InRange((double)actual[row, column], component.Low, component.High);
+                }
+            }
+        }
+    }
+
+    /// <summary>Large uncertainty on one component does not become an equal perturbation of every near-cardinal matrix lane.</summary>
+    [Fact]
+    public void AnisotropicComponentErrorsEncloseIndependentMatrixSchedules()
+    {
+        var q = new Quaternion(MathF.ScaleB(1, -15), -MathF.ScaleB(1, -22), MathF.ScaleB(1, -25), 1);
+        double[] inputErrors = [Math.ScaleB(1, -10), Math.ScaleB(1, -24), Math.ScaleB(1, -27), Math.ScaleB(1, -16)];
+        B[] reference = [B.Exact(q.X), B.Exact(q.Y), B.Exact(q.Z), B.Exact(q.W)];
+        var norm = SceneQuaternionGeometry.Norm(reference).High;
+        var errors = ModelGltfTrsMatrixArithmetic.RotationComponentErrors(reference, inputErrors, norm);
+        var isotropic = ModelGltfTrsMatrixArithmetic.RotationErrors(reference,
+            SceneQuaternionGeometry.Norm(inputErrors.Select(B.Exact).ToArray()).High, norm);
+        Assert.True(errors[0] < isotropic[0] / 4, "The X diagonal is independent of the dominant X and W perturbations.");
+        var polynomial = ModelGltfTrsMatrixArithmetic.Matrix(reference);
+        for (var mask = 0; mask < 16; mask++)
+        {
+            var actual = new Quaternion(q.X + (float)inputErrors[0] * ((mask & 1) == 0 ? -1 : 1),
+                q.Y + (float)inputErrors[1] * ((mask & 2) == 0 ? -1 : 1),
+                q.Z + (float)inputErrors[2] * ((mask & 4) == 0 ? -1 : 1),
+                q.W + (float)inputErrors[3] * ((mask & 8) == 0 ? -1 : 1));
+            Matrix4x4[] schedules = [Matrix4x4.CreateFromQuaternion(actual), ScalarMatrix(actual),
+                FusedMatrix(actual), ProductFirstMatrix(actual)];
+            foreach (var matrix in schedules)
+            {
+                for (var row = 0; row < 3; row++)
+                {
+                    for (var column = 0; column < 3; column++)
+                    {
+                        var lane = row * 4 + column;
+                        var enclosure = polynomial[lane] + B.Around(0, errors[lane]);
+                        Assert.InRange((double)matrix[row, column], enclosure.Low, enclosure.High);
+                    }
+                }
+            }
+        }
+    }
+
     /// <summary>Unknown domains, non-stored values and nonfinite optional images leave the conservative caller proof available.</summary>
     [Fact]
     public void OptionalImageProofRejectsUnqualifiedInputs()

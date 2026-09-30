@@ -61,7 +61,8 @@ public sealed class ModelGltfHierarchyOrdinaryTrsTests
                 Assert.InRange(Math.Abs((double)actual[3, lane] - pose.LocalMatrices.Span[0][3, lane]),
                     0, proof.MaximumLocalComponentError);
         }
-        Assert.Equal(new float[] { .125f, .875f }, track.Times);
+        Assert.Collection(track.Times, static value => Assert.Equal(.125f, value),
+            static value => Assert.Equal(.875f, value));
         Assert.Equal(new float[] { 100, 200, 300, 100.125f, 199.75f, 300.0625f }, track.Values);
     }
 

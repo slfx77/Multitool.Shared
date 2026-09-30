@@ -14,10 +14,11 @@ public sealed class ModelGltfHeldTrsDestinationTests
 {
     /// <summary>A held near-unit quaternion avoids an unexecuted normalization allowance without changing its amplitude.</summary>
     /// <param name="amplitude">Stored multiplier, either ordinary factor rounding or accepted raw nonunit amplitude.</param>
+    /// <param name="nominalUnit">Selects the independently specified unit-amplitude expectation.</param>
     [Theory]
-    [InlineData(1f)]
-    [InlineData(1.003f)]
-    public void HeldFactorsRetainRawAmplitudeWithSmallerCompleteBounds(float amplitude)
+    [InlineData(1f, true)]
+    [InlineData(1.003f, false)]
+    public void HeldFactorsRetainRawAmplitudeWithSmallerCompleteBounds(float amplitude, bool nominalUnit)
     {
         var rotation = new Quaternion(.3f, 0, 0, MathF.Sqrt(1 - .3f * .3f)) * amplitude;
         var factor = new SceneTrs(new Vector3(2, -3, 4), rotation, new Vector3(2, -1, 3));
@@ -26,7 +27,7 @@ public sealed class ModelGltfHeldTrsDestinationTests
         var actual = new AffineTransform(factor.Scale, factor.Rotation, factor.Translation);
         Assert.Equal(rotation, actual.Rotation);
         CheckMatrix(actual.Matrix, Ideal(factor), errors);
-        if (amplitude.Equals(1f)) Assert.InRange(errors.Take(12).Max(), double.Epsilon, .00001);
+        if (nominalUnit) Assert.InRange(errors.Take(12).Max(), double.Epsilon, .00001);
         else Assert.True(errors.Take(12).Max() > .001);
         Assert.All(errors.Skip(12), static error => Assert.Equal(0d, error));
     }

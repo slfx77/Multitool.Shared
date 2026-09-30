@@ -15,6 +15,8 @@ namespace Slfx77.Multitool.Media.Models;
 internal static class ModelGltfHierarchyTrsRotation
 {
     /// <summary>Encloses held source/destination quaternions after their actual, possibly different normalization.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Only identical finite stored components prove zero held displacement; approximate equality would discard real error.")]
     internal static (B[] Reference, double SourceError, double DestinationError, double ReferenceNorm) Held(
         Quaternion sourceValue, Quaternion writtenValue, bool normalizeSource)
     {
@@ -24,7 +26,10 @@ internal static class ModelGltfHierarchyTrsRotation
         var reference = Values(source);
         var target = Values(destination);
         for (var lane = 0; lane < 4; lane++) difference[lane] = target[lane] - reference[lane];
-        return (reference, 0, SceneQuaternionGeometry.Norm(difference).High,
+        // Equal retained components have exactly zero numeric displacement. Sending that fact through
+        // outward subtraction/square-root would introduce an artificial perturbation and hide exact cases.
+        var destinationError = source.Equals(destination) ? 0 : SceneQuaternionGeometry.Norm(difference).High;
+        return (reference, 0, destinationError,
             SceneQuaternionGeometry.Norm(reference).High);
     }
 

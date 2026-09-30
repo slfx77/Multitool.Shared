@@ -4,7 +4,7 @@ using B = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Encloses actual stored quaternion-matrix lanes for exact held Float32 inputs.</summary>
+/// <summary>Encloses actual stored quaternion-matrix lanes for held inputs and qualified runtime intervals.</summary>
 /// <remarks>
 /// This uses the existing destination round-to-nearest/gradual-underflow profile. Each potentially fused
 /// intermediate includes both its exact-real result and its rounded image; every final lane must round.
@@ -46,6 +46,20 @@ internal static class ModelGltfHeldQuaternionImages
         if (q.Count != 4) return false;
         if (q.Any(static value => !value.Low.Equals(value.High) || !float.IsFinite((float)value.Low) ||
                 !((double)(float)value.Low).Equals(value.Low))) return false;
+        return TryRuntimeImages(q, out images);
+    }
+
+    /// <summary>Reuses every polynomial/store schedule for independently certified runtime quaternion intervals.</summary>
+    /// <param name="q">Four finite component envelopes after the caller's complete sampling and normalization policy.</param>
+    /// <param name="images">Receives actual stored matrix ranges, or an empty array when finite construction is unproved.</param>
+    /// <returns>Whether every declared construction schedule remains finite over the supplied component domain.</returns>
+    /// <remarks>No quaternion normalization or unit-length assumption is introduced. Correlation between
+    /// components may be discarded conservatively; this overload never treats an interval as a held sample.</remarks>
+    internal static bool TryRuntimeImages(IReadOnlyList<B> q, out B[] images)
+    {
+        images = [];
+        if (q.Count != 4 || q.Any(static value => !double.IsFinite(value.Low) ||
+                !double.IsFinite(value.High) || value.Magnitude() > float.MaxValue)) return false;
         try
         {
             var result = new B[16];
@@ -69,7 +83,7 @@ internal static class ModelGltfHeldQuaternionImages
     }
 
     /// <summary>Unions product-first construction with all three binary groupings of one and the negative doubled squares.</summary>
-    /// <param name="a">First exact component.</param><param name="b">Second exact component.</param>
+    /// <param name="a">First stored-component envelope.</param><param name="b">Second stored-component envelope.</param>
     /// <returns>An enclosure of the mandatory final Float32 matrix entry.</returns>
     private static B Diagonal(B a, B b)
     {
@@ -98,7 +112,7 @@ internal static class ModelGltfHeldQuaternionImages
     }
 
     /// <summary>Keeps both legal placements of doubling instead of assuming they commute with subnormal rounding.</summary>
-    /// <param name="a">Exact first Float32 operand.</param><param name="b">Exact second Float32 operand.</param>
+    /// <param name="a">First Float32 operand envelope.</param><param name="b">Second Float32 operand envelope.</param>
     /// <returns>Every rounded or fused doubled-product result in the declared profile.</returns>
     private static B DoubledProduct(B a, B b) =>
         Hull(B.Exact(2) * Optional(a * b), Optional((B.Exact(2) * a) * b));

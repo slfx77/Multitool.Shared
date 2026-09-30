@@ -18,10 +18,11 @@ internal static class ModelGltfHierarchyTrsRotation
     /// <param name="sourceValue">The finite retained source quaternion before any source normalization.</param>
     /// <param name="writtenValue">The finite quaternion passed to the destination's affine transform.</param>
     /// <param name="normalizeSource">Whether the source sampler normalizes this held value.</param>
-    /// <returns>The source reference, separate source and destination displacement bounds, and reference norm bound.</returns>
+    /// <returns>The source reference, separate displacement bounds, reference norm bound, and exact stored source and destination images.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Only identical finite stored components prove zero held displacement; approximate equality would discard real error.")]
-    internal static (B[] Reference, double SourceError, double DestinationError, double ReferenceNorm) Held(
+    internal static (B[] Reference, double SourceError, double DestinationError, double ReferenceNorm,
+        B[]? SourceImages, B[]? DestinationImages) Held(
         Quaternion sourceValue, Quaternion writtenValue, bool normalizeSource)
     {
         var source = normalizeSource ? NormalizeSource(sourceValue) : sourceValue;
@@ -34,7 +35,7 @@ internal static class ModelGltfHierarchyTrsRotation
         // outward subtraction/square-root would introduce an artificial perturbation and hide exact cases.
         var destinationError = source.Equals(destination) ? 0 : SceneQuaternionGeometry.Norm(difference).High;
         return (reference, 0, destinationError,
-            SceneQuaternionGeometry.Norm(reference).High);
+            SceneQuaternionGeometry.Norm(reference).High, reference, target);
     }
 
     /// <summary>Bounds every source and target sample on a subset of one unchanged LINEAR quaternion segment.</summary>
@@ -42,8 +43,9 @@ internal static class ModelGltfHierarchyTrsRotation
     /// <param name="last">Original last key, also written verbatim.</param>
     /// <param name="amount">Exact stored-time fraction interval, before either sampler's division rounding.</param>
     /// <param name="fractionError">A bound covering both source and destination fraction rounding.</param>
-    /// <returns>Common normalized reference and separate runtime quaternion vector errors.</returns>
-    internal static (B[] Reference, double SourceError, double DestinationError, double ReferenceNorm) Linear(
+    /// <returns>Common normalized reference and separate runtime quaternion vector errors; actual images remain unqualified.</returns>
+    internal static (B[] Reference, double SourceError, double DestinationError, double ReferenceNorm,
+        B[]? SourceImages, B[]? DestinationImages) Linear(
         Quaternion first, Quaternion last, B amount, double fractionError)
     {
         if (amount.Low < 0 || amount.High > 1 || !double.IsFinite(fractionError) || fractionError < 0 ||
@@ -153,7 +155,7 @@ internal static class ModelGltfHierarchyTrsRotation
         var normalized = computedLow > 1 + (double).00769f || computedHigh < 1 - (double).00769f;
         var targetError = skipped ? rawTarget : Math.Max(rawTarget, normalizedTarget);
         if (normalized) targetError = normalizedTarget;
-        return (reference, sourceError, targetError, 1);
+        return (reference, sourceError, targetError, 1, null, null);
     }
 
     /// <summary>Bounds argument, four-ulp sine, reciprocal multiplication and stored weight arithmetic.</summary>

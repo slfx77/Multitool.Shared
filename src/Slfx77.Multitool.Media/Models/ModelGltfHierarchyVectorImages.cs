@@ -11,18 +11,17 @@ namespace Slfx77.Multitool.Media.Models;
 /// results. Work and auxiliary storage are constant per lane. This does not change keys or playback times.</remarks>
 internal static class ModelGltfHierarchyVectorImages
 {
-    /// <summary>Bounds stored source and destination values against the caller's existing moving reference.</summary>
+    /// <summary>Retains actual stored source and destination ranges on one unchanged interpolation branch.</summary>
     /// <param name="keys">The original bracketing Float32 key times.</param>
     /// <param name="window">An inclusive subdomain of that unchanged key interval.</param>
     /// <param name="values">Original first and last values of one translation or scale lane.</param>
-    /// <param name="reference">The same real-interpolation enclosure used by the original arithmetic proof.</param>
-    /// <param name="sourceError">Receives the complete source image distance when the optional proof succeeds.</param>
-    /// <param name="destinationError">Receives the union of supported destination execution distances.</param>
-    /// <returns>False if an intermediate image leaves the finite profile; callers retain their original bounds.</returns>
-    internal static bool TryErrors((float First, float Last) keys, (float First, float Last) window,
-        (float First, float Last) values, B reference, out double sourceError, out double destinationError)
+    /// <param name="source">Receives the source's binary64 weighted interpolation followed by its Float32 store.</param>
+    /// <param name="destination">Receives both qualified destination Lerp images, including fused schedules.</param>
+    /// <returns>False for invalid inputs or nonfinite intermediate images; outputs remain unpublished on failure.</returns>
+    internal static bool TryImages((float First, float Last) keys, (float First, float Last) window,
+        (float First, float Last) values, out B source, out B destination)
     {
-        sourceError = destinationError = 0;
+        source = destination = default;
         if (!float.IsFinite(keys.First) || !float.IsFinite(keys.Last) || keys.First >= keys.Last ||
             !float.IsFinite(window.First) || !float.IsFinite(window.Last) || window.First > window.Last ||
             window.First < keys.First || window.Last > keys.Last ||
@@ -35,14 +34,14 @@ internal static class ModelGltfHierarchyVectorImages
             var destinationAmount = UnitDomain(Store(Store(numerator) / Store(denominator)));
             var first = B.Exact(values.First);
             var last = B.Exact(values.Last);
-            var source = Store((B.Exact(1) - sourceAmount) * first + sourceAmount * last);
+            var sourceImage = Store((B.Exact(1) - sourceAmount) * first + sourceAmount * last);
             var weighted = Store(Optional(Optional(B.Exact(1) - destinationAmount) * first) +
                 Optional(destinationAmount * last));
             var difference = Store(first + Optional(Optional(last - first) * destinationAmount));
-            var destination = Hull(weighted, difference);
-            sourceError = (source - reference).Magnitude();
-            destinationError = (destination - reference).Magnitude();
-            return double.IsFinite(sourceError) && double.IsFinite(destinationError);
+            var destinationImage = Hull(weighted, difference);
+            source = sourceImage;
+            destination = destinationImage;
+            return true;
         }
         catch (NotSupportedException)
         {

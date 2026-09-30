@@ -60,6 +60,12 @@ internal static class ModelGltfHierarchyTrsLocals
         var matrix = ModelGltfTrsMatrixArithmetic.Matrix(rotation.Reference);
         var sourceRotation = ModelGltfTrsMatrixArithmetic.RotationErrors(rotation.Reference, rotation.SourceError, rotation.ReferenceNorm);
         var targetRotation = ModelGltfTrsMatrixArithmetic.RotationErrors(rotation.Reference, rotation.DestinationError, rotation.ReferenceNorm);
+        var sourceQuaternion = rotation.SourceImages ?? ModelGltfHierarchyTrsImages.RotationBox(rotation.Reference, rotation.SourceError);
+        var targetQuaternion = rotation.DestinationImages ?? ModelGltfHierarchyTrsImages.RotationBox(rotation.Reference, rotation.DestinationError);
+        var hasSourceImage = ModelGltfHierarchyTrsImages.TryEnclose(sourceQuaternion,
+            translation.SourceImages, scale.SourceImages, out var sourceImages);
+        var hasTargetImage = ModelGltfHierarchyTrsImages.TryEnclose(targetQuaternion,
+            translation.DestinationImages, scale.DestinationImages, out var targetImages);
         for (var row = 0; row < 3; row++)
         {
             for (var column = 0; column < 3; column++)
@@ -68,10 +74,12 @@ internal static class ModelGltfHierarchyTrsLocals
                 var value = matrix[lane] * scale.Reference[row];
                 var sourceError = ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale.Reference[row], sourceRotation[lane], scale.SourceError[row]);
                 var targetError = ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale.Reference[row], targetRotation[lane], scale.DestinationError[row]);
-                Merge(lane, value, sourceError, targetError, source, destination, maximum, initial);
+                Merge(lane, value, sourceError, targetError, source, destination, maximum, initial,
+                    hasSourceImage ? sourceImages[lane] : null, hasTargetImage ? targetImages[lane] : null);
             }
             Merge(12 + row, translation.Reference[row], translation.SourceError[row],
-                translation.DestinationError[row], source, destination, maximum, initial);
+                translation.DestinationError[row], source, destination, maximum, initial,
+                hasSourceImage ? sourceImages[12 + row] : null, hasTargetImage ? targetImages[12 + row] : null);
         }
         source[15] = B.Exact(1);
         destination[15] = B.Exact(1);
@@ -79,29 +87,32 @@ internal static class ModelGltfHierarchyTrsLocals
     }
 
     /// <summary>Retains a common moving vector reference and separate binary64/source-store and binary32 destination errors.</summary>
-    private static (B[] Reference, double[] SourceError, double[] DestinationError) Vector(
+    private static (B[] Reference, double[] SourceError, double[] DestinationError,
+        B[] SourceImages, B[] DestinationImages) Vector(
         SceneTransformTrack? track, Vector3 rest, float first, float last)
     {
         var values = new B[3]; var sourceErrors = new double[3]; var targetErrors = new double[3];
         if (track is null)
         {
             for (var lane = 0; lane < 3; lane++) values[lane] = B.Exact(rest[lane]);
-            return (values, sourceErrors, targetErrors);
+            return (values, sourceErrors, targetErrors, values, values);
         }
         if (track.State == SceneAnimationChannelState.Constant)
         {
             for (var lane = 0; lane < 3; lane++) values[lane] = B.Exact(track.StaticValue![lane]);
-            return (values, sourceErrors, targetErrors);
+            return (values, sourceErrors, targetErrors, values, values);
         }
         var upper = Upper(track.Times, first);
         var lower = Math.Max(0, upper - 1);
         if (upper == 0 || upper == track.Times.Count || track.Interpolation == SceneInterpolation.Step)
         {
             for (var lane = 0; lane < 3; lane++) values[lane] = B.Exact(track.Values[lower * 3 + lane]);
-            return (values, sourceErrors, targetErrors);
+            return (values, sourceErrors, targetErrors, values, values);
         }
         var amount = Fraction(track.Times[lower], track.Times[upper], first, last);
         var fractionError = A.FractionError(track.Times[lower], track.Times[upper]);
+        var sourceImages = new B[3];
+        var targetImages = new B[3];
         for (var lane = 0; lane < 3; lane++)
         {
             var a = track.Values[lower * 3 + lane]; var b = track.Values[upper * 3 + lane];
@@ -112,18 +123,21 @@ internal static class ModelGltfHierarchyTrsLocals
             var sourceArithmetic = A.Multiply(magnitude, 32d / 9007199254740992);
             sourceErrors[lane] = A.Add(sourceArithmetic, A.Round(A.Add(magnitude, sourceArithmetic)));
             targetErrors[lane] = VectorError(a, b, fractionError);
+            sourceImages[lane] = values[lane] + B.Around(0, sourceErrors[lane]);
+            targetImages[lane] = values[lane] + B.Around(0, targetErrors[lane]);
             // Preserve the original arithmetic and finite-domain checks before refining a narrow window.
             // Whole-segment roundoff floors need not survive when all stored results lie in a smaller image.
-            if ((values[lane] + B.Around(0, sourceErrors[lane])).Magnitude() <= float.MaxValue &&
-                (values[lane] + B.Around(0, targetErrors[lane])).Magnitude() <= float.MaxValue &&
-                ModelGltfHierarchyVectorImages.TryErrors((track.Times[lower], track.Times[upper]),
-                    (first, last), (a, b), values[lane], out var sourceImageError, out var targetImageError))
+            if (sourceImages[lane].Magnitude() <= float.MaxValue && targetImages[lane].Magnitude() <= float.MaxValue &&
+                ModelGltfHierarchyVectorImages.TryImages((track.Times[lower], track.Times[upper]),
+                    (first, last), (a, b), out var sourceImage, out var targetImage))
             {
-                sourceErrors[lane] = Math.Min(sourceErrors[lane], sourceImageError);
-                targetErrors[lane] = Math.Min(targetErrors[lane], targetImageError);
+                sourceImages[lane] = Intersect(sourceImages[lane], sourceImage);
+                targetImages[lane] = Intersect(targetImages[lane], targetImage);
+                sourceErrors[lane] = Math.Min(sourceErrors[lane], (sourceImages[lane] - values[lane]).Magnitude());
+                targetErrors[lane] = Math.Min(targetErrors[lane], (targetImages[lane] - values[lane]).Magnitude());
             }
         }
-        return (values, sourceErrors, targetErrors);
+        return (values, sourceErrors, targetErrors, sourceImages, targetImages);
     }
 
     /// <summary>Encloses both weighted and difference-form binary32 Lerp with one shared rounded time fraction.</summary>
@@ -151,7 +165,8 @@ internal static class ModelGltfHierarchyTrsLocals
     /// <summary>Handles actual held/key-point execution separately from continuous ordinary rotation spans.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Only identical stored seconds identify a singleton execution; approximate equality could discard a real interpolation interval.")]
-    private static (B[] Reference, double SourceError, double DestinationError, double ReferenceNorm) Rotation(
+    private static (B[] Reference, double SourceError, double DestinationError, double ReferenceNorm,
+        B[]? SourceImages, B[]? DestinationImages) Rotation(
         SceneTransformTrack? track, SceneTransformTrack? written, Quaternion rest, float first, float last)
     {
         if (track is null) return ModelGltfHierarchyTrsRotation.Held(rest, rest, false);
@@ -217,14 +232,33 @@ internal static class ModelGltfHierarchyTrsLocals
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
         "Separate reference, source error, destination error and output buffers preserve the proof's error domains explicitly.")]
     private static void Merge(int lane, B reference, double sourceError, double targetError, B[] source,
-        B[] destination, double[] maximum, bool initial)
+        B[] destination, double[] maximum, bool initial, B? sourceImage, B? destinationImage)
     {
         var a = sourceError == 0 ? reference : reference + B.Around(0, sourceError);
         var b = targetError == 0 ? reference : reference + B.Around(0, targetError);
         if (a.Magnitude() > float.MaxValue || b.Magnitude() > float.MaxValue)
             throw new NotSupportedException("An ordinary animated local matrix may leave finite binary32.");
+        // Each optional image encloses the same executed local lane. Intersect only after the original
+        // finite admission; keep earlier branch maxima separate from this branch's refined evidence.
+        a = Intersect(a, sourceImage);
+        b = Intersect(b, destinationImage);
+        var error = A.Add(sourceError, targetError);
+        if (sourceImage is not null || destinationImage is not null)
+            error = Math.Min(error, (b - a).Magnitude());
         source[lane] = initial ? a : ModelGltfHierarchyTrsRotation.Hull(Math.Min(source[lane].Low, a.Low), Math.Max(source[lane].High, a.High));
         destination[lane] = initial ? b : ModelGltfHierarchyTrsRotation.Hull(Math.Min(destination[lane].Low, b.Low), Math.Max(destination[lane].High, b.High));
-        maximum[lane] = Math.Max(maximum[lane], A.Add(sourceError, targetError));
+        maximum[lane] = Math.Max(maximum[lane], error);
+    }
+
+    /// <summary>Retains a tighter qualified image while preserving the original proof on contradictory optional evidence.</summary>
+    /// <param name="original">The complete already-admitted runtime envelope.</param>
+    /// <param name="candidate">An independently proved image of the same operation, if available.</param>
+    /// <returns>The intersection, or the original envelope when the optional image cannot refine it.</returns>
+    private static B Intersect(B original, B? candidate)
+    {
+        if (candidate is not { } image) return original;
+        var low = Math.Max(original.Low, image.Low);
+        var high = Math.Min(original.High, image.High);
+        return low <= high ? B.FromBounds(low, high) : original;
     }
 }

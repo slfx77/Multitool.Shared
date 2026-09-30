@@ -36,15 +36,16 @@ public sealed class ModelGltfHierarchyVectorImageTests
         Assert.Equal(values, keys.SelectMany(static key => new[] { key.Value.X, key.Value.Y, key.Value.Z }));
         var evaluator = new ScenePoseEvaluator(source, token);
         var pose = evaluator.CreateWorkspace(0, token);
-        (float First, float Last)[] windows = [(times[0], times[0]), (times[0], MathF.BitIncrement(times[0])),
-            (.5f, .5f), (MathF.BitDecrement(times[1]), times[1])];
+        (float First, float Last, bool RequireTightBound)[] windows =
+            [(times[0], times[0], true), (times[0], MathF.BitIncrement(times[0]), false),
+             (.5f, .5f, true), (MathF.BitDecrement(times[1]), times[1], false)];
         foreach (var window in windows)
         {
             var proof = ModelGltfHierarchyTrsLocals.Enclose(node, [track], written, null, window.First, window.Last, token);
             for (var lane = 12; lane < 15; lane++)
             {
                 var limit = complete.MaximumLocalComponentErrors[lane];
-                if (window.First.Equals(window.Last)) limit /= 10;
+                if (window.RequireTightBound) limit /= 10;
                 Assert.True(proof.MaximumLocalComponentErrors[lane] <= limit,
                     $"Translation lane {lane} over {window}: {proof.MaximumLocalComponentErrors[lane]:R} versus {limit:R}.");
             }

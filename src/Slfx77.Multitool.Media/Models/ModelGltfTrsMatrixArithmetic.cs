@@ -179,7 +179,7 @@ internal static class ModelGltfTrsMatrixArithmetic
     /// <param name="magnitudes">Pointwise reference component magnitude bounds.</param>
     /// <param name="errors">Complete per-component perturbation radii.</param>
     /// <returns>An outward absolute product displacement.</returns>
-    private static double ProductDisplacement(int first, int second, IReadOnlyList<double> magnitudes,
+    private static double ProductDisplacement(int first, int second, double[] magnitudes,
         IReadOnlyList<double> errors) => A.Add(A.Add(A.Multiply(magnitudes[first], errors[second]),
         A.Multiply(magnitudes[second], errors[first])), A.Multiply(errors[first], errors[second]));
 

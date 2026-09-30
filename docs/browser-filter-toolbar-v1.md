@@ -1,5 +1,43 @@
 # Shared browser search and filter toolbar
 
+## Responsive layout adopted in AWE — September 30, 2026
+
+AWE runtime `b0784f13` uses exact Shared pin `efdd5ec3`, source-identical toolbar
+files from canonical `ef7acdab`. All application source remains in its existing
+main checkout. Shared owns the implementation; no toolbar code was copied into AWE.
+
+Search takes a full row when command widths would leave fewer than 160 effective
+pixels for it. Wide allocations keep one row. Native Grid rows wrap the retained
+view/filter/action controls without reparenting them, changing tab order or resetting
+query, selection, flyout contents or localization bindings. Native size changes
+invalidate measurement so translated captions cannot retain stale command offsets.
+
+Locked Full incremental Windows Release passes: 104 existing Shared WinUI warnings,
+zero application warnings, zero errors; no new diagnostics in the toolbar. Actual
+AWE Models checks pass for a 302-pixel search field at 100% DPI, nonoverlapping
+English/pseudo/restored command bounds, query retention, list/thumbnail switching
+and native checkbox filters. Normal closure releases all graphics leases without
+owner failures or dropped trace events. The synthetic camera scene remains intact.
+
+[Actual screenshots](awe-visual-review-20260930.html#browser-toolbar) and
+[interaction receipt](../TestOutput/archive-waveform-20260914/BrowserToolbarAweGui02/acceptance.json)
+identify the tested payload. Receipts `BrowserToolbarAweBuild01–03` and
+`BrowserToolbarAweGui01–02` retain the rejected experimental WrapPanel and the
+first live-localization overlap, followed by the corrected build and GUI run.
+Source review used the WinUI review checklist and independent layout review.
+
+Physical drag and keyboard checks remain open: Windows refused foreground
+activation, so no input was redirected elsewhere. Wide/minimum breakpoint
+interaction, text scaling and high contrast are not established by this pass.
+The separate native scene top toolbar still overflows with long captions; that
+visible issue remains follow-up work. These results do not complete all browsers,
+full migration, clean checkout/publish validation or the six-milestone program.
+
+## Historical candidate description
+
+The following records the initial candidate and its original unexecuted acceptance
+list. Its old callable hashes are historical, not current whole-component coverage.
+
 This candidate adds a native `BrowserFilterToolbar` and adopts it in the control
 gallery. It is source-reviewed only: no SDK build, XAML compilation, native
 interaction run, or application adoption is established by this document.

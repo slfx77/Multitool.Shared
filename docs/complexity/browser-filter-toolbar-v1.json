@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "baseCommit": "1c5a95bf808278b8a4e71a6a3f2ce47abf776aca",
-  "status": "source-reviewed; no SDK or GUI execution",
+  "status": "Historical candidate review; original hashes invalidated by subsequent source changes. Current scoped responsive-layout review follows.",
   "scope": "All 30 authored callables in the toolbar, modified gallery preview and modified GalleryStrings catalog. Core filter-controller evidence is maintained separately.",
   "hashDefinition": "SHA-256 of UTF-8 with CRLF normalized to LF; physical hashes are recorded separately in the receipt. Source changes invalidate affected callable reviews.",
   "variables": {
@@ -401,5 +401,59 @@
       "kind": "static-field-initializer",
       "accounting": "Fixed catalog dictionary initializer; native/compiled code is unexecuted."
     }
-  ]
+  ],
+  "currentIncrement": {
+    "sourceCommit": "ef7acdabf96921880c0ab25431116a55427eb2d3",
+    "path": "src/Slfx77.Multitool.WinUI/Browsing/BrowserFilterToolbar.xaml.cs",
+    "lfNormalizedSourceSha256": "9b9cfbdf644dc2009d7aeed9ed7714ba369cd9de87109e08ac14c8cf9a9d7f1e",
+    "hashDefinition": "UTF-8 LF; callable declaration through closing body brace, excluding preceding XML comments.",
+    "scope": "Five authored callables changed or introduced by responsive toolbar; original broader gallery/catalog review remains historical.",
+    "callables": [
+      {
+        "name": "BrowserFilterToolbar",
+        "kind": "constructor",
+        "line": 26,
+        "lfNormalizedCallableSha256": "4df4cee0aac73c7dfd24c877db73da9c08f2b0e39a3b047497b96925ee1fd035",
+        "time": "O(1) managed work; exactly three retained command groups. External native measure/arrange, localization, event and selector-drain costs remain explicit.",
+        "auxiliarySpace": "O(1) managed space; at most three native RowDefinitions and three event registrations.",
+        "reviewStatus": "Source reviewed; actual default-width English/pseudo Models interaction passed. Physical breakpoint/text-scaling checks outstanding."
+      },
+      {
+        "name": "MeasureOverride",
+        "kind": "method",
+        "line": 146,
+        "lfNormalizedCallableSha256": "2359e0f33effe95f061d1a0375dd9edc827ba0e22c82c589271a00699f0bfb57",
+        "time": "O(1) managed work; exactly three retained command groups. External native measure/arrange, localization, event and selector-drain costs remain explicit.",
+        "auxiliarySpace": "O(1) managed space; at most three native RowDefinitions and three event registrations.",
+        "reviewStatus": "Source reviewed; actual default-width English/pseudo Models interaction passed. Physical breakpoint/text-scaling checks outstanding."
+      },
+      {
+        "name": "ArrangeCommandRows",
+        "kind": "method",
+        "line": 178,
+        "lfNormalizedCallableSha256": "2cea7c0cf1f70b529b0ea6b15dcfcbeda4115644eb33d18987e109607ae9eb5b",
+        "time": "O(1) managed work; exactly three retained command groups. External native measure/arrange, localization, event and selector-drain costs remain explicit.",
+        "auxiliarySpace": "O(1) managed space; at most three native RowDefinitions and three event registrations.",
+        "reviewStatus": "Source reviewed; actual default-width English/pseudo Models interaction passed. Physical breakpoint/text-scaling checks outstanding."
+      },
+      {
+        "name": "OnCommandSizeChanged",
+        "kind": "method",
+        "line": 207,
+        "lfNormalizedCallableSha256": "6f74ea25384bf6b88568b50452474039e7429bcb418f8f86779a20acfaa5aa1b",
+        "time": "O(1) managed work; exactly three retained command groups. External native measure/arrange, localization, event and selector-drain costs remain explicit.",
+        "auxiliarySpace": "O(1) managed space; at most three native RowDefinitions and three event registrations.",
+        "reviewStatus": "Source reviewed; actual default-width English/pseudo Models interaction passed. Physical breakpoint/text-scaling checks outstanding."
+      },
+      {
+        "name": "DisposeCoreAsync",
+        "kind": "method",
+        "line": 296,
+        "lfNormalizedCallableSha256": "f65d47ca29065734a347fcf1b334f31104acf3cb2af4739dcc1b2a839766c33e",
+        "time": "O(1) managed work; exactly three retained command groups. External native measure/arrange, localization, event and selector-drain costs remain explicit.",
+        "auxiliarySpace": "O(1) managed space; at most three native RowDefinitions and three event registrations.",
+        "reviewStatus": "Source reviewed; actual default-width English/pseudo Models interaction passed. Physical breakpoint/text-scaling checks outstanding."
+      }
+    ]
+  }
 }

@@ -52,10 +52,11 @@
   <header>
     <h1>AWE native rendering: visual review</h1>
     <p class="muted">Fresh native render and GUI captures: September 30, 2026 · Historical comparisons: September 25–29</p>
-    <p class="intro">Actual AWE screenshots of native authored cameras are shown first: an animated perspective camera, mirrored orthographic projection, and click inspection. The character and prop framing comparisons follow unchanged. Click any image to open the original.</p>
+    <p class="intro">The latest actual AWE browser screenshots come first, followed by native authored cameras: an animated perspective camera, mirrored orthographic projection, and click inspection. The character and prop framing comparisons follow unchanged. Click any image to open the original.</p>
     <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. The latest Shared export changes are outside this narrow AWE backport; this page does not claim completed migration or a clean release.</p>
   </header>
   <nav aria-label="Review sections">
+    <a href="#browser-toolbar">Responsive browser search</a>
     <a href="#camera-polish">Camera interaction and layout update</a>
     <a href="#authored-cameras">Native authored cameras</a>
     <a href="#updated-character">Updated character framing</a>
@@ -66,6 +67,29 @@
     <a href="#jimmy">Historical Jimmy portrait</a>
     <a href="#door">Jimmy Neutron model</a>
   </nav>
+
+  <section id="browser-toolbar" aria-labelledby="browser-toolbar-title">
+    <h2 id="browser-toolbar-title">Search with room to type</h2>
+    <p>The actual AWE Models browser now puts search on its own row when commands would crowd it. The existing list, thumbnail, checkbox-filter and action controls remain available. The search field measures 302 pixels at the default pane width.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/BrowserToolbarAweGui02/english-default.png"><img src="../TestOutput/archive-waveform-20260914/BrowserToolbarAweGui02/english-default.png" width="1486" height="933" alt="Actual AWE Models browser with full-width Search above view, filter and action controls."></a></div>
+        <figcaption><h3>Normal presentation</h3>Native controls and the existing scene stay in place. Wider browser allocations can use one toolbar row.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/BrowserToolbarAweGui02/pseudo-thumbnails.png"><img src="../TestOutput/archive-waveform-20260914/BrowserToolbarAweGui02/pseudo-thumbnails.png" width="1486" height="933" alt="Actual AWE after switching to expanded pseudo-localized captions, with retained landmarks search and separated browser commands."></a></div>
+        <figcaption><h3>Long labels, retained search</h3>The <code>landmarks</code> query and source survive the live language change and list/thumbnail switching. Browser commands remeasure after their captions change.</figcaption>
+      </figure>
+    </div>
+    <p class="notice">The separate 3D viewer top controls still overflow in long-label mode; that issue is visible above and remains open. Physical splitter dragging and keyboard checks were blocked by Windows foreground activation. These synthetic scene captures establish browser layout, not game-rendering parity.</p>
+    <p class="meta">AWE <code>b0784f13</code> · exact Shared pin <code>efdd5ec3</code> · canonical toolbar <code>ef7acdab</code> · <a href="../TestOutput/archive-waveform-20260914/BrowserToolbarAweGui02/acceptance.json">Interaction, source and screenshot hashes</a> · <a href="browser-filter-toolbar-v1.md">Component scope</a></p>
+    <details><summary>Before the browser fix and native checkbox filters</summary>
+      <div class="grid">
+        <figure><div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweGui02/english-hint-fixed.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweGui02/english-hint-fixed.png" width="1486" height="933" loading="lazy" alt="Earlier actual AWE screenshot: search squeezed beside all browser commands."></a></div><figcaption>The previous toolbar crowded search into the remaining space.</figcaption></figure>
+        <figure><div class="image"><a href="../TestOutput/archive-waveform-20260914/BrowserToolbarAweGui02/english-filters.png"><img src="../TestOutput/archive-waveform-20260914/BrowserToolbarAweGui02/english-filters.png" loading="lazy" alt="Actual AWE native filter popup with type checkboxes."></a></div><figcaption>The existing native checkbox filter popup remains available. The tool capture includes the popup surface.</figcaption></figure>
+      </div>
+    </details>
+  </section>
 
   <section id="camera-polish" aria-labelledby="camera-polish-title">
     <h2 id="camera-polish-title">Camera guidance that fits</h2>

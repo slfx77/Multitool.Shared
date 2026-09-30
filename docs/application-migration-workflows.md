@@ -9,6 +9,24 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**AWE responsive browser — September 30:** runtime `b0784f13` adopts exact
+Shared pin `efdd5ec3`, source-identical toolbar through canonical `ef7acdab`.
+Search gains a full row when needed; retained native commands reflow after live
+caption changes. Locked Full incremental Windows Release passes (104 existing
+WinUI warnings, zero application warnings/errors). Actual Models search/query,
+list/thumbnail, checkbox filters and English/pseudo/restored bounds pass;
+[actual screenshots](awe-visual-review-20260930.html#browser-toolbar) and
+[remaining interaction gaps](browser-filter-toolbar-v1.md) stay explicit.
+Normal closure releases all graphics leases. The separate native viewer top
+controls still overflow in long-label mode and remain the next visible repair.
+
+Media `a59fb6f5` adds exact first-refused skin point context; 18 focused tests pass.
+Core `00711ba3` preserves bind-space comparison cancellation for exact unit
+influences; 56 focused tests pass and a previously refused interval now admits
+under unchanged 0.0005. Full clips/readback and writer adoption remain open;
+[numeric evidence](granny-numeric-curves.md) records the next refused vertex.
+These Shared writer changes remain outside the current AWE GUI pin.
+
 **AWE authored native cameras — September 30:** runtime `d07cd98` adopts scoped
 Shared pin `91d6b0c6`, source-identical camera paths from canonical `04324be6`.
 The native View menu selects original scene camera placements through the existing

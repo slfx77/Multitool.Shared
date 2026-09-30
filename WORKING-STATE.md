@@ -9,48 +9,55 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: AWE export failure context and remaining native/browser adoption.**
+**Active: AWE native viewer layout and remaining skin conversion.**
 Continue implementation after compaction; do not re-answer old portrait feedback
 or restart the program. The owner requests occasional actual visual evidence.
 
-Completed camera polish: canonical Shared 66f12e0e/4e89ef41; AWE runtime 2b5a8970,
-records 1d9a8e9, exact scoped pin 6bd2d2fe, unchanged reader 0239331. Authored-camera
-guidance is contextual and empty selection commands collapse to prevent long-string
-clipping. Locked Full incremental build passes 195 Core/104 native / zero application
-warnings, zero errors. Actual English/pseudo screenshots pass. Language retains
-source/pose/lens at zero, folder replacement clears old camera identity, invalid
-animated basis pauses and disables capture, and seek 0/4 restores presentation.
-Copied GUI v3 capture command replays natively. Normal shutdown has zero graphics
-leases, owner failures and dropped trace events. All owned checks are terminal.
-Fresh screenshots: [visual review](docs/awe-visual-review-20260930.html#camera-polish).
-[Camera record](docs/native-authored-cameras.md) retains earlier 249 focused tests,
-harness corrections, physical-keyboard limitation and remaining interaction gaps.
-Receipts: AuthoredCameraPolishAweBuild01/02, Gui01/02, Ui01–04,
-AuthoredCameraCopiedReplay01/02 under TestOutput/archive-waveform-20260914.
-No rerun of unchanged camera mathematics; no clean-checkout/publish claim.
+Completed browser increment: canonical Shared ef7acdab, AWE runtime b0784f13/docs 14c790a,
+exact scoped pin efdd5ec3. The main application checkout has the current source.
+BrowserFilterToolbar.xaml/.cs keeps search usable, reflows retained native commands,
+and invalidates offsets after live caption sizes change. Build03 passes locked
+Full incremental Release with 104 existing WinUI warnings, zero application warnings
+and zero errors. Actual Gui02 checks query retention, list/thumbnail modes,
+checkbox filters and nonoverlapping English/pseudo/restored bounds; search 302 px.
+Normal close has zero graphics leases, owner failures and dropped trace events.
+[New actual screenshots](docs/awe-visual-review-20260930.html#browser-toolbar),
+[component scope](docs/browser-filter-toolbar-v1.md), AWE docs/shared-browser-toolbar.md.
+Earlier Build01 rejected unsupported WrapPanel; Gui01 exposed live-label overlap.
+Both failures are retained and corrected. Physical dragging/keyboard was blocked
+by foreground_not_target; no bypass. Wide/minimum breakpoints, high contrast and
+text scaling remain open. Separate 3D-viewer top controls visibly overflow under
+long captions and are the next concrete GUI repair. No new GUI is left running.
 
-Granny implementation: canonical 782a6ac2 specializes exact unchanged single +1
-influences while preserving both grouping/admission proofs and full-slot flushing.
-SingleUnitSkinCore01 passes 52 focused cases without skips, locked Full 196/313
-warnings and zero errors. Two S1244 exact-unit classifications are documented
-exceptions; no approximate admission. Independent numeric review passed.
-ReporterAdaptiveTrace10 gives 11 accepted and 43 pending at 64 attempts; attempt 63 covers
-the old refused pair with 0.0004686416700428216 versus prior 0.000501849866934888,
-below unchanged 0.0005. This moves that frontier only, not complete clips/readback.
-Canonical Media remains 0423c0a6. Numeric changes are not adopted into AWE yet.
+Completed export increment: Media cfe380b7/a59fb6f5 attaches precise owned vertex,
+mesh/primitive/skin/node, influence and per-axis bounds to the unchanged admission
+exception. SkinPositionFailureMedia02 passes 18 focused cases. It preserves first
+failure, original messages, direction behavior and cancellation; Media01's initial
+property-name compile error remains retained. Trace11 locates unchanged unit-weight
+vertex 137/joint 34 with zero weight error; numeric results remain unchanged.
 
-Next concrete implementation: in Media ModelGltfHierarchyGeometry.AccumulateSkin,
-attach exact offending vertex/primitive/mesh/skin, original/written influences and
-per-axis proof bounds to the existing position-admission NotSupportedException.Data;
-rethrow the original exception. Keep the subsequent direction callback separate.
-Serialize that context after exception unwrapping in the existing managed adaptive
-trace. Preserve early termination, traversal, message/reason codes and budgets.
-Then use exact failed-point evidence for targeted refinement; do not repeat unchanged
-64-attempt traces or full writers. Full clips, Cindy, Blender saved readback,
-six-case writer gate/adoption and all six milestones/TB1–TB6 remain open.
-Portrait gaze remains authored pending verified rig bindings. Narrow browser toolbar
-layout under long strings also remains visible in the screenshots.
-No new checkout, bulk backup or public publication; peer files and pins preserved.
+Core 00711ba3 retains bind-space cancellation in direct comparison for the existing
+exact single +1 case. Both independent palette/point losses, finite admission,
+original grouping/zero slots/flushing and separately reported errors remain.
+BindComparisonCore01 passes 56 cases with 196/313 warnings, zero errors; the prior
+two exact-unit S1244 exceptions remain. Source review passed. Media a59 stays fixed.
+Trace12 now completes old refused adjacent interval [4.967054E-10,4.9670545E-10]
+at 0.00046567532174693734 under unchanged 0.0005 (prior first refusal 0.0005112979228902802).
+The changed subdivisions give 10 accepted/45 pending at 64 attempts, not full clips.
+Next refusal: vertex 155, palette 40 to source node82, unchanged unit weights;
+last attempt norm 0.0005641905247985539. Use exact failure context for another
+justified refinement; do not repeat unchanged capped traces/full writers.
+[Numeric evidence](docs/granny-numeric-curves.md); receipts BindComparisonCore01,
+SkinPositionFailureMedia01/02, WriterReporterAdaptiveTrace11/12.
+Writer changes are outside current AWE GUI pin. Full clips, Cindy, six-case writer
+and saved Blender readback/adoption remain open. All owned checks are terminal.
+
+Prior camera polish remains accepted at 2b5a8970/6bd2d2fe, included in current pin:
+actual localized guidance, source replacement, invalid basis recovery and native
+copied capture replay; [camera record](docs/native-authored-cameras.md).
+Portrait eye posing remains authored pending verified rig bindings. All six
+milestones/TB1-TB6 stay active. No new checkout, bulk backup or public publication;
+peer source, staging, mailbox section, pins and unrelated lock/license dirt preserved.
 
 **Completed increment: BMT-derived frame-slot rendering and AWE adoption.**
 Implementation and scoped consumer checks are complete; the component claim is

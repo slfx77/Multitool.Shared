@@ -1,5 +1,52 @@
 # Granny numeric curves and transform integration
 
+## Current skin-position work — September 30, 2026
+
+Canonical Media `a59fb6f5` attaches an owned failure snapshot to the original
+position-admission exception: source node, mesh, primitive, vertex, skin, ordered
+joints/weights and per-axis errors. It preserves exception identity/message,
+early termination, cancellation and the separate direction callback. The
+`SkinPositionFailureMedia02` receipt records 18/18 focused passes with the
+unchanged Core `782a6ac2` payload. The first build's property-name error is
+retained in Media01; it did not run tests or change the reference results.
+
+Trace11 identifies the first refused skin point as node 84, mesh 0, primitive 0,
+vertex 137, palette joint 34 → source node 76, unchanged `[1,0,0,0]` weights and
+zero weight-conversion error. The diagnostic addition leaves the numeric
+Trace10 result unchanged: 64 attempts, 11 accepted windows and 43 pending.
+
+Core `00711ba3` then preserves `point * inverseBind` cancellation in direct
+joint-world comparison for the existing exact unchanged single-unit case. It
+still charges independently executed source/destination palette and point
+rounding, final stores, both skin groupings, all zero slots and flushing. It only
+tightens the combined comparison; the separately reported source, destination
+and weight errors remain unchanged. Nonunit/changed/multiple influences retain
+the previous proof. Original finite admission and cancellation still precede
+this optional refinement. Independent numerical source review passed.
+
+`BindComparisonCore01` passes all 56 focused cases, without skips, with 196 Core
+and 313 Core.Tests warnings and zero errors. No new findings occur in the new
+comparison code; the two previously documented exact-unit S1244 classifications
+remain. The Media `a59fb6f5` binary remains unchanged.
+
+`WriterReporterAdaptiveTrace12` is a bounded first-partition trace using those
+exact payloads and retained reader `0239331`. At the same 64-attempt cap, the old
+refused adjacent interval `[4.967054E-10,4.9670545E-10]` now completes all geometry
+at **0.00046567532174693734**, below unchanged **0.0005**; its prior first refusal
+was **0.0005112979228902802**. That interval no longer needs singleton children.
+Traversal therefore differs: 10 accepted windows / 45 pending is not directly a
+success-rate comparison to Trace11's different subdivisions.
+
+The next skin refusal is vertex 155, palette joint 40 → source node 82. The last
+attempt's interval `[4.9670634E-10,4.9670684E-10]` rejects at
+**0.0005641905247985539**, still with unchanged unit weights and zero weight error.
+No complete clip, Cindy, six-case writer gate, saved Blender readback or AWE
+export adoption passes are claimed. Do not repeat unchanged capped traces/full
+writers; the next refinement must address this measured refusal. These pending
+writer changes remain outside AWE's usable scoped GUI pin `efdd5ec3`.
+
+## Earlier integration checkpoints
+
 Shared numeric implementation `7d587f53` / `794270b2`, pose/Blender integration
 `8188cd68`, GLB `da7a67aa`, common interval evidence `c0f06c0c`, and compatibility
 bridge `e3136128` / analyzer correction `eb567b6d` are committed. AWE integration

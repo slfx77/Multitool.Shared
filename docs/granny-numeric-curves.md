@@ -1372,3 +1372,140 @@ complete animation clips, AWE adoption and release acceptance remain open.
 No source/position/direction allowance, application source or consumer pin
 changes. Exact scripts and prior failed receipts are preserved. All owned
 checks are terminal.
+
+### Held rest transforms, caller time and exact hierarchy copies — September 30
+
+`806cd6f1` carries complete stored quaternion and scale/rotation images into
+held destination rest transforms. The affine border remains exact, including
+M44 = 1. The original finite-domain and factor-error checks run before any
+intersection; optional proof failure retains the original complete envelope.
+This avoids losing image asymmetry by recentering each lane on its ideal
+reference. Scale, translation, sanitation and export tolerances are unchanged.
+
+`WriterHeldRestImageBuild01` passes Full isolated Media/Media.Tests builds with
+201/254 warnings, zero errors and no changed-file findings. The 104 affected
+Media cases pass without skips. Those payloads use Core `135f10d2` and Media
+`806cd6f1`. Reporter diagnostic 13 passes the previous node-8 rest gate, then
+refuses node 26 at `0.0005426623666193487 > 0.0005`; no GLB is published.
+`WriterReporterRestCensus02` isolates accumulated hierarchy error rather than
+the held local matrix as the next limiter. Source point-axis bounds are
+approximately `[.000177727, .000164518, .0000179526]`; destination bounds are
+`[.000213336, .000208816, .0000286744]`. The bounded managed census retains
+its exact script/payloads and does not establish writer acceptance.
+
+`6940dd07` implements two further bounded refinements:
+
+- The qualified Granny caller-time entry separates the single Float32 time
+  store from later sampler arithmetic. On the same complete selector branch,
+  it combines the native error at stored time with `sup|f'| * time.Error`.
+  Every later operation/store remains charged. Generic caller-supplied time
+  uncertainty is unchanged, as are Taylor fields and coefficient descriptors.
+- A hierarchy product may prove it copies one normal Float32 operand through
+  a signed unit. All other products and residual-only sums must remain strictly
+  within a conservative rounding cell across their complete input domains.
+  The proof covers arbitrary binary associations, optional FMA and subnormal
+  flushing. The copied operand's real uncertainty, ideal-unit mismatch and
+  ideal residual remain charged; original overflow checks run first.
+
+Thirteen caller-time and twelve hierarchy-copy cases cover signed/extrapolated
+domains, selector boundaries, inherited uncertainty, all tested reduction
+orders, fusion, denormals, reference drift and rejection boundaries.
+`WriterCallerCopyBuild01` passes Full isolated Core/Core.Tests builds with
+195/313 warnings, zero errors and no changed-file findings. Its first focused
+run passes 209/211 with no skips. The two failures require the previous positive
+error floor even though the complete interval admits only exactly signed one.
+Test correction `c4531fe2` checks the tighter actual enclosure and unchanged
+Taylor fields instead. Adjacent-Float32 checks remain unchanged; separate
+inherited-error and reference-bias cases still require their real discrepancy.
+This changes no runtime code or acceptance tolerance.
+
+`WriterCallerCopyTestBuild02` rebuilds the two test projects at `c4531fe2`
+without rebuilding unchanged runtime dependencies: Core `6940dd07`, Media
+`806cd6f1`. Full analysis reports 313/254 warnings, zero errors and no
+changed-file findings. Final runs pass all 211 Core and 104 Media cases,
+without skips; the Media test payload now contains the exact newer Core.
+
+`WriterCallerCopyCorpus01` completes five of the same six prefix tracks.
+Jimmy node 36 now completes its full 0..6.683334-second span with 5,307 keys,
+maximum normalized bound `9.998475533073086e-7`, in 9.098 seconds. Jimmy 37
+and Cindy 33 remain complete at 1,008/776 keys. Cindy 34 alone cancels at
+10.034 seconds after accepting through 2.3829198 seconds; its last rejected
+interval `[2.3829193, 2.3829198]` totals `1.0111827810623874e-6`, including
+runtime `9.850554820817298e-7`, storage `3.190299971474583e-8` and curvature
+`3.2729527112599394e-13`. Five successful prefix tracks do not establish
+complete 34/31-track clips, writer integration or consumer acceptance.
+
+Reporter diagnostic 14 passes the earlier rigid rest-transform gates, then
+refuses the skinned node 84 at `0.0018330793040486483 > 0.0005`. The refusal
+retains the actual production writer and unchanged allowance; no GLB or saved
+readback passes. AWE remains clean `a36b6de`, compiled reader `0239331`, exact
+Shared pin `b3305e0f`. All of these diagnostic processes are terminal.
+
+### Stored hierarchy images and common matrix time — September 30
+
+`9a59cdc6` extends the existing proofs without changing source sampling,
+hierarchy execution, controls, writer policy or any tolerance.
+
+`SceneHierarchyFloatImages` bounds actual stored dot results using sixteen
+subset entries. Only stored leaf operands are restricted to the Float32
+lattice. Every multiplication/addition retains both raw and rounded images,
+with every binary grouping and optional denormal input/output flushing. Raw
+fused intermediates are never incorrectly restricted to stored values. The
+final result must store; its complete difference from the original ideal
+reference may tighten the old bound only after all original finite checks.
+This also reaches inverse-bind palette preparation through the existing
+`FloatProduct` call, without changing binds, weights or treating rest as bind.
+
+The SRT proof also propagates the common caller-time store through the complete
+matrix. A second sequential graph retains every native operation/store while
+removing only the initial time uncertainty; its complete matrix error is then
+combined with the original matrix derivative times that time-store allowance.
+Normalization, prepared rest mapping and scale/shear participate in the same
+graph. Existing scratch is reused after the first trace is consumed. Scalar
+entry semantics, Taylor fields and optional-failure fallback remain intact.
+
+Twelve stored-image cases exercise product permutations, all binary sum trees,
+fused operations, four denormal policies, asymmetric references, inherited
+errors, mandatory final rounding and finite-domain rejection. Seven matrix-time
+cases cover coupled source channels, signed times, selectors, cancellation,
+constant frames and nonfinite native arithmetic. Their build and actual-asset
+results are recorded separately below; implementation alone is not acceptance.
+
+`WriterMatrixImageBuild01` builds Core, Core.Tests and Media.Tests at `9a59cdc6`
+with Full analysis, isolated serial compilation, 195/313/254 warnings and zero
+errors. No changed-file findings remain; Media runtime remains the unchanged
+`806cd6f1` payload. Final focused runs pass 230 Core and 104 Media cases, with
+no skips. Normal 4 GiB admission and original finite/error limits are retained.
+
+Reporter diagnostic 15 reduces the node-84 skinned rest-position bound from
+`0.0018330793040486483` to `0.0011268575668727497`, still above `0.0005`.
+The production writer correctly refuses publication. The new stored-image
+proof improves this case but does not complete skin, clip or writer acceptance;
+no saved GLB/readback pass is claimed.
+
+`WriterMatrixImageCorpus01` finds a processing-cost regression: the extra
+matrix graph leaves four passes/two cancellations. Jimmy 36 reaches only
+4.9961834 seconds at its ten-second cap, whereas `6940dd07` completed it in
+9.098 seconds. Cindy 34 still cancels at 2.3812652 seconds; its last rejected
+interval totals `1.017630968805991e-6`. Jimmy 37/Cindy 33 retain 1,008/776 keys,
+but take 1.937/1.259 seconds in this run. These are bounded diagnostic timings,
+not a controlled benchmark, and show no completed-track benefit from the
+additional pass. Exact scripts, source and payload receipts are preserved.
+
+`ee2950b7` removes that extra whole-matrix pass and its specific test class,
+restoring the exact earlier matrix-certificate implementation. It retains the
+qualified per-curve caller-time proof, exact hierarchy-copy proof and new
+stored-image hierarchy refinement. No feature flag, limit relaxation or reader
+change is introduced. The historical 230-case result and Reporter diagnostic15
+remain tied to `9a59cdc6`; they are not relabeled as the final payload.
+The current numerical prefix implementation matches the earlier five-pass run;
+that correspondence is not a fresh timing or complete-clip claim.
+
+Final `WriterStoredImageBuild02` rebuilds Core/Core.Tests/Media.Tests at
+`ee2950b7` under the same Full isolated policy: 195/313/254 warnings, zero
+errors and no changed-file findings. Media runtime remains `806cd6f1`.
+`WriterStoredImageCore01` and `WriterStoredImageMedia01` pass all 223/104
+affected cases without skips. No further real-corpus run is substituted for
+the exact earlier receipts. All owned checks are terminal. Remaining work is
+the Cindy source bound, complete skin/hierarchy evidence, full clips, saved
+outputs/readbacks and actual AWE writer adoption; the program remains active.

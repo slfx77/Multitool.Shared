@@ -47,8 +47,12 @@ internal static class SceneGranny1SrtCertificateCurve
         var previous = Subtract(mix, current);
         for (var lane = 0; lane < curve.ComponentCount; lane++)
         {
-            result[lane] = Store(Add(Add(Multiply(earlier, Control(curve, selected - 2, lane)),
-                Multiply(previous, Control(curve, selected - 1, lane))), Multiply(current, Control(curve, selected, lane))));
+            var first = Control(curve, selected - 2, lane);
+            var middle = Control(curve, selected - 1, lane);
+            var last = Control(curve, selected, lane);
+            var original = Store(Add(Add(Multiply(earlier, first), Multiply(previous, middle)), Multiply(current, last)));
+            result[lane] = SceneGranny1SrtCertificateQuadratic.Refine(mix, current,
+                first.Value.Low, middle.Value.Low, last.Value.Low, original);
         }
     }
 

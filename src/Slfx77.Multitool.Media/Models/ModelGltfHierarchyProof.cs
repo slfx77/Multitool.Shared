@@ -229,7 +229,7 @@ internal sealed class ModelGltfHierarchyProof
 
     /// <summary>Restores every node before substituting active tracks with whole-domain or retained-window evidence.</summary>
     private static SceneHierarchyConversionNode[] Nodes(SceneHierarchyConversionNode[] rest,
-        IReadOnlyList<ModelGltfGrannySrtTrack> tracks, IReadOnlyDictionary<int, int> compact,
+        IReadOnlyList<ModelGltfGrannySrtTrack> tracks, Dictionary<int, int> compact,
         (float First, float Last)? window, CancellationToken token)
     {
         var nodes = (SceneHierarchyConversionNode[])rest.Clone();

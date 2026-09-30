@@ -45,6 +45,8 @@ internal static class ModelGltfHierarchyWindows
     }
 
     /// <summary>Requires matching domains and retains only the next existing boundary from each track.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244",
+        Justification = "Exact stored Float32 endpoints establish a common output-time domain. Epsilon matching would leave an uncertified gap.")]
     private static PriorityQueue<(int Track, int Key), float> CreateQueue(
         IReadOnlyList<ModelGltfGrannySrtTrack> tracks, float first, float last, CancellationToken token)
     {

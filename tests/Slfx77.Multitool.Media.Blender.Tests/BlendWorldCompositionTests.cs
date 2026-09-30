@@ -34,22 +34,32 @@ public sealed class BlendWorldCompositionTests
         Assert.Equal(SceneWorldComposition.Standard, document.Nodes[1].WorldComposition);
     }
 
-    /// <summary>Unsupported static authored TRS keeps exact indexed limitations while ordinary siblings retain their rows.</summary>
+    /// <summary>Static authored TRS retains its original components and receives complete bounds for every hierarchy node.</summary>
     [Fact]
-    public async Task StaticPolicyIsInspectableWithoutClaimingAWorldBound()
+    public async Task StaticAuthoredTrsIsInspectableWithCompleteWorldBounds()
     {
         using var tree = new BlendTestTree();
         var document = Fixture();
         var plan = await BlendTestWriter.PlanAsync(tree, document);
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Node(1), "transform/world-composition");
 
-        BlendFidelityRows.Expect(row, ModelFidelityOutcome.Degraded,
-            BlendReasonCodes.NodeWorldCompositionUnsupported);
-        Assert.Null(row.Bounds);
-        Assert.Contains("No world-space error bound", row.Description, StringComparison.Ordinal);
-        Assert.Contains("refused", row.Description, StringComparison.Ordinal);
-        Assert.Empty(BlendFidelityRows.Matching(plan, BlendFidelityRows.Node(0), "world-composition"));
-        Assert.Empty(BlendFidelityRows.Matching(plan, BlendFidelityRows.Node(2), "world-composition"));
+        BlendFidelityRows.Expect(row, ModelFidelityOutcome.Approximated,
+            BlendReasonCodes.NodeWorldCompositionBounded);
+        Assert.NotNull(row.Bounds);
+        Assert.True(row.Bounds.IsWithinLimit);
+        for (var index = 0; index < document.Nodes.Count; index++)
+        {
+            var bound = BlendFidelityRows.Single(plan, BlendFidelityRows.Node(index), "transform/world-composition");
+            Assert.Equal(BlendReasonCodes.NodeWorldCompositionBounded, bound.ReasonCode);
+            Assert.True(bound.Bounds!.IsWithinLimit);
+        }
+        var manifest = BlenderPackageWriter.BuildManifest(
+            new BlenderPackageRequest(document, plan.Options, plan.Fidelity, []), TestContext.Current.CancellationToken);
+        Assert.Equal(BlenderPackageManifest.AnimationPackageVersion, manifest.EvaluationVersion ?? manifest.PackageVersion);
+        Assert.Null(manifest.Animations);
+        var retainedTrs = Assert.IsType<BlenderPackageTrsManifest>(manifest.Nodes[1].Trs);
+        Assert.Equal(new[] { 1f, 0f, 0f }, retainedTrs.Translation);
+        Assert.Equal(document.Nodes[1].LocalTransform.M41, manifest.Nodes[1].LocalMatrix[12]);
         Assert.Same(document, plan.Document);
         Assert.Empty(document.Animations);
         Assert.Equal(SceneWorldComposition.Granny1Pc53, document.Nodes[1].WorldComposition);
@@ -57,7 +67,7 @@ public sealed class BlendWorldCompositionTests
             ModelBlendWriter.ResolvePlan(plan, plan.Environment, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>A located Blender still cannot run or create output directories for an unsupported static hierarchy.</summary>
+    /// <summary>A located Blender cannot run or create output directories for unproved component animation in a native hierarchy.</summary>
     [Fact]
     public async Task ExecutionRefusesBeforeStagingOrInvokingBlender()
     {
@@ -71,7 +81,7 @@ public sealed class BlendWorldCompositionTests
                 throw new InvalidOperationException("Unsupported world arithmetic must not reach Blender.");
             }
         };
-        var document = Fixture();
+        var document = Fixture(componentAnimation: true);
         var plan = writer.Plan(document, BlendTestDocuments.LocatedEnvironment(tree.CreateExecutable("tool")),
             BlendTestWriter.Options(), TestContext.Current.CancellationToken);
         var outputRoot = Path.Combine(tree.Root, "not-created");
@@ -82,6 +92,7 @@ public sealed class BlendWorldCompositionTests
 
         Assert.Contains("Node 1", error.Message, StringComparison.Ordinal);
         Assert.Contains(nameof(SceneWorldComposition.Granny1Pc53), error.Message, StringComparison.Ordinal);
+        Assert.Contains("component", error.Message, StringComparison.Ordinal);
         Assert.False(invoked);
         Assert.False(Directory.Exists(outputRoot));
         Assert.Same(document, plan.Document);
@@ -92,7 +103,7 @@ public sealed class BlendWorldCompositionTests
     public async Task PackageConstructionRefusesBeforeWritingButOrdinaryNodesRemainSupported()
     {
         using var tree = new BlendTestTree();
-        var plan = await BlendTestWriter.PlanAsync(tree, Fixture());
+        var plan = await BlendTestWriter.PlanAsync(tree, Fixture(componentAnimation: true));
         var request = new BlenderPackageRequest(plan.Document, plan.Options, plan.Fidelity, []);
         Assert.Throws<NotSupportedException>(() =>
             BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken));
@@ -101,7 +112,7 @@ public sealed class BlendWorldCompositionTests
             ModelBlendWriter.WritePackageAsync(plan, path, TestContext.Current.CancellationToken));
         Assert.False(Directory.Exists(Path.GetDirectoryName(path)));
 
-        var ordinary = await BlendTestWriter.PlanAsync(tree, Fixture(SceneWorldComposition.Standard));
+        var ordinary = await BlendTestWriter.PlanAsync(tree, Fixture(SceneWorldComposition.Standard, componentAnimation: true));
         Assert.DoesNotContain(ordinary.Fidelity.Rows,
             static row => row.ReasonCode == BlendReasonCodes.NodeWorldCompositionUnsupported);
         BlendWorldComposition.RequireSupported(ordinary.Document, ordinary.Options.Scale, TestContext.Current.CancellationToken);
@@ -109,12 +120,15 @@ public sealed class BlendWorldCompositionTests
             new BlenderPackageRequest(ordinary.Document, ordinary.Options, ordinary.Fidelity, []),
             TestContext.Current.CancellationToken);
         Assert.NotNull(manifest);
+        Assert.Equal("Translation", Assert.Single(Assert.Single(manifest.Animations!).Channels).Property);
     }
 
     /// <summary>Creates duplicate display names with one exact tagged child and an ordinary sibling using the same mesh.</summary>
     /// <param name="policy">The child policy; Standard supplies the unchanged-format control.</param>
-    /// <returns>A prepared static scene with no animation from which to infer a world-arithmetic policy.</returns>
-    private static ModelDocument Fixture(SceneWorldComposition policy = SceneWorldComposition.Granny1Pc53)
+    /// <param name="componentAnimation">Whether to include a component clip whose execution is unsupported by the native hierarchy certificate.</param>
+    /// <returns>A prepared source retaining exact static transforms and, when requested, one unchanged component clip.</returns>
+    private static ModelDocument Fixture(SceneWorldComposition policy = SceneWorldComposition.Granny1Pc53,
+        bool componentAnimation = false)
     {
         return new ModelDocument("granny1", "static world arithmetic", [new SceneDefinition("scene", [0])],
             [
@@ -124,6 +138,10 @@ public sealed class BlendWorldCompositionTests
                 new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)
             ],
             [new SceneMesh("mesh", [BlendTestScenes.Quad()])],
+            animations: componentAnimation
+                ? [new SceneAnimation("component motion", [], transformTracks:
+                    [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [1, 0, 0, 2, 0, 0])], durationSeconds: 1)]
+                : [],
             units: BlendTestScenes.NifUnits, sourceBasis: BlendTestScenes.YUp);
     }
 }

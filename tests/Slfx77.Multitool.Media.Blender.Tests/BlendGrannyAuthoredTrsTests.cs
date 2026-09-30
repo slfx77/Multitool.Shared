@@ -38,7 +38,8 @@ public sealed class BlendGrannyAuthoredTrsTests
             Assert.Equal(new[] { original.Rotation.X, original.Rotation.Y, original.Rotation.Z, original.Rotation.W }, stored.Rotation);
             Assert.Equal(new[] { original.Scale.X, original.Scale.Y, original.Scale.Z }, stored.Scale);
             Assert.Equal(Values(nodes[index].LocalTransform), manifest.Nodes[index].LocalMatrix);
-            var local = BlendFidelityRows.Single(plan, BlendFidelityRows.Node(index), "transform");
+            var local = Assert.Single(BlendFidelityRows.Of(plan, BlendFidelityRows.Node(index)),
+                static row => row.FeatureId == "transform");
             Assert.Equal(BlendReasonCodes.NodeMatrix, local.ReasonCode);
             Assert.Contains("parent-inverse", local.Description, StringComparison.Ordinal);
             var world = BlendFidelityRows.Single(plan, BlendFidelityRows.Node(index), "transform/world-composition");

@@ -10,41 +10,41 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE Granny position and rotation curve fidelity.**
-Verified Core `ede649f3`, Media `52b92120`; runtime changes are committed in
-canonical Shared. AWE remains clean `a36b6de`, compiled reader `0239331`, exact
-Shared pin `b3305e0f`. It has not adopted these writer changes.
+Verified Core `ede649f3`, Media `0423c0a6`; current runtime changes are committed
+in canonical Shared. AWE remains clean `a36b6de`, compiled reader `0239331`,
+exact Shared pin `b3305e0f`. It has not adopted these writer changes.
 
 Implemented and checked:
 
-- Adjacent Float32 windows now receive two separate complete hierarchy and
-  geometry proofs, preserving synchronized endpoint poses across every node.
-  Keys, clocks, limits, matrix-track evidence and full work charges are unchanged.
-- Full Media/Media.Tests builds pass: 201/254 existing warnings, zero errors,
-  no changed-file findings. All 136 focused cases pass without skips.
-- An actual saved GLB retains both adjacent keys and poses, with position and
-  direction readback checks and all five attempts charged. A singular final
-  endpoint still refuses the whole output. Numerical boundary coverage passes.
-- Reporter Trace05 clears the old terminal pair through two complete singleton
-  proofs. It stops at its 64-attempt cap with nine accepted and 47 pending
-  windows; there is no terminal failure in this trace.
-- Earlier stored quaternion/palette images and sparse skin reduction remain.
-  Core's 267-case result is retained from its unchanged ede649f3 payload.
+- Shared stored-fraction comparison now covers zero-origin and exact later-key
+  spans, preserving original keys, source/target schedules and fallback behavior.
+- Quaternion component errors survive normalization and matrix construction;
+  unrelated lane errors no longer receive the same Euclidean radius everywhere.
+- Doubled subnormal products/reductions retain both rounding orders, fixing a
+  real half-subnormal matrix arithmetic gap. Source/target profiles are unchanged.
+- Full isolated Media/Media.Tests builds pass with 201/254 existing warnings,
+  zero errors and no changed-file findings. All 157 focused cases pass, no skips.
+- Actual saved-GLB coverage, discrete endpoint proof, palette images and sparse
+  skin reduction remain. Core's unchanged 267-case result is retained.
 
-Remaining work and next action:
+Measured limits and next action:
 
-- Accepted windows remain very small. Improve continuous-interval correlation
-  to certify complete clips within the original work budget. Repeating the
-  unchanged full writer or capped trace would not resolve this limitation.
-- The later adjacent pair at Float32 bits 805865622/805865623 has combined skin
-  bound 0.000501849866934888, but its singleton children are still pending;
-  no failing individual pose has been established there.
+- Reporter first-refusal bounds are now 0.0013244332751700053 on the first key
+  span and 0.0006992812935516644 on [0, 0.000001], another 8-9% improvement.
+  Both exceed 0.0005; these are partial-scan bounds, not rendered error measures.
+- Trace07 follows the same 64 interval/status pairs as Trace06: nine accepted,
+  47 pending, attempt cap only. Local refinement has not advanced that frontier.
+- Next: preserve more correlation in hierarchy/skin comparison so complete clips
+  can pass within the original work budget; do not repeat the unchanged writer.
+- Adjacent times at bits 805865622/805865623 still have combined skin bound
+  0.000501849866934888. Singleton children are pending, not proven failing poses.
 - Complete clips, Cindy bounds, Blender readback, the six-case AWE writer suite,
   consumer adoption and release acceptance remain open.
 
-Current files: ModelGltfHierarchyWindows, ModelGltfHierarchyProof,
-ModelGltfHierarchyEndpointTests and ModelGltfHierarchyRefinementTests. Committed
-`aec2b8ab`/`52b92120`; all checks terminal.
-[Details and receipts](docs/granny-numeric-curves.md).
+Current files: ModelGltfQuaternionComponentErrors, ModelGltfHierarchyWeightedRotation,
+ModelGltfHierarchyTrsLocals, ModelGltfTrsMatrixArithmetic and their focused tests.
+Committed `255f1901`/`5eda5c96`/`0423c0a6`; all checks terminal, no runtime file
+claim held. [Details and receipts](docs/granny-numeric-curves.md).
 
 Portraits and GUI:
 

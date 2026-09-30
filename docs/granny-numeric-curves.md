@@ -1951,3 +1951,82 @@ certified within the existing work budget; repeating the capped trace or full
 writer unchanged would not resolve that problem. AWE remains at `a36b6de`,
 reader `0239331`, pin `b3305e0f`; complete clips, Cindy, Blender, adoption and
 release acceptance remain open.
+
+## Common fractions and componentwise quaternion bounds (September 30)
+
+Shared `57281411` compares weighted quaternion interpolation against one
+pointwise reference built from the common stored interpolation fraction and
+stored complement. It retains independent source/destination products,
+normalization, matrix construction and runtime images. The first-key division
+argument is extended in `255f1901` to positive key spans with last <= twice first:
+Sterbenz's lemma makes the numerator and denominator subtractions exact, so
+both samplers feed the same Float32 operands into the division proof. Negative
+origins and wider nonzero-origin spans retain the existing fallback.
+
+`WriterWeightedLaterKeysMediaBuild01` passes Full isolated Media/Media.Tests
+compilation with 201/254 existing warnings and zero errors. All 149 focused
+cases pass in `WriterWeightedLaterKeysMediaTests01`, including unchanged GLB
+keys and actual playback on later spans, antipodal signs, normalization branches,
+subnormal times and the factor-of-two boundary. Core remains `ede649f3`.
+
+The measured first-key improvement at `57281411` is useful but insufficient:
+`WriterReporterLocalWorldContributions05` reduces the first-refusal bounds from
+0.001535550221604018 to 0.0014439676494350728 on [0, 0.016666668], and from
+0.000804597237544155 to 0.000771245872000234 on [0, 0.000001]. This is about
+6% and 4%, respectively. Source world error is unchanged; destination local
+conversion remains the larger contribution. `WriterReporterAdaptiveTrace06`
+follows the same 64 interval/status pairs as Trace05: nine accepted, 47 pending,
+attempt cap only. Neither diagnostic establishes a full clip or a failing
+individual pose. The later-key extension leaves those first-key results
+unchanged, so that same trace was not repeated for it.
+
+Shared `5eda5c96` carries raw quaternion component errors separately through
+source normalization, target conditional sanitation and matrix construction.
+For Q with norm N and normalized reference q, raw component radius e_i and
+Euclidean radius E, normalized displacement is bounded by the smaller of E/L
+and (e_i + abs(q_i)*E)/L, where L=N_low-E. A target that skips normalization
+uses e_i + abs(q_i)*abs(N-1). Original 32u64 and 64u32 arithmetic allowances
+remain, with component-sized source storage bounds. Matrix polynomial
+sensitivity includes every quadratic and bilinear cross term; arithmetic is
+bounded independently over the actual perturbed quaternion image. Optional
+bounds are intersected only after the complete original proof succeeds.
+
+This also repairs a real doubled-subnormal arithmetic gap. For quaternion
+(0.5, epsilon, 0.5, epsilon), product-first M12 can round both half-epsilon
+products to zero before doubling; the ideal lane is two epsilon. A single
+half-spacing charge at the doubled magnitude missed part of that difference.
+Each affected product/reduction now takes max(round(m), 2*round(m/2)), retaining
+both admitted operation orders, gradual underflow and existing finite checks.
+Both signs and independent native/scalar/fused/product-first schedules are
+covered by regression cases.
+
+The first component build passes with one new CA1859 finding; `0423c0a6`
+corrects the private magnitude parameter to its actual array type. Final
+`WriterQuaternionComponentsMediaBuild02` passes Full isolated Media/Media.Tests
+compilation with 201/254 existing warnings, zero errors and no changed-file
+findings. `WriterQuaternionComponentsMediaTests01` passes all 157 cases without
+skips in 14.714 seconds. Eight new cases cover independent component deviations,
+conditional sanitation, malformed evidence, anisotropic matrix sensitivity and
+the doubled-subnormal regression. Core remains the unchanged `ede649f3` payload;
+its prior 267-case result was not rerun.
+
+`WriterReporterLocalWorldContributions06` reduces the corresponding broad-window
+bounds again, to 0.0013244332751700053 and 0.0006992812935516644: roughly another
+8% and 9% relative to the common-weight comparison. Both still exceed the
+unchanged 0.0005 allowance. These are first-refusal partial-scan bounds, not
+complete geometry maxima or measured visual errors.
+
+`WriterReporterAdaptiveTrace07` still follows the same 64 interval/status pairs
+as Trace06: nine accepted, 47 pending, attempt cap only. The final adjacent pair
+retains the same partial skin bound, 0.000501849866934888; its singleton children
+remain pending, so no failing individual pose is established. Neither the first
+partition nor the complete clip is certified. Further local weighted-branch
+refinements have not advanced this frontier; the next work is to preserve more
+correlation through hierarchy and skin comparison. Do not repeat the unchanged
+full writer as a substitute for that implementation work.
+
+All checks are terminal, and receipts confirm unchanged canonical payloads and
+AWE source/pin. AWE remains clean `a36b6de`, reader `0239331`, Shared pin
+`b3305e0f`. Complete clips, Cindy bounds, Blender readback, the six-case consumer
+writer gate, adoption and release acceptance remain open. All six milestones
+and TB1-TB6 retain their scope; no new backup, clone or publication was created.

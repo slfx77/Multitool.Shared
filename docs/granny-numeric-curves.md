@@ -1016,3 +1016,102 @@ execute, so the corrected 75-case run and real Reporter export remain pending.
 The earlier 73/75 result is not reclassified as a pass. The prepared diagnostic
 is not launched again under the same memory condition. AWE source and its exact
 `b3305e0f` pin remain unchanged; all owned build/test processes are terminal.
+
+On the next continuation, free memory is 8.83 GiB and the unchanged built
+payload is admitted. `WriterOrdinaryMatrixTests03` passes all 75 focused cases,
+zero skips, in 28.137 seconds. The two earlier implementation failures are
+resolved; the earlier admission timeout is retained as historical evidence.
+
+`WriterReporterGlbDiagnostic03` reaches the production reader and actual
+registered GLB writer in 8.08 seconds. The singleton matrix path now succeeds
+(factor normalized bound `9.620004445820569e-13`), but the complete hierarchy
+still refuses node 0: rigid output-position bound `0.003346383054613479` exceeds
+the unchanged `0.0005` allowance. The singleton's local destination bound is
+`9.741449335465258e-5`; this is distinct from the ordinary TRS helper bounds.
+No GLB is published or read back. The exact mixed Core/Media `393d9a02` and old
+AWE reader hashes are recorded, and source/pin remain unchanged. Tightening
+held-factor and ordinary TRS arithmetic is the next implementation work; no
+sample residual replaces a complete bound.
+
+### Float32 cells and component-specific hierarchy evidence — September 30
+
+`ad64c2bc` bounds Float32 storage by the spacing of the actual complete input
+box, including exponent boundaries and gradual underflow. The earlier generic
+bound remains the fallback; nonfinite Float32 images are not admitted.
+`WriterStoreSpacingCore01` passes 76 affected cases. Its bounded Jimmy/Cindy
+diagnostic passes two prefix tracks, refuses two later intervals and cancels
+two tracks at ten seconds; this is not whole-clip acceptance.
+
+`c1157e7e` shares quaternion-matrix arithmetic between held factors and ordinary
+TRS tracks, preserves coefficient-error correlation, and avoids charging
+normalization that is proved not to execute. Core/Media runtime builds have
+195/201 existing warnings; the initial Media.Tests build has 256 warnings,
+including two new test findings. Its focused run passes 85/86 cases: an exact
+held cardinal quaternion incorrectly acquires a nonzero interval-subtraction
+error. `3962ffd3` fixes that zero-preservation defect with the original exact
+assertion unchanged and removes both new test findings.
+
+`WriterReporterGlbDiagnostic04` compares Core `ad64c2bc`, Media `c1157e7e` and
+the unchanged compiled AWE reader `0239331`. Reporter gets past the former
+node-0 refusal, then refuses node 3 with position bound `0.0005352494101697759`
+against the unchanged `0.0005` allowance. The singleton local destination
+bound falls from `9.741449335465258e-5` to `3.7378025153527544e-7`; this is a
+tighter analytic bound, not a measured change to output pixels. Node 0 is
+`Bip01`, under `Bip01_2` and `yup`, with ordinary 241-key translation/rotation
+channels. No GLB is published or read back.
+
+`bb14453c` tightens smooth intervals whose endpoints are adjacent Float32
+times. Every continuous caller time rounds to one of those endpoints, so
+the runtime error is bounded by the larger point error plus the analytic
+first-derivative bound times half the interval width. The original smooth
+reference, curvature allowance, storage error, selector-bridge policy and
+`1e-6` limit remain intact. Terminal refusals include the computed error
+breakdown without allocating diagnostic strings during successful refinement.
+The Full Core/Core.Tests build passes with 195/312 existing warnings and zero
+errors; `WriterAdjacentTimeCore01` passes all 83 affected cases, zero skips.
+`WriterAdjacentTimeCorpus01` passes the first Jimmy and Cindy tracks and
+cancels the next two of each at ten seconds. No old interval refusal recurs
+within that cap, but none of the four longer tracks completes. The exact
+executed diagnostic and payload hashes are retained.
+
+`b8a59367` preserves independently proved local component errors through the
+existing hierarchy calculation. Previously the largest error was charged to
+every nonconstant matrix component, including unrelated axes. The original
+scalar constructor remains binary-compatible; the new overload freezes and
+validates sixteen row-major bounds, with zero affine-border errors. Ordinary
+TRS supplies its existing per-component maxima. No tolerance, source key,
+animation or sampler changes. `WriterComponentLanesBuild01` compiles Core,
+Core.Tests, Media and Media.Tests with 195/313/201/254 warnings and zero errors.
+The only new diagnostic is S4143 on the deliberate caller-array mutation in
+`SceneHierarchyComponentErrorTests.UnaffectedRootComponentsDoNotReceiveAnotherLanesAllowance`.
+The test must change the same lane after
+construction to prove copying; this is a narrowly documented test-only
+exception, not an unintended overwrite. `WriterComponentLanesCore01` passes
+42 hierarchy/skin/direction cases; `WriterComponentLanesMedia01` passes all 88
+affected writer cases, including the unchanged held-cardinal assertion. Both
+have zero skips.
+
+`WriterReporterGlbDiagnostic05` still refuses node 3 at the identical bound,
+with verified Core/Media `b8a59367` and the old reader. Its ancestry contains
+ordinary TRS and scale/shear helpers, but not singleton matrix node 50. The
+ordinary-animation lane change therefore does not resolve this first refusal.
+Rest-local difference and factor-product bounds still collapse to a scalar;
+their per-component adoption is the next implementation step. No production
+GLB, saved readback, AWE pin change or consumer acceptance is claimed.
+
+`2ff89586` completes per-component adoption in rest-pose differences and
+helper products, with the exact retained-matrix branch unchanged. Terminal
+hierarchy messages now name the rest pose, clip or retained source-time window;
+successful checks do not allocate those diagnostic strings. The Media and
+Media.Tests build passes with 201/254 existing warnings and zero errors.
+`WriterRestLanesMedia01` passes all 92 affected cases, zero skips, including
+four new encoded/readback rest cases. Core remains the tested `b8a59367` binary.
+
+`WriterReporterGlbDiagnostic06` reaches the registered writer with these exact
+payloads. The remaining refusal is explicitly **rest pose, node 3**:
+`0.0005032875578383328 > 0.0005`. The improved bound is still inadmissible;
+no tolerance was raised, GLB published or saved-file pass claimed. This result
+does not establish the later animation phases. All owned checks are terminal.
+Next work is the remaining rest/hierarchy rounding conservatism and complete
+Jimmy/Cindy source-curve completion, followed by actual consumer adoption.
+AWE stays clean at `a36b6de`, compiled `0239331`, Shared pin `b3305e0f`.

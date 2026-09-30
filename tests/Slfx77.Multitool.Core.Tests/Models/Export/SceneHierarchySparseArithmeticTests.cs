@@ -119,21 +119,26 @@ public sealed class SceneHierarchySparseArithmeticTests
         AssertEnclosed(0, result);
     }
 
-    /// <summary>A small inherited error can still prove signed one, while an admitted adjacent value remains distinct.</summary>
+    /// <summary>A singleton runtime unit permits an exact copy, while an admitted adjacent value remains distinct.</summary>
     /// <param name="sign">The positive or negative unit neighborhood.</param>
     [Theory]
     [InlineData(1f)]
     [InlineData(-1f)]
-    public void SingletonUnitProofRetainsInheritedErrorAndRejectsAdjacentValues(float sign)
+    public void SingletonUnitProofNarrowsUnreachableErrorAndRejectsAdjacentValues(float sign)
     {
         var local = SceneHierarchyArithmetic.Identity();
         var parent = SceneHierarchyArithmetic.Identity();
         local[0] = Scalar.Constant(.1234567f);
         var radius = Math.ScaleB(1d, -27);
         parent[0] = new Scalar(Bound.Exact(sign), Bound.Exact(0), Bound.Exact(0), radius);
+        var reference = SceneHierarchyArithmetic.ExactProduct(local, parent)[0];
         var narrowed = SceneHierarchyArithmetic.FloatProduct(local, parent)[0];
         AssertEnclosed(.1234567f * sign, narrowed);
-        Assert.InRange(narrowed.Error, radius * .1234567f, radius * .1234567f * 1.0001);
+        Assert.Equal(reference.Value, narrowed.Value);
+        Assert.Equal(reference.First, narrowed.First);
+        Assert.Equal(reference.Second, narrowed.Second);
+        // The interval admits only the exact stored unit, so this radius cannot change the copied value.
+        Assert.InRange(narrowed.Error, 0, 1e-30);
 
         var adjacent = sign > 0 ? MathF.BitIncrement(sign) : MathF.BitDecrement(sign);
         var distance = Math.Abs((double)adjacent - sign);

@@ -9,52 +9,59 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: AWE Granny position and rotation curve fidelity.**
-Continue the existing plan after compaction; earlier portrait feedback has already
-been addressed. The owner requests occasional fresh visual evidence for changes
-that affect application presentation or rendered output, not repeated responses
-to old messages.
+**Active: AWE native viewer adoption and remaining Granny export fidelity.**
+Continue from this checkpoint after compaction. Do not re-answer earlier portrait
+feedback as a new message. The owner requests occasional fresh visual evidence
+when implementation affects the GUI or rendered output.
 
-Verified Core `461f84e2`, Media `0423c0a6`. AWE remains clean `a36b6de`, compiled
-reader `0239331`, exact Shared pin `b3305e0f`; writer adoption is pending.
+Verified Core `9e5e6ae2`, Media `0423c0a6`. AWE stays clean `a36b6de`, compiled
+reader `0239331`, exact Shared pin `b3305e0f`; writer adoption remains pending.
 
 Completed increment:
 
-- Actual operand ranges refine hierarchy and rigid-point arithmetic while keeping
-  the original reference-relative errors and finite admission.
-- Paired skin coefficients retain the common input point, with independent source
-  and destination execution losses and unchanged weight/direction evidence.
-- Full isolated Core/Core.Tests/Media.Tests compilation passes with 194/313/254
-  existing warnings, zero errors and no changed-file diagnostics.
-- All 276 Core and 157 Media focused cases pass without skips. The first Core
-  run's new literal-zero reference assertion was corrected to the original
-  outward interval; no production accuracy requirement changed.
-- Reporter broad bounds remain above 0.0005. Trace08 has the same 64 interval/status
-  pairs as Trace07: nine accepted, 47 pending. Rigid bounds improve, but the final
-  skin bound remains 0.000501849866934888. Singleton children remain pending.
+- Direct same-time source-to-destination bounds now propagate through hierarchy,
+  inverse-bind palettes and rigid/skinned positions. Original reference/error
+  arrays, independent arithmetic, weights and finite admission remain intact.
+- Full isolated Core/Core.Tests/Media.Tests builds pass with 194/313/254 existing
+  warnings, zero errors and no changed-file diagnostics.
+- All 285 Core and 157 Media focused cases pass without skips. Independent
+  transform/skin samples and a strict downstream-consumption regression pass.
+- Source commits `d575438c` / `9e5e6ae2`; all checks terminal, no runtime file
+  claim held. [Details and receipts](docs/granny-numeric-curves.md).
 
-In progress:
+Unfinished export acceptance:
 
-- Retain direct source-to-destination world differences through hierarchy edges,
-  then palette and rigid/skin comparison. Existing image subtraction loses
-  shared-time correlation on moving intervals.
-- Files: SceneHierarchyArithmeticCertificate, SceneHierarchyNodeError, new
-  SceneHierarchyComparison, SceneSkinPositionJoint/Certificate/Comparison,
-  SceneHierarchyPositionCertificate, new palette comparison and focused tests.
-- Preserve original arithmetic profiles, local contracts, output grouping and
-  finite admission; no relaxed tolerances or omitted geometry/animation.
-- Complete clips, Cindy, Blender readback, the six-case AWE writer gate, adoption
-  and release acceptance remain open. Do not rerun the unchanged full writer.
+- Reporter broad bounds remain above 0.0005. Trace09 retains the same 64
+  interval/status pairs as Trace08: nine accepted, 47 pending, attempt cap only.
+- Final adjacent skin bound remains 0.000501849866934888. Singleton children are
+  pending; no failing individual pose or complete clip is established.
+- Complete clips, Cindy, Blender readback, the six-case AWE writer gate,
+  consumer adoption and release acceptance remain open. Do not repeat the
+  unchanged capped trace or full writer as a substitute for implementation.
 
-All previous checks are terminal. [Details and receipts](docs/granny-numeric-curves.md).
+Next execution item within the existing AWE workflow:
 
-Portraits and GUI:
+- Add native authored-camera selection. ModelDocument.Cameras and node camera
+  indices already survive import/preparation; interactive controls offer only
+  generic named views. This is independent of the unfinished export proof.
+- Extend existing CameraLens/CameraFrame/input/presenter contracts, preserving
+  authored aspect, orthographic extents and infinite-far semantics; no silent
+  clipping or approximation. Keep source/document/node identities and the free
+  camera's retained state. Consider animation, resize, picking and capture.
+- Shared files to inspect: NativeSceneCameraControls, NativeSceneCameraInput,
+  NativeScenePresenter; Core CameraLens/CameraFrame/CameraRay and serialization;
+  AWE thin NativeModelPresenter adapter. No camera implementation edits yet.
+- Use the existing native control/localization patterns, focused acceptance and
+  an actual AWE screenshot or capture after integration. WinUI design and review
+  skills are loaded; no new XAML or UI build has started for this component.
 
-- Characters face screen-right; props face lower-left isometrically. Viewer gaze
-  still needs verified eye controls; current captures retain authored gaze.
+Current visual evidence:
+
 - [Actual renders/screenshots](docs/awe-visual-review-20260930.html),
   [scope/details](docs/awe-visual-refresh-20260930.md). Last verified GUI:
-  AWE a5771b9 / Shared e558ea72; those captures do not validate current exports.
+  AWE a5771b9 / Shared e558ea72; these captures do not validate current exports.
+- Character/prop framing feedback is implemented. Viewer-directed gaze still
+  requires verified eye controls; current captures retain authored gaze.
 
 All six milestones and TB1-TB6 remain active. Peer edits, other pins and corpora
 are preserved. No new checkout, backup, native probe or publication.

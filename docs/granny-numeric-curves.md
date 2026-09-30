@@ -2091,3 +2091,59 @@ reader `0239331`, unchanged canonical payloads and clean AWE `a36b6de` with pin
 `b3305e0f`. Complete clips, Cindy, Blender readback, consumer adoption and release
 acceptance remain open. All six milestones/TB1-TB6 retain their scope; no new
 backup, checkout, native probe or publication was created.
+
+## Direct hierarchy, palette and point comparison (September 30)
+
+Shared `d575438c` carries sixteen direct actual source-to-destination component
+bounds through hierarchy nodes. It retains the exact same-time identity
+(Dlocal-Slocal)*Dparent + Slocal*(Dparent-Sparent*O), then charges independent
+source node arithmetic after ideal output conversion and the complete executed
+destination factor-chain arithmetic. Roots preserve their actual output edge;
+source roots without parents incur no fabricated source product. Difference
+matrices use zero-border error arrays, never affine identity matrices. Original
+reference arrays, maximum-error meaning and finite admission remain unchanged.
+
+The same exact stored inverse bind propagates direct world differences into
+skin palettes, with both palette executions charged independently. Rigid points
+consume direct world evidence. Weighted skin coefficients intersect their
+independent image differences with both valid signed-weight decompositions.
+Signed/nonunit/changed weights and duplicate/zero slots remain intact. Shared
+`9e5e6ae2` consolidates signed and absolute weight changes in the existing helper;
+its existing exact-stored-weight analyzer exception now covers the signed
+operation. It does not replace exact equality with a numerical tolerance.
+
+`WriterDirectHierarchyCoreBuild01` passes with one new exact-weight S1244
+finding. Final `WriterDirectHierarchyCoreBuild02` at `9e5e6ae2` passes Full,
+isolated, locked/no-restore Core/Core.Tests/Media.Tests compilation with
+194/313/254 existing warnings, zero errors and no changed-file diagnostics.
+`WriterDirectHierarchyCoreTests02` passes all 285 cases without skips in
+7.991 seconds. `WriterDirectHierarchyMediaTests02` passes all 157 cases without
+skips in 17.526 seconds; Media runtime remains `0423c0a6`.
+
+Nine added cases cover correlated moving hierarchies, native/standard source
+arithmetic, additional destination factors, rotated/scaled/translated output,
+public palette preparation, complete skin influence lists and original overflow
+and cancellation. A separate downstream-consumption case uses seventeen exact
+moving poses: the optional direct bound must beat the valid legacy fallback by
+more than four times through node, rigid point, palette and final skin stages.
+Actual independent transform/skin samples and original reporting arrays are
+checked, so successful interface plumbing alone does not satisfy the test.
+
+Reporter `WriterReporterLocalWorldContributions08` gives first-refusal bounds
+0.0013241361646110653 and 0.000695406702791512. Both remain above 0.0005.
+`WriterReporterAdaptiveTrace09` has the same 64 interval/status pairs as Trace08,
+nine accepted and 47 pending, stopping at the attempt cap. Its first accepted
+rigid/skin bounds remain 0.00030164661718657705 / 0.00043987961944494326;
+the final adjacent pair remains 0.00015577402240796195 /
+0.000501849866934888. The component improves general comparison evidence but
+has not moved this fixture's export frontier. No terminal failing singleton,
+complete clip, saved readback or consumer adoption is established. Repeating the
+unchanged full writer is not a useful next action.
+
+All checks are terminal and actual payload hashes are unchanged. AWE remains
+clean `a36b6de`, reader `0239331`, exact Shared pin `b3305e0f`. The Granny export
+gate stays open alongside complete clips, Cindy, Blender readback, consumer
+adoption and release acceptance. The next independent visible AWE increment is
+native authored-camera selection, already listed in the migration workflow;
+this does not retire or replace the export work. No new checkout, backup, native
+probe or publication was created.

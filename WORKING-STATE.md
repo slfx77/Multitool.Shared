@@ -10,40 +10,41 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE Granny position and rotation curve fidelity.**
-Verified Core `ede649f3`, Media `fc9ba462`; runtime changes are committed in
+Verified Core `ede649f3`, Media `52b92120`; runtime changes are committed in
 canonical Shared. AWE remains clean `a36b6de`, compiled reader `0239331`, exact
 Shared pin `b3305e0f`. It has not adopted these writer changes.
 
 Implemented and checked:
 
-- Actual stored quaternion and skin palette images refine arithmetic bounds.
-  Sparse reductions count exact nonzero written weights while preserving full
-  overflow admission, flushing allowances, inherited errors and tolerances.
-- Full Core/Core.Tests/Media.Tests builds pass: 194/313/254 warnings, zero errors,
-  no changed-file findings. All 267 Core and 131 Media cases pass without skips.
-- Reporter Census02 passes all six complete 1,395-vertex windows. The previously
-  failing endpoint improves from 0.0005073051440570291 to 0.00043987961944494326.
-  The next singleton is 0.00047071858680541184, below the unchanged 0.0005 limit.
-- Trace04 accepts [0,4.967054E-10], twice the first accepted width in Trace03,
-  then reaches a terminal adjacent-time refusal. This is not a complete clip.
+- Adjacent Float32 windows now receive two separate complete hierarchy and
+  geometry proofs, preserving synchronized endpoint poses across every node.
+  Keys, clocks, limits, matrix-track evidence and full work charges are unchanged.
+- Full Media/Media.Tests builds pass: 201/254 existing warnings, zero errors,
+  no changed-file findings. All 136 focused cases pass without skips.
+- An actual saved GLB retains both adjacent keys and poses, with position and
+  direction readback checks and all five attempts charged. A singular final
+  endpoint still refuses the whole output. Numerical boundary coverage passes.
+- Reporter Trace05 clears the old terminal pair through two complete singleton
+  proofs. It stops at its 64-attempt cap with nine accepted and 47 pending
+  windows; there is no terminal failure in this trace.
+- Earlier stored quaternion/palette images and sparse skin reduction remain.
+  Core's 267-case result is retained from its unchanged ede649f3 payload.
 
 Remaining work and next action:
 
-- The adjacent pair [4.967054E-10,4.9670545E-10] has no interior stored time,
-  yet its combined skin bound is 0.0005403339464228169 (first failed partial
-  scan). Both singleton endpoints pass. Retain discrete endpoint alternatives
-  through hierarchy and skin evidence. ModelGltfHierarchyTrsLocals.Merge
-  currently hulls the held local lanes before world accumulation.
-- Trace04 stops after 50 attempts with one accepted and 47 pending windows.
-  No full writer was repeated, GLB published or read back. Practical complete
-  export performance is still unproved.
-- Cindy source bounds, complete clips, Blender readback, the six-case AWE writer
-  suite, consumer adoption and release acceptance remain open.
+- Accepted windows remain very small. Improve continuous-interval correlation
+  to certify complete clips within the original work budget. Repeating the
+  unchanged full writer or capped trace would not resolve this limitation.
+- The later adjacent pair at Float32 bits 805865622/805865623 has combined skin
+  bound 0.000501849866934888, but its singleton children are still pending;
+  no failing individual pose has been established there.
+- Complete clips, Cindy bounds, Blender readback, the six-case AWE writer suite,
+  consumer adoption and release acceptance remain open.
 
-Current files: SceneSkinPositionArithmetic, SceneSkinPositionCertificate,
-SceneSkinPositionJoint, SceneSkinInfluencePreparation, SceneSkinPositionRefinement,
-SceneSkinPaletteRuntimeImageTests and SceneSkinSparseReductionTests. Committed
-`ede649f3`; all checks terminal. [Details and receipts](docs/granny-numeric-curves.md).
+Current files: ModelGltfHierarchyWindows, ModelGltfHierarchyProof,
+ModelGltfHierarchyEndpointTests and ModelGltfHierarchyRefinementTests. Committed
+`aec2b8ab`/`52b92120`; all checks terminal.
+[Details and receipts](docs/granny-numeric-curves.md).
 
 Portraits and GUI:
 

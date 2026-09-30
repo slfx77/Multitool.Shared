@@ -1914,3 +1914,40 @@ All checks are terminal and payload hashes remain unchanged. AWE remains
 clean `a36b6de`, reader `0239331`, exact Shared pin `b3305e0f`. No full writer
 was repeated, GLB published, consumer pin advanced or new backup created.
 Complete clips, Cindy, Blender readback and all broader acceptance remain open.
+
+## Discrete endpoint correlation (September 30)
+
+Shared `aec2b8ab` adds `ModelGltfHierarchyWindows.TryRefine` to the existing
+adaptive proof traversal. Ordinary interior splits retain their closed child
+intervals. An adjacent Float32 pair instead produces two singleton domains;
+each complete hierarchy and geometry proof preserves the same synchronized
+time across every node. Singleton refusal is terminal. Every child still
+receives the original work charge, scratch reset, cancellation and admission
+checks. No keys, clocks, matrix-track allowances or numerical limits change.
+
+`52b92120` adds five regression cases and a narrowly justified exact-adjacency
+analyzer exception. `WriterDiscreteEndpointsMediaBuild02` passes Full Media
+and Media.Tests compilation with 201/254 existing warnings, zero errors and
+no changed-file findings. Core remains the verified `ede649f3` payload.
+`WriterDiscreteEndpointsMediaTests01` passes all 136 cases without skips.
+The real GLB regression retains both original keys at zero and `float.Epsilon`,
+compares saved rest/endpoint geometry and lit directions with reported bounds,
+and verifies three completed windows from five charged attempts. A genuinely
+singular final endpoint still refuses the entire output. The boundary cases
+cover finite extremes, subnormal values, signed zeros and complete stored-time
+coverage without enumerating the time domain.
+
+`WriterReporterAdaptiveTrace05` passes the previously terminal pair as two
+complete singleton proofs, each completing 1,482 callbacks. It stops at its
+64-attempt cap with nine accepted windows and 47 pending, not on a terminal
+failure. The later pair at Float32 bits 805865622/805865623 has a combined
+skin bound of `0.000501849866934888`; its singleton children are still pending,
+so this does not establish a failing individual pose. Exact payloads remain
+unchanged and all checks are terminal.
+
+The small accepted windows still do not establish practical full-clip export.
+Next: improve continuous-interval correlation so complete animation can be
+certified within the existing work budget; repeating the capped trace or full
+writer unchanged would not resolve that problem. AWE remains at `a36b6de`,
+reader `0239331`, pin `b3305e0f`; complete clips, Cindy, Blender, adoption and
+release acceptance remain open.

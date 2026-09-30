@@ -19,11 +19,12 @@ internal sealed class ModelGltfHierarchyGeometry
     private readonly (Vector3 Minimum, Vector3 Maximum)[] _rigidBounds;
     private readonly IGrouping<int, int>[] _skinNodes;
     private readonly bool[] _litNodes;
+    private readonly (long Joints, long Influences, long Directions) _work;
 
     /// <summary>Retains source references and bounded selection evidence, with no derived vertex copies.</summary>
     private ModelGltfHierarchyGeometry(ModelDocument source, ModelGltfDrawPlan draw, int[] indices,
         IReadOnlyDictionary<int, int> compact, (Vector3 Minimum, Vector3 Maximum)[] rigidBounds,
-        IGrouping<int, int>[] skinNodes, bool[] litNodes)
+        IGrouping<int, int>[] skinNodes, bool[] litNodes, (long Joints, long Influences, long Directions) work)
     {
         _source = source;
         _draw = draw;
@@ -32,6 +33,7 @@ internal sealed class ModelGltfHierarchyGeometry
         _rigidBounds = rigidBounds;
         _skinNodes = skinNodes;
         _litNodes = litNodes;
+        _work = work;
     }
 
     /// <summary>Whether a selected original node draws skinned geometry rather than applying its own world transform.</summary>
@@ -40,6 +42,10 @@ internal sealed class ModelGltfHierarchyGeometry
 
     /// <summary>Whether a selected node has authored directions participating in lit material transport.</summary>
     internal bool IsLit(int compactNode) => _litNodes[compactNode];
+
+    /// <summary>Creates a fresh bounded counter including every subsequent failed or admitted window attempt.</summary>
+    internal ModelGltfHierarchyWorkBudget CreateWorkBudget() =>
+        new(_indices.Length, _work.Joints, _work.Influences, _work.Directions);
 
     /// <summary>Checks selected geometry, palette ancestry and total work before any per-phase palette allocation.</summary>
     /// <param name="source">The structurally validated source.</param><param name="draw">Actual retained primitive identities.</param>
@@ -113,7 +119,8 @@ internal sealed class ModelGltfHierarchyGeometry
                 }
             }
         }
-        return new ModelGltfHierarchyGeometry(source, draw, indices, compact, bounds, skinNodes, lit);
+        return new ModelGltfHierarchyGeometry(source, draw, indices, compact, bounds, skinNodes, lit,
+            (joints, influences, directions));
     }
 
     /// <summary>Accumulates rigid point and all-influence skin bounds for one complete rest or animation phase.</summary>

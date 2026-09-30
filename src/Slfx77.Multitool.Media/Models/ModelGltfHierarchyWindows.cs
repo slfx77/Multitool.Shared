@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: 0BSD
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Merges existing emitted factor boundaries without resampling, copying keys or changing clocks.</summary>
+internal static class ModelGltfHierarchyWindows
+{
+    /// <summary>Streams closed adjacent windows covering the common output domain of retained tracks.</summary>
+    /// <param name="tracks">Already admitted factor buffers in one original clip.</param>
+    /// <param name="token">Cancels initialization and every boundary advance.</param>
+    /// <returns>The sorted boundary union, or one point for a zero-duration clip.</returns>
+    /// <exception cref="NotSupportedException">Domains differ or a retained key sequence is invalid.</exception>
+    /// <remarks>For T tracks and K visited keys, work is O(K log T) and auxiliary storage O(T).
+    /// Consumers charge each emitted window before constructing matrix or geometry evidence.</remarks>
+    internal static IEnumerable<(float First, float Last)> Partition(
+        IReadOnlyList<ModelGltfGrannySrtTrack> tracks, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (tracks.Count == 0) yield break;
+        var firstTimes = tracks[0].Factors.Times;
+        if (firstTimes.Count == 0) throw new NotSupportedException("A hierarchy track has no retained factor keys.");
+        var first = firstTimes[0];
+        var last = firstTimes[^1];
+        if (!float.IsFinite(first) || !float.IsFinite(last) || last < first)
+            throw new NotSupportedException("A hierarchy track has no finite ordered output domain.");
+        var queue = CreateQueue(tracks, first, last, token);
+        if (queue.Count == 0)
+        {
+            yield return (first, last);
+            yield break;
+        }
+        var previous = first;
+        while (queue.TryDequeue(out var cursor, out var boundary))
+        {
+            token.ThrowIfCancellationRequested();
+            if (boundary > previous)
+            {
+                yield return (previous, boundary);
+                previous = boundary;
+            }
+            var next = cursor.Key + 1;
+            if (next < tracks[cursor.Track].Factors.Times.Count)
+                Enqueue(queue, tracks, cursor.Track, next);
+        }
+    }
+
+    /// <summary>Requires matching domains and retains only the next existing boundary from each track.</summary>
+    private static PriorityQueue<(int Track, int Key), float> CreateQueue(
+        IReadOnlyList<ModelGltfGrannySrtTrack> tracks, float first, float last, CancellationToken token)
+    {
+        var queue = new PriorityQueue<(int Track, int Key), float>(tracks.Count);
+        for (var track = 0; track < tracks.Count; track++)
+        {
+            token.ThrowIfCancellationRequested();
+            var times = tracks[track].Factors.Times;
+            if (times.Count == 0 || !times[0].Equals(first) || !times[^1].Equals(last))
+                throw new NotSupportedException("Retained hierarchy tracks do not cover the same output-time domain.");
+            if (times.Count > 1) Enqueue(queue, tracks, track, 1);
+        }
+        return queue;
+    }
+
+    /// <summary>Queues one existing key after checking finite, strictly increasing stored seconds.</summary>
+    private static void Enqueue(PriorityQueue<(int Track, int Key), float> queue,
+        IReadOnlyList<ModelGltfGrannySrtTrack> tracks, int track, int key)
+    {
+        var times = tracks[track].Factors.Times;
+        if (!float.IsFinite(times[key]) || !(times[key] > times[key - 1]))
+            throw new NotSupportedException("Retained hierarchy factor keys must be finite and strictly increasing.");
+        queue.Enqueue((track, key), times[key]);
+    }
+}

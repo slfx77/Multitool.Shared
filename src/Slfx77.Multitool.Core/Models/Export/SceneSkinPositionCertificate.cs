@@ -79,6 +79,27 @@ public static class SceneSkinPositionCertificate
         CancellationToken cancellationToken = default) => EncloseBox(palette, jointIndices, sourceWeights,
             destinationWeights, position, position, cancellationToken);
 
+    /// <summary>Prepares an immutable complete influence vector for reuse across positions in the same palette phase.</summary>
+    /// <param name="palette">Exact phase and output context retained by the prepared owner.</param>
+    /// <param name="jointIndices">Ordered identities, including duplicates and zero-weight slots.</param>
+    /// <param name="sourceWeights">Finite original weights, without normalization.</param>
+    /// <param name="destinationWeights">Finite actual written weights in matching order.</param>
+    /// <param name="cancellationToken">Cancels validation, preparation and publication.</param>
+    /// <returns>Owned input copies and position-independent matrix evidence.</returns>
+    /// <remarks>Preparation takes O(influences) work and storage, bounded by MaximumInfluences.</remarks>
+    public static SceneSkinPositionInfluences PrepareInfluences(SceneSkinPositionPalette palette,
+        ReadOnlySpan<int> jointIndices, ReadOnlySpan<float> sourceWeights, ReadOnlySpan<float> destinationWeights,
+        CancellationToken cancellationToken = default) =>
+        SceneSkinInfluencePreparation.Prepare(palette, jointIndices, sourceWeights, destinationWeights, cancellationToken);
+
+    /// <summary>Certifies one stored position using retained ordered influences and their exact palette phase.</summary>
+    /// <param name="influences">Immutable influence and matrix evidence.</param>
+    /// <param name="position">The same finite stored point on both sides.</param>
+    /// <param name="cancellationToken">Cancels point-dependent arithmetic and publication.</param>
+    /// <returns>Complete displacement, weight conversion and shared linear-map evidence.</returns>
+    public static SceneSkinPositionError Enclose(SceneSkinPositionInfluences influences, Vector3 position,
+        CancellationToken cancellationToken = default) => EncloseBox(influences, position, position, cancellationToken);
+
     /// <summary>Certifies every actual stored point in a closed local box under one complete influence vector.</summary>
     /// <param name="palette">Prepared immutable palette, including its validated output context.</param>
     /// <param name="jointIndices">Every source and destination slot, retaining duplicates and zero-weight identities.</param>
@@ -89,39 +110,51 @@ public static class SceneSkinPositionCertificate
     /// <returns>A whole-box, whole-phase certificate with no additional mesh-world application.</returns>
     /// <exception cref="ArgumentException">Lengths, joint identities, finite weights or box ordering are invalid.</exception>
     /// <exception cref="NotSupportedException">The influence budget or arithmetic finite range cannot be certified.</exception>
-    /// <remarks>Work is O(influences); temporary scalar storage is fixed size. Input spans are borrowed only during
-    /// this call and must not be concurrently mutated. No per-influence matrix arrays are created.</remarks>
+    /// <remarks>Work and owned input storage are O(influences). Use PrepareInfluences to amortize preparation across
+    /// multiple positions. Input spans must not be concurrently mutated during preparation.</remarks>
     public static SceneSkinPositionError EncloseBox(SceneSkinPositionPalette palette, ReadOnlySpan<int> jointIndices,
         ReadOnlySpan<float> sourceWeights, ReadOnlySpan<float> destinationWeights, Vector3 minimum, Vector3 maximum,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(palette);
         cancellationToken.ThrowIfCancellationRequested();
-        if (jointIndices.Length is < 1 or > MaximumInfluences) throw new NotSupportedException("Skin position certification requires one to 65,536 ordered influences.");
-        if (sourceWeights.Length != jointIndices.Length || destinationWeights.Length != jointIndices.Length)
-            throw new ArgumentException("Source and destination weights must match every joint slot.", nameof(jointIndices));
         RequireBox(minimum, maximum);
+        return EncloseBox(PrepareInfluences(palette, jointIndices, sourceWeights, destinationWeights,
+            cancellationToken), minimum, maximum, cancellationToken);
+    }
+
+    /// <summary>Certifies every stored position in a closed box using a prepared complete influence vector.</summary>
+    /// <param name="influences">Immutable input copies and matrix evidence for one exact palette phase.</param>
+    /// <param name="minimum">Inclusive finite coordinate minima.</param>
+    /// <param name="maximum">Inclusive finite coordinate maxima.</param>
+    /// <param name="cancellationToken">Cancels before work, during all slots and before publication.</param>
+    /// <returns>A whole-box certificate retaining all point-dependent finite admission and arithmetic.</returns>
+    /// <remarks>Point work is O(influences) with fixed temporary scalar storage; no prepared matrix is recomputed.</remarks>
+    public static SceneSkinPositionError EncloseBox(SceneSkinPositionInfluences influences,
+        Vector3 minimum, Vector3 maximum, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(influences);
+        cancellationToken.ThrowIfCancellationRequested();
+        RequireBox(minimum, maximum);
+        var palette = influences.Palette;
+        var jointIndices = influences.JointIndices;
+        var sourceWeights = influences.SourceWeights;
+        var destinationWeights = influences.DestinationWeights;
         Span<Scalar> point = stackalloc Scalar[4];
         for (var axis = 0; axis < 3; axis++) point[axis] = new Scalar(Scalar.Enclose(minimum[axis], maximum[axis]), default, default, 0);
         point[3] = Scalar.Constant(1);
         Span<Scalar> source = stackalloc Scalar[3];
         Span<Scalar> destination = stackalloc Scalar[3];
-        Span<Scalar> matrix = stackalloc Scalar[12];
-        Span<Scalar> sourceMap = stackalloc Scalar[9];
         Span<double> pointMagnitudes = stackalloc double[3];
-        Span<double> matrixMagnitudes = stackalloc double[12];
         Span<double> weightErrors = stackalloc double[3];
-        source.Clear(); destination.Clear(); matrix.Clear(); sourceMap.Clear();
-        pointMagnitudes.Clear(); matrixMagnitudes.Clear(); weightErrors.Clear();
+        source.Clear(); destination.Clear();
+        pointMagnitudes.Clear(); weightErrors.Clear();
         for (var slot = 0; slot < jointIndices.Length; slot++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var index = jointIndices[slot];
-            if ((uint)index >= palette.JointCount) throw new ArgumentException("A skin joint slot is outside the prepared palette.", nameof(jointIndices));
             var sourceWeight = sourceWeights[slot];
             var destinationWeight = destinationWeights[slot];
-            if (!float.IsFinite(sourceWeight)) throw new ArgumentException("A source skin weight is nonfinite.", nameof(sourceWeights));
-            if (!float.IsFinite(destinationWeight)) throw new ArgumentException("A written skin weight is nonfinite.", nameof(destinationWeights));
             var joint = palette.Joint(index);
             var delta = sourceWeight.Equals(destinationWeight) ? 0 :
                 (Bound.Exact(destinationWeight) - Bound.Exact(sourceWeight)).Magnitude();
@@ -140,21 +173,6 @@ public static class SceneSkinPositionCertificate
                 destination[axis] = destination[axis].Add(term);
                 pointMagnitudes[axis] = Arithmetic.Sum(pointMagnitudes[axis], Arithmetic.Magnitude(term));
             }
-            for (var row = 0; row < 4; row++)
-                for (var axis = 0; axis < 3; axis++)
-                {
-                    var lane = row * 3 + axis;
-                    var term = Arithmetic.MultiplyStoredFloat(joint.Destination[row * 4 + axis], weight);
-                    matrix[lane] = matrix[lane].Add(term);
-                    matrixMagnitudes[lane] = Arithmetic.Sum(matrixMagnitudes[lane], Arithmetic.Magnitude(term));
-                    if (row < 3 && !sourceWeight.Equals(0f))
-                    {
-                        // Both actual operands are Float32, so their binary64 product is exact. Source normal
-                        // preparation stores only the ordered binary64 sum, not a Float32 blended matrix.
-                        var originalTerm = joint.Source[row * 4 + axis].Multiply(Scalar.Constant(sourceWeight));
-                        sourceMap[lane] = sourceMap[lane].Add(originalTerm).Round(Arithmetic.DoubleRoundoff, double.Epsilon);
-                    }
-                }
         }
         for (var axis = 0; axis < 3; axis++)
         {
@@ -162,8 +180,6 @@ public static class SceneSkinPositionCertificate
             Arithmetic.RequireFloat(source[axis]);
             destination[axis] = Arithmetic.FinishFloatSum(destination[axis], pointMagnitudes[axis], jointIndices.Length);
         }
-        for (var lane = 0; lane < matrix.Length; lane++)
-            matrix[lane] = Arithmetic.FinishFloatSum(matrix[lane], matrixMagnitudes[lane], jointIndices.Length);
         var references = new Bound[3];
         var sourceErrors = new double[3];
         var destinationErrors = new double[3];
@@ -178,69 +194,16 @@ public static class SceneSkinPositionCertificate
                     original = original.Add(source[lane].Multiply(new Scalar(output.IdealSourceTransform.Components[lane * 4 + axis], default, default, 0)));
             }
             original.RequireFinite();
-            var grouped = Arithmetic.DestinationDot(point, matrix, axis, 3);
+            var grouped = Arithmetic.DestinationDot(point, influences.Matrix, axis, 3);
             references[axis] = destination[axis].Value;
             sourceErrors[axis] = original.Error;
             destinationErrors[axis] = Math.Max(destination[axis].Error, grouped.Error);
         }
         cancellationToken.ThrowIfCancellationRequested();
-        var linearMap = LinearMap(sourceMap, matrix, palette.Output, cancellationToken);
-        SceneSkinPositionRefinement.Refine(palette, jointIndices, sourceWeights, destinationWeights,
+        SceneSkinPositionRefinement.Refine(influences,
             point, weightErrors, sourceErrors, destinationErrors, cancellationToken);
         return new SceneSkinPositionError(new SceneHierarchyPositionError(references, sourceErrors, destinationErrors),
-            weightErrors.ToArray(), linearMap);
-    }
-
-    /// <summary>Publishes separate source/destination weighted linear-map errors without moving source direction arithmetic across output conversion.</summary>
-    /// <param name="source">Nine ordered binary64 source sums, before output conversion.</param>
-    /// <param name="destination">Twelve completed binary32 destination matrix sums.</param>
-    /// <param name="output">Optional exact ideal linear conversion.</param><param name="token">Cancellation before publication.</param>
-    /// <returns>Immutable map evidence with exact affine structural constants and no direction claim.</returns>
-    private static SceneSkinLinearMapEvidence LinearMap(ReadOnlySpan<Scalar> source, ReadOnlySpan<Scalar> destination,
-        SceneHierarchyOutputTransform? output, CancellationToken token)
-    {
-        var document = new Bound[16];
-        var reference = new Bound[16];
-        var documentErrors = new double[16];
-        var sourceErrors = new double[16];
-        var destinationErrors = new double[16];
-        document[15] = reference[15] = Bound.Exact(1);
-        for (var row = 0; row < 3; row++)
-            for (var axis = 0; axis < 3; axis++)
-            {
-                token.ThrowIfCancellationRequested();
-                var original = source[row * 3 + axis];
-                original.RequireFinite();
-                var index = row * 4 + axis;
-                document[index] = original.Value;
-                documentErrors[index] = original.Error;
-                if (output is not null)
-                {
-                    original = Scalar.Constant(0);
-                    for (var lane = 0; lane < 3; lane++)
-                        original = original.Add(source[row * 3 + lane].Multiply(
-                            new Scalar(output.IdealSourceTransform.Components[lane * 4 + axis], default, default, 0)));
-                }
-                original.RequireFinite();
-                reference[index] = original.Value;
-                sourceErrors[index] = original.Error;
-                destinationErrors[index] = destination[row * 3 + axis].Error;
-            }
-        var documentReference = new SceneAffineMatrixEnvelope(document);
-        if (output is not null)
-        {
-            // Use the hierarchy's exact construction order for the same mathematical comparison map. This
-            // retains interval provenance for downstream direction validation; source runtime errors above
-            // still belong to its original ordered binary64 accumulation, before ideal output conversion.
-            var comparison = SceneHierarchyArithmetic.ExactProduct(SceneHierarchyArithmetic.Nodes(documentReference),
-                SceneHierarchyArithmetic.Nodes(output.IdealSourceTransform));
-            for (var row = 0; row < 3; row++)
-            {
-                for (var axis = 0; axis < 3; axis++) reference[row * 4 + axis] = comparison[row * 4 + axis].Value;
-            }
-        }
-        return new SceneSkinLinearMapEvidence(documentReference, documentErrors,
-            new SceneAffineMatrixEnvelope(reference), sourceErrors, destinationErrors);
+            weightErrors.ToArray(), influences.LinearMap);
     }
 
     /// <summary>Rejects nonfinite and reversed closed boxes without changing the stored input domain.</summary>

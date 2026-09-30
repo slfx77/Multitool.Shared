@@ -28,7 +28,7 @@ public sealed class SceneNativeMatrixTimingTests
     {
         var curve = new SceneMatrixCurve(Track([-2, 0, 0, 2], [10, 20, 30, 50], policy),
             TestContext.Current.CancellationToken);
-        Assert.Equal(new Vector3(expected, 0, 0), Vector3.Transform(Vector3.Zero, curve.Sample(time)));
+        Assert.Equal(new Vector3(expected, 0, 0), Vector3.Transform(Vector3.Zero, curve.Sample(time, TestContext.Current.CancellationToken)));
     }
 
     /// <summary>An equal final interval uses zero interpolation amount, preserving the earlier final-pair matrix.</summary>
@@ -37,18 +37,18 @@ public sealed class SceneNativeMatrixTimingTests
     {
         var curve = new SceneMatrixCurve(Track([1, 2, 2], [10, 20, 50], SceneMatrixInterpolation.LinearExtrapolatedEnd),
             TestContext.Current.CancellationToken);
-        Assert.Equal(15, curve.Sample(1.5f).M41);
-        Assert.Equal(20, curve.Sample(2).M41);
-        Assert.Equal(20, curve.Sample(100).M41);
+        Assert.Equal(15, curve.Sample(1.5f, TestContext.Current.CancellationToken).M41);
+        Assert.Equal(20, curve.Sample(2, TestContext.Current.CancellationToken).M41);
+        Assert.Equal(20, curve.Sample(100, TestContext.Current.CancellationToken).M41);
         var equal = new SceneMatrixCurve(Track([1, 1, 1], [10, 20, 50], SceneMatrixInterpolation.LinearExtrapolatedEnd),
             TestContext.Current.CancellationToken);
-        Assert.Equal(10, equal.Sample(0).M41);
-        Assert.Equal(20, equal.Sample(1).M41);
-        Assert.Equal(20, equal.Sample(100).M41);
+        Assert.Equal(10, equal.Sample(0, TestContext.Current.CancellationToken).M41);
+        Assert.Equal(20, equal.Sample(1, TestContext.Current.CancellationToken).M41);
+        Assert.Equal(20, equal.Sample(100, TestContext.Current.CancellationToken).M41);
         var single = new SceneMatrixCurve(Track([-2], [10], SceneMatrixInterpolation.LinearExtrapolatedEnd),
             TestContext.Current.CancellationToken);
-        Assert.Equal(10, single.Sample(-3).M41);
-        Assert.Equal(10, single.Sample(100).M41);
+        Assert.Equal(10, single.Sample(-3, TestContext.Current.CancellationToken).M41);
+        Assert.Equal(10, single.Sample(100, TestContext.Current.CancellationToken).M41);
     }
 
     /// <summary>The complete pose path preserves outside-duration knots and does not accumulate a previously sampled matrix.</summary>

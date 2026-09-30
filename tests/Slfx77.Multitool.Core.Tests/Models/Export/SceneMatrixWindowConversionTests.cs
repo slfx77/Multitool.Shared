@@ -58,8 +58,8 @@ public sealed class SceneMatrixWindowConversionTests
         var track = new SceneMatrixTrack(0, source.Times, source.Matrices, source.Interpolation, clock: clock);
         var result = Lower(track, -3, 1);
         var sampler = new SceneMatrixCurve(track);
-        Assert.Equal(sampler.Sample(-3).M41, Sample(result, -3)[12]);
-        Assert.NotEqual(sampler.Sample(clock.Map(-3)).M41, Sample(result, -3)[12]);
+        Assert.Equal(sampler.Sample(-3, TestContext.Current.CancellationToken).M41, Sample(result, -3)[12]);
+        Assert.NotEqual(sampler.Sample(clock.Map(-3), TestContext.Current.CancellationToken).M41, Sample(result, -3)[12]);
         Assert.Same(clock, track.Clock);
         Assert.Equal(source.Times, track.Times);
         Assert.Equal(source.Matrices, track.Matrices);

@@ -39,7 +39,7 @@ public sealed class SceneMatrixCurve
     /// <summary>Samples authored matrix keys or the retained native SRT source without accumulating deformation.</summary>
     /// <param name="seconds">Finite source time after any containing clip and track clocks.</param>
     /// <param name="cancellationToken">Cancels before sampling and throughout the typed source pipeline.</param>
-    /// <returns>The complete finite local affine matrix.</summary>
+    /// <returns>The complete finite local affine matrix.</returns>
     /// <exception cref="ArgumentOutOfRangeException">Time is nonfinite.</exception>
     /// <exception cref="ArithmeticException">The source cannot produce a finite affine matrix.</exception>
     /// <exception cref="OperationCanceledException">Sampling is canceled.</exception>

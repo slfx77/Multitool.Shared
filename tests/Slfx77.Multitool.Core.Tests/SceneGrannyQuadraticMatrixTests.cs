@@ -21,7 +21,7 @@ public sealed class SceneGrannyQuadraticMatrixTests
     public void NegativeAndRepeatedKnotsKeepTheQuadraticPolynomial(float seconds, float expected)
     {
         var curve = new SceneMatrixCurve(Track([-2, 0, 0, 2], [10, 20, 30, 50], 4));
-        Assert.Equal(expected, curve.Sample(seconds).M41);
+        Assert.Equal(expected, curve.Sample(seconds, TestContext.Current.CancellationToken).M41);
     }
 
     /// <summary>The source endpoint duration remains independent from the clip's playback duration.</summary>
@@ -67,9 +67,9 @@ public sealed class SceneGrannyQuadraticMatrixTests
         var implicitDuration = new SceneMatrixCurve(Track([0, 1, 2], [10, 20, 50], 0));
         var explicitDuration = new SceneMatrixCurve(Track([0, 1, 2], [10, 20, 50], 2));
         var longerDuration = new SceneMatrixCurve(Track([0, 1, 2], [10, 20, 50], 4));
-        Assert.Equal(50, implicitDuration.Sample(2).M41);
-        Assert.Equal(implicitDuration.Sample(2), explicitDuration.Sample(2));
-        Assert.Equal(30, longerDuration.Sample(2).M41);
+        Assert.Equal(50, implicitDuration.Sample(2, TestContext.Current.CancellationToken).M41);
+        Assert.Equal(implicitDuration.Sample(2, TestContext.Current.CancellationToken), explicitDuration.Sample(2, TestContext.Current.CancellationToken));
+        Assert.Equal(30, longerDuration.Sample(2, TestContext.Current.CancellationToken).M41);
     }
 
     /// <summary>Single controls and equal-knot runs retain the source's explicit zero-denominator convention.</summary>
@@ -77,15 +77,15 @@ public sealed class SceneGrannyQuadraticMatrixTests
     public void DegenerateIntervalsRemainFiniteAndAffine()
     {
         var single = new SceneMatrixCurve(Track([-2], [17], 0));
-        Assert.Equal(17, single.Sample(float.MinValue).M41);
-        Assert.Equal(17, single.Sample(float.MaxValue).M41);
+        Assert.Equal(17, single.Sample(float.MinValue, TestContext.Current.CancellationToken).M41);
+        Assert.Equal(17, single.Sample(float.MaxValue, TestContext.Current.CancellationToken).M41);
         var repeated = new SceneMatrixCurve(Track([1, 2, 2], [10, 20, 50], 4));
-        Assert.Equal(20, repeated.Sample(2).M41);
+        Assert.Equal(20, repeated.Sample(2, TestContext.Current.CancellationToken).M41);
         var equal = new SceneMatrixCurve(Track([1, 1, 1], [10, 20, 50], 4));
-        Assert.Equal(10, equal.Sample(1).M41);
-        Assert.Equal(10, equal.Sample(100).M41);
-        Assert.Equal(1, equal.Sample(100).M44);
-        Assert.Throws<ArgumentOutOfRangeException>(() => single.Sample(float.NaN));
+        Assert.Equal(10, equal.Sample(1, TestContext.Current.CancellationToken).M41);
+        Assert.Equal(10, equal.Sample(100, TestContext.Current.CancellationToken).M41);
+        Assert.Equal(1, equal.Sample(100, TestContext.Current.CancellationToken).M44);
+        Assert.Throws<ArgumentOutOfRangeException>(() => single.Sample(float.NaN, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Finite controls do not authorize publishing an overflowing extrapolated matrix.</summary>
@@ -93,9 +93,9 @@ public sealed class SceneGrannyQuadraticMatrixTests
     public void ExtrapolationOverflowFailsWithoutMutatingTheCurve()
     {
         var curve = new SceneMatrixCurve(Track([0, 1, 2], [0, 0, float.MaxValue], 4));
-        Assert.Throws<ArithmeticException>(() => curve.Sample(10));
-        Assert.Equal(0, curve.Sample(0).M41);
-        Assert.Equal(1, curve.Sample(0).M44);
+        Assert.Throws<ArithmeticException>(() => curve.Sample(10, TestContext.Current.CancellationToken));
+        Assert.Equal(0, curve.Sample(0, TestContext.Current.CancellationToken).M41);
+        Assert.Equal(1, curve.Sample(0, TestContext.Current.CancellationToken).M44);
     }
 
     /// <summary>Invalid endpoint metadata is rejected before sampling, even for a single constant key.</summary>

@@ -24,11 +24,11 @@ public sealed class SceneMatrixCurveTests
         matrices[0] = Matrix4x4.Identity;
         times[1] = 99;
 
-        Assert.Equal(new Vector3(13, 5, 0), Vector3.Transform(new Vector3(1, 1, 0), curve.Sample(1)));
-        Assert.Equal(new Vector3(11.5f, 3.5f, 0), Vector3.Transform(new Vector3(1, 1, 0), curve.Sample(.25f)));
-        Assert.Equal(new Vector3(13, 5, 0), Vector3.Transform(new Vector3(1, 1, 0), curve.Sample(1)));
-        Assert.Equal(first, curve.Sample(-20));
-        Assert.Equal(last, curve.Sample(20));
+        Assert.Equal(new Vector3(13, 5, 0), Vector3.Transform(new Vector3(1, 1, 0), curve.Sample(1, TestContext.Current.CancellationToken)));
+        Assert.Equal(new Vector3(11.5f, 3.5f, 0), Vector3.Transform(new Vector3(1, 1, 0), curve.Sample(.25f, TestContext.Current.CancellationToken)));
+        Assert.Equal(new Vector3(13, 5, 0), Vector3.Transform(new Vector3(1, 1, 0), curve.Sample(1, TestContext.Current.CancellationToken)));
+        Assert.Equal(first, curve.Sample(-20, TestContext.Current.CancellationToken));
+        Assert.Equal(last, curve.Sample(20, TestContext.Current.CancellationToken));
     }
 
     /// <summary>NextKey means strictly later, including exact authored key times.</summary>
@@ -42,7 +42,7 @@ public sealed class SceneMatrixCurveTests
     public void NextKeyKeepsStrictBoundaryConvention(float time, float expectedX)
     {
         var curve = ThreeTranslations(SceneMatrixInterpolation.NextKey);
-        Assert.Equal(new Vector3(expectedX, 0, 0), Vector3.Transform(Vector3.Zero, curve.Sample(time)));
+        Assert.Equal(new Vector3(expectedX, 0, 0), Vector3.Transform(Vector3.Zero, curve.Sample(time, TestContext.Current.CancellationToken)));
     }
 
     /// <summary>The previous-key policy instead owns its exact key and holds until the next.</summary>
@@ -56,7 +56,7 @@ public sealed class SceneMatrixCurveTests
     public void PreviousKeyKeepsItsExactKey(float time, float expectedX)
     {
         var curve = ThreeTranslations(SceneMatrixInterpolation.PreviousKey);
-        Assert.Equal(expectedX, curve.Sample(time).M41);
+        Assert.Equal(expectedX, curve.Sample(time, TestContext.Current.CancellationToken).M41);
     }
 
     /// <summary>Only the explicitly selected policy extrapolates the final pair.</summary>
@@ -64,13 +64,13 @@ public sealed class SceneMatrixCurveTests
     public void FinalExtrapolationUsesLastIntervalAndClampsBeforeFirst()
     {
         var curve = ThreeTranslations(SceneMatrixInterpolation.LinearExtrapolatedEnd);
-        Assert.Equal(10, curve.Sample(-5).M41);
-        Assert.Equal(15, curve.Sample(2).M41);
-        Assert.Equal(80, curve.Sample(7).M41);
-        Assert.Equal(20, curve.Sample(3).M41);
-        Assert.Equal(80, curve.Sample(7).M41);
-        Assert.Throws<ArgumentOutOfRangeException>(() => curve.Sample(float.NaN));
-        Assert.Throws<ArgumentOutOfRangeException>(() => curve.Sample(float.PositiveInfinity));
+        Assert.Equal(10, curve.Sample(-5, TestContext.Current.CancellationToken).M41);
+        Assert.Equal(15, curve.Sample(2, TestContext.Current.CancellationToken).M41);
+        Assert.Equal(80, curve.Sample(7, TestContext.Current.CancellationToken).M41);
+        Assert.Equal(20, curve.Sample(3, TestContext.Current.CancellationToken).M41);
+        Assert.Equal(80, curve.Sample(7, TestContext.Current.CancellationToken).M41);
+        Assert.Throws<ArgumentOutOfRangeException>(() => curve.Sample(float.NaN, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() => curve.Sample(float.PositiveInfinity, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Invalid matrix domains fail before a sampler can publish a pose.</summary>

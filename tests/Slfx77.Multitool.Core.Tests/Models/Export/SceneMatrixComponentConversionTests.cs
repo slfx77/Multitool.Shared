@@ -27,7 +27,7 @@ public sealed class SceneMatrixComponentConversionTests
                      0, MathF.BitDecrement(1), 1, MathF.BitIncrement(1), 1.5f,
                      MathF.BitDecrement(2), 2, MathF.BitIncrement(2), 4, 5
                  })
-            Assert.Equal(Components(source.Sample(time)), Sample(result, time));
+            Assert.Equal(Components(source.Sample(time, TestContext.Current.CancellationToken)), Sample(result, time));
         Assert.Equal(new float[] { 1, 2, 4 }, track.Times);
         Assert.Equal(new float[] { 10, 20, 50 }, track.Matrices.Select(matrix => matrix.M41));
     }
@@ -114,8 +114,8 @@ public sealed class SceneMatrixComponentConversionTests
         Assert.NotNull(result.SegmentInterpolations);
         Assert.Equal(SceneInterpolation.Linear, result.SegmentInterpolations[key]);
         var source = new SceneMatrixCurve(track);
-        Assert.Equal(Components(source.Sample(preceding)), Sample(result, preceding));
-        Assert.Equal(Components(source.Sample(1)), Sample(result, 1));
+        Assert.Equal(Components(source.Sample(preceding, TestContext.Current.CancellationToken)), Sample(result, preceding));
+        Assert.Equal(Components(source.Sample(1, TestContext.Current.CancellationToken)), Sample(result, 1));
         Assert.True(Math.Abs(Sample(result, 1)[12] - Sample(result, preceding)[12]) > 9);
         Compare(track, result, [0, .25f, .75f, preceding, 1, MathF.BitIncrement(1), 1.5f, 2, 2.5f, 3]);
     }
@@ -145,7 +145,7 @@ public sealed class SceneMatrixComponentConversionTests
         var track = Track([-2, 1, 3], [10, 20, 50], SceneMatrixInterpolation.LinearExtrapolatedEnd);
         var zero = Lower(track, 0);
         Assert.Equal(SceneInterpolation.Step, zero.Interpolation);
-        Assert.Equal(Components(new SceneMatrixCurve(track).Sample(0)), zero.Values);
+        Assert.Equal(Components(new SceneMatrixCurve(track).Sample(0, TestContext.Current.CancellationToken)), zero.Values);
     }
 
     /// <summary>Clocks, malformed playback and finite-output/derivative overflow never publish a partial numeric curve.</summary>

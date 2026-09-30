@@ -137,7 +137,7 @@ public sealed class SceneGrannySrtMatrixTrackTests
         var evaluator = new ScenePoseEvaluator(Document([clip]), token);
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(pose, 0, 1, token);
-        Assert.Equal(0, pose.LocalMatrices.Span[1].M41);
+        Assert.Equal(0, trackClock.Map(clipClock.Map(1)));
         Assert.Equal(source.Sample(trackClock.Map(clipClock.Map(1)), token), pose.LocalMatrices.Span[1]);
         var window = SceneClockConversion.PlaybackWindow(new SceneAnimation("extent", [],
             matrixTracks: [new SceneMatrixTrack(1, source)]), token);

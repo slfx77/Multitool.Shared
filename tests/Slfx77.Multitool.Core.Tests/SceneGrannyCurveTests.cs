@@ -223,7 +223,7 @@ public sealed class SceneGrannyCurveTests
             foreach (var time in new[] { -3f, -2, -1.73f, -.25f, .137f, 1.937f, 2, 2.713f, 5 })
             {
                 curve.Sample(time, output, TestContext.Current.CancellationToken);
-                var expectedMatrix = matrix.Sample(time);
+                var expectedMatrix = matrix.Sample(time, TestContext.Current.CancellationToken);
                 float[] expected = [expectedMatrix.M11, expectedMatrix.M12, expectedMatrix.M13, expectedMatrix.M41];
                 for (var component = 0; component < width; component++)
                     Assert.Equal(BitConverter.SingleToInt32Bits(expected[component]),

@@ -1,0 +1,146 @@
+// SPDX-License-Identifier: 0BSD
+
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+using Scalar = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
+using Arithmetic = Slfx77.Multitool.Core.Models.Export.SceneSkinPositionArithmetic;
+
+namespace Slfx77.Multitool.Core.Models.Export;
+
+/// <summary>Retains shared joint perturbations through the inverse bind and a subsequent exact-real point dot.</summary>
+/// <remarks>
+/// Regrouping applies only to inherited error coefficients. Actual palette multiplication, point evaluation,
+/// weights and output conversion keep their existing operation order and require their original arithmetic bounds.
+/// Preparation and each query use constant work and auxiliary storage per joint or point, respectively. The owner
+/// retains two sixteen-component roundoff arrays and references to immutable bind and hierarchy evidence.
+/// </remarks>
+internal sealed class SceneSkinBindError
+{
+    private readonly SceneAffineMatrixEnvelope _inverseBind;
+    private readonly SceneHierarchyNodeError _joint;
+    private readonly double[] _sourceRoundoff;
+    private readonly double[] _destinationRoundoff;
+
+    /// <summary>Owns completed palette-rounding arrays and borrows immutable bind and hierarchy evidence.</summary>
+    /// <param name="inverseBind">Exact stored inverse-bind components.</param>
+    /// <param name="joint">Independent source and destination joint-world error domains.</param>
+    /// <param name="sourceRoundoff">Sixteen source palette multiplication-only allowances.</param>
+    /// <param name="destinationRoundoff">Sixteen destination palette multiplication-only allowances.</param>
+    private SceneSkinBindError(SceneAffineMatrixEnvelope inverseBind, SceneHierarchyNodeError joint,
+        double[] sourceRoundoff, double[] destinationRoundoff)
+    {
+        _inverseBind = inverseBind;
+        _joint = joint;
+        _sourceRoundoff = sourceRoundoff;
+        _destinationRoundoff = destinationRoundoff;
+    }
+
+    /// <summary>Prepares optional bind-correlated error evidence without changing existing palette admission or references.</summary>
+    /// <param name="bindRuntime">The exact finite Float32 inverse bind used by both actual palette products.</param>
+    /// <param name="joint">Completed hierarchy evidence for the same joint, output context and parameter window.</param>
+    /// <param name="evidence">Receives the immutable optional proof, or null when preparation is unsupported.</param>
+    /// <returns>Whether finite multiplication-only allowances were prepared independently for both executions.</returns>
+    internal static bool TryCreate(SceneAffineMatrixEnvelope bindRuntime, SceneHierarchyNodeError joint,
+        out SceneSkinBindError? evidence)
+    {
+        evidence = null;
+        if (!ExactStoredBind(bindRuntime) || !FiniteErrors(joint.SourceDocumentArithmeticErrors) ||
+            !FiniteErrors(joint.DestinationErrors)) return false;
+        try
+        {
+            var source = PaletteRoundoff(bindRuntime, joint.SourceDocumentRuntimeWorld);
+            var destination = PaletteRoundoff(bindRuntime, joint.DestinationRuntimeWorld);
+            if (!FiniteErrors(source) || !FiniteErrors(destination)) return false;
+            evidence = new SceneSkinBindError(bindRuntime, joint, source, destination);
+            return true;
+        }
+        catch (NotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Bounds the source point's inherited joint and palette errors before point rounding or ideal output conversion.</summary>
+    /// <param name="point">Four finite exact-reference point lanes with zero runtime error and homogeneous component one.</param>
+    /// <param name="axis">Document-space output coordinate, from zero through two.</param>
+    /// <returns>A nonnegative optional allowance, or positive infinity when point evidence is unsupported.</returns>
+    internal double SourceError(ReadOnlySpan<Scalar> point, int axis) =>
+        Error(point, axis, _joint.SourceDocumentArithmeticErrors, _sourceRoundoff);
+
+    /// <summary>Bounds the destination point's inherited joint and palette errors before point or weight arithmetic.</summary>
+    /// <param name="point">Four finite exact-reference point lanes with zero runtime error and homogeneous component one.</param>
+    /// <param name="axis">Comparison-space output coordinate, from zero through two.</param>
+    /// <returns>A nonnegative optional allowance, or positive infinity when point evidence is unsupported.</returns>
+    internal double DestinationError(ReadOnlySpan<Scalar> point, int axis) =>
+        Error(point, axis, _joint.DestinationErrors, _destinationRoundoff);
+
+    /// <summary>Combines bind-space joint coefficients with separately charged palette multiplication errors.</summary>
+    /// <param name="point">The unchanged point domain; no point sampling error is absorbed here.</param>
+    /// <param name="axis">One of the three affine output columns.</param>
+    /// <param name="jointErrors">World-matrix component deviations in this execution's coordinate domain.</param>
+    /// <param name="paletteRoundoff">Only the actual inverse-bind times joint multiplication's rounding.</param>
+    /// <returns>The optional exact-real point-dot allowance, with infinity preserving the caller's original proof.</returns>
+    private double Error(ReadOnlySpan<Scalar> point, int axis, IReadOnlyList<double> jointErrors,
+        IReadOnlyList<double> paletteRoundoff)
+    {
+        if (point.Length != 4 || (uint)axis >= 3 || !point[3].Value.Low.Equals(1d) ||
+            !point[3].Value.High.Equals(1d)) return double.PositiveInfinity;
+        foreach (var value in point)
+            if (!value.IsFinite || !value.Error.Equals(0d)) return double.PositiveInfinity;
+
+        var result = 0d;
+        for (var component = 0; component < 4; component++)
+        {
+            var coefficient = Bound.Exact(0);
+            var initialized = false;
+            for (var row = 0; row < 4; row++)
+            {
+                var bind = _inverseBind.Components[row * 4 + component];
+                if (bind.Magnitude().Equals(0d) || point[row].Value.Magnitude().Equals(0d)) continue;
+                var term = point[row].Value * bind;
+                coefficient = initialized ? coefficient + term : term;
+                initialized = true;
+            }
+            if (!double.IsFinite(coefficient.Low) || !double.IsFinite(coefficient.High))
+                return double.PositiveInfinity;
+            result = Arithmetic.Sum(result,
+                Arithmetic.Product(coefficient.Magnitude(), jointErrors[component * 4 + axis]));
+            result = Arithmetic.Sum(result,
+                Arithmetic.Product(point[component].Value.Magnitude(), paletteRoundoff[component * 4 + axis]));
+        }
+        return double.IsFinite(result) ? result : double.PositiveInfinity;
+    }
+
+    /// <summary>Charges only palette multiplication by making actual joint images error-free operand references.</summary>
+    /// <param name="bind">Exact unchanged inverse-bind matrix.</param>
+    /// <param name="runtimeWorld">Actual joint matrix image for this execution and parameter window.</param>
+    /// <returns>Sixteen rounding allowances; inherited joint errors are deliberately absent.</returns>
+    /// <exception cref="NotSupportedException">The original finite palette multiplication profile cannot be proved.</exception>
+    private static double[] PaletteRoundoff(SceneAffineMatrixEnvelope bind, SceneAffineMatrixEnvelope runtimeWorld)
+    {
+        var product = SceneHierarchyArithmetic.FloatProduct(SceneHierarchyArithmetic.Nodes(bind),
+            SceneHierarchyArithmetic.Nodes(runtimeWorld), bind, runtimeWorld, out _);
+        return SceneHierarchyArithmetic.Errors(product);
+    }
+
+    /// <summary>Checks that bind correlation uses precisely one stored value per lane, with no unstated bind uncertainty.</summary>
+    /// <param name="bind">Validated affine matrix envelope supplied by palette preparation.</param>
+    /// <returns>Whether every component is an exact finite Float32 singleton.</returns>
+    private static bool ExactStoredBind(SceneAffineMatrixEnvelope bind)
+    {
+        foreach (var value in bind.Components)
+            if (!value.Low.Equals(value.High) || !float.IsFinite((float)value.Low) ||
+                !((double)(float)value.Low).Equals(value.Low)) return false;
+        return true;
+    }
+
+    /// <summary>Rejects an optional matrix error array with an unsupported size or nonfinite allowance.</summary>
+    /// <param name="errors">One nonnegative allowance per row-major affine component.</param>
+    /// <returns>Whether all sixteen entries are finite and nonnegative.</returns>
+    private static bool FiniteErrors(IReadOnlyList<double> errors)
+    {
+        if (errors.Count != 16) return false;
+        foreach (var error in errors)
+            if (!double.IsFinite(error) || error < 0) return false;
+        return true;
+    }
+}

@@ -19,7 +19,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// </remarks>
 public static class SceneSkinPositionCertificate
 {
-    /// <summary>Maximum prepared palette domain, bounding privately retained scalar arrays below 128 MiB.</summary>
+    /// <summary>Maximum prepared palette domain; owned scalar arrays and bind records remain below 192 MiB.</summary>
+    /// <remarks>Immutable borrowed hierarchy evidence is accounted separately from these palette allocations.</remarks>
     public const int MaximumJoints = 65_536;
     /// <summary>Maximum ordered influence slots in one request; no slots within that domain are pruned.</summary>
     public const int MaximumInfluences = 65_536;
@@ -60,7 +61,8 @@ public static class SceneSkinPositionCertificate
             var destination = SceneHierarchyArithmetic.FloatProduct(bind,
                 SceneHierarchyArithmetic.Nodes(evidence.ReferenceWorld, evidence.DestinationErrors),
                 bindRuntime, evidence.DestinationRuntimeWorld, out _);
-            result[joint] = new SceneSkinPositionJoint(source, destination);
+            SceneSkinBindError.TryCreate(bindRuntime, evidence, out var bindError);
+            result[joint] = new SceneSkinPositionJoint(source, destination, bindError);
         }
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneSkinPositionPalette(result, output);
@@ -183,6 +185,8 @@ public static class SceneSkinPositionCertificate
         }
         cancellationToken.ThrowIfCancellationRequested();
         var linearMap = LinearMap(sourceMap, matrix, palette.Output, cancellationToken);
+        SceneSkinPositionRefinement.Refine(palette, jointIndices, sourceWeights, destinationWeights,
+            point, weightErrors, sourceErrors, destinationErrors, cancellationToken);
         return new SceneSkinPositionError(new SceneHierarchyPositionError(references, sourceErrors, destinationErrors),
             weightErrors.ToArray(), linearMap);
     }

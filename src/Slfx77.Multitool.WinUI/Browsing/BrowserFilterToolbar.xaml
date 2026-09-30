@@ -6,48 +6,53 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:browsing="using:Slfx77.Multitool.WinUI.Browsing"
     MinWidth="0">
-    <Grid ColumnSpacing="8" MinWidth="0">
+    <Grid MinWidth="0">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" MinWidth="0" />
             <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
         <TextBox x:Name="SearchBox" MinWidth="0"
                  VerticalAlignment="Center"
                  AutomationProperties.AutomationId="Browser.Search"
                  TextChanged="OnSearchTextChanged" />
-        <browsing:BrowserViewSelector x:Name="ViewSelector" Grid.Column="1"
-                                      VerticalAlignment="Center" />
-        <DropDownButton x:Name="FiltersButton" Grid.Column="2"
-                        VerticalAlignment="Center" Visibility="Collapsed"
-                        AutomationProperties.AutomationId="Browser.Filters">
-            <DropDownButton.Flyout>
-                <Flyout x:Name="FiltersFlyout">
-                    <StackPanel MinWidth="0" MaxWidth="320" Spacing="8">
-                        <TextBlock x:Name="FiltersHeading" TextWrapping="Wrap"
-                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
-                        <ContentControl x:Name="FiltersHost" MinWidth="0"
-                                        HorizontalContentAlignment="Stretch" />
-                    </StackPanel>
-                </Flyout>
-            </DropDownButton.Flyout>
-        </DropDownButton>
-        <DropDownButton x:Name="ActionsButton" Grid.Column="3"
-                        MinWidth="0" Padding="8,0" VerticalAlignment="Center"
-                        Visibility="Collapsed"
-                        AutomationProperties.AutomationId="Browser.Actions">
-            <SymbolIcon Symbol="More" />
-            <DropDownButton.Flyout>
-                <Flyout x:Name="ActionsFlyout">
-                    <StackPanel MinWidth="0" MaxWidth="320" Spacing="8">
-                        <TextBlock x:Name="ActionsHeading" TextWrapping="Wrap"
-                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
-                        <ContentControl x:Name="ActionsHost" MinWidth="0" MaxWidth="320"
-                                        HorizontalContentAlignment="Stretch" />
-                    </StackPanel>
-                </Flyout>
-            </DropDownButton.Flyout>
-        </DropDownButton>
+        <WrapPanel x:Name="Commands" Grid.Column="1" Margin="8,0,0,0"
+                   ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center">
+            <browsing:BrowserViewSelector x:Name="ViewSelector"
+                                          VerticalAlignment="Center" />
+            <DropDownButton x:Name="FiltersButton"
+                            VerticalAlignment="Center" Visibility="Collapsed"
+                            AutomationProperties.AutomationId="Browser.Filters">
+                <DropDownButton.Flyout>
+                    <Flyout x:Name="FiltersFlyout">
+                        <StackPanel MinWidth="0" MaxWidth="320" Spacing="8">
+                            <TextBlock x:Name="FiltersHeading" TextWrapping="Wrap"
+                                       Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ContentControl x:Name="FiltersHost" MinWidth="0"
+                                            HorizontalContentAlignment="Stretch" />
+                        </StackPanel>
+                    </Flyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
+            <DropDownButton x:Name="ActionsButton"
+                            MinWidth="0" Padding="8,0" VerticalAlignment="Center"
+                            Visibility="Collapsed"
+                            AutomationProperties.AutomationId="Browser.Actions">
+                <SymbolIcon Symbol="More" />
+                <DropDownButton.Flyout>
+                    <Flyout x:Name="ActionsFlyout">
+                        <StackPanel MinWidth="0" MaxWidth="320" Spacing="8">
+                            <TextBlock x:Name="ActionsHeading" TextWrapping="Wrap"
+                                       Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ContentControl x:Name="ActionsHost" MinWidth="0" MaxWidth="320"
+                                            HorizontalContentAlignment="Stretch" />
+                        </StackPanel>
+                    </Flyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
+        </WrapPanel>
     </Grid>
 </UserControl>

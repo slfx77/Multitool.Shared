@@ -1,3 +1,4 @@
+using Windows.Foundation;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -9,7 +10,7 @@ using DisplayLocalization = Slfx77.Multitool.WinUI.Localization.Localization;
 
 namespace Slfx77.Multitool.WinUI.Browsing;
 
-/// <summary>Combines native search, optional view selection, filters and contextual actions in one compact browser row.</summary>
+/// <summary>Combines retained native search, view selection, filters and actions in a responsive browser toolbar.</summary>
 /// <remarks>
 ///     The caller owns filtering, actions and their content localization. All access occurs on the owning UI thread.
 ///     Source replacement and navigation never reset the query or recreate the gallery.
@@ -129,6 +130,39 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         ArgumentNullException.ThrowIfNull(gallery);
         InitializeCaptions(localization);
         await ViewSelector.InitializeAsync(gallery, localization, settings);
+    }
+
+    /// <summary>Keeps search usable by moving complete native commands below it when the pane is narrow.</summary>
+    /// <param name="availableSize">The parent allocation, including any toolbar padding and border.</param>
+    /// <returns>The native grid's desired size after optional command wrapping.</returns>
+    /// <remarks>
+    ///     Measures the three retained command groups at their current natural widths, including live
+    ///     translations and text scaling. Search keeps at least 160 effective pixels on a shared row;
+    ///     narrower panes give it the full row. The stock WrapPanel wraps commands on subsequent rows.
+    ///     No controls, queries, selection, focus, or event subscriptions are replaced during reflow.
+    /// </remarks>
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var commandWidth = 0.0;
+        var commandCount = 0;
+        foreach (var command in Commands.Children)
+        {
+            if (command.Visibility != Visibility.Visible) continue;
+            command.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            if (commandCount++ > 0) commandWidth += Commands.ItemSpacing;
+            commandWidth += command.DesiredSize.Width;
+        }
+
+        var width = availableSize.Width - Padding.Left - Padding.Right - BorderThickness.Left - BorderThickness.Right;
+        var stacked = commandCount > 0 && double.IsFinite(width) && width < 160 + 8 + commandWidth;
+        Grid.SetRow(Commands, stacked ? 1 : 0);
+        Grid.SetColumn(Commands, stacked ? 0 : 1);
+        Grid.SetColumnSpan(Commands, stacked ? 2 : 1);
+        Grid.SetColumnSpan(SearchBox, stacked ? 2 : 1);
+        Commands.Margin = commandCount == 0
+            ? new Thickness(0)
+            : stacked ? new Thickness(0, 8, 0, 0) : new Thickness(8, 0, 0, 0);
+        return base.MeasureOverride(availableSize);
     }
 
     /// <summary>Configures both toolbar modes through the same live bindings without rewriting search, filter or action state.</summary>

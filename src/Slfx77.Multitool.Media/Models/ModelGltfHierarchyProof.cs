@@ -106,7 +106,7 @@ internal sealed class ModelGltfHierarchyProof
             try
             {
                 scratch.Accumulate(geometry, nodes, output, token);
-                scratch.RequireWithinLimit(indices, options, token);
+                scratch.RequireWithinLimit(indices, options, token, clip);
             }
             catch (NotSupportedException) when (tracks.Any(static track => track.Factors.Times.Count > 2) || ordinary.HasTracks)
             {
@@ -118,7 +118,7 @@ internal sealed class ModelGltfHierarchyProof
                     scratch.Clear();
                     nodes = Nodes(rest, tracks, compact, ordinary, window, token);
                     scratch.Accumulate(geometry, nodes, output, token);
-                    scratch.RequireWithinLimit(indices, options, token);
+                    scratch.RequireWithinLimit(indices, options, token, clip, window);
                     errors.Merge(scratch, token);
                     windows++;
                 }

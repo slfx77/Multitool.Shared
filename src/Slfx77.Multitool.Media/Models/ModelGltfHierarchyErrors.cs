@@ -36,16 +36,23 @@ internal sealed class ModelGltfHierarchyErrors(int count)
     }
 
     /// <summary>Admits a completed window only under the original output-position and angular allowances.</summary>
-    internal void RequireWithinLimit(int[] indices, ModelConvertOptions options, CancellationToken token)
+    /// <param name="indices">Original node identities corresponding to the completed error buffers.</param>
+    /// <param name="options">Output scaling used by the unchanged displacement allowance.</param>
+    /// <param name="token">Cancels between node checks.</param>
+    /// <param name="animationIndex">The original clip index, or minus one for the independently checked rest pose.</param>
+    /// <param name="window">The retained source-time window, or null for the complete phase.</param>
+    /// <exception cref="NotSupportedException">A bound is nonfinite or exceeds its allowance; the message identifies the phase.</exception>
+    internal void RequireWithinLimit(int[] indices, ModelConvertOptions options, CancellationToken token,
+        int animationIndex = -1, (float First, float Last)? window = null)
     {
         var limit = .0005 * options.Scale;
         for (var index = 0; index < indices.Length; index++)
         {
             token.ThrowIfCancellationRequested();
-            Require(indices[index], Rigid[index], limit, "rigid output-position allowance");
-            Require(indices[index], Skin[index], limit, "skinned output-position allowance");
+            Require(indices[index], Rigid[index], limit, "rigid output-position allowance", animationIndex, window);
+            Require(indices[index], Skin[index], limit, "skinned output-position allowance", animationIndex, window);
             Require(indices[index], Directions[index], ModelGltfHierarchyDirections.MaximumDegrees,
-                "world-direction allowance (degrees)");
+                "world-direction allowance (degrees)", animationIndex, window);
         }
     }
 
@@ -63,10 +70,22 @@ internal sealed class ModelGltfHierarchyErrors(int count)
     }
 
     /// <summary>Refuses a nonfinite or excessive result without changing its fixed allowance.</summary>
-    private static void Require(int node, double error, double limit, string label)
+    /// <param name="node">Original source node index.</param><param name="error">Complete computed error bound.</param>
+    /// <param name="limit">Unchanged admission threshold.</param><param name="label">The failed bound's description and units.</param>
+    /// <param name="animationIndex">The original clip index, or minus one for rest.</param>
+    /// <param name="window">Optional retained source-time interval.</param>
+    private static void Require(int node, double error, double limit, string label, int animationIndex,
+        (float First, float Last)? window)
     {
         if (!double.IsFinite(error) || error > limit)
+        {
+            var phase = "rest pose";
+            if (animationIndex >= 0)
+                phase = window is { } span
+                    ? string.Create(CultureInfo.InvariantCulture, $"animation {animationIndex}, source interval=[{span.First:R}, {span.Last:R}]")
+                    : string.Create(CultureInfo.InvariantCulture, $"animation {animationIndex}, complete clip");
             throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
-                $"Node {node} exceeds the complete {label}: {error:R} > {limit:R}."));
+                $"Node {node} exceeds the complete {label}: {error:R} > {limit:R}. Phase: {phase}."));
+        }
     }
 }

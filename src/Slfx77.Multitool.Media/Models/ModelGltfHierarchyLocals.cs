@@ -36,19 +36,19 @@ internal static class ModelGltfHierarchyLocals
         RequireAffine(node.LocalTransform);
         var source = SceneAffineMatrixEnvelope.FromMatrix(node.LocalTransform);
         SceneAffineMatrixEnvelope[] factors;
-        double error;
+        double[] errors;
         if (recipe is not null)
         {
             var child = Factor(recipe.Child);
             var helper = Factor(recipe.Parent);
             factors = [child, helper];
-            error = ProductDifference(child, helper, source);
+            errors = ProductDifference(child, helper, source);
         }
         else if (node.LocalTrs is { } trs)
         {
             var destination = Factor(trs);
             factors = [destination];
-            error = Difference(destination, source);
+            errors = Difference(destination, source);
         }
         else
         {
@@ -56,10 +56,10 @@ internal static class ModelGltfHierarchyLocals
             // SceneGltfBuilder writes exact Float32 JSON matrix components; SharpGLTF's matrix representation
             // copies the twelve nonconstant components and reconstructs the exact affine border without arithmetic.
             factors = [source];
-            error = 0;
+            errors = new double[16];
         }
         token.ThrowIfCancellationRequested();
-        return new SceneHierarchyConversionNode(parent, source, error, factors, node.WorldComposition);
+        return new SceneHierarchyConversionNode(parent, source, errors, factors, node.WorldComposition);
     }
 
     /// <summary>Separates ideal declared-unit scaling from the exact stored cardinal coordinate parent.</summary>
@@ -144,25 +144,30 @@ internal static class ModelGltfHierarchyLocals
 
     /// <summary>Bounds every nonconstant local component without normalizing or recomputing the stored source rest.</summary>
     /// <param name="actual">Actual destination factor envelope.</param><param name="source">Stored source local.</param>
-    /// <returns>The maximum absolute local component difference.</returns>
-    private static double Difference(SceneAffineMatrixEnvelope actual, SceneAffineMatrixEnvelope source)
+    /// <returns>Sixteen finite local component differences, with exact zero on the affine border.</returns>
+    /// <exception cref="NotSupportedException">A component difference cannot be enclosed finitely.</exception>
+    private static double[] Difference(SceneAffineMatrixEnvelope actual, SceneAffineMatrixEnvelope source)
     {
-        double error = 0;
+        var errors = new double[16];
         for (var lane = 0; lane < 16; lane++)
         {
-            if ((lane & 3) != 3)
-                error = Math.Max(error, (actual.Components[lane] - source.Components[lane]).Magnitude());
+            if ((lane & 3) == 3) continue;
+            var error = (actual.Components[lane] - source.Components[lane]).Magnitude();
+            if (!double.IsFinite(error)) throw new NotSupportedException("The rest local-component error is not finite.");
+            errors[lane] = error;
         }
-        return error;
+        return errors;
     }
 
     /// <summary>Bounds the exact factor product against source rest; executed hierarchy multiplication is charged later.</summary>
     /// <param name="child">Actual child factor.</param><param name="parent">Actual helper factor.</param>
-    /// <param name="source">The original stored affine matrix.</param><returns>Complete finite reconstruction and local-runtime bound.</returns>
-    private static double ProductDifference(SceneAffineMatrixEnvelope child, SceneAffineMatrixEnvelope parent,
+    /// <param name="source">The original stored affine matrix.</param>
+    /// <returns>Sixteen finite reconstruction and local-runtime bounds, with exact zero on the affine border.</returns>
+    /// <exception cref="NotSupportedException">A factor-product component difference cannot be enclosed finitely.</exception>
+    private static double[] ProductDifference(SceneAffineMatrixEnvelope child, SceneAffineMatrixEnvelope parent,
         SceneAffineMatrixEnvelope source)
     {
-        double error = 0;
+        var errors = new double[16];
         for (var row = 0; row < 4; row++)
         {
             for (var column = 0; column < 3; column++)
@@ -170,11 +175,13 @@ internal static class ModelGltfHierarchyLocals
                 var value = Bound.Exact(0);
                 for (var inner = 0; inner < 4; inner++)
                     value += child.Components[row * 4 + inner] * parent.Components[inner * 4 + column];
-                error = Math.Max(error, (value - source.Components[row * 4 + column]).Magnitude());
+                var lane = row * 4 + column;
+                var error = (value - source.Components[lane]).Magnitude();
+                if (!double.IsFinite(error)) throw new NotSupportedException("The rest factor-product error is not finite.");
+                errors[lane] = error;
             }
         }
-        if (!double.IsFinite(error)) throw new NotSupportedException("The rest factor-product error is not finite.");
-        return error;
+        return errors;
     }
 
     /// <summary>Rejects matrices outside the exact finite affine domain before constructing an envelope.</summary>

@@ -29,7 +29,7 @@ internal sealed class ModelGltfHierarchyErrors(int count)
     /// <param name="token">Cancels hierarchy and geometry traversal.</param>
     internal void Accumulate(ModelGltfHierarchyGeometry geometry, SceneHierarchyConversionNode[] nodes,
         SceneHierarchyOutputTransform output, CancellationToken token) =>
-        AccumulateChecked(geometry, nodes, output, token, null);
+        AccumulateChecked(geometry, nodes, output, null, token);
 
     /// <summary>Propagates hierarchy and geometry while allowing an already excessive node bound to end the attempt early.</summary>
     /// <param name="geometry">Prepared selected geometry, retaining its existing traversal order.</param>
@@ -39,7 +39,7 @@ internal sealed class ModelGltfHierarchyErrors(int count)
     /// <param name="validateNode">Optional synchronous admission check after geometry updates the indicated compact node.</param>
     /// <remarks>A callback failure leaves partial scratch evidence for the caller to discard; no admitted result is merged here.</remarks>
     internal void AccumulateChecked(ModelGltfHierarchyGeometry geometry, SceneHierarchyConversionNode[] nodes,
-        SceneHierarchyOutputTransform output, CancellationToken token, Action<int>? validateNode)
+        SceneHierarchyOutputTransform output, Action<int>? validateNode, CancellationToken token)
     {
         var proof = SceneHierarchyArithmeticCertificate.Enclose(nodes, output, token);
         for (var index = 0; index < nodes.Length; index++)
@@ -47,7 +47,7 @@ internal sealed class ModelGltfHierarchyErrors(int count)
             token.ThrowIfCancellationRequested();
             Matrices[index] = proof[index].MaximumAbsoluteComponentError;
         }
-        geometry.AccumulateChecked(proof, output, Rigid, Skin, Directions, token, validateNode);
+        geometry.AccumulateChecked(proof, output, Rigid, Skin, Directions, validateNode, token);
     }
 
     /// <summary>Admits a completed window only under the original output-position and angular allowances.</summary>

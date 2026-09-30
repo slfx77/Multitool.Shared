@@ -93,8 +93,8 @@ internal sealed class ModelGltfHierarchyProof
         var work = geometry.CreateWorkBudget();
         var tracksByClip = granny.Tracks.ToLookup(static track => track.AnimationIndex);
         work.Charge();
-        errors.AccumulateChecked(geometry, rest, output, token,
-            index => errors.RequireNodeWithinLimit(index, indices[index], options, token));
+        errors.AccumulateChecked(geometry, rest, output,
+            index => errors.RequireNodeWithinLimit(index, indices[index], options, token), token);
         errors.RequireWithinLimit(indices, options, token);
         var windows = 1;
         for (var clip = 0; clip < source.Animations.Count; clip++)
@@ -107,8 +107,8 @@ internal sealed class ModelGltfHierarchyProof
             try
             {
                 var nodes = Nodes(rest, tracks, compact, ordinary, null, token);
-                scratch.AccumulateChecked(geometry, nodes, output, token,
-                    index => scratch.RequireNodeWithinLimit(index, indices[index], options, token, clip));
+                scratch.AccumulateChecked(geometry, nodes, output,
+                    index => scratch.RequireNodeWithinLimit(index, indices[index], options, token, clip), token);
                 scratch.RequireWithinLimit(indices, options, token, clip);
             }
             catch (NotSupportedException) when (tracks.Length > 0 || ordinary.HasTracks)
@@ -130,8 +130,8 @@ internal sealed class ModelGltfHierarchyProof
                         try
                         {
                             var nodes = Nodes(rest, tracks, compact, ordinary, current, token);
-                            scratch.AccumulateChecked(geometry, nodes, output, token,
-                                index => scratch.RequireNodeWithinLimit(index, indices[index], options, token, clip, current));
+                            scratch.AccumulateChecked(geometry, nodes, output,
+                                index => scratch.RequireNodeWithinLimit(index, indices[index], options, token, clip, current), token);
                             scratch.RequireWithinLimit(indices, options, token, clip, current);
                         }
                         catch (NotSupportedException) when (ModelGltfHierarchyWindows.TrySplit(current, out var middle))

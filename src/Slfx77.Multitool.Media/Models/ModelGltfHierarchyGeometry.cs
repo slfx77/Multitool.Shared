@@ -131,7 +131,7 @@ internal sealed class ModelGltfHierarchyGeometry
     /// <param name="token">Cancels every vertex and palette.</param>
     internal void Accumulate(IReadOnlyList<SceneHierarchyNodeError> hierarchy, SceneHierarchyOutputTransform output,
         double[] rigidErrors, double[] skinErrors, double[] directionErrors, CancellationToken token)
-        => AccumulateChecked(hierarchy, output, rigidErrors, skinErrors, directionErrors, token, null);
+        => AccumulateChecked(hierarchy, output, rigidErrors, skinErrors, directionErrors, null, token);
 
     /// <summary>Stops a rejected proof attempt at its first excessive bound; successful attempts still visit all geometry.</summary>
     /// <param name="hierarchy">Matching compact hierarchy evidence.</param><param name="output">Its exact output context.</param>
@@ -141,7 +141,7 @@ internal sealed class ModelGltfHierarchyGeometry
     /// <remarks>A rejected attempt must be discarded, never merged as completed evidence. The caller still charges
     /// its full original work budget before traversal and performs final admission after a successful return.</remarks>
     internal void AccumulateChecked(IReadOnlyList<SceneHierarchyNodeError> hierarchy, SceneHierarchyOutputTransform output,
-        double[] rigidErrors, double[] skinErrors, double[] directionErrors, CancellationToken token, Action<int>? validateNode)
+        double[] rigidErrors, double[] skinErrors, double[] directionErrors, Action<int>? validateNode, CancellationToken token)
     {
         for (var index = 0; index < _indices.Length; index++)
         {
@@ -150,7 +150,7 @@ internal sealed class ModelGltfHierarchyGeometry
                 hierarchy[index], _rigidBounds[index].Minimum, _rigidBounds[index].Maximum, output, token).MaximumEuclideanDisplacement);
             validateNode?.Invoke(index);
             if (IsLit(index) && !HasSkin(index))
-                AccumulateRigidDirections(index, hierarchy[index], output, directionErrors, token, validateNode);
+                AccumulateRigidDirections(index, hierarchy[index], output, directionErrors, validateNode, token);
         }
         foreach (var group in _skinNodes)
         {
@@ -166,13 +166,13 @@ internal sealed class ModelGltfHierarchyGeometry
                 ? Enumerable.Repeat(Matrix4x4.Identity, joints.Length).ToArray() : skin.InverseBindMatrices;
             var palette = SceneSkinPositionCertificate.Prepare(joints, binds, output, token);
             var influences = new ModelGltfSkinInfluenceCache(palette);
-            foreach (var index in group) AccumulateSkin(index, influences, output, skinErrors, directionErrors, token, validateNode);
+            foreach (var index in group) AccumulateSkin(index, influences, output, skinErrors, directionErrors, validateNode, token);
         }
     }
 
     /// <summary>Visits authored directions of each lit rigid occurrence against its own complete world proof.</summary>
     private void AccumulateRigidDirections(int index, SceneHierarchyNodeError hierarchy, SceneHierarchyOutputTransform output,
-        double[] errors, CancellationToken token, Action<int>? validateNode)
+        double[] errors, Action<int>? validateNode, CancellationToken token)
     {
         var mesh = _source.Nodes[_indices[index]].MeshIndex!.Value;
         foreach (var primitiveIndex in _draw.KeptPrimitiveIndices[mesh])
@@ -190,7 +190,7 @@ internal sealed class ModelGltfHierarchyGeometry
 
     /// <summary>Certifies every stored point using all original and actual written lanes, never the mesh world a second time.</summary>
     private void AccumulateSkin(int index, ModelGltfSkinInfluenceCache influences, SceneHierarchyOutputTransform output,
-        double[] errors, double[] directionErrors, CancellationToken token, Action<int>? validateNode)
+        double[] errors, double[] directionErrors, Action<int>? validateNode, CancellationToken token)
     {
         var mesh = _source.Nodes[_indices[index]].MeshIndex!.Value;
         var positiveJoints = new HashSet<int>();

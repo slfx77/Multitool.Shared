@@ -11,6 +11,9 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks early rejection of disposable hierarchy attempts without changing complete successful evidence.</summary>
 public sealed class ModelGltfHierarchyCheckedAdmissionTests
 {
+    private static readonly int[] FirstCallback = [0];
+    private static readonly int[] CompleteCallbacks = [0, 0, 0, 0, 1, 1, 1, 1];
+
     /// <summary>An excessive first-node bound stops later geometry, retains its diagnostic, and permits a cleared complete retry.</summary>
     [Fact]
     public void FirstRejectedBoundStopsBeforeLaterGeometryAndDoesNotContaminateRetry()
@@ -25,15 +28,15 @@ public sealed class ModelGltfHierarchyCheckedAdmissionTests
         var scratch = new ModelGltfHierarchyErrors(2);
         var visited = new List<int>();
         var actual = Assert.Throws<NotSupportedException>(() =>
-            scratch.AccumulateChecked(rejected.Geometry, rejected.Nodes, rejected.Output, token, index =>
+            scratch.AccumulateChecked(rejected.Geometry, rejected.Nodes, rejected.Output, index =>
             {
                 visited.Add(index);
                 scratch.RequireNodeWithinLimit(index, index, options, token, 7, (.25f, .5f));
-            }));
+            }, token));
         Assert.Equal(expected.Message, actual.Message);
         Assert.Contains("Node 0", actual.Message, StringComparison.Ordinal);
         Assert.Contains("animation 7, source interval=[0.25, 0.5]", actual.Message, StringComparison.Ordinal);
-        Assert.Equal(new[] { 0 }, visited);
+        Assert.Equal(FirstCallback, visited);
         Assert.Equal(completeRejected.Rigid[0], scratch.Rigid[0]);
         Assert.Equal(0d, scratch.Rigid[1]);
         Assert.All(scratch.Directions, static value => Assert.Equal(0d, value));
@@ -43,13 +46,13 @@ public sealed class ModelGltfHierarchyCheckedAdmissionTests
         var admitted = Fixture(false, token);
         var unrestricted = new ModelGltfHierarchyErrors(2);
         unrestricted.Accumulate(admitted.Geometry, admitted.Nodes, admitted.Output, token);
-        scratch.AccumulateChecked(admitted.Geometry, admitted.Nodes, admitted.Output, token, index =>
+        scratch.AccumulateChecked(admitted.Geometry, admitted.Nodes, admitted.Output, index =>
         {
             visited.Add(index);
             scratch.RequireNodeWithinLimit(index, index, options, token);
-        });
+        }, token);
         scratch.RequireWithinLimit([0, 1], options, token);
-        Assert.Equal(new[] { 0, 0, 0, 0, 1, 1, 1, 1 }, visited);
+        Assert.Equal(CompleteCallbacks, visited);
         Assert.Equal(unrestricted.Matrices, scratch.Matrices);
         Assert.Equal(unrestricted.Rigid, scratch.Rigid);
         Assert.Equal(unrestricted.Skin, scratch.Skin);
@@ -65,12 +68,12 @@ public sealed class ModelGltfHierarchyCheckedAdmissionTests
         var scratch = new ModelGltfHierarchyErrors(2);
         var visited = new List<int>();
         Assert.Throws<OperationCanceledException>(() => scratch.AccumulateChecked(fixture.Geometry, fixture.Nodes,
-            fixture.Output, canceled.Token, index =>
+            fixture.Output, index =>
             {
                 visited.Add(index);
                 canceled.Cancel();
-            }));
-        Assert.Equal(new[] { 0 }, visited);
+            }, canceled.Token));
+        Assert.Equal(FirstCallback, visited);
         Assert.Equal(0d, scratch.Rigid[1]);
         Assert.All(scratch.Skin, static value => Assert.Equal(0d, value));
         Assert.All(scratch.Directions, static value => Assert.Equal(0d, value));

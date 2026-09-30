@@ -129,10 +129,7 @@ public static class SceneHierarchyArithmeticCertificate
             }
         }
 
-        var localErrors = new double[16];
-        for (var index = 0; index < localErrors.Length; index++)
-            if ((index & 3) != 3) localErrors[index] = node.MaximumLocalComponentError;
-        var converted = SceneHierarchyArithmetic.Nodes(node.SourceLocal, localErrors);
+        var converted = SceneHierarchyArithmetic.Nodes(node.SourceLocal, node.MaximumLocalComponentErrors);
         if (parent is not null) converted = SceneHierarchyArithmetic.ExactProduct(converted,
             SceneHierarchyArithmetic.Nodes(parent.ReferenceWorld, parent.DestinationErrors));
         else if (output is not null) converted = SceneHierarchyArithmetic.ExactProduct(converted,

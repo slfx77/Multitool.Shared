@@ -29,7 +29,7 @@ internal static class ModelGltfHierarchyTrsLocals
         }
         var source = new B[16];
         var destination = new B[16];
-        var maximum = 0d;
+        var maximum = new double[16];
         var initial = true;
         float? previous = null;
         foreach (var boundary in boundaries)
@@ -37,8 +37,8 @@ internal static class ModelGltfHierarchyTrsLocals
             token.ThrowIfCancellationRequested();
             if (previous is { } start && MathF.BitIncrement(start) <= MathF.BitDecrement(boundary))
                 Accumulate(rest, tracks, written, MathF.BitIncrement(start), MathF.BitDecrement(boundary),
-                    source, destination, ref maximum, ref initial);
-            Accumulate(rest, tracks, written, boundary, boundary, source, destination, ref maximum, ref initial);
+                    source, destination, maximum, ref initial);
+            Accumulate(rest, tracks, written, boundary, boundary, source, destination, maximum, ref initial);
             previous = boundary;
         }
         token.ThrowIfCancellationRequested();
@@ -51,7 +51,7 @@ internal static class ModelGltfHierarchyTrsLocals
         "The bounded accumulator keeps source and destination evidence buffers and publication state explicit; no sampler or ownership context is hidden.")]
     private static void Accumulate(SceneTrs rest, IReadOnlyList<SceneTransformTrack> tracks,
         IReadOnlyList<SceneTransformTrack> written, float first, float last, B[] source, B[] destination,
-        ref double maximum, ref bool initial)
+        double[] maximum, ref bool initial)
     {
         var translation = Vector(Find(tracks, SceneTransformProperty.Translation), rest.Translation, first, last);
         var scale = Vector(Find(tracks, SceneTransformProperty.Scale), rest.Scale, first, last);
@@ -68,10 +68,10 @@ internal static class ModelGltfHierarchyTrsLocals
                 var value = matrix[lane] * scale.Reference[row];
                 var sourceError = ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale.Reference[row], sourceRotation[lane], scale.SourceError[row]);
                 var targetError = ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale.Reference[row], targetRotation[lane], scale.DestinationError[row]);
-                Merge(lane, value, sourceError, targetError, source, destination, ref maximum, initial);
+                Merge(lane, value, sourceError, targetError, source, destination, maximum, initial);
             }
             Merge(12 + row, translation.Reference[row], translation.SourceError[row],
-                translation.DestinationError[row], source, destination, ref maximum, initial);
+                translation.DestinationError[row], source, destination, maximum, initial);
         }
         source[15] = B.Exact(1);
         destination[15] = B.Exact(1);
@@ -207,7 +207,7 @@ internal static class ModelGltfHierarchyTrsLocals
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
         "Separate reference, source error, destination error and output buffers preserve the proof's error domains explicitly.")]
     private static void Merge(int lane, B reference, double sourceError, double targetError, B[] source,
-        B[] destination, ref double maximum, bool initial)
+        B[] destination, double[] maximum, bool initial)
     {
         var a = sourceError == 0 ? reference : reference + B.Around(0, sourceError);
         var b = targetError == 0 ? reference : reference + B.Around(0, targetError);
@@ -215,6 +215,6 @@ internal static class ModelGltfHierarchyTrsLocals
             throw new NotSupportedException("An ordinary animated local matrix may leave finite binary32.");
         source[lane] = initial ? a : ModelGltfHierarchyTrsRotation.Hull(Math.Min(source[lane].Low, a.Low), Math.Max(source[lane].High, a.High));
         destination[lane] = initial ? b : ModelGltfHierarchyTrsRotation.Hull(Math.Min(destination[lane].Low, b.Low), Math.Max(destination[lane].High, b.High));
-        maximum = Math.Max(maximum, A.Add(sourceError, targetError));
+        maximum[lane] = Math.Max(maximum[lane], A.Add(sourceError, targetError));
     }
 }

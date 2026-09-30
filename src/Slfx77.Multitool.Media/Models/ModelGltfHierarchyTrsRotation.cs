@@ -15,6 +15,10 @@ namespace Slfx77.Multitool.Media.Models;
 internal static class ModelGltfHierarchyTrsRotation
 {
     /// <summary>Encloses held source/destination quaternions after their actual, possibly different normalization.</summary>
+    /// <param name="sourceValue">The finite retained source quaternion before any source normalization.</param>
+    /// <param name="writtenValue">The finite quaternion passed to the destination's affine transform.</param>
+    /// <param name="normalizeSource">Whether the source sampler normalizes this held value.</param>
+    /// <returns>The source reference, separate source and destination displacement bounds, and reference norm bound.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Only identical finite stored components prove zero held displacement; approximate equality would discard real error.")]
     internal static (B[] Reference, double SourceError, double DestinationError, double ReferenceNorm) Held(

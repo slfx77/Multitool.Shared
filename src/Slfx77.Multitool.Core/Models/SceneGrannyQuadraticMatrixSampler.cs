@@ -34,23 +34,9 @@ internal static class SceneGrannyQuadraticMatrixSampler
     {
         var previous = Math.Max(0, knot - 1);
         var earlier = Math.Max(0, knot - 2);
-        double time2 = track.Times[earlier];
-        double time1 = track.Times[previous];
-        double knotTime = track.Times[knot];
-        double nextTime = track.Times[(knot + 1) % track.Times.Count];
-        // This terminal virtual knot applies even when control-index cycling is disabled.
-        if (nextTime < knotTime)
-            nextTime += track.CurveDurationSeconds > 0 ? track.CurveDurationSeconds : track.Times[^1];
-        var delta0 = knotTime - time1;
-        var delta1A = knotTime - time2;
-        var delta1B = nextTime - time1;
-        var level0 = delta0 != 0 ? (seconds - time1) / delta0 : 0;
-        var level1A = delta1A != 0 ? (seconds - time2) / delta1A : 0;
-        var level1B = delta1B != 0 ? (seconds - time1) / delta1B : 0;
-        var coefficient2 = level1A + level0 - level0 * level1A;
-        var coefficientCurrent = level0 * level1B;
-        var coefficient1 = coefficient2 - coefficientCurrent;
-        coefficient2 = 1 - coefficient2;
+        var duration = track.CurveDurationSeconds > 0 ? track.CurveDurationSeconds : track.Times[^1];
+        var (coefficient2, coefficient1, coefficientCurrent) =
+            SceneGrannyQuadraticCoefficients.Calculate(track.Times, seconds, knot, duration);
         var a = track.Matrices[earlier];
         var b = track.Matrices[previous];
         var c = track.Matrices[knot];

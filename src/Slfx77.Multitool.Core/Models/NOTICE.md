@@ -1,12 +1,13 @@
 # Quadratic matrix interpolation provenance
 
-`SceneGrannyQuadraticMatrixSampler.cs` adapts the degree-two, noncycling coefficient
+`SceneGrannyQuadraticCoefficients.cs`, used by `SceneGrannyQuadraticMatrixSampler.cs`
+and `SceneGrannyCurve.cs`, adapts the degree-two, noncycling coefficient
 calculation from AWE's `Gr2AnimationCurve.cs`, baseline `bf928545a4fd3b2e590db41c3d1a8562832501e2`.
 That implementation attributes CarbonEngineJS `format-gr2`, `src/core/curves.js`,
 commit `c88e9c63016b30cb021e7f204ba7af6f6f58b2d7`. The original knots, terminal-duration
 rule and double-precision coefficient calculation are retained; Shared adds affine
-matrix sampling, immutable input validation and explicit interchange metadata.
-The following MIT notice applies to this adapted sampler. Other authored Models
+matrix and numeric sampling, immutable input validation and explicit interchange metadata.
+The following MIT notice applies to the adapted coefficients and matrix sampler. Other authored Models
 code retains the repository's 0BSD terms. No game or fixture payload is distributed.
 
 MIT License

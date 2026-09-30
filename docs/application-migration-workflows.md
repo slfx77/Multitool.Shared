@@ -14,6 +14,20 @@ continuing AWE renderer adoption. AWE remains the GUI reference and first consum
 the current shared fixed shader is a default backend, not completed BYOS. See
 [rendering donor clarification](native-viewer-migration.md#extraction-and-adoption-sequence).
 
+**Frame recorder adoption:** Shared `3fb93288` supplies BMT's two-slot command
+recording and exact completion ownership to the stock renderer. BMT `f317eae1`
+adopts pin `9e8aff2c`; portable/Windows builds and 36 focused cases pass. The
+component and records are mirrored into main with independent edits and staging
+preserved. AWE `e54e771` adopts pin `3fb93288`; its full portable build and 53
+affected cases pass. AWE runtime `4c7a4c1` additionally admits Granny 1 quadratic
+scale/shear through the existing Shared evaluator; corrected test source
+`b846d9fe` passes all 35 focused cases, including local runtime fixtures. The
+combined Windows build passes with 210 warnings and zero errors; five actual
+native CLI captures pass six comparisons, matching independent static poses
+exactly. Physical GUI and private-model parity remain separate. See the
+[frame recorder record](native-frame-recording.md) and current
+[work state](../WORKING-STATE.md). Full application migration remains open.
+
 **BMT terrain ownership integrated:** runtime `1e4e745c`, test correction/Windows
 source `40a7464e`, records `3f38003d`, exact Shared pin `cb597c13`. Terrain native
 buffers use Shared ownership, while the cell cache retains failed uploads,

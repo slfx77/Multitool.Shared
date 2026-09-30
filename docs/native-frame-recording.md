@@ -1,8 +1,8 @@
 # Native frame recording
 
 Shared runtime `360bd475` and follow-up `9e8aff2c` extract the owned Bethesda
-`GpuCommandRecorder12` implementation from BMT `3f38003d`. This is an active
-component migration; the application program and release gates remain open.
+`GpuCommandRecorder12` implementation from BMT `3f38003d`. The component is adopted
+by BMT and AWE; broader application, interaction and release gates remain open.
 
 `3fb93288` distinguishes submitted-frame fences from retirement-only signals in
 native diagnostics and fixture assertions, and corrects the new scoped analyzer
@@ -91,6 +91,11 @@ unchanged before/after assembly hashes and source identity.
 | `NativeFrameRecorderRecordingGpu01` | Exit 0; 104 checks and six captures pass. |
 | `BmtFrameRecorderPortable02` | BMT `f317eae1`, Shared pin `9e8aff2c`: portable Release build passes with 1,248 warnings and zero errors; checkout remains clean. |
 | `BmtFrameRecorderTests01` | The same BMT source/pin passes all 36 selected adapter, WARP and source-contract tests; zero failures or skips, with GPU and shader tests explicitly enabled. Test duration is 5.877 seconds. |
+| `BmtFrameRecorderWindows01` | The same BMT source/pin passes the x64 Windows Release build: 846 warnings, zero errors, 20 minutes 39.82 seconds compilation; checkout remains clean. |
+| `NativeFrameRecorderAwePortable01` | AWE `e54e771`, Shared pin `3fb93288`: Full portable build passes with 561 warnings and zero errors; checkout remains clean. |
+| `NativeFrameRecorderAweTests01` | The same AWE source/pin passes all 53 selected native preview, thumbnail, texture-transform and property/transmission-animation tests; zero failures or skips, 3.155 seconds. |
+| `NativeFrameRecorderGrannyAweGui01` | AWE `b846d9fe`, same pin `3fb93288`: combined locked Full x64 Windows build passes with 210 warnings, zero errors, 5 minutes 20.40 seconds compilation. |
+| `NativeFrameRecorderAweCapture01` | The actual rebuilt AWE executes five native CLI captures. All six comparisons pass; selected-loop and empty-selection pixels match independent static poses exactly. Every owned process exits zero. |
 
 All three GPU probes report no failure or warning events, zero process/trace
 failures on closure, completed disposal and zero remaining graphics leases.
@@ -102,9 +107,18 @@ test-directory application, test, Core and Shaders assemblies. Their last-write
 times precede test start. The application's PE metadata reports informational
 version `1.0.0+f317eae1b99270bce45d5b65894b0328d48ab6d1`; these are explicitly
 post-run hashes rather than a claim of before/after payload comparison.
+`BmtFrameRecorderWindows01/payload.json` separately records post-build hashes of
+the actual x64 executable, application, Core and Shaders assemblies in the
+`net10.0-windows10.0.19041.0/win-x64` output identified by the build log. Its
+application PE informational version matches the same BMT commit. Payload
+inspection did not execute the application and does not establish GUI startup or
+publish acceptance.
 
-The BMT portable build reports no diagnostics in the eight changed source/test
-paths (including the removed conditional-lifetime helper). The Shared Gallery
+The BMT portable and Windows logs report no diagnostics in the eight changed
+source/test paths (including the removed conditional-lifetime helper; the Windows
+build does not compile the test paths). No new BMT analyzer suppression was added.
+The adapter retains its existing local RCS1075 exception so a diagnostic sink
+cannot reverse established submission or retirement ownership. The Shared Gallery
 build reports no diagnostics in the new recorder, waiter, conditional owner or
 overlap probe types. Twenty warning sites remain in previously existing changed
 integration/sample/probe files; their path/rule/message identities, ignoring line
@@ -142,12 +156,24 @@ Canonical BMT synchronization waited until both independent review workers ended
 pin `9e8aff2c` mirrored for review. The GpuDevice12 hunk merge preserves independent
 sample-count changes; the outer index/staged diff and three local Blender edits
 are unchanged. No binary output was touched. The whole dirty main checkout is not
-the tested isolated payload. AWE adoption commit `e54e771` now pins Shared
-`3fb93288`; its portable verification is underway and has no completed result
-recorded here.
+the tested isolated payload. Its receipt remains a historical record of the
+mirror operation, when the isolated Windows build was still running; the later
+completed build is recorded above. AWE adoption commit `e54e771` now pins Shared
+`3fb93288`; portable compilation and the 53 selected tests have passed. BMT records
+commit `3ea47b11` is mirrored separately, with its file hash in
+`BmtFrameRecorderCanonicalMirror01/document.json`.
 
-BMT `BmtFrameRecorderWindows01` is running and has no terminal acceptance result
-recorded here. AWE build acceptance and actual integration/captures, full world workloads,
-private-corpus and release/platform evidence remain pending. The existing license
+The combined AWE Windows source also includes Granny 1 quadratic scale/shear
+adapter `4c7a4c1` and its test-only frozen-reference repair `b846d9fe`. All 35
+focused Granny cases pass, including five explicit private inputs. The adapter
+reuses the existing Shared matrix evaluator and changes no Shared runtime or pin.
+Its own `docs/granny1-quadratic-scale-shear.md` distinguishes measured finite
+runtime samples from broader interpolation, controller and portrait acceptance.
+The synthetic GLB captures here validate the rebuilt application renderer; they
+are not private Granny-model visual parity.
+
+BMT actual GUI startup/captures for this increment, physical AWE GUI interaction,
+full world workloads, private-corpus and release/platform evidence remain pending.
+All listed component builds/tests/capture processes are terminal. The existing license
 scope and donor hashes are in the Shaders `NOTICE.md`; imported dependency terms
 are unchanged.

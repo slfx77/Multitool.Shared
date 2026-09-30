@@ -9,7 +9,10 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: BMT-derived frame-slot rendering and AWE adoption.**
+**Completed increment: BMT-derived frame-slot rendering and AWE adoption.**
+Implementation and scoped consumer checks are complete; the component claim is
+released. Continue the remaining AWE native viewer and actor/portrait work before
+NMT; all six milestones, TB1-TB6 and broader acceptance remain open.
 Shared runtime `360bd475`, wait policy and native overlap probe `9e8aff2c`,
 sample compatibility `965026f1`, and submission diagnostics/fixture repairs `3fb93288`.
 Two allocator slots, immediate submission fences, exact pose/selection-bank reads,
@@ -24,8 +27,10 @@ and process closure. The 27 new overlap checks and seven captures preserve exact
 serial pixels. The earlier budget-fixture failure is corrected by comparing actual
 frame submissions, separately from retirement-only signals; its receipt is retained.
 Isolated BMT portable compilation and all 36 focused cases pass without skips.
-BMT Windows `BmtFrameRecorderWindows01` and AWE portable
-`NativeFrameRecorderAwePortable01` are running; do not start duplicate builds.
+BMT Windows `BmtFrameRecorderWindows01` passes (846 warnings, zero errors).
+All BMT frame-recorder checks are terminal.
+AWE portable `NativeFrameRecorderAwePortable01` passes (561 warnings, zero errors)
+and `NativeFrameRecorderAweTests01` passes all 53 affected cases without skips.
 Sample-only `965026f1` preserves its single-descriptor preparation policy.
 The first BMT build was deliberately stopped for the wait-policy correction;
 no runtime failure is claimed.
@@ -35,14 +40,31 @@ component paths and pin `9e8aff2c` were mirrored into the main checkout for revi
 The hunk merge preserves its independent GpuDevice12 sample-count changes, outer
 index/staged diff and three local Blender test edits; no running binary was changed.
 The whole dirty main checkout is not the tested isolated payload. Receipt:
-`BmtFrameRecorderCanonicalMirror01`. Canonical AWE adoption is committed as `e54e771` / `3fb93288`;
-consumer build/capture acceptance is pending. Component ownership remains active.
+`BmtFrameRecorderCanonicalMirror01`. BMT component records `3ea47b11` are also
+mirrored into main. Canonical AWE adoption is committed as `e54e771` / `3fb93288`;
+its combined Windows build and native captures use `b846d9fe`.
+`NativeFrameRecorderGrannyAweGui01` now passes at that source (210 warnings, zero
+errors). `NativeFrameRecorderAweCapture01` passes all five native capture commands
+and six comparisons against independent static poses, with exact pixel equality.
+All checks and capture processes are terminal. See
+[the component record](docs/native-frame-recording.md) for source boundaries.
 
-The next AWE fidelity increment is Granny 1 quadratic scale/shear. Controlled
-local runtime measurements are under AWE's ignored `TestOutput/Granny1Abi20260929`.
-They discriminate degree two from linear interpolation; end-of-clip behavior and
-the actual managed pipeline still need qualification. No tracked runtime changes
-or completed fidelity claim have been made for that increment.
+Granny 1 quadratic scale/shear is implemented in AWE runtime `4c7a4c1`:
+GrnAnimation, GrnModelBuilder, matrix contract comments and focused
+GrnScaleShear/GrnQuadratic tests. Local runtime measurements under
+`TestOutput/Granny1Abi20260929` cover two/three/four controls, repeated and
+nonzero-start knots, and the authored knot span as terminal interval. The adapter
+reuses Shared's existing quadratic evaluator, retaining raw signed matrices and
+explicit rejection of unqualified higher degrees or invalid spans. Full-analysis
+incremental application/test compilation passes using verified unchanged reference
+payloads from the full locked portable build. The first focused run found one
+frozen-reference diagnostic mismatch; test-only `b846d9fe` repairs that exact
+historical lookup without changing the runtime or regenerating the baseline.
+`Granny1QuadraticTests02` passes all 35 cases with explicit private fixtures enabled,
+zero skips (886 ms). The public runtime's post-clip control removal/last-evaluated
+pose behavior is not a universal curve-clamping rule; existing AWE playback-clock
+policy remains unchanged. The combined Windows build and native GLB captures pass;
+the latter do not establish private Granny-model visual parity or GUI interaction.
 
 Use the coordinator's existing `BuildProjectReferences=false` and `--no-restore`
 for subsequent fixture-only development reruns, rebuilding changed projects in

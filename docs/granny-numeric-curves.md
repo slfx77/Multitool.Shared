@@ -1789,3 +1789,74 @@ Next: determine the accepted/failing subdivision progression and tighten the
 remaining correlated interval evidence without changing source keys or limits.
 Complete clips, Cindy bounds, Blender readback, consumer adoption and release
 gates remain open.
+
+## Stored ordinary quaternion images (September 30)
+
+`WriterReporterAdaptiveTrace01` follows the production split and checked-admission
+paths for the first retained interval. Its 64 attempts accept no window. At depth
+42 through 63, node 6's rigid bound stays at `0.0009404770817282117`, despite the
+final domain shrinking to `[0, 1.8070037E-21]`. This identifies an interpolation
+error floor, rather than an insufficient timeout or repeated full mesh scans.
+The adjacent-zero success above contains only singleton endpoint evaluations;
+it does not prove a genuinely interpolated interior.
+
+Canonical Shared `81508a86` adds `ModelGltfHierarchyRotationImages` and integrates
+it after the existing local admission. It preserves separate binary64/source
+and binary32/destination fraction schedules, original quaternion signs,
+mandatory stores, fused/unfused weighted products, source normalization, and
+the destination's conditional normalization. Unresolved sanitation includes
+both outcomes. Terminal endpoint holds remain separate. These optional images
+refine the same local matrix proof without changing source keys, output keys,
+precision premises, work limits, or numerical allowances.
+
+`WriterReporterRotationBranches01` records 33 weighted and six sine rotation
+channels in the first interval, in both original and written domains. The six
+sine channels belong to the legs; node 6 and its ordinary animated ancestors
+use the weighted branch. `summary.json` derives the correct counts from retained
+raw rows; the original grouped count field is not used as evidence.
+
+`WriterRotationImagesMediaBuild01` passes; its one new test-helper CA1859 warning
+is subsequently corrected. All 129 affected cases pass. With that weighted
+implementation, `WriterReporterAdaptiveTrace02` clears node 6 and reaches node
+16 (right foot), whose sine-branch bound bottoms out at `0.0008009594508711314`.
+It still accepts no interval in 64 attempts. The trace times are not a paired
+performance benchmark, and these results do not establish a complete clip.
+
+Shared `fc9ba462` extends the same implementation to actual stored sine arguments
+and weights. It reuses the existing mathematical sine enclosure and retains
+the four-ULP runtime allowance, including singleton arguments. Source and
+destination normalization remain distinct; no observed host sine value is
+substituted for that allowance.
+
+`WriterRotationImagesMediaBuild02` passes Full, locked/no-restore Media and
+Media.Tests compilation with 201/254 existing warnings, zero errors, and no
+new changed-file findings. Core remains the unchanged verified `f4408cbe` payload.
+`WriterRotationImagesMediaTests02` passes all 131 cases without skips. The ten
+new cases cover complete contiguous Float32 sample windows, equal/changing and
+antipodal keys, both interpolation branches, actual Core pose evaluation,
+saved GLB key/readback behavior, conditional sanitation, malformed domains,
+terminal endpoint exclusion, and preservation of original profile refusal.
+Above-unit sanitation fixtures test the destination helper separately; they
+do not claim those amplitudes satisfy the source document's unit-key admission.
+
+`WriterReporterAdaptiveTrace03` completes its 64-attempt cap with 19 accepted
+windows and 27 pending. The first accepted genuinely interpolated interval is
+`[0, 2.483527E-10]`: all 1,482 callbacks complete, with rigid maximum
+`0.0003256208421231932` and skin maximum `0.0004991093683254557`. This removes
+the previous rigid interpolation floors. It is not a complete first partition
+or clip, and the small accepted domains do not establish practical export time.
+
+The next failure is the skin check at node 84: `[0, 4.967054E-10]` stops after
+249 callbacks at `0.0005039997504237446`, above the unchanged `0.0005` allowance.
+The same excessive value persists in smaller right-hand windows ending at
+`4.967054E-10`, including `[4.9670446E-10, 4.967054E-10]`. This is the first
+failed partial-scan bound, not a completed mesh maximum. Next: distinguish the
+held endpoint from its surrounding stored-value interval and tighten the
+remaining skin correlation without discarding normalization differences or
+relaxing tolerances. No unchanged full writer run was repeated.
+
+All new checks are terminal. AWE stays clean at `a36b6de`, reader `0239331`,
+Shared pin `b3305e0f`; its consumer build has not adopted these writer changes.
+No GLB publication, complete-clip readback, Blender validation, or release
+acceptance is claimed. Existing Cindy bounds and the six-case consumer writer
+gate remain open. All six milestones and TB1-TB6 retain their full scope.

@@ -10,41 +10,40 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE Granny position and rotation curve fidelity.**
-Verified Core `f4408cbe`, Media `120f06bc`; all runtime changes are committed in
+Verified Core `f4408cbe`, Media `fc9ba462`; runtime changes are committed in
 canonical Shared. AWE remains clean `a36b6de`, compiled reader `0239331`, exact
 Shared pin `b3305e0f`. It has not adopted these writer changes.
 
 Implemented and checked:
 
-- Core owns immutable complete influence vectors and prepares position-independent
-  matrix evidence once. The existing one-shot APIs use the same implementation.
-- The GLB writer reuses exact ordered signatures in a palette/phase-local cache,
-  capped at 1,024 entries / 8 MiB. Capped misses remain fully evaluated.
-- Failed geometry attempts stop at an excessive bound. Passing attempts retain
-  every vertex/direction check, original work charging and final admission.
-- Final Full builds: Core/Core.Tests/Media/Media.Tests 194/313/201/254 existing
-  warnings, zero errors. All 252 Core and 121 Media cases pass without skips.
-- Reporter Pair02 warms both full scans, then alternates three paired trials.
-  All 552,420 evidence scalars match bitwise. Scoped API totals take 22-44% less
-  time and allocate about 89% less; this is not a whole-export benchmark.
-- Probes02 rejects the larger sampled windows after 3/5 node callbacks, before
-  skin evaluation. The adjacent Float32 interval [0,float.Epsilon] completes
-  all 1,482 callbacks and admits skin maximum 0.0004991093683254557 <= 0.0005.
+- Stored quaternion images now cover weighted and sine interpolation, retaining
+  separate source/destination time fractions and normalization policies.
+- Original keys, finite admission, numerical limits and the four-ULP sine
+  allowance are unchanged. Endpoint holds remain separate.
+- Full Media/Media.Tests builds pass: 201/254 existing warnings, zero errors,
+  no new changed-file findings. All 131 affected cases pass without skips.
+- Reporter Trace01 found a persistent node6 rotation floor. Weighted refinement
+  clears it; sine refinement clears the later node16 rigid floor.
+- Trace03 accepts 19 windows in 64 attempts. The first accepted genuine interval
+  [0,2.483527E-10] completes all 1,482 callbacks: rigid 0.0003256208421231932,
+  skin 0.0004991093683254557. This does not prove a full partition or clip.
+- Earlier prepared-influence caching and checked early rejection remain in use;
+  their bounded-memory and measured results are retained in the component record.
 
 Remaining work and next action:
 
-- Reporter23 still cancels after 120 seconds during subdivided animation skin
-  planning. No GLB is published or read back. Source keys and tolerances remain.
-- Determine accepted/failing subdivision progression and tighten correlated
-  interval evidence. Do not rerun an unchanged full writer simply for more time.
+- Node84 skin first exceeds the unchanged 0.0005 allowance at
+  0.0005039997504237446 near endpoint 4.967054E-10. This is a failed partial
+  scan, not a complete mesh maximum. Distinguish held endpoint from surrounding
+  stored-value intervals, then tighten the remaining skin correlation.
+- No full writer was rerun after these bounded traces. No GLB was published or
+  read back, and practical full-clip export performance is still unproved.
 - Cindy source bounds, complete clips, Blender readback, the six-case AWE writer
   suite, consumer adoption and release acceptance remain open.
 
-Current component files: SceneSkinInfluencePreparation/PositionInfluences,
-SceneSkinPositionCertificate/Refinement/Arithmetic, ModelGltfSkinInfluenceCache/Entry,
-ModelGltfHierarchyErrors/Geometry/Proof and focused tests. All are committed;
-all check handles are terminal.
-[Detailed results and exact receipts](docs/granny-numeric-curves.md).
+Current files: ModelGltfHierarchyRotationImages, ModelGltfHierarchyTrsLocals,
+ModelGltfHierarchyTrsRotation and ModelGltfHierarchyRotationImageTests. All are
+committed; all checks are terminal. [Details and receipts](docs/granny-numeric-curves.md).
 
 Portraits and GUI:
 

@@ -105,8 +105,50 @@ public static class SceneHierarchyPositionCertificate
             destinationErrors[axis] = destinationPoint[12 + axis].Error;
         }
         var comparison = CompareRuntimePoints(sourceRuntime, destinationRuntime, output);
+        var correlated = CompareCorrelatedPoints(hierarchy, point, output);
+        if (correlated is not null)
+            for (var axis = 0; axis < correlated.Length; axis++)
+                correlated[axis] = Math.Min(correlated[axis], comparison?[axis] ?? double.PositiveInfinity);
+        comparison = correlated ?? comparison;
         var result = new SceneHierarchyPositionError(reference, sourceErrors, destinationErrors, comparison);
         cancellationToken.ThrowIfCancellationRequested();
+        return result;
+    }
+
+    /// <summary>Propagates a same-time world difference through the shared point and independent point arithmetic.</summary>
+    /// <param name="hierarchy">Completed world comparison evidence for this phase.</param>
+    /// <param name="point">Affine point-row nodes with exact input coordinate ranges and no input error.</param>
+    /// <param name="output">Ideal post-transform applied after source point rounding, or null.</param>
+    /// <returns>Three finite direct coordinate-difference bounds, or null for unbounded optional arithmetic.</returns>
+    /// <remarks>The difference matrix has an exactly zero fourth column. Its magnitude propagation does not
+    /// introduce a homogeneous identity or assume that the two independent point executions round alike.</remarks>
+    private static double[]? CompareCorrelatedPoints(SceneHierarchyNodeError hierarchy, Scalar[] point,
+        SceneHierarchyOutputTransform? output)
+    {
+        var source = SceneHierarchyArithmetic.Nodes(hierarchy.SourceDocumentRuntimeWorld);
+        var destination = SceneHierarchyArithmetic.Nodes(hierarchy.DestinationRuntimeWorld);
+        Span<double> sourceRounding = stackalloc double[3];
+        for (var axis = 0; axis < sourceRounding.Length; axis++)
+            sourceRounding[axis] = SceneHierarchyDotArithmetic.Enclose(point, source, 3, axis);
+        var result = new double[3];
+        for (var axis = 0; axis < result.Length; axis++)
+        {
+            var difference = 0d;
+            for (var lane = 0; lane < 4; lane++)
+                difference = SceneHierarchyArithmetic.Sum(difference, SceneHierarchyArithmetic.Product(
+                    point[12 + lane].Value.Magnitude(), hierarchy.RuntimeComparisonErrors[lane * 4 + axis]));
+            var sourceError = sourceRounding[axis];
+            if (output is not null)
+            {
+                sourceError = 0;
+                for (var lane = 0; lane < 3; lane++)
+                    sourceError = SceneHierarchyArithmetic.Sum(sourceError, SceneHierarchyArithmetic.Product(
+                        sourceRounding[lane], output.IdealSourceTransform.Components[lane * 4 + axis].Magnitude()));
+            }
+            result[axis] = SceneHierarchyArithmetic.Sum(difference, SceneHierarchyArithmetic.Sum(sourceError,
+                SceneHierarchyDotArithmetic.Enclose(point, destination, 3, axis)));
+            if (!double.IsFinite(result[axis])) return null;
+        }
         return result;
     }
 

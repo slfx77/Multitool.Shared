@@ -18,6 +18,26 @@ public sealed class SceneHierarchyNodeError
     internal SceneHierarchyNodeError(SceneAffineMatrixEnvelope referenceWorld, double[] sourceArithmeticErrors,
         double[] destinationErrors, SceneAffineMatrixEnvelope sourceDocumentWorld, double[] sourceDocumentArithmeticErrors,
         SceneAffineMatrixEnvelope sourceDocumentRuntimeWorld, SceneAffineMatrixEnvelope destinationRuntimeWorld)
+        : this(referenceWorld, sourceArithmeticErrors, destinationErrors, sourceDocumentWorld, sourceDocumentArithmeticErrors,
+            sourceDocumentRuntimeWorld, destinationRuntimeWorld, null)
+    {
+    }
+
+    /// <summary>Retains optional direct runtime comparison evidence after the original source-plus-destination admission.</summary>
+    /// <param name="referenceWorld">Unchanged exact-real hierarchy in comparison space.</param>
+    /// <param name="sourceArithmeticErrors">Source comparison-space deviations from that reference.</param>
+    /// <param name="destinationErrors">Destination comparison-space deviations from that reference.</param>
+    /// <param name="sourceDocumentWorld">Exact-real original hierarchy before ideal output conversion.</param>
+    /// <param name="sourceDocumentArithmeticErrors">Original source document-world arithmetic errors.</param>
+    /// <param name="sourceDocumentRuntimeWorld">Complete actual source matrix image before ideal output conversion.</param>
+    /// <param name="destinationRuntimeWorld">Complete actual destination matrix image in comparison space.</param>
+    /// <param name="runtimeComparisonErrors">Optional sixteen nonnegative finite actual source-to-destination bounds; invalid evidence uses the original bound.</param>
+    /// <exception cref="NotSupportedException">The original combined comparison-space error is not finite.</exception>
+    /// <remarks>Optional direct bounds never replace reference-relative arrays or the original maximum's meaning.</remarks>
+    internal SceneHierarchyNodeError(SceneAffineMatrixEnvelope referenceWorld, double[] sourceArithmeticErrors,
+        double[] destinationErrors, SceneAffineMatrixEnvelope sourceDocumentWorld, double[] sourceDocumentArithmeticErrors,
+        SceneAffineMatrixEnvelope sourceDocumentRuntimeWorld, SceneAffineMatrixEnvelope destinationRuntimeWorld,
+        double[]? runtimeComparisonErrors)
     {
         ReferenceWorld = referenceWorld;
         SourceArithmeticErrors = Array.AsReadOnly(sourceArithmeticErrors);
@@ -27,11 +47,19 @@ public sealed class SceneHierarchyNodeError
         DestinationRuntimeWorld = destinationRuntimeWorld;
         SourceDocumentArithmeticErrors = ReferenceEquals(sourceDocumentArithmeticErrors, sourceArithmeticErrors)
             ? SourceArithmeticErrors : Array.AsReadOnly(sourceDocumentArithmeticErrors);
-        for (var index = 0; index < 16; index++)
-            MaximumAbsoluteComponentError = Math.Max(MaximumAbsoluteComponentError,
-                SceneHierarchyArithmetic.Sum(sourceArithmeticErrors[index], destinationErrors[index]));
+        var comparison = new double[16];
+        for (var index = 0; index < comparison.Length; index++)
+        {
+            comparison[index] = SceneHierarchyArithmetic.Sum(sourceArithmeticErrors[index], destinationErrors[index]);
+            MaximumAbsoluteComponentError = Math.Max(MaximumAbsoluteComponentError, comparison[index]);
+        }
         if (!double.IsFinite(MaximumAbsoluteComponentError))
             throw new NotSupportedException("The combined hierarchy error has no finite comparison-space bound.");
+        if (runtimeComparisonErrors is { Length: 16 } &&
+            runtimeComparisonErrors.All(static value => double.IsFinite(value) && value >= 0))
+            for (var index = 0; index < comparison.Length; index++)
+                comparison[index] = Math.Min(comparison[index], runtimeComparisonErrors[index]);
+        RuntimeComparisonErrors = Array.AsReadOnly(comparison);
     }
 
     /// <summary>Exact-real source-local hierarchy, postmultiplied by the ideal output transform when supplied.</summary>
@@ -48,6 +76,9 @@ public sealed class SceneHierarchyNodeError
     internal SceneAffineMatrixEnvelope SourceDocumentRuntimeWorld { get; }
     /// <summary>Actual stored destination world image, retaining asymmetric component intervals through descendants and skin palettes.</summary>
     internal SceneAffineMatrixEnvelope DestinationRuntimeWorld { get; }
+    /// <summary>Sixteen direct actual destination-minus-source comparison-space bounds, retaining the shared hierarchy dependency.
+    /// Source ideal output conversion is included; absent optional evidence uses the unchanged source-plus-destination sum.</summary>
+    internal IReadOnlyList<double> RuntimeComparisonErrors { get; }
     /// <summary>Maximum outward source-plus-destination component error; it bounds the two executions by the triangle inequality.</summary>
     public double MaximumAbsoluteComponentError { get; }
 }

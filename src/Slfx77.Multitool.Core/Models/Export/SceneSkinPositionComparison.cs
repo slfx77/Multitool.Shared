@@ -40,12 +40,21 @@ internal static class SceneSkinPositionComparison
                         for (var lane = 0; lane < 3; lane++)
                             source = Add(source, Multiply(joint.SourceRuntime.Components[row * 4 + lane],
                                 output.IdealSourceTransform.Components[lane * 4 + axis]));
-                    source = Multiply(source, Bound.Exact(sourceWeight));
                 }
-                var destination = Multiply(joint.DestinationRuntime.Components[row * 4 + axis],
-                    Bound.Exact(writtenWeight));
+                var destination = joint.DestinationRuntime.Components[row * 4 + axis];
+                var difference = Multiply(destination, Bound.Exact(writtenWeight)) - Multiply(source, Bound.Exact(sourceWeight));
+                if (joint.RuntimeComparisonErrors is { } comparison && !sourceWeight.Equals(0f))
+                {
+                    var radius = comparison[row * 4 + axis];
+                    var delta = Bound.FromBounds(-radius, radius);
+                    var weightChange = writtenWeight.Equals(sourceWeight) ? Bound.Exact(0) :
+                        Bound.Exact(writtenWeight) - Bound.Exact(sourceWeight);
+                    // Both forms preserve the shared palette value even when stored weights differ.
+                    difference = Intersect(difference, Add(Multiply(delta, Bound.Exact(writtenWeight)), Multiply(source, weightChange)));
+                    difference = Intersect(difference, Add(Multiply(delta, Bound.Exact(sourceWeight)), Multiply(destination, weightChange)));
+                }
                 var index = row * 3 + axis;
-                coefficients[index] = Add(coefficients[index], destination - source);
+                coefficients[index] = Add(coefficients[index], difference);
             }
     }
 
@@ -98,4 +107,16 @@ internal static class SceneSkinPositionComparison
     /// <returns>The outward product, or exact zero when a complete operand is structurally zero.</returns>
     private static Bound Multiply(Bound first, Bound second) =>
         first.Magnitude().Equals(0d) || second.Magnitude().Equals(0d) ? Bound.Exact(0) : first * second;
+
+    /// <summary>Intersects optional evidence only when it is finite and overlaps the original valid enclosure.</summary>
+    /// <param name="original">Existing actual weighted-palette difference.</param>
+    /// <param name="candidate">Independent same-time difference for the identical coefficient.</param>
+    /// <returns>The valid overlap, or the unchanged original when the optional evidence is unavailable.</returns>
+    private static Bound Intersect(Bound original, Bound candidate)
+    {
+        if (!double.IsFinite(candidate.Low) || !double.IsFinite(candidate.High)) return original;
+        var low = Math.Max(original.Low, candidate.Low);
+        var high = Math.Min(original.High, candidate.High);
+        return low <= high ? Bound.FromBounds(low, high) : original;
+    }
 }

@@ -62,7 +62,8 @@ public static class SceneSkinPositionCertificate
                 SceneHierarchyArithmetic.Nodes(evidence.ReferenceWorld, evidence.DestinationErrors),
                 bindRuntime, evidence.DestinationRuntimeWorld, out var destinationRuntime);
             SceneSkinBindError.TryCreate(bindRuntime, evidence, out var bindError);
-            result[joint] = new SceneSkinPositionJoint(source, destination, sourceRuntime, destinationRuntime, bindError);
+            var comparison = SceneSkinPaletteComparison.TryEnclose(bindRuntime, evidence, output);
+            result[joint] = new SceneSkinPositionJoint(source, destination, sourceRuntime, destinationRuntime, bindError, comparison);
         }
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneSkinPositionPalette(result, output);

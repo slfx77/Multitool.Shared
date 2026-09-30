@@ -41,6 +41,7 @@ internal static class SceneSkinPositionRefinement
         Span<double> destinationInherited = stackalloc double[3];
         Span<double> pointMagnitudes = stackalloc double[3];
         Span<double> singleUnitErrors = stackalloc double[3];
+        Span<double> singleUnitComparison = stackalloc double[3];
         Span<Bound> comparisonCoefficients = stackalloc Bound[12];
         source.Clear(); destination.Clear();
         sourceInherited.Clear(); destinationInherited.Clear(); pointMagnitudes.Clear();
@@ -80,7 +81,10 @@ internal static class SceneSkinPositionRefinement
                     }
                     var dot = Arithmetic.DestinationDot(point, destinationPalette, axis);
                     if (singleUnitSlot == slot)
+                    {
                         singleUnitErrors[axis] = Arithmetic.SingleUnitInfluenceError(dot, indices.Length);
+                        singleUnitComparison[axis] = bind.ComparisonError(point, axis, palette.Output);
+                    }
                     var term = Arithmetic.MultiplyFloat(dot, writtenWeight);
                     destination[axis] = destination[axis].Add(term);
                     pointMagnitudes[axis] = Arithmetic.Sum(pointMagnitudes[axis], Arithmetic.Magnitude(term));
@@ -117,6 +121,25 @@ internal static class SceneSkinPositionRefinement
             }
             var comparison = SceneSkinPositionComparison.Enclose(comparisonCoefficients, point, source,
                 destinationArithmetic, palette.Output);
+            if (singleUnitSlot >= 0)
+            {
+                var finite = true;
+                for (var axis = 0; axis < 3; axis++)
+                {
+                    // The bind-space comparison already includes inherited joint and palette losses.
+                    // Add only independently executed point arithmetic, including the source's final store.
+                    var sourceArithmetic = SceneSkinPositionComparison.SourceArithmeticError(source, axis, palette.Output);
+                    singleUnitComparison[axis] = Arithmetic.Sum(singleUnitComparison[axis],
+                        Arithmetic.Sum(sourceArithmetic, destinationArithmetic[axis]));
+                    finite &= double.IsFinite(singleUnitComparison[axis]);
+                }
+                if (finite)
+                {
+                    comparison ??= singleUnitComparison.ToArray();
+                    for (var axis = 0; axis < 3; axis++)
+                        comparison[axis] = Math.Min(comparison[axis], singleUnitComparison[axis]);
+                }
+            }
             token.ThrowIfCancellationRequested();
             for (var axis = 0; axis < 3; axis++)
             {

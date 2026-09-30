@@ -78,17 +78,26 @@ internal static class SceneSkinPositionComparison
                 difference = Add(difference, Multiply(point[row].Value, coefficients[row * 3 + axis]));
             if (!double.IsFinite(difference.Low) || !double.IsFinite(difference.High)) return null;
 
-            var sourceError = sourceArithmetic[axis].Error;
-            if (output is not null)
-            {
-                sourceError = 0;
-                for (var lane = 0; lane < 3; lane++)
-                    sourceError = Arithmetic.Sum(sourceError, Arithmetic.Product(sourceArithmetic[lane].Error,
-                        output.IdealSourceTransform.Components[lane * 4 + axis].Magnitude()));
-            }
+            var sourceError = SourceArithmeticError(sourceArithmetic, axis, output);
             result[axis] = Arithmetic.Sum(difference.Magnitude(), Arithmetic.Sum(sourceError, destinationArithmetic[axis]));
             if (!double.IsFinite(result[axis])) return null;
         }
+        return result;
+    }
+
+    /// <summary>Moves an independently rounded and stored source skin point's arithmetic allowance into comparison space.</summary>
+    /// <param name="sourceArithmetic">Three document-space arithmetic-only results, including their Float32 stores.</param>
+    /// <param name="axis">Comparison-space output column.</param>
+    /// <param name="output">Ideal linear source post-transform, or null for identity.</param>
+    /// <returns>The unchanged source arithmetic allowance after ideal output conversion.</returns>
+    internal static double SourceArithmeticError(ReadOnlySpan<Scalar> sourceArithmetic, int axis,
+        SceneHierarchyOutputTransform? output)
+    {
+        if (output is null) return sourceArithmetic[axis].Error;
+        var result = 0d;
+        for (var lane = 0; lane < 3; lane++)
+            result = Arithmetic.Sum(result, Arithmetic.Product(sourceArithmetic[lane].Error,
+                output.IdealSourceTransform.Components[lane * 4 + axis].Magnitude()));
         return result;
     }
 

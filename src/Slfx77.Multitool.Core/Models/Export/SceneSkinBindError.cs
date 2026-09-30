@@ -73,6 +73,31 @@ internal sealed class SceneSkinBindError
     internal double DestinationError(ReadOnlySpan<Scalar> point, int axis) =>
         Error(point, axis, _joint.DestinationErrors, _destinationRoundoff);
 
+    /// <summary>Contracts direct joint-world comparison through the exact bind-space point without canceling palette rounding.</summary>
+    /// <param name="point">Four finite zero-error point lanes ending in exact homogeneous one.</param>
+    /// <param name="axis">Comparison-space output column, from zero through two.</param>
+    /// <param name="output">The palette's already matched ideal linear source post-transform, or null for identity.</param>
+    /// <returns>An optional exact-real palette-point difference bound, or infinity when its finite premises fail.</returns>
+    /// <remarks>The inherited term uses p * inverseBind before taking magnitudes. Source and destination palette
+    /// multiplication losses remain independent; source losses are transformed only after their document-space dot.
+    /// Actual point evaluation, weights and the final source store require separate arithmetic allowances.</remarks>
+    internal double ComparisonError(ReadOnlySpan<Scalar> point, int axis, SceneHierarchyOutputTransform? output)
+    {
+        var result = Error(point, axis, _joint.RuntimeComparisonErrors, _destinationRoundoff);
+        if (!double.IsFinite(result)) return double.PositiveInfinity;
+        for (var lane = 0; lane < 3; lane++)
+        {
+            var coefficient = lane == axis ? 1d : 0d;
+            if (output is not null) coefficient = output.IdealSourceTransform.Components[lane * 4 + axis].Magnitude();
+            var rounding = 0d;
+            for (var row = 0; row < 4; row++)
+                rounding = Arithmetic.Sum(rounding,
+                    Arithmetic.Product(point[row].Value.Magnitude(), _sourceRoundoff[row * 4 + lane]));
+            result = Arithmetic.Sum(result, Arithmetic.Product(coefficient, rounding));
+        }
+        return double.IsFinite(result) ? result : double.PositiveInfinity;
+    }
+
     /// <summary>Combines bind-space joint coefficients with separately charged palette multiplication errors.</summary>
     /// <param name="point">The unchanged point domain; no point sampling error is absorbed here.</param>
     /// <param name="axis">One of the three affine output columns.</param>

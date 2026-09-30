@@ -162,7 +162,7 @@ internal static class SceneGranny1SrtCertificateCurve
     /// <param name="times">The nonempty original knot domain.</param>
     /// <param name="index">The source-relative control index, possibly in the fixed prefix or suffix.</param>
     /// <returns>The exact retained or padded knot used by the qualified sampler.</returns>
-    private static float Knot(IReadOnlyList<float> times, int index)
+    internal static float Knot(IReadOnlyList<float> times, int index)
     {
         if (index >= 0) return times[Math.Min(index, times.Count - 1)];
         double first = times[0];

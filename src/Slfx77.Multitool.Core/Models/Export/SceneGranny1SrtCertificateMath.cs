@@ -64,6 +64,8 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="token">Cancels between fixed-size expression stages.</param>
     private void Evaluate(SceneGranny1SrtCurve source, float start, float stop, scoped Span<Node> matrix, CancellationToken token)
     {
+        var callerTime = SceneGranny1SrtCertificateTime.Enclose(start, stop);
+        var time = callerTime.Error <= 0 ? new Node(callerTime, -1) : _trace.Source(callerTime);
         Span<Node> position = stackalloc Node[3];
         Span<Node> rotation = stackalloc Node[4];
         Span<Node> scale = stackalloc Node[9];
@@ -72,11 +74,11 @@ internal ref struct SceneGranny1SrtCertificateMath
         rotation[3] = Node.Constant(1);
         ReadColumnMatrix(Matrix4x4.Identity, scale);
         if (source.Translation is { } translation)
-            ReadCurve(translation, start, stop, position);
+            ReadCurve(translation, start, stop, time, position);
         token.ThrowIfCancellationRequested();
         if (source.Rotation is { } orientation)
         {
-            ReadCurve(orientation, start, stop, rotation);
+            ReadCurve(orientation, start, stop, time, rotation);
             Normalize(rotation, composed: false);
         }
         if (source.ScaleRows.Count != 0)
@@ -85,7 +87,7 @@ internal ref struct SceneGranny1SrtCertificateMath
             for (var row = 0; row < 3; row++)
             {
                 token.ThrowIfCancellationRequested();
-                ReadCurve(source.ScaleRows[row], start, stop, rows.Slice(row * 3, 3));
+                ReadCurve(source.ScaleRows[row], start, stop, time, rows.Slice(row * 3, 3));
             }
             Transpose(rows, scale);
         }
@@ -263,10 +265,11 @@ internal ref struct SceneGranny1SrtCertificateMath
     /// <param name="curve">One immutable original numeric channel.</param>
     /// <param name="start">The inclusive stable-selector start.</param>
     /// <param name="stop">The inclusive stable-selector stop.</param>
+    /// <param name="time">The canonical caller-time term shared by every curve in this frame.</param>
     /// <param name="result">Three or four private source terms.</param>
-    private void ReadCurve(SceneGrannyCurve curve, float start, float stop, scoped Span<Node> result)
+    private void ReadCurve(SceneGrannyCurve curve, float start, float stop, Node time, scoped Span<Node> result)
     {
-        SceneGranny1SrtCertificateCurveTrace.EncloseCallerTime(ref _trace, curve, start, stop, result);
+        SceneGranny1SrtCertificateCurveTrace.EncloseSharedCallerTime(ref _trace, curve, start, stop, time, result);
     }
 
     /// <summary>Records exactly one qualified addition while retaining its original Taylor result.</summary>

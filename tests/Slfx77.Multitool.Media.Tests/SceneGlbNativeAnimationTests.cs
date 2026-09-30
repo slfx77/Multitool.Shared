@@ -109,7 +109,7 @@ public sealed class SceneGlbNativeAnimationTests
             [GlbImportFixture.Mesh()], [new SceneMaterial("surface", Vector4.One)], animations:
             [
                 new SceneAnimation("same", [], durationSeconds: 1,
-                    transformBases: [new SceneTransformBasis(0, Shear(.5f))]),
+                    transformBases: [new SceneTransformBasis(0, Shear(3))]),
                 new SceneAnimation("same", [], matrixTracks:
                 [
                     new SceneMatrixTrack(0, [0, 1], [authored.ToMatrix(), Shear(1)], SceneMatrixInterpolation.LinearClamped),
@@ -129,7 +129,7 @@ public sealed class SceneGlbNativeAnimationTests
         }
         var imported = SceneGlbImporter.Read(bytes, "basis cross-clip", cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(authored, imported.Nodes[0].LocalTrs);
-        Assert.Equal(Shear(.5f), Assert.Single(imported.Animations[0].TransformBases).PostTransform);
+        Assert.Equal(Shear(3), Assert.Single(imported.Animations[0].TransformBases).PostTransform);
         Assert.Null(imported.Nodes[1].LocalTrs);
         AssertPoses(source, imported);
         var again = SceneGlbImporter.Read(Encode(imported), "again", cancellationToken: TestContext.Current.CancellationToken);

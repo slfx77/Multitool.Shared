@@ -301,7 +301,7 @@ public sealed class SceneHierarchyArithmeticCertificateTests
     /// <param name="local">Exact dyadic source coefficients or preceding high-precision products.</param>
     /// <param name="parent">An independently accumulated parent matrix.</param>
     /// <returns>The high-precision product, without source-runtime spills or certificate arithmetic.</returns>
-    private static decimal[] MultiplyDecimal(IReadOnlyList<decimal> local, IReadOnlyList<decimal> parent)
+    private static decimal[] MultiplyDecimal(decimal[] local, decimal[] parent)
     {
         var result = new decimal[16];
         for (var row = 0; row < 4; row++)

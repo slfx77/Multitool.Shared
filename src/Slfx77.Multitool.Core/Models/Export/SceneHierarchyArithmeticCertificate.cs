@@ -10,7 +10,9 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// A common exact-real original hierarchy avoids subtracting unrelated broad motion envelopes. Destination helper factors
 /// execute in their actual chain order; their extra products and inherited errors are charged. The destination arithmetic
 /// profile uses round-to-nearest binary32 products/additions, arbitrary association or fused subsets, and optional FTZ/DAZ.
-/// It does not certify an arbitrary viewer, skinning, basis insertion, constraints, blending, inverse binds or pixel fidelity.
+/// An optional output context preserves source document-world grouping while charging the actual destination root edge.
+/// It does not infer the correctness of a supplied basis/root conversion, nor certify an arbitrary viewer, skinning,
+/// constraints, blending, inverse binds or pixel fidelity.
 /// Callers must account for those operations separately and disclose this profile with the result.
 /// Time is O(nodes * factors), bounded by 65,536 nodes and sixteen factors per node; retained and working space are O(nodes).
 /// </remarks>
@@ -29,7 +31,21 @@ public static class SceneHierarchyArithmeticCertificate
     /// <exception cref="NotSupportedException">The node budget or a finite arithmetic enclosure cannot be proved.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
     public static IReadOnlyList<SceneHierarchyNodeError> Enclose(IReadOnlyList<SceneHierarchyConversionNode> nodes,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) => Enclose(nodes, null, cancellationToken);
+
+    /// <summary>Compares completed source document-world arithmetic with a destination hierarchy under an actual output root.</summary>
+    /// <param name="nodes">Original node identities and proved local conversion contracts.</param>
+    /// <param name="outputTransform">Ideal source post-transform and actual destination root evidence; null retains the original API exactly.</param>
+    /// <param name="cancellationToken">Cancels every bounded node and factor step.</param>
+    /// <returns>Document-space source evidence plus comparison-space reference, source and destination errors in input order.</returns>
+    /// <exception cref="ArgumentException">A node, parent reference or hierarchy cycle is invalid.</exception>
+    /// <exception cref="NotSupportedException">A count or finite arithmetic bound is inadmissible.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
+    /// <remarks>An explicit identity output context still represents an executed destination root edge. Source output
+    /// conversion is ideal exact-real multiplication after source document-world composition, with no extra source
+    /// rounding or synthetic source parent. Any desired source output-runtime arithmetic needs a separate certificate.</remarks>
+    public static IReadOnlyList<SceneHierarchyNodeError> Enclose(IReadOnlyList<SceneHierarchyConversionNode> nodes,
+        SceneHierarchyOutputTransform? outputTransform, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(nodes);
         cancellationToken.ThrowIfCancellationRequested();
@@ -66,28 +82,46 @@ public static class SceneHierarchyArithmeticCertificate
                 cancellationToken.ThrowIfCancellationRequested();
                 var current = stack[--depth];
                 var node = source[current];
-                results[current] = EncloseNode(node, node.ParentIndex is { } parent ? results[parent] : null, cancellationToken);
+                results[current] = EncloseNode(node, node.ParentIndex is { } parent ? results[parent] : null,
+                    outputTransform, cancellationToken);
                 state[current] = 2;
             }
         }
         return Array.AsReadOnly(results);
     }
 
-    /// <summary>Propagates one source edge and all destination helper edges against the same exact-real parent.</summary>
+    /// <summary>Keeps the original source hierarchy separate from output-space destination propagation and actual factor products.</summary>
+    /// <param name="node">The original local source and target factor contract.</param>
+    /// <param name="parent">Its already completed original parent, or null.</param>
+    /// <param name="output">Optional ideal source post-transform and actual destination-root evidence.</param>
+    /// <param name="token">Cancels before each bounded factor operation.</param>
+    /// <returns>Document-space source state and comparison-space source/destination bounds.</returns>
     private static SceneHierarchyNodeError EncloseNode(SceneHierarchyConversionNode node, SceneHierarchyNodeError? parent,
-        CancellationToken token)
+        SceneHierarchyOutputTransform? output, CancellationToken token)
     {
         var local = SceneHierarchyArithmetic.Nodes(node.SourceLocal);
         SceneHierarchyArithmetic.RequireFloatMatrix(local);
-        var referenceParent = parent is null ? SceneHierarchyArithmetic.Identity() : SceneHierarchyArithmetic.Nodes(parent.ReferenceWorld);
-        var reference = parent is null ? local : SceneHierarchyArithmetic.ExactProduct(local, referenceParent);
+        var referenceParent = parent is null ? SceneHierarchyArithmetic.Identity() : SceneHierarchyArithmetic.Nodes(parent.SourceDocumentWorld);
+        var documentReference = parent is null ? local : SceneHierarchyArithmetic.ExactProduct(local, referenceParent);
         var source = local;
         if (parent is not null)
         {
-            var sourceParent = SceneHierarchyArithmetic.Nodes(parent.ReferenceWorld, parent.SourceArithmeticErrors);
+            var sourceParent = SceneHierarchyArithmetic.Nodes(parent.SourceDocumentWorld, parent.SourceDocumentArithmeticErrors);
             source = node.SourceWorldComposition == SceneWorldComposition.Granny1Pc53
                 ? SceneHierarchyArithmetic.NativeProduct(local, sourceParent)
                 : SceneHierarchyArithmetic.FloatProduct(local, sourceParent);
+        }
+        var sourceDocumentWorld = SceneHierarchyArithmetic.Envelope(documentReference);
+        var sourceDocumentErrors = SceneHierarchyArithmetic.Errors(source);
+        var reference = documentReference;
+        var sourceErrors = sourceDocumentErrors;
+        if (output is not null)
+        {
+            var ideal = SceneHierarchyArithmetic.Nodes(output.IdealSourceTransform);
+            reference = SceneHierarchyArithmetic.ExactProduct(documentReference, ideal);
+            var sourceOutput = SceneHierarchyArithmetic.ExactProduct(
+                SceneHierarchyArithmetic.Nodes(sourceDocumentWorld, sourceDocumentErrors), ideal);
+            sourceErrors = SceneHierarchyArithmetic.Errors(sourceOutput);
         }
 
         var localErrors = new double[16];
@@ -96,10 +130,17 @@ public static class SceneHierarchyArithmeticCertificate
         var converted = SceneHierarchyArithmetic.Nodes(node.SourceLocal, localErrors);
         if (parent is not null) converted = SceneHierarchyArithmetic.ExactProduct(converted,
             SceneHierarchyArithmetic.Nodes(parent.ReferenceWorld, parent.DestinationErrors));
+        else if (output is not null) converted = SceneHierarchyArithmetic.ExactProduct(converted,
+            SceneHierarchyArithmetic.Nodes(output.IdealSourceTransform, output.MaximumRootComponentErrors));
 
         // Start with the actual destination parent as an error-free envelope. This pass counts only rounding inside
         // this node's factor chain; inherited errors and local approximation were already propagated above.
         Scalar[]? factorWorld = parent is null ? null : RuntimeEnvelope(parent);
+        if (parent is null && output is not null)
+        {
+            factorWorld = SceneHierarchyArithmetic.Nodes(output.ActualDestinationRoot);
+            SceneHierarchyArithmetic.RequireFloatMatrix(factorWorld);
+        }
         for (var factor = node.DestinationFactors.Count - 1; factor >= 0; factor--)
         {
             token.ThrowIfCancellationRequested();
@@ -113,8 +154,8 @@ public static class SceneHierarchyArithmeticCertificate
             destinationErrors[index] = SceneHierarchyArithmetic.Sum(destinationErrors[index], factorWorld![index].Error);
             new Scalar(reference[index].Value, default, default, destinationErrors[index]).RequireFinite();
         }
-        return new SceneHierarchyNodeError(SceneHierarchyArithmetic.Envelope(reference),
-            SceneHierarchyArithmetic.Errors(source), destinationErrors);
+        return new SceneHierarchyNodeError(output is null ? sourceDocumentWorld : SceneHierarchyArithmetic.Envelope(reference),
+            sourceErrors, destinationErrors, sourceDocumentWorld, sourceDocumentErrors);
     }
 
     /// <summary>Encloses the actual destination parent while resetting error accounting for the local rounding-only pass.</summary>

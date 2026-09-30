@@ -45,7 +45,7 @@ internal static class ModelGltfSkinPositionFailure
             ["sourceJointNodes"] = sourceJointNodes,
             ["sourceWeights"] = original.ToArray(),
             ["writtenWeights"] = written.ToArray(),
-            ["sourceAxisErrors"] = proof.Position.SourceErrors.ToArray(),
+            ["sourceAxisErrors"] = proof.Position.SourceArithmeticErrors.ToArray(),
             ["destinationAxisErrors"] = proof.Position.DestinationErrors.ToArray(),
             ["weightAxisErrors"] = proof.WeightConversionAxisErrors.ToArray(),
             ["combinedAxisErrors"] = proof.Position.MaximumAbsoluteAxisErrors.ToArray(),

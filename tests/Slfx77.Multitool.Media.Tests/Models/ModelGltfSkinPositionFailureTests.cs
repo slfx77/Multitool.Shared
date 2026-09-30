@@ -105,7 +105,7 @@ public sealed class ModelGltfSkinPositionFailureTests
         Assert.Equal(FailedJoints, Assert.IsType<int[]>(context["paletteJointIndices"]));
         Assert.Equal(FailedWeights, Assert.IsType<float[]>(context["sourceWeights"]));
         Assert.Equal(WrittenWeights, Assert.IsType<float[]>(context["writtenWeights"]));
-        Assert.Equal(proof.Position.SourceErrors, Assert.IsType<double[]>(context["sourceAxisErrors"]));
+        Assert.Equal(proof.Position.SourceArithmeticErrors, Assert.IsType<double[]>(context["sourceAxisErrors"]));
         Assert.Equal(proof.Position.DestinationErrors, Assert.IsType<double[]>(context["destinationAxisErrors"]));
         Assert.Equal(proof.WeightConversionAxisErrors, Assert.IsType<double[]>(context["weightAxisErrors"]));
         Assert.Equal(proof.Position.MaximumAbsoluteAxisErrors, Assert.IsType<double[]>(context["combinedAxisErrors"]));

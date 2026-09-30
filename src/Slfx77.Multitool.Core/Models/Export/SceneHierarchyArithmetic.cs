@@ -59,6 +59,33 @@ internal static class SceneHierarchyArithmetic
         return result;
     }
 
+    /// <summary>Retains an asymmetric runtime image while preserving the qualified native proof and original reference.</summary>
+    /// <param name="local">Original local references and errors.</param><param name="parent">Original parent references and errors.</param>
+    /// <param name="localRuntime">Independent actual local matrix envelope for the same window.</param>
+    /// <param name="parentRuntime">Independent actual parent matrix envelope for that window.</param>
+    /// <param name="runtime">Receives the valid original runtime hull intersected with the optional native image.</param>
+    /// <returns>The original Taylor fields with errors only reduced by an independently valid image.</returns>
+    /// <remarks>The image pass executes the same PC53 products, ordered sums and translation's intermediate Float32 store.
+    /// Its Error belongs to its image reference and is never copied into the original hierarchy proof.</remarks>
+    internal static Scalar[] NativeProduct(Scalar[] local, Scalar[] parent, SceneAffineMatrixEnvelope localRuntime,
+        SceneAffineMatrixEnvelope parentRuntime, out SceneAffineMatrixEnvelope runtime)
+    {
+        var result = NativeProduct(local, parent);
+        runtime = RuntimeEnvelope(result);
+        try
+        {
+            var actualLocal = Nodes(RuntimeEnvelope(local, localRuntime));
+            var actualParent = Nodes(RuntimeEnvelope(parent, parentRuntime));
+            var imageProof = NativeProduct(actualLocal, actualParent);
+            runtime = RefineRuntime(result, RuntimeEnvelope(imageProof));
+        }
+        catch (NotSupportedException)
+        {
+            // The original native proof succeeded. Optional image arithmetic cannot invalidate that fallback.
+        }
+        return result;
+    }
+
     /// <summary>Encloses any four-product, three-add binary32 dot reduction, with optional FMA and subnormal flushing.</summary>
     /// <param name="local">Sixteen row-major references and inherited errors for actual finite Float32 local entries.</param>
     /// <param name="parent">The corresponding parent entries, over the same parameter window.</param>
@@ -73,7 +100,51 @@ internal static class SceneHierarchyArithmetic
     /// This covers every reduction order and fused subsets, without assuming the source's reduction order. It does not
     /// cover approximate multiplication, non-nearest rounding, nonfinite intermediates or undocumented local TRS math.
     /// </remarks>
-    internal static Scalar[] FloatProduct(Scalar[] local, Scalar[] parent)
+    internal static Scalar[] FloatProduct(Scalar[] local, Scalar[] parent) => FloatProductCore(local, parent, true);
+
+    /// <summary>Propagates actual stored matrix images without replacing the common original-reference hierarchy.</summary>
+    /// <param name="local">Original local references and complete inherited errors.</param>
+    /// <param name="parent">Original parent references and complete inherited errors.</param>
+    /// <param name="localRuntime">Independent actual local image for the identical parameter window.</param>
+    /// <param name="parentRuntime">Independent actual parent image for that same window.</param>
+    /// <param name="runtime">Receives a stored product image intersected with the original valid runtime hull.</param>
+    /// <returns>Unchanged Taylor fields with conservative image-refined errors.</returns>
+    /// <remarks>All original product and reduction overflow checks execute first. One image DP per component then
+    /// uses the actual operand images; only a failed optional image retries the old symmetric-image fallback.</remarks>
+    internal static Scalar[] FloatProduct(Scalar[] local, Scalar[] parent, SceneAffineMatrixEnvelope localRuntime,
+        SceneAffineMatrixEnvelope parentRuntime, out SceneAffineMatrixEnvelope runtime)
+    {
+        var result = FloatProductCore(local, parent, false);
+        var actualLocal = RuntimeEnvelope(local, localRuntime);
+        var actualParent = RuntimeEnvelope(parent, parentRuntime);
+        var images = RuntimeEnvelope(result).Components.ToArray();
+        for (var row = 0; row < 4; row++)
+            for (var column = 0; column < 3; column++)
+            {
+                var index = row * 4 + column;
+                if (SceneHierarchyFloatImages.TryImage(actualLocal, actualParent, row, column, out var image) &&
+                    TryIntersect(images[index], image, out var intersection))
+                {
+                    images[index] = intersection;
+                    continue;
+                }
+                // Retain the established overload's optional proof when no independent actual image is available.
+                if (SceneHierarchyFloatImages.TryError(local, parent, row, column, result[index], out var error))
+                {
+                    var value = result[index];
+                    result[index] = new Scalar(value.Value, value.First, value.Second, Math.Min(value.Error, error));
+                    images[index] = RuntimeBounds(result[index]);
+                }
+            }
+        runtime = RefineRuntime(result, new SceneAffineMatrixEnvelope(images));
+        return result;
+    }
+
+    /// <summary>Runs unchanged admission and arithmetic bounds, optionally retaining the original symmetric image refinement.</summary>
+    /// <param name="local">Original local references/errors.</param><param name="parent">Original parent references/errors.</param>
+    /// <param name="includeImages">Whether this is the existing overload without separately retained images.</param>
+    /// <returns>The original component proof before any separately supplied image is considered.</returns>
+    private static Scalar[] FloatProductCore(Scalar[] local, Scalar[] parent, bool includeImages)
     {
         var result = ExactProduct(local, parent);
         for (var row = 0; row < 4; row++)
@@ -129,11 +200,72 @@ internal static class SceneHierarchyArithmetic
                 RequireFloatRange(value);
                 if (SceneHierarchyFloatCopy.TryEnclose(local, parent, row, column, reference, out var copiedError))
                     value = new Scalar(value.Value, value.First, value.Second, Math.Min(value.Error, copiedError));
-                if (SceneHierarchyFloatImages.TryError(local, parent, row, column, reference, out var imageError))
+                if (includeImages && SceneHierarchyFloatImages.TryError(local, parent, row, column, reference, out var imageError))
                     value = new Scalar(value.Value, value.First, value.Second, Math.Min(value.Error, imageError));
                 result[row * 4 + column] = value;
             }
         return result;
+    }
+
+    /// <summary>Retains a complete actual matrix hull, optionally intersecting another independently proved image.</summary>
+    /// <param name="matrix">Sixteen affine scalar references with complete runtime errors.</param>
+    /// <param name="candidate">An optional runtime image for the same source, space and parameter window.</param>
+    /// <returns>An immutable finite hull; a disjoint or out-of-range optional candidate preserves the original hull.</returns>
+    /// <remarks>These are runtime values, not replacement references. Structural affine lanes remain exact. The
+    /// scalar finite checks precede intersection. A conservative reference-plus-error hull can exceed Float32 even
+    /// when every actual matrix is finite; product methods retain their own original Float32 admission separately.</remarks>
+    internal static SceneAffineMatrixEnvelope RuntimeEnvelope(Scalar[] matrix, SceneAffineMatrixEnvelope? candidate = null)
+    {
+        var bounds = new Bound[16];
+        var intersections = new Bound[16];
+        var validCandidate = candidate is not null;
+        for (var index = 0; index < bounds.Length; index++)
+        {
+            matrix[index].RequireFinite();
+            bounds[index] = RuntimeBounds(matrix[index]);
+            if (candidate is not null && !TryIntersect(bounds[index], candidate.Components[index], out intersections[index]))
+                validCandidate = false;
+        }
+        return new SceneAffineMatrixEnvelope(validCandidate ? intersections : bounds);
+    }
+
+    /// <summary>Charges actual-image distance only against unchanged references, retaining both independent bounds.</summary>
+    /// <param name="result">The original finite proof, whose Taylor fields are never changed.</param>
+    /// <param name="candidate">A complete independently proved actual image.</param>
+    /// <returns>The resulting actual hull after the original and refined error bounds are intersected.</returns>
+    private static SceneAffineMatrixEnvelope RefineRuntime(Scalar[] result, SceneAffineMatrixEnvelope candidate)
+    {
+        var image = RuntimeEnvelope(result, candidate);
+        for (var index = 0; index < result.Length; index++)
+        {
+            var original = result[index];
+            var error = (image.Components[index] - original.Value).Magnitude();
+            if (double.IsFinite(error))
+                result[index] = new Scalar(original.Value, original.First, original.Second, Math.Min(original.Error, error));
+        }
+        return RuntimeEnvelope(result, image);
+    }
+
+    /// <summary>Extracts a scalar's full actual interval without widening error-free structural affine constants.</summary>
+    /// <param name="value">An already finite reference and its nonnegative runtime error.</param>
+    /// <returns>The original value hull, or the outward reference-plus-error hull.</returns>
+    private static Bound RuntimeBounds(Scalar value) => value.Error <= 0
+        ? value.Value : Bound.FromBounds(value.LowInclusive, value.HighInclusive);
+
+    /// <summary>Intersects two valid runtime enclosures without accepting a nonfinite or contradictory optional image.</summary>
+    /// <param name="original">The original admitted hull.</param><param name="candidate">An independently proved image.</param>
+    /// <param name="intersection">Receives their common hull only on success.</param>
+    /// <returns>Whether both finite Float32 ranges have a nonempty intersection.</returns>
+    private static bool TryIntersect(Bound original, Bound candidate, out Bound intersection)
+    {
+        intersection = default;
+        if (!double.IsFinite(candidate.Low) || !double.IsFinite(candidate.High) || candidate.Low > candidate.High ||
+            candidate.Low < -float.MaxValue || candidate.High > float.MaxValue) return false;
+        var low = Math.Max(original.Low, candidate.Low);
+        var high = Math.Min(original.High, candidate.High);
+        if (low > high) return false;
+        intersection = Bound.FromBounds(low, high);
+        return true;
     }
 
     /// <summary>Recognizes a structural real-reference constant without using the runtime Float32 lattice.</summary>

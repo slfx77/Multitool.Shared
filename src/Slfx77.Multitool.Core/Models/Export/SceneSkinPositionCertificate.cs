@@ -52,11 +52,14 @@ public static class SceneSkinPositionCertificate
             cancellationToken.ThrowIfCancellationRequested();
             var evidence = joints[joint] ?? throw new ArgumentException("A joint certificate is null.", nameof(joints));
             SceneHierarchyPositionCertificate.RequireMatchingOutput(evidence, output);
-            var bind = SceneHierarchyArithmetic.Nodes(SceneAffineMatrixEnvelope.FromMatrix(inverseBinds[joint]));
+            var bindRuntime = SceneAffineMatrixEnvelope.FromMatrix(inverseBinds[joint]);
+            var bind = SceneHierarchyArithmetic.Nodes(bindRuntime);
             var source = SceneHierarchyArithmetic.FloatProduct(bind,
-                SceneHierarchyArithmetic.Nodes(evidence.SourceDocumentWorld, evidence.SourceDocumentArithmeticErrors));
+                SceneHierarchyArithmetic.Nodes(evidence.SourceDocumentWorld, evidence.SourceDocumentArithmeticErrors),
+                bindRuntime, evidence.SourceDocumentRuntimeWorld, out _);
             var destination = SceneHierarchyArithmetic.FloatProduct(bind,
-                SceneHierarchyArithmetic.Nodes(evidence.ReferenceWorld, evidence.DestinationErrors));
+                SceneHierarchyArithmetic.Nodes(evidence.ReferenceWorld, evidence.DestinationErrors),
+                bindRuntime, evidence.DestinationRuntimeWorld, out _);
             result[joint] = new SceneSkinPositionJoint(source, destination);
         }
         cancellationToken.ThrowIfCancellationRequested();

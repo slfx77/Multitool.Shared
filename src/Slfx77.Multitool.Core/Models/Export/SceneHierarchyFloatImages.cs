@@ -36,6 +36,24 @@ internal static class SceneHierarchyFloatImages
         return TryDotError(left, right, reference, true, true, out error);
     }
 
+    /// <summary>Retains the actual stored image of one standard affine dot without rebasing its caller's reference.</summary>
+    /// <param name="local">Sixteen actual local operand envelopes.</param><param name="parent">Sixteen actual parent envelopes.</param>
+    /// <param name="row">Local row.</param><param name="column">Parent column.</param>
+    /// <param name="image">Receives the complete stored result image, including optional denormal flushing.</param>
+    /// <returns>False if the optional image proof cannot establish finite stored arithmetic.</returns>
+    internal static bool TryImage(SceneAffineMatrixEnvelope local, SceneAffineMatrixEnvelope parent, int row, int column, out Bound image)
+    {
+        image = default;
+        Span<Bound> left = stackalloc Bound[4];
+        Span<Bound> right = stackalloc Bound[4];
+        for (var lane = 0; lane < 4; lane++)
+        {
+            if (!TryOperand(local.Components[row * 4 + lane], true, out left[lane]) ||
+                !TryOperand(parent.Components[lane * 4 + column], true, out right[lane])) return false;
+        }
+        return TryPreparedDotImage(left, right, true, out image);
+    }
+
     /// <summary>Bounds a skin dot while retaining both raw and stored outputs for subsequent fused arithmetic.</summary>
     /// <param name="point">Four position operands known to be stored Float32 values.</param>
     /// <param name="palette">Four complete palette or blended-matrix operands.</param>
@@ -59,16 +77,47 @@ internal static class SceneHierarchyFloatImages
         Scalar reference, bool storedRight, bool storedResult, out double error)
     {
         error = 0;
-        if (!reference.IsFinite || leftOperands.Length != 4 || rightOperands.Length != 4) return false;
+        if (!reference.IsFinite || !TryDotImage(leftOperands, rightOperands, storedRight, storedResult, out var image)) return false;
+        error = (image - reference.Value).Magnitude();
+        return double.IsFinite(error);
+    }
+
+    /// <summary>Evaluates the existing fixed-size image graph once, independently of the caller's reference/error representation.</summary>
+    /// <param name="leftOperands">Four stored operand envelopes.</param><param name="rightOperands">Four matching operand envelopes.</param>
+    /// <param name="storedRight">Whether the right operands have a Float32 boundary.</param>
+    /// <param name="storedResult">Whether the completed result has a Float32 boundary.</param>
+    /// <param name="image">Receives the actual result image without symmetric expansion.</param>
+    /// <returns>False for invalid widths or an unproved finite image.</returns>
+    private static bool TryDotImage(ReadOnlySpan<Scalar> leftOperands, ReadOnlySpan<Scalar> rightOperands,
+        bool storedRight, bool storedResult, out Bound image)
+    {
+        image = default;
+        if (leftOperands.Length != 4 || rightOperands.Length != 4) return false;
+        Span<Bound> left = stackalloc Bound[4];
+        Span<Bound> right = stackalloc Bound[4];
+        for (var lane = 0; lane < 4; lane++)
+        {
+            if (!TryOperand(leftOperands[lane], true, out left[lane]) ||
+                !TryOperand(rightOperands[lane], storedRight, out right[lane])) return false;
+        }
+        return TryPreparedDotImage(left, right, storedResult, out image);
+    }
+
+    /// <summary>Runs the one fixed-size DP after actual operand intervals and storage boundaries have been established.</summary>
+    /// <param name="leftOperands">Four prepared actual operand intervals.</param><param name="rightOperands">Their matching intervals.</param>
+    /// <param name="storedResult">Whether the final result must store.</param><param name="image">The complete actual result image.</param>
+    /// <returns>False only when finite optional arithmetic cannot be proved.</returns>
+    private static bool TryPreparedDotImage(ReadOnlySpan<Bound> leftOperands, ReadOnlySpan<Bound> rightOperands,
+        bool storedResult, out Bound image)
+    {
+        image = default;
         Span<Bound> images = stackalloc Bound[16];
         images.Clear();
         try
         {
             for (var lane = 0; lane < 4; lane++)
             {
-                if (!TryOperand(leftOperands[lane], true, out var left) ||
-                    !TryOperand(rightOperands[lane], storedRight, out var right)) return false;
-                images[1 << lane] = Optional(left * right);
+                images[1 << lane] = Optional(leftOperands[lane] * rightOperands[lane]);
             }
             for (var mask = 1; mask < 16; mask++)
             {
@@ -83,10 +132,8 @@ internal static class SceneHierarchyFloatImages
                     initialized = true;
                 }
             }
-            var output = storedResult ? Store(images[15]) : images[15];
-            var difference = output - reference.Value;
-            error = difference.Magnitude();
-            return double.IsFinite(error);
+            image = storedResult ? Store(images[15]) : images[15];
+            return double.IsFinite(image.Low) && double.IsFinite(image.High);
         }
         catch (NotSupportedException)
         {
@@ -103,8 +150,19 @@ internal static class SceneHierarchyFloatImages
     {
         image = default;
         if (!value.IsFinite) return false;
-        var low = value.LowInclusive;
-        var high = value.HighInclusive;
+        return TryOperand(Bound.FromBounds(value.LowInclusive, value.HighInclusive), stored, out image);
+    }
+
+    /// <summary>Uses an already completed actual hull directly, avoiding a second symmetric-reference expansion.</summary>
+    /// <param name="value">The complete actual interval, without a separate error term.</param>
+    /// <param name="stored">Whether actual values belong to the Float32 lattice.</param>
+    /// <param name="image">The admitted operand image including optional input flushing.</param>
+    /// <returns>Whether a finite nonempty operand domain exists.</returns>
+    private static bool TryOperand(Bound value, bool stored, out Bound image)
+    {
+        image = default;
+        var low = value.Low;
+        var high = value.High;
         if (!double.IsFinite(low) || !double.IsFinite(high)) return false;
         if (!stored)
         {

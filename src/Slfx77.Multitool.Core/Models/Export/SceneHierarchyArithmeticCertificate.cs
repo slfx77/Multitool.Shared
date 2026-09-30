@@ -104,12 +104,15 @@ public static class SceneHierarchyArithmeticCertificate
         var referenceParent = parent is null ? SceneHierarchyArithmetic.Identity() : SceneHierarchyArithmetic.Nodes(parent.SourceDocumentWorld);
         var documentReference = parent is null ? local : SceneHierarchyArithmetic.ExactProduct(local, referenceParent);
         var source = local;
+        var sourceRuntime = node.SourceLocal;
         if (parent is not null)
         {
             var sourceParent = SceneHierarchyArithmetic.Nodes(parent.SourceDocumentWorld, parent.SourceDocumentArithmeticErrors);
             source = node.SourceWorldComposition == SceneWorldComposition.Granny1Pc53
-                ? SceneHierarchyArithmetic.NativeProduct(local, sourceParent)
-                : SceneHierarchyArithmetic.FloatProduct(local, sourceParent);
+                ? SceneHierarchyArithmetic.NativeProduct(local, sourceParent, node.SourceLocal,
+                    parent.SourceDocumentRuntimeWorld, out sourceRuntime)
+                : SceneHierarchyArithmetic.FloatProduct(local, sourceParent, node.SourceLocal,
+                    parent.SourceDocumentRuntimeWorld, out sourceRuntime);
         }
         var sourceDocumentWorld = SceneHierarchyArithmetic.Envelope(documentReference);
         var sourceDocumentErrors = SceneHierarchyArithmetic.Errors(source);
@@ -138,17 +141,26 @@ public static class SceneHierarchyArithmeticCertificate
         // Start with the actual destination parent as an error-free envelope. This pass counts only rounding inside
         // this node's factor chain; inherited errors and local approximation were already propagated above.
         Scalar[]? factorWorld = parent is null ? null : RuntimeEnvelope(parent);
+        var factorRuntime = parent?.DestinationRuntimeWorld;
         if (parent is null && output is not null)
         {
             factorWorld = SceneHierarchyArithmetic.Nodes(output.ActualDestinationRoot);
             SceneHierarchyArithmetic.RequireFloatMatrix(factorWorld);
+            factorRuntime = output.ActualDestinationRoot;
         }
         for (var factor = node.DestinationFactors.Count - 1; factor >= 0; factor--)
         {
             token.ThrowIfCancellationRequested();
             var next = SceneHierarchyArithmetic.Nodes(node.DestinationFactors[factor]);
             SceneHierarchyArithmetic.RequireFloatMatrix(next);
-            factorWorld = factorWorld is null ? next : SceneHierarchyArithmetic.FloatProduct(next, factorWorld);
+            if (factorWorld is null)
+            {
+                factorWorld = next;
+                factorRuntime = node.DestinationFactors[factor];
+            }
+            else
+                factorWorld = SceneHierarchyArithmetic.FloatProduct(next, factorWorld,
+                    node.DestinationFactors[factor], factorRuntime!, out factorRuntime);
         }
         var destinationErrors = SceneHierarchyArithmetic.Errors(converted);
         for (var index = 0; index < destinationErrors.Length; index++)
@@ -156,8 +168,16 @@ public static class SceneHierarchyArithmeticCertificate
             destinationErrors[index] = SceneHierarchyArithmetic.Sum(destinationErrors[index], factorWorld![index].Error);
             new Scalar(reference[index].Value, default, default, destinationErrors[index]).RequireFinite();
         }
-        return new SceneHierarchyNodeError(output is null ? sourceDocumentWorld : SceneHierarchyArithmetic.Envelope(reference),
-            sourceErrors, destinationErrors, sourceDocumentWorld, sourceDocumentErrors);
+        var referenceWorld = output is null ? sourceDocumentWorld : SceneHierarchyArithmetic.Envelope(reference);
+        var destinationRuntime = SceneHierarchyArithmetic.RuntimeEnvelope(
+            SceneHierarchyArithmetic.Nodes(referenceWorld, destinationErrors), factorRuntime);
+        // All original finite checks have succeeded. This independent whole-image distance may tighten a
+        // symmetric error but never replaces the common reference or the actual factor execution schedule.
+        for (var index = 0; index < destinationErrors.Length; index++)
+            destinationErrors[index] = Math.Min(destinationErrors[index],
+                (destinationRuntime.Components[index] - referenceWorld.Components[index]).Magnitude());
+        return new SceneHierarchyNodeError(referenceWorld, sourceErrors, destinationErrors,
+            sourceDocumentWorld, sourceDocumentErrors, sourceRuntime, destinationRuntime);
     }
 
     /// <summary>Encloses the actual destination parent while resetting error accounting for the local rounding-only pass.</summary>

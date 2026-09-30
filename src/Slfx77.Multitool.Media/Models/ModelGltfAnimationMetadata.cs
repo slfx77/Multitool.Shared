@@ -181,7 +181,7 @@ internal static class ModelGltfAnimationMetadata
                 "The GLB animation metadata carrier cannot preserve unpaired UTF-16 code units.");
     }
 
-    /// <summary>Rejects newly declared behavior or metadata on the legacy path that has no model-writer carrier.</summary>
+    /// <summary>Rejects declarations without a direct-path carrier, allowing the explicit version-two native matrix clocks.</summary>
     /// <param name="source">The original document, or an admitted model writer's already lowered document.</param>
     /// <param name="token">Cancels checks before graph allocation.</param>
     internal static void RequireLegacyAdmission(ModelDocument source, CancellationToken token)
@@ -190,6 +190,7 @@ internal static class ModelGltfAnimationMetadata
         {
             token.ThrowIfCancellationRequested();
             var clip = source.Animations[index];
+            var nativeMatrices = clip.MatrixTracks.Any(static track => track.GrannySrt is not null);
             if (HasGamebryoSquad(clip, token))
                 throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
                     $"Animation {index} declares Gamebryo Squad; its nested FastNormalize curve requires the model writer's certified lowering before direct publication."));
@@ -197,7 +198,8 @@ internal static class ModelGltfAnimationMetadata
                 clip.MorphTargetTracks.Count != 0)
                 throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
                     $"Animation {index} declares Euler rotation, property or per-target morph tracks that the scene GLB builder cannot preserve; explicit collection lowering is required."));
-            if (clip.Clock is not null || clip.Timing is not null || clip.Events.Count != 0)
+            if ((clip.Clock is not null && (!nativeMatrices || clip.TransformTracks.Count != 0 || clip.MorphTracks.Count != 0)) ||
+                clip.Timing is not null || clip.Events.Count != 0)
                 throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
                     $"Animation {index} declares a clock, timing or text events that the direct scene GLB path cannot preserve. Use the model writer's explicit admission report."));
             foreach (var track in clip.TransformTracks)
@@ -222,7 +224,7 @@ internal static class ModelGltfAnimationMetadata
             foreach (var track in clip.MatrixTracks)
             {
                 token.ThrowIfCancellationRequested();
-                if (track.Clock is not null) throw UnsupportedTrackClock(index);
+                if (track.Clock is not null && !nativeMatrices) throw UnsupportedTrackClock(index);
             }
         }
     }

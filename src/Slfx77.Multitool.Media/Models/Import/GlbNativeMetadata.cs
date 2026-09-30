@@ -9,7 +9,7 @@ internal static class GlbNativeMetadata
     /// <param name="owner">The original root, node or material object.</param>
     /// <param name="name">The protocol key understood by the calling reader.</param>
     /// <param name="context">The current import's limits, budget and cancellation.</param>
-    /// <param name="protocol">The borrowed version-one object when present.</param>
+    /// <param name="protocol">The borrowed supported versioned object when present.</param>
     /// <returns>False when the owner contains no such declaration.</returns>
     /// <exception cref="InvalidDataException">The known protocol has malformed or duplicated fields.</exception>
     /// <exception cref="NotSupportedException">The declared protocol revision is not supported.</exception>
@@ -34,7 +34,7 @@ internal static class GlbNativeMetadata
         if (protocol.ValueKind != JsonValueKind.Object || !protocol.TryGetProperty("version", out var value) ||
             value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out var version) || version < 1)
             throw new InvalidDataException($"Native GLB protocol '{name}' requires a positive integer version.");
-        if (version != 1)
+        if (version != 1 && !(name == "multitoolMatrixAnimations" && version == 2))
             throw new NotSupportedException($"Native GLB protocol '{name}' version {version} is not supported.");
         return true;
     }

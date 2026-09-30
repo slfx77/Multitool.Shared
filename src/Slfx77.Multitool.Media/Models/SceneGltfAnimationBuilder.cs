@@ -16,6 +16,8 @@ internal static class SceneGltfAnimationBuilder
     {
         var matrixClips = new JsonArray();
         var basisClips = new JsonArray();
+        var matrixVersion = document.Animations.Any(static clip =>
+            clip.MatrixTracks.Any(static track => track.GrannySrt is not null)) ? 2 : 1;
         for (var clipIndex = 0; clipIndex < document.Animations.Count; clipIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -41,7 +43,7 @@ internal static class SceneGltfAnimationBuilder
 
             if (source.MatrixTracks.Count > 0)
                 matrixClips.Add(SceneGltfMatrixAnimationBuilder.CreateClip(model, source, clipIndex,
-                    animation?.LogicalIndex, cancellationToken));
+                    animation?.LogicalIndex, cancellationToken, matrixVersion));
             if (source.TransformBases.Count > 0)
                 basisClips.Add(SceneGltfTransformBasisBuilder.CreateClip(source, clipIndex, animation?.LogicalIndex,
                     cancellationToken));
@@ -54,7 +56,7 @@ internal static class SceneGltfAnimationBuilder
             if (rootExtras.ContainsKey(SceneGltfMatrixAnimationBuilder.ExtrasName))
                 throw new InvalidDataException("Source extras contain reserved matrix animation metadata.");
             rootExtras[SceneGltfMatrixAnimationBuilder.ExtrasName] =
-                new JsonObject { ["version"] = 1, ["clips"] = matrixClips };
+                new JsonObject { ["version"] = matrixVersion, ["clips"] = matrixClips };
         }
 
         if (basisClips.Count > 0)

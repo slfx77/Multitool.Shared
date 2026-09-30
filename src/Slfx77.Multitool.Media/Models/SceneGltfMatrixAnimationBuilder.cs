@@ -22,9 +22,10 @@ internal static class SceneGltfMatrixAnimationBuilder
     /// <param name="clipIndex">The exact source document clip index.</param>
     /// <param name="animationIndex">The actual standard animation index, when this clip also has portable channels.</param>
     /// <param name="cancellationToken">Cancellation checked during binary channel generation.</param>
+    /// <param name="version">One for ordinary matrix keys, or two for discriminated raw source tracks.</param>
     /// <returns>Metadata describing the complete preserved matrix clip.</returns>
     internal static JsonObject CreateClip(ModelRoot model, SceneAnimation source, int clipIndex, int? animationIndex,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, int version = 1)
     {
         var clip = new JsonObject
         {
@@ -34,14 +35,27 @@ internal static class SceneGltfMatrixAnimationBuilder
         };
         if (animationIndex is { } animation) clip["animation"] = animation;
         if (source.ExtrasJson is not null) clip["extras"] = JsonNode.Parse(source.ExtrasJson);
+        if (version == 2)
+        {
+            if (source.Clock is { } clock)
+                clip["clock"] = SceneGltfGrannySrtBuilder.Clock(model, clock, cancellationToken);
+            if (source.SourcePolicy is { } policy)
+                clip["sourcePolicy"] = SceneGltfGrannySrtBuilder.ClipPolicy(model, policy, cancellationToken);
+        }
         var tracks = new JsonArray();
         foreach (var track in source.MatrixTracks)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (track.GrannySrt is not null)
+            {
+                if (version != 2) throw new InvalidDataException("Granny SRT sources require matrix protocol version two.");
+                tracks.Add(SceneGltfGrannySrtBuilder.Track(model, track, cancellationToken));
+                continue;
+            }
             var encoded = new JsonObject
             {
                 ["node"] = track.NodeIndex,
-                ["input"] = TimeAccessor(model, track.Times, cancellationToken).LogicalIndex,
+                ["input"] = ScalarAccessor(model, track.Times, cancellationToken).LogicalIndex,
                 ["output"] = MatrixAccessor(model, track.Matrices, cancellationToken).LogicalIndex,
                 ["interpolation"] = track.Interpolation switch
                 {
@@ -55,6 +69,11 @@ internal static class SceneGltfMatrixAnimationBuilder
             };
             if (track.Interpolation == SceneMatrixInterpolation.QuadraticGranny2)
                 encoded["curveDuration"] = track.CurveDurationSeconds;
+            if (version == 2)
+            {
+                encoded["kind"] = "MATRIX_KEYS";
+                SceneGltfGrannySrtBuilder.AddTrackMetadata(model, encoded, track, cancellationToken);
+            }
             tracks.Add(encoded);
         }
 
@@ -84,18 +103,18 @@ internal static class SceneGltfMatrixAnimationBuilder
         foreach (var track in source.MatrixTracks)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            duration = Math.Max(duration, track.Times[^1]);
+            duration = Math.Max(duration, track.GrannySrt?.StopSeconds ?? track.Times[^1]);
         }
 
         return duration;
     }
 
-    /// <summary>Writes exact scalar time values into one owned little-endian accessor.</summary>
+    /// <summary>Writes exact finite Float32 scalars into one owned little-endian accessor.</summary>
     /// <param name="model">The owning output graph.</param>
-    /// <param name="times">Validated source seconds.</param>
+    /// <param name="times">Validated source scalars, including signed zero.</param>
     /// <param name="cancellationToken">Cancellation checked during encoding.</param>
     /// <returns>The new scalar input accessor.</returns>
-    private static Accessor TimeAccessor(ModelRoot model, IReadOnlyList<float> times,
+    internal static Accessor ScalarAccessor(ModelRoot model, IReadOnlyList<float> times,
         CancellationToken cancellationToken)
     {
         var bytes = new byte[checked(times.Count * sizeof(float))];

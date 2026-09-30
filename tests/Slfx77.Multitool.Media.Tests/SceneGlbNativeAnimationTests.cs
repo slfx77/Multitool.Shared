@@ -165,7 +165,7 @@ public sealed class SceneGlbNativeAnimationTests
             var matrices = root["extras"]!["multitoolMatrixAnimations"]!;
             switch (fault)
             {
-                case "matrix-version": matrices["version"] = 2; break;
+                case "matrix-version": matrices["version"] = 3; break;
                 case "presentation-version": root["extras"]!["multitoolPresentationAnimations"]!["version"] = 2; break;
                 case "interpolation": matrices["clips"]![0]!["tracks"]![0]!["interpolation"] = "LINEAR_REBASED"; break;
                 case "semantic-field": matrices["clips"]![0]!["frameRate"] = 30; break;

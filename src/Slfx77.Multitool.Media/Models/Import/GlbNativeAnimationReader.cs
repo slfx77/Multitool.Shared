@@ -7,8 +7,8 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.Media.Models.Import;
 
 /// <summary>
-///     Restores Shared's indexed version-one matrix, post-TRS basis and presentation clips beside portable glTF
-///     channels.
+///     Restores indexed matrix keys and version-two raw Granny sources beside post-TRS bases, presentation clocks
+///     and portable glTF channels.
 /// </summary>
 internal static class GlbNativeAnimationReader
 {
@@ -23,6 +23,7 @@ internal static class GlbNativeAnimationReader
         context.Check();
         var hasMatrices =
             GlbNativeMetadata.TryRead(context.Root, "multitoolMatrixAnimations", context, out var matrices);
+        var matrixVersion = hasMatrices ? matrices.GetProperty("version").GetInt32() : 1;
         var hasPresentation = GlbNativeMetadata.TryRead(context.Root, "multitoolPresentationAnimations", context,
             out var presentation);
         var hasBases = GlbNativeMetadata.TryRead(context.Root, "multitoolTransformBases", context, out var bases);
@@ -66,15 +67,21 @@ internal static class GlbNativeAnimationReader
 
             var isMatrix = matrixSlots[index];
             var isBasis = hasBases && basisSlots[index].ValueKind != JsonValueKind.Undefined;
-            RequireFields(clip, isMatrix ? ["clip", "name", "duration", "animation", "extras", "tracks"] :
-                isBasis ? ["clip", "name", "duration", "animation", "extras", "bases"] :
-                ["clip", "name", "duration", "extras"]);
+            if (isMatrix && matrixVersion == 2)
+                RequireFields(clip, ["clip", "name", "duration", "animation", "extras", "tracks", "clock", "sourcePolicy"]);
+            else if (isMatrix)
+                RequireFields(clip, ["clip", "name", "duration", "animation", "extras", "tracks"]);
+            else if (isBasis)
+                RequireFields(clip, ["clip", "name", "duration", "animation", "extras", "bases"]);
+            else RequireFields(clip, ["clip", "name", "duration", "extras"]);
             // Admit source text and its immutable metadata copies before decoding strings or serializing the envelope.
             AdmitMetadata(clip, context);
             var name = Required(clip, "name", JsonValueKind.String).GetString()!;
             var duration = Duration(clip, !isMatrix && !isBasis);
             if (clip.TryGetProperty("extras", out var extras)) RequireObject(extras);
-            var tracks = isMatrix ? ReadTracks(clip, context) : [];
+            var tracks = isMatrix ? ReadTracks(clip, context, matrixVersion) : [];
+            var clock = isMatrix && matrixVersion == 2 ? GlbGrannySrtReader.Clock(clip, context) : null;
+            var policy = isMatrix && matrixVersion == 2 ? GlbGrannySrtReader.ClipPolicy(clip, context) : null;
             var transformBases = isBasis ? GlbTransformBasisReader.Read(basisSlots[index], context) : [];
             SceneAnimation? portable = null;
             if (clip.TryGetProperty("animation", out var association))
@@ -83,6 +90,8 @@ internal static class GlbNativeAnimationReader
                 if ((!isMatrix && !isBasis) || animation != standardIndex || animation >= standard.Count)
                     throw new InvalidDataException("Native animation association conflicts with source clip order.");
                 portable = standard[standardIndex++];
+                if (clock is not null)
+                    throw new NotSupportedException("A native clip clock cannot be combined with unlowered standard channels.");
                 ValidateAssociation(clip, portable, animation, tracks, duration, context);
             }
 
@@ -92,7 +101,8 @@ internal static class GlbNativeAnimationReader
                                             portable.PropertyTracks.Count) * 8L +
                                            (metadata?.Length ?? 0) * 8L));
             result[index] = new SceneAnimation(name, portable?.MorphTracks ?? [], metadata,
-                portable?.TransformTracks, tracks, duration, transformBases, propertyTracks: portable?.PropertyTracks);
+                portable?.TransformTracks, tracks, duration, transformBases, clock: clock, sourcePolicy: policy,
+                propertyTracks: portable?.PropertyTracks);
         }
 
         if (standardIndex != standard.Count)
@@ -167,7 +177,7 @@ internal static class GlbNativeAnimationReader
         }
     }
 
-    /// <summary>Reads the exact nonempty version-one clip collection without treating unknown fields as harmless.</summary>
+    /// <summary>Reads the exact nonempty versioned clip collection without treating unknown fields as harmless.</summary>
     private static JsonElement Clips(JsonElement protocol)
     {
         RequireFields(protocol, ["version", "clips"]);
@@ -195,8 +205,12 @@ internal static class GlbNativeAnimationReader
         }
     }
 
-    /// <summary>Copies full matrix accessors once, retaining repeated native knots and every matrix component.</summary>
-    private static SceneMatrixTrack[] ReadTracks(JsonElement clip, GlbImportContext context)
+    /// <summary>Restores full matrix keys or discriminated raw sources with their exact node and clock identities.</summary>
+    /// <param name="clip">The admitted source clip.</param>
+    /// <param name="context">The aggregate budget, source accessors and cancellation scope.</param>
+    /// <param name="version">One for legacy matrix keys, or two for explicit source kinds and metadata.</param>
+    /// <returns>Complete independently owned tracks in their authored order.</returns>
+    private static SceneMatrixTrack[] ReadTracks(JsonElement clip, GlbImportContext context, int version)
     {
         var source = Required(clip, "tracks", JsonValueKind.Array);
         if (source.GetArrayLength() == 0)
@@ -207,10 +221,22 @@ internal static class GlbNativeAnimationReader
         {
             context.Check();
             var track = source[index];
-            RequireFields(track, ["node", "input", "output", "interpolation", "curveDuration"]);
             var node = Index(Required(track, "node", JsonValueKind.Number), "node");
             if (node >= context.Model.LogicalNodes.Count)
                 throw new InvalidDataException("Native matrix track references a missing node.");
+            if (version == 2)
+            {
+                var kind = Required(track, "kind", JsonValueKind.String).GetString();
+                if (kind == "GRANNY1_SRT")
+                {
+                    tracks[index] = GlbGrannySrtReader.Read(track, node, context);
+                    continue;
+                }
+                if (kind != "MATRIX_KEYS")
+                    throw new NotSupportedException($"Native matrix source kind '{kind}' is not represented.");
+                RequireFields(track, ["node", "kind", "input", "output", "interpolation", "curveDuration", "clock", "sourcePolicy"]);
+            }
+            else RequireFields(track, ["node", "input", "output", "interpolation", "curveDuration"]);
             var interpolation = Required(track, "interpolation", JsonValueKind.String).GetString() switch
             {
                 "STEP_PREVIOUS" => SceneMatrixInterpolation.PreviousKey,
@@ -239,7 +265,9 @@ internal static class GlbNativeAnimationReader
                 values[key] = sourceMatrices[key];
             }
 
-            tracks[index] = new SceneMatrixTrack(node, times, values, interpolation, curveDuration);
+            tracks[index] = new SceneMatrixTrack(node, times, values, interpolation, curveDuration,
+                version == 2 ? GlbGrannySrtReader.Clock(track, context) : null,
+                version == 2 ? GlbGrannySrtReader.TrackPolicy(track) : null);
         }
 
         return tracks;
@@ -269,7 +297,7 @@ internal static class GlbNativeAnimationReader
     }
 
     /// <summary>Validates binary accessor identity and the protocol's exact floating-point scalar or matrix shape.</summary>
-    private static Accessor Accessor(JsonElement track, string property, DimensionType dimensions,
+    internal static Accessor Accessor(JsonElement track, string property, DimensionType dimensions,
         GlbImportContext context)
     {
         var index = Index(Required(track, property, JsonValueKind.Number), property);
@@ -297,7 +325,7 @@ internal static class GlbNativeAnimationReader
             foreach (var track in matrices)
             {
                 context.Check();
-                expected = Math.Max(expected, track.Times[^1]);
+                expected = Math.Max(expected, track.GrannySrt?.StopSeconds ?? track.Times[^1]);
             }
 
         if (duration != expected)
@@ -336,7 +364,7 @@ internal static class GlbNativeAnimationReader
     }
 
     /// <summary>Requires a named JSON value of the exact protocol shape.</summary>
-    private static JsonElement Required(JsonElement owner, string property, JsonValueKind kind)
+    internal static JsonElement Required(JsonElement owner, string property, JsonValueKind kind)
     {
         RequireObject(owner);
         if (!owner.TryGetProperty(property, out var value) || value.ValueKind != kind)
@@ -345,7 +373,7 @@ internal static class GlbNativeAnimationReader
     }
 
     /// <summary>Reads a nonnegative integral reference without coercing fractional or string values.</summary>
-    private static int Index(JsonElement value, string name)
+    internal static int Index(JsonElement value, string name)
     {
         if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out var index) || index < 0)
             throw new InvalidDataException($"Native animation '{name}' must be a nonnegative integer.");
@@ -359,8 +387,8 @@ internal static class GlbNativeAnimationReader
             throw new InvalidDataException("Native animation metadata records must be objects.");
     }
 
-    /// <summary>Refuses future semantic fields that the version-one reader cannot faithfully preserve.</summary>
-    private static void RequireFields(JsonElement value, ReadOnlySpan<string> fields)
+    /// <summary>Refuses semantic fields outside the exact versioned shape selected by the calling reader.</summary>
+    internal static void RequireFields(JsonElement value, ReadOnlySpan<string> fields)
     {
         RequireObject(value);
         foreach (var property in value.EnumerateObject())

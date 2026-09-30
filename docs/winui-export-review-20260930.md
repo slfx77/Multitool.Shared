@@ -28,14 +28,18 @@ continuation owns control updates.
   [writer receipts and remaining checks](granny-numeric-curves.md#independent-writer-integration--september-30).
 - The installed Windows App SDK 1.8 metadata contains the native
   `AutomationPeer.RaiseNotificationEvent` API used by the AWE fix.
-- AWE's two-file correction has passed scoped diff review but has not yet been
-  compiled or exercised with a screen reader. It has no pin change, new player,
-  localization framework or new rendering behavior.
+- AWE's two-file correction is committed as `a5771b9` after the Windows build
+  `PortraitPresetsAweGui01` passed. Actual startup and model/gallery interaction
+  also pass after restoring the independently missing `ListPanel` resource.
+  The export correction has not been exercised with a screen reader. The same
+  build includes the separate portrait/cache adoption `1bd232e`, pinned to
+  Shared `e558ea72`; see [the visual review](awe-visual-refresh-20260930.md).
 - Shared's `c9dcf590` correction is a local checkpoint, not an acceptance result:
   `GrannyWriterBlenderBuild02` stopped before compilation at the 4 GiB gate.
   The three failing Blender managed cases and actual saved-file checks still
   need execution. All launched checks are terminal.
-- No Windows App SDK analyzer injection, actual GUI interaction, keyboard/DPI
-  acceptance or screen-reader announcement is claimed by this code review.
+- No Windows App SDK analyzer injection, complete keyboard/DPI acceptance or
+  screen-reader announcement is claimed by this code review. The subsequent
+  visual pass establishes the specific GUI interactions described above.
 - Existing invariant export identifiers and numerical reports are preserved;
   the notification uses the existing localized status caption.

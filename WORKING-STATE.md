@@ -10,48 +10,59 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE Granny position and rotation curve fidelity.**
-Canonical Shared runtime checkpoint is `c9dcf590`; all authored Shared changes
-are in the main repository, not consumer submodules. AWE remains records
-`99fcaba`, runtime `b2cc32c`, exact Shared pin `a234b63c`.
+Canonical Shared is `4e89a03e`; Shared authoring remains in the main repository.
+AWE records `4fcb0ec`, runtime `a5771b9`, portrait adoption `1bd232e`, exact
+Shared pin `e558ea72`. That pin is a source-identical six-file backport onto
+`a234b63c`, excluding the unvalidated Granny writer changes below.
 
-Completed implementation increments:
+Latest visible increment:
+- Separate shallow right-facing character and lower-left isometric prop cameras;
+  crop measurement and cache recipes follow the selected preset.
+- Restored `ListPanel`, removed by cleanup but still required by ViewMode. This
+  fixes the observed ModelsTab startup exception and List/Thumbnail switching.
+- Core portrait framing/region/anatomy checks: 76 pass without skips.
+- Windows build: 755 warnings, zero errors; the five hashed AWE source edits
+  were subsequently committed unchanged. This is not clean-publish evidence.
+- Actual native Reporter idle portrait and character/prop GUI screenshots are in
+  [the visual review](docs/awe-visual-review-20260930.html), with
+  [implementation and validation details](docs/awe-visual-refresh-20260930.md).
+- Actual GUI startup, source replacement, inspector collapse and view-mode
+  switching pass. The prop is a gallery tile capture; the existing actor-only
+  CLI --portrait refusal is retained in the combined capture receipt.
+- Eyes retain their authored gaze; verified eye posing is still outstanding.
+  The visible source-appearance warning is preserved. Complete keyboard/DPI,
+  screen-reader and release acceptance remain open.
+- The two earlier Models export UI corrections are committed as `a5771b9` and
+  included in this build. Screen-reader announcements remain unverified.
+
+Earlier writer implementation increments, unchanged by the visual pass:
 - `451483ee`: source-retaining Blender SRT matrix channels.
 - `fb6bf2bf`: bounded animated affine GLB factors.
-- `71a33e28` / `f45f6fa1` / `7a7ce471`: complete hierarchy and output-space
-  arithmetic, including exact zero source-error preservation.
+- `71a33e28` / `f45f6fa1` / `7a7ce471`: hierarchy and output-space arithmetic,
+  including exact zero source-error preservation.
 - `fe099ead`: actual GLB writer planning/channels/rest/skin and source metadata;
   full native hierarchy publication remains guarded pending destination proof.
 - `c9dcf590`: Blender scalar/clock/key-snap and all-phase hierarchy admission,
-  static direct-matrix layout, source policy retention, conditional output-root
-  verification and exact qualified Blender execution identity.
+  static direct-matrix layout, source policy retention and output-root checks.
 
-Latest verification:
+Earlier writer verification remains scoped to its original execution:
 - Six-project Full build: zero errors, warnings 194/197/254/116/113/312.
-  New Blender findings have source corrections; other counts match baselines.
-- Core 41 and Media 23 affected cases pass with no skips.
+- Core 41 and Media 23 affected cases pass, with no skips.
 - Blender initial managed run: 68 pass, three fail, one explicit native case
   excluded. Tiny key-span admission and test-row selection are fixed in source;
-  corrected execution is pending. Existing numeric fixtures/assertions remain.
+  corrected execution remains pending. Existing fixtures/assertions remain.
 - Python numeric/admission checks: 49 + 7 pass.
 - `GrannyWriterBlenderNative01` and `GrannyWriterBlenderBuild02` stopped before
   native launch/correction compilation at the unchanged 4 GiB memory gate.
-  Last observed free memory: 2.19 GiB. All checks terminal, no owned build live.
 
-Uncommitted AWE work from the requested WinUI code review is confined to
-`src/AweMultitool/App/Tabs/ModelsTab.xaml` and `ModelsTab.xaml.cs`: preserve the
-completed conversion report when retirement/presentation fails, clear stale
-reports, and announce terminal status once through contained native automation.
-No pin change. Windows compile and actual screen-reader behavior are unverified.
-The earlier AWE 162-case portable/Windows acceptance does not cover these edits.
-
-Next: rebuild/retest the Blender corrections and run actual saved-file root and
-hierarchy checks when admission is available; build the two AWE UI fixes; finish
-GLB destination/hierarchy/geometry proof, then deliberately adopt a checked pin.
+Next: rebuild/retest Blender corrections and saved-file hierarchy/root checks;
+finish GLB destination/hierarchy/geometry proof before broader consumer adoption.
 Skin/vertex arithmetic, source/output rounding outside the stated matrix domain,
-actor/portrait parity, GUI and platform/release acceptance remain open. No native
-probe, full backup, new checkout or publication occurred. All six milestones
-and TB1-TB6 remain active.
-[Component details](docs/granny-numeric-curves.md) and the
+remaining actor/portrait parity and platform/release acceptance remain open.
+All checks are terminal; no owned build or Blender process is live. AWE remains
+open for the owner's visual review. No new native probe, full backup, checkout
+or publication occurred. All six milestones and TB1-TB6 remain active.
+[Writer details](docs/granny-numeric-curves.md) and the
 [WinUI review](docs/winui-export-review-20260930.md) retain evidence and limits.
 
 **Completed increment: BMT-derived frame-slot rendering and AWE adoption.**

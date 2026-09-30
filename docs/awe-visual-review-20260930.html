@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>AWE native rendering — visual review, September 30, 2026</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #e9edf2; background: #11151b; line-height: 1.55; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1200px; margin: auto; padding: 32px 24px 64px; }
+    h1, h2, h3 { line-height: 1.2; }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 0 0 16px; }
+    h2 { font-size: 1.5rem; margin: 0 0 12px; }
+    h3 { font-size: 1.15rem; margin: 0 0 8px; }
+    p { margin: 0 0 16px; }
+    a { color: #97c9ff; text-underline-offset: .18em; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #f8d574; outline-offset: 4px; }
+    code { font-size: .94em; overflow-wrap: anywhere; }
+    .intro { max-width: 82ch; }
+    .muted { color: #b8c3d0; }
+    nav { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 24px 0 32px; }
+    section { margin-top: 32px; padding: 24px; border: 1px solid #526071; border-radius: 12px; background: #1a212b; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    figure { margin: 0; min-width: 0; }
+    .image { display: grid; place-items: center; overflow: hidden; background: #303944; border: 1px solid #687583; border-radius: 8px; }
+    .image a { display: block; width: 100%; line-height: 0; }
+    img { display: block; max-width: 100%; height: auto; margin: auto; }
+    .portrait img { width: 100%; }
+    .small { max-width: 512px; }
+    figcaption { margin-top: 12px; }
+    .meta { margin-top: 8px; font-size: .9rem; color: #c4cdd8; }
+    .notice { padding: 12px 16px; border-left: 4px solid #f3cd78; background: #292820; border-radius: 4px; }
+    .pending { border-style: dashed; }
+    details { margin-top: 16px; }
+    summary { cursor: pointer; }
+    .hash { font-size: .85rem; }
+    footer { margin-top: 32px; color: #b8c3d0; font-size: .9rem; }
+    @media (max-width: 700px) { main { padding: 24px 16px 40px; } section { padding: 18px; } .grid { grid-template-columns: 1fr; } }
+    @media (prefers-color-scheme: light) {
+      :root { color: #18202a; background: #f1f4f7; }
+      section { background: #fff; border-color: #9da8b5; }
+      a { color: #174f91; }
+      .muted, .meta, footer { color: #485566; }
+      .notice { background: #fff5d9; border-left-color: #a67500; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>AWE native rendering: visual review</h1>
+    <p class="muted">Fresh native render and GUI captures: September 30, 2026 · Historical comparisons: September 25–29</p>
+    <p class="intro">The new character render and actual AWE screenshots are shown first. Characters now use the shallower right-facing portrait framing; prop gallery thumbnails use a separate lower-left isometric preset. Click any image to open the original.</p>
+    <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. The latest Shared export changes are outside this narrow AWE backport; this page does not claim completed migration or a clean release.</p>
+  </header>
+  <nav aria-label="Review sections">
+    <a href="#updated-character">Updated character framing</a>
+    <a href="#updated-prop">Updated prop framing</a>
+    <a href="#fresh-gui">Fresh GUI screenshots</a>
+    <a href="#antialiasing">Historical antialiasing comparison</a>
+    <a href="#renderer">Shared renderer recheck</a>
+    <a href="#jimmy">Historical Jimmy portrait</a>
+    <a href="#door">Jimmy Neutron model</a>
+  </nav>
+
+  <section id="updated-character" aria-labelledby="updated-character-title">
+    <h2 id="updated-character-title">NewsReporter: updated character framing</h2>
+    <p>The same actual <em>Lights, Camera, Pants!</em> NewsReporter model, paired with <code>reporter_idle1.GR2</code> at time zero, captured at 512 × 512. The right-facing side is retained; the camera is shallower and the portrait frames the head and shoulders. The eyes retain the source pose.</p>
+    <div class="grid">
+      <figure>
+        <div class="image portrait"><a href="../TestOutput/archive-waveform-20260914/RenderingFoundationAwePortraitCapture01/reporter-portrait.png"><img src="../TestOutput/archive-waveform-20260914/RenderingFoundationAwePortraitCapture01/reporter-portrait.png" width="512" height="512" alt="Before: NewsReporter portrait with the previous higher camera angle."></a></div>
+        <figcaption><h3>Before: higher angle</h3><div class="meta">September 29 · AWE <code>9ec200a</code> · Shared <code>7825bd3</code><br><a href="../TestOutput/archive-waveform-20260914/RenderingFoundationAwePortraitCapture01/result.json">Previous capture receipt</a></div></figcaption>
+      </figure>
+      <figure>
+        <div class="image portrait"><a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweCapture01/reporter-portrait.png"><img src="../TestOutput/archive-waveform-20260914/PortraitPresetsAweCapture01/reporter-portrait.png" width="512" height="512" alt="After: NewsReporter in a shallower right-facing three-quarter head-and-shoulders portrait, with the source eye pose retained."></a></div>
+        <figcaption><h3>Now: shallower three-quarter view</h3><div class="meta"><time datetime="2026-09-30T06:50:44Z">September 30, 06:50 UTC</time><br>AWE <code>a5771b9</code> · Shared <code>e558ea72</code><br><a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweCapture01/result.json">New capture receipt: reporter case passed</a></div></figcaption>
+      </figure>
+    </div>
+    <p class="meta">The actor command exited zero and produced the requested PNG. The combined two-case receipt reports a failure because the separate prop CLI command was unsupported; that does not invalidate the successful actor case.</p>
+  </section>
+
+  <section id="updated-prop" aria-labelledby="updated-prop-title">
+    <h2 id="updated-prop-title">Prop framing in the actual gallery</h2>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGuiScreens01/prop-tile.png"><img src="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGuiScreens01/prop-tile.png" width="108" height="132" alt="Actual AWE gallery tile for DoorPP1: a lower-left isometric door thumbnail, checkbox, label and byte count."></a></div>
+        <figcaption class="meta">September 30 · Actual 108 × 132 GUI element screenshot, including its checkbox and label.<br>AWE <code>a5771b9</code> · Shared <code>e558ea72</code><br><a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGuiScreens01/result.json">GUI interaction and screenshot receipt</a></figcaption>
+      </figure>
+      <div>
+        <p>The native gallery thumbnail for the real Jimmy Neutron <code>doors.omt</code> source uses the lower-left isometric prop preset through the cached thumbnail path. This is the actual tile shown in AWE, not a standalone 512-square render.</p>
+        <p class="notice">The attempted prop command with <code>--portrait</code> exited 1 and produced no image. That CLI option currently requires supported Granny character anatomy. Prop framing is shown here through the working GUI gallery path; no successful prop CLI render is claimed.</p>
+        <p><a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweCapture01/result.json">Retained actor success and prop failure</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="fresh-gui" aria-labelledby="fresh-gui-title">
+    <h2 id="fresh-gui-title">AWE running with the new gallery presets</h2>
+    <figure>
+      <div class="image"><a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGuiScreens01/characters-idle.png"><img src="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGuiScreens01/characters-idle.png" width="1486" height="933" loading="lazy" alt="AWE character gallery and native viewport showing NewsReporter with its paired idle clip selected and paused at zero. The Incomplete preview warning remains visible."></a></div>
+      <figcaption><h3>Character gallery and native preview</h3><p>The new portrait is visible in the gallery. The paired idle clip is selected and paused at time zero; the viewport uses the named <strong>Back</strong> view to show this model’s front. Its camera is independent of the cached portrait camera.</p><p class="notice">“Incomplete preview” remains visible. The source-derived appearance and unparsed source bytes still have a fidelity warning; this screenshot does not conceal it or establish complete source fidelity.</p></figcaption>
+    </figure>
+    <figure>
+      <div class="image"><a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGuiScreens01/props-final.png"><img src="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGuiScreens01/props-final.png" width="1486" height="933" loading="lazy" alt="AWE running with the actual Jimmy Neutron door model and its prop gallery thumbnail."></a></div>
+      <figcaption><h3>Prop gallery and native preview</h3>The full application screenshot gives context for the small prop tile above.</figcaption>
+    </figure>
+    <p class="meta">September 30 · AWE <code>a5771b9</code> (preset implementation <code>1bd232e</code> plus accessibility changes), Shared pin <code>e558ea72</code>, a narrow backport from canonical <code>4e89a03e</code>.<br><a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGuiScreens01/result.json">GUI receipt</a> · <a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGui01/result.json">Windows build receipt</a></p>
+    <details><summary>What was built and checked</summary><p>The Windows build succeeded with 755 warnings and zero errors. It compiled AWE <code>99fcaba</code> plus five explicitly hashed source edits, later committed as the implementation and accessibility checkpoints above. The capture receipt verifies those hashes against the later checkout. This is identified working-source and built-payload evidence, not a clean-checkout release or publish check.</p></details>
+  </section>
+
+  <section id="antialiasing" aria-labelledby="antialiasing-title">
+    <h2 id="antialiasing-title">Historical comparison: before and after antialiasing</h2>
+    <p><em>SpongeBob SquarePants: Lights, Camera, Pants!</em>, September 16, 2005 PC build. Both captures use <code>reporter_model.GR2</code> with <code>reporter_idle1.GR2</code> at time zero, the native portrait camera, and a 512 × 512 output. Compare the hair, headset and body outline.</p>
+    <div class="grid">
+      <figure>
+        <div class="image portrait"><a href="../TestOutput/archive-waveform-20260914/ReporterNativePortraitCapture01/reporter-portrait.png"><img src="../TestOutput/archive-waveform-20260914/ReporterNativePortraitCapture01/reporter-portrait.png" width="512" height="512" alt="NewsReporter idle portrait before antialiasing, showing the actor’s hair, headset, face and purple suit."></a></div>
+        <figcaption><h3>Before antialiasing</h3>Original native portrait output. Historical high angle; right-facing side retained.
+          <div class="meta"><time datetime="2026-09-28T23:21:15Z">September 28, 23:21 UTC</time><br>AWE <code>f34af8f</code> · Shared <code>b42af50</code><br><a href="../TestOutput/archive-waveform-20260914/ReporterNativePortraitCapture01/result.json">Exact source, pin, command and hashes</a></div>
+        </figcaption>
+      </figure>
+      <figure>
+        <div class="image portrait"><a href="../TestOutput/archive-waveform-20260914/MultisampleAweNativeCapture01/reporter-portrait.png"><img src="../TestOutput/archive-waveform-20260914/MultisampleAweNativeCapture01/reporter-portrait.png" width="512" height="512" alt="The same NewsReporter idle portrait after antialiasing, with smoother outline and cutout edges."></a></div>
+        <figcaption><h3>After antialiasing</h3>Shared multisample rendering adopted by AWE; the pose and framing are unchanged. Historical high angle; right-facing side retained.
+          <div class="meta"><time datetime="2026-09-28T23:55:36Z">September 28, 23:55 UTC</time><br>AWE <code>eb8c116</code> · Shared <code>a48c9a3</code><br><a href="../TestOutput/archive-waveform-20260914/MultisampleAweNativeCapture01/result.json">Exact source, pin, command and hashes</a></div>
+        </figcaption>
+      </figure>
+    </div>
+    <p class="meta">These captures verify the native portrait path for this asset. They do not establish all actor profiles, interactive gallery behavior or full game fidelity.</p>
+  </section>
+
+  <section id="renderer" aria-labelledby="renderer-title">
+    <h2 id="renderer-title">The later shared renderer preserved this output</h2>
+    <div class="grid">
+      <figure class="small">
+        <div class="image portrait"><a href="../TestOutput/archive-waveform-20260914/RenderingFoundationAwePortraitCapture01/reporter-portrait.png"><img src="../TestOutput/archive-waveform-20260914/RenderingFoundationAwePortraitCapture01/reporter-portrait.png" width="512" height="512" loading="lazy" alt="NewsReporter portrait captured after AWE adopted the extracted shared rendering foundation; identical to the after-antialiasing PNG."></a></div>
+        <figcaption class="meta">Historical high angle; predates the new framing. Eye posing remains authored in both versions.<br><time datetime="2026-09-29T08:08:54Z">September 29, 08:08 UTC</time><br>AWE <code>9ec200a</code> · Shared <code>7825bd3</code><br><a href="../TestOutput/archive-waveform-20260914/RenderingFoundationAwePortraitCapture01/result.json">Capture receipt</a></figcaption>
+      </figure>
+      <div>
+        <p>The later production capture is byte-identical to the antialiased image above. It provides a concrete check that moving shader compilation, pipeline ownership and resource retirement into Shared preserved this portrait.</p>
+        <p>This was a native CLI capture that exited successfully. It is not a fresh screenshot of the application interface.</p>
+        <details><summary>Matching PNG SHA-256</summary><p class="hash"><code>E5FEFCDBF13A80C06761830ABBD428649D4F70219F2215656452CDCA3DD187C2</code></p></details>
+        <p class="meta"><a href="../../AweMultitool/docs/shared-programmable-rendering-adoption.md">Application adoption record</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="jimmy" aria-labelledby="jimmy-title">
+    <h2 id="jimmy-title">Jimmy: retained portrait capture</h2>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/Granny1NativePortrait01/idle0.png"><img src="../TestOutput/archive-waveform-20260914/Granny1NativePortrait01/idle0.png" width="480" height="320" loading="lazy" alt="Historical native Jimmy Neutron portrait at idle time zero, viewed from above at an isometric angle; the tall hair extends beyond the image."></a></div>
+        <figcaption class="meta">Historical high angle; right-facing side retained.<br><time datetime="2026-09-25T03:51:46Z">September 25, 03:51 UTC</time><br>AWE <code>11b0132</code> · Shared <code>e0379b3</code><br><a href="../TestOutput/archive-waveform-20260914/Granny1NativePortrait01/result.json">Capture receipt for rest and two idle times</a></figcaption>
+      </figure>
+      <div>
+        <p><em>The Adventures of Jimmy Neutron vs. Jimmy Negatron</em>, August 28, 2002 PC build: <code>jimmybase.grn</code> with <code>jimmyidle.grn</code> at time zero, captured using <code>--portrait</code>.</p>
+        <p class="notice">Historical framing evidence only. Jimmy faces the requested side, but this high-angle view does not demonstrate the requested shallow three-quarter head-and-shoulders framing or gaze toward the viewer. It also predates the recent Granny source-curve and pose corrections, and excludes the top of Jimmy’s extended hair.</p>
+        <p>Its source receipt remains useful for an eventual comparison using the same asset and settings.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="door" aria-labelledby="door-title">
+    <h2 id="door-title">An actual Jimmy Neutron OMT model</h2>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/RenderingFoundationAweSceneCapture01/omt.png"><img src="../TestOutput/archive-waveform-20260914/RenderingFoundationAweSceneCapture01/omt.png" width="480" height="320" loading="lazy" alt="Native render of a textured rectangular door or gate model from Jimmy Neutron Boy Genius."></a></div>
+        <figcaption class="meta"><time datetime="2026-09-29T08:08:39Z">September 29, 08:08 UTC</time><br>AWE <code>9ec200a</code> · Shared <code>7825bd3</code><br><a href="../TestOutput/archive-waveform-20260914/RenderingFoundationAweSceneCapture01/result.json">Capture receipt: OMT case</a></figcaption>
+      </figure>
+      <div>
+        <p><em>Jimmy Neutron: Boy Genius</em>, October 2, 2001 PC build: <code>doors.omt</code>, shape ordinal 6, rendered through the production native CLI at 480 × 320.</p>
+        <p>This shows game geometry and its resolved texture. It is a single model, not a full-level capture or an assessment of navigation and inspection.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>Local review page: no external scripts, fonts, images or network assets. Images and receipts are referenced in place; no payload copies were created. The ignored TestOutput directory must be present beside this repository’s docs directory.</footer>
+</main>
+</body>
+</html>

@@ -9,6 +9,17 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**Visual review and portrait clarification (September 30):**
+[AWE visual review](awe-visual-review-20260930.html) keeps actual native renders
+separate from application screenshots and identifies their source checkpoints.
+The owner's Garry's Mod reference establishes two presets: right-facing,
+shallow three-quarter character portraits with supported eyes aimed at the
+viewer; and true-isometric props with their front toward the lower-left.
+Shared camera presets are implemented; eye posing requires verified rig adapters
+and remains outstanding. An unknown model uses an explicit full-model fallback,
+without inventing anatomy. These additions remain within TB1–TB6 and do not
+replace the unfinished six-milestone program.
+
 **Rendering prerequisite:** extract BMT's reusable programmable renderer before
 continuing AWE renderer adoption. AWE remains the GUI reference and first consumer;
 the current shared fixed shader is a default backend, not completed BYOS. See

@@ -226,13 +226,13 @@ internal static class ModelGltfReflectedFaces
                 node.MorphWeights, node.CameraIndex)
             {
                 Visible = node.Visible, Billboard = node.Billboard, Role = node.Role,
-                RestPoseProvenance = node.RestPoseProvenance
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition
             }
             : new SceneNode(node.Name, node.LocalTransform, node.Children, mesh, node.ExtrasJson, node.SkinIndex,
                 node.Presentation, node.MorphWeights, node.CameraIndex)
             {
                 Visible = node.Visible, Billboard = node.Billboard, Role = node.Role,
-                RestPoseProvenance = node.RestPoseProvenance
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition
             };
     }
 

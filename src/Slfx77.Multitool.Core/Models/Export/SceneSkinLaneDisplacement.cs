@@ -455,10 +455,10 @@ public static class SceneSkinLaneDisplacement
             nodes.Add(node.LocalTrs is { } trs
                 ? new SceneNode(node.Name, trs, node.Children, node.MeshIndex, skinIndex: node.SkinIndex,
                         morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
-                    { Visible = node.Visible }
+                    { Visible = node.Visible, WorldComposition = node.WorldComposition }
                 : new SceneNode(node.Name, node.LocalTransform, node.Children, node.MeshIndex,
                     skinIndex: node.SkinIndex,
-                    morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex) { Visible = node.Visible });
+                    morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = node.WorldComposition });
         }
 
         var skins = new List<SceneSkin>(document.Skins.Count);

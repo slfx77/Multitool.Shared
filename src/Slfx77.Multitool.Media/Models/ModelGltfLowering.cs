@@ -253,9 +253,9 @@ internal static class ModelGltfLowering
             var extras = node.CameraIndex is not null ? node.ExtrasJson : null;
             yield return node.LocalTrs is { } trs
                 ? new SceneNode(node.Name, trs, node.Children, mesh, extras, skin,
-                    morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible }
+                    morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = node.WorldComposition }
                 : new SceneNode(node.Name, node.LocalTransform, node.Children, mesh, extras, skin,
-                    morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible };
+                    morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = node.WorldComposition };
         }
     }
 

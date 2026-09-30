@@ -122,6 +122,14 @@ internal static class ModelGltfAdmission
         {
             token.ThrowIfCancellationRequested();
             var node = source.Nodes[index];
+            if (node.WorldComposition != SceneWorldComposition.Standard)
+            {
+                const string reason = "The node requires qualified native parent-composition arithmetic. Standard glTF does not retain its reduction/store order, and no hierarchy-rounding bound has been established.";
+                limitations.Add(reason);
+                yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index),
+                    "transform/world-composition", ModelFidelityOutcome.Degraded,
+                    "node.world-composition-unsupported", reason);
+            }
             if (!node.Visible)
                 yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "visibility/rest",
                     ModelFidelityOutcome.Converted,

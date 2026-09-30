@@ -526,7 +526,9 @@ public sealed class ScenePoseEvaluator
             var world = state.LocalMatrices[node];
             if (_parents[node] >= 0)
             {
-                world = state.GrannyWorldComposition.Length != 0 && state.GrannyWorldComposition[node] != 0
+                var useNativeComposition = Document.Nodes[node].WorldComposition == SceneWorldComposition.Granny1Pc53 ||
+                    (state.GrannyWorldComposition.Length != 0 && state.GrannyWorldComposition[node] != 0);
+                world = useNativeComposition
                     ? SceneGrannySrtMath.ComposeWorld(state.LocalMatrices[node], state.WorldMatrices[_parents[node]])
                     : state.LocalMatrices[node] * state.WorldMatrices[_parents[node]];
             }

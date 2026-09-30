@@ -122,10 +122,10 @@ internal static class ModelGltfAffineLowering
             nodes.Add(trs is { } value
                 ? new SceneNode(node.Name, value, children, node.MeshIndex, node.ExtrasJson,
                         node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
-                    { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard }
+                    { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard, WorldComposition = node.WorldComposition }
                 : new SceneNode(node.Name, node.LocalTransform, children, node.MeshIndex, node.ExtrasJson,
                         node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
-                    { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard });
+                    { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard, WorldComposition = node.WorldComposition });
         }
 
         for (var index = 0; index < source.Nodes.Count; index++)

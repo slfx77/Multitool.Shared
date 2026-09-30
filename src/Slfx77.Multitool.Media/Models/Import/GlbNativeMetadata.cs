@@ -34,7 +34,7 @@ internal static class GlbNativeMetadata
         if (protocol.ValueKind != JsonValueKind.Object || !protocol.TryGetProperty("version", out var value) ||
             value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out var version) || version < 1)
             throw new InvalidDataException($"Native GLB protocol '{name}' requires a positive integer version.");
-        if (version != 1 && !(name == "multitoolMatrixAnimations" && version == 2))
+        if (version != 1 && !((name is "multitoolMatrixAnimations" or "multitoolNodeMatrices") && version == 2))
             throw new NotSupportedException($"Native GLB protocol '{name}' version {version} is not supported.");
         return true;
     }

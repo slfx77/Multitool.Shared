@@ -25,6 +25,8 @@ internal static class SceneNodeSourceValidation
         {
             cancellationToken.ThrowIfCancellationRequested();
             var node = document.Nodes[index];
+            if (!Enum.IsDefined(node.WorldComposition))
+                throw new InvalidDataException($"Node {index} has an undefined world-composition policy.");
             if (node.Role is { } role && !Enum.IsDefined(role))
                 throw new InvalidDataException($"Node {index} has an undefined source role.");
             if (requireLegacyInterpretation &&

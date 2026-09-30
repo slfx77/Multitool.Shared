@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json.Serialization;
 
 namespace Slfx77.Multitool.Core.Models;
 
@@ -67,6 +68,12 @@ public sealed class SceneNode
 
     /// <summary>The authored model-space local matrix.</summary>
     public Matrix4x4 LocalTransform { get; }
+
+    /// <summary>The explicit local-to-parent arithmetic used for rest and every clip; unrelated nodes keep the default.</summary>
+    /// <remarks>This policy is not inferred from a label, source format, parent or descendant. It does not defer
+    /// presentation transforms: a basis-conversion ancestor still participates in the ordinary hierarchy order.</remarks>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public SceneWorldComposition WorldComposition { get; init; }
 
     /// <summary>Explicit authored components, or null for a matrix-only node.</summary>
     public SceneTrs? LocalTrs { get; }

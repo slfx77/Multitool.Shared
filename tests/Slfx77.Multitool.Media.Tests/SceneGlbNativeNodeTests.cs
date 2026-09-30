@@ -75,7 +75,7 @@ public sealed class SceneGlbNativeNodeTests
     {
         var token = TestContext.Current.CancellationToken;
         var original = Encode(Scene(false));
-        var newer = GlbImportFixture.Edit(original, root => root["extras"]!["multitoolNodeMatrices"]!["version"] = 2);
+        var newer = GlbImportFixture.Edit(original, root => root["extras"]!["multitoolNodeMatrices"]!["version"] = 3);
         Assert.Throws<NotSupportedException>(() => SceneGlbImporter.Read(newer, "revision", cancellationToken: token));
         var length = BinaryPrimitives.ReadInt32LittleEndian(original.AsSpan(12));
         var json = Encoding.UTF8.GetString(original, 20, length);

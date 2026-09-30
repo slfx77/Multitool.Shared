@@ -105,6 +105,10 @@ public static class SceneGltfBuilder
         if (!Enum.IsDefined(intent)) throw new ArgumentOutOfRangeException(nameof(intent));
         SceneValidation.Validate(document, cancellationToken);
         ModelGltfAnimationMetadata.RequireLegacyAdmission(document, cancellationToken);
+        if (intent == GltfExportIntent.Interchange &&
+            document.Nodes.Any(static node => node.WorldComposition != SceneWorldComposition.Standard))
+            throw new NotSupportedException(
+                "Explicit native world-composition arithmetic requires Viewer or InterchangeWithMatrixSidecar intent; standard glTF has no declared rounding bound.");
         if (intent == GltfExportIntent.Interchange && document.Animations.Any(static animation =>
                 animation.MatrixTracks.Count > 0 || animation.TransformBases.Count > 0))
             throw new NotSupportedException(
@@ -165,11 +169,13 @@ public static class SceneGltfBuilder
         root["extras"] = extras;
         var nodes = new JsonArray();
         var extendedMatrices = new JsonArray();
+        var hasWorldPolicies = false;
         for (var nodeIndex = 0; nodeIndex < document.Nodes.Count; nodeIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var node = document.Nodes[nodeIndex];
             var item = new JsonObject { ["name"] = node.Name };
+            JsonObject? nativeTransform = null;
             if (node.LocalTrs is { } transform)
             {
                 item["translation"] = new JsonArray(transform.Translation.X, transform.Translation.Y,
@@ -187,10 +193,21 @@ public static class SceneGltfBuilder
                     if (intent != GltfExportIntent.Viewer)
                         throw new NotSupportedException(
                             "This authored local matrix requires the explicit viewer extension; the pinned glTF graph cannot retain it as a standard matrix.");
-                    extendedMatrices.Add(new JsonObject
-                        { ["node"] = nodeIndex, ["matrix"] = MatrixJson(node.LocalTransform) });
+                    nativeTransform = new JsonObject
+                        { ["node"] = nodeIndex, ["matrix"] = MatrixJson(node.LocalTransform) };
                 }
             }
+
+            if (node.WorldComposition != SceneWorldComposition.Standard)
+            {
+                nativeTransform ??= new JsonObject { ["node"] = nodeIndex };
+                // A raw identity has no standard matrix field; preserve its matrix-only source representation.
+                if (node.LocalTrs is null && node.LocalTransform == Matrix4x4.Identity)
+                    nativeTransform["matrix"] = MatrixJson(node.LocalTransform);
+                nativeTransform["worldComposition"] = "GRANNY1_PC53";
+                hasWorldPolicies = true;
+            }
+            if (nativeTransform is not null) extendedMatrices.Add(nativeTransform);
 
             if (node.SkinIndex is { } skin) item["skin"] = skin;
             if (node.CameraIndex is { } camera) item["camera"] = camera;
@@ -209,7 +226,7 @@ public static class SceneGltfBuilder
         if (nodes.Count > 0) root["nodes"] = nodes;
         if (extendedMatrices.Count > 0)
             AddReserved(extras, "multitoolNodeMatrices",
-                new JsonObject { ["version"] = 1, ["nodes"] = extendedMatrices });
+                new JsonObject { ["version"] = hasWorldPolicies ? 2 : 1, ["nodes"] = extendedMatrices });
         if (document.Skins.Count > 0)
             root["skins"] = SceneGltfSkinBuilder.CreatePaletteMetadata(document, cancellationToken);
         var scenes = new JsonArray();

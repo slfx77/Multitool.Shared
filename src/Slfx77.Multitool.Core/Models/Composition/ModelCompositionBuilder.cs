@@ -141,13 +141,13 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
                 camera)
             {
                 Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
-                RestPoseProvenance = node.RestPoseProvenance
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition
             }
             : new SceneNode(node.Name, node.LocalTransform, children, mesh, node.ExtrasJson, skin, presentation,
                 node.MorphWeights, camera)
             {
                 Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
-                RestPoseProvenance = node.RestPoseProvenance
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition
             };
     }
 

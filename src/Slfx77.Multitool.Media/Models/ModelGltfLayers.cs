@@ -414,10 +414,10 @@ internal static class ModelGltfLayers
         return source.LocalTrs is { } trs
             ? new SceneNode(source.Name, trs, decision.Children, mesh, source.ExtrasJson, skin, source.Presentation,
                     weights, source.CameraIndex)
-                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard }
+                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard, WorldComposition = source.WorldComposition }
             : new SceneNode(source.Name, source.LocalTransform, decision.Children, mesh, source.ExtrasJson, skin,
                     source.Presentation, weights, source.CameraIndex)
-                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard };
+                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard, WorldComposition = source.WorldComposition };
     }
 
     /// <summary>

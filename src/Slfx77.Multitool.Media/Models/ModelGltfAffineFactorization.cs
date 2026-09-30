@@ -38,6 +38,19 @@ internal static class ModelGltfAffineFactorization
     /// </remarks>
     internal static bool TryFactor(Matrix4x4 matrix, out SceneTrs child, out SceneTrs parent,
         out double maximumElementError)
+        => TryFactorCore(matrix, false, out child, out parent, out maximumElementError);
+
+    /// <summary>Offers bounded rank-completed candidates for separately certified animated helper conversion.</summary>
+    /// <remarks>The existing singular-value ratio chooses a candidate basis only. Small trailing values may become
+    /// zero, so this does not claim exact rank or authorize publication. The animated endpoint certificate must
+    /// independently bound the complete original matrix against the stored normalized factors.</remarks>
+    internal static bool TryFactorAnimated(Matrix4x4 matrix, out SceneTrs child, out SceneTrs parent,
+        out double maximumElementError)
+        => TryFactorCore(matrix, true, out child, out parent, out maximumElementError);
+
+    /// <summary>Shares the original static SVD while isolating animated rank-completion candidate generation.</summary>
+    private static bool TryFactorCore(Matrix4x4 matrix, bool completeRank, out SceneTrs child,
+        out SceneTrs parent, out double maximumElementError)
     {
         child = default;
         parent = default;
@@ -52,7 +65,14 @@ internal static class ModelGltfAffineFactorization
         };
         double magnitude = 0;
         foreach (var value in left) magnitude = Math.Max(magnitude, Math.Abs(value));
-        if (magnitude == 0) return false;
+        if (magnitude == 0)
+        {
+            if (!completeRank) return false;
+            child = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
+            parent = new SceneTrs(matrix.Translation, Quaternion.Identity, Vector3.Zero);
+            maximumElementError = 0;
+            return true;
+        }
         for (var index = 0; index < left.Length; index++) left[index] /= magnitude;
 
         Span<double> right = stackalloc double[9];
@@ -62,12 +82,16 @@ internal static class ModelGltfAffineFactorization
         Span<double> singular = stackalloc double[3];
         for (var column = 0; column < 3; column++) singular[column] = Math.Sqrt(ColumnDot(left, column, column));
         SortColumns(left, right, singular);
-        if (!double.IsFinite(singular[0]) || singular[0] <= 0 ||
-            singular[2] < singular[0] * MinimumSingularValueRatio) return false;
+        if (!double.IsFinite(singular[0]) || singular[0] <= 0) return false;
+        if (!completeRank && singular[2] < singular[0] * MinimumSingularValueRatio) return false;
+        var rank = 3;
+        if (completeRank)
+            while (rank > 1 && singular[rank - 1] < singular[0] * MinimumSingularValueRatio) rank--;
         for (var row = 0; row < 3; row++)
         {
-            for (var column = 0; column < 3; column++) left[row * 3 + column] /= singular[column];
+            for (var column = 0; column < rank; column++) left[row * 3 + column] /= singular[column];
         }
+        if (rank < 3) CompleteRank(left, singular, rank);
 
         if (!MakeProperRotation(left, singular) || !MakeProperRotation(right, singular)) return false;
         if (!TryQuaternion(left, false, out var childRotation) ||
@@ -76,19 +100,41 @@ internal static class ModelGltfAffineFactorization
         var scale = new Vector3((float)(singular[0] * magnitude),
             (float)(singular[1] * magnitude), (float)(singular[2] * magnitude));
         if (!float.IsFinite(scale.X) || !float.IsFinite(scale.Y) || !float.IsFinite(scale.Z) ||
-            scale.X == 0 || scale.Y == 0 || scale.Z == 0) return false;
+            (!completeRank && (scale.X == 0 || scale.Y == 0 || scale.Z == 0))) return false;
         var childResult = new SceneTrs(Vector3.Zero, childRotation, Vector3.One);
         var parentResult = new SceneTrs(matrix.Translation, parentRotation, scale);
         var childMatrix = childResult.ToMatrix();
         var parentMatrix = parentResult.ToMatrix();
         if (!SceneAffineTransform.IsFiniteAffine(childMatrix) || !SceneAffineTransform.IsFiniteAffine(parentMatrix) ||
-            !IsNonsingular(parentMatrix)) return false;
+            (!completeRank && !IsNonsingular(parentMatrix))) return false;
         var error = MeasureError(matrix, childMatrix, parentMatrix);
         if (!double.IsFinite(error)) return false;
         child = childResult;
         parent = parentResult;
         maximumElementError = error;
         return true;
+    }
+
+    /// <summary>Completes unresolved left singular vectors with a proper orthonormal basis and zero candidate scales.</summary>
+    private static void CompleteRank(Span<double> left, Span<double> singular, int rank)
+    {
+        if (rank == 1)
+        {
+            var axis = Math.Abs(left[0]) <= Math.Abs(left[3]) && Math.Abs(left[0]) <= Math.Abs(left[6]) ? 0 :
+                Math.Abs(left[3]) <= Math.Abs(left[6]) ? 1 : 2;
+            // Cross the retained unit column with its least-aligned coordinate axis.
+            var x = axis == 1 ? -left[6] : axis == 2 ? left[3] : 0;
+            var y = axis == 2 ? -left[0] : axis == 0 ? left[6] : 0;
+            var z = axis == 0 ? -left[3] : axis == 1 ? left[0] : 0;
+            var length = Math.Sqrt(x * x + y * y + z * z);
+            left[1] = x / length;
+            left[4] = y / length;
+            left[7] = z / length;
+        }
+        left[2] = left[3] * left[7] - left[6] * left[4];
+        left[5] = left[6] * left[1] - left[0] * left[7];
+        left[8] = left[0] * left[4] - left[3] * left[1];
+        for (var column = rank; column < 3; column++) singular[column] = 0;
     }
 
     /// <summary>Accumulates right Jacobi rotations until normalized column correlations meet the fixed tolerance.</summary>

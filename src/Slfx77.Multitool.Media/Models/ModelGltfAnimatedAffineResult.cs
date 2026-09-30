@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: 0BSD
+
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Owns certified helper keys without replacing the original raw Granny SRT source.</summary>
+/// <remarks>Rotation LINEAR means ideal shortest-path SLERP of mathematically normalized stored quaternions.
+/// Scale and translation LINEAR mean real linear interpolation. Destination Float32 evaluation, clocks,
+/// hierarchy composition, geometry displacement and mixed-policy GLB serialization require separate admission.</remarks>
+internal sealed class ModelGltfAnimatedAffineResult
+{
+    /// <summary>Publishes fully prepared factor buffers and immutable source-indexed interval evidence.</summary>
+    internal ModelGltfAnimatedAffineResult(SceneGranny1SrtComponentConversionResult source,
+        float[] times, SceneTrs[] children, SceneTrs[] parents,
+        ModelGltfAnimatedAffineSegment firstPoint, ModelGltfAnimatedAffineSegment[] segments)
+    {
+        Source = source;
+        Times = Array.AsReadOnly(times);
+        Children = Array.AsReadOnly(children);
+        Parents = Array.AsReadOnly(parents);
+        FirstPoint = firstPoint;
+        Segments = Array.AsReadOnly(segments);
+    }
+
+    /// <summary>The exact existing local converter result, including raw controls and all earlier error terms.</summary>
+    internal SceneGranny1SrtComponentConversionResult Source { get; }
+    /// <summary>Strictly increasing Float32 source seconds, with no clock retiming.</summary>
+    internal IReadOnlyList<float> Times { get; }
+    /// <summary>Proper rotations on the retained original node, one per key.</summary>
+    internal IReadOnlyList<SceneTrs> Children { get; }
+    /// <summary>Signed scale, rotation and translation on one appended parent helper, one per key.</summary>
+    internal IReadOnlyList<SceneTrs> Parents { get; }
+    /// <summary>Closed first-point evidence, also covering a zero-duration source window.</summary>
+    internal ModelGltfAnimatedAffineSegment FirstPoint { get; }
+    /// <summary>One independently admitted interval for every adjacent key pair.</summary>
+    internal IReadOnlyList<ModelGltfAnimatedAffineSegment> Segments { get; }
+}

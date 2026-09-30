@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Derives certified animated two-TRS helpers from the existing analytic Granny local-matrix converter.</summary>
+/// <remarks>Refinement factors the exact retained matrix chord, never fitted source poses. Original controls and
+/// all prior error terms remain owned by the result. Singular endpoint factorization, unproved factor continuity,
+/// Float32 time exhaustion and bounded work/memory exhaustion explicitly refuse the whole conversion.</remarks>
+internal static class ModelGltfAnimatedAffineConversion
+{
+    /// <summary>The independent normalized factor-storage and ideal helper-interpolation allowance.</summary>
+    internal const double MaximumNormalizedFactorError = 1e-6;
+    /// <summary>The maximum original or derived key count.</summary>
+    internal const int MaximumKeys = SceneGranny1SrtComponentConversion.MaximumKeys;
+    /// <summary>The original source, retained local result and new helper buffers share this working allowance.</summary>
+    internal const long MaximumWorkingBytes = SceneGranny1SrtComponentConversion.MaximumWorkingBytes;
+
+    /// <summary>Preserves each source interval's policy and separately certifies emitted factor storage and interpolation.</summary>
+    /// <param name="source">A completed immutable analytic local conversion, not caller-supplied sampled fitting keys.</param>
+    /// <param name="token">Cancels before factorization, refinement and publication.</param>
+    /// <returns>Owned source-time keys and child/parent factor enclosures with separate prior and new bounds.</returns>
+    /// <exception cref="NotSupportedException">Finite bounded factoring or the independent local allowance cannot be proven.</exception>
+    /// <exception cref="OperationCanceledException">No partial result is returned after cancellation.</exception>
+    internal static ModelGltfAnimatedAffineResult Lower(SceneGranny1SrtComponentConversionResult source,
+        CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(source);
+        var inputBytes = InputBytes(source);
+        CheckBudget(inputBytes, 2);
+        var first = Point(source, 0, source.Times[0], null);
+        var firstBound = PointBound(source, first);
+        var keys = new List<ModelGltfAnimatedAffineEndpoint> { first };
+        var segments = new List<ModelGltfAnimatedAffineSegment>();
+        var pending = new Stack<float>();
+        var attempts = 0;
+        for (var sourceIndex = 0; sourceIndex < source.Segments.Count; sourceIndex++)
+        {
+            var original = source.Segments[sourceIndex];
+            pending.Push(original.StopSeconds);
+            while (pending.TryPop(out var stop))
+            {
+                token.ThrowIfCancellationRequested();
+                if (++attempts > 2 * MaximumKeys)
+                    throw new NotSupportedException("Animated affine conversion exceeded its bounded factorization work allowance.");
+                CheckBudget(inputBytes, checked(keys.Count + pending.Count + 2));
+                var start = keys[^1];
+                var end = Point(source, sourceIndex, stop, start);
+                var admitted = ModelGltfAnimatedAffineCertificate.TryBound(start, end, original.IsSelectorBridge,
+                    out var error, out var child, out var parent);
+                var limit = Bound.Exact(MaximumNormalizedFactorError) * Bound.Exact(original.ReferenceMagnitude);
+                if (admitted && error <= limit.Low)
+                {
+                    if (keys.Count >= MaximumKeys)
+                        throw new NotSupportedException("Animated affine conversion exceeded 65,536 derived keys.");
+                    segments.Add(new ModelGltfAnimatedAffineSegment(start.Seconds, stop, sourceIndex,
+                        original.Interpolation, original.MaximumAbsoluteComponentError, original.MaximumAbsoluteBridgeError,
+                        original.MaximumBoundaryShiftSeconds, error, original.ReferenceMagnitude, child, parent));
+                    keys.Add(end);
+                    continue;
+                }
+                if (original.IsSelectorBridge)
+                    throw new NotSupportedException("An animated affine selector endpoint exceeds the stored-factor allowance.");
+                var middle = (float)(((double)start.Seconds + stop) * .5);
+                if (!(middle > start.Seconds && middle < stop))
+                    throw new NotSupportedException("Animated affine factor continuity cannot be certified at Float32 time resolution.");
+                pending.Push(stop);
+                pending.Push(middle);
+            }
+        }
+        token.ThrowIfCancellationRequested();
+        var times = new float[keys.Count];
+        var children = new SceneTrs[keys.Count];
+        var parents = new SceneTrs[keys.Count];
+        for (var index = 0; index < keys.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            times[index] = keys[index].Seconds;
+            children[index] = keys[index].Child;
+            parents[index] = keys[index].Parent;
+        }
+        return new ModelGltfAnimatedAffineResult(source, times, children, parents, firstBound, segments.ToArray());
+    }
+
+    /// <summary>Factors a stored source endpoint or an outward interval of its original matrix chord.</summary>
+    private static ModelGltfAnimatedAffineEndpoint Point(SceneGranny1SrtComponentConversionResult source,
+        int segment, float seconds, ModelGltfAnimatedAffineEndpoint? previous)
+    {
+        var reference = Reference(source, segment, seconds);
+        var matrix = new Matrix4x4();
+        for (var row = 0; row < 4; row++)
+        for (var column = 0; column < 4; column++) matrix[row, column] = (float)reference[row * 4 + column].Center();
+        if (!ModelGltfAffineFactorization.TryFactorAnimated(matrix, out var child, out var parent, out _))
+            throw new NotSupportedException(FormattableString.Invariant(
+                $"Animated affine endpoint {seconds:R} has no finite rank-completed two-TRS factorization."));
+        if (previous is not null)
+            (child, parent) = ModelGltfAnimatedAffineAlignment.Align(child, parent, previous);
+        var error = ModelGltfAnimatedAffineCertificate.EndpointError(child, parent, reference);
+        if (!double.IsFinite(error)) throw new NotSupportedException("Animated affine endpoint reconstruction is not finite.");
+        return new ModelGltfAnimatedAffineEndpoint(seconds, child, parent, reference, error);
+    }
+
+    /// <summary>Evaluates only the already-certified piecewise matrix chord with outward real arithmetic.</summary>
+    private static Bound[] Reference(SceneGranny1SrtComponentConversionResult source, int segment, float seconds)
+    {
+        var result = new Bound[16];
+        var first = source.Times[segment];
+        var last = source.Times.Count == 1 ? first : source.Times[segment + 1];
+        var key = seconds == last && source.Times.Count > 1 ? segment + 1 : segment;
+        if (seconds == first || seconds == last)
+        {
+            for (var lane = 0; lane < 16; lane++) result[lane] = Bound.Exact(source.Values[key * 16 + lane]);
+            return result;
+        }
+        var u = (Bound.Exact(seconds) - Bound.Exact(first)) / (Bound.Exact(last) - Bound.Exact(first));
+        for (var lane = 0; lane < 16; lane++)
+        {
+            var a = Bound.Exact(source.Values[segment * 16 + lane]);
+            var b = Bound.Exact(source.Values[(segment + 1) * 16 + lane]);
+            result[lane] = a + (b - a) * u;
+        }
+        return result;
+    }
+
+    /// <summary>Retains finite first-point evidence even when no interval exists.</summary>
+    private static ModelGltfAnimatedAffineSegment PointBound(SceneGranny1SrtComponentConversionResult source,
+        ModelGltfAnimatedAffineEndpoint first)
+    {
+        if (!ModelGltfAnimatedAffineCertificate.TryBound(first, first, true, out var error, out var child, out var parent) ||
+            error > (Bound.Exact(MaximumNormalizedFactorError) * Bound.Exact(source.Magnitude)).Low)
+            throw new NotSupportedException("The first animated affine endpoint exceeds the stored-factor allowance.");
+        return new ModelGltfAnimatedAffineSegment(first.Seconds, first.Seconds, -1, SceneInterpolation.Step,
+            source.MaximumAbsoluteComponentError, 0, 0, error, source.Magnitude, child, parent);
+    }
+
+    /// <summary>Charges both retained converter evidence and all original raw source controls.</summary>
+    private static long InputBytes(SceneGranny1SrtComponentConversionResult source)
+    {
+        if (source.Times.Count == 0 || source.Times.Count > MaximumKeys ||
+            source.Values.Count != checked(16 * source.Times.Count) || source.Segments.Count != source.Times.Count - 1)
+            throw new NotSupportedException("Animated affine conversion requires a bounded complete local converter result.");
+        var bytes = checked(4096L + source.Times.Count * (sizeof(float) * 17L + 256));
+        bytes += CurveBytes(source.Source.Translation) + CurveBytes(source.Source.Rotation);
+        foreach (var row in source.Source.ScaleRows) bytes += CurveBytes(row);
+        return bytes;
+    }
+
+    /// <summary>Counts the complete immutable numeric source domain, including controls outside the converted window.</summary>
+    private static long CurveBytes(SceneGrannyCurve? curve) => curve is null ? 0 :
+        checked(256L + sizeof(float) * ((long)curve.Times.Count + curve.ControlPoints.Count));
+
+    /// <summary>Reserves endpoint/reference objects, both matrix envelopes, growing collections and final publication buffers.</summary>
+    private static void CheckBudget(long inputBytes, int retainedKeys)
+    {
+        if (checked(inputBytes + 2048L * retainedKeys + 64 * 1024) > MaximumWorkingBytes)
+            throw new NotSupportedException("Animated affine conversion exceeded its 128 MiB working allowance.");
+    }
+}

@@ -5745,6 +5745,8 @@ def _animation_owner_reserve(manifest, entries):
     """Bound the complete owner-by-clip rest reset before allocating any animation stream or native action."""
     owners = {}
     rest_points = 0
+    if not entries:
+        return owners, 0  # A qualified static hierarchy has no animation owners or rest-action allocations.
     per_clip_limit = ANIMATION_MAXIMUM_BYTES // 80 // len(entries)
     variants = None
     properties = set()

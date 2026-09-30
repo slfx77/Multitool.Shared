@@ -8,8 +8,9 @@ namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Prepares unchanged position-independent skin arithmetic once for reusable ordered influences.</summary>
 /// <remarks>Work and owned input storage are O(influences). All slots are validated and copied, including zero
-/// weights; matrix accumulation retains slot order and the original full reduction count. Optional refinement
-/// failure preserves the original matrix and linear-map evidence.</remarks>
+/// weights; matrix accumulation retains slot order, full-count admission and every flushing allowance.
+/// Normal reduction rounding counts only proven nonzero written weights. Optional refinement failure
+/// preserves the original matrix and linear-map evidence.</remarks>
 internal static class SceneSkinInfluencePreparation
 {
     /// <summary>Copies a complete influence vector and prepares its original and optional weighted matrices.</summary>
@@ -44,11 +45,13 @@ internal static class SceneSkinInfluencePreparation
         Span<double> matrixMagnitudes = stackalloc double[12];
         sourceMap.Clear();
         matrixMagnitudes.Clear();
+        var activeCount = 0;
         for (var slot = 0; slot < indices.Length; slot++)
         {
             token.ThrowIfCancellationRequested();
             var sourceWeight = source[slot];
             var destinationWeight = destination[slot];
+            if (!destinationWeight.Equals(0f)) activeCount++;
             var joint = palette.Joint(indices[slot]);
             var delta = Arithmetic.WeightChange(sourceWeight, destinationWeight);
             var weight = new Scalar(Bound.Exact(sourceWeight), default, default, delta);
@@ -69,7 +72,7 @@ internal static class SceneSkinInfluencePreparation
                 }
         }
         for (var lane = 0; lane < matrix.Length; lane++)
-            matrix[lane] = Arithmetic.FinishFloatSum(matrix[lane], matrixMagnitudes[lane], indices.Length);
+            matrix[lane] = Arithmetic.FinishSparseFloatSum(matrix[lane], matrixMagnitudes[lane], indices.Length, activeCount);
         var linearMap = LinearMap(sourceMap, matrix, palette.Output, token);
         var refinement = RefinementMatrix(palette, indices, source, destination, token);
         token.ThrowIfCancellationRequested();
@@ -112,15 +115,17 @@ internal static class SceneSkinInfluencePreparation
         Span<double> magnitudes = stackalloc double[12];
         Span<Scalar> runtimePalette = stackalloc Scalar[16];
         magnitudes.Clear();
+        var activeCount = 0;
         try
         {
             for (var slot = 0; slot < indices.Length; slot++)
             {
                 token.ThrowIfCancellationRequested();
                 if (sourceWeights[slot].Equals(0f) && writtenWeights[slot].Equals(0f)) continue;
+                if (!writtenWeights[slot].Equals(0f)) activeCount++;
                 var joint = palette.Joint(indices[slot]);
                 if (joint.BindError is null) return null;
-                RuntimeOperands(joint.Destination, runtimePalette);
+                RuntimeOperands(joint.DestinationRuntime, runtimePalette);
                 var weight = Scalar.Constant(writtenWeights[slot]);
                 for (var row = 0; row < 4; row++)
                     for (var axis = 0; axis < 3; axis++)
@@ -132,7 +137,7 @@ internal static class SceneSkinInfluencePreparation
                     }
             }
             for (var lane = 0; lane < matrix.Length; lane++)
-                matrix[lane] = Arithmetic.FinishFloatSum(matrix[lane], magnitudes[lane], indices.Length);
+                matrix[lane] = Arithmetic.FinishSparseFloatSum(matrix[lane], magnitudes[lane], indices.Length, activeCount);
             token.ThrowIfCancellationRequested();
             return matrix;
         }
@@ -143,18 +148,15 @@ internal static class SceneSkinInfluencePreparation
     }
 
     /// <summary>Uses the full actual palette domain as the reference for an arithmetic-only pass.</summary>
-    /// <param name="original">Completed original palette references with all inherited and palette errors.</param>
+    /// <param name="image">Independently qualified actual stored palette image after the original finite admission.</param>
     /// <param name="runtime">Sixteen reused stack lanes receiving actual envelopes with zero carried error.</param>
-    /// <remarks>This resets only the error accounting, not the possible operand values. It is never published
-    /// as a replacement for the original exact-real comparison reference.</remarks>
-    internal static void RuntimeOperands(ReadOnlySpan<Scalar> original, Span<Scalar> runtime)
+    /// <remarks>Inherited and palette error remain separately charged. This image preserves actual operand
+    /// asymmetry rather than rebuilding a symmetric reference/error box. It is never published as a
+    /// replacement for the original exact-real comparison reference.</remarks>
+    internal static void RuntimeOperands(SceneAffineMatrixEnvelope image, Span<Scalar> runtime)
     {
-        for (var lane = 0; lane < original.Length; lane++)
-        {
-            var value = original[lane];
-            var image = value.Error <= 0 ? value.Value : Bound.FromBounds(value.LowInclusive, value.HighInclusive);
-            runtime[lane] = new Scalar(image, default, default, 0);
-        }
+        for (var lane = 0; lane < image.Components.Count; lane++)
+            runtime[lane] = new Scalar(image.Components[lane], default, default, 0);
     }
 
     /// <summary>Publishes separate source/destination weighted linear-map errors without moving source direction arithmetic across output conversion.</summary>

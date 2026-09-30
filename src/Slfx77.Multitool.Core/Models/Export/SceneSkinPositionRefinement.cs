@@ -38,6 +38,7 @@ internal static class SceneSkinPositionRefinement
         Span<double> pointMagnitudes = stackalloc double[3];
         source.Clear(); destination.Clear();
         sourceInherited.Clear(); destinationInherited.Clear(); pointMagnitudes.Clear();
+        var activeCount = 0;
         try
         {
             for (var slot = 0; slot < indices.Length; slot++)
@@ -45,12 +46,13 @@ internal static class SceneSkinPositionRefinement
                 token.ThrowIfCancellationRequested();
                 var sourceWeight = sourceWeights[slot];
                 // The original pass already validated this identity and all palette/point arithmetic.
-                // An unchanged zero slot contributes no product; final reductions still charge the full slot count.
+                // An unchanged zero slot contributes no product; admission and flushing still charge every slot.
                 if (sourceWeight.Equals(0f) && writtenWeights[slot].Equals(0f)) continue;
+                if (!writtenWeights[slot].Equals(0f)) activeCount++;
                 var joint = palette.Joint(indices[slot]);
                 if (joint.BindError is not { } bind) return;
-                SceneSkinInfluencePreparation.RuntimeOperands(joint.Source, sourcePalette);
-                SceneSkinInfluencePreparation.RuntimeOperands(joint.Destination, destinationPalette);
+                SceneSkinInfluencePreparation.RuntimeOperands(joint.SourceRuntime, sourcePalette);
+                SceneSkinInfluencePreparation.RuntimeOperands(joint.DestinationRuntime, destinationPalette);
                 var writtenWeight = Scalar.Constant(writtenWeights[slot]);
                 for (var axis = 0; axis < 3; axis++)
                 {
@@ -74,7 +76,7 @@ internal static class SceneSkinPositionRefinement
                 source[axis] = source[axis].StoreFloat32();
                 Arithmetic.RequireFloat(source[axis]);
                 sourceInherited[axis] = Arithmetic.Sum(sourceInherited[axis], source[axis].Error);
-                destination[axis] = Arithmetic.FinishFloatSum(destination[axis], pointMagnitudes[axis], indices.Length);
+                destination[axis] = Arithmetic.FinishSparseFloatSum(destination[axis], pointMagnitudes[axis], indices.Length, activeCount);
             }
             Span<double> refinedSource = stackalloc double[3];
             Span<double> refinedDestination = stackalloc double[3];

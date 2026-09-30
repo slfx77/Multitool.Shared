@@ -109,6 +109,32 @@ internal static class SceneSkinPositionArithmetic
         return result;
     }
 
+    /// <summary>Refines normal reduction rounding when validated written weights prove some terms exactly zero.</summary>
+    /// <param name="sum">The original reference sum with every operand, product and conversion error retained.</param>
+    /// <param name="magnitude">The original sum of term magnitudes, including inherited errors.</param>
+    /// <param name="count">All retained slots, including zero-weight identities and evaluated zero products.</param>
+    /// <param name="activeCount">Number of written weights that are not exactly zero; subnormal weights count as active.</param>
+    /// <returns>The original proof with an optionally smaller normal rounding allowance.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The active count is negative or exceeds the full count.</exception>
+    /// <exception cref="NotSupportedException">Original full-count arithmetic or finite admission fails.</exception>
+    /// <remarks>Full-count admission runs first. Zero-only subtrees contribute exact zero; adding zero to
+    /// a stored normal result is exact. At most activeCount normal roundings remain, including a possible
+    /// final store for a fused intermediate. Every original input/output flushing allowance is retained,
+    /// even for zero slots. The caller must prove zero terms from validated actual weights, not from
+    /// cancellation, small magnitudes, or source weights that differ from their written counterparts.
+    /// Work and auxiliary storage are constant.</remarks>
+    internal static Scalar FinishSparseFloatSum(Scalar sum, double magnitude, int count, int activeCount)
+    {
+        if (activeCount < 0 || activeCount > count) throw new ArgumentOutOfRangeException(nameof(activeCount));
+        var original = FinishFloatSum(sum, magnitude, count);
+        if (activeCount == count) return original;
+        var product = Bound.Exact(activeCount) * Bound.Exact(Scalar.Float32RoundingUnit);
+        var absolute = Bound.Exact(count) * Bound.Exact(3 * MinimumNormalFloat);
+        var rounding = ((product * Bound.Exact(magnitude) + absolute) / (Bound.Exact(1) - product)).High;
+        return new Scalar(original.Value, original.First, original.Second,
+            Math.Min(original.Error, Sum(sum.Error, rounding)));
+    }
+
     /// <summary>Bounds actual magnitude relative to the common exact-real reference.</summary>
     internal static double Magnitude(Scalar value) => Sum(value.Value.Magnitude(), value.Error);
     /// <summary>Adds nonnegative error bounds with exact-zero handling.</summary>

@@ -19,7 +19,7 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// </remarks>
 public static class SceneSkinPositionCertificate
 {
-    /// <summary>Maximum prepared palette domain; owned scalar arrays and bind records remain below 192 MiB.</summary>
+    /// <summary>Maximum prepared palette domain; owned scalar arrays, runtime images and bind records remain below 256 MiB.</summary>
     /// <remarks>Immutable borrowed hierarchy evidence is accounted separately from these palette allocations.</remarks>
     public const int MaximumJoints = 65_536;
     /// <summary>Maximum ordered influence slots in one request; no slots within that domain are pruned.</summary>
@@ -57,12 +57,12 @@ public static class SceneSkinPositionCertificate
             var bind = SceneHierarchyArithmetic.Nodes(bindRuntime);
             var source = SceneHierarchyArithmetic.FloatProduct(bind,
                 SceneHierarchyArithmetic.Nodes(evidence.SourceDocumentWorld, evidence.SourceDocumentArithmeticErrors),
-                bindRuntime, evidence.SourceDocumentRuntimeWorld, out _);
+                bindRuntime, evidence.SourceDocumentRuntimeWorld, out var sourceRuntime);
             var destination = SceneHierarchyArithmetic.FloatProduct(bind,
                 SceneHierarchyArithmetic.Nodes(evidence.ReferenceWorld, evidence.DestinationErrors),
-                bindRuntime, evidence.DestinationRuntimeWorld, out _);
+                bindRuntime, evidence.DestinationRuntimeWorld, out var destinationRuntime);
             SceneSkinBindError.TryCreate(bindRuntime, evidence, out var bindError);
-            result[joint] = new SceneSkinPositionJoint(source, destination, bindError);
+            result[joint] = new SceneSkinPositionJoint(source, destination, sourceRuntime, destinationRuntime, bindError);
         }
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneSkinPositionPalette(result, output);
@@ -149,12 +149,14 @@ public static class SceneSkinPositionCertificate
         Span<double> weightErrors = stackalloc double[3];
         source.Clear(); destination.Clear();
         pointMagnitudes.Clear(); weightErrors.Clear();
+        var activeCount = 0;
         for (var slot = 0; slot < jointIndices.Length; slot++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var index = jointIndices[slot];
             var sourceWeight = sourceWeights[slot];
             var destinationWeight = destinationWeights[slot];
+            if (!destinationWeight.Equals(0f)) activeCount++;
             var joint = palette.Joint(index);
             var delta = Arithmetic.WeightChange(sourceWeight, destinationWeight);
             var weight = new Scalar(Bound.Exact(sourceWeight), default, default, delta);
@@ -177,7 +179,7 @@ public static class SceneSkinPositionCertificate
         {
             source[axis] = source[axis].StoreFloat32();
             Arithmetic.RequireFloat(source[axis]);
-            destination[axis] = Arithmetic.FinishFloatSum(destination[axis], pointMagnitudes[axis], jointIndices.Length);
+            destination[axis] = Arithmetic.FinishSparseFloatSum(destination[axis], pointMagnitudes[axis], jointIndices.Length, activeCount);
         }
         var references = new Bound[3];
         var sourceErrors = new double[3];

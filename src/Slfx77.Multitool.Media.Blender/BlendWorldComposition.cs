@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Globalization;
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Blender;
@@ -13,7 +14,7 @@ internal static class BlendWorldComposition
     internal static string? Limitation(SceneNode node)
     {
         if (node.WorldComposition == SceneWorldComposition.Standard) return null;
-        return FormattableString.Invariant(
+        return string.Create(CultureInfo.InvariantCulture,
             $"Node world-composition policy {node.WorldComposition} is unsupported by the Blender hierarchy. Its native parent multiplication and rounding are not reproduced, including static rest and undriven nodes. No world-space error bound is established. Blend execution and package construction are refused until a bounded conversion exists.");
     }
 
@@ -29,7 +30,7 @@ internal static class BlendWorldComposition
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (Limitation(document.Nodes[index]) is { } limitation)
-                throw new NotSupportedException(FormattableString.Invariant($"Node {index}: {limitation}"));
+                throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture, $"Node {index}: {limitation}"));
         }
     }
 }

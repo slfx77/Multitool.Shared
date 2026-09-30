@@ -30,8 +30,10 @@ internal static class SceneGranny1SrtCertificateCurve
             var amount = Divide(Subtract(time, Node.Constant(t1)), t0 - t1);
             for (var lane = 0; lane < curve.ComponentCount; lane++)
             {
-                result[lane] = Store(Add(Multiply(Subtract(Node.Constant(1), amount), Control(curve, selected - 1, lane)),
-                    Multiply(amount, Control(curve, selected, lane))));
+                var first = Control(curve, selected - 1, lane);
+                var last = Control(curve, selected, lane);
+                var original = Store(Add(Multiply(Subtract(Node.Constant(1), amount), first), Multiply(amount, last)));
+                result[lane] = SceneGranny1SrtCertificateLinear.Refine(amount, first.Value.Low, last.Value.Low, original);
             }
             return;
         }

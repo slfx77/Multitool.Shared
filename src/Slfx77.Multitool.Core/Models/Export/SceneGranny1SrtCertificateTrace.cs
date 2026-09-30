@@ -72,14 +72,30 @@ internal ref struct SceneGranny1SrtCertificateTrace
             Binary64Unit, double.Epsilon);
     }
 
-    /// <summary>Records an explicit Float32 storage perturbation without inserting another arithmetic operation.</summary>
+    /// <summary>Records an explicit Float32 store, retaining an exact runtime image when its whole input rounds identically.</summary>
     /// <param name="value">The original expression before its store.</param>
     /// <param name="result">The unchanged scalar stored result.</param>
     /// <returns>The stored result paired with an optional expression identity.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Only equal rounded interval endpoints prove a single numeric Float32 image; a tolerance could erase a real quantization step.")]
     internal Term Store(Term value, Node result)
     {
         if (!_available) return new Term(result, -1);
-        return Rounded(Read(value), result, value.Index, -1, Bound.Exact(1), Bound.Exact(0),
+        var input = Read(value);
+        var low = (float)input.LowInclusive;
+        var high = (float)input.HighInclusive;
+        if (float.IsFinite(low) && float.IsFinite(high) && low == high)
+        {
+            // Round-to-nearest is monotone. Every independently perturbed runtime input therefore stores this
+            // same finite value, even when the preceding binary64 operations were inexact. Bound that image
+            // against the unchanged exact-real reference instead of charging fictitious independent store noise.
+            // The new leaf cuts only upstream runtime sensitivities, never the reference or its derivatives.
+            // Signed zero is numerically identical here: this graph certifies component error, not zero sign bits.
+            var error = (Bound.Exact(low) - result.Value).Magnitude();
+            if (double.IsFinite(error))
+                return Append(result, new Step(result.Value, error, -1, -1, Bound.Exact(0), Bound.Exact(0), error));
+        }
+        return Rounded(input, result, value.Index, -1, Bound.Exact(1), Bound.Exact(0),
             Node.Float32RoundingUnit, float.Epsilon);
     }
 

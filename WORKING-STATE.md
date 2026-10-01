@@ -18,7 +18,48 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Current: Granny 2 source frames integrated and checked in Shared.**
+**Current: original Granny 2 hierarchy and skin matrices matched; AWE source adoption checked.**
+Shared runtime `7f75d1d8` preserves native palette dispatch and operation rounding.
+The original DLL capture retains all 42 parent links, two actor roots, two explicit
+precisions and nine times. The actual Shared evaluator now matches all 1,512 raw
+poses and 3,024 world/composite matrices: 25,704 raw lanes and 48,384 matrix lanes,
+bit for bit. Before this fix, 6,089 composite lanes differed. This qualifies the
+captured single-unit, noncycling poses; original vertex deformation, loop/layer
+semantics and group/model placement correction remain open.
+
+Full Core/tests pass 433 focused cases (13 new), zero failures/skips/errors,
+197/313 existing warnings and no new findings. AWE `22498fc` adopted exact Shared
+`7f75d1d8`, retaining original frames, stored inverses, complete bone nodes, clip
+ordinals and raw controls. Locked portable builds and 81 focused cases (15 new)
+pass. Follow-up AWE `d10b787` removes three collection findings and documents the
+two intentional exact clip-timing comparisons. Its Full isolated application
+build has zero warnings/errors; its test build has 16 existing warnings, zero
+errors and all 81 focused cases pass. Shared dependencies were reused unchanged.
+Source02's harness redirected the successful coordinator return value into its
+log; Source03 retains that successful runtime and completes tests without a
+redundant application or dependency build. All owned checks are terminal.
+
+**Consumer migration remains incomplete.** The unchanged broader appearance
+suite at `22498fc` passes 2 and fails 9 cases: seven stop on old split-bone node
+counts, two on real missing group/model placement handling. Its downstream
+export assertions were not reached. Both independent writers still explicitly
+refuse raw GR2 transforms; refusal does not satisfy the existing export/reopen
+contracts. No tests were weakened to claim success. Next implement source-aware
+conversion and native binding, update topology expectations against original
+records, and verify actual deformed geometry and AWE rendering. Static conversion
+must compare against flags-dependent original worlds and palettes; generic local
+matrix/GR1 proofs are not valid substitutes.
+
+Active source files are `SceneGranny2TransformMath`, `SceneGranny2Frame`,
+`ScenePoseEvaluator`, AWE's `Gr2Retained*` types, `Gr2SrtCurvePreparation`,
+`Gr2NativeSrtRig`, reader ownership changes and their focused tests. No new GUI,
+render, complete export, benchmark or release acceptance is claimed. Historical
+captures remain linked below; the prior pin's 34 adoption files were verified
+byte-identical in canonical Shared before adoption.
+[Exact receipts](docs/validation/granny2-native-hierarchy-20261001.json) and
+[scoped source review](docs/complexity/granny2-skin-matrices.json).
+
+**Previously checked: Granny 2 source frames integrated in Shared.**
 Runtime `612a5ede`, test correction `49444333`, and Media cleanup `914ad884`
 retain original translation/quaternion/full scale-shear channels through the
 actual pose evaluator. Rest, omitted tracks, present partial/empty tracks,
@@ -41,9 +82,9 @@ matrices and all 24,192 lanes. These are disconnected-root checks, not original
 parented skeleton or skinning parity. Inputs and payload hashes are unchanged.
 The earlier 150-channel capture retains eight unbound source tracks separately.
 
-Next qualify the complete parented hierarchy and skinning, then adopt the raw
-pipeline in AWE and implement independent GLB/Blender conversion. AWE remains
-clean `12d58cc` / exact pin `8ecc8b7c`. No GUI/render, consumer migration, full
+At that checkpoint, the parented hierarchy, skinning, AWE raw adoption and
+independent GLB/Blender conversion were outstanding. AWE was clean `12d58cc` /
+exact pin `8ecc8b7c`; the current source above supersedes that state. No GUI/render, consumer migration, full
 clip/export, benchmark or release completion is claimed. All owned checks are
 terminal. [Receipts](docs/validation/granny2-pose-integration-20261001.json)
 and [scoped source review](docs/complexity/granny2-pose-integration.json).
@@ -139,9 +180,9 @@ separate implementation, execution and consumer acceptance.
 
 Current checked payloads and exact build receipts:
 
-- Core: `49444333`, receipt `Granny2PoseIntegrationTests02`.
-  `Slfx77.Multitool.Core.dll` SHA256 `0F776C5761E6CB9D7B6D6856A4B7603205A1E2E02DBF0EBFBB89C80276F807E9`.
-  `Slfx77.Multitool.Core.Tests.dll` SHA256 `9CC85DCC2B822B0627082459C92DFD10EE3A03BB26841E7AD30D5BA9C40C3C1D`.
+- Core: `7f75d1d8`, receipt `Granny2SkinMatrixCore01`.
+  `Slfx77.Multitool.Core.dll` SHA256 `377BD786D9E045367CACB2900C48443A930C1269D983407804DA0E2A050911E7`.
+  `Slfx77.Multitool.Core.Tests.dll` SHA256 `0263940DCDDE404F8E209F0C24CB1CF7167BC5FD3D00DA2F973B5FD88740E63D`.
 - Media: `914ad884`, receipt `Granny2PoseMedia02`.
   `Slfx77.Multitool.Media.dll` SHA256 `BECF7EA7F1147F0EF4888D7FF9B6E7FD38A51E27487CCFE15661CF1EB4BBA64B`.
   `Slfx77.Multitool.Media.Tests.dll` SHA256 `ABE09D157D5C77ED22D37386BEF93FF7D6A94F82030CD10AD7C41509C7AC55EB`.
@@ -149,7 +190,9 @@ Current checked payloads and exact build receipts:
   `Slfx77.Multitool.Media.Blender.dll` SHA256 `644064824B65758F609A99109EE00D0BAFECE82DF80990E87D0705F482DEB284`.
   `Slfx77.Multitool.Media.Blender.Tests.dll` SHA256 `40F774E5A76A70E2DC210BCE54CA0BAFE926DD36C4CF3B8B03931524C86F52FC`.
 
-Core and Blender retain 49444333 while the Media-only cleanup builds at 914ad884.
+Canonical Core now uses 7f75d1d8. The listed Media/Blender focused receipts
+precede that Core change; AWE separately rebuilt its complete portable
+dependency graph at exact pin 7f75d1d8 in AweGranny2Source01.
 Prior numeric/matrix and hierarchy receipts remain historical evidence for their
 recorded payloads; do not run their old binary guards against these new assemblies.
 
@@ -159,8 +202,11 @@ but left the same tiny-window refusal. Keep that evidence in
 [weighted validation](docs/validation/hierarchy-weighted-correlation-20261001.json)
 and the full numerical history in [Granny conversion](docs/granny-numeric-curves.md).
 
-AWE remains clean `12d58cc`, runtime `9f12960`, exact Shared pin `8ecc8b7c`.
-No consumer pin, peer source/staging, backup or publication changed. BMT's
+AWE is clean `d10b787`, runtime `d10b787`, exact Shared pin `7f75d1d8`.
+Portable runtime SHA256 `ECD5FDF950BF15552E1B39B45A2FB9B98A2FE9C5A40CC1A1C37FC0D84A279790`;
+receipts `AweGranny2Source01`, `Source02` and `Source03` record the complete
+adoption and analyzer follow-up. The appearance failures remain acceptance gaps.
+Peer source/staging, backups and publication remain unchanged. BMT's
 NativeMediaTimeline correction is now integrated in canonical Shared as recorded
 above; its private consumer source and pin remain peer-owned.
 

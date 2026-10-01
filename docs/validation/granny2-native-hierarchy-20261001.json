@@ -1,0 +1,299 @@
+{
+  "schema": "granny2-native-hierarchy-v1",
+  "sourceCommit": "7f75d1d848bd71f38f52fdbabc8a1ae1339d7cbd",
+  "scope": "Qualified original Reporter single-unit noncycling pose, original parents, stored inverse binds and two explicit actor roots. Source retention/adoption and release acceptance remain separate.",
+  "nativeCapture": {
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/LcpNativeHierarchy01/result.json",
+      "sha256": "6ec31820695ccbfa4ca20b11897429c27a6fdf980b3655271ece238ee497d623",
+      "status": "completed"
+    },
+    "samplesSha256": "91B5F986348DDBD0C8D07F81FEAD9AAE62BA5DEB314536D54AC4EAA915404190",
+    "boneCount": 42,
+    "actorRootCount": 2,
+    "precisions": [
+      "PC24",
+      "PC53"
+    ],
+    "timeCount": 9,
+    "worldMatrices": 1512,
+    "compositeMatrices": 1512,
+    "originalDllSha256": "bf8352a753a7b769faa3fdd4b10ed1b95bf5de2b5432ff5c097a7d87bfb6fb33",
+    "ownedChildExitCode": 0,
+    "originalInputsModified": false
+  },
+  "baseline": {
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/Granny2HierarchyNative02/result.json",
+      "sha256": "5429d9129c72cabd20849a47854762f51644ee5a4de1d9fbb7c519855afd2e0b",
+      "status": "mismatch"
+    },
+    "runtimeCommit": "49444333e54b2e69f160b0dcffc6498525bc3fea",
+    "worldMatrixMismatches": 0,
+    "compositeMatrixMismatches": 1467,
+    "compositeLaneMismatches": 6089
+  },
+  "comparison": {
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/Granny2HierarchyNative03/result.json",
+      "sha256": "d47f1bc0783e4175dfc488e09e6a19d54ae8cc446cdee8711648c484f453dc6a",
+      "status": "completed"
+    },
+    "poseRows": 1512,
+    "rawLanes": 25704,
+    "matrices": 3024,
+    "matrixLanes": 48384,
+    "rawLaneMismatches": 0,
+    "worldMatrixMismatches": 0,
+    "compositeMatrixMismatches": 0,
+    "matrixLaneMismatches": 0,
+    "retainedInputsUnchanged": true,
+    "paletteObservation": "Read-only reflection of ScenePoseWorkspace._published then ScenePoseState.SkinMatrices. No public getter is assumed; matrices are read from the exact guarded evaluator bank, never recomputed here."
+  },
+  "build": {
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/Granny2SkinMatrixCore01/result.json",
+      "sha256": "a91c1e5322a1e04ae216bfff50004a4263cda926fddce171a12d9fa8a6d8ae7e",
+      "status": "completed"
+    },
+    "analyzerProfile": "Full",
+    "coreWarnings": 197,
+    "testWarnings": 313,
+    "newFindings": 0,
+    "errors": 0,
+    "testsPassed": 433,
+    "testsFailed": 0,
+    "testsSkipped": 0,
+    "newTestCases": 13,
+    "payload": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "377BD786D9E045367CACB2900C48443A930C1269D983407804DA0E2A050911E7",
+        "version": "0.1.0-preview.20260910.1+7f75d1d848bd71f38f52fdbabc8a1ae1339d7cbd"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "0263940DCDDE404F8E209F0C24CB1CF7167BC5FD3D00DA2F973B5FD88740E63D",
+        "version": "0.1.0-preview.20260910.1+7f75d1d848bd71f38f52fdbabc8a1ae1339d7cbd"
+      }
+    ]
+  },
+  "nativeArithmetic": {
+    "worldBuilder": "RVA 0x3a020 behind exported BuildWorldPose@24; full 42-bone hierarchy remains original.",
+    "noScaleComposite": "RVA 0xff90/0xfe00/0xfbe0 SSE dispatch. Basis ((x*W0)+(y*W1))+(z*W2); translation (((x*W0)+(y*W1))+W3)+(z*W2). Every operation rounds binary32; all four lanes stored.",
+    "scaleComposite": "Scale/shear component bit 4 selects 0x100e0, calling the x87 affine helper 0x25d60 first for world, then again for inverseBind*storedWorld. Explicit PC24/PC53; no high-precision world is reused.",
+    "policy": "Current retained joint frame selects palette arithmetic; ordinary scene joints retain standard multiplication."
+  },
+  "earlierAttempt": {
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/Granny2HierarchyNative01/result.json",
+      "sha256": "1c7e5c4d619038a5549c14fed9f537bf9056edd9bb00f820b5a2af077f60a41b",
+      "status": "failed"
+    },
+    "scope": "Native01 stopped before comparing: older source capture uses pins, other captures use inputs. Corrected runner matches original path/hash identities across both schemas. Native capture was not rerun."
+  },
+  "openWork": [
+    "Original vertex-deformer arithmetic and original byte-weight handling",
+    "Native cyclic sampling, multiple controls and group/model placement correction",
+    "Independent faithful GLB and Blender lowering for raw GR2 sources",
+    "AWE complete reader/adapter compatibility, real GUI and fresh visual acceptance",
+    "All remaining six-milestone and TB1-TB6 program requirements"
+  ],
+  "aweConsumer": {
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/AweGranny2Source01/result.json",
+      "sha256": "89b2d743cd12fd0a683e1895fd5dd142f1ca643887bf9af33b4329fd908f1201",
+      "status": "completed"
+    },
+    "status": "completed",
+    "sourceCommit": "22498fc1eefe3b227470773f9245927424ec40fa",
+    "sharedPin": "7f75d1d848bd71f38f52fdbabc8a1ae1339d7cbd",
+    "stages": [
+      {
+        "name": "restore-portable-declared-graph",
+        "action": "restore",
+        "project": "src/AweMultitool/AweMultitool.csproj",
+        "buildProjectReferences": true,
+        "status": "completed",
+        "startedUtc": "2026-10-01T11:29:22.8643089Z",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-01T11:29:25.9738422Z"
+      },
+      {
+        "name": "build-portable-and-references",
+        "action": "build",
+        "project": "src/AweMultitool/AweMultitool.csproj",
+        "buildProjectReferences": true,
+        "status": "completed",
+        "startedUtc": "2026-10-01T11:29:26.4219012Z",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-01T11:32:39.9554689Z"
+      },
+      {
+        "name": "restore-tests-declared-graph",
+        "action": "restore",
+        "project": "tests/AweMultitool.Tests/AweMultitool.Tests.csproj",
+        "buildProjectReferences": true,
+        "status": "completed",
+        "startedUtc": "2026-10-01T11:32:40.4578905Z",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-01T11:32:42.7079908Z"
+      },
+      {
+        "name": "build-tests-reusing-completed-runtime",
+        "action": "build",
+        "project": "tests/AweMultitool.Tests/AweMultitool.Tests.csproj",
+        "buildProjectReferences": false,
+        "status": "completed",
+        "startedUtc": "2026-10-01T11:32:43.0433090Z",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-01T11:34:12.6587546Z"
+      },
+      {
+        "name": "focused-tests",
+        "status": "completed",
+        "started": true,
+        "startedUtc": "2026-10-01T11:34:14.5553209Z",
+        "runtimeDependenciesVerified": true,
+        "admittedFreeGiB": 9.335891723632812,
+        "exitCode": 0,
+        "finishedUtc": "2026-10-01T11:34:20.1867255Z"
+      }
+    ],
+    "error": null,
+    "testsPassed": 81,
+    "testsFailed": 0,
+    "testsSkipped": 0,
+    "newTestCases": 15,
+    "portableGraphWarnings": 557,
+    "aweProductionWarnings": 5,
+    "testWarnings": 16,
+    "introducedFindings": "Three concrete collection-type suggestions and two intentional exact timing comparisons in Gr2NativeSrtRig. Follow-up d10b787 narrows collections and documents a scoped S1244 exception; check its separate receipt.",
+    "runtimeArtifacts": [
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0\\AweMultitool.dll",
+        "relativePath": "src/AweMultitool/bin/Release/net10.0/AweMultitool.dll",
+        "sha256": "900F7EF48437DA7A947564BF35C86AC97E66F24B76045F5B505AFC46FB00414A",
+        "productVersion": "0.1.0+22498fc1eefe3b227470773f9245927424ec40fa"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "sha256": "BCC2DA629C269BA269F5280D88D7DF77794BF213D59AC202248726C0C3758699",
+        "productVersion": "0.1.0-preview.20260910.1+7f75d1d848bd71f38f52fdbabc8a1ae1339d7cbd"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "31BD7D77911564E178F2CD8595969B0634346FEC37C353E93E3E31B4BB466FCC",
+        "productVersion": "0.1.0-preview.20260910.1+7f75d1d848bd71f38f52fdbabc8a1ae1339d7cbd"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "sha256": "E99451144113DB845215EE70AC6B491E55FCE6428584BA698D381D4DFBD2D367",
+        "productVersion": "0.1.0-preview.20260910.1+7f75d1d848bd71f38f52fdbabc8a1ae1339d7cbd"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+        "sha256": "C608D4D89729C3B776A79184681EA8299EAE2312D392E438F9491B127E50B81E",
+        "productVersion": "0.1.0-preview.20260910.1+7f75d1d848bd71f38f52fdbabc8a1ae1339d7cbd"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\third_party\\SharpGLTF\\bin\\Release\\net10.0\\SharpGLTF.Core.dll",
+        "relativePath": "shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll",
+        "sha256": "D756D81834A4B7AB47A0DE8E9AB5FCEC45AC544BBA636607C08CCAB6ADB6E8BB",
+        "productVersion": "1.0.6+multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1.upstream.5153478a209ca2e276d8092f7166ff9d7ae4974f"
+      }
+    ],
+    "testArtifacts": [
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.dll",
+        "relativePath": "tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll",
+        "sha256": "26E3BB81327D4DB943595591993C4483B084E07C0B8E64102019558B01250AEB",
+        "productVersion": "1.0.0+22498fc1eefe3b227470773f9245927424ec40fa"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.exe",
+        "relativePath": "tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.exe",
+        "sha256": "08906E736E335E8F219541E8E94630CDAAC599E6AB0015B7694F67C9757F93B8",
+        "productVersion": "1.0.0+22498fc1eefe3b227470773f9245927424ec40fa"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.pdb",
+        "relativePath": "tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.pdb",
+        "sha256": "BE0AA160EA5D23939BE546D42DD7242B0C4B034A1AB6480ECBD04E164826D9B5",
+        "productVersion": null
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.deps.json",
+        "relativePath": "tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.deps.json",
+        "sha256": "CA947E695F379F9A29B234308AE748613B80E06D4F21063669505B3873B3FBA2",
+        "productVersion": null
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.runtimeconfig.json",
+        "relativePath": "tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.runtimeconfig.json",
+        "sha256": "C230A317A54DD960BCBEB5F347F52E18DC665A26F7EFDA2159FCED9A5AC7E097",
+        "productVersion": null
+      }
+    ],
+    "scope": "Portable application/tests only. No Windows GUI/publish or full migration acceptance."
+  },
+  "aweAppearanceCompatibility": {
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/AweGranny2Appearance01/result.json",
+      "sha256": "3f173571e86b11a222252bd03ae5c4b2869f5689528a814da6951b4f1ce38cb4",
+      "status": "failed"
+    },
+    "sourceCommit": "22498fc1eefe3b227470773f9245927424ec40fa",
+    "testsPassed": 2,
+    "testsFailed": 9,
+    "testsSkipped": 0,
+    "testsChangedForThisRun": false,
+    "buildRepeated": false,
+    "failureGroups": [
+      "Seven cases stop on old split-bone node counts. Faithful raw source expectations are required; downstream export assertions were not reached.",
+      "Two animation cases stop on differing group/model placement. These are actual missing native binding behaviors, not merely topology assertions."
+    ],
+    "independentlyIdentifiedGap": "Both writers explicitly reject typed raw GR2 rest/animation. Existing export/reopen success remains required; refusal does not satisfy consumer migration."
+  },
+  "aweAnalyzerFollowUp": {
+    "sourceCommit": "d10b7872f996caffc8c45511125b497aac282abf",
+    "sharedPin": "7f75d1d848bd71f38f52fdbabc8a1ae1339d7cbd",
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/AweGranny2Source03/result.json",
+      "sha256": "033bad9fbb61c1e2eeedbb17df2b7387fe8cdbc0abcc9273c87a583fc100063c",
+      "status": "completed"
+    },
+    "earlierAttempt": {
+      "path": "TestOutput/archive-waveform-20260914/AweGranny2Source02/result.json",
+      "sha256": "7c93b475b620b0f417bd039c0c93cff58b3c686ada98762f0cdf684c99a6c78c",
+      "status": "failed"
+    },
+    "earlierHarnessFailure": "All-stream log redirection consumed the coordinator return value after the successful runtime build. Its integer 0 is the last saved log line; compiler host output reported zero warnings/errors in the exec result. No compilation was repeated.",
+    "runtimeWarnings": 0,
+    "testWarnings": 16,
+    "newFindings": 0,
+    "errors": 0,
+    "testsPassed": 81,
+    "testsFailed": 0,
+    "testsSkipped": 0,
+    "exception": "Method-scoped S1244 suppression in Gr2NativeSrtRig.Animations: exact retained clip duration/time-step identity cannot use a tolerance. Existing Float32.Equals behavior preserved.",
+    "runtimeArtifact": {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0\\AweMultitool.dll",
+      "sha256": "ECD5FDF950BF15552E1B39B45A2FB9B98A2FE9C5A40CC1A1C37FC0D84A279790",
+      "productVersion": "0.1.0+d10b7872f996caffc8c45511125b497aac282abf"
+    },
+    "testArtifact": {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.dll",
+      "sha256": "2382BB64EFC7524D9E71161D738D63580D992076F55C9766C6C5FD47452D6ECF",
+      "productVersion": "1.0.0+d10b7872f996caffc8c45511125b497aac282abf"
+    },
+    "sharedDependenciesRebuilt": false,
+    "source02ApplicationBuildRepeated": false,
+    "appearanceSuiteRerun": false,
+    "scope": "Analyzer-only follow-up. Does not close the broader appearance/export failures recorded at 22498fc."
+  }
+}

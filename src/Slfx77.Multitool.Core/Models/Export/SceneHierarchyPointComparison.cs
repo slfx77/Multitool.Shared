@@ -1,0 +1,147 @@
+// SPDX-License-Identifier: 0BSD
+
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+
+namespace Slfx77.Multitool.Core.Models.Export;
+
+/// <summary>Defers the shared-parent comparison until an exact-real point can contract each source local matrix.</summary>
+/// <remarks>
+/// Writing Wd-Ws*O = C + S*(parentWd-parentWs*O), each retained component bounds C, including
+/// local conversion times the actual destination parent and independent source and destination node arithmetic.
+/// For any point q, the query charges |q|*bound(C) and continues with the interval enclosure of q*S.
+/// This is algebra on exact-real error coefficients, not a reassociated runtime matrix or point execution.
+/// Every phase retains at most one immutable fixed-size record per admitted node, O(N) total memory.
+/// A query uses fixed stack scratch, no vertex cache or recursion, and at most MaximumDepth iterations;
+/// work is O(depth), with cancellation at each iteration and before publishing all three axes together.
+/// </remarks>
+internal sealed class SceneHierarchyPointComparison
+{
+    /// <summary>Caps optional query work; deeper hierarchies retain their original matrix comparison unchanged.</summary>
+    internal const int MaximumDepth = 256;
+
+    private readonly SceneAffineMatrixEnvelope _sourceLocal;
+    private readonly SceneHierarchyPointComparison? _parent;
+    private readonly SceneHierarchyOutputTransform? _output;
+    private readonly double[] _localContributions;
+    private readonly int _depth;
+
+    /// <summary>Owns a copy of finite local bounds and shares only immutable evidence from this same phase.</summary>
+    /// <param name="sourceLocal">Actual source local matrix image.</param>
+    /// <param name="parent">Completed optional parent record, or null only for an original root.</param>
+    /// <param name="output">The unchanged phase output context, including root difference bounds.</param>
+    /// <param name="localContributions">Sixteen finite nonnegative node-local losses with an exact zero affine border.</param>
+    private SceneHierarchyPointComparison(SceneAffineMatrixEnvelope sourceLocal, SceneHierarchyPointComparison? parent,
+        SceneHierarchyOutputTransform? output, ReadOnlySpan<double> localContributions)
+    {
+        _sourceLocal = sourceLocal;
+        _parent = parent;
+        _output = output;
+        _localContributions = localContributions.ToArray();
+        _depth = (parent?._depth ?? 0) + 1;
+    }
+
+    /// <summary>Creates optional phase evidence only for a complete bounded chain with finite local contributions.</summary>
+    /// <param name="sourceLocal">Actual source local matrix already admitted by the original hierarchy proof.</param>
+    /// <param name="parent">Original parent evidence; an absent parent refinement must never be treated as a root.</param>
+    /// <param name="output">The same output context used for the entire hierarchy phase.</param>
+    /// <param name="localContributions">Bounds on local conversion and independently executed node rounding only.</param>
+    /// <returns>A privately owned immutable record, or null without altering the original matrix proof.</returns>
+    internal static SceneHierarchyPointComparison? TryCreate(SceneAffineMatrixEnvelope sourceLocal,
+        SceneHierarchyNodeError? parent, SceneHierarchyOutputTransform? output, ReadOnlySpan<double> localContributions)
+    {
+        var previous = parent?.PointComparison;
+        if (parent is not null && (previous is null || previous._depth >= MaximumDepth ||
+            !ReferenceEquals(previous._output, output))) return null;
+        if (localContributions.Length != 16) return null;
+        for (var index = 0; index < localContributions.Length; index++)
+            if (!double.IsFinite(localContributions[index]) || localContributions[index] < 0 ||
+                ((index & 3) == 3 && !localContributions[index].Equals(0d))) return null;
+        return new SceneHierarchyPointComparison(sourceLocal, previous, output, localContributions);
+    }
+
+    /// <summary>Bounds all three exact-real point-world differences in one iterative parent traversal.</summary>
+    /// <param name="point">Four finite exact-real point intervals; the homogeneous lane must be exactly one.</param>
+    /// <param name="output">The phase output identity; mismatched contexts cannot borrow this evidence.</param>
+    /// <param name="errors">Exactly three caller-owned result lanes, left untouched unless the entire query succeeds.</param>
+    /// <param name="token">Cancellation before traversal, at every bounded step and before publication.</param>
+    /// <returns>Whether all three finite nonnegative bounds were published; failure preserves the caller's fallback.</returns>
+    /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
+    internal bool TryEnclose(ReadOnlySpan<Bound> point, SceneHierarchyOutputTransform? output, Span<double> errors,
+        CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (point.Length != 4 || errors.Length != 3 || !ReferenceEquals(_output, output) ||
+            !point[3].Low.Equals(1d) || !point[3].High.Equals(1d)) return false;
+        foreach (var value in point)
+            if (!double.IsFinite(value.Low) || !double.IsFinite(value.High) || value.Low > value.High) return false;
+        Span<Bound> current = stackalloc Bound[4];
+        Span<Bound> next = stackalloc Bound[4];
+        Span<double> result = stackalloc double[3];
+        result.Clear();
+        point.CopyTo(current);
+        var cursor = this;
+        for (var step = 0; step < MaximumDepth; step++)
+        {
+            token.ThrowIfCancellationRequested();
+            for (var axis = 0; axis < 3; axis++)
+                for (var row = 0; row < 4; row++)
+                    result[axis] = SceneHierarchyArithmetic.Sum(result[axis], SceneHierarchyArithmetic.Product(
+                        current[row].Magnitude(), cursor._localContributions[row * 4 + axis]));
+            if (cursor._parent is null && output is null) return Publish(result, errors, token);
+            if (!TransformPoint(current, cursor._sourceLocal, next)) return false;
+            if (cursor._parent is null)
+            {
+                // The root recurrence ends at actualDestinationRoot - idealSourceTransform.
+                for (var axis = 0; axis < 3; axis++)
+                    for (var row = 0; row < 4; row++)
+                        result[axis] = SceneHierarchyArithmetic.Sum(result[axis], SceneHierarchyArithmetic.Product(
+                            next[row].Magnitude(), output!.MaximumRootComponentErrors[row * 4 + axis]));
+                return Publish(result, errors, token);
+            }
+            next.CopyTo(current);
+            cursor = cursor._parent;
+        }
+        return false;
+    }
+
+    /// <summary>Contracts one affine matrix as exact-real interval algebra, retaining signs until after each complete dot.</summary>
+    /// <param name="point">Four finite coefficient intervals, with homogeneous one.</param>
+    /// <param name="matrix">Immutable source local or exact inverse-bind matrix.</param>
+    /// <param name="result">Four separate scratch lanes; a failed query must discard their partial contents.</param>
+    /// <returns>Whether all transformed intervals are finite; no runtime rounding allowance or store is introduced.</returns>
+    internal static bool TransformPoint(ReadOnlySpan<Bound> point, SceneAffineMatrixEnvelope matrix, Span<Bound> result)
+    {
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var sum = Bound.Exact(0);
+            var initialized = false;
+            for (var row = 0; row < 4; row++)
+            {
+                var coefficient = matrix.Components[row * 4 + axis];
+                if (point[row].Magnitude().Equals(0d) || coefficient.Magnitude().Equals(0d)) continue;
+                var term = point[row] * coefficient;
+                sum = initialized ? sum + term : term;
+                initialized = true;
+            }
+            if (!double.IsFinite(sum.Low) || !double.IsFinite(sum.High)) return false;
+            result[axis] = sum;
+        }
+        result[3] = point[3];
+        return true;
+    }
+
+    /// <summary>Publishes a complete finite optional result without exposing partial or canceled scratch.</summary>
+    /// <param name="result">Three completed private accumulation lanes.</param>
+    /// <param name="errors">The caller's original fallback lanes.</param>
+    /// <param name="token">Cancellation checked immediately before copying.</param>
+    /// <returns>Whether every lane is finite and publication completed.</returns>
+    /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
+    private static bool Publish(ReadOnlySpan<double> result, Span<double> errors, CancellationToken token)
+    {
+        foreach (var error in result)
+            if (!double.IsFinite(error)) return false;
+        token.ThrowIfCancellationRequested();
+        result.CopyTo(errors);
+        return true;
+    }
+}

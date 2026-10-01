@@ -177,9 +177,9 @@ public static class SceneHierarchyArithmeticCertificate
             destinationErrors[index] = Math.Min(destinationErrors[index],
                 (destinationRuntime.Components[index] - referenceWorld.Components[index]).Magnitude());
         var comparison = SceneHierarchyComparison.TryEnclose(node, parent, output, factorWorld!,
-            sourceRuntime, destinationRuntime, token);
+            sourceRuntime, destinationRuntime, token, out var pointComparison);
         return new SceneHierarchyNodeError(referenceWorld, sourceErrors, destinationErrors,
-            sourceDocumentWorld, sourceDocumentErrors, sourceRuntime, destinationRuntime, comparison);
+            sourceDocumentWorld, sourceDocumentErrors, sourceRuntime, destinationRuntime, comparison, pointComparison);
     }
 
     /// <summary>Encloses the actual destination parent while resetting error accounting for the local rounding-only pass.</summary>

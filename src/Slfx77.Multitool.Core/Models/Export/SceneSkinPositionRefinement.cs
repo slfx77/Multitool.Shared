@@ -11,7 +11,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// does not change its reference, palette execution, weights, grouping, direction map or output transform.
 /// It evaluates arithmetic-only losses over actual palette domains, separately from inherited world errors
 /// contracted through the exact-real bind-space point. An independent actual-palette comparison may also
-/// tighten the combined displacement without changing either reference-relative error. Work is O(influences),
+/// tighten the combined displacement without changing either reference-relative error. A sole unchanged positive-unit
+/// influence may contract the hierarchy once for all three axes. Work is O(influences + bounded hierarchy depth),
 /// with fixed stack storage and at most three newly allocated comparison bounds.</remarks>
 internal static class SceneSkinPositionRefinement
 {
@@ -83,7 +84,6 @@ internal static class SceneSkinPositionRefinement
                     if (singleUnitSlot == slot)
                     {
                         singleUnitErrors[axis] = Arithmetic.SingleUnitInfluenceError(dot, indices.Length);
-                        singleUnitComparison[axis] = bind.ComparisonError(point, axis, palette.Output);
                     }
                     var term = Arithmetic.MultiplyFloat(dot, writtenWeight);
                     destination[axis] = destination[axis].Add(term);
@@ -123,6 +123,8 @@ internal static class SceneSkinPositionRefinement
                 destinationArithmetic, palette.Output);
             if (singleUnitSlot >= 0)
             {
+                palette.Joint(indices[singleUnitSlot]).BindError!.ComparisonErrors(point, palette.Output,
+                    singleUnitComparison, token);
                 var finite = true;
                 for (var axis = 0; axis < 3; axis++)
                 {

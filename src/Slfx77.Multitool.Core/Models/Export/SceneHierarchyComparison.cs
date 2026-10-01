@@ -30,7 +30,27 @@ internal static class SceneHierarchyComparison
     internal static double[]? TryEnclose(SceneHierarchyConversionNode node, SceneHierarchyNodeError? parent,
         SceneHierarchyOutputTransform? output, ReadOnlySpan<Scalar> destinationArithmetic,
         SceneAffineMatrixEnvelope sourceRuntime, SceneAffineMatrixEnvelope destinationRuntime, CancellationToken token)
+        => TryEnclose(node, parent, output, destinationArithmetic, sourceRuntime, destinationRuntime, token, out _);
+
+    /// <summary>Also retains the local part of the same recurrence for later exact-real point contraction.</summary>
+    /// <param name="node">Original actual source local and its unchanged conversion contract.</param>
+    /// <param name="parent">Completed parent evidence, or null for an original root.</param>
+    /// <param name="output">The phase's ideal source and actual destination output context.</param>
+    /// <param name="destinationArithmetic">This node's independently executed factor-chain arithmetic.</param>
+    /// <param name="sourceRuntime">Actual stored source world image before output conversion.</param>
+    /// <param name="destinationRuntime">Actual stored destination world image in comparison space.</param>
+    /// <param name="token">Cancellation before arithmetic, per row and before publication.</param>
+    /// <param name="pointComparison">Optional immutable bounded parent chain; unavailable evidence leaves the original comparison intact.</param>
+    /// <returns>The unchanged direct matrix comparison bounds, or null if their optional arithmetic is unavailable.</returns>
+    /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
+    /// <remarks>Node-local conversion and both independently executed rounding losses remain charged. The new
+    /// evidence only defers multiplication by the source local until the actual bind-space point is known.</remarks>
+    internal static double[]? TryEnclose(SceneHierarchyConversionNode node, SceneHierarchyNodeError? parent,
+        SceneHierarchyOutputTransform? output, ReadOnlySpan<Scalar> destinationArithmetic,
+        SceneAffineMatrixEnvelope sourceRuntime, SceneAffineMatrixEnvelope destinationRuntime, CancellationToken token,
+        out SceneHierarchyPointComparison? pointComparison)
     {
+        pointComparison = null;
         token.ThrowIfCancellationRequested();
         try
         {
@@ -48,6 +68,8 @@ internal static class SceneHierarchyComparison
                 parentComparison = output.MaximumRootComponentErrors;
             }
             var result = new double[16];
+            Span<double> localContributions = stackalloc double[16];
+            localContributions.Clear();
             for (var row = 0; row < 4; row++)
             {
                 token.ThrowIfCancellationRequested();
@@ -55,9 +77,11 @@ internal static class SceneHierarchyComparison
                 {
                     var index = row * 4 + column;
                     var inherited = node.MaximumLocalComponentErrors[index];
+                    var localContribution = inherited;
                     if (parentRuntime is not null)
                     {
                         inherited = 0;
+                        localContribution = 0;
                         for (var lane = 0; lane < 4; lane++)
                         {
                             var localDifference = SceneHierarchyArithmetic.Product(node.MaximumLocalComponentErrors[row * 4 + lane],
@@ -66,15 +90,20 @@ internal static class SceneHierarchyComparison
                                 parentComparison![lane * 4 + column]);
                             inherited = SceneHierarchyArithmetic.Sum(inherited,
                                 SceneHierarchyArithmetic.Sum(localDifference, parentDifference));
+                            localContribution = SceneHierarchyArithmetic.Sum(localContribution, localDifference);
                         }
                     }
                     var sourceError = SourceError(sourceArithmetic, output, row, column);
                     result[index] = SceneHierarchyArithmetic.Sum(inherited,
                         SceneHierarchyArithmetic.Sum(sourceError, destinationArithmetic[index].Error));
                     if (!double.IsFinite(result[index])) return null;
+                    localContributions[index] = SceneHierarchyArithmetic.Sum(localContribution,
+                        SceneHierarchyArithmetic.Sum(sourceError, destinationArithmetic[index].Error));
                 }
             }
             RefineImages(result, sourceRuntime, destinationRuntime, output);
+            token.ThrowIfCancellationRequested();
+            pointComparison = SceneHierarchyPointComparison.TryCreate(node.SourceLocal, parent, output, localContributions);
             token.ThrowIfCancellationRequested();
             return result;
         }

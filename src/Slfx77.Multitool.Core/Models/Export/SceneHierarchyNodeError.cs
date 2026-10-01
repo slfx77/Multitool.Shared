@@ -38,6 +38,26 @@ public sealed class SceneHierarchyNodeError
         double[] destinationErrors, SceneAffineMatrixEnvelope sourceDocumentWorld, double[] sourceDocumentArithmeticErrors,
         SceneAffineMatrixEnvelope sourceDocumentRuntimeWorld, SceneAffineMatrixEnvelope destinationRuntimeWorld,
         double[]? runtimeComparisonErrors)
+        : this(referenceWorld, sourceArithmeticErrors, destinationErrors, sourceDocumentWorld, sourceDocumentArithmeticErrors,
+            sourceDocumentRuntimeWorld, destinationRuntimeWorld, runtimeComparisonErrors, null)
+    {
+    }
+
+    /// <summary>Retains optional point-contracted phase evidence without changing any original matrix evidence or admission.</summary>
+    /// <param name="referenceWorld">Unchanged exact-real hierarchy in comparison space.</param>
+    /// <param name="sourceArithmeticErrors">Original source comparison-space deviations.</param>
+    /// <param name="destinationErrors">Original destination comparison-space deviations.</param>
+    /// <param name="sourceDocumentWorld">Original exact-real hierarchy before output conversion.</param>
+    /// <param name="sourceDocumentArithmeticErrors">Original source document-world deviations.</param>
+    /// <param name="sourceDocumentRuntimeWorld">Actual stored source world image.</param>
+    /// <param name="destinationRuntimeWorld">Actual stored destination world image.</param>
+    /// <param name="runtimeComparisonErrors">Optional direct matrix bounds with the original finite fallback.</param>
+    /// <param name="pointComparison">Immutable optional local recurrence for this exact hierarchy phase.</param>
+    /// <exception cref="NotSupportedException">The original source-plus-destination admission is not finite.</exception>
+    internal SceneHierarchyNodeError(SceneAffineMatrixEnvelope referenceWorld, double[] sourceArithmeticErrors,
+        double[] destinationErrors, SceneAffineMatrixEnvelope sourceDocumentWorld, double[] sourceDocumentArithmeticErrors,
+        SceneAffineMatrixEnvelope sourceDocumentRuntimeWorld, SceneAffineMatrixEnvelope destinationRuntimeWorld,
+        double[]? runtimeComparisonErrors, SceneHierarchyPointComparison? pointComparison)
     {
         ReferenceWorld = referenceWorld;
         SourceArithmeticErrors = Array.AsReadOnly(sourceArithmeticErrors);
@@ -60,6 +80,7 @@ public sealed class SceneHierarchyNodeError
             for (var index = 0; index < comparison.Length; index++)
                 comparison[index] = Math.Min(comparison[index], runtimeComparisonErrors[index]);
         RuntimeComparisonErrors = Array.AsReadOnly(comparison);
+        PointComparison = pointComparison;
     }
 
     /// <summary>Exact-real source-local hierarchy, postmultiplied by the ideal output transform when supplied.</summary>
@@ -79,6 +100,8 @@ public sealed class SceneHierarchyNodeError
     /// <summary>Sixteen direct actual destination-minus-source comparison-space bounds, retaining the shared hierarchy dependency.
     /// Source ideal output conversion is included; absent optional evidence uses the unchanged source-plus-destination sum.</summary>
     internal IReadOnlyList<double> RuntimeComparisonErrors { get; }
+    /// <summary>Optional immutable bounded parent recurrence, queried only after original skin arithmetic admission.</summary>
+    internal SceneHierarchyPointComparison? PointComparison { get; }
     /// <summary>Maximum outward source-plus-destination component error; it bounds the two executions by the triangle inequality.</summary>
     public double MaximumAbsoluteComponentError { get; }
 }

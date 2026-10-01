@@ -10,8 +10,9 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <remarks>
 /// Regrouping applies only to inherited error coefficients. Actual palette multiplication, point evaluation,
 /// weights and output conversion keep their existing operation order and require their original arithmetic bounds.
-/// Preparation and each query use constant work and auxiliary storage per joint or point, respectively. The owner
-/// retains two sixteen-component roundoff arrays and references to immutable bind and hierarchy evidence.
+/// Preparation and the original per-axis queries use constant work and auxiliary storage. The optional three-axis
+/// comparison traverses at most the bounded hierarchy depth, using constant scratch. The owner retains two
+/// sixteen-component roundoff arrays and references to immutable bind and hierarchy evidence, never point results.
 /// </remarks>
 internal sealed class SceneSkinBindError
 {
@@ -120,6 +121,55 @@ internal sealed class SceneSkinBindError
             result = Arithmetic.Sum(result, Arithmetic.Product(coefficient, rounding));
         }
         return double.IsFinite(result) ? result : double.PositiveInfinity;
+    }
+
+    /// <summary>Optionally contracts the hierarchy parent recurrence once for all three palette-point comparison axes.</summary>
+    /// <param name="point">Four finite zero-error point lanes ending in exact homogeneous one.</param>
+    /// <param name="output">The palette's already matched ideal source output context.</param>
+    /// <param name="errors">Exactly three caller-owned comparison lanes, initialized with the original per-axis result.</param>
+    /// <param name="token">Cancellation before evaluation, per ancestor and before optional publication.</param>
+    /// <exception cref="ArgumentException">The result does not have three coordinate lanes.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is requested before completion.</exception>
+    /// <remarks>Only the inherited joint difference is contracted. Independent palette roundoff remains weighted by
+    /// the original point; actual point evaluation, weights and the final source store are still charged by the caller.
+    /// Missing, mismatched, too-deep or nonfinite optional evidence preserves all original per-axis results exactly.</remarks>
+    internal void ComparisonErrors(ReadOnlySpan<Scalar> point, SceneHierarchyOutputTransform? output,
+        Span<double> errors, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (errors.Length != 3) throw new ArgumentException("A point comparison requires three coordinate lanes.", nameof(errors));
+        var finite = true;
+        for (var axis = 0; axis < 3; axis++)
+        {
+            errors[axis] = ComparisonError(point, axis, output);
+            finite &= double.IsFinite(errors[axis]);
+        }
+        if (!finite || _joint.PointComparison is not { } comparison) return;
+        Span<Bound> original = stackalloc Bound[4];
+        Span<Bound> bindPoint = stackalloc Bound[4];
+        Span<double> candidate = stackalloc double[3];
+        for (var row = 0; row < 4; row++) original[row] = point[row].Value;
+        if (!SceneHierarchyPointComparison.TransformPoint(original, _inverseBind, bindPoint) ||
+            !comparison.TryEnclose(bindPoint, output, candidate, token)) return;
+        for (var axis = 0; axis < 3; axis++)
+        {
+            for (var row = 0; row < 4; row++)
+                candidate[axis] = Arithmetic.Sum(candidate[axis], Arithmetic.Product(
+                    point[row].Value.Magnitude(), _destinationRoundoff[row * 4 + axis]));
+            for (var lane = 0; lane < 3; lane++)
+            {
+                var coefficient = lane == axis ? 1d : 0d;
+                if (output is not null) coefficient = output.IdealSourceTransform.Components[lane * 4 + axis].Magnitude();
+                var rounding = 0d;
+                for (var row = 0; row < 4; row++)
+                    rounding = Arithmetic.Sum(rounding, Arithmetic.Product(
+                        point[row].Value.Magnitude(), _sourceRoundoff[row * 4 + lane]));
+                candidate[axis] = Arithmetic.Sum(candidate[axis], Arithmetic.Product(coefficient, rounding));
+            }
+            if (!double.IsFinite(candidate[axis])) return;
+        }
+        token.ThrowIfCancellationRequested();
+        for (var axis = 0; axis < 3; axis++) errors[axis] = Math.Min(errors[axis], candidate[axis]);
     }
 
     /// <summary>Combines bind-space joint coefficients with separately charged palette multiplication errors.</summary>

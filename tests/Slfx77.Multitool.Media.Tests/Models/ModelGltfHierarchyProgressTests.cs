@@ -82,7 +82,8 @@ public sealed class ModelGltfHierarchyProgressTests
         Assert.Equal(2, data["pendingSiblings"]);
         Assert.Equal(0, data["acceptedWindows"]);
         Assert.DoesNotContain("sourceWeights", data.Keys);
-        Assert.Equal(new[] { .25f, .75f }, Assert.IsType<float[]>(data["lastRefusedWindow"]));
+        var expectedInterval = new[] { .25f, .75f };
+        Assert.Equal(expectedInterval, Assert.IsType<float[]>(data["lastRefusedWindow"]));
     }
 
     /// <summary>A later non-position refusal clears unrelated point identity rather than misattributing the next failure.</summary>

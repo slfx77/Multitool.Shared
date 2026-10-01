@@ -77,6 +77,8 @@ internal static class ModelGltfNormalizedRotationMatrixImages
     /// <param name="counts">Receives complete positive lane cardinalities when admission succeeds.</param>
     /// <param name="tuples">Receives the total admitted tuple count, or zero on unsupported input.</param>
     /// <returns>Whether all endpoints are finite and exactly stored and the complete product fits the fixed cap.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Domain admission requires an exact Float32 round trip; a tolerance could admit rounded endpoints and omit stored tuples.")]
     private static bool TryDomain(IReadOnlyList<B> raw, Span<uint> starts, Span<int> counts, out int tuples)
     {
         tuples = 0;

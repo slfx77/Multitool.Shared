@@ -73,6 +73,8 @@ internal static class ModelGltfSourceNormalizationImages
     /// <summary>Checks the established input-storage premise before applying the binary64 rounding proof.</summary>
     /// <param name="value">One supplied interval endpoint.</param>
     /// <returns>Whether it is exactly a finite stored Float32 value.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Exact Float32 representability is a proof premise; a tolerance would admit unstored operands with different rounding bounds.")]
     private static bool StoredEndpoint(double value) =>
         double.IsFinite(value) && float.IsFinite((float)value) && ((double)(float)value).Equals(value);
 

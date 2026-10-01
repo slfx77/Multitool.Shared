@@ -251,9 +251,10 @@ public sealed class SceneGranny2PoseIntegrationTests
     }
 
     /// <summary>Writes the same generated streaming JSON contract used by model inspection.</summary>
+    /// <typeparam name="T">The concrete generated source type used to select JSON metadata.</typeparam>
     /// <param name="value">The exact public model payload.</param>
     /// <returns>A caller-owned parsed dump.</returns>
-    private static JsonDocument Dump(object value)
+    private static JsonDocument Dump<T>(T value)
     {
         using var output = new MemoryStream();
         using (var writer = new Utf8JsonWriter(output))

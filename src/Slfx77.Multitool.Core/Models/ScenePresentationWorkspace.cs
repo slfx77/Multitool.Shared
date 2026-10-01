@@ -660,9 +660,9 @@ public sealed class ScenePresentationWorkspace
                                                                            trs.Scale.Z < 0));
             if (node.RigidSkinBinding is { } rigid)
             {
-                var skin = Document.Skins[rigid.SkinIndex];
-                var joint = skin.JointNodeIndices[rigid.JointIndex];
-                _workingWorld[index] = SceneSkinComposition.Compose(skin, rigid.JointIndex, _workingWorld[joint],
+                var rigidSkin = Document.Skins[rigid.SkinIndex];
+                var joint = rigidSkin.JointNodeIndices[rigid.JointIndex];
+                _workingWorld[index] = SceneSkinComposition.Compose(rigidSkin, rigid.JointIndex, _workingWorld[joint],
                     Document.Nodes[joint].Granny2Transform, token);
             }
             else if (node.Granny2Transform is { } granny2)

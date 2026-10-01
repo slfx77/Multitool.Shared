@@ -155,24 +155,16 @@ signed-zero handling. Exhaustion returns unsupported admission, never partial
 certification. Clock partition, local pose, hierarchy, and deformation evidence
 remain distinct obligations.
 
-## Next duration integration
+## Playback integration
 
-The matrix-track loop in Core `SceneClockConversion.PlaybackWindow` and
-Media.Blender `BlendAnimationAdmission.Duration` currently omit raw Granny 2
-duration: that `SceneMatrixTrack` constructor retains empty `Times` and
-`CurveDurationSeconds = 0`. An explicit `SceneGranny2SourceWindows` output window
-avoids inferring a zero-length request from those fields. Future writer
-integration must honor the authored playback duration, validate the actually
-reached source domain, and avoid implicit holding or truncation. Those duration
-callers and the writer are not integrated by this change.
+The raw duration omission in `SceneClockConversion.PlaybackWindow` and Blender
+`BlendAnimationAdmission.Duration` is corrected in `05833529`. They share the
+matrix extent helper while preserving authored duration and clock behavior;
+[the playback note](granny2-playback-extent.md) records validation and exact
+semantics. `SceneMatrixTrack` still retains empty `Times` and zero generic
+duration. No source metadata is synthesized to work around that representation.
 
-The authored property is `SceneAnimation.DurationSeconds`; preserve it at the
-playback-duration resolver without changing `PlaybackWindow`'s existing explicit
-clock-period contract. A shared matrix source-extent helper can remove the
-duplicated omission. Without authored duration or clocks, raw Granny 2 extent
-comes from original terminal knots of non-singleton channels, not the generic
-`CurveDurationSeconds` policy. Use the largest candidate extent, then admit all
-actually reached channels; unequal domains or a positive source start may require
-refusal, never an implicit hold or truncation. Entirely constant/empty raw tracks
-do not justify inventing a positive duration. Keep raw-writer admission unchanged
-until the complete conversion obligations pass.
+The complete writer must still resolve its authored playback window, admit all
+actually reached channels, compose the actual document hierarchy, and bound the
+independent destination. Unequal domains and positive starts may require refusal;
+neither the helper nor these source bounds add implicit holds or truncation.

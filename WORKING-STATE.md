@@ -18,29 +18,32 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Completed: native source arithmetic admission.** Shared `44c529ee` / `6556f36d`
-adds numeric, quaternion and local-pose whole-domain checks through the existing
-calculation graph. The executed PC24 interior failure is rejected; ordinary
-curves, PC53, signed-zero/subnormal stores and source operation order remain.
-Full isolated Core/test builds retain 197/313 existing warnings, zero errors and
-no new findings; all 198 focused cases pass without skips, including 20 new cases.
-The earlier `52bc6780` source-clock/selector partition remains available.
+**Completed: shared raw matrix playback extent.** Canonical Shared `05833529`
+repairs the omitted Granny 2 duration in Core and Blender through one source
+extent helper. It reads original non-singleton channel endpoints, preserves
+ordinary/Granny 1 behavior and authored duration/clock precedence, and retains
+source-domain refusal for unsupported prefixes or suffixes. No generic keys or
+holds are fabricated; complete raw writer admission remains unchanged.
 
-Next: resolve authored playback duration and the actually reached source domain,
-then integrate actual model composition and independent GLB/Blender animated
-writers with explicit position/normal error bounds. The
-[domain implementation note](docs/granny2-source-domain-admission.md) records
-what is implemented and the remaining duration contract. Writer admission and
+Full isolated Core/tests pass with 197/313 existing warnings; Blender/tests pass
+with 109/112. Zero errors/new findings; all 58 Core and 50 Blender focused cases
+pass without skips, including 17 new cases. The earlier whole-domain arithmetic
+checks (`6556f36d`, 198 cases) and source-clock partitions (`52bc6780`) remain.
+[Implementation and exact next adapter](docs/granny2-playback-extent.md) and
+[validation/scoped review](docs/validation/granny2-playback-extent-20261001.json).
+
+Next: compose the actual document's mixed ordinary/native hierarchy and rigid
+palette attachments over synchronized playback cells, enforcing stored source
+provenance and complete transform arithmetic. Feed those source worlds and actual
+emitted destination factor envelopes into the existing hierarchy certificate;
+then finish independent GLB/Blender animation and position/normal bounds.
 AWE runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df` remain unchanged.
-[Validation](docs/validation/granny2-defined-domain-20261001.json) and
-[scoped review](docs/complexity/granny2-defined-domain.json) identify the exact
-source/payloads and 93 authored callables. Earlier clock and hierarchy receipts
-remain retained. Both checks are terminal and this component claim is released.
-Full M1-M6/TB1-TB6 and application/GUI/render/release acceptance remain open.
+Both owned checks are terminal and this component claim is released. Full
+M1-M6/TB1-TB6 and application/GUI/render/release acceptance remain open.
 
-Storage: both runs reused the existing Core/test bin/obj trees. Their compact
-logs, scripts and receipts total 621,597 bytes (607 KiB); no payload copy, backup,
-clone or worktree was created. The prior cleanup rejection below remains in force.
+Storage: both runs reused existing Core/Blender/test output trees; retained run
+records total 459,762 bytes (449 KiB). No payload copy, backup or new checkout.
+The prior cleanup rejection below remains in force.
 
 **Cleanup:** the owner reiterated end-of-run cleanup. Four obsolete ignored
 ControlGallery bin/obj directories total 502,443,718 bytes; guarded removal was

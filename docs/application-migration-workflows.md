@@ -9,6 +9,12 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+The [September 30 cross-application adoption map](architecture/cross-application-adoption-map-20260930.md)
+maps the implemented foundation onto current Neversoft, Bethesda and Oregon Trail
+source. It separates existing adoption, adapter work and unfinished prerequisites,
+and identifies recorded-pin/working-checkout differences before the next consumer
+pass. This is source planning evidence, not a new build or GUI acceptance result.
+
 **AWE imported model counts - September 30:** runtime `9e3bfc2a` reuses
 Shared's existing traversal instead of counting stored mesh definitions. Repeated
 placements count separately; unused meshes are retained but excluded from the

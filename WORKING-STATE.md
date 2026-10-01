@@ -15,6 +15,12 @@ the normal 4 GiB compilation gate. Latest live check is about 2.7 GiB; no owned
 build, GUI or probe is running. Resume the recorded checks when memory is available.
 The full objective is retained and unfinished.
 
+The owner requested useful source mapping while builds await memory. The
+[September 30 adoption map](docs/architecture/cross-application-adoption-map-20260930.md)
+now maps actual Shared components into NMT/BMT/OTV and records checkpoint/pin
+differences, preserved candidate work and ordered adoption slices. This documentation
+pass changes no application source, pin, build or acceptance state.
+
 Continue the existing six-milestone program after compaction; do not re-answer
 old feedback. Provide occasional actual visual evidence, clearly tied to its build.
 

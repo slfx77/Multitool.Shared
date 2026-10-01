@@ -6,6 +6,11 @@ existing six milestones. Original requirement IDs and TB1–TB6 remain in
 The route inventories describe existing capabilities at identified commits;
 proposed contracts below do not claim implemented behavior or verified parity.
 
+For the implementation available after the AWE work, use the
+[September 30 adoption map](cross-application-adoption-map-20260930.md).
+It refreshes the component-to-consumer mapping against actual working source and
+pins while preserving the route inventories and full program below.
+
 The [September 14 review receipt](review-20260914.json) closes static route and
 component-boundary coverage at the four listed source checkpoints. All 612 listed
 source hashes were independently verified before consumer edits. This allows the

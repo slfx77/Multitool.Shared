@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "observedUtc": "2026-10-01T00:44:13.255150+00:00",
+  "scope": "Read-only source/adoption map. No restore, compilation, test, GUI, corpus scan, pin update or release validation. Working source may differ from HEAD. Counts use git status --porcelain=v1 -uall.",
+  "repositories": [
+    {
+      "name": "Shared",
+      "checkout": "C:\\dev\\Multitool\\Multitool.Shared",
+      "head": "27cd6a2457b1f274e3a72551c8b1a08061c2d396",
+      "branch": "main",
+      "trackedChangedEntries": 7,
+      "untrackedFiles": 0,
+      "stagedEntries": 0
+    },
+    {
+      "name": "AWE",
+      "checkout": "C:\\dev\\Multitool\\AweMultitool",
+      "head": "6ada679042d197caf7194d9115cdbad4c287c44f",
+      "branch": "migration/foundation-pin",
+      "trackedChangedEntries": 0,
+      "untrackedFiles": 0,
+      "stagedEntries": 0,
+      "recordedHeadSubmodule": "160000 commit 527ee4adbd26a29786693e45303793f2eb584ea6\tshared/Multitool.Shared",
+      "indexSubmodule": "160000 527ee4adbd26a29786693e45303793f2eb584ea6 0\tshared/Multitool.Shared",
+      "workingSubmodule": "527ee4adbd26a29786693e45303793f2eb584ea6",
+      "submoduleStatus": ""
+    },
+    {
+      "name": "NMT",
+      "checkout": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "head": "83b7ec3d3d9d8930c951b745a3400cdd411ed296",
+      "branch": "migration/foundation-pin",
+      "trackedChangedEntries": 425,
+      "untrackedFiles": 241,
+      "stagedEntries": 6,
+      "recordedHeadSubmodule": "",
+      "indexSubmodule": "160000 cd2742122ab5852e7027fb421f77d8cfff033caa 0\tshared/Multitool.Shared",
+      "workingSubmodule": "2d498be3aac356795a983f34088bfddfd93686f8",
+      "submoduleStatus": ""
+    },
+    {
+      "name": "BMT-main",
+      "checkout": "C:\\dev\\Multitool\\BethesdaMultitool",
+      "head": "c94ac2f1c18922919a231f689238bb768e427191",
+      "branch": "main",
+      "trackedChangedEntries": 596,
+      "untrackedFiles": 647,
+      "stagedEntries": 17,
+      "recordedHeadSubmodule": "",
+      "indexSubmodule": "",
+      "workingSubmodule": "9e8aff2c93ea5dedefb3ace11d4ebefd3c97a602",
+      "submoduleStatus": " M tests/Slfx77.Multitool.Media.Blender.Tests/BlendAdmissionImporterParityTests.cs\n M tests/Slfx77.Multitool.Media.Blender.Tests/BlendAdmissionSceneRowTests.cs\n M tests/Slfx77.Multitool.Media.Blender.Tests/ModelBlendWriterPlanTests.cs"
+    },
+    {
+      "name": "BMT-peer",
+      "checkout": "C:\\dev\\Multitool-worktrees\\bmt-material-preparation-20260912",
+      "head": "3ea47b11b1ecd8fc6b21497718ca02fb7c19c481",
+      "branch": "work/bmt-material-preparation-20260912",
+      "trackedChangedEntries": 0,
+      "untrackedFiles": 0,
+      "stagedEntries": 0,
+      "recordedHeadSubmodule": "160000 commit 9e8aff2c93ea5dedefb3ace11d4ebefd3c97a602\tshared/Multitool.Shared",
+      "indexSubmodule": "160000 9e8aff2c93ea5dedefb3ace11d4ebefd3c97a602 0\tshared/Multitool.Shared",
+      "workingSubmodule": "9e8aff2c93ea5dedefb3ace11d4ebefd3c97a602",
+      "submoduleStatus": ""
+    },
+    {
+      "name": "OTV",
+      "checkout": "C:\\dev\\Multitool\\OTWINRe",
+      "head": "c0a10ee64d2e9bad5b4b7c81fbde934fc13b41d8",
+      "branch": "migration/foundation-pin",
+      "trackedChangedEntries": 46,
+      "untrackedFiles": 36,
+      "stagedEntries": 0,
+      "recordedHeadSubmodule": "160000 commit 276b16431dbaff7f7b98642e0b91cdee91e6dc30\tshared/Multitool.Shared",
+      "indexSubmodule": "160000 276b16431dbaff7f7b98642e0b91cdee91e6dc30 0\tshared/Multitool.Shared",
+      "workingSubmodule": "2d498be3aac356795a983f34088bfddfd93686f8",
+      "submoduleStatus": ""
+    }
+  ],
+  "representativeSourceEvidence": [
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Layout/BrowserWorkspace.xaml.cs",
+      "exists": true,
+      "workingFileSha256": "17111e82c66fb432bdb6f039c222a2e813f9c55e137973c9d27c8ffb99e17b1f"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/IWindowWorkflowServices.cs",
+      "exists": true,
+      "workingFileSha256": "2f53897c0e5b4dac8d88c7219ac6d5ba85a996e3aba2d69368d24795456f4553"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaInput.cs",
+      "exists": true,
+      "workingFileSha256": "e553acc3ea78dbbd52e36adde5e7225c0cc144bbd68f83d01624921ac6f32c6a"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Media/IDecodedMediaDecoder.cs",
+      "exists": true,
+      "workingFileSha256": "a20a831fd9116f256155cbb3d1a5dc2dec27d7e75625a6eeb4ff4932364ddb78"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Playback/DecodedMediaStreamSource.cs",
+      "exists": true,
+      "workingFileSha256": "90aa9567b0dd74c0314be6bdadf00dbb8bfb50deae900e69ba0ae00132f8497b"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs",
+      "exists": true,
+      "workingFileSha256": "3ab11c365f61f5771cf3b584715476d8a17f7fa11ddfd81ef69f683beeded7ee"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Maps/MapDocument.cs",
+      "exists": true,
+      "workingFileSha256": "963e3347cb10c67f9dcd343917c63b9404f34cb05e6dc147680097305b8a3d07"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Playback/NativeDialoguePreview.cs",
+      "exists": true,
+      "workingFileSha256": "d786eb6e69459d2edcaded4d481d2b18f2deaed484b9fbf327075503881277e7"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/IShaderSourceProvider.cs",
+      "exists": true,
+      "workingFileSha256": "24be5988081cc782849bcfd25d32823b7421b592189a8464e1addd8456c67741"
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/App/ExploreWorkspace.cs",
+      "exists": true,
+      "workingFileSha256": "e19265ba295ba3263b68d280b42ab8619a42542fe174c21fa411d57e8caba62a"
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "exists": true,
+      "workingFileSha256": "53dbc6a1844f5379da565ca3b8f27c704cf39eefab63df452d3443896a45a24b"
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTabPreviewController.cs",
+      "exists": true,
+      "workingFileSha256": "c0b668415f06e91c3ed8b2d891bae8a63604ac09ee905f3ab78b00fb7ca0c7a9"
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/App/Controls/ModelViewerControl.xaml.cs",
+      "exists": true,
+      "workingFileSha256": "1879f35fada5418968c34456809ba831fca046ed98668b59b8b9eb0e179d5ccd"
+    },
+    {
+      "repository": "BMT-main",
+      "path": "src/BethesdaMultitool/App/MainWindow.xaml",
+      "exists": true,
+      "workingFileSha256": "2e6c12cce3b45490c14b7166212fbe57013c6150a253385a106969eb1012197c"
+    },
+    {
+      "repository": "BMT-main",
+      "path": "src/BethesdaMultitool/App/Tabs/Explore/ExploreTab.xaml.cs",
+      "exists": true,
+      "workingFileSha256": "54888747971a3d8a6ec3b4a117f8e414500a8b5478b5aef83439798e67ea4408"
+    },
+    {
+      "repository": "BMT-main",
+      "path": "src/BethesdaMultitool/Core/Modeling/BethesdaModelWorkflow.cs",
+      "exists": false,
+      "workingFileSha256": null
+    },
+    {
+      "repository": "BMT-peer",
+      "path": "src/BethesdaMultitool/App/Tabs/Explore/ExploreTab.xaml.cs",
+      "exists": true,
+      "workingFileSha256": "d062fac4aaf7a171e08c204eda2b82867327972a0e84144e10a336bc06b0be27"
+    },
+    {
+      "repository": "BMT-peer",
+      "path": "src/BethesdaMultitool/Core/Modeling/BethesdaModelWorkflow.cs",
+      "exists": true,
+      "workingFileSha256": "b11cf8457e7cee04f4d7e13f4891e0281435e9f6a0533f68397107bb1bddc023"
+    },
+    {
+      "repository": "BMT-peer",
+      "path": "src/BethesdaMultitool/App/Tabs/AssetBrowser/AssetBrowserTab.xaml",
+      "exists": true,
+      "workingFileSha256": "d7f94468c9e4e36749d2836bec90c214626965221272118f9e1c5ed88a0e57ad"
+    },
+    {
+      "repository": "OTV",
+      "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+      "exists": true,
+      "workingFileSha256": "81b99f8f7e1e9d457a854c5b7b0db69e5257cbd2d5068068d78cb0a4629bb3a6"
+    },
+    {
+      "repository": "OTV",
+      "path": "src/OregonTrailViewer/Core/Browsing/ScanCheckSelection.cs",
+      "exists": true,
+      "workingFileSha256": "69fe292a509bf09d2ee6532586a54667cdb027e79a5ee46aea311836177ed8d7"
+    },
+    {
+      "repository": "OTV",
+      "path": "src/OregonTrailViewer/Core/PeResources.cs",
+      "exists": true,
+      "workingFileSha256": "d23f266ae4b26d406f4443028894cb3b85d207fd3b36a5971c1cc7f240e51663"
+    },
+    {
+      "repository": "OTV",
+      "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+      "exists": true,
+      "workingFileSha256": "03373966c706921a742ec1b862269b548ec7daaebf9da96619a142d1dd97d661"
+    },
+    {
+      "repository": "OTV",
+      "path": "src/OregonTrailViewer/Core/Converters/MidiToWavConverter.cs",
+      "exists": true,
+      "workingFileSha256": "23ea8dbe82a0cda6ac5f8a793373c82c9bbf9869f19386a435f6a8962cd65613"
+    }
+  ],
+  "originalProgramPreserved": true,
+  "consumerRuntimeAcceptance": "not performed by this mapping task",
+  "historicalCandidates": [
+    {
+      "repository": "NMT",
+      "commit": "282f430a2576d7bafeefb1bdce5122469caae3d6",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml",
+      "gitBlobBytesSha256": "b3aa4a013d0d0f04819c099f640e672a7515a03ef9218ecb7370302a61c77ec4",
+      "hasBrowserFilterToolbar": true,
+      "hasThumbnailGallery": true,
+      "isAncestorOfCurrentHead": false,
+      "disposition": "Reconcile before reimplementing; no restored source or runtime validation."
+    }
+  ],
+  "bethesdaMainPeerComparisons": [
+    {
+      "path": "src/BethesdaMultitool/App/MainWindow.xaml",
+      "mainSha256": "2e6c12cce3b45490c14b7166212fbe57013c6150a253385a106969eb1012197c",
+      "peerSha256": "561bce785bf93dc5872bb1a418f65e429253ed930bc753e8272e9efb46beca5d",
+      "samePresentContent": false
+    },
+    {
+      "path": "src/BethesdaMultitool/App/Tabs/Explore/ExploreTab.xaml.cs",
+      "mainSha256": "54888747971a3d8a6ec3b4a117f8e414500a8b5478b5aef83439798e67ea4408",
+      "peerSha256": "d062fac4aaf7a171e08c204eda2b82867327972a0e84144e10a336bc06b0be27",
+      "samePresentContent": false
+    },
+    {
+      "path": "src/BethesdaMultitool/Core/Modeling/BethesdaModelWorkflow.cs",
+      "mainSha256": null,
+      "peerSha256": "b11cf8457e7cee04f4d7e13f4891e0281435e9f6a0533f68397107bb1bddc023",
+      "samePresentContent": false
+    },
+    {
+      "path": "src/BethesdaMultitool/Core/Formats/Nif/Rendering/Gpu/D3D12/GpuCommandRecorder12.cs",
+      "mainSha256": "4b0baae6b4cae672464cf7cc7b28920fd1deee9187c5df678684ae3acf362d17",
+      "peerSha256": "4b0baae6b4cae672464cf7cc7b28920fd1deee9187c5df678684ae3acf362d17",
+      "samePresentContent": true
+    }
+  ],
+  "sharedStatusScope": "Pre-existing changes; this mapping task artifacts are excluded."
+}

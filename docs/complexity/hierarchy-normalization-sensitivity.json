@@ -1,0 +1,258 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+  "scope": "Two production methods in ModelGltfQuaternionComponentErrors retained at 03d5c79e, plus all six authored methods and nine LINQ lambdas in ModelGltfQuaternionNormalizationSensitivityTests now reviewed at test-only a1c6cbdd. Seventeen callables across two committed files. The test-only change braces the existing nested loops without changing sample/corner counts. Other historical file reviews, compiler-generated members, diagnostic harnesses and full application behavior are outside this scope.",
+  "sourceHashDefinition": "SHA256 of exact committed Git blob bytes at each review's sourceCommit, without checkout newline conversion; containing-source changes invalidate affected reviews. Production remains 03d5c79e; current test source is a1c6cbdd. For the test file, priorExecutedSourceSha256 identifies the original bytes exercised by the 111-case run and executedSourceSha256 identifies the revised bytes exercised by the 12-case tests-only run.",
+  "callableCount": 17,
+  "productionCallableCount": 2,
+  "testCallableCount": 15,
+  "newTestCases": 12,
+  "reviewStatus": "source-reviewed",
+  "buildStatus": "Full isolated Media and Media.Tests builds passed at 03d5c79e: 201 existing Media warnings, 255 test warnings including one new S3973 loop-indentation finding, and zero errors. Test-only a1c6cbdd braces closed that finding in a Full test-project-only build with 254 existing warnings, zero errors and no findings in the changed test file. Runtime Media remained unchanged without rebuilding.",
+  "testStatus": "HierarchyNormalizationSensitivityMedia01 passed 111 cases, zero failed/skipped, at 03d5c79e. HierarchyNormalizationSensitivityTests02 passed all 12 revised cases, zero failed/skipped, in 1.227 seconds at a1c6cbdd; source and dependency hashes remained unchanged.",
+  "benchmarkStatus": "A completed bounded window comparison lowers skin maxima at 1us, 100us and the first partition; the recorded-refusal skin maximum remains 0.0006158927663675999. This is not a throughput benchmark or a full-clip result.",
+  "validationScope": "The original successful Full receipt retained source/dependency hashes and passed 111 cases while recording one new test-only S3973 finding. The separate a1c6cbdd receipt records the successful Full tests-only rebuild, closure of the changed-file finding and 12 passing revised cases with exact source/dependency retention; it did not rebuild runtime Media or rerun the wider 111-case filter. ReporterWindowCostsNormalization01 completed all nine bounded domains with unchanged payloads, using Core ae1999dd and production Media 03d5c79e. The exact recorded refusal is unchanged and remains above the existing 0.0005 position limit. No complete clip, saved readback, consumer or release acceptance is claimed.",
+  "sharedAssumptions": {
+    "production": "Exactly four quaternion components. The caller supplies a pointwise unit reference q=Q/|Q|, an admitted common norm and independent raw component deviations; overlapping images do not establish equal executions. Existing positive norm/finite admission, Euclidean fallback bounds, source 32u64 normalization loss, destination 64u32 normalization loss, sanitation branches and source Float32 stores remain charged. IReadOnlyList component access is assumed O(1). Interval/norm/rounding helpers, runtime math, allocation/GC and exception costs are external. No phase cache, sampling or hierarchy traversal is introduced.",
+    "tests": "The fixture has four lanes, at most nine common samples and sixteen independent perturbation corners. Assertions, LINQ enumeration/delegate allocation, System.Numerics/SharpGLTF/math behavior and called proof helpers are external costs. Complexity is source-based; executed evidence is limited to the two identified receipts and their respective source identities. Each callable below uses the applicable shared assumptions plus its local notes; expression-bodied methods are counted once."
+  },
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfQuaternionComponentErrors.cs",
+      "callable": "TryEnclose(IReadOnlyList<B>, B, ReadOnlySpan<double>, out double[], out double[])",
+      "sourceSha256": "e1d02c10e58c5ce6c43e3ca832c7641ff895a2f876aec6c6de1948eecaf05f80",
+      "time": "O(1); fixed four-lane admission, norm/error work, optional 4x4 derivative rows and final component publication",
+      "auxiliarySpace": "O(1); two four-double output arrays and fixed four-lane stack scratch",
+      "assumptionsAndExternalCosts": "Production shared assumptions apply. Original admission completes before the optional Jacobian call. Only a successful complete helper result may reduce the pre-existing component perturbation; failed optional scratch is ignored. Both consumer arithmetic profiles and raw/skipped versus normalized target maxima remain independent. Output arrays are published only after every final component is finite.",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "03d5c79e3fb7a0287ce0ceffbb15be520a3491bb"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfQuaternionComponentErrors.cs",
+      "callable": "TryJacobianErrors(IReadOnlyList<B>, ReadOnlySpan<double>, double, double, Span<double>)",
+      "sourceSha256": "e1d02c10e58c5ce6c43e3ca832c7641ff895a2f876aec6c6de1948eecaf05f80",
+      "time": "O(1); four direction intervals, four diagonal bounds and twelve off-diagonal products",
+      "auxiliarySpace": "O(1); four stack intervals and borrowed four-double result scratch",
+      "assumptionsAndExternalCosts": "Production shared assumptions apply. normFloor L is the admitted positive lower bound along x(s)=Q+s*e, and directionRadius E/L encloses every segment direction around q. Unit directions bound diagonal derivative magnitudes by 1-u_i^2 and off-diagonal magnitudes by |u_i*u_j|; outward weighted row sums divided by L bound the integrated displacement. Invalid direction intersections or nonfinite rows return false. Partial private scratch may exist on failure and is consumed only when the caller receives true; caller normalization arithmetic and stores are not part of this geometric term.",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "03d5c79e3fb7a0287ce0ceffbb15be520a3491bb"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfQuaternionNormalizationSensitivityTests.cs",
+      "callable": "RadialErrorsRetainDifferentSourceAndTargetBehavior(int, int)",
+      "sourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96",
+      "time": "O(S*L) with fixed S=9 samples and L=4 lanes per each of eight theory rows",
+      "auxiliarySpace": "O(1); fixed reference/error arrays and one live sample at a time",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Covers all four axes in both signs. Radial error must scarcely affect normalized source while the target retains its skipped-normalization deviation; each actual sanitized result is required to equal the raw quaternion.",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+      "priorExecutedSourceSha256": "0e0c56f0d0c1d66d600e620c8f4771522dbfa3878213fc7ed1e8f948d9d32063",
+      "executedSourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfQuaternionNormalizationSensitivityTests.cs",
+      "callable": "MovingDirectionContainsIndependentNormalizedSamples(float)",
+      "sourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96",
+      "time": "O(N*L + N*M*L), fixed N=9 directions, L=4 lanes and M=16 perturbation corners per each of four theory rows",
+      "auxiliarySpace": "O(N*L) fixture arrays, bounded by nine four-lane points, plus constant live sample scratch",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Builds a moving unit-direction hull, then checks each sample against its own tighter pointwise reference. Source and destination use opposite perturbation masks. Four amplitudes cover target sanitation near and away from its threshold; no shared-error cancellation is assumed. All nine authored LINQ lambdas are separately listed below. The a1c6cbdd braces make the existing nested loop scope explicit without changing the nine directions or sixteen masks.",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+      "priorExecutedSourceSha256": "0e0c56f0d0c1d66d600e620c8f4771522dbfa3878213fc7ed1e8f948d9d32063",
+      "executedSourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfQuaternionNormalizationSensitivityTests.cs",
+      "callable": "NormalizeSource(Quaternion)",
+      "sourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96",
+      "time": "O(1); four binary64 squares, fixed ordered sum, square root and four divisions/stores",
+      "auxiliarySpace": "O(1); scalar norm and one quaternion value",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Independently executes the source normalization in binary64 followed by four Float32 stores, without using the proof helper to construct observed results.",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+      "priorExecutedSourceSha256": "0e0c56f0d0c1d66d600e620c8f4771522dbfa3878213fc7ed1e8f948d9d32063",
+      "executedSourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfQuaternionNormalizationSensitivityTests.cs",
+      "callable": "Perturb(Quaternion, double[], int)",
+      "sourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96",
+      "time": "O(1); four sign selections and four stored component additions",
+      "auxiliarySpace": "O(1); one quaternion value",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Four exact dyadic deviations and a four-bit mask construct independent raw samples from the fixed fixture components; the caller deliberately chooses different masks for the consumers.",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+      "priorExecutedSourceSha256": "0e0c56f0d0c1d66d600e620c8f4771522dbfa3878213fc7ed1e8f948d9d32063",
+      "executedSourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfQuaternionNormalizationSensitivityTests.cs",
+      "callable": "Components(Quaternion)",
+      "sourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96",
+      "time": "O(1); four exact interval constructions",
+      "auxiliarySpace": "O(1); one four-interval array",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Preserves each actual stored quaternion component as an exact singleton rather than consulting or widening the proof's output.",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+      "priorExecutedSourceSha256": "0e0c56f0d0c1d66d600e620c8f4771522dbfa3878213fc7ed1e8f948d9d32063",
+      "executedSourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfQuaternionNormalizationSensitivityTests.cs",
+      "callable": "Check(Quaternion, B[], double[])",
+      "sourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96",
+      "time": "O(1); four outward reference/error additions and containment assertions",
+      "auxiliarySpace": "O(1); one four-float array and scalar interval scratch",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Checks the independently evaluated consumer against this sample's pointwise reference plus per-lane error, rather than accepting containment in the wider moving-direction hull.",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+      "priorExecutedSourceSha256": "0e0c56f0d0c1d66d600e620c8f4771522dbfa3878213fc7ed1e8f948d9d32063",
+      "executedSourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfQuaternionNormalizationSensitivityTests.cs",
+      "callable": "MovingDirectionContainsIndependentNormalizedSamples/common direction Select lambda",
+      "sourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96",
+      "time": "O(1) per invocation; N=9 invocations",
+      "auxiliarySpace": "O(1); one quaternion value and captured amplitude",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Maps the fixed integer range to small dyadic XYZ coordinates with the theory-selected W amplitude.",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+      "priorExecutedSourceSha256": "0e0c56f0d0c1d66d600e620c8f4771522dbfa3878213fc7ed1e8f948d9d32063",
+      "executedSourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfQuaternionNormalizationSensitivityTests.cs",
+      "callable": "MovingDirectionContainsIndependentNormalizedSamples/common norm Select lambda",
+      "sourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96",
+      "time": "O(1) per invocation for four components; N=9 invocations",
+      "auxiliarySpace": "O(1); one four-interval component array and fixed norm-helper scratch",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Converts a common quaternion to exact component intervals and evaluates its reference norm; this selector has no captured fixture state.",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+      "priorExecutedSourceSha256": "0e0c56f0d0c1d66d600e620c8f4771522dbfa3878213fc7ed1e8f948d9d32063",
+      "executedSourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfQuaternionNormalizationSensitivityTests.cs",
+      "callable": "MovingDirectionContainsIndependentNormalizedSamples/normalized point indexed Select lambda",
+      "sourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96",
+      "time": "O(L) per invocation with L=4; N=9 invocations",
+      "auxiliarySpace": "O(L) per result, fixed at four intervals; bounded inner closure captures index/norms",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Allocates exact component intervals, normalizes each by this same sample's norm interval and materializes its four-lane pointwise reference. The nested division selector is counted separately.",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+      "priorExecutedSourceSha256": "0e0c56f0d0c1d66d600e620c8f4771522dbfa3878213fc7ed1e8f948d9d32063",
+      "executedSourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfQuaternionNormalizationSensitivityTests.cs",
+      "callable": "MovingDirectionContainsIndependentNormalizedSamples/normalized point lane-division lambda",
+      "sourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96",
+      "time": "O(1) per invocation; four lanes for each of nine points",
+      "auxiliarySpace": "O(1); scalar interval result and captured sample index/norm array",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Divides one exact component interval by its own sample's positive norm; it does not reuse another sample's denominator.",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+      "priorExecutedSourceSha256": "0e0c56f0d0c1d66d600e620c8f4771522dbfa3878213fc7ed1e8f948d9d32063",
+      "executedSourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfQuaternionNormalizationSensitivityTests.cs",
+      "callable": "MovingDirectionContainsIndependentNormalizedSamples/reference hull Select lambda",
+      "sourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96",
+      "time": "O(N) per invocation for two scans of N=9 points; L=4 invocations",
+      "auxiliarySpace": "O(1) live enumeration/delegate scratch per lane",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Constructs one component hull from the minimum low and maximum high across all normalized points. The two nested extremum selectors are listed separately; materialized points make indexing O(1).",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+      "priorExecutedSourceSha256": "0e0c56f0d0c1d66d600e620c8f4771522dbfa3878213fc7ed1e8f948d9d32063",
+      "executedSourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfQuaternionNormalizationSensitivityTests.cs",
+      "callable": "MovingDirectionContainsIndependentNormalizedSamples/reference hull minimum-low selector",
+      "sourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96",
+      "time": "O(1) per invocation; N=9 elements for each of four lane scans",
+      "auxiliarySpace": "O(1); captured lane and scalar endpoint",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Returns the selected lane's low endpoint for the enclosing Min enumeration.",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+      "priorExecutedSourceSha256": "0e0c56f0d0c1d66d600e620c8f4771522dbfa3878213fc7ed1e8f948d9d32063",
+      "executedSourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfQuaternionNormalizationSensitivityTests.cs",
+      "callable": "MovingDirectionContainsIndependentNormalizedSamples/reference hull maximum-high selector",
+      "sourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96",
+      "time": "O(1) per invocation; N=9 elements for each of four lane scans",
+      "auxiliarySpace": "O(1); captured lane and scalar endpoint",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Returns the selected lane's high endpoint for the enclosing Max enumeration.",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+      "priorExecutedSourceSha256": "0e0c56f0d0c1d66d600e620c8f4771522dbfa3878213fc7ed1e8f948d9d32063",
+      "executedSourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfQuaternionNormalizationSensitivityTests.cs",
+      "callable": "MovingDirectionContainsIndependentNormalizedSamples/norm minimum-low selector",
+      "sourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96",
+      "time": "O(1) per invocation; one scan of N=9 norms",
+      "auxiliarySpace": "O(1); scalar endpoint and no captured state",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Selects each retained common norm's low endpoint to build the whole-window norm lower bound.",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+      "priorExecutedSourceSha256": "0e0c56f0d0c1d66d600e620c8f4771522dbfa3878213fc7ed1e8f948d9d32063",
+      "executedSourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfQuaternionNormalizationSensitivityTests.cs",
+      "callable": "MovingDirectionContainsIndependentNormalizedSamples/norm maximum-high selector",
+      "sourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96",
+      "time": "O(1) per invocation; one scan of N=9 norms",
+      "auxiliarySpace": "O(1); scalar endpoint and no captured state",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Selects each retained common norm's high endpoint to build the whole-window norm upper bound.",
+      "reviewStatus": "source-reviewed",
+      "sourceCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+      "priorExecutedSourceSha256": "0e0c56f0d0c1d66d600e620c8f4771522dbfa3878213fc7ed1e8f948d9d32063",
+      "executedSourceSha256": "5833a4b6a330a6b9d94da7965968313fb34f5fd8558f4c1b6723844687ea2b96"
+    }
+  ],
+  "productionSourceCommit": "03d5c79e3fb7a0287ce0ceffbb15be520a3491bb",
+  "testOnlyFixCommit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+  "priorBuildAndTestReceipt": "TestOutput/archive-waveform-20260914/HierarchyNormalizationSensitivityMedia01/result.json",
+  "retainedMediaSha256": "E1D81B2B341FB2309C2C13F1103E4DB78AD331F71FC13CCA82B7869600C6FD5A",
+  "boundedWindowEvidence": {
+    "baselineReceipt": "TestOutput/archive-waveform-20260914/ReporterWindowCostsCorrelation01/result.json",
+    "receipt": "TestOutput/archive-waveform-20260914/ReporterWindowCostsNormalization01/result.json",
+    "status": "bounded-window-comparison-completed",
+    "canonicalPayloadUnchanged": true,
+    "coreSource": "ae1999dd344f8ee9c3d8ccdb2adc9a6ea51bb58b",
+    "baselineMediaSource": "f8f1009e7ef1e7d68c9255f2026c53ddee3afb36",
+    "mediaSource": "03d5c79e3fb7a0287ce0ceffbb15be520a3491bb",
+    "skinMaximumComparisons": [
+      {
+        "domain": "initial-1us",
+        "before": 0.0010471302917815341,
+        "after": 0.000972281527879027
+      },
+      {
+        "domain": "initial-100us",
+        "before": 0.0012024150123189543,
+        "after": 0.0011901299198731807
+      },
+      {
+        "domain": "first-partition",
+        "before": 0.0074460620690851844,
+        "after": 0.0073981258606727485
+      },
+      {
+        "domain": "recorded-refusal",
+        "before": 0.0006158927663675999,
+        "after": 0.0006158927663675999
+      }
+    ]
+  },
+  "testOnlyBuildAndTestReceipt": "TestOutput/archive-waveform-20260914/HierarchyNormalizationSensitivityTests02/result.json",
+  "builtTestsSha256": "0A904337AB27DA75A401381D3429332F41C077ADD8DDCF7F9F068A50558A58E2"
+}

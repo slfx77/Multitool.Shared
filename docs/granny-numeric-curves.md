@@ -2679,3 +2679,33 @@ needs a structural diagnosis before another refinement. AWE stays at its accepte
 pin and no other consumer moves. Exact receipts, payload hashes, historical
 harness failure and all nine before/after domains are retained in
 `docs/validation/hierarchy-weighted-correlation-20261001.json`.
+
+### Integrated normalization sensitivity — October 1
+
+Shared `03d5c79e` intersects each admitted quaternion component perturbation with
+the integral of its normalization derivative row. Along `x(s)=Q+s*e`, the
+existing positive norm floor remains valid; the existing Euclidean displacement
+encloses every unit direction. The diagonal coefficient `1-u_i^2` retains the
+numerator/norm cancellation, with independent off-diagonal errors still charged.
+This is optional evidence after original admission. Source binary64 normalization,
+Float32 stores, target sanitation and its rounding allowances remain unchanged.
+
+`HierarchyNormalizationSensitivityMedia01` passes Full isolated Media/test builds
+and all 111 selected cases, including twelve new signed-radial and moving-direction
+cases. Test-only `a1c6cbdd` adds explicit braces to remove the new S3973 finding.
+`HierarchyNormalizationSensitivityTests02` rebuilds only tests and passes all
+twelve affected cases with 254 existing warnings, zero errors and no changed-file
+findings; runtime dependencies are byte-identical. The scoped callable review is
+`docs/complexity/hierarchy-normalization-sensitivity.json`.
+
+`ReporterWindowCostsNormalization01` repeats the same nine bounded complete-geometry
+domains. At 1us, skin bound improves from 0.0010471302917815341 to
+0.000972281527879027; at 100us, from 0.0012024150123189543 to
+0.0011901299198731807; over the first key window, from 0.0074460620690851844 to
+0.0073981258606727485. The recorded tiny-window maximum remains
+0.0006158927663675999, and singleton bounds are unchanged. No complete clip,
+saved readback or useful full-clip speedup is established; no full writer rerun
+was performed. The next diagnosis must identify the actual bound that dominates
+that tiny interval, since this normalization refinement does not resolve it.
+Exact receipts, inputs, payloads and all nine comparisons are in
+`docs/validation/hierarchy-normalization-sensitivity-20261001.json`.

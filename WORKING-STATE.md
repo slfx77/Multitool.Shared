@@ -11,64 +11,49 @@ consumer integration and release acceptance remain separate states.
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Current increment:** Shared `f8f1009e` preserves the shared fraction in weighted
-quaternion references and quaternion/vector runtime images. Full isolated
-Media/test builds and all 94 selected cases pass. Test-only `ac3137e8` removes
-the two new analyzer findings; its Full test build and all 14 affected cases pass,
-with 254 existing warnings, zero errors and unchanged runtime dependencies.
-No checks remain live. Core remains the checked ae1999dd payload.
+**Completed numerical increment:** Shared `03d5c79e` adds an optional integrated
+quaternion normalization derivative bound. It retains the original finite
+admission, source/target arithmetic, sanitation branches, keys and 0.0005
+allowance. Full isolated Media/test builds pass all 111 selected cases. Test-only
+`a1c6cbdd` fixes the new loop-formatting finding; its Full test build passes all
+12 affected cases with 254 existing warnings, zero errors and unchanged runtime
+dependencies. The production file is ModelGltfQuaternionComponentErrors.cs;
+new tests are ModelGltfQuaternionNormalizationSensitivityTests.cs. All checks are
+terminal and the component claim is released.
 
-ReporterWindowCostsCorrelation01 measures complete geometry over nine bounded
-domains. First-key-window skin bounds improve from 296.6054906462006 to
-0.0074460620690851844; the recorded tiny-window maximum remains
-0.0006158927663675999, above the unchanged 0.0005 allowance. No useful full-clip
-speedup or completion is established; do not rerun the unchanged full writer.
-The earlier diagnostic constructor failure remains historical. Exact source,
-payload, test and before/after results are in
-docs/validation/hierarchy-weighted-correlation-20261001.json. Next work is the
-remaining tiny-window overestimation, not another isolated passing point.
+ReporterWindowCostsNormalization01 checks complete geometry over the same nine
+domains as the prior correlation probe. Skin bounds improve from 0.00104713029
+to 0.00097228153 at 1us, from 0.00120241501 to 0.00119012992 at 100us, and from
+0.00744606207 to 0.00739812586 over the first key window. The recorded tiny-window
+maximum remains 0.0006158927663675999; singleton bounds also remain unchanged.
+This improves conservative bounds, not animation or measured output error.
 
-Shared `ae1999dd` connects rigid positions and boxes to the existing point
-recurrence. Original finite admission, independent source/destination point
-rounding, output order and reference-relative reporting remain unchanged.
-Full isolated Core/test builds and all 43 affected cases pass, including nine
-new cases: 196/313 existing warnings, zero errors and no changed-file findings.
-The earlier completed-ancestor change `f5adf020` passed 123 cases; retained Media
-`e0d6e0bb` passed 78 cases after test-only resumption.
+**Full clip remains incomplete:** the last full attempt used earlier Media
+`e0d6e0bb` and canceled at 120 seconds near 4.47e-8 of four seconds. No useful
+full-clip speedup, complete output or saved readback is established. Do not repeat
+an unchanged full export. Next: identify the actual source/destination local
+component and bound dominating the tiny interval before another refinement;
+the latest normalization change did not resolve that limitation.
 
-The actual Reporter rigid node 26 bound improves from 0.0005737333935567767 to
-0.00044813928516147317, below unchanged 0.0005. Its matrix-only control reproduces
-the old refusal exactly. The original skin vertex 334 improvement also remains
-recorded. These local improvements do not complete the export gate.
-
-**Full clip remains impractical:** WriterReporterRigidContraction01 cancels at
-120 seconds after 455 attempts, 216 accepted windows and 238 refinements. It
-reaches only about 4.47e-8 seconds of four seconds. Latest refusal is node 84 /
-skin vertex 155, bound 0.0005970779091232393 on
-[4.470349e-8, 4.5200196e-8]. Geometry consumes 114.554 seconds of measured stage
-time. No complete output/readback or useful full-clip speedup is established.
-Do not repeat unchanged builds or full probes. Next numerical work must address
-the broader tiny-window behavior, preserving tolerance and all arithmetic losses,
-rather than treating another isolated point improvement as full-clip progress.
-
-Runtime files: SceneHierarchyPositionCertificate.cs and new
-SceneHierarchyPositionContractionTests.cs are committed and checked. All owned
-build/probe handles are terminal; no runtime claim or uncommitted source remains.
-The next bounded investigation can use the retained current-frontier diagnostic
-with the latest full failure receipt, exact current Core/Media receipts and hashes.
-Keep failed/canceled historical receipts and consumer adoption separate.
-
-Current Core SHA256:
+Current checked Core is `ae1999dd`, SHA256
 A22FB55BA96C95933541B081D3E256911720F0FBC02642F460C42A39EFF9C2ED.
-Current Media f8f1009e SHA256:
-99009898238588CD8F982F9258C9E35E5B27AC7A529F90F532EA3B551B003724.
-Current receipts: HierarchyRigidCore01, HierarchyWeightedCorrelationMedia01,
-HierarchyWeightedCorrelationTests02 and ReporterWindowCostsCorrelation01 under
-TestOutput/archive-waveform-20260914. The earlier full writer cancellation used
-Media e0d6e0bb, not this payload; exact historical sources, failures and limits
-remain in the [point validation record](docs/validation/hierarchy-point-comparison-20260930.json).
-AWE remains clean `12d58cc`, runtime `9f12960`, exact scoped Shared pin `8ecc8b7c`.
-No consumer pin, peer source/staging, backup or publication changed.
+Current checked Media is `03d5c79e`, SHA256
+E1D81B2B341FB2309C2C13F1103E4DB78AD331F71FC13CCA82B7869600C6FD5A.
+Receipts: HierarchyRigidCore01, HierarchyNormalizationSensitivityMedia01,
+HierarchyNormalizationSensitivityTests02 and ReporterWindowCostsNormalization01
+under TestOutput/archive-waveform-20260914. Exact inputs, payloads, warnings and
+comparisons are in [normalization validation](docs/validation/hierarchy-normalization-sensitivity-20261001.json).
+
+Earlier weighted correlation `f8f1009e` passed 94 cases; test-only `ac3137e8`
+passed 14 and removed its two findings. It markedly tightened broad domains,
+but left the same tiny-window refusal. Keep that evidence in
+[weighted validation](docs/validation/hierarchy-weighted-correlation-20261001.json)
+and the full numerical history in [Granny conversion](docs/granny-numeric-curves.md).
+
+AWE remains clean `12d58cc`, runtime `9f12960`, exact Shared pin `8ecc8b7c`.
+No consumer pin, peer source/staging, backup or publication changed. BMT's
+separate local NativeMediaTimeline tick-rounding fix remains a pending upstream
+follow-up; Foundation has not edited its source or assumed Windows validation.
 
 The [cross-application adoption map](docs/architecture/cross-application-adoption-map-20260930.md)
 records concrete Shared components, application adapters, preserved candidate

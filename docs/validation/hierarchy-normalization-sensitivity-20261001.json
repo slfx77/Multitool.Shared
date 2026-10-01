@@ -1,0 +1,175 @@
+{
+  "scope": "Optional quaternion normalization sensitivity; no altered animation keys, runtime arithmetic, admission or tolerance. Consumer integration and full clip acceptance remain open.",
+  "runtimeCommit": "03d5c79e3fb7a0287ce0ceffbb15be520a3491bb",
+  "coreCommit": "ae1999dd344f8ee9c3d8ccdb2adc9a6ea51bb58b",
+  "build": {
+    "receipt": "TestOutput/archive-waveform-20260914/HierarchyNormalizationSensitivityMedia01/result.json",
+    "sha256": "bf23f27edbdbcf000211de17dd1a82bc7d526024fdd4685fc1caf31d62532413",
+    "exitCode": 0,
+    "sourceUnchanged": true,
+    "dependenciesUnchanged": true,
+    "passed": 111,
+    "failed": 0,
+    "skipped": 0,
+    "mediaWarnings": 201,
+    "testWarnings": 255,
+    "newFinding": "S3973: indentation of a nested test loop; corrected separately.",
+    "payload": [
+      {
+        "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "sha256": "E1D81B2B341FB2309C2C13F1103E4DB78AD331F71FC13CCA82B7869600C6FD5A",
+        "version": "0.1.0-preview.20260910.1+03d5c79e3fb7a0287ce0ceffbb15be520a3491bb"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+        "sha256": "E13710513D35AED3F51855760E0F7D2C568626F0E2D0E58C3AA8DD3A4A6705C2",
+        "version": "0.1.0-preview.20260910.1+03d5c79e3fb7a0287ce0ceffbb15be520a3491bb"
+      }
+    ]
+  },
+  "testOnlyCleanup": {
+    "commit": "a1c6cbddb8e989cf2f25855506267de52ea9eb9c",
+    "change": "Explicit braces around the outer test loop; identical iteration and assertions.",
+    "status": "Full test-only build passed with unchanged runtime dependencies.",
+    "receipt": "TestOutput/archive-waveform-20260914/HierarchyNormalizationSensitivityTests02/result.json",
+    "receiptSha256": "f85e0ab390c786c137eea37c0f76eed0eec01344f6a77fea02171a945542aeed",
+    "exitCode": 0,
+    "sourceUnchanged": true,
+    "dependenciesUnchanged": true,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "testWarnings": 254,
+    "changedFileFindings": 0,
+    "payload": [
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+        "sha256": "0A904337AB27DA75A401381D3429332F41C077ADD8DDCF7F9F068A50558A58E2",
+        "version": "0.1.0-preview.20260910.1+a1c6cbddb8e989cf2f25855506267de52ea9eb9c"
+      }
+    ]
+  },
+  "comparison": {
+    "before": {
+      "receipt": "TestOutput/archive-waveform-20260914/ReporterWindowCostsCorrelation01/result.json",
+      "sha256": "dfa4711776f3fd959af61877de59cef14cea309c201eb3e61f583fe69662c49a"
+    },
+    "after": {
+      "receipt": "TestOutput/archive-waveform-20260914/ReporterWindowCostsNormalization01/result.json",
+      "sha256": "bf0375e1d3b8831309f07f65dc37ccf469c755ee4430c001a4b7907c404c85cc"
+    },
+    "status": "bounded-window-comparison-completed",
+    "canonicalPayloadUnchanged": true,
+    "domains": [
+      {
+        "name": "zero-singleton",
+        "window": [
+          0.0,
+          0.0
+        ],
+        "completeGeometry": true,
+        "beforeRigid": 0.00011373940683705001,
+        "afterRigid": 0.00011373940683705001,
+        "beforeSkin": 0.0002860578263855336,
+        "afterSkin": 0.0002860578263855336
+      },
+      {
+        "name": "initial-1ps",
+        "window": [
+          0.0,
+          1e-12
+        ],
+        "completeGeometry": true,
+        "beforeRigid": 0.0001236375053361671,
+        "afterRigid": 0.0001236375053361671,
+        "beforeSkin": 0.0002860578263855336,
+        "afterSkin": 0.0002860578263855336
+      },
+      {
+        "name": "initial-1ns",
+        "window": [
+          0.0,
+          1e-09
+        ],
+        "completeGeometry": true,
+        "beforeRigid": 0.0006125790423233419,
+        "afterRigid": 0.0006125790423233419,
+        "beforeSkin": 0.0008253444502227128,
+        "afterSkin": 0.0008253444502227128
+      },
+      {
+        "name": "initial-1us",
+        "window": [
+          0.0,
+          1e-06
+        ],
+        "completeGeometry": true,
+        "beforeRigid": 0.0008458335114042468,
+        "afterRigid": 0.0007461502345913842,
+        "beforeSkin": 0.0010471302917815341,
+        "afterSkin": 0.000972281527879027
+      },
+      {
+        "name": "initial-100us",
+        "window": [
+          0.0,
+          0.0001
+        ],
+        "completeGeometry": true,
+        "beforeRigid": 0.0010224049530719978,
+        "afterRigid": 0.0010118351756202792,
+        "beforeSkin": 0.0012024150123189543,
+        "afterSkin": 0.0011901299198731807
+      },
+      {
+        "name": "first-partition",
+        "window": [
+          0.0,
+          0.016666668
+        ],
+        "completeGeometry": true,
+        "beforeRigid": 0.003920330033655678,
+        "afterRigid": 0.0038956847369023585,
+        "beforeSkin": 0.0074460620690851844,
+        "afterSkin": 0.0073981258606727485
+      },
+      {
+        "name": "recorded-refusal",
+        "window": [
+          4.470349e-08,
+          4.5200196e-08
+        ],
+        "completeGeometry": true,
+        "beforeRigid": 0.0004010777541051729,
+        "afterRigid": 0.0004010777541051729,
+        "beforeSkin": 0.0006158927663675999,
+        "afterSkin": 0.0006158927663675999
+      },
+      {
+        "name": "refusal-first-singleton",
+        "window": [
+          4.470349e-08,
+          4.470349e-08
+        ],
+        "completeGeometry": true,
+        "beforeRigid": 0.00011373940683705001,
+        "afterRigid": 0.00011373940683705001,
+        "beforeSkin": 0.0002860887523945686,
+        "afterSkin": 0.0002860887523945686
+      },
+      {
+        "name": "mid-segment-singleton",
+        "window": [
+          0.008,
+          0.008
+        ],
+        "completeGeometry": true,
+        "beforeRigid": 0.00010914051555482457,
+        "afterRigid": 0.00010914051555482457,
+        "beforeSkin": 0.00028405418102506685,
+        "afterSkin": 0.00028405418102506685
+      }
+    ]
+  },
+  "conclusion": "Wider-window bounds improve modestly. Recorded tiny-window skin bound remains 0.0006158927663675999 and singleton bounds do not change. No full writer rerun, complete clip, saved readback, consumer pin movement or speedup claim."
+}

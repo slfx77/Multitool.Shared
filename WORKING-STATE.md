@@ -18,32 +18,31 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Completed: shared raw matrix playback extent.** Canonical Shared `05833529`
-repairs the omitted Granny 2 duration in Core and Blender through one source
-extent helper. It reads original non-singleton channel endpoints, preserves
-ordinary/Granny 1 behavior and authored duration/clock precedence, and retains
-source-domain refusal for unsupported prefixes or suffixes. No generic keys or
-holds are fabricated; complete raw writer admission remains unchanged.
+**Completed: source bounds for the actual document hierarchy.** Shared runtime
+`beced1ce` composes ordinary/Granny 1/Granny 2 locals, worlds and skin palettes
+through the existing evaluator contracts, including both rigid binding modes.
+Every reached native clock cell passes defined arithmetic before composition.
+Ordinary animated callbacks retain an explicit complete-source premise. Results
+are immutable and traversal is bounded/cancellable; no second source owner.
 
-Full isolated Core/tests pass with 197/313 existing warnings; Blender/tests pass
-with 109/112. Zero errors/new findings; all 58 Core and 50 Blender focused cases
-pass without skips, including 17 new cases. The earlier whole-domain arithmetic
-checks (`6556f36d`, 198 cases) and source-clock partitions (`52bc6780`) remain.
-[Implementation and exact next adapter](docs/granny2-playback-extent.md) and
-[validation/scoped review](docs/validation/granny2-playback-extent-20261001.json).
+Full isolated Core/tests builds retain 197/313 existing warnings, zero errors
+and no new findings. All 120 focused cases pass without skips after test-only
+`f291c5b6` corrects an invalid empty clip and an exact-bound assertion. The first
+failed run remains recorded; the runtime was not rebuilt for the correction.
+[Implementation and remaining writer work](docs/granny2-playback-extent.md) and
+[validation/scoped callable review](docs/validation/source-pose-bounds-20261001.json).
 
-Next: compose the actual document's mixed ordinary/native hierarchy and rigid
-palette attachments over synchronized playback cells, enforcing stored source
-provenance and complete transform arithmetic. Feed those source worlds and actual
-emitted destination factor envelopes into the existing hierarchy certificate;
-then finish independent GLB/Blender animation and position/normal bounds.
-AWE runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df` remain unchanged.
-Both owned checks are terminal and this component claim is released. Full
-M1-M6/TB1-TB6 and application/GUI/render/release acceptance remain open.
+Next: connect qualified ordinary local ranges and actual emitted destination
+factors to `EncloseSourceWorlds`, including destination time correspondence and
+independent GLB/Blender position/normal bounds. Raw writer refusals remain until
+complete conversion passes. AWE runtime `b3613aa`, docs `c63e7e7`, pin `056372df`
+remain unchanged. No new application, GUI, render or release acceptance.
+Owned checks are terminal and this component claim is released; M1-M6/TB1-TB6
+remain active. No peer source/pin or unrelated changes were included.
 
-Storage: both runs reused existing Core/Blender/test output trees; retained run
-records total 459,762 bytes (449 KiB). No payload copy, backup or new checkout.
-The prior cleanup rejection below remains in force.
+Storage: reused existing output trees; both run records total 513,090 bytes
+(501 KiB). No copied payloads, backups or new checkouts. The earlier cleanup
+rejection below was not retried.
 
 **Cleanup:** the owner reiterated end-of-run cleanup. Four obsolete ignored
 ControlGallery bin/obj directories total 502,443,718 bytes; guarded removal was

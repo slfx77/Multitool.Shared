@@ -1,0 +1,338 @@
+{
+  "schema": "source-pose-bounds-validation-v1",
+  "date": "2026-10-01",
+  "runtimeCommit": "beced1ce3d2289607e7b2835778c4d772e734288",
+  "testCommit": "f291c5b6d2c5eb475aef537808b335667d1aabef",
+  "scope": "Actual document/clip transform source bounds over stored Float32 output instants: ordinary/native locals, mixed worlds and skin/rigid palettes. Ordinary animated callbacks remain an explicit correctness premise.",
+  "runs": [
+    {
+      "name": "SourcePoseBounds01",
+      "sourceCommit": "beced1ce3d2289607e7b2835778c4d772e734288",
+      "status": "failed",
+      "files": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/SourcePoseBounds01/executed-script.ps1",
+          "bytes": 4658,
+          "sha256": "2cf887e77a69233aad184be3796c6455b58c0bdadfb08ccb235f42671e7a431b"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/SourcePoseBounds01/result.json",
+          "bytes": 2851,
+          "sha256": "4731313cee31547c5cb61529d88d1fb23126f8a1ad8984c3fdefcdb733c873cd"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/SourcePoseBounds01/stderr.txt",
+          "bytes": 34,
+          "sha256": "79fe9916bf14d4bec97fccf8f23ece431d3618fd7e3bc4d2e5b2ed0c673579b2"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/SourcePoseBounds01/stdout.txt",
+          "bytes": 311317,
+          "sha256": "082b330d421c2ae98b5e1216212541419ae1fb52f7cf444eb607790618681918"
+        }
+      ],
+      "warningsByBuild": [
+        197,
+        313
+      ],
+      "errorsByBuild": [
+        0,
+        0
+      ],
+      "tests": {
+        "total": 120,
+        "failed": 5,
+        "succeeded": 115,
+        "skipped": 0
+      },
+      "changedFileDiagnostics": [],
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "35C48E75BE8A16A32D404296879060FF0D0E2E42D789DEEA23E97AC602BCF4B6",
+          "version": "0.1.0-preview.20260910.1+beced1ce3d2289607e7b2835778c4d772e734288"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "CCE7CF2071E7F8D0C91663B16708D7E922FB9FB4650657F401B143190D8E2D4D",
+          "version": "0.1.0-preview.20260910.1+beced1ce3d2289607e7b2835778c4d772e734288"
+        }
+      ],
+      "sourceUnchanged": true,
+      "testOnly": false,
+      "runtimeUnchanged": null,
+      "finishedUtc": "2026-10-01T19:27:06.1752443Z"
+    },
+    {
+      "name": "SourcePoseBounds02",
+      "sourceCommit": "f291c5b6d2c5eb475aef537808b335667d1aabef",
+      "status": "completed",
+      "files": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/SourcePoseBounds02/executed-script.ps1",
+          "bytes": 5497,
+          "sha256": "f4cd041f6841d598fa9db17db8b0df2fb23e0297b7ca4857aa82527df608ae70"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/SourcePoseBounds02/result.json",
+          "bytes": 2647,
+          "sha256": "e61ae246d55be662cb237e8f0a48bf25a5f5ac0f2b3ede9f303caf413f727d60"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/SourcePoseBounds02/stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/SourcePoseBounds02/stdout.txt",
+          "bytes": 186086,
+          "sha256": "8b9b5c310c3a0430e443380fb985dc9c0dcac02433bfe517aded32e4a776012e"
+        }
+      ],
+      "warningsByBuild": [
+        313
+      ],
+      "errorsByBuild": [
+        0
+      ],
+      "tests": {
+        "total": 120,
+        "failed": 0,
+        "succeeded": 120,
+        "skipped": 0
+      },
+      "changedFileDiagnostics": [],
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "35C48E75BE8A16A32D404296879060FF0D0E2E42D789DEEA23E97AC602BCF4B6",
+          "version": "0.1.0-preview.20260910.1+beced1ce3d2289607e7b2835778c4d772e734288"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "D7FC7EE1B5D98382C6D37ED8440472F7D76095A4A62FC5874E328F62032EFA3A",
+          "version": "0.1.0-preview.20260910.1+f291c5b6d2c5eb475aef537808b335667d1aabef"
+        }
+      ],
+      "sourceUnchanged": true,
+      "testOnly": true,
+      "runtimeUnchanged": true,
+      "finishedUtc": "2026-10-01T19:30:07.1392136Z"
+    }
+  ],
+  "firstRunCorrection": "Four cases failed on an invalid entirely empty clip; it is now event-only with absent transform tracks. One case required an exact interval endpoint; it now asserts actual source bits and excludes ordinary dispatch while retaining full containment. Runtime unchanged.",
+  "buildPolicy": {
+    "analyzerProfile": "Full",
+    "configuration": "Release",
+    "framework": "net10.0",
+    "isolatedCompiler": true,
+    "maxNodes": 1,
+    "minimumFreeGiB": 4,
+    "buildProjectReferences": false,
+    "restore": false
+  },
+  "scopedReview": {
+    "status": "Source and independent arithmetic review complete for these files; focused checks pass after test-fixture corrections.",
+    "sourceHashMethod": "SHA256 of complete Git blob bytes. Every callable inherits its file hash; any file change invalidates that file review.",
+    "variables": "N nodes, S skins, J total joints, T relevant channels, W native source cells, K largest native control count.",
+    "assumptions": "Validated immutable source/evaluator; bounded node/work limits; fixed 16-lane matrices and qualified precision; complete defined stored-output premise for ordinary callbacks. Clock search and source range evaluators keep their existing bounds. No destination, morph/property or deformation admission follows.",
+    "authoredCallableCount": 55,
+    "productionCallableCount": 11,
+    "testCallableCount": 44,
+    "files": [
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseBounds.cs",
+        "sourceSha256": "06fefbde76e316e2036b057d227859c0c5714de4d63a05acf3564fcd29b8d881",
+        "callables": [
+          {
+            "name": "Enclose",
+            "line": 50,
+            "time": "O(N+S+J+T+W log(K+1)) plus bounded clock searches and caller enclosure costs",
+            "auxiliarySpace": "O(N+S+J+W) plus caller storage"
+          },
+          {
+            "name": "Preflight",
+            "line": 125,
+            "time": "O(S)",
+            "auxiliarySpace": "O(1)"
+          },
+          {
+            "name": "MarkDriven",
+            "line": 146,
+            "time": "O(T)",
+            "auxiliarySpace": "O(1) beyond caller markers"
+          },
+          {
+            "name": "NativeFrame",
+            "line": 177,
+            "time": "O(Wtrack log(K+1)) plus bounded clock searches",
+            "auxiliarySpace": "O(Wtrack)"
+          },
+          {
+            "name": "StoredMatrix",
+            "line": 207,
+            "time": "O(1)",
+            "auxiliarySpace": "O(1)"
+          },
+          {
+            "name": "Spend",
+            "line": 227,
+            "time": "O(1)",
+            "auxiliarySpace": "O(1)"
+          },
+          {
+            "name": "ValidateTime",
+            "line": 236,
+            "time": "O(1)",
+            "auxiliarySpace": "O(1)"
+          }
+        ]
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseEnclosure.cs",
+        "sourceSha256": "5e39dcf425ff8c8176896be982f94f5336faaa5d1b1ccf2ce182c63ed5ea5a86",
+        "callables": [
+          {
+            "name": ".ctor",
+            "line": 20,
+            "time": "O(1)",
+            "auxiliarySpace": "O(1) wrappers; transferred storage charged to producer"
+          }
+        ]
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourceWorldBounds.cs",
+        "sourceSha256": "f38a2fb4108c6deda8089656a1c2b696a1fcc13189a6dca051b0d696bc0973bd",
+        "callables": [
+          {
+            "name": "ComposeWorlds",
+            "line": 30,
+            "time": "O(N)",
+            "auxiliarySpace": "O(N)"
+          },
+          {
+            "name": "ComposeSkin",
+            "line": 106,
+            "time": "O(1)",
+            "auxiliarySpace": "O(1)"
+          },
+          {
+            "name": "Product",
+            "line": 142,
+            "time": "O(1)",
+            "auxiliarySpace": "O(1)"
+          }
+        ]
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneSourcePoseBoundsTests.cs",
+        "sourceSha256": "f69ab1c517ef901fc9f508c88d7f32d817e79c2a9ec2381d4863e4d49eed2302",
+        "callables": [
+          {
+            "name": "AnimatedMixedForestEnclosesActualLocalsWorldsAndPalettes",
+            "line": 19
+          },
+          {
+            "name": "RestMissingAndPresentEmptyTracksRemainDistinct",
+            "line": 63
+          },
+          {
+            "name": "Granny1TrackAndStaticPolicyRetainNativeWorldOrder",
+            "line": 90
+          },
+          {
+            "name": "OrdinaryCallbacksAreRequiredAndProjectOnlyStoredFloatValues",
+            "line": 130
+          },
+          {
+            "name": "NativeDomainAndInteriorArithmeticFailuresAreNotHidden",
+            "line": 160
+          },
+          {
+            "name": "ValidationBudgetAndCancellationPreservePublishedEnclosures",
+            "line": 184
+          },
+          {
+            "name": "CheckSamples",
+            "line": 219
+          },
+          {
+            "name": "AssertContains",
+            "line": 246
+          },
+          {
+            "name": "AssertExact",
+            "line": 256
+          },
+          {
+            "name": "TranslationRange",
+            "line": 271
+          },
+          {
+            "name": "SingleNative",
+            "line": 281
+          },
+          {
+            "name": "OrdinaryDocument",
+            "line": 292
+          },
+          {
+            "name": "MixedDocument",
+            "line": 307
+          }
+        ],
+        "lambdaLines": [
+          26,
+          56,
+          57,
+          58,
+          103,
+          105,
+          134,
+          136,
+          147,
+          148,
+          149,
+          150,
+          151,
+          152,
+          154,
+          155,
+          167,
+          168,
+          176,
+          190,
+          191,
+          192,
+          193,
+          194,
+          195,
+          196,
+          197,
+          199,
+          202,
+          206,
+          207
+        ],
+        "time": "Fixed fixtures bound test methods, ordinary callbacks and assertions; CheckSamples runs 17 actual evaluator samples plus O(N+S+J) lane checks per sample; SingleNative includes supplied source validation.",
+        "auxiliarySpace": "Fixed fixtures plus evaluator workspace and called enclosure storage; CheckSamples retains one workspace.",
+        "externalCosts": "Validation, pose workspace/deformation preparation, evaluators, enclosure APIs and xUnit assertions retain their own costs; no claim that sample containment alone proves all times."
+      }
+    ],
+    "generated": "Eight enclosure auto-getters are O(1); implicit test constructor and compiler closure/delegate machinery are separately generated. No local functions or static field initializers."
+  },
+  "remaining": [
+    "Actual emitted destination factors and Float32/continuous destination clock correspondence",
+    "Independent GLB and Blender writer admission and complete position/normal loss bounds",
+    "AWE consumer adoption and real fixture/render validation; other milestones and release acceptance"
+  ],
+  "storage": {
+    "runRecordBytes": 513090,
+    "existingBuildTreesReused": true,
+    "payloadCopies": 0,
+    "backupGenerations": 0,
+    "newCheckouts": 0,
+    "priorCleanupRetried": false
+  },
+  "consumer": "AWE runtime b3613aa/docs c63e7e7/pin056372df unchanged; no consumer pin moved."
+}

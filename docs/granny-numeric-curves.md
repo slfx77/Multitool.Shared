@@ -2476,3 +2476,39 @@ Next, finish corrected Media validation and run one instrumented baseline before
 building Core's palette reuse. Then check exact results and actual full-clip cost.
 See [pending validation](validation/hierarchy-progress-20260930.json) and
 [callable review](complexity/hierarchy-progress.json). All wider gates stay open.
+
+
+### Completed focused checks and measured subdivision — September 30
+
+`HierarchyProgressMedia03` passes Full isolated Media/tests and all **64** cases,
+with 201/254 existing warnings, zero errors and the test-style finding removed.
+`PaletteArithmeticCore01` passes Full Core/tests and all **105** cases, including
+the seven reuse cases, with zero errors. Its one new test-only CA1859 is corrected
+in `0d5afdc2`; that signature correction is not rebuilt yet. Both executed payloads
+identify `e062cfbd`, with source/dependency hashes in the receipts.
+
+The paired 120-second registered-writer runs preserve the same source, options,
+reader, Media and tolerance. `WriterReporterProgressBaseline01` uses Core90 and
+completes 425 attempts / 202 accepted windows; `WriterReporterPaletteReuse01`
+uses the new Core and completes 543 / 259. This is one observed pair under varying
+system load, not a general throughput guarantee. Both cancel without output or
+readback. The accepted frontier only moves from roughly 2.73e-8 to 3.33e-8 seconds
+of a four-second clip: interval subdivision, not duplicate palette work alone,
+prevents practical completion.
+
+`ReporterFrontierPointBaseline01` independently reproduces the exact last baseline
+refusal, vertex172 at node84/mesh0/primitive0 over [2.731879e-8, 2.7318798e-8], with
+bound **0.0005010760911822691**. The actual four slots contain one unchanged unit
+influence, palette joint38/source node80, and three zero slots. Exact source-point
+bits, ordered source/written weights, reader and corpus hashes are verified. The
+same vertex over [0, 0.0001] bounds to 0.00027738833920312836, so these conservative
+bounds also depend strongly on interval shape. The full first partition remains
+far too broad. This diagnostic is three bounded domains, not whole-clip evidence.
+
+The next implementation retains the bind-space point while propagating the
+source-to-destination hierarchy difference. Each node's local conversion and both
+executions' rounding remain charged independently. Original finite admission and
+all references stay unchanged; optional contraction can only tighten a complete
+bound. Its immutable parent evidence has O(N) storage and bounded, cancellable
+iterative point queries. It has not been compiled or tested yet. AWE and peer pins
+remain unchanged; full-clip completion and consumer integration stay outstanding.

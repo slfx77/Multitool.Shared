@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "Hierarchy cancellation diagnostics and intra-phase palette arithmetic reuse; incomplete validation, no consumer pin or export acceptance.",
+  "scope": "Hierarchy cancellation diagnostics and intra-phase palette arithmetic reuse; focused tests pass and one bounded writer comparison is recorded, with full export and consumer acceptance still incomplete.",
   "diagnosticsCommit": "0abdbf178c771c2312564d3f0d269eb7077dc2cf",
   "testStyleCorrection": "0e730a30c035c4d6764d4b9a61539133d13d7924",
   "paletteReuseCommit": "85bfa27ae0239b5c7964e1c2ba7a1ec626057119",
@@ -53,6 +53,79 @@
           "version": "0.1.0-preview.20260910.1+0abdbf178c771c2312564d3f0d269eb7077dc2cf"
         }
       ]
+    },
+    {
+      "name": "HierarchyProgressMedia03",
+      "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\HierarchyProgressMedia03\\result.json",
+      "receiptSha256": "97b7baf5ec8c25b0ac74795b701433ef7e7c0a0dd7770f8deb26ca90e06a5920",
+      "sourceCommit": "e062cfbd4610aecf1f9c97f86632715d3103f1f3",
+      "exitCode": 0,
+      "terminalStage": "build and focused tests completed",
+      "compilationRan": true,
+      "testsRan": true,
+      "tests": {
+        "total": 64,
+        "failed": 0,
+        "succeeded": 64,
+        "skipped": 0
+      },
+      "warningCounts": [
+        201,
+        254
+      ],
+      "errors": 0,
+      "sourceUnchanged": true,
+      "unchangedDependenciesRetained": true,
+      "cleanCheckoutAcceptance": false,
+      "payload": [
+        {
+          "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+          "sha256": "3A342F0459E0855E6BEC6B02BF055B1B08620C62A93D7F8D869041AC81F0B01C",
+          "version": "0.1.0-preview.20260910.1+e062cfbd4610aecf1f9c97f86632715d3103f1f3"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "9B191A400CDB4A4BB2043F1080D0715348F4E6D77635EE2CF37EFA5F3C3125A0",
+          "version": "0.1.0-preview.20260910.1+e062cfbd4610aecf1f9c97f86632715d3103f1f3"
+        }
+      ]
+    },
+    {
+      "name": "PaletteArithmeticCore01",
+      "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\PaletteArithmeticCore01\\result.json",
+      "receiptSha256": "1ef4177ec47956a1040e4d5f6f74575f32ba21a362b325941931ddc7bc0ab97e",
+      "sourceCommit": "e062cfbd4610aecf1f9c97f86632715d3103f1f3",
+      "exitCode": 0,
+      "terminalStage": "build and focused tests completed",
+      "compilationRan": true,
+      "testsRan": true,
+      "tests": {
+        "total": 105,
+        "failed": 0,
+        "succeeded": 105,
+        "skipped": 0
+      },
+      "warningCounts": [
+        196,
+        314
+      ],
+      "errors": 0,
+      "sourceUnchanged": true,
+      "unchangedDependenciesRetained": true,
+      "cleanCheckoutAcceptance": false,
+      "payload": [
+        {
+          "path": "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "sha256": "4DFA10A32411109C83D2D9E3D2576FFBC8A6FEB0C7FE8503F9EF152BE08ED75C",
+          "version": "0.1.0-preview.20260910.1+e062cfbd4610aecf1f9c97f86632715d3103f1f3"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "FA88E19CBC032B1A15B2619725A07AA145869483AF4CB85147BBE2A1ADDCABE6",
+          "version": "0.1.0-preview.20260910.1+e062cfbd4610aecf1f9c97f86632715d3103f1f3"
+        }
+      ],
+      "newFinding": "CA1859 in IndependentPalette binds parameter; test-only correction 0d5afdc2 is source-reviewed and unrebuilt."
     }
   ],
   "initialCompile": {
@@ -60,18 +133,225 @@
     "testWarnings": 255,
     "newFindings": 1,
     "errors": 0,
-    "newFinding": "CA1861 in test expected array; corrected in 0e730a30 but not rebuilt"
+    "newFinding": "Historical CA1861 in test expected array; corrected in 0e730a30 and subsequently rebuilt in HierarchyProgressMedia03."
   },
   "corePayload": {
-    "source": "90b82f9240099db157443b2aa64baa22b364b111",
-    "sha256": "2192b008ddb2958abe5d378c1dbec973335f0d1da1dea682f087fb0fb657cac5"
+    "source": "e062cfbd4610aecf1f9c97f86632715d3103f1f3",
+    "sha256": "4DFA10A32411109C83D2D9E3D2576FFBC8A6FEB0C7FE8503F9EF152BE08ED75C",
+    "previousBaseline": {
+      "source": "90b82f9240099db157443b2aa64baa22b364b111",
+      "sha256": "2192b008ddb2958abe5d378c1dbec973335f0d1da1dea682f087fb0fb657cac5"
+    }
   },
-  "newFullWriterAttempt": false,
-  "paletteReuseBuilt": false,
-  "measuredPerformanceImprovement": null,
+  "newFullWriterAttempt": true,
+  "paletteReuseBuilt": true,
+  "measuredPerformanceImprovement": {
+    "scope": "One paired 120-second cancellation run of the full registered writer entry point; not full-clip completion or a repeated benchmark.",
+    "attemptsBefore": 425,
+    "attemptsAfter": 543,
+    "acceptedWindowsBefore": 202,
+    "acceptedWindowsAfter": 259,
+    "lastAcceptedEndSecondsBefore": 2.7318798e-08,
+    "lastAcceptedEndSecondsAfter": 3.3279022e-08,
+    "clipDurationSeconds": 4.0,
+    "interpretation": "More attempts and accepted windows within the same cancellation budget; only about 3.3e-8 seconds of the four-second clip reached. Source windows and last refused bounds differ, so these are not paired error-bound comparisons. No extrapolated full-clip speedup or completion estimate."
+  },
   "next": [
-    "Complete corrected Media build/tests with unchanged Core90 payload under normal memory admission.",
-    "Run one full registered Reporter writer diagnostic using cancellation progress and successful current receipts.",
-    "Build/test palette reuse, then compare actual interval progress and output bounds; no consumer adoption before parity."
-  ]
+    "Address remaining geometry-certification cost or overconservative interval bounds using recorded progress without weakening the output allowance.",
+    "Run focused checks for the next actual code change; rebuild the CA1859 test-only correction with the next necessary Core test build.",
+    "Require complete Reporter and other affected clips, saved readback and consumer parity before writer adoption."
+  ],
+  "testStyleCorrectionStatus": "CA1861 correction 0e730a30 was rebuilt and covered by HierarchyProgressMedia03.",
+  "paletteTestStyleCorrection": {
+    "commit": "0d5afdc2751b38aa6380b16113314219ccff52c5",
+    "rule": "CA1859",
+    "status": "source-reviewed; not rebuilt; executed Core tests remain e062cfbd"
+  },
+  "writerAttempts": [
+    {
+      "name": "WriterReporterProgressBaseline01",
+      "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\WriterReporterProgressBaseline01\\result.json",
+      "receiptSha256": "7d6e69795cdbf5e6e4d70b898eb6594feaa70a7f18a2ea509186754fea0238ff",
+      "scope": "Mixed-payload managed production-reader/GLB-writer diagnostic; not rebuilt consumer, native-renderer, Blender, or release acceptance.",
+      "status": "failed",
+      "stage": "writer-plan",
+      "startedUtc": "2026-10-01T03:50:16.3751313Z",
+      "finishedUtc": "2026-10-01T03:52:17.9644188Z",
+      "coreSource": "90b82f9240099db157443b2aa64baa22b364b111",
+      "mediaSource": "e062cfbd4610aecf1f9c97f86632715d3103f1f3",
+      "oldReaderBuild": "9f12960eb34ea8b2ef0bf648e246e42214a139e2",
+      "cancellationSeconds": 120,
+      "minimumFreeGiB": 4,
+      "admittedFreeGiB": 4.296424865722656,
+      "savedReadbackPassed": false,
+      "hierarchyProgress": {
+        "attempts": 425,
+        "acceptedWindows": 202,
+        "refinedAttempts": 222,
+        "clip": 0,
+        "window": [
+          2.7318798e-08,
+          2.7815503e-08
+        ],
+        "pendingSiblings": 20,
+        "stage": "geometry",
+        "localMilliseconds": 2975.4533,
+        "geometryMilliseconds": 111737.0731,
+        "otherMilliseconds": 43.2429,
+        "lastRefusal": "Node 84 exceeds the complete skinned output-position allowance: 0.0005010760911822691 > 0.0005. Phase: animation 0, source interval=[2.731879E-08, 2.7318798E-08].",
+        "lastAcceptedClip": 0,
+        "lastAcceptedWindow": [
+          2.7318794e-08,
+          2.7318798e-08
+        ],
+        "lastRefusedClip": 0,
+        "lastRefusedWindow": [
+          2.731879e-08,
+          2.7318798e-08
+        ],
+        "lastRefusedNode": 84,
+        "lastRefusedVertex": 172,
+        "lastRefusedBound": 0.0005010760911822691
+      },
+      "canonicalPayloadUnchanged": true,
+      "generatedOutputRemoved": true,
+      "appHeadBefore": "12d58ccaf2d654548b8684c3215e0ba8faf4e88b",
+      "appHeadAfter": "12d58ccaf2d654548b8684c3215e0ba8faf4e88b",
+      "sharedPinBefore": "8ecc8b7c8a65a494cf67522bb92188e383eeeab7",
+      "sharedPinAfter": "8ecc8b7c8a65a494cf67522bb92188e383eeeab7",
+      "outcome": "Cooperative cancellation during registered GLB writer planning; no completed plan or saved export.",
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "bytes": 2149376,
+          "sha256": "2192b008ddb2958abe5d378c1dbec973335f0d1da1dea682f087fb0fb657cac5"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "bytes": 1268736,
+          "sha256": "3a342f0459e0855e6bec6b02bf055b1b08620c62a93d7f8d869041ac81f0b01c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.dll",
+          "bytes": 2158080,
+          "sha256": "0dc4a69c59360b9547b2fa069e1d370cb3c55addab8d5bd6dcb6c30c233da940"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.dll",
+          "bytes": 3965952,
+          "sha256": "6cbfce8ea9ad369922275d440fbb66f5a5d12d51c415e8d68608d6b0a5277a4a"
+        }
+      ],
+      "fixtureSources": [
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_model.GR2",
+          "bytes": 83352,
+          "sha256": "5075c22256bb07187ac2fdbb7b12f9bd950a12b2bd79dfd029b06f034288aa28"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_idle1.GR2",
+          "bytes": 36925,
+          "sha256": "e4fa9174e0b83e9537cc04a4e9466e49d9dbb586c9e8187e59ce7acf59bde08d"
+        }
+      ],
+      "clipDurationSeconds": 4.0,
+      "additionalDependencyHashes": "See hashed original receipt for unchanged SharpGLTF, Processing, Blender, image and toolkit payloads."
+    },
+    {
+      "name": "WriterReporterPaletteReuse01",
+      "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\WriterReporterPaletteReuse01\\result.json",
+      "receiptSha256": "e5c84b9e8f81bdf169fd1e75021cf6966c44889663699e1d367d535ff695c596",
+      "scope": "Mixed-payload managed production-reader/GLB-writer diagnostic; not rebuilt consumer, native-renderer, Blender, or release acceptance.",
+      "status": "failed",
+      "stage": "writer-plan",
+      "startedUtc": "2026-10-01T03:57:18.0615460Z",
+      "finishedUtc": "2026-10-01T03:59:19.5128838Z",
+      "coreSource": "e062cfbd4610aecf1f9c97f86632715d3103f1f3",
+      "mediaSource": "e062cfbd4610aecf1f9c97f86632715d3103f1f3",
+      "oldReaderBuild": "9f12960eb34ea8b2ef0bf648e246e42214a139e2",
+      "cancellationSeconds": 120,
+      "minimumFreeGiB": 4,
+      "admittedFreeGiB": 5.044677734375,
+      "savedReadbackPassed": false,
+      "hierarchyProgress": {
+        "attempts": 543,
+        "acceptedWindows": 259,
+        "refinedAttempts": 283,
+        "clip": 0,
+        "window": [
+          3.3279022e-08,
+          3.3279143e-08
+        ],
+        "pendingSiblings": 24,
+        "stage": "geometry",
+        "localMilliseconds": 2879.8215,
+        "geometryMilliseconds": 115133.4556,
+        "otherMilliseconds": 40.1401,
+        "lastRefusal": "Node 84 exceeds the complete skinned output-position allowance: 0.0005074290274564369 > 0.0005. Phase: animation 0, source interval=[3.3279022E-08, 3.3279264E-08].",
+        "lastAcceptedClip": 0,
+        "lastAcceptedWindow": [
+          3.327878e-08,
+          3.3279022e-08
+        ],
+        "lastRefusedClip": 0,
+        "lastRefusedWindow": [
+          3.3279022e-08,
+          3.3279264e-08
+        ],
+        "lastRefusedNode": 84,
+        "lastRefusedVertex": 161,
+        "lastRefusedBound": 0.0005074290274564369
+      },
+      "canonicalPayloadUnchanged": true,
+      "generatedOutputRemoved": true,
+      "appHeadBefore": "12d58ccaf2d654548b8684c3215e0ba8faf4e88b",
+      "appHeadAfter": "12d58ccaf2d654548b8684c3215e0ba8faf4e88b",
+      "sharedPinBefore": "8ecc8b7c8a65a494cf67522bb92188e383eeeab7",
+      "sharedPinAfter": "8ecc8b7c8a65a494cf67522bb92188e383eeeab7",
+      "outcome": "Cooperative cancellation during registered GLB writer planning; no completed plan or saved export.",
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "bytes": 2150400,
+          "sha256": "4dfa10a32411109c83d2d9e3d2576ffbc8a6feb0c7fe8503f9ef152be08ed75c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "bytes": 1268736,
+          "sha256": "3a342f0459e0855e6bec6b02bf055b1b08620c62a93d7f8d869041ac81f0b01c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.dll",
+          "bytes": 2158080,
+          "sha256": "0dc4a69c59360b9547b2fa069e1d370cb3c55addab8d5bd6dcb6c30c233da940"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.dll",
+          "bytes": 3965952,
+          "sha256": "6cbfce8ea9ad369922275d440fbb66f5a5d12d51c415e8d68608d6b0a5277a4a"
+        }
+      ],
+      "fixtureSources": [
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_model.GR2",
+          "bytes": 83352,
+          "sha256": "5075c22256bb07187ac2fdbb7b12f9bd950a12b2bd79dfd029b06f034288aa28"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_idle1.GR2",
+          "bytes": 36925,
+          "sha256": "e4fa9174e0b83e9537cc04a4e9466e49d9dbb586c9e8187e59ce7acf59bde08d"
+        }
+      ],
+      "clipDurationSeconds": 4.0,
+      "additionalDependencyHashes": "See hashed original receipt for unchanged SharpGLTF, Processing, Blender, image and toolkit payloads."
+    }
+  ],
+  "acceptance": {
+    "fullClip": false,
+    "savedReadback": false,
+    "consumerPinChanged": false,
+    "consumerRebuilt": false,
+    "releaseReady": false
+  }
 }

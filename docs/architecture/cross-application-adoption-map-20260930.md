@@ -27,8 +27,9 @@ absence. NMT, both BMT checkout heads, OTV and their working Shared pins remain
 as recorded below. The original JSON remains a historical snapshot, including
 its dirty-tree counts; it is not overwritten with later verification claims.
 The newer committed Shared changes refine skin-export numerical bounds; they do
-not change the component or adapter boundaries below. The uncommitted hierarchy
-progress diagnostics are unfinished work, not an available consumer increment.
+not change the component or adapter boundaries below. Hierarchy progress diagnostics and palette arithmetic reuse are now committed
+and pass focused checks. Their full-clip completion gate remains unfinished, so
+they are not an accepted consumer increment; current receipts are in WORKING-STATE.
 
 AWE's previously pending instance-count tests and Windows/GUI checks now pass.
 Its latest increment also adopts bounded fingerprinted text reading: 132 affected

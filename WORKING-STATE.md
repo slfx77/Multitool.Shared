@@ -10,35 +10,37 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE model integration and remaining skin conversion.**
-Shared `0abdbf17` adds bounded cancellation context to the hierarchy planner;
-`0e730a30` fixes the only new test-style finding. `85bfa27a` reuses raw palette
-arithmetic within one joint/attempt, with complete original fallback. The latter
-is committed but not built or measured. Shared remains authored in this canonical
-checkout; no application pin moved.
+Shared runtime `0abdbf17` adds bounded hierarchy cancellation context;
+`85bfa27a` reuses raw palette arithmetic within each joint/attempt. Both are now
+built and tested at `e062cfbd`: HierarchyProgressMedia03 passes 64 cases;
+PaletteArithmeticCore01 passes 105. The latter's sole new test-only CA1859 is
+corrected in `0d5afdc2`, not yet rebuilt. Media has 201/254 existing compile/test
+warnings; Core has 196/314, with that one correction pending. Zero build errors.
 
-`HierarchyProgressMedia01` compiles Media/tests with 201/255 warnings, zero errors,
-then stops at normal 4 GiB test admission. Its one new CA1861 test finding is fixed
-but unrebuilt. `HierarchyProgressMedia02` stops at first build admission before
-compilation. Both runs are terminal; dependencies and source hashes are retained.
-Current Media/tests identify `0abdbf17`, recorded in the failed Media01 receipt;
-Core remains `90b82f92` with hash
-`2192B008DDB2958ABE5D378C1DBEC973335F0D1DA1DEA682F087FB0FB657CAC5`.
-The older successful SourceNormalizationMedia02 no longer matches current Media.
+The same 120-second full registered-writer probe improves from 425 attempts / 202
+accepted windows (Core90) to 543 / 259 (new Core), but advances only about 3.3e-8
+seconds of a four-second clip. Both cancel before publication/readback. This
+single pair is not a general speed claim. All handles are terminal. Exact source,
+payload and receipt hashes are in
+[current evidence](docs/validation/hierarchy-progress-20260930.json).
 
-Next: when normal memory admission passes, run `check-hierarchy-progress.ps1`
-with a fresh run name and current exact HEAD; retain Core90 for one full baseline
-`diagnose-reporter-glb.ps1` run using the successful new Media receipt. That script
-now extracts hierarchy progress from the original cancellation exception. Then
-run prepared `check-palette-arithmetic-reuse.ps1`, check exact palette/position
-results and measure full-clip behavior. Scripts/terminal receipts are under
-`TestOutput/archive-waveform-20260914`. No owned process is left running.
-See [current evidence](docs/validation/hierarchy-progress-20260930.json).
+ReporterFrontierPointBaseline01 reproduces the current vertex172 refusal exactly
+at 0.0005010760911822691 against unchanged 0.0005, with confirmed sole unchanged
+unit weight on palette joint38/source node80. Core point-contracted hierarchy
+evidence is being implemented in SceneHierarchyComparison, SceneHierarchyNodeError,
+SceneHierarchyArithmeticCertificate, SceneSkinBindError, SceneSkinPositionRefinement,
+one matching helper and focused tests. It preserves original admission, independent
+rounding and fallback. The change is unbuilt/unverified; do not adopt it by pin.
+Root's bounded diagnostic is diagnose-reporter-frontier-point.ps1 under
+TestOutput/archive-waveform-20260914. Next: review, focused Core checks and the exact
+frontier comparison before another full-clip attempt.
 
-The original `d6e03fee` normalization improvement still brings the recorded
-Reporter point from `0.0005157255245918199` to `0.0004570986187915857` under unchanged
-`0.0005`. The full writer still last canceled after 120 seconds before output;
-there is no new full-clip/readback claim. AWE stays clean `12d58cc` / pin `8ecc8b7c`.
-Prior results below remain historical at their stated source.
+Canonical Media/Core payloads identify e062cfbd; Media SHA256 is
+3A342F0459E0855E6BEC6B02BF055B1B08620C62A93D7F8D869041AC81F0B01C,
+Core 4DFA10A32411109C83D2D9E3D2576FFBC8A6FEB0C7FE8503F9EF152BE08ED75C.
+AWE stays clean `12d58cc` / pin `8ecc8b7c`. No application pin, peer source, backup
+or public publication changed. All six milestones and TB1-TB6 remain incomplete.
+
 Memory admission recovered on September 30 (about 8.7 GiB free). Pending AWE
 instance/input tests and Windows/native GUI checks now pass at the normal 4 GiB
 gate. Fingerprinted ASE text streaming and its AWE adoption now pass focused

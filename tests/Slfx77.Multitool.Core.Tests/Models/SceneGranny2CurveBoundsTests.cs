@@ -9,6 +9,9 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks native curve output enclosures against retained captures and the public samplers.</summary>
 public sealed class SceneGranny2CurveBoundsTests
 {
+    private static readonly float[] ZeroBoundary = [0];
+    private static readonly float[] InteriorBoundaries = [100.25f, 100.75f];
+
     /// <summary>Degenerate numeric windows retain independently captured native bits, including all nine scale/shear lanes.</summary>
     /// <param name="name">The retained native fixture identity.</param>
     /// <param name="precision">The independently captured arithmetic precision.</param>
@@ -340,12 +343,12 @@ public sealed class SceneGranny2CurveBoundsTests
     {
         var count = SceneMatrixComponentConversion.MaximumKeys + 1;
         var repeated = new SceneGrannyCurve(0, 1, new float[count], new float[count]);
-        Assert.Equal(new[] { 0f }, SceneGranny2CurveBounds.Boundaries(repeated, 0, 0,
+        Assert.Equal(ZeroBoundary, SceneGranny2CurveBounds.Boundaries(repeated, 0, 0,
             SceneGranny2Precision.Pc53, TestContext.Current.CancellationToken));
         var times = new float[count];
         for (var index = 0; index < times.Length; index++) times[index] = index;
         var broad = new SceneGrannyCurve(0, 1, times, new float[count]);
-        Assert.Equal(new[] { 100.25f, 100.75f }, SceneGranny2CurveBounds.Boundaries(broad, 100.25f, 100.75f,
+        Assert.Equal(InteriorBoundaries, SceneGranny2CurveBounds.Boundaries(broad, 100.25f, 100.75f,
             SceneGranny2Precision.Pc53, TestContext.Current.CancellationToken));
         Assert.Throws<NotSupportedException>(() => SceneGranny2CurveBounds.Boundaries(broad, 0, times[^1],
             SceneGranny2Precision.Pc53, TestContext.Current.CancellationToken));

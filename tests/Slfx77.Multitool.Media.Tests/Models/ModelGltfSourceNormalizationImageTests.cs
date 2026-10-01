@@ -22,8 +22,8 @@ public sealed class ModelGltfSourceNormalizationImageTests
             for (var lane = 0; lane < raw.Length; lane++) raw[lane] = B.FromBounds(-raw[lane].High, -raw[lane].Low);
         Assert.True(ModelGltfSourceNormalizationImages.TryEnclose(raw, out var images));
         var original = IndependentBox(raw);
-        Assert.True(Enumerable.Range(0, 4).Any(lane =>
-            images[lane].High - images[lane].Low < original[lane].High - original[lane].Low));
+        Assert.Contains(Enumerable.Range(0, 4), lane =>
+            images[lane].High - images[lane].Low < original[lane].High - original[lane].Low);
         for (var sample = 0; sample < 81; sample++)
         {
             var code = sample;

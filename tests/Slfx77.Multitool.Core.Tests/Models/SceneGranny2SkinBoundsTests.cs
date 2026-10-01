@@ -17,6 +17,8 @@ public sealed class SceneGranny2SkinBoundsTests
     private static readonly int[] OrderedJoints = [0, 1, 2, 3];
     private static readonly byte[] SingleWeight = [255, 0, 0, 0];
     private static readonly byte[] FullWeights = [255, 255, 255, 255];
+    private static readonly int[] ExpectedVaryingIndices = [2, 0, 2, 1];
+    private static readonly byte[] ExpectedVaryingWeights = [23, 0, 151, 41];
     private static readonly SceneAffineMatrixEnvelope[] IdentityPalette = [SceneAffineMatrixEnvelope.FromMatrix(Matrix4x4.Identity)];
 
     /// <summary>The exact reciprocal multiplication retains the independent one-bit-sensitive byte conversion oracle.</summary>
@@ -145,8 +147,8 @@ public sealed class SceneGranny2SkinBoundsTests
             Assert.Equal(94, result[3].Low);
             Assert.Equal(95, result[4].High);
         }
-        Assert.Equal(new[] { 2, 0, 2, 1 }, indices);
-        Assert.Equal(new byte[] { 23, 0, 151, 41 }, weights);
+        Assert.Equal(ExpectedVaryingIndices, indices);
+        Assert.Equal(ExpectedVaryingWeights, weights);
         Assert.Equal(-.5, bounds[0].Components[4].Low);
         Assert.Equal(.75, bounds[0].Components[4].High);
     }

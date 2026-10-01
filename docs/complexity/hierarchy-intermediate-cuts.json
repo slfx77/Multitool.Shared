@@ -1,0 +1,190 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "f5adf020b5bc9a7d2a6339518e92b19d43a77314",
+  "scope": "Six changed production callables in SceneHierarchyPointComparison and SceneHierarchyNodeError, plus all eleven explicitly authored methods and both assertion lambdas in the new SceneHierarchyPointCutTests class. Unchanged production callables and lambdas, compiler-generated members, diagnostic harnesses and the rest of the repository are outside this scoped source review. This is not full-program or full-export coverage.",
+  "sourceHashDefinition": "SHA256 of the exact committed Git blob bytes at sourceCommit, without checkout newline conversion; any containing-source change invalidates its listed reviews.",
+  "callableCount": 19,
+  "productionCallableCount": 6,
+  "testCallableCount": 13,
+  "newTestCases": 9,
+  "reviewStatus": "source-reviewed",
+  "buildStatus": "Full isolated Core/Core.Tests passed; 196/313 existing warnings, zero errors, no changed-file findings.",
+  "testStatus": "123 passed, zero failed/skipped, including nine new cases.",
+  "benchmarkStatus": "Bounded point334 improves to0.00049349419659449; full writer still cancels at120s. No general speed claim.",
+  "validationScope": "HierarchyPointCutsCore01 identifies source f5adf020 and retained dependencies. ReporterCurrentFrontierCuts01 matches the earlier experiment with unchanged reference-relative evidence. WriterReporterHierarchyCuts01 stops after489 attempts/233 accepted windows, at about4.77e-8 of four seconds; no complete clip, saved readback, consumer or release acceptance.",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "callable": "SceneHierarchyPointComparison(SceneHierarchyPointComparison, ReadOnlySpan<double>)",
+      "sourceSha256": "6be606f318b312b98448ab93686d11ea6b679e7eb9c1ef8bf5500f23969942d0",
+      "time": "O(1); copies exactly sixteen admitted matrix bounds and a fixed number of references",
+      "auxiliarySpace": "O(1); one new record and one privately owned sixteen-double array",
+      "assumptionsAndExternalCosts": "The private caller validates the fixed shape and finite nonnegative bounds. Existing source-local, output, local-contribution and completed-parent evidence is immutable and belongs to the same phase. Sharing it avoids copying an ancestor chain; no mutable node backlink or vertex cache is introduced. Allocation and GC costs are external. At most one finalized record per admitted node is retained by a production phase, giving O(N) total retained evidence for N nodes.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "callable": "WithCompletedMatrixComparison(ReadOnlySpan<double>)",
+      "sourceSha256": "6be606f318b312b98448ab93686d11ea6b679e7eb9c1ef8bf5500f23969942d0",
+      "time": "O(1); rejects other lengths before scanning at most sixteen components",
+      "auxiliarySpace": "O(1); invalid data returns the existing record, valid data owns one fixed snapshot and record",
+      "assumptionsAndExternalCosts": "Length, finiteness and nonnegativity are checked. Invalid optional data returns this unchanged record. The internal caller must supply this exact node's final same-phase destination-minus-source matrix bound after original finite admission and minima; shape checks do not establish that numerical premise. The span is never retained. Chains without snapshots preserve the old full-contraction behavior. Allocation/GC and fixed numerical checks are external costs.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "callable": "TryEnclose(ReadOnlySpan<Bound>, SceneHierarchyOutputTransform?, Span<double>, CancellationToken)",
+      "sourceSha256": "6be606f318b312b98448ab93686d11ea6b679e7eb9c1ef8bf5500f23969942d0",
+      "time": "O(D) fixed-size node operations with D bounded by MaximumDepth = 256; no recursion",
+      "auxiliarySpace": "O(1) query scratch; two four-interval spans and two three-double spans, with no per-vertex retained state",
+      "assumptionsAndExternalCosts": "The point has four finite intervals and exact homogeneous one, and the output context must be reference-identical. Each complete cut is evaluated before charging that node's local contribution. Separate best lanes never replace the uncapped strict-descendant prefix. The entire original traversal, source-local contraction and explicit terminal root/output charge still run. A failed transform, excessive depth, original nonfinite full result or cancellation cannot publish a successful earlier cut. Independent per-axis minima bound the same complete comparison uniformly over the phase. Interval kernels, cancellation checks and exception dispatch are external fixed-step costs; palette and point evaluation remain outside this query and unchanged.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "callable": "RefineCompletedCut(ReadOnlySpan<Bound>, ReadOnlySpan<double>, Span<double>)",
+      "sourceSha256": "6be606f318b312b98448ab93686d11ea6b679e7eb9c1ef8bf5500f23969942d0",
+      "time": "O(1); at most three axes times four row products and sums",
+      "auxiliarySpace": "O(1); scalar candidate and borrowed fixed-size spans only",
+      "assumptionsAndExternalCosts": "For current node n, q is the point after strict-descendant contractions, prefix contains only their local losses, and the retained matrix bound R encloses the entire remaining actual hierarchy difference. The candidate is prefix plus the outward sum of abs(q[row]) times R[row,axis], in the existing diagnostic's row order. R already includes current-local, ancestor and root/output losses, so no terminal root loss is appended to this cut. Missing snapshots do nothing; a nonfinite candidate is skipped independently per axis. Only the separate best lanes change. Existing outward Sum/Product and interval magnitudes are external fixed numerical operations.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "callable": "Publish(ReadOnlySpan<double>, ReadOnlySpan<double>, Span<double>, CancellationToken)",
+      "sourceSha256": "6be606f318b312b98448ab93686d11ea6b679e7eb9c1ef8bf5500f23969942d0",
+      "time": "O(1); three original-result finite checks, one cancellation check and three minima",
+      "auxiliarySpace": "O(1); no allocation or retained caller storage",
+      "assumptionsAndExternalCosts": "All spans have three lanes by private-call invariants. Best lanes start at positive infinity and receive only finite complete cuts. Original full-result finiteness is checked before any min, preserving failure even if a cheap cut is finite. Cancellation is checked before writing any caller output. Chains without cuts publish the original result unchanged. Fixed runtime floating-point and exception costs are external.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyNodeError.cs",
+      "callable": "SceneHierarchyNodeError(SceneAffineMatrixEnvelope, double[], double[], SceneAffineMatrixEnvelope, double[], SceneAffineMatrixEnvelope, SceneAffineMatrixEnvelope, double[]?, SceneHierarchyPointComparison?)",
+      "sourceSha256": "48c0941cb9f875f760875892b0a03324f27c24b22f017f716bcae9bd50aef236",
+      "time": "O(1) per node; fixed sixteen-lane original admission, optional comparison minimum and snapshot attachment",
+      "auxiliarySpace": "O(1) per node, including existing read-only wrappers/comparison storage and the new fixed snapshot; O(N) across N retained nodes",
+      "assumptionsAndExternalCosts": "The existing internal constructor contract supplies sixteen-lane source/destination evidence. Their outward sum and original maximum are completed and required finite before optional direct bounds are considered. The point record receives a copy of the final componentwise comparison only after RuntimeComparisonErrors is assigned. Reference, source, destination and maximum-error reporting are unchanged. A null recurrence remains null. Same-phase numerical soundness is supplied by the admitted hierarchy producer; collection access, allocation/GC, interval operations and exception dispatch are external costs. The pre-existing validation lambda is unchanged and outside the six-callable production scope.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointCutTests.cs",
+      "callable": "IntermediateCutsRetainDescendantLossesAndIndependentAxisWinners",
+      "sourceSha256": "e4d15e6232686dbe77c7021d71134712ac0bbeff0834aed390e2a0bfcb696aec",
+      "time": "O(1) for a fixed three-node chain, three-axis assertions and fixed matrix products",
+      "auxiliarySpace": "O(1); fixed three-node evidence and assertion arrays",
+      "assumptionsAndExternalCosts": "Discriminates leaf, middle and root cut winners on different axes while charging strict-descendant losses. Independently composed translation matrices supply an actual point containment check. Original maximum and destination-error arrays are asserted unchanged. xUnit assertions, System.Numerics arithmetic, allocations and called production kernels are external costs. This authored test has no executed result incorporated in this review.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointCutTests.cs",
+      "callable": "CompletedBoundsAreCopiedWithoutChangingTheOriginalRecord",
+      "sourceSha256": "e4d15e6232686dbe77c7021d71134712ac0bbeff0834aed390e2a0bfcb696aec",
+      "time": "O(1); two fixed single-node queries and sixteen-lane mutation",
+      "auxiliarySpace": "O(1); one original record, one snapshot record and fixed arrays",
+      "assumptionsAndExternalCosts": "Mutates the caller's supplied bounds to NaN after attachment, requires the snapshot's independent values, and queries the original record to retain its old full-contraction result. Assertion, allocation and fixed production-query costs are external. Source review does not establish test execution.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointCutTests.cs",
+      "callable": "InvalidSnapshotsRetainOriginalEvidence(int)",
+      "sourceSha256": "e4d15e6232686dbe77c7021d71134712ac0bbeff0834aed390e2a0bfcb696aec",
+      "time": "O(1) per theory row; four declared rows and one fixed query each",
+      "auxiliarySpace": "O(1); fifteen- or sixteen-lane input and three result lanes",
+      "assumptionsAndExternalCosts": "The four rows cover wrong length, negative, NaN and positive infinity. Each must return the exact original record and preserve its independently expected query result. Theory enumeration, xUnit assertions, allocation and fixed numerical kernels are external costs. Four rows are four cases, not four additional authored methods.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointCutTests.cs",
+      "callable": "NonfiniteCutKeepsTheFiniteFullContraction",
+      "sourceSha256": "e4d15e6232686dbe77c7021d71134712ac0bbeff0834aed390e2a0bfcb696aec",
+      "time": "O(1); one fixed snapshot and one single-node query",
+      "auxiliarySpace": "O(1); fixed matrix bounds, point and result arrays",
+      "assumptionsAndExternalCosts": "Finite double.MaxValue snapshot entries deliberately overflow the optional cut products while the full contraction remains finite. Expected original axis bounds discriminate skipped nonfinite cuts from failed or corrupted publication. Assertion, allocation and production numerical costs are external; no runtime result is claimed here.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointCutTests.cs",
+      "callable": "EarlyCutDoesNotBypassFullTraversalOrPublicationGuards",
+      "sourceSha256": "e4d15e6232686dbe77c7021d71134712ac0bbeff0834aed390e2a0bfcb696aec",
+      "time": "O(1); fixed two-node fixture and three bounded failure/cancellation paths",
+      "auxiliarySpace": "O(1); fixed evidence, sentinels, output context and cancellation source",
+      "assumptionsAndExternalCosts": "An available zero cut cannot bypass later source-point transform overflow, an unrelated output context or a pre-canceled token. Exact caller sentinels must survive each path. xUnit, cancellation/exception dispatch, allocation and fixed proof calls are external costs. The authored cancellation assertion delegate is reviewed separately below.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointCutTests.cs",
+      "callable": "CompletedBoundsDoNotBypassOriginalFiniteAdmission",
+      "sourceSha256": "e4d15e6232686dbe77c7021d71134712ac0bbeff0834aed390e2a0bfcb696aec",
+      "time": "O(1); fixed sixteen-lane constructor overflow fixture",
+      "auxiliarySpace": "O(1); fixed source/destination bounds and optional recurrence",
+      "assumptionsAndExternalCosts": "The original source-plus-destination addition overflows despite an existing zero snapshot and optional zero matrix bounds. Requires the original NotSupportedException before snapshot attachment can influence admission. Allocation, xUnit and exception costs are external. The authored constructor assertion delegate is reviewed separately below.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointCutTests.cs",
+      "callable": "AssertNearAxes(double[], double, double, double)",
+      "sourceSha256": "e4d15e6232686dbe77c7021d71134712ac0bbeff0834aed390e2a0bfcb696aec",
+      "time": "O(1); exactly three range assertions",
+      "auxiliarySpace": "O(1); scalar expectations and borrowed result array",
+      "assumptionsAndExternalCosts": "Test callers supply three result lanes. The fixed 1e-12 allowance accommodates outward arithmetic around fixture integers and does not alter any production tolerance. xUnit assertion/message construction is an external cost.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointCutTests.cs",
+      "callable": "AssertRetained(double[])",
+      "sourceSha256": "e4d15e6232686dbe77c7021d71134712ac0bbeff0834aed390e2a0bfcb696aec",
+      "time": "O(1); exactly three equality assertions",
+      "auxiliarySpace": "O(1); borrowed caller result array",
+      "assumptionsAndExternalCosts": "Checks exact sentinel values 7, 8 and 9 after failed/canceled optional publication. Callers supply three lanes; xUnit assertion and failure-message costs are external.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointCutTests.cs",
+      "callable": "Complete(SceneHierarchyPointComparison, double[], float)",
+      "sourceSha256": "e4d15e6232686dbe77c7021d71134712ac0bbeff0834aed390e2a0bfcb696aec",
+      "time": "O(1); fixed affine matrices and one completed node constructor",
+      "auxiliarySpace": "O(1); fixed sixteen-lane bounds, wrappers and node/snapshot evidence",
+      "assumptionsAndExternalCosts": "Tests supply conservative whole-world bounds for exactly representable equal-axis translations. The original destination allowance is independently retained at 16 on each translation lane; tighter comparison input is finalized by the actual constructor. Existing immutable recurrence parents are shared, not traversed or copied. Matrix creation, allocation and constructor numerical costs are external.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointCutTests.cs",
+      "callable": "TranslationBounds(double, double, double)",
+      "sourceSha256": "e4d15e6232686dbe77c7021d71134712ac0bbeff0834aed390e2a0bfcb696aec",
+      "time": "O(1); allocates sixteen zeroed doubles and assigns three translation lanes",
+      "auxiliarySpace": "O(1); one privately owned sixteen-double array",
+      "assumptionsAndExternalCosts": "Produces error coefficients rather than an affine matrix: all other entries remain zero. Numerical validity of each supplied fixture bound is the caller's premise. Allocation and zero-initialization are external fixed-size costs.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointCutTests.cs",
+      "callable": "Origin()",
+      "sourceSha256": "e4d15e6232686dbe77c7021d71134712ac0bbeff0834aed390e2a0bfcb696aec",
+      "time": "O(1); four exact interval constants",
+      "auxiliarySpace": "O(1); one fresh four-interval array",
+      "assumptionsAndExternalCosts": "Returns exact homogeneous origin without shared mutable test storage. Allocation and Bound.Exact calls are external fixed-size costs; this expression-bodied method is counted once and is not an additional lambda.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointCutTests.cs",
+      "callable": "EarlyCutDoesNotBypassFullTraversalOrPublicationGuards/cancellation assertion lambda",
+      "sourceSha256": "e4d15e6232686dbe77c7021d71134712ac0bbeff0834aed390e2a0bfcb696aec",
+      "time": "O(1); fixed point creation and pre-canceled query entry",
+      "auxiliarySpace": "O(1); fixed closure references and four-interval point",
+      "assumptionsAndExternalCosts": "Captures the completed child, caller sentinel array and cancellation source. TryEnclose must throw before traversal or publication, and the enclosing assertion checks the exact cancellation token. Delegate, allocation, exception and xUnit costs are external. This is one explicitly authored assertion lambda.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointCutTests.cs",
+      "callable": "CompletedBoundsDoNotBypassOriginalFiniteAdmission/constructor overflow assertion lambda",
+      "sourceSha256": "e4d15e6232686dbe77c7021d71134712ac0bbeff0834aed390e2a0bfcb696aec",
+      "time": "O(1); one fixed sixteen-lane node construction attempt",
+      "auxiliarySpace": "O(1); fixed captured fixture references and constructor scratch",
+      "assumptionsAndExternalCosts": "Supplies the actual constructor with overflowing original source/destination sums plus zero optional comparisons. The expected exception comes from original finite admission; no replacement arithmetic or mocked proof is used. Delegate, allocation, interval, exception and assertion costs are external. This is the second explicitly authored assertion lambda.",
+      "reviewStatus": "source-reviewed; Full build and 123 focused cases passed; full-clip and consumer acceptance open"
+    }
+  ],
+  "buildReceipt": "TestOutput/archive-waveform-20260914/HierarchyPointCutsCore01/result.json",
+  "buildReceiptSha256": "d87a725387c81de5ba9728d993ad0c9069fdaf17560d0b101c1be694821e6798"
+}

@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated September 30, 2026. The six-milestone completion program, original
+Updated October 1, 2026. The six-milestone completion program, original
 requirement identifiers and TB1-TB6 remain active and incomplete. AWE is the
 active Foundation consumer; migrate AWE, then Neversoft, Bethesda and Oregon Trail.
 The owner authorized Foundation to take pending Shared work on September 27;
@@ -9,64 +9,39 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: AWE model integration and remaining skin conversion.**
-Core `6aedf1dd` adds point-contracted hierarchy bounds; correction `fac74400`
-passes Full isolated Core/test builds and all 114 selected cases. There are
-196/313 existing warnings, zero errors and no new findings. The first run's
-incorrect fixture improvement assumption and narrow exact-equality analyzer
-justification are retained in the [validation record](docs/validation/hierarchy-point-comparison-20260930.json).
-The prior Media `e062cfbd` passed 64 focused cases; the new compiled Media
-`e0d6e0bb` awaits those cases plus the 14 new ones, as recorded below.
+**Active: AWE model integration and complete hierarchy conversion.**
+Core `f5adf020` adds completed-ancestor cuts to the point recurrence and passes
+Full isolated Core/test builds and all 123 focused cases: 196/313 existing
+warnings, zero errors and no changed-file findings. Media `e0d6e0bb` also passes
+all 78 focused cases via test-only resumption after its earlier memory-admission
+failure. No unchanged builds or tests were repeated.
 
-The original Reporter vertex 172 bound improves from 0.0005010760911822691 to
-0.0004832607012148596, below the unchanged 0.0005 allowance. The full writer still
-cancels after 120 seconds: 507 attempts / 242 accepted windows, advancing only
-about 4.62e-8 seconds of a four-second clip. No complete output or saved readback.
-Its next refusal, vertex 334, reproduces at 0.0005023418686202604. All ten active
-rotation ancestors already admit the weighted component proof; missing general
-rotation evidence is not established as this refusal's cause.
+The actual Reporter vertex 334 bound improves from 0.0005023418686202604 to
+0.00049349419659449, below the unchanged 0.0005 allowance. The full writer still
+cancels after 120 seconds: 489 attempts, 233 accepted windows, 255 refinements,
+advancing only about 4.77e-8 seconds of a four-second clip. No complete output or
+saved readback. Geometry accounts for 114.934 seconds of measured stage time.
+Its next refusal is rigid node 26 at 0.0005737333935567767. The rigid certificate
+still uses matrix-only comparison, so it is being connected to the already
+implemented point recurrence with both independent point losses preserved.
 
-Two scratch diagnostic mistakes are recorded rather than treated as production
-results: the old intended 100us endpoint was null because `[single].0001` is a
-member expression, and the first new control read internal properties without
-reflection. Corrected bounded probes preserve original receipts and unchanged
-reference/arithmetic evidence. They do not establish whole-clip completion.
-
-**Compiled, awaiting tests:** Shared `bb3fe31c` adds general Linear
-quaternion component comparison in
-`ModelGltfHierarchyTrsRotation.cs`, `ModelGltfHierarchyTrsLocals.cs` and the new
-`ModelGltfHierarchyLinearComponentTests.cs`. It reuses independent raw component
-bounds for weighted/sine interpolation and target sanitation, while preserving
-original scalar errors, images, admission and branch maxima. Fourteen new cases
-remain **unrun**. HierarchyLinearComponentsMedia01 builds Media/tests at e0d6e0bb
-with 201/254 existing warnings, zero errors and no new changed-file findings.
-Memory then falls near 1.9 GiB; test admission times out before any tests start.
-All handles are terminal. No improvement at vertex 334 is claimed.
-
-Next at normal admission:
-
-1. Run check-hierarchy-linear-components-tests.ps1 with a fresh RunName. It
-   verifies the completed Media01 builds and retained source/payload hashes, then
-   runs the 78 selected cases at normal 4 GiB admission. Do not rebuild unchanged
-   code or repeat the completed Core check.
-2. Once tests pass, compare exact vertex 334 using diagnose-reporter-current-frontier.ps1
-   with the successful test receipt and expected Media e0d6e0bb99b268cbfb2c62c89472796c6f06d274,
-   retaining Core fac74400. Older Media03 receipt hashes no longer match the binary.
-3. The existing frontier data shows point contraction improves only Z; X/Y retain
-   their old bounds. Before further rewrites, separate raw hierarchy, palette and
-   point arithmetic/winning candidates. The prepared ignored diagnostic
-   diagnose-reporter-point-terms.ps1 accepts the successful test receipt and
-   exact Media commit. It has only passed syntax parsing, not execution; it
-   requires bit-identical reconstruction of the existing complete bounds.
-   Repeat the full writer only after useful bounded improvement.
+Current owned runtime edits: SceneHierarchyPositionCertificate.cs and new
+SceneHierarchyPositionContractionTests.cs. They are not yet built or tested.
+The bounded ReporterRigidFrontierBaseline01 probe reproduces node 26's original
+bound exactly, including unchanged reader/corpus/payload identity. After the
+focused check, compare the same node/domain before repeating the full writer.
+Keep failed/canceled receipts; do not infer full-clip performance from one point.
 
 Current Core SHA256:
-E71BCB68F9891B072194551830F64853EEE485EFB339A5E396E3D415570811CB.
+0FA47E6AE1770D23162990AC7378D75CB14970E2042497BBFB0BD3593408F593.
 Current Media SHA256:
 DD3E2C0528F726A419CA798DC71A32E2364E9BA8063C90864BCB498CCD1ACC6E.
-Receipts: HierarchyPointCore02 and HierarchyLinearComponentsMedia01 under
-TestOutput/archive-waveform-20260914. AWE remains clean `12d58cc`, runtime
-`9f12960`, exact scoped Shared pin `8ecc8b7c`. No consumer pin moved.
+Receipts: HierarchyPointCutsCore01, HierarchyLinearComponentsTests01,
+ReporterCurrentFrontierCuts01 and WriterReporterHierarchyCuts01 under
+TestOutput/archive-waveform-20260914. Detailed failures, source hashes and
+limits remain in the [validation record](docs/validation/hierarchy-point-comparison-20260930.json).
+AWE remains clean `12d58cc`, runtime `9f12960`, exact scoped Shared pin `8ecc8b7c`.
+No consumer pin moved. All completed build/probe handles are terminal.
 
 The [cross-application adoption map](docs/architecture/cross-application-adoption-map-20260930.md)
 records concrete Shared components, application adapters, preserved candidate

@@ -2589,3 +2589,34 @@ source and payload hashes, then runs only the 78 selected cases under normal
 admission. It preserves the failed-admission receipt and avoids rebuilding
 unchanged code. The current-frontier diagnostic then needs that successful test
 receipt and expected Media commit e0d6e0bb99b268cbfb2c62c89472796c6f06d274.
+
+
+### Completed ancestor bounds and rigid integration gap — October 1
+
+The test-only `HierarchyLinearComponentsTests01` resumption passes all 78 cases
+against the retained Media `e0d6e0bb` payload. The earlier test-admission failure
+remains a separate historical receipt. Exact point-term reconstruction shows
+that the general component change does not change the Reporter vertex 334 bound:
+its X/Y axes still choose matrix bounds, while Z chooses full point contraction.
+
+Core `f5adf020` retains each admitted node's completed matrix bound and can cut
+an already-contracted point recurrence at any ancestor. Independent per-axis
+minima are published only after the original complete finite traversal succeeds;
+all local, ancestor, root/output, palette and point rounding remains charged.
+`HierarchyPointCutsCore01` passes Full isolated Core/test builds and all 123 cases
+(196/313 existing warnings, zero errors and no changed-file findings).
+
+The actual `ReporterCurrentFrontierCuts01` bound is 0.00049349419659449 at the
+previous vertex 334 refusal, matching the preliminary experiment and falling
+below the unchanged 0.0005 allowance. Its reference-relative errors are unchanged.
+This is a bounded point result, not full-clip completion.
+
+`WriterReporterHierarchyCuts01` still cancels at 120 seconds, after 489 attempts,
+233 accepted windows and 255 refinements. It reaches only 4.768372e-8 seconds of
+the four-second clip. Geometry uses 114.934 seconds of measured stage time.
+The next refusal is rigid node 26, bound 0.0005737333935567767 on
+[4.768372e-8, 4.967054e-8]. The rigid certificate still contracts only the matrix
+bound; reusing the existing point recurrence there is the next integration step.
+No output, saved readback, useful full-clip speedup or consumer adoption is claimed.
+Current Core is f5adf020, Media remains e0d6e0bb; AWE and its pin are unchanged.
+The exact receipts are retained in the point-comparison validation record.

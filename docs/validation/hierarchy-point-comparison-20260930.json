@@ -119,8 +119,8 @@
     "skipped": 0
   },
   "remaining": [
-    "Practical full registered-writer clip completion and saved readback; current vertex334 still exceeds unchanged 0.0005 allowance",
-    "General Linear component refinement bb3fe31c compiles at e0d6e0bb; 14 new cases and 64 affected existing cases remain unrun after test admission timed out. Resume tests without rebuilding, then measure exact vertex334 before another full run.",
+    "Validate f5adf020 against123 selected Core cases, then repeat exact current vertex with its successful Core receipt and tested Mediae0d6e0bb",
+    "Full registered-writer clip completion and saved readback; repeat only after actual production improvement",
     "Actual consumer adoption and remaining six milestones/TB1-TB6"
   ],
   "applicationPinChanged": false,
@@ -413,7 +413,7 @@
       "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d"
     },
     "buildAttempted": true,
-    "testsRun": false,
+    "testsRun": true,
     "newCases": 14,
     "currentObservedFreeGiB": 1.92,
     "minimumFreeGiB": 4,
@@ -430,7 +430,7 @@
     ],
     "buildErrors": 0,
     "newChangedFileFindings": 0,
-    "status": "Both builds passed; test admission timed out before any tests ran.",
+    "status": "Full isolated builds and all78 selected cases pass; general Linear refinement leaves current Reporter334 bound unchanged.",
     "payload": [
       {
         "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
@@ -447,6 +447,425 @@
     "dependenciesUnchanged": true,
     "preparedTestResume": "TestOutput/archive-waveform-20260914/check-hierarchy-linear-components-tests.ps1",
     "preparedAttribution": "TestOutput/archive-waveform-20260914/diagnose-reporter-point-terms.ps1",
-    "preparedAttributionStatus": "Syntax-checked only; not executed. Requires exact successful test receipt. Separates raw hierarchy before min, source/destination palette and final point contributions; reconstruction must match both complete certificates bit-for-bit."
+    "preparedAttributionStatus": "Syntax-checked only; not executed. Requires exact successful test receipt. Separates raw hierarchy before min, source/destination palette and final point contributions; reconstruction must match both complete certificates bit-for-bit.",
+    "testReceipt": {
+      "receipt": "TestOutput/archive-waveform-20260914/HierarchyLinearComponentsTests01/result.json",
+      "receiptSha256": "1353941c74ce6a45f06cfa5ffef5cfcdc8674b870f0e6e77a9838d663e564e3f"
+    },
+    "tests": {
+      "total": 78,
+      "passed": 78,
+      "failed": 0,
+      "skipped": 0
+    },
+    "retainedInputsUnchanged": true
+  },
+  "pointTermAttribution": {
+    "receipt": "TestOutput/archive-waveform-20260914/ReporterCurrentFrontierTerms01/result.json",
+    "receiptSha256": "5bea941f65b36c08ea63d0468af49fe7aceec1995761bc661a9a6aacec745cf1",
+    "status": "bounded-point-terms-completed",
+    "coreSource": "fac744006c3e8a39756bcf0f89204ee6c9b47aeb",
+    "mediaSource": "e0d6e0bb99b268cbfb2c62c89472796c6f06d274",
+    "canonicalPayloadUnchanged": true,
+    "currentPoint": {
+      "scope": "Diagnostic composition of actual loaded helpers, checked against both complete certificates; not independent acceptance.",
+      "limitations": [
+        "Raw hierarchy includes local conversion and both node arithmetic losses; those terms are not separated here.",
+        "Standalone palette sums are explanatory outward sums. Raw-with-palette follows the exact original row/lane addition order.",
+        "Point schedule orchestration repeats the verified sole-unit path using actual loaded helpers; exact complete/control reconstruction is required."
+      ],
+      "allRetainedSlots": 4,
+      "rawHierarchyAvailable": true,
+      "bindPoint": [
+        {
+          "Low": 2.5695250712602866,
+          "High": 2.5695250712604154
+        },
+        {
+          "Low": 2.517640651964697,
+          "High": 2.517640651964783
+        },
+        {
+          "Low": 4.218085962343829,
+          "High": 4.218085962343834
+        },
+        {
+          "Low": 1.0,
+          "High": 1.0
+        }
+      ],
+      "rawHierarchy": [
+        0.00026133436620370717,
+        0.0006091206270280069,
+        0.00015880758191697602
+      ],
+      "sourcePaletteContribution": [
+        4.413304600945417e-05,
+        3.7555415626723104e-05,
+        1.2069187760524792e-05
+      ],
+      "destinationPaletteContribution": [
+        4.413304600945415e-05,
+        3.755541562672309e-05,
+        1.2069187760524787e-05
+      ],
+      "rawHierarchyWithPalette": [
+        0.00034960045822261576,
+        0.0006842314582814536,
+        0.0001829459574380257
+      ],
+      "matrixOnlyBind": [
+        0.00032014542481686813,
+        0.0002756153879433277,
+        0.000250186131722353
+      ],
+      "selectedBind": [
+        0.00032014542481686813,
+        0.0002756153879433277,
+        0.0001829459574380257
+      ],
+      "bindWinners": [
+        {
+          "axis": 0,
+          "winners": [
+            "matrix-only"
+          ]
+        },
+        {
+          "axis": 1,
+          "winners": [
+            "matrix-only"
+          ]
+        },
+        {
+          "axis": 2,
+          "winners": [
+            "raw-contracted-hierarchy-plus-palette"
+          ]
+        }
+      ],
+      "sourcePaletteRoundoff": [
+        8.955248631536975e-08,
+        2.2933818399906195e-08,
+        2.2933818399906195e-08,
+        0.0,
+        1.1643351172097045e-08,
+        4.482353688217707e-08,
+        8.946608431870132e-08,
+        0.0,
+        4.516920171226964e-08,
+        8.952360985858846e-08,
+        4.476260073715828e-08,
+        0.0,
+        2.862513065338138e-05,
+        2.390146255493167e-05,
+        3.814697265625007e-06,
+        0.0
+      ],
+      "destinationPaletteRoundoff": [
+        8.955248631536975e-08,
+        2.2933818399906195e-08,
+        2.2933818399906195e-08,
+        0.0,
+        1.1643351172097045e-08,
+        4.482353688217707e-08,
+        8.946608431870132e-08,
+        0.0,
+        4.516920171226964e-08,
+        8.952360985858846e-08,
+        4.476260073715828e-08,
+        0.0,
+        2.862513065338138e-05,
+        2.390146255493167e-05,
+        3.814697265625007e-06,
+        0.0
+      ],
+      "pointArithmetic": [
+        {
+          "axis": 0,
+          "sourceDotArithmetic": 3.1142110709868816e-14,
+          "sourcePreStoreArithmetic": 3.9059623842695996e-14,
+          "sourceStoredArithmetic": 2.1253412872560663e-06,
+          "destinationDotArithmetic": 2.1941959857940708e-05,
+          "destinationWeightedPoint": 2.619262295075887e-05,
+          "destinationWeightedMatrix": 0.00011159606081320718,
+          "destinationGroupingMaximum": 0.00011159606081320718,
+          "destinationSingleUnit": 2.194195985794071e-05,
+          "destinationSelected": 2.194195985794071e-05,
+          "destinationWinners": [
+            "sole-unit-dot-plus-all-slot-flushing"
+          ]
+        },
+        {
+          "axis": 1,
+          "sourceDotArithmetic": 3.3093026420698705e-14,
+          "sourcePreStoreArithmetic": 7.379526413042522e-14,
+          "sourceStoredArithmetic": 1.0925923813626091e-05,
+          "destinationDotArithmetic": 2.768635749816898e-05,
+          "destinationWeightedPoint": 4.953819679081421e-05,
+          "destinationWeightedMatrix": 8.35162194476581e-05,
+          "destinationGroupingMaximum": 8.35162194476581e-05,
+          "destinationSingleUnit": 2.7686357498168983e-05,
+          "destinationSelected": 2.7686357498168983e-05,
+          "destinationWinners": [
+            "sole-unit-dot-plus-all-slot-flushing"
+          ]
+        },
+        {
+          "axis": 2,
+          "sourceDotArithmetic": 4.462886932891045e-15,
+          "sourcePreStoreArithmetic": 6.4717481036887055e-15,
+          "sourceStoredArithmetic": 5.39249570895511e-07,
+          "destinationDotArithmetic": 3.933906555175788e-06,
+          "destinationWeightedPoint": 5.012399315367198e-06,
+          "destinationWeightedMatrix": 1.904577153212328e-05,
+          "destinationGroupingMaximum": 1.904577153212328e-05,
+          "destinationSingleUnit": 3.933906555175789e-06,
+          "destinationSelected": 3.933906555175789e-06,
+          "destinationWinners": [
+            "sole-unit-dot-plus-all-slot-flushing"
+          ]
+        }
+      ],
+      "sourcePointComparisonSpace": [
+        2.125341287256067e-06,
+        1.0925923813626094e-05,
+        5.392495708955112e-07
+      ],
+      "destinationPointSelected": [
+        2.194195985794071e-05,
+        2.7686357498168983e-05,
+        3.933906555175789e-06
+      ],
+      "finalCandidates": [
+        {
+          "axis": 0,
+          "referenceRelative": 0.0004788971524463628,
+          "sourcePoint": 2.125341287256067e-06,
+          "destinationPoint": 2.194195985794071e-05,
+          "pointArithmetic": 2.406730114519678e-05,
+          "selectedBindPlusPoint": 0.000344212725962065,
+          "matrixOnlyBindPlusPoint": 0.000344212725962065,
+          "actualPaletteImagePlusPoint": 0.00341415571146042,
+          "published": 0.000344212725962065,
+          "winners": [
+            "selected-bind-plus-point"
+          ]
+        },
+        {
+          "axis": 1,
+          "referenceRelative": 0.00046430602472219797,
+          "sourcePoint": 1.0925923813626094e-05,
+          "destinationPoint": 2.7686357498168983e-05,
+          "pointArithmetic": 3.861228131179508e-05,
+          "selectedBindPlusPoint": 0.0003142276692551228,
+          "matrixOnlyBindPlusPoint": 0.0003142276692551228,
+          "actualPaletteImagePlusPoint": 0.002483125633204269,
+          "published": 0.0003142276692551228,
+          "winners": [
+            "selected-bind-plus-point"
+          ]
+        },
+        {
+          "axis": 2,
+          "referenceRelative": 0.000338647685502916,
+          "sourcePoint": 5.392495708955112e-07,
+          "destinationPoint": 3.933906555175789e-06,
+          "pointArithmetic": 4.473156126071301e-06,
+          "selectedBindPlusPoint": 0.00018741911356409704,
+          "matrixOnlyBindPlusPoint": 0.0002546592878484243,
+          "actualPaletteImagePlusPoint": 0.0031861157331467015,
+          "published": 0.00018741911356409704,
+          "winners": [
+            "selected-bind-plus-point"
+          ]
+        }
+      ],
+      "completeEuclidean": 0.0005023418686202604,
+      "controlEuclidean": 0.0005311052454337178,
+      "exactBindMinimumVerified": true,
+      "exactCompleteAxesVerified": true,
+      "exactControlAxesVerified": true,
+      "exactEuclideanVerified": true
+    }
+  },
+  "intermediateCutExperiment": {
+    "receipt": "TestOutput/archive-waveform-20260914/ReporterHierarchyCuts01/result.json",
+    "receiptSha256": "2a355c649b21141ca97d11ef99ab4b4a8be1fadca26626a4c88a26e5646cd86c",
+    "status": "bounded-hierarchy-cut-experiment-completed",
+    "coreSource": "fac744006c3e8a39756bcf0f89204ee6c9b47aeb",
+    "mediaSource": "e0d6e0bb99b268cbfb2c62c89472796c6f06d274",
+    "canonicalPayloadUnchanged": true,
+    "domains": [
+      {
+        "name": "recorded-refusal",
+        "window": [
+          4.6178084e-08,
+          4.6193605e-08
+        ],
+        "oldComplete": 0.0005023418686202604,
+        "candidateComplete": 0.00049349419659449,
+        "bestDepth": [
+          8,
+          0,
+          14
+        ],
+        "candidateAxes": [
+          0.00033779052360407094,
+          0.0003142276692551228,
+          0.00017520004597665334
+        ],
+        "exactOriginalRecurrenceVerified": true
+      },
+      {
+        "name": "initial-100us",
+        "window": [
+          0.0,
+          0.0001
+        ],
+        "oldComplete": 0.0016528138096836697,
+        "candidateComplete": 0.001652496185161003,
+        "bestDepth": [
+          24,
+          24,
+          22
+        ],
+        "candidateAxes": [
+          0.0008972928327327696,
+          0.0012145989485311795,
+          0.0006710876310326538
+        ],
+        "exactOriginalRecurrenceVerified": true
+      },
+      {
+        "name": "first-partition",
+        "window": [
+          0.0,
+          0.016666668
+        ],
+        "oldComplete": 288.3738042410137,
+        "candidateComplete": 288.373803458536,
+        "bestDepth": [
+          22,
+          24,
+          22
+        ],
+        "candidateAxes": [
+          204.186636571286,
+          27.03597088327269,
+          201.8324162399256
+        ],
+        "exactOriginalRecurrenceVerified": true
+      }
+    ],
+    "interpretation": "Unimplemented bounded experiment at this receipt. It motivates f5adf020; not production, full-clip or consumer acceptance."
+  },
+  "intermediateCutImplementation": {
+    "sourceCommit": "f5adf020b5bc9a7d2a6339518e92b19d43a77314",
+    "status": "Full isolated Core/test builds and 123 focused cases passed; zero errors and no changed-file findings.",
+    "newCases": 9,
+    "buildRun": "HierarchyPointCutsCore01",
+    "receipt": "TestOutput/archive-waveform-20260914/HierarchyPointCutsCore01/result.json",
+    "receiptSha256": "d87a725387c81de5ba9728d993ad0c9069fdaf17560d0b101c1be694821e6798",
+    "passed": 123,
+    "failed": 0,
+    "skipped": 0,
+    "existingWarnings": [
+      196,
+      313
+    ],
+    "sourceUnchanged": true,
+    "unchangedDependenciesRetained": true,
+    "payload": [
+      {
+        "path": "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "sha256": "0FA47E6AE1770D23162990AC7378D75CB14970E2042497BBFB0BD3593408F593",
+        "version": "0.1.0-preview.20260910.1+f5adf020b5bc9a7d2a6339518e92b19d43a77314"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "A84AA31E2171679FE120EFAA5437DFCD0581D94762A4CA94A5450C27050C79E6",
+        "version": "0.1.0-preview.20260910.1+f5adf020b5bc9a7d2a6339518e92b19d43a77314"
+      }
+    ]
+  },
+  "intermediateCutActualPoint": {
+    "receipt": "TestOutput/archive-waveform-20260914/ReporterCurrentFrontierCuts01/result.json",
+    "receiptSha256": "1f1018bf480d6ef39ac1a69991cf4fc29d3cf93b20b1ab71e3168237de43a706",
+    "status": "bounded-point-attribution-completed",
+    "coreSource": "f5adf020b5bc9a7d2a6339518e92b19d43a77314",
+    "mediaSource": "e0d6e0bb99b268cbfb2c62c89472796c6f06d274",
+    "canonicalPayloadUnchanged": true,
+    "domains": [
+      {
+        "name": "recorded-refusal",
+        "window": [
+          4.6178084e-08,
+          4.6193605e-08
+        ],
+        "complete": 0.00049349419659449,
+        "matrixOnlyComplete": 0.0005311052454337178,
+        "referenceRelativeEvidenceUnchanged": true
+      },
+      {
+        "name": "initial-100us",
+        "window": [
+          0.0,
+          0.0001
+        ],
+        "complete": 0.001652496185161003,
+        "matrixOnlyComplete": 0.002974354542921395,
+        "referenceRelativeEvidenceUnchanged": true
+      },
+      {
+        "name": "first-partition",
+        "window": [
+          0.0,
+          0.016666668
+        ],
+        "complete": 288.373803458536,
+        "matrixOnlyComplete": 333.7142894964478,
+        "referenceRelativeEvidenceUnchanged": true
+      }
+    ]
+  },
+  "intermediateCutFullWriter": {
+    "receipt": "TestOutput/archive-waveform-20260914/WriterReporterHierarchyCuts01/result.json",
+    "receiptSha256": "60ae7d052d1d70cdf13943384294ef440234421ef9bc601c7b3ae48cabcd9229",
+    "status": "failed",
+    "stage": "writer-plan",
+    "cancellationSeconds": 120,
+    "hierarchyProgress": {
+      "attempts": 489,
+      "acceptedWindows": 233,
+      "refinedAttempts": 255,
+      "clip": 0,
+      "window": [
+        4.768372e-08,
+        4.867713e-08
+      ],
+      "pendingSiblings": 22,
+      "stage": "geometry",
+      "localMilliseconds": 3176.6273,
+      "geometryMilliseconds": 114933.715,
+      "otherMilliseconds": 40.4899,
+      "lastRefusal": "Node 26 exceeds the complete rigid output-position allowance: 0.0005737333935567767 > 0.0005. Phase: animation 0, source interval=[4.768372E-08, 4.967054E-08].",
+      "lastAcceptedClip": 0,
+      "lastAcceptedWindow": [
+        4.7187015e-08,
+        4.768372e-08
+      ],
+      "lastRefusedClip": 0,
+      "lastRefusedWindow": [
+        4.768372e-08,
+        4.967054e-08
+      ],
+      "lastRefusedNode": null,
+      "lastRefusedVertex": null,
+      "lastRefusedBound": null
+    },
+    "canonicalPayloadUnchanged": true,
+    "savedReadbackPassed": false,
+    "interpretation": "Still canceled before completing one four-second clip. Latest refusal moves to rigid node26, whose point certificate does not yet reuse contracted hierarchy evidence. No useful full-clip speedup, output, consumer or release acceptance established."
   }
 }

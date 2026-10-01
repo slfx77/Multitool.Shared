@@ -78,4 +78,7 @@ internal sealed class ModelGlbPlan : ModelWritePlan
 
     /// <summary>The source-bound typed SRT factors and merged original-rest helper topology.</summary>
     internal ModelGltfGrannySrtPlan GrannySrt { get; init; } = new([], [], [], []);
+
+    /// <summary>Same-index ordinary static candidate; the original Document remains the source and identity owner.</summary>
+    internal ModelDocument? Granny2StaticDestination { get; init; }
 }

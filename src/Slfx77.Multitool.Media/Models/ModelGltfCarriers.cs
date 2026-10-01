@@ -352,15 +352,20 @@ internal static class ModelGltfCarriers
                 graph.LogicalNodes[index].LocalMatrix != recipe.Child.ToMatrix() ||
                 graph.LogicalNodes[recipe.HelperNodeIndex].LocalMatrix != recipe.Parent.ToMatrix())
                 throw new InvalidDataException("The affine matrix carrier does not match its output helper hierarchy.");
-            var matrix = source.Nodes[index].LocalTransform;
-            nodes.Add(new JsonObject
+            var node = source.Nodes[index];
+            var matrix = node.Granny2Transform is { } granny2
+                ? granny2.ComposeWorld(Matrix4x4.Identity) : node.LocalTransform;
+            var entry = new JsonObject
             {
                 ["sourceNode"] = index, ["outputNode"] = index, ["helperNode"] = recipe.HelperNodeIndex,
                 ["matrix"] = new JsonArray(matrix.M11, matrix.M12, matrix.M13, matrix.M14,
                     matrix.M21, matrix.M22, matrix.M23, matrix.M24, matrix.M31, matrix.M32, matrix.M33, matrix.M34,
                     matrix.M41, matrix.M42, matrix.M43, matrix.M44),
                 ["maximumElementError"] = recipe.MaximumElementError
-            });
+            };
+            if (node.Granny2Transform is not null)
+                entry["matrixScope"] = "flagsAwareStaticDestinationCandidate";
+            nodes.Add(entry);
         }
 
         return new JsonObject { ["version"] = 1, ["convention"] = "row-vector row-major", ["nodes"] = nodes };

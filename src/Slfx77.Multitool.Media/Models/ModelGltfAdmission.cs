@@ -30,15 +30,19 @@ internal static class ModelGltfAdmission
         if (!layers.IsSupported) limitations.Add(layers.Limitation!);
         if (!draw.IsSupported) limitations.Add(draw.Limitation!);
         var granny2Rows = new ModelFidelityReport(ModelGltfGranny2Admission.Rows(source, cancellationToken), cancellationToken);
+        ModelDocument? granny2Static = null;
         if (granny2Rows.Rows.Count != 0)
         {
-            limitations.Add(ModelGltfGranny2Admission.Limitation);
-            return new ModelGlbPlan(source, environment, options, coordinates, layers, draw, materials, images,
-                new Dictionary<int, ModelGltfAffineNode>(), granny2Rows, limitations, cancellationToken);
+            try { granny2Static = ModelGltfGranny2StaticLowering.Prepare(source, draw, cancellationToken); }
+            catch (NotSupportedException error) { limitations.Add(error.Message); }
+            if (granny2Static is null)
+                return new ModelGlbPlan(source, environment, options, coordinates, layers, draw, materials, images,
+                    new Dictionary<int, ModelGltfAffineNode>(), granny2Rows, limitations, cancellationToken);
         }
-        var staticAffine = ModelGltfAffineLowering.Plan(source, limitations, cancellationToken,
+        var representation = granny2Static ?? source;
+        var staticAffine = ModelGltfAffineLowering.Plan(representation, limitations, cancellationToken,
             ModelGltfGrannySrtAnimation.Targets(source, cancellationToken));
-        var grannySrt = ModelGltfGrannySrtAnimation.Plan(source, staticAffine, limitations, cancellationToken);
+        var grannySrt = ModelGltfGrannySrtAnimation.Plan(representation, staticAffine, limitations, cancellationToken);
         var affineNodes = grannySrt.Recipes;
         ModelGltfHierarchyProof? hierarchy = null;
         string? hierarchyFailure = null;
@@ -48,11 +52,16 @@ internal static class ModelGltfAdmission
             catch (NotSupportedException error) { hierarchyFailure = error.Message; limitations.Add(error.Message); }
         }
         var signedLanes = ModelGltfSignedLanes.Measure(source, draw, cancellationToken);
-        var rows = new ModelFidelityReport(Rows(source, coordinates, layers, draw, materials, images,
-            affineNodes, signedLanes, grannySrt, hierarchy, hierarchyFailure, options, limitations, cancellationToken), cancellationToken);
+        var featureRows = Rows(source, coordinates, layers, draw, materials, images,
+            affineNodes, signedLanes, grannySrt, hierarchy, hierarchyFailure, options, limitations, cancellationToken,
+            representation);
+        if (granny2Static is not null)
+            featureRows = featureRows.Concat(ModelGltfGranny2StaticLowering.Rows(source, cancellationToken));
+        var rows = new ModelFidelityReport(featureRows, cancellationToken);
         return new ModelGlbPlan(source, environment, options, coordinates, layers, draw, materials, images, affineNodes,
             rows,
-            limitations, cancellationToken) { SignedLanes = signedLanes, GrannySrt = grannySrt, HierarchyProof = hierarchy };
+            limitations, cancellationToken) { SignedLanes = signedLanes, GrannySrt = grannySrt, HierarchyProof = hierarchy,
+                Granny2StaticDestination = granny2Static };
     }
 
     /// <summary>Streams feature rows so the report stops oversized sources before an unbounded intermediate row list exists.</summary>
@@ -70,13 +79,14 @@ internal static class ModelGltfAdmission
     /// <param name="options">Output scaling used by the pending static position budget.</param>
     /// <param name="limitations">Receives unsupported source behaviors.</param>
     /// <param name="token">Cancels feature traversal.</param>
+    /// <param name="representation">Same-index destination candidate for explicitly converted native rest/skin representations.</param>
     /// <returns>Original-indexed fixed feature keys, with pixel work explicitly pending.</returns>
     private static IEnumerable<ModelFidelityRow> Rows(ModelDocument source, ModelGltfCoordinateResult coordinates,
         ModelGltfLayerPlan layers, ModelGltfDrawPlan draw, Dictionary<int, ModelGltfMaterialPlan> materials,
         Dictionary<int, ModelGltfImagePlan> images, IReadOnlyDictionary<int, ModelGltfAffineNode> affineNodes,
         IReadOnlyDictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence> signedLanes,
         ModelGltfGrannySrtPlan grannySrt, ModelGltfHierarchyProof? hierarchy, string? hierarchyFailure,
-        ModelConvertOptions options, List<string> limitations, CancellationToken token)
+        ModelConvertOptions options, List<string> limitations, CancellationToken token, ModelDocument representation)
     {
         foreach (var row in coordinates.Fidelity) yield return row;
         foreach (var row in layers.Fidelity) yield return row;
@@ -92,7 +102,7 @@ internal static class ModelGltfAdmission
         foreach (var meshIndex in draw.UsedMeshIndices)
         {
             token.ThrowIfCancellationRequested();
-            var mesh = source.Meshes[meshIndex];
+            var mesh = representation.Meshes[meshIndex];
             foreach (var primitiveIndex in draw.KeptPrimitiveIndices[meshIndex])
             {
                 var target = new SceneElementRef(SceneElementKind.Primitive, meshIndex, primitiveIndex);
@@ -145,7 +155,7 @@ internal static class ModelGltfAdmission
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            var node = source.Nodes[index];
+            var node = representation.Nodes[index];
             if (node.WorldComposition != SceneWorldComposition.Standard || grannySrt.Targets.Contains(index))
             {
                 if (hierarchy is null)
@@ -170,7 +180,8 @@ internal static class ModelGltfAdmission
             if (ModelGltfAffineLowering.RequiresLowering(node))
             {
                 affineNodes.TryGetValue(index, out var recipe);
-                yield return ModelGltfAffineLowering.NodeRow(index, recipe);
+                yield return ModelGltfAffineLowering.NodeRow(index, recipe,
+                    source.Nodes[index].Granny2Transform is not null);
             }
 
             if (node.Billboard is not null || node.Presentation is { IsSky: true } ||

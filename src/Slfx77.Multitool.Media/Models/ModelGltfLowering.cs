@@ -36,7 +36,8 @@ internal static class ModelGltfLowering
             var skinMap = new int[source.Skins.Count];
             Array.Fill(skinMap, -1);
             var skins = Skins(plan, skinMap, token);
-            var nodes = Nodes(layered, plan.Draw, skinMap, plan.HierarchyProof is not null, token);
+            var nodes = Nodes(layered, plan.Granny2StaticDestination ?? layered, plan.Draw, skinMap,
+                plan.HierarchyProof is not null, token);
             var resources = ModelGltfResources.Compact(materials, images.OutputImages, source.Samplers, token);
             ResolveImageRetention(plan, images, resources.Images, fidelity, token);
             var derived = new ModelDocument(source.SourceFormat, source.Name, Scenes(layered, token), nodes, meshes,
@@ -58,6 +59,8 @@ internal static class ModelGltfLowering
 
             derived = ModelGltfCoordinates.Apply(derived, plan.Coordinates, token);
             derived = ModelGltfReflectedFaces.Apply(source, derived, plan.Draw, fidelity, token);
+            if (plan.Granny2StaticDestination is not null)
+                foreach (var row in ModelGltfGranny2StaticEvidence.Measure(plan, derived, token)) fidelity.Replace(row);
             var prepared = new ModelGltfLoweringResult(derived, fidelity.Complete(token),
                 ModelGltfPropertyChannels.Lower(plan, token),
                 ModelGltfVisibilityChannels.Lower(plan, token));
@@ -142,7 +145,7 @@ internal static class ModelGltfLowering
         foreach (var meshIndex in plan.Draw.UsedMeshIndices)
         {
             token.ThrowIfCancellationRequested();
-            var mesh = plan.Document.Meshes[meshIndex];
+            var mesh = (plan.Granny2StaticDestination ?? plan.Document).Meshes[meshIndex];
             var primitives = new List<ScenePrimitive>();
             foreach (var primitiveIndex in plan.Draw.KeptPrimitiveIndices[meshIndex])
             {
@@ -233,6 +236,7 @@ internal static class ModelGltfLowering
 
     /// <summary>Copies static node presentation while retaining exact node indices and authored TRS versus matrix form.</summary>
     /// <param name="layered">The source hierarchy after admitted visibility selection.</param>
+    /// <param name="representation">Same-index node representations; selected children remain owned by the layer result.</param>
     /// <param name="draw">The compact output mesh bindings.</param>
     /// <param name="skins">The compact output skin bindings.</param>
     /// <param name="standardHierarchy">Whether completed hierarchy evidence permits the ordinary destination policy.</param>
@@ -241,29 +245,31 @@ internal static class ModelGltfLowering
     ///     Nodes without already-accounted source roles or presentation extensions; camera placement metadata remains
     ///     intact.
     /// </returns>
-    private static IEnumerable<SceneNode> Nodes(ModelDocument layered, ModelGltfDrawPlan draw, int[] skins, bool standardHierarchy,
+    private static IEnumerable<SceneNode> Nodes(ModelDocument layered, ModelDocument representation,
+        ModelGltfDrawPlan draw, int[] skins, bool standardHierarchy,
         CancellationToken token)
     {
         for (var index = 0; index < layered.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            var node = layered.Nodes[index];
+            var node = representation.Nodes[index];
+            var children = layered.Nodes[index].Children;
             var mesh = draw.NodeMeshIndices[index];
             var skin = mesh is not null && node.SkinIndex is { } oldSkin ? (int?)skins[oldSkin] : null;
             var weights = mesh is not null ? node.MorphWeights : null;
             var extras = node.CameraIndex is not null ? node.ExtrasJson : null;
             if (node.Granny2Transform is { } granny2)
             {
-                yield return new SceneNode(node.Name, granny2, node.Children, mesh, extras, skin,
+                yield return new SceneNode(node.Name, granny2, children, mesh, extras, skin,
                     morphWeights: weights, cameraIndex: node.CameraIndex)
                     { Visible = node.Visible, RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition };
                 continue;
             }
             var composition = standardHierarchy ? SceneWorldComposition.Standard : node.WorldComposition;
             yield return node.LocalTrs is { } trs
-                ? new SceneNode(node.Name, trs, node.Children, mesh, extras, skin,
+                ? new SceneNode(node.Name, trs, children, mesh, extras, skin,
                     morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = composition }
-                : new SceneNode(node.Name, node.LocalTransform, node.Children, mesh, extras, skin,
+                : new SceneNode(node.Name, node.LocalTransform, children, mesh, extras, skin,
                     morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = composition };
         }
     }

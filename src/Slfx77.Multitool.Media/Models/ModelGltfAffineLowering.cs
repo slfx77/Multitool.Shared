@@ -76,9 +76,13 @@ internal static class ModelGltfAffineLowering
     /// <summary>Reports float32 reconstruction independently from the pending static geometry measurement.</summary>
     /// <param name="index">The original node index.</param>
     /// <param name="recipe">The measured factorization, or null for unsupported source matrices.</param>
+    /// <param name="granny2Candidate">Whether the factored matrix is a flags-aware native destination candidate.</param>
     /// <returns>A source-indexed approximation or explicit unsupported row.</returns>
-    internal static ModelFidelityRow NodeRow(int index, ModelGltfAffineNode? recipe)
+    internal static ModelFidelityRow NodeRow(int index, ModelGltfAffineNode? recipe, bool granny2Candidate = false)
     {
+        var retained = granny2Candidate
+            ? "The flags-aware destination candidate matrix is retained in multitoolAffineTransforms; original frame fields are retained separately in multitoolGranny2StaticSources"
+            : "The original matrix is retained in multitoolAffineTransforms";
         return recipe is null
             ? new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index), "transform/matrix",
                 ModelFidelityOutcome.Degraded,
@@ -88,7 +92,7 @@ internal static class ModelGltfAffineLowering
                 ModelFidelityOutcome.Approximated,
                 "transform.affine-two-trs",
                 FormattableString.Invariant(
-                    $"The original node retains its mesh, skin, children and animation identity beneath helper {recipe.HelperNodeIndex}. Two stored TRS transforms reproduce its affine matrix with maximum absolute element error {recipe.MaximumElementError:R}. The original matrix is retained in multitoolAffineTransforms; static geometry is measured separately. This local bound does not establish animated or normal-direction error."),
+                    $"The original node retains its mesh, skin, children and animation identity beneath helper {recipe.HelperNodeIndex}. Two stored TRS transforms reproduce its affine matrix with maximum absolute element error {recipe.MaximumElementError:R}. {retained}; static geometry is measured separately. This local bound does not establish animated or normal-direction error."),
                 new ModelFidelityBounds("local linear matrix maximum element error / largest source linear element",
                     "ratio",
                     MaximumRelativeError, recipe.RelativeElementError));

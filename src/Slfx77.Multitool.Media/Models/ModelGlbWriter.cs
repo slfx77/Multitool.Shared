@@ -101,7 +101,8 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
             throw new ArgumentException("The request does not contain this GLB writer's plan.", nameof(request));
         cancellationToken.ThrowIfCancellationRequested();
         SceneValidation.RequirePreparedMaterials(plan.Document, cancellationToken);
-        ModelGltfGranny2Admission.RequireSupported(plan.Document, cancellationToken);
+        if (plan.Granny2StaticDestination is null)
+            ModelGltfGranny2Admission.RequireSupported(plan.Document, cancellationToken);
         if (!plan.Options.Overwrite && File.Exists(request.OutputPath))
             return Task.FromResult(new ModelWriteResult(ModelItemOutcome.Skipped, request.OutputPath, 0,
                 plan.Fidelity, "The planned output already exists."));
@@ -121,6 +122,9 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         ModelGltfCarriers.Apply(graph.Model, plan.Document, prepared.Fidelity.Rows, plan.Layers, plan.AffineNodes,
             cancellationToken);
         ModelGltfGrannySrtMetadata.Apply(graph.Model, plan.Document, plan.GrannySrt, plan.Layers, cancellationToken);
+        if (plan.Granny2StaticDestination is not null)
+            ModelGltfGranny2StaticMetadata.Apply(graph.Model, plan.Document, plan.Draw, plan.AffineNodes,
+                cancellationToken);
         if (plan.HierarchyProof is not null)
             ModelGltfHierarchyMetadata.Apply(graph.Model, plan.Document, plan.GrannySrt, cancellationToken);
         request.Progress?.Report(new ModelWriteProgress("stage", "models", 0, 1));

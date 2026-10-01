@@ -8,16 +8,14 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
-/// <summary>Prevents raw Granny 2 rest or source channels from becoming generic or Granny 1 GLB output.</summary>
+/// <summary>Prevents raw Granny 2 animation or direct graph construction from bypassing qualified writer lowering.</summary>
 public sealed class ModelGlbGranny2AdmissionTests
 {
     /// <summary>Registered planning reports the source refusal and neither resolution nor writing can publish a partial item.</summary>
-    /// <param name="kind">Rest-only, a present empty track, or raw driven channels beside ordinary animation.</param>
+    /// <param name="kind">A present empty track or raw driven channels beside ordinary animation.</param>
     [Theory]
-    [InlineData("rest")]
     [InlineData("empty")]
     [InlineData("channels")]
-    [InlineData("skin")]
     public async Task RegisteredWriterRefusesCompleteOutputBeforeStaging(string kind)
     {
         var token = TestContext.Current.CancellationToken;
@@ -29,15 +27,10 @@ public sealed class ModelGlbGranny2AdmissionTests
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, token));
         Assert.False(plan.IsSupported);
         Assert.Same(source, plan.Document);
-        if (kind == "skin")
-            Assert.Contains(plan.Fidelity.Rows, static row => row.Target.Kind == SceneElementKind.Primitive &&
-                row.Target.Index == 0 && row.Target.PrimitiveIndex == 0 && row.ReasonCode == "skin.granny2-unsupported");
-        else
-            Assert.Contains(plan.Fidelity.Rows, static row => row.Target.Kind == SceneElementKind.Node &&
-                row.Target.Index == 0 && row.ReasonCode == "node.granny2-unsupported");
-        if (kind is not ("rest" or "skin"))
-            Assert.Contains(plan.Fidelity.Rows, static row => row.Target.Kind == SceneElementKind.Animation &&
-                row.Target.Index == 1 && row.ReasonCode == "animation.granny2-unsupported");
+        Assert.Contains(plan.Fidelity.Rows, static row => row.Target.Kind == SceneElementKind.Node &&
+            row.Target.Index == 0 && row.ReasonCode == "node.granny2-unsupported");
+        Assert.Contains(plan.Fidelity.Rows, static row => row.Target.Kind == SceneElementKind.Animation &&
+            row.Target.Index == 1 && row.ReasonCode == "animation.granny2-unsupported");
         var resolve = Assert.Throws<NotSupportedException>(() => writer.ResolveFidelity(plan, token));
         Assert.Contains("Granny 2", resolve.Message, StringComparison.Ordinal);
         var directory = Path.Combine(Path.GetTempPath(), "mt-granny2-refusal-" + Guid.NewGuid().ToString("N"));
@@ -46,12 +39,9 @@ public sealed class ModelGlbGranny2AdmissionTests
         Assert.Contains("Granny 2", error.Message, StringComparison.Ordinal);
         Assert.False(Directory.Exists(directory));
         Assert.False(File.Exists(path));
-        if (kind is not ("rest" or "skin"))
-        {
-            Assert.Equal(2, source.Animations.Count);
-            Assert.Single(source.Animations[1].TransformTracks);
-            Assert.NotNull(Assert.Single(source.Animations[1].MatrixTracks).Granny2Srt);
-        }
+        Assert.Equal(2, source.Animations.Count);
+        Assert.Single(source.Animations[1].TransformTracks);
+        Assert.NotNull(Assert.Single(source.Animations[1].MatrixTracks).Granny2Srt);
     }
 
     /// <summary>Viewer metadata and both interchange modes must reject the same raw source before building a graph.</summary>

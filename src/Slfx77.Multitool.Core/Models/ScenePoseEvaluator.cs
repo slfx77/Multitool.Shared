@@ -57,20 +57,22 @@ public sealed class ScenePoseEvaluator
     /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
     /// <remarks>
     /// Declared units and basis remain attached to the same source object but are not applied, normalized or replaced.
-    /// The caller must perform any output unit/basis conversion explicitly after evaluation. All other pose validation,
+    /// The caller must perform any output unit/basis conversion explicitly after evaluation. Declared joint-local
+    /// identity skins use the exact stored joint world directly, retaining empty or authored identity bind storage
+    /// without manufacturing an inverse-bind multiplication. All other pose validation,
     /// relative-morph requirements, native frame/skin arithmetic, index identities, budgets and publication rules are
     /// identical to the ordinary constructor. This factory does not establish renderer or interchange-format support.
     /// </remarks>
     public static ScenePoseEvaluator CreateSourceSpace(ModelDocument source, CancellationToken cancellationToken = default) =>
         new(source, true, cancellationToken);
 
-    /// <summary>Shares pose validation and traversal while selecting only the interpretation of coordinate metadata.</summary>
+    /// <summary>Shares pose validation and traversal while selecting explicit source coordinate and bind interpretation.</summary>
     /// <param name="document">The exact immutable source retained by this evaluator.</param>
-    /// <param name="retainSourceCoordinates">Whether units/basis metadata remain uninterpreted for explicit source-space evaluation.</param>
+    /// <param name="sourceSpaceEvaluation">Whether units/basis remain uninterpreted and declared joint-local identity binds are admitted.</param>
     /// <param name="cancellationToken">Cancels validation and preparation before publication.</param>
-    private ScenePoseEvaluator(ModelDocument document, bool retainSourceCoordinates, CancellationToken cancellationToken)
+    private ScenePoseEvaluator(ModelDocument document, bool sourceSpaceEvaluation, CancellationToken cancellationToken)
     {
-        SceneValidation.ValidatePose(document, retainSourceCoordinates, cancellationToken);
+        SceneValidation.ValidatePose(document, sourceSpaceEvaluation, cancellationToken);
         Document = document;
         _parents = new int[document.Nodes.Count];
         Array.Fill(_parents, -1);
@@ -559,7 +561,7 @@ public sealed class ScenePoseEvaluator
         }
     }
 
-    /// <summary>Composes the complete source forest, then forms every exact inverse-bind/joint-world palette.</summary>
+    /// <summary>Composes the complete source forest, then forms every palette using its declared bind interpretation.</summary>
     /// <param name="state">Unpublished bank with sampled local matrices.</param>
     /// <param name="cancellationToken">Cancellation checked per node and joint.</param>
     private void ComposeWorlds(ScenePoseState state, CancellationToken cancellationToken)
@@ -593,11 +595,15 @@ public sealed class ScenePoseEvaluator
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var node = skin.JointNodeIndices[joint];
-                var inverseBind = skin.InverseBindMatrices[joint];
                 var world = state.WorldMatrices[node];
-                var matrix = state.Granny2Frames.Length != 0 && state.Granny2Frames[node] is { } granny2
-                    ? granny2.ComposeSkinMatrix(inverseBind, world, cancellationToken)
-                    : inverseBind * world;
+                var matrix = world;
+                if (skin.BindMode != SceneSkinBindMode.JointLocalIdentity)
+                {
+                    var inverseBind = skin.InverseBindMatrices[joint];
+                    matrix = state.Granny2Frames.Length != 0 && state.Granny2Frames[node] is { } granny2
+                        ? granny2.ComposeSkinMatrix(inverseBind, world, cancellationToken)
+                        : inverseBind * world;
+                }
                 if (!SceneValidation.IsFiniteAffine(matrix))
                     throw new ArithmeticException("A posed skin matrix is not finite and affine.");
                 state.SkinMatrices[skinIndex][joint] = matrix;

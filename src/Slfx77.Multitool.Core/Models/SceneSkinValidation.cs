@@ -13,10 +13,11 @@ internal static class SceneSkinValidation
     ///     nonzero joint contributions are required by the consuming writer or renderer.
     /// </param>
     /// <param name="retainSourceSkinArithmetic">Whether pose evaluation implements explicitly declared source skin arithmetic.</param>
+    /// <param name="allowJointLocalIdentity">Whether the consumer implements direct stored joint-world palettes; influence rules are unchanged.</param>
     /// <exception cref="InvalidDataException">A palette, influence domain or requested legacy interpretation is invalid.</exception>
     /// <exception cref="OperationCanceledException">Validation was canceled.</exception>
     internal static void Validate(ModelDocument document, CancellationToken cancellationToken,
-        bool requireLegacyInterpretation = true, bool retainSourceSkinArithmetic = false)
+        bool requireLegacyInterpretation = true, bool retainSourceSkinArithmetic = false, bool allowJointLocalIdentity = false)
     {
         var hierarchy = new SceneHierarchyIndex(document.Nodes, cancellationToken);
         var commonRoots = new int[document.Skins.Count];
@@ -24,7 +25,7 @@ internal static class SceneSkinValidation
         {
             cancellationToken.ThrowIfCancellationRequested();
             commonRoots[index] = ValidatePalette(document.Skins[index], hierarchy, document.Nodes.Count,
-                requireLegacyInterpretation, cancellationToken);
+                requireLegacyInterpretation && !allowJointLocalIdentity, cancellationToken);
         }
 
         var maximumJoints = new int[document.Meshes.Count];

@@ -68,11 +68,11 @@ public static class SceneValidation
         ValidatePose(document, false, cancellationToken);
     }
 
-    /// <summary>Preserves complete pose admission while optionally retaining units and basis as uninterpreted source metadata.</summary>
+    /// <summary>Preserves pose domains while optionally admitting source coordinates and declared joint-local identity binds.</summary>
     /// <param name="document">The exact owned document; no numeric or metadata payload is changed.</param>
-    /// <param name="retainSourceCoordinates">True only for the evaluator's explicit source-space preparation path.</param>
+    /// <param name="sourceSpaceEvaluation">True only for the evaluator's explicit source coordinate and bind interpretation.</param>
     /// <param name="cancellationToken">Cancels all existing pose validation stages.</param>
-    internal static void ValidatePose(ModelDocument document, bool retainSourceCoordinates, CancellationToken cancellationToken)
+    internal static void ValidatePose(ModelDocument document, bool sourceSpaceEvaluation, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
         var properties = false;
@@ -83,7 +83,7 @@ public static class SceneValidation
         }
 
         ValidateCore(document, true, cancellationToken, properties,
-            true, retainSourceCoordinates);
+            true, sourceSpaceEvaluation, sourceSpaceEvaluation);
     }
 
     /// <summary>Shares structural checks while preserving stricter interpretation admission for existing consumers.</summary>
@@ -96,9 +96,11 @@ public static class SceneValidation
     ///     presentation owner.
     /// </param>
     /// <param name="retainSourceCoordinates">Whether only unit/basis interpretation guards are deferred to an explicit output owner.</param>
+    /// <param name="allowJointLocalIdentity">Whether pose evaluation implements the declared direct joint-world bind mode.</param>
     private static void ValidateCore(ModelDocument document, bool requireLegacyInterpretation,
         CancellationToken cancellationToken,
-        bool retainSourceMaterials = false, bool retainSourcePresentation = false, bool retainSourceCoordinates = false)
+        bool retainSourceMaterials = false, bool retainSourcePresentation = false, bool retainSourceCoordinates = false,
+        bool allowJointLocalIdentity = false)
     {
         ArgumentNullException.ThrowIfNull(document);
         cancellationToken.ThrowIfCancellationRequested();
@@ -136,7 +138,7 @@ public static class SceneValidation
         }
 
         SceneSkinValidation.Validate(document, cancellationToken, requireLegacyInterpretation,
-            retainSourcePresentation);
+            retainSourcePresentation, allowJointLocalIdentity);
         SceneAnimationValidation.Validate(document, targetCounts, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
     }

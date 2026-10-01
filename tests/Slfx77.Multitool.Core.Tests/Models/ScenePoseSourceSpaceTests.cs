@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Checks explicit numerical source-space evaluation without weakening legacy coordinate or other pose admission.</summary>
+/// <summary>Checks explicit source coordinate and bind evaluation without weakening legacy or unrelated pose admission.</summary>
 public sealed class ScenePoseSourceSpaceTests
 {
     /// <summary>Declared source coordinates stay attached to the original owner and never change frames, palettes or positions.</summary>
@@ -70,6 +70,115 @@ public sealed class ScenePoseSourceSpaceTests
         Assert.Throws<ArgumentOutOfRangeException>(() => evaluator.CreateWorkspace(1, token));
         Assert.Throws<OperationCanceledException>(() => evaluator.CreateWorkspace(0, canceled.Token));
     }
+
+    /// <summary>Joint-local palettes retain stored world bits and source bind storage without an identity product.</summary>
+    /// <param name="raw">Whether the joint and vertex influences retain Granny 2 arithmetic.</param>
+    /// <param name="authoredIdentity">Whether the source stores an identity bind rather than an empty palette.</param>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void JointLocalIdentityUsesStoredJointWorld(bool raw, bool authoredIdentity)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = JointLocalFixture(raw, authoredIdentity);
+        var skin = source.Skins[0];
+        var storedBinds = skin.InverseBindMatrices;
+        Assert.Throws<InvalidDataException>(() => new ScenePoseEvaluator(source, token));
+        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidatePose(source, token));
+        var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateRest(pose, token);
+
+        Assert.Same(source, evaluator.Document);
+        Assert.Same(source, pose.Document);
+        Assert.Same(skin, evaluator.Document.Skins[0]);
+        Assert.Same(storedBinds, evaluator.Document.Skins[0].InverseBindMatrices);
+        Assert.Equal(authoredIdentity ? 1 : 0, storedBinds.Count);
+        if (authoredIdentity) Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(storedBinds[0].M12));
+        Assert.Equal(MatrixBits(pose.WorldMatrices.Span[0]), MatrixBits(pose.GetSkinMatrices(0).Span[0]));
+        Assert.Equal(new Vector3(10, 20, 30), pose.WorldMatrices.Span[0].Translation);
+        Assert.Equal(new Vector3(10, 24, 39), pose.GetWorldPositions(0).Span[0]);
+        if (!raw) Assert.Equal(int.MinValue, BitConverter.SingleToInt32Bits(pose.GetSkinMatrices(0).Span[0].M12));
+    }
+
+    /// <summary>Source bind admission still rejects nonidentity binds, wrong counts, invalid joints and invalid influence domains.</summary>
+    [Fact]
+    public void JointLocalIdentityRetainsPaletteAndInfluenceValidation()
+    {
+        for (var invalid = 0; invalid < 5; invalid++)
+        {
+            var source = JointLocalFixture(invalid == 4, true, invalid);
+            Assert.Throws<InvalidDataException>(() => ScenePoseEvaluator.CreateSourceSpace(source, TestContext.Current.CancellationToken));
+        }
+    }
+
+    /// <summary>Creates a singular joint-local source with exact signed-zero storage and independent malformed-domain choices.</summary>
+    /// <param name="raw">Whether to use native frames and four ordered raw byte slots.</param>
+    /// <param name="authoredIdentity">Whether to retain one authored identity bind.</param>
+    /// <param name="invalid">Optional malformed palette or influence domain; minus one keeps the source valid.</param>
+    /// <returns>An owned source whose direct joint world has no inverse.</returns>
+    private static ModelDocument JointLocalFixture(bool raw, bool authoredIdentity, int invalid = -1)
+    {
+        var negativeZero = BitConverter.Int32BitsToSingle(int.MinValue);
+        var identity = Matrix4x4.Identity;
+        identity.M12 = negativeZero;
+        Matrix4x4[] binds = authoredIdentity ? [identity] : [];
+        if (invalid == 0) binds = [Matrix4x4.CreateTranslation(1, 0, 0)];
+        if (invalid == 1) binds = [identity, identity];
+        var skin = new SceneSkin("joint-local", [invalid == 2 ? 9 : 0], binds, 0)
+        {
+            BindMode = SceneSkinBindMode.JointLocalIdentity
+        };
+        var weight = invalid == 3 ? .5f : 1f;
+        var influences = new SceneSkinInfluences(1, [0, 0, 0], [weight, weight, weight]);
+        if (raw)
+        {
+            var joints = new int[12];
+            if (invalid == 4) joints[3] = 9;
+            influences = SceneSkinInfluences.FromGranny2FourWeightSse(joints, [255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0]);
+        }
+
+        SceneVertex[] vertices =
+        [
+            new(new Vector3(1, 2, 3), Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new(new Vector3(2, 2, 3), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new(new Vector3(1, 3, 3), Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+        ];
+        var scale = Matrix4x4.CreateScale(0, 2, 3);
+        var world = scale;
+        world.M12 = negativeZero;
+        world.Translation = new Vector3(10, 20, 30);
+        var joint = new SceneNode("joint", world, [1]);
+        if (raw)
+        {
+            var frame = new SceneGranny2Frame(new SceneGrannySrt(world.Translation, Quaternion.Identity, scale),
+                SceneGranny2TransformComponents.Translation | SceneGranny2TransformComponents.Rotation |
+                SceneGranny2TransformComponents.ScaleShear, SceneGranny2Precision.Pc24);
+            joint = new SceneNode("joint", frame, [1]);
+        }
+
+        return new ModelDocument("fixture", "joint-local-source", [new SceneDefinition("scene", [0])],
+            [joint, new SceneNode("mesh", Matrix4x4.CreateTranslation(999, 999, 999), meshIndex: 0, skinIndex: 0)],
+            [new SceneMesh("mesh", [new ScenePrimitive("primitive", vertices, [0, 1, 2], skinInfluences: influences)])],
+            skins: [skin]);
+    }
+
+    /// <summary>Observes every stored matrix lane, including signed zeros, without performing floating-point arithmetic.</summary>
+    /// <param name="matrix">The completed stored world or palette matrix.</param>
+    /// <returns>The sixteen exact binary32 lane encodings in row order.</returns>
+    private static int[] MatrixBits(Matrix4x4 matrix) =>
+    [
+        BitConverter.SingleToInt32Bits(matrix.M11), BitConverter.SingleToInt32Bits(matrix.M12),
+        BitConverter.SingleToInt32Bits(matrix.M13), BitConverter.SingleToInt32Bits(matrix.M14),
+        BitConverter.SingleToInt32Bits(matrix.M21), BitConverter.SingleToInt32Bits(matrix.M22),
+        BitConverter.SingleToInt32Bits(matrix.M23), BitConverter.SingleToInt32Bits(matrix.M24),
+        BitConverter.SingleToInt32Bits(matrix.M31), BitConverter.SingleToInt32Bits(matrix.M32),
+        BitConverter.SingleToInt32Bits(matrix.M33), BitConverter.SingleToInt32Bits(matrix.M34),
+        BitConverter.SingleToInt32Bits(matrix.M41), BitConverter.SingleToInt32Bits(matrix.M42),
+        BitConverter.SingleToInt32Bits(matrix.M43), BitConverter.SingleToInt32Bits(matrix.M44)
+    ];
 
     /// <summary>Creates one native translation joint and a separately transformed skinned mesh with exact source coordinates.</summary>
     /// <param name="units">Whether to retain an unapplied centimeter declaration.</param>

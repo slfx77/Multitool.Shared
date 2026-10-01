@@ -18,7 +18,7 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Current source `aa5c3c2f`, awaiting compilation:** the bounded source-only
+**Runtime `aa5c3c2f`, analyzer exception `6646f2bc`:** the bounded source-only
 normalization-to-matrix refinement is implemented in canonical Media. It visits
 every stored raw quaternion tuple up to a fixed 256-combination cap, preserves
 both signed zeros and unions matrices after normalization/construction. Wider or
@@ -31,12 +31,18 @@ most 54 tuples per moving joint. That diagnostic is feasibility evidence, not
 compiled validation or a final-point/whole-geometry/full-clip improvement.
 
 The source checkpoint adds 15 focused tests; none has run yet.
-HierarchyNormalizedMatrixMedia01 is terminal: initial normal 4 GiB admission
-expired before any compiler started. Existing payloads remain unchanged. No
-owned build/probe remains running. Next, once admitted, from
+HierarchyNormalizedMatrixMedia02 compiles Media successfully at `d7bb03dc`
+(203 warnings, zero errors), then times out at normal 4 GiB admission before
+test compilation. Its two new S1244 findings concern exact Float32 admission;
+`6646f2bc` documents the necessary exact comparison with a scoped suppression.
+Attempt01 remains historical: it stopped before any compiler started. Attempt03
+also stops at initial 4 GiB admission with unchanged runtime/test payloads. The
+runner now records explicit stages and can reuse completed builds with exact
+source, binary and commit matches; its resume path remains unexecuted. No owned
+build/probe remains running. Next, once admitted, from
 TestOutput/archive-waveform-20260914 run:
 
-`pwsh -NoProfile -File .\check-hierarchy-normalized-matrix-images.ps1 -RunName HierarchyNormalizedMatrixMedia02 -ExpectedCommit <revalidated-current-HEAD>`
+`pwsh -NoProfile -File .\check-hierarchy-normalized-matrix-images.ps1 -RunName HierarchyNormalizedMatrixMedia04 -ExpectedCommit <revalidated-current-HEAD>`
 
 After a successful matching build/test receipt, run the nine-domain
 `diagnose-reporter-window-cost.ps1` with that Media identity/receipt, retained
@@ -58,8 +64,12 @@ separate feasibility, implementation, source review and acceptance.
 
 Current checked Core is `ae1999dd`, SHA256
 A22FB55BA96C95933541B081D3E256911720F0FBC02642F460C42A39EFF9C2ED.
-Current checked Media is `03d5c79e`, SHA256
-E1D81B2B341FB2309C2C13F1103E4DB78AD331F71FC13CCA82B7869600C6FD5A.
+Current compiled Media is `d7bb03dc`, SHA256
+6C6EAA00E991FFC063C8D3558088A43F6CE500351E0D6AB30CD4BA96D12F2C73;
+its new tests remain uncompiled. The last test-verified Media was `03d5c79e`,
+SHA256 E1D81B2B341FB2309C2C13F1103E4DB78AD331F71FC13CCA82B7869600C6FD5A.
+Current test assembly still identifies `a1c6cbdd`; it does not contain the new
+cases. Use attempt02's receipt for the changed runtime identity, not old guards.
 Receipts: HierarchyRigidCore01, HierarchyNormalizationSensitivityMedia01,
 HierarchyNormalizationSensitivityTests02 and ReporterWindowCostsNormalization01
 under TestOutput/archive-waveform-20260914. Exact inputs, payloads, warnings and

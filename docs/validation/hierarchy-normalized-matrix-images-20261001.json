@@ -1,5 +1,5 @@
 {
-  "scope": "Optional bounded source normalization-to-matrix refinement; implementation committed, compilation and test execution outstanding.",
+  "scope": "Optional bounded source normalization-to-matrix refinement; first runtime compilation passed, focused tests and production geometry validation outstanding.",
   "runtimeCommit": "aa5c3c2feec9cd4cd73d58898eea11f8b6c5d1c5",
   "newTestCases": 15,
   "feasibility": {
@@ -124,11 +124,75 @@
       }
     ]
   },
-  "next": "Run check-hierarchy-normalized-matrix-images.ps1 with a fresh RunName HierarchyNormalizedMatrixMedia02 and the revalidated current HEAD as ExpectedCommit. After a successful matching receipt, compare nine complete-geometry windows using diagnose-reporter-window-cost.ps1 with current Media build identity and retained Core ae1999dd receipt. Do not rerun an unchanged full writer.",
+  "next": "When normal memory admission is available, run attempt04 at current committed source using the stage-aware runner. Resume completed compilation only with the same exact commit, source and binary inputs. After the focused tests pass, compare the nine complete-geometry windows with the actual built Media identity and retained Core ae1999dd. Do not repeat an unchanged full writer.",
   "remaining": [
-    "New implementation compile and 15 new cases plus existing cohort",
+    "Rebuild scoped analyzer exception and compile/run 15 new cases plus the existing cohort",
     "Measured production local/geometry effect and cost",
     "Complete clip/output/readback",
     "AWE adoption and remaining six-milestone/TB1-TB6 gates"
-  ]
+  ],
+  "analyzerExceptionCommit": "6646f2bcf4e3f8ecea3ec45881f05203533bf59d",
+  "secondBuildAttempt": {
+    "receipt": "TestOutput/archive-waveform-20260914/HierarchyNormalizedMatrixMedia02/result.json",
+    "sha256": "f3824ee256235b4ede6991c9ad40d630f40edbfc2ed4a3fd9cce4efb9d065a8c",
+    "sourceCommit": "d7bb03dcb796044c3e3626114edd9afdb232a49a",
+    "exitCode": 1,
+    "mediaCompilation": {
+      "passed": true,
+      "warnings": 203,
+      "errors": 0,
+      "newFindings": "Two S1244 findings on exact Float32 representability checks. Suppression-only 6646f2bc documents why a tolerance would invalidate domain admission; rebuild pending."
+    },
+    "testCompilationStarted": false,
+    "testsStarted": false,
+    "status": "Normal 4 GiB admission timed out before test compilation, after successful Media compilation.",
+    "sourceUnchanged": true,
+    "dependenciesUnchanged": true,
+    "minimumFreeGiB": 4,
+    "analyzerProfile": "Full",
+    "payload": [
+      {
+        "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "sha256": "6C6EAA00E991FFC063C8D3558088A43F6CE500351E0D6AB30CD4BA96D12F2C73",
+        "version": "0.1.0-preview.20260910.1+d7bb03dcb796044c3e3626114edd9afdb232a49a"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+        "sha256": "0A904337AB27DA75A401381D3429332F41C077ADD8DDCF7F9F068A50558A58E2",
+        "version": "0.1.0-preview.20260910.1+a1c6cbddb8e989cf2f25855506267de52ea9eb9c"
+      }
+    ]
+  },
+  "thirdBuildAttempt": {
+    "receipt": "TestOutput/archive-waveform-20260914/HierarchyNormalizedMatrixMedia03/result.json",
+    "sha256": "2153a7121e0a6bdeb1237fc60967284c68313ed609e7aab6ba33c3d075463837",
+    "sourceCommit": "6646f2bcf4e3f8ecea3ec45881f05203533bf59d",
+    "exitCode": 1,
+    "status": "Initial normal 4 GiB admission expired before compilation; source, dependencies and existing runtime/test payloads unchanged.",
+    "sourceUnchanged": true,
+    "dependenciesUnchanged": true,
+    "stages": {
+      "mediaBuild": {
+        "status": "failed",
+        "startedUtc": "2026-10-01T07:34:22.9993123Z",
+        "sourceCommit": "6646f2bcf4e3f8ecea3ec45881f05203533bf59d",
+        "reused": false,
+        "exitCode": 1,
+        "finishedUtc": "2026-10-01T07:36:23.8455808Z",
+        "failure": "System.Management.Automation.RuntimeException: Timed out waiting for build admission."
+      },
+      "testBuild": {
+        "status": "not-started"
+      },
+      "tests": {
+        "status": "not-started"
+      }
+    }
+  },
+  "runner": {
+    "path": "TestOutput/archive-waveform-20260914/check-hierarchy-normalized-matrix-images.ps1",
+    "sha256": "27d189d48b7ea408cd62515bec1d0d67cc352de7eeae3143e1b85edeee327f6f",
+    "resumeOption": "-ResumeReceipt <prior result.json>",
+    "scope": "Ignored focused validation helper; syntax checked and initial-admission failure path exercised. Build/resume paths remain unexecuted. New stage receipts require unchanged full commit, source/dependency hashes, payload hashes and assembly identities; legacy receipts rejected. Full/isolated/4 GiB policies retained."
+  }
 }

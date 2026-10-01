@@ -2750,9 +2750,14 @@ remain unchanged. Fifteen new tests cover independent actual source matrices,
 measured narrowing, signed scale, cap boundaries, malformed domains, cancellation
 and unchanged inputs. The scoped source-hashed review covers 31 callables.
 
-`HierarchyNormalizedMatrixMedia01` times out at initial memory admission before
-compilation. No new tests have run; checked Media03/Coreae payloads remain intact.
-Continue with attempt02 after admission, then compare the same nine geometry
-windows before considering another full-clip run. Current source review is not
-compiled production acceptance. Exact receipts are in
+`HierarchyNormalizedMatrixMedia01` times out before compilation. Attempt02
+compiles Media at `d7bb03dc` with 203 warnings and zero errors, then times out
+at normal 4 GiB admission before test compilation. Two new S1244 findings require
+exact Float32 round-trip checks; `6646f2bc` adds a scoped documented exception
+without changing arithmetic. Its rebuild and all 15 new tests remain pending.
+Current Media now identifies `d7bb03dc`; Core remains `ae1999dd` and the old test
+payload remains unchanged. Attempt03 stops at initial normal memory admission
+before compilation. The stage-aware runner is ready for attempt04; completed
+stages may be resumed only with matching source and binary inputs. After tests
+pass, compare the same nine geometry windows before another full-clip run. Exact receipts are in
 `docs/validation/hierarchy-normalized-matrix-images-20261001.json`.

@@ -20,26 +20,26 @@ inventories remain historical evidence for their own checkpoints.
 
 ## Current source refresh and practical reuse order
 
-A later source-only refresh finds canonical Shared at `02c635b7` and clean AWE at
+**October 1 source refresh:** canonical Shared is `f8f1009e`; clean AWE remains at
 `12d58cc` (runtime `9f12960`, exact Shared pin `8ecc8b7c`). All 24 representative
-source files in the original snapshot retain their recorded hashes or recorded
-absence. NMT, both BMT checkout heads, OTV and their working Shared pins remain
-as recorded below. The original JSON remains a historical snapshot, including
-its dirty-tree counts; it is not overwritten with later verification claims.
-Subsequent Shared source at `fac74400` adds point-contracted hierarchy bounds
-and passes 114 focused Core cases. It does not change the component or adapter
-boundaries below. The full registered writer still cancels at 120 seconds without
-complete output/readback, so these numerical changes remain outside the accepted
-consumer pin. Current receipts are in WORKING-STATE. The general Linear
-component refinement in `bb3fe31c` builds at `e0d6e0bb` and all 78 focused
-cases now pass after test-only resumption. Core `f5adf020` retains completed
-ancestor bounds for point contraction and passes 123 focused cases. Its actual
-Reporter vertex 334 bound falls below the unchanged tolerance, but the full
-writer still cancels at 120 seconds; the next refusal is rigid node 26. No
-complete clip or saved readback is claimed. Rigid reuse in `ae1999dd` then
-passes 43 focused cases and fixes that bounded refusal, while another skin
-refusal still prevents meaningful full-clip progress. These export gates do not prevent
-independent browser/media adoption in the later application passes.
+source paths in the original snapshot were checked again: 21 retain their hashes
+or absence; three BMT main paths changed. NMT, both BMT checkout heads, OTV and
+their working Shared pins remain as recorded below. All nine sampled NMT/OTV
+paths still match. The original JSON remains historical; its appended refresh
+records the current identities without replacing the original measurements.
+
+BMT main now contains `AssetFlicPreview` and `BethesdaModelWorkflow`. Its FLC
+preview, Explore view, scene-viewer control and frame recorder match the peer
+copies in this bounded comparison. MainWindow and the model workflow still
+differ. This is partial reconciliation, not a complete or tested application
+checkpoint; main's missing recorded gitlink also remains unresolved.
+
+The recent hierarchy-conversion work changes common writer internals, not the
+component boundaries below. Complete Reporter clip export/readback remains an
+open AWE gate. Its detailed numerical history belongs in
+[WORKING-STATE](../../WORKING-STATE.md) and [numeric evidence](../granny-numeric-curves.md).
+That gate does not prevent independent browser/media adoption in the later
+application passes, and this mapping does not advance any consumer pin.
 
 AWE's previously pending instance-count tests and Windows/GUI checks now pass.
 Its latest increment also adopts bounded fingerprinted text reading: 132 affected
@@ -97,6 +97,29 @@ resource, image, audio, text and processing components are needed.
 These are ordered slices of the existing six milestones. They do not start a
 second migration program or change the active AWE-first execution order.
 
+## Concrete first increments and dependencies
+
+| Application | First reviewable implementation | What it reuses | What does not come for free |
+| --- | --- | --- | --- |
+| NMT | Reconcile the existing Video gallery candidate, then wire its source context and shared browser composition. | AWE's use of the actual workspace, list/gallery/filter controls, selection/cache and preview lifetime. | Archive occurrences and companion lookup must survive loading; VID1/STR, rigs and game materials remain adapters. |
+| BMT | Reconcile main with the owned peer changes, then finish browser/media and camera/inspection presentation around its existing backends. | Already adopted Shared media, frame recording, shader compilation and resource ownership; common maps and portrait capture are further integration points. | Engine shaders, world streaming, actor resolution and synchronized face/body playback. A stock scene renderer cannot replace these by a pin bump. |
+| OTV | Capture its existing portable/resource work, then compose workspace/search/List-Thumbnail modes around `ScanCheckSelection`. | Existing Shared recursive checks, image control, browser/cache and structured details; follow with native audio and waveform ownership. | Language-scoped resources, grouped outputs and explicit SF2/DLS inputs. Categories must retain its export-selection meaning. |
+
+Browser, image and media migration can be validated separately from advanced
+scene export. Scene migration depends on each adapter preserving the renderer's
+required materials and deformation. Character/dialogue migration still needs
+common implementation as well as adapters. This avoids treating all three as
+equivalent amounts of remaining work.
+
+For BYOC, the shared route is **Windows admission → FFmpeg → registered
+application decoder**, falling through only for supported failure categories.
+The same native session/transport owns playback whichever decoder supplies the
+samples. For BYOS, applications supply shader sources and backend-specific
+passes to reusable compilation, frame and resource ownership. BMT's existing
+advanced renderer remains the donor/reference; AWE's visual shell remains the
+presentation reference. Neither extension means duplicating the common player
+or GPU lifetime machinery in each application.
+
 ## Checkpoint reconciliation comes first — milestone 1
 
 | Checkout | HEAD | Recorded / staged / working Shared pin | What must be preserved or reconciled |
@@ -122,11 +145,11 @@ Two concrete reconciliation findings affect the next steps:
   Its presence is not a passing acceptance result or permission to overwrite the
   current tree.
 - **Bethesda's main checkout is not a complete copy of the peer implementation.**
-  MainWindow, Explore and scene-viewer sources differ; `AssetFlicPreview.cs` and
-  `Core/Modeling/BethesdaModelWorkflow.cs` are absent in main. The adopted
-  `GpuCommandRecorder12.cs` matches exactly. Account for these differences and
-  preserve main's independent changes before producing the reviewable checkpoint
-  the owner requested.
+  The original snapshot recorded differing views and two absent adapters. The
+  October 1 refresh above supersedes that absence claim: both adapters now exist,
+  and several views match. MainWindow and the model workflow still differ; the
+  adopted `GpuCommandRecorder12.cs` still matches exactly. Preserve main's
+  independent changes before producing the reviewable application checkpoint.
 
 Each consumer adoption must record a complete application commit and exact Shared
 gitlink, including dependencies, locks and notices. Use a compatible accepted

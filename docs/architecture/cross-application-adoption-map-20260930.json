@@ -264,5 +264,80 @@
       "samePresentContent": true
     }
   ],
-  "sharedStatusScope": "Pre-existing changes; this mapping task artifacts are excluded."
+  "sharedStatusScope": "Pre-existing changes; this mapping task artifacts are excluded.",
+  "sourceRefresh20261001": {
+    "observedUtc": "2026-10-01T05:56:09.251084+00:00",
+    "scope": "Source and Git metadata only; no build, test, application launch, pin update or acceptance claim. Original snapshot above remains historical.",
+    "sharedRuntimeCommit": "f8f1009e7ef1e7d68c9255f2026c53ddee3afb36",
+    "repositoryHeads": {
+      "Shared": "f8f1009e7ef1e7d68c9255f2026c53ddee3afb36",
+      "AWE": "12d58ccaf2d654548b8684c3215e0ba8faf4e88b",
+      "NMT": "83b7ec3d3d9d8930c951b745a3400cdd411ed296",
+      "BMT-main": "c94ac2f1c18922919a231f689238bb768e427191",
+      "BMT-peer": "3ea47b11b1ecd8fc6b21497718ca02fb7c19c481",
+      "OTV": "c0a10ee64d2e9bad5b4b7c81fbde934fc13b41d8"
+    },
+    "aweRecordedSharedPin": "8ecc8b7c8a65a494cf67522bb92188e383eeeab7",
+    "representativePathsChecked": 24,
+    "unchangedPaths": 21,
+    "changedPaths": [
+      {
+        "repository": "BMT-main",
+        "path": "src/BethesdaMultitool/App/MainWindow.xaml",
+        "previousSha256": "2e6c12cce3b45490c14b7166212fbe57013c6150a253385a106969eb1012197c",
+        "currentSha256": "8628781cf9be641d7e52505a42f3b16e29d398bad4ac487a8f1e831fdecf8f50"
+      },
+      {
+        "repository": "BMT-main",
+        "path": "src/BethesdaMultitool/App/Tabs/Explore/ExploreTab.xaml.cs",
+        "previousSha256": "54888747971a3d8a6ec3b4a117f8e414500a8b5478b5aef83439798e67ea4408",
+        "currentSha256": "d062fac4aaf7a171e08c204eda2b82867327972a0e84144e10a336bc06b0be27"
+      },
+      {
+        "repository": "BMT-main",
+        "path": "src/BethesdaMultitool/Core/Modeling/BethesdaModelWorkflow.cs",
+        "previousSha256": null,
+        "currentSha256": "0a7f9dd58d9ffb2ddd7fe67627a3171b6bc32134def20c148ecbd797c6cf02d3"
+      }
+    ],
+    "bethesdaMainPeerComparisons": [
+      {
+        "path": "src/BethesdaMultitool/App/MainWindow.xaml",
+        "mainSha256": "8628781cf9be641d7e52505a42f3b16e29d398bad4ac487a8f1e831fdecf8f50",
+        "peerSha256": "561bce785bf93dc5872bb1a418f65e429253ed930bc753e8272e9efb46beca5d",
+        "samePresentContent": false
+      },
+      {
+        "path": "src/BethesdaMultitool/App/Tabs/Explore/ExploreTab.xaml.cs",
+        "mainSha256": "d062fac4aaf7a171e08c204eda2b82867327972a0e84144e10a336bc06b0be27",
+        "peerSha256": "d062fac4aaf7a171e08c204eda2b82867327972a0e84144e10a336bc06b0be27",
+        "samePresentContent": true
+      },
+      {
+        "path": "src/BethesdaMultitool/App/Controls/BethesdaSceneViewer/BethesdaSceneViewerControl.xaml.cs",
+        "mainSha256": "ab79b17d5d6bc343939c2e554257259cf855aa478ed5bb80a12558ed68117bfd",
+        "peerSha256": "ab79b17d5d6bc343939c2e554257259cf855aa478ed5bb80a12558ed68117bfd",
+        "samePresentContent": true
+      },
+      {
+        "path": "src/BethesdaMultitool/App/Tabs/AssetBrowser/AssetFlicPreview.cs",
+        "mainSha256": "da03d5482c749dca42dc508d4ff3988a855e4eba435694ebe781055801049e1a",
+        "peerSha256": "da03d5482c749dca42dc508d4ff3988a855e4eba435694ebe781055801049e1a",
+        "samePresentContent": true
+      },
+      {
+        "path": "src/BethesdaMultitool/Core/Modeling/BethesdaModelWorkflow.cs",
+        "mainSha256": "0a7f9dd58d9ffb2ddd7fe67627a3171b6bc32134def20c148ecbd797c6cf02d3",
+        "peerSha256": "b11cf8457e7cee04f4d7e13f4891e0281435e9f6a0533f68397107bb1bddc023",
+        "samePresentContent": false
+      },
+      {
+        "path": "src/BethesdaMultitool/Core/Formats/Nif/Rendering/Gpu/D3D12/GpuCommandRecorder12.cs",
+        "mainSha256": "4b0baae6b4cae672464cf7cc7b28920fd1deee9187c5df678684ae3acf362d17",
+        "peerSha256": "4b0baae6b4cae672464cf7cc7b28920fd1deee9187c5df678684ae3acf362d17",
+        "samePresentContent": true
+      }
+    ],
+    "adoptionDecision": "Preserve AWE-first execution and existing pins. Reconcile NMT candidate work before source/browser adoption; retain BMT advanced rendering and continue common infrastructure extraction; OTV adopts only applicable resource, browser, image, audio, text and processing controls. Independent browser/media migration does not depend on the unfinished complete Granny writer proof."
+  }
 }

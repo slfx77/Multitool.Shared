@@ -1,10 +1,17 @@
-# Granny 2 source-domain admission proposal
+# Granny 2 source-domain admission
 
-Status: the admission design remains unimplemented. The concrete counterexample
-below is now an executed regression at `52bc6780`, in the 195-case focused run
-recorded in [the validation receipt](validation/granny2-source-windows-20261001.json).
-Current curve/SRT bounds still enclose successful finite evaluations; they do not
-certify that every source time is defined.
+Implemented in canonical Shared `44c529ee`, with exact-comparison analyzer notes
+and a test-helper correction in `6556f36d`. Full isolated Core/test builds pass
+with 197/313 existing warnings and no new findings; all 198 focused cases pass.
+The new `EncloseNumericDefined`, `EncloseQuaternionDefined`, and SRT
+`EncloseDefined` APIs prove finite evaluation across an admitted Float32 source
+window using the existing calculation graph. The original successful-value APIs
+retain their behavior. [Validation](validation/granny2-defined-domain-20261001.json)
+and [scoped callable review](complexity/granny2-defined-domain.json).
+
+Application pins and animated writer admission are unchanged. Source clocks,
+authored playback duration, hierarchy, deformation and independent destination
+error bounds remain separate integration obligations.
 
 ## The missing obligation
 
@@ -45,22 +52,22 @@ retained, unstored `w`; replacing that operand would change the source algorithm
 The other stored components are `(1,0,0)`.
 
 Both endpoints succeed: retained `w` is zero at the start and `2^-422` at the
-stop, whose square is normal binary64 `2^-844`. The current interval graph can
+stop, whose square is normal binary64 `2^-844`. The successful-value interval graph can
 return the constant stored quaternion `(1,0,0,0)` over this window despite the
 interior failure. The same curve can therefore expose the hole through SRT
 sampling with an ordinary finite bind frame. These are calculations from the
 source schedule, with both successful PC24 endpoints and the failing interior
-now checked by `PartitionDoesNotCertifyInteriorArithmeticDefinedness`. PC53
-acceptance of that interior and refusal by a new whole-window admission path
-remain future checks.
+now checked by `PartitionDoesNotCertifyInteriorArithmeticDefinedness`.
+`SceneGranny2DefinedBoundsTests` verifies PC24 whole-window refusal, retained
+legacy endpoint bounds, and PC53 admission containing actual interior samples.
 
-## Proposed discrete arithmetic metadata
+## Discrete arithmetic metadata
 
-Use a small internal lattice-bearing interval, leaving generic
-`SceneClockInterval` unchanged. A separate proposed `EncloseDefined` API should
-require whole-window admission; the existing successful-value `Enclose` contract
-remains available. Reuse the sampler expression graph rather than maintaining a
-second copy of native arithmetic.
+`SceneGranny2DomainInterval` carries discrete metadata without changing generic
+`SceneClockInterval`. `SceneGranny2DomainArithmetic` delegates range operations
+to the existing implementation and optionally requires whole-window admission.
+Both public policies share the same curve and pose expression graphs. The actual
+runtime samplers and their operation/store order remain unchanged.
 
 Carry an interval together with an integer quantum exponent `q`, meaning every
 attainable value is an integer multiple of `2^q`. Treat an identically zero value
@@ -101,9 +108,19 @@ encoding of an observed endpoint. Use integer exponents; `U=1024` is a
 valid mathematical upper bound and must not be constructed as a finite double.
 
 PC53 accepts binary64 subnormals, so this extra PC24 gate is unnecessary there.
-The same finite-range, divisor, square-root and store checks still apply.
+The same finite-range, divisor, square-root and store checks still apply. After
+a rounded primitive, the universal output grid is at least `2^-1045` for PC24
+and `2^-1074` for PC53; exact constants, negation and branch unions do not acquire
+this precision prematurely. Square-root exponents use floor division, including
+negative odd exponents. An exact-zero numerator never excuses a zero divisor.
 
-## Remaining checks and bounded work
+`FromStoredRange` checks exact Float32 endpoint representability, but that check
+alone cannot establish the provenance of interior values. Its SRT call sites
+consume actual stored channel outputs. The two S1244 analyzer exceptions require
+exact equality for singleton detection and stored-value admission; epsilon
+comparisons would make the proof unsound.
+
+## Validation and remaining bounded work
 
 The lattice proves separation from zero when nonzero; it does not prove that zero
 is impossible. Retain independently: selector/time admission, every required
@@ -112,10 +129,19 @@ positive accumulated quaternion norm. In SRT finalization the branch-only norm
 cast is allowed to become positive infinity; its reciprocal-root branch uses the
 retained norm. Do not replace that cast with a finite component-store guard.
 
-Ordinary curves should pass the cheap lattice proof despite intervals crossing
-zero. Difficult or extreme cases may conservatively refuse. Optional refinement
+Twenty new executed cases cover ordinary degrees 0/1/2 in both precisions,
+zero-crossing ranges, stored subnormals/signed zero, SRT normalization thresholds,
+rest-relative sign branches, branch-only infinite norm stores, invalid input,
+cancellation and atomic output publication. Primitive checks also cover hidden
+subnormal subtraction/division, exact underflow to zero, and the square root of
+the smallest positive binary64 input. The 198-case run includes the retained
+curve/SRT and source-window regressions; repeated runs are overlapping evidence.
+
+Difficult or extreme cases may conservatively refuse. Optional refinement
 can split by ordered Float32 time values, with exact knot/successor ownership, and
-retry. A bounded singleton fallback can execute the actual sampler. Never turn
+retry. No new refinement or singleton fallback is implemented; singleton requests
+use the same graph. A future bounded singleton fallback could execute the actual
+sampler. Never turn
 sampling success or exhausted refinement into a whole-window guarantee.
 
 Metadata adds constant work/storage per existing fixed-width arithmetic node;
@@ -129,7 +155,7 @@ signed-zero handling. Exhaustion returns unsupported admission, never partial
 certification. Clock partition, local pose, hierarchy, and deformation evidence
 remain distinct obligations.
 
-## Future duration integration
+## Next duration integration
 
 The matrix-track loop in Core `SceneClockConversion.PlaybackWindow` and
 Media.Blender `BlendAnimationAdmission.Duration` currently omit raw Granny 2
@@ -137,5 +163,16 @@ duration: that `SceneMatrixTrack` constructor retains empty `Times` and
 `CurveDurationSeconds = 0`. An explicit `SceneGranny2SourceWindows` output window
 avoids inferring a zero-length request from those fields. Future writer
 integration must honor the authored playback duration, validate the actually
-reached source domain, and avoid implicit holding or truncation. This proposal
-does not claim those duration callers or the writer are integrated.
+reached source domain, and avoid implicit holding or truncation. Those duration
+callers and the writer are not integrated by this change.
+
+The authored property is `SceneAnimation.DurationSeconds`; preserve it at the
+playback-duration resolver without changing `PlaybackWindow`'s existing explicit
+clock-period contract. A shared matrix source-extent helper can remove the
+duplicated omission. Without authored duration or clocks, raw Granny 2 extent
+comes from original terminal knots of non-singleton channels, not the generic
+`CurveDurationSeconds` policy. Use the largest candidate extent, then admit all
+actually reached channels; unequal domains or a positive source start may require
+refusal, never an implicit hold or truncation. Entirely constant/empty raw tracks
+do not justify inventing a positive duration. Keep raw-writer admission unchanged
+until the complete conversion obligations pass.

@@ -1,0 +1,152 @@
+{
+  "schema": "granny2-defined-domain-validation-v1",
+  "date": "2026-10-01",
+  "sourceCommit": "6556f36dfeb62cf01ee23e9b226df4286a1e556e",
+  "scope": "Finite arithmetic admission for every stored Float32 source time on a stable native selector; existing successful-value APIs share the same graph and retain behavior.",
+  "runs": [
+    {
+      "name": "Granny2DefinedDomain01",
+      "sourceCommit": "44c529ee97e18bef2cd2925eb714f87430b70194",
+      "files": {
+        "executed-script.ps1": {
+          "path": "TestOutput/archive-waveform-20260914/Granny2DefinedDomain01/executed-script.ps1",
+          "sha256": "9e562224e3256907224b927e76f1bcbd9b707d5b61b2fa521c2431fe419a3c51",
+          "bytes": 4630
+        },
+        "result.json": {
+          "path": "TestOutput/archive-waveform-20260914/Granny2DefinedDomain01/result.json",
+          "sha256": "b524a6d7df30d553885452a531bc84ac687d0737ef8b30095d5a7e5a1ed9711c",
+          "bytes": 3304
+        },
+        "stderr.txt": {
+          "path": "TestOutput/archive-waveform-20260914/Granny2DefinedDomain01/stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "stdout.txt": {
+          "path": "TestOutput/archive-waveform-20260914/Granny2DefinedDomain01/stdout.txt",
+          "sha256": "7a2665eddadfeaf5e6adc69faffd2d4377a9aacfcd565cbb786721c02c140dbb",
+          "bytes": 304302
+        }
+      },
+      "warningsByBuild": [
+        200,
+        314
+      ],
+      "errorsByBuild": [
+        0,
+        0
+      ],
+      "tests": {
+        "total": 198,
+        "failed": 0,
+        "succeeded": 198,
+        "skipped": 0
+      },
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "75AC650B51051655846B9CAF3DED44BC73720E2678CEF10E8D6F3FBB0DC68B63",
+          "version": "0.1.0-preview.20260910.1+44c529ee97e18bef2cd2925eb714f87430b70194"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "E83F355FA516E101AC3661114C8FA5DDF8719A41BCE3E9973209D3743CF5ED39",
+          "version": "0.1.0-preview.20260910.1+44c529ee97e18bef2cd2925eb714f87430b70194"
+        }
+      ],
+      "sourceUnchanged": true,
+      "finishedUtc": "2026-10-01T18:50:09.7057079Z"
+    },
+    {
+      "name": "Granny2DefinedDomain02",
+      "sourceCommit": "6556f36dfeb62cf01ee23e9b226df4286a1e556e",
+      "files": {
+        "executed-script.ps1": {
+          "path": "TestOutput/archive-waveform-20260914/Granny2DefinedDomain02/executed-script.ps1",
+          "sha256": "9e562224e3256907224b927e76f1bcbd9b707d5b61b2fa521c2431fe419a3c51",
+          "bytes": 4630
+        },
+        "result.json": {
+          "path": "TestOutput/archive-waveform-20260914/Granny2DefinedDomain02/result.json",
+          "sha256": "825e2fd60ff53f9770a04cf2f09527ad13b2b5dcd882ce838c67e51d147508ac",
+          "bytes": 3304
+        },
+        "stderr.txt": {
+          "path": "TestOutput/archive-waveform-20260914/Granny2DefinedDomain02/stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "stdout.txt": {
+          "path": "TestOutput/archive-waveform-20260914/Granny2DefinedDomain02/stdout.txt",
+          "sha256": "26394632ec07171b496ff0f39efbc1e6be79acb6ed4c167aa1498c24b587bdf1",
+          "bytes": 301427
+        }
+      },
+      "warningsByBuild": [
+        197,
+        313
+      ],
+      "errorsByBuild": [
+        0,
+        0
+      ],
+      "tests": {
+        "total": 198,
+        "failed": 0,
+        "succeeded": 198,
+        "skipped": 0
+      },
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "3F3C657C133529DACB7AC4AE32AE89CC500F645A85CC48B4FE0234DDCF147501",
+          "version": "0.1.0-preview.20260910.1+6556f36dfeb62cf01ee23e9b226df4286a1e556e"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "45FF6FD261FAF553A23529D9D67A20C35167F73EA6BFF15A1F6FB96414B050A3",
+          "version": "0.1.0-preview.20260910.1+6556f36dfeb62cf01ee23e9b226df4286a1e556e"
+        }
+      ],
+      "sourceUnchanged": true,
+      "finishedUtc": "2026-10-01T18:53:50.5235792Z"
+    }
+  ],
+  "newExecutedCases": 20,
+  "repeatedRunsAreOverlapping": true,
+  "corrections": "First run passed all cases. Three exact-equality S1244 findings receive narrow provenance/singleton justifications; one CA1859 test helper now accepts its actual Bound[] input.",
+  "settings": {
+    "analyzerProfile": "Full",
+    "configuration": "Release",
+    "framework": "net10.0",
+    "isolated": true,
+    "maxNodes": 1,
+    "minFreeGiB": 4,
+    "restore": false,
+    "buildProjectReferences": false
+  },
+  "consumer": {
+    "application": "AWE",
+    "runtimeCommit": "b3613aa134eb18889609e2aae1e212d2ef4a8168",
+    "recordCommit": "c63e7e721f5c00bc495fec3edbcde1581dcfdafc",
+    "sharedPin": "056372dfde9331b8a082e2590e456d100d93fb4a",
+    "changed": false
+  },
+  "gaps": [
+    "Authored playback-duration and reached-domain integration",
+    "Actual model mixed ordinary/native hierarchy and rigid placement composition",
+    "Independent GLB and Blender animated conversion with explicit position/normal error bounds",
+    "Consumer adoption, GPU/GUI/render fidelity and platform/release acceptance"
+  ],
+  "storage": {
+    "newRunArtifactBytes": 621597,
+    "payloadCopies": 0,
+    "backups": 0,
+    "clones": 0,
+    "worktrees": 0,
+    "reused": "Existing Core and test bin/obj trees",
+    "bytesDeleted": 0,
+    "cleanup": "Earlier 479.2 MiB deletion remains rejected by automatic approval review; no alternate route attempted."
+  }
+}

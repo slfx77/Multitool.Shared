@@ -13,8 +13,10 @@ namespace Slfx77.Multitool.Media.Models;
 ///     identities.
 /// </param>
 /// <param name="VisibilityChannels">Lowered node-visibility pointer channels carrying original clip and node identities.</param>
+/// <param name="AnimationMap">Exact original-to-prepared and original-to-final clip ordinals retained during lowering.</param>
 internal sealed record ModelGltfLoweringResult(
     ModelDocument Document,
     ModelFidelityReport Fidelity,
     IReadOnlyList<ModelGltfPropertyChannel> PropertyChannels,
-    IReadOnlyList<ModelGltfVisibilityChannel> VisibilityChannels);
+    IReadOnlyList<ModelGltfVisibilityChannel> VisibilityChannels,
+    ModelGltfAnimationMap AnimationMap);

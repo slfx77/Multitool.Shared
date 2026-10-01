@@ -14,10 +14,20 @@ internal static class ModelGltfGrannySrtMetadata
     internal const string ExtrasName = "multitoolGrannySrtSources";
 
     /// <summary>Preserves complete raw scalar bits, original clip/track identities and actual helper/output correspondence.</summary>
+    /// <param name="graph">The completed ordinary playback graph.</param>
+    /// <param name="source">The unchanged original clip and track identities.</param>
+    /// <param name="plan">Completed factor recipes retaining their original source owners.</param>
+    /// <param name="layers">The source-bound selection used for legacy playback inference.</param>
+    /// <param name="token">Cancels source traversal and metadata publication.</param>
+    /// <param name="animationMap">Exact emitted clip correspondence, or null for legacy source/layer playback inference.</param>
+    /// <remarks>Without a supplied map, playback inference and its count check are retained for existing callers;
+    /// that fallback is not an emitted-output identity receipt.</remarks>
     internal static void Apply(ModelRoot graph, ModelDocument source, ModelGltfGrannySrtPlan plan,
-        ModelGltfLayerPlan layers, CancellationToken token)
+        ModelGltfLayerPlan layers, CancellationToken token, ModelGltfAnimationMap? animationMap = null)
     {
-        ModelGltfSingletonMatrixMetadata.Apply(graph, source, plan, layers, token);
+        token.ThrowIfCancellationRequested();
+        animationMap?.RequireCounts(source.Animations.Count, animationMap.PreparedCount, graph.LogicalAnimations.Count);
+        ModelGltfSingletonMatrixMetadata.Apply(graph, source, plan, layers, token, animationMap);
         if (!plan.Tracks.Any(static track => track.Source.GrannySrt is not null)) return;
         token.ThrowIfCancellationRequested();
         var extras = graph.Extras as JsonObject ?? throw new InvalidDataException("The model writer's root carriers are missing.");
@@ -46,8 +56,13 @@ internal static class ModelGltfGrannySrtMetadata
         {
             token.ThrowIfCancellationRequested();
             var clip = source.Animations[clipIndex];
-            var selected = ModelGltfExclusiveMorphs.Filter(clip, layers, token);
-            int? output = ModelGltfTransformChannels.HasPlayback(selected, token) ? outputIndex++ : null;
+            int? output;
+            if (animationMap is not null) output = animationMap.OutputIndex(clipIndex);
+            else
+            {
+                var selected = ModelGltfExclusiveMorphs.Filter(clip, layers, token);
+                output = ModelGltfTransformChannels.HasPlayback(selected, token) ? outputIndex++ : null;
+            }
             var tracks = new JsonArray();
             for (var trackIndex = 0; trackIndex < clip.MatrixTracks.Count; trackIndex++)
             {
@@ -67,7 +82,7 @@ internal static class ModelGltfGrannySrtMetadata
             if (clip.SourcePolicy is { } policy) entry["sourcePolicy"] = SceneGltfGrannySrtBuilder.ClipPolicy(graph, policy, token);
             clips.Add(entry);
         }
-        if (outputIndex != graph.LogicalAnimations.Count)
+        if (animationMap is null && outputIndex != graph.LogicalAnimations.Count)
             throw new InvalidDataException("The retained Granny source/output clip map differs from the encoded animation domain.");
         extras[ExtrasName] = new JsonObject
         {

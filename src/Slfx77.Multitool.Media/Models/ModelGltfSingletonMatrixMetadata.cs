@@ -19,10 +19,14 @@ internal static class ModelGltfSingletonMatrixMetadata
     /// <param name="plan">Completed local factor recipes and exact source identities.</param>
     /// <param name="layers">The same retained playback clip selection used by the writer.</param>
     /// <param name="token">Cancels source scans and accessor generation.</param>
+    /// <param name="animationMap">Exact emitted clip correspondence, or null for legacy source/layer playback inference.</param>
+    /// <remarks>Without a supplied map, playback inference and its count check are retained for existing callers;
+    /// that fallback is not an emitted-output identity receipt.</remarks>
     internal static void Apply(ModelRoot graph, ModelDocument source, ModelGltfGrannySrtPlan plan,
-        ModelGltfLayerPlan layers, CancellationToken token)
+        ModelGltfLayerPlan layers, CancellationToken token, ModelGltfAnimationMap? animationMap = null)
     {
         token.ThrowIfCancellationRequested();
+        animationMap?.RequireCounts(source.Animations.Count, animationMap.PreparedCount, graph.LogicalAnimations.Count);
         var retained = plan.Tracks.Where(static track => track.Source.GrannySrt is null).ToLookup(static track => track.AnimationIndex);
         if (retained.Count == 0) return;
         var extras = graph.Extras as JsonObject ?? throw new InvalidDataException("The model writer's root carriers are missing.");
@@ -51,8 +55,13 @@ internal static class ModelGltfSingletonMatrixMetadata
         {
             token.ThrowIfCancellationRequested();
             var clip = source.Animations[index];
-            var selected = ModelGltfExclusiveMorphs.Filter(clip, layers, token);
-            int? output = ModelGltfTransformChannels.HasPlayback(selected, token) ? outputIndex++ : null;
+            int? output;
+            if (animationMap is not null) output = animationMap.OutputIndex(index);
+            else
+            {
+                var selected = ModelGltfExclusiveMorphs.Filter(clip, layers, token);
+                output = ModelGltfTransformChannels.HasPlayback(selected, token) ? outputIndex++ : null;
+            }
             if (!retained.Contains(index)) continue;
             var tracks = retained[index].ToArray();
             var raw = new SceneAnimation(clip.Name, [], matrixTracks: tracks.Select(static track => track.Source),
@@ -66,7 +75,7 @@ internal static class ModelGltfSingletonMatrixMetadata
             }
             clips.Add(encoded);
         }
-        if (outputIndex != graph.LogicalAnimations.Count)
+        if (animationMap is null && outputIndex != graph.LogicalAnimations.Count)
             throw new InvalidDataException("The retained singleton source/output clip map differs from the encoded animation domain.");
         extras[ExtrasName] = new JsonObject { ["version"] = 1, ["execution"] = "sourceMetadataOnly", ["clips"] = clips };
         if (Encoding.UTF8.GetByteCount(extras.ToJsonString()) > ModelGltfCarriers.MaximumMetadataBytes)

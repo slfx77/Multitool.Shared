@@ -85,14 +85,15 @@ internal static class ModelGltfCarriers
     /// <param name="source">The immutable original document supplying units, basis, layers and typed material state.</param>
     /// <param name="resolvedFidelity">The writer's complete feature rows, using original-document target identities.</param>
     /// <param name="cancellationToken">Cancellation observed during bounded preparation and before publication.</param>
+    /// <param name="animationMap">Exact emitted clip correspondence, or null for legacy source-playback inference.</param>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     /// <exception cref="ArgumentException">Fidelity contains duplicate identities or targets outside the source.</exception>
     /// <exception cref="NotSupportedException">The conservative metadata reservation or serialized extent exceeds four MiB.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested before root extras are replaced.</exception>
     internal static void Apply(ModelRoot graph, ModelDocument source, IReadOnlyList<ModelFidelityRow> resolvedFidelity,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, ModelGltfAnimationMap? animationMap = null)
     {
-        ApplyCore(graph, source, resolvedFidelity, null, null, cancellationToken);
+        ApplyCore(graph, source, resolvedFidelity, null, null, cancellationToken, animationMap);
     }
 
     /// <summary>Writes the approved carriers together with the actual layer selection and output-scene correspondence.</summary>
@@ -101,6 +102,7 @@ internal static class ModelGltfCarriers
     /// <param name="resolvedFidelity">The writer's complete source-indexed feature evidence.</param>
     /// <param name="layers">The supported layer plan already applied to the output graph.</param>
     /// <param name="cancellationToken">Cancellation observed during bounded preparation and before publication.</param>
+    /// <param name="animationMap">Exact emitted clip correspondence, or null for legacy source/layer playback inference.</param>
     /// <exception cref="ArgumentNullException">A required argument is null.</exception>
     /// <exception cref="ArgumentException">
     ///     The layer plan belongs to another source, scene counts differ, or fidelity is
@@ -109,10 +111,10 @@ internal static class ModelGltfCarriers
     /// <exception cref="NotSupportedException">Layer application is unsupported or the metadata budget is exceeded.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested before root extras are replaced.</exception>
     internal static void Apply(ModelRoot graph, ModelDocument source, IReadOnlyList<ModelFidelityRow> resolvedFidelity,
-        ModelGltfLayerPlan layers, CancellationToken cancellationToken = default)
+        ModelGltfLayerPlan layers, CancellationToken cancellationToken = default, ModelGltfAnimationMap? animationMap = null)
     {
         ArgumentNullException.ThrowIfNull(layers);
-        ApplyCore(graph, source, resolvedFidelity, layers, null, cancellationToken);
+        ApplyCore(graph, source, resolvedFidelity, layers, null, cancellationToken, animationMap);
     }
 
     /// <summary>Retains original static affine matrices and exact helper correspondence alongside the applied layer plan.</summary>
@@ -122,13 +124,14 @@ internal static class ModelGltfCarriers
     /// <param name="layers">The applied scene and layer selection.</param>
     /// <param name="affineNodes">The static factorization recipes applied before coordinate wrapping.</param>
     /// <param name="cancellationToken">Cancels bounded validation and metadata preparation.</param>
+    /// <param name="animationMap">Exact emitted clip correspondence, or null for legacy source/layer playback inference.</param>
     internal static void Apply(ModelRoot graph, ModelDocument source, IReadOnlyList<ModelFidelityRow> resolvedFidelity,
         ModelGltfLayerPlan layers, IReadOnlyDictionary<int, ModelGltfAffineNode> affineNodes,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, ModelGltfAnimationMap? animationMap = null)
     {
         ArgumentNullException.ThrowIfNull(layers);
         ArgumentNullException.ThrowIfNull(affineNodes);
-        ApplyCore(graph, source, resolvedFidelity, layers, affineNodes, cancellationToken);
+        ApplyCore(graph, source, resolvedFidelity, layers, affineNodes, cancellationToken, animationMap);
     }
 
     /// <summary>Prepares both carrier profiles while keeping all validation and JSON allocation before graph mutation.</summary>
@@ -138,6 +141,7 @@ internal static class ModelGltfCarriers
     /// <param name="layers">Optional applied layer selection; absence emits only source declarations.</param>
     /// <param name="affineNodes">Optional applied static affine recipes and their original matrices.</param>
     /// <param name="cancellationToken">Cancellation observed while preparing metadata.</param>
+    /// <param name="animationMap">Exact emitted clip correspondence, or null for legacy source/layer playback inference.</param>
     /// <exception cref="ArgumentNullException">A required input is null.</exception>
     /// <exception cref="ArgumentException">The plan/source/graph correspondence or fidelity is invalid.</exception>
     /// <exception cref="NotSupportedException">The layer plan or bounded metadata is unsupported.</exception>
@@ -145,12 +149,13 @@ internal static class ModelGltfCarriers
     private static void ApplyCore(ModelRoot graph, ModelDocument source,
         IReadOnlyList<ModelFidelityRow> resolvedFidelity,
         ModelGltfLayerPlan? layers, IReadOnlyDictionary<int, ModelGltfAffineNode>? affineNodes,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, ModelGltfAnimationMap? animationMap)
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(resolvedFidelity);
         cancellationToken.ThrowIfCancellationRequested();
+        animationMap?.RequireCounts(source.Animations.Count, animationMap.PreparedCount, graph.LogicalAnimations.Count);
         if (layers is not null)
         {
             if (!ReferenceEquals(source, layers.Source))
@@ -194,7 +199,7 @@ internal static class ModelGltfCarriers
             ["multitoolRenderState"] = RenderStates(source, rows, cancellationToken),
             ["multitoolFidelity"] = Fidelity(source, summary?.Rows ?? rows, summary, cancellationToken)
         };
-        if (ModelGltfAnimationMetadata.Create(source, layers, cancellationToken) is { } animationMetadata)
+        if (ModelGltfAnimationMetadata.Create(source, layers, cancellationToken, animationMap) is { } animationMetadata)
             extras[ModelGltfAnimationMetadata.ExtrasName] = animationMetadata;
         if (Billboards(source, billboardEvidence, cancellationToken) is { } billboards)
             extras["multitoolBillboard"] = billboards;

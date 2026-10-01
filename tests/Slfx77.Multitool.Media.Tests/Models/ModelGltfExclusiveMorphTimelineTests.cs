@@ -148,7 +148,8 @@ public sealed class ModelGltfExclusiveMorphTimelineTests
         var source = Document([new SceneAnimation("selected", [new SceneMorphTrack(0, 1, [0, 2], [.2f, .6f])])]);
         var layers = new ModelGltfLayerPlan(source, new ModelLayerSelection(), [], [], null, [])
             { UnselectedExclusiveLayers = [null, "skins/1"] };
-        var prepared = new ModelGltfLoweringResult(source, new ModelFidelityReport([]), [], []);
+        var prepared = new ModelGltfLoweringResult(source, new ModelFidelityReport([]), [], [],
+            ModelGltfAnimationMap.Create(1, [0], [], TestContext.Current.CancellationToken));
         Assert.Same(prepared,
             ModelGltfExclusiveMorphTimeline.Apply(source, layers, prepared, TestContext.Current.CancellationToken));
         using var canceled = new CancellationTokenSource();

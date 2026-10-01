@@ -15,29 +15,31 @@ internal static class ModelGltfPropertyAnimationBuilder
     /// <param name="model">The prepared graph, with no animation channels yet.</param>
     /// <param name="source">Original clip identities, names and metadata-only entries.</param>
     /// <param name="prepared">Strict geometry channels and separately certified material and visibility curves.</param>
-    /// <param name="layers">The same static exclusive choices applied to prepared geometry channels.</param>
     /// <param name="token">Cancels between clips and pointer keys before file publication.</param>
     /// <exception cref="InvalidDataException">The prepared animation identity domains are inconsistent.</exception>
     internal static void Apply(ModelRoot model, ModelDocument source, ModelGltfLoweringResult prepared,
-        ModelGltfLayerPlan layers, CancellationToken token)
+        CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
         if (model.LogicalAnimations.Count != 0)
             throw new InvalidDataException("Property animation emission requires an unpopulated animation domain.");
+        prepared.AnimationMap.RequireCounts(source.Animations.Count, prepared.Document.Animations.Count);
         var channels = prepared.PropertyChannels.ToLookup(channel => channel.SourceAnimation);
         var visibility = prepared.VisibilityChannels.ToLookup(channel => channel.SourceAnimation);
-        var standardIndex = 0;
         model.UseAnimationPointer(true);
         for (var index = 0; index < source.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            var clip = ModelGltfExclusiveMorphs.Filter(source.Animations[index], layers, token);
-            if (!ModelGltfTransformChannels.HasPlayback(clip, token)) continue;
+            var clip = source.Animations[index];
+            if (prepared.AnimationMap.OutputIndex(index) is not { } outputIndex) continue;
+            if (outputIndex != model.LogicalAnimations.Count)
+                throw new InvalidDataException("The animation identity map differs from the final emission order.");
             var animation = model.CreateAnimation(clip.Name);
             if (clip.DurationSeconds is { } duration)
                 animation.Extras = new JsonObject { ["multitoolDurationSeconds"] = duration };
-            if (ModelGltfTransformChannels.HasStandardPlayback(clip, token))
+            if (prepared.AnimationMap.PreparedIndex(index) is { } standardIndex)
                 SceneGltfAnimationBuilder.AddStandardChannels(animation, model,
-                    prepared.Document.Animations[standardIndex++], token);
+                    prepared.Document.Animations[standardIndex], token);
             foreach (var channel in channels[index])
             {
                 EnsureBacking(model, channel);
@@ -49,8 +51,8 @@ internal static class ModelGltfPropertyAnimationBuilder
                 throw new InvalidDataException("A playing source clip produced no output channels.");
         }
 
-        if (standardIndex != prepared.Document.Animations.Count)
-            throw new InvalidDataException("The prepared standard animation domain was not consumed completely.");
+        prepared.AnimationMap.RequireCounts(source.Animations.Count, prepared.Document.Animations.Count,
+            model.LogicalAnimations.Count);
     }
 
     /// <summary>Retains explicit default-valued backing objects after all static material setters have run.</summary>

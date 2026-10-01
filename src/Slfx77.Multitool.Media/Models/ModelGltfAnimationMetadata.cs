@@ -303,19 +303,26 @@ internal static class ModelGltfAnimationMetadata
     /// </summary>
     /// <param name="source">The original document whose standard channels were admitted and retimed separately.</param>
     /// <param name="token">Cancels per clip and event before carrier publication.</param>
+    /// <param name="animationMap">Exact emitted clip correspondence, or null for legacy source-playback inference.</param>
     /// <returns>A versioned source-indexed carrier, or null for legacy documents without the new metadata.</returns>
-    internal static JsonObject? Create(ModelDocument source, CancellationToken token)
+    internal static JsonObject? Create(ModelDocument source, CancellationToken token,
+        ModelGltfAnimationMap? animationMap = null)
     {
-        return Create(source, null, token);
+        return Create(source, null, token, animationMap);
     }
 
     /// <summary>Retains original clip and track metadata while mapping only the selected playback clips to output indices.</summary>
     /// <param name="source">Original clips, including the omitted exclusive alternatives.</param>
     /// <param name="layers">Optional source-bound layer decisions applied to standard channels.</param>
     /// <param name="token">Cancels channel and metadata enumeration.</param>
+    /// <param name="animationMap">Exact emitted clip correspondence, or null for legacy source/layer playback inference.</param>
     /// <returns>The versioned carrier, or null when neither metadata nor selection omissions need one.</returns>
-    internal static JsonObject? Create(ModelDocument source, ModelGltfLayerPlan? layers, CancellationToken token)
+    /// <remarks>The optional fallback predicts playback from source declarations; it is not an emitted-output receipt.</remarks>
+    internal static JsonObject? Create(ModelDocument source, ModelGltfLayerPlan? layers, CancellationToken token,
+        ModelGltfAnimationMap? animationMap = null)
     {
+        token.ThrowIfCancellationRequested();
+        animationMap?.RequireCounts(source.Animations.Count, animationMap.PreparedCount);
         var clips = new JsonArray();
         var outputIndex = 0;
         for (var index = 0; index < source.Animations.Count; index++)
@@ -323,7 +330,9 @@ internal static class ModelGltfAnimationMetadata
             token.ThrowIfCancellationRequested();
             var clip = source.Animations[index];
             var selected = ModelGltfExclusiveMorphs.Filter(clip, layers, token);
-            int? outputAnimation = ModelGltfTransformChannels.HasPlayback(selected, token) ? outputIndex++ : null;
+            int? outputAnimation;
+            if (animationMap is not null) outputAnimation = animationMap.OutputIndex(index);
+            else outputAnimation = ModelGltfTransformChannels.HasPlayback(selected, token) ? outputIndex++ : null;
             if (ReferenceEquals(selected, clip) && clip.Timing is null && clip.Events.Count == 0 &&
                 clip.Clock is null && !HasChannelMetadata(clip, token)) continue;
             var row = new JsonObject

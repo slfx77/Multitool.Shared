@@ -26,6 +26,7 @@ internal static class ModelGltfExclusiveMorphTimeline
         ModelGltfLoweringResult prepared, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        prepared.AnimationMap.RequireCounts(source.Animations.Count, prepared.Document.Animations.Count);
         var affected = false;
         foreach (var clip in source.Animations)
         {
@@ -43,7 +44,6 @@ internal static class ModelGltfExclusiveMorphTimeline
             Enumerable.Range(0, properties.Length).ToLookup(index => properties[index].SourceAnimation);
         var visibilityIndices =
             Enumerable.Range(0, visibility.Length).ToLookup(index => visibility[index].SourceAnimation);
-        var standardIndex = 0;
         var changed = false;
         var geometryChanged = false;
         for (var index = 0; index < source.Animations.Count; index++)
@@ -51,12 +51,11 @@ internal static class ModelGltfExclusiveMorphTimeline
             token.ThrowIfCancellationRequested();
             var original = source.Animations[index];
             var selected = ModelGltfExclusiveMorphs.Filter(original, layers, token);
-            var standard = ModelGltfTransformChannels.HasStandardPlayback(selected, token);
-            var clipIndex = standard ? standardIndex++ : -1;
+            var clipIndex = prepared.AnimationMap.PreparedIndex(index) ?? -1;
+            var standard = clipIndex >= 0;
             if (clipIndex >= clips.Length)
                 throw new InvalidDataException("The exclusive morph timeline has no corresponding lowered clip.");
-            if (ReferenceEquals(original, selected) ||
-                !ModelGltfTransformChannels.HasPlayback(selected, token)) continue;
+            if (ReferenceEquals(original, selected) || prepared.AnimationMap.OutputIndex(index) is null) continue;
             var window = ModelGltfClockLowering.Window(original, token);
             if (SceneClockConversion.PlaybackWindowFailure(window) is { } failure)
                 throw new InvalidDataException(failure);
@@ -89,8 +88,6 @@ internal static class ModelGltfExclusiveMorphTimeline
             changed = true;
         }
 
-        if (standardIndex != clips.Length)
-            throw new InvalidDataException("The exclusive morph timeline did not consume every lowered clip.");
         if (!changed) return prepared;
         var document = geometryChanged ? WithAnimations(prepared.Document, clips) : prepared.Document;
         return prepared with { Document = document, PropertyChannels = properties, VisibilityChannels = visibility };

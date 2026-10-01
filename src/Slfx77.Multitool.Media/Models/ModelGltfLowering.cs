@@ -40,9 +40,11 @@ internal static class ModelGltfLowering
                 plan.HierarchyProof is not null, token);
             var resources = ModelGltfResources.Compact(materials, images.OutputImages, source.Samplers, token);
             ResolveImageRetention(plan, images, resources.Images, fidelity, token);
+            var animations = Animations(source, plan.Layers, plan.GrannySrt,
+                plan.Coordinates.RoundedFactor!.Value, token, out var preparedSources);
             var derived = new ModelDocument(source.SourceFormat, source.Name, Scenes(layered, token), nodes, meshes,
                 resources.Materials, resources.Images, resources.Samplers,
-                Animations(source, plan.Layers, plan.GrannySrt, plan.Coordinates.RoundedFactor!.Value, token),
+                animations,
                 layered.DefaultSceneIndex, source.SourceIdentity, skins: skins,
                 units: source.Units, sourceBasis: source.SourceBasis, palettes: source.Palettes,
                 cameras: source.Cameras) { SourceProvenance = source.SourceProvenance };
@@ -61,11 +63,15 @@ internal static class ModelGltfLowering
             derived = ModelGltfReflectedFaces.Apply(source, derived, plan.Draw, fidelity, token);
             if (plan.Granny2StaticDestination is not null)
                 foreach (var row in ModelGltfGranny2StaticEvidence.Measure(plan, derived, token)) fidelity.Replace(row);
-            var prepared = new ModelGltfLoweringResult(derived, fidelity.Complete(token),
-                ModelGltfPropertyChannels.Lower(plan, token),
-                ModelGltfVisibilityChannels.Lower(plan, token));
+            var properties = ModelGltfPropertyChannels.Lower(plan, token);
+            var visibility = ModelGltfVisibilityChannels.Lower(plan, token);
+            var animationMap = ModelGltfAnimationMap.Create(source.Animations.Count, preparedSources,
+                properties.Select(static channel => channel.SourceAnimation)
+                    .Concat(visibility.Select(static channel => channel.SourceAnimation)), token);
+            var prepared = new ModelGltfLoweringResult(derived, fidelity.Complete(token), properties, visibility, animationMap);
             prepared = ModelGltfExclusiveMorphTimeline.Apply(source, plan.Layers, prepared, token);
             SceneValidation.Validate(prepared.Document, token);
+            prepared.AnimationMap.RequireCounts(source.Animations.Count, prepared.Document.Animations.Count);
             return prepared;
         }
         finally
@@ -299,11 +305,14 @@ internal static class ModelGltfLowering
     /// <param name="grannySrt">Completed helper channels retaining exact original clip identities.</param>
     /// <param name="outputFactor">The same rounded translation-unit factor used during admission.</param>
     /// <param name="token">Cancels clip copying.</param>
+    /// <param name="preparedSources">Original source indices in the returned standard-object order.</param>
     /// <returns>Clips sharing immutable channel payloads with unchanged node targets.</returns>
-    private static IEnumerable<SceneAnimation> Animations(ModelDocument source, ModelGltfLayerPlan layers,
+    private static IReadOnlyList<SceneAnimation> Animations(ModelDocument source, ModelGltfLayerPlan layers,
         ModelGltfGrannySrtPlan grannySrt,
-        double outputFactor, CancellationToken token)
+        double outputFactor, CancellationToken token, out IReadOnlyList<int> preparedSources)
     {
+        var result = new List<SceneAnimation>();
+        var sources = new List<int>();
         for (var index = 0; index < source.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();
@@ -311,12 +320,19 @@ internal static class ModelGltfLowering
             // Source-only declarations remain root metadata; an empty standard animation is not a carrier.
             var selected = ModelGltfExclusiveMorphs.Filter(animation, layers, token);
             if (!ModelGltfTransformChannels.HasStandardPlayback(selected, token)) continue;
-            yield return new SceneAnimation(animation.Name, ModelGltfMorphChannels.Lower(animation, layers, token)
+            var prepared = new SceneAnimation(animation.Name, ModelGltfMorphChannels.Lower(animation, layers, token)
                     .Concat(ModelGltfMorphTargetChannels.Lower(source, animation, layers, token)),
                 transformTracks: ModelGltfGrannySrtAnimation.Channels(source, index, grannySrt,
                     ModelGltfTransformChannels.Lower(animation, token, outputFactor)
                     .Concat(ModelGltfEulerChannels.Lower(animation, token)).ToArray(), token),
                 durationSeconds: animation.DurationSeconds);
+            if (prepared.MorphTracks.Count == 0 && prepared.TransformTracks.Count == 0)
+                throw new InvalidDataException("An admitted standard clip produced no prepared playback channels.");
+            result.Add(prepared);
+            sources.Add(index);
         }
+        token.ThrowIfCancellationRequested();
+        preparedSources = sources.AsReadOnly();
+        return result.AsReadOnly();
     }
 }

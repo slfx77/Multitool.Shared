@@ -82,6 +82,10 @@ internal static class ModelGltfHierarchyRotationImages
         var result = new B[4];
         for (var lane = 0; lane < result.Length; lane++)
             result[lane] = Store(Optional(leftWeight * a[lane]) + Optional(rightWeight * b[lane]));
+        if (cosine > 1f - 1e-6f)
+            for (var lane = 0; lane < result.Length; lane++)
+                result[lane] = ModelGltfWeightedInterpolationImages.Refine(result[lane], amount,
+                    (float)a[lane].Low, (float)b[lane].Low, false);
         return result;
     }
 

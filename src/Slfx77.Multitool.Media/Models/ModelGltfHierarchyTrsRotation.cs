@@ -175,11 +175,39 @@ internal static class ModelGltfHierarchyTrsRotation
         var normalized = computedLow > 1 + (double).00769f || computedHigh < 1 - (double).00769f;
         var targetError = skipped ? rawTarget : Math.Max(rawTarget, normalizedTarget);
         if (normalized) targetError = normalizedTarget;
+        if (weighted) RefineWeightedReference(reference, a, b, amount, norm, 0);
         Span<double> rawComponents = stackalloc double[4];
         for (var lane = 0; lane < rawComponents.Length; lane++) rawComponents[lane] = laneErrors[lane].High;
         ModelGltfQuaternionComponentErrors.TryEnclose(reference, norm, rawComponents,
             out sourceComponents, out destinationComponents);
         return (reference, sourceError, targetError, 1, null, null);
+    }
+
+    /// <summary>Intersects an admitted normalized weighted reference with its common-fraction affine chord.</summary>
+    /// <param name="reference">Four original normalized component images, refined in place only on valid overlap.</param>
+    /// <param name="first">Four retained exact first-key components.</param>
+    /// <param name="last">Four retained exact final-key components after the original sign alignment.</param>
+    /// <param name="amount">The reference's single exact or stored interpolation fraction domain.</param>
+    /// <param name="norm">The original admitted positive norm of the same reference numerator.</param>
+    /// <param name="complementError">Zero for the exact complement, or the admitted bound on stored (1-r) minus (1-r).</param>
+    /// <remarks>The identity c*A+r*B = A+r*(B-A)+(c-(1-r))*A preserves the common fraction.
+    /// This tightens only the reference image after original scalar, finite and norm admission; it does not
+    /// identify source/destination executions, change their roundoff bounds or alter sine interpolation.
+    /// Work and auxiliary storage are constant for four lanes.</remarks>
+    internal static void RefineWeightedReference(B[] reference, B[] first, B[] last, B amount,
+        B norm, double complementError)
+    {
+        for (var lane = 0; lane < reference.Length; lane++)
+        {
+            var numerator = first[lane] + amount * (last[lane] - first[lane]);
+            if (complementError > 0)
+                numerator += B.Around(0, A.Multiply(complementError, first[lane].Magnitude()));
+            var candidate = numerator / norm;
+            var low = Math.Max(reference[lane].Low, candidate.Low);
+            var high = Math.Min(reference[lane].High, candidate.High);
+            if (double.IsFinite(low) && double.IsFinite(high) && low <= high)
+                reference[lane] = B.FromBounds(low, high);
+        }
     }
 
     /// <summary>Bounds argument, four-ulp sine, reciprocal multiplication and stored weight arithmetic.</summary>

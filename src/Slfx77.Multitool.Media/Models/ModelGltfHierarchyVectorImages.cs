@@ -38,6 +38,11 @@ internal static class ModelGltfHierarchyVectorImages
             var weighted = Store(Optional(Optional(B.Exact(1) - destinationAmount) * first) +
                 Optional(destinationAmount * last));
             var difference = Store(first + Optional(Optional(last - first) * destinationAmount));
+            // Original weighted/difference stores must both be finite before an optional chord refinement.
+            sourceImage = ModelGltfWeightedInterpolationImages.Refine(sourceImage, sourceAmount,
+                values.First, values.Last, true);
+            weighted = ModelGltfWeightedInterpolationImages.Refine(weighted, destinationAmount,
+                values.First, values.Last, false);
             var destinationImage = Hull(weighted, difference);
             source = sourceImage;
             destination = destinationImage;

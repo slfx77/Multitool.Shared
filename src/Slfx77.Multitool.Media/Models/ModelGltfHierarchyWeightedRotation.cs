@@ -115,6 +115,7 @@ internal static class ModelGltfHierarchyWeightedRotation
             var rawError = SceneQuaternionGeometry.Norm(laneErrors).High;
             var (source, destination) = NormalizationErrors(norm, rawError);
             if (!double.IsFinite(source) || !double.IsFinite(destination)) return false;
+            ModelGltfHierarchyTrsRotation.RefineWeightedReference(result, a, b, amount, norm, complementError);
             Span<double> rawComponents = stackalloc double[4];
             for (var lane = 0; lane < rawComponents.Length; lane++) rawComponents[lane] = laneErrors[lane].High;
             ModelGltfQuaternionComponentErrors.TryEnclose(result, norm, rawComponents,

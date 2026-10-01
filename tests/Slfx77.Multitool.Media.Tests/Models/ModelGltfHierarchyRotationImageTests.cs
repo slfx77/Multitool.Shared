@@ -78,7 +78,9 @@ public sealed class ModelGltfHierarchyRotationImageTests
         evaluator.EvaluateClip(pose, 0, .5f, token);
         Check(pose.LocalMatrices.Span[0], heldMatrices);
         Check(graph.LogicalNodes[0].GetLocalTransform(animation, .5f).Rotation, heldTarget);
-        Assert.True(heldSource[3].High - heldSource[3].Low < (broadSource[3].High - broadSource[3].Low) / 1000);
+        // Broad weighted windows now retain fraction correlation too. Requiring a fixed narrowing ratio
+        // would reject tighter broad evidence; the singleton must still be no wider than the full window.
+        Assert.True(heldSource[3].High - heldSource[3].Low <= broadSource[3].High - broadSource[3].Low);
         Assert.True(normalizationDifferenceSeen, "The admitted near-unit keys must retain the consumers' actual normalization difference.");
         Assert.Equal(originalValues, track.Values);
     }

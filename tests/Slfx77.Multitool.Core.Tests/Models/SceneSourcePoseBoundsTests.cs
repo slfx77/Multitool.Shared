@@ -213,6 +213,82 @@ public sealed class SceneSourcePoseBoundsTests
         CheckSamples(evaluator, prior);
     }
 
+    /// <summary>Failed ordinary attempts and cancellation retain charges in the same caller-owned budget without publishing output.</summary>
+    [Fact]
+    public void PersistentWorkAccountingSurvivesFailedAndCanceledAttempts()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var evaluator = new ScenePoseEvaluator(OrdinaryDocument(false), token);
+        var charged = 0;
+        Action<int> charge = count => charged += count;
+        SceneSourcePoseEnclosure? published = null;
+        Assert.Throws<NotSupportedException>(() => published = SceneSourcePoseBounds.Enclose(
+            evaluator, 0, 0, 1, null, 10 - charged, charge, token));
+        Assert.Equal(2, charged);
+        var failure = new InvalidOperationException("ordinary provider refused");
+        Assert.Same(failure, Assert.Throws<InvalidOperationException>(() => published = SceneSourcePoseBounds.Enclose(
+            evaluator, 0, 0, 1, (_, _, _) => throw failure, 10 - charged, charge, token)));
+        Assert.Equal(4, charged);
+        using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
+        Assert.Equal(canceled.Token, Assert.Throws<OperationCanceledException>(() => published = SceneSourcePoseBounds.Enclose(
+            evaluator, 0, 0, 1, null, 10 - charged, count =>
+            {
+                charge(count);
+                canceled.Cancel();
+            }, canceled.Token)).CancellationToken);
+        Assert.Equal(5, charged);
+        Assert.Null(published);
+        Assert.Throws<ArgumentNullException>(() => SceneSourcePoseBounds.Enclose(evaluator, null, 0, 1,
+            null, 10, null!, token));
+    }
+
+    /// <summary>Native cells are charged once on success and remain charged when a later cell exceeds the next attempt's limit.</summary>
+    [Fact]
+    public void NativeWindowChargesSurvivePartialPartitionFailureWithoutDoubleCounting()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
+            new SceneGrannyCurve(1, 3, [0, 1, 2, 3], [0, 0, 0, 1, 0, 0, 2, 0, 0, 3, 0, 0]),
+            null, null, SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc53, token);
+        var evaluator = SingleNative(source);
+        var charged = 0;
+        Action<int> charge = count => charged += count;
+        var prior = SceneSourcePoseBounds.Enclose(evaluator, 0, 0, 3, null, 5, charge, token);
+        Assert.Equal(5, charged);
+        SceneSourcePoseEnclosure? published = null;
+        Assert.Throws<NotSupportedException>(() => published = SceneSourcePoseBounds.Enclose(evaluator,
+            0, 0, 3, null, 4, charge, token));
+        Assert.Equal(9, charged);
+        Assert.Null(published);
+        CheckSamples(evaluator, prior);
+    }
+
+    /// <summary>An unreferenced skin and off-scene joint are charged before allocation, and caller refusal preserves prior results.</summary>
+    [Fact]
+    public void PersistentBudgetChargesUnselectedSkinOwnersAndJoints()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var document = new ModelDocument("fixture", "unused skin accounting", [new SceneDefinition("selected", [0])],
+            [new SceneNode("selected", Matrix4x4.Identity), new SceneNode("off-scene joint", Matrix4x4.Identity)], [],
+            skins: [new SceneSkin("unreferenced skin", [1], [Matrix4x4.Identity])]);
+        var evaluator = new ScenePoseEvaluator(document, token);
+        var charged = 0;
+        var prior = SceneSourcePoseBounds.Enclose(evaluator, null, 0, 1, null, 4, count => charged += count, token);
+        Assert.Equal(4, charged);
+        Assert.Single(Assert.Single(prior.SkinMatrices));
+        var failure = new InvalidOperationException("persistent joint allowance exhausted");
+        SceneSourcePoseEnclosure? published = null;
+        Assert.Same(failure, Assert.Throws<InvalidOperationException>(() => published = SceneSourcePoseBounds.Enclose(
+            evaluator, null, 0, 1, null, 4, count =>
+            {
+                charged += count;
+                if (charged == 8) throw failure;
+            }, token)));
+        Assert.Equal(8, charged);
+        Assert.Null(published);
+        Assert.Single(Assert.Single(prior.SkinMatrices));
+    }
+
     /// <summary>Checks every stored matrix lane against a fixed set of actual source evaluator samples.</summary>
     /// <param name="evaluator">The original validated source evaluator.</param>
     /// <param name="bounds">The complete result under test.</param>

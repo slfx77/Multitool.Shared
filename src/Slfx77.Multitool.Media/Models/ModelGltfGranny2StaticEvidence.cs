@@ -6,71 +6,190 @@ using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Certifies final static geometry against one authoritative raw Granny 2 rest publication.</summary>
-/// <remarks>Original node, palette, vertex and slot identities remain distinct from compact output mesh identities.
-/// Work uses the existing hierarchy/vertex/influence ceilings, one bounded pose workspace and one palette/cache at a
-/// time. No animation, tangent, morph, source matrix reconstruction or lighting/pixel equivalence is inferred.</remarks>
-internal static class ModelGltfGranny2StaticEvidence
+/// <summary>Compares final geometry with original Granny 2 rest poses or synchronized animation windows.</summary>
+/// <remarks>Retains original identities and one work budget across complete and abandoned window attempts.
+/// Window results describe only their inclusive stored-Float32 time domain; publication still requires every
+/// retained clip, complete metadata and independent output admission. No GPU or lighting equivalence is inferred.</remarks>
+internal sealed class ModelGltfGranny2StaticEvidence
 {
-    /// <summary>Measures all retained draw placements after ordinary geometry preparation and before graph publication.</summary>
-    /// <param name="plan">The unchanged raw source and its same-index ordinary destination candidate.</param>
-    /// <param name="derived">The actual prepared geometry, addressed through the plan's original-to-output mesh map.</param>
-    /// <param name="token">Cancels graph scans, source sampling, each vertex and final evidence publication.</param>
-    /// <returns>Completed position, normal-angle and separately disclosed raw-normal amplitude rows.</returns>
-    /// <exception cref="NotSupportedException">A correspondence, resource ceiling or fixed numerical allowance cannot be proved.</exception>
+    private readonly ModelGlbPlan _plan;
+    private readonly HashSet<int> _selected;
+    private readonly int?[] _parents;
+    private readonly int[] _indices;
+    private readonly Dictionary<int, int> _compact;
+    private readonly ModelGltfHierarchyWorkBudget _budget;
+    private readonly SceneHierarchyOutputTransform _output;
+    private readonly ScenePoseEvaluator _evaluator;
+    private int? _ordinaryAnimation;
+    private ModelGltfHierarchyTrsClip? _ordinary;
+    private Dictionary<int, ModelGltfGrannySrtTrack>? _matrixTracks;
+
+    /// <summary>Checks immutable source/candidate correspondence and retains one bounded reusable measurement context.</summary>
+    /// <param name="plan">Original source, selected geometry and same-index ordinary candidate.</param>
+    /// <param name="derived">Initial final geometry used to admit visit costs before window allocation.</param>
+    /// <param name="token">Cancels topology, geometry and evaluator preparation.</param>
+    /// <exception cref="NotSupportedException">Correspondence, geometry semantics or existing budgets are unsupported.</exception>
+    internal ModelGltfGranny2StaticEvidence(ModelGlbPlan plan, ModelDocument derived, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(derived);
+        token.ThrowIfCancellationRequested();
+        _plan = plan;
+        var candidate = plan.Granny2StaticDestination ??
+            throw new NotSupportedException("Granny 2 geometry evidence requires its ordinary destination candidate.");
+        if (plan.Document.Nodes.Count > SceneHierarchyArithmeticCertificate.MaximumNodes ||
+            candidate.Nodes.Count != plan.Document.Nodes.Count)
+            throw new NotSupportedException("Granny 2 geometry evidence requires at most 65,536 unchanged original node identities.");
+        _selected = Selected(plan, token);
+        _parents = Parents(plan, candidate, _selected, token);
+        Preflight(plan, derived, _selected, token, out _budget);
+        _indices = _selected.Order().ToArray();
+        _compact = new Dictionary<int, int>(_indices.Length);
+        for (var index = 0; index < _indices.Length; index++) _compact.Add(_indices[index], index);
+        _output = ModelGltfHierarchyLocals.Output(plan.Coordinates, token);
+        _evaluator = ScenePoseEvaluator.CreateSourceSpace(plan.Document, token);
+    }
+
+    /// <summary>Number of charged window/rest attempts, including attempts that subsequently failed.</summary>
+    internal int Attempts => _budget.Attempts;
+
+    /// <summary>Preserves the existing zero-animation publication path and static fidelity identifiers.</summary>
+    /// <param name="plan">Unchanged native source and same-index ordinary candidate.</param>
+    /// <param name="derived">Actual prepared geometry addressed through the original draw maps.</param>
+    /// <param name="token">Cancels every phase before complete rows are published.</param>
+    /// <returns>Complete static position, normal-angle and raw-normal amplitude rows.</returns>
+    /// <exception cref="NotSupportedException">An animation, correspondence or fixed allowance is unsupported.</exception>
     internal static IReadOnlyList<ModelFidelityRow> Measure(ModelGlbPlan plan, ModelDocument derived, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(derived);
         token.ThrowIfCancellationRequested();
-        var source = plan.Document;
-        var candidate = plan.Granny2StaticDestination ??
-            throw new NotSupportedException("Static Granny 2 evidence requires its ordinary destination candidate.");
-        if (source.Animations.Count != 0 || candidate.Animations.Count != 0 || derived.Animations.Count != 0)
+        if (plan.Document.Animations.Count != 0 || plan.Granny2StaticDestination?.Animations.Count != 0 ||
+            derived.Animations.Count != 0)
             throw new NotSupportedException("Static Granny 2 evidence cannot certify an animated document.");
-        if (source.Nodes.Count > SceneHierarchyArithmeticCertificate.MaximumNodes || candidate.Nodes.Count != source.Nodes.Count)
-            throw new NotSupportedException("Static Granny 2 evidence requires at most 65,536 unchanged original node identities.");
-        var selected = Selected(plan, token);
-        var parents = Parents(plan, candidate, selected, token);
-        var drawn = Preflight(plan, derived, selected, token);
-        var output = ModelGltfHierarchyLocals.Output(plan.Coordinates, token);
-        var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
+        var context = new ModelGltfGranny2StaticEvidence(plan, derived, token);
+        context._budget.Charge();
         ScenePoseWorkspace pose;
         try
         {
-            // This exact source owner publishes all node worlds and skin palettes, even outside its selected scene.
-            pose = evaluator.CreateWorkspace(source.DefaultSceneIndex, ScenePoseEvaluator.DefaultMaxBufferBytes, token);
+            pose = context._evaluator.CreateWorkspace(plan.Document.DefaultSceneIndex,
+                ScenePoseEvaluator.DefaultMaxBufferBytes, token);
         }
         catch (InvalidOperationException failure)
         {
             throw new NotSupportedException("Static Granny 2 source pose preparation exceeds the existing 512 MiB numeric workspace budget.", failure);
         }
-        evaluator.EvaluateRest(pose, token);
-        var indices = selected.Order().ToArray();
-        var compact = new Dictionary<int, int>(indices.Length);
-        for (var index = 0; index < indices.Length; index++) compact.Add(indices[index], index);
-        var nodes = ModelGltfWrittenHierarchyBounds.Enclose(derived, indices, null, 0, 0, output, token);
-        var worlds = new Matrix4x4[indices.Length];
-        for (var index = 0; index < indices.Length; index++)
+        context._evaluator.EvaluateRest(pose, token);
+        return context.MeasureGeometry(derived, pose, null, null, token).Rows();
+    }
+
+    /// <summary>Measures actual written geometry against every defined original source value in one common time window.</summary>
+    /// <param name="derived">Current final candidate including actual helper channels and coordinate root.</param>
+    /// <param name="animationMap">Original-to-prepared clip correspondence belonging to this candidate.</param>
+    /// <param name="sourceAnimation">Original clip index, independent of names or final pointer-channel order.</param>
+    /// <param name="first">Finite nonnegative inclusive stored-Float32 output start.</param>
+    /// <param name="last">Finite inclusive output end, at least the start.</param>
+    /// <param name="token">Cancels validation, original curves, written factors and every geometry visit.</param>
+    /// <returns>Completed window maxima without accepting a whole clip or applying publication thresholds.</returns>
+    /// <exception cref="NotSupportedException">Source arithmetic, geometry correspondence or bounded work cannot be proved.</exception>
+    /// <remarks>Each attempt is charged before proportional evidence allocation, including failed attempts.
+    /// Broad independent ranges may require narrower windows; a persistent conversion error instead requires
+    /// new native samples. A caller must not combine failed-attempt maxima into accepted clip evidence.</remarks>
+    internal ModelGltfGranny2GeometryWindow MeasureWindow(ModelDocument derived, ModelGltfAnimationMap animationMap,
+        int sourceAnimation, float first, float last, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(derived);
+        ArgumentNullException.ThrowIfNull(animationMap);
+        token.ThrowIfCancellationRequested();
+        animationMap.RequireCounts(_plan.Document.Animations.Count, derived.Animations.Count);
+        var prepared = animationMap.PreparedIndex(sourceAnimation) ??
+            throw new NotSupportedException("Original animated geometry has no prepared clip identity.");
+        _budget.Charge();
+        Preflight(_plan, derived, _selected, token, out _);
+        var clip = _plan.Document.Animations[sourceAnimation];
+        if (clip.EulerRotationTracks.Count != 0 || clip.TransformBases.Count != 0 ||
+            clip.MorphTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
+            throw new NotSupportedException("Granny 2 geometry windows require separate Euler, basis and morph evaluation evidence.");
+        if (_ordinaryAnimation != sourceAnimation) PrepareOrdinary(sourceAnimation, clip, token);
+        if (_budget.RemainingSourceWork == 0)
+            throw new NotSupportedException("Granny 2 geometry windows exhausted the aggregate source-work allowance.");
+        var ranges = SceneSourcePoseBounds.Enclose(_evaluator, sourceAnimation, first, last,
+            (node, start, stop) => OrdinaryLocal(node, start, stop, token),
+            _budget.RemainingSourceWork, _budget.ChargeSourceWork, token);
+        var measurement = MeasureGeometry(derived, null, ranges, prepared, token);
+        token.ThrowIfCancellationRequested();
+        return new ModelGltfGranny2GeometryWindow(sourceAnimation, prepared, first, last,
+            measurement.MaximumPositionError, measurement.MaximumNormalErrorDegrees, measurement.MaximumRawNormalLengthChange);
+    }
+
+    /// <summary>Indexes qualified legacy matrix tracks once per clip and preserves the existing ordinary TRS admission.</summary>
+    private void PrepareOrdinary(int animation, SceneAnimation clip, CancellationToken token)
+    {
+        if (_plan.GrannySrt.Tracks.Count > ModelGltfHierarchyProof.MaximumNodePhaseVisits)
+            throw new NotSupportedException("Granny 2 geometry windows exceed the retained matrix-track visit budget.");
+        var allNodes = Enumerable.Range(0, _plan.Document.Nodes.Count).ToHashSet();
+        var ordinary = ModelGltfHierarchyTrsClip.Prepare(_plan.Document, clip, allNodes, _plan.GrannySrt, token);
+        var matrices = new Dictionary<int, ModelGltfGrannySrtTrack>();
+        foreach (var track in _plan.GrannySrt.Tracks)
         {
             token.ThrowIfCancellationRequested();
-            var original = indices[index];
-            int? expectedParent = parents[original] is { } parent ? compact[parent] : null;
+            if (track.AnimationIndex != animation) continue;
+            if ((uint)track.TrackIndex >= (uint)clip.MatrixTracks.Count ||
+                !ReferenceEquals(track.Source, clip.MatrixTracks[track.TrackIndex]) ||
+                !matrices.TryAdd(track.Source.NodeIndex, track))
+                throw new NotSupportedException("An ordinary matrix source does not match its retained qualified track.");
+        }
+        _ordinary = ordinary;
+        _matrixTracks = matrices;
+        _ordinaryAnimation = animation;
+    }
+
+    /// <summary>Reuses admitted ordinary TRS or qualified legacy matrix sampling without inventing native local evidence.</summary>
+    private SceneAffineMatrixEnvelope OrdinaryLocal(int node, float first, float last, CancellationToken token)
+    {
+        if (_matrixTracks!.TryGetValue(node, out var track))
+        {
+            if (!track.HasSourceEvidence)
+                throw new NotSupportedException("A candidate has no qualified ordinary source local certificate.");
+            return ModelGltfTrsDestinationCertificate.AnalyzeWindow(track.Factors, first, last, token).SourceRuntimeLocalEnvelope;
+        }
+        return _ordinary!.EncloseSourceLocal(node, first, last, token);
+    }
+
+    /// <summary>Uses the same selected hierarchy, palette identities and geometry visitor for rest and range evidence.</summary>
+    private ModelGltfGranny2StaticMeasurement MeasureGeometry(ModelDocument derived, ScenePoseWorkspace? pose,
+        SceneSourcePoseEnclosure? ranges, int? preparedAnimation, CancellationToken token)
+    {
+        var first = ranges?.StartSeconds ?? 0;
+        var last = ranges?.StopSeconds ?? 0;
+        var nodes = ModelGltfWrittenHierarchyBounds.Enclose(derived, _indices, preparedAnimation, first, last, _output, token);
+        var worlds = new SceneAffineMatrixEnvelope[_indices.Length];
+        for (var index = 0; index < _indices.Length; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var original = _indices[index];
+            int? expectedParent = _parents[original] is { } parent ? _compact[parent] : null;
             if (nodes[index].ParentIndex != expectedParent)
                 throw new NotSupportedException("The written helper hierarchy changed an original selected parent identity.");
-            worlds[index] = pose.WorldMatrices.Span[original];
+            worlds[index] = ranges is null
+                ? SceneAffineMatrixEnvelope.FromMatrix(pose!.WorldMatrices.Span[original]) : ranges.WorldMatrices[original];
         }
-        var completed = SceneHierarchyArithmeticCertificate.EncloseStoredWorlds(worlds, nodes, output, token);
-        var hierarchy = new Dictionary<int, SceneHierarchyNodeError>(indices.Length);
-        for (var index = 0; index < indices.Length; index++) hierarchy.Add(indices[index], completed[index]);
-        var measurement = new ModelGltfGranny2StaticMeasurement(plan, derived, pose, hierarchy, output);
+        var completed = SceneHierarchyArithmeticCertificate.EncloseSourceWorlds(worlds, nodes, _output, token);
+        var hierarchy = new Dictionary<int, SceneHierarchyNodeError>(_indices.Length);
+        for (var index = 0; index < _indices.Length; index++) hierarchy.Add(_indices[index], completed[index]);
+        var measurement = ranges is null
+            ? new ModelGltfGranny2StaticMeasurement(_plan, derived, pose!, hierarchy, _output)
+            : new ModelGltfGranny2StaticMeasurement(_plan, derived, ranges, hierarchy, _output);
+        var drawn = _indices.Where(node => _plan.Draw.NodeMeshIndices[node] is not null).ToArray();
         foreach (var node in drawn)
         {
             token.ThrowIfCancellationRequested();
-            if (source.Nodes[node].SkinIndex is null) measurement.VisitNode(node, null, [], null, token);
+            if (_plan.Document.Nodes[node].SkinIndex is not null) continue;
+            if (ranges is null) measurement.VisitNode(node, null, [], null, token);
+            else measurement.VisitNodeRange(node, null, [], null, token);
         }
-        foreach (var group in drawn.Where(node => source.Nodes[node].SkinIndex is not null)
-                     .GroupBy(node => source.Nodes[node].SkinIndex!.Value))
+        foreach (var group in drawn.Where(node => _plan.Document.Nodes[node].SkinIndex is not null)
+                     .GroupBy(node => _plan.Document.Nodes[node].SkinIndex!.Value))
         {
             token.ThrowIfCancellationRequested();
             var skin = derived.Skins[derived.Nodes[group.First()].SkinIndex!.Value];
@@ -79,19 +198,29 @@ internal static class ModelGltfGranny2StaticEvidence
             {
                 token.ThrowIfCancellationRequested();
                 var node = skin.JointNodeIndices[joint];
-                if (!selected.Contains(node))
-                    throw new NotSupportedException("A drawn static Granny 2 skin joint is outside the retained hierarchy.");
+                if (!_selected.Contains(node))
+                    throw new NotSupportedException("A drawn Granny 2 skin joint is outside the retained hierarchy.");
                 joints[joint] = hierarchy[node];
             }
             IReadOnlyList<Matrix4x4> binds = skin.BindMode == SceneSkinBindMode.JointLocalIdentity && skin.InverseBindMatrices.Count == 0
                 ? Enumerable.Repeat(Matrix4x4.Identity, joints.Length).ToArray() : skin.InverseBindMatrices;
-            var stored = pose.GetSkinMatrices(group.Key).ToArray();
-            var palette = SceneSkinPositionCertificate.PrepareStoredPalettes(joints, binds, stored, output, token);
-            var cache = new ModelGltfSkinInfluenceCache(palette);
-            foreach (var node in group) measurement.VisitNode(node, palette, stored, cache, token);
+            if (ranges is null)
+            {
+                var stored = pose!.GetSkinMatrices(group.Key).ToArray();
+                var palette = SceneSkinPositionCertificate.PrepareStoredPalettes(joints, binds, stored, _output, token);
+                var cache = new ModelGltfSkinInfluenceCache(palette);
+                foreach (var node in group) measurement.VisitNode(node, palette, stored, cache, token);
+            }
+            else
+            {
+                var original = ranges.SkinMatrices[group.Key];
+                var palette = SceneSkinPositionCertificate.PrepareSourcePalettes(joints, binds, original, _output, token);
+                var cache = new ModelGltfSkinInfluenceCache(palette);
+                foreach (var node in group) measurement.VisitNodeRange(node, palette, original, cache, token);
+            }
         }
         token.ThrowIfCancellationRequested();
-        return measurement.Rows();
+        return measurement;
     }
 
     /// <summary>Collects the exact layer-selected forest while retaining source node identities.</summary>
@@ -142,7 +271,8 @@ internal static class ModelGltfGranny2StaticEvidence
     }
 
     /// <summary>Checks draw correspondence and existing complete-work ceilings before pose and palette allocation.</summary>
-    private static int[] Preflight(ModelGlbPlan plan, ModelDocument derived, HashSet<int> selected, CancellationToken token)
+    private static int[] Preflight(ModelGlbPlan plan, ModelDocument derived, HashSet<int> selected, CancellationToken token,
+        out ModelGltfHierarchyWorkBudget budget)
     {
         var source = plan.Document;
         var candidate = plan.Granny2StaticDestination!;
@@ -197,7 +327,8 @@ internal static class ModelGltfGranny2StaticEvidence
             RequireWrittenSkin(sourceSkin, derived.Skins[writtenSkinIndex], token);
             joints += sourceSkin.JointNodeIndices.Count;
         }
-        new ModelGltfHierarchyWorkBudget(source.Nodes.Count, joints, influences, vertices).Charge();
+        budget = new ModelGltfHierarchyWorkBudget(source.Nodes.Count, joints, influences, vertices);
+        budget.RequireNext();
         return drawn;
     }
 

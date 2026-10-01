@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
+
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Partitions actual clip-then-track clock samples at native Granny 2 selector and cycle changes.</summary>
@@ -34,6 +36,19 @@ public static class SceneGranny2SourceWindows
     public static IReadOnlyList<SceneGranny2SourceWindow> Partition(SceneGranny2SrtCurve source,
         SceneAnimationClock? clipClock, SceneAnimationClock? trackClock, float startSeconds, float stopSeconds,
         int maximumWindows, CancellationToken cancellationToken = default)
+        => Partition(source, clipClock, trackClock, startSeconds, stopSeconds, maximumWindows, null, cancellationToken);
+
+    /// <summary>Partitions source cells while retaining caller charges for cells reached before any later failure.</summary>
+    /// <param name="source">Original native source.</param><param name="clipClock">Outer clock.</param><param name="trackClock">Inner clock.</param>
+    /// <param name="startSeconds">Inclusive output start.</param><param name="stopSeconds">Inclusive output end.</param>
+    /// <param name="maximumWindows">Per-attempt allocation and traversal limit.</param>
+    /// <param name="chargeWork">Optional persistent callback charged once immediately before each cell is appended.</param>
+    /// <param name="cancellationToken">Cancels partitioning and publication.</param>
+    /// <returns>Complete read-only windows; callback exceptions propagate and no partial list is returned.</returns>
+    [SuppressMessage("Sonar", "S107", Justification = "Preserves original clock/window inputs while adding independent persistent cell accounting.")]
+    internal static IReadOnlyList<SceneGranny2SourceWindow> Partition(SceneGranny2SrtCurve source,
+        SceneAnimationClock? clipClock, SceneAnimationClock? trackClock, float startSeconds, float stopSeconds,
+        int maximumWindows, Action<int>? chargeWork, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(source);
@@ -58,6 +73,7 @@ public static class SceneGranny2SourceWindows
                     throw new NotSupportedException("The Granny 2 source clock partition exceeds the window budget.");
                 var next = SceneClockSampling.NextChange(first, range.Last, selectors, cancellationToken);
                 var last = next is { } changed ? MathF.BitDecrement(changed) : range.Last;
+                chargeWork?.Invoke(1);
                 result.Add(new SceneGranny2SourceWindow(first, last,
                     SceneClockSampling.Map(clipClock, trackClock, first),
                     SceneClockSampling.Map(clipClock, trackClock, last)));

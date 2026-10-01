@@ -28,6 +28,22 @@ internal sealed class ModelGltfHierarchyTrsClip
     /// <summary>Whether the selected phase contains any driven ordinary component channels.</summary>
     internal bool HasTracks => _tracks.Count != 0;
 
+    /// <summary>Reuses complete admitted ordinary sampling for the source-space mixed hierarchy adapter.</summary>
+    /// <param name="node">Original node identity with a driven ordinary TRS group.</param>
+    /// <param name="first">Inclusive common output-window start.</param>
+    /// <param name="last">Inclusive common output-window end.</param>
+    /// <param name="token">Cancels original local arithmetic before returning completed ranges.</param>
+    /// <returns>Stored original source local matrices, independently of any later written helper topology.</returns>
+    /// <exception cref="NotSupportedException">The node has no admitted ordinary group.</exception>
+    internal SceneAffineMatrixEnvelope EncloseSourceLocal(int node, float first, float last, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!_tracks.TryGetValue(node, out var tracks))
+            throw new NotSupportedException("The driven ordinary source node has no admitted TRS group.");
+        return ModelGltfHierarchyTrsLocals.Enclose(_source.Nodes[node], tracks, _written[node],
+            null, first, last, token).SourceLocal;
+    }
+
     /// <summary>Admits only source policies whose complete local runtime is certified by this component.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "The playback extent must be exactly representable as Float32; an epsilon would admit an uncovered time interval.")]

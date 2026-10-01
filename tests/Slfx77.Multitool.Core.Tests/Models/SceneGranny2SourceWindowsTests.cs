@@ -241,6 +241,36 @@ public sealed class SceneGranny2SourceWindowsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2SourceWindows.Partition(source, null, null, 0, 4, 16, token));
     }
 
+    /// <summary>Emitted-cell charges persist across local exhaustion, caller refusal and cancellation without exposing a partial list.</summary>
+    [Fact]
+    public void PersistentCallbackKeepsChargesFromAbandonedPartitions()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var source = Create(translation: Numeric(OrdinaryKnots));
+        var charged = 0;
+        IReadOnlyList<SceneGranny2SourceWindow>? published = null;
+        Assert.Throws<NotSupportedException>(() => published = SceneGranny2SourceWindows.Partition(source,
+            null, null, 0, 3, 2, count => charged += count, token));
+        Assert.Equal(2, charged);
+        var failure = new InvalidOperationException("persistent budget exhausted");
+        Assert.Same(failure, Assert.Throws<InvalidOperationException>(() => published = SceneGranny2SourceWindows.Partition(source,
+            null, null, 0, 3, 16, count =>
+            {
+                charged += count;
+                if (charged == 4) throw failure;
+            }, token)));
+        Assert.Equal(4, charged);
+        using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
+        Assert.Equal(canceled.Token, Assert.Throws<OperationCanceledException>(() => published = SceneGranny2SourceWindows.Partition(source,
+            null, null, 0, 3, 16, count =>
+            {
+                charged += count;
+                canceled.Cancel();
+            }, canceled.Token)).CancellationToken);
+        Assert.Equal(5, charged);
+        Assert.Null(published);
+    }
+
     /// <summary>Cancellation exposes no partial result, source controls stay unchanged and published windows are read-only.</summary>
     [Fact]
     public void CancellationAndReadonlyResultsPreserveOriginalSource()

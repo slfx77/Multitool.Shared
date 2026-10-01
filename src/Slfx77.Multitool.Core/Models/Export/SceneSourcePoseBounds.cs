@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Core.Models.Export;
@@ -51,6 +52,42 @@ public static class SceneSourcePoseBounds
         float startSeconds, float stopSeconds,
         Func<int, float, float, SceneAffineMatrixEnvelope>? encloseOrdinaryLocal = null,
         int maximumWorkItems = MaximumWorkItems, CancellationToken cancellationToken = default)
+        => EncloseCore(evaluator, animationIndex, startSeconds, stopSeconds, encloseOrdinaryLocal,
+            maximumWorkItems, null, cancellationToken);
+
+    /// <summary>Encloses source transforms while charging a caller-owned work budget that survives failed attempts.</summary>
+    /// <param name="evaluator">The existing validated source evaluator.</param><param name="animationIndex">Original clip or null for rest.</param>
+    /// <param name="startSeconds">Inclusive stored Float32 output start.</param><param name="stopSeconds">Inclusive output end.</param>
+    /// <param name="encloseOrdinaryLocal">Existing complete ordinary local provider, when required.</param>
+    /// <param name="maximumWorkItems">This attempt's positive allocation limit, normally the caller's remaining allowance.</param>
+    /// <param name="chargeWork">Charges admitted node, skin, joint and channel blocks and each emitted native cell before publication.
+    /// The caller retains this accounting across retries; charges are never rolled back after failure or cancellation.</param>
+    /// <param name="cancellationToken">Cancels accounting, source work and result publication.</param>
+    /// <returns>A complete immutable enclosure; callback exceptions propagate without publishing a partial result.</returns>
+    /// <exception cref="ArgumentNullException">The evaluator or work callback is null.</exception>
+    [SuppressMessage("Sonar", "S107", Justification = "Preserves the existing source-window inputs while adding the caller's persistent work callback.")]
+    public static SceneSourcePoseEnclosure Enclose(ScenePoseEvaluator evaluator, int? animationIndex,
+        float startSeconds, float stopSeconds,
+        Func<int, float, float, SceneAffineMatrixEnvelope>? encloseOrdinaryLocal,
+        int maximumWorkItems, Action<int> chargeWork, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(chargeWork);
+        return EncloseCore(evaluator, animationIndex, startSeconds, stopSeconds, encloseOrdinaryLocal,
+            maximumWorkItems, chargeWork, cancellationToken);
+    }
+
+    /// <summary>Shares complete source admission while retaining optional persistent accounting for every attempt.</summary>
+    /// <param name="evaluator">Validated source owner.</param><param name="animationIndex">Original clip or rest.</param>
+    /// <param name="startSeconds">Closed output start.</param><param name="stopSeconds">Closed output end.</param>
+    /// <param name="encloseOrdinaryLocal">Qualified ordinary local provider.</param><param name="maximumWorkItems">Per-attempt limit.</param>
+    /// <param name="chargeWork">Optional caller-owned persistent work accounting.</param><param name="cancellationToken">Cancellation for all stages.</param>
+    /// <returns>A complete immutable source enclosure.</returns>
+    [SuppressMessage("Sonar", "S107", Justification = "Shares the unchanged source-window contract plus optional persistent accounting between both public overloads.")]
+    private static SceneSourcePoseEnclosure EncloseCore(ScenePoseEvaluator evaluator, int? animationIndex,
+        float startSeconds, float stopSeconds,
+        Func<int, float, float, SceneAffineMatrixEnvelope>? encloseOrdinaryLocal,
+        int maximumWorkItems, Action<int>? chargeWork, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(evaluator);
@@ -63,7 +100,7 @@ public static class SceneSourcePoseBounds
             throw new ArgumentOutOfRangeException(nameof(animationIndex));
         var clip = animationIndex is { } selected ? document.Animations[selected] : null;
         var remaining = maximumWorkItems;
-        Preflight(document, clip, ref remaining, cancellationToken);
+        Preflight(document, clip, ref remaining, chargeWork, cancellationToken);
 
         var count = document.Nodes.Count;
         var locals = new SceneAffineMatrixEnvelope[count];
@@ -96,7 +133,7 @@ public static class SceneSourcePoseBounds
                 cancellationToken.ThrowIfCancellationRequested();
                 if (track.Granny2Srt is not { } source) continue;
                 var frame = NativeFrame(source, clip.Clock, track.Clock, startSeconds, stopSeconds,
-                    ref remaining, cancellationToken);
+                    ref remaining, chargeWork, cancellationToken);
                 frames[track.NodeIndex] = frame;
                 // ApplyClip executes this even when later world dispatch will ignore the local matrix.
                 locals[track.NodeIndex] = SceneGranny2TransformBounds.BuildLocalComposite(frame, cancellationToken);
@@ -120,24 +157,26 @@ public static class SceneSourcePoseBounds
 
     /// <summary>Admits aggregate fixed traversal and palette storage before proportional arrays are allocated.</summary>
     /// <param name="document">Validated immutable source.</param><param name="clip">Selected clip or rest.</param>
-    /// <param name="remaining">Remaining caller work allowance.</param><param name="token">Cancels per-skin accounting.</param>
+    /// <param name="remaining">Remaining local work allowance.</param><param name="chargeWork">Persistent accounting before proportional work.</param>
+    /// <param name="token">Cancels per-block accounting.</param>
     /// <exception cref="NotSupportedException">The node or work budget is exceeded.</exception>
-    private static void Preflight(ModelDocument document, SceneAnimation? clip, ref int remaining, CancellationToken token)
+    private static void Preflight(ModelDocument document, SceneAnimation? clip, ref int remaining, Action<int>? chargeWork,
+        CancellationToken token)
     {
         if (document.Nodes.Count > SceneHierarchyArithmeticCertificate.MaximumNodes)
             throw new NotSupportedException("Source pose bounds exceed the hierarchy node budget.");
-        Spend(ref remaining, document.Nodes.Count);
-        Spend(ref remaining, document.Skins.Count);
+        Spend(ref remaining, document.Nodes.Count, chargeWork, token);
+        Spend(ref remaining, document.Skins.Count, chargeWork, token);
         foreach (var skin in document.Skins)
         {
             token.ThrowIfCancellationRequested();
-            Spend(ref remaining, skin.JointNodeIndices.Count);
+            Spend(ref remaining, skin.JointNodeIndices.Count, chargeWork, token);
         }
         if (clip is null) return;
-        Spend(ref remaining, clip.TransformTracks.Count);
-        Spend(ref remaining, clip.EulerRotationTracks.Count);
-        Spend(ref remaining, clip.TransformBases.Count);
-        Spend(ref remaining, clip.MatrixTracks.Count);
+        Spend(ref remaining, clip.TransformTracks.Count, chargeWork, token);
+        Spend(ref remaining, clip.EulerRotationTracks.Count, chargeWork, token);
+        Spend(ref remaining, clip.TransformBases.Count, chargeWork, token);
+        Spend(ref remaining, clip.MatrixTracks.Count, chargeWork, token);
     }
 
     /// <summary>Identifies ordinary local schedules without replacing their sampler or losing native composition overrides.</summary>
@@ -172,16 +211,18 @@ public static class SceneSourcePoseBounds
     /// <param name="source">Immutable native track.</param><param name="clipClock">Outer source clock.</param>
     /// <param name="trackClock">Inner source clock.</param><param name="start">Inclusive output start.</param>
     /// <param name="stop">Inclusive output stop.</param><param name="remaining">Aggregate source-cell allowance.</param>
+    /// <param name="chargeWork">Charges each emitted cell even if subsequent partitioning or source evaluation fails.</param>
     /// <param name="token">Cancels partitioning, arithmetic and publication.</param>
     /// <returns>A whole-window frame enclosure, with unchanged source flags and precision.</returns>
+    [SuppressMessage("Sonar", "S107", Justification = "Keeps nested clocks and exact source-window bounds separate from local and persistent work accounting.")]
     private static SceneGranny2FrameBounds NativeFrame(SceneGranny2SrtCurve source,
         SceneAnimationClock? clipClock, SceneAnimationClock? trackClock, float start, float stop,
-        ref int remaining, CancellationToken token)
+        ref int remaining, Action<int>? chargeWork, CancellationToken token)
     {
         if (remaining == 0) throw new NotSupportedException("Source pose bounds exhausted the source-cell budget.");
         var windows = SceneGranny2SourceWindows.Partition(source, clipClock, trackClock, start, stop,
-            Math.Min(remaining, SceneMatrixComponentConversion.MaximumKeys), token);
-        Spend(ref remaining, windows.Count);
+            Math.Min(remaining, SceneMatrixComponentConversion.MaximumKeys), chargeWork, token);
+        Spend(ref remaining, windows.Count, null, token);
         var lanes = new Bound[16];
         var first = true;
         foreach (var window in windows)
@@ -223,11 +264,15 @@ public static class SceneSourcePoseBounds
 
     /// <summary>Charges existing work before proportional allocation or source partitioning.</summary>
     /// <param name="remaining">Remaining positive-request allowance.</param><param name="count">Nonnegative immutable count.</param>
+    /// <param name="chargeWork">Optional persistent accounting after local admission.</param><param name="token">Cancellation before work.</param>
     /// <exception cref="NotSupportedException">The aggregate allowance is insufficient.</exception>
-    private static void Spend(ref int remaining, int count)
+    private static void Spend(ref int remaining, int count, Action<int>? chargeWork, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
         if (count > remaining) throw new NotSupportedException("Source pose bounds exceed the aggregate work budget.");
         remaining -= count;
+        if (count > 0) chargeWork?.Invoke(count);
+        token.ThrowIfCancellationRequested();
     }
 
     /// <summary>Checks the same ordered output-time lattice as native clock partitioning.</summary>

@@ -213,7 +213,8 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
                 new SceneNode("descendant", Matrix4x4.Identity, meshIndex: 1),
                 new SceneNode("skinned", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
             [new SceneMesh("skin", [skinned]), new SceneMesh("rigid", [unskinned])], animations:
-            [new SceneAnimation("same name", [], durationSeconds: 1), RawClip(1, token), RawClip(-1, token)],
+            [new SceneAnimation("same name", [], durationSeconds: 1,
+                events: [new SceneAnimationEvent(0, "metadata-only source")]), RawClip(1, token), RawClip(-1, token)],
             skins: [new SceneSkin("skin", JointNodes, Enumerable.Repeat(Matrix4x4.Identity, 4), 0)],
             units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,

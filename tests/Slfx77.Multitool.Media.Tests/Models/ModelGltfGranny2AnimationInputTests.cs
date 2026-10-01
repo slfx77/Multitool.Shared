@@ -176,7 +176,7 @@ public sealed class ModelGltfGranny2AnimationInputTests
         var token = TestContext.Current.CancellationToken;
         var track = new SceneMatrixTrack(0, Source());
         var clip = new SceneAnimation("validation", [], matrixTracks: [track], durationSeconds: 2);
-        var ordinary = new SceneMatrixTrack(0, [0], [Matrix4x4.Identity], SceneMatrixInterpolation.Step);
+        var ordinary = new SceneMatrixTrack(0, [0], [Matrix4x4.Identity], SceneMatrixInterpolation.LinearClamped);
         Assert.Throws<ArgumentException>(() => ModelGltfGranny2AnimationInput.Prepare(clip, ordinary, null, token));
         Assert.Throws<ArgumentException>(() => ModelGltfGranny2AnimationInput.Prepare(clip, new SceneMatrixTrack(0, track.Granny2Srt!), null, token));
         Assert.Throws<ArgumentNullException>(() => ModelGltfGranny2AnimationInput.Prepare(null!, track, null, token));

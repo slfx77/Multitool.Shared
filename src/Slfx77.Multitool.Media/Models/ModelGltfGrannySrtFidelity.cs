@@ -17,7 +17,6 @@ internal static class ModelGltfGrannySrtFidelity
     internal static IEnumerable<ModelFidelityRow> Rows(int clip, string feature,
         ModelGltfTrsDestinationResult destination, CancellationToken token)
     {
-        ArgumentNullException.ThrowIfNull(destination);
         token.ThrowIfCancellationRequested();
         var factors = destination.Factors;
         if (!factors.Input.HasSourceEvidence)

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | Shared matrix ranges `7c230948`: 109 focused cases pass. AWE runtime `b3613aa`, docs `c63e7e7`, exact pin `056372df` unchanged. Complete animated export, GPU fidelity, GUI and release remain open. Owned jobs terminal; no Shared API claim. |
+| `foundation` | Shared foundation and AWE migration | Shared hierarchy/deformation ranges `91e29494`: 140 focused cases pass. AWE runtime `b3613aa`, docs `c63e7e7`, pin `056372df` unchanged. Complete animated export, GPU fidelity, GUI and release remain open. Owned jobs terminal; no Shared API claim. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Granny 2 hierarchy and deformation ranges integrated (October 1):** Shared `91e29494` adds bounded native-frame hierarchy traversal and original four-byte position/direction ranges, feeding existing destination hierarchy/palette/position comparisons. Exact stored APIs retain singleton admission. Full Core/tests pass with 197/313 existing warnings, zero errors/new findings, all 140 focused cases pass without skips (test-only 1cd885df clears CA1861 with unchanged runtime). Complete source domain/clocks, actual model adapters, destination normal loss and independent animated writers remain open. AWE runtime b3613aa/docs c63e7e7/pin056372df unchanged. Owned runs terminal, claim released; peer private source/pins preserved, no new GUI/capture/backup/publication. Receipt and review in WORKING-STATE; full M1-M6/TB1-TB6 remains active.
 
 - **Granny 2 matrix ranges implemented (October 1):** Shared `7c230948` extends source frame ranges through original local/world/palette schedules and precision policies. Full Core/tests pass with 197/313 existing warnings, zero errors or new findings; all 109 focused cases pass without skips (test-only 18cd4c07 clears S3358 with unchanged runtime), including retained native bits and varying-parent interval containment. Complete source-domain/hierarchy/deformation/destination proofs and animated GLB/Blender remain open. AWE runtime b3613aa/docs c63e7e7/pin056372df unchanged; owned runs terminal and claim released. No peer action, GUI/capture, publication or backup. Receipts/review are in WORKING-STATE; all M1-M6/TB1-TB6 remains active.
 

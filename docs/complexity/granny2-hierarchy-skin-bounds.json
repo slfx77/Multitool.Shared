@@ -1,0 +1,408 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "91e2949444a2e2baeea827a973384c8d2d7110b1",
+  "scope": "Only affected/new methods in three existing files, all methods in renamed SceneGranny2SkinPosition and new SceneGranny2SkinBounds, and the two new test files. Seven live source files; deletion of the old StoredSkinPosition path is tracked through historical evidence. No broad unchanged-file census.",
+  "sourceHashDefinition": "SHA256 of exact committed Git blob bytes at each file sourceCommit; sourceBlob is verified Git SHA1 including the blob header. Checkout newline conversion is excluded. File hashes bind the explicitly listed scoped callables, not a claim of complete current coverage for every method in a partially reviewed file.",
+  "callableCount": 90,
+  "productionCallableCount": 19,
+  "testCallableCount": 71,
+  "testMethodCount": 17,
+  "testOuterHelperMethodCount": 17,
+  "testNestedOrdinaryMethodCount": 2,
+  "testAuthoredAccessorCount": 2,
+  "testPrimaryConstructorCount": 1,
+  "testAssertionLambdaCount": 32,
+  "reviewStatus": "source-reviewed; focused Full build and tests passed",
+  "validation": {
+    "status": "completed",
+    "receipts": [
+      {
+        "path": "TestOutput/archive-waveform-20260914/Granny2HierarchySkinBounds01/result.json",
+        "sha256": "9ed80983d652629a6cde5f39e407e5715e53729f8e877c1187c15322ae43366e"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/Granny2HierarchySkinBounds02/result.json",
+        "sha256": "a0ff55af2b249723fd71dcda694ac842795d4c9d407a6b02bfced288e5489bc7"
+      }
+    ],
+    "payload": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "8C75ABF5FA39107460AEFD4E1AAF302DBA4AB9DA31A08CA18A1B55D4A25BA82E",
+        "version": "0.1.0-preview.20260910.1+91e2949444a2e2baeea827a973384c8d2d7110b1"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "243CBADBB3A54EBD1E54FD04026A18C24A31B32589CC1598AE4309C272111A88",
+        "version": "0.1.0-preview.20260910.1+1cd885dfa863289d85fd4b94904dc4f49475220d"
+      }
+    ],
+    "summary": "Runtime 91e29494, tests 1cd885df: Full isolated Core/tests pass with [197, 313] existing warnings, zero errors or changed-file findings; all 140 cases pass without skips."
+  },
+  "benchmarkStatus": "No benchmark or GUI/native-process execution claimed.",
+  "rangeContract": "All source enclosures cover successful finite evaluations. Domain definedness, synchronized clocks/node/palette correspondence and destination-envelope correctness remain caller premises. Zero additional source error means original source arithmetic is already enclosed. Independent box differences are conservative; no source-local/bind correlation is invented. Generic point/direction APIs retain their own profiles; the new Granny2 range entry explicitly uses the qualified four-byte kernel. Stored entry still requires exact Float32 singletons. No writer or arbitrary-domain certification follows.",
+  "sharedAssumptions": [
+    "N nodes, J joints and test stress sizes remain variables despite finite budgets. All matrix/vector dimensions and four skin slots are fixed. Counts/budgets are checked before input-proportional allocations; complete private results publish after cancellation checks.",
+    "Public IReadOnlyList Count/indexer costs are supplied by the caller. O(N)/O(J)/O(1) bounds assume O(1) access; actual built-in owners are array-backed. Input collections must not mutate during bounded reads.",
+    "Primitive arithmetic, Math/bit casts, enum/token/exception, allocation/JIT/GC and framework assertion/discovery implementation costs are external. Constant dimensions do not imply no allocation.",
+    "Fixture parameterization is separate from per-row bounds: skin tests have 10 rows (8 Facts, 2 InlineData); hierarchy tests have 17 rows (5 Facts, 12 InlineData). Inner precision/sample/parent loops are not extra framework cases. Runner metadata/row retention adds costs in total row count C; no captured JSON parsing occurs in these tests."
+  ],
+  "unchangedAndHistoricalCoverage": [
+    {
+      "receipt": "docs/complexity/granny2-transform-bounds.json",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2TransformBounds.cs",
+      "sourceCommit": "7c230948f78599c991e6e5936687824703905fee",
+      "sourceSha256": "12ddfdb40781f0e65d451f348dd0d531017b36d72e149e84d569f56d9ce6e94a",
+      "sourceBlob": "c3ffeafadd1170aabef70c2ec23f43085603eaa2",
+      "status": "Historical exact-hash evidence. Unchanged bodies are not recounted; changed containing-file hash is not silently rebound. Only listed affected/new callables receive current scoped review."
+    },
+    {
+      "receipt": "docs/complexity/granny2-stored-skin-position.json",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionCertificate.cs",
+      "sourceCommit": "6a00900fd045ddc72fb7573dcd50a1e1784b70e0",
+      "sourceSha256": "24260e0e33cf9d489d552af382e9992d5de7154ac70c3935d85165e3917681a8",
+      "sourceBlob": "86218be6db28e2b37bd2133d28bf736786b1e5bc",
+      "status": "Historical exact-hash evidence. Unchanged bodies are not recounted; changed containing-file hash is not silently rebound. Only listed affected/new callables receive current scoped review."
+    },
+    {
+      "receipt": "docs/complexity/granny2-stored-skin-position.json",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2StoredSkinPosition.cs",
+      "sourceCommit": "6a00900fd045ddc72fb7573dcd50a1e1784b70e0",
+      "sourceSha256": "6af6285b7a92c958b05bbf7d23eb44129fea554d42d30f5f92be4ab8cac0e5cd",
+      "sourceBlob": "23c7f2fd6063ecb4e985cabbe9a96f47f971e845",
+      "status": "Historical exact-hash evidence. Unchanged bodies are not recounted; changed containing-file hash is not silently rebound. Only listed affected/new callables receive current scoped review."
+    },
+    {
+      "receipt": "docs/complexity/granny2-stored-export.json",
+      "sourceCommit": "643bd06d6bd61439b473b769dbb49869c1e935a8",
+      "status": "Historical source-world/palette adapter review; current changed adapters are explicitly re-reviewed above. Unlisted generic methods remain outside this increment."
+    }
+  ],
+  "unchangedTransformMethods": "The prior receipt covers all 17 frame-level transform methods at blob c3ffeafadd1170aabef70c2ec23f43085603eaa2. This increment adds only ComposeWorlds and class documentation; those 17 unchanged bodies retain historical analysis without being recounted or claiming a new full-file review.",
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2TransformBounds.cs",
+      "sourceCommit": "91e2949444a2e2baeea827a973384c8d2d7110b1",
+      "sourceBlob": "b38a6c30fb59924713049e60621766c996372932",
+      "sourceSha256": "dd0841a524bfc426c17145916c81fca617907019da311b42cf1fffbd897e60b6",
+      "sourceBytes": 23688,
+      "scopedAuthoredCallableCount": 1,
+      "reviews": [
+        {
+          "callables": [
+            "ComposeWorlds"
+          ],
+          "inputVariables": "N original frames/parent declarations; one optional fixed-size root range.",
+          "time": "O(N), assuming O(1) list access; each node enters/unwinds once and native composition is fixed-size.",
+          "auxiliarySpace": "O(N) snapshot, state, stack and immutable results.",
+          "assumptionsAndExternalCosts": "Admits equal counts and MaximumNodes before allocation; snapshots every nonnull frame/valid parent. Iterative active/completed states detect cycles without recursion. Roots execute supplied or identity parent through native dispatch. Unwinds parent before child and preserves original indices. No source clocks, rigid attachments or ordinary nodes are inferred; lists must remain stable during copying. Cancellation precedes complete publication."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs",
+      "sourceCommit": "91e2949444a2e2baeea827a973384c8d2d7110b1",
+      "sourceBlob": "a439b87cbe875ce4c50b74e2784eebb7f4e96951",
+      "sourceSha256": "158ec1b2316d65475e411f6aec1652d78276dc053a731cd1966aa0de3520dc59",
+      "sourceBytes": 24604,
+      "scopedAuthoredCallableCount": 3,
+      "reviews": [
+        {
+          "callables": [
+            "EncloseStoredWorlds",
+            "EncloseSourceWorlds"
+          ],
+          "inputVariables": "N source worlds/destination nodes; F<=16 executed factors per destination.",
+          "time": "O(N*F); wrapper adds O(N) fixed matrix conversion.",
+          "auxiliarySpace": "O(N), including owned snapshots, traversal and result evidence.",
+          "assumptionsAndExternalCosts": "Wrapper validates counts/budget before allocating converted snapshots. Source entry validates nonnull envelopes and finite Float32 range, snapshots destination nodes, checks parents/cycles and uses existing iterative traversal. Source ranges are already completed outputs; no source recurrence is rebuilt. New source errors are zero because generating arithmetic is already enclosed, not because it was exact."
+        },
+        {
+          "callables": [
+            "EncloseSourceWorldNode [renamed EncloseStoredWorldNode; arithmetic body unchanged]"
+          ],
+          "inputVariables": "One completed source-world range, destination chain of F factors and optional parent/output context.",
+          "time": "O(F); fixed matrix operations per factor.",
+          "auxiliarySpace": "O(1) live scratch/results per node with F bounded.",
+          "assumptionsAndExternalCosts": "Retains destination reverse factor traversal and conservative binary32 profile. Ideal output applies after the supplied source world. Independent destination-minus-source interval subtraction supplies errors; no source-local/point correlation is invented. Root context and cancellation remain explicit."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionCertificate.cs",
+      "sourceCommit": "91e2949444a2e2baeea827a973384c8d2d7110b1",
+      "sourceBlob": "ea179ae73f38e375dbab284329665760d988319e",
+      "sourceSha256": "c8aba04def003778227604a552371bf352139c6f5697dca7819fb299443b12be",
+      "sourceBytes": 30435,
+      "scopedAuthoredCallableCount": 4,
+      "reviews": [
+        {
+          "callables": [
+            "PrepareStoredPalettes",
+            "PrepareSourcePalettes"
+          ],
+          "inputVariables": "J joints, exact destination inverse binds and matching source matrices/ranges.",
+          "time": "O(J), assuming O(1) list/index access; fixed palette work per joint.",
+          "auxiliarySpace": "O(J) retained evidence; stored wrapper adds J source envelopes.",
+          "assumptionsAndExternalCosts": "Preserves one..MaximumJoints admission and matching counts before allocations. Validates linear output/matching joint context; sourceRuntime is supplied directly with Float32-range admission. Destination bind products retain the existing profile and output root. No generic source bind multiplication or bind-correlation evidence is manufactured. Lists must be stable during bounded preparation."
+        },
+        {
+          "callables": [
+            "EncloseGranny2Stored",
+            "EncloseGranny2Ranges"
+          ],
+          "inputVariables": "Prepared J-joint palette but exactly four ordered slots, weights and one fixed point.",
+          "time": "O(1) plus delegated four-slot work, independent of J.",
+          "auxiliarySpace": "O(1); bounded delegated scratch/results.",
+          "assumptionsAndExternalCosts": "Thin wrappers call the renamed helper. Stored entry retains exact-singleton refusal; range entry preserves successful native output intervals and both ordinary destination groupings. Neither establishes clocks or complete source definedness."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinPosition.cs",
+      "sourceCommit": "91e2949444a2e2baeea827a973384c8d2d7110b1",
+      "sourceBlob": "44317f8f0be4e927b58168397336361204ba623b",
+      "sourceSha256": "9522713a001b2fb77b3a7185498fee9c5500dd191ec5abd24796cbea530c1e35",
+      "sourceBytes": 12743,
+      "scopedAuthoredCallableCount": 6,
+      "reviews": [
+        {
+          "callables": [
+            "Enclose",
+            "EncloseRanges",
+            "Validate"
+          ],
+          "inputVariables": "Exactly four ordered indices/bytes/written weights, one point and prepared indexed palette.",
+          "time": "O(1); all slot loops are bounded by four.",
+          "auxiliarySpace": "O(1); four copied matrices or four envelope references and fixed point scratch.",
+          "assumptionsAndExternalCosts": "Validates every slot including zero weights before either native path. Duplicate indices become distinct ordered contribution slots. Exact path reconstructs only exact stored matrices; range path delegates to SkinBounds. Output conversion follows actual source point storage. Final cancellation precedes completed displacement publication."
+        },
+        {
+          "callables": [
+            "StoredMatrix"
+          ],
+          "inputVariables": "Sixteen affine source intervals.",
+          "time": "O(1); sixteen exact singleton/Float32 checks.",
+          "auxiliarySpace": "O(1); sixteen stack floats and one matrix.",
+          "assumptionsAndExternalCosts": "Retains the previous exact singleton and representability guard; no midpoint or arbitrary interval value is selected. Signed-zero copies remain exact."
+        },
+        {
+          "callables": [
+            "SourceReference",
+            "DestinationErrors"
+          ],
+          "inputVariables": "Three native point intervals; optional ideal linear output; four destination slots and fixed matrix lanes.",
+          "time": "O(1); at most 3x3 output products and four 4x3 weighted-matrix/point evaluations.",
+          "auxiliarySpace": "O(1); fixed scalar-node spans, magnitude arrays and three returned errors.",
+          "assumptionsAndExternalCosts": "SourceReference uses exact-real outward interval operations after native point storage. DestinationErrors retains both weighted-point and weighted-matrix profiles, ordered original slots, finite admission, weight changes and independent destination rounding. No source direction/normal comparison is inferred. StoredMatrix/DestinationErrors preserve prior arithmetic under the renamed containing file."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinBounds.cs",
+      "sourceCommit": "91e2949444a2e2baeea827a973384c8d2d7110b1",
+      "sourceBlob": "c830a88fae761e6f3075bff6bc592868c10933aa",
+      "sourceSha256": "a6ee27599a709d5dbe09300d8ffca906a98677ac43bd4d665b47d451ace38f75",
+      "sourceBytes": 7949,
+      "scopedAuthoredCallableCount": 5,
+      "reviews": [
+        {
+          "callables": [
+            "TransformPosition",
+            "TransformDirection",
+            "Transform",
+            "Add",
+            "Multiply"
+          ],
+          "inputVariables": "Exactly four ordered palette slots and bytes, three point/direction components, destination length >=3; palette size P arbitrary.",
+          "time": "O(1) arithmetic plus four Count and eight indexer costs on the caller-provided IReadOnlyList.",
+          "auxiliarySpace": "O(1); fifteen stack intervals and fixed arithmetic policy.",
+          "assumptionsAndExternalCosts": "No traversal proportional to P. Referenced immutable affine envelopes must remain stable. Uses reciprocal bits 0x3b808081, separately stored binary32 primitives, translation+x then y/z for positions, no translation for directions, and pair(2,3)+pair(0,1). Zero slots still validate/execute. Destination is untouched until final cancellation and three-lane copy; trailing slots remain unchanged. Arbitrarily expensive custom indexers are external costs."
+        }
+      ],
+      "generatedAccounting": {
+        "member": "static readonly Arithmetic initializer",
+        "time": "O(1) once",
+        "space": "O(1) value-type policy",
+        "status": "Generated type initializer is not an additional authored callable."
+      }
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2SkinBoundsTests.cs",
+      "sourceCommit": "1cd885dfa863289d85fd4b94904dc4f49475220d",
+      "sourceBlob": "a939b951ba526f108a0d6430939069d908fdb877",
+      "sourceSha256": "9bdae44f9b967286b0efcf21989c6cc7a220df00bd84c7bc06e3c01429176271",
+      "sourceBytes": 15227,
+      "scopedAuthoredCallableCount": 30,
+      "reviews": [
+        {
+          "callables": [
+            "StoredReciprocalMatchesLiteralBits",
+            "OriginalPairsAndSlotOrderRemainDistinct",
+            "TranslationOrderAndUnfusedProductsMatchLiteralResults",
+            "RepeatedJointsPreserveWeightAndDirectionAmplitude",
+            "SubnormalAndSignedZeroEncodingsSurvive",
+            "VaryingPalettesEncloseRuntimePositionsAndDirections",
+            "MalformedArgumentsLeaveDestinationUnchanged",
+            "ZeroWeightSlotsCannotHideInvalidIndicesMatricesOrOverflow",
+            "CancellationBeforeAndDuringWorkPreservesEveryDestinationLane"
+          ],
+          "inputVariables": "Literal fixed-width palettes, four slots and bounded sample/case loops.",
+          "time": "O(1) per current row, including explicit finite sample loops.",
+          "auxiliarySpace": "O(1) fixed fixtures, output buffers and framework delegates.",
+          "assumptionsAndExternalCosts": "Independent literal bit/reduction oracles are distinguished from managed-runtime containment samples. Covers weights, pair/order sensitivity, duplicates, non-255 sums, direction amplitude, subnormals/zero bits, variable palettes, invalid zero slots, overflow and deterministic cancellation. No native process or input-sized fixture parsing occurs; runner/assertion/exception costs are external."
+        },
+        {
+          "callables": [
+            "Apply",
+            "Hull",
+            "Contribution",
+            "Sentinels",
+            "AssertVector",
+            "AssertBits"
+          ],
+          "inputVariables": "Four-slot requests or fixed sixteen-matrix/three-output/five-sentinel lanes.",
+          "time": "O(1), plus Apply caller-provided palette lookup costs.",
+          "auxiliarySpace": "O(1) fixed arrays/envelopes.",
+          "assumptionsAndExternalCosts": "Hull directly combines corresponding matrix endpoints; no sampled error estimate substitutes for enclosure. Bit helpers compare both endpoint images; method groups add no authored lambda bodies."
+        },
+        {
+          "callables": [
+            "AssertUnchanged"
+          ],
+          "inputVariables": "L supplied destination lanes, currently five.",
+          "time": "O(L)",
+          "auxiliarySpace": "O(1) comparison state.",
+          "assumptionsAndExternalCosts": "Explicitly retains the array-length cost despite fixed current fixtures."
+        },
+        {
+          "callables": [
+            "CancelingPalette(CancellationTokenSource) [primary constructor]",
+            "CancelingPalette.Count.get",
+            "CancelingPalette.this[int].get",
+            "CancelingPalette.GetEnumerator",
+            "CancelingPalette.IEnumerable.GetEnumerator"
+          ],
+          "inputVariables": "One fixed identity envelope and a cancellation source.",
+          "time": "O(1) except CancellationTokenSource.Cancel callback costs; this fixture owns a fresh source with no callbacks.",
+          "auxiliarySpace": "O(1) state and one-element enumerator.",
+          "assumptionsAndExternalCosts": "Authored constructor/getter bodies are counted, not treated as free generated code. Indexer triggers cancellation deterministically without changing the referenced matrix."
+        },
+        {
+          "callables": [
+            "MalformedArgumentsLeaveDestinationUnchanged: assertion lambdas [4]",
+            "ZeroWeightSlotsCannotHideInvalidIndicesMatricesOrOverflow: assertion lambdas [3]",
+            "CancellationBeforeAndDuringWorkPreservesEveryDestinationLane: assertion lambdas [2]"
+          ],
+          "inputVariables": "Fixed captured requests, one refusal operation per expression.",
+          "time": "O(1) for these fixtures.",
+          "auxiliarySpace": "O(1) closure/delegate and bounded refusal state.",
+          "assumptionsAndExternalCosts": "Nine authored expressions, not loop invocation counts. Framework assertion/exception machinery is external."
+        }
+      ],
+      "testMethodCount": 9,
+      "testHelperMethodCount": 7,
+      "nestedOrdinaryMethodCount": 2,
+      "nestedAuthoredAccessorCount": 2,
+      "nestedPrimaryConstructorCount": 1,
+      "testAssertionLambdaCount": 9,
+      "generatedAccounting": {
+        "staticFields": [
+          "PositionModes [2]",
+          "SameJoint [4]",
+          "OrderedJoints [4]",
+          "SingleWeight [4]",
+          "FullWeights [4]",
+          "ExpectedVaryingIndices [4]",
+          "ExpectedVaryingWeights [4]",
+          "IdentityPalette [1 plus fixed envelope]"
+        ],
+        "timeAndSpace": "O(1) for eight fixed initializers.",
+        "status": "Generated type initializer, implicit outer test constructor and closure lowering excluded from authored count; allocations accounted in containing scopes."
+      }
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2HierarchyBoundsTests.cs",
+      "sourceCommit": "91e2949444a2e2baeea827a973384c8d2d7110b1",
+      "sourceBlob": "87bacd42cf0593622fc9d9056a88b72a72b875de",
+      "sourceSha256": "abc43613eeddccc19ffb0a57a2b77eded80df45426bbde24cc14a5bb93011e13",
+      "sourceBytes": 24918,
+      "scopedAuthoredCallableCount": 41,
+      "reviews": [
+        {
+          "callables": [
+            "ChildBeforeParentAndDisjointRootsKeepNativeDispatch",
+            "CapturedBox09HierarchyKeepsOriginalWorldBits",
+            "SampledChainWithVariableRootRemainsEnclosed",
+            "CancellationAndInputOwnershipDoNotAlterPublishedWorlds",
+            "NativeHierarchyAndPaletteRangesEncloseDestinationPointDifferences",
+            "SourceRangeAdapterAdmissionRemainsExplicit"
+          ],
+          "inputVariables": "Fixed one/three-node fixtures, two-control sources, two precisions where specified and 33x3 sample/root observations.",
+          "time": "O(1) per concrete row, including bounded source ownership, hierarchy/palette preparation and sampled point comparisons.",
+          "auxiliarySpace": "O(1) live fixture data and fixed result sets.",
+          "assumptionsAndExternalCosts": "Checks all native flags, child-first/disjoint roots, actual synchronized source curves with varying roots, ownership, original Box09 bits and explicit destination point integration. Stored API must refuse nonpoint palettes. Captured matrices decode fixed 16-lane arrays; no file parsing/native process. Whole-domain definedness is not inferred from sample checks."
+        },
+        {
+          "callables": [
+            "LongChildFirstChainRetainsEveryOriginalIndex",
+            "InvalidGraphsAndBudgetRemainRejected"
+          ],
+          "inputVariables": "N=4096 stress chain or N=MaximumNodes+1 allocation/refusal fixture.",
+          "time": "O(N), including fixture setup and all result assertions; over-budget API refusal itself is O(1).",
+          "auxiliarySpace": "O(N) fixture arrays and valid traversal/result storage.",
+          "assumptionsAndExternalCosts": "Budgets do not make input size constant. Long chain proves iterative traversal behavior; invalid test also covers fixed null/count/range/self/general-cycle cases."
+        },
+        {
+          "callables": [
+            "Frame",
+            "Source",
+            "Root",
+            "RootEnvelope",
+            "AssertPointDifference",
+            "AssertExact",
+            "AssertContains",
+            "Values",
+            "Matrix",
+            "Float"
+          ],
+          "inputVariables": "Literal two-control/three-row source construction or fixed 16-matrix/3-point lanes; Matrix requires sixteen captured encodings.",
+          "time": "O(1) per helper for its explicit fixed contract.",
+          "auxiliarySpace": "O(1) source ownership, matrix/point arrays and envelopes.",
+          "assumptionsAndExternalCosts": "Includes actual owning construction and row validation. RootEnvelope uses endpoint monotonicity of its affine fixture. Matrix/Float directly reinterpret retained encodings; point helpers compare coordinate and Euclidean bounds, not only matrix samples."
+        },
+        {
+          "callables": [
+            "InvalidGraphsAndBudgetRemainRejected: assertion lambdas [10]",
+            "CancellationAndInputOwnershipDoNotAlterPublishedWorlds: assertion lambdas [3]",
+            "NativeHierarchyAndPaletteRangesEncloseDestinationPointDifferences: assertion lambda [1]",
+            "SourceRangeAdapterAdmissionRemainsExplicit: assertion lambdas [9]"
+          ],
+          "inputVariables": "Fixed captured fixture references; over-budget arrays already owned by containing test.",
+          "time": "O(1) per invocation for the current refusal fixtures.",
+          "auxiliarySpace": "O(1) delegate/callee refusal state; fixture arrays charged above.",
+          "assumptionsAndExternalCosts": "Twenty-three authored expressions, independent of how often loops execute. Immutable collection mutation attempts and stored/nonpoint refusal remain explicit."
+        }
+      ],
+      "testMethodCount": 8,
+      "testHelperMethodCount": 10,
+      "testAssertionLambdaCount": 23,
+      "generatedAccounting": {
+        "staticFields": [
+          "Precisions [2]",
+          "RootParameters [3]",
+          "ChildBeforeParentForest [3]",
+          "ReorderedChain [3]",
+          "SingleRoot [1]",
+          "SameJoint [4]",
+          "OneByteWeight [4]",
+          "OneFloatWeight [4]",
+          "ParentWorldBits [16]",
+          "JointWorldBits [16]"
+        ],
+        "timeAndSpace": "O(1) fixed initializers.",
+        "status": "Generated type initializer, implicit test constructor and closure lowering are not extra authored methods."
+      }
+    }
+  ]
+}

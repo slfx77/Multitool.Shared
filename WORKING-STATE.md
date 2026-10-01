@@ -9,50 +9,57 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: AWE remaining skin conversion and application adoption.**
+**Active: AWE bounded input adoption and remaining skin conversion.**
 Continue implementation after compaction; do not re-answer old portrait feedback
 or restart the program. The owner requests occasional actual visual evidence.
 
-Completed native layout increment: canonical Shared c534cd43; AWE runtime
-e0de00df, documentation 90aed53, exact scoped Shared pin 177aea09. Source changes
-are in canonical Shared and the actual main application checkout. ResponsiveCommandPanel
-retains source/camera/render controls and wraps groups instead of clipping labels.
-NativeCommandAweBuild01 passes locked Full incremental Release: 104 existing WinUI,
-104 native and zero application warnings; zero errors and no new panel findings.
-Unchanged Core/Media payload hashes are retained. Ui04 passes actual English,
-pseudo-localized and restored layout, Fly/wireframe retention and native View menu.
-Commands occupy one/two/one rows in the 553-pixel viewport. Source request 1,
-sample revision 2, camera pose and lens stay unchanged. Gui01 closes normally with
-zero graphics leases, owner failures or dropped trace events. All three actual
-screenshots were inspected: [visual review](docs/awe-visual-review-20260930.html#native-commands).
-[Component evidence and gaps](docs/native-command-layout.md), source-hashed callable
-review and AWE docs/shared-authored-cameras.md record the exact scope.
-Ui01/02 stopped on native popup ambiguity, Ui03 on the ComboBox outline compared
-against the wrong card boundary; all remain preserved. The corrected assertion
-uses the existing 8-pixel card inset and still checks overlap. Physical input
-remains unavailable due foreground activation; narrow/wide, RTL, high contrast,
-text scaling and map-mode reflow remain unverified. No GUI is left running.
+Current AWE runtime e7d78c0, test-only correction 0f63985, exact scoped Shared
+pin 527ee4ad. Canonical Shared 07ebd04a owns ReadToEndBytes; the existing ASE
+adapter delegates primary, donor and encoded-companion reads, also serving
+existing Granny callers. Seekable input uses one payload allocation; forward-only
+chunks replace the local growing buffer. Source/companion budgets, cancellation,
+borrowed ownership, strict text interpretation and original hashes remain.
+Changed source: Shared Media/IO/SourceFileRead.cs and its two new test files;
+AWE AseModelSourceReader.cs and AseEncodedInputTests.cs. All source is committed
+in canonical Shared and the actual main application checkout.
+[Component record](docs/shared-bounded-input.md) includes the callable review.
 
-Completed numerical increment: runtime 06c044c7 and test-only 5d140d7b reuse the
-existing arithmetic-only subset proof for stored-palette skin dots, preserving
-original finite admission, independent inherited errors and continuous-operand
-fallback. StoredDotCore02 passes 85 cases with no changed-file diagnostics;
-StoredDotCore01 preserves the corrected test-fixture failure. Media a59fb6f5 and
-retained reader 0239331 stay fixed. Trace13 stopped at checkout-lock admission,
-with no loaded payload or numerical attempt. Trace14 runs after GUI closure and
-reaches the same 64 attempts / 10 accepted / 45 pending as Trace12. The final
-vertex 155/joint 40 bound falls from 0.0005641905247985539 to
-0.0005157255245918199, still above unchanged 0.0005. No new interval is accepted.
-[Current numeric evidence](docs/granny-numeric-curves.md) separates this improvement
-from complete clips, Cindy, six-case writer, saved Blender readback and adoption.
-Next measure remaining world-comparison, palette and point-rounding contributions
-at that exact recorded refusal before another justified change. Do not repeat
-unchanged capped traces or full writer runs. Writer work remains outside AWE's
-usable GUI pin. All owned checks are terminal.
+BoundedInputAwePortable01 compiles Media but lacks test restore assets; Portable02
+repairs them with locked restore and passes Full component builds: 201 existing
+Media / 254 Media.Tests / zero app / 16 AWE.Tests warnings, no new helper/test
+findings. Tests: 55 Shared pass; 121 AWE pass, two new fixture cases fail the
+existing ASE field-size limit. Test-only 0f63985 splits the padded text into two
+legal fields while keeping total input over 64 KiB. Its normal Full rebuild and
+four-case rerun remain pending. Correction01 rejects contradictory analyzer
+settings; Correction02 uses Fast but lacks its separate reference outputs. Both
+are preserved configuration failures, with unchanged runtime payloads. Do not
+copy references or expand the workaround. Use check-bounded-input.ps1 Phase
+TestRefresh, default 4 GiB compiler admission, then run the four corrected cases.
+Do not rerun the unchanged passing suites. A Windows application refresh also
+remains pending. The optional RAM question was sent; no reply was received.
 
-Earlier browser reflow ef7acdab and actual Gui02 query/mode/filter evidence remain
-included, as do accepted authored-camera selection, source replacement and capture
-replay. Portrait eye posing stays authored pending verified rig bindings.
+Allocation01 passes three paired trials with byte/hash/ownership equality.
+For 4 MiB + 1 input, allocated bytes fall from 20,971,832 to 4,194,336 seekable
+and 8,392,400 forward-only (about 80% / 60%). This is total reader allocation,
+not peak memory or a timing claim. The small allocation-only probe uses an
+explicit 1 GiB admission override; default compilation still requires 4 GiB.
+No GUI layout changes. Latest actual screenshots remain
+[the native command review](docs/awe-visual-review-20260930.html#native-commands),
+recorded from e0de00df before this input-only change. No GUI is running.
+
+Numerical component: canonical b477c7fb and order-only 90b82f92 tighten native
+stores only after complete original admission. NativeStoreCore02 passes 118 cases
+with no changed-file findings. Attribution02 still records the prior exact
+0.0005157255245918199 refusal; no updated point measurement has run.
+NativeStoreMedia01 is canceled during memory admission, no compiler started;
+Core 90b82f92 and canonical Media a59fb6f5 retain their hashes. Updated AWE now
+requires the new IO API, so first refresh canonical Media deliberately. Its source
+diff from a59fb6f5 is only SourceFileRead.cs; writer code is unchanged. Then run
+one recorded-point attribution, recording actual reader/test/Core/Media identities
+and normalized source equality. Do not repeat unchanged capped traces or claim
+complete clips/readback/adoption. [Details](docs/granny-numeric-curves.md).
+All owned builds, tests, probes and waiters are terminal.
+
 Continue AWE before NMT; all six milestones/TB1-TB6 and release gates remain active.
 No new checkout, bulk backup, native Granny probe or public publication. Preserve
 peer source/index/mailbox/pins and unrelated lock/license dirt.

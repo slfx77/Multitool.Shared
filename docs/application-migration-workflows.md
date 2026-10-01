@@ -9,6 +9,18 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**AWE bounded encoded input - September 30:** runtime `e7d78c0` adopts canonical
+Shared `07ebd04a` through exact scoped pin `527ee4ad`. ASE and existing Granny
+callers share bounded input reads instead of a local growing buffer. Full portable
+component builds pass, as do 55 Shared and 121 existing/affected AWE cases.
+Two new fixture cases exceeded the existing ASE field-size limit; test-only
+`0f63985` corrects their data and awaits a normal test rebuild. Windows refresh
+also remains pending memory admission. Measured 4 MiB + 1 byte inputs allocate
+about 80% fewer bytes when seekable and 60% fewer when forward-only, with exact
+output hashes and borrowed ownership preserved. [Scope, receipts and limitations](shared-bounded-input.md)
+separate implementation/adoption from those unfinished checks. No new GUI layout
+or visual-fidelity claim is made by this extraction.
+
 **AWE native command reflow - September 30:** runtime `e0de00df` adopts exact
 Shared pin `177aea09`, source-identical to canonical layout `c534cd43`.
 Camera/source/render command groups use the shared retained native panel. The

@@ -1,0 +1,156 @@
+{
+  "schema": "bounded-input-allocation-v1",
+  "recordedUtc": "2026-09-30T23:54:14.2227672+00:00",
+  "passed": true,
+  "runtime": ".NET 10.0.12",
+  "availableBytesBefore": 1932992512,
+  "minimumAvailableBytes": 1073741824,
+  "admissionOverride": "Explicit parent authorization: allocation-only generated 4 MiB + 1 input, two warmups and three paired trials, after portable build and 4 GiB test waiter terminate. Normal compilation remains subject to 4 GiB. No project build or payload copy.",
+  "payloadBytes": 4194305,
+  "warmupReadsPerReaderAndSource": 2,
+  "pairedTrials": 3,
+  "metric": "GC.GetAllocatedBytesForCurrentThread around synchronous reader only",
+  "exclusion": "Input generation/stream creation, SHA256, validation and result records excluded. Concurrent build active. No wall-time claims.",
+  "media": {
+    "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+    "sha256Before": "53919649eddb5c4849905ea2b809b20e4fcaecf130ecb05459956a5829c69436",
+    "loadedPath": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+    "informationalVersion": "0.1.0-preview.20260910.1+527ee4adbd26a29786693e45303793f2eb584ea6",
+    "sha256After": "53919649eddb5c4849905ea2b809b20e4fcaecf130ecb05459956a5829c69436"
+  },
+  "harnessSha256": "94cc82c7ad001a33934ff28d05d82a0d42346ca611bd32dec279e2a95744de79",
+  "measurements": [
+    {
+      "Source": "seekable",
+      "Trial": 0,
+      "Order": 0,
+      "Reader": "legacy",
+      "AllocatedBytes": 20971832,
+      "OutputBytes": 4194305,
+      "Sha256": "a9189dc408cfec5369632b89bb68fb0ca5f8c66b3a2bce82f5fa0f15d1d28c2b",
+      "BorrowedInputOpen": true,
+      "ConsumedBytes": 4194305
+    },
+    {
+      "Source": "seekable",
+      "Trial": 0,
+      "Order": 1,
+      "Reader": "shared",
+      "AllocatedBytes": 4194336,
+      "OutputBytes": 4194305,
+      "Sha256": "a9189dc408cfec5369632b89bb68fb0ca5f8c66b3a2bce82f5fa0f15d1d28c2b",
+      "BorrowedInputOpen": true,
+      "ConsumedBytes": 4194305
+    },
+    {
+      "Source": "forward-only",
+      "Trial": 0,
+      "Order": 0,
+      "Reader": "legacy",
+      "AllocatedBytes": 20971832,
+      "OutputBytes": 4194305,
+      "Sha256": "a9189dc408cfec5369632b89bb68fb0ca5f8c66b3a2bce82f5fa0f15d1d28c2b",
+      "BorrowedInputOpen": true,
+      "ConsumedBytes": 4194305
+    },
+    {
+      "Source": "forward-only",
+      "Trial": 0,
+      "Order": 1,
+      "Reader": "shared",
+      "AllocatedBytes": 8392400,
+      "OutputBytes": 4194305,
+      "Sha256": "a9189dc408cfec5369632b89bb68fb0ca5f8c66b3a2bce82f5fa0f15d1d28c2b",
+      "BorrowedInputOpen": true,
+      "ConsumedBytes": 4194305
+    },
+    {
+      "Source": "seekable",
+      "Trial": 1,
+      "Order": 0,
+      "Reader": "shared",
+      "AllocatedBytes": 4194336,
+      "OutputBytes": 4194305,
+      "Sha256": "a9189dc408cfec5369632b89bb68fb0ca5f8c66b3a2bce82f5fa0f15d1d28c2b",
+      "BorrowedInputOpen": true,
+      "ConsumedBytes": 4194305
+    },
+    {
+      "Source": "seekable",
+      "Trial": 1,
+      "Order": 1,
+      "Reader": "legacy",
+      "AllocatedBytes": 20971832,
+      "OutputBytes": 4194305,
+      "Sha256": "a9189dc408cfec5369632b89bb68fb0ca5f8c66b3a2bce82f5fa0f15d1d28c2b",
+      "BorrowedInputOpen": true,
+      "ConsumedBytes": 4194305
+    },
+    {
+      "Source": "forward-only",
+      "Trial": 1,
+      "Order": 0,
+      "Reader": "shared",
+      "AllocatedBytes": 8392400,
+      "OutputBytes": 4194305,
+      "Sha256": "a9189dc408cfec5369632b89bb68fb0ca5f8c66b3a2bce82f5fa0f15d1d28c2b",
+      "BorrowedInputOpen": true,
+      "ConsumedBytes": 4194305
+    },
+    {
+      "Source": "forward-only",
+      "Trial": 1,
+      "Order": 1,
+      "Reader": "legacy",
+      "AllocatedBytes": 20971832,
+      "OutputBytes": 4194305,
+      "Sha256": "a9189dc408cfec5369632b89bb68fb0ca5f8c66b3a2bce82f5fa0f15d1d28c2b",
+      "BorrowedInputOpen": true,
+      "ConsumedBytes": 4194305
+    },
+    {
+      "Source": "seekable",
+      "Trial": 2,
+      "Order": 0,
+      "Reader": "legacy",
+      "AllocatedBytes": 20971832,
+      "OutputBytes": 4194305,
+      "Sha256": "a9189dc408cfec5369632b89bb68fb0ca5f8c66b3a2bce82f5fa0f15d1d28c2b",
+      "BorrowedInputOpen": true,
+      "ConsumedBytes": 4194305
+    },
+    {
+      "Source": "seekable",
+      "Trial": 2,
+      "Order": 1,
+      "Reader": "shared",
+      "AllocatedBytes": 4194336,
+      "OutputBytes": 4194305,
+      "Sha256": "a9189dc408cfec5369632b89bb68fb0ca5f8c66b3a2bce82f5fa0f15d1d28c2b",
+      "BorrowedInputOpen": true,
+      "ConsumedBytes": 4194305
+    },
+    {
+      "Source": "forward-only",
+      "Trial": 2,
+      "Order": 0,
+      "Reader": "legacy",
+      "AllocatedBytes": 20971832,
+      "OutputBytes": 4194305,
+      "Sha256": "a9189dc408cfec5369632b89bb68fb0ca5f8c66b3a2bce82f5fa0f15d1d28c2b",
+      "BorrowedInputOpen": true,
+      "ConsumedBytes": 4194305
+    },
+    {
+      "Source": "forward-only",
+      "Trial": 2,
+      "Order": 1,
+      "Reader": "shared",
+      "AllocatedBytes": 8392400,
+      "OutputBytes": 4194305,
+      "Sha256": "a9189dc408cfec5369632b89bb68fb0ca5f8c66b3a2bce82f5fa0f15d1d28c2b",
+      "BorrowedInputOpen": true,
+      "ConsumedBytes": 4194305
+    }
+  ]
+}

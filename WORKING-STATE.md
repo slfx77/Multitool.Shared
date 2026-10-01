@@ -18,56 +18,54 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Current: original Granny deformation, stored-pose export evidence and AWE fallback.**
-Shared `58e01c11` / `5260952a` and AWE `91b37f8` retain the qualified LCP Granny
-2.4.0.10 four-byte SSE skin positions and original forward normals. The earlier
-actual pipeline comparison matches 8,370 captured native vertex samples and
-504 world/palette matrices bitwise; it uses retained local frames and diagnostic
-topology, not a new rendered-image or full-controller check. AWE pins `5260952a`.
-[Deformation evidence](docs/validation/granny2-source-deformation-20261001.json).
+**Current: static Granny 2 GLB conversion and source-space evaluation.**
+Canonical Shared `d3622789` completes the component begun in `d896a727` /
+`0218feb1`, with source-space and fixture corrections in `cf32fca5` / `536b417e`.
+The GLB writer admits eligible documents containing no animations, evaluates the
+original raw source, and checks the actual prepared destination. It retains raw
+flags, precision, frame bits, ordered byte influences and original normals as
+nonexecuting metadata. Hierarchy, joint identity, authored binds, topology and UVs
+remain represented; empty joint-local binds are lowered only in the destination.
 
-Shared `cd0de71b` / `6a00900f` adds `SceneSkinPositionCertificate.EncloseGranny2Stored`.
-It executes the actual source kernel at an exact stored palette and bounds both
-ordinary destination weighted-point and weighted-matrix schedules, including
-written weight changes and the declared output conversion. It returns position
-only; generic source accumulation and inverse-transpose normal assumptions are
-not substituted. Full isolated Core/test builds and all **48 selected cases** pass
-(12 new), with 197/313 existing warnings, zero errors and no new findings.
-Core01's pre-operation overflow-fixture failure and three analyzer findings are
-preserved; Core02 includes the corrected fixture and scoped exact-snapshot rule.
-This API is an export prerequisite; neither writer yet admits raw Granny scenes.
+Source-space evaluation retains original document/metadata ownership and applies
+no unit/basis conversion. Declared joint-local palettes use the exact stored joint
+world, including singular worlds and signed-zero bits, without fabricating an
+inverse-bind source product. Ordinary constructor, public validation and renderer
+admission remain unchanged. Output conversion is applied and checked once.
 
-AWE runtime `2f3b926`, test correction `840d184e`, retains Shared pin `5260952a`.
-Native composition's explicit unsupported capabilities now return the existing
-compatibility preparation with its exact limitation and retained clips/frames.
-Direct Build/Inspect, malformed data, arithmetic failures and cancellation stay
-strict. Full portable app build has zero warnings/errors; all **95 cases** pass
-(7 new plus 88 retained), with 16 existing test warnings and no changed-file
-findings. The test-only retry retains the exact application/dependency payloads.
-Its earlier object-identity assertion failure remains recorded.
-[Application scope](../AweMultitool/docs/shared-granny2-preview-capability-fallback.md).
+Full isolated Core/tests pass **92 cases** with 197/313 existing warnings;
+Full isolated Media/tests pass **63 cases** with 201/254 existing warnings.
+Both have zero errors and no new findings. Writer checks save/reopen actual GLBs,
+including nonidentity unit conversion, compacted skin indices, absent native
+components, raw-normal amplitudes, cancellation and explicit animation refusal.
+Position allowance remains `0.0005 * Scale`; normal direction allowance remains
+`0.1` degree. Raw amplitude loss has a separate bound, without a lighting or pixel
+equivalence claim. Historical failures and their corrections remain in the
+[validation receipt](docs/validation/granny2-static-export-20261001.json).
 
-**Next implementation:** compare actual raw forward normals with the destination
-normal calculation, then integrate independent GLB/Blender lowering. Preserve
-raw source amplitude separately from angular error. A singular source map may
-still yield a valid raw direction; destination inverse-transpose singularity and
-conditioning must remain checked. The existing generic direction result asserts
-source cofactor execution and cannot be populated with invented source condition
-or determinant values. Keep every clip and existing tolerances; a static-only
-conversion must require no source animations, not silently remove them.
+AWE remains `c7090c9`, runtime `2f3b926` / tests `840d184e`, at Shared pin
+`5260952a`. Its prior Full portable build and 95 focused passes cover explicit
+compatibility fallback, not this writer increment. The earlier raw deformation
+comparison still matches 8,370 retained native samples and 504 matrices bitwise;
+no new original-runtime execution or current GUI/render result is claimed here.
 
-Native model/group placement binding remains unqualified. The historical 2/9
-broader appearance result includes seven old topology assumptions; the four-slot
-case now passes, leaving six other assumptions and two native binding refusals
-unrerun. Restored compatibility preparation does not close native binding parity.
-Actual current GUI/render checks, eight rigid attachments, other kernels, full
-controller, remaining consumer/platform/release work and M1-M6/TB1-TB6 stay open.
+**Next implementation:** verify a genuine clip-free corpus source and its adapter
+route, then deliberately adopt checked Shared work in AWE. The known small LCP
+`trashcan_model.GR2` is only a candidate: inspect its original root clip inventory,
+because the reader's default omission of embedded clips does not establish a
+static source. Complete raw animation conversion in GLB and Blender independently;
+keep every clip and the existing tolerances. Animated raw documents still refuse.
 
-All owned checks are terminal and component claims are released. BMT's private
-playback diagnostic, peer pins and unrelated edits remain untouched. No new
-backups, checkouts, payload copies or public publication.
-[Current receipts](docs/validation/granny2-stored-skin-position-20261001.json) and
-[scoped source review](docs/complexity/granny2-stored-skin-position.json).
+Original model/group placement binding, eight rigid attachments, other kernels,
+the full controller, current GUI/render checks, remaining consumer/platform/release
+work and all M1-M6/TB1-TB6 acceptance remain open. Restored AWE compatibility
+preparation does not close native binding or complete the application migration.
+
+All owned checks are terminal and these component claims are released. BMT's
+private playback diagnostic, peer source/pins and unrelated edits are preserved.
+No new backup generation, checkout or public publication. The
+[scoped callable review](docs/complexity/granny2-static-export.json) identifies
+the current reviewed bodies without claiming whole-repository quality coverage.
 
 **Previously checked: Granny 2 source frames integrated in Shared.**
 Runtime `612a5ede`, test correction `49444333`, and Media cleanup `914ad884`

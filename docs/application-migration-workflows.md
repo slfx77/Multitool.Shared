@@ -15,6 +15,15 @@ source. It separates existing adoption, adapter work and unfinished prerequisite
 and identifies recorded-pin/working-checkout differences before the next consumer
 pass. This is source planning evidence, not a new build or GUI acceptance result.
 
+**Shared static Granny 2 writer - October 1:** `d3622789` passes 92 Core and
+63 Media cases for original source-space evaluation, declared joint-local skin
+palettes and bounded static GLB write/readback. Original flags/precision/bytes and
+normal amplitudes remain metadata; animations still require complete independent
+conversion. AWE's current `c7090c9` / pin `5260952a` has not adopted this increment.
+Verify original file clip inventories before calling a reader-prepared document a
+genuinely static source. No new GUI/render or application-migration completion claim.
+[Component evidence](validation/granny2-static-export-20261001.json).
+
 **AWE original Granny skin and capability fallback - October 1:** source
 `91b37f8` adopts original byte slots/normals at Shared `5260952a`; runtime
 `2f3b926` restores compatibility preparation for explicitly unsupported native

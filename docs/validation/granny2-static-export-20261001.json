@@ -1,0 +1,557 @@
+{
+  "schema": "granny2-static-export-validation-v1",
+  "date": "2026-10-01",
+  "sourceCommit": "d362278919ccd162fa471c9927eae2b58954fc44",
+  "implementationCommits": [
+    "d896a7273578b167071fb1fe448490ec3a2632e2",
+    "0218feb1654436e6cfcdb8112203f9871a315a36",
+    "bd732c2b4eb607acccb6fea4c871501d7bb7fda1",
+    "cf32fca5374c038a89f4c8e458f8861398b6159b",
+    "536b417e076c5856de1f013c224968f3dcbe1839",
+    "d362278919ccd162fa471c9927eae2b58954fc44"
+  ],
+  "scope": "Qualified static raw Granny 2 GLB conversion, stored-source normal evidence, explicit source-space evaluation and original metadata retention. Synthetic portable writer/readback evidence; no new original-runtime or rendered-image comparison.",
+  "acceptance": {
+    "implementation": "Implemented for admitted static documents, retaining original source and same-index candidate separately.",
+    "consumerIntegration": "AWE remains at c7090c97a9f6d3b999568d9301adfc175ebc0706 with Shared pin 5260952a1d0fcb618a4e59be7aaa697581f77db3. This writer increment is not adopted there yet.",
+    "releaseReadiness": "Outstanding; no GUI, Linux, macOS, publish or package acceptance from this component run.",
+    "numericalPolicy": "Unchanged position allowance 0.0005 times caller Scale, 0.1 degree normal-direction allowance, and separate bounded raw-normal amplitude loss. Destination arithmetic profiles and conditioning admission remain explicit; no pixel-equivalence claim.",
+    "preserved": [
+      "source document ownership",
+      "skin/joint identity and authored binds",
+      "topology and UVs",
+      "ordered raw weight bytes",
+      "raw normal amplitudes",
+      "flags/precision/frame bits",
+      "cancellation and refusal before publication",
+      "complete animation refusal rather than clip removal"
+    ],
+    "sourceSpace": "Unit/basis declarations stay unapplied. Declared joint-local palettes copy actual stored joint worlds without inventing inverse-bind source operations. Ordinary legacy admission is unchanged."
+  },
+  "runs": [
+    {
+      "name": "Granny2StoredNormalCore01",
+      "scope": "Completed stored-normal component, 66 passing cases.",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2StoredNormalCore01/result.json",
+      "receiptSha256": "bd457e8f0ef7541171cc42424a4e3c25d1089a75af139db1fe239348dd68c06f",
+      "sourceCommit": "d896a7273578b167071fb1fe448490ec3a2632e2",
+      "status": "completed",
+      "sourceUnchanged": true,
+      "analyzerProfile": "Full",
+      "minimumFreeGiB": 4,
+      "stages": [
+        {
+          "project": "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj",
+          "status": "completed",
+          "startedUtc": "2026-10-01T13:44:50.4299022Z",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T13:45:46.0333228Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj",
+          "status": "completed",
+          "startedUtc": "2026-10-01T13:45:46.3599708Z",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T13:47:00.4631920Z"
+        },
+        {
+          "name": "tests",
+          "status": "completed",
+          "started": true,
+          "admittedFreeGiB": 8.489341735839844,
+          "exitCode": 0
+        }
+      ],
+      "tests": {
+        "total": 66,
+        "failed": 0,
+        "succeeded": 66,
+        "skipped": 0
+      },
+      "buildWarningCounts": [
+        197,
+        313
+      ],
+      "buildErrorCounts": [
+        0,
+        0
+      ],
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "B4FB7E7C440B3ABD98870F237B6F81799E67C696CED69BD51230002282053B7A",
+          "version": "0.1.0-preview.20260910.1+d896a7273578b167071fb1fe448490ec3a2632e2",
+          "sourceCommit": "d896a7273578b167071fb1fe448490ec3a2632e2"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "4C693E8B5E893417126B951217641ED2AC35A69FC5C9BCD84CE5D97FA255D9B6",
+          "version": "0.1.0-preview.20260910.1+d896a7273578b167071fb1fe448490ec3a2632e2",
+          "sourceCommit": "d896a7273578b167071fb1fe448490ec3a2632e2"
+        }
+      ],
+      "retainedCore": null
+    },
+    {
+      "name": "Granny2StaticMedia01",
+      "scope": "Both projects compiled; nine new static fixtures had invalid separate joint roots. No passing static-conversion claim.",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2StaticMedia01/result.json",
+      "receiptSha256": "91f37fbc9918b2ac5e01a9d2b7f1dad20acd1e0fb38fb1c332a595c9eb186dee",
+      "sourceCommit": "0218feb1654436e6cfcdb8112203f9871a315a36",
+      "status": "failed",
+      "sourceUnchanged": true,
+      "analyzerProfile": "Full",
+      "minimumFreeGiB": 4,
+      "stages": [
+        {
+          "project": "src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj",
+          "status": "completed",
+          "startedUtc": "2026-10-01T13:51:37.7065881Z",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T13:52:25.8644200Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+          "status": "completed",
+          "startedUtc": "2026-10-01T13:52:25.8654628Z",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T13:53:24.3454307Z"
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "started": true,
+          "admittedFreeGiB": 8.290027618408203,
+          "exitCode": 2
+        }
+      ],
+      "tests": {
+        "total": 62,
+        "failed": 9,
+        "succeeded": 53,
+        "skipped": 0
+      },
+      "buildWarningCounts": [
+        212,
+        257
+      ],
+      "buildErrorCounts": [
+        0,
+        0
+      ],
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "CAC4809C995DC6B81991C6971EF481BD5B9B4CBD2D78E4651D1F137294124F4C",
+          "version": "0.1.0-preview.20260910.1+0218feb1654436e6cfcdb8112203f9871a315a36"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "542CE88384FB1A56FBF5C75CD239BE6963B6CE684F2CD1ADCE9CB434B13F8E7F",
+          "version": "0.1.0-preview.20260910.1+0218feb1654436e6cfcdb8112203f9871a315a36"
+        }
+      ],
+      "retainedCore": {
+        "sourceCommit": "d896a7273578b167071fb1fe448490ec3a2632e2",
+        "sha256": "B4FB7E7C440B3ABD98870F237B6F81799E67C696CED69BD51230002282053B7A",
+        "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\Granny2StoredNormalCore01\\result.json",
+        "receiptSha256": "BD457E8F0EF7541171CC42424A4E3C25D1089A75AF139DB1FE239348DD68C06F"
+      }
+    },
+    {
+      "name": "Granny2StaticMedia02",
+      "scope": "Both projects compiled; seven failures exposed legacy source-coordinate rejection and a matrix-only animation fixture. No final conversion claim.",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2StaticMedia02/result.json",
+      "receiptSha256": "a98b680add5d32a1050dd1d6782986e76de074db0891452151400e1469def3c2",
+      "sourceCommit": "bd732c2b4eb607acccb6fea4c871501d7bb7fda1",
+      "status": "failed",
+      "sourceUnchanged": true,
+      "analyzerProfile": "Full",
+      "minimumFreeGiB": 4,
+      "stages": [
+        {
+          "project": "src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj",
+          "status": "completed",
+          "startedUtc": "2026-10-01T13:56:57.0639621Z",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T13:57:48.1705666Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+          "status": "completed",
+          "startedUtc": "2026-10-01T13:57:48.1717192Z",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T13:59:03.0453222Z"
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "started": true,
+          "admittedFreeGiB": 7.4764556884765625,
+          "exitCode": 2
+        }
+      ],
+      "tests": {
+        "total": 62,
+        "failed": 7,
+        "succeeded": 55,
+        "skipped": 0
+      },
+      "buildWarningCounts": [
+        201,
+        254
+      ],
+      "buildErrorCounts": [
+        0,
+        0
+      ],
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "3CF17CE3A8EA26C2069D3E704A251EF29CC605F9484A77A57E33239B91EF10B2",
+          "version": "0.1.0-preview.20260910.1+bd732c2b4eb607acccb6fea4c871501d7bb7fda1"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "42D158CDAE0EAA41F781EAC861387E28B0F15B79A26266E0B5C164138E93FE4F",
+          "version": "0.1.0-preview.20260910.1+bd732c2b4eb607acccb6fea4c871501d7bb7fda1"
+        }
+      ],
+      "retainedCore": {
+        "sourceCommit": "d896a7273578b167071fb1fe448490ec3a2632e2",
+        "sha256": "B4FB7E7C440B3ABD98870F237B6F81799E67C696CED69BD51230002282053B7A",
+        "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\Granny2StoredNormalCore01\\result.json",
+        "receiptSha256": "BD457E8F0EF7541171CC42424A4E3C25D1089A75AF139DB1FE239348DD68C06F"
+      }
+    },
+    {
+      "name": "Granny2SourceSpaceCore01",
+      "scope": "87 cases passed; two introduced ambiguous XML references were corrected separately without runtime changes.",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2SourceSpaceCore01/result.json",
+      "receiptSha256": "3b4cb7d0abf8115d5d81ba2e018e637feeecd88c85f4d24caf0390c065724d02",
+      "sourceCommit": "cf32fca5374c038a89f4c8e458f8861398b6159b",
+      "status": "completed",
+      "sourceUnchanged": true,
+      "analyzerProfile": "Full",
+      "minimumFreeGiB": 4,
+      "stages": [
+        {
+          "project": "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj",
+          "status": "completed",
+          "startedUtc": "2026-10-01T14:09:27.3679854Z",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T14:10:30.0480022Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj",
+          "status": "completed",
+          "startedUtc": "2026-10-01T14:10:30.8918665Z",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T14:11:58.8262359Z"
+        },
+        {
+          "name": "tests",
+          "status": "completed",
+          "started": true,
+          "admittedFreeGiB": 7.475616455078125,
+          "exitCode": 0
+        }
+      ],
+      "tests": {
+        "total": 87,
+        "failed": 0,
+        "succeeded": 87,
+        "skipped": 0
+      },
+      "buildWarningCounts": [
+        199,
+        313
+      ],
+      "buildErrorCounts": [
+        0,
+        0
+      ],
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "1907566AE84C982AC8D22680FBB80ECEFEAE8A2CD1F3D145E5E9B9280FC18AFF",
+          "version": "0.1.0-preview.20260910.1+cf32fca5374c038a89f4c8e458f8861398b6159b",
+          "sourceCommit": "cf32fca5374c038a89f4c8e458f8861398b6159b"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "CFC54869982F78CC3F845203F1D61E7D9A1FE57ECE47056ABAF0590339987CF6",
+          "version": "0.1.0-preview.20260910.1+cf32fca5374c038a89f4c8e458f8861398b6159b",
+          "sourceCommit": "cf32fca5374c038a89f4c8e458f8861398b6159b"
+        }
+      ],
+      "retainedCore": null
+    },
+    {
+      "name": "Granny2SourceSpaceCore02",
+      "scope": "87 cases passed, 197/313 existing warnings and no new findings; source-space coordinates retain original owners and numbers.",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2SourceSpaceCore02/result.json",
+      "receiptSha256": "e43abbd373df7ab4e03938a485aae4628cb639ed2fbf16986c96c6f5c99975d9",
+      "sourceCommit": "536b417e076c5856de1f013c224968f3dcbe1839",
+      "status": "completed",
+      "sourceUnchanged": true,
+      "analyzerProfile": "Full",
+      "minimumFreeGiB": 4,
+      "stages": [
+        {
+          "project": "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj",
+          "status": "completed",
+          "startedUtc": "2026-10-01T14:14:23.5887424Z",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T14:15:22.4990376Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj",
+          "status": "completed",
+          "startedUtc": "2026-10-01T14:15:23.5258271Z",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T14:16:44.6182286Z"
+        },
+        {
+          "name": "tests",
+          "status": "completed",
+          "started": true,
+          "admittedFreeGiB": 8.657928466796875,
+          "exitCode": 0
+        }
+      ],
+      "tests": {
+        "total": 87,
+        "failed": 0,
+        "succeeded": 87,
+        "skipped": 0
+      },
+      "buildWarningCounts": [
+        197,
+        313
+      ],
+      "buildErrorCounts": [
+        0,
+        0
+      ],
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "7F9A3BF94F6153C05F4B7C3E1004D6929405B15BB11F66E6D23EBA8FC25E303C",
+          "version": "0.1.0-preview.20260910.1+536b417e076c5856de1f013c224968f3dcbe1839",
+          "sourceCommit": "536b417e076c5856de1f013c224968f3dcbe1839"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "E8330BF9550E3C1020BD81C89F0464FD2FD0CA8475EAA9229983B6FC89B981ED",
+          "version": "0.1.0-preview.20260910.1+536b417e076c5856de1f013c224968f3dcbe1839",
+          "sourceCommit": "536b417e076c5856de1f013c224968f3dcbe1839"
+        }
+      ],
+      "retainedCore": null
+    },
+    {
+      "name": "Granny2StaticMedia03",
+      "scope": "62/63 cases passed, including nonidentity output units. Joint-local skin evaluation remained unsupported; this genuine integration gap was not waived.",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2StaticMedia03/result.json",
+      "receiptSha256": "131ab3923428e046e43ddf1df6e610d3996ee88ddc11a82759f68b3789434acc",
+      "sourceCommit": "536b417e076c5856de1f013c224968f3dcbe1839",
+      "status": "failed",
+      "sourceUnchanged": true,
+      "analyzerProfile": "Full",
+      "minimumFreeGiB": 4,
+      "stages": [
+        {
+          "project": "src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj",
+          "status": "completed",
+          "startedUtc": "2026-10-01T14:17:41.1226135Z",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T14:18:19.7321267Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+          "status": "completed",
+          "startedUtc": "2026-10-01T14:18:19.7336292Z",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T14:19:29.0279733Z"
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "started": true,
+          "admittedFreeGiB": 7.64227294921875,
+          "exitCode": 2
+        }
+      ],
+      "tests": {
+        "total": 63,
+        "failed": 1,
+        "succeeded": 62,
+        "skipped": 0
+      },
+      "buildWarningCounts": [
+        201,
+        254
+      ],
+      "buildErrorCounts": [
+        0,
+        0
+      ],
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "DFBDB5A36C4B5535933BB709EA84920E61B86EF5B4EF807E7B352A50E3A7AC86",
+          "version": "0.1.0-preview.20260910.1+536b417e076c5856de1f013c224968f3dcbe1839"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "8E2FA3A91D8442FB3FD08E3F0F48FAF2EE8508FDC167F0CFA3EC8CC10DB560DA",
+          "version": "0.1.0-preview.20260910.1+536b417e076c5856de1f013c224968f3dcbe1839"
+        }
+      ],
+      "retainedCore": {
+        "sourceCommit": "536b417e076c5856de1f013c224968f3dcbe1839",
+        "sha256": "7F9A3BF94F6153C05F4B7C3E1004D6929405B15BB11F66E6D23EBA8FC25E303C",
+        "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\Granny2SourceSpaceCore02\\result.json",
+        "receiptSha256": "E43ABBD373DF7AB4E03938A485AAE4628CB639ED2FBF16986C96C6F5C99975D9"
+      }
+    },
+    {
+      "name": "Granny2SourceSpaceCore03",
+      "scope": "Final source-space and declared joint-local palette check.",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2SourceSpaceCore03/result.json",
+      "receiptSha256": "5abeac3af6984b63868e16928f5185b83e5a1baf5e1b20e2caaf9c219f8afa41",
+      "sourceCommit": "d362278919ccd162fa471c9927eae2b58954fc44",
+      "status": "completed",
+      "sourceUnchanged": true,
+      "analyzerProfile": "Full",
+      "minimumFreeGiB": 4,
+      "stages": [
+        {
+          "project": "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj",
+          "status": "completed",
+          "startedUtc": "2026-10-01T14:26:02.3244720Z",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T14:27:16.9314980Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj",
+          "status": "completed",
+          "startedUtc": "2026-10-01T14:27:17.9461598Z",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T14:28:50.3497347Z"
+        },
+        {
+          "name": "tests",
+          "status": "completed",
+          "started": true,
+          "admittedFreeGiB": 7.697841644287109,
+          "exitCode": 0
+        }
+      ],
+      "tests": {
+        "total": 92,
+        "failed": 0,
+        "succeeded": 92,
+        "skipped": 0
+      },
+      "buildWarningCounts": [
+        197,
+        313
+      ],
+      "buildErrorCounts": [
+        0,
+        0
+      ],
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "87B908DB6C081E883147D2694C660650892A2DE955179E805912C4665C154097",
+          "version": "0.1.0-preview.20260910.1+d362278919ccd162fa471c9927eae2b58954fc44",
+          "sourceCommit": "d362278919ccd162fa471c9927eae2b58954fc44"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "37A3495A11014B4DED582B23CB71404966A38C6D650FCB38C5334561396C515F",
+          "version": "0.1.0-preview.20260910.1+d362278919ccd162fa471c9927eae2b58954fc44",
+          "sourceCommit": "d362278919ccd162fa471c9927eae2b58954fc44"
+        }
+      ],
+      "retainedCore": null
+    },
+    {
+      "name": "Granny2StaticMedia04",
+      "scope": "Final static GLB write/readback and retained writer behavior.",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2StaticMedia04/result.json",
+      "receiptSha256": "287a8360fdcedc539d0ebc3d0953e971f4fbf180ee6c3434801b7ed3c2f3543b",
+      "sourceCommit": "d362278919ccd162fa471c9927eae2b58954fc44",
+      "status": "completed",
+      "sourceUnchanged": true,
+      "analyzerProfile": "Full",
+      "minimumFreeGiB": 4,
+      "stages": [
+        {
+          "project": "src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj",
+          "status": "completed",
+          "startedUtc": "2026-10-01T14:29:22.8202285Z",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T14:30:03.5971132Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+          "status": "completed",
+          "startedUtc": "2026-10-01T14:30:03.5982574Z",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T14:31:13.6778763Z"
+        },
+        {
+          "name": "tests",
+          "status": "completed",
+          "started": true,
+          "admittedFreeGiB": 7.245517730712891,
+          "exitCode": 0
+        }
+      ],
+      "tests": {
+        "total": 63,
+        "failed": 0,
+        "succeeded": 63,
+        "skipped": 0
+      },
+      "buildWarningCounts": [
+        201,
+        254
+      ],
+      "buildErrorCounts": [
+        0,
+        0
+      ],
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "1B4759A8BBBD130F795817733CAEA743C5326582ED45E2B6966AF28F8C52D40D",
+          "version": "0.1.0-preview.20260910.1+d362278919ccd162fa471c9927eae2b58954fc44"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "B8DF527940AA7514672F7762192808ED075662B8E8FA8D101ECF4859F1E22C7C",
+          "version": "0.1.0-preview.20260910.1+d362278919ccd162fa471c9927eae2b58954fc44"
+        }
+      ],
+      "retainedCore": {
+        "sourceCommit": "d362278919ccd162fa471c9927eae2b58954fc44",
+        "sha256": "87B908DB6C081E883147D2694C660650892A2DE955179E805912C4665C154097",
+        "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\Granny2SourceSpaceCore03\\result.json",
+        "receiptSha256": "5ABEAC3AF6984B63868E16928F5185B83E5A1BAF5E1B20E2CAAF9C219F8AFA41"
+      }
+    }
+  ],
+  "remaining": [
+    "Independent complete raw Granny 2 animation conversion in GLB and Blender; no clip dropping",
+    "Genuine clip-free corpus asset check; LCP trashcan_model.GR2 is a known small candidate but root clip count is unverified",
+    "AWE deliberate pin adoption and actual GUI/render evidence",
+    "Original model/group binding, eight rigid attachments, other kernels and full controller validation",
+    "Broader six-milestone and TB1-TB6 consumer/platform/release acceptance"
+  ],
+  "complexityReview": "../complexity/granny2-static-export.json"
+}

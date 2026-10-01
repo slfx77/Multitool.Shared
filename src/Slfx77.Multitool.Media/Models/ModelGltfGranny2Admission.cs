@@ -10,7 +10,7 @@ internal static class ModelGltfGranny2Admission
 {
     /// <summary>The missing conversion shared by GLB planning and direct graph construction.</summary>
     internal const string Limitation =
-        "Raw Granny 2 transform arithmetic has no implemented glTF lowering. The complete output is refused; source rest and animation channels cannot be replaced by generic matrices or Granny 1 conversion.";
+        "Raw Granny 2 transform or four-weight skin arithmetic has no implemented glTF lowering. The complete output is refused; source skin, rest and animation channels cannot be replaced by generic arithmetic or Granny 1 conversion.";
 
     /// <summary>Reports original node and clip identities before any legacy transform preparation.</summary>
     /// <param name="source">The complete source document.</param>
@@ -18,6 +18,17 @@ internal static class ModelGltfGranny2Admission
     /// <returns>One explicit unsupported row per typed rest node and affected complete clip.</returns>
     internal static IEnumerable<ModelFidelityRow> Rows(ModelDocument source, CancellationToken token)
     {
+        for (var mesh = 0; mesh < source.Meshes.Count; mesh++)
+        {
+            token.ThrowIfCancellationRequested();
+            for (var primitive = 0; primitive < source.Meshes[mesh].Primitives.Count; primitive++)
+            {
+                token.ThrowIfCancellationRequested();
+                if (source.Meshes[mesh].Primitives[primitive].SkinInfluences?.Granny2FourWeightBytes is not null)
+                    yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Primitive, mesh, primitive),
+                        "skin/granny2-source", ModelFidelityOutcome.Degraded, "skin.granny2-unsupported", Limitation);
+            }
+        }
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();

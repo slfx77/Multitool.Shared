@@ -19,5 +19,11 @@ public enum SceneNormalStatus
     UndefinedNormalVector,
 
     /// <summary>Flat shading requires normals derived from each posed triangle; authored normal and tangent buffers are zero.</summary>
-    SurfaceDerived
+    SurfaceDerived,
+
+    /// <summary>The explicit source skin policy has no qualified authored tangent-basis arithmetic.</summary>
+    UnsupportedSourceTangents,
+
+    /// <summary>A camera-affected palette has no qualified lowering for the explicit source skin policy.</summary>
+    UnsupportedSourcePresentation
 }

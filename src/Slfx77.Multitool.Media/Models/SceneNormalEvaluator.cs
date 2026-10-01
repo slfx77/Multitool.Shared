@@ -5,8 +5,8 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>
-///     Prepares authored normals from a coherent absolute pose using the inverse transpose of each complete linear
-///     map.
+///     Prepares authored normals from a coherent absolute pose using the source's explicit skin arithmetic or the
+///     inverse transpose of each complete ordinary linear map.
 /// </summary>
 /// <remarks>
 ///     This CPU policy blends every authored skin slot before inversion, borrowing the pose's completed palette
@@ -17,6 +17,9 @@ namespace Slfx77.Multitool.Media.Models;
 ///     the complete forward map, without normalization or Gram-Schmidt. Nonfinite tangent arithmetic
 ///     zeros that vertex's basis while retaining its otherwise valid geometric normal.
 ///     Singular and ill-conditioned referenced maps are per-draw diagnostics, not invalid scene or host failures.
+///     Explicit Granny 2 four-byte skins instead use their qualified forward direction arithmetic and preserve normal
+///     length. Their authored tangent bases and camera-affected palettes remain unsupported draw diagnostics.
+///     A renderer may separately normalize these directions for lighting; that is not part of source evaluation.
 ///     The owner must serialize pose sampling, normal evaluation and reads. Ordinary evaluation allocates no arrays.
 /// </remarks>
 public sealed class SceneNormalEvaluator
@@ -202,10 +205,13 @@ public sealed class SceneNormalEvaluator
                 cancellationToken.ThrowIfCancellationRequested();
                 var instance = normalWorkspace.Instances[index];
                 var primitive = Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
+                var unsupportedSourcePresentation = false;
                 if (presentation is not null && instance.SkinIndex is { } skin)
                 {
                     var presented = presentation.IsCameraAffectedSkin(instance.NodeIndex);
-                    if (skin != previousSkin || presented != previousPresented)
+                    unsupportedSourcePresentation = presented &&
+                        primitive.SkinInfluences?.Granny2FourWeightBytes is not null;
+                    if (!unsupportedSourcePresentation && (skin != previousSkin || presented != previousPresented))
                     {
                         FillPalette(normalWorkspace, skin, poseWorkspace, presented ? presentation : null, cancellationToken);
                         previousSkin = skin;
@@ -217,7 +223,8 @@ public sealed class SceneNormalEvaluator
                     normalWorkspace.References[index], worlds[instance.NodeIndex], state.Normals[index],
                     state.Tangents.Length == 0 ? [] : state.Tangents[index],
                     state.Bitangents.Length == 0 ? [] : state.Bitangents[index],
-                    poseWorkspace.GetMorphWeights(instance.NodeIndex).Span, map, cancellationToken);
+                    poseWorkspace.GetMorphWeights(instance.NodeIndex).Span, map, unsupportedSourcePresentation,
+                    cancellationToken);
             }
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -306,11 +313,13 @@ public sealed class SceneNormalEvaluator
     /// <param name="bitangents">Optional unpublished world bitangent output.</param>
     /// <param name="weights">Absolute morph weights from the same coherent pose.</param>
     /// <param name="map">Nine reusable Double components, with no per-vertex allocation.</param>
+    /// <param name="unsupportedSourcePresentation">Whether a raw source skin requires an unqualified camera palette.</param>
     /// <param name="cancellationToken">Cancellation checked per vertex and within large influence vectors.</param>
     /// <returns>A complete deterministic draw diagnostic.</returns>
     private SceneNormalDiagnostic EvaluateInstance(SceneNormalWorkspace workspace, ScenePoseInstance instance,
         ScenePrimitive primitive, byte[] references, in Matrix4x4 world, Vector3[] output,
         Vector3[] tangents, Vector3[] bitangents, ReadOnlySpan<float> weights, Span<double> map,
+        bool unsupportedSourcePresentation,
         CancellationToken cancellationToken)
     {
         Array.Clear(output);
@@ -325,12 +334,41 @@ public sealed class SceneNormalEvaluator
         var conditioned = 0;
         var undefined = 0;
         var firstAffected = -1;
+        var rawSkin = instance.SkinIndex is not null && primitive.SkinInfluences?.Granny2FourWeightBytes is not null;
         for (var vertex = 0; vertex < references.Length; vertex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (references[vertex] == 0) continue;
             referenced++;
             if (flat || (unlit && primitive.Tangents is null)) continue;
+            if (rawSkin && (unsupportedSourcePresentation || primitive.Tangents is not null))
+            {
+                if (firstAffected < 0)
+                {
+                    firstAffected = vertex;
+                    status = unsupportedSourcePresentation
+                        ? SceneNormalStatus.UnsupportedSourcePresentation
+                        : SceneNormalStatus.UnsupportedSourceTangents;
+                }
+                continue;
+            }
+
+            if (rawSkin)
+            {
+                var direction = MorphDirection(primitive, vertex, primitive.Vertices[vertex].Normal, weights,
+                    false, cancellationToken);
+                if (TransformGranny2Direction(primitive.SkinInfluences!, vertex,
+                        workspace.Palettes[instance.SkinIndex!.Value], direction, out output[vertex], cancellationToken))
+                    continue;
+                undefined++;
+                if (firstAffected < 0)
+                {
+                    firstAffected = vertex;
+                    status = SceneNormalStatus.UndefinedNormalVector;
+                }
+                continue;
+            }
+
             if (instance.SkinIndex is { } skin)
                 FillSkinMap(primitive.SkinInfluences!, vertex, workspace.Palettes[skin], map, cancellationToken);
             else
@@ -369,6 +407,40 @@ public sealed class SceneNormalEvaluator
         }
 
         return new SceneNormalDiagnostic(status, referenced, singular, conditioned, undefined, firstAffected);
+    }
+
+    /// <summary>Uses the original four slots and bytes without inversion, pruning, reordering or normalization.</summary>
+    /// <param name="influences">The structurally validated explicit source arithmetic contract.</param>
+    /// <param name="vertex">The original vertex index.</param>
+    /// <param name="palette">The pose's already-completed source palette.</param>
+    /// <param name="direction">The authored direction after absolute morph deltas.</param>
+    /// <param name="result">The unchanged finite nonzero source result, or zero on a vector/arithmetic diagnostic.</param>
+    /// <param name="cancellationToken">Cancellation observed by the bounded source arithmetic.</param>
+    /// <returns>Whether the source direction remains defined without a unit-length requirement.</returns>
+    private static bool TransformGranny2Direction(SceneSkinInfluences influences, int vertex, Matrix4x4[] palette,
+        Vector3 direction, out Vector3 result, CancellationToken cancellationToken)
+    {
+        result = Vector3.Zero;
+        if (!float.IsFinite(direction.X) || !float.IsFinite(direction.Y) || !float.IsFinite(direction.Z)) return false;
+        Span<int> joints = stackalloc int[4];
+        Span<byte> bytes = stackalloc byte[4];
+        var start = checked(vertex * 4);
+        for (var slot = 0; slot < 4; slot++)
+        {
+            joints[slot] = influences.JointIndices[start + slot];
+            bytes[slot] = influences.Granny2FourWeightBytes![start + slot];
+        }
+
+        try
+        {
+            result = SceneGranny2SkinMath.TransformDirection(direction, joints, bytes, palette, cancellationToken);
+        }
+        catch (ArithmeticException)
+        {
+            return false;
+        }
+
+        return result != Vector3.Zero;
     }
 
     /// <summary>Adds only authored direction deltas to the original local direction in source target order.</summary>

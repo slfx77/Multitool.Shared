@@ -17,6 +17,7 @@ public sealed class ModelGlbGranny2AdmissionTests
     [InlineData("rest")]
     [InlineData("empty")]
     [InlineData("channels")]
+    [InlineData("skin")]
     public async Task RegisteredWriterRefusesCompleteOutputBeforeStaging(string kind)
     {
         var token = TestContext.Current.CancellationToken;
@@ -28,9 +29,13 @@ public sealed class ModelGlbGranny2AdmissionTests
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, token));
         Assert.False(plan.IsSupported);
         Assert.Same(source, plan.Document);
-        Assert.Contains(plan.Fidelity.Rows, static row => row.Target.Kind == SceneElementKind.Node &&
-            row.Target.Index == 0 && row.ReasonCode == "node.granny2-unsupported");
-        if (kind != "rest")
+        if (kind == "skin")
+            Assert.Contains(plan.Fidelity.Rows, static row => row.Target.Kind == SceneElementKind.Primitive &&
+                row.Target.Index == 0 && row.Target.PrimitiveIndex == 0 && row.ReasonCode == "skin.granny2-unsupported");
+        else
+            Assert.Contains(plan.Fidelity.Rows, static row => row.Target.Kind == SceneElementKind.Node &&
+                row.Target.Index == 0 && row.ReasonCode == "node.granny2-unsupported");
+        if (kind is not ("rest" or "skin"))
             Assert.Contains(plan.Fidelity.Rows, static row => row.Target.Kind == SceneElementKind.Animation &&
                 row.Target.Index == 1 && row.ReasonCode == "animation.granny2-unsupported");
         var resolve = Assert.Throws<NotSupportedException>(() => writer.ResolveFidelity(plan, token));
@@ -41,7 +46,7 @@ public sealed class ModelGlbGranny2AdmissionTests
         Assert.Contains("Granny 2", error.Message, StringComparison.Ordinal);
         Assert.False(Directory.Exists(directory));
         Assert.False(File.Exists(path));
-        if (kind != "rest")
+        if (kind is not ("rest" or "skin"))
         {
             Assert.Equal(2, source.Animations.Count);
             Assert.Single(source.Animations[1].TransformTracks);
@@ -57,7 +62,7 @@ public sealed class ModelGlbGranny2AdmissionTests
     [InlineData(GltfExportIntent.InterchangeWithMatrixSidecar)]
     public void EveryDirectGraphIntentRefusesRawGranny2(GltfExportIntent intent)
     {
-        foreach (var kind in new[] { "rest", "empty", "channels" })
+        foreach (var kind in new[] { "rest", "empty", "channels", "skin" })
         {
             var error = Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(Document(kind), intent,
                 TestContext.Current.CancellationToken));
@@ -93,6 +98,18 @@ public sealed class ModelGlbGranny2AdmissionTests
     /// <summary>Builds independent ordinary channels beside a source whose arithmetic has no destination lowering.</summary>
     private static ModelDocument Document(string kind)
     {
+        if (kind == "skin")
+        {
+            var primitive = new ScenePrimitive("triangle",
+                [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                    new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                    new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)], [0, 1, 2],
+                skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse(
+                    new int[12], [255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0]));
+            return new ModelDocument("granny2", "source skin", [new SceneDefinition("scene", [0])],
+                [new SceneNode("mesh and joint", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
+                [new SceneMesh("mesh", [primitive])], skins: [new SceneSkin("skin", [0], [Matrix4x4.Identity])]);
+        }
         var bind = new SceneGrannySrt(new Vector3(2, 3, 5), new Quaternion(.1f, -.2f, .3f, .75f), Matrix4x4.Identity);
         var rest = new SceneGranny2Frame(bind, SceneGranny2TransformComponents.Translation |
             SceneGranny2TransformComponents.Rotation | SceneGranny2TransformComponents.ScaleShear, SceneGranny2Precision.Pc53);

@@ -125,6 +125,17 @@ internal static class BlendAnimationAdmission
     private static void RequireSupportedGranny2Source(ModelDocument document, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        for (var mesh = 0; mesh < document.Meshes.Count; mesh++)
+        {
+            token.ThrowIfCancellationRequested();
+            for (var primitive = 0; primitive < document.Meshes[mesh].Primitives.Count; primitive++)
+            {
+                token.ThrowIfCancellationRequested();
+                if (document.Meshes[mesh].Primitives[primitive].SkinInfluences?.Granny2FourWeightBytes is not null)
+                    throw new NotSupportedException(
+                        $"Mesh {mesh} primitive {primitive} declares raw Granny 2 four-weight SSE skin arithmetic without a Blender lowering. The complete output is refused.");
+            }
+        }
         for (var index = 0; index < document.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();

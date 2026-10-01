@@ -17,6 +17,7 @@ public sealed class BlendGranny2AdmissionTests
     [InlineData("rest")]
     [InlineData("empty")]
     [InlineData("channels")]
+    [InlineData("skin")]
     public async Task WriterAndDirectPackageRefuseCompleteGranny2Source(string kind)
     {
         using var tree = new BlendTestTree();
@@ -28,7 +29,8 @@ public sealed class BlendGranny2AdmissionTests
         var planError = Assert.Throws<NotSupportedException>(() => writer.Plan(source,
             BlendTestDocuments.UnlocatedEnvironment(), options, token));
         Assert.Contains("Granny 2", planError.Message, StringComparison.Ordinal);
-        Assert.Contains(kind == "rest" ? "Node 0" : "Animation 1", planError.Message, StringComparison.Ordinal);
+        var identity = kind switch { "rest" => "Node 0", "skin" => "Mesh 0 primitive 0", _ => "Animation 1" };
+        Assert.Contains(identity, planError.Message, StringComparison.Ordinal);
         var request = new BlenderPackageRequest(source, options, new ModelFidelityReport([], token), []);
         var manifestError = Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, token));
         var path = Path.Combine(tree.OutputDirectory, "unsupported-granny2.zip");
@@ -38,7 +40,7 @@ public sealed class BlendGranny2AdmissionTests
         Assert.Equal(manifestError.Message, writeError.Message);
         Assert.False(File.Exists(path));
         Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
-        if (kind != "rest")
+        if (kind is not ("rest" or "skin"))
         {
             Assert.Equal(2, source.Animations.Count);
             Assert.Single(source.Animations[1].TransformTracks);
@@ -49,6 +51,18 @@ public sealed class BlendGranny2AdmissionTests
     /// <summary>Creates a typed source and a separate ordinary node without using any GLB conversion or test fixture.</summary>
     private static ModelDocument Document(string kind)
     {
+        if (kind == "skin")
+        {
+            var primitive = new ScenePrimitive("triangle",
+                [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                    new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                    new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)], [0, 1, 2],
+                skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse(
+                    new int[12], [255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0]));
+            return new ModelDocument("granny2", "source skin", [new SceneDefinition("scene", [0])],
+                [new SceneNode("mesh and joint", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
+                [new SceneMesh("mesh", [primitive])], skins: [new SceneSkin("skin", [0], [Matrix4x4.Identity])]);
+        }
         var bind = new SceneGrannySrt(new Vector3(2, 3, 5), new Quaternion(.1f, -.2f, .3f, .75f), Matrix4x4.Identity);
         var rest = new SceneGranny2Frame(bind, SceneGranny2TransformComponents.Translation |
             SceneGranny2TransformComponents.Rotation | SceneGranny2TransformComponents.ScaleShear, SceneGranny2Precision.Pc53);

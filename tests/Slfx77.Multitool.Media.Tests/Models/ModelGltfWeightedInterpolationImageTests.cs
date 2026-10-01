@@ -50,7 +50,7 @@ public sealed class ModelGltfWeightedInterpolationImageTests
             foreach (var actual in FloatSchedules(value, value, amount))
             {
                 Contains(image, actual);
-                observedDifference |= !actual.Equals(value);
+                observedDifference |= BitConverter.SingleToInt32Bits(actual) != BitConverter.SingleToInt32Bits(value);
             }
         }
         Assert.True(observedDifference, "This fixture must include a rounded result distinct from its exact constant chord.");

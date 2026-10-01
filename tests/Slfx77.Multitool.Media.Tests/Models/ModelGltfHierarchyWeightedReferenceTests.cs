@@ -51,7 +51,8 @@ public sealed class ModelGltfHierarchyWeightedReferenceTests
             }
             // These keys move by less than .001 per component. Repeated keys have no exact-real motion;
             // only the specialized reference retains the actual Float32 complement's rounding variation.
-            var widthLimit = nearby ? .001 : storedFraction ? 1e-6 : 1e-12;
+            var widthLimit = storedFraction ? 1e-6 : 1e-12;
+            if (nearby) widthLimit = .001;
             foreach (var component in reference)
                 Assert.InRange(component.High - component.Low, 0, widthLimit);
             for (var sample = 0; sample <= 16; sample++)

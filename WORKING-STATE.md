@@ -10,38 +10,46 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE model integration and complete hierarchy conversion.**
-Core `f5adf020` adds completed-ancestor cuts to the point recurrence and passes
-Full isolated Core/test builds and all 123 focused cases: 196/313 existing
-warnings, zero errors and no changed-file findings. Media `e0d6e0bb` also passes
-all 78 focused cases via test-only resumption after its earlier memory-admission
-failure. No unchanged builds or tests were repeated.
+Shared `ae1999dd` connects rigid positions and boxes to the existing point
+recurrence. Original finite admission, independent source/destination point
+rounding, output order and reference-relative reporting remain unchanged.
+Full isolated Core/test builds and all 43 affected cases pass, including nine
+new cases: 196/313 existing warnings, zero errors and no changed-file findings.
+The earlier completed-ancestor change `f5adf020` passed 123 cases; retained Media
+`e0d6e0bb` passed 78 cases after test-only resumption.
 
-The actual Reporter vertex 334 bound improves from 0.0005023418686202604 to
-0.00049349419659449, below the unchanged 0.0005 allowance. The full writer still
-cancels after 120 seconds: 489 attempts, 233 accepted windows, 255 refinements,
-advancing only about 4.77e-8 seconds of a four-second clip. No complete output or
-saved readback. Geometry accounts for 114.934 seconds of measured stage time.
-Its next refusal is rigid node 26 at 0.0005737333935567767. The rigid certificate
-still uses matrix-only comparison, so it is being connected to the already
-implemented point recurrence with both independent point losses preserved.
+The actual Reporter rigid node 26 bound improves from 0.0005737333935567767 to
+0.00044813928516147317, below unchanged 0.0005. Its matrix-only control reproduces
+the old refusal exactly. The original skin vertex 334 improvement also remains
+recorded. These local improvements do not complete the export gate.
 
-Current owned runtime edits: SceneHierarchyPositionCertificate.cs and new
-SceneHierarchyPositionContractionTests.cs. They are not yet built or tested.
-The bounded ReporterRigidFrontierBaseline01 probe reproduces node 26's original
-bound exactly, including unchanged reader/corpus/payload identity. After the
-focused check, compare the same node/domain before repeating the full writer.
-Keep failed/canceled receipts; do not infer full-clip performance from one point.
+**Full clip remains impractical:** WriterReporterRigidContraction01 cancels at
+120 seconds after 455 attempts, 216 accepted windows and 238 refinements. It
+reaches only about 4.47e-8 seconds of four seconds. Latest refusal is node 84 /
+skin vertex 155, bound 0.0005970779091232393 on
+[4.470349e-8, 4.5200196e-8]. Geometry consumes 114.554 seconds of measured stage
+time. No complete output/readback or useful full-clip speedup is established.
+Do not repeat unchanged builds or full probes. Next numerical work must address
+the broader tiny-window behavior, preserving tolerance and all arithmetic losses,
+rather than treating another isolated point improvement as full-clip progress.
+
+Runtime files: SceneHierarchyPositionCertificate.cs and new
+SceneHierarchyPositionContractionTests.cs are committed and checked. All owned
+build/probe handles are terminal; no runtime claim or uncommitted source remains.
+The next bounded investigation can use the retained current-frontier diagnostic
+with the latest full failure receipt, exact current Core/Media receipts and hashes.
+Keep failed/canceled historical receipts and consumer adoption separate.
 
 Current Core SHA256:
-0FA47E6AE1770D23162990AC7378D75CB14970E2042497BBFB0BD3593408F593.
+A22FB55BA96C95933541B081D3E256911720F0FBC02642F460C42A39EFF9C2ED.
 Current Media SHA256:
 DD3E2C0528F726A419CA798DC71A32E2364E9BA8063C90864BCB498CCD1ACC6E.
-Receipts: HierarchyPointCutsCore01, HierarchyLinearComponentsTests01,
-ReporterCurrentFrontierCuts01 and WriterReporterHierarchyCuts01 under
-TestOutput/archive-waveform-20260914. Detailed failures, source hashes and
-limits remain in the [validation record](docs/validation/hierarchy-point-comparison-20260930.json).
+Receipts: HierarchyRigidCore01, ReporterRigidFrontierBaseline01,
+ReporterRigidFrontierContraction01 and WriterReporterRigidContraction01 under
+TestOutput/archive-waveform-20260914. Exact sources, failures and limits remain
+in the [validation record](docs/validation/hierarchy-point-comparison-20260930.json).
 AWE remains clean `12d58cc`, runtime `9f12960`, exact scoped Shared pin `8ecc8b7c`.
-No consumer pin moved. All completed build/probe handles are terminal.
+No consumer pin, peer source/staging, backup or publication changed.
 
 The [cross-application adoption map](docs/architecture/cross-application-adoption-map-20260930.md)
 records concrete Shared components, application adapters, preserved candidate

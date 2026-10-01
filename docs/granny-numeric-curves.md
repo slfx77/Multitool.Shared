@@ -2620,3 +2620,29 @@ bound; reusing the existing point recurrence there is the next integration step.
 No output, saved readback, useful full-clip speedup or consumer adoption is claimed.
 Current Core is f5adf020, Media remains e0d6e0bb; AWE and its pin are unchanged.
 The exact receipts are retained in the point-comparison validation record.
+
+
+### Rigid point reuse checked — October 1
+
+Shared `ae1999dd` connects the existing rigid point/box certificate to the same
+bounded point recurrence. It first completes the original finite comparison,
+then adds both independent point-rounding losses to the optional inherited bound
+before taking a minimum. Source output conversion still follows its point store.
+The original reference, source and destination error arrays remain unchanged.
+
+`HierarchyRigidCore01` passes Full isolated Core/test builds and all 43 affected
+cases, including nine new cases. Existing warnings remain 196/313; zero errors
+and no changed-file findings. The actual node 26 refusal improves from
+0.0005737333935567767 to 0.00044813928516147317 under unchanged 0.0005 tolerance.
+The original matrix-only control reproduces exactly. The 100us and first-partition
+bounds improve but still exceed tolerance. See ReporterRigidFrontierBaseline01
+and ReporterRigidFrontierContraction01 for exact inputs and payloads.
+
+`WriterReporterRigidContraction01` still cancels at 120 seconds after 455 attempts
+and 216 accepted windows, reaching about 4.47e-8 of four seconds. Its latest
+refusal is node 84 / skin vertex 155 at 0.0005970779091232393. This bounded point
+improvement has not established useful whole-clip progress or a speedup. There
+is no complete output or saved readback. AWE remains at its accepted scoped pin;
+Core's current checked payload identifies ae1999dd, Media remains e0d6e0bb.
+The next numerical work must address the broader tiny-window behavior rather
+than treating another isolated point improvement as a solution to the full clip.

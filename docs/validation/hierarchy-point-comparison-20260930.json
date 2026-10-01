@@ -867,5 +867,118 @@
     "canonicalPayloadUnchanged": true,
     "savedReadbackPassed": false,
     "interpretation": "Still canceled before completing one four-second clip. Latest refusal moves to rigid node26, whose point certificate does not yet reuse contracted hierarchy evidence. No useful full-clip speedup, output, consumer or release acceptance established."
+  },
+  "rigidPointIntegration": {
+    "sourceCommit": "ae1999dd344f8ee9c3d8ccdb2adc9a6ea51bb58b",
+    "status": "Full isolated builds and 43 focused tests passed; bounded rigid point improved; full writer still canceled.",
+    "build": {
+      "receipt": "TestOutput/archive-waveform-20260914/HierarchyRigidCore01/result.json",
+      "receiptSha256": "3e2ea425d8fbfb9cd667a5394902c1b2990e7b40a61ac8b72e2b88a076b8e8ad",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "newCases": 9,
+      "existingWarnings": [
+        196,
+        313
+      ],
+      "errors": 0,
+      "changedFileDiagnostics": 0,
+      "sourceUnchanged": true,
+      "unchangedDependenciesRetained": true,
+      "payload": [
+        {
+          "path": "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "sha256": "A22FB55BA96C95933541B081D3E256911720F0FBC02642F460C42A39EFF9C2ED",
+          "version": "0.1.0-preview.20260910.1+ae1999dd344f8ee9c3d8ccdb2adc9a6ea51bb58b"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "A82CED65C2A75404CB3EB8DC4724562CB3C06627B41340BD7896B28BD460F41C",
+          "version": "0.1.0-preview.20260910.1+ae1999dd344f8ee9c3d8ccdb2adc9a6ea51bb58b"
+        }
+      ]
+    },
+    "baseline": {
+      "receipt": "TestOutput/archive-waveform-20260914/ReporterRigidFrontierBaseline01/result.json",
+      "receiptSha256": "124d818ae8b470defb3b5efaa8266e051e1cd49bec6d250216fcc45d5291101e",
+      "recordedBound": 0.0005737333935567767
+    },
+    "actual": {
+      "receipt": "TestOutput/archive-waveform-20260914/ReporterRigidFrontierContraction01/result.json",
+      "receiptSha256": "bc77af1c2f7909694450cbf415322d280d8a676f7547ba3dd690a2d4aea70cc9",
+      "canonicalPayloadUnchanged": true,
+      "domains": [
+        {
+          "name": "recorded-refusal",
+          "window": [
+            4.768372e-08,
+            4.967054e-08
+          ],
+          "complete": 0.00044813928516147317,
+          "matrixOnlyComplete": 0.0005737333935567767,
+          "referenceRelativeEvidenceUnchanged": true
+        },
+        {
+          "name": "initial-100us",
+          "window": [
+            0.0,
+            0.0001
+          ],
+          "complete": 0.0008078332651683933,
+          "matrixOnlyComplete": 0.0013552474590257067,
+          "referenceRelativeEvidenceUnchanged": true
+        },
+        {
+          "name": "first-partition",
+          "window": [
+            0.0,
+            0.016666668
+          ],
+          "complete": 0.9018591824244355,
+          "matrixOnlyComplete": 1.1162255888291976,
+          "referenceRelativeEvidenceUnchanged": true
+        }
+      ]
+    },
+    "fullWriter": {
+      "receipt": "TestOutput/archive-waveform-20260914/WriterReporterRigidContraction01/result.json",
+      "receiptSha256": "381fa3b9039275b9fa76812e99b8e06015923992dd76305529aa0820ac076497",
+      "status": "failed",
+      "stage": "writer-plan",
+      "cancellationSeconds": 120,
+      "hierarchyProgress": {
+        "attempts": 455,
+        "acceptedWindows": 216,
+        "refinedAttempts": 238,
+        "clip": 0,
+        "window": [
+          4.470349e-08,
+          4.4951843e-08
+        ],
+        "pendingSiblings": 22,
+        "stage": "geometry",
+        "localMilliseconds": 3330.8632,
+        "geometryMilliseconds": 114554.2616,
+        "otherMilliseconds": 48.8846,
+        "lastRefusal": "Node 84 exceeds the complete skinned output-position allowance: 0.0005970779091232393 > 0.0005. Phase: animation 0, source interval=[4.470349E-08, 4.5200196E-08].",
+        "lastAcceptedClip": 0,
+        "lastAcceptedWindow": [
+          4.4206786e-08,
+          4.470349e-08
+        ],
+        "lastRefusedClip": 0,
+        "lastRefusedWindow": [
+          4.470349e-08,
+          4.5200196e-08
+        ],
+        "lastRefusedNode": 84,
+        "lastRefusedVertex": 155,
+        "lastRefusedBound": 0.0005970779091232393
+      },
+      "canonicalPayloadUnchanged": true,
+      "savedReadbackPassed": false
+    },
+    "interpretation": "The shared rigid integration gap is fixed. No complete clip, output/readback, full-clip speedup or consumer adoption established. Latest actual refusal is skin node84/vertex155. Original tolerance, source arithmetic and reporting remain unchanged."
   }
 }

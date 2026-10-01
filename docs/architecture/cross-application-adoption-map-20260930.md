@@ -36,7 +36,9 @@ cases now pass after test-only resumption. Core `f5adf020` retains completed
 ancestor bounds for point contraction and passes 123 focused cases. Its actual
 Reporter vertex 334 bound falls below the unchanged tolerance, but the full
 writer still cancels at 120 seconds; the next refusal is rigid node 26. No
-complete clip or saved readback is claimed. These export gates do not prevent
+complete clip or saved readback is claimed. Rigid reuse in `ae1999dd` then
+passes 43 focused cases and fixes that bounded refusal, while another skin
+refusal still prevents meaningful full-clip progress. These export gates do not prevent
 independent browser/media adoption in the later application passes.
 
 AWE's previously pending instance-count tests and Windows/GUI checks now pass.

@@ -1,0 +1,208 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "ae1999dd344f8ee9c3d8ccdb2adc9a6ea51bb58b",
+  "scope": "Two changed production callables and all fifteen explicitly authored methods plus three assertion lambdas in SceneHierarchyPositionContractionTests. Unchanged production callables, compiler-generated members, field initializers and diagnostic harnesses are excluded; this is not full-program coverage.",
+  "sourceHashDefinition": "SHA256 of exact committed Git blob bytes at sourceCommit, without checkout newline conversion; containing-source changes invalidate affected reviews.",
+  "callableCount": 20,
+  "productionCallableCount": 2,
+  "testCallableCount": 18,
+  "newTestCases": 9,
+  "reviewStatus": "source-reviewed",
+  "buildStatus": "Full isolated Core and Core.Tests builds passed at sourceCommit; 196/313 existing warnings, zero errors, source and retained dependencies unchanged.",
+  "testStatus": "43 focused cases passed, zero failed/skipped, including nine new cases (five facts and four theory rows).",
+  "benchmarkStatus": "One recorded rigid frontier comparison improved; full-clip completion and general performance remain unestablished.",
+  "validationHarness": "TestOutput/archive-waveform-20260914/check-hierarchy-rigid-contraction.ps1",
+  "buildReceipt": "TestOutput/archive-waveform-20260914/HierarchyRigidCore01/result.json",
+  "pointReceipt": "TestOutput/archive-waveform-20260914/ReporterRigidFrontierContraction01/result.json",
+  "builtCoreSha256": "A22FB55BA96C95933541B081D3E256911720F0FBC02642F460C42A39EFF9C2ED",
+  "validationScope": "The exact recorded node 26 origin refusal improves from 0.0005737333935567767 to 0.00044813928516147317 under the unchanged 0.0005 limit, with reference-relative reporting unchanged. The 100us and first-partition bounds remain 0.0008078332651683933 and 0.9018591824244355, respectively. The full writer probe has no terminal result incorporated here; no complete clip, saved readback, consumer or release acceptance is claimed.",
+  "sharedAssumptions": {
+    "production": "D is retained hierarchy depth, capped at 256. Matrices have sixteen lanes, points four coordinates and results three axes. Existing admitted immutable phase evidence is borrowed; original finite admission, reference-relative arrays, declared point arithmetic, independent source/destination losses and output-space ordering remain in place. Interval kernels, allocation/GC, cancellation and exception dispatch are external costs. No vertex cache or cross-phase state is added.",
+    "tests": "Fixture node, sample and schedule counts are fixed. Test-runner assertions, System.Numerics/MathF operations, allocation/GC and called production kernels are external costs. Complexity bounds are source-based; execution evidence is limited to the listed receipts. Expression-bodied methods count once; compiler-generated constructors are excluded. Each review below uses the applicable shared assumptions plus its stated local premises."
+  },
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPositionCertificate.cs",
+      "callable": "EncloseBox(SceneHierarchyNodeError, Vector3, Vector3, SceneHierarchyOutputTransform?, CancellationToken)",
+      "sourceSha256": "cebbf1f9f072c1d631e6776423c857ae8ab744629cee945b951f57a92a8915b0",
+      "time": "O(1 + D); fixed original point proof plus optional bounded ancestor traversal",
+      "auxiliarySpace": "O(1); fixed matrices/results and bounded query scratch, independent of mesh vertex count",
+      "assumptionsAndExternalCosts": "Production shared assumptions apply. Passes the existing cancellation token to the correlated comparison after original point admission. A box represents all enclosed coordinates; a singleton keeps original reference/error arithmetic. Existing actual-runtime and reference-relative candidates remain independently available.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPositionCertificate.cs",
+      "callable": "CompareCorrelatedPoints(SceneHierarchyNodeError, Scalar[], SceneHierarchyOutputTransform?, CancellationToken)",
+      "sourceSha256": "cebbf1f9f072c1d631e6776423c857ae8ab744629cee945b951f57a92a8915b0",
+      "time": "O(1 + D); six fixed dot proofs, three-axis comparison and optional bounded contraction",
+      "auxiliarySpace": "O(1); fixed operand/result arrays and stack spans; existing hierarchy records are borrowed",
+      "assumptionsAndExternalCosts": "Production shared assumptions apply. Completes the original matrix comparison and both independent point-rounding bounds before optional refinement. Reuses those same rounding bounds, transforms source loss only after its stored document-space point, then adds them to the hierarchy contraction. Missing, mismatched, failed or nonfinite optional contraction keeps the original result. Cancellation precedes arithmetic/traversal and final minima. No palette, skinning or different point profile is inferred.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "MovingAncestorContractionContainsIndependentPointSchedules(bool, bool)",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(D + S*C*E^2); fixed D=2, S=5, C<=8 corners and E=4 execution schedules",
+      "auxiliarySpace": "O(1) for fixed fixtures; constant live schedule arrays per sample",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Four theory rows cover point/box and identity/signed output contexts. Compares against a matrix-only control, retains reporting checks and independently pairs all source/destination schedules at each sampled corner.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "OriginRetainsCancellationAcrossSeveralAncestors",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(D + S*E^2); fixed D=3, S=3 and E=4",
+      "auxiliarySpace": "O(1); fixed three-node fixture and schedule results",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. An authored origin passes through two canceling translations; independent execution pairs check the complete bound and unchanged reference-relative evidence under signed output conversion.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "ZeroHierarchyDifferenceDoesNotCancelIndependentPointRounding",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(1); one root and sixteen independent execution pairs",
+      "auxiliarySpace": "O(1); fixed point, matrices, proof/control and schedule arrays",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. A cancellation-sensitive point must exhibit at least .5 actual independent reduction loss despite identical world evidence; the retained complete bound must contain it. This fixture threshold is not a production tolerance change.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "RootOutputLossRemainsInTheRigidComparison",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(1); one root, fixed point proofs and sixteen execution pairs",
+      "auxiliarySpace": "O(1); fixed output-error lanes and schedule data",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Source-local cancellation cannot discard nonzero actual destination-root errors. Independently executed points must show nonzero loss and remain within all reported component and Euclidean bounds.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "MismatchedOptionalContextPreservesTheMatrixOnlyFallback",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(1); fixed two-node preparation and output-identity rejection before contraction",
+      "auxiliarySpace": "O(1); one equivalent output object and fixed proof/control data",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Numerically equivalent but reference-distinct output contexts cannot borrow phase-specific contraction. Requires exact equality with the original matrix-only component and Euclidean results.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "OriginalFiniteAdmissionAndCancellationRemainMandatory",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(1); one root, two overflow attempts and one pre-canceled call",
+      "auxiliarySpace": "O(1); fixed fixture, captured references and cancellation source",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Both contraction-enabled and matrix-only paths must refuse original Float32 overflow, and cancellation must preserve its exact token. Three authored assertion lambdas are separately listed below.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "Prepare(bool, bool)",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(N) fixed numerical node kernels; N is two or three in all callers",
+      "auxiliarySpace": "O(N) retained fixture evidence, bounded by three nodes",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Uses actual admitted moving scale envelopes, a declared destination-lane difference and optional signed affine output; the optional third node supplies origin cancellation. Full hierarchy preparation costs remain included as external numerical kernels.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "WithoutContraction(SceneHierarchyNodeError)",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(1); fixed sixteen-lane copies and one node constructor",
+      "auxiliarySpace": "O(1); copied fixed arrays and one matrix-only control",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Preserves actual runtime worlds, all reference-relative arrays and direct matrix comparison bounds while omitting only the optional point record; does not traverse or clone an ancestor chain.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "Parent(float)",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(1); constructs one fixed matrix",
+      "auxiliarySpace": "O(1); one Matrix4x4 value",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Sets the sampled X scale and a fixed subnormal Y lane so the independent flushed schedule remains exercised.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "ParentRange(double, double)",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(1); sixteen-lane envelope copy with one interval replacement",
+      "auxiliarySpace": "O(1); one fixed component array and envelope",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Callers supply finite ordered scale endpoints; all other parent matrix lanes remain fixed. Existing interval/envelope validation is external fixed-size work.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "AssertReportingUnchanged(SceneHierarchyPositionError, SceneHierarchyPositionError)",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(1); fixed three-lane equality and non-enlargement assertions",
+      "auxiliarySpace": "O(1); borrowed proof data",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Requires unchanged common reference and both independent error arrays; optional complete-axis bounds may only decrease.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "PointSchedules(Vector3, Matrix4x4)",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(1); three axes for four fixed execution schedules",
+      "auxiliarySpace": "O(1); four three-float arrays and four returned vectors",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Independently executes separate products, alternative association, fused operations and subnormal flushing. It does not consult certificate arithmetic to generate the observed points.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "Flush(float)",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(1); one magnitude comparison and optional signed-zero construction",
+      "auxiliarySpace": "O(1); scalar values only",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Models subnormal operand/result flushing with sign preservation for the independent fixture schedule.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "IdealOutput(Vector3, Matrix4x4)",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(1); three fixed affine dots",
+      "auxiliarySpace": "O(1); one three-double array",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Uses binary64 operations after the independently stored source point, with no second Float32 store; this is a fixture calculation, not replacement proof arithmetic.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "Check(SceneHierarchyPositionError, double[], Vector3)",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(1); three axes plus one Euclidean norm check",
+      "auxiliarySpace": "O(1); scalar accumulator and borrowed three-lane evidence",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Checks each independently executed source/destination against its reference-relative allowance, their complete displacement against each axis bound, and the resulting norm against the certificate.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "OriginalFiniteAdmissionAndCancellationRemainMandatory/contraction-enabled overflow assertion lambda",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(1); fixed original point-admission attempt",
+      "auxiliarySpace": "O(1); captured fixture/token and fixed point data",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Calls Enclose with float.MaxValue under scale two and requires original finite-admission refusal despite available contraction.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "OriginalFiniteAdmissionAndCancellationRemainMandatory/matrix-only overflow assertion lambda",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(1); fixed control construction and original point-admission attempt",
+      "auxiliarySpace": "O(1); captured references and fixed control arrays",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Uses the same overflowing point through WithoutContraction to confirm the refusal belongs to the unchanged original proof.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPositionContractionTests.cs",
+      "callable": "OriginalFiniteAdmissionAndCancellationRemainMandatory/cancellation assertion lambda",
+      "sourceSha256": "10c7ccc9b55db279324dd28820b2069eb4e6b3fe17593ece26ae482dd7b8926b",
+      "time": "O(1); pre-canceled point-certificate entry",
+      "auxiliarySpace": "O(1); fixed captured references and zero point",
+      "assumptionsAndExternalCosts": "Test shared assumptions apply. Invokes the actual public point certificate with a canceled token; the surrounding assertion requires that same token in the exception.",
+      "reviewStatus": "source-reviewed"
+    }
+  ],
+  "fullWriterStatus": "WriterReporterRigidContraction01 canceled at120s:455 attempts/216 accepted windows, about4.47e-8 of4s. Latest refusal skin vertex155 bound0.0005970779091232393. No saved readback or full-clip speedup.",
+  "fullWriterReceipt": "TestOutput/archive-waveform-20260914/WriterReporterRigidContraction01/result.json",
+  "fullWriterReceiptSha256": "381fa3b9039275b9fa76812e99b8e06015923992dd76305529aa0820ac076497"
+}

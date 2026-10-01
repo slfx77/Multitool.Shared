@@ -20,12 +20,15 @@ inventories remain historical evidence for their own checkpoints.
 
 ## Current source refresh and practical reuse order
 
-A later source-only refresh finds canonical Shared at `5ae919f4` and clean AWE at
+A later source-only refresh finds canonical Shared at `02c635b7` and clean AWE at
 `12d58cc` (runtime `9f12960`, exact Shared pin `8ecc8b7c`). All 24 representative
 source files in the original snapshot retain their recorded hashes or recorded
 absence. NMT, both BMT checkout heads, OTV and their working Shared pins remain
 as recorded below. The original JSON remains a historical snapshot, including
 its dirty-tree counts; it is not overwritten with later verification claims.
+The newer committed Shared changes refine skin-export numerical bounds; they do
+not change the component or adapter boundaries below. The uncommitted hierarchy
+progress diagnostics are unfinished work, not an available consumer increment.
 
 AWE's previously pending instance-count tests and Windows/GUI checks now pass.
 Its latest increment also adopts bounded fingerprinted text reading: 132 affected
@@ -48,6 +51,40 @@ copying AWE pages or replacing format-specific behavior with a generic view woul
 not complete migration. Rendering continues to draw reusable infrastructure from
 Bethesda while AWE remains the active consumer. No consumer pin moved, application
 was launched, or new build was run for this refresh.
+
+## Reuse decisions for the next application passes
+
+The main savings are in presentation and ownership: one maintained browser,
+native media player, cache, source lifetime and job implementation. Those can be
+adopted by workflow while each application's codecs, scene construction and
+domain interpretation remain in its adapters.
+
+| Work category | Reuse decision | Completion boundary |
+| --- | --- | --- |
+| Existing common implementation | Compose Shared shell/layout, browser modes/search/checks, image controls, native media transport, waveform/poster/cache, and job presentation. Use AWE's composition as a working example. | Each consumer must retain its source identity, selection, cancellation and workflow behavior. AWE's result does not verify another application's integration. |
+| Application adapters | NMT supplies archive companions, VID1/STR samples, rigs and materials. BMT supplies records, actors, game codecs, shaders and world interpretation. OTV supplies managed resources, languages, image variants and MIDI banks. | Register implemented capabilities and exercise their actual fixtures; do not imply that a shared control supplies a missing decoder or engine rule. |
+| Remaining common work | Continue BMT-derived programmable rendering extraction, richer renderer admission and shared domain/character/dialogue presentation. Finish numerical writer performance and fidelity gates. | A stock scene preview or audio/caption controller does not establish advanced world rendering or synchronized actor playback. These remain implementation work, not merely pin updates. |
+
+The first reviewable increment for **NMT** is source/workflow ownership plus
+browser composition, after reconciling its existing staging and historical video
+gallery/poster implementation. Follow with its custom media adapters, then native
+models and levels. Existing independent browser/media work need not depend on the
+unfinished Granny writer proof.
+
+For **BMT**, preserve the current native backend and finish sharing its browser,
+media, camera, inspection and map presentation. Extract reusable GPU mechanisms
+from the robust renderer while keeping engine shaders, world streaming and game
+rules application-owned. Main/peer reconciliation comes before any adoption
+claim; their files and pins are not interchangeable.
+
+For **OTV**, the first UI increment is the Shared workspace with search and
+List/Thumbnail modes around its existing recursive-check adapter. Preserve
+Categories as an export-selection action. Then consolidate native audio and
+waveforms and expose sound-bank inputs beside conversion. Only applicable
+resource, image, audio, text and processing components are needed.
+
+These are ordered slices of the existing six milestones. They do not start a
+second migration program or change the active AWE-first execution order.
 
 ## Checkpoint reconciliation comes first — milestone 1
 
@@ -103,7 +140,7 @@ data templates retain variable columns, properties and workflow options.
 | Bounded encoded input and fingerprints — M3 | Media `IO/SourceFileRead`, `SourceReadFingerprint` and internal streamed text hashing | Reuse for readers that require complete encoded bytes or decoded text with exact fingerprints. Apps retain size limits and parser rules. Binary reads still return a full bounded byte array; text reads retain the decoded string but avoid a second full raw array. These helpers do not replace streaming media cursors. AWE ASE/Granny adoption is component evidence, not proof that every other format can use the same limits. |
 | Native scenes/cameras/inspection/capture — M4, TB4 | Core `ModelDocument`, camera/inspection contracts; Direct3D12 `NativeScenePresenter`, `NativeScenePreview`, camera/animation/inspection controls, capture and thumbnail producers | Feed normalized scenes directly. Preserve all influences, hierarchy, animation, materials and metadata; admit actual renderer capabilities. AWE's success does not prove NMT/BMT material or deformation parity. Keep legacy capture/viewer paths until their replacements pass. |
 | Programmable rendering — M4 | `WinUI.Direct3D12.Shaders`: `IShaderSourceProvider`, `ShaderCompiler`, pass/binding plans, pipeline ownership, descriptors, buffer blocks and `NativeFrameRecorder`; Core resource-residency/retirement primitives | BMT already donates and consumes parts of this infrastructure. Game shaders, world streaming and backend-specific passes remain adapters. The stock Shared scene renderer is not a substitute for every BMT engine path. |
-| 2D maps and coordinated focus — M4 | Core `Maps/MapDocument`, `MapCoordinateSpace`, `MapFocus`; WinUI `MapPreviewControl`; Direct3D12 `NativeSceneMapCoordinator` | App supplies layers, bounds, world/cell identity and units. Connect 2D/3D focus only with an explicit correspondence; preserve exact picking versus bounds fallback and stale-result rejection. |
+| 2D maps and coordinated focus — M4 | Core `Maps/MapDocument`, `MapCoordinateSpace`, `MapFocus`; WinUI `MapPreviewControl`; Direct3D12 `NativeScenePresenter` with admitted scene `MapCoordinates` | App supplies layers, bounds, world/cell identity and units. The presenter owns the internal `NativeSceneMapCoordinator`; consumers do not instantiate it. Connect 2D/3D focus only with an explicit correspondence; preserve exact picking versus bounds fallback and stale-result rejection. |
 | Properties/scripts/dialogue/characters — M5 | Core `StructuredDocument` and stable navigation/inspection identities; WinUI `StructuredDetailsView`, tables and `NativeDialoguePreview`; portrait framing/capture/cache | Schemas, decompilers, actor resolution and voice matching stay in apps. Shared dialogue preview currently owns audio/captions, not completed actor/facial/body synchronization. No complete shared actor/statistics/inventory pane is established by these building blocks. Eye landmarks alone do not establish poseable eyes. |
 | Jobs/conversion/recovery — M3/5 | Core `IExecutableOperation`, registry, original/staged export, sequential/accounting/owned jobs; WinUI export/destination presentation; Shared model/image/media writers | GUI and CLI call the same handlers, while app adapters retain format options, grouped outputs, donor order and recovery algorithms. Preserve partial successes and per-item failures. Core stays free of application/UI/GPU types. |
 

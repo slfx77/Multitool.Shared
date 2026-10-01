@@ -9,6 +9,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// Writing Wd-Ws*O = C + S*(parentWd-parentWs*O), each retained component bounds C, including
 /// local conversion times the actual destination parent and independent source and destination node arithmetic.
 /// For any point q, the query charges |q|*bound(C) and continues with the interval enclosure of q*S.
+/// A completed matrix comparison at any node independently bounds the remaining tail before that node's local
+/// contribution is charged. The smallest complete cut per axis may refine a successfully completed traversal.
 /// This is algebra on exact-real error coefficients, not a reassociated runtime matrix or point execution.
 /// Every phase retains at most one immutable fixed-size record per admitted node, O(N) total memory.
 /// A query uses fixed stack scratch, no vertex cache or recursion, and at most MaximumDepth iterations;
@@ -23,6 +25,7 @@ internal sealed class SceneHierarchyPointComparison
     private readonly SceneHierarchyPointComparison? _parent;
     private readonly SceneHierarchyOutputTransform? _output;
     private readonly double[] _localContributions;
+    private readonly double[]? _completedMatrixComparison;
     private readonly int _depth;
 
     /// <summary>Owns a copy of finite local bounds and shares only immutable evidence from this same phase.</summary>
@@ -38,6 +41,19 @@ internal sealed class SceneHierarchyPointComparison
         _output = output;
         _localContributions = localContributions.ToArray();
         _depth = (parent?._depth ?? 0) + 1;
+    }
+
+    /// <summary>Shares existing immutable recurrence evidence and owns the completed matrix comparison snapshot.</summary>
+    /// <param name="source">The unchanged local recurrence and completed parent chain for this phase.</param>
+    /// <param name="comparison">Sixteen admitted finite nonnegative complete comparison-space matrix errors.</param>
+    private SceneHierarchyPointComparison(SceneHierarchyPointComparison source, ReadOnlySpan<double> comparison)
+    {
+        _sourceLocal = source._sourceLocal;
+        _parent = source._parent;
+        _output = source._output;
+        _localContributions = source._localContributions;
+        _completedMatrixComparison = comparison.ToArray();
+        _depth = source._depth;
     }
 
     /// <summary>Creates optional phase evidence only for a complete bounded chain with finite local contributions.</summary>
@@ -57,6 +73,20 @@ internal sealed class SceneHierarchyPointComparison
             if (!double.IsFinite(localContributions[index]) || localContributions[index] < 0 ||
                 ((index & 3) == 3 && !localContributions[index].Equals(0d))) return null;
         return new SceneHierarchyPointComparison(sourceLocal, previous, output, localContributions);
+    }
+
+    /// <summary>Attaches privately owned final matrix bounds without changing the original recurrence or its admission.</summary>
+    /// <param name="comparison">This node's completed actual destination-minus-source comparison-space bounds,
+    /// including all ancestor and output-root losses, after the original finite admission and optional minima.</param>
+    /// <returns>A new immutable record with sixteen copied bounds, or this unchanged record for invalid optional data.</returns>
+    /// <remarks>Fixed-size validation and copying take O(1) work and storage. Chains without these snapshots retain
+    /// their original full-contraction behavior; no matrix error replaces a prefix or a separately executed loss.</remarks>
+    internal SceneHierarchyPointComparison WithCompletedMatrixComparison(ReadOnlySpan<double> comparison)
+    {
+        if (comparison.Length != 16) return this;
+        foreach (var error in comparison)
+            if (!double.IsFinite(error) || error < 0) return this;
+        return new SceneHierarchyPointComparison(this, comparison);
     }
 
     /// <summary>Bounds all three exact-real point-world differences in one iterative parent traversal.</summary>
@@ -79,17 +109,20 @@ internal sealed class SceneHierarchyPointComparison
         Span<Bound> current = stackalloc Bound[4];
         Span<Bound> next = stackalloc Bound[4];
         Span<double> result = stackalloc double[3];
+        Span<double> best = stackalloc double[3];
         result.Clear();
+        best.Fill(double.PositiveInfinity);
         point.CopyTo(current);
         var cursor = this;
         for (var step = 0; step < MaximumDepth; step++)
         {
             token.ThrowIfCancellationRequested();
+            cursor.RefineCompletedCut(current, result, best);
             for (var axis = 0; axis < 3; axis++)
                 for (var row = 0; row < 4; row++)
                     result[axis] = SceneHierarchyArithmetic.Sum(result[axis], SceneHierarchyArithmetic.Product(
                         current[row].Magnitude(), cursor._localContributions[row * 4 + axis]));
-            if (cursor._parent is null && output is null) return Publish(result, errors, token);
+            if (cursor._parent is null && output is null) return Publish(result, best, errors, token);
             if (!TransformPoint(current, cursor._sourceLocal, next)) return false;
             if (cursor._parent is null)
             {
@@ -98,12 +131,31 @@ internal sealed class SceneHierarchyPointComparison
                     for (var row = 0; row < 4; row++)
                         result[axis] = SceneHierarchyArithmetic.Sum(result[axis], SceneHierarchyArithmetic.Product(
                             next[row].Magnitude(), output!.MaximumRootComponentErrors[row * 4 + axis]));
-                return Publish(result, errors, token);
+                return Publish(result, best, errors, token);
             }
             next.CopyTo(current);
             cursor = cursor._parent;
         }
         return false;
+    }
+
+    /// <summary>Independently caps the complete remaining hierarchy tail without altering its accumulated prefix.</summary>
+    /// <param name="point">The interval point after contraction through strict descendants of this node.</param>
+    /// <param name="prefix">Only the already charged strict-descendant local contributions.</param>
+    /// <param name="best">Three private minima of complete cut candidates; nonfinite candidates leave them unchanged.</param>
+    /// <remarks>The current node's complete matrix comparison already includes its local, ancestor and output-root
+    /// losses. Each cut is evaluated before its local charge, and is published only if the original traversal succeeds.</remarks>
+    private void RefineCompletedCut(ReadOnlySpan<Bound> point, ReadOnlySpan<double> prefix, Span<double> best)
+    {
+        if (_completedMatrixComparison is not { } comparison) return;
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var candidate = prefix[axis];
+            for (var row = 0; row < 4; row++)
+                candidate = SceneHierarchyArithmetic.Sum(candidate, SceneHierarchyArithmetic.Product(
+                    point[row].Magnitude(), comparison[row * 4 + axis]));
+            if (double.IsFinite(candidate)) best[axis] = Math.Min(best[axis], candidate);
+        }
     }
 
     /// <summary>Contracts one affine matrix as exact-real interval algebra, retaining signs until after each complete dot.</summary>
@@ -134,16 +186,18 @@ internal sealed class SceneHierarchyPointComparison
 
     /// <summary>Publishes a complete finite optional result without exposing partial or canceled scratch.</summary>
     /// <param name="result">Three completed private accumulation lanes.</param>
+    /// <param name="best">Independent complete cut minima, or positive infinity when no finite cut is available.</param>
     /// <param name="errors">The caller's original fallback lanes.</param>
     /// <param name="token">Cancellation checked immediately before copying.</param>
     /// <returns>Whether every lane is finite and publication completed.</returns>
     /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
-    private static bool Publish(ReadOnlySpan<double> result, Span<double> errors, CancellationToken token)
+    private static bool Publish(ReadOnlySpan<double> result, ReadOnlySpan<double> best, Span<double> errors,
+        CancellationToken token)
     {
         foreach (var error in result)
             if (!double.IsFinite(error)) return false;
         token.ThrowIfCancellationRequested();
-        result.CopyTo(errors);
+        for (var axis = 0; axis < 3; axis++) errors[axis] = Math.Min(result[axis], best[axis]);
         return true;
     }
 }

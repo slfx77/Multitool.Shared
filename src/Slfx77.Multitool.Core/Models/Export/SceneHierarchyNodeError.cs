@@ -54,6 +54,8 @@ public sealed class SceneHierarchyNodeError
     /// <param name="runtimeComparisonErrors">Optional direct matrix bounds with the original finite fallback.</param>
     /// <param name="pointComparison">Immutable optional local recurrence for this exact hierarchy phase.</param>
     /// <exception cref="NotSupportedException">The original source-plus-destination admission is not finite.</exception>
+    /// <remarks>Only after the original admission and matrix minima complete does the optional point recurrence
+    /// receive a private snapshot of those final comparison bounds for intermediate hierarchy cuts.</remarks>
     internal SceneHierarchyNodeError(SceneAffineMatrixEnvelope referenceWorld, double[] sourceArithmeticErrors,
         double[] destinationErrors, SceneAffineMatrixEnvelope sourceDocumentWorld, double[] sourceDocumentArithmeticErrors,
         SceneAffineMatrixEnvelope sourceDocumentRuntimeWorld, SceneAffineMatrixEnvelope destinationRuntimeWorld,
@@ -80,7 +82,7 @@ public sealed class SceneHierarchyNodeError
             for (var index = 0; index < comparison.Length; index++)
                 comparison[index] = Math.Min(comparison[index], runtimeComparisonErrors[index]);
         RuntimeComparisonErrors = Array.AsReadOnly(comparison);
-        PointComparison = pointComparison;
+        PointComparison = pointComparison?.WithCompletedMatrixComparison(comparison);
     }
 
     /// <summary>Exact-real source-local hierarchy, postmultiplied by the ideal output transform when supplied.</summary>

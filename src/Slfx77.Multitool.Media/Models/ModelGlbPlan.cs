@@ -81,4 +81,7 @@ internal sealed class ModelGlbPlan : ModelWritePlan
 
     /// <summary>Same-index ordinary static candidate; the original Document remains the source and identity owner.</summary>
     internal ModelDocument? Granny2StaticDestination { get; init; }
+
+    /// <summary>Original native preparation visits already charged before synchronized geometry refinement.</summary>
+    internal int Granny2PreparationWork { get; init; }
 }

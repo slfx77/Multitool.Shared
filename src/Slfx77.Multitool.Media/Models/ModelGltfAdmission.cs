@@ -42,11 +42,14 @@ internal static class ModelGltfAdmission
         var representation = granny2Static ?? source;
         var staticAffine = ModelGltfAffineLowering.Plan(representation, limitations, cancellationToken,
             ModelGltfGrannySrtAnimation.Targets(source, cancellationToken));
-        var grannySrt = ModelGltfGrannySrtAnimation.Plan(representation, staticAffine, limitations, cancellationToken);
+        var preparationBudget = new ModelGltfHierarchyWorkBudget(0, 0, 0, 0);
+        var grannySrt = ModelGltfGrannySrtAnimation.Plan(representation, staticAffine, limitations, cancellationToken,
+            granny2Static is null ? null : preparationBudget.ChargeSourceWork);
         var affineNodes = grannySrt.Recipes;
         ModelGltfHierarchyProof? hierarchy = null;
         string? hierarchyFailure = null;
-        if (grannySrt.Targets.Count != 0 || source.Nodes.Any(static node => node.WorldComposition != SceneWorldComposition.Standard))
+        if (granny2Static is null && (grannySrt.Targets.Count != 0 ||
+            source.Nodes.Any(static node => node.WorldComposition != SceneWorldComposition.Standard)))
         {
             try { hierarchy = ModelGltfHierarchyProof.Analyze(source, coordinates, layers, draw, grannySrt, options, cancellationToken); }
             catch (NotSupportedException error) { hierarchyFailure = error.Message; limitations.Add(error.Message); }
@@ -61,7 +64,8 @@ internal static class ModelGltfAdmission
         return new ModelGlbPlan(source, environment, options, coordinates, layers, draw, materials, images, affineNodes,
             rows,
             limitations, cancellationToken) { SignedLanes = signedLanes, GrannySrt = grannySrt, HierarchyProof = hierarchy,
-                Granny2StaticDestination = granny2Static };
+                Granny2StaticDestination = granny2Static,
+                Granny2PreparationWork = SceneSourcePoseBounds.MaximumWorkItems - preparationBudget.RemainingSourceWork };
     }
 
     /// <summary>Streams feature rows so the report stops oversized sources before an unbounded intermediate row list exists.</summary>
@@ -158,7 +162,12 @@ internal static class ModelGltfAdmission
             var node = representation.Nodes[index];
             if (node.WorldComposition != SceneWorldComposition.Standard || grannySrt.Targets.Contains(index))
             {
-                if (hierarchy is null)
+                if (!ReferenceEquals(source, representation))
+                    yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index),
+                        "transform/world-composition", ModelFidelityOutcome.Converted,
+                        "node.world-composition-geometry-bound",
+                        "Ordinary rest and animation helpers retain original node identities. Separate complete rest and clip geometry rows bound the retained drawn placements against original native worlds; they do not establish independent matrix equality or geometry fidelity for detached nodes. Original policies and controls remain source metadata.");
+                else if (hierarchy is null)
                 {
                     var reason = hierarchyFailure ?? "No complete native GLB hierarchy and geometry bound is established.";
                     limitations.Add(reason);
@@ -216,10 +225,15 @@ internal static class ModelGltfAdmission
             var skin = source.Skins[index];
             if (!usedSkins[index])
             {
-                yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Skin, index), "skin/bind",
-                    ModelFidelityOutcome.Dropped,
-                    "skin.unbound-palette-omitted",
-                    "No selected draw node binds this palette, so its inverse-bind payload is excluded from GLB.");
+                if (!ReferenceEquals(source, representation) && source.Animations.Count != 0)
+                    yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Skin, index), "skin/bind",
+                        ModelFidelityOutcome.Metadata, "skin.unbound-palette-metadata",
+                        "No selected draw node binds this palette. Original joint order, inverse-bind bits and binding policy remain in the native animation source carrier without an executing output skin.");
+                else
+                    yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Skin, index), "skin/bind",
+                        ModelFidelityOutcome.Dropped,
+                        "skin.unbound-palette-omitted",
+                        "No selected draw node binds this palette, so its inverse-bind payload is excluded from GLB.");
                 continue;
             }
 
@@ -309,7 +323,7 @@ internal static class ModelGltfAdmission
             var metadataOnly = (selectionChanged || animation.Clock is not null || animation.Events.Count != 0 ||
                                 declaredChannels) &&
                                animation.MatrixTracks.Count == 0 && animation.TransformBases.Count == 0 && !playback;
-            var unsupported = animation.MatrixTracks.Any(static track => track.GrannySrt is null &&
+            var unsupported = animation.MatrixTracks.Any(static track => track.GrannySrt is null && track.Granny2Srt is null &&
                                   !ModelGltfSingletonMatrix.IsSupported(track)) || animation.TransformBases.Count != 0 ||
                               (!playback && !metadataOnly);
             if (unsupported)
@@ -421,6 +435,8 @@ internal static class ModelGltfAdmission
             token.ThrowIfCancellationRequested();
             if (track.GrannySrt is { } source)
                 end = Math.Max(end, animation.DurationSeconds ?? Math.Max(0, source.StopSeconds));
+            else if (track.Granny2Srt is not null)
+                end = Math.Max(end, ModelGltfGrannySrtInput.Window(animation, token).Seconds);
             else if (ModelGltfSingletonMatrix.IsSupported(track))
                 end = Math.Max(end, animation.DurationSeconds ?? Math.Max(0, track.Times[0]));
         }

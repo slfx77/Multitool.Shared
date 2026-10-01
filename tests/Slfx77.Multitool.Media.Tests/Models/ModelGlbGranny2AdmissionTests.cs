@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Numerics;
+using SharpGLTF.Schema2;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Media.Models;
@@ -11,37 +12,85 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Prevents raw Granny 2 animation or direct graph construction from bypassing qualified writer lowering.</summary>
 public sealed class ModelGlbGranny2AdmissionTests
 {
-    /// <summary>Registered planning reports the source refusal and neither resolution nor writing can publish a partial item.</summary>
+    /// <summary>Registered lowering retains both original clips and raw source data beside independently checked ordinary playback.</summary>
     /// <param name="kind">A present empty track or raw driven channels beside ordinary animation.</param>
     [Theory]
     [InlineData("empty")]
     [InlineData("channels")]
-    public async Task RegisteredWriterRefusesCompleteOutputBeforeStaging(string kind)
+    public async Task RegisteredWriterPublishesEveryRetainedSourceClip(string kind)
     {
         var token = TestContext.Current.CancellationToken;
-        var source = Document(kind);
+        var source = WithOrdinaryGeometry(Document(kind));
         SceneValidation.ValidateStructure(source, token);
         var writer = new ModelGlbWriter();
         var options = new ModelConvertOptions();
         var environment = await writer.PreflightAsync(options.WriterOptions, token);
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, token));
-        Assert.False(plan.IsSupported);
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
         Assert.Same(source, plan.Document);
-        Assert.Contains(plan.Fidelity.Rows, static row => row.Target.Kind == SceneElementKind.Node &&
-            row.Target.Index == 0 && row.ReasonCode == "node.granny2-unsupported");
-        Assert.Contains(plan.Fidelity.Rows, static row => row.Target.Kind == SceneElementKind.Animation &&
-            row.Target.Index == 1 && row.ReasonCode == "animation.granny2-unsupported");
-        var resolve = Assert.Throws<NotSupportedException>(() => writer.ResolveFidelity(plan, token));
-        Assert.Contains("Granny 2", resolve.Message, StringComparison.Ordinal);
-        var directory = Path.Combine(Path.GetTempPath(), "mt-granny2-refusal-" + Guid.NewGuid().ToString("N"));
+        var resolved = writer.ResolveFidelity(plan, token);
+        var directory = Path.Combine(Path.GetTempPath(), "mt-granny2-admission-" + Guid.NewGuid().ToString("N"));
         var path = Path.Combine(directory, "actor.glb");
-        var error = await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new ModelWriteRequest(plan, path), token));
-        Assert.Contains("Granny 2", error.Message, StringComparison.Ordinal);
-        Assert.False(Directory.Exists(directory));
-        Assert.False(File.Exists(path));
+        try
+        {
+            var result = await writer.WriteAsync(new ModelWriteRequest(plan, path), token);
+            Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
+            Assert.Equal(resolved.Rows, result.Fidelity.Rows);
+            Assert.Equal(0, result.Fidelity.PendingCount);
+            var graph = ModelRoot.Load(path);
+            Assert.Equal(2, graph.LogicalAnimations.Count);
+            var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
+            var pose = evaluator.CreateWorkspace(0, token);
+            for (var clip = 0; clip < source.Animations.Count; clip++)
+            {
+                Assert.Equal(source.Animations[clip].Name, graph.LogicalAnimations[clip].Name);
+                for (var sample = 0; sample <= 4; sample++)
+                {
+                    var seconds = sample / 4f;
+                    evaluator.EvaluateClip(pose, clip, seconds, token);
+                    var written = graph.LogicalNodes[1].GetWorldMatrix(graph.LogicalAnimations[clip], seconds);
+                    Assert.InRange(Vector3.Distance(pose.GetWorldPositions(0).Span[0], written.Translation), 0, .0005);
+                }
+            }
+            var metadata = graph.Extras[ModelGltfGranny2StaticMetadata.ExtrasName]!;
+            Assert.Equal(2, metadata["sourceAnimationCount"]!.GetValue<int>());
+            var clips = metadata["clips"]!.AsArray();
+            Assert.Equal(2, clips.Count);
+            Assert.Equal(0, clips[0]!["outputAnimation"]!.GetValue<int>());
+            Assert.Equal(1, clips[1]!["outputAnimation"]!.GetValue<int>());
+            Assert.Single(clips[1]!["tracks"]!.AsArray());
+        }
+        finally
+        {
+            DeleteTestDirectory(directory);
+        }
         Assert.Equal(2, source.Animations.Count);
         Assert.Single(source.Animations[1].TransformTracks);
         Assert.NotNull(Assert.Single(source.Animations[1].MatrixTracks).Granny2Srt);
+    }
+
+    /// <summary>Adds a drawn ordinary triangle so writer preservation is tested by publication rather than an empty-scene skip.</summary>
+    private static ModelDocument WithOrdinaryGeometry(ModelDocument source)
+    {
+        var nodes = source.Nodes.ToArray();
+        nodes[1] = new SceneNode(nodes[1].Name, nodes[1].LocalTrs!.Value, meshIndex: 0);
+        var primitive = new ScenePrimitive("triangle",
+            [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2]);
+        return new ModelDocument(source.SourceFormat, source.Name, source.Scenes, nodes,
+            [new SceneMesh("mesh", [primitive])], animations: source.Animations);
+    }
+
+    /// <summary>Deletes only this fixture's resolved direct child of the system temporary directory.</summary>
+    private static void DeleteTestDirectory(string directory)
+    {
+        var resolved = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
+        var temporaryRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath()));
+        if (!string.Equals(Path.GetDirectoryName(resolved), temporaryRoot, StringComparison.OrdinalIgnoreCase) ||
+            !Path.GetFileName(resolved).StartsWith("mt-granny2-admission-", StringComparison.Ordinal))
+            throw new InvalidOperationException("The Granny 2 admission test does not own this temporary directory.");
+        if (Directory.Exists(resolved)) Directory.Delete(resolved, true);
     }
 
     /// <summary>Viewer metadata and both interchange modes must reject the same raw source before building a graph.</summary>

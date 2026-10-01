@@ -123,11 +123,11 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
             graph.Model.LogicalAnimations.Count);
         ModelGltfCarriers.Apply(graph.Model, plan.Document, prepared.Fidelity.Rows, plan.Layers, plan.AffineNodes,
             prepared.AnimationMap, cancellationToken);
-        ModelGltfGrannySrtMetadata.Apply(graph.Model, plan.Document, plan.GrannySrt, plan.Layers, cancellationToken,
+        ModelGltfGrannySrtMetadata.Apply(graph.Model, plan.Document, prepared.GrannySrt ?? plan.GrannySrt, plan.Layers, cancellationToken,
             prepared.AnimationMap);
         if (plan.Granny2StaticDestination is not null)
             ModelGltfGranny2StaticMetadata.Apply(graph.Model, plan.Document, plan.Draw, plan.AffineNodes,
-                cancellationToken);
+                cancellationToken, prepared.AnimationMap);
         if (plan.HierarchyProof is not null)
             ModelGltfHierarchyMetadata.Apply(graph.Model, plan.Document, plan.GrannySrt, cancellationToken);
         request.Progress?.Report(new ModelWriteProgress("stage", "models", 0, 1));

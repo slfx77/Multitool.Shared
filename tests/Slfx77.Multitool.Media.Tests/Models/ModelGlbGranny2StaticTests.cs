@@ -157,14 +157,36 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
         await AssertRefusedAsync(source, metadataUnsupported: false);
     }
 
-    /// <summary>An ordinary authored animation still prevents the static raw-source route from discarding any clip.</summary>
+    /// <summary>An ordinary authored animation beside raw rest frames survives full writer lowering and source retention.</summary>
     [Fact]
     public async Task OrdinaryAnimationBesideRawRestIsNotSilentlyDropped()
     {
         var source = Document(Vector3.UnitZ, animated: true);
         var animation = Assert.Single(source.Animations);
         var track = Assert.Single(animation.TransformTracks);
-        await AssertRefusedAsync(source);
+        var token = TestContext.Current.CancellationToken;
+        var writer = new ModelGlbWriter();
+        var options = new ModelConvertOptions();
+        var environment = await writer.PreflightAsync(options.WriterOptions, token);
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, token));
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
+        var path = Path.Combine(_directory, "ordinary-beside-raw.glb");
+        var result = await writer.WriteAsync(new ModelWriteRequest(plan, path), token);
+        Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
+        Assert.Equal(0, result.Fidelity.PendingCount);
+        var graph = ModelRoot.Load(path);
+        var written = Assert.Single(graph.LogicalAnimations);
+        Assert.Equal(animation.Name, written.Name);
+        Assert.Single(written.Channels);
+        Assert.Equal(Vector3.Zero, graph.LogicalNodes[0].GetLocalTransform(written, 0).Translation);
+        Assert.Equal(new Vector3(.5f, 0, 0), graph.LogicalNodes[0].GetLocalTransform(written, .5f).Translation);
+        Assert.Equal(Vector3.UnitX, graph.LogicalNodes[0].GetLocalTransform(written, 1).Translation);
+        var metadata = graph.Extras[ModelGltfGranny2StaticMetadata.ExtrasName]!;
+        Assert.Equal(1, metadata["sourceAnimationCount"]!.GetValue<int>());
+        var retainedClip = Assert.Single(metadata["clips"]!.AsArray())!;
+        Assert.Equal(0, retainedClip["sourceAnimation"]!.GetValue<int>());
+        Assert.Equal(0, retainedClip["outputAnimation"]!.GetValue<int>());
+        Assert.Empty(retainedClip["tracks"]!.AsArray());
         Assert.Same(animation, Assert.Single(source.Animations));
         Assert.Same(track, Assert.Single(source.Animations[0].TransformTracks));
     }

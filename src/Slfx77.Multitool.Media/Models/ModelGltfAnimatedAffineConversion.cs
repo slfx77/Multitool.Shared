@@ -43,11 +43,37 @@ internal static class ModelGltfAnimatedAffineConversion
     /// <returns>Owned helper buffers and chord-relative factor evidence; candidate source-inclusive bounds remain absent.</returns>
     /// <exception cref="NotSupportedException">Shape, evidence kind, working limits or finite factor accuracy cannot be admitted.</exception>
     internal static ModelGltfAnimatedAffineResult Lower(ModelGltfAnimatedAffineInput source, CancellationToken token)
+        => Lower(source, token, 0);
+
+    /// <summary>Factors candidate or certified chords while reserving other live plan buffers from the same working allowance.</summary>
+    /// <param name="source">The immutable chord owner.</param><param name="token">Cancels conversion and publication.</param>
+    /// <param name="retainedBytes">Conservatively charged live buffers retained by the caller throughout this conversion.</param>
+    /// <returns>Complete factors whose working storage fits beside the caller's retained buffers.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The retained reservation is negative.</exception>
+    /// <exception cref="NotSupportedException">The combined input, retained and growing conversion buffers exceed the allowance.</exception>
+    internal static ModelGltfAnimatedAffineResult Lower(ModelGltfAnimatedAffineInput source, CancellationToken token,
+        long retainedBytes)
+        => Lower(source, token, retainedBytes, null);
+
+    /// <summary>Charges actual retained-input visits and adaptive attempts to a persistent caller budget before work.</summary>
+    /// <param name="source">The immutable chord owner.</param><param name="token">Cancels all bounded stages.</param>
+    /// <param name="retainedBytes">Other live plan buffers charged against the same allowance.</param>
+    /// <param name="chargeWork">Optional persistent accounting; callback failures do not publish factors or roll back charges.</param>
+    /// <returns>Complete independently owned helper factors.</returns>
+    internal static ModelGltfAnimatedAffineResult Lower(ModelGltfAnimatedAffineInput source, CancellationToken token,
+        long retainedBytes, Action<int>? chargeWork)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(source);
-        var inputBytes = InputBytes(source, token);
+        ArgumentOutOfRangeException.ThrowIfNegative(retainedBytes);
+        if (retainedBytes > MaximumWorkingBytes)
+            throw new NotSupportedException("Retained affine plan buffers exceed the 128 MiB working allowance.");
+        chargeWork?.Invoke(source.Segments.Count);
+        token.ThrowIfCancellationRequested();
+        var inputBytes = checked(InputBytes(source, token) + retainedBytes);
         CheckBudget(inputBytes, 2);
+        chargeWork?.Invoke(1);
+        token.ThrowIfCancellationRequested();
         var first = Point(source, 0, source.Times[0], null);
         var firstBound = PointBound(source, first);
         var keys = new List<ModelGltfAnimatedAffineEndpoint> { first };
@@ -64,6 +90,8 @@ internal static class ModelGltfAnimatedAffineConversion
                 if (++attempts > 2 * MaximumKeys)
                     throw new NotSupportedException("Animated affine conversion exceeded its bounded factorization work allowance.");
                 CheckBudget(inputBytes, checked(keys.Count + pending.Count + 2));
+                chargeWork?.Invoke(1);
+                token.ThrowIfCancellationRequested();
                 var start = keys[^1];
                 var end = Point(source, sourceIndex, stop, start);
                 var admitted = original.LinearBridge
@@ -94,6 +122,8 @@ internal static class ModelGltfAnimatedAffineConversion
             }
         }
         token.ThrowIfCancellationRequested();
+        chargeWork?.Invoke(keys.Count);
+        token.ThrowIfCancellationRequested();
         var times = new float[keys.Count];
         var children = new SceneTrs[keys.Count];
         var parents = new SceneTrs[keys.Count];
@@ -104,6 +134,7 @@ internal static class ModelGltfAnimatedAffineConversion
             children[index] = keys[index].Child;
             parents[index] = keys[index].Parent;
         }
+        token.ThrowIfCancellationRequested();
         return new ModelGltfAnimatedAffineResult(source, times, children, parents, firstBound, segments.ToArray());
     }
 

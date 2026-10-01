@@ -276,7 +276,7 @@ internal static class ModelGltfClockLowering
         var clipExact = true;
         var clipFailed = false;
         var clipFailureReported = false;
-        var grannyClock = clip.MatrixTracks.Any(static track => track.GrannySrt is not null);
+        var grannyClock = clip.MatrixTracks.Any(static track => track.GrannySrt is not null || track.Granny2Srt is not null);
         for (var index = 0; index < clip.TransformTracks.Count; index++)
         {
             token.ThrowIfCancellationRequested();
@@ -497,7 +497,7 @@ internal static class ModelGltfClockLowering
         if (clip.Clock is not null && !clipFailed && grannyClock)
             yield return new ModelFidelityRow(target, "animation/clock", ModelFidelityOutcome.Metadata,
                 "animation.clock-channel-certificates",
-                "The source clip clock remains in metadata. Granny channels carry their complete composed-clock placement, value and time certificates in their source-indexed Granny rows; other channel certificates retain their own identities.");
+                "The source clip clock remains in metadata. Qualified Granny channels retain their source-indexed clock certificates; raw Granny 2 channels compare exact composed-clock source evaluation with emitted geometry over the complete stored-time domain in their clip geometry rows. Other channel certificates retain their own identities.");
         else if (clip.Clock is not null && !clipFailed)
             yield return clipExact
                 ? IdentityRow(target, "animation/clock")

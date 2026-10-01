@@ -177,9 +177,9 @@ public sealed class ModelGltfGranny2CandidateFactorTests
             ModelGltfAnimatedAffineConversion.Lower(input, canceled.Token)).CancellationToken);
     }
 
-    /// <summary>Representable raw candidates do not open the registered writer's unsupported source-animation path.</summary>
+    /// <summary>Candidate factors remain unqualified locally while the registered writer supplies independent complete geometry evidence.</summary>
     [Fact]
-    public async Task OriginalRawAnimationStillRequiresIndependentWriterAdmission()
+    public async Task OriginalRawAnimationReceivesIndependentWriterAdmission()
     {
         var token = TestContext.Current.CancellationToken;
         var source = Document(RawTrack(token));
@@ -187,15 +187,38 @@ public sealed class ModelGltfGranny2CandidateFactorTests
         var writer = new ModelGlbWriter();
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(), token));
-        Assert.False(plan.IsSupported);
-        Assert.Contains(plan.Fidelity.Rows, static row => row.ReasonCode == "animation.granny2-unsupported");
-        Assert.Throws<NotSupportedException>(() => writer.ResolveFidelity(plan, token));
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
+        Assert.False(Assert.Single(plan.GrannySrt.Tracks).HasSourceEvidence);
+        Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source, GltfExportIntent.Interchange, token));
+        var resolved = writer.ResolveFidelity(plan, token);
+        var position = Assert.Single(resolved.Rows, static row =>
+            row.Target.Kind == SceneElementKind.Animation && row.Target.Index == 0 &&
+            row.FeatureId == "transform/granny2-animated-position");
+        var normal = Assert.Single(resolved.Rows, static row =>
+            row.Target.Kind == SceneElementKind.Animation && row.Target.Index == 0 &&
+            row.FeatureId == "transform/granny2-animated-normal");
+        Assert.True(position.Bounds!.IsWithinLimit);
+        Assert.True(normal.Bounds!.IsWithinLimit);
         var directory = Directory.CreateTempSubdirectory(TemporaryDirectoryPrefix).FullName;
         try
         {
-            await Assert.ThrowsAsync<NotSupportedException>(() =>
-                writer.WriteAsync(new ModelWriteRequest(plan, Path.Combine(directory, "refused.glb")), token));
-            Assert.Empty(Directory.GetFiles(directory));
+            var path = Path.Combine(directory, "certified.glb");
+            var result = await writer.WriteAsync(new ModelWriteRequest(plan, path), token);
+            Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
+            Assert.Equal(resolved.Rows, result.Fidelity.Rows);
+            var graph = ModelRoot.Load(path);
+            var clip = Assert.Single(graph.LogicalAnimations);
+            Assert.Equal(source.Animations[0].Name, clip.Name);
+            var raw = source.Animations[0].MatrixTracks[0].Granny2Srt!;
+            for (var sample = 0; sample <= 16; sample++)
+            {
+                var seconds = sample / 16f;
+                AssertMatrixClose(raw.SampleFrame(seconds, token).ComposeWorld(Matrix4x4.Identity, token),
+                    graph.LogicalNodes[0].GetWorldMatrix(clip, seconds));
+            }
+            Assert.Equal(RawRotation, raw.Rotation!.ControlPoints);
+            Assert.Equal(SourceTranslations, raw.Translation!.ControlPoints);
+            Assert.Empty(source.Animations[0].MatrixTracks[0].Matrices);
         }
         finally
         {

@@ -19,4 +19,8 @@ internal sealed record ModelGltfLoweringResult(
     ModelFidelityReport Fidelity,
     IReadOnlyList<ModelGltfPropertyChannel> PropertyChannels,
     IReadOnlyList<ModelGltfVisibilityChannel> VisibilityChannels,
-    ModelGltfAnimationMap AnimationMap);
+    ModelGltfAnimationMap AnimationMap)
+{
+    /// <summary>Final factors after any native resampling; absent when the original admission factors remain unchanged.</summary>
+    internal ModelGltfGrannySrtPlan? GrannySrt { get; init; }
+}

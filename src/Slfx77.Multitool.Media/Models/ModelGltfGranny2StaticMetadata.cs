@@ -8,11 +8,11 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Retains exact static Granny 2 inputs beside independently certified ordinary output.</summary>
+/// <summary>Retains exact Granny 2 sources beside independently certified ordinary output.</summary>
 /// <remarks>This carrier never activates a sampler or changes output geometry. Frames use scene row-vector
 /// scale rows, not the original file's transposed layout. Normal amplitudes and signed zeros survive as raw bits.
-/// Work is O(nodes * log(distinct rigid palettes + 1) + primitives + vertices + retained palette joints); additional payload includes retained
-/// palette indices and inverse matrices, admitted before allocation.
+/// Work is linear in clips, raw scalar payloads, source text, primitives, vertices and retained palette joints,
+/// plus O(nodes * log(retained palettes + 1)) palette bookkeeping. Complete storage is admitted before allocation.
 /// The caller owns the unpublished graph and must not mutate it concurrently. A failed publication discards that
 /// graph; cancellation and ordinary admission failures leave its existing extras and binary buffers unchanged.</remarks>
 internal static class ModelGltfGranny2StaticMetadata
@@ -20,18 +20,20 @@ internal static class ModelGltfGranny2StaticMetadata
     /// <summary>The explicitly nonexecuting, versioned original-source carrier.</summary>
     internal const string ExtrasName = "multitoolGranny2StaticSources";
 
-    /// <summary>Records complete original static identities and exact bits after the ordinary root carriers exist.</summary>
+    /// <summary>Records original identities and exact bits after the ordinary root carriers exist.</summary>
     /// <param name="graph">The unpublished ordinary graph, preserving original node indices.</param>
-    /// <param name="source">The immutable original source, with no animation of any kind.</param>
+    /// <param name="source">The unchanged original source; animated sources require an explicit emitted clip map.</param>
     /// <param name="draw">The exact source-bound mesh and primitive mapping used by the writer.</param>
     /// <param name="affineNodes">Applied helper recipes keyed by original node index.</param>
     /// <param name="token">Cancels validation, reservation, encoding, and publication.</param>
+    /// <param name="animationMap">Actual source/prepared/final clip correspondence; null retains the static-only contract.</param>
     /// <exception cref="ArgumentException">The source and draw identities do not match.</exception>
     /// <exception cref="InvalidDataException">Source shape, graph correspondence, or reserved extras are invalid.</exception>
-    /// <exception cref="NotSupportedException">Any animation or the existing metadata/working allowance prevents retention.</exception>
+    /// <exception cref="NotSupportedException">An animated source lacks a map or exceeds the existing metadata/working allowance.</exception>
     /// <exception cref="OperationCanceledException">No completed carrier is published.</exception>
     internal static void Apply(ModelRoot graph, ModelDocument source, ModelGltfDrawPlan draw,
-        IReadOnlyDictionary<int, ModelGltfAffineNode> affineNodes, CancellationToken token)
+        IReadOnlyDictionary<int, ModelGltfAffineNode> affineNodes, CancellationToken token,
+        ModelGltfAnimationMap? animationMap = null)
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(source);
@@ -40,8 +42,9 @@ internal static class ModelGltfGranny2StaticMetadata
         token.ThrowIfCancellationRequested();
         if (!ReferenceEquals(source, draw.Source))
             throw new ArgumentException("Granny 2 metadata requires the original draw-plan source.", nameof(draw));
-        if (source.Animations.Count != 0 || graph.LogicalAnimations.Count != 0)
+        if (animationMap is null && (source.Animations.Count != 0 || graph.LogicalAnimations.Count != 0))
             throw new NotSupportedException("Static Granny 2 source retention cannot omit or reinterpret any animation.");
+        animationMap?.RequireCounts(source.Animations.Count, animationMap.PreparedCount, graph.LogicalAnimations.Count);
         if (!draw.IsSupported || graph.LogicalNodes.Count < source.Nodes.Count ||
             draw.MeshMap.Count != source.Meshes.Count || draw.KeptPrimitiveIndices.Count != source.Meshes.Count ||
             draw.NodeMeshIndices.Count != source.Nodes.Count)
@@ -51,7 +54,7 @@ internal static class ModelGltfGranny2StaticMetadata
         if (extras.ContainsKey(ExtrasName))
             throw new InvalidDataException("Source metadata collides with the reserved static Granny 2 carrier.");
         var existingJsonBytes = Encoding.UTF8.GetByteCount(extras.ToJsonString());
-        var (binaryBytes, hasSource, rigidSkins) = Reserve(graph, source, draw, affineNodes, existingJsonBytes, token);
+        var (binaryBytes, hasSource, paletteSkins) = Reserve(graph, source, draw, affineNodes, existingJsonBytes, token);
         if (!hasSource) return;
 
         // One private payload avoids per-vertex objects, buffer-view deduplication, and partial graph mutation.
@@ -82,10 +85,12 @@ internal static class ModelGltfGranny2StaticMetadata
                 ["frameByteOffset"] = start
             });
         }
-        foreach (var skinIndex in rigidSkins)
+        foreach (var skinIndex in paletteSkins)
         {
             token.ThrowIfCancellationRequested();
-            palettes.Add(Palette(bytes, ref offset, source.Skins[skinIndex], skinIndex, token));
+            var encoded = Palette(bytes, ref offset, source.Skins[skinIndex], skinIndex, token);
+            if (source.Animations.Count != 0) encoded["extrasJson"] = source.Skins[skinIndex].ExtrasJson;
+            palettes.Add(encoded);
         }
         for (var mesh = 0; mesh < source.Meshes.Count; mesh++)
         {
@@ -104,11 +109,12 @@ internal static class ModelGltfGranny2StaticMetadata
                 primitives.Add(encoded);
             }
         }
-        if (offset != bytes.Length)
-            throw new InvalidDataException("Static Granny 2 source payload differs from its reserved size.");
+        var version = paletteSkins.Count == 0 ? 1 : 2;
+        if (source.Animations.Count != 0) version = 3;
         var carrier = new JsonObject
         {
-            ["version"] = rigidSkins.Count == 0 ? 1 : 2, ["execution"] = "sourceMetadataOnly", ["sourceAnimationCount"] = 0,
+            ["version"] = version,
+            ["execution"] = "sourceMetadataOnly", ["sourceAnimationCount"] = source.Animations.Count,
             ["binaryBufferView"] = bytes.Length == 0 ? null : graph.LogicalBufferViews.Count,
             ["byteOrder"] = "littleEndian",
             ["frameLayout"] = "float32:Txyz,Qxyzw,scaleShearSceneRows3x3",
@@ -118,14 +124,32 @@ internal static class ModelGltfGranny2StaticMetadata
             ["outputMapping"] = "drawPlanBeforeReflectedFaceMeshVariants",
             ["nodes"] = nodes, ["primitives"] = primitives
         };
-        if (rigidSkins.Count != 0)
+        if (paletteSkins.Count != 0)
         {
-            carrier["rigidBindingPolicy"] = "exactSourcePaletteWorld;ordinaryUnskinnedPositionAndNormalArithmetic";
             carrier["paletteJointLayout"] = "int32:originalDocumentNodeIndicesInPaletteOrder";
             carrier["paletteInverseLayout"] = "float32:originalRowMajor4x4;emptyJointLocalIdentityBindsRemainEmpty";
-            carrier["rigidBindings"] = rigidBindings;
-            carrier["rigidPalettes"] = palettes;
         }
+        if (rigidBindings.Count != 0)
+        {
+            carrier["rigidBindingPolicy"] = "exactSourcePaletteWorld;ordinaryUnskinnedPositionAndNormalArithmetic";
+            carrier["rigidBindings"] = rigidBindings;
+        }
+        if (source.Animations.Count == 0 && paletteSkins.Count != 0)
+            carrier["rigidPalettes"] = palettes;
+        if (source.Animations.Count != 0)
+        {
+            carrier["preparedAnimationCount"] = animationMap!.PreparedCount;
+            carrier["outputAnimationCount"] = animationMap.OutputCount;
+            carrier["animationMapping"] = "actualPreparedAndFinalSourceIndexMap";
+            carrier["curveLayout"] = "float32:originalKnotsAndControlMajorComponents;noNormalization";
+            carrier["clockLayout"] = "float32:frequency,phaseSeconds,startSeconds,stopSeconds;nestedClipThenTrack";
+            carrier["timingLayout"] = "float64:originalFramesPerSecondAndRawRate";
+            carrier["palettes"] = palettes;
+            carrier["skinBindings"] = ModelGltfGranny2AnimationMetadata.SkinBindings(graph, source, token);
+            carrier["clips"] = ModelGltfGranny2AnimationMetadata.Clips(source, affineNodes, animationMap, bytes, ref offset, token);
+        }
+        if (offset != bytes.Length)
+            throw new InvalidDataException("Granny 2 source payload differs from its reserved size.");
         var completed = (JsonObject)extras.DeepClone();
         completed.Add(ExtrasName, carrier);
         if (Encoding.UTF8.GetByteCount(completed.ToJsonString()) > ModelGltfCarriers.MaximumMetadataBytes)
@@ -144,7 +168,7 @@ internal static class ModelGltfGranny2StaticMetadata
     /// <param name="graph">The already built ordinary graph.</param><param name="source">The original static source.</param>
     /// <param name="draw">The source-index mapping.</param><param name="recipes">Actual appended helper identities.</param>
     /// <param name="existingJsonBytes">The existing bounded carrier size.</param><param name="token">Cancellation per source record.</param>
-    /// <returns>The exact binary size, source presence and sorted distinct rigid palette identities.</returns>
+    /// <returns>The exact binary size, source presence and sorted palette identities; animated sources retain all palettes.</returns>
     private static (long Bytes, bool HasSource, SortedSet<int> RigidSkins) Reserve(ModelRoot graph, ModelDocument source, ModelGltfDrawPlan draw,
         IReadOnlyDictionary<int, ModelGltfAffineNode> recipes, int existingJsonBytes, CancellationToken token)
     {
@@ -153,6 +177,16 @@ internal static class ModelGltfGranny2StaticMetadata
         var hasSource = false;
         var rigidSkins = new SortedSet<int>();
         RequireBudget(json, binary);
+        if (source.Animations.Count != 0)
+        {
+            RequireBudget(checked(json + 512L * source.Skins.Count), binary);
+            for (var skin = 0; skin < source.Skins.Count; skin++)
+            {
+                token.ThrowIfCancellationRequested();
+                rigidSkins.Add(skin);
+            }
+            hasSource = true;
+        }
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
@@ -219,6 +253,8 @@ internal static class ModelGltfGranny2StaticMetadata
                 RequireBudget(json, binary);
             }
         }
+        if (source.Animations.Count != 0)
+            ModelGltfGranny2AnimationMetadata.Reserve(graph, source, recipes, ref json, ref binary, token);
         return (binary, hasSource, rigidSkins);
     }
 
@@ -257,7 +293,7 @@ internal static class ModelGltfGranny2StaticMetadata
     /// <param name="binary">Exact new retained source payload bytes.</param>
     /// <remarks>The working reservation includes two binary copies and four JSON byte-equivalents. Existing graph
     /// geometry and managed object headers remain under their caller-owned budgets, as with other source carriers.</remarks>
-    private static void RequireBudget(long json, long binary)
+    internal static void RequireBudget(long json, long binary)
     {
         if (json > ModelGltfCarriers.MaximumMetadataBytes ||
             checked(2 * binary + 4 * json) > ModelGltfAnimatedAffineConversion.MaximumWorkingBytes)

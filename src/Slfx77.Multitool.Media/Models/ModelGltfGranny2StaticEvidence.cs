@@ -43,6 +43,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
         _selected = Selected(plan, token);
         _parents = Parents(plan, candidate, _selected, token);
         Preflight(plan, derived, _selected, token, out _budget);
+        _budget.ChargeSourceWork(plan.Granny2PreparationWork);
         _indices = _selected.Order().ToArray();
         _compact = new Dictionary<int, int>(_indices.Length);
         for (var index = 0; index < _indices.Length; index++) _compact.Add(_indices[index], index);
@@ -52,6 +53,10 @@ internal sealed class ModelGltfGranny2StaticEvidence
 
     /// <summary>Number of charged window/rest attempts, including attempts that subsequently failed.</summary>
     internal int Attempts => _budget.Attempts;
+
+    /// <summary>Charges actual native resampling and factor work against this export's persistent source allowance.</summary>
+    /// <param name="count">Nonnegative work about to execute, including abandoned preparation.</param>
+    internal void ChargeRefinementWork(int count) => _budget.ChargeSourceWork(count);
 
     /// <summary>Preserves the existing zero-animation publication path and static fidelity identifiers.</summary>
     /// <param name="plan">Unchanged native source and same-index ordinary candidate.</param>
@@ -68,19 +73,28 @@ internal sealed class ModelGltfGranny2StaticEvidence
             derived.Animations.Count != 0)
             throw new NotSupportedException("Static Granny 2 evidence cannot certify an animated document.");
         var context = new ModelGltfGranny2StaticEvidence(plan, derived, token);
-        context._budget.Charge();
+        return context.MeasureRest(derived, token);
+    }
+
+    /// <summary>Certifies the original rest geometry separately from all animated playback using the same persistent budget.</summary>
+    /// <param name="derived">The final destination geometry and rest helper topology.</param>
+    /// <param name="token">Cancels preparation and every geometry visit.</param>
+    /// <returns>The unchanged static fidelity rows, including explicit raw normal-amplitude loss.</returns>
+    internal IReadOnlyList<ModelFidelityRow> MeasureRest(ModelDocument derived, CancellationToken token)
+    {
+        _budget.Charge();
         ScenePoseWorkspace pose;
         try
         {
-            pose = context._evaluator.CreateWorkspace(plan.Document.DefaultSceneIndex,
+            pose = _evaluator.CreateWorkspace(_plan.Document.DefaultSceneIndex,
                 ScenePoseEvaluator.DefaultMaxBufferBytes, token);
         }
         catch (InvalidOperationException failure)
         {
             throw new NotSupportedException("Static Granny 2 source pose preparation exceeds the existing 512 MiB numeric workspace budget.", failure);
         }
-        context._evaluator.EvaluateRest(pose, token);
-        return context.MeasureGeometry(derived, pose, null, null, token).Rows();
+        _evaluator.EvaluateRest(pose, token);
+        return MeasureGeometry(derived, pose, null, null, token).Rows();
     }
 
     /// <summary>Measures actual written geometry against every defined original source value in one common time window.</summary>

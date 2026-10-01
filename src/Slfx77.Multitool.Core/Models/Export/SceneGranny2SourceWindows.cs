@@ -45,8 +45,14 @@ public static class SceneGranny2SourceWindows
     /// <param name="chargeWork">Optional persistent callback charged once immediately before each cell is appended.</param>
     /// <param name="cancellationToken">Cancels partitioning and publication.</param>
     /// <returns>Complete read-only windows; callback exceptions propagate and no partial list is returned.</returns>
+    /// <exception cref="ArgumentNullException">The source is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Output bounds, budget or actual reached native source times are invalid.</exception>
+    /// <exception cref="NotSupportedException">Clock or selector partitioning exceeds the supplied budget.</exception>
+    /// <exception cref="OperationCanceledException">No partial result is returned after cancellation.</exception>
+    /// <remarks>Charges already delivered to the callback survive later failure or cancellation. The callback may
+    /// refuse further work by throwing; no partial windows are returned and its exception propagates unchanged.</remarks>
     [SuppressMessage("Sonar", "S107", Justification = "Preserves original clock/window inputs while adding independent persistent cell accounting.")]
-    internal static IReadOnlyList<SceneGranny2SourceWindow> Partition(SceneGranny2SrtCurve source,
+    public static IReadOnlyList<SceneGranny2SourceWindow> Partition(SceneGranny2SrtCurve source,
         SceneAnimationClock? clipClock, SceneAnimationClock? trackClock, float startSeconds, float stopSeconds,
         int maximumWindows, Action<int>? chargeWork, CancellationToken cancellationToken = default)
     {

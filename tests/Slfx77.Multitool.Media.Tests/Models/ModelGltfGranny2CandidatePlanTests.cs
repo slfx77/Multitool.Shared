@@ -1,0 +1,215 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Media.Models;
+using Xunit;
+
+namespace Slfx77.Multitool.Media.Tests.Models;
+
+/// <summary>Checks source-bound candidate planning and immutable bounded refinement without implying source qualification.</summary>
+public sealed class ModelGltfGranny2CandidatePlanTests
+{
+    private static readonly float[] SourceTimes = [0, 1];
+    private static readonly float[] SourceTranslations = [1, 2, 3, 3, 4, 5];
+    private static readonly float[] PointTime = [0];
+    private static readonly float[] RawRotation = [.25f, -.5f, .75f, 1.25f];
+    private static readonly float[] AdditionalTimes = [.75f, .25f, .25f];
+    private static readonly float[] MoreTimes = [.5f];
+    private static readonly float[][] InvalidTimes =
+        [[float.NaN], [float.PositiveInfinity], [-1], [BitConverter.Int32BitsToSingle(int.MinValue)], [1.01f]];
+    private static readonly Matrix4x4[] SingletonMatrices = [Matrix4x4.CreateTranslation(0, 1, 0)];
+
+    /// <summary>Raw clips and ordinary singleton clips share helper planning while only the singleton retains local source evidence.</summary>
+    [Fact]
+    public void PlanRetainsNativeOwnersWithoutPublishingQualifiedLocalEvidence()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (original, candidate) = Documents(token);
+        var limitations = new List<string>();
+        var charged = 0;
+        var plan = ModelGltfGrannySrtAnimation.Plan(candidate, new Dictionary<int, ModelGltfAffineNode>(), limitations,
+            token, count => charged += count);
+        Assert.Empty(limitations);
+        Assert.InRange(charged, 1, 1000);
+        Assert.Equal(3, plan.Tracks.Count);
+        Assert.Equal(2, plan.Recipes.Count);
+        Assert.Contains(0, plan.Targets);
+        Assert.Contains(1, plan.Targets);
+        Assert.Same(original.Animations[0], plan.SourceAnimations![0]);
+        var raw = plan.Tracks[0];
+        Assert.Same(original.Animations[0].MatrixTracks[0], raw.Source);
+        Assert.Same(raw.Source, raw.Factors.Input.CandidateSource);
+        Assert.False(raw.HasSourceEvidence);
+        Assert.Throws<NotSupportedException>(() => raw.Destination);
+        var singleton = plan.Tracks[1];
+        Assert.Equal(ModelGltfAnimatedAffineOrigin.SingletonMatrix, singleton.Factors.Input.Origin);
+        Assert.True(singleton.HasSourceEvidence);
+        Assert.Same(singleton.Factors, singleton.Destination.Factors);
+        Assert.NotEmpty(plan.Fidelity);
+        Assert.All(plan.Fidelity, static row => Assert.StartsWith("animation.singleton-matrix-", row.ReasonCode, StringComparison.Ordinal));
+        var channels = ModelGltfGrannySrtAnimation.Channels(candidate, 0, plan, [], token).ToArray();
+        Assert.Equal(8, channels.Length);
+        Assert.All(channels.Where(static channel => channel.NodeIndex == 0 || channel.NodeIndex == 2),
+            channel => Assert.Equal(raw.Factors.Times, channel.Times));
+    }
+
+    /// <summary>Successive native resampling retains earlier keys and unrelated tracks while leaving every prior plan intact.</summary>
+    [Fact]
+    public void RefinePreservesPriorKeysSourceIdentityAndUnchangedTopology()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (original, candidate) = Documents(token);
+        var plan = Plan(candidate, token);
+        var originalKeys = plan.Tracks[0].Factors.Times.ToArray();
+        var requested = AdditionalTimes.ToArray();
+        var charged = 0;
+        var refined = ModelGltfGrannySrtAnimation.Refine(plan, original, 0, requested, token, count => charged += count, plan);
+        requested[0] = float.NaN;
+        var firstCharge = charged;
+        var second = ModelGltfGrannySrtAnimation.Refine(refined, original, 0, MoreTimes, token, count => charged += count, plan);
+        Assert.InRange(firstCharge, 1, 1000);
+        Assert.True(charged > firstCharge);
+        Assert.NotSame(plan, refined);
+        Assert.NotSame(refined, second);
+        Assert.Same(plan.Recipes, second.Recipes);
+        Assert.Same(plan.Targets, second.Targets);
+        Assert.Same(plan.Fidelity, second.Fidelity);
+        Assert.Same(plan.Tracks[1], second.Tracks[1]);
+        Assert.Same(plan.Tracks[2], second.Tracks[2]);
+        Assert.Equal(originalKeys, plan.Tracks[0].Factors.Times);
+        Assert.All(originalKeys, seconds => Assert.Contains(seconds, refined.Tracks[0].Factors.Input.Times));
+        Assert.All(refined.Tracks[0].Factors.Times, seconds => Assert.Contains(seconds, second.Tracks[0].Factors.Input.Times));
+        Assert.All(AdditionalTimes, seconds => Assert.Contains(seconds, second.Tracks[0].Factors.Input.Times));
+        Assert.Contains(.5f, second.Tracks[0].Factors.Input.Times);
+        Assert.Same(plan.Tracks[0].Source, second.Tracks[0].Source);
+        AssertNativeSamples(second.Tracks[0].Factors.Input, token);
+        var retained = Assert.IsAssignableFrom<IList<ModelGltfGrannySrtTrack>>(second.Tracks);
+        Assert.Throws<NotSupportedException>(() => retained[0] = plan.Tracks[0]);
+        Assert.Same(second, ModelGltfGrannySrtAnimation.Refine(second, original, 0, [], token, retainedAdmissionPlan: plan));
+    }
+
+    /// <summary>Changed clip owners, invalid key visits and exhausted live storage cannot publish a replacement plan.</summary>
+    [Fact]
+    public void RefinementRejectsChangedOwnersAndInvalidOrUnboundedRequests()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (original, candidate) = Documents(token);
+        var plan = Plan(candidate, token);
+        var changedClip = new SceneAnimation(original.Animations[0].Name, [],
+            matrixTracks: original.Animations[0].MatrixTracks, durationSeconds: .5f);
+        var changed = new ModelDocument(original.SourceFormat, original.Name, original.Scenes, original.Nodes,
+            original.Meshes, animations: [changedClip, original.Animations[1]]);
+        Assert.Throws<ArgumentException>(() => ModelGltfGrannySrtAnimation.Refine(plan, changed, 0, MoreTimes, token));
+        foreach (var times in InvalidTimes)
+            Assert.Throws<ArgumentOutOfRangeException>(() => ModelGltfGrannySrtAnimation.Refine(plan, original, 0, times, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ModelGltfGrannySrtAnimation.Refine(plan, original, 2, MoreTimes, token));
+        var excessive = new float[ModelGltfAnimatedAffineConversion.MaximumKeys + 1];
+        Assert.Throws<NotSupportedException>(() => ModelGltfGrannySrtAnimation.Refine(plan, original, 0, excessive, token));
+        var input = plan.Tracks[0].Factors.Input;
+        Assert.Throws<NotSupportedException>(() => ModelGltfAnimatedAffineConversion.Lower(input, token,
+            ModelGltfAnimatedAffineConversion.MaximumWorkingBytes));
+        Assert.Throws<NotSupportedException>(() => ModelGltfGranny2AnimationInput.Prepare(original.Animations[0],
+            plan.Tracks[0].Source, null, token, ModelGltfAnimatedAffineConversion.MaximumWorkingBytes, null));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ModelGltfAnimatedAffineConversion.Lower(input, token, -1));
+        Assert.Same(input, plan.Tracks[0].Factors.Input);
+    }
+
+    /// <summary>Persistent callbacks retain completed work on failure or cancellation and their own errors propagate unchanged.</summary>
+    [Fact]
+    public void FailedPreparationAndRefinementKeepWorkChargesWithoutPartialPublication()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var (original, candidate) = Documents(token);
+        var plan = Plan(candidate, token);
+        var originalTrack = plan.Tracks[0];
+        var refused = new NotSupportedException("Persistent fixture allowance exhausted.");
+        var charges = 0;
+        Assert.Same(refused, Assert.Throws<NotSupportedException>(() => ModelGltfGrannySrtAnimation.Plan(candidate,
+            new Dictionary<int, ModelGltfAffineNode>(), new List<string>(), token, count =>
+            {
+                charges += count;
+                throw refused;
+            })));
+        Assert.True(charges > 0);
+        var priorCharge = charges;
+        Assert.Same(refused, Assert.Throws<NotSupportedException>(() => ModelGltfGrannySrtAnimation.Refine(plan,
+            original, 0, MoreTimes, token, count =>
+            {
+                charges += count;
+                throw refused;
+            })));
+        Assert.True(charges > priorCharge);
+        var visits = 0;
+        var partitionFailure = new ArgumentOutOfRangeException("fixtureBudget");
+        Assert.Same(partitionFailure, Assert.Throws<ArgumentOutOfRangeException>(() => ModelGltfGranny2AnimationInput.Prepare(
+            original.Animations[0], originalTrack.Source, null, token, 0, count =>
+            {
+                charges += count;
+                if (++visits == 2) throw partitionFailure;
+            })));
+        Assert.Equal(2, visits);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+        priorCharge = charges;
+        var canceled = Assert.Throws<OperationCanceledException>(() => ModelGltfGrannySrtAnimation.Refine(plan,
+            original, 0, MoreTimes, cancellation.Token, count =>
+            {
+                charges += count;
+                cancellation.Cancel();
+            }));
+        Assert.Equal(cancellation.Token, canceled.CancellationToken);
+        Assert.True(charges > priorCharge);
+        Assert.Same(originalTrack, plan.Tracks[0]);
+        Assert.DoesNotContain(.5f, originalTrack.Factors.Input.Times);
+    }
+
+    /// <summary>Creates exact native source owners and a same-index ordinary rest candidate sharing those original clips.</summary>
+    /// <param name="token">Cancels native source preparation and source structural validation.</param>
+    /// <returns>The native source document and its ordinary rest candidate.</returns>
+    private static (ModelDocument Original, ModelDocument Candidate) Documents(CancellationToken token)
+    {
+        var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
+            new SceneGrannyCurve(1, 3, SourceTimes, SourceTranslations),
+            new SceneGrannyCurve(0, 4, PointTime, RawRotation), null,
+            SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
+        var track = new SceneMatrixTrack(0, raw);
+        var singleton = new SceneMatrixTrack(1, PointTime, SingletonMatrices, SceneMatrixInterpolation.LinearClamped);
+        var rest = new SceneGranny2Frame(SceneGrannySrt.Identity, raw.Components, SceneGranny2Precision.Pc24);
+        var ordinary = new SceneNode("ordinary", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One));
+        var original = new ModelDocument("granny2", "candidate planning", [new SceneDefinition("scene", [0, 1])],
+            [new SceneNode("raw", rest), ordinary], [], animations:
+            [new SceneAnimation("duplicate", [], matrixTracks: [track, singleton], durationSeconds: 1),
+                new SceneAnimation("duplicate", [], matrixTracks: [track], durationSeconds: 1)]);
+        SceneValidation.ValidateStructure(original, token);
+        var candidate = new ModelDocument(original.SourceFormat, original.Name, original.Scenes,
+            [new SceneNode("raw", original.Nodes[0].LocalTransform), ordinary], original.Meshes,
+            animations: original.Animations);
+        return (original, candidate);
+    }
+
+    /// <summary>Prepares a successful small candidate plan using the same entry point as GLB admission.</summary>
+    /// <param name="candidate">Ordinary rest nodes with exact original clips.</param><param name="token">Cancels factor preparation.</param>
+    /// <returns>The complete candidate plan without local source claims for native tracks.</returns>
+    private static ModelGltfGrannySrtPlan Plan(ModelDocument candidate, CancellationToken token)
+    {
+        var limitations = new List<string>();
+        var result = ModelGltfGrannySrtAnimation.Plan(candidate, new Dictionary<int, ModelGltfAffineNode>(), limitations, token);
+        Assert.Empty(limitations);
+        return result;
+    }
+
+    /// <summary>Checks that refinement resamples the original native frame at every retained input key.</summary>
+    /// <param name="input">The replacement native candidate chords.</param><param name="token">Cancels direct native evaluation.</param>
+    private static void AssertNativeSamples(ModelGltfAnimatedAffineInput input, CancellationToken token)
+    {
+        var raw = input.CandidateSource!.Granny2Srt!;
+        for (var key = 0; key < input.Times.Count; key++)
+        {
+            var expected = raw.SampleFrame(input.Times[key], token).ComposeWorld(Matrix4x4.Identity, token);
+            for (var lane = 0; lane < 16; lane++)
+                Assert.Equal(BitConverter.SingleToInt32Bits(expected[lane / 4, lane % 4]),
+                    BitConverter.SingleToInt32Bits(input.Values[key * 16 + lane]));
+        }
+    }
+}

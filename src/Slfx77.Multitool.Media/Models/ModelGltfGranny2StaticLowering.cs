@@ -6,7 +6,7 @@ using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Prepares a same-index static destination without changing the retained native source.</summary>
+/// <summary>Prepares same-index rest geometry without changing retained native sources or their clips.</summary>
 internal static class ModelGltfGranny2StaticLowering
 {
     /// <summary>Creates ordinary destination representations; their actual output is certified during preparation.</summary>
@@ -14,12 +14,17 @@ internal static class ModelGltfGranny2StaticLowering
     /// <param name="draw">The original-source-bound selected geometry.</param>
     /// <param name="token">Cancels preflight and every source copy.</param>
     /// <returns>A destination-only candidate with identical resource and node indices.</returns>
-    /// <exception cref="NotSupportedException">Animation, direction behavior or storage exceeds the static conversion domain.</exception>
+    /// <exception cref="NotSupportedException">Direction behavior, hierarchy policy or storage exceeds the conversion domain.</exception>
     internal static ModelDocument Prepare(ModelDocument source, ModelGltfDrawPlan draw, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (source.Animations.Count != 0)
-            throw new NotSupportedException("Raw Granny 2 animation requires complete clip conversion; static lowering cannot remove clips.");
+        foreach (var clip in source.Animations)
+        {
+            token.ThrowIfCancellationRequested();
+            if (clip.EulerRotationTracks.Count != 0 || clip.TransformBases.Count != 0 ||
+                clip.MorphTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
+                throw new NotSupportedException("Granny 2 geometry conversion requires separate Euler, basis and morph evidence; complete clips cannot be dropped.");
+        }
         if (source.Nodes.Count > SceneHierarchyArithmeticCertificate.MaximumNodes)
             throw new NotSupportedException("Static Granny 2 conversion exceeds the hierarchy node allowance.");
         long bytes = 0;
@@ -127,11 +132,17 @@ internal static class ModelGltfGranny2StaticLowering
     {
         foreach (var row in ModelGltfGranny2Admission.Rows(source, token))
             yield return new ModelFidelityRow(row.Target, row.FeatureId, ModelFidelityOutcome.Metadata,
-                "granny2.static-source-retained",
-                "Original Granny 2 flags, precision, frame bits, rigid palette bindings, ordered byte influences and unnormalized local normals are retained as nonexecuting source metadata. The separate static position and normal rows qualify ordinary output behavior; rigid bindings select worlds without changing ordinary unskinned normal arithmetic.");
+                source.Animations.Count == 0 ? "granny2.static-source-retained" : "granny2.animated-source-retained",
+                "Original Granny 2 flags, precision, frame bits, curves, clocks, palette bindings, ordered byte influences and unnormalized local normals are retained as nonexecuting source metadata. Separate rest and applicable complete-clip position and normal rows qualify ordinary output behavior; no native lighting or pixel equivalence is implied.");
         foreach (var feature in new[] { "position", "normal", "normal-length" })
             yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document),
                 "transform/granny2-static-" + feature, null, "granny2.static-" + feature,
                 "The actual native static deformation must be compared with the complete written destination before publication; no animation or pixel equivalence is implied.");
+        for (var clip = 0; clip < source.Animations.Count; clip++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!ModelGltfTransformChannels.HasStandardPlayback(source.Animations[clip], token)) continue;
+            foreach (var row in ModelGltfGranny2AnimationConversion.Rows(clip, null, 0)) yield return row;
+        }
     }
 }

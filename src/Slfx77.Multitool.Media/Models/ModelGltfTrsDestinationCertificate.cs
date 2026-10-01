@@ -34,6 +34,8 @@ internal static class ModelGltfTrsDestinationCertificate
     {
         ArgumentNullException.ThrowIfNull(factors);
         token.ThrowIfCancellationRequested();
+        if (!factors.Input.HasSourceEvidence)
+            throw new NotSupportedException("Destination TRS certification requires qualified source evidence, which raw Granny 2 candidates do not provide.");
         if (factors.Times.Count is < 1 or > ModelGltfAnimatedAffineConversion.MaximumKeys ||
             factors.Children.Count != factors.Times.Count || factors.Parents.Count != factors.Times.Count ||
             factors.Segments.Count != factors.Times.Count - 1)
@@ -71,6 +73,8 @@ internal static class ModelGltfTrsDestinationCertificate
     {
         ArgumentNullException.ThrowIfNull(factors);
         token.ThrowIfCancellationRequested();
+        if (!factors.Input.HasSourceEvidence)
+            throw new NotSupportedException("Destination TRS certification requires qualified source evidence, which raw Granny 2 candidates do not provide.");
         ValidateShape(factors);
         if (!float.IsFinite(first) || !float.IsFinite(last) || first > last ||
             first < factors.Times[0] || last > factors.Times[^1])

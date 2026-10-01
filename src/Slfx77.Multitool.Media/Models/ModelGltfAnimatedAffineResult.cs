@@ -5,10 +5,11 @@ using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Owns certified helper keys without replacing the original raw Granny SRT source.</summary>
+/// <summary>Owns helper keys certified against their input chords, retaining the original source and its evidence kind.</summary>
 /// <remarks>Rotation LINEAR means ideal shortest-path SLERP of mathematically normalized stored quaternions.
 /// Scale and translation LINEAR mean real linear interpolation. Destination Float32 evaluation, clocks,
-/// hierarchy composition, geometry displacement and mixed-policy GLB serialization require separate admission.</remarks>
+/// hierarchy composition, geometry displacement and mixed-policy GLB serialization require separate admission.
+/// Raw Granny 2 candidates additionally require complete source-to-output comparison; factor bounds alone do not qualify them.</remarks>
 internal sealed class ModelGltfAnimatedAffineResult
 {
     /// <summary>Publishes fully prepared factor buffers and immutable source-indexed interval evidence.</summary>

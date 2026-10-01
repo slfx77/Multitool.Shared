@@ -27,7 +27,8 @@ internal static class ModelGltfSingletonMatrixMetadata
     {
         token.ThrowIfCancellationRequested();
         animationMap?.RequireCounts(source.Animations.Count, animationMap.PreparedCount, graph.LogicalAnimations.Count);
-        var retained = plan.Tracks.Where(static track => track.Source.GrannySrt is null).ToLookup(static track => track.AnimationIndex);
+        var retained = plan.Tracks.Where(static track => track.Factors.Input.Origin == ModelGltfAnimatedAffineOrigin.SingletonMatrix)
+            .ToLookup(static track => track.AnimationIndex);
         if (retained.Count == 0) return;
         var extras = graph.Extras as JsonObject ?? throw new InvalidDataException("The model writer's root carriers are missing.");
         long reservation = Encoding.UTF8.GetByteCount(extras.ToJsonString()) + 256;

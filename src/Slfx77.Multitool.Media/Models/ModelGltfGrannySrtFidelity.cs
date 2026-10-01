@@ -9,22 +9,40 @@ namespace Slfx77.Multitool.Media.Models;
 internal static class ModelGltfGrannySrtFidelity
 {
     /// <summary>Publishes independently scoped bounds from exactly the factor buffers used by the writer.</summary>
+    /// <param name="clip">Original source clip ordinal.</param><param name="feature">Original source feature path.</param>
+    /// <param name="destination">Completed source-qualified destination evidence.</param>
+    /// <param name="token">Cancels before evidence access and during interval traversal.</param>
+    /// <returns>Scoped fidelity rows for a certified Granny 1 input or an ordinary singleton matrix.</returns>
+    /// <exception cref="NotSupportedException">The input is an unqualified candidate or lacks its required source evidence.</exception>
     internal static IEnumerable<ModelFidelityRow> Rows(int clip, string feature,
         ModelGltfTrsDestinationResult destination, CancellationToken token)
     {
+        ArgumentNullException.ThrowIfNull(destination);
+        token.ThrowIfCancellationRequested();
         var factors = destination.Factors;
+        if (!factors.Input.HasSourceEvidence)
+            throw new NotSupportedException("Raw candidate helper factors cannot publish source-qualified fidelity rows.");
         var target = new SceneElementRef(SceneElementKind.Animation, clip);
         var source = factors.Input.GrannySource;
-        var prefix = source is null ? "animation.singleton-matrix" : "animation.granny-srt";
-        if (source is null)
+        var prefix = factors.Input.Origin switch
+        {
+            ModelGltfAnimatedAffineOrigin.SingletonMatrix => "animation.singleton-matrix",
+            ModelGltfAnimatedAffineOrigin.Granny1Certified => "animation.granny-srt",
+            _ => throw new NotSupportedException("This helper origin has no qualified source fidelity classification.")
+        };
+        if (factors.Input.Origin == ModelGltfAnimatedAffineOrigin.SingletonMatrix)
             yield return Row(target, feature + "/source", prefix + "-local",
                 "The ordinary source sampler returns its sole authored matrix at every finite source time. Exact copied STEP keys retain that value throughout the output clip; the original node rest, source key time, interpolation and matrix remain separate. No source interpolation or storage loss is introduced.",
                 "source singleton local matrix component error", "component units", 0, 0);
         else
+        {
+            if (source is null)
+                throw new NotSupportedException("Certified Granny helper fidelity requires its original source conversion evidence.");
             yield return Row(target, feature + "/source", prefix + "-local",
                 "Raw signed quaternion amplitudes and complete scale/shear use the qualified source evaluator. The continuous local matrix conversion includes source runtime, Float32 key storage and analytic chord approximation. It excludes clocks, factorization, destination arithmetic and hierarchy.",
                 "source local matrix component / certified analytic magnitude", "ratio",
                 SceneGranny1SrtComponentConversion.MaximumNormalizedComponentError, source.MaximumNormalizedComponentError);
+        }
         var factor = factors.FirstPoint.MaximumAbsoluteFactorError / factors.FirstPoint.ReferenceMagnitude;
         double transition = 0, outputWidth = 0;
         foreach (var segment in factors.Segments)

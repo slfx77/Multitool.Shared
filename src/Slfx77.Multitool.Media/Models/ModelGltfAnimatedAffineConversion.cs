@@ -9,8 +9,9 @@ using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Derives certified animated two-TRS helpers from the existing analytic Granny local-matrix converter.</summary>
-/// <remarks>Refinement factors the exact retained matrix chord, never fitted source poses. Original controls and
+/// <summary>Certifies animated two-TRS helpers against retained matrix chords, preserving their separate source-evidence status.</summary>
+/// <remarks>Refinement factors the retained matrix chord, not the native source curve. Candidate sample refinement
+/// requires new native keys and a complete independent source-world comparison. Original controls and
 /// all prior error terms remain owned by the result. Unproved endpoint reconstruction or factor continuity,
 /// Float32 time exhaustion and bounded work/memory exhaustion explicitly refuse the whole conversion.</remarks>
 internal static class ModelGltfAnimatedAffineConversion
@@ -36,12 +37,16 @@ internal static class ModelGltfAnimatedAffineConversion
         return Lower(ModelGltfAnimatedAffineInput.Unchanged(source), token);
     }
 
-    /// <summary>Factors independently owned output-time chords while retaining original local-source evidence.</summary>
+    /// <summary>Factors owned output-time chords, retaining qualified source evidence only when the input supplies it.</summary>
+    /// <param name="source">Immutable chord buffers with explicit certified or candidate origin.</param>
+    /// <param name="token">Cancels budget scans, adaptive factoring and result publication.</param>
+    /// <returns>Owned helper buffers and chord-relative factor evidence; candidate source-inclusive bounds remain absent.</returns>
+    /// <exception cref="NotSupportedException">Shape, evidence kind, working limits or finite factor accuracy cannot be admitted.</exception>
     internal static ModelGltfAnimatedAffineResult Lower(ModelGltfAnimatedAffineInput source, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(source);
-        var inputBytes = InputBytes(source);
+        var inputBytes = InputBytes(source, token);
         CheckBudget(inputBytes, 2);
         var first = Point(source, 0, source.Times[0], null);
         var firstBound = PointBound(source, first);
@@ -71,8 +76,11 @@ internal static class ModelGltfAnimatedAffineConversion
                     if (keys.Count >= MaximumKeys)
                         throw new NotSupportedException("Animated affine conversion exceeded 65,536 derived keys.");
                     segments.Add(new ModelGltfAnimatedAffineSegment(start.Seconds, stop, original.SourceSegmentIndex,
-                        original.Interpolation, original.MaximumAbsoluteComponentError, original.MaximumAbsoluteBridgeError,
-                        original.MaximumBoundaryShiftSeconds, error, original.ReferenceMagnitude, child, parent));
+                        original.Interpolation,
+                        original.HasSourceEvidence ? original.MaximumAbsoluteComponentError : 0,
+                        original.HasSourceEvidence ? original.MaximumAbsoluteBridgeError : 0,
+                        original.HasSourceEvidence ? original.MaximumBoundaryShiftSeconds : 0,
+                        error, original.ReferenceMagnitude, child, parent, original.HasSourceEvidence));
                     keys.Add(end);
                     continue;
                 }
@@ -119,7 +127,7 @@ internal static class ModelGltfAnimatedAffineConversion
         return new ModelGltfAnimatedAffineEndpoint(seconds, child, parent, reference, error);
     }
 
-    /// <summary>Evaluates only the already-certified piecewise matrix chord with outward real arithmetic.</summary>
+    /// <summary>Evaluates the retained piecewise matrix chord with outward real arithmetic, independently of source qualification.</summary>
     [SuppressMessage("Major Code Smell", "S1244", Justification =
         "Exact retained Float32 knot identity selects the original endpoint rather than a recomputed interval.")]
     private static Bound[] Reference(ModelGltfAnimatedAffineInput source, int segment, float seconds)
@@ -151,11 +159,16 @@ internal static class ModelGltfAnimatedAffineConversion
             error > (Bound.Exact(MaximumNormalizedFactorError) * Bound.Exact(source.Magnitude)).Low)
             throw new NotSupportedException("The first animated affine endpoint exceeds the stored-factor allowance.");
         return new ModelGltfAnimatedAffineSegment(first.Seconds, first.Seconds, -1, SceneInterpolation.Step,
-            source.MaximumAbsoluteComponentError, 0, 0, error, source.Magnitude, child, parent);
+            source.HasSourceEvidence ? source.MaximumAbsoluteComponentError : 0,
+            0, 0, error, source.Magnitude, child, parent, source.HasSourceEvidence);
     }
 
     /// <summary>Charges both retained converter evidence and all original raw source controls.</summary>
-    private static long InputBytes(ModelGltfAnimatedAffineInput source)
+    /// <param name="source">Complete retained input and optional prior source certificate.</param>
+    /// <param name="token">Cancels each segment-evidence check.</param>
+    /// <returns>Conservative retained input bytes before allocating factorization workspaces.</returns>
+    /// <exception cref="NotSupportedException">Key shape or segment evidence conflicts with the input's declared origin.</exception>
+    private static long InputBytes(ModelGltfAnimatedAffineInput source, CancellationToken token)
     {
         if (source.Times.Count == 0 || source.Times.Count > MaximumKeys ||
             source.Values.Count != checked(16 * source.Times.Count) || source.Segments.Count != source.Times.Count - 1)
@@ -168,7 +181,18 @@ internal static class ModelGltfAnimatedAffineConversion
             if (!ReferenceEquals(source.Times, granny.Times))
                 bytes = checked(bytes + granny.Times.Count * (sizeof(float) * 17L + 256));
         }
+        else if (source.CandidateSource?.Granny2Srt is { } candidate)
+        {
+            bytes = checked(bytes + CurveBytes(candidate.Translation) + CurveBytes(candidate.Rotation));
+            foreach (var row in candidate.ScaleRows) bytes = checked(bytes + CurveBytes(row));
+        }
         else bytes = checked(bytes + 256 + sizeof(float) * 17L);
+        foreach (var segment in source.Segments)
+        {
+            token.ThrowIfCancellationRequested();
+            if (segment.HasSourceEvidence != source.HasSourceEvidence || !segment.HasSourceEvidence && segment.LinearBridge)
+                throw new NotSupportedException("Affine chord source evidence is inconsistent with its retained input kind.");
+        }
         return bytes;
     }
 

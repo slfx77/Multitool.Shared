@@ -54,15 +54,32 @@ Historical trace01/02 adapter failures are preserved: array argument packing,
 then PowerShell Decimal `0d` versus Double exact-zero comparison. Both are fixed;
 trace03 completes with unchanged payloads and consumer state. All jobs terminal.
 
-Next, following the owner's executable/DLL question: recheck the exact LCP
-runtime's animation sampling, pose composition and skinning before another
-generic bound refinement. Existing AWE docs record sb_lcp.exe idle-selection
-disassembly, Granny 1 native scale/shear comparisons and Granny 2 compression
-oracle checks; they do not alone qualify the complete current failing path.
-Start with docs/granny2-idle-evidence.md, docs/formats/granny2.md and
-tools/oracle/Granny2Oracle in canonical AWE. Verify exact binary revision and
-reuse existing native helpers. Preserve current arithmetic premises until new
-exact-runtime evidence justifies a change. No production source is changing. The previous LocalMerge reflection
+**Original LCP runtime now traced; source-sampler mismatch identified.** The
+exact executable calls Granny controlled sampling, world/composite construction
+with the actor matrix, and CPU vertex deformation before drawing with an
+identity D3D8 world matrix. Its Granny 2.4.0.10 DLL uses degree-specific quaternion
+B-splines and approximate `(3-dot)/2` normalization. All 15 guarded synthetic
+degree-one observations match the reconstructed kernel bitwise. Native loading
+of the original Reporter idle finds 15 quadratic orientation curves, 25 constant
+and 10 empty orientations; all 360 guarded noncycling curve samples complete.
+
+AWE currently resamples those rotations into normalized keys; Shared then uses
+SLERP and exact normalization. The earlier conversion bounds concern that
+prepared scene, not original-game fidelity. The native-to-managed local-curve
+comparison is prepared in LcpReporterManagedComparison01 but did not start:
+normal 4 GiB admission timed out after RAM fell to about 1.5 GiB. Its script and
+failed receipt are retained; rerun in a new directory after admission recovers.
+The child module-path setup failure in LcpNativeRotation01 is also retained;
+attempt02 succeeds without global configuration changes.
+
+Next: quantify the local-sampler mismatch, qualify original endpoint/cycle and
+full pose/deformer behavior, then retain raw curves through an explicit GR2
+quaternion sampling policy in the existing contracts. GLB and Blender must
+handle that policy independently. No new production edits, application pins,
+full-export repetition or complete native-fidelity claim. All owned checks are
+terminal. See [exact native evidence and pending work](docs/validation/lcp-native-runtime-20261001.json)
+and [sampling findings](docs/granny-numeric-curves.md#original-lcp-runtime-investigation--october-1).
+The previous LocalMerge reflection
 adapter uses superseded private signatures and must not be repointed unchanged.
 The last full export still canceled at 120 seconds near 4.47e-8 of four seconds.
 

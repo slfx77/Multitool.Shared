@@ -2795,3 +2795,53 @@ of the winning matrix tail. Before further generic bound refinement, revalidate
 the exact LCP executable/DLL pose and skinning path, following the owner's
 question. Existing binary-based evidence for idle selection, Granny 1 curves and
 Granny 2 decompression is narrower than this complete path.
+
+## Original LCP runtime investigation — October 1
+
+The exact September 16, 2005 PC executable and its adjacent Granny 2.4.0.10 DLL
+have now been traced. The ordinary nonrigid path samples controlled animation,
+builds world/composite matrices with the actor root matrix, calls
+`GrannyDeformVertices` into a locked vertex buffer, and draws the resulting
+32-byte position/normal/UV vertices with an identity D3D8 world transform.
+Rigid, morph and alternate-binding branches remain distinct. This is static
+call/argument evidence, not an observed complete game-frame trace.
+
+The DLL's degree-one and degree-two quaternion kernels use component B-splines
+followed by the approximate normalization multiplier `(3 - dot(q,q)) / 2`.
+They do not use ordinary SLERP with exact-length normalization. Fifteen guarded
+native degree-one samples match a reconstruction of the traced kernel bit for
+bit. This finite synthetic check does not qualify arbitrary inputs or every
+floating-point control state. Native x87 stores also distinguish the first
+three components from the fourth during normalization; retain that detail when
+implementing a qualified sampler.
+
+The original NewsReporter `reporter_idle1.GR2` was loaded through this exact DLL.
+It has 50 transform tracks: 15 quadratic orientation curves with 130 knots each,
+25 constant orientations and 10 empty orientations. All 360 guarded samples
+through `GrannyEvaluateCurveAtT` complete. These are noncycling local-curve
+observations, not control accumulation, bone composition or skinning parity.
+
+Current AWE `Gr2ModelBuilder.SampleRotations` resamples the original curves at
+the prepared time-step schedule, normalizes keys and aligns signs. Shared then
+uses SLERP and another exact normalization between these prepared keys. The
+earlier export certificates therefore bound conversion of the **prepared
+Shared scene**, not its fidelity to the original game runtime. Granny 1.2b's
+separately qualified sampler does not establish Granny 2 equivalence.
+
+`LcpReporterManagedComparison01` is prepared to compare these original native
+samples with the retained AWE sampler and Shared interpolation. Its normal
+4 GiB admission timed out before loading assemblies or comparing values. The
+actual fixture difference is not yet quantified. `LcpNativeRotation01` also
+retains a helper setup failure: inherited PowerShell module paths hid
+`Get-FileHash`. Attempt02 corrected only the child process module path and
+completed; no global configuration changed.
+
+Next, measure the local sampler mismatch, then qualify the original curve
+endpoint/cycling and complete pose/deformation path. Retain original knots and
+controls through the existing curve contracts with an explicit Granny 2
+quaternion policy; do not substitute the Granny 1 arithmetic or weaken export
+tolerances. Quaternion export needs corresponding GLB and Blender handling.
+No production source, application pin, or current arithmetic premise changed
+in this investigation. All owned checks are terminal. Exact input hashes,
+receipt hashes and limits are in
+[the runtime investigation record](validation/lcp-native-runtime-20261001.json).

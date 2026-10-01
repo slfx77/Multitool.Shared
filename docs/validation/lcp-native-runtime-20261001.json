@@ -1,0 +1,121 @@
+{
+  "date": "2026-10-01",
+  "scope": "Exact LCP PC Final executable/DLL investigation; native kernel and curve observations, not complete pose/skinning or consumer acceptance.",
+  "sharedHead": "8d02cd9e71a772dcfbd1e8b53ee4ba6d50844dd1",
+  "aweHead": "12d58ccaf2d654548b8684c3215e0ba8faf4e88b",
+  "aweSharedPin": "8ecc8b7c8a65a494cf67522bb92188e383eeeab7",
+  "inputs": {
+    "executable": {
+      "bytes": 860160,
+      "sha256": "c2c0d2c87ac55971c60a2741f83cabd7336c3737b512f651377d2a9aaa4d6742"
+    },
+    "grannyDll": {
+      "bytes": 369719,
+      "sha256": "bf8352a753a7b769faa3fdd4b10ed1b95bf5de2b5432ff5c097a7d87bfb6fb33",
+      "version": "2.4.0.10",
+      "resourceBuildType": "pre-release"
+    },
+    "reporterIdle": {
+      "bytes": 36925,
+      "sha256": "e4fa9174e0b83e9537cc04a4e9466e49d9dbb586c9e8187e59ce7acf59bde08d"
+    }
+  },
+  "staticFindings": [
+    "NPC pose updates call SetModelClock, SampleModelAnimations, BuildWorldPose; actor+0x28 supplies the root matrix.",
+    "Ordinary nonrigid meshes call DeformVertices into a locked CPU-visible vertex buffer, submit 32-byte PNT332 vertices, and set the D3D8 world matrix to identity.",
+    "Degree-one and degree-two normalized quaternion kernels use component B-splines and multiplier (3-dot)/2, not SLERP and exact-length normalization.",
+    "Native world composition dispatches by transform flags; deformers dispatch by vertex layout and selected runtime implementation. Exact selected CPU arithmetic remains unqualified."
+  ],
+  "nativeChecks": {
+    "syntheticDegreeOne": {
+      "samples": 15,
+      "guardedOutputs": true,
+      "bitwiseMatchesToReconstructedApproximation": 15,
+      "fpuControlBeforeAndAfter": "0x9001f",
+      "scope": "Three synthetic unit endpoint pairs, five times each. Finite observations, not a universal arithmetic proof.",
+      "comparisonSha256": "61c40de3c5daf1e4131038136e951a3af1ad4f5240906c3e8e976fd667ec1237"
+    },
+    "originalReporterCurves": {
+      "durationSeconds": 4,
+      "timeStep": 0.01666666753590107,
+      "transformTracks": 50,
+      "quadraticOrientationTracks": 15,
+      "quadraticKnotsPerTrack": 130,
+      "constantOrientationTracks": 25,
+      "emptyOrientationTracks": 10,
+      "nativeSamples": 360,
+      "guardedOutputs": true,
+      "entryPoint": "_GrannyEvaluateCurveAtT@20",
+      "scope": "Noncycling curve API, not model control-stack sampling, hierarchy or skinning.",
+      "samplesSha256": "ac3f1a6796f6838b3f84eda627b96f1767a0d1205ca2f46223d733de8ed1707e"
+    }
+  },
+  "managedMismatch": {
+    "sourceFacts": [
+      "Gr2ModelBuilder.SampleRotations resamples original curves at prepared TimeStep times, normalizes keys and aligns signs.",
+      "ModelRigPreparation copies those as ordinary LINEAR rotation tracks.",
+      "ScenePoseChannel.SampleRotation uses SLERP and final binary64 normalization."
+    ],
+    "quantifiedFixtureDifference": false,
+    "comparisonStatus": "Prepared LcpReporterManagedComparison01, but normal 4 GiB admission timed out before assembly loading or any comparison.",
+    "existingExportBounds": "Bounds relative to the prepared Shared scene only; not evidence of fidelity to the original Granny 2 runtime."
+  },
+  "nextSteps": [
+    "Run the prepared local-curve comparison once normal memory admission succeeds, using a new run directory.",
+    "Qualify original curve endpoints/cycling, control accumulation, flags, world/composite matrices and selected vertex deformer before claiming full source fidelity.",
+    "Extend existing curve contracts with an explicit qualified GR2 quaternion policy; retain source knots/controls and keep generic/Granny1 samplers unchanged. Handle GLB and Blender independently."
+  ],
+  "productionChanges": false,
+  "consumerPinsChanged": false,
+  "allOwnedChecksTerminal": true,
+  "receipts": [
+    {
+      "run": "LcpOriginalRuntimeStatic01",
+      "receipt": "TestOutput/archive-waveform-20260914/LcpOriginalRuntimeStatic01/result.json",
+      "sha256": "3f7527e588c782f69c8dc8d7d6f76df5136bad3946d2e812fab988e752fc0ef3",
+      "status": "static-call-path-established-not-executed"
+    },
+    {
+      "run": "LcpNativeDllStatic01",
+      "receipt": "TestOutput/archive-waveform-20260914/LcpNativeDllStatic01/result.json",
+      "sha256": "3b8474eb32b6e7ded19c4b7cd907d4e51f744e66c8bfb75c256b77476f9736e9",
+      "scope": "Bounded static read of exact LCP Granny 2.4.0.10 DLL; not dynamic branch selection or complete pose parity."
+    },
+    {
+      "run": "LcpNativeRotation01",
+      "receipt": "TestOutput/archive-waveform-20260914/LcpNativeRotation01/result.json",
+      "sha256": "fc34220a86f77834d62dbf3b5e6f6ff7825a9df1111d1645acfe7fa041670b5d",
+      "status": "failed",
+      "scope": "Native degree-one rotation kernel; synthetic controls only; not complete game-pose parity.",
+      "admittedFreeGiB": 5.064064025878906,
+      "exitCode": 1,
+      "error": "Native helper failed: 1"
+    },
+    {
+      "run": "LcpNativeRotation02",
+      "receipt": "TestOutput/archive-waveform-20260914/LcpNativeRotation02/result.json",
+      "sha256": "7e71012fe591003cf3072eaaca00e66028c5aaa1cdbd4863a530085c0ca4e21c",
+      "status": "completed",
+      "scope": "Native degree-one rotation kernel; synthetic controls only; not complete game-pose parity.",
+      "admittedFreeGiB": 4.843055725097656,
+      "exitCode": 0
+    },
+    {
+      "run": "LcpNativeReporterCurves01",
+      "receipt": "TestOutput/archive-waveform-20260914/LcpNativeReporterCurves01/result.json",
+      "sha256": "c2c3450e3d2a42357b46b496eef3204801af9fcb87caf61b88010a8fd9982d8c",
+      "status": "completed",
+      "scope": "Native Reporter rotation curves through EvaluateCurveAtT; not complete game-pose parity.",
+      "admittedFreeGiB": 4.051113128662109,
+      "exitCode": 0
+    },
+    {
+      "run": "LcpReporterManagedComparison01",
+      "receipt": "TestOutput/archive-waveform-20260914/LcpReporterManagedComparison01/result.json",
+      "sha256": "2fa015d6cc039c12318ad225da1d537e6a018c8af433b703ac3711ba5b9ec0f4",
+      "status": "failed",
+      "scope": "Retained AWE SampleRotations and canonical Shared SampleRotation against original DLL curve outputs; isolated local curves, not complete runtime or consumer parity.",
+      "error": "Timed out waiting for build admission."
+    }
+  ]
+}

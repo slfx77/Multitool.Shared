@@ -118,6 +118,8 @@ internal static class GlbNativeNodeReader
     private static SceneNode Copy(SceneNode node, Matrix4x4? matrix, SceneWorldComposition policy, GlbImportContext context)
     {
         context.Check();
+        if (node.RigidSkinBinding is not null && (matrix is not null || policy != node.WorldComposition))
+            throw new InvalidDataException("A native matrix override cannot replace an explicit rigid palette binding.");
         context.Budget.Add(checked(192L + node.Children.Count * 4L + (node.MorphWeights?.Count ?? 0) * 4L));
         if (node.Granny2Transform is { } granny2)
         {
@@ -127,7 +129,7 @@ internal static class GlbNativeNodeReader
                 node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
             {
                 Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
-                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = policy
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = policy, RigidSkinBinding = node.RigidSkinBinding
             };
         }
         return matrix is null && node.LocalTrs is { } components
@@ -135,13 +137,13 @@ internal static class GlbNativeNodeReader
                 node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
             {
                 Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
-                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = policy
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = policy, RigidSkinBinding = node.RigidSkinBinding
             }
             : new SceneNode(node.Name, matrix ?? node.LocalTransform, node.Children, node.MeshIndex, node.ExtrasJson,
                 node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
             {
                 Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
-                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = policy
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = policy, RigidSkinBinding = node.RigidSkinBinding
             };
     }
 

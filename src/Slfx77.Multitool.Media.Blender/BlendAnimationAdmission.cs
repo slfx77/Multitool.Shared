@@ -150,6 +150,9 @@ internal static class BlendAnimationAdmission
         for (var index = 0; index < document.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
+            if (document.Nodes[index].RigidSkinBinding is not null)
+                throw new NotSupportedException(
+                    $"Node {index} declares a rigid palette world without a Blender lowering. The complete output is refused.");
             if (document.Nodes[index].Granny2Transform is not null)
                 throw new NotSupportedException(
                     $"Node {index} declares raw Granny 2 rest arithmetic without a Blender lowering. The complete output is refused.");

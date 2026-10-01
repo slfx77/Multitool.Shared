@@ -12,12 +12,13 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 public sealed class BlendGranny2AdmissionTests
 {
     /// <summary>Both registered planning and package-only entry points refuse complete requests, preserving neighboring channels.</summary>
-    /// <param name="kind">Typed rest alone, a present empty track, or raw channels beside ordinary animation.</param>
+    /// <param name="kind">Typed rest, a present empty track, raw channels or skin, or an ordinary rigid palette binding.</param>
     [Theory]
     [InlineData("rest")]
     [InlineData("empty")]
     [InlineData("channels")]
     [InlineData("skin")]
+    [InlineData("rigid")]
     public async Task WriterAndDirectPackageRefuseCompleteGranny2Source(string kind)
     {
         using var tree = new BlendTestTree();
@@ -28,8 +29,8 @@ public sealed class BlendGranny2AdmissionTests
         var options = BlendTestDocuments.Options();
         var planError = Assert.Throws<NotSupportedException>(() => writer.Plan(source,
             BlendTestDocuments.UnlocatedEnvironment(), options, token));
-        Assert.Contains("Granny 2", planError.Message, StringComparison.Ordinal);
-        var identity = kind switch { "rest" => "Node 0", "skin" => "Mesh 0 primitive 0", _ => "Animation 1" };
+        Assert.Contains(kind == "rigid" ? "rigid palette" : "Granny 2", planError.Message, StringComparison.Ordinal);
+        var identity = kind switch { "rest" => "Node 0", "skin" => "Mesh 0 primitive 0", "rigid" => "Node 1", _ => "Animation 1" };
         Assert.Contains(identity, planError.Message, StringComparison.Ordinal);
         var request = new BlenderPackageRequest(source, options, new ModelFidelityReport([], token), []);
         var manifestError = Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, token));
@@ -40,7 +41,7 @@ public sealed class BlendGranny2AdmissionTests
         Assert.Equal(manifestError.Message, writeError.Message);
         Assert.False(File.Exists(path));
         Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
-        if (kind is not ("rest" or "skin"))
+        if (kind is not ("rest" or "skin" or "rigid"))
         {
             Assert.Equal(2, source.Animations.Count);
             Assert.Single(source.Animations[1].TransformTracks);
@@ -51,14 +52,20 @@ public sealed class BlendGranny2AdmissionTests
     /// <summary>Creates a typed source and a separate ordinary node without using any GLB conversion or test fixture.</summary>
     private static ModelDocument Document(string kind)
     {
-        if (kind == "skin")
+        if (kind is "skin" or "rigid")
         {
             var primitive = new ScenePrimitive("triangle",
                 [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
                     new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
                     new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)], [0, 1, 2],
-                skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse(
-                    new int[12], [255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0]));
+                skinInfluences: kind == "skin" ? SceneSkinInfluences.FromGranny2FourWeightSse(
+                    new int[12], [255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0]) : null);
+            if (kind == "rigid")
+                return new ModelDocument("fixture", "rigid binding", [new SceneDefinition("scene", [0])],
+                    [new SceneNode("joint", Matrix4x4.Identity, [1]),
+                        new SceneNode("rigid", Matrix4x4.Identity, meshIndex: 0)
+                            { RigidSkinBinding = new SceneRigidSkinBinding(0, 0) }],
+                    [new SceneMesh("mesh", [primitive])], skins: [new SceneSkin("skin", [0], [Matrix4x4.Identity], 0)]);
             return new ModelDocument("granny2", "source skin", [new SceneDefinition("scene", [0])],
                 [new SceneNode("mesh and joint", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
                 [new SceneMesh("mesh", [primitive])], skins: [new SceneSkin("skin", [0], [Matrix4x4.Identity])]);

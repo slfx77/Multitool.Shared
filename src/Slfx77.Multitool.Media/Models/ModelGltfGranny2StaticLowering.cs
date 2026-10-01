@@ -58,6 +58,20 @@ internal static class ModelGltfGranny2StaticLowering
             if (node.Presentation is not null || node.Billboard is not null ||
                 node.WorldComposition != SceneWorldComposition.Standard)
                 throw new NotSupportedException("Static Granny 2 conversion does not yet combine camera presentation or another native hierarchy policy.");
+            if (node.RigidSkinBinding is { } binding)
+            {
+                var skin = source.Skins[binding.SkinIndex];
+                if (source.Nodes[skin.JointNodeIndices[binding.JointIndex]].Granny2Transform is null)
+                    throw new NotSupportedException("Static rigid palette lowering currently requires the selected joint's qualified Granny 2 frame.");
+                var inverse = skin.BindMode == SceneSkinBindMode.JointLocalIdentity
+                    ? Matrix4x4.Identity : skin.InverseBindMatrices[binding.JointIndex];
+                // This is only the ordinary destination candidate. Its complete world is compared with the
+                // published original palette world; no generic product replaces the authoritative source.
+                nodes[index] = new SceneNode(node.Name, inverse, node.Children, node.MeshIndex, node.ExtrasJson,
+                    morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
+                    { Visible = node.Visible, Role = node.Role, RestPoseProvenance = node.RestPoseProvenance };
+                continue;
+            }
             nodes[index] = node.Granny2Transform is { } frame
                 ? new SceneNode(node.Name, frame.ComposeWorld(Matrix4x4.Identity, token), node.Children, node.MeshIndex,
                     node.ExtrasJson, node.SkinIndex, morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
@@ -114,7 +128,7 @@ internal static class ModelGltfGranny2StaticLowering
         foreach (var row in ModelGltfGranny2Admission.Rows(source, token))
             yield return new ModelFidelityRow(row.Target, row.FeatureId, ModelFidelityOutcome.Metadata,
                 "granny2.static-source-retained",
-                "Original Granny 2 flags, precision, frame bits, ordered byte influences and unnormalized local normals are retained as nonexecuting source metadata. The separate static position and normal rows qualify ordinary output behavior.");
+                "Original Granny 2 flags, precision, frame bits, rigid palette bindings, ordered byte influences and unnormalized local normals are retained as nonexecuting source metadata. The separate static position and normal rows qualify ordinary output behavior; rigid bindings select worlds without changing ordinary unskinned normal arithmetic.");
         foreach (var feature in new[] { "position", "normal", "normal-length" })
             yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Document),
                 "transform/granny2-static-" + feature, null, "granny2.static-" + feature,

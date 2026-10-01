@@ -226,20 +226,20 @@ internal static class ModelGltfReflectedFaces
                 node.Presentation, node.MorphWeights, node.CameraIndex)
             {
                 Visible = node.Visible, Billboard = node.Billboard, Role = node.Role,
-                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding
             }
             : node.LocalTrs is { } trs
             ? new SceneNode(node.Name, trs, node.Children, mesh, node.ExtrasJson, node.SkinIndex, node.Presentation,
                 node.MorphWeights, node.CameraIndex)
             {
                 Visible = node.Visible, Billboard = node.Billboard, Role = node.Role,
-                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding
             }
             : new SceneNode(node.Name, node.LocalTransform, node.Children, mesh, node.ExtrasJson, node.SkinIndex,
                 node.Presentation, node.MorphWeights, node.CameraIndex)
             {
                 Visible = node.Visible, Billboard = node.Billboard, Role = node.Role,
-                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding
             };
     }
 

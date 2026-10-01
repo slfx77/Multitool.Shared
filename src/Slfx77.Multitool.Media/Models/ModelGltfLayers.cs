@@ -408,20 +408,22 @@ internal static class ModelGltfLayers
     /// <returns>The derived node at the same array index.</returns>
     private static SceneNode CopyNode(SceneNode source, ModelGltfLayerNode decision)
     {
+        if (source.RigidSkinBinding is not null && !decision.KeepMesh)
+            throw new NotSupportedException("Removing a rigid palette mesh while retaining its node requires explicit transform lowering.");
         var mesh = decision.KeepMesh ? source.MeshIndex : null;
         var skin = decision.KeepMesh ? source.SkinIndex : null;
         var weights = decision.KeepMesh ? source.MorphWeights : null;
         return source.Granny2Transform is { } granny2
             ? new SceneNode(source.Name, granny2, decision.Children, mesh, source.ExtrasJson, skin, source.Presentation,
                     weights, source.CameraIndex)
-                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard, RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition }
+                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard, RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition, RigidSkinBinding = source.RigidSkinBinding }
             : source.LocalTrs is { } trs
             ? new SceneNode(source.Name, trs, decision.Children, mesh, source.ExtrasJson, skin, source.Presentation,
                     weights, source.CameraIndex)
-                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard, WorldComposition = source.WorldComposition }
+                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard, WorldComposition = source.WorldComposition, RigidSkinBinding = source.RigidSkinBinding }
             : new SceneNode(source.Name, source.LocalTransform, decision.Children, mesh, source.ExtrasJson, skin,
                     source.Presentation, weights, source.CameraIndex)
-                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard, WorldComposition = source.WorldComposition };
+                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard, WorldComposition = source.WorldComposition, RigidSkinBinding = source.RigidSkinBinding };
     }
 
     /// <summary>

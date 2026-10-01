@@ -31,7 +31,7 @@ internal static class ModelGltfAffineLowering
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            if (source.Nodes[index].Granny2Transform is not null)
+            if (source.Nodes[index].Granny2Transform is not null || source.Nodes[index].RigidSkinBinding is not null)
             {
                 limitations.Add(ModelGltfGranny2Admission.Limitation);
                 continue;
@@ -128,6 +128,8 @@ internal static class ModelGltfAffineLowering
             token.ThrowIfCancellationRequested();
             var node = source.Nodes[index];
             var children = Map(node.Children, recipes, token);
+            if (node.RigidSkinBinding is not null && recipes.ContainsKey(index))
+                throw new NotSupportedException("An affine helper cannot replace an explicit rigid palette binding before source lowering.");
             if (node.Granny2Transform is { } granny2)
             {
                 if (recipes.ContainsKey(index)) throw new NotSupportedException(ModelGltfGranny2Admission.Limitation);
@@ -135,7 +137,7 @@ internal static class ModelGltfAffineLowering
                     node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
                 {
                     Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
-                    RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition
+                    RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding
                 });
                 continue;
             }
@@ -143,10 +145,10 @@ internal static class ModelGltfAffineLowering
             nodes.Add(trs is { } value
                 ? new SceneNode(node.Name, value, children, node.MeshIndex, node.ExtrasJson,
                         node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
-                    { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard, WorldComposition = node.WorldComposition }
+                    { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding }
                 : new SceneNode(node.Name, node.LocalTransform, children, node.MeshIndex, node.ExtrasJson,
                         node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
-                    { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard, WorldComposition = node.WorldComposition });
+                    { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding });
         }
 
         for (var index = 0; index < source.Nodes.Count; index++)

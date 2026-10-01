@@ -10,12 +10,12 @@ internal static class ModelGltfGranny2Admission
 {
     /// <summary>The guard retained by direct graph construction and unsupported source plans.</summary>
     internal const string Limitation =
-        "Raw Granny 2 transform or four-weight skin arithmetic requires certified model-writer lowering. Direct graph conversion and unimplemented clip conversion are refused; source skin, rest and animation channels cannot be replaced by generic arithmetic or Granny 1 conversion.";
+        "Raw Granny 2 transform or four-weight skin arithmetic, or an exact rigid palette world, requires certified model-writer lowering. Direct graph conversion and unimplemented clip conversion are refused; source skin, rest and animation channels cannot be replaced by generic arithmetic or Granny 1 conversion.";
 
     /// <summary>Reports original node and clip identities before any legacy transform preparation.</summary>
     /// <param name="source">The complete source document.</param>
     /// <param name="token">Cancels source traversal.</param>
-    /// <returns>One explicit unsupported row per typed rest node and affected complete clip.</returns>
+    /// <returns>Explicit unsupported rows for raw skin, typed rest, rigid bindings and affected complete clips.</returns>
     internal static IEnumerable<ModelFidelityRow> Rows(ModelDocument source, CancellationToken token)
     {
         for (var mesh = 0; mesh < source.Meshes.Count; mesh++)
@@ -32,6 +32,10 @@ internal static class ModelGltfGranny2Admission
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
+            if (source.Nodes[index].RigidSkinBinding is not null)
+                yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index),
+                    "transform/rigid-skin-binding", ModelFidelityOutcome.Degraded, "node.rigid-skin-unsupported",
+                    "An exact rigid palette world requires certified static lowering; direct graph conversion and animated conversion are refused.");
             if (source.Nodes[index].Granny2Transform is not null)
                 yield return new ModelFidelityRow(new SceneElementRef(SceneElementKind.Node, index),
                     "transform/granny2-source", ModelFidelityOutcome.Degraded, "node.granny2-unsupported", Limitation);

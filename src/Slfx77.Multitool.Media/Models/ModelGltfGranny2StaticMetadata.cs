@@ -11,7 +11,8 @@ namespace Slfx77.Multitool.Media.Models;
 /// <summary>Retains exact static Granny 2 inputs beside independently certified ordinary output.</summary>
 /// <remarks>This carrier never activates a sampler or changes output geometry. Frames use scene row-vector
 /// scale rows, not the original file's transposed layout. Normal amplitudes and signed zeros survive as raw bits.
-/// Work is O(nodes + primitives + vertices); additional payload is O(nodes + vertices), admitted before allocation.
+/// Work is O(nodes * log(distinct rigid palettes + 1) + primitives + vertices + retained palette joints); additional payload includes retained
+/// palette indices and inverse matrices, admitted before allocation.
 /// The caller owns the unpublished graph and must not mutate it concurrently. A failed publication discards that
 /// graph; cancellation and ordinary admission failures leave its existing extras and binary buffers unchanged.</remarks>
 internal static class ModelGltfGranny2StaticMetadata
@@ -50,17 +51,26 @@ internal static class ModelGltfGranny2StaticMetadata
         if (extras.ContainsKey(ExtrasName))
             throw new InvalidDataException("Source metadata collides with the reserved static Granny 2 carrier.");
         var existingJsonBytes = Encoding.UTF8.GetByteCount(extras.ToJsonString());
-        var (binaryBytes, hasSource) = Reserve(graph, source, draw, affineNodes, existingJsonBytes, token);
+        var (binaryBytes, hasSource, rigidSkins) = Reserve(graph, source, draw, affineNodes, existingJsonBytes, token);
         if (!hasSource) return;
 
         // One private payload avoids per-vertex objects, buffer-view deduplication, and partial graph mutation.
         var bytes = new byte[checked((int)binaryBytes)];
         var nodes = new JsonArray();
         var primitives = new JsonArray();
+        var rigidBindings = new JsonArray();
+        var palettes = new JsonArray();
         var offset = 0;
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
+            if (source.Nodes[index].RigidSkinBinding is { } binding)
+                rigidBindings.Add(new JsonObject
+                {
+                    ["sourceNode"] = index, ["outputNode"] = index,
+                    ["sourceSkin"] = binding.SkinIndex, ["jointIndex"] = binding.JointIndex,
+                    ["jointNode"] = source.Skins[binding.SkinIndex].JointNodeIndices[binding.JointIndex]
+                });
             if (source.Nodes[index].Granny2Transform is not { } frame) continue;
             var start = offset;
             WriteFrame(bytes, ref offset, frame);
@@ -71,6 +81,11 @@ internal static class ModelGltfGranny2StaticMetadata
                 ["components"] = (int)frame.Components, ["precision"] = frame.Precision.ToString(),
                 ["frameByteOffset"] = start
             });
+        }
+        foreach (var skinIndex in rigidSkins)
+        {
+            token.ThrowIfCancellationRequested();
+            palettes.Add(Palette(bytes, ref offset, source.Skins[skinIndex], skinIndex, token));
         }
         for (var mesh = 0; mesh < source.Meshes.Count; mesh++)
         {
@@ -93,7 +108,7 @@ internal static class ModelGltfGranny2StaticMetadata
             throw new InvalidDataException("Static Granny 2 source payload differs from its reserved size.");
         var carrier = new JsonObject
         {
-            ["version"] = 1, ["execution"] = "sourceMetadataOnly", ["sourceAnimationCount"] = 0,
+            ["version"] = rigidSkins.Count == 0 ? 1 : 2, ["execution"] = "sourceMetadataOnly", ["sourceAnimationCount"] = 0,
             ["binaryBufferView"] = bytes.Length == 0 ? null : graph.LogicalBufferViews.Count,
             ["byteOrder"] = "littleEndian",
             ["frameLayout"] = "float32:Txyz,Qxyzw,scaleShearSceneRows3x3",
@@ -103,6 +118,14 @@ internal static class ModelGltfGranny2StaticMetadata
             ["outputMapping"] = "drawPlanBeforeReflectedFaceMeshVariants",
             ["nodes"] = nodes, ["primitives"] = primitives
         };
+        if (rigidSkins.Count != 0)
+        {
+            carrier["rigidBindingPolicy"] = "exactSourcePaletteWorld;ordinaryUnskinnedPositionAndNormalArithmetic";
+            carrier["paletteJointLayout"] = "int32:originalDocumentNodeIndicesInPaletteOrder";
+            carrier["paletteInverseLayout"] = "float32:originalRowMajor4x4;emptyJointLocalIdentityBindsRemainEmpty";
+            carrier["rigidBindings"] = rigidBindings;
+            carrier["rigidPalettes"] = palettes;
+        }
         var completed = (JsonObject)extras.DeepClone();
         completed.Add(ExtrasName, carrier);
         if (Encoding.UTF8.GetByteCount(completed.ToJsonString()) > ModelGltfCarriers.MaximumMetadataBytes)
@@ -121,17 +144,28 @@ internal static class ModelGltfGranny2StaticMetadata
     /// <param name="graph">The already built ordinary graph.</param><param name="source">The original static source.</param>
     /// <param name="draw">The source-index mapping.</param><param name="recipes">Actual appended helper identities.</param>
     /// <param name="existingJsonBytes">The existing bounded carrier size.</param><param name="token">Cancellation per source record.</param>
-    /// <returns>The exact binary size and whether the document has a typed frame or raw byte influence source.</returns>
-    private static (long Bytes, bool HasSource) Reserve(ModelRoot graph, ModelDocument source, ModelGltfDrawPlan draw,
+    /// <returns>The exact binary size, source presence and sorted distinct rigid palette identities.</returns>
+    private static (long Bytes, bool HasSource, SortedSet<int> RigidSkins) Reserve(ModelRoot graph, ModelDocument source, ModelGltfDrawPlan draw,
         IReadOnlyDictionary<int, ModelGltfAffineNode> recipes, int existingJsonBytes, CancellationToken token)
     {
         long json = checked((long)existingJsonBytes + 1024);
         long binary = 0;
         var hasSource = false;
+        var rigidSkins = new SortedSet<int>();
         RequireBudget(json, binary);
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
+            if (source.Nodes[index].RigidSkinBinding is { } binding)
+            {
+                if ((uint)binding.SkinIndex >= (uint)source.Skins.Count ||
+                    (uint)binding.JointIndex >= (uint)source.Skins[binding.SkinIndex].JointNodeIndices.Count)
+                    throw new InvalidDataException("A retained rigid binding is outside the original skin palette domain.");
+                rigidSkins.Add(binding.SkinIndex);
+                json = checked(json + 512);
+                hasSource = true;
+                RequireBudget(json, binary);
+            }
             if (source.Nodes[index].Granny2Transform is null) continue;
             if (recipes.TryGetValue(index, out var recipe) &&
                 (recipe.HelperNodeIndex < source.Nodes.Count || recipe.HelperNodeIndex >= graph.LogicalNodes.Count ||
@@ -140,6 +174,15 @@ internal static class ModelGltfGranny2StaticMetadata
             hasSource = true;
             json = checked(json + 512);
             binary = checked(binary + 16 * sizeof(float));
+            RequireBudget(json, binary);
+        }
+        foreach (var skinIndex in rigidSkins)
+        {
+            token.ThrowIfCancellationRequested();
+            var skin = source.Skins[skinIndex];
+            json = checked(json + 512 + 6L * skin.Name.Length);
+            binary = checked(binary + sizeof(int) * (long)skin.JointNodeIndices.Count +
+                16L * sizeof(float) * skin.InverseBindMatrices.Count);
             RequireBudget(json, binary);
         }
         for (var mesh = 0; mesh < source.Meshes.Count; mesh++)
@@ -176,7 +219,37 @@ internal static class ModelGltfGranny2StaticMetadata
                 RequireBudget(json, binary);
             }
         }
-        return (binary, hasSource);
+        return (binary, hasSource, rigidSkins);
+    }
+
+    /// <summary>Retains an entire original palette once, independently of compact output skin identities.</summary>
+    /// <param name="bytes">The reserved source payload.</param><param name="offset">The next unused byte.</param>
+    /// <param name="skin">Original ordered joints and authored bind storage.</param><param name="index">Original skin identity.</param>
+    /// <param name="token">Cancellation per joint and inverse matrix.</param>
+    /// <returns>Source-only offsets and bind semantics; no destination palette behavior is inferred.</returns>
+    private static JsonObject Palette(byte[] bytes, ref int offset, SceneSkin skin, int index, CancellationToken token)
+    {
+        var result = new JsonObject
+        {
+            ["sourceSkin"] = index, ["name"] = skin.Name, ["bindMode"] = skin.BindMode.ToString(),
+            ["skeletonRootNode"] = skin.SkeletonRootNodeIndex, ["jointCount"] = skin.JointNodeIndices.Count,
+            ["jointByteOffset"] = offset, ["inverseBindCount"] = skin.InverseBindMatrices.Count
+        };
+        foreach (var joint in skin.JointNodeIndices)
+        {
+            token.ThrowIfCancellationRequested();
+            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(offset), joint);
+            offset += sizeof(int);
+        }
+        result["inverseBindByteOffset"] = offset;
+        foreach (var inverse in skin.InverseBindMatrices)
+        {
+            token.ThrowIfCancellationRequested();
+            for (var row = 0; row < 4; row++)
+                for (var column = 0; column < 4; column++)
+                    WriteFloat(bytes, ref offset, inverse[row, column]);
+        }
+        return result;
     }
 
     /// <summary>Checks the existing JSON allowance and bounded private/copy/serialization payload working allowance.</summary>

@@ -216,6 +216,8 @@ internal static class ModelGltfLowering
             token.ThrowIfCancellationRequested();
             if (plan.Draw.NodeMeshIndices[index] is not null && plan.Document.Nodes[index].SkinIndex is { } skin)
                 used[skin] = true;
+            if (plan.Draw.NodeMeshIndices[index] is not null && plan.Document.Nodes[index].RigidSkinBinding is { } rigid)
+                used[rigid.SkinIndex] = true;
         }
 
         var result = new List<SceneSkin>();
@@ -256,21 +258,25 @@ internal static class ModelGltfLowering
             var children = layered.Nodes[index].Children;
             var mesh = draw.NodeMeshIndices[index];
             var skin = mesh is not null && node.SkinIndex is { } oldSkin ? (int?)skins[oldSkin] : null;
+            if (node.RigidSkinBinding is { } retained && (mesh is null || skins[retained.SkinIndex] < 0))
+                throw new NotSupportedException("A retained rigid palette binding cannot lose its mesh or referenced skin before transform lowering.");
+            var rigid = node.RigidSkinBinding is { } binding
+                ? new SceneRigidSkinBinding(skins[binding.SkinIndex], binding.JointIndex) : null;
             var weights = mesh is not null ? node.MorphWeights : null;
             var extras = node.CameraIndex is not null ? node.ExtrasJson : null;
             if (node.Granny2Transform is { } granny2)
             {
                 yield return new SceneNode(node.Name, granny2, children, mesh, extras, skin,
                     morphWeights: weights, cameraIndex: node.CameraIndex)
-                    { Visible = node.Visible, RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition };
+                    { Visible = node.Visible, RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition, RigidSkinBinding = rigid };
                 continue;
             }
             var composition = standardHierarchy ? SceneWorldComposition.Standard : node.WorldComposition;
             yield return node.LocalTrs is { } trs
                 ? new SceneNode(node.Name, trs, children, mesh, extras, skin,
-                    morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = composition }
+                    morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = composition, RigidSkinBinding = rigid }
                 : new SceneNode(node.Name, node.LocalTransform, children, mesh, extras, skin,
-                    morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = composition };
+                    morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = composition, RigidSkinBinding = rigid };
         }
     }
 

@@ -37,6 +37,12 @@ evidence that the accumulated storage problem has been resolved. Preserve useful
 failure evidence and unique fixtures. Do not retry a policy-rejected removal
 through another tool or path.
 
+Completed validation logs may be losslessly compressed in place of their raw
+copies. Verify the decoded SHA-256 against the original before removing it, and
+retain the original hash, replacement path and sizes in the compact run receipt.
+This keeps full diagnostic evidence without accumulating repeated uncompressed
+analyzer output. Do not compress or retire logs belonging to a live process.
+
 ## Measured locations
 
 The initial September 13 metadata inventory, before duplicate cleanup, found

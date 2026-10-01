@@ -1,0 +1,219 @@
+{
+  "schema": "stored-normal-range-validation-v1",
+  "date": "2026-10-01",
+  "sourceCommit": "f9eb86ccbb20dffbcef3430f1e785fb000e51b26",
+  "scope": "Completed stored-source normal component ranges compared with qualified destination normal execution over a caller-supplied common domain. Original source deformation is not replaced by an inverse transpose.",
+  "build": {
+    "profile": "Full",
+    "isolated": true,
+    "minFreeGiB": 4,
+    "warnings": [
+      197,
+      313
+    ],
+    "errors": [
+      0,
+      0
+    ],
+    "changedFileDiagnostics": [],
+    "sourceUnchanged": true,
+    "stages": [
+      {
+        "project": "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj",
+        "status": "completed",
+        "startedUtc": "2026-10-01T21:09:34.4131959Z",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-01T21:11:35.9932888Z"
+      },
+      {
+        "project": "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj",
+        "status": "completed",
+        "startedUtc": "2026-10-01T21:11:35.9950544Z",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-01T21:14:09.3445122Z"
+      },
+      {
+        "name": "tests",
+        "status": "completed",
+        "started": true,
+        "admittedFreeGiB": 5.36480712890625,
+        "exitCode": 0
+      }
+    ]
+  },
+  "tests": {
+    "total": 68,
+    "failed": 0,
+    "succeeded": 68,
+    "skipped": 0,
+    "newCases": 9
+  },
+  "payload": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "EAEAF9B1CE35046F7EAD5A67DD4EF2F6D40999E92A9E8E741BF1C021DE10C501",
+      "version": "0.1.0-preview.20260910.1+f9eb86ccbb20dffbcef3430f1e785fb000e51b26"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "B1D2E89F46D6A9C225DEE658527EB1120F825366B8BE15941FB435E144F13E92",
+      "version": "0.1.0-preview.20260910.1+f9eb86ccbb20dffbcef3430f1e785fb000e51b26"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "TestOutput/archive-waveform-20260914/NormalRange01/executed-script.ps1",
+      "bytes": 5360,
+      "sha256": "389b5ead91b58fe714b4ef724f5f76edd1cca33881ada880634d7a403aeeda3c"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/NormalRange01/log-retirement.json",
+      "bytes": 429,
+      "sha256": "bdcfd1487faab3f501ba9d6132462acf52fdd20acddfa5339ed22132c28ce4d0"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/NormalRange01/result.json",
+      "bytes": 2914,
+      "sha256": "84ee3898d471fe76da3bc806ba3efc7a1e274e7a08cb61541265931fdf712713"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/NormalRange01/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/NormalRange01/stdout.txt.gz",
+      "bytes": 18321,
+      "sha256": "83e6a7563a8d63f067f182106f104c5a81c12e77eeaf4ade697ad1fab7c6cb0c"
+    }
+  ],
+  "scopedReview": {
+    "files": [
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportArithmetic.cs",
+        "gitBlobSha256": "21318cd05961040dfb58332a0f37c6c4238f513f571f1c736fafad7874baaa89",
+        "workingFileSha256": "21318cd05961040dfb58332a0f37c6c4238f513f571f1c736fafad7874baaa89"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportCertificate.cs",
+        "gitBlobSha256": "de9c210e8f5819d48f6f90a3f9c2aaf542851d8fa9f19b1fcc1bfc93b8f17164",
+        "workingFileSha256": "de9c210e8f5819d48f6f90a3f9c2aaf542851d8fa9f19b1fcc1bfc93b8f17164"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneStoredNormalRangeError.cs",
+        "gitBlobSha256": "f03c1293a005112ffe6a53e37eafeda443fb6a80a75be66563a47382269004ce",
+        "workingFileSha256": "f03c1293a005112ffe6a53e37eafeda443fb6a80a75be66563a47382269004ce"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredNormalRangeCertificateTests.cs",
+        "gitBlobSha256": "b7363f465d70f29ae6d12811ada51627dbdef0f254d2715055ace0a20003abea",
+        "workingFileSha256": "b7363f465d70f29ae6d12811ada51627dbdef0f254d2715055ace0a20003abea"
+      }
+    ],
+    "scope": "Only changed point entry, new range entry, shared range arithmetic, new result constructor, and new test file. Not full repository coverage.",
+    "runtimeCallables": [
+      "SceneDirectionTransportCertificate.EncloseStoredNormal",
+      "SceneDirectionTransportCertificate.EncloseStoredNormalRange",
+      "SceneDirectionTransportArithmetic.CompareStoredNormalRange",
+      "SceneStoredNormalRangeError constructor"
+    ],
+    "testMethods": [
+      {
+        "line": 20,
+        "name": "SingletonRangesMatchStoredPointEvidence"
+      },
+      {
+        "line": 45,
+        "name": "VaryingRawSkinRangesEncloseDirectEvaluatorAndDestinationSamples"
+      },
+      {
+        "line": 94,
+        "name": "OutputReflectionRetainsNonunitDocumentLength"
+      },
+      {
+        "line": 118,
+        "name": "ZeroInclusiveRangesCannotPublishDirectionalEvidence"
+      },
+      {
+        "line": 136,
+        "name": "InvalidRangesAndDestinationInputsRemainExplicit"
+      },
+      {
+        "line": 167,
+        "name": "PublishedSourceRangesAreIndependentAndImmutable"
+      },
+      {
+        "line": 184,
+        "name": "CancellationPreventsRangePublication"
+      },
+      {
+        "line": 198,
+        "name": "Hull"
+      },
+      {
+        "line": 210,
+        "name": "Length"
+      },
+      {
+        "line": 215,
+        "name": "TargetNormal"
+      },
+      {
+        "line": 236,
+        "name": "Angle"
+      }
+    ],
+    "testAssertionLambdaLines": [
+      122,
+      125,
+      129,
+      141,
+      144,
+      153,
+      155,
+      157,
+      159,
+      161,
+      175,
+      188
+    ],
+    "authoredCallableCount": 27,
+    "time": "O(1): exactly three source lanes and sixteen destination error lanes; fixed 3x3 arithmetic. Tests use fixed 33 samples or eight corners; helpers iterate fixed matrix/vector dimensions.",
+    "auxiliarySpace": "O(1): source ranges privately copied; legacy point path uses a stack singleton box and does not allocate the new range result. Test fixtures and all helper buffers have fixed size.",
+    "assumptions": [
+      "Borrowed reference/error collections remain immutable during calls and provide constant-time indexing.",
+      "Source ranges enclose all reached original stores; complete source definedness and source/destination clock correspondence are caller premises.",
+      "Destination arithmetic retains its existing explicit profile; arbitrary GPU shader and pixel behavior is not inferred."
+    ],
+    "externalCosts": [
+      "Existing scalar interval and destination arithmetic helpers, ordinary framework numeric operations, and fixed assertion/evaluator samples."
+    ],
+    "generated": "Auto-property accessors and compiler closure machinery are separate generated code; no explicit accessor bodies or new field initializers.",
+    "hashInvalidation": "Each listed callable inherits its file hash; any source change invalidates this scoped review.",
+    "status": "Reviewed; Full builds and 68 focused cases pass with no new diagnostics."
+  },
+  "storage": {
+    "retainedRunBytes": 27024,
+    "logRetirement": {
+      "original": "stdout.txt",
+      "originalBytes": 301424,
+      "originalSha256": "2E0914C69CEA5B63FF7709A734F09FC885CD01A9658906F76FD45CF6E29B5189",
+      "replacement": "stdout.txt.gz",
+      "replacementBytes": 18321,
+      "replacementSha256": "83E6A7563A8D63F067F182106F104C5A81C12E77EEAF4ADE697AD1FAB7C6CB0C",
+      "decodedSha256": "2E0914C69CEA5B63FF7709A734F09FC885CD01A9658906F76FD45CF6E29B5189",
+      "status": "removed-original"
+    },
+    "existingBuildTreesReused": true,
+    "manualPayloadCopies": 0,
+    "newCheckouts": 0,
+    "backupGenerations": 0,
+    "blockedDirectoryCleanupRetried": false
+  },
+  "remaining": [
+    "Complete raw animated matrix emission, source-to-output clip maps, raw metadata and shared bounded source/written geometry checks.",
+    "Independent Blender animation integration.",
+    "Consumer pin adoption and actual fixture/render/release acceptance."
+  ],
+  "consumerPinsChanged": false
+}

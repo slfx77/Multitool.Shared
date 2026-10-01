@@ -86,6 +86,30 @@ Existing build trees were reused. Three duplicate runner scripts were removed
 after hash comparison with the retained run script; run logs and receipts now
 total 601,869 bytes. No payload copies, backups or new checkouts were created.
 
+## Stored normal ranges
+
+Canonical `f9eb86cc` extends the existing direction certificate to complete
+stored-source normal component ranges. It preserves the original forward skin
+deformation and raw amplitude; only the explicit ideal output conversion and
+the qualified destination use inverse-transpose direction transport. A range
+that may contain the zero vector is refused instead of silently normalizing it.
+The caller still owns complete source definedness and common output-time bounds.
+
+The existing single-pose API shares this interval arithmetic through a stack
+singleton box, without allocating the new range result per vertex. The range
+API copies its three lanes into immutable results. No source map inversion,
+weight normalization or ordinary-source substitution is introduced.
+
+Full isolated Core/tests builds pass with 197/313 existing warnings, zero errors
+and no new findings. All 68 focused cases pass, including nine new cases for
+singleton parity, varying singular forward palettes, repeated joints, nonunit
+byte weights, reflected output, malformed input, ownership and cancellation.
+These are Core checks; AWE and writer adoption remain unfinished.
+
+[Exact validation and scoped callable review](validation/stored-normal-ranges-20261001.json).
+The complete log is retained as a verified lossless gzip replacement. The run
+now occupies 27,024 bytes, with current build trees reused and no payload copies.
+
 ## Remaining writer integration
 
 Feed these source worlds into
@@ -107,6 +131,13 @@ and provenance are enforced by the adapter. It also encloses the animated track'
 local composite, which the evaluator executes before world dispatch even
 when a later branch ignores that local matrix.
 
-Complete animated deformation and normal-loss bounds, independent animated writers
-and consumer/render acceptance remain unfinished. Existing raw writer refusals
+Feed original raw normal ranges into `EncloseStoredNormalRange` alongside the
+actual destination map and errors; a frozen-pose normal is insufficient for an
+animated window. Preserve explicit original-to-prepared and original-to-final
+clip maps when standard and property-only clips occupy different output domains.
+Raw candidate matrix chords must remain distinct from already-certified Granny 1
+conversions and exact singleton matrices; missing prior evidence is not zero loss.
+
+Complete animated deformation integration, independent animated writers and
+consumer/render acceptance remain unfinished. Existing raw writer refusals
 stay in place until the complete conversion path is integrated.

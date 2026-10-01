@@ -26,14 +26,28 @@ payload and receipt hashes are in
 
 ReporterFrontierPointBaseline01 reproduces the current vertex172 refusal exactly
 at 0.0005010760911822691 against unchanged 0.0005, with confirmed sole unchanged
-unit weight on palette joint38/source node80. Core point-contracted hierarchy
-evidence is being implemented in SceneHierarchyComparison, SceneHierarchyNodeError,
-SceneHierarchyArithmeticCertificate, SceneSkinBindError, SceneSkinPositionRefinement,
-one matching helper and focused tests. It preserves original admission, independent
-rounding and fallback. The change is unbuilt/unverified; do not adopt it by pin.
-Root's bounded diagnostic is diagnose-reporter-frontier-point.ps1 under
-TestOutput/archive-waveform-20260914. Next: review, focused Core checks and the exact
-frontier comparison before another full-clip attempt.
+unit weight on palette joint38/source node80. Core `6aedf1dd` now implements point-contracted hierarchy evidence in
+SceneHierarchyComparison, SceneHierarchyNodeError, SceneHierarchyArithmeticCertificate,
+SceneSkinBindError, SceneSkinPositionRefinement and SceneHierarchyPointComparison.
+Nine focused cases are added. Original finite admission, reference/runtime arrays,
+independent rounding and the matrix-only fallback remain; only a sole unchanged
+unit influence receives the optional minimum. Immutable phase storage is O(N),
+queries compute three axes in one cancellable iterative traversal capped at 256.
+
+This checkpoint is **unbuilt and untested**: available memory fell to about 1.7 GiB,
+below normal 4 GiB admission. No new build was started; all owned processes are
+terminal. Keep the current usable AWE pin. The
+[source review and pending evidence](docs/validation/hierarchy-point-comparison-20260930.json)
+record the exact commit, seven source hashes, baseline and remaining checks.
+Scripts under TestOutput/archive-waveform-20260914:
+
+1. At normal memory admission, run check-hierarchy-point-comparison.ps1 with a
+   fresh RunName and current exact HEAD (includes the prior 0d5afdc2 test cleanup).
+2. If the 114 selected cases pass, run diagnose-reporter-frontier-point.ps1 with
+   that successful Core receipt/commit and unchanged HierarchyProgressMedia03 /
+   Media e062cfbd. Compare the exact 172 refusal and two bounded wider domains.
+3. Run another full registered-writer probe only after useful bounded improvement;
+   full-clip completion/readback and actual AWE adoption remain outstanding.
 
 Canonical Media/Core payloads identify e062cfbd; Media SHA256 is
 3A342F0459E0855E6BEC6B02BF055B1B08620C62A93D7F8D869041AC81F0B01C,

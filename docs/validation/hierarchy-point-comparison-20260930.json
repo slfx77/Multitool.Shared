@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "scope": "Point-contracted hierarchy source checkpoint and exact prior frontier diagnostic; no new build or improvement claim.",
+  "sourceCommit": "6aedf1dd09c9e0afb6a3a829f804e42c3c149bb2",
+  "minimumFreeGiB": 4,
+  "observedFreeGiB": 1.68488693237305,
+  "buildAttempted": false,
+  "reason": "Available memory below normal build admission; no override or repeated blocked build.",
+  "sourceHashes": {
+    "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyComparison.cs": "d70ad1341357c53ade50475c320591f5bfabfc56c3d9ab4fdd002714982084aa",
+    "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyNodeError.cs": "9c9f8c2a8189cf24fc29bbfaa0d198ebebc1eaadbdd823c64e4b45edbff43bfb",
+    "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs": "c3b4a6c15da5e9f45c1b624eaf0415339220105d6511959c4cd059c54fe991d3",
+    "src/Slfx77.Multitool.Core/Models/Export/SceneSkinBindError.cs": "9a0ff55bfe55a8d591e1771d06217d3163d8d12c247d7b1c036a717c80c75c0c",
+    "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionRefinement.cs": "f9bd81dc11dd1b2792753ab571500590dfa354a0fec817d747d9f399c67285df",
+    "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs": "44dc5821029ee832b3ecc29baf1381596f8e9b282880677bc9a3344e3f91cecc",
+    "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs": "70cdec8c349ac97262c366486f6372eddda035175a91aaadb28e31fecc72519b"
+  },
+  "baseline": {
+    "receipt": "TestOutput\\archive-waveform-20260914\\ReporterFrontierPointBaseline01\\result.json",
+    "receiptSha256": "87554a3169b26a49eade20f5fa7f9d0f72231ff5800ebb23b47e2138064fca4a",
+    "coreSource": "e062cfbd4610aecf1f9c97f86632715d3103f1f3",
+    "mediaSource": "e062cfbd4610aecf1f9c97f86632715d3103f1f3",
+    "status": "bounded-point-attribution-completed",
+    "canonicalPayloadUnchanged": true,
+    "identity": {
+      "node": 84,
+      "mesh": 0,
+      "primitive": 0,
+      "vertex": 172,
+      "position": [
+        -92.24282,
+        -11.873451,
+        122.33343
+      ],
+      "valid": true,
+      "slots": [
+        {
+          "slot": 0,
+          "paletteJoint": 38,
+          "sourceJoint": 80,
+          "sourceWeight": 1.0,
+          "writtenWeight": 1.0
+        },
+        {
+          "slot": 1,
+          "paletteJoint": 0,
+          "sourceJoint": 42,
+          "sourceWeight": 0.0,
+          "writtenWeight": 0.0
+        },
+        {
+          "slot": 2,
+          "paletteJoint": 0,
+          "sourceJoint": 42,
+          "sourceWeight": 0.0,
+          "writtenWeight": 0.0
+        },
+        {
+          "slot": 3,
+          "paletteJoint": 0,
+          "sourceJoint": 42,
+          "sourceWeight": 0.0,
+          "writtenWeight": 0.0
+        }
+      ]
+    },
+    "domains": [
+      {
+        "name": "recorded-refusal",
+        "window": [
+          2.731879e-08,
+          2.7318798e-08
+        ],
+        "bound": 0.0005010760911822691,
+        "matrixOnlyBindComparison": [
+          0.0002447595975162855,
+          0.00028972117415578235,
+          0.00026361579979846696
+        ]
+      },
+      {
+        "name": "initial-100us",
+        "window": [
+          0.0,
+          null
+        ],
+        "bound": 0.00027738833920312836,
+        "matrixOnlyBindComparison": [
+          0.00012111311597392182,
+          0.0001538643790594028,
+          0.0001345542016097737
+        ]
+      },
+      {
+        "name": "first-partition",
+        "window": [
+          0.0,
+          0.016666668
+        ],
+        "bound": 240.59006131625588,
+        "matrixOnlyBindComparison": [
+          130.65944483415737,
+          18.466243066351055,
+          127.64887740211981
+        ]
+      }
+    ]
+  },
+  "newTests": {
+    "cases": 9,
+    "executed": 0
+  },
+  "remaining": [
+    "Full isolated Core and Core.Tests build, existing105 plus9new cases",
+    "Exact recorded frontier comparison using successful new Core and retained Media03 receipts",
+    "Full registered writer clip and saved readback if bounded comparison establishes useful improvement",
+    "Actual consumer adoption and remaining six milestones/TB1-TB6"
+  ],
+  "applicationPinChanged": false
+}

@@ -2512,3 +2512,20 @@ all references stay unchanged; optional contraction can only tighten a complete
 bound. Its immutable parent evidence has O(N) storage and bounded, cancellable
 iterative point queries. It has not been compiled or tested yet. AWE and peer pins
 remain unchanged; full-clip completion and consumer integration stay outstanding.
+
+
+`6aedf1dd` checkpoints that point-contracted hierarchy implementation. It retains
+one immutable local recurrence per node, shares parent records and computes all
+three point-error axes in one cancellable traversal capped at 256 ancestors. Nine
+focused cases exercise independent schedules, output-root losses, influence gating,
+depth/nonfinite/missing-context fallback, ownership, overflow and cancellation.
+No public option or acceptance limit changes. Original matrix-only callers remain.
+
+This source is **not built or tested**. Free RAM fell to about 1.7 GiB before the
+build, below the existing 4 GiB admission requirement, so no predictable blocked
+build was started. The existing Media/Core payloads still identify e062cfbd. The
+[scoped callable review](complexity/hierarchy-point-comparison.json) and
+[pending validation record](validation/hierarchy-point-comparison-20260930.json)
+retain the new commit and exact baseline. At normal admission, use the prepared
+check-hierarchy-point-comparison.ps1, then the bounded frontier diagnostic with
+its successful Core receipt. No new performance or full-export claim is made.

@@ -210,15 +210,50 @@ public static class SourceFileRead
     /// </param>
     /// <returns>The decoded text, preserving the file reader's encoding detection and replacement behavior.</returns>
     /// <exception cref="OperationCanceledException">The fingerprint token is canceled around IO, hashing, or text decoding.</exception>
-    /// <remarks>File access failures propagate. The fingerprint includes the BOM and undecodable raw bytes.</remarks>
+    /// <remarks>File access failures propagate. The fingerprint includes the BOM and undecodable raw bytes.
+    /// Tracked reads hash bounded raw chunks while decoding, without retaining a complete encoded payload.
+    /// Positive file extents preserve the previous byte reader's captured length and truncation checks;
+    /// zero-length handles read through EOF. This does not freeze same-length external mutations.</remarks>
     public static string ReadAllText(string path, SourceReadFingerprint? fingerprint = null)
     {
         if (fingerprint is null) return File.ReadAllText(path);
-        var bytes = ReadAllBytes(path, fingerprint);
         fingerprint.ThrowIfCancellationRequested();
-        using var stream = new MemoryStream(bytes, false);
-        using var reader = new StreamReader(stream, Encoding.UTF8, true);
+        var fullPath = Path.GetFullPath(path);
+        using var input = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read,
+            1, FileOptions.SequentialScan);
+        var length = input.CanSeek ? input.Length : 0;
+        if (length > Array.MaxLength) throw new IOException("The encoded text file exceeds the supported byte length.");
+        return ReadText(input, fullPath, fingerprint, length == 0 ? null : length);
+    }
+
+    /// <summary>Decodes a borrowed complete text input while retaining its ordinary exact-byte fingerprint.</summary>
+    /// <param name="input">Readable input consumed from its current position to the requested boundary and left open on every outcome.</param>
+    /// <param name="identity">The original ordinal identity, already normalized by the owning file or source adapter.</param>
+    /// <param name="fingerprint">Borrowed transcript whose cancellation applies between every raw read.</param>
+    /// <param name="length">Optional captured positive file extent; null reads through EOF, including zero-length file handles.</param>
+    /// <returns>Owned text with the existing UTF-8 default, BOM detection and replacement behavior.</returns>
+    /// <exception cref="ArgumentNullException">An input, identity or transcript is null.</exception>
+    /// <exception cref="ArgumentException">The input is not readable.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A supplied captured extent is not positive.</exception>
+    /// <exception cref="EndOfStreamException">The input ends before the captured extent.</exception>
+    /// <exception cref="OperationCanceledException">The transcript lifetime is canceled.</exception>
+    /// <remarks>Read failures publish no partial entry. The decoder retains its text result and fixed-size buffers,
+    /// while raw payload hashing retains no complete copy. Access and transcript publication are serialized by the caller.</remarks>
+    internal static string ReadText(Stream input, string identity, SourceReadFingerprint fingerprint, long? length = null)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(identity);
+        ArgumentNullException.ThrowIfNull(fingerprint);
+        fingerprint.ThrowIfCancellationRequested();
+        if (length is { } extent) ArgumentOutOfRangeException.ThrowIfNegativeOrZero(extent, nameof(length));
+        if (!input.CanRead) throw new ArgumentException("The source must be readable.", nameof(input));
+        using var stream = new SourceTextReadStream(input, fingerprint, length);
+        using var reader = new StreamReader(stream, Encoding.UTF8, true, ReadChunkBytes);
         var text = reader.ReadToEnd();
+        fingerprint.ThrowIfCancellationRequested();
+        Span<byte> digest = stackalloc byte[32];
+        stream.CompleteHash(digest);
+        fingerprint.RecordDigest(identity, stream.BytesRead, digest);
         fingerprint.ThrowIfCancellationRequested();
         return text;
     }

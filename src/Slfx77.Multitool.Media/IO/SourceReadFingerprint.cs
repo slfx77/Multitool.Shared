@@ -65,33 +65,8 @@ public sealed class SourceReadFingerprint : IDisposable
     /// <remarks>Oversized or invalid UTF-16 identities make completion unavailable rather than replacing characters.</remarks>
     public void Record(string identity, ReadOnlySpan<byte> bytes)
     {
-        ThrowIfCancellationRequested();
-        ObjectDisposedException.ThrowIf(_disposed, this);
-        if (_complete) throw new InvalidOperationException("The source-read transcript has already been completed.");
-        ArgumentNullException.ThrowIfNull(identity);
-        if (_unavailable) return;
-        if (Count + _openObservations >= MaximumReads || identity.Length > MaximumIdentityBytes)
-        {
-            MakeUnavailable();
-            return;
-        }
-
-        byte[] encodedIdentity;
-        try
-        {
-            if (IdentityEncoding.GetByteCount(identity) > MaximumIdentityBytes)
-            {
-                MakeUnavailable();
-                return;
-            }
-
-            encodedIdentity = IdentityEncoding.GetBytes(identity);
-        }
-        catch (EncoderFallbackException)
-        {
-            MakeUnavailable();
-            return;
-        }
+        var encodedIdentity = EncodeRecordIdentity(identity);
+        if (encodedIdentity is null) return;
 
         using var payload = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         for (var offset = 0; offset < bytes.Length;)
@@ -104,13 +79,73 @@ public sealed class SourceReadFingerprint : IDisposable
 
         Span<byte> payloadDigest = stackalloc byte[32];
         payload.GetHashAndReset(payloadDigest);
+        AppendRecord(encodedIdentity, bytes.Length, payloadDigest);
+    }
+
+    /// <summary>Records an internally observed complete payload without retaining its encoded bytes.</summary>
+    /// <param name="identity">The same ordinal identity used by an ordinary byte record.</param>
+    /// <param name="length">The complete number of raw bytes included in the supplied digest.</param>
+    /// <param name="payloadDigest">The SHA-256 of those raw bytes, including encoding markers and invalid sequences.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The length is negative.</exception>
+    /// <exception cref="ArgumentException">The digest is not exactly 32 bytes.</exception>
+    /// <remarks>The caller publishes only after a successful complete read. This uses the ordinary record domain,
+    /// not the separate decoder-observation domain, and applies identical identity and entry admission.</remarks>
+    internal void RecordDigest(string identity, long length, ReadOnlySpan<byte> payloadDigest)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(length);
+        if (payloadDigest.Length != 32) throw new ArgumentException("A payload digest must be SHA-256.", nameof(payloadDigest));
+        var encodedIdentity = EncodeRecordIdentity(identity);
+        if (encodedIdentity is not null) AppendRecord(encodedIdentity, length, payloadDigest);
+    }
+
+    /// <summary>Applies the ordinary record lifetime, entry and strict identity checks before publication.</summary>
+    /// <param name="identity">The caller's ordinal identity, without path normalization or character replacement.</param>
+    /// <returns>Owned UTF-8 identity bytes, or null when the transcript is unavailable.</returns>
+    /// <exception cref="InvalidOperationException">The transcript has already been completed.</exception>
+    /// <exception cref="ObjectDisposedException">The transcript has been disposed.</exception>
+    private byte[]? EncodeRecordIdentity(string identity)
+    {
+        ThrowIfCancellationRequested();
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_complete) throw new InvalidOperationException("The source-read transcript has already been completed.");
+        ArgumentNullException.ThrowIfNull(identity);
+        if (_unavailable) return null;
+        if (Count + _openObservations >= MaximumReads || identity.Length > MaximumIdentityBytes)
+        {
+            MakeUnavailable();
+            return null;
+        }
+
+        try
+        {
+            if (IdentityEncoding.GetByteCount(identity) > MaximumIdentityBytes)
+            {
+                MakeUnavailable();
+                return null;
+            }
+
+            return IdentityEncoding.GetBytes(identity);
+        }
+        catch (EncoderFallbackException)
+        {
+            MakeUnavailable();
+            return null;
+        }
+    }
+
+    /// <summary>Appends one fully admitted payload using the unchanged version-one byte-record framing.</summary>
+    /// <param name="encodedIdentity">Strict UTF-8 bytes admitted for this serialized operation.</param>
+    /// <param name="length">The complete nonnegative raw payload length.</param>
+    /// <param name="payloadDigest">The complete 32-byte SHA-256 payload digest.</param>
+    private void AppendRecord(byte[] encodedIdentity, long length, ReadOnlySpan<byte> payloadDigest)
+    {
         ThrowIfCancellationRequested();
 
         Span<byte> lengthBytes = stackalloc byte[8];
         BinaryPrimitives.WriteUInt32LittleEndian(lengthBytes, (uint)encodedIdentity.Length);
         _transcript!.AppendData(lengthBytes[..4]);
         _transcript.AppendData(encodedIdentity);
-        BinaryPrimitives.WriteUInt64LittleEndian(lengthBytes, (ulong)bytes.Length);
+        BinaryPrimitives.WriteUInt64LittleEndian(lengthBytes, (ulong)length);
         _transcript.AppendData(lengthBytes);
         _transcript.AppendData(payloadDigest);
         Count++;

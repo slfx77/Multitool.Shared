@@ -9,6 +9,16 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**AWE imported model counts - September 30:** runtime `9e3bfc2a` reuses
+Shared's existing traversal instead of counting stored mesh definitions. Repeated
+placements count separately; unused meshes are retained but excluded from the
+placed total, with shared roots deduplicated across declared scenes. Four new
+cases retain original bytes/identity and both output-cache orders. Portable Full
+application compilation passes with zero warnings/errors; test compilation stops
+before admission below 4 GiB. Tests, Windows refresh and a fresh native capture
+remain pending. [Application scope and exact status](../../AweMultitool/docs/shared-model-instance-counts.md).
+The latest visual-review images remain the earlier actual command-layout captures.
+
 **AWE bounded encoded input - September 30:** runtime `e7d78c0` adopts canonical
 Shared `07ebd04a` through exact scoped pin `527ee4ad`. ASE and existing Granny
 callers share bounded input reads instead of a local growing buffer. Full portable

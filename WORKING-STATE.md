@@ -9,60 +9,55 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: AWE bounded input adoption and remaining skin conversion.**
-Continue implementation after compaction; do not re-answer old portrait feedback
-or restart the program. The owner requests occasional actual visual evidence.
+**Active: AWE model integration and remaining skin conversion.**
+Continue the existing six-milestone program after compaction; do not re-answer
+old feedback. Provide occasional actual visual evidence, clearly tied to its build.
 
-Current AWE runtime e7d78c0, test-only correction 0f63985, exact scoped Shared
-pin 527ee4ad. Canonical Shared 07ebd04a owns ReadToEndBytes; the existing ASE
-adapter delegates primary, donor and encoded-companion reads, also serving
-existing Granny callers. Seekable input uses one payload allocation; forward-only
-chunks replace the local growing buffer. Source/companion budgets, cancellation,
-borrowed ownership, strict text interpretation and original hashes remain.
-Changed source: Shared Media/IO/SourceFileRead.cs and its two new test files;
-AWE AseModelSourceReader.cs and AseEncodedInputTests.cs. All source is committed
-in canonical Shared and the actual main application checkout.
-[Component record](docs/shared-bounded-input.md) includes the callable review.
+Current AWE runtime `9e3bfc2a`, docs `6ada679`, unchanged scoped Shared pin
+`527ee4ad`. The main application checkout is clean. Canonical Shared `07ebd04a`
+owns bounded model reads; the current increment replaces imported GLB mesh sums
+with existing Shared scene traversal. Different node placements count separately,
+roots shared by declared scenes deduplicate, and unplaced source meshes remain
+retained without inflating the count. Four new focused tests preserve source
+identity, byte hashes and both original-GLB output cache paths. Changed files:
+`ModelPreviewPreparation.cs`, `ModelPreviewInstanceCountTests.cs`; the application
+record is `docs/shared-model-instance-counts.md`, with three callable reviews.
 
-BoundedInputAwePortable01 compiles Media but lacks test restore assets; Portable02
-repairs them with locked restore and passes Full component builds: 201 existing
-Media / 254 Media.Tests / zero app / 16 AWE.Tests warnings, no new helper/test
-findings. Tests: 55 Shared pass; 121 AWE pass, two new fixture cases fail the
-existing ASE field-size limit. Test-only 0f63985 splits the padded text into two
-legal fields while keeping total input over 64 KiB. Its normal Full rebuild and
-four-case rerun remain pending. Correction01 rejects contradictory analyzer
-settings; Correction02 uses Fast but lacks its separate reference outputs. Both
-are preserved configuration failures, with unchanged runtime payloads. Do not
-copy references or expand the workaround. Use check-bounded-input.ps1 Phase
-TestRefresh, default 4 GiB compiler admission, then run the four corrected cases.
-Do not rerun the unchanged passing suites. A Windows application refresh also
-remains pending. The optional RAM question was sent; no reply was received.
+`ModelInstancesPortable01` passes the Full portable application build: zero
+warnings/errors. The following test build times out before compilation at the
+normal 4 GiB admission gate. No test ran; dependency hashes stay unchanged.
+Next at adequate memory: `check-bounded-input.ps1 -Phase TestRefresh` (updated to
+build only AWE.Tests and run the four corrected input cases, four instance cases
+and existing preparation cases). Do not recompile the already-passing app or
+repeat unchanged reader suites. Then Windows refresh and an actual native view.
+A prepared synthetic fixture `ModelInstancesViewerFixture01` has eight placed
+boxes / seven stored meshes / 96 placed triangles versus the old incorrect 84.
+`run-model-instance-gui.ps1` is prepared, not executed. No new visual is claimed;
+latest actual screenshots remain the [native command review](docs/awe-visual-review-20260930.html#native-commands).
 
-Allocation01 passes three paired trials with byte/hash/ownership equality.
-For 4 MiB + 1 input, allocated bytes fall from 20,971,832 to 4,194,336 seekable
-and 8,392,400 forward-only (about 80% / 60%). This is total reader allocation,
-not peak memory or a timing claim. The small allocation-only probe uses an
-explicit 1 GiB admission override; default compilation still requires 4 GiB.
-No GUI layout changes. Latest actual screenshots remain
-[the native command review](docs/awe-visual-review-20260930.html#native-commands),
-recorded from e0de00df before this input-only change. No GUI is running.
+Earlier bounded-input evidence remains: 55 Shared and 121 AWE cases pass;
+`0f63985` corrects two oversized-field cases that still await the above rerun.
+Measured allocation falls about 80% seekable / 60% forward-only, with exact bytes,
+hashes and ownership retained. [Component record](docs/shared-bounded-input.md).
+The optional RAM question is still unanswered; do not repeat it or resubmit
+known-low-memory build loops. Normal compiler admission stays 4 GiB. No GUI runs.
 
-Numerical component: canonical b477c7fb and order-only 90b82f92 tighten native
-stores only after complete original admission. NativeStoreCore02 passes 118 cases
-with no changed-file findings. Attribution02 still records the prior exact
-0.0005157255245918199 refusal; no updated point measurement has run.
-NativeStoreMedia01 is canceled during memory admission, no compiler started;
-Core 90b82f92 and canonical Media a59fb6f5 retain their hashes. Updated AWE now
-requires the new IO API, so first refresh canonical Media deliberately. Its source
-diff from a59fb6f5 is only SourceFileRead.cs; writer code is unchanged. Then run
-one recorded-point attribution, recording actual reader/test/Core/Media identities
-and normalized source equality. Do not repeat unchanged capped traces or claim
-complete clips/readback/adoption. [Details](docs/granny-numeric-curves.md).
-All owned builds, tests, probes and waiters are terminal.
+Numerical component: Core `b477c7fb` / order-only `90b82f92` passes 118 cases.
+Canonical Core90 and Mediaa59 built hashes are unchanged; source Media differs
+from a59 only in `IO/SourceFileRead.cs`. Media02 and Attribution03 are prepared
+but unrun. After controlled Media refresh, measure one exact old refused point
+with actual current AWE/Core/Media identities and normalized source equality.
+Do not repeat capped traces, lower the 0.0005 bound, or claim complete clips,
+Blender readback or writer adoption. [Numerical record](docs/granny-numeric-curves.md).
 
-Continue AWE before NMT; all six milestones/TB1-TB6 and release gates remain active.
-No new checkout, bulk backup, native Granny probe or public publication. Preserve
-peer source/index/mailbox/pins and unrelated lock/license dirt.
+A bounded live source review confirms Models ASE/OMT/Granny already feed Shared
+scenes directly; the historical unlit-only pilot is not the main-path gate.
+Skinned authored-front winding remains an explicit synthetic restriction, not a
+newly demonstrated AWE game-content blocker. Do not restart completed extraction.
+All owned build/test/probe processes are terminal. Continue AWE before NMT;
+all six milestones/TB1-TB6 and release gates remain active. No new checkout,
+bulk backup, native Granny probe or public publication. Preserve peer source,
+index/mailbox/pins and unrelated lock/license edits.
 
 **Completed increment: BMT-derived frame-slot rendering and AWE adoption.**
 Implementation and scoped consumer checks are complete; the component claim is

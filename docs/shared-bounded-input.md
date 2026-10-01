@@ -53,6 +53,12 @@ references reused, not clean recursive or publish acceptance.
   Do not expand this workaround or copy reference outputs. Resume the normal
   `TestRefresh` build when 4 GiB is available; only the four corrected fixture
   cases need rerunning. Earlier passing reader tests remain valid.
+- Follow-up `ModelInstancesPortable01` builds application runtime `9e3bfc2a`
+  with zero warnings/errors, including the separate GLB placement-count repair.
+  The test build then times out before compilation at 4 GiB admission; the
+  corrected input fixture and new count tests remain pending. Existing consumer
+  and canonical numerical dependency hashes are unchanged. Resume normal Full
+  test compilation rather than rebuilding the already-passing application again.
 - The first receipt, `BoundedInputAwePortable01`, built Media then stopped because
   the consumer Media test project lacked restore assets. It is preserved.
 - New tests cover forward-only short reads, exact/zero/overflow budgets,

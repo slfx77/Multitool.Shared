@@ -205,7 +205,8 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
         };
         var skinned = new ScenePrimitive("raw skin", vertices, [0, 1, 2],
             skinInfluences: SceneSkinInfluences.FromGranny2FourWeightSse(Slots, WeightBytes));
-        var unskinned = new ScenePrimitive("descendant", vertices, [0, 1, 2]);
+        var unskinned = new ScenePrimitive("descendant", vertices.Select(static vertex =>
+            new SceneVertex(vertex.Position, Vector3.UnitZ, vertex.Color, vertex.TexCoord)), [0, 1, 2]);
         return new ModelDocument("granny2", "animated geometry", [new SceneDefinition("scene", [0, 6])],
             [new SceneNode("animated root", frame, [1, 2, 3, 4, 5]),
                 new SceneNode("joint", frame), new SceneNode("joint", frame),

@@ -212,12 +212,12 @@ internal static class ModelGltfGranny2StaticMetadata
     {
         var result = new JsonObject { ["vertexCount"] = source.Vertices.Count, ["normalByteOffset"] = offset,
             ["jointByteOffset"] = null, ["weightByteOffset"] = null, ["influencesPerVertex"] = null };
-        foreach (var vertex in source.Vertices)
+        foreach (var normal in source.Vertices.Select(static vertex => vertex.Normal))
         {
             token.ThrowIfCancellationRequested();
-            WriteFloat(bytes, ref offset, vertex.Normal.X);
-            WriteFloat(bytes, ref offset, vertex.Normal.Y);
-            WriteFloat(bytes, ref offset, vertex.Normal.Z);
+            WriteFloat(bytes, ref offset, normal.X);
+            WriteFloat(bytes, ref offset, normal.Y);
+            WriteFloat(bytes, ref offset, normal.Z);
         }
         if (source.SkinInfluences is not { Granny2FourWeightBytes: { } weights } skin) return result;
         result["jointByteOffset"] = offset;

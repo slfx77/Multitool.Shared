@@ -53,8 +53,8 @@ internal static class ModelGltfAdmission
         }
         var signedLanes = ModelGltfSignedLanes.Measure(source, draw, cancellationToken);
         var featureRows = Rows(source, coordinates, layers, draw, materials, images,
-            affineNodes, signedLanes, grannySrt, hierarchy, hierarchyFailure, options, limitations, cancellationToken,
-            representation);
+            affineNodes, signedLanes, grannySrt, hierarchy, hierarchyFailure, options, limitations, representation,
+            cancellationToken);
         if (granny2Static is not null)
             featureRows = featureRows.Concat(ModelGltfGranny2StaticLowering.Rows(source, cancellationToken));
         var rows = new ModelFidelityReport(featureRows, cancellationToken);
@@ -86,7 +86,7 @@ internal static class ModelGltfAdmission
         Dictionary<int, ModelGltfImagePlan> images, IReadOnlyDictionary<int, ModelGltfAffineNode> affineNodes,
         IReadOnlyDictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence> signedLanes,
         ModelGltfGrannySrtPlan grannySrt, ModelGltfHierarchyProof? hierarchy, string? hierarchyFailure,
-        ModelConvertOptions options, List<string> limitations, CancellationToken token, ModelDocument representation)
+        ModelConvertOptions options, List<string> limitations, ModelDocument representation, CancellationToken token)
     {
         foreach (var row in coordinates.Fidelity) yield return row;
         foreach (var row in layers.Fidelity) yield return row;

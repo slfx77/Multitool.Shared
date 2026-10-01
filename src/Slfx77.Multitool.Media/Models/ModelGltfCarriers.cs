@@ -354,7 +354,7 @@ internal static class ModelGltfCarriers
                 throw new InvalidDataException("The affine matrix carrier does not match its output helper hierarchy.");
             var node = source.Nodes[index];
             var matrix = node.Granny2Transform is { } granny2
-                ? granny2.ComposeWorld(Matrix4x4.Identity) : node.LocalTransform;
+                ? granny2.ComposeWorld(Matrix4x4.Identity, token) : node.LocalTransform;
             var entry = new JsonObject
             {
                 ["sourceNode"] = index, ["outputNode"] = index, ["helperNode"] = recipe.HelperNodeIndex,

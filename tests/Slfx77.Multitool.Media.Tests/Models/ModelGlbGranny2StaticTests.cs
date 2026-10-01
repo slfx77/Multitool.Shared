@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using SharpGLTF.Schema2;
 using Slfx77.Multitool.Core.Models;
@@ -15,6 +16,7 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "mt-granny2-static-" + Guid.NewGuid().ToString("N"));
 
     /// <summary>Removes only the temporary output tree owned by this test instance, if publication created it.</summary>
+    [SuppressMessage("Sonar", "S3877", Justification = "Recursive cleanup must reject an invalid ownership boundary before changing files.")]
     public void Dispose()
     {
         var resolved = Path.GetFullPath(_directory);
@@ -31,11 +33,11 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
     /// <param name="absentComponents">Whether stored translation and rotation are inactive under native frame dispatch.</param>
     /// <param name="compactSkin">Whether an unused skin precedes an empty-bind joint-local skin that becomes output skin zero.</param>
     [Theory]
-    [InlineData(1f, false, false)]
-    [InlineData(2f, false, false)]
-    [InlineData(1f, true, false)]
-    [InlineData(1f, false, true)]
-    public async Task StaticSkinPublishesBoundedGeometryWithoutMutatingSource(float normalLength, bool absentComponents,
+    [InlineData(1, false, false)]
+    [InlineData(2, false, false)]
+    [InlineData(1, true, false)]
+    [InlineData(1, false, true)]
+    public async Task StaticSkinPublishesBoundedGeometryWithoutMutatingSource(int normalLength, bool absentComponents,
         bool compactSkin)
     {
         var token = TestContext.Current.CancellationToken;
@@ -73,6 +75,7 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
         Assert.Equal(source.Skins[sourceSkinIndex].JointNodeIndices, skin.Joints.Select(static joint => joint.LogicalIndex));
         Assert.Equal(compactSkin ? Enumerable.Repeat(Matrix4x4.Identity, 4) : originalBinds, skin.InverseBindMatrices);
         Assert.Equal(0, skin.LogicalIndex);
+        Assert.Same(graph.LogicalNodes[5], skin.Skeleton);
         Assert.Same(skin, graph.LogicalNodes[0].Skin);
         var primitive = Assert.Single(Assert.Single(graph.LogicalMeshes).Primitives);
         Assert.Equal(new uint[] { 0, 1, 2 }, primitive.GetIndices());
@@ -184,7 +187,7 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
         var environment = await writer.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
         var plan = writer.Plan(source, environment, options, TestContext.Current.CancellationToken);
         using var canceled = new CancellationTokenSource();
-        canceled.Cancel();
+        await canceled.CancelAsync();
         Assert.ThrowsAny<OperationCanceledException>(() => writer.ResolveFidelity(plan, canceled.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => writer.WriteAsync(
             new ModelWriteRequest(plan, Path.Combine(_directory, "canceled.glb")), canceled.Token));
@@ -241,19 +244,20 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
         SceneNode[] nodes =
         [
             new("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: compactSkin ? 1 : 0),
-            new("joint 0", frame), new("joint 1", frame), new("joint 2", frame), new("joint 3", frame)
+            new("joint 0", frame), new("joint 1", frame), new("joint 2", frame), new("joint 3", frame),
+            new("skeleton", Matrix4x4.Identity, [1, 2, 3, 4])
         ];
         Matrix4x4[] binds = [Matrix4x4.Identity, Matrix4x4.CreateTranslation(.25f, 0, 0),
             Matrix4x4.CreateTranslation(0, .5f, 0), Matrix4x4.CreateTranslation(0, 0, -.75f)];
         SceneSkin[] skins = compactSkin
-            ? [new SceneSkin("unused skin", [1], [Matrix4x4.CreateTranslation(100, 0, 0)]),
-                new SceneSkin("skin", [1, 2, 3, 4], []) { BindMode = SceneSkinBindMode.JointLocalIdentity }]
-            : [new SceneSkin("skin", [1, 2, 3, 4], binds)];
+            ? [new SceneSkin("unused skin", [1], [Matrix4x4.CreateTranslation(100, 0, 0)], 5),
+                new SceneSkin("skin", [1, 2, 3, 4], [], 5) { BindMode = SceneSkinBindMode.JointLocalIdentity }]
+            : [new SceneSkin("skin", [1, 2, 3, 4], binds, 5)];
         SceneAnimation[] animations = animated
             ? [new SceneAnimation("retained ordinary clip", [], transformTracks:
                 [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0])],
                 durationSeconds: 1)] : [];
-        return new ModelDocument("granny2", "static source", [new SceneDefinition("scene", [0, 1, 2, 3, 4])],
+        return new ModelDocument("granny2", "static source", [new SceneDefinition("scene", [0, 5])],
             nodes, [new SceneMesh("mesh", [primitive])], animations: animations,
             skins: skins,
             units: new SceneUnits(1, SceneValueProvenance.Authored),

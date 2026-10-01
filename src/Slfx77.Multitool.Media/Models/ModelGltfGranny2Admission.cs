@@ -5,12 +5,12 @@ using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Refuses raw Granny 2 arithmetic until a separate glTF lowering is implemented.</summary>
+/// <summary>Identifies native Granny 2 sources and prevents uncertified direct graph conversion.</summary>
 internal static class ModelGltfGranny2Admission
 {
-    /// <summary>The missing conversion shared by GLB planning and direct graph construction.</summary>
+    /// <summary>The guard retained by direct graph construction and unsupported source plans.</summary>
     internal const string Limitation =
-        "Raw Granny 2 transform or four-weight skin arithmetic has no implemented glTF lowering. The complete output is refused; source skin, rest and animation channels cannot be replaced by generic arithmetic or Granny 1 conversion.";
+        "Raw Granny 2 transform or four-weight skin arithmetic requires certified model-writer lowering. Direct graph conversion and unimplemented clip conversion are refused; source skin, rest and animation channels cannot be replaced by generic arithmetic or Granny 1 conversion.";
 
     /// <summary>Reports original node and clip identities before any legacy transform preparation.</summary>
     /// <param name="source">The complete source document.</param>

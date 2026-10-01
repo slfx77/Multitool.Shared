@@ -59,7 +59,7 @@ internal static class ModelGltfGranny2StaticLowering
                 node.WorldComposition != SceneWorldComposition.Standard)
                 throw new NotSupportedException("Static Granny 2 conversion does not yet combine camera presentation or another native hierarchy policy.");
             nodes[index] = node.Granny2Transform is { } frame
-                ? new SceneNode(node.Name, frame.ComposeWorld(Matrix4x4.Identity), node.Children, node.MeshIndex,
+                ? new SceneNode(node.Name, frame.ComposeWorld(Matrix4x4.Identity, token), node.Children, node.MeshIndex,
                     node.ExtrasJson, node.SkinIndex, morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
                     { Visible = node.Visible, Role = node.Role, RestPoseProvenance = node.RestPoseProvenance }
                 : node;

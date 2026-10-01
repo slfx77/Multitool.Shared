@@ -2,7 +2,7 @@
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
-/// <summary>Separates source hierarchy arithmetic and destination conversion against a common exact-real hierarchy.</summary>
+/// <summary>Separates source hierarchy arithmetic and destination conversion against a common source reference.</summary>
 /// <remarks>This is matrix-component evidence, not a skinning, vertex-displacement, normal or pixel-error certificate.</remarks>
 public sealed class SceneHierarchyNodeError
 {
@@ -85,13 +85,13 @@ public sealed class SceneHierarchyNodeError
         PointComparison = pointComparison?.WithCompletedMatrixComparison(comparison);
     }
 
-    /// <summary>Exact-real source-local hierarchy, postmultiplied by the ideal output transform when supplied.</summary>
+    /// <summary>The exact-real source hierarchy or authoritative stored-world snapshot, followed by ideal output conversion when supplied.</summary>
     public SceneAffineMatrixEnvelope ReferenceWorld { get; }
     /// <summary>Sixteen source-versus-reference errors in comparison space, including ideal output amplification when supplied.</summary>
     public IReadOnlyList<double> SourceArithmeticErrors { get; }
     /// <summary>Sixteen absolute destination-versus-reference errors, including conversion and all executed factor products.</summary>
     public IReadOnlyList<double> DestinationErrors { get; }
-    /// <summary>Exact-real original hierarchy before output conversion; qualified source parent arithmetic uses this space.</summary>
+    /// <summary>The exact-real original hierarchy or authoritative stored-world snapshot before output conversion.</summary>
     public SceneAffineMatrixEnvelope SourceDocumentWorld { get; }
     /// <summary>Sixteen native or standard source document-world arithmetic errors, unaffected by destination output roots.</summary>
     public IReadOnlyList<double> SourceDocumentArithmeticErrors { get; }

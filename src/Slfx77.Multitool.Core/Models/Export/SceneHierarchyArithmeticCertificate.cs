@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Numerics;
 using Scalar = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
 
 namespace Slfx77.Multitool.Core.Models.Export;
@@ -14,6 +15,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// It does not infer the correctness of a supplied basis/root conversion, nor certify an arbitrary viewer, skinning,
 /// constraints, blending, inverse binds or pixel fidelity.
 /// Callers must account for those operations separately and disclose this profile with the result.
+/// The stored-world entry point instead treats supplied source matrices as completed authoritative snapshots;
+/// it performs no source hierarchy arithmetic and does not reconstruct their original local transforms.
 /// Time is O(nodes * factors), bounded by 65,536 nodes and sixteen factors per node; retained and working space are O(nodes).
 /// </remarks>
 public static class SceneHierarchyArithmeticCertificate
@@ -32,6 +35,126 @@ public static class SceneHierarchyArithmeticCertificate
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
     public static IReadOnlyList<SceneHierarchyNodeError> Enclose(IReadOnlyList<SceneHierarchyConversionNode> nodes,
         CancellationToken cancellationToken = default) => Enclose(nodes, null, cancellationToken);
+
+    /// <summary>Bounds an ordinary destination hierarchy against exact, already evaluated Float32 source worlds.</summary>
+    /// <param name="sourceWorlds">Authoritative finite affine source matrices in document space, in original node order.</param>
+    /// <param name="destinationNodes">Matching original identities with destination parents and executed local factors.</param>
+    /// <param name="outputTransform">Optional ideal source post-transform and actual executed destination root.</param>
+    /// <param name="cancellationToken">Cancels before allocation, while copying, at each traversal step and before publication.</param>
+    /// <returns>Immutable per-node evidence with exact source snapshots and complete destination matrix differences.</returns>
+    /// <exception cref="ArgumentNullException">A list is null.</exception>
+    /// <exception cref="ArgumentException">Counts differ, a source world is invalid, or a node, parent or cycle is invalid.</exception>
+    /// <exception cref="NotSupportedException">The node budget or finite destination arithmetic cannot be admitted.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation prevents publication of the complete result.</exception>
+    /// <remarks>Source worlds are snapshots, not local factors: their generation, node correspondence and constancy
+    /// throughout the claimed phase are caller premises. Zero source matrix error means these stored values are the
+    /// reference; it does not claim their generating arithmetic was exact. Source points and directions still require
+    /// their own evaluation certificates. The ideal output transform applies after the source snapshot, while the
+    /// actual destination root participates in every root's executed product. Its complete runtime envelope includes
+    /// root storage and evaluation uncertainty. No source-parent recurrence or animated correlation is inferred.
+    /// Work is O(nodes * factors), space is O(nodes), and no recursive traversal or partial result is used.
+    /// Input lists must not be concurrently mutated during their bounded snapshot copy.</remarks>
+    public static IReadOnlyList<SceneHierarchyNodeError> EncloseStoredWorlds(IReadOnlyList<Matrix4x4> sourceWorlds,
+        IReadOnlyList<SceneHierarchyDestinationNode> destinationNodes,
+        SceneHierarchyOutputTransform? outputTransform = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(sourceWorlds);
+        ArgumentNullException.ThrowIfNull(destinationNodes);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (sourceWorlds.Count != destinationNodes.Count)
+            throw new ArgumentException("Stored source worlds must match every destination node.", nameof(destinationNodes));
+        if (sourceWorlds.Count > MaximumNodes)
+            throw new NotSupportedException("Stored-world certification exceeds the node budget.");
+        var worlds = new SceneAffineMatrixEnvelope[sourceWorlds.Count];
+        var nodes = new SceneHierarchyDestinationNode[worlds.Length];
+        for (var index = 0; index < worlds.Length; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            worlds[index] = SceneAffineMatrixEnvelope.FromMatrix(sourceWorlds[index]);
+            var node = destinationNodes[index] ??
+                throw new ArgumentException("A destination hierarchy node is null.", nameof(destinationNodes));
+            if (node.ParentIndex is { } parent && (parent < 0 || parent >= worlds.Length))
+                throw new ArgumentException("A destination parent is outside the original node array.", nameof(destinationNodes));
+            nodes[index] = node;
+        }
+        var results = new SceneHierarchyNodeError[worlds.Length];
+        var state = new byte[worlds.Length];
+        var stack = new int[worlds.Length];
+        for (var index = 0; index < worlds.Length; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (state[index] == 2) continue;
+            var cursor = index;
+            var depth = 0;
+            while (state[cursor] != 2)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (state[cursor] == 1)
+                    throw new ArgumentException("A destination hierarchy contains a parent cycle.", nameof(destinationNodes));
+                state[cursor] = 1;
+                stack[depth++] = cursor;
+                if (nodes[cursor].ParentIndex is not { } parent) break;
+                cursor = parent;
+            }
+            while (depth > 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var current = stack[--depth];
+                var node = nodes[current];
+                results[current] = EncloseStoredWorldNode(worlds[current], node,
+                    node.ParentIndex is { } parent ? results[parent] : null, outputTransform, cancellationToken);
+                state[current] = 2;
+            }
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return Array.AsReadOnly(results);
+    }
+
+    /// <summary>Executes only the destination factor schedule and compares its runtime image with the stored source world.</summary>
+    /// <param name="sourceWorld">One finite affine Float32 source snapshot, never recomposed from another node.</param>
+    /// <param name="node">The actual destination factor chain.</param>
+    /// <param name="parent">Completed destination-parent evidence, or null for a root.</param>
+    /// <param name="output">Ideal source output and actual destination root, or null.</param>
+    /// <param name="token">Cancellation before each factor and before returning completed evidence.</param>
+    /// <returns>Complete finite matrix bounds without a source-local point recurrence.</returns>
+    private static SceneHierarchyNodeError EncloseStoredWorldNode(SceneAffineMatrixEnvelope sourceWorld,
+        SceneHierarchyDestinationNode node, SceneHierarchyNodeError? parent,
+        SceneHierarchyOutputTransform? output, CancellationToken token)
+    {
+        var reference = sourceWorld;
+        if (output is not null)
+            reference = SceneHierarchyArithmetic.Envelope(SceneHierarchyArithmetic.ExactProduct(
+                SceneHierarchyArithmetic.Nodes(sourceWorld), SceneHierarchyArithmetic.Nodes(output.IdealSourceTransform)));
+
+        var runtime = parent?.DestinationRuntimeWorld ?? output?.ActualDestinationRoot;
+        Scalar[]? factors = runtime is null ? null : SceneHierarchyArithmetic.Nodes(runtime);
+        if (factors is not null) SceneHierarchyArithmetic.RequireFloatMatrix(factors);
+        for (var index = node.DestinationFactors.Count - 1; index >= 0; index--)
+        {
+            token.ThrowIfCancellationRequested();
+            var nextRuntime = node.DestinationFactors[index];
+            var next = SceneHierarchyArithmetic.Nodes(nextRuntime);
+            SceneHierarchyArithmetic.RequireFloatMatrix(next);
+            if (factors is null)
+            {
+                factors = next;
+                runtime = nextRuntime;
+            }
+            else
+                factors = SceneHierarchyArithmetic.FloatProduct(next, factors, nextRuntime, runtime!, out runtime);
+        }
+        var errors = new double[16];
+        for (var lane = 0; lane < errors.Length; lane++)
+        {
+            if ((lane & 3) == 3) continue;
+            errors[lane] = (runtime!.Components[lane] - reference.Components[lane]).Magnitude();
+            new Scalar(reference.Components[lane], default, default, errors[lane]).RequireFinite();
+        }
+        token.ThrowIfCancellationRequested();
+        var sourceErrors = new double[16];
+        return new SceneHierarchyNodeError(reference, sourceErrors, errors, sourceWorld, sourceErrors,
+            sourceWorld, runtime!);
+    }
 
     /// <summary>Compares completed source document-world arithmetic with a destination hierarchy under an actual output root.</summary>
     /// <param name="nodes">Original node identities and proved local conversion contracts.</param>

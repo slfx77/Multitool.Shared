@@ -16,6 +16,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// Every source/written weight and duplicate slot participates without renormalization or an extra mesh transform.
 /// These are explicit arithmetic premises, not qualification of an arbitrary engine or shader. Morphs, directions,
 /// constraints, dual-quaternion skinning, vertex decoding and changed joint indices/inverse binds are not covered.
+/// PrepareStoredPalettes instead accepts an authoritative stored source palette; it does not reconstruct that
+/// palette with ordinary multiplication. Its point and destination arithmetic retain the same stated profile.
 /// </remarks>
 public static class SceneSkinPositionCertificate
 {
@@ -67,6 +69,72 @@ public static class SceneSkinPositionCertificate
             var comparison = SceneSkinPaletteComparison.TryEnclose(bindRuntime, evidence, output,
                 sourceArithmetic, destinationArithmetic);
             result[joint] = new SceneSkinPositionJoint(source, destination, sourceRuntime, destinationRuntime, bindError, comparison);
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return new SceneSkinPositionPalette(result, output);
+    }
+
+    /// <summary>Compares an authoritative stored source palette with ordinary destination inverse-bind products.</summary>
+    /// <param name="joints">Destination joint hierarchy evidence in unchanged palette order and output context.</param>
+    /// <param name="inverseBinds">The exact finite affine inverse binds that the destination will store.</param>
+    /// <param name="sourcePalettes">Actual finite affine Float32 source matrices before ideal output conversion.</param>
+    /// <param name="output">The hierarchy's optional linear output conversion.</param>
+    /// <param name="cancellationToken">Cancels validation, each joint and publication.</param>
+    /// <returns>Owned palette evidence reusable by the existing position and direction certificates.</returns>
+    /// <exception cref="ArgumentException">Palette cardinality, a matrix, a joint or the output context is invalid.</exception>
+    /// <exception cref="NotSupportedException">Counts, translated output or finite destination arithmetic cannot be certified.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation occurs before completed evidence is published.</exception>
+    /// <remarks>The source matrices are authoritative snapshots, not local transforms or recomputed bind products.
+    /// The caller must establish their correspondence to the selected source pose. Only subsequent source point
+    /// arithmetic is charged; matrix construction is already reflected in those stored values. Destination matrices
+    /// execute inverseBind * destinationWorld in the existing binary32 profile, including the output root. Bind-space
+    /// correlation for ordinary source multiplication is deliberately absent. Work and owned space are O(joints),
+    /// bounded by MaximumJoints. No source matrix, weight or destination inverse bind is changed.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "An output root must have exactly zero translation; a tolerance would admit unproved homogeneous-weight behavior.")]
+    public static SceneSkinPositionPalette PrepareStoredPalettes(IReadOnlyList<SceneHierarchyNodeError> joints,
+        IReadOnlyList<Matrix4x4> inverseBinds, IReadOnlyList<Matrix4x4> sourcePalettes,
+        SceneHierarchyOutputTransform? output = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(joints);
+        ArgumentNullException.ThrowIfNull(inverseBinds);
+        ArgumentNullException.ThrowIfNull(sourcePalettes);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (joints.Count is < 1 or > MaximumJoints)
+            throw new NotSupportedException("Stored skin palette certification requires one to 65,536 joints.");
+        if (joints.Count != inverseBinds.Count || joints.Count != sourcePalettes.Count)
+            throw new ArgumentException("Every joint requires one destination inverse bind and one stored source palette matrix.");
+        if (output is not null)
+            for (var axis = 12; axis < 15; axis++)
+                if (!output.IdealSourceTransform.Components[axis].Magnitude().Equals(0d) ||
+                    !output.ActualDestinationRoot.Components[axis].Magnitude().Equals(0d) ||
+                    !output.MaximumRootComponentErrors[axis].Equals(0d))
+                    throw new NotSupportedException("Skinned output conversion requires a linear root; translated roots need explicit homogeneous-weight evidence.");
+        var result = new SceneSkinPositionJoint[joints.Count];
+        for (var joint = 0; joint < result.Length; joint++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var evidence = joints[joint] ?? throw new ArgumentException("A joint certificate is null.", nameof(joints));
+            SceneHierarchyPositionCertificate.RequireMatchingOutput(evidence, output);
+            var sourceRuntime = SceneAffineMatrixEnvelope.FromMatrix(sourcePalettes[joint]);
+            var source = SceneHierarchyArithmetic.Nodes(sourceRuntime);
+            SceneHierarchyArithmetic.RequireFloatMatrix(source);
+            var reference = output is null ? source : SceneHierarchyArithmetic.ExactProduct(source,
+                SceneHierarchyArithmetic.Nodes(output.IdealSourceTransform));
+            var bindRuntime = SceneAffineMatrixEnvelope.FromMatrix(inverseBinds[joint]);
+            var bind = SceneHierarchyArithmetic.Nodes(bindRuntime);
+            SceneHierarchyArithmetic.FloatProduct(bind,
+                SceneHierarchyArithmetic.Nodes(evidence.ReferenceWorld, evidence.DestinationErrors),
+                bindRuntime, evidence.DestinationRuntimeWorld, out var destinationRuntime);
+            var destination = new Scalar[16];
+            for (var lane = 0; lane < destination.Length; lane++)
+            {
+                var error = (lane & 3) == 3 ? 0 :
+                    (destinationRuntime.Components[lane] - reference[lane].Value).Magnitude();
+                destination[lane] = new Scalar(reference[lane].Value, default, default, error);
+                destination[lane].RequireFinite();
+            }
+            result[joint] = new SceneSkinPositionJoint(source, destination, sourceRuntime, destinationRuntime, null);
         }
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneSkinPositionPalette(result, output);

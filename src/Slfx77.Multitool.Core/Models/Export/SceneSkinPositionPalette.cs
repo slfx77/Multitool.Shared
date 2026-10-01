@@ -3,7 +3,7 @@
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Owns completed skin-palette certificates for one common animation phase and coordinate context.</summary>
-/// <remarks>Created only by SceneSkinPositionCertificate.Prepare. Joint order is exact; no bind inversion, joint
+/// <remarks>Created only by SceneSkinPositionCertificate.Prepare or PrepareStoredPalettes. Joint order is exact; no bind inversion, joint
 /// pruning, weight normalization or mesh-world multiplication occurs. Storage is O(joints), capped at 65,536 joints;
 /// subsequent point/box requests borrow these arrays and allocate no matrices per influence.</remarks>
 public sealed class SceneSkinPositionPalette

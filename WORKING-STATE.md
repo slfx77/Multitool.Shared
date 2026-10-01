@@ -18,62 +18,70 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Runtime `aa5c3c2f`, analyzer exception `6646f2bc`:** the bounded source-only
-normalization-to-matrix refinement is implemented in canonical Media. It visits
-every stored raw quaternion tuple up to a fixed 256-combination cap, preserves
-both signed zeros and unions matrices after normalization/construction. Wider or
-unsupported domains retain the original proof. Keys, destination arithmetic,
-reference losses, prior branch maxima and tolerance are unchanged.
+**Source-matrix refinement built and tested.** Runtime `aa5c3c2f` plus the
+scoped exact-Float32 comparison exception `6646f2bc` compiles at `b844acc0`.
+HierarchyNormalizedMatrixMedia04 passes Full isolated Media/test builds with
+201/254 existing warnings, zero errors, and no changed-file diagnostics. All
+126 selected cases pass, including all 15 new cases; no failures or skips.
+Source and retained dependency hashes remain unchanged. Earlier attempts01–03
+are historical memory-admission failures, with attempt02 compiling the earlier
+runtime before test admission expired. The runner now records explicit stages;
+its optional exact-input resume path remains unexecuted.
 
-ReporterLocalMatrixCorrelation02 passes with the previous checked runtime and
-exactly reproduces 33 branches before finding 24 tighter local lanes, using at
-most 54 tuples per moving joint. That diagnostic is feasibility evidence, not
-compiled validation or a final-point/whole-geometry/full-clip improvement.
+ReporterWindowCostsNormalizedMatrix01 compares the same nine complete-geometry
+domains using the new Media payload, retained Core `ae1999dd` and AWE reader
+`9f12960`. Four domains improve; held results and the broad first partition remain
+unchanged. Recorded-refusal rigid maximum improves from 0.0004010777541051729 to
+0.000340403938632389; skin maximum improves from 0.0006158927663675999 to
+0.0005475282260861129, still above unchanged 0.0005. The maximum is node 84 / vertex 215,
+confirmed by the follow-up production traversal, not historical vertex 155. No full writer rerun, complete clip,
+saved readback, general speedup or AWE consumer adoption is claimed.
 
-The source checkpoint adds 15 focused tests; none has run yet.
-HierarchyNormalizedMatrixMedia02 compiles Media successfully at `d7bb03dc`
-(203 warnings, zero errors), then times out at normal 4 GiB admission before
-test compilation. Its two new S1244 findings concern exact Float32 admission;
-`6646f2bc` documents the necessary exact comparison with a scoped suppression.
-Attempt01 remains historical: it stopped before any compiler started. Attempt03
-also stops at initial 4 GiB admission with unchanged runtime/test payloads. The
-runner now records explicit stages and can reuse completed builds with exact
-source, binary and commit matches; its resume path remains unexecuted. No owned
-build/probe remains running. Next, once admitted, from
-TestOutput/archive-waveform-20260914 run:
+ReporterCurrentMaximumTermsNormalizedMatrix01 reproduces the complete maximum
+at node 84 / mesh 0 / primitive 0 / vertex 215, sole unchanged unit influence on
+palette joint 38 / source node 80. The selected hierarchy-plus-palette-plus-point
+path reproduces every published axis exactly. Hierarchy contributions are
+[0.000240576374, 0.000260777104, 0.000159044662]; palette and point costs are
+recorded separately. Even illustrative removal of point arithmetic leaves
+about 0.0005076677991, so point-only work cannot close this case.
+ReporterCurrentHierarchyTermsNormalizedMatrix03 exactly reconstructs the
+26-node hierarchy and all retained local coefficients. Selected cuts are
+X depth 8/node 76, Y depth 0/node 80, Z depth 14/node 46. Y is dominated by node 80's
+translation lane 13, 0.0002288818360796086. The selected X prefix is primarily
+hand/finger arithmetic; the selected Z prefix is primarily upper-arm/clavicle
+conversion. Full-traversal rankings do not decompose discarded matrix tails.
+Historical trace01/02 adapter failures are preserved: array argument packing,
+then PowerShell Decimal `0d` versus Double exact-zero comparison. Both are fixed;
+trace03 completes with unchanged payloads and consumer state. All jobs terminal.
 
-`pwsh -NoProfile -File .\check-hierarchy-normalized-matrix-images.ps1 -RunName HierarchyNormalizedMatrixMedia04 -ExpectedCommit <revalidated-current-HEAD>`
+Next, following the owner's executable/DLL question: recheck the exact LCP
+runtime's animation sampling, pose composition and skinning before another
+generic bound refinement. Existing AWE docs record sb_lcp.exe idle-selection
+disassembly, Granny 1 native scale/shear comparisons and Granny 2 compression
+oracle checks; they do not alone qualify the complete current failing path.
+Start with docs/granny2-idle-evidence.md, docs/formats/granny2.md and
+tools/oracle/Granny2Oracle in canonical AWE. Verify exact binary revision and
+reuse existing native helpers. Preserve current arithmetic premises until new
+exact-runtime evidence justifies a change. No production source is changing. The previous LocalMerge reflection
+adapter uses superseded private signatures and must not be repointed unchanged.
+The last full export still canceled at 120 seconds near 4.47e-8 of four seconds.
 
-After a successful matching build/test receipt, run the nine-domain
-`diagnose-reporter-window-cost.ps1` with that Media identity/receipt, retained
-Core ae1999dd / HierarchyRigidCore01 and WriterReporterRigidContraction01 failure
-identity. Preserve historical attempts. The old LocalMerge reflection adapter
-uses superseded private signatures; do not repoint it at the new assembly.
-Do not repeat an unchanged full export. The last full attempt still canceled
-at 120 seconds near 4.47e-8 of four seconds; the prior complete-geometry tiny-window
-maximum is 0.0006158927663675999 against unchanged 0.0005. Full output/readback
-and useful writer performance remain unproved.
-
-Changed runtime files: ModelGltfNormalizedRotationMatrixImages.cs,
-ModelGltfHierarchyRotationImages.cs, ModelGltfHierarchyTrsImages.cs and
-ModelGltfHierarchyTrsLocals.cs. The test file is
-ModelGltfNormalizedRotationMatrixImageTests.cs. Foundation retains this scoped
-claim while validation is pending. [Evidence](docs/validation/hierarchy-normalized-matrix-images-20261001.json)
+The completed increment changed ModelGltfNormalizedRotationMatrixImages.cs,
+ModelGltfHierarchyRotationImages.cs, ModelGltfHierarchyTrsImages.cs,
+ModelGltfHierarchyTrsLocals.cs and ModelGltfNormalizedRotationMatrixImageTests.cs.
+Its runtime claim is released. [Evidence](docs/validation/hierarchy-normalized-matrix-images-20261001.json)
 and [31-callable source review](docs/complexity/hierarchy-normalized-matrix-images.json)
-separate feasibility, implementation, source review and acceptance.
+separate implementation, execution and consumer acceptance.
 
 Current checked Core is `ae1999dd`, SHA256
 A22FB55BA96C95933541B081D3E256911720F0FBC02642F460C42A39EFF9C2ED.
-Current compiled Media is `d7bb03dc`, SHA256
-6C6EAA00E991FFC063C8D3558088A43F6CE500351E0D6AB30CD4BA96D12F2C73;
-its new tests remain uncompiled. The last test-verified Media was `03d5c79e`,
-SHA256 E1D81B2B341FB2309C2C13F1103E4DB78AD331F71FC13CCA82B7869600C6FD5A.
-Current test assembly still identifies `a1c6cbdd`; it does not contain the new
-cases. Use attempt02's receipt for the changed runtime identity, not old guards.
-Receipts: HierarchyRigidCore01, HierarchyNormalizationSensitivityMedia01,
-HierarchyNormalizationSensitivityTests02 and ReporterWindowCostsNormalization01
-under TestOutput/archive-waveform-20260914. Exact inputs, payloads, warnings and
-comparisons are in [normalization validation](docs/validation/hierarchy-normalization-sensitivity-20261001.json).
+Current checked Media is `b844acc0`, SHA256
+28DC872A6DB66EA2672F8522A0FFC4C915142336DF4B1F44D59FE6E9A045DE63.
+Current test assembly is also `b844acc0`, SHA256
+D2CC25DD0C9B8B79FDCBAEBEB8232E8E19ADCA25A0A776F4AEFA860973E7C0E5.
+Receipts: HierarchyRigidCore01, HierarchyNormalizedMatrixMedia04 and
+ReporterWindowCostsNormalizedMatrix01 under TestOutput/archive-waveform-20260914.
+Do not use old Media03/d7bb03dc payload guards for current binaries.
 
 Earlier weighted correlation `f8f1009e` passed 94 cases; test-only `ac3137e8`
 passed 14 and removed its two findings. It markedly tightened broad domains,

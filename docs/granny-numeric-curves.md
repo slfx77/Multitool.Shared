@@ -2761,3 +2761,37 @@ before compilation. The stage-aware runner is ready for attempt04; completed
 stages may be resumed only with matching source and binary inputs. After tests
 pass, compare the same nine geometry windows before another full-clip run. Exact receipts are in
 `docs/validation/hierarchy-normalized-matrix-images-20261001.json`.
+
+
+`HierarchyNormalizedMatrixMedia04` subsequently passes Full isolated Media and
+test builds at `b844acc0`, with 201/254 existing warnings, zero errors and no new
+findings. All 126 cases pass, including 15 new cases. The nine-domain production
+comparison in `ReporterWindowCostsNormalizedMatrix01` tightens four domains.
+The recorded skin maximum falls from 0.0006158927663675999 to 0.0005475282260861129,
+still above unchanged 0.0005. Rigid maximum falls to 0.000340403938632389. Singleton
+and first-partition bounds are unchanged. Runtime/dependency/consumer identities
+are retained in the receipt. No full writer run, complete output/readback or
+speedup follows from this result. The next step is current worst-vertex/term
+attribution, not another unchanged full export.
+
+
+`ReporterCurrentMaximumTermsNormalizedMatrix01` locates vertex 215, sole unit
+influence on source joint 80, as a vertex attaining that current maximum. Exact
+reconstruction separates the hierarchy query, independent palette costs and
+point arithmetic. Hierarchy dominates; even illustratively removing all point
+arithmetic leaves about 0.0005076677991, above the limit. That removal is not an
+admissible certificate. Trace the hierarchy query's winning cuts and largest
+ancestor contributions next; neither an old first-failure vertex nor point-only
+refinement is an adequate target for the remaining case.
+
+
+The completed hierarchy trace (attempt03, after two preserved diagnostic adapter
+failures) reproduces all 26 nodes and exact published axes. Winning cuts are
+X depth 8/node 76, Y depth 0/node 80 and Z depth 14/node 46. The Y matrix tail is
+dominated by translation lane 13 (0.0002288818360796086); selected X-prefix costs
+come mainly from hand/finger arithmetic, while Z-prefix costs come mainly from
+upper-arm/clavicle conversion. A discarded full traversal is not a decomposition
+of the winning matrix tail. Before further generic bound refinement, revalidate
+the exact LCP executable/DLL pose and skinning path, following the owner's
+question. Existing binary-based evidence for idle selection, Granny 1 curves and
+Granny 2 decompression is narrower than this complete path.

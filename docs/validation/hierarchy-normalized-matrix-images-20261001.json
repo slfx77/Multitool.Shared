@@ -1,5 +1,5 @@
 {
-  "scope": "Optional bounded source normalization-to-matrix refinement; first runtime compilation passed, focused tests and production geometry validation outstanding.",
+  "scope": "Bounded source normalization-to-matrix refinement compiled and tested; production nine-domain comparison improves four domains, but the recorded skin bound remains above the unchanged tolerance. Complete-clip and consumer acceptance outstanding.",
   "runtimeCommit": "aa5c3c2feec9cd4cd73d58898eea11f8b6c5d1c5",
   "newTestCases": 15,
   "feasibility": {
@@ -124,11 +124,11 @@
       }
     ]
   },
-  "next": "When normal memory admission is available, run attempt04 at current committed source using the stage-aware runner. Resume completed compilation only with the same exact commit, source and binary inputs. After the focused tests pass, compare the nine complete-geometry windows with the actual built Media identity and retained Core ae1999dd. Do not repeat an unchanged full writer.",
+  "next": "Recheck the exact Lights Camera Pants executable and shipped Granny DLL sampling, pose-composition and skinning path before another generic numerical refinement. Existing idle-selection disassembly, Granny1 ABI comparisons and Granny2 compression-oracle evidence do not themselves qualify this complete failing path. Current trace: X cut 8/node 76, Y cut 0/node 80 dominated by translation lane 13 (0.0002288818360796086), Z cut 14/node 46 with upper-arm/clavicle conversion contributions. Preserve existing proof premises until exact-runtime evidence supports a change; no unchanged full writer rerun.",
   "remaining": [
-    "Rebuild scoped analyzer exception and compile/run 15 new cases plus the existing cohort",
-    "Measured production local/geometry effect and cost",
+    "Remaining complete-geometry bound and useful complete-clip progress",
     "Complete clip/output/readback",
+    "Measured writer performance",
     "AWE adoption and remaining six-milestone/TB1-TB6 gates"
   ],
   "analyzerExceptionCommit": "6646f2bcf4e3f8ecea3ec45881f05203533bf59d",
@@ -193,6 +193,527 @@
     "path": "TestOutput/archive-waveform-20260914/check-hierarchy-normalized-matrix-images.ps1",
     "sha256": "27d189d48b7ea408cd62515bec1d0d67cc352de7eeae3143e1b85edeee327f6f",
     "resumeOption": "-ResumeReceipt <prior result.json>",
-    "scope": "Ignored focused validation helper; syntax checked and initial-admission failure path exercised. Build/resume paths remain unexecuted. New stage receipts require unchanged full commit, source/dependency hashes, payload hashes and assembly identities; legacy receipts rejected. Full/isolated/4 GiB policies retained."
-  }
+    "scope": "Ignored focused validation helper; full staged build/test and initial-admission failure paths executed. Optional resume path still unexecuted. Exact commit, source/dependency hashes, payload hashes and assembly identities required; legacy receipts rejected. Full/isolated/4 GiB policies retained."
+  },
+  "successfulValidation": {
+    "receipt": "TestOutput/archive-waveform-20260914/HierarchyNormalizedMatrixMedia04/result.json",
+    "sha256": "2efe6f67378dec760a7890589a8712e50a83fad02ad09a81697f7d60063cb0b6",
+    "sourceCommit": "b844acc06b7c0b43d70d4f200fea4ea0bcf5363a",
+    "exitCode": 0,
+    "mediaWarnings": 201,
+    "testWarnings": 254,
+    "errors": 0,
+    "changedFileDiagnostics": 0,
+    "tests": {
+      "total": 126,
+      "passed": 126,
+      "failed": 0,
+      "skipped": 0,
+      "newCases": 15
+    },
+    "sourceUnchanged": true,
+    "dependenciesUnchanged": true,
+    "payload": [
+      {
+        "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "sha256": "28DC872A6DB66EA2672F8522A0FFC4C915142336DF4B1F44D59FE6E9A045DE63",
+        "version": "0.1.0-preview.20260910.1+b844acc06b7c0b43d70d4f200fea4ea0bcf5363a"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+        "sha256": "D2CC25DD0C9B8B79FDCBAEBEB8232E8E19ADCA25A0A776F4AEFA860973E7C0E5",
+        "version": "0.1.0-preview.20260910.1+b844acc06b7c0b43d70d4f200fea4ea0bcf5363a"
+      }
+    ],
+    "minimumFreeGiB": 4,
+    "analyzerProfile": "Full",
+    "isolated": true
+  },
+  "productionComparison": {
+    "receipt": "TestOutput/archive-waveform-20260914/ReporterWindowCostsNormalizedMatrix01/result.json",
+    "sha256": "2a3f7a85d2ef464bbaae0992e44adc223d62087290c2783626805e5efe95bab5",
+    "baseline": {
+      "receipt": "TestOutput/archive-waveform-20260914/ReporterWindowCostsNormalization01/result.json",
+      "sha256": "bf0375e1d3b8831309f07f65dc37ccf469c755ee4430c001a4b7907c404c85cc"
+    },
+    "status": "bounded-window-comparison-completed",
+    "coreSource": "ae1999dd344f8ee9c3d8ccdb2adc9a6ea51bb58b",
+    "mediaSource": "b844acc06b7c0b43d70d4f200fea4ea0bcf5363a",
+    "readerSource": "0.1.0+9f12960eb34ea8b2ef0bf648e246e42214a139e2",
+    "canonicalPayloadUnchanged": true,
+    "consumerHeadUnchanged": true,
+    "consumerPinUnchanged": true,
+    "consumerClean": true,
+    "domains": [
+      {
+        "name": "zero-singleton",
+        "window": [
+          0.0,
+          0.0
+        ],
+        "rigidBefore": 0.00011373940683705001,
+        "rigidAfter": 0.00011373940683705001,
+        "skinBefore": 0.0002860578263855336,
+        "skinAfter": 0.0002860578263855336,
+        "directionAfter": 0.0,
+        "elapsedMilliseconds": 2801.9583
+      },
+      {
+        "name": "initial-1ps",
+        "window": [
+          0.0,
+          1e-12
+        ],
+        "rigidBefore": 0.0001236375053361671,
+        "rigidAfter": 0.0001236375053361671,
+        "skinBefore": 0.0002860578263855336,
+        "skinAfter": 0.0002860578263855336,
+        "directionAfter": 0.0,
+        "elapsedMilliseconds": 528.4832
+      },
+      {
+        "name": "initial-1ns",
+        "window": [
+          0.0,
+          1e-09
+        ],
+        "rigidBefore": 0.0006125790423233419,
+        "rigidAfter": 0.000538401903300758,
+        "skinBefore": 0.0008253444502227128,
+        "skinAfter": 0.0007442088106960005,
+        "directionAfter": 0.0,
+        "elapsedMilliseconds": 472.6661
+      },
+      {
+        "name": "initial-1us",
+        "window": [
+          0.0,
+          1e-06
+        ],
+        "rigidBefore": 0.0007461502345913842,
+        "rigidAfter": 0.0005892551059795568,
+        "skinBefore": 0.000972281527879027,
+        "skinAfter": 0.0008018033865849872,
+        "directionAfter": 0.0,
+        "elapsedMilliseconds": 450.7533
+      },
+      {
+        "name": "initial-100us",
+        "window": [
+          0.0,
+          0.0001
+        ],
+        "rigidBefore": 0.0010118351756202792,
+        "rigidAfter": 0.0008951023240864288,
+        "skinBefore": 0.0011901299198731807,
+        "skinAfter": 0.0010765656868394224,
+        "directionAfter": 0.0,
+        "elapsedMilliseconds": 467.897
+      },
+      {
+        "name": "first-partition",
+        "window": [
+          0.0,
+          0.016666668
+        ],
+        "rigidBefore": 0.0038956847369023585,
+        "rigidAfter": 0.0038956847369023585,
+        "skinBefore": 0.0073981258606727485,
+        "skinAfter": 0.0073981258606727485,
+        "directionAfter": 0.0,
+        "elapsedMilliseconds": 439.8713
+      },
+      {
+        "name": "recorded-refusal",
+        "window": [
+          4.470349e-08,
+          4.5200196e-08
+        ],
+        "rigidBefore": 0.0004010777541051729,
+        "rigidAfter": 0.000340403938632389,
+        "skinBefore": 0.0006158927663675999,
+        "skinAfter": 0.0005475282260861129,
+        "directionAfter": 0.0,
+        "elapsedMilliseconds": 500.1671
+      },
+      {
+        "name": "refusal-first-singleton",
+        "window": [
+          4.470349e-08,
+          4.470349e-08
+        ],
+        "rigidBefore": 0.00011373940683705001,
+        "rigidAfter": 0.00011373940683705001,
+        "skinBefore": 0.0002860887523945686,
+        "skinAfter": 0.0002860887523945686,
+        "directionAfter": 0.0,
+        "elapsedMilliseconds": 411.6305
+      },
+      {
+        "name": "mid-segment-singleton",
+        "window": [
+          0.008,
+          0.008
+        ],
+        "rigidBefore": 0.00010914051555482457,
+        "rigidAfter": 0.00010914051555482457,
+        "skinBefore": 0.00028405418102506685,
+        "skinAfter": 0.00028405418102506685,
+        "directionAfter": 0.0,
+        "elapsedMilliseconds": 416.7736
+      }
+    ],
+    "unchangedTolerance": 0.0005,
+    "completeClipPassed": false,
+    "savedReadbackPassed": false,
+    "limitation": "Mixed payload diagnostic with retained AWE reader, not rebuilt consumer acceptance. The reported skin maximum is for the complete recorded domain, not necessarily historical vertex155. Four of nine domains improve; held cases unchanged. Single-run timings do not establish writer speed."
+  },
+  "currentMaximumAttribution": {
+    "receipt": "TestOutput/archive-waveform-20260914/ReporterCurrentMaximumTermsNormalizedMatrix01/result.json",
+    "sha256": "346f675cd3424ef912e812e0892b2091f6fa56f407135adf717a9f928428bdbe",
+    "status": "current-maximum-point-terms-completed",
+    "identity": {
+      "kind": "skin-position",
+      "compactNode": 84,
+      "node": 84,
+      "mesh": 0,
+      "primitive": 0,
+      "vertex": 215,
+      "skin": 0,
+      "position": [
+        -92.98892,
+        -11.479389,
+        122.63446
+      ],
+      "paletteJointIndices": [
+        38,
+        0,
+        0,
+        0
+      ],
+      "sourceJointNodes": [
+        80,
+        42,
+        42,
+        42
+      ],
+      "sourceWeights": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "writtenWeights": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sourceAxisErrors": [
+        0.00014377703278986058,
+        0.00021262871889442473,
+        0.00011304404370555915
+      ],
+      "destinationAxisErrors": [
+        0.0002727487647407642,
+        0.00029545639386051125,
+        0.00027355669360172867
+      ],
+      "weightAxisErrors": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "combinedAxisErrors": [
+        0.0003153995721894107,
+        0.00037008699723038496,
+        0.0002516860796801022
+      ],
+      "vertexBound": 0.0005475282260861129
+    },
+    "exactMaximumReproduced": true,
+    "rawHierarchy": [
+      0.00024057637398664712,
+      0.00026077710353015376,
+      0.00015904466243080452
+    ],
+    "sourcePaletteContribution": [
+      2.9919013645241034e-05,
+      3.5630435641920225e-05,
+      4.00901315815717e-05
+    ],
+    "destinationPaletteContribution": [
+      2.9919013645241024e-05,
+      3.563043564192021e-05,
+      4.0090131581571686e-05
+    ],
+    "pointArithmetic": [
+      1.4985170912281233e-05,
+      3.8049022416390475e-05,
+      1.2461154086154074e-05
+    ],
+    "combinedAxes": [
+      0.0003153995721894107,
+      0.00037008699723038496,
+      0.0002516860796801022
+    ],
+    "completeEuclidean": 0.0005475282260861129,
+    "matrixOnlyControl": 0.000585867416782465,
+    "allReconstructionChecksPassed": true,
+    "illustrativeEuclideanWithoutPointArithmetic": 0.0005076677990957324,
+    "limitation": "First vertex attaining the complete-domain maximum; tied maxima not enumerated. Existing hierarchy query includes minima over cuts and node/local arithmetic; this receipt does not separate their contributions. Removing point error is illustrative, not an admissible certificate."
+  },
+  "hierarchyTrace": {
+    "receipt": "TestOutput/archive-waveform-20260914/ReporterCurrentHierarchyTermsNormalizedMatrix03/result.json",
+    "sha256": "3859ded4aa8cbd22011fc0bd126861346092525c6994bd710498b2801f503e5e",
+    "status": "current-maximum-hierarchy-trace-completed",
+    "depth": 26,
+    "exactPublishedHierarchyVerified": true,
+    "allNodeLocalCoefficientsVerified": true,
+    "published": [
+      0.00024057637398664712,
+      0.00026077710353015376,
+      0.00015904466243080452
+    ],
+    "fullTraversal": [
+      0.0002858295241572173,
+      0.0006177897932080817,
+      0.00016978420220265233
+    ],
+    "winners": [
+      {
+        "axis": 0,
+        "published": 0.00024057637398664712,
+        "winningCutDepths": [
+          8
+        ],
+        "fullTraversalWins": false,
+        "selectedCut": {
+          "depth": 8,
+          "node": 76,
+          "name": "Bip01 R Forearm_scaleShear",
+          "prefix": 7.31300559232917e-05,
+          "matrixTail": 0.00016744631806335538,
+          "matrixTailRows": [
+            7.9219628688149e-05,
+            1.2113774711382253e-05,
+            3.6336665814219006e-06,
+            7.247924808240216e-05
+          ]
+        },
+        "selectedPrefixLargest": [
+          {
+            "depth": 7,
+            "node": 35,
+            "name": "Bip01 R Hand",
+            "combined": 2.178866242136518e-05,
+            "conversion": 7.09143137187027e-06,
+            "sourceArithmetic": 7.3486155247474534e-06,
+            "destinationArithmetic": 7.34861552474745e-06
+          },
+          {
+            "depth": 5,
+            "node": 36,
+            "name": "Bip01 R Finger0",
+            "combined": 2.056520081452795e-05,
+            "conversion": 6.729140288125002e-06,
+            "sourceArithmetic": 6.918030263201475e-06,
+            "destinationArithmetic": 6.918030263201472e-06
+          },
+          {
+            "depth": 3,
+            "node": 37,
+            "name": "Bip01 R Finger01",
+            "combined": 1.5599670979367666e-05,
+            "conversion": 1.8770965307713716e-06,
+            "sourceArithmetic": 6.861287221263105e-06,
+            "destinationArithmetic": 6.861287227333183e-06
+          }
+        ],
+        "fullTraversalLargest": [
+          {
+            "depth": 11,
+            "node": 33,
+            "name": "Bip01 R UpperArm",
+            "combined": 5.732467524946863e-05,
+            "conversion": 3.0503211787657936e-05,
+            "sourceArithmetic": 1.3410731730905343e-05,
+            "destinationArithmetic": 1.341073173090534e-05
+          },
+          {
+            "depth": 13,
+            "node": 32,
+            "name": "Bip01 R Clavicle",
+            "combined": 4.7828520938656094e-05,
+            "conversion": 3.96334874315336e-05,
+            "sourceArithmetic": 4.0975169411701525e-06,
+            "destinationArithmetic": 4.097516565952332e-06
+          },
+          {
+            "depth": 21,
+            "node": 1,
+            "name": "Bip01 Pelvis",
+            "combined": 3.0844432821720804e-05,
+            "conversion": 2.646485174139896e-05,
+            "sourceArithmetic": 2.1897905401609153e-06,
+            "destinationArithmetic": 2.1897905401609144e-06
+          }
+        ]
+      },
+      {
+        "axis": 1,
+        "published": 0.00026077710353015376,
+        "winningCutDepths": [
+          0
+        ],
+        "fullTraversalWins": false,
+        "selectedCut": {
+          "depth": 0,
+          "node": 80,
+          "name": "Bip01 R Finger02_scaleShear",
+          "prefix": 0.0,
+          "matrixTail": 0.00026077710353015376,
+          "matrixTailRows": [
+            2.3627817506046926e-05,
+            8.017705034199453e-06,
+            2.4974491029872177e-07,
+            0.0002288818360796086
+          ]
+        },
+        "selectedPrefixLargest": [],
+        "fullTraversalLargest": [
+          {
+            "depth": 13,
+            "node": 32,
+            "name": "Bip01 R Clavicle",
+            "combined": 8.740809052076387e-05,
+            "conversion": 3.161205414828891e-05,
+            "sourceArithmetic": 2.7898018057325844e-05,
+            "destinationArithmetic": 2.78980183151491e-05
+          },
+          {
+            "depth": 9,
+            "node": 34,
+            "name": "Bip01 R Forearm",
+            "combined": 6.613433662649012e-05,
+            "conversion": 8.834246096596567e-06,
+            "sourceArithmetic": 2.8650045264946774e-05,
+            "destinationArithmetic": 2.865004526494676e-05
+          },
+          {
+            "depth": 11,
+            "node": 33,
+            "name": "Bip01 R UpperArm",
+            "combined": 5.6990765586591025e-05,
+            "conversion": 2.3137672617095974e-05,
+            "sourceArithmetic": 1.6926546214066395e-05,
+            "destinationArithmetic": 1.6926546755428642e-05
+          }
+        ]
+      },
+      {
+        "axis": 2,
+        "published": 0.00015904466243080452,
+        "winningCutDepths": [
+          14
+        ],
+        "fullTraversalWins": false,
+        "selectedCut": {
+          "depth": 14,
+          "node": 46,
+          "name": "Bip01 Neck_scaleShear",
+          "prefix": 0.00011686560947451277,
+          "matrixTail": 4.217905295629167e-05,
+          "matrixTailRows": [
+            4.527980153356775e-06,
+            7.601876336620025e-07,
+            1.1141678622751413e-05,
+            2.574920654652147e-05
+          ]
+        },
+        "selectedPrefixLargest": [
+          {
+            "depth": 11,
+            "node": 33,
+            "name": "Bip01 R UpperArm",
+            "combined": 4.5083728641390166e-05,
+            "conversion": 3.3395438654686394e-05,
+            "sourceArithmetic": 5.8441451477678e-06,
+            "destinationArithmetic": 5.8441448389359645e-06
+          },
+          {
+            "depth": 13,
+            "node": 32,
+            "name": "Bip01 R Clavicle",
+            "combined": 2.6217336915909403e-05,
+            "conversion": 2.071294313647313e-05,
+            "sourceArithmetic": 2.7521968897181367e-06,
+            "destinationArithmetic": 2.752196889718136e-06
+          },
+          {
+            "depth": 7,
+            "node": 35,
+            "name": "Bip01 R Hand",
+            "combined": 1.2846524613722229e-05,
+            "conversion": 6.9239861380472505e-06,
+            "sourceArithmetic": 2.961269237837489e-06,
+            "destinationArithmetic": 2.9612692378374873e-06
+          }
+        ],
+        "fullTraversalLargest": [
+          {
+            "depth": 11,
+            "node": 33,
+            "name": "Bip01 R UpperArm",
+            "combined": 4.5083728641390166e-05,
+            "conversion": 3.3395438654686394e-05,
+            "sourceArithmetic": 5.8441451477678e-06,
+            "destinationArithmetic": 5.8441448389359645e-06
+          },
+          {
+            "depth": 21,
+            "node": 1,
+            "name": "Bip01 Pelvis",
+            "combined": 2.6996067741924802e-05,
+            "conversion": 2.3982675026314242e-05,
+            "sourceArithmetic": 1.5066963578052788e-06,
+            "destinationArithmetic": 1.506696357805278e-06
+          },
+          {
+            "depth": 13,
+            "node": 32,
+            "name": "Bip01 R Clavicle",
+            "combined": 2.6217336915909403e-05,
+            "conversion": 2.071294313647313e-05,
+            "sourceArithmetic": 2.7521968897181367e-06,
+            "destinationArithmetic": 2.752196889718136e-06
+          }
+        ]
+      }
+    ],
+    "limitations": [
+      "Weighted split subtotals are explanatory outward sums; the verified production prefix uses the original combined coefficients and operation order.",
+      "A winning complete matrix tail already includes its node, all ancestors, and output. Discarded recurrence-tail charges do not decompose that selected matrix minimum.",
+      "Full-traversal rankings diagnose its recurrence only; selected-prefix rankings identify charges actually preceding the reported winning cut."
+    ],
+    "canonicalPayloadUnchanged": true,
+    "consumerHeadUnchanged": true,
+    "consumerPinUnchanged": true
+  },
+  "historicalTraceAdapterFailures": [
+    {
+      "receipt": "TestOutput/archive-waveform-20260914/ReporterCurrentHierarchyTermsNormalizedMatrix01/result.json",
+      "sha256": "b57ba924d77f3fc7823189ab9b448d8e95b74dcd4fcec55d67036c1240852894",
+      "status": "failed",
+      "failure": "System.Management.Automation.RuntimeException: Ambiguous retained method SceneHierarchyArithmetic.RequireFloatMatrix/16",
+      "canonicalPayloadUnchanged": true
+    },
+    {
+      "receipt": "TestOutput/archive-waveform-20260914/ReporterCurrentHierarchyTermsNormalizedMatrix02/result.json",
+      "sha256": "8725a8a22e684de167cbb80823f46383ce82269e10d0b959662274112b650cfa",
+      "status": "failed",
+      "failure": "System.Management.Automation.RuntimeException: Nonzero affine-border local contribution.",
+      "canonicalPayloadUnchanged": true
+    }
+  ]
 }

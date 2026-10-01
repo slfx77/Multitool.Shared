@@ -6,7 +6,7 @@ namespace Slfx77.Multitool.Core.Models;
 /// <remarks>All combinations of these three bits are valid. Flags select operations; they do not repair
 /// inconsistent component values or authorize nonfinite components.</remarks>
 [Flags]
-public enum SceneGranny2TransformFlags
+public enum SceneGranny2TransformComponents
 {
     /// <summary>The world builder copies the parent matrix without applying local components.</summary>
     None = 0,

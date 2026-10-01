@@ -16,25 +16,25 @@ public sealed class SceneGranny2TransformMathTests
     /// <param name="compositeBits">The sixteen recorded public-composite lanes.</param>
     /// <param name="worldBits">The sixteen recorded identity-parent world lanes.</param>
     [Theory]
-    [InlineData((SceneGranny2TransformFlags)0,
+    [InlineData((SceneGranny2TransformComponents)0,
         new[] { 1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128, 1084227584, 1065353216 },
         new[] { 1065353216, 0, 0, 0, 0, 1065353216, 0, 0, 0, 0, 1065353216, 0, 0, 0, 0, 1065353216 })]
-    [InlineData((SceneGranny2TransformFlags)1,
+    [InlineData((SceneGranny2TransformComponents)1,
         new[] { 1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128, 1084227584, 1065353216 },
         new[] { 1065353216, 0, 0, 0, 0, 1065353216, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128, 1084227584, 1065353216 })]
-    [InlineData((SceneGranny2TransformFlags)2,
+    [InlineData((SceneGranny2TransformComponents)2,
         new[] { 1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128, 1084227584, 1065353216 },
         new[] { 1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128, 1084227584, 1065353216 })]
-    [InlineData((SceneGranny2TransformFlags)3,
+    [InlineData((SceneGranny2TransformComponents)3,
         new[] { 1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128, 1084227584, 1065353216 },
         new[] { 1056964608, 1061158912, 0, 0, -1086324736, 1056964608, 0, 0, 0, 0, 1065353216, 0, 1073741824, 1077936128, 1084227584, 1065353216 })]
-    [InlineData((SceneGranny2TransformFlags)4,
+    [InlineData((SceneGranny2TransformComponents)4,
         new[] { 1065353216, 1069547520, 0, 0, -1072693248, 1069547520, 0, 0, 0, 0, 1082130432, 0, 1073741824, 1077936128, 1084227584, 1065353216 },
         new[] { 1065353216, 1069547520, 0, 0, -1072693248, 1069547520, 0, 0, 0, 0, 1082130432, 0, 1073741824, 1077936128, 1084227584, 1065353216 })]
-    [InlineData((SceneGranny2TransformFlags)7,
+    [InlineData((SceneGranny2TransformComponents)7,
         new[] { 1065353216, 1069547520, 0, 0, -1072693248, 1069547520, 0, 0, 0, 0, 1082130432, 0, 1073741824, 1077936128, 1084227584, 1065353216 },
         new[] { 1065353216, 1069547520, 0, 0, -1072693248, 1069547520, 0, 0, 0, 0, 1082130432, 0, 1073741824, 1077936128, 1084227584, 1065353216 })]
-    public void SyntheticFlagsMatchNativeBits(SceneGranny2TransformFlags flags, int[] compositeBits, int[] worldBits)
+    public void SyntheticFlagsMatchNativeBits(SceneGranny2TransformComponents flags, int[] compositeBits, int[] worldBits)
     {
         // LcpNativeLocalMatrix01/samples.json, synthetic inputs 756..761 in both native precision modes.
         var local = new SceneGrannySrt(new Vector3(2, 3, 5), new Quaternion(0, 0, .5f, .75f),
@@ -86,7 +86,7 @@ public sealed class SceneGranny2TransformMathTests
         // Receipt SHA256 41d7e7f827c58fd8984cd44996f7b4cca276874305240676a94d23a19564a6ca.
         // Granny 2.4.0.10 DLL SHA256 bf8352a753a7b769faa3fdd4b10ed1b95bf5de2b5432ff5c097a7d87bfb6fb33.
         var local = FromNativeBits(sourceBits);
-        var flags = (SceneGranny2TransformFlags)sourceBits[0];
+        var flags = (SceneGranny2TransformComponents)sourceBits[0];
         AssertMatrixBits(compositeBits, SceneGranny2TransformMath.BuildLocalComposite(local, flags, precision,
             TestContext.Current.CancellationToken));
         AssertMatrixBits(worldBits, SceneGranny2TransformMath.ComposeWorld(local, Matrix4x4.Identity, flags,
@@ -140,7 +140,7 @@ public sealed class SceneGranny2TransformMathTests
         var local = FromNativeBits(sourceBits);
         var parent = MatrixFromBits(parentBits);
         AssertMatrixBits(worldBits, SceneGranny2TransformMath.ComposeWorld(local, parent,
-            (SceneGranny2TransformFlags)sourceBits[0], precision, TestContext.Current.CancellationToken));
+            (SceneGranny2TransformComponents)sourceBits[0], precision, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Default source frames are invalid even when the selected world flag path could ignore their fields.</summary>
@@ -149,9 +149,9 @@ public sealed class SceneGranny2TransformMathTests
     {
         var token = TestContext.Current.CancellationToken;
         Assert.Throws<ArgumentException>(() => SceneGranny2TransformMath.BuildLocalComposite(default,
-            SceneGranny2TransformFlags.None, SceneGranny2Precision.Pc53, token));
+            SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc53, token));
         Assert.Throws<ArgumentException>(() => SceneGranny2TransformMath.ComposeWorld(default, Matrix4x4.Identity,
-            SceneGranny2TransformFlags.None, SceneGranny2Precision.Pc53, token));
+            SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc53, token));
     }
 
     /// <summary>Unknown flag bits and precisions fail admission for both public matrix stages.</summary>
@@ -160,14 +160,14 @@ public sealed class SceneGranny2TransformMathTests
     {
         var token = TestContext.Current.CancellationToken;
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2TransformMath.BuildLocalComposite(
-            SceneGrannySrt.Identity, (SceneGranny2TransformFlags)8, SceneGranny2Precision.Pc53, token));
+            SceneGrannySrt.Identity, (SceneGranny2TransformComponents)8, SceneGranny2Precision.Pc53, token));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2TransformMath.ComposeWorld(
-            SceneGrannySrt.Identity, Matrix4x4.Identity, (SceneGranny2TransformFlags)(-1),
+            SceneGrannySrt.Identity, Matrix4x4.Identity, (SceneGranny2TransformComponents)(-1),
             SceneGranny2Precision.Pc53, token));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2TransformMath.BuildLocalComposite(
-            SceneGrannySrt.Identity, SceneGranny2TransformFlags.None, (SceneGranny2Precision)(-1), token));
+            SceneGrannySrt.Identity, SceneGranny2TransformComponents.None, (SceneGranny2Precision)(-1), token));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneGranny2TransformMath.ComposeWorld(
-            SceneGrannySrt.Identity, Matrix4x4.Identity, SceneGranny2TransformFlags.None,
+            SceneGrannySrt.Identity, Matrix4x4.Identity, SceneGranny2TransformComponents.None,
             (SceneGranny2Precision)(-1), token));
     }
 
@@ -181,9 +181,9 @@ public sealed class SceneGranny2TransformMathTests
         nonaffine.M14 = 1;
         var token = TestContext.Current.CancellationToken;
         Assert.Throws<ArgumentException>(() => SceneGranny2TransformMath.ComposeWorld(SceneGrannySrt.Identity,
-            nonfinite, SceneGranny2TransformFlags.None, SceneGranny2Precision.Pc53, token));
+            nonfinite, SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc53, token));
         Assert.Throws<ArgumentException>(() => SceneGranny2TransformMath.ComposeWorld(SceneGrannySrt.Identity,
-            nonaffine, SceneGranny2TransformFlags.None, SceneGranny2Precision.Pc53, token));
+            nonaffine, SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc53, token));
     }
 
     /// <summary>Finite source components cannot publish a matrix when required rotation products overflow.</summary>
@@ -196,9 +196,9 @@ public sealed class SceneGranny2TransformMathTests
         var local = new SceneGrannySrt(Vector3.Zero, new Quaternion(float.MaxValue, 0, 0, 1), Matrix4x4.Identity);
         var token = TestContext.Current.CancellationToken;
         Assert.Throws<ArithmeticException>(() => SceneGranny2TransformMath.BuildLocalComposite(local,
-            SceneGranny2TransformFlags.Rotation, precision, token));
+            SceneGranny2TransformComponents.Rotation, precision, token));
         Assert.Throws<ArithmeticException>(() => SceneGranny2TransformMath.ComposeWorld(local, Matrix4x4.Identity,
-            SceneGranny2TransformFlags.Rotation, precision, token));
+            SceneGranny2TransformComponents.Rotation, precision, token));
     }
 
     /// <summary>Cancellation prevents both stages from publishing even an identity result.</summary>
@@ -207,9 +207,9 @@ public sealed class SceneGranny2TransformMathTests
     {
         var token = new CancellationToken(true);
         Assert.Throws<OperationCanceledException>(() => SceneGranny2TransformMath.BuildLocalComposite(
-            SceneGrannySrt.Identity, SceneGranny2TransformFlags.None, SceneGranny2Precision.Pc53, token));
+            SceneGrannySrt.Identity, SceneGranny2TransformComponents.None, SceneGranny2Precision.Pc53, token));
         Assert.Throws<OperationCanceledException>(() => SceneGranny2TransformMath.ComposeWorld(
-            SceneGrannySrt.Identity, Matrix4x4.Identity, SceneGranny2TransformFlags.None,
+            SceneGrannySrt.Identity, Matrix4x4.Identity, SceneGranny2TransformComponents.None,
             SceneGranny2Precision.Pc53, token));
     }
 

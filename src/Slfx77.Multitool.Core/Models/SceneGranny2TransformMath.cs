@@ -23,7 +23,7 @@ public static class SceneGranny2TransformMath
     /// <exception cref="OperationCanceledException">Matrix construction is canceled.</exception>
     /// <remarks>This export always reads translation and rotation, even when their flags are absent.
     /// It is a separate operation from world composition and must not replace the world builder's flag dispatch.</remarks>
-    public static Matrix4x4 BuildLocalComposite(in SceneGrannySrt local, SceneGranny2TransformFlags flags,
+    public static Matrix4x4 BuildLocalComposite(in SceneGrannySrt local, SceneGranny2TransformComponents flags,
         SceneGranny2Precision precision, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -48,8 +48,8 @@ public static class SceneGranny2TransformMath
     /// <remarks>Scale/shear selects the complete x87 path first. Translation alone copies the parent basis and
     /// translates with x87 operations. Zero flags copy the parent. Other admitted flags use separately rounded
     /// SSE quaternion and parent operations, even for an identity parent. No inverse-bind product is included.</remarks>
-    public static Matrix4x4 ComposeWorld(in SceneGrannySrt local, in Matrix4x4 parent,
-        SceneGranny2TransformFlags flags, SceneGranny2Precision precision,
+    public static Matrix4x4 ComposeWorld(in SceneGrannySrt local, Matrix4x4 parent,
+        SceneGranny2TransformComponents flags, SceneGranny2Precision precision,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -58,11 +58,11 @@ public static class SceneGranny2TransformMath
             throw new ArgumentException("A finite affine parent matrix is required.", nameof(parent));
         var arithmetic = new SceneGrannyCurveArithmetic(precision == SceneGranny2Precision.Pc24);
         Matrix4x4 result;
-        if ((flags & SceneGranny2TransformFlags.ScaleShear) != 0)
+        if ((flags & SceneGranny2TransformComponents.ScaleShear) != 0)
             result = ComposeFull(BuildComposite(local, flags, arithmetic), parent, arithmetic);
-        else if (flags == SceneGranny2TransformFlags.Translation)
+        else if (flags == SceneGranny2TransformComponents.Translation)
             result = ComposeTranslation(local.Translation, parent, arithmetic);
-        else if (flags == SceneGranny2TransformFlags.None)
+        else if (flags == SceneGranny2TransformComponents.None)
             result = parent;
         else
             result = ComposeRotation(local, parent);
@@ -74,11 +74,11 @@ public static class SceneGranny2TransformMath
     /// <param name="local">The finite source frame, including components unused by a selected path.</param>
     /// <param name="flags">Only the three known transform bits are admitted.</param>
     /// <param name="precision">The required explicit x87 precision.</param>
-    private static void Validate(in SceneGrannySrt local, SceneGranny2TransformFlags flags, SceneGranny2Precision precision)
+    private static void Validate(in SceneGrannySrt local, SceneGranny2TransformComponents flags, SceneGranny2Precision precision)
     {
         SceneGrannySrt.Validate(local, nameof(local));
-        const SceneGranny2TransformFlags known = SceneGranny2TransformFlags.Translation |
-            SceneGranny2TransformFlags.Rotation | SceneGranny2TransformFlags.ScaleShear;
+        const SceneGranny2TransformComponents known = SceneGranny2TransformComponents.Translation |
+            SceneGranny2TransformComponents.Rotation | SceneGranny2TransformComponents.ScaleShear;
         if ((flags & ~known) != 0) throw new ArgumentOutOfRangeException(nameof(flags));
         if (!Enum.IsDefined(precision)) throw new ArgumentOutOfRangeException(nameof(precision));
     }
@@ -88,12 +88,12 @@ public static class SceneGranny2TransformMath
     /// <param name="flags">Validated flags selecting the optional scale/shear product.</param>
     /// <param name="arithmetic">The explicit x87 operation policy.</param>
     /// <returns>The stored affine composite matrix before parent composition.</returns>
-    private static Matrix4x4 BuildComposite(in SceneGrannySrt local, SceneGranny2TransformFlags flags,
+    private static Matrix4x4 BuildComposite(in SceneGrannySrt local, SceneGranny2TransformComponents flags,
         SceneGrannyCurveArithmetic arithmetic)
     {
         Span<float> rotation = stackalloc float[9];
         X87Rotation(local.Rotation, arithmetic, rotation);
-        if ((flags & SceneGranny2TransformFlags.ScaleShear) == 0)
+        if ((flags & SceneGranny2TransformComponents.ScaleShear) == 0)
             return FromColumnBlock(rotation, local.Translation);
         Span<float> scale = stackalloc float[9];
         Span<float> scaled = stackalloc float[9];
@@ -166,7 +166,7 @@ public static class SceneGranny2TransformMath
     /// <param name="parent">The validated finite affine parent.</param>
     /// <param name="arithmetic">The selected x87 operation precision.</param>
     /// <returns>The world matrix after its final scalar stores.</returns>
-    private static Matrix4x4 ComposeFull(in Matrix4x4 local, in Matrix4x4 parent, SceneGrannyCurveArithmetic arithmetic)
+    private static Matrix4x4 ComposeFull(Matrix4x4 local, Matrix4x4 parent, SceneGrannyCurveArithmetic arithmetic)
     {
         Span<float> left = stackalloc float[16];
         Span<float> right = stackalloc float[16];
@@ -190,7 +190,7 @@ public static class SceneGranny2TransformMath
     /// <param name="parent">The validated parent, copied before replacing its translated spatial lanes.</param>
     /// <param name="arithmetic">The selected x87 operation precision.</param>
     /// <returns>The translation-only world matrix, retaining the copied parent border bits.</returns>
-    private static Matrix4x4 ComposeTranslation(Vector3 translation, in Matrix4x4 parent, SceneGrannyCurveArithmetic arithmetic)
+    private static Matrix4x4 ComposeTranslation(Vector3 translation, Matrix4x4 parent, SceneGrannyCurveArithmetic arithmetic)
     {
         var result = parent;
         result.M41 = TranslationLane(translation.X, parent.M11, translation.Z, parent.M31,
@@ -221,7 +221,7 @@ public static class SceneGranny2TransformMath
     /// <param name="local">The validated stored quaternion and translation.</param>
     /// <param name="parent">The validated finite affine parent.</param>
     /// <returns>The world matrix with all four lanes of every row determined by binary32 operations.</returns>
-    private static Matrix4x4 ComposeRotation(in SceneGrannySrt local, in Matrix4x4 parent)
+    private static Matrix4x4 ComposeRotation(in SceneGrannySrt local, Matrix4x4 parent)
     {
         Span<float> rotation = stackalloc float[9];
         Span<float> right = stackalloc float[16];
@@ -300,7 +300,7 @@ public static class SceneGranny2TransformMath
     /// <summary>Copies row-vector scale/shear into native column-vector block layout without arithmetic.</summary>
     /// <param name="matrix">The validated complete row-vector scale/shear.</param>
     /// <param name="result">Nine private output lanes receiving the transposed block.</param>
-    private static void ReadColumnBlock(in Matrix4x4 matrix, Span<float> result)
+    private static void ReadColumnBlock(Matrix4x4 matrix, Span<float> result)
     {
         result[0] = matrix.M11; result[1] = matrix.M21; result[2] = matrix.M31;
         result[3] = matrix.M12; result[4] = matrix.M22; result[5] = matrix.M32;
@@ -317,7 +317,7 @@ public static class SceneGranny2TransformMath
 
     /// <summary>Copies all sixteen parent or local lanes into row-major scratch storage without canonicalizing zero.</summary>
     /// <param name="matrix">The finite affine input.</param><param name="result">Sixteen private output lanes.</param>
-    private static void ReadRows(in Matrix4x4 matrix, Span<float> result)
+    private static void ReadRows(Matrix4x4 matrix, Span<float> result)
     {
         result[0] = matrix.M11; result[1] = matrix.M12; result[2] = matrix.M13; result[3] = matrix.M14;
         result[4] = matrix.M21; result[5] = matrix.M22; result[6] = matrix.M23; result[7] = matrix.M24;

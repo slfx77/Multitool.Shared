@@ -202,6 +202,8 @@ internal static class ModelGltfWrittenHierarchyBounds
     /// <param name="output">The single executed root and independently ideal source conversion.</param>
     /// <param name="token">Cancels exact component comparisons.</param>
     /// <exception cref="NotSupportedException">The root is animated, nonordinary, decomposed or different from the declared root.</exception>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "The executed coordinate root must match exactly; a tolerance would omit a different transform from the hierarchy proof.")]
     private static void RequireCoordinate(SceneNode node, bool animated, SceneHierarchyOutputTransform output,
         CancellationToken token)
     {

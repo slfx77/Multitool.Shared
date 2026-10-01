@@ -155,7 +155,7 @@ public sealed class ModelGltfWrittenHierarchyBoundsTests
             "matrix" => new SceneAnimation("unsupported", [], matrixTracks:
                 [new SceneMatrixTrack(0, [0], [Matrix4x4.Identity], SceneMatrixInterpolation.PreviousKey)]),
             "euler" => new SceneAnimation("unsupported", [], eulerRotationTracks:
-                [new SceneEulerRotationTrack(0, SceneEulerOrder.XYZ, axis, axis, axis)]),
+                [new SceneEulerRotationTrack(0, SceneEulerOrder.Xyz, axis, axis, axis)]),
             "basis" => new SceneAnimation("unsupported", [], transformBases: [new SceneTransformBasis(0, Matrix4x4.Identity)]),
             "cubic" => new SceneAnimation("unsupported", [], transformTracks:
                 [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], new float[18], SceneInterpolation.CubicSpline)]),

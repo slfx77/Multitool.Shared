@@ -2500,10 +2500,14 @@ prevents practical completion.
 refusal, vertex172 at node84/mesh0/primitive0 over [2.731879e-8, 2.7318798e-8], with
 bound **0.0005010760911822691**. The actual four slots contain one unchanged unit
 influence, palette joint38/source node80, and three zero slots. Exact source-point
-bits, ordered source/written weights, reader and corpus hashes are verified. The
-same vertex over [0, 0.0001] bounds to 0.00027738833920312836, so these conservative
-bounds also depend strongly on interval shape. The full first partition remains
-far too broad. This diagnostic is three bounded domains, not whole-clip evidence.
+bits, ordered source/written weights, reader and corpus hashes are verified.
+The intended [0, 0.0001] probe is invalid as wider-window evidence: its retained
+receipt has a null second endpoint because `[single].0001` is a PowerShell member
+expression. ValueTuple converts that null to zero, so 0.00027738833920312836 is a
+singleton time-zero observation. The actual recorded refusal and first partition
+have valid endpoints; no nonmonotonic wider-window conclusion is established.
+The harness now uses `[single]0.0001` and rejects missing/nonfinite/reversed endpoints.
+This correction preserves the original receipt and is not whole-clip evidence.
 
 The next implementation retains the bind-space point while propagating the
 source-to-destination hierarchy difference. Each node's local conversion and both
@@ -2529,3 +2533,42 @@ build was started. The existing Media/Core payloads still identify e062cfbd. The
 retain the new commit and exact baseline. At normal admission, use the prepared
 check-hierarchy-point-comparison.ps1, then the bounded frontier diagnostic with
 its successful Core receipt. No new performance or full-export claim is made.
+
+
+### Point-contracted hierarchy validation and remaining frontier
+
+Core `fac74400` now passes all 114 selected cases after Full isolated compilation:
+196 Core / 313 test warnings, zero errors and no new findings. The first run's
+root fixture incorrectly required an eightfold improvement where the existing
+singleton comparison already retained cancellation. Its correction preserves
+independent root-loss and actual-position containment, and requires exact unchanged
+bounds for that case. The original failed receipt remains recorded.
+
+`ReporterFrontierPointContraction02` improves the original vertex 172 complete
+bound from 0.0005010760911822691 to **0.0004832607012148596**, below the unchanged
+0.0005 allowance. Source/reference arithmetic evidence is unchanged. The corrected
+actual [0, 0.0001] domain remains above tolerance at 0.001585858171721072.
+The preceding scratch diagnostic failed while reading internal properties without
+reflection; that harness failure is retained separately from production evidence.
+
+The full registered writer still cancels at 120 seconds: 507 attempts, 242 accepted
+windows, ending near 4.62e-8 seconds of the four-second clip. Its next refusal is
+vertex 334, palette joint 41/source node 83, with complete bound
+**0.0005023418686202604**. A bounded probe reproduces it exactly; the matrix-only
+control is 0.0005311052454337178. No complete output or saved readback exists.
+
+All ten active rotation ancestors for vertex 334 use weighted interpolation and
+already admit the existing weighted component proof. Shared `bb3fe31c` adds the general Linear
+component refinement for sine and other previously unqualified spans, but is
+not established as the solution to this frontier. It must be built and tested,
+then compared at the exact current point before another full-writer run is useful.
+Its 14 focused cases are written but unrun. The [scoped callable review](complexity/hierarchy-linear-components.json)
+records all five changed production and eighteen new test callables. Memory has
+fallen near 2 GiB; normal 4 GiB build admission remains in force.
+All completed handles are terminal. Core payload is `fac74400`, Media remains
+`e062cfbd`, and AWE remains clean `12d58cc` at unchanged pin `8ecc8b7c`.
+
+Exact hashes and failed/successful receipts are in
+[point-comparison validation](validation/hierarchy-point-comparison-20260930.json).
+Full-clip performance, readback and consumer adoption remain open; unrelated
+browser/media adoption does not depend on this numerical writer increment.

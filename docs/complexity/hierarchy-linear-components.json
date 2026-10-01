@@ -1,0 +1,219 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "bb3fe31c61451e8113916c9fd0b02fcac2658bde",
+  "scope": "Five changed production callables and all eighteen new test callables; source review only, not full-program coverage.",
+  "sourceHashDefinition": "Exact committed Git blob SHA256; changes invalidate affected reviews.",
+  "callableCount": 23,
+  "newTestCases": 14,
+  "testsRun": false,
+  "minimumFreeGiB": 4,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsRotation.cs",
+      "callable": "Linear(4 arguments)",
+      "sourceSha256": "f68b747724ac639a7b3063e175a86c5b727e02d14859bf9ed386d13e5eb72a92",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Four quaternion lanes and bounded arithmetic schedules. Allocation, interval arithmetic and math library calls are external costs. Original scalar admission precedes optional component evidence.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsRotation.cs",
+      "callable": "Linear(6 arguments)",
+      "sourceSha256": "f68b747724ac639a7b3063e175a86c5b727e02d14859bf9ed386d13e5eb72a92",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Four quaternion lanes and bounded arithmetic schedules. Allocation, interval arithmetic and math library calls are external costs. Original scalar admission precedes optional component evidence.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsLocals.cs",
+      "callable": "Accumulate",
+      "sourceSha256": "b51be5907ff254ac81131091824c08f38197eaf3f6d425a6ffbc6f78f9614bdb",
+      "time": "O(Ts + Tw + log K)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Ts/Tw source/written track counts; K maximum retained channel keys. Find scans tracks; Upper searches sorted keys. Fixed 16 matrix lanes. Existing image, scale and branch merge costs retained.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsLocals.cs",
+      "callable": "Rotation",
+      "sourceSha256": "b51be5907ff254ac81131091824c08f38197eaf3f6d425a6ffbc6f78f9614bdb",
+      "time": "O(log K)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "K retained sorted rotation keys; held branches and four quaternion lanes are bounded. Original images, admission and independent normalization remain.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsLocals.cs",
+      "callable": "ComponentComparisonErrors",
+      "sourceSha256": "b51be5907ff254ac81131091824c08f38197eaf3f6d425a6ffbc6f78f9614bdb",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed four quaternion components, nine linear matrix entries, sixteen output lanes. Independent source/destination scale losses; optional failure retains original proof.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "GeneralComponentsContainIndependentFractionsAndSchedules",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(S)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "S is the fixed sampled-position count (17 or 65); at most two schedules per consumer. Fixtures have bounded key/track counts. Assertion framework and existing enclosure calls are external costs.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "GeneralComponentsRetainSanitationOutcomes",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(S)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "S is the fixed sampled-position count (17 or 65); at most two schedules per consumer. Fixtures have bounded key/track counts. Assertion framework and existing enclosure calls are external costs.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "ComponentCandidateReachesLocalComparison",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "EarlierBranchEvidenceSurvivesLaterRefinements",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "OriginalAdmissionAndHeldFallbackRemainUnchanged",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "Track",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "Fraction",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "ReferenceAt",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "Sample",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "Blend",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "NormalizeSource",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "Matrix",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "CheckComponents",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "CheckLocal",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "Intersect",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "OriginalAdmissionAndHeldFallbackRemainUnchanged/assertion lambda at line 217",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "OriginalAdmissionAndHeldFallbackRemainUnchanged/assertion lambda at line 219",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
+      "callable": "OriginalAdmissionAndHeldFallbackRemainUnchanged/assertion lambda at line 236",
+      "sourceSha256": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
+      "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
+      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+    }
+  ]
+}

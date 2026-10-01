@@ -1,11 +1,9 @@
 {
   "schemaVersion": 1,
-  "scope": "Point-contracted hierarchy source checkpoint and exact prior frontier diagnostic; no new build or improvement claim.",
+  "scope": "Point-contracted hierarchy implementation, focused validation and exact Reporter frontier; full export and consumer gates remain open.",
   "sourceCommit": "6aedf1dd09c9e0afb6a3a829f804e42c3c149bb2",
   "minimumFreeGiB": 4,
-  "observedFreeGiB": 1.68488693237305,
-  "buildAttempted": false,
-  "reason": "Available memory below normal build admission; no override or repeated blocked build.",
+  "buildAttempted": true,
   "sourceHashes": {
     "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyComparison.cs": "d70ad1341357c53ade50475c320591f5bfabfc56c3d9ab4fdd002714982084aa",
     "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyNodeError.cs": "9c9f8c2a8189cf24fc29bbfaa0d198ebebc1eaadbdd823c64e4b45edbff43bfb",
@@ -76,7 +74,8 @@
           0.0002447595975162855,
           0.00028972117415578235,
           0.00026361579979846696
-        ]
+        ],
+        "intendedDomainValid": true
       },
       {
         "name": "initial-100us",
@@ -89,6 +88,11 @@
           0.00012111311597392182,
           0.0001538643790594028,
           0.0001345542016097737
+        ],
+        "intendedDomainValid": false,
+        "effectiveWindow": [
+          0,
+          0
         ]
       },
       {
@@ -102,19 +106,319 @@
           130.65944483415737,
           18.466243066351055,
           127.64887740211981
-        ]
+        ],
+        "intendedDomainValid": true
       }
-    ]
+    ],
+    "correction": "The initial-100us row has window[0,null] because [single].0001 evaluates a member expression to null; ValueTuple coerces this to zero. This is singleton-time evidence, not a 100us interval. Actual refusal/first-partition endpoints remain valid. Original receipt retained; corrected harness rejects invalid endpoints."
   },
   "newTests": {
     "cases": 9,
-    "executed": 0
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0
   },
   "remaining": [
-    "Full isolated Core and Core.Tests build, existing105 plus9new cases",
-    "Exact recorded frontier comparison using successful new Core and retained Media03 receipts",
-    "Full registered writer clip and saved readback if bounded comparison establishes useful improvement",
+    "Practical full registered-writer clip completion and saved readback; current vertex334 still exceeds unchanged 0.0005 allowance",
+    "General Linear component refinement bb3fe31c is committed but unbuilt; 14 new cases unrun. Measure its actual contribution before another full run.",
     "Actual consumer adoption and remaining six milestones/TB1-TB6"
   ],
-  "applicationPinChanged": false
+  "applicationPinChanged": false,
+  "initialMemoryObservation": {
+    "freeGiB": 1.68488693237305,
+    "reason": "Available memory below normal build admission; no override or repeated blocked build."
+  },
+  "runs": [
+    {
+      "name": "HierarchyPointCore01",
+      "receipt": "TestOutput\\archive-waveform-20260914\\HierarchyPointCore01\\result.json",
+      "receiptSha256": "b925ed7d9db93347edd98e5ba500adbb78bf8aa571b8fa4618df8ca8d5e8a32f",
+      "sourceCommit": "0a291c03b98560b8ad573c347c9674419462f073",
+      "exitCode": 2,
+      "warningCounts": [
+        198,
+        313
+      ],
+      "buildErrors": 0,
+      "tests": {
+        "total": 114,
+        "passed": 113,
+        "failed": 1,
+        "skipped": 0
+      },
+      "failure": "RootOutputLossIsChargedAfterContraction expected eightfold improvement, but the original singleton palette comparison already retains cancellation. Correction fac74400 requires exact unchanged complete bounds and preserves independent root-loss/actual-position containment.",
+      "newFindings": "Two S1244 exact homogeneous-one checks; justified structural-premise suppression in fac74400. No new test warnings; prior CA1859 removed.",
+      "payload": [
+        {
+          "path": "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "sha256": "73D2E91CCC444472561211FB96EC6DC4F791707F9D528F4FA9F9931A9A3CE09D",
+          "version": "0.1.0-preview.20260910.1+0a291c03b98560b8ad573c347c9674419462f073"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "87E31A9F8233E9A7A1FC51C0CD8405B12AB3F9860BCA2C0C21534220FE4CC10F",
+          "version": "0.1.0-preview.20260910.1+0a291c03b98560b8ad573c347c9674419462f073"
+        }
+      ],
+      "sourceUnchanged": true,
+      "dependenciesUnchanged": true
+    },
+    {
+      "name": "HierarchyPointCore02",
+      "receipt": "TestOutput\\archive-waveform-20260914\\HierarchyPointCore02\\result.json",
+      "receiptSha256": "5717a111c327ca082ead961461867e94f45475aae4cc74b126fe5b17ba3cd485",
+      "sourceCommit": "fac744006c3e8a39756bcf0f89204ee6c9b47aeb",
+      "exitCode": 0,
+      "warningCounts": [
+        196,
+        313
+      ],
+      "buildErrors": 0,
+      "tests": {
+        "total": 114,
+        "passed": 114,
+        "failed": 0,
+        "skipped": 0
+      },
+      "newFindings": 0,
+      "payload": [
+        {
+          "path": "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "sha256": "E71BCB68F9891B072194551830F64853EEE485EFB339A5E396E3D415570811CB",
+          "version": "0.1.0-preview.20260910.1+fac744006c3e8a39756bcf0f89204ee6c9b47aeb"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "F85B46277CBF312659D11C6BB0F19E57A1901B5690B7FB22A2F78666E2B83B49",
+          "version": "0.1.0-preview.20260910.1+fac744006c3e8a39756bcf0f89204ee6c9b47aeb"
+        }
+      ],
+      "sourceUnchanged": true,
+      "dependenciesUnchanged": true
+    }
+  ],
+  "styleAndFixtureCorrection": "fac744006c3e8a39756bcf0f89204ee6c9b47aeb",
+  "diagnostics": [
+    {
+      "name": "ReporterFrontierPointContraction01",
+      "receipt": "TestOutput\\archive-waveform-20260914\\ReporterFrontierPointContraction01\\result.json",
+      "receiptSha256": "b8c0c62f5748fcccbb04ed527009206a78dc7149cf2de430fd8d6d3ca6aad918",
+      "status": "failed",
+      "coreSource": "fac744006c3e8a39756bcf0f89204ee6c9b47aeb",
+      "mediaSource": "e062cfbd4610aecf1f9c97f86632715d3103f1f3",
+      "canonicalPayloadUnchanged": true,
+      "failure": "Ignored control diagnostic accessed two internal world-image properties without reflection, yielding null. Corrected helper access; no production failure or numerical acceptance claim."
+    },
+    {
+      "name": "ReporterFrontierPointContraction02",
+      "receipt": "TestOutput\\archive-waveform-20260914\\ReporterFrontierPointContraction02\\result.json",
+      "receiptSha256": "bb7bd5395d1038489cdd0aad14b86d124cc540fca3f2ad8e0be137e89ad40bf1",
+      "status": "bounded-point-attribution-completed",
+      "coreSource": "fac744006c3e8a39756bcf0f89204ee6c9b47aeb",
+      "mediaSource": "e062cfbd4610aecf1f9c97f86632715d3103f1f3",
+      "canonicalPayloadUnchanged": true,
+      "domains": [
+        {
+          "name": "recorded-refusal",
+          "window": [
+            2.731879e-08,
+            2.7318798e-08
+          ],
+          "completeBound": 0.0004832607012148596,
+          "matrixOnlyBound": 0.0005010760911822691,
+          "referenceRelativeEvidenceUnchanged": true
+        },
+        {
+          "name": "initial-100us",
+          "window": [
+            0.0,
+            0.0001
+          ],
+          "completeBound": 0.001585858171721072,
+          "matrixOnlyBound": 0.0027143536335252796,
+          "referenceRelativeEvidenceUnchanged": true
+        },
+        {
+          "name": "first-partition",
+          "window": [
+            0.0,
+            0.016666668
+          ],
+          "completeBound": 203.81119338092785,
+          "matrixOnlyBound": 240.59006131625588,
+          "referenceRelativeEvidenceUnchanged": true
+        }
+      ]
+    }
+  ],
+  "currentCoreSource": "fac744006c3e8a39756bcf0f89204ee6c9b47aeb",
+  "fullWriter": {
+    "name": "WriterReporterPointContraction01",
+    "receipt": "TestOutput/archive-waveform-20260914/WriterReporterPointContraction01/result.json",
+    "receiptSha256": "50698d2b302a1b3700d68ecdc31db2873daa16ef212f93a7bdc042f53e327a76",
+    "status": "canceled-at-120-seconds",
+    "coreSource": "fac744006c3e8a39756bcf0f89204ee6c9b47aeb",
+    "mediaSource": "e062cfbd4610aecf1f9c97f86632715d3103f1f3",
+    "hierarchyProgress": {
+      "attempts": 507,
+      "acceptedWindows": 242,
+      "refinedAttempts": 264,
+      "clip": 0,
+      "window": [
+        4.6178084e-08,
+        4.6185846e-08
+      ],
+      "pendingSiblings": 22,
+      "stage": "geometry",
+      "localMilliseconds": 2868.0571,
+      "geometryMilliseconds": 115381.9295,
+      "otherMilliseconds": 40.6538,
+      "lastRefusal": "Node 84 exceeds the complete skinned output-position allowance: 0.0005023418686202604 > 0.0005. Phase: animation 0, source interval=[4.6178084E-08, 4.6193605E-08].",
+      "lastAcceptedClip": 0,
+      "lastAcceptedWindow": [
+        4.616256e-08,
+        4.6178084e-08
+      ],
+      "lastRefusedClip": 0,
+      "lastRefusedWindow": [
+        4.6178084e-08,
+        4.6193605e-08
+      ],
+      "lastRefusedNode": 84,
+      "lastRefusedVertex": 334,
+      "lastRefusedBound": 0.0005023418686202604
+    },
+    "canonicalPayloadUnchanged": true,
+    "savedReadbackPassed": false,
+    "outputProduced": false,
+    "interpretation": "The original point now passes, but the next vertex still prevents practical full-clip export. One run is not a general performance claim."
+  },
+  "currentFrontier": {
+    "name": "ReporterCurrentFrontierBaseline01",
+    "receipt": "TestOutput/archive-waveform-20260914/ReporterCurrentFrontierBaseline01/result.json",
+    "receiptSha256": "4df1b2fba95c9cab3388aa9c2a0bc2d7b0ed52ef58482601f72065894b6f113f",
+    "status": "bounded-point-attribution-completed",
+    "node": 84,
+    "mesh": 0,
+    "primitive": 0,
+    "vertex": 334,
+    "sourceJoint": 83,
+    "paletteJoint": 41,
+    "sourcePoint": [
+      -110.85205,
+      2.330733,
+      122.95327
+    ],
+    "soleUnchangedUnitInfluence": true,
+    "coreSource": "fac744006c3e8a39756bcf0f89204ee6c9b47aeb",
+    "mediaSource": "e062cfbd4610aecf1f9c97f86632715d3103f1f3",
+    "canonicalPayloadUnchanged": true,
+    "domains": [
+      {
+        "name": "recorded-refusal",
+        "window": [
+          4.6178084e-08,
+          4.6193605e-08
+        ],
+        "completeBound": 0.0005023418686202604,
+        "matrixOnlyBound": 0.0005311052454337178,
+        "referenceRelativeEvidenceUnchanged": true
+      },
+      {
+        "name": "initial-100us",
+        "window": [
+          0.0,
+          0.0001
+        ],
+        "completeBound": 0.0016528138096836697,
+        "matrixOnlyBound": 0.002974354542921395,
+        "referenceRelativeEvidenceUnchanged": true
+      },
+      {
+        "name": "first-partition",
+        "window": [
+          0.0,
+          0.016666668
+        ],
+        "completeBound": 288.3738042410137,
+        "matrixOnlyBound": 333.7142894964478,
+        "referenceRelativeEvidenceUnchanged": true
+      }
+    ],
+    "rotationBranchCheck": {
+      "name": "ReporterCurrentFrontierBranches01",
+      "receipt": "TestOutput/archive-waveform-20260914/ReporterCurrentFrontierBranches01/result.json",
+      "receiptSha256": "5d750af610d0239e45f57bf3aefca4b9901be1d9a9fc80e88a80fb0158627258",
+      "status": "bounded-identity-census-completed",
+      "ancestors": [
+        {
+          "node": 0,
+          "weighted": true,
+          "weightedProofAdmitted": true
+        },
+        {
+          "node": 1,
+          "weighted": true,
+          "weightedProofAdmitted": true
+        },
+        {
+          "node": 2,
+          "weighted": true,
+          "weightedProofAdmitted": true
+        },
+        {
+          "node": 32,
+          "weighted": true,
+          "weightedProofAdmitted": true
+        },
+        {
+          "node": 33,
+          "weighted": true,
+          "weightedProofAdmitted": true
+        },
+        {
+          "node": 34,
+          "weighted": true,
+          "weightedProofAdmitted": true
+        },
+        {
+          "node": 35,
+          "weighted": true,
+          "weightedProofAdmitted": true
+        },
+        {
+          "node": 39,
+          "weighted": true,
+          "weightedProofAdmitted": true
+        },
+        {
+          "node": 40,
+          "weighted": true,
+          "weightedProofAdmitted": true
+        },
+        {
+          "node": 41,
+          "weighted": true,
+          "weightedProofAdmitted": true
+        }
+      ],
+      "interpretation": "All ten relevant weighted component helpers already admit. Missing sine/general component evidence is not established as the cause of this vertex refusal."
+    }
+  },
+  "nextComponent": {
+    "sourceCommit": "bb3fe31c61451e8113916c9fd0b02fcac2658bde",
+    "sourceHashes": {
+      "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsRotation.cs": "f68b747724ac639a7b3063e175a86c5b727e02d14859bf9ed386d13e5eb72a92",
+      "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsLocals.cs": "b51be5907ff254ac81131091824c08f38197eaf3f6d425a6ffbc6f78f9614bdb",
+      "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d"
+    },
+    "buildAttempted": false,
+    "testsRun": false,
+    "newCases": 14,
+    "currentObservedFreeGiB": 2.03,
+    "minimumFreeGiB": 4,
+    "preparedHarness": "TestOutput/archive-waveform-20260914/check-hierarchy-linear-components.ps1",
+    "plannedFocusedCases": 78,
+    "sourceReview": "No concrete defect in bounded independent review; runtime effectiveness unverified."
+  }
 }

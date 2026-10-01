@@ -26,10 +26,13 @@ source files in the original snapshot retain their recorded hashes or recorded
 absence. NMT, both BMT checkout heads, OTV and their working Shared pins remain
 as recorded below. The original JSON remains a historical snapshot, including
 its dirty-tree counts; it is not overwritten with later verification claims.
-The newer committed Shared changes refine skin-export numerical bounds; they do
-not change the component or adapter boundaries below. Hierarchy progress diagnostics and palette arithmetic reuse are now committed
-and pass focused checks. Their full-clip completion gate remains unfinished, so
-they are not an accepted consumer increment; current receipts are in WORKING-STATE.
+Subsequent Shared source at `fac74400` adds point-contracted hierarchy bounds
+and passes 114 focused Core cases. It does not change the component or adapter
+boundaries below. The full registered writer still cancels at 120 seconds without
+complete output/readback, so these numerical changes remain outside the accepted
+consumer pin. Current receipts are in WORKING-STATE. The general Linear
+component refinement in `bb3fe31c` is committed but not built or tested. These export gates do not prevent
+independent browser/media adoption in the later application passes.
 
 AWE's previously pending instance-count tests and Windows/GUI checks now pass.
 Its latest increment also adopts bounded fingerprinted text reading: 132 affected

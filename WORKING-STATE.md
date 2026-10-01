@@ -10,65 +10,68 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE model integration and remaining skin conversion.**
-Shared runtime `0abdbf17` adds bounded hierarchy cancellation context;
-`85bfa27a` reuses raw palette arithmetic within each joint/attempt. Both are now
-built and tested at `e062cfbd`: HierarchyProgressMedia03 passes 64 cases;
-PaletteArithmeticCore01 passes 105. The latter's sole new test-only CA1859 is
-corrected in `0d5afdc2`, not yet rebuilt. Media has 201/254 existing compile/test
-warnings; Core has 196/314, with that one correction pending. Zero build errors.
+Core `6aedf1dd` adds point-contracted hierarchy bounds; correction `fac74400`
+passes Full isolated Core/test builds and all 114 selected cases. There are
+196/313 existing warnings, zero errors and no new findings. The first run's
+incorrect fixture improvement assumption and narrow exact-equality analyzer
+justification are retained in the [validation record](docs/validation/hierarchy-point-comparison-20260930.json).
+Media remains built at `e062cfbd`, with its existing 64 passing focused cases.
 
-The same 120-second full registered-writer probe improves from 425 attempts / 202
-accepted windows (Core90) to 543 / 259 (new Core), but advances only about 3.3e-8
-seconds of a four-second clip. Both cancel before publication/readback. This
-single pair is not a general speed claim. All handles are terminal. Exact source,
-payload and receipt hashes are in
-[current evidence](docs/validation/hierarchy-progress-20260930.json).
+The original Reporter vertex 172 bound improves from 0.0005010760911822691 to
+0.0004832607012148596, below the unchanged 0.0005 allowance. The full writer still
+cancels after 120 seconds: 507 attempts / 242 accepted windows, advancing only
+about 4.62e-8 seconds of a four-second clip. No complete output or saved readback.
+Its next refusal, vertex 334, reproduces at 0.0005023418686202604. All ten active
+rotation ancestors already admit the weighted component proof; missing general
+rotation evidence is not established as this refusal's cause.
 
-ReporterFrontierPointBaseline01 reproduces the current vertex172 refusal exactly
-at 0.0005010760911822691 against unchanged 0.0005, with confirmed sole unchanged
-unit weight on palette joint38/source node80. Core `6aedf1dd` now implements point-contracted hierarchy evidence in
-SceneHierarchyComparison, SceneHierarchyNodeError, SceneHierarchyArithmeticCertificate,
-SceneSkinBindError, SceneSkinPositionRefinement and SceneHierarchyPointComparison.
-Nine focused cases are added. Original finite admission, reference/runtime arrays,
-independent rounding and the matrix-only fallback remain; only a sole unchanged
-unit influence receives the optional minimum. Immutable phase storage is O(N),
-queries compute three axes in one cancellable iterative traversal capped at 256.
+Two scratch diagnostic mistakes are recorded rather than treated as production
+results: the old intended 100us endpoint was null because `[single].0001` is a
+member expression, and the first new control read internal properties without
+reflection. Corrected bounded probes preserve original receipts and unchanged
+reference/arithmetic evidence. They do not establish whole-clip completion.
 
-This checkpoint is **unbuilt and untested**: available memory fell to about 1.7 GiB,
-below normal 4 GiB admission. No new build was started; all owned processes are
-terminal. Keep the current usable AWE pin. The
-[source review and pending evidence](docs/validation/hierarchy-point-comparison-20260930.json)
-record the exact commit, seven source hashes, baseline and remaining checks.
-Scripts under TestOutput/archive-waveform-20260914:
+**Committed, awaiting validation:** Shared `bb3fe31c` adds general Linear
+quaternion component comparison in
+`ModelGltfHierarchyTrsRotation.cs`, `ModelGltfHierarchyTrsLocals.cs` and the new
+`ModelGltfHierarchyLinearComponentTests.cs`. It reuses independent raw component
+bounds for weighted/sine interpolation and target sanitation, while preserving
+original scalar errors, images, admission and branch maxima. Fourteen new cases
+are written but **unbuilt and unrun**. No improvement at vertex 334 is claimed.
+Available RAM is again near 2 GiB; no build is started below normal 4 GiB admission.
+All prior build/probe handles are terminal.
 
-1. At normal memory admission, run check-hierarchy-point-comparison.ps1 with a
-   fresh RunName and current exact HEAD (includes the prior 0d5afdc2 test cleanup).
-2. If the 114 selected cases pass, run diagnose-reporter-frontier-point.ps1 with
-   that successful Core receipt/commit and unchanged HierarchyProgressMedia03 /
-   Media e062cfbd. Compare the exact 172 refusal and two bounded wider domains.
-3. Run another full registered-writer probe only after useful bounded improvement;
-   full-clip completion/readback and actual AWE adoption remain outstanding.
+Next at normal admission:
 
-Canonical Media/Core payloads identify e062cfbd; Media SHA256 is
-3A342F0459E0855E6BEC6B02BF055B1B08620C62A93D7F8D869041AC81F0B01C,
-Core 4DFA10A32411109C83D2D9E3D2576FFBC8A6FEB0C7FE8503F9EF152BE08ED75C.
-AWE stays clean `12d58cc` / pin `8ecc8b7c`. No application pin, peer source, backup
-or public publication changed. All six milestones and TB1-TB6 remain incomplete.
+1. Build the new Media/test component with the prepared scoped Full isolated
+   harness check-hierarchy-linear-components.ps1 with a fresh RunName and exact
+   current HEAD; retain Core fac74400, Processing and patched SharpGLTF payloads.
+2. Run the existing 64 affected Media cases plus the new 14. Do not repeat the
+   unchanged completed Core check.
+3. Compare the exact current vertex 334 using diagnose-reporter-current-frontier.ps1
+   and the new successful Media receipt/commit. Repeat the full writer only after
+   useful bounded improvement. If unchanged, identify the dominant remaining
+   arithmetic term before further refinement.
 
-Memory admission recovered on September 30 (about 8.7 GiB free). Pending AWE
-instance/input tests and Windows/native GUI checks now pass at the normal 4 GiB
-gate. Fingerprinted ASE text streaming and its AWE adoption now pass focused
-checks. The full objective is retained and unfinished; the next open numerical
-step is full-clip completion after the source-normalization point improvement.
+Current Core SHA256:
+E71BCB68F9891B072194551830F64853EEE485EFB339A5E396E3D415570811CB.
+Current Media SHA256:
+3A342F0459E0855E6BEC6B02BF055B1B08620C62A93D7F8D869041AC81F0B01C.
+Receipts: HierarchyPointCore02 and HierarchyProgressMedia03 under
+TestOutput/archive-waveform-20260914. AWE remains clean `12d58cc`, runtime
+`9f12960`, exact scoped Shared pin `8ecc8b7c`. No consumer pin moved.
 
-The owner requested useful source mapping while builds await memory. The
-[September 30 adoption map](docs/architecture/cross-application-adoption-map-20260930.md)
-now maps actual Shared components into NMT/BMT/OTV and records checkpoint/pin
-differences, preserved candidate work and ordered adoption slices. This documentation
-pass changes no application source, pin, build or acceptance state.
+The [cross-application adoption map](docs/architecture/cross-application-adoption-map-20260930.md)
+records concrete Shared components, application adapters, preserved candidate
+work, checkpoint differences and ordered NMT/BMT/OTV adoption slices. NMT/OTV's
+nine representative files retain their snapshot hashes; their dirty trees and
+staging remain preserved. Independent browser/media adoption does not depend on
+this unfinished numerical writer increment. AWE remains the active consumer;
+all six milestones and TB1-TB6 remain incomplete.
 
-Continue the existing six-milestone program after compaction; do not re-answer
-old feedback. Provide occasional actual visual evidence, clearly tied to its build.
+Continue the existing program after compaction; do not re-answer old feedback.
+Provide occasional actual visual evidence tied to its build. Latest actual
+captures remain [AWE visual review](docs/awe-visual-review-20260930.html).
 
 Current AWE runtime `9f12960`, records `12d58cc`, adopts fingerprinted text streaming with scoped Shared pin
 `8ecc8b7c`. The earlier instance runtime is `9e3bfc2a`, test cleanup `38609b6`,

@@ -10,11 +10,33 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE model integration and remaining skin conversion.**
+Current numerical follow-up: Shared `d6e03fee` implements dependency-aware source
+normalization images; `9e4fe803` / `1526b47b` only correct analyzer findings.
+`SourceNormalizationMedia01` passes 61 cases. `WriterReporterSkinAttribution05`
+reduces the same point's bound from `0.0005157255245918199` to
+`0.0004570986187915857`, within unchanged `0.0005`. Source point, weights and bind
+remain exact; the source reference envelope legitimately narrows. The subsequent
+complete writer attempt `WriterReporterFullNormalization01` reaches its 120-second
+cancellation during adaptive-window palette preparation, before publication or
+saved readback. This remains an unfinished full-clip performance/proof gate.
+Final `SourceNormalizationMedia02` passes Full isolated Media/test compilation
+with 201/254 existing warnings, no new findings, and all 61 cases with no skips.
+Core/Processing/SharpGLTF hashes remain unchanged. All owned checks are terminal.
+Current canonical built Media identifies `1526b47b`; use
+`SourceNormalizationMedia02/result.json` for its payload correspondence, not the
+older `StreamedTextPortable02` receipt.
+Next: attach attempted/accepted window counts and the current interval to the
+existing planner's cancellation diagnostics, then address the actual full-clip
+cost or refusal. Do not repeat the passing point alone or claim consumer adoption.
+AWE remains `12d58cc` / pin `8ecc8b7c`.
+`Attribution03/04` established that all 26 ancestors of the GR2 joint use Standard
+composition: the earlier Granny 1 native-store refinement is not on this path.
+Prior results below remain historical at their stated source.
 Memory admission recovered on September 30 (about 8.7 GiB free). Pending AWE
 instance/input tests and Windows/native GUI checks now pass at the normal 4 GiB
 gate. Fingerprinted ASE text streaming and its AWE adoption now pass focused
 checks. The full objective is retained and unfinished; the next open numerical
-step is the recorded single-point attribution against the updated Media payload.
+step is full-clip completion after the source-normalization point improvement.
 
 The owner requested useful source mapping while builds await memory. The
 [September 30 adoption map](docs/architecture/cross-application-adoption-map-20260930.md)
@@ -72,8 +94,8 @@ rebuilding in `StreamedTextAweTests01`: all 132 ASE cases pass, zero skips.
 `StreamedTextAweWindows01` passes Full Windows Release with zero warnings/errors.
 `StreamedTextAweCapture01` passes native ASE capture, with every pixel identical
 to the retained 480x320 baseline. All processes are terminal, normal admission
-retained. Next: the single recorded numerical attribution point with updated
-Media identities; do not repeat unchanged input/GUI checks. Broader rendering,
+retained. The single recorded numerical point now passes as recorded above;
+do not repeat unchanged input/GUI checks. Broader rendering,
 release and all six milestone/TB1-TB6 acceptance gaps remain explicit.
 
 Numerical component: Core `b477c7fb` / order-only `90b82f92` passes 118 cases.
@@ -83,9 +105,9 @@ SHA-256 `C8D9E245A6FC6FF2CFDF61FD28579DC65352D548E6BEDB60B310BCC2BF19DE72`.
 Compared with a59, only SourceFileRead, SourceReadFingerprint and new
 SourceTextReadStream differ; numerical writer source is unchanged. The old
 Media02 script's one-file/prior-hash guards are obsolete: do not rerun it.
-Attribution03 remains unrun. Using the recorded new Media payload and preserved
-Core, measure one exact old refused point
-with actual current AWE/Core/Media identities and normalized source equality.
+Attribution03 now records the unchanged baseline; Attribution04 confirms the
+Standard hierarchy, and Attribution05 passes the same point after normalization
+refinement. The complete writer attempt remains canceled before publication.
 Metadata-only review of the retained e0de Windows reader finds matching reader/fixture
 hashes but WindowsAppSDK and WinRT module initializers. It was not executed as a
 portable substitute, and no hosting workaround or new native probe was attempted.

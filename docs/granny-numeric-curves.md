@@ -2388,3 +2388,63 @@ The previous Media02 script's one-file/prior-payload guards are obsolete and
 must not be rerun unchanged. The corrected AWE input/instance tests now pass.
 The single Reporter-point attribution remains unrun; verify its loaded identities
 and normalized input equivalence using these new receipts before measuring it.
+
+## Reporter arithmetic-path correction and source normalization — September 30
+
+`WriterReporterSkinAttribution03` completes the pending single-point comparison
+with Core `90b82f92`, Media `2c36dde5` and the actual AWE reader `9f12960`.
+The recorded Float32 point, influences, joint identity, inverse bind and ideal
+reference are unchanged. The result remains **0.0005157255245918199**, above
+the unchanged **0.0005** limit. Loaded payload hashes and the application pin
+remain unchanged; the diagnostic temporary output is removed normally.
+
+`WriterReporterSkinAttribution04` then records the actual source contracts for
+all 26 nodes from joint 82 through its ancestors. Every one uses **Standard**
+composition. This is a Granny 2 fixture; the qualified Granny 1 native-store
+path is not executed. The previous attribution correctly isolated the large
+world contribution but selected an inapplicable native-store refinement for
+Reporter. Its existing synthetic/native results remain valid in their own
+scope; they are not progress on this particular refusal. No new broad adaptive
+trace or full-clip conversion has been run.
+
+The current refinement instead retains a quaternion component's dependency on
+its contribution to the source norm. It bounds `x / sqrt(x*x + otherSquares)`
+using signed extrema, accounts separately for Core's ordered binary64 norm and
+division, then performs the existing Float32 store. Original finite admission
+and stored images run first; the optional image may only narrow their
+intersection. Destination sanitation, source playback and the error limit stay
+unchanged. Focused tests and the same recorded point must pass before claiming
+an improvement or moving any consumer pin.
+
+Runtime `d6e03fee` implements that refinement. `SourceNormalizationMedia01`
+passes all **61** affected cases, including nine new normalization cases and
+existing encoded rotation/hierarchy checks. One exact-representability analyzer
+finding receives a narrowly justified suppression in `9e4fe803`; a test assertion
+is expressed with `Assert.Contains` in `1526b47b`. Neither changes the arithmetic.
+Final `SourceNormalizationMedia02` passes Full isolated Media and test compilation,
+with **201 / 254 existing warnings**, zero errors and no changed-file findings;
+all **61** cases pass with zero skips. Core, Processing and SharpGLTF payload hashes
+are retained. This is a focused incremental build, not clean-checkout acceptance.
+
+`WriterReporterSkinAttribution05`, using the runtime `d6e03fee` payload, reduces
+the same point's bound to **0.0004570986187915857**, about **11.37%** narrower and
+within the unchanged **0.0005** allowance. Original position, influences, joint
+identity and inverse bind remain exact. The source reference envelope narrows
+because the same normalization is enclosed more tightly; it is not byte-identical
+to the old interval and does not represent a change to source animation.
+
+The following complete registered-writer attempt,
+`WriterReporterFullNormalization01`, reaches its **120-second cancellation** in
+adaptive-window skin-palette preparation. It does not publish a GLB or reach saved
+readback. The temporary directory is removed, loaded payload hashes remain intact,
+and the process is terminal. This establishes a useful point-level improvement
+and an unfinished full-clip completion gate. Do not repeat capped traces or claim
+complete Reporter/Blender/consumer adoption from the point result. Next, retain
+attempted/accepted window counts and current-window context when the existing
+production planner cancels, then address the measured cost or remaining refusal.
+
+The [compact evidence record](validation/source-normalization-reporter-20260930.json)
+links the exact receipts and payload identities. The
+[callable review](complexity/source-normalization-images.json) covers the changed
+normalization method and every new helper/test callable. AWE remains `12d58cc`
+with scoped Shared pin `8ecc8b7c`; no application or peer pin moved.

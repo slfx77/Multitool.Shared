@@ -18,6 +18,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// constraints, dual-quaternion skinning, vertex decoding and changed joint indices/inverse binds are not covered.
 /// PrepareStoredPalettes instead accepts an authoritative stored source palette; it does not reconstruct that
 /// palette with ordinary multiplication. Its point and destination arithmetic retain the same stated profile.
+/// EncloseGranny2Stored explicitly replaces the generic source point schedule with the qualified four-byte
+/// Granny 2 kernel for one exact stored pose, retaining the ordinary destination profile.
 /// </remarks>
 public static class SceneSkinPositionCertificate
 {
@@ -152,6 +154,33 @@ public static class SceneSkinPositionCertificate
         ReadOnlySpan<int> jointIndices, ReadOnlySpan<float> sourceWeights, ReadOnlySpan<float> destinationWeights,
         CancellationToken cancellationToken = default) =>
         SceneSkinInfluencePreparation.Prepare(palette, jointIndices, sourceWeights, destinationWeights, cancellationToken);
+
+    /// <summary>Compares qualified Granny 2 four-byte skinning at one stored pose with ordinary destination skinning.</summary>
+    /// <param name="palette">Prepared palette evidence whose referenced source matrices are exact stored Float32 singletons.</param>
+    /// <param name="jointIndices">Four unchanged ordered palette identities, including duplicate and zero-weight slots.</param>
+    /// <param name="sourceWeights">Four original weight bytes for the qualified aligned four-weight SSE kernel.</param>
+    /// <param name="destinationWeights">Four actual written finite weights in matching slot order.</param>
+    /// <param name="position">The unchanged finite stored local position.</param>
+    /// <param name="cancellationToken">Cancels validation, arithmetic and publication.</param>
+    /// <returns>Position-only evidence relative to the actual source point after the palette's ideal output conversion.</returns>
+    /// <exception cref="ArgumentNullException">The palette is null.</exception>
+    /// <exception cref="ArgumentException">Slot counts, a palette identity, position or written weight is invalid.</exception>
+    /// <exception cref="ArithmeticException">A required source operation overflows, including an operation in a zero-weight slot.</exception>
+    /// <exception cref="NotSupportedException">A referenced source matrix is not an exact Float32 snapshot or destination arithmetic is unbounded.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
+    /// <remarks>
+    /// The caller must establish correspondence of the stored palettes to one complete source pose. This method
+    /// invokes SceneGranny2SkinMath, preserving ordered bytes and its independently stored operations. It does not
+    /// substitute generic binary64 source accumulation. Destination weighted-point and weighted-matrix groupings
+    /// use the existing binary32 profile, including fused subsets, arbitrary association and optional FTZ/DAZ.
+    /// No animation interval, direction, changed index, changed local position or source normal policy is certified.
+    /// Work and auxiliary storage are constant for four slots, independent of the total prepared palette size.
+    /// </remarks>
+    public static SceneHierarchyPositionError EncloseGranny2Stored(SceneSkinPositionPalette palette,
+        ReadOnlySpan<int> jointIndices, ReadOnlySpan<byte> sourceWeights, ReadOnlySpan<float> destinationWeights,
+        Vector3 position, CancellationToken cancellationToken = default) =>
+        SceneGranny2StoredSkinPosition.Enclose(palette, jointIndices, sourceWeights, destinationWeights,
+            position, cancellationToken);
 
     /// <summary>Certifies one exact Float32 position and its complete source/written influence vector.</summary>
     /// <param name="palette">Prepared joint arithmetic for this phase.</param><param name="jointIndices">Exact shared slot identities.</param>

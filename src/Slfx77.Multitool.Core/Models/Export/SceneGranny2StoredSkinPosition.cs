@@ -1,0 +1,146 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using Arithmetic = Slfx77.Multitool.Core.Models.Export.SceneSkinPositionArithmetic;
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+using Scalar = Slfx77.Multitool.Core.Models.Export.SceneScalarTaylorNode;
+
+namespace Slfx77.Multitool.Core.Models.Export;
+
+/// <summary>Compares the actual qualified four-slot source point with both ordinary destination grouping profiles.</summary>
+internal static class SceneGranny2StoredSkinPosition
+{
+    /// <summary>Validates four complete slots and publishes finite position evidence for one stored source pose.</summary>
+    /// <param name="palette">Completed palette and output evidence.</param><param name="indices">Four ordered palette identities.</param>
+    /// <param name="sourceWeights">Four original weight bytes.</param><param name="writtenWeights">Four finite written weights.</param>
+    /// <param name="position">The unchanged stored local position.</param><param name="token">Cancellation before publication.</param>
+    /// <returns>Position evidence without a generic source linear-map or direction claim.</returns>
+    /// <exception cref="ArgumentException">An input does not match the finite four-slot domain.</exception>
+    /// <exception cref="NotSupportedException">A source snapshot or finite destination bound cannot be established.</exception>
+    internal static SceneHierarchyPositionError Enclose(SceneSkinPositionPalette palette,
+        ReadOnlySpan<int> indices, ReadOnlySpan<byte> sourceWeights, ReadOnlySpan<float> writtenWeights,
+        Vector3 position, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(palette);
+        token.ThrowIfCancellationRequested();
+        if (indices.Length != 4 || sourceWeights.Length != 4 || writtenWeights.Length != 4)
+            throw new ArgumentException("Stored Granny 2 position evidence requires exactly four complete slots.");
+        if (!SceneValidation.IsFinite(position))
+            throw new ArgumentException("A stored source position must be finite.", nameof(position));
+        Span<Matrix4x4> sourceMatrices = stackalloc Matrix4x4[4];
+        for (var slot = 0; slot < 4; slot++)
+        {
+            token.ThrowIfCancellationRequested();
+            if ((uint)indices[slot] >= (uint)palette.JointCount)
+                throw new ArgumentException("Every source slot must address the prepared palette.", nameof(indices));
+            if (!float.IsFinite(writtenWeights[slot]))
+                throw new ArgumentException("Every written weight must be finite.", nameof(writtenWeights));
+            sourceMatrices[slot] = StoredMatrix(palette.Joint(indices[slot]).SourceRuntime);
+        }
+        // Duplicate identities intentionally become separate identical matrices; their four contribution slots
+        // and byte values retain the original order, including required arithmetic for zero-weight slots.
+        var sourcePoint = SceneGranny2SkinMath.TransformPosition(position, [0, 1, 2, 3], sourceWeights, sourceMatrices, token);
+        var reference = SourceReference(sourcePoint, palette.Output);
+        var destinationErrors = DestinationErrors(palette, indices, writtenWeights, position, reference, token);
+        token.ThrowIfCancellationRequested();
+        return new SceneHierarchyPositionError(reference, new double[3], destinationErrors);
+    }
+
+    /// <summary>Reconstructs an exact source matrix without choosing an arbitrary point inside an interval.</summary>
+    /// <param name="source">The independently prepared actual source palette image.</param>
+    /// <returns>Its sixteen exact stored Float32 lanes.</returns>
+    /// <exception cref="NotSupportedException">Any lane is not a finite singleton representable exactly as Float32.</exception>
+    private static Matrix4x4 StoredMatrix(SceneAffineMatrixEnvelope source)
+    {
+        Span<float> lanes = stackalloc float[16];
+        for (var lane = 0; lane < lanes.Length; lane++)
+        {
+            var value = source.Components[lane];
+            var stored = (float)value.Low;
+            if (!value.Low.Equals(value.High) || !float.IsFinite(stored) || !value.Low.Equals((double)stored))
+                throw new NotSupportedException("Granny 2 point evidence requires an exact stored source palette, not a matrix interval.");
+            lanes[lane] = stored;
+        }
+        return new Matrix4x4(lanes[0], lanes[1], lanes[2], lanes[3], lanes[4], lanes[5], lanes[6], lanes[7],
+            lanes[8], lanes[9], lanes[10], lanes[11], lanes[12], lanes[13], lanes[14], lanes[15]);
+    }
+
+    /// <summary>Applies the declared ideal linear output conversion after the actual source point's final store.</summary>
+    /// <param name="point">The finite source kernel result.</param><param name="output">The validated optional linear output context.</param>
+    /// <returns>Three exact-real position enclosures in the same comparison space as the destination palette.</returns>
+    private static Bound[] SourceReference(Vector3 point, SceneHierarchyOutputTransform? output)
+    {
+        var reference = new Bound[3];
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var value = Scalar.Constant(point[axis]);
+            if (output is not null)
+            {
+                value = Scalar.Constant(0);
+                for (var lane = 0; lane < 3; lane++)
+                    value = value.Add(Scalar.Constant(point[lane]).Multiply(
+                        new Scalar(output.IdealSourceTransform.Components[lane * 4 + axis], default, default, 0)));
+            }
+            value.RequireFinite();
+            reference[axis] = value.Value;
+        }
+        return reference;
+    }
+
+    /// <summary>Bounds both destination grouping profiles against the actual source reference using existing arithmetic helpers.</summary>
+    /// <param name="palette">Actual destination palette enclosures, including hierarchy, binds and output.</param>
+    /// <param name="indices">Four validated ordered identities.</param><param name="weights">Four actual finite written weights.</param>
+    /// <param name="position">The unchanged local point.</param><param name="source">The source point in comparison space.</param>
+    /// <param name="token">Cancellation between slots and axes.</param>
+    /// <returns>Complete finite per-axis displacement bounds; neither grouping is silently excluded.</returns>
+    /// <exception cref="NotSupportedException">Either original destination grouping exceeds its finite domain.</exception>
+    private static double[] DestinationErrors(SceneSkinPositionPalette palette, ReadOnlySpan<int> indices,
+        ReadOnlySpan<float> weights, Vector3 position, IReadOnlyList<Bound> source, CancellationToken token)
+    {
+        Span<Scalar> point = stackalloc Scalar[4];
+        for (var axis = 0; axis < 3; axis++) point[axis] = Scalar.Constant(position[axis]);
+        point[3] = Scalar.Constant(1);
+        Span<Scalar> weightedPoints = stackalloc Scalar[3];
+        Span<Scalar> weightedMatrix = stackalloc Scalar[12];
+        Span<double> pointMagnitudes = stackalloc double[3];
+        Span<double> matrixMagnitudes = stackalloc double[12];
+        Span<Scalar> operands = stackalloc Scalar[16];
+        weightedPoints.Clear(); weightedMatrix.Clear();
+        pointMagnitudes.Clear(); matrixMagnitudes.Clear();
+        var activeCount = 0;
+        for (var slot = 0; slot < 4; slot++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!weights[slot].Equals(0f)) activeCount++;
+            var weight = Scalar.Constant(weights[slot]);
+            SceneSkinInfluencePreparation.RuntimeOperands(palette.Joint(indices[slot]).DestinationRuntime, operands);
+            for (var axis = 0; axis < 3; axis++)
+            {
+                var term = Arithmetic.MultiplyFloat(Arithmetic.DestinationDot(point, operands, axis), weight);
+                weightedPoints[axis] = weightedPoints[axis].Add(term);
+                pointMagnitudes[axis] = Arithmetic.Sum(pointMagnitudes[axis], Arithmetic.Magnitude(term));
+            }
+            for (var row = 0; row < 4; row++)
+                for (var axis = 0; axis < 3; axis++)
+                {
+                    var lane = row * 3 + axis;
+                    var term = Arithmetic.MultiplyStoredFloat(operands[row * 4 + axis], weight);
+                    weightedMatrix[lane] = weightedMatrix[lane].Add(term);
+                    matrixMagnitudes[lane] = Arithmetic.Sum(matrixMagnitudes[lane], Arithmetic.Magnitude(term));
+                }
+        }
+        for (var lane = 0; lane < weightedMatrix.Length; lane++)
+            weightedMatrix[lane] = Arithmetic.FinishSparseFloatSum(weightedMatrix[lane], matrixMagnitudes[lane], 4, activeCount);
+        var errors = new double[3];
+        for (var axis = 0; axis < 3; axis++)
+        {
+            token.ThrowIfCancellationRequested();
+            var pointResult = Arithmetic.FinishSparseFloatSum(weightedPoints[axis], pointMagnitudes[axis], 4, activeCount);
+            var matrixResult = Arithmetic.DestinationDot(point, weightedMatrix, axis, 3);
+            var pointError = Arithmetic.Sum((pointResult.Value - source[axis]).Magnitude(), pointResult.Error);
+            var matrixError = Arithmetic.Sum((matrixResult.Value - source[axis]).Magnitude(), matrixResult.Error);
+            errors[axis] = Math.Max(pointError, matrixError);
+        }
+        return errors;
+    }
+}

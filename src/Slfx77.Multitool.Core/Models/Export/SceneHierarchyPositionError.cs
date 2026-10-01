@@ -2,14 +2,14 @@
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
-/// <summary>Bounds rigid point displacement under the explicitly declared source and destination point-arithmetic profile.</summary>
+/// <summary>Bounds point displacement under the supplying certificate's declared source and destination arithmetic.</summary>
 /// <remarks>
-/// Components and displacement use the hierarchy's comparison-space units. This covers the same exact Float32 input
-/// position on both sides (every position when a box is supplied), without skinning, morphs, vertex decoding, normals, constraints or pixel fidelity. Source
-/// point rounding occurs in document space before ideal output conversion. Point arithmetic is conservatively declared
-/// binary32 round-to-nearest dot evaluation with arbitrary association, fused subsets and optional FTZ/DAZ; this result
-/// does not independently qualify an engine's vertex kernel. The source hierarchy's previously qualified policy remains
-/// part of the supplied hierarchy evidence.
+/// Components and displacement use the supplied comparison-space units. The creating certificate establishes the
+/// exact local position or box, hierarchy, optional skinning and arithmetic profiles. This result does not itself
+/// qualify an engine's kernel, morphs, vertex decoding, normals, constraints or pixel fidelity. Source point rounding
+/// occurs in document space before ideal output conversion. A stored-source certificate may use the actual source
+/// point as its reference with zero source arithmetic error; destination errors then include its complete difference
+/// from that reference. A rigid or generic skin certificate retains its own declared reference and error split.
 /// </remarks>
 public sealed class SceneHierarchyPositionError
 {

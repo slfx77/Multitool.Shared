@@ -59,6 +59,8 @@ internal readonly struct SceneGranny2DomainInterval
     /// <param name="last">Finite inclusive upper stored endpoint.</param>
     /// <returns>A Float32 grid of 2^-149, or the exact grid for a singleton.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The endpoints are nonfinite or reversed.</exception>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Only identical stored values form a singleton; a tolerance could erase attainable interior values.")]
     internal static SceneGranny2DomainInterval StoredRange(float first, float last)
     {
         var range = Bound.FromBounds(first, last);
@@ -71,6 +73,8 @@ internal readonly struct SceneGranny2DomainInterval
     /// <returns>The same finite range with stored-value grid metadata.</returns>
     /// <exception cref="ArgumentException">An endpoint is not an exact finite stored Float32 value.</exception>
     /// <remarks>Checking the endpoints guards misuse; endpoint representability alone does not prove interior provenance.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Exact Float32 representability is required before assigning stored-value provenance; an epsilon is unsound.")]
     internal static SceneGranny2DomainInterval FromStoredRange(Bound range)
     {
         var first = (float)range.Low;

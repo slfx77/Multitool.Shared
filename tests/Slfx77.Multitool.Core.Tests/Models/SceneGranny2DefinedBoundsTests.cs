@@ -269,7 +269,7 @@ public sealed class SceneGranny2DefinedBoundsTests
     /// <summary>Checks the actual unnormalized quaternion output against all four declared source ranges.</summary>
     /// <param name="actual">The original public sampler's result.</param>
     /// <param name="bounds">At least four component intervals.</param>
-    private static void AssertQuaternionContained(Quaternion actual, IReadOnlyList<Bound> bounds)
+    private static void AssertQuaternionContained(Quaternion actual, Bound[] bounds)
     {
         Assert.InRange((double)actual.X, bounds[0].Low, bounds[0].High);
         Assert.InRange((double)actual.Y, bounds[1].Low, bounds[1].High);

@@ -12,8 +12,9 @@ namespace Slfx77.Multitool.Media.Models;
 /// from Q. This helper does not infer common clocks, fractions, sine results or arithmetic executions.
 /// The existing finite norm profile, source 32u64 normalization allowance and destination 64u32 allowance
 /// remain intact. Only coordinate sensitivity and the source's final Float32 store become component-sized.
-/// Each component is also intersected with the original Euclidean error, since either proof is valid
-/// independently. Work and auxiliary storage are O(1), with exactly four quaternion components.
+/// Each component is also intersected with the original Euclidean error and an integrated normalization
+/// Jacobian row, since these proofs are independently valid. Work and auxiliary storage are O(1), with
+/// exactly four quaternion components.
 /// </remarks>
 internal static class ModelGltfQuaternionComponentErrors
 {
@@ -66,6 +67,8 @@ internal static class ModelGltfQuaternionComponentErrors
         var originalDestination = skipped ? rawTarget : Math.Max(rawTarget, normalizedTarget);
         if (normalized) originalDestination = normalizedTarget;
 
+        Span<double> jacobianErrors = stackalloc double[4];
+        var hasJacobian = TryJacobianErrors(reference, rawErrors, actualLow, normalizedError, jacobianErrors);
         var source = new double[4];
         var destination = new double[4];
         for (var lane = 0; lane < 4; lane++)
@@ -75,6 +78,7 @@ internal static class ModelGltfQuaternionComponentErrors
             var magnitude = Math.Min(1, reference[lane].Magnitude());
             var componentPerturbation = Math.Min(normalizedError,
                 (B.Exact(A.Add(rawErrors[lane], A.Multiply(magnitude, rawError))) / B.Exact(actualLow)).High);
+            if (hasJacobian) componentPerturbation = Math.Min(componentPerturbation, jacobianErrors[lane]);
             var normalizedMagnitude = Math.Min(1, A.Add(magnitude, componentPerturbation));
             var sourcePreStore = A.Add(normalizedMagnitude, sourceArithmetic);
             var componentStore = Float32RoundingBound.MaximumRoundoff(-sourcePreStore, sourcePreStore);
@@ -89,6 +93,49 @@ internal static class ModelGltfQuaternionComponentErrors
         }
         sourceErrors = source;
         destinationErrors = destination;
+        return true;
+    }
+
+    /// <summary>Retains numerator and norm cancellation by integrating each normalization derivative row.</summary>
+    /// <param name="reference">Already admitted component intervals of the pointwise unit direction q=Q/|Q|.</param>
+    /// <param name="rawErrors">Independent absolute deviations of the stored raw quaternion from Q.</param>
+    /// <param name="normFloor">The original positive lower bound L=inf|Q|-|e| along every perturbation segment.</param>
+    /// <param name="directionRadius">The original Euclidean direction bound |e|/L, valid along the entire segment.</param>
+    /// <param name="errors">Receives four absolute component deviations only when the complete optional proof succeeds.</param>
+    /// <returns>False when a unit-direction enclosure or finite row bound is unavailable, retaining the original proof.</returns>
+    /// <remarks>
+    /// For x(s)=Q+s*e, 0&lt;=s&lt;=1, the norm is at least L and u(s)=x(s)/|x(s)| lies within
+    /// directionRadius of q. The derivative of normalization is (I-u*u^T)/|x|. Each diagonal magnitude is
+    /// 1-u_i^2 and each off-diagonal magnitude is |u_i*u_j|, because u is a unit vector. Enclosing these
+    /// coefficients and integrating their independently weighted absolute errors over the unit segment
+    /// bounds the component displacement. This does not require correlated input errors, matching source
+    /// and destination executions, or a constant reference across the playback window. All arithmetic
+    /// rounds outward; source/target normalization arithmetic and final stores remain charged by the caller.
+    /// </remarks>
+    private static bool TryJacobianErrors(IReadOnlyList<B> reference, ReadOnlySpan<double> rawErrors,
+        double normFloor, double directionRadius, Span<double> errors)
+    {
+        Span<B> directions = stackalloc B[4];
+        for (var lane = 0; lane < directions.Length; lane++)
+        {
+            var expanded = reference[lane] + B.Around(0, directionRadius);
+            var low = Math.Max(-1, expanded.Low);
+            var high = Math.Min(1, expanded.High);
+            if (!double.IsFinite(low) || !double.IsFinite(high) || low > high) return false;
+            directions[lane] = B.FromBounds(low, high);
+        }
+        for (var lane = 0; lane < directions.Length; lane++)
+        {
+            // The pointwise unit premise also bounds this coefficient by one when the interval crosses zero.
+            var diagonal = Math.Min(1, Math.Max(0, (B.Exact(1) - directions[lane].Square()).High));
+            var row = A.Multiply(diagonal, rawErrors[lane]);
+            for (var other = 0; other < directions.Length; other++)
+                if (other != lane)
+                    row = A.Add(row, A.Multiply(A.Multiply(directions[lane].Magnitude(),
+                        directions[other].Magnitude()), rawErrors[other]));
+            errors[lane] = (B.Exact(row) / B.Exact(normFloor)).High;
+            if (!double.IsFinite(errors[lane])) return false;
+        }
         return true;
     }
 }

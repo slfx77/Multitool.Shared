@@ -153,7 +153,7 @@ public sealed class SceneSkinPaletteArithmeticReuseTests
     /// <param name="hierarchy">Complete joint evidence for one phase.</param><param name="binds">Unchanged exact stored binds.</param>
     /// <param name="output">The phase's matching output context.</param><returns>A control retaining the previous computation path.</returns>
     private static SceneSkinPositionPalette IndependentPalette(IReadOnlyList<SceneHierarchyNodeError> hierarchy,
-        IReadOnlyList<Matrix4x4> binds, SceneHierarchyOutputTransform? output)
+        Matrix4x4[] binds, SceneHierarchyOutputTransform? output)
     {
         var joints = new SceneSkinPositionJoint[hierarchy.Count];
         for (var index = 0; index < joints.Length; index++)

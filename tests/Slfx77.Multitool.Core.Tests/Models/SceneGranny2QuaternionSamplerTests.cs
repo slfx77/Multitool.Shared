@@ -9,6 +9,8 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks retained Granny 2 quaternion curves against independent native outputs and source ownership rules.</summary>
 public sealed class SceneGranny2QuaternionSamplerTests
 {
+    private static readonly int[] TinyLinearNativeBits = [71362, 0, 0, 1065353216];
+
     /// <summary>Exact native degree-one outputs retain the approximate quaternion step and its Float32 stores.</summary>
     /// <param name="z">The second raw control's z component.</param>
     /// <param name="w">The second raw control's w component.</param>
@@ -64,7 +66,7 @@ public sealed class SceneGranny2QuaternionSamplerTests
     {
         // LcpNativeRotationWindows01/samples.json, cases 4 and 9. Storing the ratio as Float32 would lose x entirely.
         var curve = new SceneGrannyCurve(1, 4, [0, 1e30f], [0, 0, 0, 1, 1e30f, 0, 0, 1]);
-        Assert.Equal(new[] { 71362, 0, 0, 1065353216 }, Bits(Sample(curve, 1e-40f, precision)));
+        Assert.Equal(TinyLinearNativeBits, Bits(Sample(curve, 1e-40f, precision)));
     }
 
     /// <summary>The half-turn midpoint preserves native amplitude instead of becoming an exactly normalized or spherical blend.</summary>

@@ -90,6 +90,40 @@ internal static class SceneDirectionTransportArithmetic
         return Divide(Product(NormUpper(map, false), NormUpper(cofactor, false)), floor);
     }
 
+    /// <summary>Compares a completed source normal store with an ideal destination normal without inventing source-map execution.</summary>
+    /// <param name="sourceDocumentNormal">Actual finite nonzero source vector before ideal output conversion.</param>
+    /// <param name="destinationReference">Complete comparison-space destination reference.</param>
+    /// <param name="destinationNormal">Actually written finite nonzero local normal.</param>
+    /// <param name="idealOutput">Optional ideal inverse-transpose source output conversion.</param>
+    /// <returns>Original source length and a conservative ideal-direction difference in comparison-space degrees.</returns>
+    internal static (Bound SourceLength, double Degrees) CompareStoredNormal(Vector3 sourceDocumentNormal,
+        SceneAffineMatrixEnvelope destinationReference, Vector3 destinationNormal, SceneAffineMatrixEnvelope? idealOutput)
+    {
+        var source = Vector(sourceDocumentNormal);
+        var length = NormInterval(source);
+        if (idealOutput is not null) source = IdealNormal(idealOutput, source);
+        var destination = IdealNormal(destinationReference, Vector(destinationNormal));
+        return (length, InputChange(source, destination, 1));
+    }
+
+    /// <summary>Retains an exact ideal inverse-transpose direction, including reflection sign, without normalization or runtime rounding.</summary>
+    /// <param name="reference">Finite affine reference with a provable invariant nonzero determinant.</param>
+    /// <param name="normal">Three exact input expressions.</param>
+    /// <returns>A positive scalar multiple of the ideal transported normal, sufficient for directional comparison only.</returns>
+    private static Scalar[] IdealNormal(SceneAffineMatrixEnvelope reference, Scalar[] normal)
+    {
+        var map = Map(reference, new double[16]);
+        var cofactor = Cofactors(map, 0, 0);
+        var determinant = Dot([map[0], map[1], map[2]], [cofactor[0], cofactor[1], cofactor[2]], 0, 0);
+        if (!(PositiveMagnitude(determinant.Value) > 0)) throw Unresolved();
+        var result = Forward(cofactor, normal, 0, 0);
+        if (determinant.Value.High < 0)
+        {
+            for (var lane = 0; lane < result.Length; lane++) result[lane] = result[lane].Multiply(Scalar.Constant(-1));
+        }
+        return result;
+    }
+
     /// <summary>Bounds changed authored versus written input directions after the reference linear map.</summary>
     /// <param name="reference">Common comparison-space map.</param><param name="sourceNormal">Original normal.</param>
     /// <param name="destinationNormal">Actually written normal.</param><param name="sourceTangent">Original optional tangent.</param>

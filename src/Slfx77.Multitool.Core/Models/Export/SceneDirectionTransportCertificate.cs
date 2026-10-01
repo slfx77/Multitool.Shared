@@ -17,6 +17,7 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// already include hierarchy, inverse binds, all skin weights and map accumulation as applicable. Authored and written
 /// direction inputs remain distinct. Broad animated intervals are supported when determinant and direction floors are
 /// proved; unresolved intervals require subdivision or an explicit unsupported report. Work and auxiliary space are O(1).
+/// EncloseStoredNormal instead accepts one completed source normal store; it makes no source-map or continuous-source claim.
 /// </remarks>
 [SuppressMessage("Sonar", "S107", Justification = "The numeric overloads keep original/written vectors, source/destination evidence, output ownership and cancellation explicit; forwarding overloads preserve those distinct contracts.")]
 public static class SceneDirectionTransportCertificate
@@ -25,6 +26,48 @@ public static class SceneDirectionTransportCertificate
     public const string DestinationRuntimeProfile = "binary32-scaled-cofactor-normal-raw-forward-basis-gradual-v1";
     /// <summary>The source evaluator's exclusive reciprocal infinity-condition threshold, 2^-40.</summary>
     public const double DefaultMinimumReciprocalCondition = 1d / 1099511627776;
+
+    /// <summary>Compares one completed source normal store with qualified destination inverse-transpose normalization.</summary>
+    /// <param name="sourceDocumentNormal">The actual finite nonzero stored source normal, before ideal output conversion.</param>
+    /// <param name="destinationReference">Exact-real destination map envelope already in comparison space, including its output root.</param>
+    /// <param name="destinationErrors">Sixteen complete destination-versus-reference errors, including root and map accumulation.</param>
+    /// <param name="destinationNormal">The actual finite nonzero local normal written to the destination.</param>
+    /// <param name="output">Optional ideal normal-space conversion applied after the source store; no Float32 store is moved across it.</param>
+    /// <param name="minimumReciprocalCondition">Exclusive destination reciprocal infinity-condition threshold in [0,1).</param>
+    /// <param name="cancellationToken">Cancels bounded stages and final publication.</param>
+    /// <returns>Original source amplitude, ideal directional difference and separate destination arithmetic evidence.</returns>
+    /// <exception cref="ArgumentException">An error-array shape or affine-border error is invalid.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A vector, error or condition threshold is invalid.</exception>
+    /// <exception cref="NotSupportedException">The destination or ideal output conversion has no finite nonzero-direction proof.</exception>
+    /// <remarks>
+    /// This entry makes no assumption about how the source vector was produced: its source map may be singular.
+    /// It retains source document-space amplitude without claiming destination amplitude preservation. The caller owns
+    /// the destination's comparison-space envelope and complete error evidence; no source-map equality is implied.
+    /// Destination arithmetic uses DestinationRuntimeProfile. No tangent, animation-window source, arbitrary inverse,
+    /// approximate reciprocal-square-root or flush-to-zero execution is qualified by this single stored-vector proof.
+    /// </remarks>
+    public static SceneStoredNormalError EncloseStoredNormal(Vector3 sourceDocumentNormal,
+        SceneAffineMatrixEnvelope destinationReference, IReadOnlyList<double> destinationErrors, Vector3 destinationNormal,
+        SceneHierarchyOutputTransform? output = null,
+        double minimumReciprocalCondition = DefaultMinimumReciprocalCondition,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(destinationReference);
+        cancellationToken.ThrowIfCancellationRequested();
+        ValidateErrors(destinationErrors);
+        ValidateVector(sourceDocumentNormal);
+        ValidateVector(destinationNormal);
+        if (!double.IsFinite(minimumReciprocalCondition) || minimumReciprocalCondition < 0 || minimumReciprocalCondition >= 1)
+            throw new ArgumentOutOfRangeException(nameof(minimumReciprocalCondition));
+        var destination = Arithmetic.Evaluate(destinationReference, destinationErrors, destinationNormal, null, true,
+            minimumReciprocalCondition);
+        cancellationToken.ThrowIfCancellationRequested();
+        var comparison = Arithmetic.CompareStoredNormal(sourceDocumentNormal, destinationReference, destinationNormal,
+            output?.IdealSourceTransform);
+        cancellationToken.ThrowIfCancellationRequested();
+        return new SceneStoredNormalError(sourceDocumentNormal, comparison.SourceLength, comparison.Degrees,
+            destination.Normal, destination.Condition, destination.Sign);
+    }
 
     /// <summary>Bounds two actual maps against the same correlated affine reference in one coordinate space.</summary>
     /// <param name="reference">Common exact-real affine-map envelope.</param><param name="sourceErrors">Sixteen source-versus-reference errors.</param>

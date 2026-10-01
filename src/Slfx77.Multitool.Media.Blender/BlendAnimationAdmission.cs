@@ -302,13 +302,16 @@ internal static class BlendAnimationAdmission
     }
 
     /// <summary>Retains authored duration and ordinary key endpoints; explicit playback bounds matrix source knots.</summary>
-    /// <param name="clip">The complete supported clip.</param>
-    /// <param name="token">Cancels the clock-window traversal of a clocked clip without an authored duration.</param>
+    /// <param name="clip">The source clip; resolving its duration does not admit its channels for export.</param>
+    /// <param name="token">Cancels clock-window and inferred matrix-source extent traversal.</param>
     /// <returns>
     ///     For a clocked clip, the authored duration or, when none is declared, Core's
     ///     <see cref="SceneClockConversion.PlaybackWindow" /> rounded to Float32 (the clocks' own declared interval, the same
     ///     window the GLB writer uses); otherwise the largest ordinary authored duration and keyed endpoint in seconds.
     /// </returns>
+    /// <remarks>Without authored duration, matrix sources use Core's shared extent policy. A raw Granny 2 extent
+    /// is a candidate playback endpoint, not proof that all channels can sample the whole window. This does not
+    /// add endpoint holds, change source controls, or bypass the complete raw-source writer refusal.</remarks>
     internal static float Duration(SceneAnimation clip, CancellationToken token = default)
     {
         if (BlendAnimationClockCurves.HasClock(clip))
@@ -350,11 +353,7 @@ internal static class BlendAnimationAdmission
 
         if (clip.DurationSeconds is null)
             foreach (var track in clip.MatrixTracks)
-            {
-                if (track.GrannySrt is { } srt) result = Math.Max(result, srt.StopSeconds);
-                result = Math.Max(result, track.CurveDurationSeconds);
-                if (track.Times.Count > 0) result = Math.Max(result, track.Times[^1]);
-            }
+                result = Math.Max(result, (float)SceneClockConversion.MatrixSourceExtent(track, token));
 
         return result;
     }

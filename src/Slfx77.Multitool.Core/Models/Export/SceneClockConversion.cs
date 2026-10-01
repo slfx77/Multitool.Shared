@@ -48,8 +48,9 @@ public static class SceneClockConversion
     ///     The window is the clocks' own declared interval, not an inferred playback period. With a clip clock it is
     ///     that clock's <see cref="SceneClockMap.Extent" />: one interval for Loop, out and back for Reverse, and the time a
     ///     Clamp clock takes to reach its far endpoint; nested track clocks repeat with it. Without one, keyed tracks
-    ///     contribute their clock's extent or, when unclocked, their last key time or spline stop (a matrix track its curve
-    ///     duration). The window is then the smallest multiple, up to 64, of the longest repeating period that covers every
+    ///     contribute their clock's extent or, when unclocked, their last key time or spline stop. Matrix tracks contribute
+    ///     <see cref="MatrixSourceExtent" />, including original Granny 2 channel knots. The window is then the smallest
+    ///     multiple, up to 64, of the longest repeating period that covers every
     ///     extent and that each repeating period divides to within one part in a million; otherwise it is the longest extent
     ///     and Commensurate is false. Matrix tracks take part so that a destination animating them receives a window; the
     ///     GLB writer refuses matrix clips before choosing one, so its windows are the same as before this API moved to Core.
@@ -112,8 +113,7 @@ public static class SceneClockConversion
         foreach (var track in clip.MatrixTracks)
         {
             token.ThrowIfCancellationRequested();
-            AccumulateWindow(track.Clock, track.GrannySrt?.StopSeconds ?? (track.Times.Count == 0 ? 0 : track.Times[^1]),
-                track.CurveDurationSeconds, ref extent, periods);
+            AccumulateWindow(track.Clock, MatrixSourceExtent(track, token), null, ref extent, periods);
         }
 
         if (periods.Count == 0) return (extent, false, true);
@@ -129,6 +129,41 @@ public static class SceneClockConversion
 
         return (need, true, false);
     }
+
+    /// <summary>Finds a matrix track's candidate source extent without inventing keys or changing its sampling policy.</summary>
+    /// <param name="track">The immutable matrix track, including an optional typed native source.</param>
+    /// <param name="token">Cancels before source metadata is read.</param>
+    /// <returns>The nonnegative maximum source endpoint, or zero when no positive extent can be inferred.</returns>
+    /// <exception cref="ArgumentNullException">The track is null.</exception>
+    /// <exception cref="OperationCanceledException">The request is canceled.</exception>
+    /// <remarks>
+    /// Raw Granny 2 uses the last original knot of each non-singleton channel; its generic CurveDurationSeconds
+    /// is not the native sampler's duration policy. Singleton and absent channels impose no finite source-time limit
+    /// and contribute zero. Ordinary matrix keys, legacy quadratic duration and Granny 1 stop retain their existing
+    /// extent rules. This is a candidate, not proof that every channel admits the interval from zero to the result:
+    /// differing domains and positive source starts must still be checked after clock mapping. Playback resolvers
+    /// retain explicit authored duration and clock-period policy separately. Costs O(1) time and space; the three
+    /// scale rows share exact knot bits, so only their first row is needed.
+    /// </remarks>
+    public static double MatrixSourceExtent(SceneMatrixTrack track, CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(track);
+        if (track.Granny2Srt is { } source)
+        {
+            var extent = Math.Max(Granny2SourceStop(source.Translation), Granny2SourceStop(source.Rotation));
+            return source.ScaleRows.Count == 0 ? extent : Math.Max(extent, Granny2SourceStop(source.ScaleRows[0]));
+        }
+
+        var last = track.GrannySrt?.StopSeconds ?? (track.Times.Count == 0 ? 0 : track.Times[^1]);
+        return Math.Max(0, Math.Max(last, track.CurveDurationSeconds));
+    }
+
+    /// <summary>Reads the native terminal knot only when the channel has a finite multi-control sampling domain.</summary>
+    /// <param name="curve">An optional original numeric or quaternion channel.</param>
+    /// <returns>A nonnegative candidate extent; singleton and absent channels contribute zero.</returns>
+    private static float Granny2SourceStop(SceneGrannyCurve? curve) =>
+        curve is { ControlPointCount: > 1 } ? Math.Max(0, curve.Times[^1]) : 0;
 
     /// <summary>States why a window from <see cref="PlaybackWindow" /> cannot be written as output time.</summary>
     /// <param name="window">The derived window.</param>
@@ -647,11 +682,11 @@ public static class SceneClockConversion
 
     /// <summary>Adds one keyed track's extent and, when its clock repeats, its period.</summary>
     /// <param name="clock">The track clock, or null for a track that plays its own keys.</param>
-    /// <param name="lastKey">The last authored key time.</param>
-    /// <param name="stop">A spline stop or matrix curve duration that can extend the unclocked timeline.</param>
+    /// <param name="lastKey">The last authored key or resolved source extent.</param>
+    /// <param name="stop">An additional source endpoint that can extend the unclocked timeline.</param>
     /// <param name="extent">The running longest extent.</param>
     /// <param name="periods">The repeating clock periods found so far.</param>
-    private static void AccumulateWindow(SceneAnimationClock? clock, float lastKey, float? stop, ref double extent,
+    private static void AccumulateWindow(SceneAnimationClock? clock, double lastKey, float? stop, ref double extent,
         List<double> periods)
     {
         if (clock is null)

@@ -35,11 +35,12 @@ public static class SceneGranny2PoseMath
             throw new ArgumentException("Rest quaternion components must be finite.", nameof(rest));
         if (!Enum.IsDefined(precision)) throw new ArgumentOutOfRangeException(nameof(precision));
         var arithmetic = new SceneGrannyCurveArithmetic(precision == SceneGranny2Precision.Pc24);
-        var mode = BindingDot(lastControl, firstControl, arithmetic) < 0
-            ? SceneGranny2QuaternionMode.RestRelative
-            : BindingDot(rest, firstControl, arithmetic) < 0
-                ? SceneGranny2QuaternionMode.Negate
-                : SceneGranny2QuaternionMode.Keep;
+        SceneGranny2QuaternionMode mode;
+        if (BindingDot(lastControl, firstControl, arithmetic) < 0)
+            mode = SceneGranny2QuaternionMode.RestRelative;
+        else if (BindingDot(rest, firstControl, arithmetic) < 0)
+            mode = SceneGranny2QuaternionMode.Negate;
+        else mode = SceneGranny2QuaternionMode.Keep;
         cancellationToken.ThrowIfCancellationRequested();
         return mode;
     }

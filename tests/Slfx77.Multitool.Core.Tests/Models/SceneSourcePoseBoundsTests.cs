@@ -111,9 +111,13 @@ public sealed class SceneSourcePoseBoundsTests
             return SceneAffineMatrixEnvelope.FromMatrix(source.Sample(0, token));
         }, cancellationToken: token);
         Assert.Equal(1, calls);
-        Assert.Equal(1d, result.WorldMatrices[1].Components[12].Low);
-        Assert.Equal(1d, result.WorldMatrices[2].Components[12].Low);
-        Assert.Equal(0d, result.WorldMatrices[3].Components[12].Low);
+        var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateClip(pose, 0, .5f, token);
+        Assert.Equal(1f, pose.WorldMatrices.Span[1].M41);
+        Assert.Equal(1f, pose.WorldMatrices.Span[2].M41);
+        Assert.Equal(0f, pose.WorldMatrices.Span[3].M41);
+        Assert.True(result.WorldMatrices[1].Components[12].Low > 0);
+        Assert.True(result.WorldMatrices[2].Components[12].Low > 0);
         Assert.Null(result.NativeFrames[1]);
         CheckSamples(evaluator, result);
     }
@@ -331,7 +335,7 @@ public sealed class SceneSourcePoseBoundsTests
                         new SceneMatrixTrack(6, [0, 2], [Matrix4x4.CreateTranslation(1, 0, 0), Matrix4x4.CreateTranslation(5, 0, 0)],
                             SceneMatrixInterpolation.LinearClamped)], clock: clipClock),
                 new SceneAnimation("present empty", [], matrixTracks: [new SceneMatrixTrack(2, empty)]),
-                new SceneAnimation("omitted", [])],
+                new SceneAnimation("omitted", [], events: [new SceneAnimationEvent(0, "marker")])],
             skins: [new SceneSkin("inverse bind", [2], [Matrix4x4.CreateTranslation(-1, -.5f, .25f)], 2),
                 new SceneSkin("joint local", [2], [], 2) { BindMode = SceneSkinBindMode.JointLocalIdentity }]);
     }

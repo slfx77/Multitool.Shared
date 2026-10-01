@@ -18,46 +18,59 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Current: original Granny 2 hierarchy and skin matrices matched; AWE source adoption checked.**
-Shared runtime `7f75d1d8` preserves native palette dispatch and operation rounding.
-The original DLL capture retains all 42 parent links, two actor roots, two explicit
-precisions and nine times. The actual Shared evaluator now matches all 1,512 raw
-poses and 3,024 world/composite matrices: 25,704 raw lanes and 48,384 matrix lanes,
-bit for bit. Before this fix, 6,089 composite lanes differed. This qualifies the
-captured single-unit, noncycling poses; original vertex deformation, loop/layer
-semantics and group/model placement correction remain open.
+**Current: stored source export evidence and coherent preview palettes.**
+Shared `d6b810bc` adds bounded comparisons against authoritative source world and
+skin-palette snapshots; destination hierarchy, output transforms and weighted
+geometry retain separate error accounting. `b84e9004` removes one introduced
+analyzer finding without changing arithmetic. `643bd06d` exposes the actual
+published skin palette and makes ordinary normal preparation reuse it, avoiding
+a second, incompatible generic multiplication. Camera-affected composition and
+the existing inverse-transpose viewer policy remain unchanged.
 
-Full Core/tests pass 433 focused cases (13 new), zero failures/skips/errors,
-197/313 existing warnings and no new findings. AWE `22498fc` adopted exact Shared
-`7f75d1d8`, retaining original frames, stored inverses, complete bone nodes, clip
-ordinals and raw controls. Locked portable builds and 81 focused cases (15 new)
-pass. Follow-up AWE `d10b787` removes three collection findings and documents the
-two intentional exact clip-timing comparisons. Its Full isolated application
-build has zero warnings/errors; its test build has 16 existing warnings, zero
-errors and all 81 focused cases pass. Shared dependencies were reused unchanged.
-Source02's harness redirected the successful coordinator return value into its
-log; Source03 retains that successful runtime and completes tests without a
-redundant application or dependency build. All owned checks are terminal.
+Latest Full isolated builds pass: 39 Core and 41 Media cases, zero failures/skips
+or errors, with 197/313 and 201/254 existing warnings respectively and no new
+findings. Earlier 239 Core regression cases also pass; these counts overlap.
+The initial test-filter syntax error was corrected using the completed binaries.
+Core payload SHA256 is `756B001888581CDDDAE2402EE99301A1131AA865AD48A35AD6A99E0E0FEB1795`;
+Media is `5E551BEADB9F32974B1E0CFF1EF4DCD987A7B180AF69CAE8B2E3540E6E4E7322`.
+Both identify `643bd06d`; consuming test copies and source hashes match.
 
-**Consumer migration remains incomplete.** The unchanged broader appearance
-suite at `22498fc` passes 2 and fails 9 cases: seven stop on old split-bone node
-counts, two on real missing group/model placement handling. Its downstream
-export assertions were not reached. Both independent writers still explicitly
-refuse raw GR2 transforms; refusal does not satisfy the existing export/reopen
-contracts. No tests were weakened to claim success. Next implement source-aware
-conversion and native binding, update topology expectations against original
-records, and verify actual deformed geometry and AWE rendering. Static conversion
-must compare against flags-dependent original worlds and palettes; generic local
-matrix/GR1 proofs are not valid substitutes.
+**Original vertex deformation is now measured, but not yet integrated.**
+`LcpNativeVertex03` inventories the original nine Reporter mesh bindings and
+captures the 1,395-vertex nonrigid body at rest and controlled times 0/0.5, in
+PC24 and PC53. Eight rigid attachments are inventoried only. The selected mapped
+SSE path is RVA `0x48d0` / aligned body `0x3e00`. An independently decoded,
+per-operation Float32 reference matches all 8,370 vertex samples / 66,960 stored
+position, normal and UV lanes bitwise. Earlier one/eight-mesh assumptions caused
+guarded probe refusals; those receipts remain preserved. No native rerun was
+needed for the offline comparison.
 
-Active source files are `SceneGranny2TransformMath`, `SceneGranny2Frame`,
-`ScenePoseEvaluator`, AWE's `Gr2Retained*` types, `Gr2SrtCurvePreparation`,
-`Gr2NativeSrtRig`, reader ownership changes and their focused tests. No new GUI,
-render, complete export, benchmark or release acceptance is claimed. Historical
-captures remain linked below; the prior pin's 34 adoption files were verified
-byte-identical in canonical Shared before adoption.
-[Exact receipts](docs/validation/granny2-native-hierarchy-20261001.json) and
-[scoped source review](docs/complexity/granny2-skin-matrices.json).
+The source multiplies raw byte weights by Float32 bits `0x3b808081`, transforms
+positions with translation first, reduces four influences as two ordered pairs,
+and transforms normals with the forward 3x3 without normalization. Alternative
+weight conversion/normalization or arithmetic changes produce differences. This
+qualifies the captured aligned kernel only, not current AWE/Shared deformed
+vertices, unaligned/other kernels, GPU normal state, or full engine playback.
+The earlier `7f75d1d8` actual evaluator check still matches 1,512 original poses
+and 3,024 world/composite matrices bitwise.
+
+**Consumer migration remains incomplete.** AWE remains at `d10b787` with exact
+Shared pin `7f75d1d8`; its last focused 81 cases pass. The broader appearance
+suite remains 2 passed/9 failed: seven topology expectations, two real
+model/group placement gaps. Independent raw-source GLB/Blender lowering is still
+unimplemented; refusal is not export acceptance. Next preserve the measured
+source deformation in production, integrate stored evidence into writer recipes,
+then adopt and verify the actual AWE application. Do not replace raw source with
+public local matrices or GR1 proof, drop clips, or weaken existing tolerances.
+
+Changed component files are `SceneHierarchyArithmeticCertificate`,
+`SceneHierarchyDestinationNode`, `SceneSkinPositionCertificate`,
+`ScenePoseWorkspace`, `SceneNormalEvaluator`, and their focused tests. All owned
+build/probe handles are terminal. No consumer/peer pin changed; no GUI, render,
+complete export, benchmark or release acceptance is claimed.
+[Current receipts](docs/validation/granny2-stored-palette-20261001.json),
+[scoped callable review](docs/complexity/granny2-stored-export.json), and
+[prior hierarchy evidence](docs/validation/granny2-native-hierarchy-20261001.json).
 
 **Previously checked: Granny 2 source frames integrated in Shared.**
 Runtime `612a5ede`, test correction `49444333`, and Media cleanup `914ad884`

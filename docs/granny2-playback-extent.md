@@ -59,14 +59,42 @@ arithmetic review; it does not establish whole-window correctness by itself.
 Both runs reused existing output trees and retained 513,090 bytes of records.
 No payload copies, backups, checkouts or consumer pin changes were made.
 
+## Actual written GLB hierarchy
+
+Canonical `107e5814`, checked at `fa4ecd7f`, encloses the final written nodes,
+TRS channels and helper topology. Static Granny 2 evidence now reads those
+actual factors instead of reconstructing them from the lowering plan. Selected
+source identities map explicitly to written node indices; source and written
+clip indices are independent. Coordinate-root execution is counted once and
+requires an exact match to the declared output transform.
+
+The destination adapter supports the existing qualified Float32 LINEAR/STEP
+profile and ordinary rest nodes. It rejects clocks, native channels and other
+unsupported written representations. Source clocks map the requested output
+window inside the source evaluator; destination channels use that same output
+window directly. Bounded traversal, cancellation and immutable results remain.
+
+Full Media/tests builds pass with 201/254 existing warnings and zero errors or
+new findings. All 59 focused cases pass without skips, including actual encoded
+GLB readback, repeated display names, helper factors, mismatched wrappers,
+malformed graphs, cancellation and existing static Granny 2 exports. The earlier
+admission timeout and fixture compilation error remain recorded. This supplies
+the GLB destination factor provider; raw animated writer admission is unchanged.
+
+[Exact validation and scoped callable review](validation/written-hierarchy-20261001.json).
+Existing build trees were reused. Three duplicate runner scripts were removed
+after hash comparison with the retained run script; run logs and receipts now
+total 601,869 bytes. No payload copies, backups or new checkouts were created.
+
 ## Remaining writer integration
 
 Feed these source worlds into
 `SceneHierarchyArithmeticCertificate.EncloseSourceWorlds`. Each writer must supply
 destination factor envelopes covering its actual emitted buffers over the same
 window, including storage, snapping, helper order and the existing output
-transform. Connect the qualified ordinary-local provider and establish the
-destination time correspondence. Smaller common output cells can tighten bounds;
+transform. The GLB provider above is available; Blender still needs its independent
+provider. Connect the qualified original ordinary-local ranges, actual animated
+emission and original-to-written clip mapping. Smaller common output cells can tighten bounds;
 keep aggregate cell/node visits bounded before allocation.
 
 The adapter's transform arithmetic argument uses actual stored Float32 frame,
@@ -79,6 +107,6 @@ and provenance are enforced by the adapter. It also encloses the animated track'
 local composite, which the evaluator executes before world dispatch even
 when a later branch ignores that local matrix.
 
-Actual destination callbacks, normal-loss bounds, independent animated writers
+Complete animated deformation and normal-loss bounds, independent animated writers
 and consumer/render acceptance remain unfinished. Existing raw writer refusals
 stay in place until the complete conversion path is integrated.

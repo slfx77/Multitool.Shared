@@ -29,6 +29,14 @@ reproduction or an identified comparison that needs the actual bytes. Restore
 verification should use temporary owned directories that are removed after
 successful verification, rather than permanent copies of every generation.
 
+At the end of each owned run, retire redundant runner scripts and disposable
+staging inputs after checking any retained replacement. Reuse current build
+directories rather than retaining a separate binary tree for each check. Record
+added record bytes and actual removals separately; a small script cleanup is not
+evidence that the accumulated storage problem has been resolved. Preserve useful
+failure evidence and unique fixtures. Do not retry a policy-rejected removal
+through another tool or path.
+
 ## Measured locations
 
 The initial September 13 metadata inventory, before duplicate cleanup, found

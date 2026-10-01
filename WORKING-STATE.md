@@ -18,31 +18,31 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Completed: source bounds for the actual document hierarchy.** Shared runtime
-`beced1ce` composes ordinary/Granny 1/Granny 2 locals, worlds and skin palettes
-through the existing evaluator contracts, including both rigid binding modes.
-Every reached native clock cell passes defined arithmetic before composition.
-Ordinary animated callbacks retain an explicit complete-source premise. Results
-are immutable and traversal is bounded/cancellable; no second source owner.
+**Completed: actual written GLB hierarchy bounds.** Shared `107e5814`, checked
+at `fa4ecd7f`, reads emitted node factors, channel buffers and helper topology.
+Static Granny 2 evidence now uses this provider. Source and written clip indices
+remain explicit and independent; coordinate-root execution is counted once.
 
-Full isolated Core/tests builds retain 197/313 existing warnings, zero errors
-and no new findings. All 120 focused cases pass without skips after test-only
-`f291c5b6` corrects an invalid empty clip and an exact-bound assertion. The first
-failed run remains recorded; the runtime was not rebuilt for the correction.
+Full isolated Media/tests builds retain 201/254 existing warnings, zero errors
+and no new findings. All 59 focused cases pass without skips, including encoded
+GLB readback and existing static exports. Earlier admission timeout and fixture
+compile failure remain recorded. The retained Core source-pose runtime is
+`beced1ce`, with its previous 120-case check unchanged.
 [Implementation and remaining writer work](docs/granny2-playback-extent.md) and
-[validation/scoped callable review](docs/validation/source-pose-bounds-20261001.json).
+[validation/scoped callable review](docs/validation/written-hierarchy-20261001.json).
 
-Next: connect qualified ordinary local ranges and actual emitted destination
-factors to `EncloseSourceWorlds`, including destination time correspondence and
-independent GLB/Blender position/normal bounds. Raw writer refusals remain until
-complete conversion passes. AWE runtime `b3613aa`, docs `c63e7e7`, pin `056372df`
-remain unchanged. No new application, GUI, render or release acceptance.
-Owned checks are terminal and this component claim is released; M1-M6/TB1-TB6
-remain active. No peer source/pin or unrelated changes were included.
+Next: actual raw animated emission, original-to-written clip mapping, complete
+source palettes and normal-loss bounds, plus independent Blender destination
+factors. Raw animated refusals remain until complete conversion passes. AWE
+runtime `b3613aa`, docs `c63e7e7`, pin `056372df` remain unchanged. No new
+application, GUI, render or release acceptance. Owned checks are terminal; this
+component claim is released. M1-M6/TB1-TB6 remain active. Peer changes are preserved.
 
-Storage: reused existing output trees; both run records total 513,090 bytes
-(501 KiB). No copied payloads, backups or new checkouts. The earlier cleanup
-rejection below was not retried.
+Storage: existing build trees reused, no copied payloads/backups/checkouts.
+Three duplicate runner scripts were removed after matching the retained script
+hash (19,866 bytes). Retained run logs and receipts total 601,869 bytes (588 KiB).
+This small cleanup does not resolve accumulated storage usage. The previously
+rejected directory cleanup below was not retried.
 
 **Cleanup:** the owner reiterated end-of-run cleanup. Four obsolete ignored
 ControlGallery bin/obj directories total 502,443,718 bytes; guarded removal was

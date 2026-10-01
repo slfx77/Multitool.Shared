@@ -10,6 +10,24 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE model integration and complete hierarchy conversion.**
+
+**Current increment:** Shared `f8f1009e` preserves the shared fraction in weighted
+quaternion references and quaternion/vector runtime images. Full isolated
+Media/test builds and all 94 selected cases pass. Test-only `ac3137e8` removes
+the two new analyzer findings; its Full test build and all 14 affected cases pass,
+with 254 existing warnings, zero errors and unchanged runtime dependencies.
+No checks remain live. Core remains the checked ae1999dd payload.
+
+ReporterWindowCostsCorrelation01 measures complete geometry over nine bounded
+domains. First-key-window skin bounds improve from 296.6054906462006 to
+0.0074460620690851844; the recorded tiny-window maximum remains
+0.0006158927663675999, above the unchanged 0.0005 allowance. No useful full-clip
+speedup or completion is established; do not rerun the unchanged full writer.
+The earlier diagnostic constructor failure remains historical. Exact source,
+payload, test and before/after results are in
+docs/validation/hierarchy-weighted-correlation-20261001.json. Next work is the
+remaining tiny-window overestimation, not another isolated passing point.
+
 Shared `ae1999dd` connects rigid positions and boxes to the existing point
 recurrence. Original finite admission, independent source/destination point
 rounding, output order and reference-relative reporting remain unchanged.
@@ -42,12 +60,13 @@ Keep failed/canceled historical receipts and consumer adoption separate.
 
 Current Core SHA256:
 A22FB55BA96C95933541B081D3E256911720F0FBC02642F460C42A39EFF9C2ED.
-Current Media SHA256:
-DD3E2C0528F726A419CA798DC71A32E2364E9BA8063C90864BCB498CCD1ACC6E.
-Receipts: HierarchyRigidCore01, ReporterRigidFrontierBaseline01,
-ReporterRigidFrontierContraction01 and WriterReporterRigidContraction01 under
-TestOutput/archive-waveform-20260914. Exact sources, failures and limits remain
-in the [validation record](docs/validation/hierarchy-point-comparison-20260930.json).
+Current Media f8f1009e SHA256:
+99009898238588CD8F982F9258C9E35E5B27AC7A529F90F532EA3B551B003724.
+Current receipts: HierarchyRigidCore01, HierarchyWeightedCorrelationMedia01,
+HierarchyWeightedCorrelationTests02 and ReporterWindowCostsCorrelation01 under
+TestOutput/archive-waveform-20260914. The earlier full writer cancellation used
+Media e0d6e0bb, not this payload; exact historical sources, failures and limits
+remain in the [point validation record](docs/validation/hierarchy-point-comparison-20260930.json).
 AWE remains clean `12d58cc`, runtime `9f12960`, exact scoped Shared pin `8ecc8b7c`.
 No consumer pin, peer source/staging, backup or publication changed.
 

@@ -2646,3 +2646,36 @@ is no complete output or saved readback. AWE remains at its accepted scoped pin;
 Core's current checked payload identifies ae1999dd, Media remains e0d6e0bb.
 The next numerical work must address the broader tiny-window behavior rather
 than treating another isolated point improvement as a solution to the full clip.
+
+### Correlated weighted interpolation — October 1
+
+Shared `f8f1009e` retains the common interpolation fraction in quaternion
+references and quaternion/vector runtime images. It intersects the original
+admitted image with `A + r*(B-A)`, retaining the stored complement correction,
+independent source/destination fractions, product/add/store rounding and each
+normalization policy. Original finite admission still runs first; sine
+interpolation, authored keys, output arithmetic and tolerances are unchanged.
+
+`HierarchyWeightedCorrelationMedia01` passes Full isolated Media/test builds and
+all 94 selected cases. Two new test-only analyzer findings are corrected in
+`ac3137e8`. `HierarchyWeightedCorrelationTests02` builds only the test project
+and passes all 14 affected cases with 254 existing warnings, zero errors and no
+changed-file findings; the checked runtime dependencies remain byte-identical.
+The scoped callable review is `docs/complexity/hierarchy-weighted-correlation.json`.
+
+The nine-domain `ReporterWindowCostsCorrelation01` comparison uses the same
+retained production reader and complete geometry as `ReporterWindowCosts02`.
+First-partition skin bounds improve from 296.6054906462006 to
+0.0074460620690851844; rigid bounds improve from 39.29386359894345 to
+0.003920330033655678. The 100us skin bound improves from
+0.0016971945619161848 to 0.0012024150123189543. These are tighter conservative
+bounds, not changes to animation or measured output error.
+
+The recorded refusal window still has a whole-geometry skin maximum of
+0.0006158927663675999. Singleton results also remain unchanged. This has not
+established useful full-clip speedup, complete export or saved readback; no
+unchanged full writer rerun was performed. The remaining small-window behavior
+needs a structural diagnosis before another refinement. AWE stays at its accepted
+pin and no other consumer moves. Exact receipts, payload hashes, historical
+harness failure and all nine before/after domains are retained in
+`docs/validation/hierarchy-weighted-correlation-20261001.json`.

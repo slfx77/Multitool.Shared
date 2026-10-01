@@ -1,0 +1,322 @@
+{
+  "scope": "Weighted interpolation correlation in shared GLB hierarchy proofs; implementation, bounded diagnostics and full export acceptance remain separate.",
+  "sourceCommit": "f8f1009e7ef1e7d68c9255f2026c53ddee3afb36",
+  "unchangedCore": "ae1999dd344f8ee9c3d8ccdb2adc9a6ea51bb58b",
+  "buildStatus": "Full isolated Media/tests completed with 94/94 passed. Test-only cleanup ac3137e8 passed 14/14 without rebuilding runtime; two new analyzer findings removed.",
+  "historicalHarnessFailure": {
+    "receipt": "TestOutput/archive-waveform-20260914/ReporterWindowCosts01/result.json",
+    "receiptSha256": "d3bff5f26b76e18c30a45e7778c335ceb107b1a618e4e86f4206243fdebdcf26",
+    "status": "failed",
+    "reason": "Primary-constructor reflection used NonPublic only. Corrected to include Public; no production attempt in this failed diagnostic."
+  },
+  "baseline": {
+    "receipt": "TestOutput/archive-waveform-20260914/ReporterWindowCosts02/result.json",
+    "receiptSha256": "71ff39c320e04612bc261a8dbca7eab1eb125e441bfc51355e7b44de976cc08f",
+    "status": "bounded-window-comparison-completed",
+    "mediaSource": "e0d6e0bb99b268cbfb2c62c89472796c6f06d274",
+    "coreSource": "ae1999dd344f8ee9c3d8ccdb2adc9a6ea51bb58b",
+    "canonicalPayloadUnchanged": true,
+    "domains": [
+      {
+        "name": "zero-singleton",
+        "window": [
+          0.0,
+          0.0
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.00011373940683705001,
+        "skin": 0.0002860578263855336,
+        "directions": 0.0,
+        "elapsedMilliseconds": 2744.3293
+      },
+      {
+        "name": "initial-1ps",
+        "window": [
+          0.0,
+          1e-12
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.0001236375053361671,
+        "skin": 0.0002860578263855336,
+        "directions": 0.0,
+        "elapsedMilliseconds": 488.8327
+      },
+      {
+        "name": "initial-1ns",
+        "window": [
+          0.0,
+          1e-09
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.0006125790423233419,
+        "skin": 0.0008253444502227128,
+        "directions": 0.0,
+        "elapsedMilliseconds": 345.3224
+      },
+      {
+        "name": "initial-1us",
+        "window": [
+          0.0,
+          1e-06
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.0011827304414160035,
+        "skin": 0.001370356573264196,
+        "directions": 0.0,
+        "elapsedMilliseconds": 361.852
+      },
+      {
+        "name": "initial-100us",
+        "window": [
+          0.0,
+          0.0001
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.001331620222246228,
+        "skin": 0.0016971945619161848,
+        "directions": 0.0,
+        "elapsedMilliseconds": 344.1156
+      },
+      {
+        "name": "first-partition",
+        "window": [
+          0.0,
+          0.016666668
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 39.29386359894345,
+        "skin": 296.6054906462006,
+        "directions": 0.0,
+        "elapsedMilliseconds": 305.2457
+      },
+      {
+        "name": "recorded-refusal",
+        "window": [
+          4.470349e-08,
+          4.5200196e-08
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.0004010777541051729,
+        "skin": 0.0006158927663675999,
+        "directions": 0.0,
+        "elapsedMilliseconds": 332.8792
+      },
+      {
+        "name": "refusal-first-singleton",
+        "window": [
+          4.470349e-08,
+          4.470349e-08
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.00011373940683705001,
+        "skin": 0.0002860887523945686,
+        "directions": 0.0,
+        "elapsedMilliseconds": 322.6064
+      },
+      {
+        "name": "mid-segment-singleton",
+        "window": [
+          0.008,
+          0.008
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.00010914051555482457,
+        "skin": 0.00028405418102506685,
+        "directions": 0.0,
+        "elapsedMilliseconds": 332.4276
+      }
+    ]
+  },
+  "implementation": "Intersect admitted weighted samples and references with A+r*(B-A), retaining complement/product/add/store losses, separate source and destination fractions, normalization and sanitation. Sine interpolation remains unchanged.",
+  "acceptance": "No full clip, saved output/readback, consumer pin or release acceptance claimed.",
+  "build": {
+    "receipt": "TestOutput/archive-waveform-20260914/HierarchyWeightedCorrelationMedia01/result.json",
+    "receiptSha256": "a45647f0ec9e322fe28343b4bb1013b47d1de378ab3950b184b76a43fef8b0ad",
+    "exitCode": 0,
+    "sourceUnchanged": true,
+    "unchangedDependenciesRetained": true,
+    "passed": 94,
+    "failed": 0,
+    "skipped": 0,
+    "mediaWarnings": 201,
+    "testWarnings": 256,
+    "newTestFindings": [
+      "S3358 nested conditional",
+      "S1244 exact floating-point comparison"
+    ],
+    "payload": [
+      {
+        "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "sha256": "99009898238588CD8F982F9258C9E35E5B27AC7A529F90F532EA3B551B003724",
+        "version": "0.1.0-preview.20260910.1+f8f1009e7ef1e7d68c9255f2026c53ddee3afb36"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+        "sha256": "93A1F7C3FB7AA2C3B10BAEFCDC9ED0AC8A3E2AF89129002F092A848D84A39A89",
+        "version": "0.1.0-preview.20260910.1+f8f1009e7ef1e7d68c9255f2026c53ddee3afb36"
+      }
+    ]
+  },
+  "testOnlyCleanup": {
+    "receipt": "TestOutput/archive-waveform-20260914/HierarchyWeightedCorrelationTests02/result.json",
+    "receiptSha256": "c189a07e6deb1a954a3eb981a99c37f06b6f12493683aa5b09cf211afd1eedcb",
+    "commit": "ac3137e86e9db7095ff329dbff11e7d55897d4b9",
+    "runtimeChanged": false,
+    "changes": [
+      "Split conditional width-limit selection without changing values.",
+      "Compare Float32 bits to retain the deliberate exact store-difference assertion."
+    ],
+    "exitCode": 0,
+    "sourceUnchanged": true,
+    "unchangedDependenciesRetained": true,
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "testWarnings": 254,
+    "changedFileFindings": 0,
+    "payload": [
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+        "sha256": "03B5C72566DF6D9CD1872214BA723E3E3FCA362DE68888272C9CE419472A9E3B",
+        "version": "0.1.0-preview.20260910.1+ac3137e86e9db7095ff329dbff11e7d55897d4b9"
+      }
+    ]
+  },
+  "after": {
+    "receipt": "TestOutput/archive-waveform-20260914/ReporterWindowCostsCorrelation01/result.json",
+    "receiptSha256": "dfa4711776f3fd959af61877de59cef14cea309c201eb3e61f583fe69662c49a",
+    "status": "bounded-window-comparison-completed",
+    "mediaSource": "f8f1009e7ef1e7d68c9255f2026c53ddee3afb36",
+    "coreSource": "ae1999dd344f8ee9c3d8ccdb2adc9a6ea51bb58b",
+    "canonicalPayloadUnchanged": true,
+    "domains": [
+      {
+        "name": "zero-singleton",
+        "window": [
+          0.0,
+          0.0
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.00011373940683705001,
+        "skin": 0.0002860578263855336,
+        "directions": 0.0,
+        "elapsedMilliseconds": 3139.4843
+      },
+      {
+        "name": "initial-1ps",
+        "window": [
+          0.0,
+          1e-12
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.0001236375053361671,
+        "skin": 0.0002860578263855336,
+        "directions": 0.0,
+        "elapsedMilliseconds": 377.9752
+      },
+      {
+        "name": "initial-1ns",
+        "window": [
+          0.0,
+          1e-09
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.0006125790423233419,
+        "skin": 0.0008253444502227128,
+        "directions": 0.0,
+        "elapsedMilliseconds": 353.2831
+      },
+      {
+        "name": "initial-1us",
+        "window": [
+          0.0,
+          1e-06
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.0008458335114042468,
+        "skin": 0.0010471302917815341,
+        "directions": 0.0,
+        "elapsedMilliseconds": 339.9792
+      },
+      {
+        "name": "initial-100us",
+        "window": [
+          0.0,
+          0.0001
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.0010224049530719978,
+        "skin": 0.0012024150123189543,
+        "directions": 0.0,
+        "elapsedMilliseconds": 300.398
+      },
+      {
+        "name": "first-partition",
+        "window": [
+          0.0,
+          0.016666668
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.003920330033655678,
+        "skin": 0.0074460620690851844,
+        "directions": 0.0,
+        "elapsedMilliseconds": 306.6687
+      },
+      {
+        "name": "recorded-refusal",
+        "window": [
+          4.470349e-08,
+          4.5200196e-08
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.0004010777541051729,
+        "skin": 0.0006158927663675999,
+        "directions": 0.0,
+        "elapsedMilliseconds": 304.7186
+      },
+      {
+        "name": "refusal-first-singleton",
+        "window": [
+          4.470349e-08,
+          4.470349e-08
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.00011373940683705001,
+        "skin": 0.0002860887523945686,
+        "directions": 0.0,
+        "elapsedMilliseconds": 314.7073
+      },
+      {
+        "name": "mid-segment-singleton",
+        "window": [
+          0.008,
+          0.008
+        ],
+        "status": "completed",
+        "completeGeometry": true,
+        "rigid": 0.00010914051555482457,
+        "skin": 0.00028405418102506685,
+        "directions": 0.0,
+        "elapsedMilliseconds": 353.4603
+      }
+    ]
+  },
+  "conclusion": "Broad domain bounds tighten, including first-partition skin 296.6054906462006 to 0.0074460620690851844. Recorded tiny-window refusal stays 0.0006158927663675999; no full-clip speedup or completion established, and no unchanged full writer rerun performed."
+}

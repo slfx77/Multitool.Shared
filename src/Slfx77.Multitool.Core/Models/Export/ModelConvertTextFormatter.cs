@@ -1,4 +1,5 @@
 using System.Globalization;
+using Slfx77.Multitool.Core.Localization;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
@@ -24,8 +25,23 @@ public static class ModelConvertTextFormatter
     public static void Write(TextWriter destination, ModelConvertResult result,
         CancellationToken cancellationToken = default)
     {
+        Write(destination, result, SharedStrings.Create(CultureInfo.InvariantCulture), cancellationToken);
+    }
+
+    /// <summary>Writes unchanged invariant accounting and resolves retained source warnings through the supplied catalog.</summary>
+    /// <param name="destination">The borrowed writer, never flushed or closed here.</param>
+    /// <param name="result">Completed accounting and bounded immutable source warning expressions.</param>
+    /// <param name="catalog">The display catalog used only for deferred source warning text.</param>
+    /// <param name="cancellationToken">Cancels between rows and during escaped text output.</param>
+    /// <remarks>Codes and resolved messages use the existing escaped, bounded diagnostic output policy.
+    /// Catalog resolution is external work; oversized resolved output is visibly truncated. Warnings do not alter
+    /// outcome, summary or exit-code fields. The explicit token avoids ambiguity with the existing three-argument overload.</remarks>
+    public static void Write(TextWriter destination, ModelConvertResult result, IStringCatalog catalog,
+        CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(destination);
         ArgumentNullException.ThrowIfNull(result);
+        ArgumentNullException.ThrowIfNull(catalog);
         cancellationToken.ThrowIfCancellationRequested();
         Span<long> outcomes = stackalloc long[7];
         Span<long> fidelity = stackalloc long[6];
@@ -72,6 +88,8 @@ public static class ModelConvertTextFormatter
                 ModelTextOutput.Write(destination, failure, MaximumDiagnosticCharacters, cancellationToken);
                 destination.WriteLine();
             }
+
+            WriteSourceDiagnostics(destination, item, catalog, cancellationToken);
         }
 
         if (result.Canceled) destination.WriteLine("canceled: true");
@@ -85,6 +103,32 @@ public static class ModelConvertTextFormatter
                 cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         destination.WriteLine(FormattableString.Invariant($"exit code: {result.ExitCode}"));
+    }
+
+    /// <summary>Shows retained warnings for every outcome, including committed conversions, and exposes all omitted rows.</summary>
+    private static void WriteSourceDiagnostics(TextWriter destination, ModelConversionItemResult item,
+        IStringCatalog catalog, CancellationToken cancellationToken)
+    {
+        foreach (var diagnostic in item.SourceDiagnostics)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            destination.Write("source warning [");
+            ModelTextOutput.Write(destination, diagnostic.Code, ModelSourceDiagnosticSnapshot.MaximumCodeCharacters,
+                cancellationToken);
+            destination.Write("]: ");
+            WriteIdentity(destination, item.Item, cancellationToken);
+            destination.Write(" | ");
+            ModelTextOutput.Write(destination, diagnostic.Message.Resolve(catalog), MaximumDiagnosticCharacters,
+                cancellationToken);
+            destination.WriteLine();
+        }
+
+        if (item.OmittedSourceDiagnosticCount == 0) return;
+        cancellationToken.ThrowIfCancellationRequested();
+        destination.Write("source warnings omitted: ");
+        WriteIdentity(destination, item.Item, cancellationToken);
+        destination.WriteLine(FormattableString.Invariant(
+            $" | {item.OmittedSourceDiagnosticCount} (bounded diagnostic snapshot)"));
     }
 
     /// <summary>Writes every outcome count, adding separate interruption counts instead of classifying them as failures.</summary>

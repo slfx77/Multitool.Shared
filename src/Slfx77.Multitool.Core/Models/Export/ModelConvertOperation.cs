@@ -225,7 +225,7 @@ public sealed class ModelConvertOperation : IExecutableOperation<ModelConvertReq
         state.RetirementStopped |= result.CleanupFailure is not null;
         result = new ModelConversionItemResult(item, result.Outcome, result.Reason, result.BytesWritten,
             result.Coverage, result.Fidelity, run.Usage, _timeProvider.GetElapsedTime(started), result.CleanupFailure,
-            result.UnretiredInput, result.UnretiredCache, result.WriterMemory);
+            result.UnretiredInput, result.UnretiredCache, result.WriterMemory, result.DiagnosticSnapshot);
         return detail with { Result = result };
     }
 
@@ -236,6 +236,7 @@ public sealed class ModelConvertOperation : IExecutableOperation<ModelConvertReq
         var lifetime = new ModelReadLifetime();
         ModelFidelityReport? fidelity = null;
         ModelWriteResult? written = null;
+        var diagnostics = ModelSourceDiagnosticSnapshot.Empty;
         Exception? failure = null;
         try
         {
@@ -248,6 +249,7 @@ public sealed class ModelConvertOperation : IExecutableOperation<ModelConvertReq
                     () => request.CreateCache(item.Input), state.TryAcquireCache, request.NativeDetail,
                     request.AppOptions, request.CompanionResolver, ModelReadPurpose.Conversion, cancellationToken)
                 .ConfigureAwait(false);
+            diagnostics = ModelSourceDiagnosticSnapshot.Capture(read.Document.Diagnostics, cancellationToken);
             var writePlan = _writers.Plan(read.Document, plan.Environment!, plan.Request.Options, cancellationToken);
             fidelity = writePlan.Fidelity;
             written = await _writers.WriteAsync(new ModelWriteRequest(writePlan, item.OutputPath!), cancellationToken)
@@ -274,7 +276,7 @@ public sealed class ModelConvertOperation : IExecutableOperation<ModelConvertReq
             written?.BytesWritten ?? 0, coverage is null ? null : new ModelCoverageSummary(coverage),
             fidelity is null ? null : new ModelFidelitySummary(fidelity), cleanupFailure: lifetime.CleanupFailure,
             unretiredInput: lifetime.UnretiredInput, unretiredCache: lifetime.UnretiredCache,
-            writerMemory: written?.WriterMemory);
+            writerMemory: written?.WriterMemory, sourceDiagnostics: diagnostics);
         return new ModelConversionDetail(result, coverage, fidelity);
     }
 
@@ -301,7 +303,7 @@ public sealed class ModelConvertOperation : IExecutableOperation<ModelConvertReq
     {
         return new ModelConversionItemResult(result.Item, outcome, reason, result.BytesWritten,
             result.Coverage, result.Fidelity, result.Memory, result.Elapsed, cleanupFailure ?? result.CleanupFailure,
-            result.UnretiredInput, result.UnretiredCache, result.WriterMemory);
+            result.UnretiredInput, result.UnretiredCache, result.WriterMemory, result.DiagnosticSnapshot);
     }
 
     /// <summary>Builds the terminal result without copying detailed tables or decoded model content.</summary>

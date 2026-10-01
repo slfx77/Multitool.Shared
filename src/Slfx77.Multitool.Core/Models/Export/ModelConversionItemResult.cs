@@ -11,7 +11,7 @@ public sealed class ModelConversionItemResult
         long bytesWritten = 0, ModelCoverageSummary? coverage = null, ModelFidelitySummary? fidelity = null,
         ModelMemoryUsage? memory = null, TimeSpan elapsed = default, string? cleanupFailure = null,
         Stream? unretiredInput = null, IModelReadCacheScope? unretiredCache = null,
-        ModelWriterMemoryUsage? writerMemory = null)
+        ModelWriterMemoryUsage? writerMemory = null, ModelSourceDiagnosticSnapshot? sourceDiagnostics = null)
     {
         Item = item;
         Outcome = outcome;
@@ -25,6 +25,7 @@ public sealed class ModelConversionItemResult
         UnretiredInput = unretiredInput;
         UnretiredCache = unretiredCache;
         WriterMemory = writerMemory;
+        DiagnosticSnapshot = sourceDiagnostics ?? ModelSourceDiagnosticSnapshot.Empty;
     }
 
     /// <summary>The original planned occurrence and destination.</summary>
@@ -56,6 +57,18 @@ public sealed class ModelConversionItemResult
 
     /// <summary>Any retirement failure reported separately from an already committed output.</summary>
     public string? CleanupFailure { get; }
+
+    /// <summary>Bounded original source warnings retained after model retirement for deferred display localization.</summary>
+    /// <remarks>Presentation-only data; the compact result JSON and outcome accounting remain unchanged.</remarks>
+    [JsonIgnore]
+    public IReadOnlyList<SceneDiagnostic> SourceDiagnostics => DiagnosticSnapshot.Rows;
+
+    /// <summary>The exact number of source warnings excluded by bounded snapshot limits, including oversized rows.</summary>
+    [JsonIgnore]
+    public int OmittedSourceDiagnosticCount => DiagnosticSnapshot.OmittedCount;
+
+    /// <summary>The immutable bounded owner reused by terminal-result reconstruction.</summary>
+    internal ModelSourceDiagnosticSnapshot DiagnosticSnapshot { get; }
 
     /// <summary>A stream whose disposal failed; the caller must retain source ownership until it has been retired.</summary>
     [JsonIgnore]

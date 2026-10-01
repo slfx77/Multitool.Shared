@@ -2572,3 +2572,20 @@ Exact hashes and failed/successful receipts are in
 [point-comparison validation](validation/hierarchy-point-comparison-20260930.json).
 Full-clip performance, readback and consumer adoption remain open; unrelated
 browser/media adoption does not depend on this numerical writer increment.
+
+
+`HierarchyLinearComponentsMedia01` completes Full isolated Media and test builds
+at `e0d6e0bb`: 201/254 existing warnings, zero errors and no new findings in the
+three changed files. Source and dependency hashes remain unchanged. The test-stage
+4 GiB admission times out before any tests start; available memory is then about
+1.9 GiB. The original terminal receipt has exit 1 for that admission failure, not
+a test failure. No diagnostic is run against the untested new payload.
+
+Canonical Media is now `e0d6e0bb` (SHA256
+DD3E2C0528F726A419CA798DC71A32E2364E9BA8063C90864BCB498CCD1ACC6E),
+so older Media03 hashes no longer identify the current binary. The prepared
+check-hierarchy-linear-components-tests.ps1 verifies the completed build receipt,
+source and payload hashes, then runs only the 78 selected cases under normal
+admission. It preserves the failed-admission receipt and avoids rebuilding
+unchanged code. The current-frontier diagnostic then needs that successful test
+receipt and expected Media commit e0d6e0bb99b268cbfb2c62c89472796c6f06d274.

@@ -120,7 +120,7 @@
   },
   "remaining": [
     "Practical full registered-writer clip completion and saved readback; current vertex334 still exceeds unchanged 0.0005 allowance",
-    "General Linear component refinement bb3fe31c is committed but unbuilt; 14 new cases unrun. Measure its actual contribution before another full run.",
+    "General Linear component refinement bb3fe31c compiles at e0d6e0bb; 14 new cases and 64 affected existing cases remain unrun after test admission timed out. Resume tests without rebuilding, then measure exact vertex334 before another full run.",
     "Actual consumer adoption and remaining six milestones/TB1-TB6"
   ],
   "applicationPinChanged": false,
@@ -412,13 +412,41 @@
       "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsLocals.cs": "b51be5907ff254ac81131091824c08f38197eaf3f6d425a6ffbc6f78f9614bdb",
       "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs": "eb0b77e666abd20d20ea0253488b22af38257b38b648fdb40f17a803d82c338d"
     },
-    "buildAttempted": false,
+    "buildAttempted": true,
     "testsRun": false,
     "newCases": 14,
-    "currentObservedFreeGiB": 2.03,
+    "currentObservedFreeGiB": 1.92,
     "minimumFreeGiB": 4,
     "preparedHarness": "TestOutput/archive-waveform-20260914/check-hierarchy-linear-components.ps1",
     "plannedFocusedCases": 78,
-    "sourceReview": "No concrete defect in bounded independent review; runtime effectiveness unverified."
+    "sourceReview": "No concrete defect in bounded independent review; runtime effectiveness unverified.",
+    "buildSucceeded": true,
+    "buildReceipt": "TestOutput/archive-waveform-20260914/HierarchyLinearComponentsMedia01/result.json",
+    "buildReceiptSha256": "63069953efc426989154974aca44e27e9bf779aef56fa3458cb4f07374da9b0f",
+    "builtSourceCommit": "e0d6e0bb99b268cbfb2c62c89472796c6f06d274",
+    "buildWarningCounts": [
+      201,
+      254
+    ],
+    "buildErrors": 0,
+    "newChangedFileFindings": 0,
+    "status": "Both builds passed; test admission timed out before any tests ran.",
+    "payload": [
+      {
+        "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "sha256": "DD3E2C0528F726A419CA798DC71A32E2364E9BA8063C90864BCB498CCD1ACC6E",
+        "version": "0.1.0-preview.20260910.1+e0d6e0bb99b268cbfb2c62c89472796c6f06d274"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+        "sha256": "750084C06EF0F593A263596D2AEAA6961EAE9196FDA5C60ABFA1B550FF7AAF0C",
+        "version": "0.1.0-preview.20260910.1+e0d6e0bb99b268cbfb2c62c89472796c6f06d274"
+      }
+    ],
+    "sourceUnchanged": true,
+    "dependenciesUnchanged": true,
+    "preparedTestResume": "TestOutput/archive-waveform-20260914/check-hierarchy-linear-components-tests.ps1",
+    "preparedAttribution": "TestOutput/archive-waveform-20260914/diagnose-reporter-point-terms.ps1",
+    "preparedAttributionStatus": "Syntax-checked only; not executed. Requires exact successful test receipt. Separates raw hierarchy before min, source/destination palette and final point contributions; reconstruction must match both complete certificates bit-for-bit."
   }
 }

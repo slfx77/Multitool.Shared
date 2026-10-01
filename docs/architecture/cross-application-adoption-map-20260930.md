@@ -31,7 +31,8 @@ and passes 114 focused Core cases. It does not change the component or adapter
 boundaries below. The full registered writer still cancels at 120 seconds without
 complete output/readback, so these numerical changes remain outside the accepted
 consumer pin. Current receipts are in WORKING-STATE. The general Linear
-component refinement in `bb3fe31c` is committed but not built or tested. These export gates do not prevent
+component refinement in `bb3fe31c` compiles at `e0d6e0bb`; its tests remain
+unrun after memory admission timed out. These export gates do not prevent
 independent browser/media adoption in the later application passes.
 
 AWE's previously pending instance-count tests and Windows/GUI checks now pass.

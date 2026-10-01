@@ -15,7 +15,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Four quaternion lanes and bounded arithmetic schedules. Allocation, interval arithmetic and math library calls are external costs. Original scalar admission precedes optional component evidence.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsRotation.cs",
@@ -24,7 +24,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Four quaternion lanes and bounded arithmetic schedules. Allocation, interval arithmetic and math library calls are external costs. Original scalar admission precedes optional component evidence.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsLocals.cs",
@@ -33,7 +33,7 @@
       "time": "O(Ts + Tw + log K)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Ts/Tw source/written track counts; K maximum retained channel keys. Find scans tracks; Upper searches sorted keys. Fixed 16 matrix lanes. Existing image, scale and branch merge costs retained.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsLocals.cs",
@@ -42,7 +42,7 @@
       "time": "O(log K)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "K retained sorted rotation keys; held branches and four quaternion lanes are bounded. Original images, admission and independent normalization remain.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsLocals.cs",
@@ -51,7 +51,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed four quaternion components, nine linear matrix entries, sixteen output lanes. Independent source/destination scale losses; optional failure retains original proof.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -60,7 +60,7 @@
       "time": "O(S)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "S is the fixed sampled-position count (17 or 65); at most two schedules per consumer. Fixtures have bounded key/track counts. Assertion framework and existing enclosure calls are external costs.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -69,7 +69,7 @@
       "time": "O(S)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "S is the fixed sampled-position count (17 or 65); at most two schedules per consumer. Fixtures have bounded key/track counts. Assertion framework and existing enclosure calls are external costs.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -78,7 +78,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -87,7 +87,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -96,7 +96,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -105,7 +105,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -114,7 +114,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -123,7 +123,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -132,7 +132,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -141,7 +141,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -150,7 +150,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -159,7 +159,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -168,7 +168,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -177,7 +177,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -186,7 +186,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -195,7 +195,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -204,7 +204,7 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     },
     {
       "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyLinearComponentTests.cs",
@@ -213,7 +213,10 @@
       "time": "O(1)",
       "auxiliarySpace": "O(1) live scratch for fixed quaternion/matrix shapes",
       "assumptionsAndExternalCosts": "Fixed fixture shapes: at most three keys, four invalid inputs, four quaternion lanes and sixteen matrix lanes. Existing source enclosure, assertions, allocation and exception dispatch are external costs. No callable consumes an unbounded document.",
-      "reviewStatus": "source-reviewed; unbuilt and unrun; no consumer or Reporter334 acceptance"
+      "reviewStatus": "source-reviewed; Full isolated builds pass at e0d6e0bb with no changed-file findings; tests unrun after 4 GiB admission timeout; consumer/Reporter334 acceptance open"
     }
-  ]
+  ],
+  "buildReceipt": "TestOutput/archive-waveform-20260914/HierarchyLinearComponentsMedia01/result.json",
+  "builtSourceCommit": "e0d6e0bb99b268cbfb2c62c89472796c6f06d274",
+  "buildSucceeded": true
 }

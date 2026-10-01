@@ -77,7 +77,7 @@ public static class SceneGranny2QuaternionSampler
     /// <param name="curve">The unchanged source payload.</param><param name="selected">The admitted selected knot.</param>
     /// <param name="controls">Private scratch for the degree plus one quaternion controls.</param>
     /// <param name="arithmetic">Precision used by the boundary alignment dot product.</param>
-    private static void Gather(SceneGrannyCurve curve, int selected, Span<float> controls,
+    internal static void Gather(SceneGrannyCurve curve, int selected, Span<float> controls,
         SceneGrannyCurveArithmetic arithmetic)
     {
         var degree = curve.Degree;

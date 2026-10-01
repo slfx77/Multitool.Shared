@@ -113,6 +113,14 @@ internal static class ModelGltfHierarchyRotationImages
         RequireLength(length);
         var result = new B[4];
         for (var lane = 0; lane < result.Length; lane++) result[lane] = Store(raw[lane] / length);
+        // Keep every original finite check and stored image before an independent dependency-aware proof.
+        if (ModelGltfSourceNormalizationImages.TryEnclose(raw, out var candidate))
+            for (var lane = 0; lane < result.Length; lane++)
+            {
+                var low = Math.Max(result[lane].Low, candidate[lane].Low);
+                var high = Math.Min(result[lane].High, candidate[lane].High);
+                if (low <= high) result[lane] = B.FromBounds(low, high);
+            }
         return result;
     }
 

@@ -127,7 +127,7 @@ public static class ModelConvertTextFormatter
         cancellationToken.ThrowIfCancellationRequested();
         destination.Write("source warnings omitted: ");
         WriteIdentity(destination, item.Item, cancellationToken);
-        destination.WriteLine(FormattableString.Invariant(
+        destination.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $" | {item.OmittedSourceDiagnosticCount} (bounded diagnostic snapshot)"));
     }
 

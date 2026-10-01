@@ -1,0 +1,468 @@
+{
+  "schema": "awe-static-granny2-adoption-validation-v1",
+  "recordedDate": "2026-10-01",
+  "status": "static consumer integration passed; interactive GUI and animated conversion remain open",
+  "scope": "Bounded durable summary of retained Shared/AWE checks for static raw Granny 2 export and explicit source-animation warnings. Receipts/logs are linked by identity; private asset payloads and large logs are not copied.",
+  "sourceState": {
+    "sharedCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+    "awePortableRuntimeCommit": "ec7716370cd9599b92634c151c0921bd97334291",
+    "aweTestAndWindowsCommit": "ec7716370cd9599b92634c151c0921bd97334291"
+  },
+  "outcome": "Shared bounded diagnostics pass 46 cases. Corrected AWE passes 130 focused cases with reflection disabled, locked portable and Windows compilation, actual original-file CLI conversion and native offscreen capture of its saved GLB. Earlier tests ran under a different serialization setting; their success did not establish CLI readiness. This record is static integration, not complete migration.",
+  "executionCounting": "Do not add historical/rerun groups into a unique-case total. Corpus01 repeats the explicit case later included in Adoption02; Tests04 repeats nine existing focused cases. Adoption01 earlier 40 passes and its one skipped corpus test are historical, not new coverage.",
+  "admission": "Retained build/managed probe runners declare the normal 4 GiB minimum and isolated Full builds where applicable. This summary performs no build, probe, native execution or corpus scan.",
+  "evidence": [
+    {
+      "run": "ModelSourceDiagnosticsCore02",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/ModelSourceDiagnosticsCore02/result.json",
+        "sha256": "b1773a8f4a506d2bc39e8de4f8019189d71d4032a7d658f1298c25852def79f5",
+        "bytes": 263458
+      },
+      "status": "passed",
+      "sourceCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+      "runtimeSourceCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+      "sourceUnchanged": true,
+      "exitCode": 0,
+      "build": "Full isolated Core/Core.Tests, 197/313 warnings and zero errors.",
+      "tests": {
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0,
+        "filters": [
+          "*ModelSourceDiagnosticTests",
+          "*ModelConvertOperationTests",
+          "*ModelConvertTextFormatterTests"
+        ]
+      },
+      "scope": "Bounded terminal warning snapshots, execution ownership/copy paths and text formatting; not an AWE execution test.",
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/ModelSourceDiagnosticsCore02/stdout.txt",
+        "sha256": "8236bfb43d50bb61b058478b5d65572a6e7f8709197d61f8663fe2665dd0d2ab",
+        "bytes": 301425
+      }
+    },
+    {
+      "run": "AweGranny2StaticAdoption01",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticAdoption01/result.json",
+        "sha256": "bf6be017a7039c1302ae8442ecc747b35544e35539dbc9b9fecd29e284944761",
+        "bytes": 11490
+      },
+      "status": "historical harness selection failure after completed builds",
+      "sourceCommit": "ed99e56598a8d1843361cf3480adc556a55613b9",
+      "sharedCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+      "sourceUnchanged": true,
+      "exitCode": 1,
+      "build": "Portable dependency graph and app compiled with 555 aggregate warnings; tests compiled with 18 warnings; zero compiler errors.",
+      "tests": "40 selection/reader cases passed. The explicit corpus case was not run (one skipped); runner exited 1 after corpus test process exit 9. Later raw/appearance selections were not reached.",
+      "scope": "The skipped explicit case is not a corpus numerical failure or corpus pass.",
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticAdoption01/stdout.txt",
+        "sha256": "b5a99d7eedb7902373ee6028f6851ee5c5fe867570b5945ca644bdb1488cdf3a",
+        "bytes": 381350
+      }
+    },
+    {
+      "run": "AweGranny2StaticCorpus01",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticCorpus01/result.json",
+        "sha256": "1015655aee3f9d30978ee6248318c122af941480aa151e05c4bdd037acbaef4f",
+        "bytes": 334
+      },
+      "status": "passed retained explicit corpus test",
+      "sourceCommit": "ed99e56598a8d1843361cf3480adc556a55613b9",
+      "sharedCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+      "exitCode": 0,
+      "runtimeSourceCommit": "ed99e56598a8d1843361cf3480adc556a55613b9",
+      "tests": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "explicitMode": "on"
+      },
+      "retainedBuild": "AweGranny2StaticAdoption01",
+      "testAssemblySha256": "E4A22C24C687EC105BEF8A4EC92C7E7287356432E9558B4AD3DD66665B980B46",
+      "scope": "Reruns the previously skipped exact static fixture under the test host; repeated later in Adoption02.",
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticCorpus01/stdout.txt",
+        "sha256": "82d61cacbe1560e25cf0b42cf50e9668703309be92d2ecb8a3aa39e328e24126",
+        "bytes": 220
+      }
+    },
+    {
+      "run": "AweGranny2StaticAdoption02",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticAdoption02/result.json",
+        "sha256": "c5d6035044b5189aa3cf41060e4003b4c6fb426446967bdaf0a5cc86e946bcaf",
+        "bytes": 15360
+      },
+      "status": "passed portable app/tests and four focused test selections",
+      "sourceCommit": "3c72d7aadacf8b08a5df47d18629d70e59da3a1e",
+      "sharedCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+      "sourceUnchanged": true,
+      "exitCode": 0,
+      "build": "Full portable app: 0 warnings/0 errors; Full tests: 18 warnings/0 errors. Shared dependencies were retained with unchanged hashes; BuildProjectReferences=false for both compilation stages.",
+      "tests": {
+        "passedExecutions": 129,
+        "failed": 0,
+        "skipped": 0,
+        "batches": [
+          {
+            "selection": "animation selection/readers/fallback",
+            "passed": 40
+          },
+          {
+            "selection": "explicit original static corpus writer",
+            "passed": 1
+          },
+          {
+            "selection": "raw skin and prior source classes",
+            "passed": 87
+          },
+          {
+            "selection": "updated four-lane appearance method",
+            "passed": 1
+          }
+        ]
+      },
+      "unchangedDependenciesRetained": true,
+      "scope": "Test-host conversion/readback succeeds; application process behavior is a separate check.",
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticAdoption02/stdout.txt",
+        "sha256": "f78f921a7539c9ef829e0bd781ff57e9f8025175728072343f0e3a792aba739a",
+        "bytes": 14133
+      }
+    },
+    {
+      "run": "AweGranny2StaticTests03",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticTests03/result.json",
+        "sha256": "8dfb957858770a6c909e1754f1d6362fb14f430c5adee8bead2b9c7b831b2ada",
+        "bytes": 777
+      },
+      "status": "historical runner-reported compilation failure despite successful compiler log; no tests executed",
+      "sourceCommit": "1fb2f5b0f597c3ec3f4e31b6e4c75f41287cf2a1",
+      "runtimeSourceCommit": "3c72d7aadacf8b08a5df47d18629d70e59da3a1e",
+      "sharedCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+      "build": "build-console.txt reports 16 warnings and 0 errors; build.stdout.txt contains 0. The receipt nevertheless records buildExitCode=null and testExitCode=-1 with Test compilation failed. Preserve this discrepancy rather than label it a compiler regression.",
+      "testAssemblySha256": "F878204E49C8A49110DB3F0B677718D2A266C9EBCB05334CDE10922BA19E6FBC",
+      "scope": "Tests04 explicitly reused this completed test payload and supplied its passing test result.",
+      "buildConsole": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticTests03/build-console.txt",
+        "sha256": "29b7ef26e215df4b104cabcb111e49410f4ec86b90aebbfd53cdb435a2ac8732",
+        "bytes": 10902
+      },
+      "buildReturn": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticTests03/build.stdout.txt",
+        "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+        "bytes": 3
+      }
+    },
+    {
+      "run": "AweGranny2StaticTests04",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticTests04/result.json",
+        "sha256": "a3470d3063ffc66814a2d72680b944024cc427775476c962c1e9b18d1c90f307",
+        "bytes": 756
+      },
+      "status": "passed retained corrected test payload",
+      "sourceCommit": "1fb2f5b0f597c3ec3f4e31b6e4c75f41287cf2a1",
+      "runtimeSourceCommit": "3c72d7aadacf8b08a5df47d18629d70e59da3a1e",
+      "sharedCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+      "build": "Reused Tests03 test compilation; receipt records buildExitCode=0. No app or Shared runtime rebuild.",
+      "tests": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0
+      },
+      "testAssemblySha256": "F878204E49C8A49110DB3F0B677718D2A266C9EBCB05334CDE10922BA19E6FBC",
+      "scope": "Nine focused cases overlap Adoption02 selections; 129+9 are executions, not 138 distinct cases.",
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticTests04/tests.stdout.txt",
+        "sha256": "93d0955a88b9d6d095ed97e118a50d55e88791c9a5d60a8b1971d7849042cdec",
+        "bytes": 220
+      }
+    },
+    {
+      "run": "AweGranny2StaticWindows01",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticWindows01/result.json",
+        "sha256": "6e5fa08993352c2af877d40f74eea1d00269d2d83c3410650428280a236fde16",
+        "bytes": 2217
+      },
+      "status": "passed Windows compilation only",
+      "sourceCommit": "1fb2f5b0f597c3ec3f4e31b6e4c75f41287cf2a1",
+      "sharedCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+      "exitCode": 0,
+      "framework": "net10.0-windows10.0.26100.0",
+      "build": "Full isolated Windows graph, 215 warnings and zero errors.",
+      "scope": "No GUI launch, interaction, rendered-image capture or visual acceptance follows from this build.",
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticWindows01/stdout.txt",
+        "sha256": "f09748b8e15bddd93060109e488ee872c1cfb17141eb4ef7137f76520874a381",
+        "bytes": 153417
+      }
+    },
+    {
+      "run": "AweGranny2StaticVisual01",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticVisual01/result.json",
+        "sha256": "4f13886ae7e84a8a98348adeb1a733cffd44b8cb16ca70b092d5f14236d17d53",
+        "bytes": 2391
+      },
+      "status": "failed real portable CLI conversion before writer admission",
+      "sourceCommit": "1fb2f5b0f597c3ec3f4e31b6e4c75f41287cf2a1",
+      "sharedCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+      "portableSourceCommit": "3c72d7aadacf8b08a5df47d18629d70e59da3a1e",
+      "portableAssemblySha256": "472F93B0574EE091DE969096064827505EB066BD5F9669D9B90409791B5F4EA1",
+      "process": {
+        "command": "mesh convert <exact trashcan_model.GR2> <trashcan.glb> --source-meters-per-unit 1 --source-root <original DATA1> --report <conversion.json>",
+        "exitCode": 1
+      },
+      "result": {
+        "converted": 0,
+        "failed": 1,
+        "bytesWritten": 0,
+        "coverage": null,
+        "fidelity": null,
+        "reportPublished": true
+      },
+      "failure": "Reflection-based serialization has been disabled for this application; JsonSerializerOptions.TypeInfoResolver was not explicitly configured.",
+      "scope": "Despite the run name, only conversion was attempted. No exported GLB or render was produced, and no GUI/capture claim is supported.",
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticVisual01/convert.stdout.txt",
+        "sha256": "03d73bc30ead1f6694bec4cb45849f6c5e97900e4a0b65257ba40cd9f93e0284",
+        "bytes": 520
+      },
+      "conversionReport": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticVisual01/conversion.json",
+        "sha256": "7d313321bfb4fe7304f4ebc2fca02dda53d7e4f7524212426cf7985c5ba8c252",
+        "bytes": 2722
+      }
+    },
+    {
+      "run": "AweJsonReflectionProbe01",
+      "status": "failed controlled test-host reproduction of application configuration",
+      "receipt": null,
+      "artifacts": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/AweJsonReflectionProbe01/reflection-disabled.runtimeconfig.json",
+          "sha256": "5c4468f8244112d317e0da730e3f5c6b1376e2b782645cc218edbd3727df555e",
+          "bytes": 422
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/AweJsonReflectionProbe01/stdout.txt",
+          "sha256": "e92a48b68761edf280aa497c9b784c44d397a172e8e21311da626709004f3183",
+          "bytes": 3751
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/AweJsonReflectionProbe01/stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      ],
+      "runtimeConfiguration": {
+        "System.Text.Json.JsonSerializer.IsReflectionEnabledByDefault": false
+      },
+      "tests": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "case": "Granny2StaticCorpusWriterTests.LcpTrashcanWritesStaticGlbWithoutDroppingOriginalClips"
+      },
+      "failureSite": "Gr2NativeSrtRig.Prepare, Gr2NativeSrtRig.cs:98, JsonSerializer.Serialize; reached from the registered Gr2ModelSourceReader before GLB writer planning.",
+      "scope": "This directory has no result.json. The retained runtimeconfig and failing stack establish the configuration-sensitive serialization failure; they do not establish a fixed application."
+    },
+    {
+      "run": "AweGranny2ReflectionAdoption01",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2ReflectionAdoption01/result.json",
+        "sha256": "20cca89680557d130fd7976168f9d73e40fd5637318db1e444f9b28d0e83b25b",
+        "bytes": 15361
+      },
+      "status": "passed",
+      "sourceCommit": "ec7716370cd9599b92634c151c0921bd97334291",
+      "sharedCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+      "scope": "Locked portable app build 0 warnings/errors; tests 16 existing warnings/0 errors. 130 cases pass, 0 skips, reflection disabled; exact pinned dependencies reused."
+    },
+    {
+      "run": "AweGranny2ReflectionWindows02",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2ReflectionWindows02/result.json",
+        "sha256": "67094356e8fb285ea0dedd4a7414c6d3deb5b36d966ede6ee28a815b3f41302c",
+        "bytes": 2217
+      },
+      "status": "passed",
+      "sourceCommit": "ec7716370cd9599b92634c151c0921bd97334291",
+      "sharedCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+      "scope": "Full isolated Windows Release compilation; exact payload identities in receipt. No interactive GUI acceptance."
+    },
+    {
+      "run": "AweGranny2StaticCli02",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticCli02/result.json",
+        "sha256": "7e464af6c217422cbed801188d09ce2898251f2e7ace8a96255594c565b5afb2",
+        "bytes": 2439
+      },
+      "status": "passed",
+      "sourceCommit": "ec7716370cd9599b92634c151c0921bd97334291",
+      "sharedCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+      "scope": "Actual mesh convert succeeds on the original zero-clip file; output GLB and report retained, source warnings visible."
+    },
+    {
+      "run": "AweGranny2StaticCapture02",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticCapture02/result.json",
+        "sha256": "8f0996e5b443d65ad032f138a31755ab41c5774a1c1a1d438bf33e9ae95cd0f3",
+        "bytes": 2223
+      },
+      "status": "passed",
+      "sourceCommit": "ec7716370cd9599b92634c151c0921bd97334291",
+      "sharedCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+      "scope": "Actual AWE native offscreen capture of the exact preceding CLI output; no repeat conversion or input copy."
+    }
+  ],
+  "originalStaticFixture": {
+    "edition": "SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)",
+    "relativePath": "DATA1/scenes/L00_Minigames/Javver/models/trashcan_model.GR2",
+    "bytes": 77527,
+    "sha256": "1F1F4F2B053F80480B23B5FF71B868269BCC366A997F56DDEBC2A113601E24D8",
+    "originalRootClipCount": 0,
+    "rootInventory": {
+      "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticInventory01/result.json",
+      "sha256": "5363382a77d94c0e2adf35e54da4788319e175b315da2d6d199d4f7cca1789a2",
+      "bytes": 906
+    },
+    "inventoryRuntimeVersion": "0.1.0+2f3b9264970d66515f67d6979e9ae9c7f2b7a11c",
+    "testSource": {
+      "repository": "AweMultitool",
+      "path": "tests/AweMultitool.Tests/Core/Formats/Mesh/Granny2StaticCorpusWriterTests.cs",
+      "sourceCommit": "3c72d7aadacf8b08a5df47d18629d70e59da3a1e",
+      "sourceSha256": "9207a37df2a6024857810de93fa0c591f22859d59401fda4ffc700a965e67cc4"
+    },
+    "validatedInPassingTest": "Exact original hash/length and original root Animations array are checked before default rest selection. The fixture has 240 rigid vertices, 324 triangles, one embedded image, one unlit material and no skin influences. Saved GLB reload checks topology, UVs, source-frame metadata, original normal bits, unchanged source arrays and every rigid vertex against completed static position evidence; the writer position/normal allowances remain 0.0005 units/0.1 degrees.",
+    "limits": "No clips were removed to obtain this static source. The rigid, unlit fixture does not qualify lit shading, animated export, original-game image parity or raw four-slot corpus deformation. CLI output and native capture are separately retained."
+  },
+  "openWork": [
+    "Complete raw animated GLB and Blender conversion independently without removing selected clips.",
+    "Qualify differing original group/model placement binding and the eight rigid attachments against original runtime behavior.",
+    "Interactive GUI, original-game visual comparison, other kernels/controller paths and remaining platform/release acceptance."
+  ],
+  "nonClaims": [
+    "No complete animated Granny 2 export or dropped-clip equivalence.",
+    "No original-game image/lighting parity or new native DLL oracle.",
+    "No GUI launch/interaction acceptance from Windows compilation.",
+    "No successful pre-fix CLI conversion inferred from passing test-host conversion.",
+    "No Blender export validation or cross-application parity."
+  ],
+  "historicalPayloads": [
+    {
+      "role": "canonical Shared Core",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "285315A350B6976E169D3C0A7ABF37605FC91AB99793C116A404516897359BFA",
+      "version": "0.1.0-preview.20260910.1+0478fea312891424ab24362e3c696b82168b9e46"
+    },
+    {
+      "role": "AWE portable runtime",
+      "path": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0\\AweMultitool.dll",
+      "sha256": "472F93B0574EE091DE969096064827505EB066BD5F9669D9B90409791B5F4EA1",
+      "version": "0.1.0+3c72d7aadacf8b08a5df47d18629d70e59da3a1e"
+    },
+    {
+      "role": "AWE Windows runtime",
+      "path": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\AweMultitool.dll",
+      "sha256": "41FDC70B22E0D8BF0892CE2B983DC94B59BEA0B3EA8D2F947585F89BD519C83B",
+      "version": "0.1.0+1fb2f5b0f597c3ec3f4e31b6e4c75f41287cf2a1"
+    }
+  ],
+  "currentPayloads": {
+    "portable": [
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0\\AweMultitool.dll",
+        "relativePath": "src/AweMultitool/bin/Release/net10.0/AweMultitool.dll",
+        "sha256": "195C6CAE846FDC72E8B000F60CDFCF6CD5B66A15051B95930CB6B09C9E37539D",
+        "productVersion": "0.1.0+ec7716370cd9599b92634c151c0921bd97334291"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "sha256": "EDEFC2D2B030AD7E5F751FB08A0259C47A836069F42ECD1F99E156027E29B7CD",
+        "productVersion": "0.1.0-preview.20260910.1+0478fea312891424ab24362e3c696b82168b9e46"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "7301ECEC353B72E5CFE3886FB93CFF18B85096A794323C4730BD6CB3EFF53329",
+        "productVersion": "0.1.0-preview.20260910.1+0478fea312891424ab24362e3c696b82168b9e46"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "sha256": "9179EDD5E5EC4526DE27EDE9E50901350FD3E67C896CC55D46D28B6250A64D83",
+        "productVersion": "0.1.0-preview.20260910.1+0478fea312891424ab24362e3c696b82168b9e46"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+        "sha256": "4DB70FECF3F1E584DF4C38BF15FBBB83383B0ED8D0666DE7AEEDACEC0B2125B0",
+        "productVersion": "0.1.0-preview.20260910.1+0478fea312891424ab24362e3c696b82168b9e46"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\third_party\\SharpGLTF\\bin\\Release\\net10.0\\SharpGLTF.Core.dll",
+        "relativePath": "shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll",
+        "sha256": "5DBC83B7EE55F4FE2D07A593D37C6FB606D79EA9CDE9D796BD56CFA1DB1F2F89",
+        "productVersion": "1.0.6+multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1.upstream.5153478a209ca2e276d8092f7166ff9d7ae4974f"
+      }
+    ],
+    "windows": [
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\AweMultitool.dll",
+        "sha256": "EEFADA32981C52DE72821C217C5CC2F9084B42E92768D524FDB212C49382F9E1",
+        "version": "0.1.0+ec7716370cd9599b92634c151c0921bd97334291"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "EDEFC2D2B030AD7E5F751FB08A0259C47A836069F42ECD1F99E156027E29B7CD",
+        "version": "0.1.0-preview.20260910.1+0478fea312891424ab24362e3c696b82168b9e46"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "sha256": "9179EDD5E5EC4526DE27EDE9E50901350FD3E67C896CC55D46D28B6250A64D83",
+        "version": "0.1.0-preview.20260910.1+0478fea312891424ab24362e3c696b82168b9e46"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "B7FF0AB20002A58D44AC2B5BC84C0C205024B8A2BD9CDBAE3F25E34422198B90",
+        "version": "0.1.0-preview.20260910.1+0478fea312891424ab24362e3c696b82168b9e46"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "4BA7B0755D0C2C6120C1A25633F8C22F1411E737DA634CFB29A5855BDDCF4DBF",
+        "version": "0.1.0-preview.20260910.1+0478fea312891424ab24362e3c696b82168b9e46"
+      }
+    ]
+  },
+  "currentArtifacts": [
+    {
+      "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticCli02/trashcan.glb",
+      "sha256": "ed57ba1fc9a18f0390e29233ffdc169d3aa37ffbd728dfa0bc5ac474f5ce4edd",
+      "bytes": 100872
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticCli02/conversion.json",
+      "sha256": "3192b45559a4350450f01f71b1774446090dba9c2a475ceabe52fb77dec1b7d5",
+      "bytes": 13166
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticCli02/convert.stdout.txt",
+      "sha256": "6140f45a0dcd4ad824af5c44c86738e045e0d73a23b2d5482ee0a734e5c3158d",
+      "bytes": 1990
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/AweGranny2StaticCapture02/trashcan-export.png",
+      "sha256": "48733cd12b31ad1baa9a99b44e508adab24b88544038b3777a66386fa2fff3ec",
+      "bytes": 112679
+    }
+  ]
+}

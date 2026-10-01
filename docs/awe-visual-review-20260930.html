@@ -51,12 +51,13 @@
 <main>
   <header>
     <h1>AWE native rendering: visual review</h1>
-    <p class="muted">Fresh native render and GUI captures: September 30, 2026 · Historical comparisons: September 25–29</p>
-    <p class="intro">The latest actual AWE screenshots show repeated mesh placements with correct triangle counts and distinct click-inspection identities. Responsive native commands, browser search, authored cameras, and character/prop framing comparisons follow. Click any image to open the original.</p>
+    <p class="muted">Latest native export capture: October 1, 2026 · GUI captures: September 30 · Historical comparisons: September 25–29</p>
+    <p class="intro">The latest capture shows an original static Granny 2 asset converted by AWE's CLI and rendered from its saved GLB by AWE's native backend. Actual GUI screenshots of repeated placements, viewer commands, browser search, authored cameras, and character/prop framing follow. Click any image to open the original.</p>
     <p class="muted">Later processing update: shared encoded-input reads now allocate about 80% fewer bytes for seekable input and 60% fewer for forward-only input in the recorded 4 MiB comparison. This changes buffering, not the layouts shown below. <a href="shared-bounded-input.md">Measured results and pending build checks</a>.</p>
-    <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. The latest Shared export changes are outside this narrow AWE backport; this page does not claim completed migration or a clean release.</p>
+    <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. Earlier screenshots retain their recorded source versions; the current static export increment does not establish completed migration or a clean release.</p>
   </header>
   <nav aria-label="Review sections">
+    <a href="#static-granny2">Original static Granny 2 export</a>
     <a href="#model-instances">Repeated model placements</a>
     <a href="#native-commands">Responsive native viewer commands</a>
     <a href="#browser-toolbar">Responsive browser search</a>
@@ -70,6 +71,20 @@
     <a href="#jimmy">Historical Jimmy portrait</a>
     <a href="#door">Jimmy Neutron model</a>
   </nav>
+
+  <section id="static-granny2" aria-labelledby="static-granny2-title">
+    <h2 id="static-granny2-title">Original static Granny 2: CLI conversion and native render</h2>
+    <p>This is the original Lights Camera Pants PC <code>trashcan_model.GR2</code>, which depicts a barrel of nuts. Its root declares zero animation clips; no clips were removed to make the export succeed. AWE's real <code>mesh convert</code> command produced the saved GLB used for this native capture.</p>
+    <figure>
+      <div class="image"><a href="../TestOutput/archive-waveform-20260914/AweGranny2StaticCapture02/trashcan-export.png"><img src="../TestOutput/archive-waveform-20260914/AweGranny2StaticCapture02/trashcan-export.png" width="640" height="480" alt="Actual native AWE capture of the exported Granny 2 prop: a wooden barrel filled with cartoon nuts, against a dark background."></a></div>
+      <figcaption>240 vertices, 324 triangles, retained embedded texture and unlit material. This uses the capture command's default framing; it is not a new thumbnail-camera preset.</figcaption>
+    </figure>
+    <p class="meta">AWE runtime <code>ec771637</code> · exact Shared pin <code>0478fea3</code> · Windows Release, native offscreen capture at 640 × 480. The CLI output is 100,872 bytes. The capture process exits successfully.</p>
+    <p>The actual CLI initially exposed reflection-only bone/clip metadata serialization. The fix uses Shared's generated JSON contracts, and the test host now uses the same reflection-disabled setting as the portable application. All 130 focused cases pass. Source warnings remain visible, including the unavailable authored companion path; this asset supplies an embedded image.</p>
+    <p>The export reports a static position error bound of <code>3.81585e-6</code> under the unchanged <code>0.0005</code> allowance. Normal-direction conversion and omitted metadata have separate fidelity rows. This is not an original-game lighting or pixel comparison.</p>
+    <p><a href="../TestOutput/archive-waveform-20260914/AweGranny2StaticCli02/trashcan.glb">Exported GLB</a> · <a href="../TestOutput/archive-waveform-20260914/AweGranny2StaticCli02/conversion.json">Conversion report</a> · <a href="validation/awe-static-granny2-adoption-20261001.json">Source, build and validation record</a></p>
+    <p class="notice">Static export and offscreen capture pass. Animated raw Granny 2 export, original group/model placement binding, rigid attachments and interactive GUI acceptance remain open. This does not complete AWE migration.</p>
+  </section>
 
   <section id="model-instances">
     <h2>Repeated placements retain their own identity</h2>

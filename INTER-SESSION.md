@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | Shared `d3622789`: eligible static Granny 2 GLB conversion, original source-space evaluation and metadata retention; Full Core/Media checks pass 92/63 cases. AWE `c7090c9`, runtime/tests `2f3b926`/`840d184e`, remains at pin `5260952a` with prior 95 passes. Animated conversion, consumer adoption, binding and GUI/render gates remain open. Jobs terminal; component claims released. |
+| `foundation` | Shared foundation and AWE migration | Shared `0478fea3`; AWE runtime `ec771637` / exact pin `0478fea3`. Static original GR2 CLI export/readback/native capture pass; source warnings and clip selection retained. Core 46 / AWE 130 focused passes. Animated export, binding, interactive GUI and release gates remain open. Jobs terminal; component claim released. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **AWE static Granny 2 integration completed (October 1):** AWE `ec771637` pins canonical Shared `0478fea3`; original zero-clip trashcan conversion, saved-GLB readback and actual native capture pass. Shared retains bounded reader warnings; AWE reports independent clip inventory/selection. Real CLI testing exposed reflection-only bone/clip metadata, now repaired using Shared generated contracts and matching test-host configuration. Full Core checks pass 46; AWE passes 130 cases, portable/Windows compilation, and real CLI export. Historical failures and warnings are retained. Animated GLB/Blender, native placement binding, rigid attachments and GUI/release gates remain open. See WORKING-STATE and its visual/receipt links. Jobs terminal; component claim released. BMT private diagnostics, peer edits and pins preserved; no new backup or publication; M1-M6/TB1-TB6 remain active.
 
 - **Static Granny 2 GLB conversion checked (October 1):** canonical Shared `d3622789` evaluates original source coordinates and declared joint-local palettes, retains raw flags/precision/frame bits/weight bytes/normals, and bounds actual prepared static output. Full isolated Core/tests pass 92 cases; Media/tests pass 63, with no new findings. Earlier fixture, coordinate, XML and joint-local integration failures remain recorded. Animation still refuses; no clips are removed. AWE remains `c7090c9` at pin `5260952a`; this increment is not consumer or GUI/render acceptance. Next: verify the original clip inventory of a genuine static corpus fixture, then deliberate adoption and independent complete animation conversion. All owned jobs terminal and component claims released; BMT private diagnostics, peer edits and pins preserved. Exact receipts and scoped callable review are linked from WORKING-STATE. No new backups/checkouts/publication; full M1-M6/TB1-TB6 scope remains active.
 

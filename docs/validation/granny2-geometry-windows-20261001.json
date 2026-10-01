@@ -1,0 +1,477 @@
+{
+  "schema": "granny2-geometry-window-validation-v1",
+  "date": "2026-10-01",
+  "implementationCommit": "9be731055b06148703f8df92dfed2b949892d514",
+  "verifiedRuntimeCommit": "833a353f4b444f7dd68dd3edcc412fce92347f27",
+  "verifiedTestCommit": "3565575771bf70fd556aa2e8417bd8176fc29ec8",
+  "scope": "Shared animated source/written geometry windows and complete raw skin execution domains. Complete animated writer publication and consumer adoption remain pending.",
+  "checks": {
+    "corePassed": 104,
+    "mediaPassed": 126,
+    "failed": 0,
+    "skipped": 0,
+    "fullWarnings": {
+      "Core": 197,
+      "CoreTests": 313,
+      "Media": 201,
+      "MediaTests": 254
+    },
+    "newDiagnostics": [],
+    "runtimeReusedForTestOnlyFixes": true,
+    "sourceUnchanged": true,
+    "profile": "Full",
+    "isolated": true,
+    "minFreeGiB": 4
+  },
+  "priorFailures": [
+    "Run 01: two invalid test dictionary collection expressions; three introduced diagnostics (XML cref, unused return, shadowing fixture helper).",
+    "Run 02: metadata-only fixture clip omitted its required source event; all four new tests stopped at source structural validation.",
+    "Run 03: ordinary unskinned fixture incorrectly reused raw nonunit normals; all four new tests stopped at source pose validation. Expectations and production validation were preserved."
+  ],
+  "coverage": [
+    "Original native candidate -> existing factor/helper -> actual encoded GLB readback for raw skin and unskinned descendant.",
+    "Prepared clip identity with metadata-only source clips and duplicate names; two opposed source animations.",
+    "Broad/narrow/singleton ranges, changed actual written controls and normals, singular normal-map refusal and subsequent successful reuse.",
+    "Unchanged source positions, palette/slot identity, cancellation and completed-only window publication.",
+    "Finite raw skin intermediates, zero-weight overflow, paired reduction overflow and signed subnormal inputs.",
+    "Persistent source-work accounting for off-scene joints/unreferenced skins and abandoned/canceled/native-cell attempts.",
+    "Existing static GLB, affine, Granny 1, singleton, hierarchy and clip mapping checks remain passing."
+  ],
+  "payload": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "02E1B0E674F88A9E4660F4C6C1DAD9FFA0BBF7396A0FEA6BF00D8F3BBDD725C4",
+      "version": "0.1.0-preview.20260910.1+833a353f4b444f7dd68dd3edcc412fce92347f27"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "2644DCD1EB8FAB6FF19569F974CF750B99075737CC0382FDFB16FD94AF8B55A4",
+      "version": "0.1.0-preview.20260910.1+833a353f4b444f7dd68dd3edcc412fce92347f27"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "2644DCD1EB8FAB6FF19569F974CF750B99075737CC0382FDFB16FD94AF8B55A4",
+      "version": "0.1.0-preview.20260910.1+833a353f4b444f7dd68dd3edcc412fce92347f27"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+      "sha256": "8748CE6989F9287CF4C1345F812DD44F265A7C808A99F9C9938E81187B0DDAFB",
+      "version": "0.1.0-preview.20260910.1+3565575771bf70fd556aa2e8417bd8176fc29ec8"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "Algorithm": "SHA256",
+      "Hash": "E0E9525A1DFA1424B8EF9F8359DD3E832D8CFA8337C21B9E7D868EE78D7DEFE5",
+      "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Models\\Export\\SceneGranny2SkinBounds.cs"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "BCF5BF15FE397E460D22C52140C527FA6ED249EDCF8A06DD3E1BA448BF2D9237",
+      "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Models\\Export\\SceneGranny2SourceWindow.cs"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "E8433687B09D0930A8020B44D2A5516CDEE0EEE5C9B298B85F2B5B352D0E80A2",
+      "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Models\\Export\\SceneGranny2SourceWindows.cs"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "81BF85704027DFA1D1E93D67D5E664839F8593F4048B891A134F47C947CAA1BD",
+      "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Models\\Export\\SceneSourcePoseBounds.cs"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "D0D114AFC1783FE20609E51D5A4DC505A5A8C70B3B027E34A1067171E633EF5A",
+      "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfGranny2GeometryWindow.cs"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "DD754659D955B0832B22E081E3A7B3215E5771F22532804F587714053A1AF843",
+      "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfGranny2StaticEvidence.cs"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "F1A5D674FBE9EDE133587B97C462EC104966BE2930DD87ED8751D14CB269909D",
+      "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfGranny2StaticMeasurement.cs"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "7A266B26998EF882E23D35CC55C25C835AFAAD1693A6E58F198EAA578FD650CB",
+      "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfHierarchyTrsClip.cs"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "521089A6AEC0EE7D5691BA4F43C1595B9E8927DFD4ACDEAD0E82A70A24197A34",
+      "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfHierarchyWorkBudget.cs"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "7DD73C162B5E08902F54053531114BE53A6F963E049B5E1255FA282EC5249BF0",
+      "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Models\\SceneGranny2SkinDefinedBoundsTests.cs"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "F6D218B129713B1DC0334EB2F5F53719CA01C65F3DF500EFFD69EC08F6758F09",
+      "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Models\\SceneGranny2SourceWindowsTests.cs"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "2B289D2DD28D2F075365C72A3915144BC30209D621412FD5463D98FB8616B913",
+      "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Models\\SceneSourcePoseBoundsTests.cs"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "97F74D676B3E954DCB70F77BA7C51880562F5D3C9C0B51216975C1BC7689CA64",
+      "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Models\\ModelGltfGranny2WindowEvidenceTests.cs"
+    }
+  ],
+  "runs": [
+    {
+      "run": "Granny2GeometryWindow01",
+      "sourceCommit": "9be731055b06148703f8df92dfed2b949892d514",
+      "status": "failed",
+      "sourceUnchanged": true,
+      "error": "System.Management.Automation.RuntimeException: Build failed: tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+      "stages": [
+        {
+          "project": "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj",
+          "startedUtc": "2026-10-01T22:35:28.8870585Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T22:36:25.1182052Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj",
+          "startedUtc": "2026-10-01T22:36:25.1194485Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T22:37:45.2467577Z"
+        },
+        {
+          "tests": "Core",
+          "startedUtc": "2026-10-01T22:37:45.6734638Z",
+          "status": "completed",
+          "started": true,
+          "admittedFreeGiB": 5.608818054199219,
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T22:37:51.9501598Z"
+        },
+        {
+          "project": "src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj",
+          "startedUtc": "2026-10-01T22:37:51.9513119Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T22:38:39.9045479Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+          "startedUtc": "2026-10-01T22:38:39.9045842Z",
+          "status": "failed",
+          "exitCode": 1,
+          "finishedUtc": "2026-10-01T22:39:48.8037038Z"
+        }
+      ]
+    },
+    {
+      "run": "Granny2GeometryWindow02",
+      "sourceCommit": "833a353f4b444f7dd68dd3edcc412fce92347f27",
+      "status": "failed",
+      "sourceUnchanged": true,
+      "error": "System.Management.Automation.RuntimeException: Focused tests failed: Media",
+      "stages": [
+        {
+          "project": "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj",
+          "startedUtc": "2026-10-01T22:41:06.3683916Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T22:42:01.5473503Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj",
+          "startedUtc": "2026-10-01T22:42:01.5486042Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T22:43:13.4948130Z"
+        },
+        {
+          "tests": "Core",
+          "startedUtc": "2026-10-01T22:43:13.9329916Z",
+          "status": "completed",
+          "started": true,
+          "admittedFreeGiB": 5.920101165771484,
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T22:43:19.4529580Z"
+        },
+        {
+          "project": "src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj",
+          "startedUtc": "2026-10-01T22:43:19.4540745Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T22:43:56.4114176Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+          "startedUtc": "2026-10-01T22:43:56.4114428Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T22:44:52.0277379Z"
+        },
+        {
+          "tests": "Media",
+          "startedUtc": "2026-10-01T22:44:52.3833984Z",
+          "status": "failed",
+          "started": true,
+          "admittedFreeGiB": 5.832622528076172,
+          "exitCode": 2,
+          "finishedUtc": "2026-10-01T22:45:10.1204407Z"
+        }
+      ]
+    },
+    {
+      "run": "Granny2GeometryWindow03",
+      "sourceCommit": "9aad9f29484a937f691d3e523ed3735690beb628",
+      "status": "failed",
+      "sourceUnchanged": true,
+      "error": "System.Management.Automation.RuntimeException: Focused tests failed: Media",
+      "stages": [
+        {
+          "project": "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+          "startedUtc": "2026-10-01T22:47:01.1721593Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T22:48:03.9947397Z"
+        },
+        {
+          "tests": "Media",
+          "startedUtc": "2026-10-01T22:48:04.2079105Z",
+          "status": "failed",
+          "started": true,
+          "admittedFreeGiB": 5.680023193359375,
+          "exitCode": 2,
+          "finishedUtc": "2026-10-01T22:48:20.2566483Z"
+        }
+      ]
+    },
+    {
+      "run": "Granny2GeometryWindow04",
+      "sourceCommit": "3565575771bf70fd556aa2e8417bd8176fc29ec8",
+      "status": "completed",
+      "sourceUnchanged": true,
+      "error": null,
+      "stages": [
+        {
+          "project": "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+          "startedUtc": "2026-10-01T22:49:11.4571404Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T22:50:07.1758044Z"
+        },
+        {
+          "tests": "Media",
+          "startedUtc": "2026-10-01T22:50:07.3794568Z",
+          "status": "completed",
+          "started": true,
+          "admittedFreeGiB": 5.275238037109375,
+          "exitCode": 0,
+          "finishedUtc": "2026-10-01T22:50:23.5326434Z"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow01/executed-script.ps1",
+      "bytes": 4859,
+      "sha256": "9dda94240c31eced44eeef2f8fd78c08b82ee9bfe7e22e4233039a4947e3784d"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow01/log-retirement.json",
+      "bytes": 262,
+      "sha256": "d92e78384f5518a8cba68a89236d2903bdeaf393833971ec1300f7fa305631eb"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow01/result.json",
+      "bytes": 5533,
+      "sha256": "28be52ff0b2310ff0cb752a9a537c7d1cede31f3703f06efa392be836326d658"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow01/stderr.txt",
+      "bytes": 97,
+      "sha256": "a610d0ada35b613ad69ff9f174e4d8b2500ae6bbb41559375407e8ee23493926"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow01/stdout.txt.gz",
+      "bytes": 33526,
+      "sha256": "f8092585ac2be2249e801a14f135db4dbaf44cbbc563d7772034d5a690e99b96"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow02/log-retirement.json",
+      "bytes": 262,
+      "sha256": "885532effcf9399e2e8e5396e459e8612a76bcd46f01c97a145d1a2f7d48fc43"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow02/result.json",
+      "bytes": 6654,
+      "sha256": "922bf5e29926936dd862c1ce9d32be0c458e5fa38bf66ec78b644ee970abd248"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow02/runner-retirement.json",
+      "bytes": 176,
+      "sha256": "3683273a7a161ecf13c54efc01fddddeb44478af6fdc5121f5a5a54f815640cb"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow02/stderr.txt",
+      "bytes": 40,
+      "sha256": "d9ac30316c5b182e55e296773dff82ab804e9ba8f47d37a6e01ff0cdf38cb3a4"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow02/stdout.txt.gz",
+      "bytes": 33741,
+      "sha256": "5c66434c5fc2ee729a6e26ebb841d46f99d975f7ad838982f51fb5355bfd3474"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow03/executed-script.ps1",
+      "bytes": 5967,
+      "sha256": "eb66621e2839f0e354871182319b5da13d1b65062953605679e9c0077bc89431"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow03/log-retirement.json",
+      "bytes": 261,
+      "sha256": "e025ca501388a8eecad59b726116e9421d7451a81cddf209d648917323a58f33"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow03/result.json",
+      "bytes": 5714,
+      "sha256": "1edd685d6642d1bab51937fd981a0f79ff8917fa724b06dd6ae1f373242aaa2a"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow03/stderr.txt",
+      "bytes": 40,
+      "sha256": "d9ac30316c5b182e55e296773dff82ab804e9ba8f47d37a6e01ff0cdf38cb3a4"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow03/stdout.txt.gz",
+      "bytes": 9259,
+      "sha256": "1fc4e46a5ce3c9a18f97395ae2b04ebcb031c8ea77aafa6595afc6c741f532c8"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow04/log-retirement.json",
+      "bytes": 261,
+      "sha256": "cc3d7ea1de52974222f54651503e45c24094707fbebcdfee16057ca772e2f640"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow04/result.json",
+      "bytes": 5630,
+      "sha256": "1a773b48229340f192a754d0e78fbc9e0bb85e1df277f31741b4c7d41fce6353"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow04/runner-retirement.json",
+      "bytes": 176,
+      "sha256": "bfe9e0aee03d77da80d600daba75e0825e070a90d744f92abf46251339af0ce4"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow04/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2GeometryWindow04/stdout.txt.gz",
+      "bytes": 8462,
+      "sha256": "f0a7f2ea98fe955de4bcf0e1ecc4e488bfb2ffd5d5c049f146b532166665e31b"
+    }
+  ],
+  "storage": {
+    "executionFolderBytes": 120920,
+    "completeLogsCompressedAfterDecodedHashVerification": true,
+    "duplicateRunnersRemoved": 2,
+    "newPayloadCopies": 0,
+    "newCheckouts": 0,
+    "backups": 0,
+    "blockedCleanupRetried": false
+  },
+  "complexityReview": {
+    "scope": "Changed runtime callables and owning source files; full-program callable inventory remains incomplete. Test coverage and maintained fixture work remain part of the quality program.",
+    "groups": [
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinBounds.cs",
+        "callables": "TransformPosition, TransformDirection, TransformPositionDefined, TransformDirectionDefined, Transform, Add, Multiply",
+        "time": "O(1): four slots, sixteen validation lanes, three components",
+        "space": "O(1) stack scratch; caller owns palette/results",
+        "assumptions": "Immutable stored Float32 palette boxes; PC53 endpoint operations and a Float32 store after every primitive; no divide/root domain holes. Upstream palette generation is separate.",
+        "sourceSha256": "e0e9525a1dfa1424b8ef9f8359dd3e832d8cfa8337c21b9e7d868ee78d7defe5",
+        "status": "scoped source review"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SourceWindows.cs",
+        "callables": "Both Partition overloads and their selector callback",
+        "time": "O(W log K), with bounded 31-step Float32 searches per boundary plus existing clock-cell work",
+        "space": "O(W), bounded before each emitted cell",
+        "assumptions": "W admitted cells, K maximum native controls; callback costs are external and propagate failures without partial publication.",
+        "sourceSha256": "e8433687b09d0930a8020b44d2a5516cdee0eee5c9b298b85f2b5b352d0e80a2",
+        "status": "scoped source review"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseBounds.cs",
+        "callables": "Both Enclose overloads, EncloseCore, Preflight, NativeFrame, Spend",
+        "time": "O(N+J+T+W log K) plus admitted ordinary-local callback work",
+        "space": "O(N+J+W) excluding caller callback storage",
+        "assumptions": "Original evaluator identity and stored source grid retained; observer charges all source owners/joints/channels and cells, including failures; local and persistent ceilings both apply.",
+        "sourceSha256": "81bf85704027dfa1d1e93d67d5e664839f8593f4048b891a134f47c947caa1bd",
+        "status": "scoped source review"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+        "callables": "Constructor, Attempts getter, Measure, MeasureWindow and its ordinary-local callback, PrepareOrdinary, OrdinaryLocal, MeasureGeometry, Selected, Parents, Preflight, RequireWrittenSkin",
+        "time": "Preparation O(N log N+J+T+K+V*I) including external source validation; each window O(N+J+T+K+W log K+V*I) plus existing bounded local certificates",
+        "space": "O(N+J+T+W+V*I) worst case including bounded influence caches; original payloads borrowed",
+        "assumptions": "N source nodes, J all source joints, T channels, K keys, W native cells, V drawn vertices, I influence stride; selected identity maps and actual written buffers checked each attempt. Complete clip admission remains a caller obligation.",
+        "sourceSha256": "dd754659d955b0832b22e081e3a7b3215e5771f22532804f587714053a1af843",
+        "status": "scoped source review"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+        "callables": "Three constructors, three maxima getters, VisitNode, VisitNodeRange, VisitNodeCore, VisitPrimitive, Rows, StoredPointDifference, RequireWrittenNormal, SameVector, Require",
+        "time": "O(V*I) per full visit; constructors, getters, rows and fixed arithmetic helpers O(1)",
+        "space": "O(I) visitor scratch plus external bounded influence cache; one three-lane range buffer per primitive",
+        "assumptions": "Context supplies matching window/hierarchy; exact source range and palette owner identities checked; all maxima private to one attempt and discarded on failure.",
+        "sourceSha256": "f1a5d674fbe9ede133587b97c462ec104966be2930dd87ed8751d14cb269909d",
+        "status": "scoped source review"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsClip.cs",
+        "callables": "EncloseSourceLocal",
+        "time": "Existing bounded local TRS enclosure over K source keys",
+        "space": "Existing bounded local enclosure scratch",
+        "assumptions": "Only source groups admitted by unchanged Prepare semantics; no clock or matrix policy invented.",
+        "sourceSha256": "7a266b26998ef882e23d35cc55c25c835afaad1693a6e58f198eaa578fd650cb",
+        "status": "scoped source review"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyWorkBudget.cs",
+        "callables": "RemainingSourceWork getter, ChargeSourceWork, Charge, RequireNext",
+        "time": "O(1)",
+        "space": "O(1)",
+        "assumptions": "Single sequential export owner; failed charges never roll back completed work; divide-before-multiply ceilings prevent count overflow.",
+        "sourceSha256": "521089a6aec0ee7d5691ba4f43c1595b9e8927dfd4acdead0e82a70a24197a34",
+        "status": "scoped source review"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2GeometryWindow.cs",
+        "callables": "Authored primary constructor",
+        "time": "O(1)",
+        "space": "O(1)",
+        "assumptions": "Producer returns only completed bounded maxima and explicit clip/window identities; generated record members accounted separately.",
+        "sourceSha256": "d0d114afc1783fe20609e51d5a4dc505a5a8c70b3b027e34a1067171e633ef5a",
+        "status": "scoped source review"
+      }
+    ]
+  },
+  "remaining": [
+    "Lowering coordinator across rest and every retained clip, with one persistent context across proof-window and native-key refinement.",
+    "Retain final accepted factors and complete original raw curve/clock/source metadata.",
+    "Independent Blender actual-buffer/timeline comparison and emission.",
+    "Additional source-policy coverage, actual AWE adoption, private corpus/GUI/render/platform/release acceptance.",
+    "All original M1-M6 and TB1-TB6 requirements remain active."
+  ]
+}

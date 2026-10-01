@@ -18,31 +18,33 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Completed: native Granny 2 animation candidates.** Shared `66f9a9dd`, checked
-at `7273ab4f`, samples original clocks and selector transitions into the existing
-two-TRS factorizer and helper-channel emitter. Candidate tracks retain exact
-source identity and explicitly absent source-local evidence; legacy certificates
-and singleton metadata cannot mistake them for qualified conversions.
-Full isolated Media/tests builds pass with 201/254 existing warnings, zero errors
-and no new findings. All 122 affected cases pass without skips, including 19 new
-cases and saved GLB readback. The first run's fixture enum error and iterator
-warning were corrected and recorded.
+**Completed: synchronized native geometry windows.** Shared `9be73105`, runtime
+correction `833a353f`, reuses the existing static visitor for original source
+worlds/palettes and actual written animation, position and normal comparisons.
+Per-window results retain original/prepared clip identity. Whole-domain raw skin
+checks preserve byte slots and source normal amplitude. Persistent work accounting
+covers off-scene palettes, channels and native cells from failed attempts.
+
+Full isolated Core/Media builds pass with 197/313 and 201/254 existing warnings,
+zero errors and no new findings. All **104 Core and 126 Media cases pass**, including
+encoded GLB readback and unchanged static conversions. Test-only `35655757` uses
+the checked `833a353f` runtimes; fixture dictionary construction, omitted source
+event and ordinary-normal mistakes were corrected without relaxing validation.
 [Implementation and next work](docs/granny2-playback-extent.md) and
-[validation/scoped review](docs/validation/granny2-candidate-animation-20261001.json).
+[validation/scoped source review](docs/validation/granny2-geometry-windows-20261001.json).
 
-Next: reuse the existing static geometry visitor over synchronized source/written
-animation windows, then add bounded native-key refinement and complete source
-metadata. Raw animated writer refusals remain until those checks pass. Independent
-Blender integration remains required. AWE runtime `b3613aa`, docs `c63e7e7`, pin
-`056372df` are unchanged. No new consumer/GUI/render/release acceptance. Checks
-are terminal and this component claim is released; M1-M6/TB1-TB6 remain active,
-with peer edits preserved.
+Next: drive this context from lowering across rest and every retained clip, keeping
+its budget through proof-window and native-key refinement. Retain final factors
+and complete original curve/clock metadata before opening production animated
+admission. Independent Blender remains required. AWE runtime `b3613aa`, docs
+`c63e7e7`, pin `056372df` remain unchanged; no new consumer/GUI/render/release
+acceptance. Checks are terminal and this component claim is released. M1-M6 and
+TB1-TB6 remain active; peer changes are preserved.
 
-Storage: existing build trees reused. Both logs were losslessly compressed and
-decoded hashes verified, reducing 584,226 bytes to 30,926 bytes. One identical
-6,718-byte runner was removed after hash comparison. Complete execution folders
-total 50,658 bytes; temporary GLB fixtures were removed. Older accumulated storage
-remains unresolved; the previously blocked directory cleanup below was not retried.
+Storage: existing build trees reused; complete logs losslessly compressed with
+decoded hashes verified. Two identical runners were removed. Four execution
+folders total 120,920 bytes, without payload copies, new checkouts or backups.
+The older accumulated storage issue remains; blocked cleanup was not retried.
 
 **Cleanup:** the owner reiterated end-of-run cleanup. Four obsolete ignored
 ControlGallery bin/obj directories total 502,443,718 bytes; guarded removal was

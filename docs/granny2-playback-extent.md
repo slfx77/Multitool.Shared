@@ -157,6 +157,39 @@ Existing build directories were reused. Both complete logs are losslessly
 compressed with verified decoded hashes; the duplicate runner was removed.
 Combined execution folders occupy 50,658 bytes; no fixture directories remain.
 
+## Animated geometry windows
+
+`ModelGltfGranny2StaticEvidence` now retains one reusable geometry context and
+compares original source pose ranges with actual written helper channels over
+synchronized output windows. Original and prepared clip indices remain explicit.
+The existing static geometry visitor also handles raw palette ranges, positions,
+forward normals and ordinary descendants; static fidelity rows remain unchanged.
+Per-window maxima do not publish a complete clip or silently accept excessive loss.
+
+Raw skinning now has defined-domain position and direction entries. They retain
+every byte slot, including zero weights, and prove finite intermediate stores
+across the supplied original palette box. Source palette generation and complete
+time coverage remain separate prerequisites. The existing source pose provider
+supplies the former for each measured window.
+
+The persistent work allowance includes off-scene palettes, source channels and
+native cells from abandoned attempts. Callbacks charge source work before result
+allocation/publication; narrowing a window does not reset the allowance. Failed
+attempt maxima are discarded with their private measurement instance.
+
+Runtime `9be73105`, corrected at `833a353f`, passes 104 affected Core cases.
+The same checked runtime passes 126 Media cases with test-only corrections through
+`35655757`. Full builds retain 197/313 Core and 201/254 Media warnings, with no new
+diagnostics or errors. Encoded GLB readback, altered written controls/normals,
+singular maps, clip identity and failed/canceled attempts are covered. Initial
+fixture construction, source event and ordinary-normal failures are retained.
+
+[Validation and scoped source review](validation/granny2-geometry-windows-20261001.json).
+Complete logs are compressed after decoded-hash checks, and identical runners
+are removed. Four execution folders total 120,920 bytes, with existing build trees
+reused and no payload copies or new checkouts. Production raw animated publication
+remains closed until complete clip refinement and metadata are wired.
+
 ## Remaining writer integration
 
 Feed these source worlds into
@@ -164,8 +197,8 @@ Feed these source worlds into
 destination factor envelopes covering its actual emitted buffers over the same
 window, including storage, snapping, helper order and the existing output
 transform. The GLB provider above is available; Blender still needs its independent
-provider. Connect the qualified original ordinary-local ranges, actual animated
-emission using the explicit clip map above. Smaller common output cells can tighten bounds;
+provider. The geometry context connects qualified original ordinary-local ranges
+and the explicit prepared clip map above. Smaller common output cells can tighten bounds;
 keep aggregate cell/node visits bounded before allocation.
 
 The adapter's transform arithmetic argument uses actual stored Float32 frame,
@@ -178,16 +211,15 @@ and provenance are enforced by the adapter. It also encloses the animated track'
 local composite, which the evaluator executes before world dispatch even
 when a later branch ignores that local matrix.
 
-Feed original raw normal ranges into `EncloseStoredNormalRange` alongside the
-actual destination map and errors; a frozen-pose normal is insufficient for an
-animated window. Use the retained original-to-prepared and original-to-final map when standard
+The geometry visitor feeds original raw normal ranges into `EncloseStoredNormalRange`
+alongside actual destination maps and errors. Use the retained original-to-prepared and original-to-final map when standard
 and property-only clips occupy different output domains.
 The explicit candidate origin above keeps sampled chords separate from already-
 certified Granny 1 conversions and exact singleton matrices; missing prior evidence
 remains unavailable. Production admission must now consume complete source/written
 geometry evidence before these candidate factors become publishable animation.
 
-Complete animated deformation integration, independent animated writers and
+Complete clip refinement/publication, independent animated writers and
 consumer/render acceptance remain unfinished. Existing raw writer refusals
 stay in place until the complete conversion path is integrated.
 
@@ -201,10 +233,9 @@ refines its retained matrix chord; source approximation failures require new
 native sample keys, not merely smaller proof windows. Blender needs its own
 actual emitted-buffer/timeline provider.
 
-Reuse `ModelGltfGranny2StaticEvidence` selection, parent mapping and preflight,
-and `ModelGltfGranny2StaticMeasurement` geometry visits for synchronized windows.
-Prepared output uses the prepared clip index before pointer-channel insertion.
-Keep one refinement budget in lowering, and retain the final accepted factors
-for metadata instead of the initial plan. Mixed ordinary-local bounds, complete
-vertex-domain definedness and original animated curve/clock metadata remain
-required; successful-value ranges alone do not establish those obligations.
+Lowering must drive the reusable geometry context across every retained clip
+and preserve its budget through proof-window and native-key refinement.
+Retain the final accepted factors for metadata instead of the initial plan.
+Source policies beyond the admitted ordinary-local bounds, complete original
+curve/clock metadata and independent Blender destination bounds remain required.
+Successful-value ranges alone do not establish those obligations.

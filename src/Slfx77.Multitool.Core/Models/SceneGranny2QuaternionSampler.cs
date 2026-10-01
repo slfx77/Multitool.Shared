@@ -32,14 +32,11 @@ public static class SceneGranny2QuaternionSampler
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(curve);
         if (curve.ComponentCount != 4) throw new ArgumentException("A quaternion curve requires four components.", nameof(curve));
-        if (!float.IsFinite(seconds)) throw new ArgumentOutOfRangeException(nameof(seconds));
-        if (!Enum.IsDefined(precision)) throw new ArgumentOutOfRangeException(nameof(precision));
         var count = curve.ControlPointCount;
-        if (count > 1 && (seconds < curve.Times[0] || seconds > curve.Times[^1]))
-            throw new ArgumentOutOfRangeException(nameof(seconds), "Noncycling Granny 2 time must remain within the original knots.");
+        var selected = SceneGranny2CurveWindow.Select(curve, seconds, precision);
         if (count == 1 || curve.Degree == 0)
         {
-            var offset = (count == 1 ? 0 : Select(curve.Times, seconds)) * 4;
+            var offset = selected * 4;
             var result = new Quaternion(curve.ControlPoints[offset], curve.ControlPoints[offset + 1],
                 curve.ControlPoints[offset + 2], curve.ControlPoints[offset + 3]);
             cancellationToken.ThrowIfCancellationRequested();
@@ -47,7 +44,6 @@ public static class SceneGranny2QuaternionSampler
         }
 
         var arithmetic = new SceneGrannyCurveArithmetic(precision == SceneGranny2Precision.Pc24);
-        var selected = Select(curve.Times, seconds);
         Span<float> controls = stackalloc float[12];
         Gather(curve, selected, controls, arithmetic);
         Span<double> blended = stackalloc double[4];
@@ -75,23 +71,6 @@ public static class SceneGranny2QuaternionSampler
         var normalized = Normalize(blended, arithmetic);
         cancellationToken.ThrowIfCancellationRequested();
         return normalized;
-    }
-
-    /// <summary>Finds the first equal-or-later knot among the native sampler's indices one through the final index.</summary>
-    /// <param name="times">At least two sorted finite source knots.</param><param name="seconds">An admitted source time.</param>
-    /// <returns>The selected source control index, which is always at least one.</returns>
-    private static int Select(IReadOnlyList<float> times, float seconds)
-    {
-        var lower = 1;
-        var upper = times.Count - 1;
-        while (lower < upper)
-        {
-            var middle = lower + (upper - lower) / 2;
-            if (times[middle] < seconds) lower = middle + 1;
-            else upper = middle;
-        }
-
-        return lower;
     }
 
     /// <summary>Copies the active controls, repeating open boundaries and applying native sign alignment only to padded windows.</summary>

@@ -66,6 +66,8 @@ internal sealed class SceneHierarchyPointComparison
     /// <param name="token">Cancellation before traversal, at every bounded step and before publication.</param>
     /// <returns>Whether all three finite nonnegative bounds were published; failure preserves the caller's fallback.</returns>
     /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Exact homogeneous one is a structural proof premise; approximate equality would omit real coordinate uncertainty.")]
     internal bool TryEnclose(ReadOnlySpan<Bound> point, SceneHierarchyOutputTransform? output, Span<double> errors,
         CancellationToken token)
     {

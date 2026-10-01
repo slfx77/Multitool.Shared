@@ -90,7 +90,10 @@ public sealed class SceneHierarchyPointComparisonTests
         var storedPoint = new Vector3(1024.25f, 0, 0);
         var proof = SceneSkinPositionCertificate.Enclose(palette, [0], [1], [1], storedPoint, token);
         var previous = SceneSkinPositionCertificate.Enclose(control, [0], [1], [1], storedPoint, token);
-        Assert.True(proof.MaximumEuclideanDisplacement < previous.MaximumEuclideanDisplacement / 8);
+        // These static singleton palette images already retain the signed root cancellation. The optional
+        // hierarchy recurrence must preserve that equally tight result while independently charging root loss above.
+        Assert.Equal(previous.Position.MaximumAbsoluteAxisErrors, proof.Position.MaximumAbsoluteAxisErrors);
+        Assert.Equal(previous.MaximumEuclideanDisplacement, proof.MaximumEuclideanDisplacement);
         AssertReportingUnchanged(previous, proof);
         var destinationWorld = Product(Matrix4x4.CreateTranslation(-1024, 0, 0), actualMatrix, true, 0);
         Check(proof, new Vector3(.25f, 0, 0), Matrix4x4.Identity,

@@ -10,6 +10,11 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE model integration and remaining skin conversion.**
+**Execution blocked on available memory:** three consecutive goal turns encountered
+the normal 4 GiB compilation gate. Latest live check is about 2.7 GiB; no owned
+build, GUI or probe is running. Resume the recorded checks when memory is available.
+The full objective is retained and unfinished.
+
 Continue the existing six-milestone program after compaction; do not re-answer
 old feedback. Provide occasional actual visual evidence, clearly tied to its build.
 
@@ -47,6 +52,9 @@ Canonical Core90 and Mediaa59 built hashes are unchanged; source Media differs
 from a59 only in `IO/SourceFileRead.cs`. Media02 and Attribution03 are prepared
 but unrun. After controlled Media refresh, measure one exact old refused point
 with actual current AWE/Core/Media identities and normalized source equality.
+Metadata-only review of the retained e0de Windows reader finds matching reader/fixture
+hashes but WindowsAppSDK and WinRT module initializers. It was not executed as a
+portable substitute, and no hosting workaround or new native probe was attempted.
 Do not repeat capped traces, lower the 0.0005 bound, or claim complete clips,
 Blender readback or writer adoption. [Numerical record](docs/granny-numeric-curves.md).
 

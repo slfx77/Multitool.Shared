@@ -18,6 +18,20 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
+**Current: original Granny 2 binding/contribution signs.** `51da6c0c` and
+analyzer correction `824a18ae` implement the distinct native dot orders and
+signed-zero policy before the verified finalizer. Initial Full builds pass
+100 focused cases (18 new). Corrected Core builds with 196 existing warnings,
+zero errors/new findings; test compilation times out at normal 4 GiB admission.
+Reuse that Core with `resume-granny2-rotation-contribution.ps1`, then execute
+the prepared 702-rotation comparison. Static original-rest classification
+predicts all signs; built-pipeline comparison is pending. Native matrix capture
+completes 1,524 separate helper/world pairs and all 42 rest frames. Matrix/world
+and numeric source implementation precedes typed-controller/AWE adoption.
+Active files: SceneGranny2PoseMath.cs, SceneGranny2QuaternionMode.cs and
+SceneGranny2RotationContributionTests.cs. All committed; no owned process live.
+AWE and pins remain unchanged. [22-callable review](docs/complexity/granny2-rotation-contribution.json).
+
 **Source-matrix refinement built and tested.** Runtime `aa5c3c2f` plus the
 scoped exact-Float32 comparison exception `6646f2bc` compiles at `b844acc0`.
 HierarchyNormalizedMatrixMedia04 passes Full isolated Media/test builds with
@@ -88,16 +102,10 @@ including 26 new pose cases, with no skips. The built finalizer reproduces all
 702 comparable controlled rotations after diagnostic sign alignment. This
 does not implement the sign choice itself.
 
-Next: retain original curves and the verified stages in a separate typed GR2
-matrix controller, including the native sign rule, then qualify local matrix
-construction. Generic TRS normalizes again, and GrannySrt selects GR1 world
-composition; neither is a valid substitute. Preserve the controller through
-AWE's ModelBoneTrack/GrannyPreparationCopy/ModelRigPreparation/export adapter,
-with explicit GLB and Blender handling. Loop windows, world/deformer parity and
-consumer adoption remain open. All owned checks are terminal; no build remains
-running. Active component files are SceneGranny2PoseMath.cs,
-SceneGrannyCurveArithmetic.cs and SceneGranny2PoseMathTests.cs, now committed and
-checked at 3602aa21. [Current callable review](docs/complexity/granny2-pose-normalization.json).
+Follow-up 51da6c0c/824a18ae now implements native sign selection; its current
+verification and remaining matrix/controller work are summarized above. Generic
+TRS normalizes again, and GrannySrt selects GR1 world composition; neither is a
+valid substitute. Earlier 3602aa21 normalization evidence remains historical.
 No application pins, full-export repetitions or tolerance changes.
 See [exact native evidence and pending work](docs/validation/lcp-native-runtime-20261001.json),
 [39-callable review](docs/complexity/granny2-quaternion-sampling.json) and
@@ -113,19 +121,20 @@ Its runtime claim is released. [Evidence](docs/validation/hierarchy-normalized-m
 and [31-callable source review](docs/complexity/hierarchy-normalized-matrix-images.json)
 separate implementation, execution and consumer acceptance.
 
-Current checked Core is `3602aa21`, SHA256
-065CFE46D2A3F3E005A754A52F94832950E69512F7163883FB26510489AFD340.
-Current Core test assembly is `3602aa21`, SHA256
-34141C77343E50ECD2D6458B9709DB564712ED040DD9E217F2F126A32283E831.
+Current built Core is `824a18ae`, SHA256
+E2591D91383E4E2BFD2033F1C10DB7FABEE75F8D2C2B0F09EFC9CAF8F19E2E52.
+Current retained Core test assembly is `51da6c0c`, SHA256
+C3AFA6F6B833B2FCF313F13CE0263BD5F20B7CED923FAB1D5991B177F114AD76.
+Corrected Core tests have not run; preserve this source/payload distinction.
 Current checked Media is `b844acc0`, SHA256
 28DC872A6DB66EA2672F8522A0FFC4C915142336DF4B1F44D59FE6E9A045DE63.
 Retained Media test assembly is `b844acc0`, SHA256
 D2CC25DD0C9B8B79FDCBAEBEB8232E8E19ADCA25A0A776F4AEFA860973E7C0E5.
 Receipts: HierarchyRigidCore01, HierarchyNormalizedMatrixMedia04 and
 ReporterWindowCostsNormalizedMatrix01 under TestOutput/archive-waveform-20260914.
-Current Core evidence: Granny2PoseMathCore01 and Granny2PoseMathNative01;
-curve-only Core01, Tests01/04 and Native01 are retained earlier checks.
-Do not use old ae1999dd/0dbc4fec Core or Media03/d7bb03dc guards for current binaries.
+Current Core evidence: Granny2RotationContributionCore01/02. PoseMathCore01/Native01
+and curve-only Core01, Tests01/04/Native01 are retained earlier checks.
+Do not use old ae1999dd/0dbc4fec/3602aa21 Core guards for current binaries.
 
 Earlier weighted correlation `f8f1009e` passed 94 cases; test-only `ac3137e8`
 passed 14 and removed its two findings. It markedly tightened broad domains,

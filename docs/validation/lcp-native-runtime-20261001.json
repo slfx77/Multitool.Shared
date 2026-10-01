@@ -64,9 +64,9 @@
     "scope": "Original noncycling local curve outputs versus retained AWE direct and prepared scene sampling; not world-space vertex error."
   },
   "nextSteps": [
-    "Preserve original curves, rest-relative sign selection and the verified finalization in a distinct typed GR2 scene controller; qualify local-matrix arithmetic using the observed transform flags.",
-    "Retain the qualified GR2 controller through typed scene, native preview and independent GLB/Blender conversion; generic TRS and GR1 world composition are not substitutes.",
-    "Complete loop windows, control accumulation, world/composite matrices, selected vertex deformer parity and AWE adoption without weakening conversion tolerances."
+    "Reuse corrected Core for pending test build/run after normal 4 GiB admission; compare the built curve/binding/contribution/finalizer pipeline to 702 controlled rotations without sign correction.",
+    "Implement qualified numeric position/scale sampling and flag/CPU-specific matrix/world composition, then typed GR2 controller and AWE adapters.",
+    "Preserve source channels through native preview and independent GLB/Blender writers; looping, full hierarchy/skin and consumer/output fidelity remain open."
   ],
   "productionChanges": true,
   "consumerPinsChanged": false,
@@ -223,7 +223,7 @@
       "status": "completed"
     }
   ],
-  "continuationSourceCommit": "3602aa21a5fbcfa45923bd5991d3ea2b1a7262fa",
+  "continuationSourceCommit": "824a18ae365a53b01a32e8dc35ca8f65c5a17a3a",
   "floatingPointConfiguration": {
     "status": "static-configuration-not-live-game-capture",
     "crt": "PC53 before WinMain",
@@ -364,5 +364,85 @@
     ],
     "complexityReview": "docs/complexity/granny2-pose-normalization.json",
     "consumerAdoption": false
-  }
+  },
+  "rotationContributionImplementation": {
+    "sourceCommit": "51da6c0c8f889b8fc5e5d2eab9b4c6fc6035593d",
+    "analyzerCorrectionCommit": "824a18ae365a53b01a32e8dc35ca8f65c5a17a3a",
+    "policy": "Binding selects Keep/Negate or RestRelative using z,y,w,x dots on original endpoint/rest controls. First unit-weight contribution uses w,z,y,x rest alignment only for RestRelative; signed zeros and amplitude survive until the separate finalizer.",
+    "precision": "Binding and sampling precision are separate explicit inputs; matching modes in retained captures are not a universal process-FPU assumption.",
+    "initialBuild": {
+      "receipt": "Granny2RotationContributionCore01",
+      "coreWarnings": 197,
+      "testWarnings": 313,
+      "errors": 0,
+      "passed": 100,
+      "failed": 0,
+      "skipped": 0,
+      "newCases": 18,
+      "newFinding": "S3358 nested ternary, corrected in 824a18ae"
+    },
+    "correctedBuild": {
+      "receipt": "Granny2RotationContributionCore02",
+      "core": "completed",
+      "coreWarnings": 196,
+      "errors": 0,
+      "newFindings": 0,
+      "tests": "4 GiB admission timeout before test compilation; corrected payload tests not run"
+    },
+    "currentCore": {
+      "sha256": "E2591D91383E4E2BFD2033F1C10DB7FABEE75F8D2C2B0F09EFC9CAF8F19E2E52",
+      "sourceCommit": "824a18ae365a53b01a32e8dc35ca8f65c5a17a3a"
+    },
+    "currentTests": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "C3AFA6F6B833B2FCF313F13CE0263BD5F20B7CED923FAB1D5991B177F114AD76",
+      "version": "0.1.0-preview.20260910.1+51da6c0c8f889b8fc5e5d2eab9b4c6fc6035593d"
+    },
+    "independentStaticClassification": {
+      "receipt": "LcpQuaternionSignStatic01/original-mode-classification.json",
+      "targetBones": 42,
+      "perPrecision": {
+        "Keep": 41,
+        "Negate": 1,
+        "RestRelative": 0
+      },
+      "predictedSigns": 702,
+      "mismatches": 0,
+      "negatedBone": "R Finger0",
+      "scope": "Independent original source/rest calculation, not built managed pipeline execution."
+    },
+    "pending": "resume-granny2-rotation-contribution.ps1 reuses completed Core for the pending test build/run; compare-granny2-rotation-contribution.ps1 then compares the full quaternion pipeline without diagnostic sign alignment.",
+    "complexityReview": "docs/complexity/granny2-rotation-contribution.json",
+    "consumerAdoption": false
+  },
+  "localMatrixCapture": {
+    "receipt": "LcpNativeLocalMatrix01",
+    "sha256": "41D7E7F827C58FD8984CD44996F7B4CCA276874305240676A94D23A19564A6CA",
+    "pairs": 1524,
+    "nativeCalls": 3048,
+    "originalRestFrames": 42,
+    "scope": "756 controlled transforms and six flag cases, each crossed with PC24/PC53. Public composite and actual one-bone identity-root BuildWorldPose are separate; no hierarchy, skinning or game-frame parity.",
+    "dispatch": "SSE-selected ff90/fe00/fbe0/100e0. Rotation-only uses SSE; full-scale and translation-only world paths use x87.",
+    "findings": [
+      "Flags3 world output is precision-independent for captured inputs; flags7 retains x87 precision dependence.",
+      "Composite and world outputs differ in 499 pairs, including signed zeros; helper equivalence must not be assumed."
+    ],
+    "sourceInputsGuardsAndFpuRetained": true,
+    "portableImplementation": false,
+    "recipe": "TestOutput/archive-waveform-20260914/LcpNativeLocalMatrix01/matrix-path-analysis.md; nonidentity parent recipe is static-only, unvalidated."
+  },
+  "contributionReceipts": [
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2RotationContributionCore01/result.json",
+      "sha256": "4cc5d684d63592e7afacbbf6fceeee8362adf42ae240a81068020e4aa90b0dbe"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2RotationContributionCore02/result.json",
+      "sha256": "a3735c7dafb05b1cae2e7fa90f5f05946afd3b4fa9181a059ebe4f68ac127498"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/LcpNativeLocalMatrix01/result.json",
+      "sha256": "564761ff27e6315ac2074f5aa762eeb1a0b7d1b6bbe50ffaa9385cd375794d48"
+    }
+  ]
 }

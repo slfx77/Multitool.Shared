@@ -2927,3 +2927,30 @@ through AWE's `ModelBoneTrack`, `GrannyPreparationCopy`, `ModelRigPreparation`
 and `AweExportTransformTracks`, and handle GLB/Blender explicitly. The native
 matrix, clock/loop and complete deformation stages remain required before
 consumer parity. Source-hashed review: [pose normalization](complexity/granny2-pose-normalization.json).
+
+### Granny 2 binding and contribution signs — October 1
+
+Runtime `51da6c0c`, with analyzer-only branch correction `824a18ae`, preserves
+binding sign selection and the first unit-weight contribution. Binding uses
+ordered z/y/w/x dots on original endpoint/rest controls; RestRelative contribution
+alignment instead uses w/z/y/x. Neither stage normalizes or changes source keys.
+Original-rest classification selects 41 Keep and R Finger0 Negate in both
+precisions, predicting all 702 signs; built-pipeline execution remains pending.
+
+Initial Full builds pass all 100 focused cases (18 new), with 197/313 warnings,
+zero errors and one new S3358 formatting finding. Corrected Core compiles with
+196 existing warnings and zero errors/new findings. Test compilation then times
+out at normal 4 GiB admission while the separate BMT build runs. Reuse completed
+Core via `resume-granny2-rotation-contribution.ps1`, then execute the prepared
+702-rotation comparison without diagnostic sign alignment.
+
+`LcpNativeLocalMatrix01` captures 1,524 separate composite/world matrix pairs
+and all 42 original rest frames, with guards, input hashes and FPU state retained.
+Flags3 actual world output uses SSE; full-scale and translation-only world paths
+use x87. The two matrix helpers differ in 499 pairs, including signed zeros.
+The retained nonidentity-parent recipe is static-only. Numeric source curves,
+flag/CPU-specific matrix/world composition, looping, typed controller and AWE/
+writer adoption remain open. The numeric native helper is prepared, not executed.
+
+See the [receipt](validation/lcp-native-runtime-20261001.json) and
+[22-callable review](complexity/granny2-rotation-contribution.json).

@@ -18,6 +18,23 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
+**Completed: Granny 2 local, world and palette matrix ranges.** Shared `7c230948`
+extends the frame ranges through the qualified native dispatch, x87 reductions
+and separately stored SSE operations. Full isolated Core/tests builds pass with
+197/313 existing warnings, zero errors or changed-file findings; all 109
+focused cases pass without skips. Test-only `18cd4c07` clears one introduced
+S3358 while retaining the verified runtime and unchanged expectations.
+Retained original DLL matrix/palette captures
+match singleton bits; sampled local poses with varying parents remain enclosed.
+
+The ranges enclose successful finite evaluations, not complete source-domain,
+hierarchy, vertex/normal or destination conversion proofs. Animated GLB and
+Blender admission is unchanged. AWE runtime `b3613aa`, docs `c63e7e7`, pin
+`056372df` remain unchanged. No new GUI/render or release acceptance.
+[Receipt](docs/validation/granny2-transform-bounds-20261001.json) and
+[scoped callable review](docs/complexity/granny2-transform-bounds.json).
+Owned runs are terminal; matrix component claim released.
+
 **Completed: Granny 2 curve and local-pose ranges.** Shared runtime `81388284`
 preserves native PC24/PC53 operations, original selectors, sign alignment,
 explicit stores and both pose-normalization branches. Immutable frame ranges
@@ -101,12 +118,11 @@ warnings and historical failures are retained in the
 [exact source/payload record](docs/validation/awe-static-granny2-adoption-20261001.json).
 [View the rendered output](docs/awe-visual-review-20260930.html#static-granny2).
 
-**Next implementation:** extend the qualified source ranges through native
-parent/world and palette arithmetic, including source-domain admission, then
-complete independent animated GLB and Blender conversion with all clips and
-explicit position/normal loss bounds. Other controller modes, original rigid
-GPU fidelity, interactive GUI, remaining platforms and all M1-M6/TB1-TB6 gates
-remain open.
+**Next implementation:** connect native local/world/palette ranges to complete
+hierarchy and vertex/normal bounds with source-domain and clock admission, then
+finish independent animated GLB and Blender conversion retaining every clip
+and explicit loss bounds. Other controller modes, original rigid GPU fidelity,
+interactive GUI, remaining platforms and all M1-M6/TB1-TB6 gates remain open.
 
 All owned checks are terminal; this component claim is released. BMT's private
 playback diagnostics, peer edits and pins remain untouched. No new backup,

@@ -1,0 +1,110 @@
+{
+  "schema": "granny2-transform-bounds-validation-v1",
+  "date": "2026-10-01",
+  "sourceCommit": "7c230948f78599c991e6e5936687824703905fee",
+  "testCorrectionCommit": "18cd4c0781df0947f46656a8da9ab3246ef662cf",
+  "scope": "Native local, world and palette interval operations; animated conversion remains open.",
+  "initialRun": {
+    "name": "Granny2TransformBounds01",
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/Granny2TransformBounds01/result.json",
+      "sha256": "d8e69086858ad306688684169ff81a2404f3c21dd25c826c2290a05556dd9408"
+    },
+    "stdout": {
+      "path": "TestOutput/archive-waveform-20260914/Granny2TransformBounds01/stdout.txt",
+      "sha256": "9a5ffd064b527c11dc35b13b4576804a75aba97f41fd7f9e5e3af6a3cdfc4e8d"
+    },
+    "warningsByBuild": [
+      197,
+      314
+    ],
+    "tests": {
+      "passed": 109,
+      "failed": 0,
+      "skipped": 0
+    },
+    "payload": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "4AB119C21B8CF3D6DDF00B15B6B46A4ADAAFF8068D5AFE77415147916D712185",
+        "version": "0.1.0-preview.20260910.1+7c230948f78599c991e6e5936687824703905fee"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "69BDA41DC5A752ADD500B00EF724BD694A42971B685282D0F4EF2FF9EC592ADE",
+        "version": "0.1.0-preview.20260910.1+7c230948f78599c991e6e5936687824703905fee"
+      }
+    ]
+  },
+  "warningResolution": "Initial run passed all 109 cases with one introduced test S3358. The correction changes only the expression of the same expected value. Test-only rebuild retains the original verified runtime and passes the same 109 cases without new findings. Counts overlap.",
+  "execution": {
+    "configuration": "Release",
+    "framework": "net10.0",
+    "analyzerProfile": "Full",
+    "isolatedCompiler": true,
+    "maxNodes": 1,
+    "minFreeGiB": 4,
+    "restore": false,
+    "buildProjectReferences": false,
+    "secondRun": "Test-only rebuild retaining exact verified runtime hash.",
+    "assets": "Retained assets; no fresh recursive restore or consumer adoption."
+  },
+  "run": {
+    "name": "Granny2TransformBounds02",
+    "sourceCommit": "18cd4c0781df0947f46656a8da9ab3246ef662cf",
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/Granny2TransformBounds02/result.json",
+      "sha256": "f2fa0d3325396cb02568ecf6a803c49cca39a2a4e4114f92b8f070e7584e2bf3"
+    },
+    "stdout": {
+      "path": "TestOutput/archive-waveform-20260914/Granny2TransformBounds02/stdout.txt",
+      "sha256": "ca50bf8cf5c61e9102650e5222b15e062c8d6dcadc76e26152e19c67c914dc6f"
+    },
+    "status": "completed",
+    "sourceUnchanged": true,
+    "finishedUtc": "2026-10-01T17:46:35.2071594Z",
+    "warningsByBuild": [
+      313
+    ],
+    "errorsByBuild": [
+      0
+    ],
+    "tests": {
+      "passed": 109,
+      "failed": 0,
+      "skipped": 0
+    },
+    "payload": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "4AB119C21B8CF3D6DDF00B15B6B46A4ADAAFF8068D5AFE77415147916D712185",
+        "version": "0.1.0-preview.20260910.1+7c230948f78599c991e6e5936687824703905fee"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "42663882F067E7FE4BB8E2FB538604397878EA8971B46299C9B3F38602A99754",
+        "version": "0.1.0-preview.20260910.1+18cd4c0781df0947f46656a8da9ab3246ef662cf"
+      }
+    ]
+  },
+  "coverage": [
+    "Retained original DLL local/world/nonidentity-parent and Box09 palette bit captures",
+    "Both qualified precisions and all eight flag combinations",
+    "Signed-zero borders, Float32 subnormal storage and native reduction order",
+    "Real SRT samples with independently varying parents inside local/world/skin envelopes",
+    "Null and invalid inputs, cancellation with retained inputs, overflow refusal"
+  ],
+  "limits": [
+    "Encloses successful finite source evaluations, not all-interior definedness.",
+    "No whole-hierarchy evaluator, complete clock mapping, vertex/normal error or destination certificate is added here.",
+    "Animated GLB and Blender admission remains unchanged; no clip is discarded.",
+    "No fresh native execution, GPU render, GUI result, benchmark, consumer pin adoption or release acceptance."
+  ],
+  "consumer": {
+    "aweRuntime": "b3613aa134eb18889609e2aae1e212d2ef4a8168",
+    "aweDocumentation": "c63e7e7",
+    "sharedPin": "056372dfde9331b8a082e2590e456d100d93fb4a",
+    "changed": false
+  },
+  "review": "docs/complexity/granny2-transform-bounds.json"
+}

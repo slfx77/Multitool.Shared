@@ -13,10 +13,10 @@ namespace Slfx77.Multitool.Media.Models;
 /// <param name="plan">The original raw source, output options and retained draw identities.</param>
 /// <param name="derived">Final ordinary geometry with placement-specific mesh and compacted skin bindings.</param>
 /// <param name="pose">One completed source rest publication retained throughout measurement.</param>
-/// <param name="hierarchy">Complete destination hierarchy evidence against the published source worlds.</param>
+/// <param name="hierarchy">Complete selected destination evidence keyed by original node identity against published source worlds.</param>
 /// <param name="output">The identical ideal-source and actual-destination output context.</param>
 internal sealed class ModelGltfGranny2StaticMeasurement(ModelGlbPlan plan, ModelDocument derived, ScenePoseWorkspace pose,
-    IReadOnlyList<SceneHierarchyNodeError> hierarchy, SceneHierarchyOutputTransform output)
+    IReadOnlyDictionary<int, SceneHierarchyNodeError> hierarchy, SceneHierarchyOutputTransform output)
 {
     private double _position;
     private double _normal;

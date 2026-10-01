@@ -46,15 +46,23 @@ internal static class ModelGltfGranny2StaticEvidence
             throw new NotSupportedException("Static Granny 2 source pose preparation exceeds the existing 512 MiB numeric workspace budget.", failure);
         }
         evaluator.EvaluateRest(pose, token);
-        var nodes = new SceneHierarchyDestinationNode[source.Nodes.Count];
-        for (var index = 0; index < nodes.Length; index++)
+        var indices = selected.Order().ToArray();
+        var compact = new Dictionary<int, int>(indices.Length);
+        for (var index = 0; index < indices.Length; index++) compact.Add(indices[index], index);
+        var nodes = ModelGltfWrittenHierarchyBounds.Enclose(derived, indices, null, 0, 0, output, token);
+        var worlds = new Matrix4x4[indices.Length];
+        for (var index = 0; index < indices.Length; index++)
         {
             token.ThrowIfCancellationRequested();
-            var local = ModelGltfHierarchyLocals.Rest(candidate.Nodes[index], plan.AffineNodes.GetValueOrDefault(index),
-                parents[index], token);
-            nodes[index] = new SceneHierarchyDestinationNode(parents[index], local.DestinationFactors);
+            var original = indices[index];
+            int? expectedParent = parents[original] is { } parent ? compact[parent] : null;
+            if (nodes[index].ParentIndex != expectedParent)
+                throw new NotSupportedException("The written helper hierarchy changed an original selected parent identity.");
+            worlds[index] = pose.WorldMatrices.Span[original];
         }
-        var hierarchy = SceneHierarchyArithmeticCertificate.EncloseStoredWorlds(pose.WorldMatrices.ToArray(), nodes, output, token);
+        var completed = SceneHierarchyArithmeticCertificate.EncloseStoredWorlds(worlds, nodes, output, token);
+        var hierarchy = new Dictionary<int, SceneHierarchyNodeError>(indices.Length);
+        for (var index = 0; index < indices.Length; index++) hierarchy.Add(indices[index], completed[index]);
         var measurement = new ModelGltfGranny2StaticMeasurement(plan, derived, pose, hierarchy, output);
         foreach (var node in drawn)
         {

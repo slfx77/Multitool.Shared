@@ -18,49 +18,56 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Current: qualified original Granny 2 skin deformation adopted in AWE.**
-Shared `58e01c11` retains original four-byte weights and ordered joint slots,
-including zeros and duplicates, under an explicit LCP Granny 2.4.0.10 aligned
-SSE policy. Positions preserve reciprocal multiplication, translation-first
-Float32 stores and the original paired reduction. `5260952a` adds forward normal
-transport without normalization; generic skin arithmetic remains unchanged.
-Authored tangents and camera-affected raw normal palettes report explicit
-unsupported diagnostics. Legacy validation and both writers reject raw skin
-arithmetic until independent destination conversion is implemented.
+**Current: original Granny deformation, stored-pose export evidence and AWE fallback.**
+Shared `58e01c11` / `5260952a` and AWE `91b37f8` retain the qualified LCP Granny
+2.4.0.10 four-byte SSE skin positions and original forward normals. The earlier
+actual pipeline comparison matches 8,370 captured native vertex samples and
+504 world/palette matrices bitwise; it uses retained local frames and diagnostic
+topology, not a new rendered-image or full-controller check. AWE pins `5260952a`.
+[Deformation evidence](docs/validation/granny2-source-deformation-20261001.json).
 
-Full isolated Core/Media/Blender builds pass 46/62/15 focused cases, zero failures,
-skips or errors. Existing runtime/test warnings are 197/313, 201/254 and 109/112;
-no new findings. `Granny2ManagedVertexComparison01/Run02` runs the actual compiled
-helpers, ScenePoseEvaluator and SceneNormalEvaluator against the retained original
-DLL capture. All 8,370 source position/normal samples and their UV values match
-bitwise, together with 252 bone worlds and 252 published skin matrices. Direct
-helper comparisons also match. This starts from captured local frames, uses
-diagnostic triangle coverage, and does not establish original topology, curve
-sampling, rendering/lighting or full playback. Run01 failed only at BOM decoding
-before arithmetic; Run02 reads the unchanged input as text. No new native capture.
+Shared `cd0de71b` / `6a00900f` adds `SceneSkinPositionCertificate.EncloseGranny2Stored`.
+It executes the actual source kernel at an exact stored palette and bounds both
+ordinary destination weighted-point and weighted-matrix schedules, including
+written weight changes and the declared output conversion. It returns position
+only; generic source accumulation and inverse-transpose normal assumptions are
+not substituted. Full isolated Core/test builds and all **48 selected cases** pass
+(12 new), with 197/313 existing warnings, zero errors and no new findings.
+Core01's pre-operation overflow-fixture failure and three analyzer findings are
+preserved; Core02 includes the corrected fixture and scoped exact-snapshot rule.
+This API is an export prerequisite; neither writer yet admits raw Granny scenes.
 
-AWE `91b37f8` pins Shared `5260952a`, preserves source slot bytes and original
-normal values independently of its unchanged legacy projection, and accounts
-for the added storage. The appearance profile invalidates loose/archive portrait
-caches. Locked portable Release builds and all 88 selected tests pass (87 source
-cases plus the changed four-slot contract). Graph warnings: 552; tests: 16;
-no warnings in changed application files. This is actual consumer integration,
-not a fresh Windows GUI/render acceptance result.
+AWE runtime `2f3b926`, test correction `840d184e`, retains Shared pin `5260952a`.
+Native composition's explicit unsupported capabilities now return the existing
+compatibility preparation with its exact limitation and retained clips/frames.
+Direct Build/Inspect, malformed data, arithmetic failures and cancellation stay
+strict. Full portable app build has zero warnings/errors; all **95 cases** pass
+(7 new plus 88 retained), with 16 existing test warnings and no changed-file
+findings. The test-only retry retains the exact application/dependency payloads.
+Its earlier object-identity assertion failure remains recorded.
+[Application scope](../AweMultitool/docs/shared-granny2-preview-capability-fallback.md).
 
-**Remaining:** independent raw-source GLB/Blender lowering; the earlier broader
-appearance result (2 passed/9 failed) still contains topology expectations and
-two model/group placement defects. The eight rigid attachments, other native
-kernels, complete controller behavior, rendered output and platform/release
-checks remain separate. Preserve source semantics, all clips and existing error
-tolerances. Continue writer integration and the actual AWE GUI checks; the full
-M1-M6/TB1-TB6 program remains active.
+**Next implementation:** compare actual raw forward normals with the destination
+normal calculation, then integrate independent GLB/Blender lowering. Preserve
+raw source amplitude separately from angular error. A singular source map may
+still yield a valid raw direction; destination inverse-transpose singularity and
+conditioning must remain checked. The existing generic direction result asserts
+source cofactor execution and cannot be populated with invented source condition
+or determinant values. Keep every clip and existing tolerances; a static-only
+conversion must require no source animations, not silently remove them.
 
-All owned builds/probes are terminal. BMT's private playback diagnostic, peer
-pins and unrelated edits remain untouched. No new backups, checkouts, payload
-copies or public publication.
-[Current evidence](docs/validation/granny2-source-deformation-20261001.json),
-[scoped source review](docs/complexity/granny2-source-deformation.json), and
-[retained stored-palette evidence](docs/validation/granny2-stored-palette-20261001.json).
+Native model/group placement binding remains unqualified. The historical 2/9
+broader appearance result includes seven old topology assumptions; the four-slot
+case now passes, leaving six other assumptions and two native binding refusals
+unrerun. Restored compatibility preparation does not close native binding parity.
+Actual current GUI/render checks, eight rigid attachments, other kernels, full
+controller, remaining consumer/platform/release work and M1-M6/TB1-TB6 stay open.
+
+All owned checks are terminal and component claims are released. BMT's private
+playback diagnostic, peer pins and unrelated edits remain untouched. No new
+backups, checkouts, payload copies or public publication.
+[Current receipts](docs/validation/granny2-stored-skin-position-20261001.json) and
+[scoped source review](docs/complexity/granny2-stored-skin-position.json).
 
 **Previously checked: Granny 2 source frames integrated in Shared.**
 Runtime `612a5ede`, test correction `49444333`, and Media cleanup `914ad884`

@@ -15,6 +15,17 @@ source. It separates existing adoption, adapter work and unfinished prerequisite
 and identifies recorded-pin/working-checkout differences before the next consumer
 pass. This is source planning evidence, not a new build or GUI acceptance result.
 
+**AWE original Granny skin and capability fallback - October 1:** source
+`91b37f8` adopts original byte slots/normals at Shared `5260952a`; runtime
+`2f3b926` restores compatibility preparation for explicitly unsupported native
+composition without relaxing native admission. All 95 focused cases pass at
+`840d184e`, with the same pin and retained application build. Shared separately
+adds checked stored-pose position export evidence at `6a00900f`; this is not
+writer adoption or new GUI acceptance. Native binding, raw direction conversion,
+complete exports and current rendered checks remain open.
+[Current implementation and next step](../WORKING-STATE.md),
+[application scope](../../AweMultitool/docs/shared-granny2-preview-capability-fallback.md).
+
 **AWE imported model counts - September 30:** runtime `9e3bfc2a` reuses
 Shared's existing traversal instead of counting stored mesh definitions. Repeated
 placements count separately; unused meshes are retained but excluded from the

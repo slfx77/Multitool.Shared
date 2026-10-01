@@ -1,0 +1,110 @@
+{
+  "schema": "granny2-stored-skin-position-validation-v1",
+  "date": "2026-10-01",
+  "implementationCommits": [
+    "cd0de71b9e6f7478c56af345e72f5ea1505596fc",
+    "6a00900fd045ddc72fb7573dcd50a1e1784b70e0"
+  ],
+  "scope": "Position-only comparison of one exact qualified Granny2 source snapshot with ordinary destination weighted-point and weighted-matrix arithmetic. No writer integration, animated interval, normal bound, native execution or GUI claim.",
+  "result": {
+    "receipt": "TestOutput/archive-waveform-20260914/Granny2StoredSkinCore02/result.json",
+    "receiptSha256": "f5be3d29c98f17d9858e739289481b9609fbf09f6f778ce52a23d6891c1e7ad9",
+    "status": "completed",
+    "sourceUnchanged": true,
+    "analyzerProfile": "Full",
+    "minimumFreeGiB": 4,
+    "passed": 48,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 12,
+    "existingWarnings": [
+      197,
+      313
+    ],
+    "newFindings": 0,
+    "payload": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "E889AD47E59EDD27C276F64B8DFDCC7DC1E43E5C34CAC8FB2C7D5A716F16F57A",
+        "version": "0.1.0-preview.20260910.1+6a00900fd045ddc72fb7573dcd50a1e1784b70e0",
+        "sourceCommit": "6a00900fd045ddc72fb7573dcd50a1e1784b70e0"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "2B4DBC7F5623FF53322C8F1F37807D31DF205C63FD6506DC5C49944CAF69B6A7",
+        "version": "0.1.0-preview.20260910.1+6a00900fd045ddc72fb7573dcd50a1e1784b70e0",
+        "sourceCommit": "6a00900fd045ddc72fb7573dcd50a1e1784b70e0"
+      }
+    ]
+  },
+  "historical": "Granny2StoredSkinCore01 at cd0de71b compiled both Full projects, then passed 47 of 48 selected cases. One overflow fixture failed during palette preparation before the intended operation; its source scale/point now use 1e30f/1e10f. Three new analyzer findings in production were identified after that run and are corrected separately. No production arithmetic correction was inferred from the fixture failure.",
+  "remaining": [
+    "Independent source-aware GLB and Blender lowering",
+    "Raw forward normal versus destination direction evidence",
+    "Qualified model/group animation binding and continuous source curve conversion",
+    "Actual AWE GUI/render and remaining M1-M6/TB1-TB6 gates"
+  ],
+  "aweFallback": {
+    "runtimeCommit": "2f3b9264970d66515f67d6979e9ae9c7f2b7a11c",
+    "testCommit": "840d184e74ed642bcf7622f611adb8a95b378a02",
+    "sharedPin": "5260952a1d0fcb618a4e59be7aaa697581f77db3",
+    "receipt": "TestOutput/archive-waveform-20260914/AweGranny2CapabilityFallback02/result.json",
+    "receiptSha256": "d5313a80c3032c3c856476c516a044a934deb5f95f1b6bda2df017a8f82dd837",
+    "passed": 95,
+    "failed": 0,
+    "skipped": 0,
+    "existingWarnings": {
+      "application": 0,
+      "tests": 16
+    },
+    "newFindings": 0,
+    "sourceUnchanged": true,
+    "runtimeUnchanged": true,
+    "runtimeArtifacts": [
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0\\AweMultitool.dll",
+        "relativePath": "src/AweMultitool/bin/Release/net10.0/AweMultitool.dll",
+        "sha256": "714709ACFE65304693395E5615EA43470D4C4603FCE8445D4BEE462587DDB158",
+        "productVersion": "0.1.0+2f3b9264970d66515f67d6979e9ae9c7f2b7a11c"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "sha256": "892EA19E396A6DA59427DEC07D41534F32829EB4FE96E61DA3C5F059C6DCE0E3",
+        "productVersion": "0.1.0-preview.20260910.1+5260952a1d0fcb618a4e59be7aaa697581f77db3"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "7A63654D095E39EB25EAEA7A873F2845B464CF5EB768DDCA506D39922F951907",
+        "productVersion": "0.1.0-preview.20260910.1+5260952a1d0fcb618a4e59be7aaa697581f77db3"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "sha256": "570D09C43DCB4B4D83D8577FC4ABA38362D3A73FA6A5736D684257E48BEF5C4D",
+        "productVersion": "0.1.0-preview.20260910.1+5260952a1d0fcb618a4e59be7aaa697581f77db3"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+        "sha256": "F2A492BBF261FF9FF308A94BB455D4B79D9343CEB558E904C67D645E86E3217C",
+        "productVersion": "0.1.0-preview.20260910.1+5260952a1d0fcb618a4e59be7aaa697581f77db3"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\third_party\\SharpGLTF\\bin\\Release\\net10.0\\SharpGLTF.Core.dll",
+        "relativePath": "shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll",
+        "sha256": "2FF25B9D0C2B21732C5C84B977FA0860FC6ABBEDAEA5A303C5F32D8B0748FB63",
+        "productVersion": "1.0.6+multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1.upstream.5153478a209ca2e276d8092f7166ff9d7ae4974f"
+      }
+    ],
+    "testAssembly": {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.dll",
+      "relativePath": "tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll",
+      "sha256": "329586E234F6AF588900DA9BEFC9A1EB0066B22E820AA696A3C442F1DEC9FEF0",
+      "productVersion": "1.0.0+840d184e74ed642bcf7622f611adb8a95b378a02"
+    },
+    "scope": "Compatibility preparation for explicitly unsupported native composition only; direct native Build/Inspect remain strict. No original placement binding, writer or GUI qualification.",
+    "historical": "Fallback01 built app/tests and passed5/7 newcases. Two tests compared distinct immutable basis objects by identity; the test-only correction compares every NodeIndex/PostTransform. The prior88cases were first rerun in Fallback02."
+  }
+}

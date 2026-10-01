@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | Shared 58e01c11 / 5260952a implements qualified source skin arithmetic; Core/Media/Blender 46/62/15 pass, production pipeline matches 8,370 native vertex samples. AWE 91b37f8 / pin 5260952a passes 88 focused cases and portable builds. Raw GLB/Blender lowering, prior placement defects and GUI/render acceptance remain open. Jobs terminal; claims released. |
+| `foundation` | Shared foundation and AWE migration | Shared cd0de71b / 6a00900f adds stored source skin position bounds; Full Core/tests pass 48 cases. AWE runtime 2f3b926 / tests 840d184e at pin 5260952a restores explicit compatibility preparation; Full portable build and 95 cases pass. Raw writer/normal conversion, native binding and GUI/render gates remain open. Jobs terminal; claims released. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Stored-pose export evidence and AWE capability fallback (October 1):** Shared `cd0de71b` / `6a00900f` compares the actual qualified raw skin point with both ordinary destination schedules; Full Core/tests pass all 48 cases, with no new findings. AWE runtime `2f3b926`, tests `840d184e`, unchanged pin `5260952a`, retains compatibility preview preparation when native composition explicitly refuses a capability; strict native construction and data/cancellation failures remain. Full portable app build and all 95 cases pass. Initial fixture/assertion failures are recorded, and the AWE retry retains its original runtime and dependency hashes. Next: raw forward normal comparison and independent writer integration; native placement binding and actual GUI/render acceptance stay open. All owned jobs terminal and claims released. Peer private playback/pins and unrelated dirt preserved. WORKING-STATE and granny2-stored-skin-position-20261001.json contain exact receipts; full M1-M6/TB1-TB6 program remains active.
 
 - **Original vertex deformation integrated and adopted (October 1):** Shared `58e01c11` / `5260952a` preserves original four-slot byte weights, paired Float32 positions and forward nonnormalized normals. Full Core/Media/Blender checks pass 46/62/15 cases, with no new findings. The actual managed pose/normal pipeline matches all 8,370 retained native vertex samples, UV lanes and 504 world/palette matrices bitwise; diagnostic topology only, no fresh native execution or GUI claim. AWE `91b37f8` pins `5260952a`, retains original normals/slots, invalidates appearance caches, and passes locked portable builds plus 88 cases. Independent GLB/Blender conversion, existing topology/placement failures and actual GUI/render acceptance remain open. All owned jobs terminal and claims released; peer private playback source/pins and unrelated dirt preserved. Exact receipts and scope are in WORKING-STATE and granny2-source-deformation-20261001.json. Full M1-M6/TB1-TB6 program remains active.
 

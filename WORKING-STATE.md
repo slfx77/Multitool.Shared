@@ -18,32 +18,28 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Completed: animated stored-normal range comparison.** Shared `f9eb86cc`
-compares complete original normal ranges against qualified destination playback,
-retaining forward skin deformation and raw amplitude. The existing point API
-shares the same arithmetic through a stack singleton box; no extra range result
-is allocated per vertex. Range results retain private immutable source lanes.
+**Completed: explicit GLB clip correspondence.** Shared `aa979dd5`, checked at
+`add19d1f`, retains original-to-prepared and original-to-final clip identities
+across geometry, property/visibility channels, exclusive morphs and source
+metadata. Metadata-only clips and duplicate names retain their correct identities.
+Full isolated Media/tests builds pass with 201/254 existing warnings, zero errors
+and no new findings. All 197 focused cases pass without skips. The first run's
+two invalid fixtures and five introduced warnings were corrected and recorded.
+[Implementation and next work](docs/granny2-playback-extent.md) and
+[validation/scoped review](docs/validation/glb-clip-map-20261001.json).
 
-Full isolated Core/tests builds pass with 197/313 existing warnings, zero errors
-and no new findings. All 68 focused cases pass, including nine new range cases.
-[Implementation and remaining writer work](docs/granny2-playback-extent.md) and
-[validation/scoped callable review](docs/validation/stored-normal-ranges-20261001.json).
-The preceding written GLB hierarchy checkpoint `107e5814` / `fa4ecd7f` retains
-its separate 59-case Media result; this run did not rebuild Media or AWE.
+Next: candidate-only raw Granny 2 emission and complete source/written geometry
+comparison, using the existing normal ranges and the new clip maps. Independent
+Blender integration remains required. Raw animated writer refusals remain;
+AWE runtime `b3613aa`, docs `c63e7e7`, pin `056372df` are unchanged. No new
+application/GUI/render/release acceptance. Checks are terminal and this component
+claim is released; M1-M6/TB1-TB6 remain active, with peer edits preserved.
 
-Next: complete raw animated emission, original-to-prepared/final clip mappings,
-raw metadata and source/written geometry checks, using the new normal ranges.
-Independent Blender integration remains required. Animated writer refusals stay
-until complete conversion passes. AWE runtime `b3613aa`, docs `c63e7e7`, pin
-`056372df` remain unchanged; no new application/GUI/render/release acceptance.
-Owned checks are terminal and this component claim is released. M1-M6/TB1-TB6
-remain active. Peer source, pins and unrelated edits are preserved.
-
-Storage: current build trees reused, no copied payloads/backups/checkouts. The
-complete run log was compressed and its decoded hash verified before retiring
-the original, reducing it from 301,424 to 18,321 bytes. Retained run records total
-27,024 bytes. This bounded cleanup does not resolve older accumulated storage.
-The previously rejected directory cleanup below was not retried.
+Storage: current build trees reused. Both logs were losslessly compressed and
+decoded hashes verified, reducing 593,418 bytes to 32,227 bytes. One duplicate
+6,864-byte runner was removed after hash comparison. Complete run records total
+52,158 bytes. Older accumulated storage remains a separate unresolved issue;
+the previously blocked directory cleanup below was not retried.
 
 **Cleanup:** the owner reiterated end-of-run cleanup. Four obsolete ignored
 ControlGallery bin/obj directories total 502,443,718 bytes; guarded removal was

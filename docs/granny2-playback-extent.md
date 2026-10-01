@@ -110,6 +110,26 @@ These are Core checks; AWE and writer adoption remain unfinished.
 The complete log is retained as a verified lossless gzip replacement. The run
 now occupies 27,024 bytes, with current build trees reused and no payload copies.
 
+## Explicit GLB clip correspondence
+
+Canonical `aa979dd5`, checked at `add19d1f`, records original-to-prepared and
+original-to-final clip ordinals from actual lowered objects and pointer channels.
+Geometry, property/visibility output, exclusive-morph duration preservation and
+source metadata consume that same immutable map. Metadata-only clips retain
+null output identities; duplicate names never identify a clip. Legacy direct
+metadata callers retain their documented inference behavior.
+
+Full isolated Media/tests builds pass with 201/254 existing warnings, zero
+errors and no new findings. All 197 focused cases pass without skips, including
+seven new cases and actual GLB readback. Two initial invalid fixtures and five
+introduced analyzer warnings were corrected; the failed run remains recorded.
+Raw animated writer admission and AWE's pin remain unchanged.
+
+[Validation and scoped callable review](validation/glb-clip-map-20261001.json).
+Existing build trees were reused. Both complete logs are retained as verified
+lossless gzip replacements; one identical runner was removed. Combined run
+records occupy 52,158 bytes. This does not resolve older accumulated storage.
+
 ## Remaining writer integration
 
 Feed these source worlds into
@@ -118,7 +138,7 @@ destination factor envelopes covering its actual emitted buffers over the same
 window, including storage, snapping, helper order and the existing output
 transform. The GLB provider above is available; Blender still needs its independent
 provider. Connect the qualified original ordinary-local ranges, actual animated
-emission and original-to-written clip mapping. Smaller common output cells can tighten bounds;
+emission using the explicit clip map above. Smaller common output cells can tighten bounds;
 keep aggregate cell/node visits bounded before allocation.
 
 The adapter's transform arithmetic argument uses actual stored Float32 frame,
@@ -133,11 +153,21 @@ when a later branch ignores that local matrix.
 
 Feed original raw normal ranges into `EncloseStoredNormalRange` alongside the
 actual destination map and errors; a frozen-pose normal is insufficient for an
-animated window. Preserve explicit original-to-prepared and original-to-final
-clip maps when standard and property-only clips occupy different output domains.
+animated window. Use the retained original-to-prepared and original-to-final map when standard
+and property-only clips occupy different output domains.
 Raw candidate matrix chords must remain distinct from already-certified Granny 1
 conversions and exact singleton matrices; missing prior evidence is not zero loss.
 
 Complete animated deformation integration, independent animated writers and
 consumer/render acceptance remain unfinished. Existing raw writer refusals
 stay in place until the complete conversion path is integrated.
+
+Candidate factorization can use `SampleFrame(mappedTime).ComposeWorld(identity)`
+without inverse-parent reconstruction. The outer acceptance still compares
+authoritative source worlds with actual written worlds, including arithmetic
+differences and singular parents. Candidate tracks must own factor buffers
+without fabricating the existing source-local destination certificate, and must
+be excluded from singleton metadata classification. Factorizer subdivision only
+refines its retained matrix chord; source approximation failures require new
+native sample keys, not merely smaller proof windows. Blender needs its own
+actual emitted-buffer/timeline provider.

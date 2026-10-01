@@ -152,6 +152,20 @@ public sealed class ScenePoseWorkspace
         return RequirePublished().MorphWeights[nodeIndex];
     }
 
+    /// <summary>Returns the actual published composed matrices for one complete skin palette.</summary>
+    /// <param name="skinIndex">The exact document skin index, independent of selected draw instances.</param>
+    /// <returns>Borrowed matrices in the skin's unchanged joint-palette order, valid until the next successful evaluation.</returns>
+    /// <exception cref="InvalidOperationException">No complete pose has been published.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The skin index is outside the source document.</exception>
+    /// <remarks>The matrices already include the skin's bind interpretation and each joint's current composition
+    /// policy. No palette is recomputed or copied. Copy the returned memory to retain a historical pose; failed or
+    /// canceled evaluations preserve the current borrowed view and version. Access takes constant time and space.</remarks>
+    public ReadOnlyMemory<Matrix4x4> GetSkinMatrices(int skinIndex)
+    {
+        if ((uint)skinIndex >= (uint)Document.Skins.Count) throw new ArgumentOutOfRangeException(nameof(skinIndex));
+        return RequirePublished().SkinMatrices[skinIndex];
+    }
+
     /// <summary>Returns world-space positions after morphing and complete linear skinning or rigid transformation.</summary>
     /// <param name="instanceIndex">An index into <see cref="Instances" />, not a source node or mesh index.</param>
     /// <returns>Borrowed positions in the original primitive's vertex order.</returns>
@@ -189,7 +203,7 @@ public sealed class ScenePoseWorkspace
         Volatile.Write(ref _evaluating, 0);
     }
 
-    /// <summary>Requires a complete bank before returning any position or morph view.</summary>
+    /// <summary>Requires a complete bank before returning a sampled value or borrowed buffer view.</summary>
     /// <returns>The current fully published state.</returns>
     /// <exception cref="InvalidOperationException">The caller has not successfully sampled this workspace.</exception>
     private ScenePoseState RequirePublished()

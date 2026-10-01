@@ -9,8 +9,8 @@ namespace Slfx77.Multitool.Media.Models;
 ///     map.
 /// </summary>
 /// <remarks>
-///     This CPU policy blends every authored skin slot before inversion, using the same Float32 palette
-///     multiplication as pose. Authored normal/tangent deltas sample absolutely before transformation;
+///     This CPU policy blends every authored skin slot before inversion, borrowing the pose's completed palette
+///     so source-specific composition and rounding remain intact. Authored normal/tangent deltas sample absolutely before transformation;
 ///     position-only morphs do not reconstruct surface derivatives for authored vertex normals. Flat primitives
 ///     publish SurfaceDerived and zero direction buffers for the renderer to derive from posed triangles. Authored
 ///     tangents and bitangents use
@@ -193,7 +193,7 @@ public sealed class SceneNormalEvaluator
             state.SampleTimeSeconds = poseWorkspace.SampleTimeSeconds;
             state.AuthoredDurationSeconds = poseWorkspace.AuthoredDurationSeconds;
             var worlds = poseWorkspace.WorldMatrices.Span;
-            if (presentation is null) FillPalettes(normalWorkspace, worlds, cancellationToken);
+            if (presentation is null) FillPalettes(normalWorkspace, poseWorkspace, cancellationToken);
             var previousSkin = -1;
             var previousPresented = false;
             Span<double> map = stackalloc double[9];
@@ -207,7 +207,7 @@ public sealed class SceneNormalEvaluator
                     var presented = presentation.IsCameraAffectedSkin(instance.NodeIndex);
                     if (skin != previousSkin || presented != previousPresented)
                     {
-                        FillPalette(normalWorkspace, skin, worlds, presented ? presentation : null, cancellationToken);
+                        FillPalette(normalWorkspace, skin, poseWorkspace, presented ? presentation : null, cancellationToken);
                         previousSkin = skin;
                         previousPresented = presented;
                     }
@@ -264,33 +264,34 @@ public sealed class SceneNormalEvaluator
             throw new ArgumentException("Normal preparation requires the exact pose document.", nameof(poseWorkspace));
     }
 
-    /// <summary>Recomputes palette products with the same Float32 Matrix4x4 multiplication and source joint ordering as pose.</summary>
+    /// <summary>Copies completed source palettes into the existing scratch without repeating their composition.</summary>
     /// <param name="workspace">The private scratch owner.</param>
-    /// <param name="worlds">Coherent borrowed world matrices from one successful pose.</param>
+    /// <param name="pose">The complete current source pose with its original palette ordering and arithmetic.</param>
     /// <param name="cancellationToken">Cancellation checked for each joint.</param>
-    private void FillPalettes(SceneNormalWorkspace workspace, ReadOnlySpan<Matrix4x4> worlds,
+    private void FillPalettes(SceneNormalWorkspace workspace, ScenePoseWorkspace pose,
         CancellationToken cancellationToken)
     {
         for (var skinIndex = 0; skinIndex < Document.Skins.Count; skinIndex++)
-            FillPalette(workspace, skinIndex, worlds, null, cancellationToken);
+            FillPalette(workspace, skinIndex, pose, null, cancellationToken);
     }
 
-    /// <summary>Reuses one skin's palette scratch, preserving Float32 multiplication and original joint ordering.</summary>
+    /// <summary>Copies an ordinary published palette, or forms the existing camera-presentation palette in fixed scratch.</summary>
     /// <param name="workspace">The fixed palette scratch owner.</param>
     /// <param name="skinIndex">The exact source skin index.</param>
-    /// <param name="worlds">Coherent ordinary world transforms for the current pose.</param>
+    /// <param name="pose">The current coherent source pose supplying already composed ordinary palettes.</param>
     /// <param name="presentation">The current presentation for an affected skin, or null for ordinary transforms.</param>
     /// <param name="cancellationToken">Cancellation checked for each joint.</param>
-    private void FillPalette(SceneNormalWorkspace workspace, int skinIndex, ReadOnlySpan<Matrix4x4> worlds,
+    private void FillPalette(SceneNormalWorkspace workspace, int skinIndex, ScenePoseWorkspace pose,
         ScenePresentationWorkspace? presentation, CancellationToken cancellationToken)
     {
         var skin = Document.Skins[skinIndex];
+        var source = pose.GetSkinMatrices(skinIndex).Span;
         for (var joint = 0; joint < skin.JointNodeIndices.Count; joint++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var node = skin.JointNodeIndices[joint];
-            var world = presentation is null ? worlds[node] : presentation.GetWorldTransform(node);
-            workspace.Palettes[skinIndex][joint] = skin.InverseBindMatrices[joint] * world;
+            workspace.Palettes[skinIndex][joint] = presentation is null
+                ? source[joint]
+                : skin.InverseBindMatrices[joint] * presentation.GetWorldTransform(skin.JointNodeIndices[joint]);
         }
     }
 

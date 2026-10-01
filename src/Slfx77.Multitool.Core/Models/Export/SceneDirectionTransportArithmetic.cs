@@ -90,17 +90,20 @@ internal static class SceneDirectionTransportArithmetic
         return Divide(Product(NormUpper(map, false), NormUpper(cofactor, false)), floor);
     }
 
-    /// <summary>Compares a completed source normal store with an ideal destination normal without inventing source-map execution.</summary>
-    /// <param name="sourceDocumentNormal">Actual finite nonzero source vector before ideal output conversion.</param>
+    /// <summary>Compares complete stored source normal ranges with an ideal destination normal without inventing source-map execution.</summary>
+    /// <param name="sourceDocumentNormal">Three finite stored-source component ranges before ideal output conversion.</param>
     /// <param name="destinationReference">Complete comparison-space destination reference.</param>
     /// <param name="destinationNormal">Actually written finite nonzero local normal.</param>
     /// <param name="idealOutput">Optional ideal inverse-transpose source output conversion.</param>
     /// <returns>Original source length and a conservative ideal-direction difference in comparison-space degrees.</returns>
-    internal static (Bound SourceLength, double Degrees) CompareStoredNormal(Vector3 sourceDocumentNormal,
+    internal static (Bound SourceLength, double Degrees) CompareStoredNormalRange(ReadOnlySpan<Bound> sourceDocumentNormal,
         SceneAffineMatrixEnvelope destinationReference, Vector3 destinationNormal, SceneAffineMatrixEnvelope? idealOutput)
     {
-        var source = Vector(sourceDocumentNormal);
+        var source = new Scalar[3];
+        for (var lane = 0; lane < source.Length; lane++)
+            source[lane] = new Scalar(sourceDocumentNormal[lane], Bound.Exact(0), Bound.Exact(0), 0);
         var length = NormInterval(source);
+        if (!(length.Low > 0)) throw Unresolved();
         if (idealOutput is not null) source = IdealNormal(idealOutput, source);
         var destination = IdealNormal(destinationReference, Vector(destinationNormal));
         return (length, InputChange(source, destination, 1));

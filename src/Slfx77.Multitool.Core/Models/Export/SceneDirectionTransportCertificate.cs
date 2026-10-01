@@ -18,6 +18,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// direction inputs remain distinct. Broad animated intervals are supported when determinant and direction floors are
 /// proved; unresolved intervals require subdivision or an explicit unsupported report. Work and auxiliary space are O(1).
 /// EncloseStoredNormal instead accepts one completed source normal store; it makes no source-map or continuous-source claim.
+/// EncloseStoredNormalRange accepts complete stored-source component ranges; their derivation and common source/destination
+/// time domain remain caller premises. Neither entry substitutes inverse-transpose arithmetic for source deformation.
 /// </remarks>
 [SuppressMessage("Sonar", "S107", Justification = "The numeric overloads keep original/written vectors, source/destination evidence, output ownership and cancellation explicit; forwarding overloads preserve those distinct contracts.")]
 public static class SceneDirectionTransportCertificate
@@ -62,10 +64,64 @@ public static class SceneDirectionTransportCertificate
         var destination = Arithmetic.Evaluate(destinationReference, destinationErrors, destinationNormal, null, true,
             minimumReciprocalCondition);
         cancellationToken.ThrowIfCancellationRequested();
-        var comparison = Arithmetic.CompareStoredNormal(sourceDocumentNormal, destinationReference, destinationNormal,
+        ReadOnlySpan<SceneClockInterval> source =
+            [SceneClockInterval.Exact(sourceDocumentNormal.X), SceneClockInterval.Exact(sourceDocumentNormal.Y),
+                SceneClockInterval.Exact(sourceDocumentNormal.Z)];
+        var comparison = Arithmetic.CompareStoredNormalRange(source, destinationReference, destinationNormal,
             output?.IdealSourceTransform);
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneStoredNormalError(sourceDocumentNormal, comparison.SourceLength, comparison.Degrees,
+            destination.Normal, destination.Condition, destination.Sign);
+    }
+
+    /// <summary>Compares complete stored source normal ranges with the qualified destination normal execution.</summary>
+    /// <param name="sourceDocumentNormal">Three finite Float32-bounded component envelopes after original source deformation and storage.</param>
+    /// <param name="destinationReference">Destination map envelope in comparison space over the same source/output time domain.</param>
+    /// <param name="destinationErrors">Sixteen complete destination map errors against that reference, including hierarchy and output.</param>
+    /// <param name="destinationNormal">The finite nonzero local normal actually written to the destination.</param>
+    /// <param name="output">Optional ideal normal-space conversion applied after source storage, without moving a store across it.</param>
+    /// <param name="minimumReciprocalCondition">Exclusive destination reciprocal infinity-condition threshold in [0,1).</param>
+    /// <param name="cancellationToken">Cancels bounded stages and final publication.</param>
+    /// <returns>Immutable original source ranges and amplitude, ideal angular difference, and separate destination arithmetic bounds.</returns>
+    /// <exception cref="ArgumentNullException">A required reference or collection is null.</exception>
+    /// <exception cref="ArgumentException">A collection shape or destination affine-border error is invalid.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A source range, written vector, error or condition threshold is invalid.</exception>
+    /// <exception cref="NotSupportedException">A complete nonzero source direction or qualified destination execution cannot be proved.</exception>
+    /// <remarks>The caller must enclose every reached source store, including its clocks and deformation schedule, over the
+    /// same domain as the destination. No source-map inversion, unit-length projection or source/destination correlation
+    /// is assumed. Independent ranges can be conservative; narrow the common window when needed. This does not certify
+    /// source-domain definedness, tangent transport, arbitrary shader arithmetic, lighting or pixels. Work and space are O(1).</remarks>
+    public static SceneStoredNormalRangeError EncloseStoredNormalRange(IReadOnlyList<SceneClockInterval> sourceDocumentNormal,
+        SceneAffineMatrixEnvelope destinationReference, IReadOnlyList<double> destinationErrors, Vector3 destinationNormal,
+        SceneHierarchyOutputTransform? output = null,
+        double minimumReciprocalCondition = DefaultMinimumReciprocalCondition,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(sourceDocumentNormal);
+        ArgumentNullException.ThrowIfNull(destinationReference);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (sourceDocumentNormal.Count != 3)
+            throw new ArgumentException("A stored normal range requires exactly three component envelopes.", nameof(sourceDocumentNormal));
+        var source = new SceneClockInterval[3];
+        for (var lane = 0; lane < source.Length; lane++)
+        {
+            var value = sourceDocumentNormal[lane];
+            if (!double.IsFinite(value.Low) || !double.IsFinite(value.High) || value.Low > value.High ||
+                value.Low < -float.MaxValue || value.High > float.MaxValue)
+                throw new ArgumentOutOfRangeException(nameof(sourceDocumentNormal), "Each range must enclose finite Float32 stores.");
+            source[lane] = value;
+        }
+        ValidateErrors(destinationErrors);
+        ValidateVector(destinationNormal);
+        if (!double.IsFinite(minimumReciprocalCondition) || minimumReciprocalCondition < 0 || minimumReciprocalCondition >= 1)
+            throw new ArgumentOutOfRangeException(nameof(minimumReciprocalCondition));
+        var destination = Arithmetic.Evaluate(destinationReference, destinationErrors, destinationNormal, null, true,
+            minimumReciprocalCondition);
+        cancellationToken.ThrowIfCancellationRequested();
+        var comparison = Arithmetic.CompareStoredNormalRange(source, destinationReference, destinationNormal,
+            output?.IdealSourceTransform);
+        cancellationToken.ThrowIfCancellationRequested();
+        return new SceneStoredNormalRangeError(Array.AsReadOnly(source), comparison.SourceLength, comparison.Degrees,
             destination.Normal, destination.Condition, destination.Sign);
     }
 

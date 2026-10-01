@@ -56,16 +56,19 @@
       "ModelRigPreparation copies those as ordinary LINEAR rotation tracks.",
       "ScenePoseChannel.SampleRotation uses SLERP and final binary64 normalization."
     ],
-    "quantifiedFixtureDifference": false,
-    "comparisonStatus": "Prepared LcpReporterManagedComparison01, but normal 4 GiB admission timed out before assembly loading or any comparison.",
-    "existingExportBounds": "Bounds relative to the prepared Shared scene only; not evidence of fidelity to the original Granny 2 runtime."
+    "quantifiedFixtureDifference": true,
+    "comparisonStatus": "LcpReporterManagedComparison03 and LcpReporterManagedPc24Comparison01 complete with retained source/payload identities. Attempt02 is a preserved diagnostic argument-packing failure.",
+    "existingExportBounds": "Bounds relative to the prepared Shared scene only; not evidence of fidelity to the original Granny 2 runtime.",
+    "preparedMaximumComponentError": 0.0016395524144172668,
+    "directMaximumComponentError": 1.1920928955078125e-07,
+    "scope": "Original noncycling local curve outputs versus retained AWE direct and prepared scene sampling; not world-space vertex error."
   },
   "nextSteps": [
-    "Run the prepared local-curve comparison once normal memory admission succeeds, using a new run directory.",
-    "Qualify original curve endpoints/cycling, control accumulation, flags, world/composite matrices and selected vertex deformer before claiming full source fidelity.",
-    "Extend existing curve contracts with an explicit qualified GR2 quaternion policy; retain source knots/controls and keep generic/Granny1 samplers unchanged. Handle GLB and Blender independently."
+    "Implement the separately qualified controlled-pose normalization and sign policy using the captured original poses plus explicit near-unit and reciprocal-sqrt branch fixtures; then qualify local-matrix arithmetic using observed transform flags.",
+    "Retain the qualified GR2 controller through typed scene, native preview and independent GLB/Blender conversion; generic TRS and GR1 world composition are not substitutes.",
+    "Complete loop windows, control accumulation, world/composite matrices, selected vertex deformer parity and AWE adoption without weakening conversion tolerances."
   ],
-  "productionChanges": false,
+  "productionChanges": true,
   "consumerPinsChanged": false,
   "allOwnedChecksTerminal": true,
   "receipts": [
@@ -116,6 +119,192 @@
       "status": "failed",
       "scope": "Retained AWE SampleRotations and canonical Shared SampleRotation against original DLL curve outputs; isolated local curves, not complete runtime or consumer parity.",
       "error": "Timed out waiting for build admission."
+    },
+    {
+      "run": "LcpFloatingControlStatic01",
+      "receipt": "TestOutput/archive-waveform-20260914/LcpFloatingControlStatic01/result.json",
+      "sha256": "26eeb5a746e72fb9b276eb99729474bfac1d2356ebe43d049604137c7b5258da",
+      "status": "configured-pc24-supported-not-live-captured"
+    },
+    {
+      "run": "LcpNativeReporterPc24Curves01",
+      "receipt": "TestOutput/archive-waveform-20260914/LcpNativeReporterPc24Curves01/result.json",
+      "sha256": "78610117bbaf6445c5e9f10851b295cbd2de3353e097956a7e1d06c91e28afbd",
+      "status": "completed"
+    },
+    {
+      "run": "LcpNativeRotationWindows01",
+      "receipt": "TestOutput/archive-waveform-20260914/LcpNativeRotationWindows01/result.json",
+      "sha256": "99b09e7314539ad7343eed78b5cd8ccca51d07a654a00e8de3e0c432af41f4a7",
+      "status": "completed"
+    },
+    {
+      "run": "LcpReporterManagedComparison02",
+      "receipt": "TestOutput/archive-waveform-20260914/LcpReporterManagedComparison02/result.json",
+      "sha256": "7bbbe83f2e90af933aaeea7c5b34e715b36a97f91bd5c039f445f833ff9dfe32",
+      "status": "failed"
+    },
+    {
+      "run": "LcpReporterManagedComparison03",
+      "receipt": "TestOutput/archive-waveform-20260914/LcpReporterManagedComparison03/result.json",
+      "sha256": "ab270a64dbd8306290ca0f72de1e295a16bedc08425f364ac61ed59548aefd75",
+      "status": "completed"
+    },
+    {
+      "run": "LcpReporterManagedPc24Comparison01",
+      "receipt": "TestOutput/archive-waveform-20260914/LcpReporterManagedPc24Comparison01/result.json",
+      "sha256": "11c719c18ca91dc7c02eaa2178af98dc47c8d1e07cc14b314df6a08b7bc50257",
+      "status": "completed"
+    },
+    {
+      "run": "Granny2QuaternionCore01",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2QuaternionCore01/result.json",
+      "sha256": "4a2f729c7937ebf20eeeb61524ca9df1a4a479583a571cfcc96b08b64390f0df",
+      "status": "failed"
+    },
+    {
+      "run": "Granny2QuaternionTests01",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2QuaternionTests01/result.json",
+      "sha256": "15a76388e2806faeee9085f7d23ce3cb444b45677d2ca5f71449dafb3db97808",
+      "status": "completed"
+    },
+    {
+      "run": "Granny2QuaternionNative01",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2QuaternionNative01/result.json",
+      "sha256": "4a7ce71dfd4c87aa32cd096b28970f5012d4ac88d428c784e3b18fe237cb64e9",
+      "status": "completed"
+    },
+    {
+      "run": "Granny2QuaternionTests02",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2QuaternionTests02/result.json",
+      "sha256": "27adf7e32672b618b2fc5fa88c31ae4ca157ad2574f0a6c9e05d8b7d145c693b",
+      "status": "failed"
+    },
+    {
+      "run": "Granny2QuaternionTests03",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2QuaternionTests03/result.json",
+      "sha256": "a33f6f1c4037bbe6fe432134e15ca14c51e5f0e8bb2a33f5fd65ef2462c3d9b2",
+      "status": "admission-timeout"
+    },
+    {
+      "run": "Granny2QuaternionTests04",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2QuaternionTests04/result.json",
+      "sha256": "3af69dd91f771d87d9f8cbe1ea716bf0f47d4633f64772b4199711ba33800c73",
+      "status": "completed"
+    },
+    {
+      "run": "LcpControlledLocalPoseStatic01",
+      "receipt": "TestOutput/archive-waveform-20260914/LcpControlledLocalPoseStatic01/result.json",
+      "sha256": "d64e3faf49d4f8f2ffe67488ed20410301b3caeb59e3dd36ede208ff03f473bf",
+      "status": null
+    },
+    {
+      "run": "LcpNativeControlledPose01",
+      "receipt": "TestOutput/archive-waveform-20260914/LcpNativeControlledPose01/result.json",
+      "sha256": "9fb892c3e6ec21b0bd1f79f636f8fdf2cdbf3552ac683048dc1553bf443d6d5e",
+      "status": "completed"
     }
-  ]
+  ],
+  "continuationSourceCommit": "fb82ab4340f466bbda01963da90ea5a1894d992f",
+  "floatingPointConfiguration": {
+    "status": "static-configuration-not-live-game-capture",
+    "crt": "PC53 before WinMain",
+    "direct3D8CreateDeviceFlags": "0x20; FPU_PRESERVE bit absent",
+    "configuredGamePrecision": "PC24, based on the documented default; no later reset found in the inspected path",
+    "documentation": "https://learn.microsoft.com/en-us/windows/win32/dxtecharts/top-issues-for-windows-titles",
+    "nativeProbeControlWords": {
+      "PC53": "0x9001f",
+      "PC24": "0xa001f"
+    },
+    "scope": "Explicit per-operation significand policies retain binary64 exponent intermediates until Float32 stores. Not full x87 exponent-domain emulation."
+  },
+  "granny2QuaternionImplementation": {
+    "runtimeSourceCommit": "0dbc4fecac1364070c700d48fdce8069da8d8a3a",
+    "testCorrectionCommit": "fb82ab4340f466bbda01963da90ea5a1894d992f",
+    "scope": "Retained degree 0-2 quaternion curves, open boundaries, inclusive knot ownership, padded-window sign handling, approximate normalization and explicit PC24/PC53 arithmetic; shared stored-quadratic coefficients preserve GR1 policy.",
+    "runtimeBuild": {
+      "analyzerProfile": "Full",
+      "warnings": 196,
+      "errors": 0,
+      "newFindings": 0
+    },
+    "regressionTests": {
+      "passed": 251,
+      "failed": 0,
+      "skipped": 1,
+      "skip": "Existing explicit QualifiedNativeLocalFramesReproduceCapturedWorldGeometry fixture; not executed by the selected default filter."
+    },
+    "testCorrectionBuild": {
+      "warnings": 313,
+      "errors": 0,
+      "exitCode": 0,
+      "wrapperFailure": "The wrapper redirected its return value, interpreted null as failure, and stopped before tests. Successful compilation is retained; no recompilation required."
+    },
+    "nativeComparison": {
+      "samples": 764,
+      "mismatches": 0,
+      "maximumComponentError": 0.0,
+      "scope": "360 original samples per precision plus 44 synthetic boundary/arithmetic samples; finite observations only."
+    },
+    "runtimePayload": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "F498CCA58B46D4ECF8C46988160F2CA6C6EC88C9D5F88C6B2234B961DD8DC924",
+      "version": "0.1.0-preview.20260910.1+0dbc4fecac1364070c700d48fdce8069da8d8a3a"
+    },
+    "complexityReview": "docs/complexity/granny2-quaternion-sampling.json",
+    "consumerIntegration": "not-started; controlled-pose semantics must precede adoption",
+    "testCorrectionRerun": {
+      "startedUtc": "2026-10-01T08:59:35.9671266Z",
+      "sourceCommit": "fb82ab4340f466bbda01963da90ea5a1894d992f",
+      "runtime": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "F498CCA58B46D4ECF8C46988160F2CA6C6EC88C9D5F88C6B2234B961DD8DC924",
+        "version": "0.1.0-preview.20260910.1+0dbc4fecac1364070c700d48fdce8069da8d8a3a"
+      },
+      "analyzerProfile": "Full",
+      "minimumFreeGiB": 4,
+      "status": "completed",
+      "buildReceipt": "Granny2QuaternionTests02/result.json",
+      "buildExitCode": 0,
+      "buildCorrection": "Prior compile succeeded; its wrapper captured the return value into build.txt. Reuse the exact built test assembly without recompilation.",
+      "testPayload": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "2A59B653F58E8859CE583D62B830F811021E31D0BB68AAF6EDB2E9D30D500078",
+        "version": "0.1.0-preview.20260910.1+fb82ab4340f466bbda01963da90ea5a1894d992f"
+      },
+      "admittedFreeGiB": 6.888103485107422,
+      "testExitCode": 0,
+      "runtimeUnchanged": true,
+      "finishedUtc": "2026-10-01T08:59:42.3279691Z"
+    },
+    "testCorrectionCases": {
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "controlledPoseObservation": {
+    "status": "completed",
+    "scope": "Observed original local curves versus original controlled single-weight noncycling pose; not managed controller/world/skinning parity.",
+    "boneCount": 42,
+    "poseCount": 18,
+    "transformCount": 756,
+    "comparedRotations": 702,
+    "changedByControlledPath": 68,
+    "maximumComponentDifference": 1.4796254634857178,
+    "signFlippedRotations": 18,
+    "changedAfterSignAlignment": 50,
+    "maximumSignAlignedComponentDifference": 5.960464477539063e-08,
+    "flagCounts": {
+      "3": 684,
+      "1": 54,
+      "7": 18
+    },
+    "accumulationCounts": {
+      "(1, 1065353216, True)": 756
+    },
+    "comparisonSha256": "18b203797c366f06b76931b617958291a8439bbda0b7eb34c63c2e3a8eb441bb",
+    "rawDifferenceCaution": "The large raw maximum includes quaternion sign reversal; it is not an orientation-angle or mesh-position error. Sign alignment is diagnostic only and does not rewrite source data.",
+    "sourcePolicy": "Fresh instance/control/local pose per time; one full-weight control with loopCount1, direct SetModelClock. No game-frame history, world matrices or vertex deformation."
+  }
 }

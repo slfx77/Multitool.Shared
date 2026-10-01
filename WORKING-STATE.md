@@ -54,31 +54,41 @@ Historical trace01/02 adapter failures are preserved: array argument packing,
 then PowerShell Decimal `0d` versus Double exact-zero comparison. Both are fixed;
 trace03 completes with unchanged payloads and consumer state. All jobs terminal.
 
-**Original LCP runtime now traced; source-sampler mismatch identified.** The
-exact executable calls Granny controlled sampling, world/composite construction
-with the actor matrix, and CPU vertex deformation before drawing with an
-identity D3D8 world matrix. Its Granny 2.4.0.10 DLL uses degree-specific quaternion
-B-splines and approximate `(3-dot)/2` normalization. All 15 guarded synthetic
-degree-one observations match the reconstructed kernel bitwise. Native loading
-of the original Reporter idle finds 15 quadratic orientation curves, 25 constant
-and 10 empty orientations; all 360 guarded noncycling curve samples complete.
+**Retained Granny 2 quaternion sampling implemented and checked.** Runtime
+`0dbc4fec` preserves original controls, open boundaries, sign rules and explicit
+PC24/PC53 operation precision. It reuses the stored quadratic coefficient
+sequence with GR1 while retaining separate knot/normalization policies. Full
+Core compilation has 196 existing warnings and zero errors/new findings. All
+764 retained native local-curve samples match bitwise: 360 Reporter samples in
+each precision plus 44 synthetic boundary/arithmetic cases. The regression run
+passes 251 cases and skips one existing explicit fixture. Test-only `fb82ab43`
+removes the sole new CA1861 finding; its Full compile has 313 existing warnings
+and zero errors, and Tests04 passes all 40 affected cases using unchanged Core.
+Earlier invalid-filter, wrapper-return-capture and admission failures remain
+recorded, without redundant recompilation after a successful build.
 
-AWE currently resamples those rotations into normalized keys; Shared then uses
-SLERP and exact normalization. The earlier conversion bounds concern that
-prepared scene, not original-game fidelity. The native-to-managed local-curve
-comparison is prepared in LcpReporterManagedComparison01 but did not start:
-normal 4 GiB admission timed out after RAM fell to about 1.5 GiB. Its script and
-failed receipt are retained; rerun in a new directory after admission recovers.
-The child module-path setup failure in LcpNativeRotation01 is also retained;
-attempt02 succeeds without global configuration changes.
+Completed original-DLL comparisons quantify the earlier resampling mismatch:
+prepared keys reach a maximum quaternion-component difference of
+0.0016395524144172668, versus 1.1920928955078125e-7 for direct original-curve
+evaluation. These are local-curve observations, not full mesh error. The game's
+D3D8 flags support PC24 configuration; a live game-thread precision capture is
+not claimed. Native probes explicitly selected and restored their mode.
 
-Next: quantify the local-sampler mismatch, qualify original endpoint/cycle and
-full pose/deformer behavior, then retain raw curves through an explicit GR2
-quaternion sampling policy in the existing contracts. GLB and Blender must
-handle that policy independently. No new production edits, application pins,
-full-export repetition or complete native-fidelity claim. All owned checks are
-terminal. See [exact native evidence and pending work](docs/validation/lcp-native-runtime-20261001.json)
-and [sampling findings](docs/granny-numeric-curves.md#original-lcp-runtime-investigation--october-1).
+The original controlled-pose probe now completes eighteen poses across all
+42 bones, with 756 verified single full-weight contributions. Among 702 matching
+nonempty rotations, eighteen reverse sign and fifty change further after
+diagnostic sign alignment (maximum 5.960464477539063e-8). Original flags include
+3, 1 and 7, which select different matrix paths. These are original-DLL results,
+not managed controller, world or deformer parity. Next implement the qualified
+controlled-pose normalization/sign policy, then matrix construction; explicit
+near-unit and reciprocal-sqrt native discriminators are being prepared in
+LcpNativePoseNormalization01. Generic TRS and GR1 world composition cannot
+substitute for this source policy. Preserve original curves through the typed
+controller and handle GLB and Blender independently.
+No application pins, full-export repetitions or tolerance changes.
+See [exact native evidence and pending work](docs/validation/lcp-native-runtime-20261001.json),
+[39-callable review](docs/complexity/granny2-quaternion-sampling.json) and
+[sampling findings](docs/granny-numeric-curves.md#retained-granny-2-quaternion-implementation--october-1).
 The previous LocalMerge reflection
 adapter uses superseded private signatures and must not be repointed unchanged.
 The last full export still canceled at 120 seconds near 4.47e-8 of four seconds.
@@ -90,15 +100,18 @@ Its runtime claim is released. [Evidence](docs/validation/hierarchy-normalized-m
 and [31-callable source review](docs/complexity/hierarchy-normalized-matrix-images.json)
 separate implementation, execution and consumer acceptance.
 
-Current checked Core is `ae1999dd`, SHA256
-A22FB55BA96C95933541B081D3E256911720F0FBC02642F460C42A39EFF9C2ED.
+Current checked Core is `0dbc4fec`, SHA256
+F498CCA58B46D4ECF8C46988160F2CA6C6EC88C9D5F88C6B2234B961DD8DC924.
+Current Core test assembly is `fb82ab43`, SHA256
+2A59B653F58E8859CE583D62B830F811021E31D0BB68AAF6EDB2E9D30D500078.
 Current checked Media is `b844acc0`, SHA256
 28DC872A6DB66EA2672F8522A0FFC4C915142336DF4B1F44D59FE6E9A045DE63.
-Current test assembly is also `b844acc0`, SHA256
+Retained Media test assembly is `b844acc0`, SHA256
 D2CC25DD0C9B8B79FDCBAEBEB8232E8E19ADCA25A0A776F4AEFA860973E7C0E5.
 Receipts: HierarchyRigidCore01, HierarchyNormalizedMatrixMedia04 and
 ReporterWindowCostsNormalizedMatrix01 under TestOutput/archive-waveform-20260914.
-Do not use old Media03/d7bb03dc payload guards for current binaries.
+Current Core evidence: Granny2QuaternionCore01, Tests01/04 and Native01.
+Do not use old ae1999dd Core or Media03/d7bb03dc guards for current binaries.
 
 Earlier weighted correlation `f8f1009e` passed 94 cases; test-only `ac3137e8`
 passed 14 and removed its two findings. It markedly tightened broad domains,

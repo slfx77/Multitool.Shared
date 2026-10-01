@@ -2845,3 +2845,65 @@ No production source, application pin, or current arithmetic premise changed
 in this investigation. All owned checks are terminal. Exact input hashes,
 receipt hashes and limits are in
 [the runtime investigation record](validation/lcp-native-runtime-20261001.json).
+
+### Retained Granny 2 quaternion implementation — October 1
+
+The subsequent comparison completes against both PC53 and PC24 native samples.
+AWE's prepared 241-key schedule reaches a maximum quaternion-component difference
+of 0.0016395524144172668 on the Reporter right calf at 3.99 seconds. Evaluating the
+original curve directly reduces the observed maximum to 1.1920928955078125e-7.
+These are local-curve differences, not a measured world-space mesh error.
+The earlier comparison02 argument-packing failure remains in its diagnostic
+directory; comparison03 and the separate PC24 run complete.
+
+The executable first selects PC53, but its later D3D8 CreateDevice flags are
+0x20, without FPU_PRESERVE. This supports PC24 as the configured game state,
+following the [documented Direct3D floating-point behavior](https://learn.microsoft.com/en-us/windows/win32/dxtecharts/top-issues-for-windows-titles).
+It is static configuration evidence, not a live game-thread control-word capture.
+Native PC24 probes explicitly select and restore their thread's precision.
+
+Runtime `0dbc4fec` adds `SceneGranny2QuaternionSampler` over the existing immutable
+curve payload. It retains inclusive knot ownership, original controls, open-end
+padding, boundary-only sign alignment and the observed normalization stores.
+An explicit PC24/PC53 policy separates significand rounding from Float32 stores;
+it does not change the process floating-point mode. The shared stored-quadratic
+coefficient helper also replaces the identical GR1 sequence without changing
+GR1's knot or normalization rules. Full Core compilation has 196 existing
+warnings and no errors or new runtime findings.
+
+The first test invocation rejected an internal wildcard before execution.
+The corrected invocation passes 251 cases and skips one existing explicit native
+fixture case. The actual built sampler then matches all 764 retained native
+samples bit for bit: 360 original Reporter samples in each precision mode and
+44 synthetic samples covering boundaries, signs, nonuniform knots and extended
+intermediate exponents. This finite evidence does not qualify all curves,
+revisions or the complete x87 exponent domain. Test-only `fb82ab43` removes one
+new constant-array analyzer finding. Its Full test compilation has 313 existing
+warnings and zero errors; Tests04 reuses that payload and passes all 40 affected
+cases without recompilation. Tests02 retains a wrapper return-value capture
+error after successful compilation, and Tests03 retains a memory-admission
+timeout before any tests ran.
+
+The sampler is not yet attached to AWE's prepared scene. Controlled animation
+adds an EndLocalPoseAccumulation normalization after curve sampling; generic TRS
+and GR1 world composition are not interchangeable with that path. Next compare
+the original controlled local-pose quaternion and flags, then preserve the
+qualified GR2 controller through scene, preview and independent GLB/Blender
+conversion. Loop windows, control accumulation, matrix arithmetic, deformer
+parity and consumer adoption remain open. Existing approximation certificates
+still describe the prepared scene, and no tolerance was relaxed.
+
+The subsequent original controlled-pose probe completes eighteen poses over all
+42 Reporter bones: nine exact times in each precision, fresh instances and one
+noncycling full-weight control. All 756 transforms have one current-epoch
+contribution at weight one, and clamped-clock bits match the requested times.
+Of 702 rotations with nonempty matching source curves, eighteen reverse sign
+and fifty have additional component changes after diagnostic sign alignment;
+the largest aligned difference is 5.960464477539063e-8. The large raw difference
+from a quaternion sign flip is not an orientation or vertex error.
+
+Observed transform flags are 3 for 684 transforms, 1 for 54 and 7 for 18, so
+assuming every bone uses the same world-matrix path is invalid. These captures
+now supply a reference for the actual scene-controller work. Explicit near-unit
+polynomial and reciprocal-square-root accumulation fixtures are next; complete
+managed controller, matrix, deformation and consumer parity remain open.

@@ -64,10 +64,13 @@
     "scope": "Original noncycling local curve outputs versus retained AWE direct and prepared scene sampling; not world-space vertex error."
   },
   "nextSteps": [
-    "Implement a distinct retained GR2 single-control source using original T/Q/S, explicit binding/sample precision, present-component flags and the checked sampler/sign/finalizer/matrix stages.",
-    "Integrate exact world composition into pose evaluation without substituting generic TRS or GR1 policy; qualify complete hierarchy, inverse-bind and skinning against the original runtime.",
-    "Adapt the actual AWE reader and combined native bone rig, preserving root/group/model placement. Existing separate TR/scale nodes and resampled quaternion keys are not original-runtime equivalence.",
-    "Preserve raw channels through native preview and independent GLB/Blender writers; looping and unsupported fidelities remain explicit, with no silent clip removal."
+    "Original full hierarchy and palette/deformation parity",
+    "AWE combined raw-SRT production adapter",
+    "Qualified loop/multiple-control behavior where required",
+    "Independent GLB/Blender lowering and complete output/readback",
+    "Individual test-callable complexity review and Media changed-callable review",
+    "Actual consumer GUI/render/lifecycle and benchmark evidence",
+    "Remaining six-milestone and TB1-TB6 program"
   ],
   "productionChanges": true,
   "consumerPinsChanged": false,
@@ -224,7 +227,7 @@
       "status": "completed"
     }
   ],
-  "continuationSourceCommit": "fadf99754931bfdbdc8bb0366d50362e205faed8",
+  "continuationSourceCommit": "914ad884078d1c0ae7b38c07f22e0350ab4a15ff",
   "floatingPointConfiguration": {
     "status": "static-configuration-not-live-game-capture",
     "crt": "PC53 before WinMain",
@@ -594,5 +597,13 @@
       "unboundSourceSamples": 288,
       "scope": "Original DLL source/controlled-pose comparisons only; managed typed-controller integration remains open."
     }
+  },
+  "typedPoseIntegration": {
+    "sourceCommit": "49444333e54b2e69f160b0dcffc6498525bc3fea",
+    "validation": "docs/validation/granny2-pose-integration-20261001.json",
+    "poseRows": 756,
+    "evaluatorMatrices": 1512,
+    "mismatches": 0,
+    "scope": "Full local frames and disconnected-root evaluator matrices; original hierarchy and skinning remain open."
   }
 }

@@ -18,35 +18,35 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Current: original Granny 2 numeric sampling and transform arithmetic verified.**
-Runtime `d43d369d`, corrected by `fadf9975`, implements raw numeric controls,
-common noncycling knot selection and distinct native composite/world paths.
-The corrected Full Core/test builds have 196/313 existing warnings, zero errors
-and no new findings. Tests03 reuses the completed Core and passes all 224 cases,
-including 124 new cases, with no failures or skips. The earlier test-admission
-timeout remains recorded; no completed Core compilation was repeated.
+**Current: Granny 2 source frames integrated and checked in Shared.**
+Runtime `612a5ede`, test correction `49444333`, and Media cleanup `914ad884`
+retain original translation/quaternion/full scale-shear channels through the
+actual pose evaluator. Rest, omitted tracks, present partial/empty tracks,
+parent dispatch, source remapping, cancellation and bounded double-buffer
+publication remain distinct. Native layers currently admit one full-weight
+transform contribution per node; unsupported blending is explicitly refused.
 
-Granny2TransformNativeComparison01 matches all 1,596 original matrix pairs:
-3,192 matrices / 51,072 lane bits, zero mismatches. This covers 1,524 identity-root
-pairs and 72 nonidentity-parent pairs with unchanged input/payload hashes.
-The earlier full quaternion pipeline also matches all 702 controlled rotations
-without diagnostic sign correction. Numeric unit fixtures retain all 96 original
-synthetic samples. These results cover the explicit PC24/PC53 arithmetic and
-observed SSE dispatch; CPU fallback/FTZ, full hierarchy and skinning remain open.
+Full Core/tests pass all 420 focused cases (41 new), with 197/313 warnings and
+zero errors. The new Core S1244 warning is an intentional exact-one admission
+check, documented below; the other 196 Core warnings remain. Media passes 33
+cases after removing three new nested-conditional findings (201/254 warnings).
+Blender passes 53 cases (109/112 warnings). GLB and Blender independently refuse
+unimplemented raw-source conversion before writing; this is boundary protection,
+not completion of their Granny 2 export paths.
 
-LcpNativeReporterSourceCurves01 now retains all 150 original T/Q/S channels across
-50 source tracks, with 972 numeric samples and 828 explicit absent-component
-skips. Original numeric outputs plus absent-component identities reproduce all
-1,512 corresponding controlled-pose T/S fields exactly; eight unbound source
-tracks remain separate. Source bytes, output guards and floating-point restoration
-pass. This is source/controller input evidence, not managed full-controller parity.
+Granny2TypedPipelineNative03 matches all 756 original local poses (42 bound
+bones, nine noncycling sample times, two explicit precisions), including all
+12,852 flag/component lanes. The actual evaluator also matches 1,512 local/root
+matrices and all 24,192 lanes. These are disconnected-root checks, not original
+parented skeleton or skinning parity. Inputs and payload hashes are unchanged.
+The earlier 150-channel capture retains eight unbound source tracks separately.
 
-All component source is committed in canonical Shared; all owned checks are
-terminal. Next implement the typed GR2 source/controller and its world-composition
-dispatch, then adapt AWE without resampling or applying the GR1 policy. Preserve
-independent GLB/Blender output and explicit unsupported-fidelity reporting.
-AWE `12d58cc` / pin `8ecc8b7c` and peer source remain unchanged.
-[63-callable review](docs/complexity/granny2-numeric-transform.json).
+Next qualify the complete parented hierarchy and skinning, then adopt the raw
+pipeline in AWE and implement independent GLB/Blender conversion. AWE remains
+clean `12d58cc` / exact pin `8ecc8b7c`. No GUI/render, consumer migration, full
+clip/export, benchmark or release completion is claimed. All owned checks are
+terminal. [Receipts](docs/validation/granny2-pose-integration-20261001.json)
+and [scoped source review](docs/complexity/granny2-pose-integration.json).
 
 **Source-matrix refinement built and tested.** Runtime `aa5c3c2f` plus the
 scoped exact-Float32 comparison exception `6646f2bc` compiles at `b844acc0`.
@@ -137,21 +137,21 @@ Its runtime claim is released. [Evidence](docs/validation/hierarchy-normalized-m
 and [31-callable source review](docs/complexity/hierarchy-normalized-matrix-images.json)
 separate implementation, execution and consumer acceptance.
 
-Current checked Core and Core.Tests both identify `fadf9975`.
-Core SHA256: 203E3DD14261BBDDFD3D8FEEF0088B5DD48D7A852A05E795FC0234F4457B32DE.
-Core.Tests SHA256: 2C7FE26278AE42FC2F4EA20D84EA9F598528698DF45B65E07849808E5F8C24F6.
-Granny2NumericTransformCore02/Tests03 retain the successful Full compilation and
-224 passing cases; NativeComparison01 retains all 1,596 bitwise matrix pairs.
-Current checked Media is `b844acc0`, SHA256
-28DC872A6DB66EA2672F8522A0FFC4C915142336DF4B1F44D59FE6E9A045DE63.
-Retained Media test assembly is `b844acc0`, SHA256
-D2CC25DD0C9B8B79FDCBAEBEB8232E8E19ADCA25A0A776F4AEFA860973E7C0E5.
-Receipts: HierarchyRigidCore01, HierarchyNormalizedMatrixMedia04 and
-ReporterWindowCostsNormalizedMatrix01 under TestOutput/archive-waveform-20260914.
-Current Core evidence: Granny2NumericTransformCore01/02/Tests03 and TransformNativeComparison01. RotationContributionTests03/Native01
-close the earlier quaternion gap. PoseMathCore01/Native01
-and curve-only Core01, Tests01/04/Native01 are retained earlier checks.
-Do not use old ae1999dd/0dbc4fec/3602aa21 Core guards for current binaries.
+Current checked payloads and exact build receipts:
+
+- Core: `49444333`, receipt `Granny2PoseIntegrationTests02`.
+  `Slfx77.Multitool.Core.dll` SHA256 `0F776C5761E6CB9D7B6D6856A4B7603205A1E2E02DBF0EBFBB89C80276F807E9`.
+  `Slfx77.Multitool.Core.Tests.dll` SHA256 `9CC85DCC2B822B0627082459C92DFD10EE3A03BB26841E7AD30D5BA9C40C3C1D`.
+- Media: `914ad884`, receipt `Granny2PoseMedia02`.
+  `Slfx77.Multitool.Media.dll` SHA256 `BECF7EA7F1147F0EF4888D7FF9B6E7FD38A51E27487CCFE15661CF1EB4BBA64B`.
+  `Slfx77.Multitool.Media.Tests.dll` SHA256 `ABE09D157D5C77ED22D37386BEF93FF7D6A94F82030CD10AD7C41509C7AC55EB`.
+- Blender: `49444333`, receipt `Granny2PoseBlender01`.
+  `Slfx77.Multitool.Media.Blender.dll` SHA256 `644064824B65758F609A99109EE00D0BAFECE82DF80990E87D0705F482DEB284`.
+  `Slfx77.Multitool.Media.Blender.Tests.dll` SHA256 `40F774E5A76A70E2DC210BCE54CA0BAFE926DD36C4CF3B8B03931524C86F52FC`.
+
+Core and Blender retain 49444333 while the Media-only cleanup builds at 914ad884.
+Prior numeric/matrix and hierarchy receipts remain historical evidence for their
+recorded payloads; do not run their old binary guards against these new assemblies.
 
 Earlier weighted correlation `f8f1009e` passed 94 cases; test-only `ac3137e8`
 passed 14 and removed its two findings. It markedly tightened broad domains,

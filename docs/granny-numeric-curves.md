@@ -1,5 +1,38 @@
 # Granny numeric curves and transform integration
 
+## Typed Granny 2 pose integration - October 1, 2026
+
+**Current: Granny 2 source frames integrated and checked in Shared.**
+Runtime `612a5ede`, test correction `49444333`, and Media cleanup `914ad884`
+retain original translation/quaternion/full scale-shear channels through the
+actual pose evaluator. Rest, omitted tracks, present partial/empty tracks,
+parent dispatch, source remapping, cancellation and bounded double-buffer
+publication remain distinct. Native layers currently admit one full-weight
+transform contribution per node; unsupported blending is explicitly refused.
+
+Full Core/tests pass all 420 focused cases (41 new), with 197/313 warnings and
+zero errors. The new Core S1244 warning is an intentional exact-one admission
+check, documented below; the other 196 Core warnings remain. Media passes 33
+cases after removing three new nested-conditional findings (201/254 warnings).
+Blender passes 53 cases (109/112 warnings). GLB and Blender independently refuse
+unimplemented raw-source conversion before writing; this is boundary protection,
+not completion of their Granny 2 export paths.
+
+Granny2TypedPipelineNative03 matches all 756 original local poses (42 bound
+bones, nine noncycling sample times, two explicit precisions), including all
+12,852 flag/component lanes. The actual evaluator also matches 1,512 local/root
+matrices and all 24,192 lanes. These are disconnected-root checks, not original
+parented skeleton or skinning parity. Inputs and payload hashes are unchanged.
+The earlier 150-channel capture retains eight unbound source tracks separately.
+
+Next qualify the complete parented hierarchy and skinning, then adopt the raw
+pipeline in AWE and implement independent GLB/Blender conversion. AWE remains
+clean `12d58cc` / exact pin `8ecc8b7c`. No GUI/render, consumer migration, full
+clip/export, benchmark or release completion is claimed. All owned checks are
+terminal. [Receipts](validation/granny2-pose-integration-20261001.json)
+and [scoped source review](complexity/granny2-pose-integration.json).
+
+
 ## Original Granny 2 numeric and transform implementation - October 1, 2026
 
 **Current: original Granny 2 numeric sampling and transform arithmetic verified.**

@@ -33,6 +33,8 @@ public sealed class SceneSkin
     public string Name { get; }
 
     /// <summary>The source relationship between positions and joint transforms; existing callers retain inverse binds.</summary>
+    /// <remarks>A joint retaining a typed Granny 2 frame uses that current frame's qualified composite arithmetic
+    /// when combining its stored world and inverse bind. Ordinary joints retain standard matrix multiplication.</remarks>
     public SceneSkinBindMode BindMode { get; init; } = SceneSkinBindMode.InverseBind;
 
     /// <summary>Exact joint node indices, independent of node names and topological ordering.</summary>

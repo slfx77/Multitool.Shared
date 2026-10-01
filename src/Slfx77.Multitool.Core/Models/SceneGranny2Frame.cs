@@ -59,6 +59,23 @@ public readonly record struct SceneGranny2Frame
     public Matrix4x4 ComposeWorld(Matrix4x4 parent, CancellationToken cancellationToken = default) =>
         SceneGranny2TransformMath.ComposeWorld(Transform, parent, Components, Precision, cancellationToken);
 
+    /// <summary>Forms a skin matrix using this frame's retained native dispatch and operation precision.</summary>
+    /// <param name="inverseBind">The original finite affine inverse bind.</param>
+    /// <param name="world">The already stored finite affine world matrix for this exact joint.</param>
+    /// <param name="cancellationToken">Cancellation before arithmetic and publication.</param>
+    /// <returns>The native inverse-bind/world product; no inverse reconstruction or deformation is applied.</returns>
+    /// <exception cref="ArgumentException">The frame or either matrix is invalid.</exception>
+    /// <exception cref="ArithmeticException">Required arithmetic or matrix storage cannot remain finite.</exception>
+    /// <exception cref="OperationCanceledException">Composition is canceled.</exception>
+    /// <remarks>Time and auxiliary space are constant. Sampled flags select arithmetic independently of rest flags.</remarks>
+    public Matrix4x4 ComposeSkinMatrix(Matrix4x4 inverseBind, Matrix4x4 world,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        Validate(this, nameof(SceneGranny2Frame));
+        return SceneGranny2TransformMath.ComposeSkinMatrix(inverseBind, world, Components, Precision, cancellationToken);
+    }
+
     /// <summary>Validates even default-constructed frames before a consuming scene node retains them.</summary>
     /// <param name="value">The complete frame and its explicit matrix policy.</param>
     /// <param name="argumentName">The consuming caller's parameter name for an invalid frame.</param>

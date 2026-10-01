@@ -70,6 +70,45 @@ public static class SceneGranny2TransformMath
         return result;
     }
 
+    /// <summary>Forms the original inverse-bind palette from the already stored world matrix.</summary>
+    /// <param name="inverseBind">The original finite affine inverse bind, without reconstruction.</param>
+    /// <param name="world">The completed finite affine joint world matrix.</param>
+    /// <param name="flags">The current local frame's native component bits, which select composite arithmetic.</param>
+    /// <param name="precision">The explicit x87 precision for a frame carrying scale/shear.</param>
+    /// <param name="cancellationToken">Cancellation before arithmetic and publication.</param>
+    /// <returns>The finite native skin matrix, preserving every stored lane.</returns>
+    /// <exception cref="ArgumentException">An input matrix, component mask or precision is invalid.</exception>
+    /// <exception cref="ArithmeticException">Required operations or final stores cannot remain finite.</exception>
+    /// <exception cref="OperationCanceledException">Composition is canceled.</exception>
+    /// <remarks>Granny 2.4.0.10's SSE-capable dispatch uses the full x87 affine helper when the scale/shear bit (4) is set.
+    /// Otherwise each product and addition rounds to binary32, and translation adds world translation before
+    /// the third product. This is distinct from generic matrix multiplication and from world-builder dispatch.</remarks>
+    public static Matrix4x4 ComposeSkinMatrix(Matrix4x4 inverseBind, Matrix4x4 world,
+        SceneGranny2TransformComponents flags, SceneGranny2Precision precision,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        Validate(SceneGrannySrt.Identity, flags, precision);
+        if (!SceneValidation.IsFiniteAffine(inverseBind))
+            throw new ArgumentException("A finite affine original inverse bind is required.", nameof(inverseBind));
+        if (!SceneValidation.IsFiniteAffine(world))
+            throw new ArgumentException("A finite affine stored world matrix is required.", nameof(world));
+        Matrix4x4 result;
+        if ((flags & SceneGranny2TransformComponents.ScaleShear) != 0)
+        {
+            var arithmetic = new SceneGrannyCurveArithmetic(precision == SceneGranny2Precision.Pc24);
+            result = ComposeFull(inverseBind, world, arithmetic);
+        }
+        else
+        {
+            ReadOnlySpan<float> basis = [inverseBind.M11, inverseBind.M12, inverseBind.M13,
+                inverseBind.M21, inverseBind.M22, inverseBind.M23, inverseBind.M31, inverseBind.M32, inverseBind.M33];
+            result = ComposeSseAffine(basis, inverseBind.Translation, world);
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return result;
+    }
+
     /// <summary>Validates all source components and policy values before any flag-dependent shortcut.</summary>
     /// <param name="local">The finite source frame, including components unused by a selected path.</param>
     /// <param name="flags">Only the three known transform bits are admitted.</param>
@@ -224,25 +263,35 @@ public static class SceneGranny2TransformMath
     private static Matrix4x4 ComposeRotation(in SceneGrannySrt local, Matrix4x4 parent)
     {
         Span<float> rotation = stackalloc float[9];
+        SseRotation(local.Rotation, rotation);
+        return ComposeSseAffine(rotation, local.Translation, parent);
+    }
+
+    /// <summary>Multiplies a stored affine source with the native SSE reduction and translation order.</summary>
+    /// <param name="basis">Nine row-vector source basis lanes.</param>
+    /// <param name="translation">The stored source translation.</param>
+    /// <param name="parent">The stored affine right operand.</param>
+    /// <returns>All sixteen independently rounded matrix lanes, including the affine border.</returns>
+    private static Matrix4x4 ComposeSseAffine(ReadOnlySpan<float> basis, Vector3 translation, Matrix4x4 parent)
+    {
         Span<float> right = stackalloc float[16];
         Span<float> result = stackalloc float[16];
-        SseRotation(local.Rotation, rotation);
         ReadRows(parent, right);
         for (var row = 0; row < 3; row++)
         {
             for (var column = 0; column < 4; column++)
             {
-                var first = SseMultiply(rotation[row * 3], right[column]);
-                var second = SseMultiply(rotation[row * 3 + 1], right[4 + column]);
-                var third = SseMultiply(rotation[row * 3 + 2], right[8 + column]);
+                var first = SseMultiply(basis[row * 3], right[column]);
+                var second = SseMultiply(basis[row * 3 + 1], right[4 + column]);
+                var third = SseMultiply(basis[row * 3 + 2], right[8 + column]);
                 result[row * 4 + column] = SseAdd(SseAdd(first, second), third);
             }
         }
         for (var column = 0; column < 4; column++)
         {
-            var first = SseMultiply(local.Translation.X, right[column]);
-            var second = SseMultiply(local.Translation.Y, right[4 + column]);
-            var third = SseMultiply(local.Translation.Z, right[8 + column]);
+            var first = SseMultiply(translation.X, right[column]);
+            var second = SseMultiply(translation.Y, right[4 + column]);
+            var third = SseMultiply(translation.Z, right[8 + column]);
             result[12 + column] = SseAdd(SseAdd(SseAdd(first, second), right[12 + column]), third);
         }
         return FromRows(result);

@@ -566,7 +566,12 @@ public sealed class ScenePoseEvaluator
             for (var joint = 0; joint < skin.JointNodeIndices.Count; joint++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var matrix = skin.InverseBindMatrices[joint] * state.WorldMatrices[skin.JointNodeIndices[joint]];
+                var node = skin.JointNodeIndices[joint];
+                var inverseBind = skin.InverseBindMatrices[joint];
+                var world = state.WorldMatrices[node];
+                var matrix = state.Granny2Frames.Length != 0 && state.Granny2Frames[node] is { } granny2
+                    ? granny2.ComposeSkinMatrix(inverseBind, world, cancellationToken)
+                    : inverseBind * world;
                 if (!SceneValidation.IsFiniteAffine(matrix))
                     throw new ArithmeticException("A posed skin matrix is not finite and affine.");
                 state.SkinMatrices[skinIndex][joint] = matrix;

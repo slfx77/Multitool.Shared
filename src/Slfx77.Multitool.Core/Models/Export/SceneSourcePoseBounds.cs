@@ -1,0 +1,241 @@
+// SPDX-License-Identifier: 0BSD
+
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+
+namespace Slfx77.Multitool.Core.Models.Export;
+
+/// <summary>Encloses an actual validated source document's mixed local, world and palette evaluation.</summary>
+/// <remarks>
+/// Reuses the original pose evaluator's source identity and parent validation, native clock partitions,
+/// whole-domain curve/pose checks and established matrix arithmetic. No new source or playback owner is created.
+/// Ordinary animated local evaluation is supplied by its existing qualified enclosure provider. Bounds always
+/// describe the same inclusive stored-Float32 output-time window; a large box may conservatively refuse finite arithmetic.
+/// Morph/property channel evaluation and deformation are outside this transform-only admission.
+/// Source world bounds can feed SceneHierarchyArithmeticCertificate.EncloseSourceWorlds, but actual emitted
+/// destination factors, position/normal errors and output transforms remain independent obligations.
+/// </remarks>
+public static class SceneSourcePoseBounds
+{
+    /// <summary>Maximum aggregate node, skin, joint, channel and native source-cell work items per request.</summary>
+    public const int MaximumWorkItems = 1_048_576;
+
+    /// <summary>Encloses rest or clip transforms at every stored Float32 output instant in the requested window.</summary>
+    /// <param name="evaluator">The existing validated evaluator; its exact document is retained without cloning.</param>
+    /// <param name="animationIndex">Original animation index, or null for rest without clip sampling/finalization.</param>
+    /// <param name="startSeconds">Finite nonnegative inclusive output time; negative zero is not admitted.</param>
+    /// <param name="stopSeconds">Finite inclusive output end, at least the start.</param>
+    /// <param name="encloseOrdinaryLocal">Required once per driven non-native node. Receives the original node index
+    /// and this request's output endpoints. It must enclose the complete, defined, stored Float32 local output after
+    /// all that node's ordinary channels and basis operations, including clip/track clocks. The adapter checks
+    /// finite storage compatibility but cannot prove the callback's sampler or correspondence.</param>
+    /// <param name="maximumWorkItems">Positive aggregate limit no greater than MaximumWorkItems, checked before growth.</param>
+    /// <param name="cancellationToken">Cancels preflight, callbacks, source partitions, composition and publication.</param>
+    /// <returns>Immutable source ranges in original node/skin order; no partial result is published.</returns>
+    /// <exception cref="ArgumentNullException">The evaluator is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The index, output window, work limit or reached source domain is invalid.</exception>
+    /// <exception cref="ArgumentException">A callback returns null or a hull with no stored Float32 value.</exception>
+    /// <exception cref="NotSupportedException">Work is exhausted, a required local provider is absent or finite source arithmetic cannot be proved.</exception>
+    /// <exception cref="ArithmeticException">Required original arithmetic or a Float32 store is nonfinite.</exception>
+    /// <exception cref="OperationCanceledException">No completed result is published after cancellation.</exception>
+    /// <remarks>
+    /// General binary64 or continuous output-time mapping requires separate correspondence evidence. This method
+    /// does not claim that morph/property samplers or vertex deformation succeed because transforms are admitted.
+    /// For N nodes, J joints, T channels and W source cells, adapter work is O(N+J+T+W log K), plus the existing
+    /// bounded clock searches and external callback costs; K is the largest native control count. Space is
+    /// O(N+J+W), excluding caller callback storage. Reuses immutable document data and bounds before allocation.
+    /// Native transform completeness uses stored Float32 operands: between stores, products have grid at least
+    /// 2^-298 and retained sums/doubling preserve it, excluding the PC24 binary64-subnormal gap. Actual finite
+    /// endpoint/store checks still execute, including local composites before native or rigid world dispatch.
+    /// </remarks>
+    public static SceneSourcePoseEnclosure Enclose(ScenePoseEvaluator evaluator, int? animationIndex,
+        float startSeconds, float stopSeconds,
+        Func<int, float, float, SceneAffineMatrixEnvelope>? encloseOrdinaryLocal = null,
+        int maximumWorkItems = MaximumWorkItems, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(evaluator);
+        ValidateTime(startSeconds, nameof(startSeconds));
+        ValidateTime(stopSeconds, nameof(stopSeconds));
+        ArgumentOutOfRangeException.ThrowIfLessThan(stopSeconds, startSeconds);
+        if (maximumWorkItems is < 1 or > MaximumWorkItems) throw new ArgumentOutOfRangeException(nameof(maximumWorkItems));
+        var document = evaluator.Document;
+        if (animationIndex is { } index && (index < 0 || index >= document.Animations.Count))
+            throw new ArgumentOutOfRangeException(nameof(animationIndex));
+        var clip = animationIndex is { } selected ? document.Animations[selected] : null;
+        var remaining = maximumWorkItems;
+        Preflight(document, clip, ref remaining, cancellationToken);
+
+        var count = document.Nodes.Count;
+        var locals = new SceneAffineMatrixEnvelope[count];
+        var frames = new SceneGranny2FrameBounds?[count];
+        var driven = new bool[count];
+        var granny1 = new bool[count];
+        for (var node = 0; node < count; node++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            locals[node] = SceneAffineMatrixEnvelope.FromMatrix(document.Nodes[node].LocalTransform);
+            if (document.Nodes[node].Granny2Transform is { } frame)
+                frames[node] = SceneGranny2FrameBounds.FromFrame(frame, cancellationToken);
+        }
+
+        if (clip is not null)
+        {
+            MarkDriven(clip, driven, granny1, cancellationToken);
+            for (var node = 0; node < count; node++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!driven[node]) continue;
+                if (encloseOrdinaryLocal is null)
+                    throw new NotSupportedException("A driven ordinary node requires its complete stored local source enclosure.");
+                var local = encloseOrdinaryLocal(node, startSeconds, stopSeconds) ??
+                    throw new ArgumentException("The ordinary local provider returned null.", nameof(encloseOrdinaryLocal));
+                locals[node] = StoredMatrix(local);
+            }
+            foreach (var track in clip.MatrixTracks)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (track.Granny2Srt is not { } source) continue;
+                var frame = NativeFrame(source, clip.Clock, track.Clock, startSeconds, stopSeconds,
+                    ref remaining, cancellationToken);
+                frames[track.NodeIndex] = frame;
+                // ApplyClip executes this even when later world dispatch will ignore the local matrix.
+                locals[track.NodeIndex] = SceneGranny2TransformBounds.BuildLocalComposite(frame, cancellationToken);
+            }
+        }
+
+        var worlds = SceneSourceWorldBounds.ComposeWorlds(evaluator, locals, frames, granny1, cancellationToken);
+        var palettes = new IReadOnlyList<SceneAffineMatrixEnvelope>[document.Skins.Count];
+        for (var skin = 0; skin < palettes.Length; skin++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var definition = document.Skins[skin];
+            var joints = new SceneAffineMatrixEnvelope[definition.JointNodeIndices.Count];
+            for (var joint = 0; joint < joints.Length; joint++)
+                joints[joint] = SceneSourceWorldBounds.ComposeSkin(definition, joint, worlds, frames, cancellationToken);
+            palettes[skin] = Array.AsReadOnly(joints);
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return new SceneSourcePoseEnclosure(document, animationIndex, startSeconds, stopSeconds, locals, worlds, palettes, frames);
+    }
+
+    /// <summary>Admits aggregate fixed traversal and palette storage before proportional arrays are allocated.</summary>
+    /// <param name="document">Validated immutable source.</param><param name="clip">Selected clip or rest.</param>
+    /// <param name="remaining">Remaining caller work allowance.</param><param name="token">Cancels per-skin accounting.</param>
+    /// <exception cref="NotSupportedException">The node or work budget is exceeded.</exception>
+    private static void Preflight(ModelDocument document, SceneAnimation? clip, ref int remaining, CancellationToken token)
+    {
+        if (document.Nodes.Count > SceneHierarchyArithmeticCertificate.MaximumNodes)
+            throw new NotSupportedException("Source pose bounds exceed the hierarchy node budget.");
+        Spend(ref remaining, document.Nodes.Count);
+        Spend(ref remaining, document.Skins.Count);
+        foreach (var skin in document.Skins)
+        {
+            token.ThrowIfCancellationRequested();
+            Spend(ref remaining, skin.JointNodeIndices.Count);
+        }
+        if (clip is null) return;
+        Spend(ref remaining, clip.TransformTracks.Count);
+        Spend(ref remaining, clip.EulerRotationTracks.Count);
+        Spend(ref remaining, clip.TransformBases.Count);
+        Spend(ref remaining, clip.MatrixTracks.Count);
+    }
+
+    /// <summary>Identifies ordinary local schedules without replacing their sampler or losing native composition overrides.</summary>
+    /// <param name="clip">Actual selected clip.</param><param name="driven">Caller-owned node markers.</param>
+    /// <param name="granny1">Caller-owned animated native-composition markers.</param><param name="token">Cancels traversal.</param>
+    private static void MarkDriven(SceneAnimation clip, bool[] driven, bool[] granny1, CancellationToken token)
+    {
+        foreach (var track in clip.TransformTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.State != SceneAnimationChannelState.NotDriven) driven[track.NodeIndex] = true;
+        }
+        foreach (var track in clip.EulerRotationTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            driven[track.NodeIndex] = true;
+        }
+        foreach (var basis in clip.TransformBases)
+        {
+            token.ThrowIfCancellationRequested();
+            driven[basis.NodeIndex] = true;
+        }
+        foreach (var track in clip.MatrixTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.Granny2Srt is null) driven[track.NodeIndex] = true;
+            if (track.GrannySrt is not null) granny1[track.NodeIndex] = true;
+        }
+    }
+
+    /// <summary>Admits every reached native source cell and unions its completed stored frame ranges.</summary>
+    /// <param name="source">Immutable native track.</param><param name="clipClock">Outer source clock.</param>
+    /// <param name="trackClock">Inner source clock.</param><param name="start">Inclusive output start.</param>
+    /// <param name="stop">Inclusive output stop.</param><param name="remaining">Aggregate source-cell allowance.</param>
+    /// <param name="token">Cancels partitioning, arithmetic and publication.</param>
+    /// <returns>A whole-window frame enclosure, with unchanged source flags and precision.</returns>
+    private static SceneGranny2FrameBounds NativeFrame(SceneGranny2SrtCurve source,
+        SceneAnimationClock? clipClock, SceneAnimationClock? trackClock, float start, float stop,
+        ref int remaining, CancellationToken token)
+    {
+        if (remaining == 0) throw new NotSupportedException("Source pose bounds exhausted the source-cell budget.");
+        var windows = SceneGranny2SourceWindows.Partition(source, clipClock, trackClock, start, stop,
+            Math.Min(remaining, SceneMatrixComponentConversion.MaximumKeys), token);
+        Spend(ref remaining, windows.Count);
+        var lanes = new Bound[16];
+        var first = true;
+        foreach (var window in windows)
+        {
+            token.ThrowIfCancellationRequested();
+            var frame = SceneGranny2SrtBounds.EncloseDefined(source, window.SourceMinimumSeconds,
+                window.SourceMaximumSeconds, token);
+            for (var lane = 0; lane < lanes.Length; lane++)
+                lanes[lane] = first ? frame.Lanes[lane] : Bound.FromBounds(
+                    Math.Min(lanes[lane].Low, frame.Lanes[lane].Low), Math.Max(lanes[lane].High, frame.Lanes[lane].High));
+            first = false;
+        }
+        token.ThrowIfCancellationRequested();
+        return new SceneGranny2FrameBounds(lanes, source.Components, source.SamplingPrecision);
+    }
+
+    /// <summary>Intersects an already proved stored-source hull with the Float32 grid without discarding a stored value.</summary>
+    /// <param name="local">Callback-provided complete finite source local ranges.</param>
+    /// <returns>Finite affine bounds with exactly stored endpoints.</returns>
+    /// <exception cref="NotSupportedException">A bound exceeds the finite Float32 domain.</exception>
+    /// <exception cref="ArgumentException">A component hull contains no representable Float32 value.</exception>
+    /// <remarks>This checks storage compatibility; it does not prove the callback's whole-window source semantics.</remarks>
+    private static SceneAffineMatrixEnvelope StoredMatrix(SceneAffineMatrixEnvelope local)
+    {
+        SceneHierarchyArithmetic.RequireFloatMatrix(SceneHierarchyArithmetic.Nodes(local));
+        var lanes = new Bound[16];
+        for (var lane = 0; lane < lanes.Length; lane++)
+        {
+            var range = local.Components[lane];
+            var low = (float)range.Low;
+            var high = (float)range.High;
+            if (low < range.Low) low = MathF.BitIncrement(low);
+            if (high > range.High) high = MathF.BitDecrement(high);
+            if (low > high) throw new ArgumentException("The ordinary local hull contains no stored Float32 value.", nameof(local));
+            lanes[lane] = Bound.FromBounds(low, high);
+        }
+        return new SceneAffineMatrixEnvelope(lanes);
+    }
+
+    /// <summary>Charges existing work before proportional allocation or source partitioning.</summary>
+    /// <param name="remaining">Remaining positive-request allowance.</param><param name="count">Nonnegative immutable count.</param>
+    /// <exception cref="NotSupportedException">The aggregate allowance is insufficient.</exception>
+    private static void Spend(ref int remaining, int count)
+    {
+        if (count > remaining) throw new NotSupportedException("Source pose bounds exceed the aggregate work budget.");
+        remaining -= count;
+    }
+
+    /// <summary>Checks the same ordered output-time lattice as native clock partitioning.</summary>
+    /// <param name="value">A supplied output endpoint.</param><param name="name">Its public argument name.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Time is nonfinite or has its sign bit set.</exception>
+    private static void ValidateTime(float value, string name)
+    {
+        if (!float.IsFinite(value) || BitConverter.SingleToInt32Bits(value) < 0)
+            throw new ArgumentOutOfRangeException(name);
+    }
+}

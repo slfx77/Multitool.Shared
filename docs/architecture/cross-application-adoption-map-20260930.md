@@ -18,6 +18,37 @@ The [snapshot](cross-application-adoption-map-20260930.json) records exact commi
 pins, dirty-tree counts and representative working-file hashes. Earlier route
 inventories remain historical evidence for their own checkpoints.
 
+## Current source refresh and practical reuse order
+
+A later source-only refresh finds canonical Shared at `5ae919f4` and clean AWE at
+`12d58cc` (runtime `9f12960`, exact Shared pin `8ecc8b7c`). All 24 representative
+source files in the original snapshot retain their recorded hashes or recorded
+absence. NMT, both BMT checkout heads, OTV and their working Shared pins remain
+as recorded below. The original JSON remains a historical snapshot, including
+its dirty-tree counts; it is not overwritten with later verification claims.
+
+AWE's previously pending instance-count tests and Windows/GUI checks now pass.
+Its latest increment also adopts bounded fingerprinted text reading: 132 affected
+ASE cases pass, Windows Release reports zero warnings/errors, and native ASE
+capture matches the retained baseline pixel for pixel. These are AWE component
+results, not validation of the other consumers. Exact receipts and limitations
+are in [WORKING-STATE](../../WORKING-STATE.md) and
+[bounded input](../shared-bounded-input.md).
+
+| Consumer | Reuse first | Main application work that remains |
+| --- | --- | --- |
+| Neversoft | Shared workspace, filters/list/gallery, image control, native media ownership, waveform/poster/cache and job presentation | Archive/companion context; VID1/STR decoder adapters; rigs, surface animation and game materials; native model/level parity |
+| Bethesda | Existing shared browser/media controls, shader/frame/resource infrastructure, camera/inspection/map presentation and portrait capture | Preserve its advanced native backend; finish common controller extraction, game shader/world adapters and synchronized actor/dialogue behavior |
+| Oregon Trail | Shared workspace, recursive checks, images, native audio/waveforms, resource details and executable jobs | Preserve resource-language identity and category export selection; expose sound-bank inputs; retire local playback only after parity |
+
+The first implementation step for each remains reconciliation of its existing
+source and pinned dependency, followed by workflow/source ownership and then the
+controls. Reuse actual Shared implementations through application adapters;
+copying AWE pages or replacing format-specific behavior with a generic view would
+not complete migration. Rendering continues to draw reusable infrastructure from
+Bethesda while AWE remains the active consumer. No consumer pin moved, application
+was launched, or new build was run for this refresh.
+
 ## Checkpoint reconciliation comes first — milestone 1
 
 | Checkout | HEAD | Recorded / staged / working Shared pin | What must be preserved or reconciled |
@@ -69,6 +100,7 @@ data templates retain variable columns, properties and workflow options.
 | Images — M3 | WinUI `Images/ImagePreviewControl`, shared image/thumbnail processing | App decodes pixels and declares available channels, mips, frames and palettes. Preserve container identity, cursor masks, swizzles, filter behavior and raw export semantics. |
 | Audio/video/BYOC — M3, TB2/5 | WinUI `NativeMediaSession`, `NativeMediaPreview`, `WindowsFirstMediaInput`, `DecodedMediaStreamSource`; Media `DecodedMediaProviderChain`, `DecodedMediaSession`, FFmpeg provider | Windows first; on a structured unsupported-codec result, try registered FFmpeg then app codecs. Errors/cancellation are not universal fallthrough. App implements `IMediaDecoderProvider`/`IDecodedMediaDecoder`, supplies timestamped frames/PCM, track support and coordinated seeks. Shared owns native transport and clock. Decoder queues are bounded; native retained buffers and decoder scratch are separate memory costs. |
 | Waveforms/posters — M3, TB2/3/5 | Shared waveform generator/cache, `NativeAudioWaveform`, native/decoded poster paths | Supply an independent bounded PCM cursor and exact content/companion/decoder recipe identity. Preparation must not delay playback. Unknown duration stays unknown; poster policy remains 10% capped at one second, otherwise first decodable frame. |
+| Bounded encoded input and fingerprints — M3 | Media `IO/SourceFileRead`, `SourceReadFingerprint` and internal streamed text hashing | Reuse for readers that require complete encoded bytes or decoded text with exact fingerprints. Apps retain size limits and parser rules. Binary reads still return a full bounded byte array; text reads retain the decoded string but avoid a second full raw array. These helpers do not replace streaming media cursors. AWE ASE/Granny adoption is component evidence, not proof that every other format can use the same limits. |
 | Native scenes/cameras/inspection/capture — M4, TB4 | Core `ModelDocument`, camera/inspection contracts; Direct3D12 `NativeScenePresenter`, `NativeScenePreview`, camera/animation/inspection controls, capture and thumbnail producers | Feed normalized scenes directly. Preserve all influences, hierarchy, animation, materials and metadata; admit actual renderer capabilities. AWE's success does not prove NMT/BMT material or deformation parity. Keep legacy capture/viewer paths until their replacements pass. |
 | Programmable rendering — M4 | `WinUI.Direct3D12.Shaders`: `IShaderSourceProvider`, `ShaderCompiler`, pass/binding plans, pipeline ownership, descriptors, buffer blocks and `NativeFrameRecorder`; Core resource-residency/retirement primitives | BMT already donates and consumes parts of this infrastructure. Game shaders, world streaming and backend-specific passes remain adapters. The stock Shared scene renderer is not a substitute for every BMT engine path. |
 | 2D maps and coordinated focus — M4 | Core `Maps/MapDocument`, `MapCoordinateSpace`, `MapFocus`; WinUI `MapPreviewControl`; Direct3D12 `NativeSceneMapCoordinator` | App supplies layers, bounds, world/cell identity and units. Connect 2D/3D focus only with an explicit correspondence; preserve exact picking versus bounds fallback and stale-result rejection. |

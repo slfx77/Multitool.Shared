@@ -5,6 +5,7 @@ using System.Numerics;
 using System.Text.Json.Nodes;
 using SharpGLTF.Schema2;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Media.Models;
 using Xunit;
 

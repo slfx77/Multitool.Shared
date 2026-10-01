@@ -192,7 +192,7 @@ public sealed class ModelGlbGranny2AnimationTests : IDisposable
         var path = CreateExistingOutput();
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         var progress = new CancelAtStage(cancellation);
-        if (!atStage) cancellation.Cancel();
+        if (!atStage) await cancellation.CancelAsync();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => writer.WriteAsync(
             new ModelWriteRequest(plan, path, progress), cancellation.Token));
         Assert.Equal(atStage, progress.ReachedStage);

@@ -142,7 +142,7 @@ public sealed class ModelGltfGranny2CandidatePlanTests
             })));
         Assert.True(charges > priorCharge);
         var visits = 0;
-        var partitionFailure = new ArgumentOutOfRangeException("fixtureBudget");
+        var partitionFailure = new ArgumentOutOfRangeException();
         Assert.Same(partitionFailure, Assert.Throws<ArgumentOutOfRangeException>(() => ModelGltfGranny2AnimationInput.Prepare(
             original.Animations[0], originalTrack.Source, null, 0, count =>
             {

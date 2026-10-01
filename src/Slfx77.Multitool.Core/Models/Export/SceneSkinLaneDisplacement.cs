@@ -16,7 +16,7 @@ namespace Slfx77.Multitool.Core.Models.Export;
 ///         distance. The joint poses come from <see cref="ScenePoseEvaluator" />, the same channel sampling every other
 ///         pose
 ///         consumer uses. The evaluator validates with the legacy interpretation (
-///         <see cref="SceneValidation.ValidatePose" />:
+///         <see cref="SceneValidation.ValidatePose(ModelDocument, CancellationToken)" />:
 ///         nonnegative weights summing to one within 1e-4, one meter per unit, the Y-up basis, no source roles,
 ///         billboards,
 ///         point domains or layer sets), which a signed or quantized source lane, and most reader documents, are not. So

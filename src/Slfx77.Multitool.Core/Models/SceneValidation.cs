@@ -159,7 +159,7 @@ public static class SceneValidation
 
     /// <summary>Counts triangle instances reachable from any declared scene without double-counting shared roots.</summary>
     /// <remarks>
-    ///     The document must have passed <see cref="ValidateStructure" />, <see cref="ValidatePose" /> or
+    ///     The document must have passed <see cref="ValidateStructure" />, <see cref="ValidatePose(ModelDocument, CancellationToken)" /> or
     ///     <see cref="Validate" /> before counting. Counting does not establish presentation or export support.
     /// </remarks>
     public static int CountSceneTriangles(ModelDocument document, CancellationToken cancellationToken = default)

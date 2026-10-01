@@ -32,16 +32,20 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
     /// <param name="normalLength">The authored normal amplitude retained in source metadata.</param>
     /// <param name="absentComponents">Whether stored translation and rotation are inactive under native frame dispatch.</param>
     /// <param name="compactSkin">Whether an unused skin precedes an empty-bind joint-local skin that becomes output skin zero.</param>
+    /// <param name="convertUnits">Whether source units and caller scaling combine into a nonidentity output conversion.</param>
     [Theory]
-    [InlineData(1, false, false)]
-    [InlineData(2, false, false)]
-    [InlineData(1, true, false)]
-    [InlineData(1, false, true)]
+    [InlineData(1, false, false, false)]
+    [InlineData(2, false, false, false)]
+    [InlineData(1, true, false, false)]
+    [InlineData(1, false, true, false)]
+    [InlineData(1, false, false, true)]
     public async Task StaticSkinPublishesBoundedGeometryWithoutMutatingSource(int normalLength, bool absentComponents,
-        bool compactSkin)
+        bool compactSkin, bool convertUnits)
     {
         var token = TestContext.Current.CancellationToken;
-        var source = Document(Vector3.UnitZ * normalLength, absentComponents: absentComponents, compactSkin: compactSkin);
+        var source = Document(Vector3.UnitZ * normalLength, absentComponents: absentComponents, compactSkin: compactSkin,
+            metersPerUnit: convertUnits ? .125 : 1);
+        var outputFactor = convertUnits ? .25f : 1;
         var sourceSkinIndex = compactSkin ? 1 : 0;
         var originalNodes = source.Nodes.ToArray();
         var originalSkins = source.Skins.ToArray();
@@ -56,7 +60,7 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
         var sourcePositions = pose.GetWorldPositions(0).ToArray();
         var sourcePalette = pose.GetSkinMatrices(sourceSkinIndex).ToArray();
         var writer = new ModelGlbWriter();
-        var options = new ModelConvertOptions();
+        var options = new ModelConvertOptions(scale: convertUnits ? 2 : 1);
         var environment = await writer.PreflightAsync(options.WriterOptions, token);
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, options, token));
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
@@ -91,7 +95,8 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
         {
             Assert.Equal(new Vector4(0, 1, 2, 3), joints[vertex]);
             var outputPosition = ReadPosition(positions[vertex], joints[vertex], weights[vertex], skin);
-            maximumPositionError = Math.Max(maximumPositionError, Vector3.Distance(sourcePositions[vertex], outputPosition));
+            maximumPositionError = Math.Max(maximumPositionError,
+                Vector3.Distance(sourcePositions[vertex] * outputFactor, outputPosition));
             var rawNormal = SceneGranny2SkinMath.TransformDirection(originalVertices[vertex].Normal,
                 originalInfluences.JointIndices.Skip(vertex * 4).Take(4).ToArray(),
                 originalBytes.AsSpan(vertex * 4, 4), sourcePalette, token);
@@ -100,7 +105,7 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
             Assert.InRange(normals[vertex].Length(), .999999f, 1.000001f);
         }
 
-        AssertBounded(result.Fidelity, "transform/granny2-static-position", .0005, maximumPositionError);
+        AssertBounded(result.Fidelity, "transform/granny2-static-position", .0005 * options.Scale, maximumPositionError);
         AssertBounded(result.Fidelity, "transform/granny2-static-normal", .1, maximumNormalError);
         var amplitude = Assert.Single(result.Fidelity.Rows,
             static row => row.FeatureId == "transform/granny2-static-normal-length");
@@ -222,9 +227,10 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
     /// <param name="duplicateJoint">Whether the second positive lane repeats the first joint.</param>
     /// <param name="absentComponents">Whether nonidentity stored fields must be ignored by world dispatch.</param>
     /// <param name="compactSkin">Whether an unused skin precedes the used empty-bind joint-local skin.</param>
+    /// <param name="metersPerUnit">The explicit source-unit conversion retained independently of pose sampling.</param>
     /// <returns>An immutable native source with explicit units and coordinate basis.</returns>
     private static ModelDocument Document(Vector3 normal, Vector3? jointScale = null, bool animated = false,
-        bool duplicateJoint = false, bool absentComponents = false, bool compactSkin = false)
+        bool duplicateJoint = false, bool absentComponents = false, bool compactSkin = false, double metersPerUnit = 1)
     {
         int[] row = [0, duplicateJoint ? 0 : 1, 2, 3];
         int[] jointIndices = [.. row, .. row, .. row];
@@ -261,7 +267,7 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
         return new ModelDocument("granny2", "static source", [new SceneDefinition("scene", [0, 5])],
             nodes, [new SceneMesh("mesh", [primitive])], animations: animations,
             skins: skins,
-            units: new SceneUnits(1, SceneValueProvenance.Authored),
+            units: new SceneUnits(metersPerUnit, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored));
     }

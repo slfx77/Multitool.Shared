@@ -2315,3 +2315,66 @@ payloads and clean AWE `e0de00df` / pin `177aea09`; its managed reader remains t
 older explicitly recorded binary, so this is not current consumer integration
 or release acceptance. No additional clone, backup, native probe, full writer
 run or publication was performed. All six milestones and TB1-TB6 remain in scope.
+
+## Native hierarchy store bounds and recorded-point attribution — September 30
+
+`WriterReporterSkinAttribution02` resolves the pending attribution above without
+another adaptive traversal. It evaluates the one recorded vertex 155 / joint 40
+at `[4.9670634E-10, 4.9670684E-10]` through the loaded production certificate,
+using Core `5d140d7b`, Media `a59fb6f5` and reader `0239331`. The complete bound
+is exactly **0.0005157255245918199**, reproducing Trace14's refusal. The first
+attribution receipt records a diagnostic Decimal-to-Double argument error; its
+corrected second receipt is terminal and preserves all original input hashes.
+
+The retained component evidence attributes approximately the following amounts
+to the three output axes. These are separate ordinary-double diagnostic sums
+from the certified arrays, not new independently certified bounds:
+
+| Contribution | X | Y | Z |
+| --- | ---: | ---: | ---: |
+| Bind-space point times world comparison | 0.0002252362 | 0.0001988685 | 0.0002047313 |
+| Source palette rounding | 0.0000401271 | 0.0000381851 | 0.0000138345 |
+| Destination palette rounding | 0.0000401271 | 0.0000381851 | 0.0000138345 |
+| Source point arithmetic and storage | 0.0000022478 | 0.0000109879 | 0.0000008621 |
+| Destination point arithmetic | 0.0000228956 | 0.0000286400 | 0.0000065565 |
+
+The world-translation components alone contribute approximately
+`[0.0001792908, 0.0001678467, 0.0001578331]`. This evidence selected native
+hierarchy Float32 stores for the next implementation, rather than duplicating
+the palette's existing arithmetic refinement or changing the error limit.
+
+Core `b477c7fb` retains the complete original native multiplication and both
+translation-store admission passes, then optionally tightens each store with
+the existing Float32 half-spacing bound over its full widened input interval.
+It retains incoming error, native product/add order, gradual underflow, original
+reference and derivative fields. Original overflow refusal completes before any
+minimum is taken; destination grouping and FTZ rules are untouched. The work and
+storage remain constant per matrix. `90b82f92` only groups the overloads to fix
+the introduced S4136 finding; it changes no arithmetic.
+
+`NativeStoreCore01` passed 118 focused cases with that one new ordering warning.
+Final `NativeStoreCore02`, source `90b82f92`, passes locked Full isolated
+Core/Core.Tests compilation and **118/118** cases without skips or changed-file
+diagnostics. Four new cases compare independent `SceneGrannySrtMath.ComposeWorld`
+execution with moving/canceling inputs, inherited uncertainty and derivatives,
+gradual subnormal stores, and both conservative finite-copy and true-overflow
+refusals. The final Core DLL SHA-256 starts `2192B008DDB2958A`; its complete hash
+and source identity are in the receipt. Independent numeric review passed.
+
+The new Core has **not yet been measured on the recorded Reporter point**.
+AWE's updated reader `e7d78c0` now requires the new Shared bounded-read API;
+loading it with Media `a59fb6f5` would mix incompatible assemblies. The verified
+Media source difference from `a59fb6f5` through `90b82f92` is solely
+`IO/SourceFileRead.cs`, with no writer source change. `NativeStoreMedia01` prepared
+an explicit Media refresh while retaining the tested Core. Free RAM remained
+below the normal 4 GiB threshold, so only its verified waiting helper was stopped
+before compilation; exit -1 and `admission-cancellation.json` record this outcome.
+Core and Media hashes are unchanged, and no new attribution receipt was created.
+
+Next: finish the controlled Media refresh and the corrected consumer test build,
+then evaluate the same single point with actual reader/test assembly identities.
+The prepared diagnostic checks exact Float32 point, weight and inverse-bind bits,
+palette-to-source-node identity, and retained ideal reference equality before
+comparing results. Report that result before another broader trace. All numerical
+processes are terminal. Complete clips, saved readback, consumer writer adoption
+and release acceptance remain open; the new unit tests do not close those gates.

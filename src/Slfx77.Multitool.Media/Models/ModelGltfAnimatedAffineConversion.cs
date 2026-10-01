@@ -43,7 +43,7 @@ internal static class ModelGltfAnimatedAffineConversion
     /// <returns>Owned helper buffers and chord-relative factor evidence; candidate source-inclusive bounds remain absent.</returns>
     /// <exception cref="NotSupportedException">Shape, evidence kind, working limits or finite factor accuracy cannot be admitted.</exception>
     internal static ModelGltfAnimatedAffineResult Lower(ModelGltfAnimatedAffineInput source, CancellationToken token)
-        => Lower(source, token, 0);
+        => Lower(source, 0, token);
 
     /// <summary>Factors candidate or certified chords while reserving other live plan buffers from the same working allowance.</summary>
     /// <param name="source">The immutable chord owner.</param><param name="token">Cancels conversion and publication.</param>
@@ -51,17 +51,17 @@ internal static class ModelGltfAnimatedAffineConversion
     /// <returns>Complete factors whose working storage fits beside the caller's retained buffers.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The retained reservation is negative.</exception>
     /// <exception cref="NotSupportedException">The combined input, retained and growing conversion buffers exceed the allowance.</exception>
-    internal static ModelGltfAnimatedAffineResult Lower(ModelGltfAnimatedAffineInput source, CancellationToken token,
-        long retainedBytes)
-        => Lower(source, token, retainedBytes, null);
+    internal static ModelGltfAnimatedAffineResult Lower(ModelGltfAnimatedAffineInput source, long retainedBytes,
+        CancellationToken token)
+        => Lower(source, retainedBytes, null, token);
 
     /// <summary>Charges actual retained-input visits and adaptive attempts to a persistent caller budget before work.</summary>
     /// <param name="source">The immutable chord owner.</param><param name="token">Cancels all bounded stages.</param>
     /// <param name="retainedBytes">Other live plan buffers charged against the same allowance.</param>
     /// <param name="chargeWork">Optional persistent accounting; callback failures do not publish factors or roll back charges.</param>
     /// <returns>Complete independently owned helper factors.</returns>
-    internal static ModelGltfAnimatedAffineResult Lower(ModelGltfAnimatedAffineInput source, CancellationToken token,
-        long retainedBytes, Action<int>? chargeWork)
+    internal static ModelGltfAnimatedAffineResult Lower(ModelGltfAnimatedAffineInput source, long retainedBytes,
+        Action<int>? chargeWork, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(source);

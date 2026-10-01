@@ -64,6 +64,8 @@ internal static class ModelGltfGranny2AnimationConversion
     /// <returns>Maxima of accepted windows, publishable only when no keys were requested.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
         "The coordinator passes original identity, actual destination and persistent evidence separately to prevent source/candidate substitution.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Exact Float32 extent representability prevents an unproved omitted or extended playback interval.")]
     private static ModelGltfGranny2GeometryWindow MeasureClip(ModelGlbPlan plan, ModelDocument derived,
         ModelGltfAnimationMap map, ModelGltfGranny2StaticEvidence context, int clip, int prepared,
         IReadOnlyList<ModelGltfGrannySrtTrack> nativeTracks, SortedSet<float> keys, CancellationToken token)
@@ -143,6 +145,8 @@ internal static class ModelGltfGranny2AnimationConversion
     }
 
     /// <summary>Finds an exact stored native sample in ordered candidate input keys without scanning factor-inserted keys.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Only identical stored output keys establish that native resampling cannot repair this singleton comparison.")]
     private static bool Contains(IReadOnlyList<float> times, float seconds)
     {
         var first = 0;

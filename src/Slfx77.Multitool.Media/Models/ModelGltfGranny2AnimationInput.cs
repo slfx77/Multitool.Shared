@@ -33,7 +33,7 @@ internal static class ModelGltfGranny2AnimationInput
     /// fixed Float32 boundary searches; owned scratch is O(C + W + K). Caller collections must remain stable during the call.</remarks>
     internal static ModelGltfAnimatedAffineInput Prepare(SceneAnimation clip, SceneMatrixTrack track,
         IReadOnlyList<float>? additionalOutputTimes, CancellationToken token)
-        => Prepare(clip, track, additionalOutputTimes, token, 0, null);
+        => Prepare(clip, track, additionalOutputTimes, 0, null, token);
 
     /// <summary>Prepares candidate samples beside existing plan buffers and charges actual visits to persistent caller accounting.</summary>
     /// <param name="clip">Original clip owner.</param><param name="track">Exact original raw source track.</param>
@@ -42,7 +42,7 @@ internal static class ModelGltfGranny2AnimationInput
     /// <param name="chargeWork">Optional persistent accounting for channel blocks, source cells, key insertions and samples.</param>
     /// <returns>Owned native candidate chords; charges survive failed or canceled preparation.</returns>
     internal static ModelGltfAnimatedAffineInput Prepare(SceneAnimation clip, SceneMatrixTrack track,
-        IReadOnlyList<float>? additionalOutputTimes, CancellationToken token, long retainedBytes, Action<int>? chargeWork)
+        IReadOnlyList<float>? additionalOutputTimes, long retainedBytes, Action<int>? chargeWork, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(clip);

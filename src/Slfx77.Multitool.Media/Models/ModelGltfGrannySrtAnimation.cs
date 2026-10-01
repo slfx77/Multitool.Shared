@@ -78,11 +78,11 @@ internal static class ModelGltfGrannySrtAnimation
                 {
                     ModelGltfAnimatedAffineInput input;
                     if (nativeCandidate)
-                        input = ModelGltfGranny2AnimationInput.Prepare(clip, track, null, token, retainedBytes, charge);
+                        input = ModelGltfGranny2AnimationInput.Prepare(clip, track, null, retainedBytes, charge, token);
                     else
                         input = singleton ? ModelGltfSingletonMatrix.Prepare(clip, track, token) :
                             ModelGltfGrannySrtInput.Prepare(clip, track, token);
-                    var factors = ModelGltfAnimatedAffineConversion.Lower(input, token, retainedBytes, charge);
+                    var factors = ModelGltfAnimatedAffineConversion.Lower(input, retainedBytes, charge, token);
                     var nextBytes = checked(retainedBytes + FactorBytes(factors));
                     RequireBudget(nextBytes);
                     if (nativeCandidate)
@@ -153,10 +153,10 @@ internal static class ModelGltfGrannySrtAnimation
         }
         if (retainedAdmissionPlan is not null)
         {
-            foreach (var track in retainedAdmissionPlan.Tracks)
+            foreach (var factors in retainedAdmissionPlan.Tracks.Select(static track => track.Factors))
             {
                 token.ThrowIfCancellationRequested();
-                if (owners.Add(track.Factors)) retainedBytes = checked(retainedBytes + FactorBytes(track.Factors));
+                if (owners.Add(factors)) retainedBytes = checked(retainedBytes + FactorBytes(factors));
                 RequireBudget(retainedBytes);
             }
         }
@@ -176,8 +176,8 @@ internal static class ModelGltfGrannySrtAnimation
             var keys = MergeKeys(track.Factors.Times, additionalOutputTimes, chargeWork, token);
             var heldBytes = checked(retainedBytes + sizeof(float) * (long)keys.Length);
             var input = ModelGltfGranny2AnimationInput.Prepare(originalDocument.Animations[clipIndex], track.Source,
-                keys, token, heldBytes, chargeWork);
-            var factors = ModelGltfAnimatedAffineConversion.Lower(input, token, heldBytes, chargeWork);
+                keys, heldBytes, chargeWork, token);
+            var factors = ModelGltfAnimatedAffineConversion.Lower(input, heldBytes, chargeWork, token);
             retainedBytes = checked(retainedBytes + FactorBytes(factors));
             RequireBudget(retainedBytes);
             replacements.Add(new ModelGltfGrannySrtTrack(track.AnimationIndex, track.TrackIndex, track.Source, factors));

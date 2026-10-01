@@ -436,7 +436,7 @@ internal static class ModelGltfAdmission
             if (track.GrannySrt is { } source)
                 end = Math.Max(end, animation.DurationSeconds ?? Math.Max(0, source.StopSeconds));
             else if (track.Granny2Srt is not null)
-                end = Math.Max(end, ModelGltfGrannySrtInput.Window(animation, token).Seconds);
+                end = Math.Max(end, (float)ModelGltfGrannySrtInput.Window(animation, token).Seconds);
             else if (ModelGltfSingletonMatrix.IsSupported(track))
                 end = Math.Max(end, animation.DurationSeconds ?? Math.Max(0, track.Times[0]));
         }

@@ -108,11 +108,11 @@ public sealed class ModelGltfGranny2CandidatePlanTests
         var excessive = new float[ModelGltfAnimatedAffineConversion.MaximumKeys + 1];
         Assert.Throws<NotSupportedException>(() => ModelGltfGrannySrtAnimation.Refine(plan, original, 0, excessive, token));
         var input = plan.Tracks[0].Factors.Input;
-        Assert.Throws<NotSupportedException>(() => ModelGltfAnimatedAffineConversion.Lower(input, token,
-            ModelGltfAnimatedAffineConversion.MaximumWorkingBytes));
+        Assert.Throws<NotSupportedException>(() => ModelGltfAnimatedAffineConversion.Lower(input,
+            ModelGltfAnimatedAffineConversion.MaximumWorkingBytes, token));
         Assert.Throws<NotSupportedException>(() => ModelGltfGranny2AnimationInput.Prepare(original.Animations[0],
-            plan.Tracks[0].Source, null, token, ModelGltfAnimatedAffineConversion.MaximumWorkingBytes, null));
-        Assert.Throws<ArgumentOutOfRangeException>(() => ModelGltfAnimatedAffineConversion.Lower(input, token, -1));
+            plan.Tracks[0].Source, null, ModelGltfAnimatedAffineConversion.MaximumWorkingBytes, null, token));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ModelGltfAnimatedAffineConversion.Lower(input, -1, token));
         Assert.Same(input, plan.Tracks[0].Factors.Input);
     }
 
@@ -144,11 +144,11 @@ public sealed class ModelGltfGranny2CandidatePlanTests
         var visits = 0;
         var partitionFailure = new ArgumentOutOfRangeException("fixtureBudget");
         Assert.Same(partitionFailure, Assert.Throws<ArgumentOutOfRangeException>(() => ModelGltfGranny2AnimationInput.Prepare(
-            original.Animations[0], originalTrack.Source, null, token, 0, count =>
+            original.Animations[0], originalTrack.Source, null, 0, count =>
             {
                 charges += count;
                 if (++visits == 2) throw partitionFailure;
-            })));
+            }, token)));
         Assert.Equal(2, visits);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
         priorCharge = charges;

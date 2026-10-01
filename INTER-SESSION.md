@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | Shared `0478fea3`; AWE runtime `ec771637` / exact pin `0478fea3`. Static original GR2 CLI export/readback/native capture pass; source warnings and clip selection retained. Core 46 / AWE 130 focused passes. Animated export, binding, interactive GUI and release gates remain open. Jobs terminal; component claim released. |
+| `foundation` | Shared foundation and AWE migration | AWE code `f02e3d2`, runtime `029b4167`, exact Shared pin `0478fea3`. Ordinary GR2 placement binding integrated; controller flags retained, 153 focused cases pass. Original rigid maps/buffers captured; rigid integration, animated export, GUI and release gates remain open. Owned jobs terminal; no Shared API claim. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Original Granny 2 placement binding integrated (October 1):** AWE code `f02e3d2` uses the `029b4167` runtime and unchanged Shared pin `0478fea3`. Six original-DLL cases and static control analysis establish that ordinary sampling does not rebase group/model placements. The adapter now accepts their differences and retains every matching group's controller flags; unsupported root-motion modes remain explicit. Full portable application build has zero warnings/errors; corrected Full tests have sixteen existing warnings, zero errors, and all 153 focused cases pass without skips. Prior compile/expectation/harness failures stay recorded. Eight native rigid maps and 192 copied vertices are captured for the next explicit palette-composition change; no GPU parity or rigid integration claim. Exact receipts, source review and next work are in WORKING-STATE and granny2-native-placement-binding-20261001.json. All owned runs terminal; no Shared API claim or BMT action. Peer source/pins and unrelated dirt are preserved; no publication or backup. Full M1-M6/TB1-TB6 scope remains active.
 
 - **AWE static Granny 2 integration completed (October 1):** AWE `ec771637` pins canonical Shared `0478fea3`; original zero-clip trashcan conversion, saved-GLB readback and actual native capture pass. Shared retains bounded reader warnings; AWE reports independent clip inventory/selection. Real CLI testing exposed reflection-only bone/clip metadata, now repaired using Shared generated contracts and matching test-host configuration. Full Core checks pass 46; AWE passes 130 cases, portable/Windows compilation, and real CLI export. Historical failures and warnings are retained. Animated GLB/Blender, native placement binding, rigid attachments and GUI/release gates remain open. See WORKING-STATE and its visual/receipt links. Jobs terminal; component claim released. BMT private diagnostics, peer edits and pins preserved; no new backup or publication; M1-M6/TB1-TB6 remain active.
 

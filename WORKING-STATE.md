@@ -18,7 +18,26 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Current: static Granny 2 conversion adopted and rendered in AWE.**
+**Current: original Granny 2 placement binding qualified and integrated.**
+AWE code `f02e3d2` retains the `029b4167` runtime and exact Shared pin `0478fea3`.
+Independent model/group placements no longer cause ordinary native sampling to
+refuse; matching group controller flags are preserved even with no bound tracks.
+Unsupported root-motion modes remain explicit. Full portable app compilation has
+zero warnings/errors; Full test compilation has sixteen existing warnings and
+zero errors. All 153 focused cases pass without skips. Historical harness, test
+compile and obsolete-expectation failures remain recorded; the later production
+source differs from the built runtime only by a verified comment change.
+
+Six original-DLL placement cases agree bitwise, corroborated by static control
+analysis. The next rigid-attachment step now has eight original native maps and
+192 copied vertices, with source/FPU/canary checks preserved. This is matrix/buffer
+input evidence, not GPU/pixel parity or finished rigid integration. See
+[implementation and limits](../AweMultitool/docs/granny2-native-placement-binding.md),
+[exact receipts](docs/validation/granny2-native-placement-binding-20261001.json) and
+[scoped callable review](../AweMultitool/docs/complexity/granny2-placement-binding.json).
+All owned runs are terminal; Shared runtime/API and peer source/pins are unchanged.
+
+**Previously completed: static Granny 2 conversion adopted and rendered in AWE.**
 AWE runtime `ec771637` pins canonical Shared `0478fea3`. The original LCP
 trashcan declares zero clips; the actual `mesh convert` command now exports it
 and the rebuilt native renderer captures its saved GLB. The corpus check retains
@@ -39,11 +58,12 @@ warnings and historical failures are retained in the
 [exact source/payload record](docs/validation/awe-static-granny2-adoption-20261001.json).
 [View the rendered output](docs/awe-visual-review-20260930.html#static-granny2).
 
-**Next implementation:** complete raw animated GLB and Blender conversion
-independently. Qualify original group/model placement binding and rigid attachment
-behavior against the original runtime before widening native admission. Existing
-compatibility fallbacks do not close those gaps. Full controller, other kernels,
-interactive GUI, remaining platforms and all M1-M6/TB1-TB6 gates remain open.
+**Next implementation:** integrate the original rigid attachment's selected
+skin-composite matrix through an explicit Shared contract, then complete raw
+animated GLB and Blender conversion independently. Ordinary placement binding is
+qualified; other controller modes and rigid GPU behavior remain separate gaps.
+Full controller, other kernels, interactive GUI, remaining platforms and all
+M1-M6/TB1-TB6 gates remain open.
 
 All owned checks are terminal; this component claim is released. BMT's private
 playback diagnostics, peer edits and pins remain untouched. No new backup,

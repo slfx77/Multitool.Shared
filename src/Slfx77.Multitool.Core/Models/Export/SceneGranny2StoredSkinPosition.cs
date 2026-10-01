@@ -50,6 +50,8 @@ internal static class SceneGranny2StoredSkinPosition
     /// <param name="source">The independently prepared actual source palette image.</param>
     /// <returns>Its sixteen exact stored Float32 lanes.</returns>
     /// <exception cref="NotSupportedException">Any lane is not a finite singleton representable exactly as Float32.</exception>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
+        "Exact singleton and Float32 representability checks are required; a tolerance would admit unproved source matrices.")]
     private static Matrix4x4 StoredMatrix(SceneAffineMatrixEnvelope source)
     {
         Span<float> lanes = stackalloc float[16];
@@ -95,7 +97,7 @@ internal static class SceneGranny2StoredSkinPosition
     /// <returns>Complete finite per-axis displacement bounds; neither grouping is silently excluded.</returns>
     /// <exception cref="NotSupportedException">Either original destination grouping exceeds its finite domain.</exception>
     private static double[] DestinationErrors(SceneSkinPositionPalette palette, ReadOnlySpan<int> indices,
-        ReadOnlySpan<float> weights, Vector3 position, IReadOnlyList<Bound> source, CancellationToken token)
+        ReadOnlySpan<float> weights, Vector3 position, Bound[] source, CancellationToken token)
     {
         Span<Scalar> point = stackalloc Scalar[4];
         for (var axis = 0; axis < 3; axis++) point[axis] = Scalar.Constant(position[axis]);

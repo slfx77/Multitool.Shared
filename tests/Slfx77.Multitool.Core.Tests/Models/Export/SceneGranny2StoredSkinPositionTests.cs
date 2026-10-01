@@ -151,11 +151,11 @@ public sealed class SceneGranny2StoredSkinPositionTests
     public void SourceAndDestinationOverflowAreNotHidden()
     {
         var token = TestContext.Current.CancellationToken;
-        Matrix4x4[] originals = [Matrix4x4.Identity, Matrix4x4.CreateScale(float.MaxValue)];
+        Matrix4x4[] originals = [Matrix4x4.Identity, Matrix4x4.CreateScale(1e30f)];
         Matrix4x4[] targets = [Matrix4x4.Identity, Matrix4x4.Identity];
         var sourceOverflow = Prepare(originals, targets);
         Assert.Throws<ArithmeticException>(() => SceneSkinPositionCertificate.EncloseGranny2Stored(sourceOverflow,
-            [0, 1, 0, 0], OneByteWeight, OneFloatWeight, new Vector3(2, 0, 0), token));
+            [0, 1, 0, 0], OneByteWeight, OneFloatWeight, new Vector3(1e10f, 0, 0), token));
         var destinationOverflow = Prepare(Identity, [Matrix4x4.CreateScale(2)]);
         Assert.Throws<NotSupportedException>(() => SceneSkinPositionCertificate.EncloseGranny2Stored(destinationOverflow,
             SameJoint, OneByteWeight, OneFloatWeight, new Vector3(float.MaxValue, 0, 0), token));

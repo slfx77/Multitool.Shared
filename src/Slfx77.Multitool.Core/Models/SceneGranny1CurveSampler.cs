@@ -89,20 +89,13 @@ public static class SceneGranny1CurveSampler
     /// <param name="result">Unpublished, bounded stack storage for the complete vector.</param>
     private static void Quadratic(SceneGrannyCurve curve, int selected, float time, Span<float> result)
     {
-        double t0 = Knot(curve.Times, selected), t1 = Knot(curve.Times, selected - 1);
-        double t2 = Knot(curve.Times, selected - 2), next = Knot(curve.Times, selected + 1);
-        double delta = Store(time - t1);
-        double u = Store(Divide(delta, t0 - t1));
-        var v = Divide(time - t2, t0 - t2);
-        double mix = Store((u + v) - v * u);
-        var current = Divide(delta, next - t1) * u;
-        var earlier = 1 - mix;
-        var previous = mix - current;
-        if (!double.IsFinite(current) || !double.IsFinite(previous))
-            throw new ArithmeticException("Granny 1 quadratic coefficients are not finite.");
+        var weights = SceneGrannyStoredQuadratic.Calculate(time,
+            Knot(curve.Times, selected - 2), Knot(curve.Times, selected - 1),
+            Knot(curve.Times, selected), Knot(curve.Times, selected + 1),
+            new SceneGrannyCurveArithmetic(false));
         for (var component = 0; component < curve.ComponentCount; component++)
-            result[component] = Store((earlier * Control(curve, selected - 2, component) +
-                previous * Control(curve, selected - 1, component)) + current * Control(curve, selected, component));
+            result[component] = Store((weights.Earlier * Control(curve, selected - 2, component) +
+                weights.Previous * Control(curve, selected - 1, component)) + weights.Current * Control(curve, selected, component));
     }
 
     /// <summary>Reads implicit first-minus-three/two/one padding or repeated terminal knots without building a padded array.</summary>

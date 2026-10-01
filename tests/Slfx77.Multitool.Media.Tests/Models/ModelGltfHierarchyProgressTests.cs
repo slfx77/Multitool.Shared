@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: 0BSD
+
+using Slfx77.Multitool.Media.Models;
+using Xunit;
+
+namespace Slfx77.Multitool.Media.Tests.Models;
+
+/// <summary>Checks cancellation context without depending on timer races or changing proof admission.</summary>
+public sealed class ModelGltfHierarchyProgressTests
+{
+    /// <summary>Accepted windows remain distinct from charged and discarded attempts, with exact last-domain context.</summary>
+    [Fact]
+    public void CancellationKeepsOriginalTokenAndCountsOnlyAdmittedWindows()
+    {
+        var work = new ModelGltfHierarchyWorkBudget(1, 1, 4, 0);
+        var progress = new ModelGltfHierarchyProgress(work);
+        progress.Begin(-1, null, 0);
+        work.Charge();
+        progress.Accepted();
+        progress.Begin(0, null, 0);
+        work.Charge();
+        progress.Refined(new NotSupportedException("broad interval"));
+        progress.Begin(0, (0, .5f), 1);
+        work.Charge();
+        progress.SetStage("locals");
+        progress.SetStage("geometry");
+        progress.Accepted();
+        progress.Begin(0, (.5f, 1), 0);
+        work.Charge();
+        progress.SetStage("geometry");
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        var failure = new OperationCanceledException("requested stop", cancellation.Token);
+        failure.Data["retained"] = "original";
+        progress.Attach(failure);
+        var data = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
+        Assert.Equal(cancellation.Token, failure.CancellationToken);
+        Assert.Equal("requested stop", failure.Message);
+        Assert.Equal("original", failure.Data["retained"]);
+        Assert.Equal(4, data["attempts"]);
+        Assert.Equal(2, data["acceptedWindows"]);
+        Assert.Equal(1, data["refinedAttempts"]);
+        Assert.Equal("geometry", data["stage"]);
+        Assert.Equal(new[] { .5f, 1 }, Assert.IsType<float[]>(data["window"]));
+        Assert.Equal(new[] { 0, .5f }, Assert.IsType<float[]>(data["lastAcceptedWindow"]));
+        Assert.Null(data["lastRefusedWindow"]);
+        Assert.Equal(0, data["lastRefusedClip"]);
+        ReadOnlySpan<string> timingNames = ["localMilliseconds", "geometryMilliseconds", "otherMilliseconds"];
+        foreach (var name in timingNames)
+            Assert.True(Assert.IsType<double>(data[name]) >= 0);
+    }
+
+    /// <summary>Failure snapshots own bounded scalar context and remain stable when later work or source arrays change.</summary>
+    [Fact]
+    public void RefusalSnapshotDoesNotRetainScratchOrLaterProgress()
+    {
+        var work = new ModelGltfHierarchyWorkBudget(1, 1, 4, 0);
+        var progress = new ModelGltfHierarchyProgress(work);
+        progress.Begin(3, (.25f, .75f), 2);
+        work.Charge();
+        var weights = new[] { 1f, 0, 0, 0 };
+        var point = new Dictionary<string, object>
+        {
+            ["node"] = 82, ["vertex"] = 155, ["vertexBound"] = .0006,
+            ["sourceWeights"] = weights
+        };
+        var refusal = new NotSupportedException(new string('x', 1024));
+        refusal.Data[ModelGltfSkinPositionFailure.DataKey] = point;
+        progress.Refined(refusal);
+        var failure = new OperationCanceledException();
+        progress.Attach(failure);
+        var data = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
+        point["node"] = 1;
+        weights[0] = 0;
+        progress.Begin(4, (0, 1), 0);
+        progress.Accepted();
+        Assert.Equal(512, Assert.IsType<string>(data["lastRefusal"]).Length);
+        Assert.Equal(82, data["lastRefusedNode"]);
+        Assert.Equal(155, data["lastRefusedVertex"]);
+        Assert.Equal(.0006, data["lastRefusedBound"]);
+        Assert.Equal(3, data["clip"]);
+        Assert.Equal(2, data["pendingSiblings"]);
+        Assert.Equal(0, data["acceptedWindows"]);
+        Assert.DoesNotContain("sourceWeights", data.Keys);
+        Assert.Equal(new[] { .25f, .75f }, Assert.IsType<float[]>(data["lastRefusedWindow"]));
+    }
+
+    /// <summary>A later non-position refusal clears unrelated point identity rather than misattributing the next failure.</summary>
+    [Fact]
+    public void NonPositionRefusalClearsPreviousPoint()
+    {
+        var progress = new ModelGltfHierarchyProgress(new ModelGltfHierarchyWorkBudget(1, 1, 4, 0));
+        var refusal = new NotSupportedException("point");
+        refusal.Data[ModelGltfSkinPositionFailure.DataKey] = new Dictionary<string, object>
+        {
+            ["node"] = 82, ["vertex"] = 155, ["vertexBound"] = .0006
+        };
+        progress.Refined(refusal);
+        progress.Begin(2, (0, 1), 0);
+        progress.Refined(new NotSupportedException("directions"));
+        var failure = new OperationCanceledException();
+        progress.Attach(failure);
+        var data = Assert.IsType<Dictionary<string, object?>>(failure.Data[ModelGltfHierarchyProgress.DataKey]);
+        Assert.Null(data["lastRefusedNode"]);
+        Assert.Null(data["lastRefusedVertex"]);
+        Assert.Null(data["lastRefusedBound"]);
+        Assert.Equal("directions", data["lastRefusal"]);
+        Assert.Equal(2, data["lastRefusedClip"]);
+    }
+}

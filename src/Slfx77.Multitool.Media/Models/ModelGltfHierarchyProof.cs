@@ -58,6 +58,7 @@ internal sealed class ModelGltfHierarchyProof
     /// <param name="token">Cancels graph scans, every phase and geometry traversal.</param>
     /// <returns>A complete bound for every selected node across all phases.</returns>
     /// <exception cref="NotSupportedException">A missing certificate, finite bound or work limit prevents publication.</exception>
+    /// <exception cref="OperationCanceledException">The caller cancels; a started proof retains bounded progress in exception data.</exception>
     internal static ModelGltfHierarchyProof Analyze(ModelDocument source, ModelGltfCoordinateResult coordinates,
         ModelGltfLayerPlan layers, ModelGltfDrawPlan draw, ModelGltfGrannySrtPlan granny,
         ModelConvertOptions options, CancellationToken token)
@@ -92,65 +93,92 @@ internal sealed class ModelGltfHierarchyProof
         var errors = new ModelGltfHierarchyErrors(indices.Length);
         var scratch = new ModelGltfHierarchyErrors(indices.Length);
         var work = geometry.CreateWorkBudget();
-        var tracksByClip = granny.Tracks.ToLookup(static track => track.AnimationIndex);
-        work.Charge();
-        errors.AccumulateChecked(geometry, rest, output,
-            index => errors.RequireNodeWithinLimit(index, indices[index], options, token), token);
-        errors.RequireWithinLimit(indices, options, token);
-        var windows = 1;
-        for (var clip = 0; clip < source.Animations.Count; clip++)
+        var progress = new ModelGltfHierarchyProgress(work);
+        try
         {
-            token.ThrowIfCancellationRequested();
-            var tracks = tracksByClip[clip].Where(track => compact.ContainsKey(track.Source.NodeIndex)).ToArray();
-            var ordinary = ModelGltfHierarchyTrsClip.Prepare(source, source.Animations[clip], selected, granny, token);
+            var tracksByClip = granny.Tracks.ToLookup(static track => track.AnimationIndex);
+            progress.Begin(-1, null, 0);
             work.Charge();
-            scratch.Clear();
-            try
+            progress.SetStage("geometry");
+            errors.AccumulateChecked(geometry, rest, output,
+                index => errors.RequireNodeWithinLimit(index, indices[index], options, token), token);
+            errors.RequireWithinLimit(indices, options, token);
+            var windows = 1;
+            progress.Accepted();
+            for (var clip = 0; clip < source.Animations.Count; clip++)
             {
-                var nodes = Nodes(rest, tracks, compact, ordinary, null, token);
-                scratch.AccumulateChecked(geometry, nodes, output,
-                    index => scratch.RequireNodeWithinLimit(index, indices[index], options, token, clip), token);
-                scratch.RequireWithinLimit(indices, options, token, clip);
-            }
-            catch (NotSupportedException) when (tracks.Length > 0 || ordinary.HasTracks)
-            {
-                // An interval hull can contain singular maps even though every source pose is invertible.
-                // Start at emitted boundaries, then narrow only the proof domains. Original keys, source
-                // controls, clock/selector errors and allowances remain intact. Depth-first traversal retains
-                // at most one sibling per Float32 bisection level, not a complete tree of phase evidence.
-                var pending = new Stack<(float First, float Last)>();
-                foreach (var window in ModelGltfHierarchyWindows.Partition(tracks, ordinary, token))
+                token.ThrowIfCancellationRequested();
+                progress.Begin(clip, null, 0);
+                progress.SetStage("preparation");
+                var tracks = tracksByClip[clip].Where(track => compact.ContainsKey(track.Source.NodeIndex)).ToArray();
+                var ordinary = ModelGltfHierarchyTrsClip.Prepare(source, source.Animations[clip], selected, granny, token);
+                work.Charge();
+                scratch.Clear();
+                try
                 {
-                    pending.Push(window);
-                    while (pending.TryPop(out var current))
-                    {
-                        token.ThrowIfCancellationRequested();
-                        // Admission is outside the retry catch: an exhausted budget is a terminal refusal.
-                        work.Charge();
-                        scratch.Clear();
-                        try
-                        {
-                            var nodes = Nodes(rest, tracks, compact, ordinary, current, token);
-                            scratch.AccumulateChecked(geometry, nodes, output,
-                                index => scratch.RequireNodeWithinLimit(index, indices[index], options, token, clip, current), token);
-                            scratch.RequireWithinLimit(indices, options, token, clip, current);
-                        }
-                        catch (NotSupportedException) when (ModelGltfHierarchyWindows.TryRefine(current, out var left, out var right))
-                        {
-                            pending.Push(right);
-                            pending.Push(left);
-                            continue;
-                        }
-                        errors.Merge(scratch, token);
-                        windows++;
-                    }
+                    progress.SetStage("locals");
+                    var nodes = Nodes(rest, tracks, compact, ordinary, null, token);
+                    progress.SetStage("geometry");
+                    scratch.AccumulateChecked(geometry, nodes, output,
+                        index => scratch.RequireNodeWithinLimit(index, indices[index], options, token, clip), token);
+                    scratch.RequireWithinLimit(indices, options, token, clip);
                 }
-                continue;
+                catch (NotSupportedException failure) when (tracks.Length > 0 || ordinary.HasTracks)
+                {
+                    // An interval hull can contain singular maps even though every source pose is invertible.
+                    // Start at emitted boundaries, then narrow only the proof domains. Original keys, source
+                    // controls, clock/selector errors and allowances remain intact. Depth-first traversal retains
+                    // at most one sibling per Float32 bisection level, not a complete tree of phase evidence.
+                    progress.Refined(failure);
+                    progress.SetStage("partition");
+                    var pending = new Stack<(float First, float Last)>();
+                    foreach (var window in ModelGltfHierarchyWindows.Partition(tracks, ordinary, token))
+                    {
+                        pending.Push(window);
+                        while (pending.TryPop(out var current))
+                        {
+                            progress.Begin(clip, current, pending.Count);
+                            token.ThrowIfCancellationRequested();
+                            // Admission is outside the retry catch: an exhausted budget is a terminal refusal.
+                            work.Charge();
+                            scratch.Clear();
+                            try
+                            {
+                                progress.SetStage("locals");
+                                var nodes = Nodes(rest, tracks, compact, ordinary, current, token);
+                                progress.SetStage("geometry");
+                                scratch.AccumulateChecked(geometry, nodes, output,
+                                    index => scratch.RequireNodeWithinLimit(index, indices[index], options, token, clip, current), token);
+                                scratch.RequireWithinLimit(indices, options, token, clip, current);
+                            }
+                            catch (NotSupportedException refusal) when (ModelGltfHierarchyWindows.TryRefine(current, out var left, out var right))
+                            {
+                                progress.Refined(refusal);
+                                progress.SetStage("partition");
+                                pending.Push(right);
+                                pending.Push(left);
+                                continue;
+                            }
+                            progress.SetStage("merge");
+                            errors.Merge(scratch, token);
+                            windows++;
+                            progress.Accepted();
+                        }
+                    }
+                    continue;
+                }
+                progress.SetStage("merge");
+                errors.Merge(scratch, token);
+                windows++;
+                progress.Accepted();
             }
-            errors.Merge(scratch, token);
-            windows++;
+            return new ModelGltfHierarchyProof(indices, errors, geometry, (int)phaseCount, windows, work.Attempts);
         }
-        return new ModelGltfHierarchyProof(indices, errors, geometry, (int)phaseCount, windows, work.Attempts);
+        catch (OperationCanceledException failure)
+        {
+            progress.Attach(failure);
+            throw;
+        }
     }
 
     /// <summary>Reports separate matrix and rigid-position scopes under the explicitly named runtime arithmetic.</summary>

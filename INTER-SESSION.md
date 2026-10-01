@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | AWE code `f02e3d2`, runtime `029b4167`, exact Shared pin `0478fea3`. Ordinary GR2 placement binding integrated; controller flags retained, 153 focused cases pass. Original rigid maps/buffers captured; rigid integration, animated export, GUI and release gates remain open. Owned jobs terminal; no Shared API claim. |
+| `foundation` | Shared foundation and AWE migration | AWE `b3613aa`, exact Shared pin `056372df`. Rigid palette binding and static source metadata integrated; 85 Core / 67 Media / 55 Blender-admission / 154 AWE cases pass. Animated export, original GPU fidelity, GUI and release gates remain open. Owned jobs terminal; no Shared API claim. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Rigid palette binding integrated and adopted (October 1):** canonical Shared `334cb538` / `ab58e878` / `056372df` add explicit source skin/joint identity and compose rigid worlds before descendants through the current skin arithmetic. AWE `b3613aa` adopts exact pin `056372df` and v6 appearance invalidation. Full checks pass 85 Core, 67 Media, 55 Blender-admission and 154 AWE cases without failures/skips; the complete locked portable consumer graph builds. Static GLB source metadata v2 preserves exact original palette identity/bits; raw animated and Blender conversion remain explicit refusals. Original CPU matrix evidence is not GPU/pixel parity. No new Windows/GUI/capture result. Exact receipts and scoped review are linked from WORKING-STATE. All owned runs terminal, component claim released; BMT private diagnostics, peer source/pins and unrelated dirt preserved. No BMT action, publication or backup; M1-M6/TB1-TB6 remain active.
 
 - **Original Granny 2 placement binding integrated (October 1):** AWE code `f02e3d2` uses the `029b4167` runtime and unchanged Shared pin `0478fea3`. Six original-DLL cases and static control analysis establish that ordinary sampling does not rebase group/model placements. The adapter now accepts their differences and retains every matching group's controller flags; unsupported root-motion modes remain explicit. Full portable application build has zero warnings/errors; corrected Full tests have sixteen existing warnings, zero errors, and all 153 focused cases pass without skips. Prior compile/expectation/harness failures stay recorded. Eight native rigid maps and 192 copied vertices are captured for the next explicit palette-composition change; no GPU parity or rigid integration claim. Exact receipts, source review and next work are in WORKING-STATE and granny2-native-placement-binding-20261001.json. All owned runs terminal; no Shared API claim or BMT action. Peer source/pins and unrelated dirt are preserved; no publication or backup. Full M1-M6/TB1-TB6 scope remains active.
 

@@ -4,7 +4,7 @@ namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>One inclusive Float32 output range with monotone source clocks and unchanged native curve selectors.</summary>
 /// <remarks>
-/// Produced by <see cref="SceneGranny2SourceWindows.Partition"/>. Adjacent windows meet at successive
+/// Produced by <see cref="SceneGranny2SourceWindows"/>. Adjacent windows meet at successive
 /// representable output instants, not at a shared real-valued endpoint. Source endpoints retain playback
 /// direction and all intermediate clock stores; their hull can include source times the clocks skip.
 /// This is a clock and selector partition, not a certificate of complete source arithmetic or conversion error.

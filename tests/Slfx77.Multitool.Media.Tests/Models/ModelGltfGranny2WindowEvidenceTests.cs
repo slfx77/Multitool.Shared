@@ -156,7 +156,7 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
     /// <summary>Builds the actual native-sample, factor, helper-channel and coordinate-root path with retained source maps.</summary>
     private static Fixture Prepare(CancellationToken token)
     {
-        var source = Source(token);
+        var source = CreateSource(token);
         SceneValidation.ValidateStructure(source, token);
         var options = new ModelConvertOptions();
         var coordinates = ModelGltfCoordinates.Plan(source, options, token);
@@ -184,7 +184,8 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
             ModelGltfGrannySrtAnimation.Channels(source, index, factors, [], token), durationSeconds: 1)).ToArray();
         var candidate = Copy(source, nodes, meshes, animations);
         var plan = new ModelGlbPlan(source, new ModelGlbEnvironment(new ModelGlbWriter(), 1_048_576), options,
-            coordinates, layers, draw, [], [], recipes, new ModelFidelityReport([], token), [], token)
+            coordinates, layers, draw, new Dictionary<int, ModelGltfMaterialPlan>(),
+            new Dictionary<int, ModelGltfImagePlan>(), recipes, new ModelFidelityReport([], token), [], token)
             { Granny2StaticDestination = candidate, GrannySrt = factors };
         var written = ModelGltfCoordinates.Apply(ModelGltfAffineLowering.Apply(candidate, recipes, token), coordinates, token);
         SceneValidation.ValidateStructure(written, token);
@@ -192,7 +193,7 @@ public sealed class ModelGltfGranny2WindowEvidenceTests
     }
 
     /// <summary>Provides opposed native motion shared by a raw palette and an ordinary drawn descendant.</summary>
-    private static ModelDocument Source(CancellationToken token)
+    private static ModelDocument CreateSource(CancellationToken token)
     {
         var frame = new SceneGranny2Frame(SceneGrannySrt.Identity,
             SceneGranny2TransformComponents.Translation | SceneGranny2TransformComponents.Rotation, SceneGranny2Precision.Pc53);

@@ -271,7 +271,7 @@ internal sealed class ModelGltfGranny2StaticEvidence
     }
 
     /// <summary>Checks draw correspondence and existing complete-work ceilings before pose and palette allocation.</summary>
-    private static int[] Preflight(ModelGlbPlan plan, ModelDocument derived, HashSet<int> selected, CancellationToken token,
+    private static void Preflight(ModelGlbPlan plan, ModelDocument derived, HashSet<int> selected, CancellationToken token,
         out ModelGltfHierarchyWorkBudget budget)
     {
         var source = plan.Document;
@@ -329,7 +329,6 @@ internal sealed class ModelGltfGranny2StaticEvidence
         }
         budget = new ModelGltfHierarchyWorkBudget(source.Nodes.Count, joints, influences, vertices);
         budget.RequireNext();
-        return drawn;
     }
 
     /// <summary>Checks compacted destination skin identity while admitting explicit identity binds for joint-local sources.</summary>

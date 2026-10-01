@@ -44,21 +44,23 @@ references reused, not clean recursive or publish acceptance.
 - AWE affected readers/cache tests: **121 passed, 2 failed**, none skipped. Both
   new theory cases supplied one ASE field larger than the existing 65,536-character
   census limit. Test-only correction `0f63985` splits it into two fields while
-  preserving a total input larger than 64 KiB. Rebuilding/rerunning that fixture
-  and refreshing the Windows application remain pending.
+  preserving a total input larger than 64 KiB. Later `ModelInstancesTests03`
+  passes the four corrected encoded-input cases and fifteen placement/preparation
+  cases. `ModelInstancesWindows01` passes with zero warnings/errors; the actual
+  native GUI inspection and normal closure are recorded in `ModelInstancesGui01`.
 - Two lightweight test-correction attempts remain as configuration failures:
   `Correction01` rejected contradictory analyzer settings before compilation;
   `Correction02` correctly used Fast but lacked that profile's separate reference
   outputs. Neither ran tests or changed the retained application/Media payload.
   Do not expand this workaround or copy reference outputs. Resume the normal
-  `TestRefresh` build when 4 GiB is available; only the four corrected fixture
-  cases need rerunning. Earlier passing reader tests remain valid.
+  `TestRefresh` builds have now passed. Earlier passing reader tests remain valid.
 - Follow-up `ModelInstancesPortable01` builds application runtime `9e3bfc2a`
   with zero warnings/errors, including the separate GLB placement-count repair.
   The test build then times out before compilation at 4 GiB admission; the
-  corrected input fixture and new count tests remain pending. Existing consumer
-  and canonical numerical dependency hashes are unchanged. Resume normal Full
-  test compilation rather than rebuilding the already-passing application again.
+  corrected input fixture and new count tests were pending at that checkpoint,
+  then passed in `ModelInstancesTests03`. The test cleanup removes three new
+  constant-array warnings; sixteen existing test warnings remain. Those checks
+  retain their original dependency hashes.
 - The first receipt, `BoundedInputAwePortable01`, built Media then stopped because
   the consumer Media test project lacked restore assets. It is preserved.
 - New tests cover forward-only short reads, exact/zero/overflow budgets,
@@ -66,7 +68,7 @@ references reused, not clean recursive or publish acceptance.
   cursor semantics and allocation ceilings. The actual ASE integration fixture
   covers BOM-sensitive hashes, exact archive occurrences, raw source retention,
   companion identity, geometry/coverage parity, no primary reopen and remaining
-  aggregate-budget rejection; its two corrected document cases await rerun.
+  aggregate-budget rejection; its corrected document cases now pass.
 
 ## Allocation measurement
 
@@ -91,6 +93,61 @@ The small committed [allocation receipt](validation/bounded-input-allocation-202
 and [callable review](complexity/shared-bounded-input.json) record exact scope.
 
 No UI layout changes are part of this extraction. The latest actual GUI captures
-remain in [the AWE visual review](awe-visual-review-20260930.html#native-commands).
+are in [the AWE visual review](awe-visual-review-20260930.html#model-instances).
 Clean recursive builds, Linux/macOS runs and release publishes are separate
 outstanding acceptance work.
+
+## Fingerprinted text streaming
+
+Canonical runtime `5c9ac390`, analyzer correction `2c36dde5`, removes the other
+whole-file duplication in `SourceFileRead.ReadAllText`. AWE's existing ordinary
+ASE parser and donor index already use this helper. AWE adoption `9f12960` pins
+source-identical Shared `8ecc8b7c`; the component is authored in canonical Shared.
+
+Tracked text reads now hash raw bytes while `StreamReader` decodes them, using
+fixed 64 KiB raw buffers instead of keeping a complete raw byte array beside
+the decoded text. The parser still needs the complete string, so this remains
+O(decoded text) storage. Strict ordinary fingerprint identity/framing, UTF-8
+defaults, BOM detection and malformed-sequence replacement remain unchanged.
+Short reads coalesce before encoding detection. Captured positive file extents,
+growth/truncation behavior and the `Array.MaxLength` admission guard are retained;
+zero-length handles read to EOF. Null-fingerprint callers retain `File.ReadAllText`.
+
+Cancellation is checked around every raw read. Read failure/cancellation publishes
+no partial entry and leaves borrowed inputs open. File entry points close their
+own handles. As before, cancellation during the final transcript publication can
+occur after the complete entry was appended. Synchronous source reads still
+depend on the source returning; this is not an asynchronous filesystem redesign.
+
+`StreamedTextPortable02` passes Full incremental Media/test builds and all **129**
+focused source-read/fingerprint cases with no failures/skips. The single new
+S3236 diagnostic in the first run is corrected without changing parameter names.
+Existing warnings remain; unchanged Core/Processing/SharpGLTF hashes are retained.
+This is component acceptance, not a clean recursive or release build.
+
+`StreamedTextAllocation01` compares the previous byte-array-plus-reader path with
+the actual new DLL on one generated 4 MiB + 1 byte UTF-8 input, including a BOM
+and malformed ending. Two warmup pairs precede three alternating measured pairs.
+Every result preserves exact decoded text, independently framed fingerprints and
+file-handle release. Allocation falls from **21,025,224 bytes** to
+**16,995,432–17,002,336 bytes**, about **19.1%**. Input generation, transcript
+creation/completion, assertions and result records are outside the measurement.
+These are current-thread managed allocations, not peak RSS or timings. Both
+compilation and measurement use ordinary 4 GiB admission.
+
+The [allocation receipt](validation/streamed-text-allocation-20260930.json) and
+[focused callable review](complexity/shared-streamed-text.json) retain source and
+payload identities. AWE `StreamedTextAwePortable01` passes Full Media/application/test
+compilation (201/0/16 existing warnings, zero errors); its initial invalid interior
+wildcard filter ran no tests. The corrected runner `StreamedTextAweTests01` passes
+all **132** affected ASE parser/appearance/donor/source cases without failures or
+skips, reusing those built binaries. `StreamedTextAweWindows01` passes Full Windows
+Release with zero warnings/errors. `StreamedTextAweCapture01` renders the retained
+synthetic ASE through the production native CLI; all 480x320 pixels match baseline
+`RenderingFoundationAweSceneCapture01`. The three interactive instance screenshots
+use earlier pin `527ee4ad`; this new capture checks the text-reader path. All
+owned checks are terminal, with ordinary admission and no payload copies.
+The numerical Core payload is unchanged, but canonical Media is now built at
+`2c36dde5`. The former Media02 script's assumption that only one IO file changed
+is obsolete; numerical attribution must use this recorded payload and confirm
+normalized-source equivalence before drawing new conclusions.

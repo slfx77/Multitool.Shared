@@ -52,11 +52,12 @@
   <header>
     <h1>AWE native rendering: visual review</h1>
     <p class="muted">Fresh native render and GUI captures: September 30, 2026 · Historical comparisons: September 25–29</p>
-    <p class="intro">The latest actual AWE screenshots show responsive native viewer commands and browser search, followed by authored cameras: an animated perspective camera, mirrored orthographic projection, and click inspection. The character and prop framing comparisons follow unchanged. Click any image to open the original.</p>
+    <p class="intro">The latest actual AWE screenshots show repeated mesh placements with correct triangle counts and distinct click-inspection identities. Responsive native commands, browser search, authored cameras, and character/prop framing comparisons follow. Click any image to open the original.</p>
     <p class="muted">Later processing update: shared encoded-input reads now allocate about 80% fewer bytes for seekable input and 60% fewer for forward-only input in the recorded 4 MiB comparison. This changes buffering, not the layouts shown below. <a href="shared-bounded-input.md">Measured results and pending build checks</a>.</p>
     <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. The latest Shared export changes are outside this narrow AWE backport; this page does not claim completed migration or a clean release.</p>
   </header>
   <nav aria-label="Review sections">
+    <a href="#model-instances">Repeated model placements</a>
     <a href="#native-commands">Responsive native viewer commands</a>
     <a href="#browser-toolbar">Responsive browser search</a>
     <a href="#camera-polish">Camera interaction and layout update</a>
@@ -69,6 +70,25 @@
     <a href="#jimmy">Historical Jimmy portrait</a>
     <a href="#door">Jimmy Neutron model</a>
   </nav>
+
+  <section id="model-instances">
+    <h2>Repeated placements retain their own identity</h2>
+    <p>This synthetic GLB stores seven mesh definitions but places eight boxes, including its ground slab. The Details panel now correctly reports 96 triangles instead of the old definition-only count of 84. Original GLB export bytes remain unchanged.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/ModelInstancesGui01/02-instance-inspection.png"><img src="../TestOutput/archive-waveform-20260914/ModelInstancesGui01/02-instance-inspection.png" alt="Actual AWE native viewer highlights the front green instance, node 12, occurrence 7, with 96 triangles in Details."></a></div>
+        <figcaption>Front green placement: node 12, occurrence 7, exact rasterized triangle hit.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/ModelInstancesGui01/03-original-placement.png"><img src="../TestOutput/archive-waveform-20260914/ModelInstancesGui01/03-original-placement.png" alt="Actual AWE native viewer highlights another placement of the same green mesh, node 2, occurrence 1."></a></div>
+        <figcaption>Center green placement: the same mesh, node 2, occurrence 1. Back restores the first instance selection.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">AWE build <code>38609b6</code>, runtime change <code>9e3bfc2a</code> · exact Shared pin <code>527ee4ad</code>. Windows Release builds with zero warnings/errors. The GUI exits normally with zero remaining graphics leases, no owner-release failures and no dropped trace events.</p>
+    <p><a href="../TestOutput/archive-waveform-20260914/ModelInstancesGui01/01-placed-instances.png">Unselected scene</a> · <a href="../TestOutput/archive-waveform-20260914/ModelInstancesGui01/process.json">Source, payload and fixture hashes</a></p>
+    <p>Later processing check: AWE <code>9f12960</code> / Shared <code>8ecc8b7c</code> streams fingerprinted ASE text without a second complete raw-byte copy. Its <a href="../TestOutput/archive-waveform-20260914/StreamedTextAweCapture01/ase.png">actual synthetic ASE native capture</a> is pixel-identical to the retained baseline; <a href="shared-bounded-input.md#fingerprinted-text-streaming">tests and allocation evidence</a> record the separate processing improvement.</p>
+    <p class="notice">This checks instance counting, picking and history on synthetic content. It does not establish new private-game rendering fidelity or complete migration.</p>
+  </section>
 
   <section id="native-commands">
     <h2>Native viewer commands stay visible with long captions</h2>

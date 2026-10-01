@@ -1,0 +1,101 @@
+{
+  "schema": "streamed-text-allocation-v1",
+  "recordedUtc": "2026-10-01T02:42:19.9573657+00:00",
+  "passed": true,
+  "runtime": ".NET 10.0.12",
+  "sourceCommit": "2c36dde587c4ce0997013e313d8eb57efa67f103",
+  "minimumAvailableBytes": 4294967296,
+  "admission": "Shared checkout exclusion and machine-wide slot; default 4 GiB memory admission; no project build.",
+  "payloadBytes": 4194305,
+  "warmupPairs": 2,
+  "pairedTrials": 3,
+  "metric": "GC.GetAllocatedBytesForCurrentThread around synchronous reader and decoding only",
+  "exclusion": "Input generation, expected output, transcript construction/completion, validation, exclusive reopen and records excluded. One reflection reader invocation in each path. No RSS or time claims.",
+  "media": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+    "expectedSha256": "c8d9e245a6fc6ff2cfdf61fd28579dc65352d548e6bedb60b310bcc2bf19de72",
+    "sha256Before": "c8d9e245a6fc6ff2cfdf61fd28579dc65352d548e6bedb60b310bcc2bf19de72",
+    "loadedPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+    "informationalVersion": "0.1.0-preview.20260910.1+2c36dde587c4ce0997013e313d8eb57efa67f103",
+    "sha256After": "c8d9e245a6fc6ff2cfdf61fd28579dc65352d548e6bedb60b310bcc2bf19de72"
+  },
+  "harnessSha256": "88cd61dcb80214e4a7e59d4fbba09f4c055c4380acb9c66e6c8b4aa89984510c",
+  "availableBytesAtAdmission": 4831465472,
+  "slotIndex": 1,
+  "probe": {
+    "InputBytes": 4194305,
+    "InputSha256": "5dd7d93645c43edf81616e349738a48e16a1bdc3c8b57e3111da5dbf70762b9b",
+    "ExpectedCharacters": 4194301,
+    "ExpectedFingerprintSha256": "ff093bae93487f8fb669ddc44f2d77b05e7e9d5a9dcb75a3b3d7b2d0b8c8ff5e",
+    "WarmupPairs": 2,
+    "Measurements": [
+      {
+        "Trial": 0,
+        "Order": 0,
+        "Reader": "legacy-buffered",
+        "AllocatedBytes": 21025224,
+        "OutputCharacters": 4194301,
+        "FingerprintSha256": "ff093bae93487f8fb669ddc44f2d77b05e7e9d5a9dcb75a3b3d7b2d0b8c8ff5e",
+        "TextExact": true,
+        "FingerprintExact": true,
+        "OwnedFileHandleReleased": true
+      },
+      {
+        "Trial": 0,
+        "Order": 1,
+        "Reader": "streamed",
+        "AllocatedBytes": 17002336,
+        "OutputCharacters": 4194301,
+        "FingerprintSha256": "ff093bae93487f8fb669ddc44f2d77b05e7e9d5a9dcb75a3b3d7b2d0b8c8ff5e",
+        "TextExact": true,
+        "FingerprintExact": true,
+        "OwnedFileHandleReleased": true
+      },
+      {
+        "Trial": 1,
+        "Order": 0,
+        "Reader": "streamed",
+        "AllocatedBytes": 17001568,
+        "OutputCharacters": 4194301,
+        "FingerprintSha256": "ff093bae93487f8fb669ddc44f2d77b05e7e9d5a9dcb75a3b3d7b2d0b8c8ff5e",
+        "TextExact": true,
+        "FingerprintExact": true,
+        "OwnedFileHandleReleased": true
+      },
+      {
+        "Trial": 1,
+        "Order": 1,
+        "Reader": "legacy-buffered",
+        "AllocatedBytes": 21025224,
+        "OutputCharacters": 4194301,
+        "FingerprintSha256": "ff093bae93487f8fb669ddc44f2d77b05e7e9d5a9dcb75a3b3d7b2d0b8c8ff5e",
+        "TextExact": true,
+        "FingerprintExact": true,
+        "OwnedFileHandleReleased": true
+      },
+      {
+        "Trial": 2,
+        "Order": 0,
+        "Reader": "legacy-buffered",
+        "AllocatedBytes": 21025224,
+        "OutputCharacters": 4194301,
+        "FingerprintSha256": "ff093bae93487f8fb669ddc44f2d77b05e7e9d5a9dcb75a3b3d7b2d0b8c8ff5e",
+        "TextExact": true,
+        "FingerprintExact": true,
+        "OwnedFileHandleReleased": true
+      },
+      {
+        "Trial": 2,
+        "Order": 1,
+        "Reader": "streamed",
+        "AllocatedBytes": 16995432,
+        "OutputCharacters": 4194301,
+        "FingerprintSha256": "ff093bae93487f8fb669ddc44f2d77b05e7e9d5a9dcb75a3b3d7b2d0b8c8ff5e",
+        "TextExact": true,
+        "FingerprintExact": true,
+        "OwnedFileHandleReleased": true
+      }
+    ]
+  },
+  "inputSha256After": "5dd7d93645c43edf81616e349738a48e16a1bdc3c8b57e3111da5dbf70762b9b"
+}

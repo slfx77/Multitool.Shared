@@ -20,18 +20,31 @@ Shared's existing traversal instead of counting stored mesh definitions. Repeate
 placements count separately; unused meshes are retained but excluded from the
 placed total, with shared roots deduplicated across declared scenes. Four new
 cases retain original bytes/identity and both output-cache orders. Portable Full
-application compilation passes with zero warnings/errors; test compilation stops
-before admission below 4 GiB. Tests, Windows refresh and a fresh native capture
-remain pending. [Application scope and exact status](../../AweMultitool/docs/shared-model-instance-counts.md).
-The latest visual-review images remain the earlier actual command-layout captures.
+application compilation passes with zero warnings/errors. After memory recovered,
+all 19 focused cases pass at test cleanup `38609b6`, Windows Release has zero
+warnings/errors, and actual native GUI inspection distinguishes repeated placements
+while displaying 96 triangles. History and normal disposal pass on the synthetic
+fixture. [Application scope and exact status](../../AweMultitool/docs/shared-model-instance-counts.md).
+[Actual screenshots](awe-visual-review-20260930.html#model-instances) are tied to
+that source and pin `527ee4ad`, not the later text-streaming adoption.
+
+**AWE fingerprinted text input - September 30:** `9f12960` adopts source-identical
+Shared pin `8ecc8b7c` from canonical `5c9ac390`/`2c36dde5`. Ordinary ASE model and
+donor text now decode/hash fixed-size raw chunks without a second full encoded
+copy. All 129 Shared input/fingerprint cases pass; one 4 MiB + 1 input comparison
+reduces managed allocation about 19.1% with exact text and raw fingerprints.
+Consumer Full builds pass, all 132 affected ASE cases pass, and Windows Release
+has zero warnings/errors. The synthetic ASE native capture is pixel-identical
+to its retained baseline; wider GUI/private-game/release gates remain open.
+[Implementation and evidence](shared-bounded-input.md#fingerprinted-text-streaming).
 
 **AWE bounded encoded input - September 30:** runtime `e7d78c0` adopts canonical
 Shared `07ebd04a` through exact scoped pin `527ee4ad`. ASE and existing Granny
 callers share bounded input reads instead of a local growing buffer. Full portable
 component builds pass, as do 55 Shared and 121 existing/affected AWE cases.
 Two new fixture cases exceeded the existing ASE field-size limit; test-only
-`0f63985` corrects their data and awaits a normal test rebuild. Windows refresh
-also remains pending memory admission. Measured 4 MiB + 1 byte inputs allocate
+`0f63985` corrects their data; the affected cases and Windows refresh subsequently
+pass in the model-instance checks above. Measured 4 MiB + 1 byte inputs allocate
 about 80% fewer bytes when seekable and 60% fewer when forward-only, with exact
 output hashes and borrowed ownership preserved. [Scope, receipts and limitations](shared-bounded-input.md)
 separate implementation/adoption from those unfinished checks. No new GUI layout

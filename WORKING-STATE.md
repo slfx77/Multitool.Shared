@@ -10,10 +10,11 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE model integration and remaining skin conversion.**
-**Execution blocked on available memory:** three consecutive goal turns encountered
-the normal 4 GiB compilation gate. Latest live check is about 2.7 GiB; no owned
-build, GUI or probe is running. Resume the recorded checks when memory is available.
-The full objective is retained and unfinished.
+Memory admission recovered on September 30 (about 8.7 GiB free). Pending AWE
+instance/input tests and Windows/native GUI checks now pass at the normal 4 GiB
+gate. Fingerprinted ASE text streaming and its AWE adoption now pass focused
+checks. The full objective is retained and unfinished; the next open numerical
+step is the recorded single-point attribution against the updated Media payload.
 
 The owner requested useful source mapping while builds await memory. The
 [September 30 adoption map](docs/architecture/cross-application-adoption-map-20260930.md)
@@ -24,8 +25,10 @@ pass changes no application source, pin, build or acceptance state.
 Continue the existing six-milestone program after compaction; do not re-answer
 old feedback. Provide occasional actual visual evidence, clearly tied to its build.
 
-Current AWE runtime `9e3bfc2a`, docs `6ada679`, unchanged scoped Shared pin
-`527ee4ad`. The main application checkout is clean. Canonical Shared `07ebd04a`
+Current AWE runtime `9f12960`, records `12d58cc`, adopts fingerprinted text streaming with scoped Shared pin
+`8ecc8b7c`. The earlier instance runtime is `9e3bfc2a`, test cleanup `38609b6`,
+docs `1c13cbd`, verified at pin `527ee4ad`. The main application checkout is clean.
+Canonical Shared `07ebd04a`
 owns bounded model reads; the current increment replaces imported GLB mesh sums
 with existing Shared scene traversal. Different node placements count separately,
 roots shared by declared scenes deduplicate, and unplaced source meshes remain
@@ -35,28 +38,53 @@ identity, byte hashes and both original-GLB output cache paths. Changed files:
 record is `docs/shared-model-instance-counts.md`, with three callable reviews.
 
 `ModelInstancesPortable01` passes the Full portable application build: zero
-warnings/errors. The following test build times out before compilation at the
-normal 4 GiB admission gate. No test ran; dependency hashes stay unchanged.
-Next at adequate memory: `check-bounded-input.ps1 -Phase TestRefresh` (updated to
-build only AWE.Tests and run the four corrected input cases, four instance cases
-and existing preparation cases). Do not recompile the already-passing app or
-repeat unchanged reader suites. Then Windows refresh and an actual native view.
-A prepared synthetic fixture `ModelInstancesViewerFixture01` has eight placed
-boxes / seven stored meshes / 96 placed triangles versus the old incorrect 84.
-`run-model-instance-gui.ps1` is prepared, not executed. No new visual is claimed;
-latest actual screenshots remain the [native command review](docs/awe-visual-review-20260930.html#native-commands).
+warnings/errors; its following memory-gated test attempt remains historical.
+`ModelInstancesTests02` passes all 19 cases. Test-only `38609b6` removes three
+new CA1861 constant-array warnings; `ModelInstancesTests03` passes the same 19
+cases, no skips, with 16 existing test warnings. Dependency hashes stay unchanged.
+`ModelInstancesWindows01` passes Full Windows Release with zero warnings/errors.
+Actual `ModelInstancesGui01` shows 96 triangles for eight placements across seven
+stored meshes (old sum 84). Two placements of the same green mesh pick distinct
+node/occurrence identities; Back restores the first. Normal closure exits zero,
+with no retained graphics leases, owner-release failures or dropped trace events.
+The [new actual screenshots](docs/awe-visual-review-20260930.html#model-instances)
+cover synthetic instance counting and inspection, not new private-game fidelity.
 
 Earlier bounded-input evidence remains: 55 Shared and 121 AWE cases pass;
-`0f63985` corrects two oversized-field cases that still await the above rerun.
+`0f63985` corrects two oversized-field cases now passing in the above rerun.
 Measured allocation falls about 80% seekable / 60% forward-only, with exact bytes,
 hashes and ownership retained. [Component record](docs/shared-bounded-input.md).
-The optional RAM question is still unanswered; do not repeat it or resubmit
-known-low-memory build loops. Normal compiler admission stays 4 GiB. No GUI runs.
+Normal compiler admission stays 4 GiB. The actual GUI check is terminal; do not
+repeat the unchanged completed component checks. No owner-memory question remains needed.
+
+**Current text-streaming increment:** canonical `5c9ac390` / diagnostic cleanup
+`2c36dde5` streams fingerprinted text with fixed 64 KiB raw reads. It preserves
+ordinary transcript framing, BOM/replacement semantics and captured file extents,
+without retaining a full raw array beside the decoded string. Source-identical
+pin `8ecc8b7c` is adopted in AWE `9f12960`. `StreamedTextPortable02` passes all
+129 focused cases (201 existing Media / 254 test warnings, no new findings).
+`StreamedTextAllocation01` reduces measured allocation about 19.1%, from
+21,025,224 to 16,995,432–17,002,336 bytes for 4 MiB + 1 input, preserving exact
+text and independently framed hashes. This is allocation, not RSS/time evidence.
+`StreamedTextAwePortable01` passes Full Media/app/test compilation (201/0/16
+existing warnings); its initial invalid runner filter is corrected without
+rebuilding in `StreamedTextAweTests01`: all 132 ASE cases pass, zero skips.
+`StreamedTextAweWindows01` passes Full Windows Release with zero warnings/errors.
+`StreamedTextAweCapture01` passes native ASE capture, with every pixel identical
+to the retained 480x320 baseline. All processes are terminal, normal admission
+retained. Next: the single recorded numerical attribution point with updated
+Media identities; do not repeat unchanged input/GUI checks. Broader rendering,
+release and all six milestone/TB1-TB6 acceptance gaps remain explicit.
 
 Numerical component: Core `b477c7fb` / order-only `90b82f92` passes 118 cases.
-Canonical Core90 and Mediaa59 built hashes are unchanged; source Media differs
-from a59 only in `IO/SourceFileRead.cs`. Media02 and Attribution03 are prepared
-but unrun. After controlled Media refresh, measure one exact old refused point
+Canonical Core90 remains unchanged, SHA-256 `2192B008DDB2958ABE5D378C1DBEC973335F0D1DA1DEA682F087FB0FB657CAC5`.
+Canonical Media has been refreshed by `StreamedTextPortable02` at `2c36dde5`,
+SHA-256 `C8D9E245A6FC6FF2CFDF61FD28579DC65352D548E6BEDB60B310BCC2BF19DE72`.
+Compared with a59, only SourceFileRead, SourceReadFingerprint and new
+SourceTextReadStream differ; numerical writer source is unchanged. The old
+Media02 script's one-file/prior-hash guards are obsolete: do not rerun it.
+Attribution03 remains unrun. Using the recorded new Media payload and preserved
+Core, measure one exact old refused point
 with actual current AWE/Core/Media identities and normalized source equality.
 Metadata-only review of the retained e0de Windows reader finds matching reader/fixture
 hashes but WindowsAppSDK and WinRT module initializers. It was not executed as a

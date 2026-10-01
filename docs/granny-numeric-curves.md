@@ -2378,3 +2378,13 @@ palette-to-source-node identity, and retained ideal reference equality before
 comparing results. Report that result before another broader trace. All numerical
 processes are terminal. Complete clips, saved readback, consumer writer adoption
 and release acceptance remain open; the new unit tests do not close those gates.
+
+September 30 follow-up: memory recovered and `StreamedTextPortable02` now builds
+canonical Media `2c36dde5` against the preserved Core90 payload. Compared with
+`a59fb6f5`, only `SourceFileRead`, `SourceReadFingerprint` and the new
+`SourceTextReadStream` differ; writer sources are unchanged. Media SHA-256 is
+`C8D9E245A6FC6FF2CFDF61FD28579DC65352D548E6BEDB60B310BCC2BF19DE72`.
+The previous Media02 script's one-file/prior-payload guards are obsolete and
+must not be rerun unchanged. The corrected AWE input/instance tests now pass.
+The single Reporter-point attribution remains unrun; verify its loaded identities
+and normalized input equivalence using these new receipts before measuring it.

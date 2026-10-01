@@ -1,0 +1,273 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "2c36dde587c4ce0997013e313d8eb57efa67f103",
+  "scope": "Changed text-read and ordinary-fingerprint methods, complete new stream wrapper, new test methods; existing unaffected helpers excluded. Allocation harness is a separate maintained-tool review gap.",
+  "sourceHashDefinition": "Exact committed Git blob SHA256; any change to the containing source invalidates all listed reviews.",
+  "variables": {
+    "B": "raw bytes consumed",
+    "C": "decoded UTF-16 characters",
+    "I": "UTF8 identity bytes",
+    "R": "requested read bytes",
+    "K": "fixed64KiB raw buffer"
+  },
+  "callableCount": 28,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceFileRead.cs",
+      "callable": "ReadAllText(string,SourceReadFingerprint?)",
+      "sourceSha256": "46bac751d4d2977dad8006ccc4e2d36269876c8659c107d2e8e065d1e1f309e2",
+      "time": "O(B + C + I)",
+      "auxiliarySpace": "O(C + I + K), including decoded result and StreamReader builder; no O(B) retained raw array",
+      "assumptionsAndExternalCosts": "B raw bytes, C decoded UTF-16 characters, I bounded identity bytes, K64KiB raw read buffer plus decoder chars. Includes sequential read/hash/decode work; OSIO, encoding provider, allocation/GC and blocking read latency external. Null fingerprint still delegates to File.ReadAllText. Positive known extent <=Array.MaxLength. Canceled/failed reads publish no successful entry; publication itself has existing post-append cancellation behavior.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceFileRead.cs",
+      "callable": "ReadText(Stream,string,SourceReadFingerprint,long?)",
+      "sourceSha256": "46bac751d4d2977dad8006ccc4e2d36269876c8659c107d2e8e065d1e1f309e2",
+      "time": "O(B + C + I)",
+      "auxiliarySpace": "O(C + I + K), including decoded result and StreamReader builder; no O(B) retained raw array",
+      "assumptionsAndExternalCosts": "B raw bytes, C decoded UTF-16 characters, I bounded identity bytes, K64KiB raw read buffer plus decoder chars. Includes sequential read/hash/decode work; OSIO, encoding provider, allocation/GC and blocking read latency external. Null fingerprint still delegates to File.ReadAllText. Positive known extent <=Array.MaxLength. Canceled/failed reads publish no successful entry; publication itself has existing post-append cancellation behavior.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceReadFingerprint.cs",
+      "callable": "Record(string,ReadOnlySpan<byte>)",
+      "sourceSha256": "69ea0b1899e1435b3abc6a95ca39d36eba12467ed82a6006394c2922bb965ce4",
+      "time": "O(B + I)",
+      "auxiliarySpace": "O(I) plus constant digest/hash state",
+      "assumptionsAndExternalCosts": "SHA256 processes B bytes in bounded chunks. Strict identity encoding scans I; identity cap and entry limits remain existing. Caller serializes access; cryptographic provider/GC external; borrowed payload not retained.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceReadFingerprint.cs",
+      "callable": "RecordDigest(string,long,ReadOnlySpan<byte>)",
+      "sourceSha256": "69ea0b1899e1435b3abc6a95ca39d36eba12467ed82a6006394c2922bb965ce4",
+      "time": "O(I)",
+      "auxiliarySpace": "O(I) for strict identity encoding; AppendRecord itself O(1)",
+      "assumptionsAndExternalCosts": "Supplied digest is32 bytes. Identity/string length I capped by existing admission. No per-payload replay; SHA256 state updates consume framed identity/digest; concurrency excluded by contract. Source changes invalidate this file-level hash review.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceReadFingerprint.cs",
+      "callable": "EncodeRecordIdentity(string)",
+      "sourceSha256": "69ea0b1899e1435b3abc6a95ca39d36eba12467ed82a6006394c2922bb965ce4",
+      "time": "O(I)",
+      "auxiliarySpace": "O(I) for strict identity encoding; AppendRecord itself O(1)",
+      "assumptionsAndExternalCosts": "Supplied digest is32 bytes. Identity/string length I capped by existing admission. No per-payload replay; SHA256 state updates consume framed identity/digest; concurrency excluded by contract. Source changes invalidate this file-level hash review.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceReadFingerprint.cs",
+      "callable": "AppendRecord(byte[],long,ReadOnlySpan<byte>)",
+      "sourceSha256": "69ea0b1899e1435b3abc6a95ca39d36eba12467ed82a6006394c2922bb965ce4",
+      "time": "O(I)",
+      "auxiliarySpace": "O(I) for strict identity encoding; AppendRecord itself O(1)",
+      "assumptionsAndExternalCosts": "Supplied digest is32 bytes. Identity/string length I capped by existing admission. No per-payload replay; SHA256 state updates consume framed identity/digest; concurrency excluded by contract. Source changes invalidate this file-level hash review.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceTextReadStream.cs",
+      "callable": "SourceTextReadStream(Stream,SourceReadFingerprint,long?)",
+      "sourceSha256": "77e8a115832e49071750bbab82ca4a27f6cf17a40de7903326d87212713bf82e",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Primary constructor retains borrowed input/fingerprint and creates fixed hash state. CompleteHash consumes fixed32-byte digest. Other properties/unsupported operations and retirement have constant own work; hashing provider, stream base disposal, exception allocation external. BytesRead auto accessors are compiler-generated and constant; no new local functions/operators.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceTextReadStream.cs",
+      "callable": "CanRead.get",
+      "sourceSha256": "77e8a115832e49071750bbab82ca4a27f6cf17a40de7903326d87212713bf82e",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Primary constructor retains borrowed input/fingerprint and creates fixed hash state. CompleteHash consumes fixed32-byte digest. Other properties/unsupported operations and retirement have constant own work; hashing provider, stream base disposal, exception allocation external. BytesRead auto accessors are compiler-generated and constant; no new local functions/operators.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceTextReadStream.cs",
+      "callable": "CanSeek.get",
+      "sourceSha256": "77e8a115832e49071750bbab82ca4a27f6cf17a40de7903326d87212713bf82e",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Primary constructor retains borrowed input/fingerprint and creates fixed hash state. CompleteHash consumes fixed32-byte digest. Other properties/unsupported operations and retirement have constant own work; hashing provider, stream base disposal, exception allocation external. BytesRead auto accessors are compiler-generated and constant; no new local functions/operators.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceTextReadStream.cs",
+      "callable": "CanWrite.get",
+      "sourceSha256": "77e8a115832e49071750bbab82ca4a27f6cf17a40de7903326d87212713bf82e",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Primary constructor retains borrowed input/fingerprint and creates fixed hash state. CompleteHash consumes fixed32-byte digest. Other properties/unsupported operations and retirement have constant own work; hashing provider, stream base disposal, exception allocation external. BytesRead auto accessors are compiler-generated and constant; no new local functions/operators.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceTextReadStream.cs",
+      "callable": "Length.get",
+      "sourceSha256": "77e8a115832e49071750bbab82ca4a27f6cf17a40de7903326d87212713bf82e",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Primary constructor retains borrowed input/fingerprint and creates fixed hash state. CompleteHash consumes fixed32-byte digest. Other properties/unsupported operations and retirement have constant own work; hashing provider, stream base disposal, exception allocation external. BytesRead auto accessors are compiler-generated and constant; no new local functions/operators.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceTextReadStream.cs",
+      "callable": "Position.get",
+      "sourceSha256": "77e8a115832e49071750bbab82ca4a27f6cf17a40de7903326d87212713bf82e",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Primary constructor retains borrowed input/fingerprint and creates fixed hash state. CompleteHash consumes fixed32-byte digest. Other properties/unsupported operations and retirement have constant own work; hashing provider, stream base disposal, exception allocation external. BytesRead auto accessors are compiler-generated and constant; no new local functions/operators.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceTextReadStream.cs",
+      "callable": "Position.set",
+      "sourceSha256": "77e8a115832e49071750bbab82ca4a27f6cf17a40de7903326d87212713bf82e",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Primary constructor retains borrowed input/fingerprint and creates fixed hash state. CompleteHash consumes fixed32-byte digest. Other properties/unsupported operations and retirement have constant own work; hashing provider, stream base disposal, exception allocation external. BytesRead auto accessors are compiler-generated and constant; no new local functions/operators.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceTextReadStream.cs",
+      "callable": "CompleteHash(Span<byte>)",
+      "sourceSha256": "77e8a115832e49071750bbab82ca4a27f6cf17a40de7903326d87212713bf82e",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Primary constructor retains borrowed input/fingerprint and creates fixed hash state. CompleteHash consumes fixed32-byte digest. Other properties/unsupported operations and retirement have constant own work; hashing provider, stream base disposal, exception allocation external. BytesRead auto accessors are compiler-generated and constant; no new local functions/operators.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceTextReadStream.cs",
+      "callable": "Flush()",
+      "sourceSha256": "77e8a115832e49071750bbab82ca4a27f6cf17a40de7903326d87212713bf82e",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Primary constructor retains borrowed input/fingerprint and creates fixed hash state. CompleteHash consumes fixed32-byte digest. Other properties/unsupported operations and retirement have constant own work; hashing provider, stream base disposal, exception allocation external. BytesRead auto accessors are compiler-generated and constant; no new local functions/operators.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceTextReadStream.cs",
+      "callable": "Seek(long,SeekOrigin)",
+      "sourceSha256": "77e8a115832e49071750bbab82ca4a27f6cf17a40de7903326d87212713bf82e",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Primary constructor retains borrowed input/fingerprint and creates fixed hash state. CompleteHash consumes fixed32-byte digest. Other properties/unsupported operations and retirement have constant own work; hashing provider, stream base disposal, exception allocation external. BytesRead auto accessors are compiler-generated and constant; no new local functions/operators.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceTextReadStream.cs",
+      "callable": "SetLength(long)",
+      "sourceSha256": "77e8a115832e49071750bbab82ca4a27f6cf17a40de7903326d87212713bf82e",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Primary constructor retains borrowed input/fingerprint and creates fixed hash state. CompleteHash consumes fixed32-byte digest. Other properties/unsupported operations and retirement have constant own work; hashing provider, stream base disposal, exception allocation external. BytesRead auto accessors are compiler-generated and constant; no new local functions/operators.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceTextReadStream.cs",
+      "callable": "Write(byte[],int,int)",
+      "sourceSha256": "77e8a115832e49071750bbab82ca4a27f6cf17a40de7903326d87212713bf82e",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Primary constructor retains borrowed input/fingerprint and creates fixed hash state. CompleteHash consumes fixed32-byte digest. Other properties/unsupported operations and retirement have constant own work; hashing provider, stream base disposal, exception allocation external. BytesRead auto accessors are compiler-generated and constant; no new local functions/operators.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceTextReadStream.cs",
+      "callable": "Dispose(bool)",
+      "sourceSha256": "77e8a115832e49071750bbab82ca4a27f6cf17a40de7903326d87212713bf82e",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Primary constructor retains borrowed input/fingerprint and creates fixed hash state. CompleteHash consumes fixed32-byte digest. Other properties/unsupported operations and retirement have constant own work; hashing provider, stream base disposal, exception allocation external. BytesRead auto accessors are compiler-generated and constant; no new local functions/operators.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceTextReadStream.cs",
+      "callable": "Read(byte[],int,int)",
+      "sourceSha256": "77e8a115832e49071750bbab82ca4a27f6cf17a40de7903326d87212713bf82e",
+      "time": "O(min(R,65536)) byte hashing plus source-read costs",
+      "auxiliarySpace": "O(1) wrapper-owned storage; caller destination borrowed",
+      "assumptionsAndExternalCosts": "R requested count. Short reads coalesce until bounded request/EOF/captured extent; a positive read advances at least1 byte. Cancellation around every actual read. Synchronous source read may block and has external cost; no source seeking, no input retention beyond borrowed reference. Empty request does not establish EOF.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/IO/SourceTextReadStream.cs",
+      "callable": "Read(Span<byte>)",
+      "sourceSha256": "77e8a115832e49071750bbab82ca4a27f6cf17a40de7903326d87212713bf82e",
+      "time": "O(min(R,65536)) byte hashing plus source-read costs",
+      "auxiliarySpace": "O(1) wrapper-owned storage; caller destination borrowed",
+      "assumptionsAndExternalCosts": "R requested count. Short reads coalesce until bounded request/EOF/captured extent; a positive read advances at least1 byte. Cancellation around every actual read. Synchronous source read may block and has external cost; no source seeking, no input retention beyond borrowed reference. Empty request does not establish EOF.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceFileReadTextStreamingTests.cs",
+      "callable": "FragmentedEncodingsMatchLegacyTextAndFingerprint(string)",
+      "sourceSha256": "149dfaa7792e908db3e6e8e7f5140c5b2db25e936b82edb1a587a5a15159e41a",
+      "time": "O(B + C + I), fixed at bounded authored fixture sizes except hexadecimal argument",
+      "auxiliarySpace": "O(B + C + I) fixtures/expected arrays/text and read-request observations",
+      "assumptionsAndExternalCosts": "Three fragmentation variants are constant factor. Actual helper/legacy decoder/SHA256 costs included by linear bounds; xUnit diagnostics, filesystem/scheduling/GC external. Inline cancellation/failure callbacks and assertion lambdas are constant own work and reviewed with containing methods. No application or full repository coverage implied.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceFileReadTextStreamingTests.cs",
+      "callable": "MultichunkTextPreservesCurrentCursorAndRawDigest()",
+      "sourceSha256": "149dfaa7792e908db3e6e8e7f5140c5b2db25e936b82edb1a587a5a15159e41a",
+      "time": "O(B + C + I), fixed at bounded authored fixture sizes except hexadecimal argument",
+      "auxiliarySpace": "O(B + C + I) fixtures/expected arrays/text and read-request observations",
+      "assumptionsAndExternalCosts": "Three fragmentation variants are constant factor. Actual helper/legacy decoder/SHA256 costs included by linear bounds; xUnit diagnostics, filesystem/scheduling/GC external. Inline cancellation/failure callbacks and assertion lambdas are constant own work and reviewed with containing methods. No application or full repository coverage implied.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceFileReadTextStreamingTests.cs",
+      "callable": "CancellationDuringReadOrEofDoesNotPublish(int)",
+      "sourceSha256": "149dfaa7792e908db3e6e8e7f5140c5b2db25e936b82edb1a587a5a15159e41a",
+      "time": "O(B + C + I), fixed at bounded authored fixture sizes except hexadecimal argument",
+      "auxiliarySpace": "O(B + C + I) fixtures/expected arrays/text and read-request observations",
+      "assumptionsAndExternalCosts": "Three fragmentation variants are constant factor. Actual helper/legacy decoder/SHA256 costs included by linear bounds; xUnit diagnostics, filesystem/scheduling/GC external. Inline cancellation/failure callbacks and assertion lambdas are constant own work and reviewed with containing methods. No application or full repository coverage implied.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceFileReadTextStreamingTests.cs",
+      "callable": "FailedReadKeepsEarlierTranscriptAndBorrowedInput()",
+      "sourceSha256": "149dfaa7792e908db3e6e8e7f5140c5b2db25e936b82edb1a587a5a15159e41a",
+      "time": "O(B + C + I), fixed at bounded authored fixture sizes except hexadecimal argument",
+      "auxiliarySpace": "O(B + C + I) fixtures/expected arrays/text and read-request observations",
+      "assumptionsAndExternalCosts": "Three fragmentation variants are constant factor. Actual helper/legacy decoder/SHA256 costs included by linear bounds; xUnit diagnostics, filesystem/scheduling/GC external. Inline cancellation/failure callbacks and assertion lambdas are constant own work and reviewed with containing methods. No application or full repository coverage implied.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceFileReadTextStreamingTests.cs",
+      "callable": "CapturedExtentIgnoresLaterGrowthAndRejectsTruncation()",
+      "sourceSha256": "149dfaa7792e908db3e6e8e7f5140c5b2db25e936b82edb1a587a5a15159e41a",
+      "time": "O(B + C + I), fixed at bounded authored fixture sizes except hexadecimal argument",
+      "auxiliarySpace": "O(B + C + I) fixtures/expected arrays/text and read-request observations",
+      "assumptionsAndExternalCosts": "Three fragmentation variants are constant factor. Actual helper/legacy decoder/SHA256 costs included by linear bounds; xUnit diagnostics, filesystem/scheduling/GC external. Inline cancellation/failure callbacks and assertion lambdas are constant own work and reviewed with containing methods. No application or full repository coverage implied.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceFileReadTextStreamingTests.cs",
+      "callable": "CompletedFingerprintFailureReleasesOwnedTextFile()",
+      "sourceSha256": "149dfaa7792e908db3e6e8e7f5140c5b2db25e936b82edb1a587a5a15159e41a",
+      "time": "O(B + C + I), fixed at bounded authored fixture sizes except hexadecimal argument",
+      "auxiliarySpace": "O(B + C + I) fixtures/expected arrays/text and read-request observations",
+      "assumptionsAndExternalCosts": "Three fragmentation variants are constant factor. Actual helper/legacy decoder/SHA256 costs included by linear bounds; xUnit diagnostics, filesystem/scheduling/GC external. Inline cancellation/failure callbacks and assertion lambdas are constant own work and reviewed with containing methods. No application or full repository coverage implied.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SourceFileReadTextStreamingTests.cs",
+      "callable": "DecodeLegacy(byte[])",
+      "sourceSha256": "149dfaa7792e908db3e6e8e7f5140c5b2db25e936b82edb1a587a5a15159e41a",
+      "time": "O(B + C + I), fixed at bounded authored fixture sizes except hexadecimal argument",
+      "auxiliarySpace": "O(B + C + I) fixtures/expected arrays/text and read-request observations",
+      "assumptionsAndExternalCosts": "Three fragmentation variants are constant factor. Actual helper/legacy decoder/SHA256 costs included by linear bounds; xUnit diagnostics, filesystem/scheduling/GC external. Inline cancellation/failure callbacks and assertion lambdas are constant own work and reviewed with containing methods. No application or full repository coverage implied.",
+      "reviewStatus": "source-reviewed;129 Shared and132 affected AWE cases pass; Windows and native synthetic capture pass"
+    }
+  ],
+  "validation": {
+    "shared": "129 passed; Full build201 existing Media/254 test warnings",
+    "awe": "132 passed; Full Media/app/test builds201/0/16 existing warnings; Windows0 warnings/errors",
+    "native": "Same synthetic ASE capture pixel-identical to retained baseline; no complete private-game parity claim"
+  }
+}

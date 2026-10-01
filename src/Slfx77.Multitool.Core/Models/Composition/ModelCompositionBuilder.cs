@@ -136,6 +136,13 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
         var skin = node.SkinIndex is { } skinIndex ? map.SkinOffset + skinIndex : (int?)null;
         var camera = node.CameraIndex is { } cameraIndex ? map.CameraOffset + cameraIndex : (int?)null;
         var presentation = Presentation(node.Presentation, map.Placement.Identity);
+        if (node.Granny2Transform is { } granny2)
+            return new SceneNode(node.Name, granny2, children, mesh, node.ExtrasJson, skin, presentation,
+                node.MorphWeights, camera)
+            {
+                Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition
+            };
         return node.LocalTrs is { } trs
             ? new SceneNode(node.Name, trs, children, mesh, node.ExtrasJson, skin, presentation, node.MorphWeights,
                 camera)

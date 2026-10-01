@@ -34,7 +34,7 @@ public sealed class SceneGranny1SrtCurve
             throw new ArgumentException("A Granny position curve requires three components.", nameof(translation));
         if (rotation is not null && rotation.ComponentCount != 4)
             throw new ArgumentException("A Granny quaternion curve requires four raw components.", nameof(rotation));
-        ScaleRows = OwnRows(scaleRows, cancellationToken);
+        ScaleRows = SceneGrannyScaleRows.Own(scaleRows, cancellationToken);
         if (translation is null && rotation is null && ScaleRows.Count == 0)
             throw new ArgumentException("An absent Granny track must be omitted, not replaced by identity animation.");
         BindFrame = bindFrame;
@@ -125,40 +125,6 @@ public sealed class SceneGranny1SrtCurve
         var result = SceneGrannySrtMath.Compose(new SceneGrannySrt(position, orientation, scale), Mapping);
         cancellationToken.ThrowIfCancellationRequested();
         return result;
-    }
-
-    /// <summary>Owns only the fixed row references and verifies that they represent one unchanged nine-lane source.</summary>
-    /// <param name="rows">Optional source row sequence, consumed at most four times.</param>
-    /// <param name="cancellationToken">Cancels enumeration and bounded batches of domain comparisons.</param>
-    /// <returns>An immutable empty or three-row snapshot sharing already immutable curve payloads.</returns>
-    /// <exception cref="ArgumentException">The row count, width, degree or exact knot domain is inconsistent.</exception>
-    private static IReadOnlyList<SceneGrannyCurve> OwnRows(IEnumerable<SceneGrannyCurve>? rows,
-        CancellationToken cancellationToken)
-    {
-        if (rows is null) return Array.Empty<SceneGrannyCurve>();
-        var result = new List<SceneGrannyCurve>(3);
-        foreach (var row in rows)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (result.Count == 3 || row is null || row.ComponentCount != 3)
-                throw new ArgumentException("Granny scale/shear requires three width-three rows.", nameof(rows));
-            if (result.Count != 0)
-            {
-                var first = result[0];
-                if (row.Degree != first.Degree || row.ControlPointCount != first.ControlPointCount)
-                    throw new ArgumentException("Granny scale/shear rows require one source degree and knot domain.", nameof(rows));
-                for (var index = 0; index < first.ControlPointCount; index++)
-                {
-                    if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-                    if (BitConverter.SingleToInt32Bits(row.Times[index]) != BitConverter.SingleToInt32Bits(first.Times[index]))
-                        throw new ArgumentException("Granny scale/shear rows require identical source knot bits.", nameof(rows));
-                }
-            }
-            result.Add(row);
-        }
-        if (result.Count is not (0 or 3))
-            throw new ArgumentException("Granny scale/shear requires zero or three rows.", nameof(rows));
-        return result.AsReadOnly();
     }
 
     /// <summary>Accumulates a present channel's authored interval without inventing playback duration.</summary>

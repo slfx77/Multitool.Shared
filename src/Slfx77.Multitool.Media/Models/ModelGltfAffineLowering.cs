@@ -31,6 +31,11 @@ internal static class ModelGltfAffineLowering
         for (var index = 0; index < source.Nodes.Count; index++)
         {
             token.ThrowIfCancellationRequested();
+            if (source.Nodes[index].Granny2Transform is not null)
+            {
+                limitations.Add(ModelGltfGranny2Admission.Limitation);
+                continue;
+            }
             if (animatedNodes?.Contains(index) == true || !RequiresLowering(source.Nodes[index])) continue;
             if (source.Nodes.Count + (long)result.Count >= 65536)
             {
@@ -119,6 +124,17 @@ internal static class ModelGltfAffineLowering
             token.ThrowIfCancellationRequested();
             var node = source.Nodes[index];
             var children = Map(node.Children, recipes, token);
+            if (node.Granny2Transform is { } granny2)
+            {
+                if (recipes.ContainsKey(index)) throw new NotSupportedException(ModelGltfGranny2Admission.Limitation);
+                nodes.Add(new SceneNode(node.Name, granny2, children, node.MeshIndex, node.ExtrasJson,
+                    node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
+                {
+                    Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
+                    RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition
+                });
+                continue;
+            }
             var trs = recipes.TryGetValue(index, out var recipe) ? recipe.Child : node.LocalTrs;
             nodes.Add(trs is { } value
                 ? new SceneNode(node.Name, value, children, node.MeshIndex, node.ExtrasJson,

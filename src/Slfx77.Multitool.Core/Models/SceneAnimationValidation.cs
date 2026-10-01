@@ -72,6 +72,8 @@ internal static class SceneAnimationValidation
                 RequireIndex(track.NodeIndex, document.Nodes.Count, "matrix animation node");
                 if (!matrixNodes.Add(track.NodeIndex)) Fail("A clip cannot repeat a node's matrix channel.");
                 ValidateMatrixTrack(track, animation.Clock is not null || track.Clock is not null, cancellationToken);
+                if ((track.Granny2Srt is not null) != (document.Nodes[track.NodeIndex].Granny2Transform is not null))
+                    Fail("Granny 2 matrix channels require a retained Granny 2 node, and cannot be mixed with ordinary matrix channels on that node.");
             }
 
             foreach (var node in drivenNodes)
@@ -106,6 +108,14 @@ internal static class SceneAnimationValidation
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!Enum.IsDefined(track.Interpolation)) Fail("Unknown matrix interpolation policy.");
+        if (track.Interpolation == SceneMatrixInterpolation.Granny2Srt || track.Granny2Srt is not null)
+        {
+            if (track.Interpolation != SceneMatrixInterpolation.Granny2Srt || track.Granny2Srt is null ||
+                track.GrannySrt is not null || track.Times.Count != 0 || track.Matrices.Count != 0 ||
+                !track.CurveDurationSeconds.Equals(0f))
+                Fail("Granny 2 matrix channels require their distinct typed source and no ordinary keys or curve duration.");
+            return;
+        }
         if (track.Interpolation == SceneMatrixInterpolation.Granny1Srt || track.GrannySrt is not null)
         {
 #pragma warning disable S1244 // Zero is the exact absent legacy-duration sentinel for this typed source.

@@ -119,6 +119,17 @@ internal static class GlbNativeNodeReader
     {
         context.Check();
         context.Budget.Add(checked(192L + node.Children.Count * 4L + (node.MorphWeights?.Count ?? 0) * 4L));
+        if (node.Granny2Transform is { } granny2)
+        {
+            if (matrix is not null || policy != node.WorldComposition)
+                throw new NotSupportedException("A native matrix or legacy world policy cannot replace typed Granny 2 rest arithmetic.");
+            return new SceneNode(node.Name, granny2, node.Children, node.MeshIndex, node.ExtrasJson,
+                node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
+            {
+                Visible = node.Visible, Role = node.Role, Billboard = node.Billboard,
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = policy
+            };
+        }
         return matrix is null && node.LocalTrs is { } components
             ? new SceneNode(node.Name, components, node.Children, node.MeshIndex, node.ExtrasJson,
                 node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)

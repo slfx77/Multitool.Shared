@@ -27,6 +27,8 @@ internal static class SceneNodeSourceValidation
             var node = document.Nodes[index];
             if (!Enum.IsDefined(node.WorldComposition))
                 throw new InvalidDataException($"Node {index} has an undefined world-composition policy.");
+            if (node.Granny2Transform is not null && node.WorldComposition != SceneWorldComposition.Standard)
+                throw new InvalidDataException($"Node {index} mixes Granny 2 frame arithmetic with another world-composition policy.");
             if (node.Role is { } role && !Enum.IsDefined(role))
                 throw new InvalidDataException($"Node {index} has an undefined source role.");
             if (requireLegacyInterpretation &&

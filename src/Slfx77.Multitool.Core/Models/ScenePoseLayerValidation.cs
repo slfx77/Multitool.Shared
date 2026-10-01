@@ -6,6 +6,9 @@ internal static class ScenePoseLayerValidation
     /// <summary>Marks nodes requiring complete affine sampling across all contributing transform layers.</summary>
     internal const byte TransformBasis = 4;
 
+    /// <summary>Marks native Granny 2 nodes whose single full-weight contribution must not enter generic blending.</summary>
+    private const byte Granny2Contribution = 16;
+
     /// <summary>Validates each layer and records transform ownership in bounded caller-owned scratch.</summary>
     /// <param name="document">A document whose topology and animation channels already passed scene validation.</param>
     /// <param name="layers">Stable input identities in evaluation order.</param>
@@ -43,6 +46,13 @@ internal static class ScenePoseLayerValidation
             foreach (var track in clip.MatrixTracks)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (track.Granny2Srt is not null)
+                {
+                    if (!layer.Weight.Equals(1f) || targets[track.NodeIndex] != 0)
+                        throw new NotSupportedException("Granny 2 channels require exactly one full-weight contribution per node; native partial or multiple-control blending is not implemented.");
+                    MarkTarget(targets, track.NodeIndex, 2 | Granny2Contribution);
+                    continue;
+                }
                 MarkTarget(targets, track.NodeIndex, 2);
             }
 
@@ -62,6 +72,8 @@ internal static class ScenePoseLayerValidation
     /// <param name="kind">Component or full-matrix ownership, optionally including the transform-basis flag.</param>
     private static void MarkTarget(Span<byte> targets, int nodeIndex, byte kind)
     {
+        if ((targets[nodeIndex] & Granny2Contribution) != 0)
+            throw new NotSupportedException($"A second animation contribution targets Granny 2 node {nodeIndex}.");
         targets[nodeIndex] |= kind;
         if ((targets[nodeIndex] & 3) == 3)
             throw new NotSupportedException(

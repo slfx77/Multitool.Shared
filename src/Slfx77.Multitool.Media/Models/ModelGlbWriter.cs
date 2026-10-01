@@ -101,6 +101,7 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
             throw new ArgumentException("The request does not contain this GLB writer's plan.", nameof(request));
         cancellationToken.ThrowIfCancellationRequested();
         SceneValidation.RequirePreparedMaterials(plan.Document, cancellationToken);
+        ModelGltfGranny2Admission.RequireSupported(plan.Document, cancellationToken);
         if (!plan.Options.Overwrite && File.Exists(request.OutputPath))
             return Task.FromResult(new ModelWriteResult(ModelItemOutcome.Skipped, request.OutputPath, 0,
                 plan.Fidelity, "The planned output already exists."));

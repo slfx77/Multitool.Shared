@@ -452,6 +452,13 @@ public static class SceneSkinLaneDisplacement
         foreach (var node in document.Nodes)
         {
             token.ThrowIfCancellationRequested();
+            if (node.Granny2Transform is { } granny2)
+            {
+                nodes.Add(new SceneNode(node.Name, granny2, node.Children, node.MeshIndex,
+                    skinIndex: node.SkinIndex, morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
+                    { Visible = node.Visible, WorldComposition = node.WorldComposition });
+                continue;
+            }
             nodes.Add(node.LocalTrs is { } trs
                 ? new SceneNode(node.Name, trs, node.Children, node.MeshIndex, skinIndex: node.SkinIndex,
                         morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)

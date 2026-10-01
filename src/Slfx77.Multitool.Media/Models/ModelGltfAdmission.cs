@@ -29,6 +29,13 @@ internal static class ModelGltfAdmission
         if (!coordinates.IsSupported) limitations.Add(coordinates.Description);
         if (!layers.IsSupported) limitations.Add(layers.Limitation!);
         if (!draw.IsSupported) limitations.Add(draw.Limitation!);
+        var granny2Rows = new ModelFidelityReport(ModelGltfGranny2Admission.Rows(source, cancellationToken), cancellationToken);
+        if (granny2Rows.Rows.Count != 0)
+        {
+            limitations.Add(ModelGltfGranny2Admission.Limitation);
+            return new ModelGlbPlan(source, environment, options, coordinates, layers, draw, materials, images,
+                new Dictionary<int, ModelGltfAffineNode>(), granny2Rows, limitations, cancellationToken);
+        }
         var staticAffine = ModelGltfAffineLowering.Plan(source, limitations, cancellationToken,
             ModelGltfGrannySrtAnimation.Targets(source, cancellationToken));
         var grannySrt = ModelGltfGrannySrtAnimation.Plan(source, staticAffine, limitations, cancellationToken);

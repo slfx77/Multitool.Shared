@@ -411,7 +411,11 @@ internal static class ModelGltfLayers
         var mesh = decision.KeepMesh ? source.MeshIndex : null;
         var skin = decision.KeepMesh ? source.SkinIndex : null;
         var weights = decision.KeepMesh ? source.MorphWeights : null;
-        return source.LocalTrs is { } trs
+        return source.Granny2Transform is { } granny2
+            ? new SceneNode(source.Name, granny2, decision.Children, mesh, source.ExtrasJson, skin, source.Presentation,
+                    weights, source.CameraIndex)
+                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard, RestPoseProvenance = source.RestPoseProvenance, WorldComposition = source.WorldComposition }
+            : source.LocalTrs is { } trs
             ? new SceneNode(source.Name, trs, decision.Children, mesh, source.ExtrasJson, skin, source.Presentation,
                     weights, source.CameraIndex)
                 { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard, WorldComposition = source.WorldComposition }

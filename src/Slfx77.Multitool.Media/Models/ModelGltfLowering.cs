@@ -252,7 +252,11 @@ internal static class ModelGltfLowering
             var skin = mesh is not null && node.SkinIndex is { } oldSkin ? (int?)skins[oldSkin] : null;
             var weights = mesh is not null ? node.MorphWeights : null;
             var extras = node.CameraIndex is not null ? node.ExtrasJson : null;
-            yield return node.LocalTrs is { } trs
+            yield return node.Granny2Transform is { } granny2
+                ? new SceneNode(node.Name, granny2, node.Children, mesh, extras, skin,
+                    morphWeights: weights, cameraIndex: node.CameraIndex)
+                    { Visible = node.Visible, RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition }
+                : node.LocalTrs is { } trs
                 ? new SceneNode(node.Name, trs, node.Children, mesh, extras, skin,
                     morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = standardHierarchy ? SceneWorldComposition.Standard : node.WorldComposition }
                 : new SceneNode(node.Name, node.LocalTransform, node.Children, mesh, extras, skin,

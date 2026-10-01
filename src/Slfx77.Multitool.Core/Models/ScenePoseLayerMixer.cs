@@ -50,6 +50,14 @@ internal static class ScenePoseLayerMixer
                 var track = clip.MatrixTracks[index];
                 var node = track.NodeIndex;
                 var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
+                if (track.Granny2Srt is { } granny2)
+                {
+                    var frame = granny2.SampleFrame(trackSeconds, cancellationToken);
+                    state.Granny2Frames[node] = frame;
+                    state.LocalMatrices[node] = frame.ToLocalMatrix(cancellationToken);
+                    state.BlendWeights[node].Matrix = 1;
+                    continue;
+                }
                 var sample = curves[layer.ClipIndex][index].Sample(trackSeconds, cancellationToken);
                 AccumulateMatrix(state, node, sample, layer.Weight);
                 if (track.GrannySrt is not null) state.GrannyWorldComposition[node] = 1;

@@ -221,7 +221,14 @@ internal static class ModelGltfReflectedFaces
     /// <returns>The equivalent placement with its new mesh binding.</returns>
     private static SceneNode Rebind(SceneNode node, int mesh)
     {
-        return node.LocalTrs is { } trs
+        return node.Granny2Transform is { } granny2
+            ? new SceneNode(node.Name, granny2, node.Children, mesh, node.ExtrasJson, node.SkinIndex,
+                node.Presentation, node.MorphWeights, node.CameraIndex)
+            {
+                Visible = node.Visible, Billboard = node.Billboard, Role = node.Role,
+                RestPoseProvenance = node.RestPoseProvenance, WorldComposition = node.WorldComposition
+            }
+            : node.LocalTrs is { } trs
             ? new SceneNode(node.Name, trs, node.Children, mesh, node.ExtrasJson, node.SkinIndex, node.Presentation,
                 node.MorphWeights, node.CameraIndex)
             {

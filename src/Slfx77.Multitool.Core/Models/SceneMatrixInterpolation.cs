@@ -28,5 +28,8 @@ public enum SceneMatrixInterpolation
     QuadraticGranny2,
 
     /// <summary>Evaluates retained Granny 1.2b default-animation SRT channels and their native affine composition.</summary>
-    Granny1Srt
+    Granny1Srt,
+
+    /// <summary>Evaluates retained Granny 2 channels, single-control accumulation and flag-dependent world arithmetic.</summary>
+    Granny2Srt
 }

@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Slfx77.Multitool.Core.Models;
 
-/// <summary>An indexed node whose local matrix composes as local times parent for row vectors.</summary>
+/// <summary>An indexed node retaining an authored row-vector transform and any explicit source composition policy.</summary>
 public sealed class SceneNode
 {
     /// <summary>Copies child identities and retains an authored affine transform without decomposition.</summary>
@@ -55,6 +55,33 @@ public sealed class SceneNode
     {
         LocalTrs = transform;
     }
+
+    /// <summary>Retains a complete Granny 2 rest frame and its independent local and world arithmetic.</summary>
+    /// <param name="name">The source label; document indices retain identity.</param>
+    /// <param name="transform">Validated original components, presence bits and explicit arithmetic precision.</param>
+    /// <param name="children">Ordered child identities to copy.</param>
+    /// <param name="meshIndex">Optional reusable geometry.</param>
+    /// <param name="extrasJson">Optional source metadata.</param>
+    /// <param name="skinIndex">Optional exact skin binding.</param>
+    /// <param name="presentation">Optional independent camera-facing presentation.</param>
+    /// <param name="morphWeights">Optional per-instance authored rest weights.</param>
+    /// <param name="cameraIndex">Optional authored camera.</param>
+    /// <exception cref="ArgumentException">The frame is invalid, including a default value.</exception>
+    /// <exception cref="ArithmeticException">The original local composite cannot be represented finitely.</exception>
+    /// <remarks>No matrix decomposition, quaternion normalization or parent-composition shortcut is used.</remarks>
+    public SceneNode(string name, SceneGranny2Frame transform, IEnumerable<int>? children = null,
+        int? meshIndex = null, string? extrasJson = null, int? skinIndex = null,
+        SceneNodePresentation? presentation = null, IEnumerable<float>? morphWeights = null, int? cameraIndex = null)
+        : this(name, transform.ToLocalMatrix(), children, meshIndex, extrasJson, skinIndex, presentation,
+            morphWeights, cameraIndex)
+    {
+        Granny2Transform = transform;
+    }
+
+    /// <summary>The unchanged Granny 2 rest frame, or null for ordinary matrix/component nodes.</summary>
+    /// <remarks>Its native world dispatch is applied even at a root. It cannot be reconstructed from LocalTransform.</remarks>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SceneGranny2Frame? Granny2Transform { get; }
 
     /// <summary>The node label; repeated names are allowed.</summary>
     public string Name { get; }

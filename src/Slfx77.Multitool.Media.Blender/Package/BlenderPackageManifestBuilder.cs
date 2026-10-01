@@ -31,8 +31,8 @@ internal static class BlenderPackageManifestBuilder
         var document = request.Document;
         SceneValidation.ValidateStructure(document, cancellationToken);
         SceneValidation.RequirePreparedMaterials(document, cancellationToken);
-        var nativeHierarchy = BlendWorldComposition.RequireSupported(document, request.Options.Scale, cancellationToken) is not null;
         var nativeAnimation = BlendAdmission.RequireSupportedAnimation(document, cancellationToken, request.GrannySrtPreparation);
+        var nativeHierarchy = BlendWorldComposition.RequireSupported(document, request.Options.Scale, cancellationToken) is not null;
         if (nativeAnimation && request.BindProjections.Any(static projection => projection is not null))
             throw new NotSupportedException("Animated Blender bindings cannot use a static rest-only bind projection.");
         if (nativeHierarchy && request.BindProjections.Any(static projection => projection is not null))

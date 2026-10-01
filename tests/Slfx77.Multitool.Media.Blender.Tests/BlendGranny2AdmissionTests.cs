@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Media.Blender.Package;
+using Xunit;
+
+namespace Slfx77.Multitool.Media.Blender.Tests;
+
+/// <summary>Refuses raw Granny 2 sources independently of the GLB writer and before any Blender package exists.</summary>
+public sealed class BlendGranny2AdmissionTests
+{
+    /// <summary>Both registered planning and package-only entry points refuse complete requests, preserving neighboring channels.</summary>
+    /// <param name="kind">Typed rest alone, a present empty track, or raw channels beside ordinary animation.</param>
+    [Theory]
+    [InlineData("rest")]
+    [InlineData("empty")]
+    [InlineData("channels")]
+    public async Task WriterAndDirectPackageRefuseCompleteGranny2Source(string kind)
+    {
+        using var tree = new BlendTestTree();
+        var token = TestContext.Current.CancellationToken;
+        var source = Document(kind);
+        SceneValidation.ValidateStructure(source, token);
+        var writer = new ModelBlendWriter(tree.Settings);
+        var options = BlendTestDocuments.Options();
+        var planError = Assert.Throws<NotSupportedException>(() => writer.Plan(source,
+            BlendTestDocuments.UnlocatedEnvironment(), options, token));
+        Assert.Contains("Granny 2", planError.Message, StringComparison.Ordinal);
+        Assert.Contains(kind == "rest" ? "Node 0" : "Animation 1", planError.Message, StringComparison.Ordinal);
+        var request = new BlenderPackageRequest(source, options, new ModelFidelityReport([], token), []);
+        var manifestError = Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, token));
+        var path = Path.Combine(tree.OutputDirectory, "unsupported-granny2.zip");
+        var writeError = await Assert.ThrowsAsync<NotSupportedException>(() =>
+            BlenderPackageWriter.WriteAsync(request, path, cancellationToken: token));
+        Assert.Equal(planError.Message, manifestError.Message);
+        Assert.Equal(manifestError.Message, writeError.Message);
+        Assert.False(File.Exists(path));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
+        if (kind != "rest")
+        {
+            Assert.Equal(2, source.Animations.Count);
+            Assert.Single(source.Animations[1].TransformTracks);
+            Assert.NotNull(Assert.Single(source.Animations[1].MatrixTracks).Granny2Srt);
+        }
+    }
+
+    /// <summary>Creates a typed source and a separate ordinary node without using any GLB conversion or test fixture.</summary>
+    private static ModelDocument Document(string kind)
+    {
+        var bind = new SceneGrannySrt(new Vector3(2, 3, 5), new Quaternion(.1f, -.2f, .3f, .75f), Matrix4x4.Identity);
+        var rest = new SceneGranny2Frame(bind, SceneGranny2TransformComponents.Translation |
+            SceneGranny2TransformComponents.Rotation | SceneGranny2TransformComponents.ScaleShear, SceneGranny2Precision.Pc53);
+        var ordinary = new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0]);
+        var clips = new List<SceneAnimation>();
+        if (kind != "rest")
+        {
+            var raw = new SceneGranny2SrtCurve(bind,
+                kind == "channels" ? new SceneGrannyCurve(1, 3, [0, 1], [2, 3, 5, 4, 6, 8]) : null,
+                kind == "channels" ? new SceneGrannyCurve(0, 4, [0], [0, 0, .5f, .75f]) : null,
+                null, SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, TestContext.Current.CancellationToken);
+            clips.Add(new SceneAnimation("ordinary", [], transformTracks: [ordinary], durationSeconds: 1));
+            clips.Add(new SceneAnimation("mixed", [], transformTracks: [ordinary],
+                matrixTracks: [new SceneMatrixTrack(0, raw)], durationSeconds: 1));
+        }
+        return new ModelDocument("granny2", "source admission", [new SceneDefinition("scene", [0, 1])],
+            [new SceneNode("raw", rest), new SceneNode("ordinary", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))],
+            [], animations: clips);
+    }
+}

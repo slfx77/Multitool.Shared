@@ -136,6 +136,8 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(SceneGrannyCurve))]
 [JsonSerializable(typeof(SceneMatrixTrack))]
 [JsonSerializable(typeof(SceneGranny1SrtCurve))]
+[JsonSerializable(typeof(SceneGranny2SrtCurve))]
+[JsonSerializable(typeof(SceneGranny2Frame))]
 [JsonSerializable(typeof(SceneGrannySrt))]
 [JsonSerializable(typeof(SceneTransformBasis))]
 [JsonSerializable(typeof(SceneTextureLayer))]

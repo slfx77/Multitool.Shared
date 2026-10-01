@@ -48,6 +48,7 @@ public sealed class SceneMatrixCurve
         cancellationToken.ThrowIfCancellationRequested();
         if (!float.IsFinite(seconds)) throw new ArgumentOutOfRangeException(nameof(seconds));
         if (_track.GrannySrt is { } source) return source.Sample(seconds, cancellationToken);
+        if (_track.Granny2Srt is { } granny2) return granny2.Sample(seconds, cancellationToken);
         var times = _track.Times;
         var matrices = _track.Matrices;
         if (times.Count == 1) return matrices[0];

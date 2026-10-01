@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json.Serialization;
 
 namespace Slfx77.Multitool.Core.Models;
 
@@ -52,6 +53,25 @@ public sealed class SceneMatrixTrack
         SourcePolicy = sourcePolicy;
     }
 
+    /// <summary>Retains a single full-weight Granny 2 source with its original controls and contribution policy.</summary>
+    /// <param name="nodeIndex">The exact node carrying the original Granny 2 rest frame.</param>
+    /// <param name="grannySrt">Immutable original channels and explicit binding/sampling precision.</param>
+    /// <param name="clock">Optional source clock, applied before the curve's Float32 caller-time store.</param>
+    /// <param name="sourcePolicy">Optional original source evidence.</param>
+    /// <exception cref="ArgumentNullException">The source is null.</exception>
+    public SceneMatrixTrack(int nodeIndex, SceneGranny2SrtCurve grannySrt, SceneAnimationClock? clock = null,
+        SceneAnimationTrackSourcePolicy? sourcePolicy = null)
+    {
+        ArgumentNullException.ThrowIfNull(grannySrt);
+        NodeIndex = nodeIndex;
+        Granny2Srt = grannySrt;
+        Times = Array.Empty<float>();
+        Matrices = Array.Empty<Matrix4x4>();
+        Interpolation = SceneMatrixInterpolation.Granny2Srt;
+        Clock = clock;
+        SourcePolicy = sourcePolicy;
+    }
+
     /// <summary>Shares immutable source keys while retaining the exact matrix sampler and source curve duration.</summary>
     /// <param name="source">The original track whose payload remains unchanged.</param>
     /// <param name="nodeIndex">The validated node index in the composed document.</param>
@@ -65,6 +85,7 @@ public sealed class SceneMatrixTrack
         CurveDurationSeconds = source.CurveDurationSeconds;
         SourcePolicy = source.SourcePolicy;
         GrannySrt = source.GrannySrt;
+        Granny2Srt = source.Granny2Srt;
     }
 
     /// <summary>The exact target node, independent of repeated labels or mesh instances.</summary>
@@ -78,6 +99,10 @@ public sealed class SceneMatrixTrack
 
     /// <summary>The original qualified Granny 1 source, or null for ordinary authored matrix keys.</summary>
     public SceneGranny1SrtCurve? GrannySrt { get; }
+
+    /// <summary>The original qualified Granny 2 source, kept separate from Granny 1 mapping and ordinary matrix keys.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SceneGranny2SrtCurve? Granny2Srt { get; }
 
     /// <summary>The exact matrix sampling convention.</summary>
     public SceneMatrixInterpolation Interpolation { get; }

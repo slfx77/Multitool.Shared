@@ -104,6 +104,7 @@ public static class SceneGltfBuilder
         ArgumentNullException.ThrowIfNull(document);
         if (!Enum.IsDefined(intent)) throw new ArgumentOutOfRangeException(nameof(intent));
         SceneValidation.Validate(document, cancellationToken);
+        ModelGltfGranny2Admission.RequireSupported(document, cancellationToken);
         ModelGltfAnimationMetadata.RequireLegacyAdmission(document, cancellationToken);
         if (intent == GltfExportIntent.Interchange &&
             document.Nodes.Any(static node => node.WorldComposition != SceneWorldComposition.Standard))

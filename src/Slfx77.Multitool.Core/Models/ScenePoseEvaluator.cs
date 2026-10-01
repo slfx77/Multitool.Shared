@@ -10,6 +10,8 @@ namespace Slfx77.Multitool.Core.Models;
 ///     decomposition, skin-weight normalization or normal
 ///     transformation is performed. Layer evaluation mixes each animated property independently unless
 ///     a contributing transform basis requires complete affine local-matrix blending for that node.
+///     Granny 2 source nodes retain their native frame through world composition and admit only a single
+///     full-weight transform contribution; partial or multiple-control native blending is not implemented.
 ///     Source billboard and reflected-face declarations are retained without applying them here: these matrices and
 ///     positions precede camera-facing presentation. A renderer must admit and apply that presentation separately.
 ///     Use this evaluator and its workspaces sequentially. Each workspace
@@ -49,6 +51,7 @@ public sealed class ScenePoseEvaluator
         for (var node = 0; node < document.Nodes.Count; node++)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (document.Nodes[node].Granny2Transform is not null) HasGranny2Frames = true;
             foreach (var child in document.Nodes[node].Children) _parents[child] = node;
         }
 
@@ -97,6 +100,9 @@ public sealed class ScenePoseEvaluator
 
     /// <summary>Whether pose banks require per-node native parent-composition flags.</summary>
     internal bool HasGrannySrtTracks { get; }
+
+    /// <summary>Whether both banks retain complete Granny 2 rest and sampled frames for exact world dispatch.</summary>
+    internal bool HasGranny2Frames { get; }
 
     /// <summary>Returns the already validated source parent for internal geometric queries without copying the hierarchy.</summary>
     /// <param name="nodeIndex">An original node index already admitted by the calling query.</param>
@@ -249,7 +255,7 @@ public sealed class ScenePoseEvaluator
     /// <param name="cancellationToken">Cancellation checked during layer and track traversal.</param>
     /// <exception cref="ArgumentNullException">The document or layers are null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A clip index, time or weight is invalid.</exception>
-    /// <exception cref="NotSupportedException">Positive layers drive both a matrix and transform components on one node.</exception>
+    /// <exception cref="NotSupportedException">Positive layers conflict on transform ownership or request unsupported Granny 2 blending.</exception>
     /// <remarks>Uses one temporary ownership byte per source node; does not sample channels or mutate the source.</remarks>
     public static void ValidateLayers(ModelDocument document, IReadOnlyList<SceneAnimationLayer> layers,
         CancellationToken cancellationToken = default)
@@ -267,7 +273,7 @@ public sealed class ScenePoseEvaluator
     /// <param name="cancellationToken">Cancellation checked while copying, sampling, deforming and before publication.</param>
     /// <exception cref="ArgumentException">The workspace belongs to another evaluator.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The capacity, clip identity, time or weight is invalid.</exception>
-    /// <exception cref="NotSupportedException">Positive layers mix matrix and component ownership on one node.</exception>
+    /// <exception cref="NotSupportedException">Positive layers conflict on transform ownership or request unsupported Granny 2 blending.</exception>
     /// <exception cref="ArithmeticException">A channel, transform or deformation is not finite and representable.</exception>
     /// <exception cref="OperationCanceledException">Evaluation was canceled; the previous published pose remains unchanged.</exception>
     /// <remarks>
@@ -277,8 +283,10 @@ public sealed class ScenePoseEvaluator
     ///     If any positive layer supplies a transform basis for a node, every layer driving that node's
     ///     components or basis contributes its complete sampled local matrix, including authored components
     ///     without channels. These matrices use one weight per contributing layer and authored rest residual.
-    ///     A positive Granny SRT matrix contribution selects its native parent-matrix arithmetic for that node;
+    ///     A positive Granny 1 SRT matrix contribution selects its native parent-matrix arithmetic for that node;
     ///     local matrix mixing remains the Shared policy above, not native Granny layer blending.
+    ///     Granny 2 source nodes instead require one full-weight transform contribution and retain its native frame;
+    ///     unsupported partial or multiple-control blending is rejected before publication.
     ///     No implicit looping, additive blending or previous-frame accumulation occurs.
     /// </remarks>
     public void EvaluateLayers(ScenePoseWorkspace workspace, IReadOnlyList<SceneAnimationLayer> layers,
@@ -339,6 +347,8 @@ public sealed class ScenePoseEvaluator
             bytes = checked(bytes + 2L * Document.Nodes.Count * Unsafe.SizeOf<SceneTrs>());
         if (HasGrannySrtTracks)
             bytes = checked(bytes + 2L * Document.Nodes.Count * sizeof(byte));
+        if (HasGranny2Frames)
+            bytes = checked(bytes + 2L * Document.Nodes.Count * Unsafe.SizeOf<SceneGranny2Frame?>());
         var maximumMorphTargets = 0;
         foreach (var node in Document.Nodes)
         {
@@ -423,6 +433,7 @@ public sealed class ScenePoseEvaluator
             cancellationToken.ThrowIfCancellationRequested();
             state.LocalMatrices[node] = Document.Nodes[node].LocalTransform;
             if (state.GrannyWorldComposition.Length != 0) state.GrannyWorldComposition[node] = 0;
+            if (state.Granny2Frames.Length != 0) state.Granny2Frames[node] = Document.Nodes[node].Granny2Transform;
             state.Components[node] = Document.Nodes[node].LocalTrs.GetValueOrDefault();
             var destination = state.MorphWeights[node];
             if (SceneMorphDefaults.Get(Document, node) is not { } defaults) Array.Clear(destination);
@@ -493,8 +504,15 @@ public sealed class ScenePoseEvaluator
             cancellationToken.ThrowIfCancellationRequested();
             var channel = clip.MatrixTracks[track];
             var trackSeconds = channel.Clock?.Map(clipSeconds) ?? clipSeconds;
-            state.LocalMatrices[channel.NodeIndex] =
-                _matrixCurves[clipIndex][track].Sample(trackSeconds, cancellationToken);
+            if (channel.Granny2Srt is { } granny2)
+            {
+                var frame = granny2.SampleFrame(trackSeconds, cancellationToken);
+                state.Granny2Frames[channel.NodeIndex] = frame;
+                state.LocalMatrices[channel.NodeIndex] = frame.ToLocalMatrix(cancellationToken);
+            }
+            else
+                state.LocalMatrices[channel.NodeIndex] =
+                    _matrixCurves[clipIndex][track].Sample(trackSeconds, cancellationToken);
             if (channel.GrannySrt is not null) state.GrannyWorldComposition[channel.NodeIndex] = 1;
         }
 
@@ -524,7 +542,12 @@ public sealed class ScenePoseEvaluator
         {
             cancellationToken.ThrowIfCancellationRequested();
             var world = state.LocalMatrices[node];
-            if (_parents[node] >= 0)
+            if (state.Granny2Frames.Length != 0 && state.Granny2Frames[node] is { } granny2)
+            {
+                var parent = _parents[node] >= 0 ? state.WorldMatrices[_parents[node]] : Matrix4x4.Identity;
+                world = granny2.ComposeWorld(parent, cancellationToken);
+            }
+            else if (_parents[node] >= 0)
             {
                 var useNativeComposition = Document.Nodes[node].WorldComposition == SceneWorldComposition.Granny1Pc53 ||
                     (state.GrannyWorldComposition.Length != 0 && state.GrannyWorldComposition[node] != 0);

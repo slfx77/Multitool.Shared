@@ -658,7 +658,10 @@ public sealed class ScenePresentationWorkspace
             signedScale[index] = (parent >= 0 && signedScale[parent]) || (node.LocalTrs is { } trs &&
                                                                           (trs.Scale.X < 0 || trs.Scale.Y < 0 ||
                                                                            trs.Scale.Z < 0));
-            _workingWorld[index] = parent < 0 ? node.LocalTransform : node.LocalTransform * _workingWorld[parent];
+            if (node.Granny2Transform is { } granny2)
+                _workingWorld[index] = granny2.ComposeWorld(parent < 0 ? Matrix4x4.Identity : _workingWorld[parent], token);
+            else
+                _workingWorld[index] = parent < 0 ? node.LocalTransform : node.LocalTransform * _workingWorld[parent];
             if (!_selected[index]) continue;
             if (!_sky[index] && node.MeshIndex is { } mesh)
                 foreach (var primitive in Document.Meshes[mesh].Primitives)

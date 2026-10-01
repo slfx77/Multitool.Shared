@@ -118,6 +118,33 @@ internal static class BlendAnimationAdmission
         return checked(80 * (3L * document.Nodes.Count + 4L * instances));
     }
 
+    /// <summary>Refuses raw Granny 2 rest and complete clips before generic or Granny 1 preparation can drop their semantics.</summary>
+    /// <param name="document">The unchanged source document, including rest-only nodes.</param>
+    /// <param name="token">Cancels every source traversal.</param>
+    /// <exception cref="NotSupportedException">The output requires an unimplemented Granny 2 Blender lowering.</exception>
+    private static void RequireSupportedGranny2Source(ModelDocument document, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        for (var index = 0; index < document.Animations.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            foreach (var track in document.Animations[index].MatrixTracks)
+            {
+                token.ThrowIfCancellationRequested();
+                if (track.Granny2Srt is not null || track.Interpolation == SceneMatrixInterpolation.Granny2Srt)
+                    throw new NotSupportedException(
+                        $"Animation {index} declares raw Granny 2 SRT without a Blender lowering. The complete output is refused; no channels are dropped or routed through Granny 1 conversion.");
+            }
+        }
+        for (var index = 0; index < document.Nodes.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (document.Nodes[index].Granny2Transform is not null)
+                throw new NotSupportedException(
+                    $"Node {index} declares raw Granny 2 rest arithmetic without a Blender lowering. The complete output is refused.");
+        }
+    }
+
     /// <summary>Validates all emitted clips within one aggregate numeric budget; typed unsupported clips refuse atomically.</summary>
     /// <param name="document">The structurally validated source.</param>
     /// <param name="token">Cancels before and during numeric conversion scans.</param>
@@ -131,6 +158,7 @@ internal static class BlendAnimationAdmission
     /// </exception>
     internal static bool Validate(ModelDocument document, CancellationToken token, BlendGrannySrtPreparation? preparation = null)
     {
+        RequireSupportedGranny2Source(document, token);
         long bytes = 0, keys = 0, metadataBytes = 0, nativeBytes = 0;
         var hasNativeClips = false;
         var skins = BlendAnimationSkinAdmission.Create(document, token);

@@ -48,6 +48,15 @@ lane selects runtime-image evidence; nine interior quaternions span multiple
 stored values. Next: preserve execution dependence within those images or prove
 source/destination correlation. This is not a new point-bound, whole-geometry,
 full-clip or speedup measurement. No additional numerical runtime edit is pending.
+A subsequent RAM check is about 1.9 GiB, below normal 4 GiB admission. No new
+compiler or probe was started. A bounded small-box normalization/matrix
+correlation diagnostic is prepared: run
+`pwsh -NoProfile -File .\diagnose-reporter-local-matrix-correlation.ps1 -RunName ReporterLocalMatrixCorrelation01`
+from TestOutput/archive-waveform-20260914 once admitted. Its companion
+ReporterLocalMatrixCorrelation.cs is uncompiled; PowerShell syntax alone passes.
+It retains production reproduction checks and caps complete stored-raw tuple
+enumeration at 256, with cancellation; feasibility and effect are unverified.
+Do not rerun completed component checks or an unchanged full export while awaiting admission.
 
 Current checked Core is `ae1999dd`, SHA256
 A22FB55BA96C95933541B081D3E256911720F0FBC02642F460C42A39EFF9C2ED.

@@ -26,16 +26,6 @@ public static class SceneHierarchyArithmeticCertificate
     /// <summary>Maximum executed replacement factors for each original local transform.</summary>
     public const int MaximumFactorsPerNode = 16;
 
-    /// <summary>Certifies the supplied common parameter window without recursion, sampling or modifying the source graph.</summary>
-    /// <param name="nodes">Original identities, local envelopes, proved conversion deltas and explicit factor chains.</param>
-    /// <param name="cancellationToken">Cancels before allocation and at every bounded node/factor step.</param>
-    /// <returns>Immutable per-original-node matrix bounds, in input order.</returns>
-    /// <exception cref="ArgumentException">A node, parent reference or hierarchy cycle is invalid.</exception>
-    /// <exception cref="NotSupportedException">The node budget or a finite arithmetic enclosure cannot be proved.</exception>
-    /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
-    public static IReadOnlyList<SceneHierarchyNodeError> Enclose(IReadOnlyList<SceneHierarchyConversionNode> nodes,
-        CancellationToken cancellationToken = default) => Enclose(nodes, null, cancellationToken);
-
     /// <summary>Bounds an ordinary destination hierarchy against exact, already evaluated Float32 source worlds.</summary>
     /// <param name="sourceWorlds">Authoritative finite affine source matrices in document space, in original node order.</param>
     /// <param name="destinationNodes">Matching original identities with destination parents and executed local factors.</param>
@@ -155,6 +145,16 @@ public static class SceneHierarchyArithmeticCertificate
         return new SceneHierarchyNodeError(reference, sourceErrors, errors, sourceWorld, sourceErrors,
             sourceWorld, runtime!);
     }
+
+    /// <summary>Certifies the supplied common parameter window without recursion, sampling or modifying the source graph.</summary>
+    /// <param name="nodes">Original identities, local envelopes, proved conversion deltas and explicit factor chains.</param>
+    /// <param name="cancellationToken">Cancels before allocation and at every bounded node/factor step.</param>
+    /// <returns>Immutable per-original-node matrix bounds, in input order.</returns>
+    /// <exception cref="ArgumentException">A node, parent reference or hierarchy cycle is invalid.</exception>
+    /// <exception cref="NotSupportedException">The node budget or a finite arithmetic enclosure cannot be proved.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
+    public static IReadOnlyList<SceneHierarchyNodeError> Enclose(IReadOnlyList<SceneHierarchyConversionNode> nodes,
+        CancellationToken cancellationToken = default) => Enclose(nodes, null, cancellationToken);
 
     /// <summary>Compares completed source document-world arithmetic with a destination hierarchy under an actual output root.</summary>
     /// <param name="nodes">Original node identities and proved local conversion contracts.</param>

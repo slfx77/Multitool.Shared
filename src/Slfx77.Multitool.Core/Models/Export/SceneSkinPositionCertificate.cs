@@ -48,6 +48,8 @@ public static class SceneSkinPositionCertificate
                     output.ActualDestinationRoot.Components[axis].Magnitude() != 0 || output.MaximumRootComponentErrors[axis] != 0)
                     throw new NotSupportedException("Skinned output conversion requires a linear root; translated roots need explicit homogeneous-weight evidence.");
         var result = new SceneSkinPositionJoint[joints.Count];
+        Span<double> sourceArithmetic = stackalloc double[16];
+        Span<double> destinationArithmetic = stackalloc double[16];
         for (var joint = 0; joint < result.Length; joint++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -61,8 +63,9 @@ public static class SceneSkinPositionCertificate
             var destination = SceneHierarchyArithmetic.FloatProduct(bind,
                 SceneHierarchyArithmetic.Nodes(evidence.ReferenceWorld, evidence.DestinationErrors),
                 bindRuntime, evidence.DestinationRuntimeWorld, out var destinationRuntime);
-            SceneSkinBindError.TryCreate(bindRuntime, evidence, out var bindError);
-            var comparison = SceneSkinPaletteComparison.TryEnclose(bindRuntime, evidence, output);
+            SceneSkinBindError.TryCreate(bindRuntime, evidence, sourceArithmetic, destinationArithmetic, out var bindError);
+            var comparison = SceneSkinPaletteComparison.TryEnclose(bindRuntime, evidence, output,
+                sourceArithmetic, destinationArithmetic);
             result[joint] = new SceneSkinPositionJoint(source, destination, sourceRuntime, destinationRuntime, bindError, comparison);
         }
         cancellationToken.ThrowIfCancellationRequested();

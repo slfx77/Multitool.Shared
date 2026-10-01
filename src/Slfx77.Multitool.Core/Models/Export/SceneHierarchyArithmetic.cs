@@ -162,12 +162,33 @@ internal static class SceneHierarchyArithmetic
     /// narrow new arithmetic rounding while the unchanged exact product retains every inherited error. One image
     /// DP per component follows; only a failed optional image retries the old symmetric-image fallback.</remarks>
     internal static Scalar[] FloatProduct(Scalar[] local, Scalar[] parent, SceneAffineMatrixEnvelope localRuntime,
-        SceneAffineMatrixEnvelope parentRuntime, out SceneAffineMatrixEnvelope runtime)
+        SceneAffineMatrixEnvelope parentRuntime, out SceneAffineMatrixEnvelope runtime) =>
+        FloatProduct(local, parent, localRuntime, parentRuntime, out runtime, Span<double>.Empty);
+
+    /// <summary>Optionally exports the raw dot bounds already evaluated over this product's actual operand images.</summary>
+    /// <param name="local">Original local references and inherited errors.</param>
+    /// <param name="parent">Original parent references and inherited errors.</param>
+    /// <param name="localRuntime">Independent actual local image for this exact product.</param>
+    /// <param name="parentRuntime">Independent actual parent image for this exact product.</param>
+    /// <param name="runtime">Receives the unchanged completed stored product image.</param>
+    /// <param name="dotArithmetic">Empty, or sixteen caller-owned scratch lanes receiving raw arithmetic-only DP bounds.
+    /// NaN marks unavailable evidence; no partial result is published if product admission fails.</param>
+    /// <returns>The same scalar proof as the established runtime-image overload.</returns>
+    /// <exception cref="ArgumentException">The optional scratch length is neither zero nor sixteen.</exception>
+    /// <exception cref="NotSupportedException">Original finite product admission fails.</exception>
+    /// <remarks>Exported bounds precede inherited errors, copying and image minima. They belong only to the
+    /// intersected actual operand images used here, and are copied out after the complete product succeeds.</remarks>
+    internal static Scalar[] FloatProduct(Scalar[] local, Scalar[] parent, SceneAffineMatrixEnvelope localRuntime,
+        SceneAffineMatrixEnvelope parentRuntime, out SceneAffineMatrixEnvelope runtime, Span<double> dotArithmetic)
     {
+        if (dotArithmetic.Length is not (0 or 16))
+            throw new ArgumentException("Optional dot arithmetic requires sixteen scratch lanes.", nameof(dotArithmetic));
+        dotArithmetic.Fill(double.NaN);
         var result = FloatProductCore(local, parent, false);
         var actualLocal = RuntimeEnvelope(local, localRuntime);
         var actualParent = RuntimeEnvelope(parent, parentRuntime);
-        RefineFloatArithmetic(local, parent, actualLocal, actualParent, result);
+        Span<double> preparedArithmetic = dotArithmetic.IsEmpty ? Span<double>.Empty : stackalloc double[16];
+        RefineFloatArithmetic(local, parent, actualLocal, actualParent, result, preparedArithmetic);
         var images = RuntimeEnvelope(result).Components.ToArray();
         for (var row = 0; row < 4; row++)
             for (var column = 0; column < 3; column++)
@@ -188,6 +209,7 @@ internal static class SceneHierarchyArithmetic
                 }
             }
         runtime = RefineRuntime(result, new SceneAffineMatrixEnvelope(images));
+        preparedArithmetic.CopyTo(dotArithmetic);
         return result;
     }
 
@@ -197,6 +219,7 @@ internal static class SceneHierarchyArithmetic
     /// <param name="actualLocal">Qualified actual local image intersected with its original runtime hull.</param>
     /// <param name="actualParent">Qualified actual parent image intersected with its original runtime hull.</param>
     /// <param name="result">Completed original finite proof whose errors may be reduced without changing Taylor fields.</param>
+    /// <param name="dotArithmetic">Optional sixteen-lane scratch receiving raw arithmetic-only bounds, or NaN on incomplete evaluation.</param>
     /// <remarks>
     /// The unchanged exact product propagates operand errors against the original reference. Error-free nodes of
     /// the actual images serve only as rounding domains for the existing dot DP; their reference or error is never
@@ -205,8 +228,10 @@ internal static class SceneHierarchyArithmetic
     /// for sixteen affine lanes and fixed-size four-product dots; every original finite check precedes this call.
     /// </remarks>
     private static void RefineFloatArithmetic(Scalar[] local, Scalar[] parent,
-        SceneAffineMatrixEnvelope actualLocal, SceneAffineMatrixEnvelope actualParent, Scalar[] result)
+        SceneAffineMatrixEnvelope actualLocal, SceneAffineMatrixEnvelope actualParent, Scalar[] result,
+        Span<double> dotArithmetic)
     {
+        dotArithmetic.Clear();
         try
         {
             var inherited = ExactProduct(local, parent);
@@ -217,6 +242,7 @@ internal static class SceneHierarchyArithmetic
                 {
                     var index = row * 4 + column;
                     var arithmetic = SceneHierarchyDotArithmetic.Enclose(localOperands, parentOperands, row, column);
+                    if (!dotArithmetic.IsEmpty) dotArithmetic[index] = arithmetic;
                     var candidate = Sum(inherited[index].Error, arithmetic);
                     if (!double.IsFinite(candidate)) continue;
                     var original = result[index];
@@ -226,6 +252,7 @@ internal static class SceneHierarchyArithmetic
         }
         catch (NotSupportedException)
         {
+            dotArithmetic.Fill(double.NaN);
             // Optional rounding-domain work cannot invalidate the already admitted original product.
         }
     }

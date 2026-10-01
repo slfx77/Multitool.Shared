@@ -40,15 +40,31 @@ internal sealed class SceneSkinBindError
     /// <param name="evidence">Receives the immutable optional proof, or null when preparation is unsupported.</param>
     /// <returns>Whether finite multiplication-only allowances were prepared independently for both executions.</returns>
     internal static bool TryCreate(SceneAffineMatrixEnvelope bindRuntime, SceneHierarchyNodeError joint,
+        out SceneSkinBindError? evidence) =>
+        TryCreate(bindRuntime, joint, Span<double>.Empty, Span<double>.Empty, out evidence);
+
+    /// <summary>Retains raw palette dot bounds for immediate reuse within this exact joint's preparation.</summary>
+    /// <param name="bindRuntime">The unchanged exact stored bind.</param>
+    /// <param name="joint">The completed world evidence for this phase.</param>
+    /// <param name="sourceArithmetic">Empty or sixteen caller-owned source scratch lanes.</param>
+    /// <param name="destinationArithmetic">Empty or sixteen matching destination scratch lanes.</param>
+    /// <param name="evidence">Receives the original immutable bind proof, or null on failure.</param>
+    /// <returns>Whether both complete palette-rounding proofs succeeded.</returns>
+    /// <remarks>Only raw arithmetic-only DP values are exported. Final refined errors remain private, and a
+    /// failed preparation invalidates both scratch arrays rather than exposing one completed side.</remarks>
+    internal static bool TryCreate(SceneAffineMatrixEnvelope bindRuntime, SceneHierarchyNodeError joint,
+        Span<double> sourceArithmetic, Span<double> destinationArithmetic,
         out SceneSkinBindError? evidence)
     {
         evidence = null;
+        sourceArithmetic.Fill(double.NaN);
+        destinationArithmetic.Fill(double.NaN);
         if (!ExactStoredBind(bindRuntime) || !FiniteErrors(joint.SourceDocumentArithmeticErrors) ||
             !FiniteErrors(joint.DestinationErrors)) return false;
         try
         {
-            var source = PaletteRoundoff(bindRuntime, joint.SourceDocumentRuntimeWorld);
-            var destination = PaletteRoundoff(bindRuntime, joint.DestinationRuntimeWorld);
+            var source = PaletteRoundoff(bindRuntime, joint.SourceDocumentRuntimeWorld, sourceArithmetic);
+            var destination = PaletteRoundoff(bindRuntime, joint.DestinationRuntimeWorld, destinationArithmetic);
             if (!FiniteErrors(source) || !FiniteErrors(destination)) return false;
             evidence = new SceneSkinBindError(bindRuntime, joint, source, destination);
             return true;
@@ -56,6 +72,14 @@ internal sealed class SceneSkinBindError
         catch (NotSupportedException)
         {
             return false;
+        }
+        finally
+        {
+            if (evidence is null)
+            {
+                sourceArithmetic.Fill(double.NaN);
+                destinationArithmetic.Fill(double.NaN);
+            }
         }
     }
 
@@ -140,12 +164,14 @@ internal sealed class SceneSkinBindError
     /// <summary>Charges only palette multiplication by making actual joint images error-free operand references.</summary>
     /// <param name="bind">Exact unchanged inverse-bind matrix.</param>
     /// <param name="runtimeWorld">Actual joint matrix image for this execution and parameter window.</param>
+    /// <param name="dotArithmetic">Optional scratch for raw dot bounds evaluated over these exact error-free operands.</param>
     /// <returns>Sixteen rounding allowances; inherited joint errors are deliberately absent.</returns>
     /// <exception cref="NotSupportedException">The original finite palette multiplication profile cannot be proved.</exception>
-    private static double[] PaletteRoundoff(SceneAffineMatrixEnvelope bind, SceneAffineMatrixEnvelope runtimeWorld)
+    private static double[] PaletteRoundoff(SceneAffineMatrixEnvelope bind, SceneAffineMatrixEnvelope runtimeWorld,
+        Span<double> dotArithmetic)
     {
         var product = SceneHierarchyArithmetic.FloatProduct(SceneHierarchyArithmetic.Nodes(bind),
-            SceneHierarchyArithmetic.Nodes(runtimeWorld), bind, runtimeWorld, out _);
+            SceneHierarchyArithmetic.Nodes(runtimeWorld), bind, runtimeWorld, out _, dotArithmetic);
         return SceneHierarchyArithmetic.Errors(product);
     }
 

@@ -1,0 +1,134 @@
+{
+  "scope": "Optional bounded source normalization-to-matrix refinement; implementation committed, compilation and test execution outstanding.",
+  "runtimeCommit": "aa5c3c2feec9cd4cd73d58898eea11f8b6c5d1c5",
+  "newTestCases": 15,
+  "feasibility": {
+    "receipt": "TestOutput/archive-waveform-20260914/ReporterLocalMatrixCorrelation02/result.json",
+    "sha256": "8e9cb625f73365c19887c3d1c4613c247ae5bff1870e2044c9605620a9cdf8c6",
+    "status": "recorded-local-matrix-correlation-completed",
+    "coreSource": "ae1999dd344f8ee9c3d8ccdb2adc9a6ea51bb58b",
+    "mediaSource": "03d5c79e3fb7a0287ce0ceffbb15be520a3491bb",
+    "readerSource": "9f12960eb34ea8b2ef0bf648e246e42214a139e2",
+    "canonicalPayloadUnchanged": true,
+    "admittedFreeGiB": 4.084506988525391,
+    "sourceWindow": [
+      4.470349e-08,
+      4.5200196e-08
+    ],
+    "historicalNode": 84,
+    "historicalVertex": 155,
+    "originalBranchesExactlyReproduced": 33,
+    "candidateMaximumTuples": 256,
+    "interiorRows": [
+      {
+        "node": 0,
+        "name": "Bip01",
+        "status": "complete-source-matrix-candidate",
+        "rawTuples": "4",
+        "improvedLanes": 0
+      },
+      {
+        "node": 1,
+        "name": "Bip01 Pelvis",
+        "status": "complete-source-matrix-candidate",
+        "rawTuples": "12",
+        "improvedLanes": 0
+      },
+      {
+        "node": 2,
+        "name": "Bip01 Spine",
+        "status": "complete-source-matrix-candidate",
+        "rawTuples": "16",
+        "improvedLanes": 0
+      },
+      {
+        "node": 3,
+        "name": "Bip01 Spine1",
+        "status": "not-moving-linear-rotation",
+        "rawTuples": null,
+        "improvedLanes": 0
+      },
+      {
+        "node": 4,
+        "name": "Bip01 Neck",
+        "status": "not-moving-linear-rotation",
+        "rawTuples": null,
+        "improvedLanes": 0
+      },
+      {
+        "node": 32,
+        "name": "Bip01 R Clavicle",
+        "status": "complete-source-matrix-candidate",
+        "rawTuples": "36",
+        "improvedLanes": 8
+      },
+      {
+        "node": 33,
+        "name": "Bip01 R UpperArm",
+        "status": "complete-source-matrix-candidate",
+        "rawTuples": "54",
+        "improvedLanes": 9
+      },
+      {
+        "node": 34,
+        "name": "Bip01 R Forearm",
+        "status": "complete-source-matrix-candidate",
+        "rawTuples": "16",
+        "improvedLanes": 1
+      },
+      {
+        "node": 35,
+        "name": "Bip01 R Hand",
+        "status": "complete-source-matrix-candidate",
+        "rawTuples": "24",
+        "improvedLanes": 3
+      },
+      {
+        "node": 39,
+        "name": "Bip01 R Finger1",
+        "status": "complete-source-matrix-candidate",
+        "rawTuples": "36",
+        "improvedLanes": 1
+      },
+      {
+        "node": 40,
+        "name": "Bip01 R Finger11",
+        "status": "complete-source-matrix-candidate",
+        "rawTuples": "36",
+        "improvedLanes": 1
+      }
+    ],
+    "clavicleLane5Before": 1.0728836059570315e-06,
+    "clavicleLane5After": 7.152557373046876e-07,
+    "limitation": "Ignored adapter using prior checked runtime helpers, not the newly committed production implementation, whole-geometry or complete-clip acceptance. Production additionally retains both signed-zero representations."
+  },
+  "buildAttempt": {
+    "receipt": "TestOutput/archive-waveform-20260914/HierarchyNormalizedMatrixMedia01/result.json",
+    "sha256": "950428bc5064d36ad642400c8982553a2c40fb3d14a2984e905463816e162164",
+    "exitCode": 1,
+    "status": "Timed out at initial normal 4 GiB admission before compilation. No new tests executed.",
+    "sourceUnchanged": true,
+    "dependenciesUnchanged": true,
+    "minimumFreeGiB": 4,
+    "analyzerProfile": "Full",
+    "retainedPayload": [
+      {
+        "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "sha256": "E1D81B2B341FB2309C2C13F1103E4DB78AD331F71FC13CCA82B7869600C6FD5A",
+        "version": "0.1.0-preview.20260910.1+03d5c79e3fb7a0287ce0ceffbb15be520a3491bb"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+        "sha256": "0A904337AB27DA75A401381D3429332F41C077ADD8DDCF7F9F068A50558A58E2",
+        "version": "0.1.0-preview.20260910.1+a1c6cbddb8e989cf2f25855506267de52ea9eb9c"
+      }
+    ]
+  },
+  "next": "Run check-hierarchy-normalized-matrix-images.ps1 with a fresh RunName HierarchyNormalizedMatrixMedia02 and the revalidated current HEAD as ExpectedCommit. After a successful matching receipt, compare nine complete-geometry windows using diagnose-reporter-window-cost.ps1 with current Media build identity and retained Core ae1999dd receipt. Do not rerun an unchanged full writer.",
+  "remaining": [
+    "New implementation compile and 15 new cases plus existing cohort",
+    "Measured production local/geometry effect and cost",
+    "Complete clip/output/readback",
+    "AWE adoption and remaining six-milestone/TB1-TB6 gates"
+  ]
+}

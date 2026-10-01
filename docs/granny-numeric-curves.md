@@ -2731,3 +2731,28 @@ complete-geometry maximum, and this probe did not recompute its current point
 certificate. Payloads and AWE source/pin remain unchanged. The compact receipt is
 in the existing normalization validation JSON; complete local records remain in
 the ignored diagnostic directory.
+
+### Bounded normalization-to-matrix implementation — October 1
+
+`ReporterLocalMatrixCorrelation02` completes under normal 4 GiB admission with
+unchanged payloads and exact reproduction of all original local branches. Its
+source-only feasibility candidate enumerates complete raw stored domains of
+4–54 tuples on nine moving joints, narrowing 24 local matrix comparison lanes.
+Clavicle lane 5 falls from 1.0728836059570315e-6 to 7.152557373046876e-7.
+This does not measure the final point/geometry maximum or complete writer speed.
+
+Runtime `aa5c3c2f` implements the bounded proof in the canonical Media pipeline.
+It normalizes each complete raw tuple and unions matrices after conversion,
+retaining both signed zeros, all existing arithmetic schedules and cancellation.
+Domains above 256 tuples and unsupported calculations retain the original proof.
+The destination, source keys, reference errors, previous branches and tolerance
+remain unchanged. Fifteen new tests cover independent actual source matrices,
+measured narrowing, signed scale, cap boundaries, malformed domains, cancellation
+and unchanged inputs. The scoped source-hashed review covers 31 callables.
+
+`HierarchyNormalizedMatrixMedia01` times out at initial memory admission before
+compilation. No new tests have run; checked Media03/Coreae payloads remain intact.
+Continue with attempt02 after admission, then compare the same nine geometry
+windows before considering another full-clip run. Current source review is not
+compiled production acceptance. Exact receipts are in
+`docs/validation/hierarchy-normalized-matrix-images-20261001.json`.

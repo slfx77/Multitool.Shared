@@ -18,48 +18,43 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Completed numerical increment:** Shared `03d5c79e` adds an optional integrated
-quaternion normalization derivative bound. It retains the original finite
-admission, source/target arithmetic, sanitation branches, keys and 0.0005
-allowance. Full isolated Media/test builds pass all 111 selected cases. Test-only
-`a1c6cbdd` fixes the new loop-formatting finding; its Full test build passes all
-12 affected cases with 254 existing warnings, zero errors and unchanged runtime
-dependencies. The production file is ModelGltfQuaternionComponentErrors.cs;
-new tests are ModelGltfQuaternionNormalizationSensitivityTests.cs. All checks are
-terminal and the component claim is released.
+**Current source `aa5c3c2f`, awaiting compilation:** the bounded source-only
+normalization-to-matrix refinement is implemented in canonical Media. It visits
+every stored raw quaternion tuple up to a fixed 256-combination cap, preserves
+both signed zeros and unions matrices after normalization/construction. Wider or
+unsupported domains retain the original proof. Keys, destination arithmetic,
+reference losses, prior branch maxima and tolerance are unchanged.
 
-ReporterWindowCostsNormalization01 checks complete geometry over the same nine
-domains as the prior correlation probe. Skin bounds improve from 0.00104713029
-to 0.00097228153 at 1us, from 0.00120241501 to 0.00119012992 at 100us, and from
-0.00744606207 to 0.00739812586 over the first key window. The recorded tiny-window
-maximum remains 0.0006158927663675999; singleton bounds also remain unchanged.
-This improves conservative bounds, not animation or measured output error.
+ReporterLocalMatrixCorrelation02 passes with the previous checked runtime and
+exactly reproduces 33 branches before finding 24 tighter local lanes, using at
+most 54 tuples per moving joint. That diagnostic is feasibility evidence, not
+compiled validation or a final-point/whole-geometry/full-clip improvement.
 
-**Full clip remains incomplete:** the last full attempt used earlier Media
-`e0d6e0bb` and canceled at 120 seconds near 4.47e-8 of four seconds. No useful
-full-clip speedup, complete output or saved readback is established. Do not repeat
-an unchanged full export. Next: identify the actual source/destination local
-component and bound dominating the tiny interval before another refinement;
-the latest normalization change did not resolve that limitation.
+The source checkpoint adds 15 focused tests; none has run yet.
+HierarchyNormalizedMatrixMedia01 is terminal: initial normal 4 GiB admission
+expired before any compiler started. Existing payloads remain unchanged. No
+owned build/probe remains running. Next, once admitted, from
+TestOutput/archive-waveform-20260914 run:
 
-`ReporterLocalMergeRefusal01` is now terminal: all eleven ordinary ancestors,
-33 branches and 396 affine-lane comparisons reproduce production exactly. Every
-lane selects runtime-image evidence; nine interior quaternions span multiple
-stored values. Next: preserve execution dependence within those images or prove
-source/destination correlation. This is not a new point-bound, whole-geometry,
-full-clip or speedup measurement. No additional numerical runtime edit is pending.
-`ReporterLocalMatrixCorrelation01` is terminal: its 120-second normal 4 GiB
-admission wait expired before assembly loading, helper compilation or diagnostic
-execution. Its result.json preserves that failure; source, payloads and AWE pin
-remain unchanged. Available memory had briefly reached 5.9 GiB but fell below the
-gate before admission; the latest check is 2.6 GiB. No owned process remains.
-A bounded small-box normalization/matrix correlation diagnostic is prepared: run
-`pwsh -NoProfile -File .\diagnose-reporter-local-matrix-correlation.ps1 -RunName ReporterLocalMatrixCorrelation02`
-from TestOutput/archive-waveform-20260914 once admitted, preserving attempt01.
-Its companion ReporterLocalMatrixCorrelation.cs is uncompiled; PowerShell syntax alone passes.
-It retains production reproduction checks and caps complete stored-raw tuple
-enumeration at 256, with cancellation; feasibility and effect are unverified.
-Do not rerun completed component checks or an unchanged full export while awaiting admission.
+`pwsh -NoProfile -File .\check-hierarchy-normalized-matrix-images.ps1 -RunName HierarchyNormalizedMatrixMedia02 -ExpectedCommit <revalidated-current-HEAD>`
+
+After a successful matching build/test receipt, run the nine-domain
+`diagnose-reporter-window-cost.ps1` with that Media identity/receipt, retained
+Core ae1999dd / HierarchyRigidCore01 and WriterReporterRigidContraction01 failure
+identity. Preserve historical attempts. The old LocalMerge reflection adapter
+uses superseded private signatures; do not repoint it at the new assembly.
+Do not repeat an unchanged full export. The last full attempt still canceled
+at 120 seconds near 4.47e-8 of four seconds; the prior complete-geometry tiny-window
+maximum is 0.0006158927663675999 against unchanged 0.0005. Full output/readback
+and useful writer performance remain unproved.
+
+Changed runtime files: ModelGltfNormalizedRotationMatrixImages.cs,
+ModelGltfHierarchyRotationImages.cs, ModelGltfHierarchyTrsImages.cs and
+ModelGltfHierarchyTrsLocals.cs. The test file is
+ModelGltfNormalizedRotationMatrixImageTests.cs. Foundation retains this scoped
+claim while validation is pending. [Evidence](docs/validation/hierarchy-normalized-matrix-images-20261001.json)
+and [31-callable source review](docs/complexity/hierarchy-normalized-matrix-images.json)
+separate feasibility, implementation, source review and acceptance.
 
 Current checked Core is `ae1999dd`, SHA256
 A22FB55BA96C95933541B081D3E256911720F0FBC02642F460C42A39EFF9C2ED.

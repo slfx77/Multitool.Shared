@@ -10,27 +10,34 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Active: AWE model integration and remaining skin conversion.**
-Current numerical follow-up: Shared `d6e03fee` implements dependency-aware source
-normalization images; `9e4fe803` / `1526b47b` only correct analyzer findings.
-`SourceNormalizationMedia01` passes 61 cases. `WriterReporterSkinAttribution05`
-reduces the same point's bound from `0.0005157255245918199` to
-`0.0004570986187915857`, within unchanged `0.0005`. Source point, weights and bind
-remain exact; the source reference envelope legitimately narrows. The subsequent
-complete writer attempt `WriterReporterFullNormalization01` reaches its 120-second
-cancellation during adaptive-window palette preparation, before publication or
-saved readback. This remains an unfinished full-clip performance/proof gate.
-Final `SourceNormalizationMedia02` passes Full isolated Media/test compilation
-with 201/254 existing warnings, no new findings, and all 61 cases with no skips.
-Core/Processing/SharpGLTF hashes remain unchanged. All owned checks are terminal.
-Current canonical built Media identifies `1526b47b`; use
-`SourceNormalizationMedia02/result.json` for its payload correspondence, not the
-older `StreamedTextPortable02` receipt.
-Next: attach attempted/accepted window counts and the current interval to the
-existing planner's cancellation diagnostics, then address the actual full-clip
-cost or refusal. Do not repeat the passing point alone or claim consumer adoption.
-AWE remains `12d58cc` / pin `8ecc8b7c`.
-`Attribution03/04` established that all 26 ancestors of the GR2 joint use Standard
-composition: the earlier Granny 1 native-store refinement is not on this path.
+Shared `0abdbf17` adds bounded cancellation context to the hierarchy planner;
+`0e730a30` fixes the only new test-style finding. `85bfa27a` reuses raw palette
+arithmetic within one joint/attempt, with complete original fallback. The latter
+is committed but not built or measured. Shared remains authored in this canonical
+checkout; no application pin moved.
+
+`HierarchyProgressMedia01` compiles Media/tests with 201/255 warnings, zero errors,
+then stops at normal 4 GiB test admission. Its one new CA1861 test finding is fixed
+but unrebuilt. `HierarchyProgressMedia02` stops at first build admission before
+compilation. Both runs are terminal; dependencies and source hashes are retained.
+Current Media/tests identify `0abdbf17`, recorded in the failed Media01 receipt;
+Core remains `90b82f92` with hash
+`2192B008DDB2958ABE5D378C1DBEC973335F0D1DA1DEA682F087FB0FB657CAC5`.
+The older successful SourceNormalizationMedia02 no longer matches current Media.
+
+Next: when normal memory admission passes, run `check-hierarchy-progress.ps1`
+with a fresh run name and current exact HEAD; retain Core90 for one full baseline
+`diagnose-reporter-glb.ps1` run using the successful new Media receipt. That script
+now extracts hierarchy progress from the original cancellation exception. Then
+run prepared `check-palette-arithmetic-reuse.ps1`, check exact palette/position
+results and measure full-clip behavior. Scripts/terminal receipts are under
+`TestOutput/archive-waveform-20260914`. No owned process is left running.
+See [current evidence](docs/validation/hierarchy-progress-20260930.json).
+
+The original `d6e03fee` normalization improvement still brings the recorded
+Reporter point from `0.0005157255245918199` to `0.0004570986187915857` under unchanged
+`0.0005`. The full writer still last canceled after 120 seconds before output;
+there is no new full-clip/readback claim. AWE stays clean `12d58cc` / pin `8ecc8b7c`.
 Prior results below remain historical at their stated source.
 Memory admission recovered on September 30 (about 8.7 GiB free). Pending AWE
 instance/input tests and Windows/native GUI checks now pass at the normal 4 GiB

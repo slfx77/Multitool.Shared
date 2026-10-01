@@ -1,0 +1,234 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "85bfa27ae0239b5c7964e1c2ba7a1ec626057119",
+  "scope": "All changed Core callables and all explicitly authored new test methods and lambdas in 85bfa27a. Unchanged callables, compiler-generated members and diagnostic harnesses are outside this review. Source review only; build, tests and benchmark remain pending, and the retained Core DLL is still the prior 90b82 baseline.",
+  "sourceHashDefinition": "Exact committed Git blob SHA256; any change to the containing source invalidates listed reviews.",
+  "callableCount": 25,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmetic.cs",
+      "callable": "FloatProduct(Scalar[], Scalar[], SceneAffineMatrixEnvelope, SceneAffineMatrixEnvelope, out SceneAffineMatrixEnvelope)",
+      "sourceSha256": "50cb309078a899a01825b0e9fac1cec0957536c4e39661f6c116f37454640094",
+      "time": "O(1) for sixteen matrix lanes and fixed four-product dot kernels",
+      "auxiliarySpace": "O(1); delegates with empty optional scratch, retaining the existing fixed matrix/image allocations",
+      "assumptionsAndExternalCosts": "Fixed 4x4 matrices and sixteen-entry subset DPs; interval arithmetic, allocation/GC, exception and runtime numerical costs are external. Existing finite admission and operation order remain unchanged. The established overload delegates to the new overload with an empty span; it neither captures nor retains raw arithmetic.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmetic.cs",
+      "callable": "FloatProduct(Scalar[], Scalar[], SceneAffineMatrixEnvelope, SceneAffineMatrixEnvelope, out SceneAffineMatrixEnvelope, Span<double>)",
+      "sourceSha256": "50cb309078a899a01825b0e9fac1cec0957536c4e39661f6c116f37454640094",
+      "time": "O(1) for sixteen matrix lanes and fixed four-product dot kernels",
+      "auxiliarySpace": "O(1); at most sixteen additional temporary stack doubles plus existing fixed matrix/image allocations",
+      "assumptionsAndExternalCosts": "Fixed 4x4 matrices and sixteen-entry subset DPs; interval arithmetic, allocation/GC, exception and runtime numerical costs are external. Existing finite admission and operation order remain unchanged. Scratch must be empty or sixteen lanes. Nonempty caller scratch is invalidated before original product admission; temporary raw DP values are copied out only after the complete product succeeds. Raw values belong to the intersected actual operand images, precede inherited errors and all refinement minima, and never form cross-phase state. Invalid scratch length throws before product work.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmetic.cs",
+      "callable": "RefineFloatArithmetic",
+      "sourceSha256": "50cb309078a899a01825b0e9fac1cec0957536c4e39661f6c116f37454640094",
+      "time": "O(1) for sixteen matrix lanes and fixed four-product dot kernels",
+      "auxiliarySpace": "O(1); fixed inherited/operand arrays and optional borrowed sixteen-double scratch",
+      "assumptionsAndExternalCosts": "Fixed 4x4 matrices and sixteen-entry subset DPs; interval arithmetic, allocation/GC, exception and runtime numerical costs are external. Existing finite admission and operation order remain unchanged. Exports each original Enclose result before inherited-error addition or Math.Min. Optional exceptions invalidate the entire scratch record; nonfinite raw values remain unavailable to the comparison consumer. Existing product results and fallback are unchanged. Borrowed scratch is not retained.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinBindError.cs",
+      "callable": "TryCreate(SceneAffineMatrixEnvelope, SceneHierarchyNodeError, out SceneSkinBindError)",
+      "sourceSha256": "3ed3f8ad00b64d6db3e5f2b12b1a73de095425a83a2d6f763f84a093110dce4d",
+      "time": "O(1) for sixteen matrix lanes and fixed four-product dot kernels",
+      "auxiliarySpace": "O(1); existing fixed two-sided palette error arrays and bind owner",
+      "assumptionsAndExternalCosts": "Fixed 4x4 matrices and sixteen-entry subset DPs; interval arithmetic, allocation/GC, exception and runtime numerical costs are external. Existing finite admission and operation order remain unchanged. Delegates with empty scratch, preserving the prior preparation path and optional failure behavior for the same joint evidence.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinBindError.cs",
+      "callable": "TryCreate(SceneAffineMatrixEnvelope, SceneHierarchyNodeError, Span<double>, Span<double>, out SceneSkinBindError)",
+      "sourceSha256": "3ed3f8ad00b64d6db3e5f2b12b1a73de095425a83a2d6f763f84a093110dce4d",
+      "time": "O(1) for sixteen matrix lanes and fixed four-product dot kernels",
+      "auxiliarySpace": "O(1); two existing sixteen-lane error arrays and borrowed optional source/destination scratch",
+      "assumptionsAndExternalCosts": "Fixed 4x4 matrices and sixteen-entry subset DPs; interval arithmetic, allocation/GC, exception and runtime numerical costs are external. Existing finite admission and operation order remain unchanged. Requires the exact stored bind and complete finite joint error arrays. Both actual operand references are error-free images of this same joint and phase, so exported raw DPs match independent palette-comparison inputs exactly. A failed side or early refusal invalidates both scratch records; no partial pair or refined final errors are reused. The original bind object retains no scratch.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinBindError.cs",
+      "callable": "PaletteRoundoff",
+      "sourceSha256": "3ed3f8ad00b64d6db3e5f2b12b1a73de095425a83a2d6f763f84a093110dce4d",
+      "time": "O(1) for sixteen matrix lanes and fixed four-product dot kernels",
+      "auxiliarySpace": "O(1); fixed operand/product/error arrays and optional borrowed sixteen-double scratch",
+      "assumptionsAndExternalCosts": "Fixed 4x4 matrices and sixteen-entry subset DPs; interval arithmetic, allocation/GC, exception and runtime numerical costs are external. Existing finite admission and operation order remain unchanged. Uses exact bind and actual world images as error-free references, with those identical images also passed to FloatProduct. Therefore its intersected actual domains match the independent comparison domains. Returns the original final errors while separately exporting the already computed raw dot bounds.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPaletteComparison.cs",
+      "callable": "TryEnclose(SceneAffineMatrixEnvelope, SceneHierarchyNodeError, SceneHierarchyOutputTransform?)",
+      "sourceSha256": "5e1ee1c78064e9fa126e60dd972a1cc40d47c5c85ce13786d53ee61f5886da3c",
+      "time": "O(1) for sixteen matrix lanes and fixed four-product dot kernels",
+      "auxiliarySpace": "O(1); original fixed operand arrays, sixteen result lanes and three stack doubles",
+      "assumptionsAndExternalCosts": "Fixed 4x4 matrices and sixteen-entry subset DPs; interval arithmetic, allocation/GC, exception and runtime numerical costs are external. Existing finite admission and operation order remain unchanged. Empty scratch deliberately selects the original independent source/destination dot recomputation, preserving a control and fallback path.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPaletteComparison.cs",
+      "callable": "TryEnclose(SceneAffineMatrixEnvelope, SceneHierarchyNodeError, SceneHierarchyOutputTransform?, ReadOnlySpan<double>, ReadOnlySpan<double>)",
+      "sourceSha256": "5e1ee1c78064e9fa126e60dd972a1cc40d47c5c85ce13786d53ee61f5886da3c",
+      "time": "O(1) for sixteen matrix lanes and fixed four-product dot kernels",
+      "auxiliarySpace": "O(1); sixteen result lanes and three stack doubles; fallback also allocates the original fixed operand arrays",
+      "assumptionsAndExternalCosts": "Fixed 4x4 matrices and sixteen-entry subset DPs; interval arithmetic, allocation/GC, exception and runtime numerical costs are external. Existing finite admission and operation order remain unchanged. Reuse requires two complete finite nonnegative sixteen-lane records with exact zero affine borders. The internal caller must supply raw DP results for the identical stored bind, source document runtime world and destination runtime world in this one joint preparation. This identity is a caller premise, not inferred from shape checks. Valid reuse removes 24 repeated Enclose calls; malformed, partial or nonfinite scratch reruns both original sides. Output transformation and summation order remain identical. Spans are not retained; no measured speedup is claimed.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPaletteComparison.cs",
+      "callable": "Complete",
+      "sourceSha256": "5e1ee1c78064e9fa126e60dd972a1cc40d47c5c85ce13786d53ee61f5886da3c",
+      "time": "O(1); constant length check and at most sixteen lane checks",
+      "auxiliarySpace": "O(1); reads borrowed scratch without allocation",
+      "assumptionsAndExternalCosts": "Checks complete finite nonnegative raw arithmetic and exact zero affine borders. Missing or malformed evidence triggers full comparison recomputation. This predicate establishes shape and completeness only; exact operand identity remains the internal caller premise.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionCertificate.cs",
+      "callable": "Prepare",
+      "sourceSha256": "129c4ec7a494aaba373388fd2c5048a0e68d6bef212519c93efebb22900adb60",
+      "time": "O(J), plus J complete fixed-size palette, bind and comparison numerical kernels",
+      "auxiliarySpace": "O(J) retained palette entries, bounded by 65,536 joints; O(1) additional scratch of two sixteen-double spans reused within the loop",
+      "assumptionsAndExternalCosts": "J is the admitted joint count. Existing collection access is assumed O(1); allocation/GC, interval arithmetic and nested numerical kernel costs are external. Original cardinality, output, matching-output, finite arithmetic and cancellation checks remain. The source and destination full products run before optional bind/comparison evidence. Each iteration invalidates and refills both scratch sides for that exact bind and world evidence; no state or prepared evidence crosses joints or phases. Valid capture removes 24 duplicate dot proofs per joint without dropping influence slots, rounding profiles or attempted-phase work accounting. Build, test and performance validation remain pending.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinPaletteArithmeticReuseTests.cs",
+      "callable": "ExportedArithmeticRetainsRawValuesInsteadOfRefinedErrors",
+      "sourceSha256": "7055412777b2d5fd62cf29fce50f46fd13b5549feb5768eb86c37d7d04bb36f4",
+      "time": "O(1); two fixed matrix products, twelve independent raw dot proofs and sixteen-lane assertions",
+      "auxiliarySpace": "O(1); fixed matrices, scratch and assertion enumeration",
+      "assumptionsAndExternalCosts": "xUnit assertion, enumeration, allocation/GC and nested fixed numerical kernel costs are external. Tests are source-reviewed only and have not established runtime validation or benchmark results. Compares complete product fields and images, checks every exported affine lane against independent Enclose, and requires a raw bound to exceed a refined final error. This distinguishes the intended raw reuse from accidental reuse of refined bounds.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinPaletteArithmeticReuseTests.cs",
+      "callable": "CompletePaletteAndPointResultsMatchIndependentPreparation",
+      "sourceSha256": "7055412777b2d5fd62cf29fce50f46fd13b5549feb5768eb86c37d7d04bb36f4",
+      "time": "O(P * (J + V * I)), plus hierarchy, palette and point numerical kernels; fixed P=2, J=2, V=2, I=5",
+      "auxiliarySpace": "O(J + I) live palette/influence evidence per fixed phase, plus constant assertion data",
+      "assumptionsAndExternalCosts": "xUnit assertion, enumeration, allocation/GC and nested fixed numerical kernel costs are external. Tests are source-reviewed only and have not established runtime validation or benchmark results. Two phases and both theory-selected output contexts retain exact scalar, image, position, weight and linear-map comparisons against independent preparation. Duplicate, signed and zero slots are preserved; no cross-phase owner reuse is introduced.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinPaletteArithmeticReuseTests.cs",
+      "callable": "FailedDestinationInvalidatesBothScratchRecords",
+      "sourceSha256": "7055412777b2d5fd62cf29fce50f46fd13b5549feb5768eb86c37d7d04bb36f4",
+      "time": "O(1); one fixed two-sided bind attempt and two fixed comparison paths",
+      "auxiliarySpace": "O(1); fixed world/bind evidence and two sixteen-double arrays",
+      "assumptionsAndExternalCosts": "xUnit assertion, enumeration, allocation/GC and nested fixed numerical kernel costs are external. Tests are source-reviewed only and have not established runtime validation or benchmark results. The first side completes before destination overflow. Both scratch records must become NaN, optional bind evidence must remain absent, and the fallback comparison must match independent recomputation.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinPaletteArithmeticReuseTests.cs",
+      "callable": "UnavailableScratchUsesTheUnchangedComparisonFallback",
+      "sourceSha256": "7055412777b2d5fd62cf29fce50f46fd13b5549feb5768eb86c37d7d04bb36f4",
+      "time": "O(1); six fixed malformed-scratch variants and fixed comparison kernels",
+      "auxiliarySpace": "O(1); fixed sixteen-lane records and one variant copy at a time",
+      "assumptionsAndExternalCosts": "xUnit assertion, enumeration, allocation/GC and nested fixed numerical kernel costs are external. Tests are source-reviewed only and have not established runtime validation or benchmark results. Both theory-selected sides cover empty, short, NaN, infinity, negative and nonzero affine-border records. Each invalid pair must reproduce the independent original result rather than treating absent evidence as zero.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinPaletteArithmeticReuseTests.cs",
+      "callable": "OriginalAdmissionAndCancellationStillRefuse",
+      "sourceSha256": "7055412777b2d5fd62cf29fce50f46fd13b5549feb5768eb86c37d7d04bb36f4",
+      "time": "O(1); fixed product overflow, one-joint palette overflow and pre-canceled one-joint preparation",
+      "auxiliarySpace": "O(1); fixed root evidence, scratch and cancellation source",
+      "assumptionsAndExternalCosts": "xUnit assertion, enumeration, allocation/GC and nested fixed numerical kernel costs are external. Tests are source-reviewed only and have not established runtime validation or benchmark results. A direct finite unmultiplied root isolates palette overflow from hierarchy admission. Original product refusal leaves scratch invalid; the unchanged cancellation guard must reject before publication.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinPaletteArithmeticReuseTests.cs",
+      "callable": "IndependentPalette",
+      "sourceSha256": "7055412777b2d5fd62cf29fce50f46fd13b5549feb5768eb86c37d7d04bb36f4",
+      "time": "O(J), plus J fixed-size product, bind and independent comparison kernels",
+      "auxiliarySpace": "O(J) returned joint owners and O(1) per-joint temporary matrices",
+      "assumptionsAndExternalCosts": "xUnit assertion, enumeration, allocation/GC and nested fixed numerical kernel costs are external. Tests are source-reviewed only and have not established runtime validation or benchmark results. Control helper accepts completed same-phase joint evidence and unchanged binds. It selects existing no-capture overloads and independent comparison recomputation. J is the supplied test hierarchy count; no coverage is inferred beyond the exercised finite fixtures.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinPaletteArithmeticReuseTests.cs",
+      "callable": "AssertEquivalent",
+      "sourceSha256": "7055412777b2d5fd62cf29fce50f46fd13b5549feb5768eb86c37d7d04bb36f4",
+      "time": "O(1); fixed three-axis position arrays and sixteen-lane linear-map arrays",
+      "auxiliarySpace": "O(1), excluding assertion-framework diagnostics",
+      "assumptionsAndExternalCosts": "xUnit assertion, enumeration, allocation/GC and nested fixed numerical kernel costs are external. Tests are source-reviewed only and have not established runtime validation or benchmark results. Compares all public fields influenced by prepared palette evidence, including reference positions, separate errors, combined displacement, weight conversion and both map references/errors.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinPaletteArithmeticReuseTests.cs",
+      "callable": "ExportedArithmeticRetainsRawValuesInsteadOfRefinedErrors: raw-versus-refined predicate lambda",
+      "sourceSha256": "7055412777b2d5fd62cf29fce50f46fd13b5549feb5768eb86c37d7d04bb36f4",
+      "time": "O(1) per invocation; at most sixteen invocations by Assert.Contains",
+      "auxiliarySpace": "O(1); captured fixed arrays remain owned by the test",
+      "assumptionsAndExternalCosts": "xUnit assertion, enumeration, allocation/GC and nested fixed numerical kernel costs are external. Tests are source-reviewed only and have not established runtime validation or benchmark results. Reads one raw scratch lane and the corresponding final scalar error; it is a distinction assertion, not a performance measurement.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinPaletteArithmeticReuseTests.cs",
+      "callable": "ExportedArithmeticRetainsRawValuesInsteadOfRefinedErrors: affine-border assertion lambda",
+      "sourceSha256": "7055412777b2d5fd62cf29fce50f46fd13b5549feb5768eb86c37d7d04bb36f4",
+      "time": "O(1) per invocation; four invocations by Assert.All",
+      "auxiliarySpace": "O(1); static delegate with no captured state",
+      "assumptionsAndExternalCosts": "xUnit assertion, enumeration, allocation/GC and nested fixed numerical kernel costs are external. Tests are source-reviewed only and have not established runtime validation or benchmark results. Requires each exported affine-border error to be exact numeric zero.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinPaletteArithmeticReuseTests.cs",
+      "callable": "FailedDestinationInvalidatesBothScratchRecords: source invalidation assertion lambda",
+      "sourceSha256": "7055412777b2d5fd62cf29fce50f46fd13b5549feb5768eb86c37d7d04bb36f4",
+      "time": "O(1) per invocation; sixteen invocations by Assert.All",
+      "auxiliarySpace": "O(1); static delegate with no captured state",
+      "assumptionsAndExternalCosts": "xUnit assertion, enumeration, allocation/GC and nested fixed numerical kernel costs are external. Tests are source-reviewed only and have not established runtime validation or benchmark results. Requires every source scratch lane to be NaN after failure of the paired preparation.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinPaletteArithmeticReuseTests.cs",
+      "callable": "FailedDestinationInvalidatesBothScratchRecords: destination invalidation assertion lambda",
+      "sourceSha256": "7055412777b2d5fd62cf29fce50f46fd13b5549feb5768eb86c37d7d04bb36f4",
+      "time": "O(1) per invocation; sixteen invocations by Assert.All",
+      "auxiliarySpace": "O(1); static delegate with no captured state",
+      "assumptionsAndExternalCosts": "xUnit assertion, enumeration, allocation/GC and nested fixed numerical kernel costs are external. Tests are source-reviewed only and have not established runtime validation or benchmark results. Requires every destination scratch lane to be NaN after failure of the paired preparation.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinPaletteArithmeticReuseTests.cs",
+      "callable": "OriginalAdmissionAndCancellationStillRefuse: product-overflow action lambda",
+      "sourceSha256": "7055412777b2d5fd62cf29fce50f46fd13b5549feb5768eb86c37d7d04bb36f4",
+      "time": "O(1) for sixteen matrix lanes and fixed four-product dot kernels",
+      "auxiliarySpace": "O(1); fixed operand arrays and borrowed scratch",
+      "assumptionsAndExternalCosts": "xUnit assertion, enumeration, allocation/GC and nested fixed numerical kernel costs are external. Tests are source-reviewed only and have not established runtime validation or benchmark results. Invokes the original finite product admission through the capture overload with misleading optional images; expected failure must not publish raw scratch.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinPaletteArithmeticReuseTests.cs",
+      "callable": "OriginalAdmissionAndCancellationStillRefuse: scratch invalidation assertion lambda",
+      "sourceSha256": "7055412777b2d5fd62cf29fce50f46fd13b5549feb5768eb86c37d7d04bb36f4",
+      "time": "O(1) per invocation; sixteen invocations by Assert.All",
+      "auxiliarySpace": "O(1); static delegate with no captured state",
+      "assumptionsAndExternalCosts": "xUnit assertion, enumeration, allocation/GC and nested fixed numerical kernel costs are external. Tests are source-reviewed only and have not established runtime validation or benchmark results. Checks every previously populated caller scratch lane after rejected original product admission.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinPaletteArithmeticReuseTests.cs",
+      "callable": "OriginalAdmissionAndCancellationStillRefuse: palette-overflow action lambda",
+      "sourceSha256": "7055412777b2d5fd62cf29fce50f46fd13b5549feb5768eb86c37d7d04bb36f4",
+      "time": "O(1) for the one-joint palette and its fixed numerical kernels",
+      "auxiliarySpace": "O(1); one bind and bounded one-joint evidence",
+      "assumptionsAndExternalCosts": "xUnit assertion, enumeration, allocation/GC and nested fixed numerical kernel costs are external. Tests are source-reviewed only and have not established runtime validation or benchmark results. Calls Prepare on a directly constructed finite maximum-valued root with a scale-two inverse bind; the expected refusal belongs to palette multiplication.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinPaletteArithmeticReuseTests.cs",
+      "callable": "OriginalAdmissionAndCancellationStillRefuse: canceled-prepare action lambda",
+      "sourceSha256": "7055412777b2d5fd62cf29fce50f46fd13b5549feb5768eb86c37d7d04bb36f4",
+      "time": "O(1); pre-canceled preparation exits at the initial cancellation check",
+      "auxiliarySpace": "O(1); one identity bind and existing canceled token",
+      "assumptionsAndExternalCosts": "xUnit assertion, enumeration, allocation/GC and nested fixed numerical kernel costs are external. Tests are source-reviewed only and have not established runtime validation or benchmark results. Requires unchanged cancellation admission before palette allocation or publication.",
+      "reviewStatus": "source-reviewed; build, tests and benchmark pending"
+    }
+  ]
+}

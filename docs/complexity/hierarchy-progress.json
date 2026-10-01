@@ -1,0 +1,144 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "0e730a30c035c4d6764d4b9a61539133d13d7924",
+  "scope": "Changed Analyze and its authored delegates, complete new progress helper and tests; unchanged source callables and ignored harnesses remain outside this review.",
+  "sourceHashDefinition": "Exact committed Git blob SHA256; source changes invalidate affected entries.",
+  "callableCount": 15,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "callable": "ModelGltfHierarchyProgress (primary constructor)",
+      "sourceSha256": "1a49926a7659de314b2e2b10bd082db953f150038b36cadd9477353941f2c670",
+      "time": "O(1); refusal text is capped at 512 characters and scalar lookup count is fixed",
+      "auxiliarySpace": "O(1); no source arrays, exception or per-attempt history retained",
+      "assumptionsAndExternalCosts": "One planner owns the instance. Timing reads are wall-clock diagnostics only. Attach allocates a fixed dictionary and at most three two-value interval arrays on cancellation. Refined copies only typed scalar values from the existing internal dictionary; generic dictionary lookup and allocation/GC costs are external.",
+      "reviewStatus": "source-reviewed; initial Media/test compilation passed, tests blocked at memory admission; test-only CA1861 correction awaits rebuild"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "callable": "Begin",
+      "sourceSha256": "1a49926a7659de314b2e2b10bd082db953f150038b36cadd9477353941f2c670",
+      "time": "O(1); refusal text is capped at 512 characters and scalar lookup count is fixed",
+      "auxiliarySpace": "O(1); no source arrays, exception or per-attempt history retained",
+      "assumptionsAndExternalCosts": "One planner owns the instance. Timing reads are wall-clock diagnostics only. Attach allocates a fixed dictionary and at most three two-value interval arrays on cancellation. Refined copies only typed scalar values from the existing internal dictionary; generic dictionary lookup and allocation/GC costs are external.",
+      "reviewStatus": "source-reviewed; initial Media/test compilation passed, tests blocked at memory admission; test-only CA1861 correction awaits rebuild"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "callable": "SetStage",
+      "sourceSha256": "1a49926a7659de314b2e2b10bd082db953f150038b36cadd9477353941f2c670",
+      "time": "O(1); refusal text is capped at 512 characters and scalar lookup count is fixed",
+      "auxiliarySpace": "O(1); no source arrays, exception or per-attempt history retained",
+      "assumptionsAndExternalCosts": "One planner owns the instance. Timing reads are wall-clock diagnostics only. Attach allocates a fixed dictionary and at most three two-value interval arrays on cancellation. Refined copies only typed scalar values from the existing internal dictionary; generic dictionary lookup and allocation/GC costs are external.",
+      "reviewStatus": "source-reviewed; initial Media/test compilation passed, tests blocked at memory admission; test-only CA1861 correction awaits rebuild"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "callable": "Accepted",
+      "sourceSha256": "1a49926a7659de314b2e2b10bd082db953f150038b36cadd9477353941f2c670",
+      "time": "O(1); refusal text is capped at 512 characters and scalar lookup count is fixed",
+      "auxiliarySpace": "O(1); no source arrays, exception or per-attempt history retained",
+      "assumptionsAndExternalCosts": "One planner owns the instance. Timing reads are wall-clock diagnostics only. Attach allocates a fixed dictionary and at most three two-value interval arrays on cancellation. Refined copies only typed scalar values from the existing internal dictionary; generic dictionary lookup and allocation/GC costs are external.",
+      "reviewStatus": "source-reviewed; initial Media/test compilation passed, tests blocked at memory admission; test-only CA1861 correction awaits rebuild"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "callable": "Refined",
+      "sourceSha256": "1a49926a7659de314b2e2b10bd082db953f150038b36cadd9477353941f2c670",
+      "time": "O(1); refusal text is capped at 512 characters and scalar lookup count is fixed",
+      "auxiliarySpace": "O(1); no source arrays, exception or per-attempt history retained",
+      "assumptionsAndExternalCosts": "One planner owns the instance. Timing reads are wall-clock diagnostics only. Attach allocates a fixed dictionary and at most three two-value interval arrays on cancellation. Refined copies only typed scalar values from the existing internal dictionary; generic dictionary lookup and allocation/GC costs are external.",
+      "reviewStatus": "source-reviewed; initial Media/test compilation passed, tests blocked at memory admission; test-only CA1861 correction awaits rebuild"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "callable": "Attach",
+      "sourceSha256": "1a49926a7659de314b2e2b10bd082db953f150038b36cadd9477353941f2c670",
+      "time": "O(1); refusal text is capped at 512 characters and scalar lookup count is fixed",
+      "auxiliarySpace": "O(1); no source arrays, exception or per-attempt history retained",
+      "assumptionsAndExternalCosts": "One planner owns the instance. Timing reads are wall-clock diagnostics only. Attach allocates a fixed dictionary and at most three two-value interval arrays on cancellation. Refined copies only typed scalar values from the existing internal dictionary; generic dictionary lookup and allocation/GC costs are external.",
+      "reviewStatus": "source-reviewed; initial Media/test compilation passed, tests blocked at memory admission; test-only CA1861 correction awaits rebuild"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProof.cs",
+      "callable": "Analyze",
+      "sourceSha256": "4c7d6e1da81b9df1febe9faf12650d387b02bf5a053dd04dad6bad69e5fe00bb",
+      "time": "O(N log N + E + T + V + I + P + W*(N + L + H + G) + K log K)",
+      "auxiliarySpace": "O(N + E + T + V + I + K + S); progress adds O(1)",
+      "assumptionsAndExternalCosts": "N selected nodes, E retained edges, T retained tracks, V scanned vertices, I scanned influences, P clip-preparation cost, W charged attempts, L local interval evaluation, H hierarchy certification, G palette/geometry certification, K union boundaries and S one attempt scratch. Existing documented node/influence ceilings and Float32 depth-first subdivision remain. Nested numerical costs and managed allocation are external; no gate, clip, arithmetic or traversal changes.",
+      "reviewStatus": "source-reviewed; initial Media/test compilation passed, tests blocked at memory admission; test-only CA1861 correction awaits rebuild"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProof.cs",
+      "callable": "Analyze: track lookup selector",
+      "sourceSha256": "4c7d6e1da81b9df1febe9faf12650d387b02bf5a053dd04dad6bad69e5fe00bb",
+      "time": "O(1) expected dictionary membership or fixed per-node bound checks",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Delegates preserve existing input identity and admission. Hash lookup and cancellation/exception costs are external; new diagnostics neither suppress failures nor merge partial evidence.",
+      "reviewStatus": "source-reviewed; initial Media/test compilation passed, tests blocked at memory admission; test-only CA1861 correction awaits rebuild"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProof.cs",
+      "callable": "Analyze: selected-track predicate",
+      "sourceSha256": "4c7d6e1da81b9df1febe9faf12650d387b02bf5a053dd04dad6bad69e5fe00bb",
+      "time": "O(1) expected dictionary membership or fixed per-node bound checks",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Delegates preserve existing input identity and admission. Hash lookup and cancellation/exception costs are external; new diagnostics neither suppress failures nor merge partial evidence.",
+      "reviewStatus": "source-reviewed; initial Media/test compilation passed, tests blocked at memory admission; test-only CA1861 correction awaits rebuild"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProof.cs",
+      "callable": "Analyze: rest admission callback",
+      "sourceSha256": "4c7d6e1da81b9df1febe9faf12650d387b02bf5a053dd04dad6bad69e5fe00bb",
+      "time": "O(1) expected dictionary membership or fixed per-node bound checks",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Delegates preserve existing input identity and admission. Hash lookup and cancellation/exception costs are external; new diagnostics neither suppress failures nor merge partial evidence.",
+      "reviewStatus": "source-reviewed; initial Media/test compilation passed, tests blocked at memory admission; test-only CA1861 correction awaits rebuild"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProof.cs",
+      "callable": "Analyze: complete-clip admission callback",
+      "sourceSha256": "4c7d6e1da81b9df1febe9faf12650d387b02bf5a053dd04dad6bad69e5fe00bb",
+      "time": "O(1) expected dictionary membership or fixed per-node bound checks",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Delegates preserve existing input identity and admission. Hash lookup and cancellation/exception costs are external; new diagnostics neither suppress failures nor merge partial evidence.",
+      "reviewStatus": "source-reviewed; initial Media/test compilation passed, tests blocked at memory admission; test-only CA1861 correction awaits rebuild"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProof.cs",
+      "callable": "Analyze: subdivided-window admission callback",
+      "sourceSha256": "4c7d6e1da81b9df1febe9faf12650d387b02bf5a053dd04dad6bad69e5fe00bb",
+      "time": "O(1) expected dictionary membership or fixed per-node bound checks",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Delegates preserve existing input identity and admission. Hash lookup and cancellation/exception costs are external; new diagnostics neither suppress failures nor merge partial evidence.",
+      "reviewStatus": "source-reviewed; initial Media/test compilation passed, tests blocked at memory admission; test-only CA1861 correction awaits rebuild"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs",
+      "callable": "CancellationKeepsOriginalTokenAndCountsOnlyAdmittedWindows",
+      "sourceSha256": "0a1a7f46c6e289691958d4b4bf6023c78cd56f4f85012f24c8f96478094963c3",
+      "time": "O(1) over fixed-size fixtures",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Tests cover exception/token retention, independent counts/domain snapshots, bounded copied refusal context and clearing stale point data. Assertion framework costs are external; these are not full-clip or consumer acceptance.",
+      "reviewStatus": "source-reviewed; initial Media/test compilation passed, tests blocked at memory admission; test-only CA1861 correction awaits rebuild"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs",
+      "callable": "RefusalSnapshotDoesNotRetainScratchOrLaterProgress",
+      "sourceSha256": "0a1a7f46c6e289691958d4b4bf6023c78cd56f4f85012f24c8f96478094963c3",
+      "time": "O(1) over fixed-size fixtures",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Tests cover exception/token retention, independent counts/domain snapshots, bounded copied refusal context and clearing stale point data. Assertion framework costs are external; these are not full-clip or consumer acceptance.",
+      "reviewStatus": "source-reviewed; initial Media/test compilation passed, tests blocked at memory admission; test-only CA1861 correction awaits rebuild"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs",
+      "callable": "NonPositionRefusalClearsPreviousPoint",
+      "sourceSha256": "0a1a7f46c6e289691958d4b4bf6023c78cd56f4f85012f24c8f96478094963c3",
+      "time": "O(1) over fixed-size fixtures",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Tests cover exception/token retention, independent counts/domain snapshots, bounded copied refusal context and clearing stale point data. Assertion framework costs are external; these are not full-clip or consumer acceptance.",
+      "reviewStatus": "source-reviewed; initial Media/test compilation passed, tests blocked at memory admission; test-only CA1861 correction awaits rebuild"
+    }
+  ]
+}

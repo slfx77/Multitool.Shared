@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "scope": "Hierarchy cancellation diagnostics and intra-phase palette arithmetic reuse; incomplete validation, no consumer pin or export acceptance.",
+  "diagnosticsCommit": "0abdbf178c771c2312564d3f0d269eb7077dc2cf",
+  "testStyleCorrection": "0e730a30c035c4d6764d4b9a61539133d13d7924",
+  "paletteReuseCommit": "85bfa27ae0239b5c7964e1c2ba7a1ec626057119",
+  "minimumFreeGiB": 4,
+  "runs": [
+    {
+      "name": "HierarchyProgressMedia01",
+      "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\HierarchyProgressMedia01\\result.json",
+      "receiptSha256": "f3790447273053975be6b1fceba603ad7c59154b3e88fe00956e310e7306ebec",
+      "sourceCommit": "0abdbf178c771c2312564d3f0d269eb7077dc2cf",
+      "exitCode": 1,
+      "terminalStage": "test admission",
+      "compilationRan": true,
+      "testsRan": false,
+      "sourceUnchanged": true,
+      "unchangedDependenciesRetained": true,
+      "payload": [
+        {
+          "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+          "sha256": "A4F9890E0D3B344B8FB9619E976A1428AD0653596214DA16E72DC1E14017B612",
+          "version": "0.1.0-preview.20260910.1+0abdbf178c771c2312564d3f0d269eb7077dc2cf"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "AD52C20218B3E35037C18CC7087B371A5F425C5809BE12ADBD12DFD3CB789352",
+          "version": "0.1.0-preview.20260910.1+0abdbf178c771c2312564d3f0d269eb7077dc2cf"
+        }
+      ]
+    },
+    {
+      "name": "HierarchyProgressMedia02",
+      "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\HierarchyProgressMedia02\\result.json",
+      "receiptSha256": "bd87c41192b58caa312d9db77d4215981f9b7d937d76f78315a713f793451635",
+      "sourceCommit": "85bfa27ae0239b5c7964e1c2ba7a1ec626057119",
+      "exitCode": 1,
+      "terminalStage": "first compilation admission",
+      "compilationRan": false,
+      "testsRan": false,
+      "sourceUnchanged": true,
+      "unchangedDependenciesRetained": true,
+      "payload": [
+        {
+          "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+          "sha256": "A4F9890E0D3B344B8FB9619E976A1428AD0653596214DA16E72DC1E14017B612",
+          "version": "0.1.0-preview.20260910.1+0abdbf178c771c2312564d3f0d269eb7077dc2cf"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "AD52C20218B3E35037C18CC7087B371A5F425C5809BE12ADBD12DFD3CB789352",
+          "version": "0.1.0-preview.20260910.1+0abdbf178c771c2312564d3f0d269eb7077dc2cf"
+        }
+      ]
+    }
+  ],
+  "initialCompile": {
+    "mediaWarnings": 201,
+    "testWarnings": 255,
+    "newFindings": 1,
+    "errors": 0,
+    "newFinding": "CA1861 in test expected array; corrected in 0e730a30 but not rebuilt"
+  },
+  "corePayload": {
+    "source": "90b82f9240099db157443b2aa64baa22b364b111",
+    "sha256": "2192b008ddb2958abe5d378c1dbec973335f0d1da1dea682f087fb0fb657cac5"
+  },
+  "newFullWriterAttempt": false,
+  "paletteReuseBuilt": false,
+  "measuredPerformanceImprovement": null,
+  "next": [
+    "Complete corrected Media build/tests with unchanged Core90 payload under normal memory admission.",
+    "Run one full registered Reporter writer diagnostic using cancellation progress and successful current receipts.",
+    "Build/test palette reuse, then compare actual interval progress and output bounds; no consumer adoption before parity."
+  ]
+}

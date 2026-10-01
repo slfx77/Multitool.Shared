@@ -2448,3 +2448,31 @@ links the exact receipts and payload identities. The
 [callable review](complexity/source-normalization-images.json) covers the changed
 normalization method and every new helper/test callable. AWE remains `12d58cc`
 with scoped Shared pin `8ecc8b7c`; no application or peer pin moved.
+
+## Cancellation progress and palette arithmetic reuse — September 30
+
+Shared `0abdbf17` retains constant-space proof context on the original cancellation
+exception: charged/admitted/refined counts, current and last intervals, bounded
+refusal identity, and local versus geometry wall time. Original cancellation,
+work ceilings, animation keys, traversal and numerical limits remain unchanged.
+`0e730a30` corrects a test-only CA1861 assertion finding.
+
+`85bfa27a` reuses raw dot-arithmetic bounds already computed during the same
+joint's palette preparation. A complete pair avoids 24 duplicate dot-proof calls
+per joint. Incomplete/nonfinite scratch takes the original recomputation path;
+final refined errors are not substituted for raw arithmetic, and nothing is
+cached across phases. Seven new cases cover exact field equality, fallback,
+phase/output changes, partial failure, overflow and cancellation; they are unrun.
+
+`HierarchyProgressMedia01` compiles Media/tests with 201/255 warnings and zero
+errors, then stops at the normal 4 GiB test-admission check. The one new test
+warning is corrected but unrebuilt. `HierarchyProgressMedia02` stops at initial
+build admission without compilation. Both are terminal with unchanged source and
+dependencies. Current Media identifies `0abdbf17`; Core remains `90b82f92`.
+These failed overall receipts cannot authorize a full writer diagnostic. No new
+export attempt, performance measurement, saved readback or AWE pin change occurred.
+
+Next, finish corrected Media validation and run one instrumented baseline before
+building Core's palette reuse. Then check exact results and actual full-clip cost.
+See [pending validation](validation/hierarchy-progress-20260930.json) and
+[callable review](complexity/hierarchy-progress.json). All wider gates stay open.

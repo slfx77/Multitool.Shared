@@ -18,6 +18,25 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
+**Completed: Granny 2 curve and local-pose ranges.** Shared runtime `81388284`
+preserves native PC24/PC53 operations, original selectors, sign alignment,
+explicit stores and both pose-normalization branches. Immutable frame ranges
+retain channel-presence flags and distinguish present empty tracks from rest.
+Full Core compilation retains 197 warnings and no errors. Test correction
+`9c45afe1` removes two introduced constant-array warnings; the Full test build
+retains 313 warnings, zero errors and no changed-file findings. All 357 focused
+cases pass without skips, including captured native bits and interval containment.
+The second run retains the verified runtime; overlapping counts are not additive.
+
+These ranges enclose successful source evaluations. Whole-interval definedness,
+source clocks, parent/palette arithmetic, deformation and destination error
+still require implementation before animated export admission changes. No new
+consumer pin, native process, GUI, visual capture or release result is claimed.
+AWE runtime remains `b3613aa`, docs `c63e7e7`, exact Shared pin `056372df`.
+[Receipt and limits](docs/validation/granny2-source-bounds-20261001.json) and
+[scoped callable review](docs/complexity/granny2-source-bounds.json).
+All owned runs are terminal; this component claim is released.
+
 **Completed: explicit rigid palette binding and AWE adoption.** Shared
 `334cb538` / `ab58e878` / `056372df` select the exact skin/joint composite for
 identity-local rigid nodes before descendants are composed. Composition,
@@ -82,11 +101,12 @@ warnings and historical failures are retained in the
 [exact source/payload record](docs/validation/awe-static-granny2-adoption-20261001.json).
 [View the rendered output](docs/awe-visual-review-20260930.html#static-granny2).
 
-**Next implementation:** complete raw animated GLB and Blender conversion
-independently, retaining all clips and explicit loss bounds. Ordinary placement
-and rigid palette selection are integrated; other controller modes and original
-rigid GPU behavior remain separate gaps. Full controller, other kernels,
-interactive GUI, remaining platforms and all M1-M6/TB1-TB6 gates remain open.
+**Next implementation:** extend the qualified source ranges through native
+parent/world and palette arithmetic, including source-domain admission, then
+complete independent animated GLB and Blender conversion with all clips and
+explicit position/normal loss bounds. Other controller modes, original rigid
+GPU fidelity, interactive GUI, remaining platforms and all M1-M6/TB1-TB6 gates
+remain open.
 
 All owned checks are terminal; this component claim is released. BMT's private
 playback diagnostics, peer edits and pins remain untouched. No new backup,

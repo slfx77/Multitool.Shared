@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | AWE `b3613aa`, exact Shared pin `056372df`. Rigid palette binding and static source metadata integrated; 85 Core / 67 Media / 55 Blender-admission / 154 AWE cases pass. Animated export, original GPU fidelity, GUI and release gates remain open. Owned jobs terminal; no Shared API claim. |
+| `foundation` | Shared foundation and AWE migration | Shared source bounds runtime `81388284`, tests `9c45afe1`: 357 focused cases pass. AWE runtime `b3613aa`, docs `c63e7e7`, exact pin `056372df` unchanged. Full animated export, GPU fidelity, GUI and release remain open. Owned jobs terminal; no Shared API claim. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Granny 2 source ranges implemented (October 1):** Shared runtime `81388284` adds exact-policy numeric/quaternion/local-pose interval ranges, immutable frame policies and bounded native selector partitions. Full Core retains 197 warnings/zero errors; test-only `9c45afe1` removes two new constant-array findings and retains 313 warnings/zero errors. All 357 focused cases pass without skips using the same verified runtime, including captured native bits and adjacent-time checks. The ranges enclose successful evaluations, not complete domain/clock/hierarchy/deformation/destination proofs; animated GLB and Blender remain open with unchanged admission. Next native world/palette bounds and independent complete conversion. Exact receipts and scoped review are in WORKING-STATE. AWE runtime b3613aa/docs c63e7e7/pin056372df unchanged; all owned runs terminal, claim released, no peer action or new GUI/capture/publication/backup. Full M1-M6/TB1-TB6 remains active.
 
 - **Rigid palette binding integrated and adopted (October 1):** canonical Shared `334cb538` / `ab58e878` / `056372df` add explicit source skin/joint identity and compose rigid worlds before descendants through the current skin arithmetic. AWE `b3613aa` adopts exact pin `056372df` and v6 appearance invalidation. Full checks pass 85 Core, 67 Media, 55 Blender-admission and 154 AWE cases without failures/skips; the complete locked portable consumer graph builds. Static GLB source metadata v2 preserves exact original palette identity/bits; raw animated and Blender conversion remain explicit refusals. Original CPU matrix evidence is not GPU/pixel parity. No new Windows/GUI/capture result. Exact receipts and scoped review are linked from WORKING-STATE. All owned runs terminal, component claim released; BMT private diagnostics, peer source/pins and unrelated dirt preserved. No BMT action, publication or backup; M1-M6/TB1-TB6 remain active.
 

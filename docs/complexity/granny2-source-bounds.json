@@ -1,0 +1,462 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "81388284ca8383505f56d299f69ffe97cc77545d",
+  "baseCommit": "03fec94c03719287b4b185780541faa0aecac671",
+  "scope": "Only the seven committed files changed by 03fec94c..81388284, with the two analyzer-only expected-array replacements in the curve test file at 9c45afe1. All 29 authored production callables, including the internal arithmetic primary constructor and three re-reviewed sampler methods; 25 test methods, 10 test helpers and 36 assertion lambdas. Six auto-property getters are accounted separately. No repository-wide census, generated implementation audit, native harness, matrix/hierarchy/skin/writer or application integration claim.",
+  "sourceHashDefinition": "SHA256 of exact Git blob bytes at each file entry sourceCommit, without checkout newline conversion. sourceBlob is the SHA1 Git blob identity; one containing-source hash governs all grouped callables. Six files are reviewed at 81388284 and the analyzer-only curve-test correction at 9c45afe1. Any source edit invalidates that file review.",
+  "supersession": "Re-reviews all three SceneGranny2QuaternionSampler methods under its changed containing-file hash; Gather changed only from private to internal for direct reuse. Earlier receipts retain their historical hashes. Unchanged dependencies and the external numeric fixture provider are not silently re-reviewed.",
+  "callableCount": 100,
+  "productionCallableCount": 29,
+  "testCallableCount": 71,
+  "testMethodCount": 25,
+  "testHelperCount": 10,
+  "testAssertionLambdaCount": 36,
+  "generatedAutoPropertyGetterCount": 6,
+  "reviewStatus": "source-reviewed; focused Full builds and tests passed",
+  "validation": {
+    "status": "Granny2SourceBounds01 at 81388284 completed Full runtime/test builds with zero errors and passed all 357 selected cases. Two new test-only CA1861 diagnostics were corrected at 9c45afe1 by retaining two expected arrays. Granny2SourceBounds02 completed the Full test-only rebuild with 313 existing warnings, zero errors or changed-file diagnostics, and all 357 cases passing with zero failures/skips. Runtime payload was retained unchanged; sourceUnchanged=true.",
+    "evidence": [
+      "TestOutput/archive-waveform-20260914/Granny2SourceBounds01/result.json",
+      "TestOutput/archive-waveform-20260914/Granny2SourceBounds02/result.json"
+    ],
+    "receipts": [
+      {
+        "path": "TestOutput/archive-waveform-20260914/Granny2SourceBounds01/result.json",
+        "sha256": "414ccd8db5a6567d65745fb787fabc6a4d26272661c23db2e59cf739d7fe1185"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/Granny2SourceBounds02/result.json",
+        "sha256": "6d59c098fe94fc388b6e847221f19a15543f3abdc89527be60329b324403c12e"
+      }
+    ],
+    "runtimePayload": {
+      "sourceCommit": "81388284ca8383505f56d299f69ffe97cc77545d",
+      "sha256": "ACAB8DDBABAE0BC305E1DC731E249055BEBDB40E2886E6BF2CEADA0557EED9E8"
+    },
+    "testPayload": {
+      "sourceCommit": "9c45afe1db425502777b62e26ffc0b0790ff47cf",
+      "sha256": "F790D8BC10AC800D7FA4E6CF1DD994CA00631DA4BB0913904DCB3BD3E63F28A8"
+    },
+    "scope": "Validation ran under the root agent; this reviewer performed source/hash checks only. Existing native fixture values are reused. No new native process execution, benchmark, GUI, pin update, hierarchy/skin/writer integration or whole-domain admission is claimed."
+  },
+  "benchmarkStatus": "No benchmark claimed; costs derive from reviewed source and explicit library assumptions.",
+  "rangeContract": {
+    "qualifiedOutputs": "For stored Float32 source-time intervals whose selectors are stable, successful bounds enclose every successful finite output of the implemented PC24/PC53 curve or unit-weight SRT sampler. Endpoints are rounded-runtime images, not ideal-real Taylor data.",
+    "missingWholeDomainGuarantee": "Finite extrema do not prove every interior execution is defined. PC24 rejects nonzero binary64-subnormal intermediates: square([0,2^-500]) has finite endpoint results, while squaring interior 2^-520 throws at 2^-1040. A conversion must separately prove source definedness throughout its domain; these ranges cannot authorize it alone.",
+    "remainingProofs": "Continuous caller-time/clock mapping, interpolation/destination error, matrices, hierarchy, skinning, direction transport and writer admission remain outside this component. Adjacent knot/successor selector crossings require discrete handling. Wide box refusal is conservative and may reject otherwise useful successful samples.",
+    "precision": "PC24 rounds a 24-bit significand with binary64 exponent; PC53 uses ordered binary64 arithmetic. Every explicit Float32 store is retained. Runtime component intervals carry numerical ranges; exact singleton tests additionally preserve signed-zero bits."
+  },
+  "sharedAssumptions": [
+    "N is the variable owned control count, not a constant because of its cap; W<=4 and D<=2 are qualified fixed-width domains. Source Times/ControlPoints have O(1) array-backed access. SceneGrannyCurve construction already validated and copied O(NW) source data and is charged explicitly in owning tests.",
+    "Bound endpoints are finite ordered doubles. Endpoint arithmetic is monotone on successful domains; multiplication/division use corners, and square retains self-correlation. Internal helpers rely on already validated policies, stable selectors and adequate fixed scratch.",
+    "Allocation is real even under O(1) size: frame results retain finite arrays and read-only wrappers. Cancellation/exception, enum metadata, Math.Sqrt, primitive casts/bit conversions, JIT/GC and framework assertion/discovery costs are external runtime implementations.",
+    "Only actual fixture-literal tests receive constant-size bounds. The native numeric row test and key-budget stress test retain input-size costs. Existing NativeSamples resource parsing and test-runner row retention are external to the reviewed row method.",
+    "Tests provide exact captured-point and direct-sampler containment evidence plus exhaustive small Float32 windows; they do not replace the operation-graph argument or prove whole-domain definedness."
+  ],
+  "generatedAccounting": {
+    "excludedFromAuthoredCount": "Six automatic property getters are listed with fixed costs on SceneGranny2FrameBounds. Two implicit test-class constructors, implicit value-type default construction and inherited runtime members have no authored bodies and are not counted. The explicit arithmetic primary-constructor declaration is authored and is counted once. The curve test file at 9c45afe1 adds two static readonly expected arrays (one and two floats); their compiler-generated type-initializer work/allocation is O(1), accounted separately and not an authored callable.",
+    "authoredProductionPerFile": [
+      11,
+      9,
+      2,
+      4,
+      3
+    ],
+    "authoredTestPerFile": [
+      45,
+      26
+    ]
+  },
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2BoundArithmetic.cs",
+      "sourceCommit": "81388284ca8383505f56d299f69ffe97cc77545d",
+      "sourceBlob": "62e957a89ee8c16edf8e862727aa36de11974f36",
+      "sourceSha256": "b046ac4301d927587b8e169d4b6f294fe1ec56224578c6c6b1bbbb630c46f62d",
+      "sourceBytes": 4628,
+      "reviews": [
+        {
+          "callables": [
+            "SceneGranny2BoundArithmetic(SceneGranny2Precision) [internal primary constructor]"
+          ],
+          "inputVariables": "One already validated precision enum.",
+          "time": "O(1); initialize the fixed arithmetic policy.",
+          "auxiliarySpace": "O(1); fixed-width values and bounded scratch.",
+          "assumptionsAndExternalCosts": "The containing internal type supplies the authored primary-constructor contract. Public callers validate precision; construction itself interprets Pc24 versus the PC53 path and performs no enumeration.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "Add(Bound, Bound)",
+            "Subtract(Bound, Bound)",
+            "Multiply(Bound, Bound)",
+            "Divide(Bound, Bound)",
+            "Square(Bound)",
+            "SquareRoot(Bound)",
+            "Negate(Bound)",
+            "Union(Bound, Bound)",
+            "Store(Bound)",
+            "Hull(double, double, double, double)"
+          ],
+          "inputVariables": "One or two finite ordered binary64 intervals, or four rounded scalar extrema.",
+          "time": "O(1); at most four underlying rounded endpoint operations and fixed finite/order checks.",
+          "auxiliarySpace": "O(1); fixed-width values and bounded scratch.",
+          "assumptionsAndExternalCosts": "Nearest-rounded addition/subtraction use their monotone endpoints; products/quotients use four corners; division rejects a zero-containing denominator. Self-square uses zero where reachable; square root requires nonnegative input. Negation and union are exact range operations. Store applies the native Float32 cast separately. Finite endpoint success proves an enclosure of successful outputs, not total interior definedness. Existing fixed-width arithmetic and Math.Sqrt implementation costs are external; no ideal-real outward ulps are added to already rounded runtime images.",
+          "reviewStatus": "source-reviewed"
+        }
+      ],
+      "authoredCallableCount": 11
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2CurveBounds.cs",
+      "sourceCommit": "81388284ca8383505f56d299f69ffe97cc77545d",
+      "sourceBlob": "4176d2f911d3d4d92a0513362b825d29b2f2adfd",
+      "sourceSha256": "ed7ff4db1f9ed7ae30d18f068fa170c7bee373cb84fbd678c757a5824aa1f74e",
+      "sourceBytes": 14712,
+      "reviews": [
+        {
+          "callables": [
+            "EncloseNumeric(SceneGrannyCurve, float, float, SceneGranny2Precision, Span<Bound>, CancellationToken)",
+            "EncloseQuaternion(SceneGrannyCurve, float, float, SceneGranny2Precision, Span<Bound>, CancellationToken)"
+          ],
+          "inputVariables": "N owned controls, W in 1..4 (quaternion W=4), degree D in 0..2; two stored Float32 times.",
+          "time": "O(log(N+1) + W); singleton selection O(1), followed by W lane copies.",
+          "auxiliarySpace": "O(1); fixed-width values and bounded scratch.",
+          "assumptionsAndExternalCosts": "Repeated binary searches establish one selector for both endpoints. Bounded gathering/blending touches at most three controls. Quaternion gathers with the unchanged native sign policy and uses stored xyz but retained blend w in the approximate norm. Stores and the final cancellation check precede publication; unused destination slots remain unchanged. Curve ownership/validation occurred before entry and costs O(NW) externally.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "Validate(SceneGrannyCurve, float, float, SceneGranny2Precision, int, bool, CancellationToken)",
+            "ValidateDomain(SceneGrannyCurve, float, float, SceneGranny2Precision, CancellationToken)",
+            "After(IReadOnlyList<float>, float)"
+          ],
+          "inputVariables": "N array-backed source knots; fixed policy, times and destination capacity.",
+          "time": "O(log(N+1)); a constant number of binary searches, or earlier O(1) refusal.",
+          "auxiliarySpace": "O(1); fixed-width values and bounded scratch.",
+          "assumptionsAndExternalCosts": "Select owns exact upper ties and starts at index one for multicontrol curves. Singleton domains admit any finite endpoints. After finds the first strictly later knot, skipping duplicate runs. O(1) Count/index access is a premise of the owned source; expensive arbitrary IReadOnlyList implementations are not supplied to After.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "Copy(SceneGrannyCurve, int, Span<Bound>)",
+            "Blend(SceneGrannyCurve, int, float, float, ReadOnlySpan<float>, Span<Bound>, SceneGranny2BoundArithmetic)"
+          ],
+          "inputVariables": "Selected native window; W<=4, D<=2 and adequate private scratch.",
+          "time": "O(W); constant coefficient sequence and bounded lane work.",
+          "auxiliarySpace": "O(1); fixed-width values and bounded scratch.",
+          "assumptionsAndExternalCosts": "Copy retains raw controls. Blend repeats open knots, charges native denominator subtraction at the chosen precision, retains linear register weights, and applies the quadratic delta/u/mix Float32 stores. Ordered weighted sums match the sampler. The upper source index never exceeds selected; prefix gathering clamps at zero. Invalid source divisors are refused without output publication.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "Boundaries(SceneGrannyCurve, float, float, SceneGranny2Precision, CancellationToken)"
+          ],
+          "inputVariables": "N controls; K distinct visited knots; B unique output clocks, bounded by MaximumKeys.",
+          "time": "O(log(N+1) + K log(N+1) + B log(B+1)); K<=B on successful traversals.",
+          "auxiliarySpace": "O(B), including SortedSet nodes and returned array; bounded refusal also retains at most the configured key budget.",
+          "assumptionsAndExternalCosts": "Starts from the inclusive selected knot, retains in-domain knots and finite Float32 successors, and jumps duplicate runs with After. Each visited knot is itself included, so traversal is output-bounded; initial endpoints add at most two clocks. Adjacent crossing pairs remain separate cases requiring discrete treatment; this is not an automatically certifiable continuous partition. SortedSet comparison/tree and allocation costs are included under standard library bounds.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "Include(SortedSet<float>, float, float, float)"
+          ],
+          "inputVariables": "B currently admitted unique boundary clocks and one candidate.",
+          "time": "O(log(B+1)); finite/domain checks then bounded membership/add.",
+          "auxiliarySpace": "O(1) auxiliary; at most one retained set node.",
+          "assumptionsAndExternalCosts": "Rejects infinite successors and out-of-window/duplicate values; checks MaximumKeys before adding a new clock. Float comparison is fixed cost; allocator/exception implementation costs are external.",
+          "reviewStatus": "source-reviewed"
+        }
+      ],
+      "authoredCallableCount": 9
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2FrameBounds.cs",
+      "sourceCommit": "81388284ca8383505f56d299f69ffe97cc77545d",
+      "sourceBlob": "e48503bfe8772fd8e631a5ff064ac8c1fc0b1e51",
+      "sourceSha256": "39528a29a9571a29ed64c1d14364af45dd89d9bdfbdc83cba979addf454e2fd9",
+      "sourceBytes": 5133,
+      "reviews": [
+        {
+          "callables": [
+            "SceneGranny2FrameBounds(IReadOnlyList<Bound>, SceneGranny2TransformComponents, SceneGranny2Precision)"
+          ],
+          "inputVariables": "Exactly sixteen accepted lanes; one flags value and one precision.",
+          "time": "O(1) under O(1) Count/index access, plus the external cost of one Count and sixteen indexer calls.",
+          "auxiliarySpace": "O(1); 16-lane owner, 3/4/9-lane copies and four read-only wrappers.",
+          "assumptionsAndExternalCosts": "Rejects invalid count/flags/precision/nonfinite or reversed lanes. Copies rather than borrows caller storage. The public IReadOnlyList argument can have arbitrary indexer costs; these are explicitly external, so fixed lane count is not a promise about arbitrary user implementations.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "FromFrame(SceneGranny2Frame, CancellationToken)"
+          ],
+          "inputVariables": "One validated fixed-width source frame.",
+          "time": "O(1); frame validation, sixteen exact lane conversions and bounded constructor copying.",
+          "auxiliarySpace": "O(1), including fixed arrays, owned copies and returned frame-bounds object.",
+          "assumptionsAndExternalCosts": "Does not resample or finalize the quaternion. Preserves component flags, precision, finite Float32 values and signed-zero encodings. Cancellation is checked before validation and before construction/publication; constructor allocation/JIT/GC costs are external.",
+          "reviewStatus": "source-reviewed"
+        }
+      ],
+      "authoredCallableCount": 2,
+      "generatedMembers": {
+        "autoPropertyGetters": [
+          "Lanes.get",
+          "Translation.get",
+          "Rotation.get",
+          "ScaleShear.get",
+          "Components.get",
+          "Precision.get"
+        ],
+        "count": 6,
+        "time": "O(1) each; backing-field read.",
+        "auxiliarySpace": "O(1) each; no additional copy.",
+        "counting": "Accounted separately, excluded from authoredCallableCount; no authored accessor bodies."
+      }
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtBounds.cs",
+      "sourceCommit": "81388284ca8383505f56d299f69ffe97cc77545d",
+      "sourceBlob": "415e0814e4a78d14d2f862625422e6e111c51095",
+      "sourceSha256": "570aff0c4287202f6ae134763e196dbc31ce4c4d6a03f66f607c2dd776ada24d",
+      "sourceBytes": 7958,
+      "reviews": [
+        {
+          "callables": [
+            "Enclose(SceneGranny2SrtCurve, float, float, CancellationToken)"
+          ],
+          "inputVariables": "P/Q/S present translation/rotation/scale control counts; zero or three scale rows with common knots.",
+          "time": "O(1 + log(P+1) + log(Q+1) + log(S+1)); absent domains contribute no search.",
+          "auxiliarySpace": "O(1); sixteen lane intervals, fixed pose scratch and immutable result ownership.",
+          "assumptionsAndExternalCosts": "Uses already stored Float32 source endpoints and prepared binding mode. Identity defaults remain distinct from the bind frame and presence flags. Each present domain proves stable selectors independently. Scale loops have exactly zero or three rows. SamplingPrecision governs contribution/finalization; BindingPrecision is not reapplied. No source curves are copied or rewritten. Preparation/scale-domain validation happened outside this method.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "Norm(ReadOnlySpan<Bound>, SceneGranny2BoundArithmetic)",
+            "Accumulate(Span<Bound>, Quaternion, SceneGranny2QuaternionMode, SceneGranny2BoundArithmetic)",
+            "NormalizationFactor(Bound, SceneGranny2BoundArithmetic)"
+          ],
+          "inputVariables": "Exactly four quaternion intervals, prepared contribution policy/rest quaternion, and one norm range.",
+          "time": "O(1); ordered four-lane norm/dot, at most two factor branches and one bounded sign loop.",
+          "auxiliarySpace": "O(1); fixed-width values and bounded scratch.",
+          "assumptionsAndExternalCosts": "Norm follows z,y,x,w and is computed before exact contribution sign changes, preserving squared-norm correlation. Rest-relative dot follows w,z,y,x with strict-negative negation; uncertain signs are unioned. The branch-only Float32 norm store may become +infinity. Inclusive [.9f,1.1f] polynomial uses restricted stored norm; reciprocal root uses retained norm and requires a positive lower bound. Both eligible factors are unioned. Final finite component stores occur in Enclose; ranges alone do not establish definedness at all times.",
+          "reviewStatus": "source-reviewed"
+        }
+      ],
+      "authoredCallableCount": 4
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGranny2QuaternionSampler.cs",
+      "sourceCommit": "81388284ca8383505f56d299f69ffe97cc77545d",
+      "sourceBlob": "d5cdc50fc8d381b317b5dbcc6d633125c6905a70",
+      "sourceSha256": "d80b2a02e546f602bf26a155b1ab4cc989c48b80fc89f6ee203851e402a4ca86",
+      "sourceBytes": 7437,
+      "reviews": [
+        {
+          "callables": [
+            "Sample(SceneGrannyCurve, float, SceneGranny2Precision, CancellationToken)"
+          ],
+          "inputVariables": "N controls; W=4; D<=2; one stored source time.",
+          "time": "O(log(N+1)); singleton and fixed-width work O(1).",
+          "auxiliarySpace": "O(1); fixed-width values and bounded scratch.",
+          "assumptionsAndExternalCosts": "Existing sampler is re-reviewed because its containing file hash changed. Selection, raw copy, blending, approximate normalization and cancellation are unchanged; only Gather accessibility changed. No native process, source traversal beyond selection, or source mutation occurs.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "Gather(SceneGrannyCurve, int, Span<float>, SceneGrannyCurveArithmetic)",
+            "Normalize(ReadOnlySpan<double>, SceneGrannyCurveArithmetic)"
+          ],
+          "inputVariables": "Admitted selected control, D<=2, width four; adequate fixed private scratch.",
+          "time": "O(1); at most twelve control copies, two four-term sign dots, and fixed normalization arithmetic.",
+          "auxiliarySpace": "O(1); fixed-width values and bounded scratch.",
+          "assumptionsAndExternalCosts": "Gather now has internal visibility for enclosure reuse; its body is unchanged. It aligns only padded windows, using the precision-specific w,z,y,x dot. Normalize stores all lanes, squares stored xyz and retained w, then multiplies factor by stored all lanes. The private/caller-established width/index/scratch premises remain required.",
+          "reviewStatus": "source-reviewed"
+        }
+      ],
+      "authoredCallableCount": 3
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2CurveBoundsTests.cs",
+      "sourceCommit": "9c45afe1db425502777b62e26ffc0b0790ff47cf",
+      "sourceBlob": "aa60252c40f0317e2495f96133c5374c0dd154b0",
+      "sourceSha256": "fc1754dee4587f58f8974d5e7e3926eefe73bcecb83581c406fe9a2e71156c17",
+      "sourceBytes": 28289,
+      "reviews": [
+        {
+          "callables": [
+            "NativeNumericPointEnclosuresRetainCapturedBits(string, SceneGranny2Precision, int, int, int[], int[], int, int[])"
+          ],
+          "inputVariables": "N knots, width W=3 or 9, NW input control encodings and W expected outputs.",
+          "time": "O(NW + W log(N+1)); includes row extraction and owning curve construction.",
+          "auxiliarySpace": "O(NW) allocated across the bounded row loop; O(N) reachable working data per row.",
+          "assumptionsAndExternalCosts": "Existing external NativeSamples provider parses its embedded resource and supplies 96 observed rows; its parsing/discovery and runner retention costs are not hidden in this per-row bound. Converts source bits, constructs three-lane row owners, and checks both exact interval endpoint encodings against independently captured native outputs. No native DLL executes here.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "StableNumericWindowsContainActualSamples(int, SceneGranny2Precision)",
+            "StableQuaternionWindowsContainActualSamples(int, SceneGranny2Precision)",
+            "AdjacentFloatWindowsContainEveryActualOutput(int, SceneGranny2Precision)",
+            "NativeQuaternionPointEnclosuresRetainCapturedBits(SceneGranny2Precision, float, int, int, int, int)",
+            "QuaternionPointsRetainNativeAmplitudeAndExponent(SceneGranny2Precision)",
+            "DegreeZeroPreservesRawInclusiveSelection(SceneGranny2Precision)",
+            "SingletonAdmitsSignedTimeAndRetainsRawBits(int, SceneGranny2Precision)",
+            "SelectorCrossingPreservesDestination(bool)",
+            "InvalidInputsAndCancellationPreserveDestination(bool)",
+            "InvalidDivisorsPreserveDestination(int, SceneGranny2Precision)",
+            "NonfiniteQuaternionOutputPreservesDestination(SceneGranny2Precision)",
+            "BoundariesRetainExactKnotsAndSuccessors(SceneGranny2Precision)",
+            "QualifiedOutputEnclosureDoesNotProveInteriorDefinedness()",
+            "InvalidBoundaryRequestsRemainRejected()"
+          ],
+          "inputVariables": "Only literal fixtures of at most seven source controls and fixed widths, finite case selectors and captured scalar outputs.",
+          "time": "O(1) per row for these concrete fixtures; fixed 3x257 dense and 2x2x17 exhaustive sample loops remain real work.",
+          "auxiliarySpace": "O(1); bounded owned fixtures, sample/output arrays and assertion delegates.",
+          "assumptionsAndExternalCosts": "Checks precision/native bits, degree-zero ownership, singleton signed time, every Float32 clock in short adjacent windows, prefix/interior/terminal windows, sign padding, subnormal exponent retention, rejection atomicity and the explicit PC24 interior-definedness counterexample. Dense sampling is a test oracle, not a universal proof. xUnit comparison/diagnostic, TestContext, exceptions and runner costs are external.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "BoundaryBudgetCountsUniqueNeededClocks()"
+          ],
+          "inputVariables": "N = MaximumKeys + 1 source knots/controls, key budget B = MaximumKeys.",
+          "time": "O(N + B(log(N+1) + log(B+1))); includes owning arrays, curve validation and bounded broad-range refusal.",
+          "auxiliarySpace": "O(N+B); two retained source owners, source arrays and bounded partition storage.",
+          "assumptionsAndExternalCosts": "The budget constant does not justify treating the tested source size as constant. Duplicate knots are jumped logarithmically; a narrow range avoids scanning N knots, while the broad range refuses before exceeding B distinct clocks.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "AssertDenseWindows(SceneGrannyCurve, SceneGranny2Precision, bool)",
+            "Sample(SceneGrannyCurve, float, SceneGranny2Precision, Span<float>, bool)",
+            "Enclose(SceneGrannyCurve, float, float, SceneGranny2Precision, Span<SceneClockInterval>, bool)"
+          ],
+          "inputVariables": "Borrowed N-control source; W<=4; AssertDenseWindows requires its documented four-knot fixture domain.",
+          "time": "O(log(N+1)+W) per Sample/Enclose; AssertDenseWindows performs fixed 3 enclosures and 771 samples, hence the same asymptotic bound.",
+          "auxiliarySpace": "O(1); fixed-width values and bounded scratch.",
+          "assumptionsAndExternalCosts": "Helpers use the actual public sampler and enclosure independently; neither recreates the graph for an expected answer. Dense helper validates finite ordered endpoints, containment and unchanged trailing sentinels. Borrowed curve construction is outside helper costs.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "Sentinels()",
+            "AssertExact(SceneClockInterval, float)"
+          ],
+          "inputVariables": "Five literal sentinel values or one interval and one expected Float32.",
+          "time": "O(1); five interval creations or two exact binary64-bit comparisons.",
+          "auxiliarySpace": "O(1); Sentinels allocates a five-element array.",
+          "assumptionsAndExternalCosts": "AssertExact includes signed zero in point comparisons; generic non-point numeric containment does not claim a complete signed-zero state set.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "SelectorCrossingPreservesDestination: assertion lambda [1]",
+            "InvalidInputsAndCancellationPreserveDestination: assertion lambdas [11]",
+            "InvalidDivisorsPreserveDestination: assertion lambda [1]",
+            "NonfiniteQuaternionOutputPreservesDestination: assertion lambda [1]",
+            "BoundaryBudgetCountsUniqueNeededClocks: assertion lambda [1]",
+            "QualifiedOutputEnclosureDoesNotProveInteriorDefinedness: assertion lambda [1]",
+            "InvalidBoundaryRequestsRemainRejected: assertion lambdas [8]"
+          ],
+          "inputVariables": "Each captures its containing fixture and invokes one operation under an expected failure.",
+          "time": "O(1) for fixed fixtures, except budget lambda O(B(log(N+1)+log(B+1))).",
+          "auxiliarySpace": "O(1) closure/delegate state plus callee costs; budget lambda retains O(B) partition storage.",
+          "assumptionsAndExternalCosts": "Counts are distinct authored lambda expressions, not execution counts inside loops. Budget source ownership is charged to the containing test; xUnit throws/assertion machinery is external.",
+          "reviewStatus": "source-reviewed"
+        }
+      ],
+      "authoredCallableCount": 45,
+      "testMethodCount": 16,
+      "testHelperCount": 5,
+      "testAssertionLambdaCount": 24,
+      "generatedMembers": {
+        "staticFieldInitializers": [
+          "ZeroBoundary = [0]",
+          "InteriorBoundaries = [100.25f, 100.75f]"
+        ],
+        "time": "O(1), once per runtime type initialization.",
+        "retainedSpace": "O(1), two arrays containing three total Float32 entries.",
+        "counting": "Compiler-generated type-initializer body excluded from authored callable count; source initializer allocation is accounted here."
+      }
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2SrtBoundsTests.cs",
+      "sourceCommit": "81388284ca8383505f56d299f69ffe97cc77545d",
+      "sourceBlob": "161fd4291375bb0d568c73af1f935f95ea2eb8f5",
+      "sourceSha256": "2d99c54bcc236af66b354cf87c80aefcf40fbe9598deef23486629466d2a3d80",
+      "sourceBytes": 13838,
+      "reviews": [
+        {
+          "callables": [
+            "ConstantPolynomialKeepsNativeBits(SceneGranny2Precision, float)",
+            "InterpolatedNativePointAndInteriorAreEnclosed(SceneGranny2Precision, int)",
+            "BothNormalizationBranchBoundariesAreEnclosed(SceneGranny2Precision)",
+            "StrictNegativeContributionCrossingRetainsBothBranches(SceneGranny2Precision)",
+            "EmptyPartialAndRestFramesRetainDifferentContracts()",
+            "OverflowedStoredNormDoesNotDiscardSuccessfulFrames(SceneGranny2Precision)",
+            "IndependentDomainsAndRepeatedKnotsRemainUnchanged(SceneGranny2Precision)",
+            "UnprovedAndInvalidWindowsAreRejected()",
+            "CancellationPreventsTrackAndRestPublication()"
+          ],
+          "inputVariables": "Fixed-width fixtures with at most four controls, at most three scale rows, fixed eight presence combinations and 65 CheckWindow samples.",
+          "time": "O(1) per concrete row, including bounded source preparation, sampling and interval/bit comparisons.",
+          "auxiliarySpace": "O(1); fixed source arrays/owners, immutable result copies and assertion delegates.",
+          "assumptionsAndExternalCosts": "Tests distinguish native polynomial/reciprocal results, rest-relative sign crossings, independent binding/sampling precisions, empty versus rest contracts, source immutability, branch-only Float32 norm overflow, selectors, invalid norms and cancellation. Native bit literals derive from existing captures; managed sample containment is not a universal proof or new native comparison.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "CheckWindow(SceneGranny2SrtCurve, float, float)",
+            "StoredScalarNorm(SceneGranny2SrtCurve, float)"
+          ],
+          "inputVariables": "Borrowed source with present control counts P,Q,S; fixed sixteen frame lanes.",
+          "time": "CheckWindow: O(1 + log(P+1)+log(Q+1)+log(S+1)) with 65 actual frame samples. StoredScalarNorm: O(log(Q+1)).",
+          "auxiliarySpace": "O(1) live auxiliary data; a fixed number of sixteen-lane frame owners are allocated across the sample loop.",
+          "assumptionsAndExternalCosts": "CheckWindow compares actual SampleFrame outputs, flags and precision with returned bounds. StoredScalarNorm assumes the scalar-only test quaternion and observes its branch-side fixture; it is not a general norm implementation or independent mathematical certificate.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "Create(SceneGranny2Precision, SceneGrannyCurve?, SceneGrannyCurve?, IEnumerable<SceneGrannyCurve>?, SceneGrannySrt?)"
+          ],
+          "inputVariables": "Existing source owners; optional zero/three scale rows with S controls and a valid rest frame.",
+          "time": "O(S+1) under O(1) source access; delegated scale-domain validation scans common knots.",
+          "auxiliarySpace": "O(1) new ownership; shares the existing curve payloads and copies at most three row references.",
+          "assumptionsAndExternalCosts": "External enumerable MoveNext/Current costs are added per requested element; the constructor admits at most three rows and rejects a fourth. Binding mode is prepared at PC53 while sampling precision is supplied independently. TestContext and existing constructor costs are included or external as stated.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "Row(float, float, float)",
+            "AssertBits(int, Bound)"
+          ],
+          "inputVariables": "Three fixed row scalars, or one expected Float32 encoding and one bound.",
+          "time": "O(1); singleton curve construction or two endpoint bit comparisons.",
+          "auxiliarySpace": "O(1); fixed-width values and bounded scratch.",
+          "assumptionsAndExternalCosts": "Row owns bounded one-control input; AssertBits compares Float32 endpoint images including zero signs.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "EmptyPartialAndRestFramesRetainDifferentContracts: assertion lambdas [2]",
+            "UnprovedAndInvalidWindowsAreRejected: assertion lambdas [8]",
+            "CancellationPreventsTrackAndRestPublication: assertion lambdas [2]"
+          ],
+          "inputVariables": "Fixed captured fixtures and one expected failure per lambda expression.",
+          "time": "O(1) for the concrete fixtures.",
+          "auxiliarySpace": "O(1) captured state and delegated bounded refusal allocations.",
+          "assumptionsAndExternalCosts": "Two lambdas exercise immutable collection setters; the others exercise invalid range/frame/norm and canceled entry points. Counts describe twelve authored expressions; framework assertion/exception machinery is external.",
+          "reviewStatus": "source-reviewed"
+        }
+      ],
+      "authoredCallableCount": 26,
+      "testMethodCount": 9,
+      "testHelperCount": 5,
+      "testAssertionLambdaCount": 12
+    }
+  ],
+  "reviewedThroughCommit": "9c45afe1db425502777b62e26ffc0b0790ff47cf"
+}

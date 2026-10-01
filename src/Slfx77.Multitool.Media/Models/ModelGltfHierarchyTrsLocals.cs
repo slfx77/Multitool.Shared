@@ -56,7 +56,8 @@ internal static class ModelGltfHierarchyTrsLocals
         var translation = Vector(Find(tracks, SceneTransformProperty.Translation), rest.Translation, first, last);
         var scale = Vector(Find(tracks, SceneTransformProperty.Scale), rest.Scale, first, last);
         var rotation = Rotation(Find(tracks, SceneTransformProperty.Rotation),
-            Find(written, SceneTransformProperty.Rotation), rest.Rotation, first, last);
+            Find(written, SceneTransformProperty.Rotation), rest.Rotation, first, last,
+            out var sourceComponents, out var destinationComponents);
         var matrix = ModelGltfTrsMatrixArithmetic.Matrix(rotation.Reference);
         var sourceRotation = ModelGltfTrsMatrixArithmetic.RotationErrors(rotation.Reference, rotation.SourceError, rotation.ReferenceNorm);
         var targetRotation = ModelGltfTrsMatrixArithmetic.RotationErrors(rotation.Reference, rotation.DestinationError, rotation.ReferenceNorm);
@@ -68,6 +69,15 @@ internal static class ModelGltfHierarchyTrsLocals
             translation.DestinationImages, scale.DestinationImages, out var targetImages);
         var comparison = WeightedComparisonErrors(Find(tracks, SceneTransformProperty.Rotation), first, last,
             scale.Reference, scale.SourceError, scale.DestinationError);
+        var componentComparison = ComponentComparisonErrors(rotation.Reference, rotation.ReferenceNorm,
+            sourceComponents, destinationComponents, scale.Reference, scale.SourceError, scale.DestinationError);
+        if (componentComparison is not null)
+        {
+            if (comparison is null) comparison = componentComparison;
+            else
+                for (var lane = 0; lane < comparison.Length; lane++)
+                    comparison[lane] = Math.Min(comparison[lane], componentComparison[lane]);
+        }
         for (var row = 0; row < 3; row++)
         {
             for (var column = 0; column < 3; column++)
@@ -87,6 +97,47 @@ internal static class ModelGltfHierarchyTrsLocals
         source[15] = B.Exact(1);
         destination[15] = B.Exact(1);
         initial = false;
+    }
+
+    /// <summary>Builds a separate local comparison from general interpolation component evidence without changing runtime images.</summary>
+    /// <param name="reference">The original same-time normalized moving quaternion reference.</param>
+    /// <param name="referenceNorm">Its already proved pointwise norm bound.</param>
+    /// <param name="sourceComponents">Optional four source errors after normalization and stores.</param>
+    /// <param name="destinationComponents">Optional four destination errors after conditional sanitation.</param>
+    /// <param name="scale">Original common moving scale reference.</param>
+    /// <param name="sourceScaleError">Unchanged source scale arithmetic bounds.</param>
+    /// <param name="destinationScaleError">Unchanged destination scale arithmetic bounds.</param>
+    /// <returns>Sixteen independent comparison bounds, or null preserving the original and weighted candidates.</returns>
+    /// <remarks>The source and destination matrix/scale losses remain independent. Only this branch's comparison
+    /// may use the result; original scalar errors, runtime images, finite admission and previous branch maxima
+    /// retain their existing meaning. Work and temporary storage are constant per branch.</remarks>
+    private static double[]? ComponentComparisonErrors(B[] reference, double referenceNorm,
+        double[] sourceComponents, double[] destinationComponents, B[] scale,
+        double[] sourceScaleError, double[] destinationScaleError)
+    {
+        if (sourceComponents.Length != 4 || destinationComponents.Length != 4) return null;
+        try
+        {
+            var matrix = ModelGltfTrsMatrixArithmetic.Matrix(reference);
+            var source = ModelGltfTrsMatrixArithmetic.RotationComponentErrors(reference, sourceComponents, referenceNorm);
+            var destination = ModelGltfTrsMatrixArithmetic.RotationComponentErrors(reference, destinationComponents, referenceNorm);
+            var result = new double[16];
+            for (var row = 0; row < 3; row++)
+                for (var column = 0; column < 3; column++)
+                {
+                    var lane = row * 4 + column;
+                    result[lane] = A.Add(
+                        ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale[row], source[lane], sourceScaleError[row]),
+                        ModelGltfTrsMatrixArithmetic.ScaleError(matrix[lane], scale[row], destination[lane], destinationScaleError[row]));
+                    if (!double.IsFinite(result[lane])) return null;
+                }
+            return result;
+        }
+        catch (NotSupportedException)
+        {
+            // Optional component arithmetic cannot revoke the original complete local proof.
+            return null;
+        }
     }
 
     /// <summary>Bounds an additional local comparison around shared stored weights without replacing either runtime envelope.</summary>
@@ -231,12 +282,22 @@ internal static class ModelGltfHierarchyTrsLocals
     }
 
     /// <summary>Handles actual held/key-point execution separately from continuous ordinary rotation spans.</summary>
+    /// <param name="track">Original rotation channel, or null for the authored rest rotation.</param>
+    /// <param name="written">The unchanged emitted rotation channel, when driven.</param>
+    /// <param name="rest">Authored undriven rotation.</param>
+    /// <param name="first">First stored time on this stable branch.</param>
+    /// <param name="last">Last stored time on the same branch.</param>
+    /// <param name="sourceComponents">Optional general-interpolation component errors; held branches leave this empty.</param>
+    /// <param name="destinationComponents">Corresponding optional destination sanitation errors.</param>
+    /// <returns>The original reference-relative scalar evidence and independently enclosed runtime images.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Only identical stored seconds identify a singleton execution; approximate equality could discard a real interpolation interval.")]
     private static (B[] Reference, double SourceError, double DestinationError, double ReferenceNorm,
         B[]? SourceImages, B[]? DestinationImages) Rotation(
-        SceneTransformTrack? track, SceneTransformTrack? written, Quaternion rest, float first, float last)
+        SceneTransformTrack? track, SceneTransformTrack? written, Quaternion rest, float first, float last,
+        out double[] sourceComponents, out double[] destinationComponents)
     {
+        sourceComponents = destinationComponents = [];
         if (track is null) return ModelGltfHierarchyTrsRotation.Held(rest, rest, false);
         if (written is null) throw new NotSupportedException("An ordinary source rotation has no emitted channel.");
         var upper = Upper(track.Times, first);
@@ -248,7 +309,8 @@ internal static class ModelGltfHierarchyTrsLocals
         var error = A.FractionError(track.Times[lower], track.Times[upper]);
         var firstKey = Read(track.Values, lower);
         var lastKey = Read(track.Values, upper);
-        var result = ModelGltfHierarchyTrsRotation.Linear(firstKey, lastKey, amount, error);
+        var result = ModelGltfHierarchyTrsRotation.Linear(firstKey, lastKey, amount, error,
+            out sourceComponents, out destinationComponents);
         // Keep the original profile and finite-domain admission before refining the actual stored images.
         // In particular, a narrow interpolation interval is not a held sample, and equal envelopes do
         // not establish equal source/destination fractions or normalization results.

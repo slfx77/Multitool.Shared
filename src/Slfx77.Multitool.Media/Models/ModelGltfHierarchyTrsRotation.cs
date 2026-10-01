@@ -47,7 +47,27 @@ internal static class ModelGltfHierarchyTrsRotation
     internal static (B[] Reference, double SourceError, double DestinationError, double ReferenceNorm,
         B[]? SourceImages, B[]? DestinationImages) Linear(
         Quaternion first, Quaternion last, B amount, double fractionError)
+        => Linear(first, last, amount, fractionError, out _, out _);
+
+    /// <summary>Retains optional component evidence from the same admitted raw interpolation errors and normalization reference.</summary>
+    /// <param name="first">Original first XYZW key, also retained by the destination.</param>
+    /// <param name="last">Original last key with its authored sign.</param>
+    /// <param name="amount">Common exact stored-time fraction interval before either sampler's independent rounding.</param>
+    /// <param name="fractionError">The unchanged bound covering both sampler fractions.</param>
+    /// <param name="sourceComponents">Receives four source normalization/store errors, or an empty array if optional evidence is unavailable.</param>
+    /// <param name="destinationComponents">Receives four destination sanitation errors, or an empty array if optional evidence is unavailable.</param>
+    /// <returns>The original reference, scalar errors, norm and image fields without modification.</returns>
+    /// <exception cref="NotSupportedException">The original interpolation or finite normalization profile cannot be admitted.</exception>
+    /// <remarks>Both weighted and sine branches already bound independent raw executions against one same-time
+    /// exact-real quaternion. This reuses those four bounds; it does not assume equal rounded fractions, sine values,
+    /// raw samples or normalization results. Original scalar admission completes before optional component work.
+    /// Work and auxiliary storage are constant per branch.</remarks>
+    internal static (B[] Reference, double SourceError, double DestinationError, double ReferenceNorm,
+        B[]? SourceImages, B[]? DestinationImages) Linear(
+        Quaternion first, Quaternion last, B amount, double fractionError,
+        out double[] sourceComponents, out double[] destinationComponents)
     {
+        sourceComponents = destinationComponents = [];
         if (amount.Low < 0 || amount.High > 1 || !double.IsFinite(fractionError) || fractionError < 0 ||
             fractionError > 4 * A.UnitRoundoff)
             throw new NotSupportedException("Ordinary hierarchy SLERP requires a bracketed normalized-time domain.");
@@ -155,6 +175,10 @@ internal static class ModelGltfHierarchyTrsRotation
         var normalized = computedLow > 1 + (double).00769f || computedHigh < 1 - (double).00769f;
         var targetError = skipped ? rawTarget : Math.Max(rawTarget, normalizedTarget);
         if (normalized) targetError = normalizedTarget;
+        Span<double> rawComponents = stackalloc double[4];
+        for (var lane = 0; lane < rawComponents.Length; lane++) rawComponents[lane] = laneErrors[lane].High;
+        ModelGltfQuaternionComponentErrors.TryEnclose(reference, norm, rawComponents,
+            out sourceComponents, out destinationComponents);
         return (reference, sourceError, targetError, 1, null, null);
     }
 

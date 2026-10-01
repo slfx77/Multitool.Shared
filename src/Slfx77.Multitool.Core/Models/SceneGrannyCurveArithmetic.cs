@@ -28,6 +28,12 @@ internal readonly struct SceneGrannyCurveArithmetic
     /// <returns>The finite rounded product.</returns>
     internal double Multiply(double left, double right) => Round(left * right);
 
+    /// <summary>Computes a square root and applies the selected significand precision without a Float32 store.</summary>
+    /// <param name="value">The finite nonnegative retained norm.</param>
+    /// <returns>The finite rounded square root, retaining its intermediate exponent.</returns>
+    /// <exception cref="ArithmeticException">The operand is negative or the result is outside the supported domain.</exception>
+    internal double SquareRoot(double value) => Round(Math.Sqrt(value));
+
     /// <summary>Divides without substituting a held value or epsilon for a zero divisor.</summary>
     /// <param name="numerator">The finite numerator.</param><param name="denominator">The exact required divisor.</param>
     /// <returns>The finite rounded quotient.</returns>

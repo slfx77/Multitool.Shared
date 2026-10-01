@@ -2,14 +2,17 @@
 
 using System.Numerics;
 using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
-using static Slfx77.Multitool.Core.Models.Export.SceneGranny2BoundArithmetic;
+using Domain = Slfx77.Multitool.Core.Models.Export.SceneGranny2DomainInterval;
+using static Slfx77.Multitool.Core.Models.Export.SceneGranny2DomainArithmetic;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Encloses successful Granny 2 unit-weight local-pose sampling and finalization on stable selector windows.</summary>
 /// <remarks>Endpoints are already stored Float32 source times. The ranges include source arithmetic and memory stores,
-/// but do not prove complete interior definedness, interpolation error, clocks, matrices, hierarchy or skinning.
-/// In particular, rejected PC24 subnormal intermediates are not certified by finite endpoint arithmetic.
+/// but Enclose alone does not prove complete interior definedness. EncloseDefined additionally proves finite
+/// evaluation at every stored Float32 source time in the window, and can conservatively refuse that proof.
+/// Neither method proves interpolation error, clocks, matrices, hierarchy or skinning. In particular,
+/// rejected PC24 subnormal intermediates are not certified by finite endpoint arithmetic alone.
 /// Original source curves, binding decisions and raw controls are never replaced.</remarks>
 public static class SceneGranny2SrtBounds
 {
@@ -28,7 +31,31 @@ public static class SceneGranny2SrtBounds
     /// A present empty track supplies identities and still performs contribution and pose finalization; it never
     /// substitutes the bind frame. Singleton windows use the same interval graph as larger windows.</remarks>
     public static SceneGranny2FrameBounds Enclose(SceneGranny2SrtCurve source, float startSeconds, float stopSeconds,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        Compute(source, startSeconds, stopSeconds, false, cancellationToken);
+
+    /// <summary>Encloses the local frame and proves finite sampling and finalization at every stored Float32 time.</summary>
+    /// <param name="source">The unchanged source track, including prepared quaternion mode and both precisions.</param>
+    /// <param name="startSeconds">Finite inclusive stored Float32 source time.</param>
+    /// <param name="stopSeconds">Finite inclusive stored source time, at least the start.</param>
+    /// <param name="cancellationToken">Cancels curve traversal, pose stages and publication.</param>
+    /// <returns>Sixteen immutable stored-component ranges with the exact source flags and sampling precision.</returns>
+    /// <exception cref="ArgumentNullException">The source is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Time is nonfinite, reversed or outside a present source domain.</exception>
+    /// <exception cref="NotSupportedException">A selector changes or finite evaluation cannot be proved throughout the interval.</exception>
+    /// <exception cref="ArithmeticException">Required endpoint arithmetic or output storage is invalid.</exception>
+    /// <exception cref="OperationCanceledException">No partial frame is published.</exception>
+    /// <remarks>Uses the same ordered curve and pose graphs as Enclose, including singleton windows and present
+    /// empty tracks. Conservative refusal does not establish a source failure. This is a source evaluation proof,
+    /// not a smooth conversion or destination error proof. Costs O(log(P) + log(Q) + log(S)) time and constant
+    /// space for the present control counts.</remarks>
+    public static SceneGranny2FrameBounds EncloseDefined(SceneGranny2SrtCurve source, float startSeconds, float stopSeconds,
+        CancellationToken cancellationToken = default) =>
+        Compute(source, startSeconds, stopSeconds, true, cancellationToken);
+
+    /// <summary>Runs the shared channel and pose graphs with optional proof of every enclosed arithmetic operation.</summary>
+    private static SceneGranny2FrameBounds Compute(SceneGranny2SrtCurve source, float startSeconds, float stopSeconds,
+        bool requireDefinedDomain, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(source);
@@ -37,30 +64,49 @@ public static class SceneGranny2SrtBounds
         var lanes = new Bound[16];
         lanes[6] = lanes[7] = lanes[11] = lanes[15] = Bound.Exact(1);
         if (source.Translation is { } translation)
-            SceneGranny2CurveBounds.EncloseNumeric(translation, startSeconds, stopSeconds, source.SamplingPrecision,
-                lanes.AsSpan(0, 3), cancellationToken);
+            EncloseChannel(translation, startSeconds, stopSeconds, source.SamplingPrecision,
+                lanes.AsSpan(0, 3), false, requireDefinedDomain, cancellationToken);
         if (source.Rotation is { } rotation)
-            SceneGranny2CurveBounds.EncloseQuaternion(rotation, startSeconds, stopSeconds, source.SamplingPrecision,
-                lanes.AsSpan(3, 4), cancellationToken);
+            EncloseChannel(rotation, startSeconds, stopSeconds, source.SamplingPrecision,
+                lanes.AsSpan(3, 4), true, requireDefinedDomain, cancellationToken);
         for (var row = 0; row < source.ScaleRows.Count; row++)
-            SceneGranny2CurveBounds.EncloseNumeric(source.ScaleRows[row], startSeconds, stopSeconds, source.SamplingPrecision,
-                lanes.AsSpan(7 + row * 3, 3), cancellationToken);
+            EncloseChannel(source.ScaleRows[row], startSeconds, stopSeconds, source.SamplingPrecision,
+                lanes.AsSpan(7 + row * 3, 3), false, requireDefinedDomain, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        var arithmetic = new SceneGranny2BoundArithmetic(source.SamplingPrecision);
-        var orientation = lanes.AsSpan(3, 4);
+        var arithmetic = new SceneGranny2DomainArithmetic(source.SamplingPrecision, requireDefinedDomain);
+        Span<Domain> orientation = stackalloc Domain[4];
+        for (var lane = 0; lane < orientation.Length; lane++)
+            orientation[lane] = Domain.FromStoredRange(lanes[3 + lane]);
         // An exact sign change leaves each rounded square unchanged. Keep that correlation when a
         // rest-relative dot crosses zero; the union of +q and -q need not imply an attainable zero norm.
         var norm = Norm(orientation, arithmetic);
         Accumulate(orientation, source.BindFrame.Rotation, source.QuaternionMode, arithmetic);
         var factor = NormalizationFactor(norm, arithmetic);
         for (var lane = 0; lane < orientation.Length; lane++)
-            orientation[lane] = Store(arithmetic.Multiply(factor, orientation[lane]));
+            lanes[3 + lane] = Store(arithmetic.Multiply(factor, orientation[lane])).Range;
         cancellationToken.ThrowIfCancellationRequested();
         return new SceneGranny2FrameBounds(lanes, source.Components, source.SamplingPrecision);
     }
 
+    /// <summary>Selects the numeric or quaternion channel contract while retaining one arithmetic graph for each.</summary>
+    private static void EncloseChannel(SceneGrannyCurve curve, float start, float stop, SceneGranny2Precision precision,
+        Span<Bound> destination, bool quaternion, bool requireDefinedDomain, CancellationToken token)
+    {
+        if (quaternion)
+        {
+            if (requireDefinedDomain)
+                SceneGranny2CurveBounds.EncloseQuaternionDefined(curve, start, stop, precision, destination, token);
+            else
+                SceneGranny2CurveBounds.EncloseQuaternion(curve, start, stop, precision, destination, token);
+        }
+        else if (requireDefinedDomain)
+            SceneGranny2CurveBounds.EncloseNumericDefined(curve, start, stop, precision, destination, token);
+        else
+            SceneGranny2CurveBounds.EncloseNumeric(curve, start, stop, precision, destination, token);
+    }
+
     /// <summary>Accumulates the ordered z, y, x, w squared norm before the finalizer's explicit Float32 branch store.</summary>
-    private static Bound Norm(ReadOnlySpan<Bound> rotation, SceneGranny2BoundArithmetic arithmetic)
+    private static Domain Norm(ReadOnlySpan<Domain> rotation, SceneGranny2DomainArithmetic arithmetic)
     {
         var norm = arithmetic.Add(arithmetic.Square(rotation[2]), arithmetic.Square(rotation[1]));
         norm = arithmetic.Add(norm, arithmetic.Square(rotation[0]));
@@ -68,17 +114,17 @@ public static class SceneGranny2SrtBounds
     }
 
     /// <summary>Retains the fixed contribution sign or unions both strict-negative rest-relative outcomes.</summary>
-    private static void Accumulate(Span<Bound> rotation, Quaternion rest, SceneGranny2QuaternionMode mode,
-        SceneGranny2BoundArithmetic arithmetic)
+    private static void Accumulate(Span<Domain> rotation, Quaternion rest, SceneGranny2QuaternionMode mode,
+        SceneGranny2DomainArithmetic arithmetic)
     {
         var negate = mode == SceneGranny2QuaternionMode.Negate;
         var uncertain = false;
         if (mode == SceneGranny2QuaternionMode.RestRelative)
         {
-            var dot = arithmetic.Add(arithmetic.Multiply(Bound.Exact(rest.W), rotation[3]),
-                arithmetic.Multiply(Bound.Exact(rest.Z), rotation[2]));
-            dot = arithmetic.Add(dot, arithmetic.Multiply(Bound.Exact(rest.Y), rotation[1]));
-            dot = arithmetic.Add(dot, arithmetic.Multiply(Bound.Exact(rest.X), rotation[0]));
+            var dot = arithmetic.Add(arithmetic.Multiply(Domain.Exact(rest.W), rotation[3]),
+                arithmetic.Multiply(Domain.Exact(rest.Z), rotation[2]));
+            dot = arithmetic.Add(dot, arithmetic.Multiply(Domain.Exact(rest.Y), rotation[1]));
+            dot = arithmetic.Add(dot, arithmetic.Multiply(Domain.Exact(rest.X), rotation[0]));
             negate = dot.High < 0;
             uncertain = dot.Low < 0 && dot.High >= 0;
         }
@@ -89,7 +135,7 @@ public static class SceneGranny2SrtBounds
 
     /// <summary>Unions eligible native polynomial and retained-norm reciprocal-root factors without requiring a finite norm store.</summary>
     /// <exception cref="NotSupportedException">The retained norm cannot be proved strictly positive.</exception>
-    private static Bound NormalizationFactor(Bound norm, SceneGranny2BoundArithmetic arithmetic)
+    private static Domain NormalizationFactor(Domain norm, SceneGranny2DomainArithmetic arithmetic)
     {
         if (!(norm.Low > 0))
             throw new NotSupportedException("Granny 2 pose enclosure cannot prove a positive accumulated quaternion norm.");
@@ -99,19 +145,19 @@ public static class SceneGranny2SrtBounds
         var storedHigh = (float)norm.High;
         var polynomial = storedHigh >= .9f && storedLow <= 1.1f;
         var reciprocal = storedLow < .9f || storedHigh > 1.1f;
-        var factor = default(Bound);
+        var factor = default(Domain);
         if (polynomial)
         {
-            var selected = Bound.FromBounds(Math.Max(storedLow, .9f), Math.Min(storedHigh, 1.1f));
-            var residual = arithmetic.Subtract(Bound.Exact(3), selected);
+            var selected = Domain.StoredRange(Math.Max(storedLow, .9f), Math.Min(storedHigh, 1.1f));
+            var residual = arithmetic.Subtract(Domain.Exact(3), selected);
             var squared = arithmetic.Square(residual);
             var weighted = arithmetic.Multiply(squared, selected);
-            factor = arithmetic.Multiply(arithmetic.Multiply(arithmetic.Subtract(Bound.Exact(12), weighted), residual),
-                Bound.Exact(.0625));
+            factor = arithmetic.Multiply(arithmetic.Multiply(arithmetic.Subtract(Domain.Exact(12), weighted), residual),
+                Domain.Exact(.0625));
         }
         if (reciprocal)
         {
-            var alternative = arithmetic.Divide(Bound.Exact(1), arithmetic.SquareRoot(norm));
+            var alternative = arithmetic.Divide(Domain.Exact(1), arithmetic.SquareRoot(norm));
             factor = polynomial ? Union(factor, alternative) : alternative;
         }
         return factor;

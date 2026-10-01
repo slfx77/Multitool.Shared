@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+using Domain = Slfx77.Multitool.Core.Models.Export.SceneGranny2DomainInterval;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
@@ -8,10 +9,12 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <remarks>
 /// The interval endpoints are stored Float32 source times after any playback-clock mapping. A complete result
 /// encloses every successful finite sampler output in that interval, including the actual PC24/PC53 operations
-/// and explicit Float32 stores. These are runtime value ranges, not smooth derivatives, interpolation error,
-/// or proof that all interior evaluations are defined. In particular, PC24 rejects nonzero binary64-subnormal
-/// intermediates. Export admission must separately establish definedness, clock, pose finalization, hierarchy,
-/// deformation and destination error. A selector crossing must be partitioned using the retained boundaries.
+/// and explicit Float32 stores. These are runtime value ranges, not smooth derivatives or interpolation error.
+/// The Defined methods additionally prove finite evaluation for every stored Float32
+/// source time in the interval, and can conservatively refuse when that proof is unavailable. In particular,
+/// PC24 rejects nonzero binary64-subnormal intermediates. Export admission must separately establish clocks,
+/// pose finalization, hierarchy, deformation and destination error. A selector crossing must be partitioned
+/// using the retained boundaries; the successful-value methods alone do not prove interior definedness.
 /// </remarks>
 public static class SceneGranny2CurveBounds
 {
@@ -30,27 +33,28 @@ public static class SceneGranny2CurveBounds
     /// <exception cref="OperationCanceledException">Cancellation leaves the destination unchanged.</exception>
     /// <remarks>Costs O(log(control count) + component count) time and constant stack space.</remarks>
     public static void EncloseNumeric(SceneGrannyCurve curve, float startSeconds, float stopSeconds,
-        SceneGranny2Precision precision, Span<Bound> destination, CancellationToken cancellationToken = default)
-    {
-        var selected = Validate(curve, startSeconds, stopSeconds, precision, destination.Length, false, cancellationToken);
-        Span<Bound> result = stackalloc Bound[4];
-        if (curve.ControlPointCount == 1 || curve.Degree == 0)
-            Copy(curve, selected, result);
-        else
-        {
-            Span<float> controls = stackalloc float[12];
-            for (var control = 0; control <= curve.Degree; control++)
-            {
-                var offset = Math.Max(0, selected - curve.Degree + control) * curve.ComponentCount;
-                for (var lane = 0; lane < curve.ComponentCount; lane++)
-                    controls[control * curve.ComponentCount + lane] = curve.ControlPoints[offset + lane];
-            }
-            Blend(curve, selected, startSeconds, stopSeconds, controls, result, new SceneGranny2BoundArithmetic(precision));
-            for (var lane = 0; lane < curve.ComponentCount; lane++) result[lane] = SceneGranny2BoundArithmetic.Store(result[lane]);
-        }
-        cancellationToken.ThrowIfCancellationRequested();
-        result[..curve.ComponentCount].CopyTo(destination);
-    }
+        SceneGranny2Precision precision, Span<Bound> destination, CancellationToken cancellationToken = default) =>
+        Compute(curve, startSeconds, stopSeconds, precision, destination, false, false, cancellationToken);
+
+    /// <summary>Encloses numeric sampling and proves finite evaluation at every stored Float32 time on one stable selector.</summary>
+    /// <param name="curve">The immutable one-to-four-component source curve.</param>
+    /// <param name="startSeconds">Finite inclusive stored source time.</param>
+    /// <param name="stopSeconds">Finite inclusive stored source time, at least the start.</param>
+    /// <param name="precision">The qualified PC24 or PC53 operation policy.</param>
+    /// <param name="destination">At least ComponentCount slots; trailing slots remain unchanged.</param>
+    /// <param name="cancellationToken">Cancels before computation and atomic publication.</param>
+    /// <exception cref="ArgumentException">The destination is too short.</exception>
+    /// <exception cref="ArgumentNullException">The source is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Time or precision is outside the qualified domain.</exception>
+    /// <exception cref="NotSupportedException">A selector changes or finite evaluation cannot be proved throughout the interval.</exception>
+    /// <exception cref="ArithmeticException">Required endpoint arithmetic or a source divisor is invalid.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation leaves the destination unchanged.</exception>
+    /// <remarks>Uses the same graph as EncloseNumeric, including singleton windows. Conservative refusal does not
+    /// establish a source failure. This proves source evaluation, not smooth interpolation or destination error.
+    /// Costs O(log(control count) + component count) time and constant stack space.</remarks>
+    public static void EncloseNumericDefined(SceneGrannyCurve curve, float startSeconds, float stopSeconds,
+        SceneGranny2Precision precision, Span<Bound> destination, CancellationToken cancellationToken = default) =>
+        Compute(curve, startSeconds, stopSeconds, precision, destination, false, true, cancellationToken);
 
     /// <summary>Encloses raw quaternion sampling, retaining boundary-only sign alignment and approximate normalization.</summary>
     /// <param name="curve">The immutable four-component XYZW source.</param>
@@ -67,31 +71,28 @@ public static class SceneGranny2CurveBounds
     /// <exception cref="OperationCanceledException">Cancellation leaves the destination unchanged.</exception>
     /// <remarks>Costs O(log(control count)) time and constant stack space. This excludes later pose accumulation.</remarks>
     public static void EncloseQuaternion(SceneGrannyCurve curve, float startSeconds, float stopSeconds,
-        SceneGranny2Precision precision, Span<Bound> destination, CancellationToken cancellationToken = default)
-    {
-        var selected = Validate(curve, startSeconds, stopSeconds, precision, destination.Length, true, cancellationToken);
-        Span<Bound> result = stackalloc Bound[4];
-        if (curve.ControlPointCount == 1 || curve.Degree == 0)
-            Copy(curve, selected, result);
-        else
-        {
-            Span<float> controls = stackalloc float[12];
-            SceneGranny2QuaternionSampler.Gather(curve, selected, controls,
-                new SceneGrannyCurveArithmetic(precision == SceneGranny2Precision.Pc24));
-            var arithmetic = new SceneGranny2BoundArithmetic(precision);
-            Span<Bound> blended = stackalloc Bound[4];
-            Blend(curve, selected, startSeconds, stopSeconds, controls, blended, arithmetic);
-            for (var lane = 0; lane < 4; lane++) result[lane] = SceneGranny2BoundArithmetic.Store(blended[lane]);
-            var norm = arithmetic.Add(arithmetic.Square(result[0]), arithmetic.Square(result[1]));
-            norm = arithmetic.Add(norm, arithmetic.Square(result[2]));
-            norm = arithmetic.Add(norm, arithmetic.Square(blended[3]));
-            var factor = arithmetic.Multiply(arithmetic.Subtract(Bound.Exact(3), norm), Bound.Exact(.5));
-            for (var lane = 0; lane < 4; lane++)
-                result[lane] = SceneGranny2BoundArithmetic.Store(arithmetic.Multiply(factor, result[lane]));
-        }
-        cancellationToken.ThrowIfCancellationRequested();
-        result.CopyTo(destination);
-    }
+        SceneGranny2Precision precision, Span<Bound> destination, CancellationToken cancellationToken = default) =>
+        Compute(curve, startSeconds, stopSeconds, precision, destination, true, false, cancellationToken);
+
+    /// <summary>Encloses quaternion sampling and proves finite evaluation at every stored Float32 time on one stable selector.</summary>
+    /// <param name="curve">The immutable four-component XYZW source.</param>
+    /// <param name="startSeconds">Finite inclusive stored source time.</param>
+    /// <param name="stopSeconds">Finite inclusive stored source time, at least the start.</param>
+    /// <param name="precision">The qualified PC24 or PC53 operation policy.</param>
+    /// <param name="destination">At least four slots; trailing slots remain unchanged.</param>
+    /// <param name="cancellationToken">Cancels before computation and atomic publication.</param>
+    /// <exception cref="ArgumentException">The source width is not four or the destination is too short.</exception>
+    /// <exception cref="ArgumentNullException">The source is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Time or precision is outside the qualified domain.</exception>
+    /// <exception cref="NotSupportedException">A selector changes or finite evaluation cannot be proved throughout the interval.</exception>
+    /// <exception cref="ArithmeticException">Required endpoint arithmetic or a source divisor is invalid.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation leaves the destination unchanged.</exception>
+    /// <remarks>Uses the same graph as EncloseQuaternion, including retained register W and singleton windows.
+    /// Conservative refusal does not establish a source failure. This excludes later pose accumulation and
+    /// smooth interpolation or destination error. Costs O(log(control count)) time and constant stack space.</remarks>
+    public static void EncloseQuaternionDefined(SceneGrannyCurve curve, float startSeconds, float stopSeconds,
+        SceneGranny2Precision precision, Span<Bound> destination, CancellationToken cancellationToken = default) =>
+        Compute(curve, startSeconds, stopSeconds, precision, destination, true, true, cancellationToken);
 
     /// <summary>Returns a bounded source-time partition retaining exact knots and their Float32 successors.</summary>
     /// <param name="curve">The unchanged numeric or quaternion source.</param>
@@ -128,6 +129,48 @@ public static class SceneGranny2CurveBounds
         return result;
     }
 
+    /// <summary>Runs the shared ordered sampler graph with optional proof of every enclosed arithmetic operation.</summary>
+    private static void Compute(SceneGrannyCurve curve, float start, float stop, SceneGranny2Precision precision,
+        Span<Bound> destination, bool quaternion, bool requireDefinedDomain, CancellationToken token)
+    {
+        var selected = Validate(curve, start, stop, precision, destination.Length, quaternion, token);
+        Span<Domain> result = stackalloc Domain[4];
+        if (curve.ControlPointCount == 1 || curve.Degree == 0)
+            Copy(curve, selected, result);
+        else
+        {
+            Span<float> controls = stackalloc float[12];
+            if (quaternion)
+                SceneGranny2QuaternionSampler.Gather(curve, selected, controls,
+                    new SceneGrannyCurveArithmetic(precision == SceneGranny2Precision.Pc24));
+            else
+                for (var control = 0; control <= curve.Degree; control++)
+                {
+                    var offset = Math.Max(0, selected - curve.Degree + control) * curve.ComponentCount;
+                    for (var lane = 0; lane < curve.ComponentCount; lane++)
+                        controls[control * curve.ComponentCount + lane] = curve.ControlPoints[offset + lane];
+                }
+            var arithmetic = new SceneGranny2DomainArithmetic(precision, requireDefinedDomain);
+            Span<Domain> blended = stackalloc Domain[4];
+            Blend(curve, selected, start, stop, controls, blended, arithmetic);
+            for (var lane = 0; lane < curve.ComponentCount; lane++)
+                result[lane] = SceneGranny2DomainArithmetic.Store(blended[lane]);
+            if (quaternion)
+            {
+                var norm = arithmetic.Add(arithmetic.Square(result[0]), arithmetic.Square(result[1]));
+                norm = arithmetic.Add(norm, arithmetic.Square(result[2]));
+                norm = arithmetic.Add(norm, arithmetic.Square(blended[3]));
+                var factor = arithmetic.Multiply(arithmetic.Subtract(Domain.Exact(3), norm), Domain.Exact(.5));
+                for (var lane = 0; lane < 4; lane++)
+                    result[lane] = SceneGranny2DomainArithmetic.Store(arithmetic.Multiply(factor, result[lane]));
+            }
+        }
+        Span<Bound> output = stackalloc Bound[4];
+        for (var lane = 0; lane < curve.ComponentCount; lane++) output[lane] = result[lane].Range;
+        token.ThrowIfCancellationRequested();
+        output[..curve.ComponentCount].CopyTo(destination);
+    }
+
     /// <summary>Admits a stable selector and destination before allocating result scratch.</summary>
     private static int Validate(SceneGrannyCurve curve, float start, float stop, SceneGranny2Precision precision,
         int capacity, bool quaternion, CancellationToken token)
@@ -154,44 +197,44 @@ public static class SceneGranny2CurveBounds
     }
 
     /// <summary>Copies a native held control without normalization or rounding.</summary>
-    private static void Copy(SceneGrannyCurve curve, int selected, Span<Bound> destination)
+    private static void Copy(SceneGrannyCurve curve, int selected, Span<Domain> destination)
     {
         for (var lane = 0; lane < curve.ComponentCount; lane++)
-            destination[lane] = Bound.Exact(curve.ControlPoints[selected * curve.ComponentCount + lane]);
+            destination[lane] = Domain.Exact(curve.ControlPoints[selected * curve.ComponentCount + lane]);
     }
 
     /// <summary>Encloses the ordered raw blend before its numeric store or quaternion normalization.</summary>
     private static void Blend(SceneGrannyCurve curve, int selected, float start, float stop,
-        ReadOnlySpan<float> controls, Span<Bound> result, SceneGranny2BoundArithmetic arithmetic)
+        ReadOnlySpan<float> controls, Span<Domain> result, SceneGranny2DomainArithmetic arithmetic)
     {
-        var time = Bound.FromBounds(start, stop);
-        var previous = Bound.Exact(curve.Times[selected - 1]);
-        var current = Bound.Exact(curve.Times[selected]);
+        var time = Domain.StoredRange(start, stop);
+        var previous = Domain.Exact(curve.Times[selected - 1]);
+        var current = Domain.Exact(curve.Times[selected]);
         var divisor = arithmetic.Subtract(current, previous);
         // A zero original divisor is a source error, not an interval uncertainty.
         if (!(divisor.Low > 0)) throw new ArithmeticException("Granny 2 source requires a positive knot divisor.");
         if (curve.Degree == 1)
         {
             var amount = arithmetic.Divide(arithmetic.Subtract(time, previous), divisor);
-            var inverse = arithmetic.Subtract(Bound.Exact(1), amount);
+            var inverse = arithmetic.Subtract(Domain.Exact(1), amount);
             for (var lane = 0; lane < curve.ComponentCount; lane++)
-                result[lane] = arithmetic.Add(arithmetic.Multiply(inverse, Bound.Exact(controls[lane])),
-                    arithmetic.Multiply(amount, Bound.Exact(controls[curve.ComponentCount + lane])));
+                result[lane] = arithmetic.Add(arithmetic.Multiply(inverse, Domain.Exact(controls[lane])),
+                    arithmetic.Multiply(amount, Domain.Exact(controls[curve.ComponentCount + lane])));
             return;
         }
-        var earlier = Bound.Exact(curve.Times[Math.Max(0, selected - 2)]);
-        var next = Bound.Exact(curve.Times[Math.Min(curve.ControlPointCount - 1, selected + 1)]);
-        var delta = SceneGranny2BoundArithmetic.Store(arithmetic.Subtract(time, previous));
-        var u = SceneGranny2BoundArithmetic.Store(arithmetic.Divide(delta, divisor));
+        var earlier = Domain.Exact(curve.Times[Math.Max(0, selected - 2)]);
+        var next = Domain.Exact(curve.Times[Math.Min(curve.ControlPointCount - 1, selected + 1)]);
+        var delta = SceneGranny2DomainArithmetic.Store(arithmetic.Subtract(time, previous));
+        var u = SceneGranny2DomainArithmetic.Store(arithmetic.Divide(delta, divisor));
         var v = arithmetic.Divide(arithmetic.Subtract(time, earlier), arithmetic.Subtract(current, earlier));
-        var mix = SceneGranny2BoundArithmetic.Store(arithmetic.Subtract(arithmetic.Add(u, v), arithmetic.Multiply(v, u)));
+        var mix = SceneGranny2DomainArithmetic.Store(arithmetic.Subtract(arithmetic.Add(u, v), arithmetic.Multiply(v, u)));
         var final = arithmetic.Multiply(arithmetic.Divide(delta, arithmetic.Subtract(next, previous)), u);
-        var first = arithmetic.Subtract(Bound.Exact(1), mix);
+        var first = arithmetic.Subtract(Domain.Exact(1), mix);
         var second = arithmetic.Subtract(mix, final);
         for (var lane = 0; lane < curve.ComponentCount; lane++)
-            result[lane] = arithmetic.Add(arithmetic.Add(arithmetic.Multiply(first, Bound.Exact(controls[lane])),
-                    arithmetic.Multiply(second, Bound.Exact(controls[curve.ComponentCount + lane]))),
-                arithmetic.Multiply(final, Bound.Exact(controls[2 * curve.ComponentCount + lane])));
+            result[lane] = arithmetic.Add(arithmetic.Add(arithmetic.Multiply(first, Domain.Exact(controls[lane])),
+                    arithmetic.Multiply(second, Domain.Exact(controls[curve.ComponentCount + lane]))),
+                arithmetic.Multiply(final, Domain.Exact(controls[2 * curve.ComponentCount + lane])));
     }
 
     /// <summary>Finds the first later knot with logarithmic work even when duplicate runs are large.</summary>

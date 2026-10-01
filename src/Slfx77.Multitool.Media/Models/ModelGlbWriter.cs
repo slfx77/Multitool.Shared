@@ -122,7 +122,7 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         prepared.AnimationMap.RequireCounts(plan.Document.Animations.Count, prepared.Document.Animations.Count,
             graph.Model.LogicalAnimations.Count);
         ModelGltfCarriers.Apply(graph.Model, plan.Document, prepared.Fidelity.Rows, plan.Layers, plan.AffineNodes,
-            cancellationToken, prepared.AnimationMap);
+            prepared.AnimationMap, cancellationToken);
         ModelGltfGrannySrtMetadata.Apply(graph.Model, plan.Document, plan.GrannySrt, plan.Layers, cancellationToken,
             prepared.AnimationMap);
         if (plan.Granny2StaticDestination is not null)

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
+using System.Collections.ObjectModel;
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
@@ -307,7 +308,7 @@ internal static class ModelGltfLowering
     /// <param name="token">Cancels clip copying.</param>
     /// <param name="preparedSources">Original source indices in the returned standard-object order.</param>
     /// <returns>Clips sharing immutable channel payloads with unchanged node targets.</returns>
-    private static IReadOnlyList<SceneAnimation> Animations(ModelDocument source, ModelGltfLayerPlan layers,
+    private static ReadOnlyCollection<SceneAnimation> Animations(ModelDocument source, ModelGltfLayerPlan layers,
         ModelGltfGrannySrtPlan grannySrt,
         double outputFactor, CancellationToken token, out IReadOnlyList<int> preparedSources)
     {

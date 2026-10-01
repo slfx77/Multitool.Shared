@@ -30,6 +30,7 @@ public sealed class ModelGltfAnimationMapTests
     public async Task EncodedClipsFollowThePreparedAndFinalSourceMaps(bool singleton)
     {
         var token = TestContext.Current.CancellationToken;
+        var componentNode = singleton ? 1 : 0;
         var geometry = singleton
             ? new SceneAnimation("same", [], matrixTracks:
                 [new SceneMatrixTrack(0, [0], [Matrix4x4.CreateTranslation(4, 0, 0)], SceneMatrixInterpolation.LinearClamped)],
@@ -42,7 +43,7 @@ public sealed class ModelGltfAnimationMapTests
                 events: [new SceneAnimationEvent(0, "source 1")]),
             new SceneAnimation("same", [], events: [new SceneAnimationEvent(0, "source 2")]),
             geometry,
-            new SceneAnimation("same", [], transformTracks: [Translation(8)],
+            new SceneAnimation("same", [], transformTracks: [Translation(8, componentNode)],
                 propertyTracks: [Alpha(.6f, .8f), Visibility()],
                 events: [new SceneAnimationEvent(0, "source 4")])
         ]);
@@ -82,7 +83,9 @@ public sealed class ModelGltfAnimationMapTests
             var combined = graph.LogicalAnimations[2];
             Assert.Equal(2, combined.Channels.Count(static channel => channel.TargetNodePath == PropertyPath.pointer));
             Assert.InRange(AlphaSampler(combined).CreateCurveSampler().GetPoint(1).W, .699999f, .700001f);
-            Assert.InRange(graph.LogicalNodes[0].GetWorldMatrix(combined, 1).Translation.X, 3.99999f, 4.00001f);
+            var translation = Assert.Single(combined.Channels, static channel => channel.TargetNodePath == PropertyPath.translation);
+            Assert.Same(graph.LogicalNodes[componentNode], translation.TargetNode);
+            Assert.InRange(graph.LogicalNodes[componentNode].GetWorldMatrix(combined, 1).Translation.X, 3.99999f, 4.00001f);
             var json = JsonNode.Parse(graph.GetJsonPreview())!;
             var metadata = json["extras"]!["multitoolAnimationMetadata"]!["clips"]!.AsArray();
             Assert.Equal(source.Animations.Count, metadata.Count);
@@ -178,7 +181,10 @@ public sealed class ModelGltfAnimationMapTests
         var raw = new SceneGranny2SrtCurve(SceneGrannySrt.Identity,
             new SceneGrannyCurve(1, 3, [0, 1], [0, 0, 0, 1, 0, 0]), null, null,
             SceneGranny2Precision.Pc53, SceneGranny2Precision.Pc24, token);
-        var source = Document([new SceneAnimation("source only", [], matrixTracks: [new SceneMatrixTrack(0, raw)])]);
+        var rest = new SceneGranny2Frame(SceneGrannySrt.Identity, SceneGranny2TransformComponents.Translation |
+            SceneGranny2TransformComponents.Rotation | SceneGranny2TransformComponents.ScaleShear, SceneGranny2Precision.Pc53);
+        var source = Document([new SceneAnimation("source only", [], matrixTracks: [new SceneMatrixTrack(0, raw)])], rest);
+        SceneValidation.ValidateStructure(source, token);
         var writer = new ModelGlbWriter();
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(), token));
@@ -221,9 +227,11 @@ public sealed class ModelGltfAnimationMapTests
     }
 
     /// <summary>Creates a distinct ordinary translation whose midpoint identifies its source clip.</summary>
-    /// <param name="end">Final X translation at two seconds.</param><returns>The authored translation channel.</returns>
-    private static SceneTransformTrack Translation(float end) =>
-        new(0, SceneTransformProperty.Translation, [0, 2], [0, 0, 0, end, 0, 0]);
+    /// <param name="end">Final X translation at two seconds.</param>
+    /// <param name="nodeIndex">The actual ordinary node, independent of any node factored by another clip.</param>
+    /// <returns>The authored translation channel.</returns>
+    private static SceneTransformTrack Translation(float end, int nodeIndex = 0) =>
+        new(nodeIndex, SceneTransformProperty.Translation, [0, 2], [0, 0, 0, end, 0, 0]);
 
     /// <summary>Creates a material alpha curve whose midpoint identifies the pointer source clip.</summary>
     /// <param name="first">Initial alpha.</param><param name="last">Final alpha.</param><returns>The authored alpha pointer.</returns>
@@ -236,8 +244,10 @@ public sealed class ModelGltfAnimationMapTests
         new(new ScenePropertyTarget(ScenePropertyKind.NodeVisibility, 0), new SceneCurve(1, [0, 2], [1, 0], SceneInterpolation.Step));
 
     /// <summary>Creates drawable geometry, a used blend material and explicit coordinates without obscuring clip identity.</summary>
-    /// <param name="clips">The original ordered source animations.</param><returns>An independently owned writer fixture.</returns>
-    private static ModelDocument Document(SceneAnimation[] clips)
+    /// <param name="clips">The original ordered source animations.</param>
+    /// <param name="rawRest">Optional retained native rest on node zero for a structurally valid raw Granny 2 source.</param>
+    /// <returns>An independently owned writer fixture with a separate ordinary component target.</returns>
+    private static ModelDocument Document(SceneAnimation[] clips, SceneGranny2Frame? rawRest = null)
     {
         SceneVertex[] vertices =
         [
@@ -245,8 +255,12 @@ public sealed class ModelGltfAnimationMapTests
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         ];
-        return new ModelDocument("synthetic", "clip identity", [new SceneDefinition("scene", [0])],
-            [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
+        var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
+        var node = rawRest is { } retained
+            ? new SceneNode("node", retained, meshIndex: 0)
+            : new SceneNode("node", identity, meshIndex: 0);
+        return new ModelDocument("synthetic", "clip identity", [new SceneDefinition("scene", [0, 1])],
+            [node, new SceneNode("component", identity)],
             [new SceneMesh("mesh", [new ScenePrimitive("triangle", vertices, [0, 1, 2], 0)])],
             [new SceneMaterial("material", Vector4.One, alphaMode: SceneAlphaMode.Blend)], animations: clips,
             units: new SceneUnits(1, SceneValueProvenance.Authored),

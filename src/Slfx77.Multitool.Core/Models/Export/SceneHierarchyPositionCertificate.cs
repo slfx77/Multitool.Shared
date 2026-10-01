@@ -13,7 +13,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// already-qualified parent arithmetic, including Granny1Pc53, remains in its document-world errors; no different
 /// parent policy is substituted. This point profile is a caller premise, not new evidence about an engine's vertex
 /// kernel. The same exact stored input position is used on both sides. Skinning, morphs, input-coordinate conversion,
-/// inverse binds, normals, constraints and pixel effects require their own evidence. Work and storage are bounded O(1).
+/// inverse binds, normals, constraints and pixel effects require their own evidence. Optional point contraction
+/// takes O(depth) work, capped at 256 hierarchy nodes, with O(1) auxiliary storage and no vertex cache.
 /// </remarks>
 public static class SceneHierarchyPositionCertificate
 {
@@ -56,7 +57,8 @@ public static class SceneHierarchyPositionCertificate
     /// the combined displacement; broad motion or point images never replace a tighter common-reference proof.
     /// The box is a conservative hull and may contain positions absent from the mesh. Input positions are already
     /// Float32, so no vertex-decoding or coordinate-quantization claim is inferred. A singleton retains the point API's
-    /// exact original reference and error arithmetic. The fixed work does not depend on mesh vertex count.
+    /// exact original reference and error arithmetic. Optional hierarchy contraction takes O(depth) work with a
+    /// 256-node limit and O(1) auxiliary storage; work does not depend on mesh vertex count.
     /// </remarks>
     public static SceneHierarchyPositionError EncloseBox(SceneHierarchyNodeError hierarchy, Vector3 minimum,
         Vector3 maximum, SceneHierarchyOutputTransform? output = null, CancellationToken cancellationToken = default)
@@ -105,7 +107,7 @@ public static class SceneHierarchyPositionCertificate
             destinationErrors[axis] = destinationPoint[12 + axis].Error;
         }
         var comparison = CompareRuntimePoints(sourceRuntime, destinationRuntime, output);
-        var correlated = CompareCorrelatedPoints(hierarchy, point, output);
+        var correlated = CompareCorrelatedPoints(hierarchy, point, output, cancellationToken);
         if (correlated is not null)
             for (var axis = 0; axis < correlated.Length; axis++)
                 correlated[axis] = Math.Min(correlated[axis], comparison?[axis] ?? double.PositiveInfinity);
@@ -119,15 +121,22 @@ public static class SceneHierarchyPositionCertificate
     /// <param name="hierarchy">Completed world comparison evidence for this phase.</param>
     /// <param name="point">Affine point-row nodes with exact input coordinate ranges and no input error.</param>
     /// <param name="output">Ideal post-transform applied after source point rounding, or null.</param>
+    /// <param name="token">Cancellation before arithmetic, during optional ancestor traversal and before refinement.</param>
     /// <returns>Three finite direct coordinate-difference bounds, or null for unbounded optional arithmetic.</returns>
+    /// <exception cref="OperationCanceledException">Cancellation prevents publishing an incomplete comparison.</exception>
     /// <remarks>The difference matrix has an exactly zero fourth column. Its magnitude propagation does not
-    /// introduce a homogeneous identity or assume that the two independent point executions round alike.</remarks>
+    /// introduce a homogeneous identity or assume that the two independent point executions round alike.
+    /// Only after the complete original comparison succeeds may a point-contracted hierarchy bound refine it.
+    /// Both independently executed point losses remain charged, with source rounding transformed only after
+    /// document-space point evaluation. Unsupported contraction preserves the original comparison exactly.</remarks>
     private static double[]? CompareCorrelatedPoints(SceneHierarchyNodeError hierarchy, Scalar[] point,
-        SceneHierarchyOutputTransform? output)
+        SceneHierarchyOutputTransform? output, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
         var source = SceneHierarchyArithmetic.Nodes(hierarchy.SourceDocumentRuntimeWorld);
         var destination = SceneHierarchyArithmetic.Nodes(hierarchy.DestinationRuntimeWorld);
         Span<double> sourceRounding = stackalloc double[3];
+        Span<double> pointRounding = stackalloc double[3];
         for (var axis = 0; axis < sourceRounding.Length; axis++)
             sourceRounding[axis] = SceneHierarchyDotArithmetic.Enclose(point, source, 3, axis);
         var result = new double[3];
@@ -145,10 +154,23 @@ public static class SceneHierarchyPositionCertificate
                     sourceError = SceneHierarchyArithmetic.Sum(sourceError, SceneHierarchyArithmetic.Product(
                         sourceRounding[lane], output.IdealSourceTransform.Components[lane * 4 + axis].Magnitude()));
             }
-            result[axis] = SceneHierarchyArithmetic.Sum(difference, SceneHierarchyArithmetic.Sum(sourceError,
-                SceneHierarchyDotArithmetic.Enclose(point, destination, 3, axis)));
+            pointRounding[axis] = SceneHierarchyArithmetic.Sum(sourceError,
+                SceneHierarchyDotArithmetic.Enclose(point, destination, 3, axis));
+            result[axis] = SceneHierarchyArithmetic.Sum(difference, pointRounding[axis]);
             if (!double.IsFinite(result[axis])) return null;
         }
+        if (hierarchy.PointComparison is not { } comparison) return result;
+        Span<SceneClockInterval> coordinates = stackalloc SceneClockInterval[4];
+        Span<double> candidate = stackalloc double[3];
+        for (var lane = 0; lane < coordinates.Length; lane++) coordinates[lane] = point[12 + lane].Value;
+        if (!comparison.TryEnclose(coordinates, output, candidate, token)) return result;
+        for (var axis = 0; axis < candidate.Length; axis++)
+        {
+            candidate[axis] = SceneHierarchyArithmetic.Sum(candidate[axis], pointRounding[axis]);
+            if (!double.IsFinite(candidate[axis])) return result;
+        }
+        token.ThrowIfCancellationRequested();
+        for (var axis = 0; axis < result.Length; axis++) result[axis] = Math.Min(result[axis], candidate[axis]);
         return result;
     }
 

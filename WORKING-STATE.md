@@ -9,6 +9,13 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Completed: shared native timeline caption correction.** Canonical runtime
+`d3954a9a` rounds reconstructed ticks before whole-second formatting. Its source
+matches BMT's corrected Windows28 input. Full isolated WinUI compilation passes
+with 104 existing warnings, zero errors and no changed-file diagnostics; this is
+separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved.
+[Evidence and scoped review](docs/native-timeline-caption-precision.md).
+
 **Active: AWE model integration and complete hierarchy conversion.**
 
 **Completed numerical increment:** Shared `03d5c79e` adds an optional integrated
@@ -35,6 +42,13 @@ an unchanged full export. Next: identify the actual source/destination local
 component and bound dominating the tiny interval before another refinement;
 the latest normalization change did not resolve that limitation.
 
+`ReporterLocalMergeRefusal01` is now terminal: all eleven ordinary ancestors,
+33 branches and 396 affine-lane comparisons reproduce production exactly. Every
+lane selects runtime-image evidence; nine interior quaternions span multiple
+stored values. Next: preserve execution dependence within those images or prove
+source/destination correlation. This is not a new point-bound, whole-geometry,
+full-clip or speedup measurement. No additional numerical runtime edit is pending.
+
 Current checked Core is `ae1999dd`, SHA256
 A22FB55BA96C95933541B081D3E256911720F0FBC02642F460C42A39EFF9C2ED.
 Current checked Media is `03d5c79e`, SHA256
@@ -52,8 +66,8 @@ and the full numerical history in [Granny conversion](docs/granny-numeric-curves
 
 AWE remains clean `12d58cc`, runtime `9f12960`, exact Shared pin `8ecc8b7c`.
 No consumer pin, peer source/staging, backup or publication changed. BMT's
-separate local NativeMediaTimeline tick-rounding fix remains a pending upstream
-follow-up; Foundation has not edited its source or assumed Windows validation.
+NativeMediaTimeline correction is now integrated in canonical Shared as recorded
+above; its private consumer source and pin remain peer-owned.
 
 The [cross-application adoption map](docs/architecture/cross-application-adoption-map-20260930.md)
 records concrete Shared components, application adapters, preserved candidate

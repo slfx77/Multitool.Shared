@@ -171,5 +171,40 @@
       }
     ]
   },
-  "conclusion": "Wider-window bounds improve modestly. Recorded tiny-window skin bound remains 0.0006158927663675999 and singleton bounds do not change. No full writer rerun, complete clip, saved readback, consumer pin movement or speedup claim."
+  "conclusion": "Wider-window bounds improve modestly. Recorded tiny-window skin bound remains 0.0006158927663675999 and singleton bounds do not change. No full writer rerun, complete clip, saved readback, consumer pin movement or speedup claim.",
+  "localAttribution": {
+    "receipt": "TestOutput/archive-waveform-20260914/ReporterLocalMergeRefusal01/result.json",
+    "sha256": "574ffc323b325c7de2256147bfc2ae81a8dd9f64adc0c45492f7c75a92505d81",
+    "status": "recorded-local-attribution-completed",
+    "coreCommit": "ae1999dd344f8ee9c3d8ccdb2adc9a6ea51bb58b",
+    "mediaCommit": "03d5c79e3fb7a0287ce0ceffbb15be520a3491bb",
+    "readerCommit": "9f12960eb34ea8b2ef0bf648e246e42214a139e2",
+    "canonicalPayloadUnchanged": true,
+    "minimumFreeGiB": 4,
+    "cancellationSeconds": 30,
+    "recordedNode": 84,
+    "recordedVertex": 155,
+    "window": [
+      4.470349e-08,
+      4.5200196e-08
+    ],
+    "exactOrdinaryAncestors": 11,
+    "exactBranches": 33,
+    "affineLaneComparisons": 396,
+    "runtimeImageWinningLanes": 396,
+    "interiorQuaternionNodesWithMultipleStoredValues": 9,
+    "largestLocalRotationLane": {
+      "node": 32,
+      "name": "Bip01 R Clavicle",
+      "lane": 5,
+      "bound": 1.0728836059570315e-06
+    },
+    "interpretation": "Runtime-image comparisons win on this recorded joint chain. Improving the losing optional normalization/component candidate does not change these locals. Independent ranges do not prove a measured same-time displacement or an irreducible floor.",
+    "limits": [
+      "Historical first refusal is not the complete-geometry maximum.",
+      "No current point certificate, full writer run, complete clip, saved output or consumer acceptance.",
+      "Largest raw local lane does not establish largest propagated point contribution."
+    ],
+    "next": "Retain execution dependence within runtime images or establish qualified source/destination correlation before changing the proof. Keep keys, rounding profiles, sanitation and tolerance unchanged."
+  }
 }

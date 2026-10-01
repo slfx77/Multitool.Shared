@@ -2709,3 +2709,25 @@ was performed. The next diagnosis must identify the actual bound that dominates
 that tiny interval, since this normalization refinement does not resolve it.
 Exact receipts, inputs, payloads and all nine comparisons are in
 `docs/validation/hierarchy-normalization-sensitivity-20261001.json`.
+
+### Recorded joint-chain attribution — October 1
+
+`ReporterLocalMergeRefusal01` completes under normal 4 GiB admission and a
+30-second cancellation bound, with the existing checked Core/Media and retained
+AWE reader. It reproduces every production branch and accumulated local envelope
+exactly: eleven ordinary ancestors, 33 branches and 396 affine-lane comparisons
+for the historical node 84 / vertex 155 refusal. Every comparison selects the
+runtime-image candidate. Nine interior quaternion images include multiple stored
+values; only Spine1 and Neck are frozen. Clavicle node 32 has the largest local
+rotation lane (5), 1.0728836059570315e-6. These are interval bounds, not measured
+same-time output errors or a ranking of final point contributions.
+
+This explains why the optional normalization refinement leaves these locals
+unchanged. The next implementation needs to preserve execution dependence in
+runtime images or prove source/destination correlation; overlapping ranges alone
+cannot establish equal execution. No new numerical runtime change or unchanged
+full export is justified by this result. The historical first refusal is not the
+complete-geometry maximum, and this probe did not recompute its current point
+certificate. Payloads and AWE source/pin remain unchanged. The compact receipt is
+in the existing normalization validation JSON; complete local records remain in
+the ignored diagnostic directory.

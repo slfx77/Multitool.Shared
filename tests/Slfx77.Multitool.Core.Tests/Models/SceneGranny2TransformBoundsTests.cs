@@ -260,8 +260,9 @@ public sealed class SceneGranny2TransformBoundsTests
         foreach (var precision in Precisions)
         {
             // Existing SkinMatrixTests derives SSE x,y,translation,z -> 1; x87 z,x,y,translation -> PC24 0 or PC53 2.
-            var x = (flags & SceneGranny2TransformComponents.ScaleShear) == 0 ? 1f :
-                precision == SceneGranny2Precision.Pc24 ? 0f : 2f;
+            var x = 1f;
+            if ((flags & SceneGranny2TransformComponents.ScaleShear) != 0)
+                x = precision == SceneGranny2Precision.Pc24 ? 0f : 2f;
             var expected = world;
             expected.Translation = new Vector3(x, 1, 1);
             AssertMatrixBits(Bits(expected), SceneGranny2TransformBounds.ComposeSkinMatrix(inverse,

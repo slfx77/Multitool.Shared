@@ -1,0 +1,96 @@
+{
+  "schema": "scoped-callable-review-v1",
+  "sourceCommit": "52bc67804342c17d35c118daae7c029957063748",
+  "sourceHashMethod": "SHA256 of Git blob bytes; generated accessors/constructors accounted separately.",
+  "reviewStatus": "Source reviewed; Full builds and all 195 focused cases pass.",
+  "callableCount": 52,
+  "productionCallableCount": 8,
+  "testCallableCount": 44,
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SourceWindow.cs",
+      "gitBlob": "013e72bec33f5aabe5e29dda08680f1850252ce3",
+      "sourceSha256": "bc3e1d2c73e56f918f6262c5364c3a1a815b69881435c0e4b15dae97c613df56"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SourceWindows.cs",
+      "gitBlob": "ac41c5e4176915edfba48cc1b6c199b351f6545e",
+      "sourceSha256": "e4e6eb8fc2bf924b987f8e45bce1449dab3bd540ee75f814269daa14e6e6ff16"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2SourceWindowsTests.cs",
+      "gitBlob": "c1557a952405bd816fdd0804515e610b918f9f5e",
+      "sourceSha256": "434333a1617532b7fbad46cbee32af71a8c3365d62497672545ff8209c5d39ed"
+    }
+  ],
+  "production": [
+    {
+      "callables": [
+        "SceneGranny2SourceWindow..ctor",
+        "SourceMinimumSeconds.get",
+        "SourceMaximumSeconds.get",
+        "SceneGranny2SourceWindows.ValidateOutput"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)"
+    },
+    {
+      "callables": [
+        "SceneGranny2SourceWindows.Partition"
+      ],
+      "time": "O(W log N) with fixed at-most-31 Float32 search steps per boundary, plus existing bounded clock-cell arithmetic",
+      "auxiliarySpace": "O(W)",
+      "inputs": "W returned windows, N largest immutable control count; W <= maximumWindows <= 65536",
+      "notes": "One reused callback, private list and immutable windows; eager read-only publication after final cancellation."
+    },
+    {
+      "callables": [
+        "SceneGranny2SourceWindows.SelectAt",
+        "SceneGranny2SourceWindows.Select",
+        "SceneGranny2SourceWindows.Partition.selectors lambda"
+      ],
+      "time": "O(log N), at most three original selector searches; mapping fixed work under existing clock precision limits",
+      "auxiliarySpace": "O(1)"
+    }
+  ],
+  "tests": {
+    "testMethods": 11,
+    "executedCases": 16,
+    "helpers": 9,
+    "assertionLambdas": 17,
+    "predicateLambdas": 2,
+    "constantArrayInitializers": 5,
+    "methods": [
+      "OriginalKnotAndSuccessorOwnershipIsExact",
+      "IndependentlyKnottedChannelsAllContributeBoundaries",
+      "DescendingAndReversingClocksRetainTerminalInstant",
+      "NestedRoundedClockPlateausRemainDistinct",
+      "SignedSourceTimesAreRetainedWithoutChangingOutputOrder",
+      "SingletonAndAbsentChannelsAdmitAllFiniteSourceTimes",
+      "AdjacentAndSubnormalOutputInstantsAreNeverLost",
+      "SuitableWindowsContainActualSampledFramesAndPoints",
+      "PartitionDoesNotCertifyInteriorArithmeticDefinedness",
+      "InvalidBoundsDomainsAndBudgetsAreRejected",
+      "CancellationAndReadonlyResultsPreserveOriginalSource"
+    ],
+    "bounds": "Fixed fixture domains. CheckPartition O(N + W log N) time plus existing bounded clock searches, O(N + W) space. At most 128 windows and 35 sampled times per window. The subnormal sweep visits exactly nine instants.",
+    "helperBounds": {
+      "CheckPartition": "O(N + W log N) time and O(N + W) space",
+      "SelectorProbes": "O(N) time/space in at most three channel families",
+      "Numeric": "O(N) time/space",
+      "Find": "O(W) time, O(1) authored auxiliary space",
+      "SampleTimes": "O(1), <=35 clocks",
+      "AssertWindow": "O(1)",
+      "AssertFrameContained": "O(1), 16 lanes",
+      "AssertBits": "O(1)",
+      "Create": "Delegates immutable source validation; O(S) in scale control count, O(1) auxiliary ownership"
+    },
+    "lambdaAndInitializerBounds": "Exception actions inherit bounded target-operation cost; predicates and five fixed-array initializers are O(1)."
+  },
+  "externalCosts": [
+    "Existing SceneClockSampling clock-cell BigInteger arithmetic and native selector binary searches retain their documented bounds.",
+    "Allocation, JIT, GC, exception construction, cancellation internals and xUnit discovery/assertion implementations are external.",
+    "No empirical benchmark or complete repository-wide review claim."
+  ],
+  "validation": "docs/validation/granny2-source-windows-20261001.json"
+}

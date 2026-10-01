@@ -1,0 +1,27 @@
+{
+  "date": "2026-10-01",
+  "status": "blocked-by-automatic-approval-review",
+  "reason": "The guarded PowerShell recursive deletion command was rejected before execution with: blocked by policy. No more specific reason was supplied.",
+  "bytesRemoved": 0,
+  "candidateLogicalBytes": 502443718,
+  "candidates": [
+    {
+      "path": ".worktrees/media-process-v1/tools/Slfx77.Multitool.ControlGallery/bin",
+      "bytes": 249545573
+    },
+    {
+      "path": ".worktrees/media-process-v1/tools/Slfx77.Multitool.ControlGallery/obj",
+      "bytes": 7515449
+    },
+    {
+      "path": ".worktrees/foundation-integration-v1/tools/Slfx77.Multitool.ControlGallery/bin",
+      "bytes": 239934957
+    },
+    {
+      "path": ".worktrees/foundation-integration-v1/tools/Slfx77.Multitool.ControlGallery/obj",
+      "bytes": 5447739
+    }
+  ],
+  "checks": "Metadata inspection found ignored, untracked generated output only, no reparse entries, clean retained source worktrees, and no observed process references. Source and historical receipts stay retained.",
+  "policy": "No alternate deletion route attempted after rejection. Routine full backups and payload copies remain suspended. Retire disposable outputs after each run when permitted; keep compact receipts and identified current reproductions."
+}

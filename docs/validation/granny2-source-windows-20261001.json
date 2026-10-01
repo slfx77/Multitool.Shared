@@ -1,0 +1,118 @@
+{
+  "schema": "granny2-source-windows-validation-v1",
+  "date": "2026-10-01",
+  "sourceCommit": "52bc67804342c17d35c118daae7c029957063748",
+  "scope": "Exact nested Float32 clock mapping, cycle/selector partitions and inclusive native source windows. No arithmetic-domain or animated writer admission change.",
+  "runs": [
+    {
+      "name": "Granny2SourceWindows01",
+      "sourceCommit": "ae59c78989f92c67c288d8e0cb115f9d738452c4",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Granny2SourceWindows01/result.json",
+        "sha256": "40a384064eddbbad2a2909e8655e1e1867384e203093ae4b910b5c79d5d3bb80"
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/Granny2SourceWindows01/stdout.txt",
+        "sha256": "7258890742b885bb9570c4fb4e28c359a143ccdc4e412792a68fde5f4d720dfb"
+      },
+      "warningsByBuild": [
+        199,
+        316
+      ],
+      "errorsByBuild": [
+        0,
+        0
+      ],
+      "tests": {
+        "total": 195,
+        "failed": 0,
+        "succeeded": 195,
+        "skipped": 0
+      },
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "1BDE20468A6C06F1A485D3E378E469BED88D1C7F26F5C007CEC94433BEC59A5E",
+          "version": "0.1.0-preview.20260910.1+ae59c78989f92c67c288d8e0cb115f9d738452c4"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "20316E55A24C293D3F85119A602AA3212FD6F6C0CA673B796D92C77BC3756E76",
+          "version": "0.1.0-preview.20260910.1+ae59c78989f92c67c288d8e0cb115f9d738452c4"
+        }
+      ],
+      "sourceUnchanged": true,
+      "finishedUtc": "2026-10-01T18:23:40.6993763Z"
+    },
+    {
+      "name": "Granny2SourceWindows02",
+      "sourceCommit": "52bc67804342c17d35c118daae7c029957063748",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Granny2SourceWindows02/result.json",
+        "sha256": "f5e01af6d612f2070cbbe1f1c55b3adcdaa66687d99e4f85d04c91cf0c3350dd"
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/Granny2SourceWindows02/stdout.txt",
+        "sha256": "1aeb3d378676c52cdd2b8389b3925f0e2f7e5ff3f9ebac0c3ab151dd20c27a37"
+      },
+      "warningsByBuild": [
+        197,
+        313
+      ],
+      "errorsByBuild": [
+        0,
+        0
+      ],
+      "tests": {
+        "total": 195,
+        "failed": 0,
+        "succeeded": 195,
+        "skipped": 0
+      },
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "8F02753BADEEAC7974D80FB2F40D5C4C911C301DA983AB903BF56000717FC2FE",
+          "version": "0.1.0-preview.20260910.1+52bc67804342c17d35c118daae7c029957063748"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "5F4CD86D9B61DD8823A7FEC638CF8311F7FB34A5504334C17B8A5182D3EFBC48",
+          "version": "0.1.0-preview.20260910.1+52bc67804342c17d35c118daae7c029957063748"
+        }
+      ],
+      "sourceUnchanged": true,
+      "finishedUtc": "2026-10-01T18:27:06.0992728Z"
+    }
+  ],
+  "repetition": "The second run follows five analyzer corrections; the 195 overlapping cases are not additive.",
+  "execution": {
+    "configuration": "Release",
+    "framework": "net10.0",
+    "analyzerProfile": "Full",
+    "isolatedCompiler": true,
+    "maxNodes": 1,
+    "minFreeGiB": 4,
+    "restore": false,
+    "buildProjectReferences": false
+  },
+  "coverage": [
+    "16 new cases plus retained clock, curve and SRT bounds checks",
+    "Knot/successor ownership, repeated knots, independent channel domains",
+    "Descending loops, reverse turnarounds, exact terminal, nested rounded plateaus",
+    "Signed mapped times and preserved source negative zero; explicit output-negative-zero refusal",
+    "Adjacent/subnormal output instants, budgets, cancellation, read-only results",
+    "Actual source frame/matrix/point containment on suitable fixtures",
+    "Executed PC24 quadratic counterexample: successful endpoints, rejected interior arithmetic"
+  ],
+  "limits": [
+    "Whole-domain arithmetic proof and writer duration integration remain open.",
+    "Raw animated GLB and Blender admission remain unchanged.",
+    "No AWE pin adoption, GUI, render, fresh original native capture or release verification."
+  ],
+  "consumer": {
+    "aweRuntime": "b3613aa134eb18889609e2aae1e212d2ef4a8168",
+    "aweSharedPin": "056372dfde9331b8a082e2590e456d100d93fb4a",
+    "changed": false
+  }
+}

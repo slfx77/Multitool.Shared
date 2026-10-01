@@ -18,23 +18,33 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Completed: native hierarchy and deformation ranges connected to export comparisons.**
-Shared `91e29494` traverses original native-frame forests iteratively, bounds
-four-byte position/direction skinning, and feeds those runtime ranges into the
-existing destination hierarchy, palette and position certificates. Exact stored
-pose APIs retain their singleton checks. Full isolated Core/tests pass with
-197/313 existing warnings, zero errors or changed-file findings; all 140
-focused cases pass without skips, including sampled hierarchy-to-vertex evidence.
-Test-only `1cd885df` clears the introduced expectation-array warning
-with the verified runtime unchanged; overlapping run counts are not additive.
+**Completed: native source clocks and selector windows.** Shared `52bc6780`
+partitions actual clip-then-track Float32 clocks, reversed/looped playback and
+independent native channel selectors, preserving exact terminal and knot ownership.
+Full isolated Core/tests builds retain 197/313 existing warnings, zero errors or
+new findings; all 195 focused cases pass without skips, including 16 new cases.
+An executed quadratic regression confirms that successful endpoints can conceal
+undefined interior arithmetic. The partition does not authorize animated export.
 
-Complete source-domain and clock admission, model-adapter composition, destination
-normal conversion and independent animated writers remain unfinished. These
-ranges cover successful source evaluations and do not independently authorize
-export. AWE runtime `b3613aa`, docs `c63e7e7`, pin `056372df` unchanged.
-[Receipt and limitations](docs/validation/granny2-hierarchy-skin-bounds-20261001.json)
-and [scoped callable review](docs/complexity/granny2-hierarchy-skin-bounds.json).
-Owned runs terminal; hierarchy/deformation component claim released.
+Next: implement whole-domain arithmetic admission through the existing graph,
+resolve authored-duration mapping, then integrate actual model composition and
+independent animated writers with explicit position/normal error bounds. The
+[domain proposal](docs/granny2-source-domain-admission.md) preserves the concrete
+counterexample and remaining duration gaps; it is not completed implementation.
+AWE runtime `b3613aa`, docs `c63e7e7`, Shared pin `056372df` remain unchanged.
+[Validation](docs/validation/granny2-source-windows-20261001.json) and
+[scoped review](docs/complexity/granny2-source-windows.json). Earlier hierarchy/
+deformation results remain in their [receipt](docs/validation/granny2-hierarchy-skin-bounds-20261001.json).
+Owned runs terminal; this component claim is released. Full M1-M6/TB1-TB6 scope
+and application/GUI/render/release acceptance remain open.
+
+**Cleanup:** the owner reiterated end-of-run cleanup. Four obsolete ignored
+ControlGallery bin/obj directories total 502,443,718 bytes; guarded removal was
+rejected by automatic approval review with only "blocked by policy" supplied.
+Zero bytes removed; no alternate deletion route attempted. The compact
+[record](docs/validation/obsolete-gallery-output-cleanup-20261001.json) lists the
+candidates. Retain source, private fixtures and current reproductions; routine
+full backups and payload copies remain suspended.
 
 **Completed: Granny 2 local, world and palette matrix ranges.** Shared `7c230948`
 extends the frame ranges through the qualified native dispatch, x87 reductions
@@ -136,7 +146,7 @@ warnings and historical failures are retained in the
 [exact source/payload record](docs/validation/awe-static-granny2-adoption-20261001.json).
 [View the rendered output](docs/awe-visual-review-20260930.html#static-granny2).
 
-**Next implementation:** establish complete source-domain and clock admission,
+**Next implementation:** establish whole-domain arithmetic admission and authored-duration mapping,
 connect the native hierarchy/deformation ranges through the actual model adapters,
 and finish independent animated GLB and Blender conversion with all clips and
 explicit position/direction loss bounds. Native rigid attachments and ordinary

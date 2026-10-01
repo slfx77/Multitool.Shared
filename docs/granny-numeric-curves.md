@@ -1,6 +1,38 @@
 # Granny numeric curves and transform integration
 
-## Current result - September 30, 2026
+## Original Granny 2 numeric and transform implementation - October 1, 2026
+
+**Current: original Granny 2 numeric sampling and transform arithmetic verified.**
+Runtime `d43d369d`, corrected by `fadf9975`, implements raw numeric controls,
+common noncycling knot selection and distinct native composite/world paths.
+The corrected Full Core/test builds have 196/313 existing warnings, zero errors
+and no new findings. Tests03 reuses the completed Core and passes all 224 cases,
+including 124 new cases, with no failures or skips. The earlier test-admission
+timeout remains recorded; no completed Core compilation was repeated.
+
+Granny2TransformNativeComparison01 matches all 1,596 original matrix pairs:
+3,192 matrices / 51,072 lane bits, zero mismatches. This covers 1,524 identity-root
+pairs and 72 nonidentity-parent pairs with unchanged input/payload hashes.
+The earlier full quaternion pipeline also matches all 702 controlled rotations
+without diagnostic sign correction. Numeric unit fixtures retain all 96 original
+synthetic samples. These results cover the explicit PC24/PC53 arithmetic and
+observed SSE dispatch; CPU fallback/FTZ, full hierarchy and skinning remain open.
+
+LcpNativeReporterSourceCurves01 now retains all 150 original T/Q/S channels across
+50 source tracks, with 972 numeric samples and 828 explicit absent-component
+skips. Original numeric outputs plus absent-component identities reproduce all
+1,512 corresponding controlled-pose T/S fields exactly; eight unbound source
+tracks remain separate. Source bytes, output guards and floating-point restoration
+pass. This is source/controller input evidence, not managed full-controller parity.
+
+All component source is committed in canonical Shared; all owned checks are
+terminal. Next implement the typed GR2 source/controller and its world-composition
+dispatch, then adapt AWE without resampling or applying the GR1 policy. Preserve
+independent GLB/Blender output and explicit unsupported-fidelity reporting.
+AWE `12d58cc` / pin `8ecc8b7c` and peer source remain unchanged.
+[63-callable review](docs/complexity/granny2-numeric-transform.json).
+
+## Earlier result - September 30, 2026
 
 Stored-palette dot refinement `06c044c7`, with test-only correction `5d140d7b`,
 passes 85 focused cases. Trace14 lowers the remaining bound to

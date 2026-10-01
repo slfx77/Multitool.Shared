@@ -18,19 +18,35 @@ separate from BMT's retained actual playback/seek evidence. No AWE/BMT pin moved
 
 **Active: AWE model integration and complete hierarchy conversion.**
 
-**Current: original Granny 2 binding/contribution signs.** `51da6c0c` and
-analyzer correction `824a18ae` implement the distinct native dot orders and
-signed-zero policy before the verified finalizer. Initial Full builds pass
-100 focused cases (18 new). Corrected Core builds with 196 existing warnings,
-zero errors/new findings; test compilation times out at normal 4 GiB admission.
-Reuse that Core with `resume-granny2-rotation-contribution.ps1`, then execute
-the prepared 702-rotation comparison. Static original-rest classification
-predicts all signs; built-pipeline comparison is pending. Native matrix capture
-completes 1,524 separate helper/world pairs and all 42 rest frames. Matrix/world
-and numeric source implementation precedes typed-controller/AWE adoption.
-Active files: SceneGranny2PoseMath.cs, SceneGranny2QuaternionMode.cs and
-SceneGranny2RotationContributionTests.cs. All committed; no owned process live.
-AWE and pins remain unchanged. [22-callable review](docs/complexity/granny2-rotation-contribution.json).
+**Current: original Granny 2 numeric sampling and transform arithmetic verified.**
+Runtime `d43d369d`, corrected by `fadf9975`, implements raw numeric controls,
+common noncycling knot selection and distinct native composite/world paths.
+The corrected Full Core/test builds have 196/313 existing warnings, zero errors
+and no new findings. Tests03 reuses the completed Core and passes all 224 cases,
+including 124 new cases, with no failures or skips. The earlier test-admission
+timeout remains recorded; no completed Core compilation was repeated.
+
+Granny2TransformNativeComparison01 matches all 1,596 original matrix pairs:
+3,192 matrices / 51,072 lane bits, zero mismatches. This covers 1,524 identity-root
+pairs and 72 nonidentity-parent pairs with unchanged input/payload hashes.
+The earlier full quaternion pipeline also matches all 702 controlled rotations
+without diagnostic sign correction. Numeric unit fixtures retain all 96 original
+synthetic samples. These results cover the explicit PC24/PC53 arithmetic and
+observed SSE dispatch; CPU fallback/FTZ, full hierarchy and skinning remain open.
+
+LcpNativeReporterSourceCurves01 now retains all 150 original T/Q/S channels across
+50 source tracks, with 972 numeric samples and 828 explicit absent-component
+skips. Original numeric outputs plus absent-component identities reproduce all
+1,512 corresponding controlled-pose T/S fields exactly; eight unbound source
+tracks remain separate. Source bytes, output guards and floating-point restoration
+pass. This is source/controller input evidence, not managed full-controller parity.
+
+All component source is committed in canonical Shared; all owned checks are
+terminal. Next implement the typed GR2 source/controller and its world-composition
+dispatch, then adapt AWE without resampling or applying the GR1 policy. Preserve
+independent GLB/Blender output and explicit unsupported-fidelity reporting.
+AWE `12d58cc` / pin `8ecc8b7c` and peer source remain unchanged.
+[63-callable review](docs/complexity/granny2-numeric-transform.json).
 
 **Source-matrix refinement built and tested.** Runtime `aa5c3c2f` plus the
 scoped exact-Float32 comparison exception `6646f2bc` compiles at `b844acc0`.
@@ -121,18 +137,19 @@ Its runtime claim is released. [Evidence](docs/validation/hierarchy-normalized-m
 and [31-callable source review](docs/complexity/hierarchy-normalized-matrix-images.json)
 separate implementation, execution and consumer acceptance.
 
-Current built Core is `824a18ae`, SHA256
-E2591D91383E4E2BFD2033F1C10DB7FABEE75F8D2C2B0F09EFC9CAF8F19E2E52.
-Current retained Core test assembly is `51da6c0c`, SHA256
-C3AFA6F6B833B2FCF313F13CE0263BD5F20B7CED923FAB1D5991B177F114AD76.
-Corrected Core tests have not run; preserve this source/payload distinction.
+Current checked Core and Core.Tests both identify `fadf9975`.
+Core SHA256: 203E3DD14261BBDDFD3D8FEEF0088B5DD48D7A852A05E795FC0234F4457B32DE.
+Core.Tests SHA256: 2C7FE26278AE42FC2F4EA20D84EA9F598528698DF45B65E07849808E5F8C24F6.
+Granny2NumericTransformCore02/Tests03 retain the successful Full compilation and
+224 passing cases; NativeComparison01 retains all 1,596 bitwise matrix pairs.
 Current checked Media is `b844acc0`, SHA256
 28DC872A6DB66EA2672F8522A0FFC4C915142336DF4B1F44D59FE6E9A045DE63.
 Retained Media test assembly is `b844acc0`, SHA256
 D2CC25DD0C9B8B79FDCBAEBEB8232E8E19ADCA25A0A776F4AEFA860973E7C0E5.
 Receipts: HierarchyRigidCore01, HierarchyNormalizedMatrixMedia04 and
 ReporterWindowCostsNormalizedMatrix01 under TestOutput/archive-waveform-20260914.
-Current Core evidence: Granny2RotationContributionCore01/02. PoseMathCore01/Native01
+Current Core evidence: Granny2NumericTransformCore01/02/Tests03 and TransformNativeComparison01. RotationContributionTests03/Native01
+close the earlier quaternion gap. PoseMathCore01/Native01
 and curve-only Core01, Tests01/04/Native01 are retained earlier checks.
 Do not use old ae1999dd/0dbc4fec/3602aa21 Core guards for current binaries.
 

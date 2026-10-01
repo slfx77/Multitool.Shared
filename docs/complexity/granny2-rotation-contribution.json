@@ -11,9 +11,9 @@
   "testAssertionLambdaCount": 10,
   "newTestCases": 18,
   "reviewStatus": "source-reviewed",
-  "buildStatus": "Granny2RotationContributionCore02 completed Full isolated Core compilation at unchanged 824a18ae with 196 existing warnings, zero errors and no changed-file findings. Its following test-build stage timed out waiting for 4 GiB admission before compilation, so the overall receipt is failed despite the successful Core stage. Core01 at 51da6c0c had compiled Core/tests with 197/313 warnings and zero errors; its sole new S3358 finding is resolved by the explicit if/else correction at 824a18ae. All launched jobs are terminal.",
-  "testStatus": "Granny2RotationContributionCore01 passed all 100 selected cases at 51da6c0c, with zero failures/skips: 18 new binding/contribution cases plus the existing 82 curve/pose/Granny 1 cases. Tests are unchanged at 824a18ae. Core02 timed out before test compilation and ran no tests against the corrected payload; corrected-source test compilation and execution remain pending.",
-  "nativeComparisonStatus": "Independent retained-input Python classification of all 42 target bones selected 41 Keep, one Negate (R Finger0) and zero RestRelative modes in each precision. Predicted signs matched all 702 available controlled-vs-curve observations, including exactly 18 flips, with zero sign mismatches. The compiled 702-row comparison using the corrected runtime is prepared but has not run. LcpNativeLocalMatrix01 independently completed 1,524 native matrix pairs and retained the rest frames used by the classification; it is input evidence, not a managed matrix or complete pipeline verification. Corrected-source managed/native pipeline execution remains pending. No model controller, world, skinning, export or AWE integration fidelity is claimed.",
+  "buildStatus": "Corrected 824a18ae Core compilation in Core02 passes with 196 existing warnings, zero errors/new findings; its later test admission timeout is historical. Tests03 successfully reuses the completed Core and builds unchanged tests under Full analysis with 313 existing warnings and zero errors/new findings. All owned checks terminal.",
+  "testStatus": "Tests03 passes all 100 selected cases against corrected 824a18ae Core, zero failures/skips: 18 binding/contribution cases plus 82 curve/pose/Granny 1 cases. Core01 remains the earlier successful 51da6c0c run.",
+  "nativeComparisonStatus": "Granny2RotationContributionNative01 executes the compiled original curve, binding, contribution and finalizer pipeline against all 702 retained original controlled rotations: zero bit mismatches, with no comparison-side sign correction. It uses the exact corrected 824a18ae Core and verified original source/rest inputs. No typed model controller, world hierarchy, skinning, export or AWE integration claim.",
   "runtimePayloadSha256": "e2591d91383e4e2bfd2033f1c10db7fabee75f8d2c2b0f09efc9caf8f19e2e52",
   "benchmarkStatus": "No benchmark claimed; bounds are source-derived.",
   "validationEvidence": [
@@ -23,7 +23,9 @@
     "TestOutput/archive-waveform-20260914/Granny2RotationContributionCore02/result.json",
     "TestOutput/archive-waveform-20260914/LcpQuaternionSignStatic01/original-mode-classification.json",
     "TestOutput/archive-waveform-20260914/LcpNativeLocalMatrix01/samples.json",
-    "TestOutput/archive-waveform-20260914/LcpNativeLocalMatrix01/result.json"
+    "TestOutput/archive-waveform-20260914/LcpNativeLocalMatrix01/result.json",
+    "TestOutput/archive-waveform-20260914/Granny2RotationContributionTests03/result.json",
+    "TestOutput/archive-waveform-20260914/Granny2RotationContributionNative01/result.json"
   ],
   "nativePolicyProvenance": {
     "dllVersion": "Granny 2.4.0.10",

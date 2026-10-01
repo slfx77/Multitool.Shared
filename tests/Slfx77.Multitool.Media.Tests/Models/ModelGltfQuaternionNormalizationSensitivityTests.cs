@@ -71,13 +71,15 @@ public sealed class ModelGltfQuaternionNormalizationSensitivityTests
         Assert.True(ModelGltfQuaternionComponentErrors.TryEnclose(reference, norm, errors,
             out var source, out var target));
         for (var index = 0; index < common.Length; index++)
-        for (var mask = 0; mask < 16; mask++)
         {
-            // Distinct corners ensure a proof cannot assume matching errors in the two consumers.
-            var sourceRaw = Perturb(common[index], errors, mask);
-            var targetRaw = Perturb(common[index], errors, 15 - mask);
-            Check(NormalizeSource(sourceRaw), points[index], source);
-            Check(new AffineTransform(Vector3.One, targetRaw, Vector3.Zero).Rotation, points[index], target);
+            for (var mask = 0; mask < 16; mask++)
+            {
+                // Distinct corners ensure a proof cannot assume matching errors in the two consumers.
+                var sourceRaw = Perturb(common[index], errors, mask);
+                var targetRaw = Perturb(common[index], errors, 15 - mask);
+                Check(NormalizeSource(sourceRaw), points[index], source);
+                Check(new AffineTransform(Vector3.One, targetRaw, Vector3.Zero).Rotation, points[index], target);
+            }
         }
     }
 

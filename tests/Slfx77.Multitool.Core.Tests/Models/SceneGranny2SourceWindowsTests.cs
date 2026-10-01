@@ -77,7 +77,7 @@ public sealed class SceneGranny2SourceWindowsTests
         var clock = new SceneAnimationClock(frequency, 0, 0, 3, cycle);
         var windows = CheckPartition(source, clock, null, 0, 6);
         Assert.True(windows.Count > 2);
-        Assert.True(windows.Any(static window => window.SourceStartSeconds > window.SourceStopSeconds));
+        Assert.Contains(windows, static window => window.SourceStartSeconds > window.SourceStopSeconds);
         Assert.Equal(0, windows[0].SourceStartSeconds);
         Assert.Equal(6, windows[^1].OutputStopSeconds);
         Assert.Equal(0, windows[^1].SourceStopSeconds);
@@ -307,7 +307,7 @@ public sealed class SceneGranny2SourceWindowsTests
     /// <summary>Builds degree-zero public-sampler probes whose held values identify original control indices.</summary>
     /// <param name="source">The original source domains, without sampling their arithmetic.</param>
     /// <returns>One independent raw selector probe per present channel family.</returns>
-    private static IReadOnlyList<SceneGrannyCurve> SelectorProbes(SceneGranny2SrtCurve source)
+    private static List<SceneGrannyCurve> SelectorProbes(SceneGranny2SrtCurve source)
     {
         SceneGrannyCurve?[] domains = [source.Translation, source.Rotation, source.ScaleRows.Count == 0 ? null : source.ScaleRows[0]];
         var probes = new List<SceneGrannyCurve>();
@@ -324,7 +324,7 @@ public sealed class SceneGranny2SourceWindowsTests
     /// <summary>Chooses a bounded set of exact Float32 output clocks, including both endpoints and their nearest interior neighbors.</summary>
     /// <param name="window">One inclusive representable output range.</param>
     /// <returns>Sorted distinct Float32 clocks without a duration-dependent sweep.</returns>
-    private static IReadOnlyList<float> SampleTimes(SceneGranny2SourceWindow window)
+    private static float[] SampleTimes(SceneGranny2SourceWindow window)
     {
         var values = new SortedSet<float> { window.OutputStartSeconds, window.OutputStopSeconds };
         for (var sample = 1; sample < 32; sample++)

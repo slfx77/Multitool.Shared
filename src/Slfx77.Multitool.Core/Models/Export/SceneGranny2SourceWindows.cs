@@ -39,11 +39,14 @@ public static class SceneGranny2SourceWindows
         ArgumentNullException.ThrowIfNull(source);
         ValidateOutput(startSeconds, nameof(startSeconds));
         ValidateOutput(stopSeconds, nameof(stopSeconds));
-        if (stopSeconds < startSeconds) throw new ArgumentOutOfRangeException(nameof(stopSeconds));
+        ArgumentOutOfRangeException.ThrowIfLessThan(stopSeconds, startSeconds);
         if (maximumWindows is < 1 or > SceneMatrixComponentConversion.MaximumKeys)
             throw new ArgumentOutOfRangeException(nameof(maximumWindows));
 
         var result = new List<SceneGranny2SourceWindow>();
+        // Reuse one callback across the bounded searches; clock storage remains ahead of source selection.
+        var selectors = (float seconds) => SelectAt(source,
+            SceneClockSampling.Map(clipClock, trackClock, seconds), cancellationToken);
         foreach (var range in SceneClockSampling.MonotoneRanges(clipClock, trackClock,
                      startSeconds, stopSeconds, maximumWindows, cancellationToken))
         {
@@ -53,7 +56,7 @@ public static class SceneGranny2SourceWindows
                 cancellationToken.ThrowIfCancellationRequested();
                 if (result.Count >= maximumWindows)
                     throw new NotSupportedException("The Granny 2 source clock partition exceeds the window budget.");
-                var next = SceneClockSampling.NextChange(first, range.Last, SelectAt, cancellationToken);
+                var next = SceneClockSampling.NextChange(first, range.Last, selectors, cancellationToken);
                 var last = next is { } changed ? MathF.BitDecrement(changed) : range.Last;
                 result.Add(new SceneGranny2SourceWindow(first, last,
                     SceneClockSampling.Map(clipClock, trackClock, first),
@@ -65,18 +68,22 @@ public static class SceneGranny2SourceWindows
 
         cancellationToken.ThrowIfCancellationRequested();
         return result.AsReadOnly();
+    }
 
-        /// <summary>Selects all independently knotted channels after the evaluator's exact nested clock stores.</summary>
-        /// <param name="seconds">A nonnegative representable output instant inside one monotone clock cell.</param>
-        /// <returns>Original upper-control indices; minus one denotes an absent channel family.</returns>
-        (int Translation, int Rotation, int Scale) SelectAt(float seconds)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var mapped = SceneClockSampling.Map(clipClock, trackClock, seconds);
-            return (Select(source.Translation, mapped, source.SamplingPrecision),
-                Select(source.Rotation, mapped, source.SamplingPrecision),
-                Select(source.ScaleRows.Count == 0 ? null : source.ScaleRows[0], mapped, source.SamplingPrecision));
-        }
+    /// <summary>Selects all independently knotted channels after the evaluator's exact nested clock stores.</summary>
+    /// <param name="source">The immutable native source with its channel domains and sampling precision.</param>
+    /// <param name="seconds">An actual mapped source instant inside one monotone clock cell.</param>
+    /// <param name="cancellationToken">Cancels each bounded selector search callback.</param>
+    /// <returns>Original upper-control indices; minus one denotes an absent channel family.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">A present source domain excludes the mapped time.</exception>
+    /// <exception cref="OperationCanceledException">Source selection is canceled.</exception>
+    private static (int Translation, int Rotation, int Scale) SelectAt(SceneGranny2SrtCurve source, float seconds,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return (Select(source.Translation, seconds, source.SamplingPrecision),
+            Select(source.Rotation, seconds, source.SamplingPrecision),
+            Select(source.ScaleRows.Count == 0 ? null : source.ScaleRows[0], seconds, source.SamplingPrecision));
     }
 
     /// <summary>Rejects nonfinite and sign-bit-set output values before ordered Float32 binary search.</summary>

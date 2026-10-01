@@ -2907,3 +2907,23 @@ assuming every bone uses the same world-matrix path is invalid. These captures
 now supply a reference for the actual scene-controller work. Explicit near-unit
 polynomial and reciprocal-square-root accumulation fixtures are next; complete
 managed controller, matrix, deformation and consumer parity remain open.
+
+Runtime `3602aa21` now implements that separate accumulation finalization in
+`SceneGranny2PoseMath`. It preserves the z/y/x/w norm order, inclusive stored-norm
+thresholds, near-unit polynomial, and reciprocal sqrt of the retained norm.
+Twenty original-DLL before/after fixtures cover both branches, threshold
+neighbors and signed zeros. Full isolated Core/tests compile with 196/313
+existing warnings and zero errors or changed-file findings. All 82 focused cases
+pass, including 26 new pose cases; no skips. Applying the built finalizer to all
+702 comparable original curve outputs reproduces their controlled-pose bits
+after diagnostic sign alignment. This last comparison uses the observed sign;
+it does not implement or qualify rest-relative sign selection itself.
+
+The next integration seam is a distinct typed Granny 2 matrix controller in the
+existing `SceneMatrixTrack`/`SceneMatrixCurve` structure. Generic rotation tracks
+and layer mixing normalize again; the `GrannySrt` field selects Granny 1 world
+composition. Neither is an appropriate shortcut. Preserve the new controller
+through AWE's `ModelBoneTrack`, `GrannyPreparationCopy`, `ModelRigPreparation`
+and `AweExportTransformTracks`, and handle GLB/Blender explicitly. The native
+matrix, clock/loop and complete deformation stages remain required before
+consumer parity. Source-hashed review: [pose normalization](complexity/granny2-pose-normalization.json).

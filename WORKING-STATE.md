@@ -79,12 +79,25 @@ The original controlled-pose probe now completes eighteen poses across all
 nonempty rotations, eighteen reverse sign and fifty change further after
 diagnostic sign alignment (maximum 5.960464477539063e-8). Original flags include
 3, 1 and 7, which select different matrix paths. These are original-DLL results,
-not managed controller, world or deformer parity. Next implement the qualified
-controlled-pose normalization/sign policy, then matrix construction; explicit
-near-unit and reciprocal-sqrt native discriminators are being prepared in
-LcpNativePoseNormalization01. Generic TRS and GR1 world composition cannot
-substitute for this source policy. Preserve original curves through the typed
-controller and handle GLB and Blender independently.
+not managed controller, world or deformer parity. Runtime `3602aa21` adds
+SceneGranny2PoseMath.NormalizeAccumulatedRotation and the shared precision-aware
+square root. Twenty original-DLL before/after fixtures cover both branches,
+threshold neighbors and signed zeros. Full Core/tests compile with 196/313
+existing warnings and zero errors/new findings; all 82 focused cases pass,
+including 26 new pose cases, with no skips. The built finalizer reproduces all
+702 comparable controlled rotations after diagnostic sign alignment. This
+does not implement the sign choice itself.
+
+Next: retain original curves and the verified stages in a separate typed GR2
+matrix controller, including the native sign rule, then qualify local matrix
+construction. Generic TRS normalizes again, and GrannySrt selects GR1 world
+composition; neither is a valid substitute. Preserve the controller through
+AWE's ModelBoneTrack/GrannyPreparationCopy/ModelRigPreparation/export adapter,
+with explicit GLB and Blender handling. Loop windows, world/deformer parity and
+consumer adoption remain open. All owned checks are terminal; no build remains
+running. Active component files are SceneGranny2PoseMath.cs,
+SceneGrannyCurveArithmetic.cs and SceneGranny2PoseMathTests.cs, now committed and
+checked at 3602aa21. [Current callable review](docs/complexity/granny2-pose-normalization.json).
 No application pins, full-export repetitions or tolerance changes.
 See [exact native evidence and pending work](docs/validation/lcp-native-runtime-20261001.json),
 [39-callable review](docs/complexity/granny2-quaternion-sampling.json) and
@@ -100,18 +113,19 @@ Its runtime claim is released. [Evidence](docs/validation/hierarchy-normalized-m
 and [31-callable source review](docs/complexity/hierarchy-normalized-matrix-images.json)
 separate implementation, execution and consumer acceptance.
 
-Current checked Core is `0dbc4fec`, SHA256
-F498CCA58B46D4ECF8C46988160F2CA6C6EC88C9D5F88C6B2234B961DD8DC924.
-Current Core test assembly is `fb82ab43`, SHA256
-2A59B653F58E8859CE583D62B830F811021E31D0BB68AAF6EDB2E9D30D500078.
+Current checked Core is `3602aa21`, SHA256
+065CFE46D2A3F3E005A754A52F94832950E69512F7163883FB26510489AFD340.
+Current Core test assembly is `3602aa21`, SHA256
+34141C77343E50ECD2D6458B9709DB564712ED040DD9E217F2F126A32283E831.
 Current checked Media is `b844acc0`, SHA256
 28DC872A6DB66EA2672F8522A0FFC4C915142336DF4B1F44D59FE6E9A045DE63.
 Retained Media test assembly is `b844acc0`, SHA256
 D2CC25DD0C9B8B79FDCBAEBEB8232E8E19ADCA25A0A776F4AEFA860973E7C0E5.
 Receipts: HierarchyRigidCore01, HierarchyNormalizedMatrixMedia04 and
 ReporterWindowCostsNormalizedMatrix01 under TestOutput/archive-waveform-20260914.
-Current Core evidence: Granny2QuaternionCore01, Tests01/04 and Native01.
-Do not use old ae1999dd Core or Media03/d7bb03dc guards for current binaries.
+Current Core evidence: Granny2PoseMathCore01 and Granny2PoseMathNative01;
+curve-only Core01, Tests01/04 and Native01 are retained earlier checks.
+Do not use old ae1999dd/0dbc4fec Core or Media03/d7bb03dc guards for current binaries.
 
 Earlier weighted correlation `f8f1009e` passed 94 cases; test-only `ac3137e8`
 passed 14 and removed its two findings. It markedly tightened broad domains,

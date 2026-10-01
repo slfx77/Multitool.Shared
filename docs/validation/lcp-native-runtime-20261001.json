@@ -64,7 +64,7 @@
     "scope": "Original noncycling local curve outputs versus retained AWE direct and prepared scene sampling; not world-space vertex error."
   },
   "nextSteps": [
-    "Implement the separately qualified controlled-pose normalization and sign policy using the captured original poses plus explicit near-unit and reciprocal-sqrt branch fixtures; then qualify local-matrix arithmetic using observed transform flags.",
+    "Preserve original curves, rest-relative sign selection and the verified finalization in a distinct typed GR2 scene controller; qualify local-matrix arithmetic using the observed transform flags.",
     "Retain the qualified GR2 controller through typed scene, native preview and independent GLB/Blender conversion; generic TRS and GR1 world composition are not substitutes.",
     "Complete loop windows, control accumulation, world/composite matrices, selected vertex deformer parity and AWE adoption without weakening conversion tolerances."
   ],
@@ -203,9 +203,27 @@
       "receipt": "TestOutput/archive-waveform-20260914/LcpNativeControlledPose01/result.json",
       "sha256": "9fb892c3e6ec21b0bd1f79f636f8fdf2cdbf3552ac683048dc1553bf443d6d5e",
       "status": "completed"
+    },
+    {
+      "run": "LcpNativePoseNormalization01",
+      "receipt": "TestOutput/archive-waveform-20260914/LcpNativePoseNormalization01/result.json",
+      "sha256": "854695180d78d4e1ae6386e029a9dca86916d7f76ead543e81ffc738e3b3b881",
+      "status": "completed"
+    },
+    {
+      "run": "Granny2PoseMathCore01",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2PoseMathCore01/result.json",
+      "sha256": "64e10f4ffcba019294e863afa1df718f78476d8f3a4efcb101e24d7068287d37",
+      "status": "completed"
+    },
+    {
+      "run": "Granny2PoseMathNative01",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2PoseMathNative01/result.json",
+      "sha256": "6756f9aece882384cf175849ea10c9378617bd103573ecfaeb0eb88c48c65157",
+      "status": "completed"
     }
   ],
-  "continuationSourceCommit": "fb82ab4340f466bbda01963da90ea5a1894d992f",
+  "continuationSourceCommit": "3602aa21a5fbcfa45923bd5991d3ea2b1a7262fa",
   "floatingPointConfiguration": {
     "status": "static-configuration-not-live-game-capture",
     "crt": "PC53 before WinMain",
@@ -306,5 +324,45 @@
     "comparisonSha256": "18b203797c366f06b76931b617958291a8439bbda0b7eb34c63c2e3a8eb441bb",
     "rawDifferenceCaution": "The large raw maximum includes quaternion sign reversal; it is not an orientation-angle or mesh-position error. Sign alignment is diagnostic only and does not rewrite source data.",
     "sourcePolicy": "Fresh instance/control/local pose per time; one full-weight control with loopCount1, direct SetModelClock. No game-frame history, world matrices or vertex deformation."
+  },
+  "poseNormalizationImplementation": {
+    "sourceCommit": "3602aa21a5fbcfa45923bd5991d3ea2b1a7262fa",
+    "scope": "EndLocalPoseAccumulation quaternion finalization only; weighted accumulation, sign selection, matrix/world construction and controller ownership remain separate.",
+    "source": "src/Slfx77.Multitool.Core/Models/SceneGranny2PoseMath.cs",
+    "arithmetic": "z/y/x/w norm ordering; stored Float32 norm for inclusive near-unit thresholds and polynomial; retained pre-store norm for reciprocal sqrt; explicit PC24/PC53 operations and final Float32 stores.",
+    "nativeDiscriminatorSamples": 20,
+    "build": {
+      "status": "completed",
+      "profile": "Full",
+      "coreWarnings": 196,
+      "testWarnings": 313,
+      "errors": 0,
+      "newFindings": 0
+    },
+    "tests": {
+      "passed": 82,
+      "failed": 0,
+      "skipped": 0,
+      "newPoseCases": 26
+    },
+    "controlledComparison": {
+      "samples": 702,
+      "mismatches": 0,
+      "scope": "Managed finalization of original DLL curve outputs, compared with original full-weight controlled rotations. Diagnostic sign alignment uses the observed native sign; this does not implement or verify sign selection, clock/binding, matrices or skinning."
+    },
+    "payloads": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "065CFE46D2A3F3E005A754A52F94832950E69512F7163883FB26510489AFD340",
+        "version": "0.1.0-preview.20260910.1+3602aa21a5fbcfa45923bd5991d3ea2b1a7262fa"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "34141C77343E50ECD2D6458B9709DB564712ED040DD9E217F2F126A32283E831",
+        "version": "0.1.0-preview.20260910.1+3602aa21a5fbcfa45923bd5991d3ea2b1a7262fa"
+      }
+    ],
+    "complexityReview": "docs/complexity/granny2-pose-normalization.json",
+    "consumerAdoption": false
   }
 }

@@ -46,6 +46,50 @@ internal static class ModelGltfHierarchyTrsImages
         }
     }
 
+    /// <summary>Refines an admitted source local image while retaining normalization dependencies through matrix construction.</summary>
+    /// <param name="original">Sixteen finite source local images already admitted by the original proof.</param>
+    /// <param name="raw">Four stored source quaternion images before source normalization.</param>
+    /// <param name="translation">Three unchanged stored source translation images.</param>
+    /// <param name="scale">Three unchanged stored source scale images.</param>
+    /// <param name="token">Cancels the bounded tuple enumeration before a result is returned.</param>
+    /// <returns>A complete no-wider source image, or the unchanged original on unsupported arithmetic or tuple counts.</returns>
+    /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
+    /// <remarks>The destination, reference-relative losses and previous branches are not modified. The capped
+    /// enumeration uses constant work and storage per local. No partial intersection is published.</remarks>
+    internal static B[] RefineNormalizedSource(B[] original, IReadOnlyList<B> raw,
+        IReadOnlyList<B> translation, IReadOnlyList<B> scale, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (original.Length != 16 || translation.Count != 3 || scale.Count != 3 ||
+            !ModelGltfNormalizedRotationMatrixImages.TryEnclose(raw, out var candidate, token)) return original;
+        try
+        {
+            for (var row = 0; row < 3; row++)
+            {
+                var factor = Stored(scale[row]);
+                for (var column = 0; column < 3; column++)
+                {
+                    var lane = row * 4 + column;
+                    candidate[lane] = ModelGltfHeldQuaternionImages.Store(factor * candidate[lane]);
+                }
+                candidate[12 + row] = Stored(translation[row]);
+            }
+            for (var lane = 0; lane < candidate.Length; lane++)
+            {
+                var low = Math.Max(original[lane].Low, candidate[lane].Low);
+                var high = Math.Min(original[lane].High, candidate[lane].High);
+                if (!double.IsFinite(low) || !double.IsFinite(high) || low > high) return original;
+                candidate[lane] = B.FromBounds(low, high);
+            }
+            token.ThrowIfCancellationRequested();
+            return candidate;
+        }
+        catch (NotSupportedException)
+        {
+            return original;
+        }
+    }
+
     /// <summary>Expands a retained rotation reference by its independently qualified Euclidean runtime error.</summary>
     /// <param name="reference">The unchanged four-component reference enclosure.</param>
     /// <param name="error">Complete nonnegative runtime vector error, hence a bound on every component.</param>

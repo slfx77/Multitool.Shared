@@ -25,8 +25,21 @@ internal static class ModelGltfHierarchyRotationImages
     /// <returns>False, with empty outputs, when the branch or finite normalization domain is unqualified.</returns>
     internal static bool TryEnclose((float First, float Last) keys, (float First, float Last) window,
         Quaternion first, Quaternion last, out B[] source, out B[] destination)
+        => TryEncloseWithRaw(keys, window, first, last, out source, out destination, out _);
+
+    /// <summary>Retains the admitted stored source sample box for correlated normalization and matrix construction.</summary>
+    /// <param name="keys">Finite increasing original Float32 key times.</param>
+    /// <param name="window">Inclusive times on one unchanged interpolation branch, excluding the final hold.</param>
+    /// <param name="first">First authored quaternion.</param>
+    /// <param name="last">Last authored quaternion before sign alignment.</param>
+    /// <param name="source">Normalized source component images.</param>
+    /// <param name="destination">Independently sanitized destination component images.</param>
+    /// <param name="rawSource">Complete stored source sample images before normalization.</param>
+    /// <returns>True only after the original source and destination finite checks succeed; otherwise all outputs are empty.</returns>
+    internal static bool TryEncloseWithRaw((float First, float Last) keys, (float First, float Last) window,
+        Quaternion first, Quaternion last, out B[] source, out B[] destination, out B[] rawSource)
     {
-        source = destination = [];
+        source = destination = rawSource = [];
         if (!float.IsFinite(keys.First) || !float.IsFinite(keys.Last) || keys.First >= keys.Last ||
             !float.IsFinite(window.First) || !float.IsFinite(window.Last) || window.First > window.Last ||
             window.First < keys.First || window.Last >= keys.Last || !Finite(first) || !Finite(last)) return false;
@@ -49,6 +62,7 @@ internal static class ModelGltfHierarchyRotationImages
             var destinationImages = SanitizeDestination(destinationRaw);
             source = sourceImages;
             destination = destinationImages;
+            rawSource = sourceRaw;
             return true;
         }
         catch (NotSupportedException)
@@ -110,7 +124,7 @@ internal static class ModelGltfHierarchyRotationImages
     /// <param name="raw">Actual stored SLERP component images.</param>
     /// <returns>Normalized source images without introducing the destination's sanitation threshold.</returns>
     /// <exception cref="NotSupportedException">The norm is not proved positive and finite.</exception>
-    private static B[] NormalizeSource(B[] raw)
+    internal static B[] NormalizeSource(B[] raw)
     {
         var squared = raw[0].Square() + raw[1].Square() + raw[2].Square() + raw[3].Square();
         var length = squared.Sqrt();

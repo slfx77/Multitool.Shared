@@ -37,8 +37,8 @@ internal static class ModelGltfHierarchyTrsLocals
             token.ThrowIfCancellationRequested();
             if (previous is { } start && MathF.BitIncrement(start) <= MathF.BitDecrement(boundary))
                 Accumulate(rest, tracks, written, MathF.BitIncrement(start), MathF.BitDecrement(boundary),
-                    source, destination, maximum, ref initial);
-            Accumulate(rest, tracks, written, boundary, boundary, source, destination, maximum, ref initial);
+                    source, destination, maximum, ref initial, token);
+            Accumulate(rest, tracks, written, boundary, boundary, source, destination, maximum, ref initial, token);
             previous = boundary;
         }
         token.ThrowIfCancellationRequested();
@@ -47,17 +47,29 @@ internal static class ModelGltfHierarchyTrsLocals
     }
 
     /// <summary>Merges one complete stable key branch, charging source and destination arithmetic against one reference.</summary>
+    /// <param name="rest">Authored TRS values for undriven channels.</param>
+    /// <param name="tracks">Borrowed original channels on the stable key branch.</param>
+    /// <param name="written">Corresponding emitted channels with unchanged keys.</param>
+    /// <param name="first">First included stored playback time.</param>
+    /// <param name="last">Last included stored playback time.</param>
+    /// <param name="source">Accumulated source local matrix images.</param>
+    /// <param name="destination">Accumulated destination local matrix images.</param>
+    /// <param name="maximum">Accumulated independent per-lane comparison bounds.</param>
+    /// <param name="initial">Whether this branch initializes rather than widens the accumulators.</param>
+    /// <param name="token">Cancels optional bounded source-matrix enumeration before merging the branch.</param>
+    /// <exception cref="NotSupportedException">The original complete local proof cannot establish finite admitted arithmetic.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is requested during the optional refinement.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
         "The bounded accumulator keeps source and destination evidence buffers and publication state explicit; no sampler or ownership context is hidden.")]
     private static void Accumulate(SceneTrs rest, IReadOnlyList<SceneTransformTrack> tracks,
         IReadOnlyList<SceneTransformTrack> written, float first, float last, B[] source, B[] destination,
-        double[] maximum, ref bool initial)
+        double[] maximum, ref bool initial, CancellationToken token)
     {
         var translation = Vector(Find(tracks, SceneTransformProperty.Translation), rest.Translation, first, last);
         var scale = Vector(Find(tracks, SceneTransformProperty.Scale), rest.Scale, first, last);
         var rotation = Rotation(Find(tracks, SceneTransformProperty.Rotation),
             Find(written, SceneTransformProperty.Rotation), rest.Rotation, first, last,
-            out var sourceComponents, out var destinationComponents);
+            out var sourceComponents, out var destinationComponents, out var rawSource);
         var matrix = ModelGltfTrsMatrixArithmetic.Matrix(rotation.Reference);
         var sourceRotation = ModelGltfTrsMatrixArithmetic.RotationErrors(rotation.Reference, rotation.SourceError, rotation.ReferenceNorm);
         var targetRotation = ModelGltfTrsMatrixArithmetic.RotationErrors(rotation.Reference, rotation.DestinationError, rotation.ReferenceNorm);
@@ -67,6 +79,9 @@ internal static class ModelGltfHierarchyTrsLocals
             translation.SourceImages, scale.SourceImages, out var sourceImages);
         var hasTargetImage = ModelGltfHierarchyTrsImages.TryEnclose(targetQuaternion,
             translation.DestinationImages, scale.DestinationImages, out var targetImages);
+        if (hasSourceImage && rawSource.Length == 4)
+            sourceImages = ModelGltfHierarchyTrsImages.RefineNormalizedSource(sourceImages, rawSource,
+                translation.SourceImages, scale.SourceImages, token);
         var comparison = WeightedComparisonErrors(Find(tracks, SceneTransformProperty.Rotation), first, last,
             scale.Reference, scale.SourceError, scale.DestinationError);
         var componentComparison = ComponentComparisonErrors(rotation.Reference, rotation.ReferenceNorm,
@@ -289,15 +304,19 @@ internal static class ModelGltfHierarchyTrsLocals
     /// <param name="last">Last stored time on the same branch.</param>
     /// <param name="sourceComponents">Optional general-interpolation component errors; held branches leave this empty.</param>
     /// <param name="destinationComponents">Corresponding optional destination sanitation errors.</param>
+    /// <param name="rawSource">Optional admitted source samples before normalization; empty for held or unsupported images.</param>
     /// <returns>The original reference-relative scalar evidence and independently enclosed runtime images.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S1244", Justification =
         "Only identical stored seconds identify a singleton execution; approximate equality could discard a real interpolation interval.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification =
+        "Separate source and destination component evidence plus the admitted raw source box retain their distinct arithmetic premises.")]
     private static (B[] Reference, double SourceError, double DestinationError, double ReferenceNorm,
         B[]? SourceImages, B[]? DestinationImages) Rotation(
         SceneTransformTrack? track, SceneTransformTrack? written, Quaternion rest, float first, float last,
-        out double[] sourceComponents, out double[] destinationComponents)
+        out double[] sourceComponents, out double[] destinationComponents, out B[] rawSource)
     {
         sourceComponents = destinationComponents = [];
+        rawSource = [];
         if (track is null) return ModelGltfHierarchyTrsRotation.Held(rest, rest, false);
         if (written is null) throw new NotSupportedException("An ordinary source rotation has no emitted channel.");
         var upper = Upper(track.Times, first);
@@ -314,8 +333,8 @@ internal static class ModelGltfHierarchyTrsLocals
         // Keep the original profile and finite-domain admission before refining the actual stored images.
         // In particular, a narrow interpolation interval is not a held sample, and equal envelopes do
         // not establish equal source/destination fractions or normalization results.
-        if (ModelGltfHierarchyRotationImages.TryEnclose((track.Times[lower], track.Times[upper]),
-                (first, last), firstKey, lastKey, out var sourceImages, out var destinationImages))
+        if (ModelGltfHierarchyRotationImages.TryEncloseWithRaw((track.Times[lower], track.Times[upper]),
+                (first, last), firstKey, lastKey, out var sourceImages, out var destinationImages, out rawSource))
             return (result.Reference, result.SourceError, result.DestinationError, result.ReferenceNorm,
                 sourceImages, destinationImages);
         return result;

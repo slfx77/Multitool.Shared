@@ -207,8 +207,7 @@ public sealed class ModelGltfGranny2AnimationMetadataTests
     private static ModelRoot Graph(ModelDocument source)
     {
         var graph = ModelRoot.CreateModel();
-        graph.CreateLogicalNode();
-        graph.CreateLogicalNode();
+        graph.CreateLogicalNode().CreateNode();
         var mesh = graph.CreateMesh();
         mesh.CreatePrimitive();
         graph.LogicalNodes[0].Mesh = mesh;

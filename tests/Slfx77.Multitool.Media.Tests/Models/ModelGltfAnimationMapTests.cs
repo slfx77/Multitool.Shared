@@ -173,7 +173,7 @@ public sealed class ModelGltfAnimationMapTests
             ModelGltfAnimationMap.Create(2, [], CancelingPointers(during), during.Token)).CancellationToken);
     }
 
-    /// <summary>A source-only raw Granny 2 clip remains unsupported even though it has no ordinary prepared clip index.</summary>
+    /// <summary>A raw Granny 2 clip receives explicit prepared and final identities instead of becoming omitted metadata.</summary>
     [Fact]
     public async Task SourceOnlyRawGranny2CannotBecomeAnOmittedSupportedClip()
     {
@@ -186,11 +186,19 @@ public sealed class ModelGltfAnimationMapTests
         var source = Document([new SceneAnimation("source only", [], matrixTracks: [new SceneMatrixTrack(0, raw)])], rest);
         SceneValidation.ValidateStructure(source, token);
         var writer = new ModelGlbWriter();
-        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
+        var environment = Assert.IsType<ModelGlbEnvironment>(
+            await writer.PreflightAsync(new Dictionary<string, string>(), token));
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new ModelConvertOptions(), token));
-        Assert.False(plan.IsSupported);
-        Assert.Contains(plan.Fidelity.Rows, static row => row.ReasonCode == "animation.granny2-unsupported");
-        Assert.Throws<NotSupportedException>(() => writer.ResolveFidelity(plan, token));
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
+        var prepared = ModelGltfLowering.Apply(plan, environment.MaximumImageWorkingBytes, token);
+        prepared.AnimationMap.RequireCounts(1, 1, 1);
+        Assert.Equal(0, prepared.AnimationMap.PreparedIndex(0));
+        Assert.Equal(0, prepared.AnimationMap.OutputIndex(0));
+        var clip = Assert.Single(prepared.Document.Animations);
+        Assert.NotEmpty(clip.TransformTracks);
+        Assert.Equal(0, prepared.Fidelity.PendingCount);
+        Assert.Contains(prepared.Fidelity.Rows, static row => row.FeatureId == "transform/granny2-animated-position" &&
+            row.Target == new SceneElementRef(SceneElementKind.Animation, 0));
         Assert.Same(raw, Assert.Single(source.Animations[0].MatrixTracks).Granny2Srt);
     }
 

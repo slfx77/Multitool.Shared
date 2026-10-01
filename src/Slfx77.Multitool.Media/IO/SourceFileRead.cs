@@ -245,7 +245,7 @@ public static class SourceFileRead
         ArgumentNullException.ThrowIfNull(identity);
         ArgumentNullException.ThrowIfNull(fingerprint);
         fingerprint.ThrowIfCancellationRequested();
-        if (length is { } extent) ArgumentOutOfRangeException.ThrowIfNegativeOrZero(extent, nameof(length));
+        if (length is <= 0) throw new ArgumentOutOfRangeException(nameof(length));
         if (!input.CanRead) throw new ArgumentException("The source must be readable.", nameof(input));
         using var stream = new SourceTextReadStream(input, fingerprint, length);
         using var reader = new StreamReader(stream, Encoding.UTF8, true, ReadChunkBytes);

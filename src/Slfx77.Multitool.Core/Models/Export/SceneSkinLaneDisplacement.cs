@@ -456,16 +456,16 @@ public static class SceneSkinLaneDisplacement
             {
                 nodes.Add(new SceneNode(node.Name, granny2, node.Children, node.MeshIndex,
                     skinIndex: node.SkinIndex, morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
-                    { Visible = node.Visible, WorldComposition = node.WorldComposition });
+                    { Visible = node.Visible, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding });
                 continue;
             }
             nodes.Add(node.LocalTrs is { } trs
                 ? new SceneNode(node.Name, trs, node.Children, node.MeshIndex, skinIndex: node.SkinIndex,
                         morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
-                    { Visible = node.Visible, WorldComposition = node.WorldComposition }
+                    { Visible = node.Visible, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding }
                 : new SceneNode(node.Name, node.LocalTransform, node.Children, node.MeshIndex,
                     skinIndex: node.SkinIndex,
-                    morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = node.WorldComposition });
+                    morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex) { Visible = node.Visible, WorldComposition = node.WorldComposition, RigidSkinBinding = node.RigidSkinBinding });
         }
 
         var skins = new List<SceneSkin>(document.Skins.Count);

@@ -658,7 +658,14 @@ public sealed class ScenePresentationWorkspace
             signedScale[index] = (parent >= 0 && signedScale[parent]) || (node.LocalTrs is { } trs &&
                                                                           (trs.Scale.X < 0 || trs.Scale.Y < 0 ||
                                                                            trs.Scale.Z < 0));
-            if (node.Granny2Transform is { } granny2)
+            if (node.RigidSkinBinding is { } rigid)
+            {
+                var skin = Document.Skins[rigid.SkinIndex];
+                var joint = skin.JointNodeIndices[rigid.JointIndex];
+                _workingWorld[index] = SceneSkinComposition.Compose(skin, rigid.JointIndex, _workingWorld[joint],
+                    Document.Nodes[joint].Granny2Transform, token);
+            }
+            else if (node.Granny2Transform is { } granny2)
                 _workingWorld[index] = granny2.ComposeWorld(parent < 0 ? Matrix4x4.Identity : _workingWorld[parent], token);
             else
                 _workingWorld[index] = parent < 0 ? node.LocalTransform : node.LocalTransform * _workingWorld[parent];

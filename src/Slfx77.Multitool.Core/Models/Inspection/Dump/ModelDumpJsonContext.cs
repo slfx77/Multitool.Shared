@@ -95,6 +95,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(float))]
 [JsonSerializable(typeof(SceneDefinition))]
 [JsonSerializable(typeof(SceneNode))]
+[JsonSerializable(typeof(SceneRigidSkinBinding))]
 [JsonSerializable(typeof(SceneCamera))]
 [JsonSerializable(typeof(ScenePerspectiveCamera))]
 [JsonSerializable(typeof(SceneOrthographicCamera))]

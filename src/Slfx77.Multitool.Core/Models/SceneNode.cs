@@ -121,6 +121,11 @@ public sealed class SceneNode
     /// <summary>The exact skin palette used by this mesh instance, or no skin.</summary>
     public int? SkinIndex { get; }
 
+    /// <summary>Optional complete world transform selected from a parent's skin palette, without vertex skinning.</summary>
+    /// <remarks>The authored local matrix must be identity. This declaration requires pose evaluation or explicit lowering.</remarks>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SceneRigidSkinBinding? RigidSkinBinding { get; init; }
+
     /// <summary>The exact authored camera index attached to this node, independent of mesh or skin presence.</summary>
     public int? CameraIndex { get; }
 

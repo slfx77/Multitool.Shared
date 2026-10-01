@@ -570,7 +570,11 @@ public sealed class ScenePoseEvaluator
         {
             cancellationToken.ThrowIfCancellationRequested();
             var world = state.LocalMatrices[node];
-            if (state.Granny2Frames.Length != 0 && state.Granny2Frames[node] is { } granny2)
+            if (Document.Nodes[node].RigidSkinBinding is { } rigid)
+            {
+                world = ComposeSkinMatrix(state, Document.Skins[rigid.SkinIndex], rigid.JointIndex, cancellationToken);
+            }
+            else if (state.Granny2Frames.Length != 0 && state.Granny2Frames[node] is { } granny2)
             {
                 var parent = _parents[node] >= 0 ? state.WorldMatrices[_parents[node]] : Matrix4x4.Identity;
                 world = granny2.ComposeWorld(parent, cancellationToken);
@@ -594,21 +598,24 @@ public sealed class ScenePoseEvaluator
             for (var joint = 0; joint < skin.JointNodeIndices.Count; joint++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var node = skin.JointNodeIndices[joint];
-                var world = state.WorldMatrices[node];
-                var matrix = world;
-                if (skin.BindMode != SceneSkinBindMode.JointLocalIdentity)
-                {
-                    var inverseBind = skin.InverseBindMatrices[joint];
-                    matrix = state.Granny2Frames.Length != 0 && state.Granny2Frames[node] is { } granny2
-                        ? granny2.ComposeSkinMatrix(inverseBind, world, cancellationToken)
-                        : inverseBind * world;
-                }
-                if (!SceneValidation.IsFiniteAffine(matrix))
-                    throw new ArithmeticException("A posed skin matrix is not finite and affine.");
-                state.SkinMatrices[skinIndex][joint] = matrix;
+                state.SkinMatrices[skinIndex][joint] = ComposeSkinMatrix(state, skin, joint, cancellationToken);
             }
         }
+    }
+
+    /// <summary>Uses the same sampled source frame for rigid attachments and complete vertex-skin palettes.</summary>
+    /// <param name="state">The unpublished bank with the selected joint's world already composed.</param>
+    /// <param name="skin">An admitted palette retaining its authored bind interpretation.</param>
+    /// <param name="joint">The exact index within that palette.</param>
+    /// <param name="cancellationToken">Cancellation passed to source-specific composite arithmetic.</param>
+    /// <returns>The complete finite skin-composite matrix without an extra local-to-parent multiplication.</returns>
+    /// <exception cref="ArithmeticException">The composite is not finite and affine.</exception>
+    private static Matrix4x4 ComposeSkinMatrix(ScenePoseState state, SceneSkin skin, int joint,
+        CancellationToken cancellationToken)
+    {
+        var node = skin.JointNodeIndices[joint];
+        return SceneSkinComposition.Compose(skin, joint, state.WorldMatrices[node],
+            state.Granny2Frames.Length != 0 ? state.Granny2Frames[node] : null, cancellationToken);
     }
 
     /// <summary>Deforms each selected instance independently, retaining every source vertex and influence slot.</summary>

@@ -140,6 +140,8 @@ public static class SceneValidation
         SceneSkinValidation.Validate(document, cancellationToken, requireLegacyInterpretation,
             retainSourcePresentation, allowJointLocalIdentity);
         SceneAnimationValidation.Validate(document, targetCounts, cancellationToken);
+        SceneRigidSkinValidation.Validate(document, requireLegacyInterpretation && !retainSourcePresentation,
+            cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
     }
 

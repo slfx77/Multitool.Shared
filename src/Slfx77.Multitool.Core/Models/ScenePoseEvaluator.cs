@@ -40,11 +40,37 @@ public sealed class ScenePoseEvaluator
     /// <exception cref="InvalidDataException">
     ///     Any source graph, value or channel domain is invalid, or a morph uses
     ///     absolute positions. Absolute forms are rejected before pose allocation even when their weight is zero.
+    ///     Declared units and basis must already match the legacy coordinate interpretation.
     /// </exception>
     /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
     public ScenePoseEvaluator(ModelDocument document, CancellationToken cancellationToken = default)
+        : this(document, false, cancellationToken)
     {
-        SceneValidation.ValidatePose(document, cancellationToken);
+    }
+
+    /// <summary>Prepares numerical pose evaluation in the exact document's uninterpreted source coordinate domain.</summary>
+    /// <param name="source">The original immutable document, retained by identity without cloning or coordinate changes.</param>
+    /// <param name="cancellationToken">Cancels complete pose validation and traversal preparation.</param>
+    /// <returns>An evaluator whose frames, worlds, palettes and positions use the original document-space numbers.</returns>
+    /// <exception cref="ArgumentNullException">The source document is null.</exception>
+    /// <exception cref="InvalidDataException">A non-coordinate pose domain is invalid or requires unsupported interpretation.</exception>
+    /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
+    /// <remarks>
+    /// Declared units and basis remain attached to the same source object but are not applied, normalized or replaced.
+    /// The caller must perform any output unit/basis conversion explicitly after evaluation. All other pose validation,
+    /// relative-morph requirements, native frame/skin arithmetic, index identities, budgets and publication rules are
+    /// identical to the ordinary constructor. This factory does not establish renderer or interchange-format support.
+    /// </remarks>
+    public static ScenePoseEvaluator CreateSourceSpace(ModelDocument source, CancellationToken cancellationToken = default) =>
+        new(source, true, cancellationToken);
+
+    /// <summary>Shares pose validation and traversal while selecting only the interpretation of coordinate metadata.</summary>
+    /// <param name="document">The exact immutable source retained by this evaluator.</param>
+    /// <param name="retainSourceCoordinates">Whether units/basis metadata remain uninterpreted for explicit source-space evaluation.</param>
+    /// <param name="cancellationToken">Cancels validation and preparation before publication.</param>
+    private ScenePoseEvaluator(ModelDocument document, bool retainSourceCoordinates, CancellationToken cancellationToken)
+    {
+        SceneValidation.ValidatePose(document, retainSourceCoordinates, cancellationToken);
         Document = document;
         _parents = new int[document.Nodes.Count];
         Array.Fill(_parents, -1);

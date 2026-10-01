@@ -50,7 +50,7 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
         var originalInfluences = originalPrimitive.SkinInfluences!;
         var originalBytes = originalInfluences.Granny2FourWeightBytes!.ToArray();
         var originalBinds = source.Skins[sourceSkinIndex].InverseBindMatrices.ToArray();
-        var poseEvaluator = new ScenePoseEvaluator(source, token);
+        var poseEvaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
         var pose = poseEvaluator.CreateWorkspace(0, token);
         poseEvaluator.EvaluateRest(pose, token);
         var sourcePositions = pose.GetWorldPositions(0).ToArray();
@@ -243,7 +243,8 @@ public sealed class ModelGlbGranny2StaticTests : IDisposable
                 SceneGranny2TransformComponents.ScaleShear, SceneGranny2Precision.Pc53);
         SceneNode[] nodes =
         [
-            new("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: compactSkin ? 1 : 0),
+            new("mesh", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0,
+                skinIndex: compactSkin ? 1 : 0),
             new("joint 0", frame), new("joint 1", frame), new("joint 2", frame), new("joint 3", frame),
             new("skeleton", Matrix4x4.Identity, [1, 2, 3, 4])
         ];

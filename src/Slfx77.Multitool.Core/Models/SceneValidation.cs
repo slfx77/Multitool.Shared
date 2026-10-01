@@ -65,6 +65,15 @@ public static class SceneValidation
     /// </remarks>
     public static void ValidatePose(ModelDocument document, CancellationToken cancellationToken = default)
     {
+        ValidatePose(document, false, cancellationToken);
+    }
+
+    /// <summary>Preserves complete pose admission while optionally retaining units and basis as uninterpreted source metadata.</summary>
+    /// <param name="document">The exact owned document; no numeric or metadata payload is changed.</param>
+    /// <param name="retainSourceCoordinates">True only for the evaluator's explicit source-space preparation path.</param>
+    /// <param name="cancellationToken">Cancels all existing pose validation stages.</param>
+    internal static void ValidatePose(ModelDocument document, bool retainSourceCoordinates, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(document);
         var properties = false;
         foreach (var clip in document.Animations)
@@ -74,7 +83,7 @@ public static class SceneValidation
         }
 
         ValidateCore(document, true, cancellationToken, properties,
-            true);
+            true, retainSourceCoordinates);
     }
 
     /// <summary>Shares structural checks while preserving stricter interpretation admission for existing consumers.</summary>
@@ -86,14 +95,15 @@ public static class SceneValidation
     ///     Whether pre-facing pose sampling retains source facing and culling for a later
     ///     presentation owner.
     /// </param>
+    /// <param name="retainSourceCoordinates">Whether only unit/basis interpretation guards are deferred to an explicit output owner.</param>
     private static void ValidateCore(ModelDocument document, bool requireLegacyInterpretation,
         CancellationToken cancellationToken,
-        bool retainSourceMaterials = false, bool retainSourcePresentation = false)
+        bool retainSourceMaterials = false, bool retainSourcePresentation = false, bool retainSourceCoordinates = false)
     {
         ArgumentNullException.ThrowIfNull(document);
         cancellationToken.ThrowIfCancellationRequested();
         SceneDocumentMetadataValidation.Validate(document, cancellationToken, requireLegacyInterpretation,
-            retainSourcePresentation);
+            retainSourcePresentation, retainSourceCoordinates);
         SceneCameraValidation.Validate(document, cancellationToken);
         RequireIndex(document.DefaultSceneIndex, document.Scenes.Count, "default scene");
         ValidateHierarchy(document, cancellationToken);

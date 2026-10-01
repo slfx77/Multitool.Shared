@@ -16,19 +16,20 @@ internal static class SceneDocumentMetadataValidation
     ///     True when pre-facing pose sampling leaves culling to an explicit presentation
     ///     consumer.
     /// </param>
+    /// <param name="retainSourceCoordinates">True only when source-space numeric evaluation leaves units and basis uninterpreted.</param>
     /// <exception cref="InvalidDataException">An index is invalid or source units/basis require explicit writer lowering.</exception>
     internal static void Validate(ModelDocument document, CancellationToken cancellationToken,
-        bool requireLegacyInterpretation = true, bool retainSourcePresentation = false)
+        bool requireLegacyInterpretation = true, bool retainSourcePresentation = false, bool retainSourceCoordinates = false)
     {
         if (requireLegacyInterpretation)
         {
             if (!retainSourcePresentation && document.ReflectedFaces is not null)
                 throw new InvalidDataException(
                     "Declared reflection-culling semantics require explicit renderer or writer lowering before legacy scene interpretation.");
-            if (document.Units is { MetersPerUnit: not 1.0 })
+            if (!retainSourceCoordinates && document.Units is { MetersPerUnit: not 1.0 })
                 throw new InvalidDataException(
                     "Declared source units require explicit model-writer conversion before legacy scene interpretation.");
-            if (document.SourceBasis is { } basis && !IsLegacyBasis(basis))
+            if (!retainSourceCoordinates && document.SourceBasis is { } basis && !IsLegacyBasis(basis))
                 throw new InvalidDataException(
                     "Declared source coordinates require explicit model-writer conversion before legacy scene interpretation.");
         }

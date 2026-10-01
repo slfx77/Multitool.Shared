@@ -34,7 +34,7 @@ internal static class ModelGltfGranny2StaticEvidence
         var parents = Parents(plan, candidate, selected, token);
         var drawn = Preflight(plan, derived, selected, token);
         var output = ModelGltfHierarchyLocals.Output(plan.Coordinates, token);
-        var evaluator = new ScenePoseEvaluator(source, token);
+        var evaluator = ScenePoseEvaluator.CreateSourceSpace(source, token);
         ScenePoseWorkspace pose;
         try
         {
